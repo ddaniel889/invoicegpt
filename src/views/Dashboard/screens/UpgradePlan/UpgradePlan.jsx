@@ -21,6 +21,7 @@ import {
 } from "@src/actions/stripe";
 import SelectCurrencyPopup from "../../components/SelectCurrencyPopup/SelectCurrencyPopup";
 import SeeHistory from "../../components/SeeHistory/SeeHistory";
+import DetailsBillLabel from "../../components/InfoContact/DetailsBillLabel/DetailsBillLabel";
 
 const UpgradePlan = ({
   onClose,
@@ -176,6 +177,7 @@ const UpgradePlan = ({
   };
 
   const showPaymentMethodsModal = () => {
+    const [billingDetails, setBillingDetails] = useState([]);
     return (
       <div
         onClick={(e) => e.stopPropagation()}
@@ -303,9 +305,12 @@ const UpgradePlan = ({
               </span>
             </div>
             <p className={styles.bottomText}>
-              * Obtén <span className={styles.link}>más información</span> sobre
-              los impuestos, los aranceles y las tasas adicionales que pueden
-              aplicarse.
+              * Obtén{" "}
+              <a href="/terms" className={styles.link}>
+                más información
+              </a>{" "}
+              sobre los impuestos, los aranceles y las tasas adicionales que
+              pueden aplicarse.
             </p>
           </div>
           {/* ================ RIGHT ================ */}
@@ -336,36 +341,10 @@ const UpgradePlan = ({
             >
               Añadir metodo de pago
             </strong>
-            <h2 className={styles.upgradePlanTitle}>Detalles de facturación</h2>
-            <div className={styles.paymentDetailsItem}>
-              {paymentDetailsData ? (
-                <img
-                  style={{ cursor: "pointer" }}
-                  src={checkedCircle}
-                  alt="checkedCircle"
-                />
-              ) : (
-                <img
-                  style={{ cursor: "pointer" }}
-                  src={uncheckedCircle}
-                  alt="uncheckedCircle"
-                />
-              )}
-              <div className={styles.paymentDetailsContainer}>
-                <div>
-                  Email adress, Zip code / Postcode, Country of residence
-                </div>
-                <strong
-                  style={{ marginTop: "-4px" }}
-                  className={styles.addPaymentMethod}
-                >
-                  Editar
-                </strong>
-              </div>
-            </div>
-            <strong className={styles.addPaymentMethod}>
-              Añadir detalles de facturación
-            </strong>
+            <DetailsBillLabel
+              billingDetails={billingDetails}
+              setBillingDetails={setBillingDetails}
+            />
           </div>
         </div>
       </div>
@@ -373,6 +352,8 @@ const UpgradePlan = ({
   };
 
   const upgradePlanModal = () => {
+    const [billingDetails, setBillingDetails] = useState([]);
+
     return (
       <div
         onClick={(e) => e.stopPropagation()}
@@ -519,9 +500,12 @@ const UpgradePlan = ({
               </span>
             </div>
             <p className={styles.bottomText}>
-              * Obtén <span className={styles.link}>más información</span> sobre
-              los impuestos, los aranceles y las tasas adicionales que pueden
-              aplicarse.
+              * Obtén{" "}
+              <a href="/terms" className={styles.link}>
+                más información
+              </a>{" "}
+              sobre los impuestos, los aranceles y las tasas adicionales que
+              pueden aplicarse.
             </p>
           </div>
           {/* ================ RIGHT ================ */}
@@ -585,28 +569,12 @@ const UpgradePlan = ({
               setState={setSavePaymentInfo}
               text={"Guardar información de pago"}
             />
-            <h1 className={styles.upgradePlanTitle}>Detalles de Facturación</h1>
-            <div className={styles.emailContainer}>
-              <span>{user?.facturationEmail || user?.email || ""}</span>
-              <div className={styles.changeEmail}>Cambiar</div>
-            </div>
-            <InputWithTitle
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Dirección de correo"
+
+            <DetailsBillLabel
+              billingDetails={billingDetails}
+              setBillingDetails={setBillingDetails}
             />
-            <InputWithTitle
-              value={areaCode}
-              type="number"
-              onChange={(e) => setAreaCode(e.target.value)}
-              placeholder="ZIP / Código postal"
-            />
-            <InputWithTitle
-              title={"Pais de residencia"}
-              value={country}
-              onChange={(e) => setCountry(e.target.value)}
-              placeholder="España"
-            />
+
             <button
               onClick={() => {
                 console.log("Saving card data..");
@@ -628,6 +596,7 @@ const UpgradePlan = ({
       onClick={handleClose}
       className={`${styles.modalContainer} ${isClosing ? styles.fadeOut : ""}`}
     >
+      {/* {false ? upgradePlanModal() : showPaymentMethodsModal()} */}
       {selectedModal === "upgradePlan"
         ? upgradePlanModal()
         : showPaymentMethodsModal()}

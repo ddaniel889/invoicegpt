@@ -4,13 +4,13 @@ import drive from "../../../assets/drive.svg";
 import telematel from "../../../assets/telematel.svg";
 import dropbox from "../../../assets/droopbox.svg";
 import whatsApp from "../../../assets/whatsappIcon.svg";
-import esPublico from "../../../assets/espublico-icon.svg";
-import googleSheets from "../../../assets/excel.svg";
-import stripe from "../../../assets/stripe.svg";
-import xml from "../../../assets/xml.svg";
-import odoo from "../../../assets/odoo.svg";
+import esPublico from "../../../assets/gestionaEsPubliconNewLogo.svg";
+import googleSheets from "../../../assets/excelCircle.svg";
+import stripe from "../../../assets/stripePurple.svg";
+import xml from "../../../assets/XmlBlackLogo.svg";
+import odoo from "../../../assets/odoNewLogo.svg";
 import wolters from "../../../assets/wolters-icon.svg";
-import holded from "../../../assets/holded.svg";
+import holded from "../../../assets/holdedNewLogo.svg";
 import agencyTribut from "../../../assets/agencia.svg";
 import acrobat from "../../../assets/acrobat.svg";
 import ftp from "../../../assets/ftp.svg";
@@ -23,7 +23,7 @@ export const data = [
     contactType: "example@gmail.com",
     type: "Gmail",
     role: "input",
-    available: true
+    available: true,
   },
   {
     id: 2,
@@ -32,7 +32,7 @@ export const data = [
     contactType: "example@gmail.com",
     type: "Outlook",
     role: "input",
-    available: true
+    available: true,
   },
   {
     id: 3,
@@ -41,7 +41,7 @@ export const data = [
     contactType: "example@gmail.com",
     type: "Google Drive",
     role: "input",
-    available: false
+    available: false,
   },
   {
     id: 4,
@@ -50,7 +50,7 @@ export const data = [
     contactType: "example@gmail.com",
     type: "Dropbox",
     role: "input",
-    available: false
+    available: false,
   },
   {
     id: 5,
@@ -59,7 +59,7 @@ export const data = [
     contactType: "+00000000",
     type: "WhatsApp",
     role: "input",
-    available: false
+    available: false,
   },
   {
     id: 6,
@@ -68,7 +68,7 @@ export const data = [
     contactType: "example@gmail.com",
     type: "esPúblico Gestiona",
     role: "input",
-    available: false
+    available: false,
   },
   {
     id: 18,
@@ -77,7 +77,7 @@ export const data = [
     contactType: "Directo a Telematel",
     type: "Telematel",
     role: "output",
-    available: true
+    available: true,
   },
   {
     id: 7,
@@ -86,7 +86,7 @@ export const data = [
     contactType: "Título de la hoja.xls",
     type: "Google Sheets",
     role: "output",
-    available: false
+    available: false,
   },
   {
     id: 16,
@@ -95,7 +95,7 @@ export const data = [
     contactType: "682",
     type: "FTP",
     role: "output",
-    available: false
+    available: false,
   },
   {
     id: 8,
@@ -104,17 +104,16 @@ export const data = [
     contactType: "example@gmail.com",
     type: "XML",
     role: "output",
-    available: false
+    available: false,
   },
   {
     id: 11,
-    automateName:
-      "Envía a tu portal de la Agencia Tributaria",
+    automateName: "Envía a tu portal de la Agencia Tributaria",
     image: agencyTribut,
     contactType: "example@gmail.com ",
     type: "Agencia Tributaria",
     role: "output",
-    available: false
+    available: false,
   },
   {
     id: 9,
@@ -123,7 +122,7 @@ export const data = [
     contactType: "example@gmail.com ",
     type: "Odoo",
     role: "output",
-    available: false
+    available: false,
   },
   {
     id: 10,
@@ -132,9 +131,9 @@ export const data = [
     contactType: "example@gmail.com ",
     type: "Wolters",
     role: "output",
-    available: false
+    available: false,
   },
-  
+
   {
     id: 12,
     automateName: "Envía Notificaciónes por WhatApp",
@@ -142,7 +141,7 @@ export const data = [
     contactType: "+00000000",
     type: "whatsApp notifications",
     role: "output",
-    available: false
+    available: false,
   },
   {
     id: 13,
@@ -151,7 +150,7 @@ export const data = [
     contactType: "+00000000",
     type: "Stripe",
     role: "output",
-    available: false
+    available: false,
   },
   {
     id: 14,
@@ -160,7 +159,7 @@ export const data = [
     contactType: "+00000000",
     type: "Holded",
     role: "output",
-    available: false
+    available: false,
   },
   {
     id: 15,
@@ -169,7 +168,6 @@ export const data = [
     contactType: "+00000000",
     type: "Acrobat",
     role: "output",
-    available: false
+    available: false,
   },
-  
 ];

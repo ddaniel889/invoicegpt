@@ -4,6 +4,7 @@ import folderIcon from "../../assets/folderClosed.svg";
 import imageIcon from "../../assets/S3/imageIcon.svg";
 import codeIcon from "../../assets/S3/codeIcon.svg";
 import fileIcon from "../../assets/S3/fileIcon.svg";
+import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.svg";
 import { Search } from "lucide-react";
 import horizontalDots from "../../assets/S3/horizontalDots.svg";
 import filterIcon from "../../assets/S3/filterIconBars.svg";
@@ -723,7 +724,7 @@ export default function FileExplorer({
                   className={styles.noFilesContainer}
                 >
                   <h3>Arrastra aquí tus archivos para subirlos.</h3>
-                  <FaUpload size={50} color="#3a3a3a" />
+                  <DownloadIcon />
                 </div>
               )) ||
               filteredFiles?.map((item, index) => {

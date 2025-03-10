@@ -2,7 +2,7 @@ import { MoreVertical } from "lucide-react";
 import styles from "./Preview.module.css";
 import { useEffect, useRef, useState } from "react";
 import sendMail from "../../assets/sendMail.svg";
-import downloadIcon from "../../assets/downloadIcon.svg";
+import downloadIcon from "../../assets/downloadIconGray.svg";
 import tagIcon from "../../assets/tagIcon.svg";
 import moveToFolder from "../../assets/moveToFolderIcon.svg";
 import printIcon from "../../assets/printIcon.svg";

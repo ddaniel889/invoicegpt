@@ -14,6 +14,9 @@ import { clearClient } from "../../../../slices/clientsSlices";
 import EditableInput from "../../screens/Clients/EditableInput/EditableInput";
 import { createClient, getOneClient } from "../../../../actions/clients";
 import DetailsBillInputs from "../InfoContact/DetailsBillInputs/DetailsBillInputs";
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
+import { countryFlags } from "../../../../utils/flags";
+import FlagPhoneDropdown from "../FlagPhoneDropdown/FlagPhoneDropdown";
 
 const NewContact = ({
   setShowNewContact,
@@ -463,7 +466,7 @@ const NewContact = ({
   useFocusShortcut(searchInputRef, "k");
 
   console.log(selectedContact, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
-
+  const [selectedCountry, setSelectedCountry] = useState(null);
   return (
     <div>
       <div className={styles.bg} onClick={() => handleCloseNewClient()}></div>
@@ -490,6 +493,30 @@ const NewContact = ({
               className={styles.newClientForm}
               onSubmit={handleCreateClient}
             >
+              <div
+                className={`
+                    ${styles.typeClient}
+                   
+                      `}
+              >
+                <button
+                  className={selectTypeClient == "contact" && styles.selected}
+                  onClick={() => setSelectTypeClient("contact")}
+                  type="button"
+                  // disabled={!inputsEditing.name}
+                >
+                  Contacto
+                </button>
+
+                <button
+                  className={selectTypeClient == "company" && styles.selected}
+                  onClick={() => setSelectTypeClient("company")}
+                  type="button"
+                  // disabled={!inputsEditing.name}
+                >
+                  Empresa
+                </button>
+              </div>
               <EditableInput
                 label={"Nombre completo"}
                 nameInput={"nombre"}
@@ -509,36 +536,7 @@ const NewContact = ({
                     name: !prev.name,
                   }))
                 }
-              >
-                <div
-                  className={`
-                    ${styles.typeClient}
-                    ${
-                      inputsEditing.name
-                        ? styles.typeClientActivate
-                        : styles.typeClientDisabled
-                    }
-                      `}
-                >
-                  <button
-                    className={selectTypeClient == "contact" && styles.selected}
-                    onClick={() => setSelectTypeClient("contact")}
-                    type="button"
-                    disabled={!inputsEditing.name}
-                  >
-                    Contacto
-                  </button>
-
-                  <button
-                    className={selectTypeClient == "company" && styles.selected}
-                    onClick={() => setSelectTypeClient("company")}
-                    type="button"
-                    disabled={!inputsEditing.name}
-                  >
-                    Empresa
-                  </button>
-                </div>
-              </EditableInput>
+              ></EditableInput>
               <EditableInput
                 label={"Email"}
                 nameInput={"email"}
@@ -614,7 +612,53 @@ const NewContact = ({
                   {clientData.companyPhoneNumber.length >= 1 ? (
                     clientData.companyPhoneNumber.map((phone, index) => (
                       <div key={index} className={styles.phoneRow}>
-                        <select
+                        <FlagPhoneDropdown
+                          options={
+                            clientData?.companyPhoneNumber[index]
+                              ?.companyPhoneNumber
+                          }
+                          setSelectedOptionProp={(option) => {
+                            handleChangePhoneNumbers(
+                              index,
+                              "companyPhoneNumber",
+                              option
+                            );
+                          }}
+                        />
+                        {/* <CustomDropdown
+                          editable={true}
+                          setSelectedOption={(option) => {
+                            handleChangePhoneNumbers(
+                              index,
+                              "companyPhoneNumber",
+                              option
+                            );
+                          }}
+                          customStyles={styles.FlagsDropdown}
+                          editing={true}
+                          hasObject={true}
+                          options={countryFlags}
+                          selectedOption={
+                            clientData?.companyPhoneNumber[index]
+                              ?.companyPhoneNumber ? (
+                              <>
+                                {
+                                  countryFlags.find((country) =>
+                                    clientData?.companyPhoneNumber[
+                                      index
+                                    ]?.companyPhoneNumber.startsWith(
+                                      country.value
+                                    )
+                                  )?.label
+                                }
+                              </>
+                            ) : (
+                              "Seleccione un país"
+                            )
+                          }
+                        /> */}
+
+                        {/* <select
                           value={phone.countryCode}
                           onChange={(e) =>
                             handleChangePhoneNumbers(
@@ -631,7 +675,7 @@ const NewContact = ({
                           <option value="+34">+34 (España)</option>
                           <option value="+52">+52 (México)</option>
                           <option value="+57">+57 (Colombia)</option>
-                        </select>
+                        </select> */}
                         <input
                           type="text"
                           disabled={!inputsEditing.phone}
@@ -778,7 +822,7 @@ const NewContact = ({
                   onClick={() =>
                     setInputsEditing((prev) => ({
                       ...prev,
-                      dni: !prev.taxNumber,
+                      dni: !prev.dni,
                     }))
                   }
                 />

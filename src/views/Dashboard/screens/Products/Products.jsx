@@ -9,7 +9,7 @@ import imageEmpty from "../../assets/ImageEmpty.svg";
 import ModalTemplate from "../../components/ModalTemplate/ModalTemplate";
 import EditableInput from "../Clients/EditableInput/EditableInput";
 import ProfileModalTemplate from "../../components/ProfileModalTemplate/ProfileModalTemplate";
-import { ReactComponent as DownloadIcon } from "../../assets/downloadIcon.svg";
+import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.svg";
 
 import { ParametersLabel } from "../../components/ParametersLabel/ParametersLabel";
 import Tags from "../../components/Tags/Tags";
@@ -31,7 +31,6 @@ import DynamicTable from "../../components/DynamicTable/DynamicTable";
 import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
-import { FaUpload } from "react-icons/fa";
 
 const Products = () => {
   const { t } = useTranslation("clients");
@@ -444,7 +443,7 @@ const Products = () => {
               },
             },
             {
-              label: <FaUpload color="#e6e6e6" />,
+              label: <DownloadIcon />,
               headerStyle: { padding: "6px 10px" },
               type: "white",
               onClick: () => setShowImportAssets(true),

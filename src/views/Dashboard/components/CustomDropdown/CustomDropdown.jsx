@@ -25,7 +25,7 @@ const CustomDropdown = ({
     userSelect: "none",
   },
   multioption,
-  customStyles,
+  customStyles = {},
   stateStripe,
   biggerWidth,
   acceptButton = false,

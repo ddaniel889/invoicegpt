@@ -18,7 +18,7 @@ import { clearClient, setClient } from "@src/slices/clientsSlices";
 import { useNavigate } from "react-router-dom";
 import { clearDoc } from "@src/slices/docsSlices";
 import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
-import { ReactComponent as DownloadIcon } from "../../assets/downloadIcon.svg";
+import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.svg";
 import KIcon from "../../assets/KIcon.svg";
 import ImportContactsAndProducts from "../../components/ImportContactsAndProducts/ImportContactsAndProducts";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
@@ -28,7 +28,6 @@ import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import NewContact from "../../components/NewContact/NewContact";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
-import { FaUpload } from "react-icons/fa";
 
 const Clients = () => {
   const { t } = useTranslation("clients");
@@ -721,7 +720,7 @@ const Clients = () => {
               },
             },
             {
-              label: <FaUpload color="#e6e6e6" />,
+              label: <DownloadIcon />,
               headerStyle: { padding: "6px 10px" },
               type: "white",
               onClick: () => setShowImportContacts(true),
