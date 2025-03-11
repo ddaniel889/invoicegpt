@@ -34,7 +34,11 @@ const InputComponent = ({
           <input
             readOnly={readOnly}
             className={styles.inputField}
-            value={value}
+            value={
+              value === "/Inicio/"
+                ? "/Inicio/"
+                : `/Inicio${value?.indexOf("/") !== -1 ? value?.slice(value.indexOf("/")) : ""}`
+            }
             onChange={(e) => setValue(e.target.value)}
             type={typeInput}
             placeholder={placeholder}

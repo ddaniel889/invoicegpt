@@ -94,6 +94,7 @@ const PanelAutomate = ({
     showContentImport: null,
     showContentExport: null,
     shotContentNotification: null,
+    emailListColab: [],
   });
 
   const [outlookConfiguration, setOutlookConfiguration] = useState({
@@ -133,6 +134,7 @@ const PanelAutomate = ({
     showContentImport: null,
     showContentExport: null,
     shotContentNotification: null,
+    emailListColab: [],
   });
 
   const [whatsAppConfiguration, setWhatsAppConfiguration] = useState({

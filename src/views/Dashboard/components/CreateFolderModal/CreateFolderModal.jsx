@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./CreateFolderModal.module.css";
 import { useSelector, useDispatch } from "react-redux";
 import { createFolder } from "../../../../actions/scaleway";
@@ -10,13 +10,22 @@ import CustomAutomationsWrapper from "../CustomAutomationsWrapper/CustomAutomati
 import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import { ReactComponent as TwoPeople } from "../../assets/twoPeopleWhite.svg";
-const CreateFolderModal = ({ onClose, location, setShowLocationModal }) => {
+const CreateFolderModal = ({
+  onClose,
+  location,
+  setShowLocationModal,
+  createFile,
+  emailListColab,
+  configuration,
+}) => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.user);
   const { createFolderLoading } = useSelector((state) => state.scaleway);
 
   const [isClosing, setIsClosing] = useState(false);
   const [folderName, setFolderName] = useState("");
+  const [folderError, setFolderError] = useState("");
+
   const [addColab, setAddColab] = useState(false);
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
@@ -25,19 +34,44 @@ const CreateFolderModal = ({ onClose, location, setShowLocationModal }) => {
   const [emailList, setEmailList] = useState([]); // Estado para la lista de correos
   const [emailError, setEmailError] = useState(""); // Estado para el mensaje de error
 
+  const validateFolderName = (name) => {
+    if (!name) {
+      setFolderError("El nombre de la carpeta es requerido");
+      return false;
+    }
+    // Add any additional folder name validation rules here
+    setFolderError("");
+    return true;
+  };
+
+  useEffect(() => {
+    setEmailList(configuration.emailListColab);
+  }, [configuration.emailListColab]);
+
+  const handleCreateFolder = async () => {
+    if (!validateFolderName(folderName)) return;
+
+    const fullPath = location.endsWith("/")
+      ? `${location}${folderName}`
+      : `${location}/${folderName}`;
+
+    try {
+      dispatch(createFolder({ folderPath: fullPath }));
+      setFolderName("");
+      handleClose();
+    } catch (error) {
+      console.error("Error creating folder:", error);
+      setFolderError("Error al crear la carpeta");
+    }
+  };
+
+  console.log("emailList", emailList);
+
   const handleClose = () => {
     setIsClosing(true);
     setTimeout(() => {
       onClose();
     }, 300);
-  };
-
-  const handleCreateFolder = async () => {
-    if (folderName === "") return;
-    console.log("Creating folder on", `${location}${folderName}`);
-    await dispatch(createFolder({ folderPath: `${location}${folderName}` }));
-    setFolderName("");
-    handleClose();
   };
 
   // Función para agregar el correo al estado
@@ -56,6 +90,7 @@ const CreateFolderModal = ({ onClose, location, setShowLocationModal }) => {
     }
 
     setEmailList([...emailList, emailInput]);
+    emailListColab([...emailList, emailInput]);
     setEmailInput("");
     setEmailError(""); // Limpiar el mensaje de error
   };
@@ -64,6 +99,7 @@ const CreateFolderModal = ({ onClose, location, setShowLocationModal }) => {
   const handleDeleteEmail = (index) => {
     const updatedList = emailList.filter((_, i) => i !== index);
     setEmailList(updatedList);
+    emailListColab(updatedList);
   };
 
   return (
@@ -87,7 +123,7 @@ const CreateFolderModal = ({ onClose, location, setShowLocationModal }) => {
           <Button
             action={() => {
               handleCreateFolder();
-              !createFolder && handleClose();
+              !createFolderLoading && handleClose();
             }}
           >
             {createFolderLoading ? "Creando..." : "Guardar"}
@@ -104,6 +140,9 @@ const CreateFolderModal = ({ onClose, location, setShowLocationModal }) => {
                 placeholder="Nombre"
                 className={styles.input}
               />
+              {folderError && (
+                <div className={styles.errorMessage}>{folderError}</div>
+              )}
             </div>
 
             <div className={styles.contentInnerContainer}>
@@ -111,14 +150,19 @@ const CreateFolderModal = ({ onClose, location, setShowLocationModal }) => {
               <InputComponent
                 readOnly={true}
                 value={location.replace(user.id, "Inicio")}
-                textButton="Seleccionar Ubicación"
+                textButton={
+                  createFile === "dont show" ? "" : "Seleccionar Ubicación"
+                }
                 placeholder="/Inicio"
                 icon={<SearchSVG />}
                 action={() => setShowLocationModal(true)}
               />
             </div>
 
-            <CustomAutomationsWrapper Icon={<TwoPeople />}>
+            <CustomAutomationsWrapper
+              Icon={<TwoPeople />}
+              showContent={addColab}
+            >
               <div className={styles.infoContainerWrapper}>
                 <div className={styles.infoContainer}>
                   <div>Añadir Colaboradores</div>
@@ -151,7 +195,7 @@ const CreateFolderModal = ({ onClose, location, setShowLocationModal }) => {
               )}
               {/* Renderiza la lista de correos */}
               <div className={styles.emailList}>
-                {emailList.map((email, index) => (
+                {emailList?.map((email, index) => (
                   <div key={index} className={styles.emailItem}>
                     <div className={styles.nameEmail}>
                       <div className={styles.logo}>{email.slice(0, 1)}</div>

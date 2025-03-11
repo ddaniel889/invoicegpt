@@ -21,6 +21,8 @@ const SelectLocation = ({
   state,
   setSelectedLocationNew,
   showNewFolder = true,
+  emailListColab,
+  configuration,
 }) => {
   const dispatch = useDispatch();
 
@@ -30,6 +32,8 @@ const SelectLocation = ({
   const [expandedPaths, setExpandedPaths] = useState(new Set());
   const [showCreateFolderModal, setShowCreateFolderModal] = useState(false);
   const [selectedLocation, setSelectedLocation] = useState(user?.id + "/");
+
+  console.log("selectedLocation", selectedLocation);
 
   const buildFolderStructure = (files) => {
     const root = {};
@@ -237,11 +241,12 @@ const SelectLocation = ({
           </Button>
           <Button
             action={() => {
-              if (1) {
-                handleUploadFile();
-              }
-
-              setSelectedLocationNew(selectedLocation);
+              // if (1) {
+              //   handleUploadFile();
+              // }
+              pickLocation(selectedLocation);
+              setSelectedLocationNew &&
+                setSelectedLocationNew(selectedLocation);
               handleClose();
             }}
           >
@@ -270,6 +275,9 @@ const SelectLocation = ({
         <CreateFolderModal
           onClose={() => setShowCreateFolderModal(false)}
           location={selectedLocation}
+          createFile={"dont show"}
+          emailListColab={emailListColab}
+          configuration={configuration}
         />
       )}
     </div>

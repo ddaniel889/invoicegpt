@@ -12,9 +12,7 @@ import { useDispatch } from "react-redux";
 
 import { addAuth } from "@src/actions/automate";
 
-
 const ModalAddConnectionGmail = ({ close }) => {
-
   const dispatch = useDispatch();
 
   const [email, setEmail] = useState("");
@@ -27,7 +25,6 @@ const ModalAddConnectionGmail = ({ close }) => {
     useState("TLS/SSL o Ninguno");
   const [selectedSmtpEncryption, setSelectedSmtpEncryption] =
     useState("TLS/SSL o Ninguno");
-
 
   const handleAddConnection = async () => {
     const connection = {
@@ -46,7 +43,6 @@ const ModalAddConnectionGmail = ({ close }) => {
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const testEmail = (email) => emailRegex.test(email);
-
 
     const isEmailValid = testEmail(email);
     const isAppPasswordProvided = appPassword.trim() !== "";
@@ -78,7 +74,7 @@ const ModalAddConnectionGmail = ({ close }) => {
     // }
 
     console.log("Adding connection with values:", connection);
-    const resp = await dispatch(addAuth(connection))
+    const resp = await dispatch(addAuth(connection));
     console.log("resp add connection", resp);
     close();
   };
@@ -96,7 +92,6 @@ const ModalAddConnectionGmail = ({ close }) => {
           <p>Sign in with Gmail</p>
         </div>
 
-
         <LabelInputComponent
           value={email}
           setValue={setEmail}
@@ -105,7 +100,11 @@ const ModalAddConnectionGmail = ({ close }) => {
           inputType="email"
         />
 
-        <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">
+        <a
+          href="https://myaccount.google.com/apppasswords"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Link
         </a>
         <LabelInputComponent
@@ -115,7 +114,6 @@ const ModalAddConnectionGmail = ({ close }) => {
           placeholder="Contraseña de tu cuenta"
           inputType="password"
         />
-
 
         <Button action={handleAddConnection}>
           <span>Add Connection</span>
