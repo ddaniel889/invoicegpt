@@ -10,9 +10,81 @@ const s3 = new AWS.S3({
   s3ForcePathStyle: true,
 });
 
+// Add these helper functions
+const doesFolderExist = async (bucketName, folderKey) => {
+  try {
+    const params = {
+      Bucket: bucketName,
+      Prefix: folderKey,
+      MaxKeys: 1
+    };
+    const response = await s3.listObjectsV2(params).promise();
+    return response.Contents.length > 0;
+  } catch (error) {
+    console.error("Error checking folder existence:", error);
+    throw error;
+  }
+};
 
+const putFolderObject = async (bucketName, folderKey) => {
+  try {
+    const params = {
+      Bucket: bucketName,
+      Key: folderKey,
+      Body: ''
+    };
+    await s3.putObject(params).promise();
+  } catch (error) {
+    console.error("Error creating folder:", error);
+    throw error;
+  }
+};
 
+const getFolderData = async (bucketName, folderKey) => {
+  try {
+    const params = {
+      Bucket: bucketName,
+      Prefix: folderKey,
+      MaxKeys: 1
+    };
+    const response = await s3.listObjectsV2(params).promise();
+    if (response.Contents && response.Contents.length > 0) {
+      return response.Contents[0];
+    }
+    return null;
+  } catch (error) {
+    console.error("Error getting folder data:", error);
+    throw error;
+  }
+};
 
+// Also add this helper function that's used in other controllers
+const copyObject = async (bucketName, sourceKey, destinationKey) => {
+  try {
+    const params = {
+      Bucket: bucketName,
+      CopySource: `${bucketName}/${sourceKey}`,
+      Key: destinationKey
+    };
+    await s3.copyObject(params).promise();
+  } catch (error) {
+    console.error("Error copying object:", error);
+    throw error;
+  }
+};
+
+const deleteObject = async (bucketName, key) => {
+  try {
+    const params = {
+      Bucket: bucketName,
+      Key: key
+    };
+    await s3.deleteObject(params).promise();
+  } catch (error) {
+    console.error("Error deleting object:", error);
+    throw error;
+  }
+};
 
 const checkOrCreateUserBucketController = async (req, res) => {
   try {

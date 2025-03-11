@@ -444,6 +444,10 @@ const Outlook = ({
             console.log("location", location);
             handleConfigurationChange("folderLocation", location);
           }}
+          emailListColab={(emailListColab) => {
+            handleConfigurationChange("emailListColab", emailListColab);
+          }}
+          configuration={configuration}
         />
       )}
       {showAddConnection && (
