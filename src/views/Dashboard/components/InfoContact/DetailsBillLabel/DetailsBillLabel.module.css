@@ -1,0 +1,82 @@
+.detailsBill {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-direction: column;
+  p {
+    width: 100%;
+  }
+  button {
+    background-color: transparent;
+    border: none;
+    outline: none;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .optionsDetailsBill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: end;
+    flex-wrap: wrap;
+    justify-content: end;
+  }
+}
+.button {
+  background-color: transparent;
+  border: none;
+  outline: none;
+  text-decoration: underline;
+  cursor: pointer;
+  color: #222222;
+  font-weight: 500;
+  padding: 0;
+  font-size: 16px;
+  font-family: "Inter", sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+  min-width: fit-content;
+}
+.infoBillContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.infoBill {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 5px;
+  span {
+    color: #717171;
+  }
+  .defaultAddress {
+    display: flex;
+    width: 100%;
+    justify-content: end;
+    align-items: center;
+    span {
+      color: #2ebc89;
+    }
+  }
+  .infoBillContainer {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    .info {
+      flex-direction: column;
+      align-items: start;
+    }
+  }
+  .info {
+    display: flex;
+    width: 100%;
+    span {
+      width: fit-content;
+      color: #717171;
+    }
+  }
+}

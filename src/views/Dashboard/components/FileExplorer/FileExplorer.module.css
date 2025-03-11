@@ -439,6 +439,7 @@
   svg {
     max-width: 110px;
     height: 110px;
+    width: 70px;
     color: #e6e6e6 !important;
   }
 }

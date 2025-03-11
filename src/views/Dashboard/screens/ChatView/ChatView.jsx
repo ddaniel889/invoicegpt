@@ -4,8 +4,10 @@ import { useDispatch, useSelector } from "react-redux";
 import PanelTemplate from "../../components/PanelTemplate/PanelTemplate.jsx";
 
 import { v4 as uuidv4 } from "uuid"; // Add this import at the top with other imports
-
+import { ReactComponent as BlackClip } from "../../assets/paperClipBlack.svg";
 import { useParams, useNavigate } from "react-router-dom";
+import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
+import { ReactComponent as GrayDiagonalArrow } from "../../assets/GrayDiagonalArrow.svg";
 
 import React, { useState } from "react";
 import arrowUp from "../../assets/arrowUp.svg";
@@ -19,6 +21,8 @@ import askAssets from "../../assets/askAssets.svg";
 import askHelp from "../../assets/askHelp.svg";
 import { ReactComponent as DotsOptions } from "../../assets/optionDots.svg";
 import pencilSquareIcon from "../../assets/pencilSquareIcon.svg";
+import grayAgentIcon from "../../assets/grayAgentIcon.svg";
+import orangeAgentIcon from "../../assets/orangeAgentIcon.svg";
 import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon.jsx";
 import l from "../../assets/lIcon.svg";
 
@@ -38,39 +42,57 @@ import useSwipe from "../../../../utils/useSwipe.jsx";
 const actions = [
   {
     id: 0,
-    img: createBill,
-    text: "Crea una Factura",
+    img: orangeAgentIcon,
+    text: "Crea un Agente",
   },
   {
     id: 1,
     img: analizeBill,
-    text: "Analiza tu facturación",
+    text: "Analiza tu Facturación",
   },
   {
     id: 2,
-    img: askDocument,
-    text: "Pregunta sobre tus documentos",
+    img: analizeBill,
+    text: "Crea una Factura",
   },
   {
     id: 3,
-    img: askClient,
-    text: "Pregunta sobre tus clientes",
+    img: askDocument,
+    text: "Pregunta sobre tus Documentos",
   },
   {
     id: 4,
     img: askAssets,
-    text: "Pregunta sobre tus activos",
+    text: "Pregunta sobre tus Activos",
   },
   {
     id: 5,
+    img: askClient,
+    text: "Pregunta sobre tus Clientes",
+  },
+  {
+    id: 6,
     img: askHelp,
     text: "Pide Ayuda",
   },
 ];
 
+const tags = [
+  "¿Qué datos necesito para emitir una factura correcta?",
+  "¿FacturaGPT puede identificar clientes con pagos atrasados?",
+  "¿Cómo calcular correctamente el IVA o impuestos aplicables?",
+  "¿Cómo verifico si una factura cumple con los requisitos fiscales?",
+  "¿Qué clientes generan más ingresos en mi negocio?",
+  "¿Puedo detectar errores contables en mis registros?",
+  "¿Cómo puedo ver el historial de facturación de un cliente específico?",
+  "¿Cómo gestionar facturas recurrentes de manera automática?",
+  "¿Qué tendencias puedo identificar en mi facturación?",
+];
+
 const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const [typesChatsBtn, setTypesChatsBtn] = useState("0");
   const {
     chatList,
     searchTerm: searchTermState,
@@ -288,7 +310,7 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
           ref={searchInputRef}
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
-          iconRight={pencilSquareIcon}
+          iconRight={grayAgentIcon}
           classNameIconRight={styles.searchContainerL}
           onClickIconRight={() => addMessage()}
         >
@@ -301,6 +323,20 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
         </SearchIconWithIcon>
 
         <div className={styles.chatsContainer}>
+          <div className={styles.typesChatsBtn}>
+            <button
+              onClick={() => setTypesChatsBtn(0)}
+              className={typesChatsBtn == 0 && styles.selectedTypeChat}
+            >
+              Agentes
+            </button>
+            <button
+              onClick={() => setTypesChatsBtn(1)}
+              className={typesChatsBtn == 1 && styles.selectedTypeChat}
+            >
+              Chats
+            </button>
+          </div>
           {searchTerm !== "" && Object.keys(sortChat).length === 0 ? (
             <div className={styles.noChats}>
               <p>Ningún chat coincide con esta búsqueda.</p>
@@ -377,8 +413,8 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
               top: selectedOption.y,
               left: selectedOption.x,
             }}
-          // className={isOpenMenu[chat.id] ? styles.active : ""}
-          // className={true ? styles.active : ""}
+            // className={isOpenMenu[chat.id] ? styles.active : ""}
+            // className={true ? styles.active : ""}
           >
             {/* {JSON.stringify(selectedOption)} */}
             <li onClick={() => handleDeleteMessage(selectedOption.chat.id)}>
@@ -410,7 +446,7 @@ const ChatBody = ({
   // const { currentChat, loading } = useSelector((state) => state.chat);
   // const { id } = useParams();
   const { user } = useSelector((state) => state.user);
-
+  const [isFocused, setIsFocused] = useState(false);
   const messageContainerRef = useRef(null);
 
   // Efecto para hacer scroll cuando cambian los mensajes
@@ -422,93 +458,141 @@ const ChatBody = ({
   }, [messages]);
 
   return (
-    <div className={styles.chatContainer}>
-      <div className={styles.messageContainer} ref={messageContainerRef}>
-        {messages.length === 0 && (
-          <>
-            <p className={styles.messageSettings}>
-              <strong>
-                Antes de hablar con FacturaGPT, debes completar tu información
-                en la sección de Ajustes.{" "}
-              </strong>
-              <br />
-              Esto garantiza que todos los datos necesarios estén presentes y
-              evita errores en el proceso de facturación.
-            </p>
-            <div className={styles.facturaGPTLogo}>
-              <img src={facturaGPT} alt="Icon" />
+    <div className={styles.chatContainerPage}>
+      <div className={styles.chatContainer}>
+        <div className={styles.messageContainer} ref={messageContainerRef}>
+          {messages.length === 0 && (
+            <div className={styles.initialMessage}>
+              {inputValue.length >= 1 ? (
+                <h2>¿En qué puedo ayudarte?</h2>
+              ) : (
+                <>
+                  <div className={styles.facturaGPTLogo}>
+                    <img src={facturaGPT} alt="Icon" />
+                  </div>
+                  <h2>
+                    Obtén respuestas. Encuentra inspiración. Aumenta tu
+                    productividad.
+                  </h2>
+                  <div className={styles.messageSettings}>
+                    <p>
+                      Antes de hablar con FacturaGPT, debes completar tu
+                      información en la sección de Ajustes.
+                    </p>
+                    <span>
+                      Esto garantiza que todos los datos necesarios estén
+                      presentes y evita errores en el proceso de facturación.
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
+          )}
 
-          </>
-        )}
-        {messages.map((message, index) => (
-          <>
-            {message.type !== "bot" ? (
-              <div className={`${styles.message} ${styles.userMessage}`}>
-                <p>{message.text}</p>
-                <div className={styles.avatar}>{"A"}</div>
-              </div>
-            ) : (
-              <div className={`${styles.message} ${styles.botMessage}`}>
-                <img src={facturaGPTWhite} className={styles.avatar} />
-                <p>
-                  {message.text}
-                </p>
+          {messages.map((message, index) => (
+            <>
+              {message.type !== "bot" ? (
+                <div className={`${styles.message} ${styles.userMessage}`}>
+                  <p>{message.text}</p>
+                  <div className={styles.avatar}>{"A"}</div>
+                </div>
+              ) : (
+                <div className={`${styles.message} ${styles.botMessage}`}>
+                  <img src={facturaGPTWhite} className={styles.avatar} />
+                  <p>{message.text}</p>
+                </div>
+              )}
+            </>
+          ))}
+        </div>
+        <div className={styles.chatTextContainer}>
+          <div className={styles.chat}>
+            <textarea
+              spellCheck="false"
+              type="text"
+              placeholder="Habla con FacturaGPT"
+              value={inputValue}
+              onFocus={() => setIsFocused(true)}
+              onBlur={() => setIsFocused(false)}
+              onChange={(e) => setInputValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault(); // Prevents newline
+                  handleChat({ text: inputValue });
+                }
+              }}
+            />
+            <div className={styles.optionsChat}>
+              <BlackClip />
+              <button
+                className={`${styles.sendMessageBtn} `}
+                onClick={() =>
+                  handleChat({
+                    text: inputValue,
+                  })
+                }
+                disabled={!inputValue}
+              >
+                <img src={arrowUp} alt="Icon" />
+              </button>
+            </div>
+            {messages.length == 0 && inputValue && isFocused && (
+              <div className={styles.recomendQuestions}>
+                <div>
+                  <p>¿Cuántos contactos han comprado este mes?</p>
+                  <Arrow />
+                </div>
+                <div>
+                  <p>¿Cuántos activos tengo?</p>
+                  <Arrow />
+                </div>
+                <div>
+                  <p>¿Cuántos contactos tengo?</p>
+                  <Arrow />
+                </div>
               </div>
             )}
-          </>
-        ))}
-      </div>
-      <div className={styles.chatTextContainer}>
-        {messages.length === 0 && (
-          <div className={styles.buttonContainer}>
-            {actions.map((action, index) => (
-              <button key={index} onClick={() => handleChat(action)}>
-                <img src={action.img} alt="Icon" />
-                {action.text}
-              </button>
-            ))}
           </div>
-        )}
-        <div className={styles.chat}>
-          <textarea
-            spellCheck="false"
-            type="text"
-            placeholder="Habla con FacturaGPT"
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault(); // Prevents newline
-                handleChat({ text: inputValue });
-              }
-            }}
-          />
-          <div
-            className={styles.img}
-            onClick={() => handleChat({
-              text: inputValue
-            })}
-          >
-            <img src={arrowUp} alt="Icon" />
-          </div>
+          {messages.length === 0 && (
+            <div className={styles.buttonContainer}>
+              {actions.map((action, index) => (
+                <button key={index} onClick={() => handleChat(action)}>
+                  <img src={action.img} alt="Icon" />
+                  {action.text}
+                  <GrayDiagonalArrow />
+                </button>
+              ))}
+            </div>
+          )}
+
+          {isTokenValid ? (
+            <p className={styles.errorAlert}>
+              FacturaGPT puede cometer errores. Revise la información
+              importante.
+            </p>
+          ) : (
+            <p className={styles.errorAlert}>
+              Introduce un
+              <a
+                href="https://platform.openai.com/settings/organization/api-keys"
+                target="_blank"
+              >
+                token
+              </a>
+              válido para usar FacturaGPT.
+            </p>
+          )}
         </div>
-        {isTokenValid ? (
-          <p className={styles.errorAlert}>
-            FacturaGPT puede cometer errores. Revise la información importante.
-          </p>
-        ) : (
-          <p className={styles.errorAlert}>
-            Introduce un
-            <a
-              href="https://platform.openai.com/settings/organization/api-keys"
-              target="_blank"
-            >
-              token
-            </a>
-            válido para usar FacturaGPT.
-          </p>
-        )}
+      </div>
+      <div className={styles.chatTags}>
+        <div>
+          {tags.map((tag) => (
+            <div className={styles.tag}>
+              <p>{tag}</p>
+              <Arrow />
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -568,7 +652,6 @@ const ChatView = () => {
       setIsTokenValid(response.payload.success);
     };
 
-
     fn();
   }, []);
 
@@ -582,40 +665,40 @@ const ChatView = () => {
         setInputValue("");
       }
 
-
-
-      console.log('ini')
+      console.log("ini");
       // const id = user._id.split('_').pop()
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
-      console.log('ttt', token)
-
+      console.log("ttt", token);
 
       await fetch(`https://facturagpt.com/api/chat/${id}/messages`, {
-        method: 'POST',
+        method: "POST",
         body: text,
         headers: {
-          'Content-Type': 'application/octet-stream',
-          'Authorization': `Bearer ${token}`
-        }
-      }).then(response => {
+          "Content-Type": "application/octet-stream",
+          Authorization: `Bearer ${token}`,
+        },
+      }).then((response) => {
         if (response.ok) {
           const reader = response.body.getReader();
           const decoder = new TextDecoder();
-          let accumulatedChunks = '';
-          let accumulatedText = '';
-          
+          let accumulatedChunks = "";
+          let accumulatedText = "";
+
           const insertMessageBot = (newText) => {
             accumulatedText += newText;
-            setMessages(prevMessages => {
+            setMessages((prevMessages) => {
               const newMessages = [...prevMessages];
-              if (newMessages.length > 0 && newMessages[newMessages.length - 1].type === 'bot') {
+              if (
+                newMessages.length > 0 &&
+                newMessages[newMessages.length - 1].type === "bot"
+              ) {
                 newMessages[newMessages.length - 1].text = accumulatedText;
               } else {
                 newMessages.push({
                   text: accumulatedText,
-                  type: 'bot'
+                  type: "bot",
                 });
               }
               return newMessages;
@@ -630,40 +713,35 @@ const ChatView = () => {
               const chunk = decoder.decode(value, { stream: true });
               accumulatedChunks += chunk;
 
-              let lines = accumulatedChunks.split('\n');
+              let lines = accumulatedChunks.split("\n");
               accumulatedChunks = lines.pop();
 
               for (const line of lines) {
                 if (line.trim()) {
                   try {
                     const chunk = JSON.parse(line);
-                    const text = chunk.data.text
-                    console.log('data', chunk)
-                    insertMessageBot(text)
-
-                   
+                    const text = chunk.data.text;
+                    console.log("data", chunk);
+                    insertMessageBot(text);
                   } catch (error) {
-                    console.error('Failed to parse JSON:', error);
+                    console.error("Failed to parse JSON:", error);
                   }
                 }
               }
             }
           };
 
-          processStream().then(() => {
-          }).catch(console.error);
+          processStream()
+            .then(() => {})
+            .catch(console.error);
         }
-      })
-
-
+      });
     } catch (error) {
       console.log("error handleSendMessage", error);
     }
   };
 
- 
   const handleChat = (action) => {
-
     if (action.id == 0) {
       navigate(`/admin/panel`);
     } else if (action.id == 1) {
@@ -739,7 +817,6 @@ const ChatView = () => {
       setSwiped={setSwiped}
       swiped={swiped}
     >
-
       <div className={styles.chatSection}>
         <ChatMenu
           id={id}
