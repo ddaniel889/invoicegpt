@@ -1,5 +1,18 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
 
+.bg {
+  /* background-color: rgba(0, 0, 0, 0.5); */
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 5;
+}
+
 .container {
   display: flex;
   height: 93vh;
@@ -105,6 +118,7 @@
       font-weight: 400;
       line-height: 22px;
     }
+
     p {
       margin: 0;
     }
@@ -132,7 +146,11 @@
       }
     }
   }
-
+  .messageContainerEnd {
+    justify-content: end;
+    padding-bottom: 50px;
+    box-sizing: border-box;
+  }
   .chatTextContainer {
     width: 100%;
     /* position: sticky; */
@@ -146,7 +164,9 @@
     height: 33%;
     /* overflow-y: scroll; */
   }
-
+  .chatTextContainerEnd {
+    justify-content: end;
+  }
   .chat {
     width: 65%;
     background-color: #f4f4f4;
@@ -217,6 +237,9 @@
     color: #5d5d5d;
     font-size: 12px;
     text-align: center;
+    a {
+      color: #073f31;
+    }
   }
 
   .buttonContainer {
@@ -303,7 +326,7 @@
   width: 100%;
   /* max-width: 200px; */
   min-width: 200px;
-
+  z-index: 9999;
   .chatsContainer {
     height: 100%;
     overflow-y: auto;
@@ -528,7 +551,7 @@
 .recomendQuestions {
   position: absolute;
   width: 100%;
-  bottom: -120%;
+  bottom: -135px;
   display: flex;
   /* width: 843px; */
   flex-direction: column;

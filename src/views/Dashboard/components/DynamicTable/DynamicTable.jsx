@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import styles from "./DynamicTable.module.css"; // Archivo de estilos
-
+import { FaChevronDown } from "react-icons/fa";
 const DynamicTable = ({
   columns,
   data,
@@ -56,8 +56,16 @@ const DynamicTable = ({
               }
               return <th key={index}>{header}</th>;
             })}
-            <th onClick={toggleSortOrder} style={{ cursor: "pointer" }}>
-              {isAscending ? "Ascend" : "Descend"}
+            <th
+              onClick={toggleSortOrder}
+              style={{ cursor: "pointer" }}
+              className={styles.ascendTh}
+            >
+              {isAscending ? (
+                <FaChevronDown className={styles.chevronIcon} />
+              ) : (
+                <FaChevronDown className={styles.chevronIconDesc} />
+              )}
             </th>
           </tr>
         </thead>

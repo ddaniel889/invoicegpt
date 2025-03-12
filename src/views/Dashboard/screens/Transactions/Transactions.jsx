@@ -406,7 +406,7 @@ const Docs = () => {
           </div>
         )}
       </td>
-      <td></td>
+      <td className={styles.ascendTh}></td>
     </tr>
   );
 

@@ -4,7 +4,7 @@ import Navbar from "../../components/Navbar/Navbar";
 import CookiePopup from "../../components/CookiePopup/CookiePopup";
 
 import { useLocation, useNavigate } from "react-router-dom";
-import facturaLogo from "../../assets/logo-facturagpt.svg";
+import facturaLogo from "../../assets/facturagptGreendDarkGreen.svg";
 import { useDispatch, useSelector } from "react-redux";
 import { OTPInput } from "../../components/OtpInput/OtpInput";
 import { ReactComponent as OpenAiLogo } from "../../assets/openai.svg";

@@ -6,6 +6,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  @media (width <= 768px) {
+    padding: 0;
+  }
 }
 
 .clientsHeader {

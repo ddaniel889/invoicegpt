@@ -2,8 +2,6 @@ import { MoreVertical } from "lucide-react";
 import styles from "./Preview.module.css";
 import { useEffect, useRef, useState } from "react";
 import sendMail from "../../assets/sendMail.svg";
-import downloadIcon from "../../assets/downloadIconGray.svg";
-import tagIcon from "../../assets/tagIcon.svg";
 import moveToFolder from "../../assets/moveToFolderIcon.svg";
 import printIcon from "../../assets/printIcon.svg";
 import addNoteGray from "../../assets/addNoteGray.svg";
@@ -36,7 +34,12 @@ import { ReactComponent as InfoPanelIcon } from "../../assets/infoPanelIcon.svg"
 import { ReactComponent as OptionDots } from "../../assets/optionDots.svg";
 import { ReactComponent as EditCode } from "../../assets/editCode.svg";
 import { ReactComponent as ArrowLeftTextBlack } from "../../assets/ArrowLeftTextBlack.svg";
+import { ReactComponent as LockIcon } from "../../assets/WhiteLock.svg";
+import { ReactComponent as CheckedIconGreen } from "../../assets/checkGreenIcon.svg";
 import { ReactComponent as EditCodeRays } from "../../assets/editCodeRays.svg";
+import wolters from "../../assets/wolters-icon.svg";
+import qrCodeExample from "../../assets/qrCodeExample.png";
+import agenciaTributaria from "../../assets/agenciaTributariaCircle.svg";
 import AddDiscount from "../AddDiscount/AddDiscount";
 import AddTax from "../AddTax/AddTax";
 import LogoSelector from "../LogoSelector/LogoSelector";
@@ -540,6 +543,27 @@ const DocumentPreview = ({
       setUserData({ ...userData, [name]: newValue });
     };
     const [stateStripe, setStateStripe] = useState("Pagado");
+    const [approveDocument, setApproveDocument] = useState(false);
+
+    const documents = [
+      {
+        img: wolters,
+        status: "Aceptado",
+        statusClass: styles.acceptedDoc,
+        hasOptions: true,
+      },
+      {
+        img: agenciaTributaria,
+        status: "Anulado",
+        statusClass: styles.canceledDoc,
+        hasOptions: false,
+      },
+    ];
+    const [openPopupIndex, setOpenPopupIndex] = useState(null);
+
+    const togglePopup = (index) => {
+      setOpenPopupIndex(openPopupIndex === index ? null : index);
+    };
 
     return (
       <div className={styles.detailsContainer}>
@@ -571,6 +595,54 @@ const DocumentPreview = ({
                 />
               </div>
             </div>
+            {!approveDocument ? (
+              <Button action={() => setApproveDocument(true)}>
+                <LockIcon /> Aprobar Documento
+              </Button>
+            ) : (
+              <Button
+                type="white"
+                headerStyle={{
+                  border: "1px solid #F4F4F4",
+                  color: "#10A37F",
+                  cursor: "initial",
+                  fontFamily: "Inter",
+                  fontSize: "14px",
+                  fontStyle: "normal",
+                  fontWeight: "500",
+                  lineHeight: "150%",
+                }}
+              >
+                Aprobado <CheckedIconGreen />
+              </Button>
+            )}
+            <div className={styles.documentsContainer}>
+              {documents.map((doc, index) => (
+                <div key={index} className={styles.document}>
+                  <img src={doc.img} alt="" />
+                  <p className={doc.statusClass}>{doc.status}</p>
+                  <div
+                    onClick={() => togglePopup(index)}
+                    className={styles.optionDots}
+                  >
+                    <OptionDots />
+                  </div>
+                  {openPopupIndex === index && (
+                    <div className={styles.optionsPopupContainer}>
+                      <OptionsPopup
+                        close={() => setOpenPopupIndex(null)}
+                        options={[
+                          { label: "Editar", onClick: () => {} },
+                          { label: "Eliminar", onClick: (e) => {} },
+                        ]}
+                      />
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div className={styles.documentCanceledTag}>Documento Anulado</div>
 
             <EditableRow label="Subtotal" oneRow={true} />
             <EditableRow
@@ -579,7 +651,7 @@ const DocumentPreview = ({
               action={() => setShowDiscountModal(true)}
               hasButton
               hasPercentage={discountQuantity}
-              oneRow={true}
+              percentShow={true}
             />
             <EditableRow
               label="Impuesto"
@@ -587,9 +659,22 @@ const DocumentPreview = ({
               action={() => setShowTaxModal(true)}
               hasButton
               hasPercentage={taxQuantity}
-              oneRow={true}
+              percentShow={true}
             />
-            <EditableRow label="Total" oneRow={true} />
+            <EditableRow label="Total" percentShow={true} />
+            <div className={styles.accountingEntryContainer}>
+              <Button type="white" headerStyle={{ width: "100%" }}>
+                Añade el Asiento Contable
+              </Button>
+              <div className={styles.accountingEntryText}>
+                <div>
+                  <p>Debe: 600 Compras de mercancías</p>
+                  <p>Debe: 472 IVA soportado</p>
+                  <p>Haber: 400 Proveedores</p>
+                </div>
+                <Button type="button">Editar</Button>
+              </div>
+            </div>
           </div>
 
           <div className={styles.containerEditableInput}>
@@ -608,36 +693,43 @@ const DocumentPreview = ({
               isTextarea={true}
             />
           </div>
-          <LogoSelector
-            text="Logo Corporativo"
-            logos={userData?.corporativeLogos}
-            selectedLogo={userData?.selectedCorporativeLogo}
-            onAddLogo={() => handleAddImageClick("corporativeLogos")}
-            // onDeleteLogo={handleDeleteLogo}
-            onSelectLogo={(logo) =>
-              handleChange({
-                name: "selectedCorporativeLogo",
-                newValue: logo,
-              })
-            }
-            fileInputRef={corporativeFileInputRef}
-            onFileChange={(e) => handleFileChange(e, "corporativeLogos")}
-            buttonDown={true}
-          />
+          <div className={styles.logoSelectorContainer}>
+            <LogoSelector
+              text="Logo Corporativo"
+              logos={userData?.corporativeLogos}
+              selectedLogo={userData?.selectedCorporativeLogo}
+              onAddLogo={() => handleAddImageClick("corporativeLogos")}
+              // onDeleteLogo={handleDeleteLogo}
+              onSelectLogo={(logo) =>
+                handleChange({
+                  name: "selectedCorporativeLogo",
+                  newValue: logo,
+                })
+              }
+              fileInputRef={corporativeFileInputRef}
+              onFileChange={(e) => handleFileChange(e, "corporativeLogos")}
+              buttonDown={true}
+            />
 
-          <LogoSelector
-            text="Firma"
-            logos={userData?.signatureImages}
-            selectedLogo={userData?.selectedSignatureImage}
-            onAddLogo={() => handleAddImageClick("signatureImages")}
-            // onDeleteLogo={handleDeleteLogo}
-            onSelectLogo={(logo) =>
-              handleChange({ name: "selectedSignatureImage", newValue: logo })
-            }
-            fileInputRef={signatureFileInputRef}
-            onFileChange={(e) => handleFileChange(e, "signatureImages")}
-            buttonDown={true}
-          />
+            <LogoSelector
+              text="Firma"
+              logos={userData?.signatureImages}
+              selectedLogo={userData?.selectedSignatureImage}
+              onAddLogo={() => handleAddImageClick("signatureImages")}
+              // onDeleteLogo={handleDeleteLogo}
+              onSelectLogo={(logo) =>
+                handleChange({ name: "selectedSignatureImage", newValue: logo })
+              }
+              fileInputRef={signatureFileInputRef}
+              onFileChange={(e) => handleFileChange(e, "signatureImages")}
+              buttonDown={true}
+            />
+          </div>
+
+          <div className={styles.qrContainer}>
+            <p>Identificación QR</p>
+            <img src={qrCodeExample} alt="" />
+          </div>
           <div className={styles.btnTemplateContainer}>
             <Button
               type="white"
