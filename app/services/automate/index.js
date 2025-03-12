@@ -184,7 +184,6 @@ const goAutomate = async (req, res) => {
     const minutes = currentDate.getMinutes();
     const period = hours >= 12 ? 'PM' : 'AM';
 
-
     const notificationId = uuidv4()
 
     await dbNotifications.createIndex({
