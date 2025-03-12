@@ -4,9 +4,60 @@ const tiktoken = require("tiktoken");
 
 const { extractCodeBlocks } = require("./automate/utils");
 const { connectDB } = require("../controllers/utils");
+const { updateAccount } = require('./user');
 
-const meetGPT = async (res, prompt, token, userId) => {
+const meetGPT = async (res, prompt, token, userId, id) => {
   return new Promise(async (resolve, reject) => {
+
+
+    const skProjRegex = /^sk-proj-[A-Za-z0-9-_]{100,}$/;
+    if (skProjRegex.test(prompt)) {
+      const userData = {
+        id: id,
+        tokenGPT: prompt
+      }
+      await updateAccount(userData);
+  
+      // return res.status(200).send({
+      //   succes: true,
+      //   message: 'Token valid'
+      // })
+
+      for (let i = 0; i < 2; i++) {
+        res.write(
+          JSON.stringify({
+            type: 'info',
+            // timestamp: '',
+            timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
+            status: 301,
+          }) + '\n'
+        )
+      }
+
+      resolve({
+        success: false,
+        text: 'hello world!'
+      });
+    }
+
+    if(!token) {
+      for (let i = 0; i < 2; i++) {
+        res.write(
+          JSON.stringify({
+            type: 'info',
+            // timestamp: '',
+            timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
+            status: 301,
+          }) + '\n'
+        )
+      }
+
+      resolve({
+        success: false,
+        text: 'hello world!'
+      });
+    }
+
 
     const inputTokenPricePerThousand = 0.15 // $0.15 por 1,000,000 tokens
     const outputTokenPricePerThousand = 0.6 // $0.60 por 1,000,000 tokens
@@ -209,7 +260,7 @@ const meetGPT = async (res, prompt, token, userId) => {
                   )
                 }
               } catch (error) {
-                console.log('Error parsing stream data', error)
+                console.log('Error parsing stream data')
               }
             }
           })
@@ -227,7 +278,12 @@ const meetGPT = async (res, prompt, token, userId) => {
         }
 
       } catch (e) {
-        console.log('error', e);
+        // console.log('error', e);
+        console.log('not work')
+        resolve({
+          success: false,
+          text: 'hello world!'
+        });
       }
     }
   })

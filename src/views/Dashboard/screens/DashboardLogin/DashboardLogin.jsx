@@ -181,7 +181,8 @@ const DashboardLogin = () => {
       setIsLoading(false);
       clearStates();
 
-      if(response.payload.token){
+      // console.log('aaa')
+      if(response.payload && response.payload.token){
 
         let accountData = {
           accessToken: response?.payload.token,

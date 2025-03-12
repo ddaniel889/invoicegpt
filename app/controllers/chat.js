@@ -1,6 +1,6 @@
 const { connectDB } = require('./utils');
 const { meetGPT, validateToken } = require('../services/gpt-meet');
-const { updateAccount } = require('../services/user');
+// const { updateAccount } = require('../services/user');
 
 const getChatListController = async (req, res) => {
   const user = req.user;
@@ -170,30 +170,17 @@ const sendMessageController = async (req, res) => {
   const { chatId } = req.params;
   const text = req.body.toString().replace('text=', '');
 
-  const skProjRegex = /^sk-proj-[A-Za-z0-9-_]{100,}$/;
-  if (skProjRegex.test(text)) {
-    const userData = {
-      id: user.id,
-      tokenGPT: text
-    }
-    await updateAccount(userData);
-
-    return res.status(200).send({
-      succes: true,
-      message: 'Token valid'
-    })
-  }
 
   const tokenGPT = user.tokenGPT;
 
-  if (!tokenGPT) {
-    return res.json({
-      success: false,
-      error: 'Token GPT no encontrado'
-    });
-  }
+  // if (!tokenGPT) {
+  //   return res.json({
+  //     success: false,
+  //     error: 'Token GPT no encontrado'
+  //   });
+  // }
 
-  const result_meet = await meetGPT(res, text, tokenGPT, id);
+  const result_meet = await meetGPT(res, text, tokenGPT, id, user._id);
 
 
   try {
