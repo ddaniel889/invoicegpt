@@ -25,6 +25,7 @@ const { goAutomate } = require("../services/automate/index");
 automationsRouter
 .post("/go", authenticateToken, upload.single("file"), goAutomate)
 
+
 .post("/createAutomation", authenticateToken, createAutomationController)
 .get("/getAllUserAutomations/:userId", authenticateToken, getAllUserAutomationsController)
 .put("/updateAutomation/:automationId", authenticateToken, updateAutomationController)
