@@ -148,28 +148,36 @@ const createAccountController = async (req, res) => {
     // const resp = await createAccount(clientData);
 
     try {
-      const db = await connectDB("db_accounts");
-      const existingDocs = await db.list({ include_docs: true });
-      const accountExists = existingDocs.rows.some(
-        (doc) => doc.doc.email === account.email
-      );
+      const dbAccounts = await connectDB("db_accounts");
+      // const existingDocs = await db.list({ include_docs: true });
+      // const accountExists = existingDocs.rows.some(
+      //   (doc) => doc.doc.email === account.email
+      // );
 
-      if (accountExists) {
+      const account = await dbAccounts.find({
+        selector: {
+          email: clientData.email
+        }
+      })
+
+      console.log('accoint', account)
+
+      if (account.docs.length > 0) {
         return { success: false, message: "Account already exists." };
       }
 
       const accountId = uuidv4();
 
-      const docId = `account_${account.email}_${accountId}`;
+      const docId = `account_${clientData.email}_${accountId}`;
 
-      let role = account.role || "user";
+      let role = clientData.role || "user";
 
-      if (account.email === "info@aythen.com") {
+      if (clientData.email === "info@aythen.com") {
         role = "superadmin";
       }
 
       const hashedPassword = Buffer.from(
-        account?.password || "123456"
+        clientData?.password || "123456"
       ).toString("base64");
 
       const newAccount = {
@@ -204,12 +212,14 @@ const createAccountController = async (req, res) => {
         ...account,
         _id: docId,
         id: docId,
+        nombre: clientData.nombre,
+        email: clientData.email,
         password: hashedPassword,
         role,
         bucketCreated: false,
       };
 
-      const response = await db.insert(newAccount);
+      const response = await dbAccounts.insert(newAccount);
       console.log("response", response);
 
       return res.status(200).send({
@@ -404,6 +414,8 @@ const loginToManagerController = async (req, res) => {
           selector: { email },
         });
 
+        console.log('login data', queryResponse)
+
         if (queryResponse.docs.length === 0) {
           return { success: false, message: "Invalid email or password." };
         }
@@ -411,13 +423,15 @@ const loginToManagerController = async (req, res) => {
         account = queryResponse.docs[0];
         const hashedPassword = Buffer.from(password).toString("base64");
 
+        console.log('account login data', account)
         if (
-          account.password !== hashedPassword &&
-          account.password !== password
+          account.password !== hashedPassword 
+          // && account.password !== password
         ) {
           console.log("Invalid password provided.");
           return { success: false, message: "Invalid email or password." };
         }
+
 
         const token = jwt.sign(
           {
@@ -445,12 +459,22 @@ const loginToManagerController = async (req, res) => {
         try {
           // await checkOrCreateUserBucket(rest.id);
 
-          const updatedDoc = {
-            ...account,
-            bucketCreated: true,
-            _rev: account._rev,
-          };
-          const updateResponse = await db.insert(updatedDoc);
+          // const updatedDoc = {
+          //   _rev,
+          //   ...account,
+          //   bucketCreated: true,
+          //   _rev: account._rev,
+          // };
+          // const updateResponse = await db.insert(updatedDoc);
+         
+          const currentDoc = await db.get(account._id);
+          const updateResponse = await db.insert({
+            _id: account._id,
+            _rev: currentDoc._rev,
+            // ...account,
+            ...currentDoc,
+            bucketCreated: true
+          });
           console.log("Bucket created for user:", updateResponse);
         } catch (error) {
           console.error("Error creating bucket:", error);
@@ -555,14 +579,20 @@ const verifyOTPController = async (req, res) => {
     console.log("Verifying OTP for email:", email);
 
     // const response = await verifyOTP({ email, otp });
-
     try {
       const db = await connectDB("db_otp");
       const queryResponse = await db.find({
-        selector: { email, otp },
+        selector: { 
+          // email, 
+          // otp 
+        },
       });
+
+      console.log('queryResponse', queryResponse)
       if (queryResponse.docs.length === 0) {
-        return { success: false, message: "Invalid or expired OTP." };
+        return res
+        .status(200)
+        .send({ success: false, message: "Invalid or expired OTP." });
       }
 
       const otpDoc = queryResponse.docs[0];
@@ -570,7 +600,9 @@ const verifyOTPController = async (req, res) => {
       const expiresAt = new Date(otpDoc.expirationTime);
 
       if (now > expiresAt) {
-        return { success: false, message: "OTP has expired." };
+        return res
+        .status(200)
+        .send({ success: false, message: "OTP has expired." });
       }
 
       await db.destroy(otpDoc._id, otpDoc._rev);

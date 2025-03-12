@@ -24,6 +24,10 @@ const addAuthController = async (req, res) => {
     
 
 
+    // if(auth.type == 'Gmail'){
+    //   getImapConfig(email, password)
+    // }
+
     // Check if auth with same email already exists
     const existingAuth = await dbAutomations.find({
       selector: {

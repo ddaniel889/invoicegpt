@@ -241,9 +241,11 @@ const SelectLocation = ({
           </Button>
           <Button
             action={() => {
-              // if (1) {
-              //   handleUploadFile();
-              // }
+              // condicional por si es de "subir documento"
+              if (1) {
+                handleUploadFile();
+              }
+              
               pickLocation(selectedLocation);
               setSelectedLocationNew &&
                 setSelectedLocationNew(selectedLocation);

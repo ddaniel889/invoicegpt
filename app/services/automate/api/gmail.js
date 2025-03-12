@@ -1,7 +1,7 @@
 const { catchedAsync } = require("../../../utils/err");
 
-// Importar openInbox junto con las otras funciones
 const { getImapConfig, connectToImap, openInbox, searchEmails } = require('../auth/gmail')
+=
 
 const gmailFilter = async ({
     email,
