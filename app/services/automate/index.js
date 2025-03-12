@@ -233,7 +233,10 @@ const goAutomate = async (req, res) => {
 
 
         if (!user.tokenGPT) {
-          return res.status(200).json({ message: 'Token not authorizated' })
+          return res.status(200).json({ 
+            status: 301,
+            message: 'Token not authorizated' 
+          })
         }
 
         const attachmentData = await getGPTData({

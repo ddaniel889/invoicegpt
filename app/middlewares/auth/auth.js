@@ -18,37 +18,19 @@ const authenticateToken = async (req, res, next) => {
       throw new ClientError("Authorization token missing", 401);
     }
 
-    console.log('Route:', req.originalUrl); // Muestra la ruta completa
-    console.log('Method:', req.method);     // Muestra el método HTTP (GET, POST, etc)
-    console.log('Path:', req.path);         // Muestra solo el path sin query params
-    console.log('token', req.headers, token);
-    // console.log("entro en tokern", { userId, inputValue });
 
     const decodedToken = jwt.verify(token, "your-secret-key"); // TODO: Move secret to env vars
 
-    // console.log('decodedToken', decodedToken)
-    // console.log("token", token);
-
-    // const decodedToken = jwt.verify(
-    //   token,
-    //   "your-secret-key"
-    // );
-
-    // console.log("decodedToken", decodedToken);
 
     const query = {
       selector: {
-        // "_id": decodedToken.userId,
         _id: decodedToken.userId,
-        // "user": decodedToken.user,
-        // "isverified": true
       },
     };
 
     let db_account = await connectDB(`db_accounts`);
     const resp = await db_account.find(query);
 
-    // console.log("resp", resp);
 
     if (resp.docs.length == 0) {
       throw new ClientError("User not found", 404);
@@ -56,14 +38,6 @@ const authenticateToken = async (req, res, next) => {
 
     const user = resp.docs[0];
 
-    // if (user.token_login !== token) {
-    //   return res.status(409).send({ message: 'Session has been logged out on another device' });
-    // }
-
-    // delete user.avatar;
-    // delete user.banner;
-
-    // req.user = decodedToken;
     req.user = user;
 
     next();
