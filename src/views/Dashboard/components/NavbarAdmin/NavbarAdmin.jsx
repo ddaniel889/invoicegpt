@@ -125,10 +125,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [selectedLocationNew, setSelectedLocationNew] = useState("/Inicio/");
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const [isLoading, setIsLoading] = useState(false);
+
   return (
     <>
-      <Elements stripe={stripePromise}>
-        <div className={styles.navbarAdmin}>
+      {/* <Elements stripe={stripePromise}> */}
+        <div className={`${styles.navbarAdmin}`}>
+          <div className={`${styles.loading} ${isLoading ? styles.active : ''}`} />
           <div className={styles.navbarAdminIcons}>
             <a href={user ? "/admin/chat" : "/"}>
               <img src={facturaGPT} alt="Icon" />
@@ -307,6 +310,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
             onClose={() => setShowLocationModal(false)}
             setSelectedLocationNew={setSelectedLocationNew}
             showNewFolder={false}
+            setIsLoading={setIsLoading}
           />
         )}
         {typeContentAutomate && (
@@ -333,7 +337,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
         )}
         {showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}
         {showUploadFile && <UploadFIle setShowUplaodFile={setShowUplaodFile} />}
-      </Elements>
+      {/* </Elements> */}
     </>
   );
 };
