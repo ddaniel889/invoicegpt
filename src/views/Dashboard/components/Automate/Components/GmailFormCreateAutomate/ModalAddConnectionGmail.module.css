@@ -50,3 +50,11 @@
     align-items: center;
   }
 }
+
+.eye {
+  width: 20px;
+  height: 20px;
+}
+.errorPopup {
+  color: red;
+}

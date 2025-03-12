@@ -138,6 +138,7 @@ const goAutomate = async (req, res) => {
     // const { folder } = req.body
 
     const user = req.user
+    console.log('user ==>', user)
     const id = user._id.split('_').pop()
 
     console.log('id', user._id, id)
@@ -215,7 +216,7 @@ const goAutomate = async (req, res) => {
     })
 
 
-    if (!automate) {
+    if (automate) {
       try {
         const file = req.file
         const path = `${user._id}/`;
@@ -274,7 +275,7 @@ const goAutomate = async (req, res) => {
     const account = await dbAccounts.get(user._id)
     console.log('account AUTOMATIONS', account)
 
-    if (!account.tokenGPT) {
+    if (!account.token) {
       return res.status(200).json({ message: 'Token not authorizated' })
     }
 
@@ -351,7 +352,29 @@ const goAutomate = async (req, res) => {
     // }); 
 
   } catch (error) {
-    console.log("ERRORRRRRRRRRRRR", error);
+    console.log("123123", error);
+    return res.status(200).json({ message: "error uploading file" });
+  }
+};
+
+const addConnectionByGmail = async (req, res) => {
+  const { email, password } = req.body;
+  console.log('email y password ==>', email, password);
+   
+  try {
+    const { email, password, userId } = req.body;
+    const verifiCapture = gmailFilter({
+      email,
+      password,
+      userId,
+    });
+    if (verifiCapture.message === "Failed to fetch emails") {
+      return res.status(400).json({ message: "Invalid credentials" });
+    }
+    res.status(200).json({ message: "Connection added successfully" });
+  } catch (error) {
+    console.log('error', error);
+    res.status(500).json({ message: "Failed to add connection", error: error });
   }
 };
 
@@ -359,4 +382,5 @@ const goAutomate = async (req, res) => {
 
 module.exports = {
   goAutomate: catchedAsync(goAutomate),
+  addConnectionByGmail: catchedAsync(addConnectionByGmail),
 };

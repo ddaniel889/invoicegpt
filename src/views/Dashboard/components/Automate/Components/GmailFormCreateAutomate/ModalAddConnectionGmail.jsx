@@ -9,6 +9,8 @@ import styles from "./ModalAddConnectionGmail.module.css";
 import { ReactComponent as Gmail } from "../../../../assets/gmail-icon.svg";
 import Button from "../../../Button/Button";
 import { useDispatch } from "react-redux";
+import { ReactComponent as EyePassword } from "../../../../assets/eyePassword.svg";
+import { ReactComponent as EyePasswordSlash } from "../../../../assets/eyePasswordSlash.svg";
 
 import { addAuth } from "@src/actions/automate";
 
@@ -17,61 +19,31 @@ const ModalAddConnectionGmail = ({ close }) => {
 
   const [email, setEmail] = useState("");
   const [appPassword, setAppPassword] = useState("");
-  const [imapServer, setImapServer] = useState("");
-  const [smtpServer, setSmtpServer] = useState("");
-  const [imapPort, setImapPort] = useState("");
-  const [smtpPort, setSmtpPort] = useState("");
-  const [selectedImapEncryption, setSelectedImapEncryption] =
-    useState("TLS/SSL o Ninguno");
-  const [selectedSmtpEncryption, setSelectedSmtpEncryption] =
-    useState("TLS/SSL o Ninguno");
+  const [showPassword, setShowPassword] = useState(false);
+  const [errorPopup, setErrorPopup] = useState(""); // New state for error messages
 
   const handleAddConnection = async () => {
-    const connection = {
-      type: "gmail",
-      email,
-      appPassword,
-      // imapServer,
-      // smtpServer,
-      // imapPort,
-      // smtpPort,
-      // selectedImapEncryption,
-      // selectedSmtpEncryption,
-    };
-
-    console.log("connection", connection);
-
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const testEmail = (email) => emailRegex.test(email);
 
     const isEmailValid = testEmail(email);
     const isAppPasswordProvided = appPassword.trim() !== "";
-    // const isImapServerValid = imapServer.trim() !== "";
-    // const isSmtpServerValid = smtpServer.trim() !== "";
-    // const isImapPortValid = imapPort.trim() !== "" && !isNaN(imapPort);
-    // const isSmtpPortValid = smtpPort.trim() !== "" && !isNaN(smtpPort);
 
     if (!isEmailValid) {
-      console.error("Invalid email address.");
+      setErrorPopup("Direccion de correo electrónico no válida.");
       return;
     }
 
     if (!isAppPasswordProvided) {
-      console.error("App password is required.");
+      setErrorPopup("Contraseña de aplicación es requerida.");
       return;
     }
 
-    // if (!isImapServerValid && !isSmtpServerValid) {
-    //   console.error("At least one of IMAP or SMTP servers must be provided.");
-    //   return;
-    // }
-
-    // if (!isImapPortValid && !isSmtpPortValid) {
-    //   console.error(
-    //     "At least one of IMAP or SMTP ports must be provided and valid."
-    //   );
-    //   return;
-    // }
+    const connection = {
+      type: "gmail",
+      email,
+      appPassword,
+    };
 
     console.log("Adding connection with values:", connection);
     const resp = await dispatch(addAuth(connection));
@@ -91,14 +63,20 @@ const ModalAddConnectionGmail = ({ close }) => {
           <Gmail width={28} height={28} />
           <p>Sign in with Gmail</p>
         </div>
-
-        <LabelInputComponent
-          value={email}
-          setValue={setEmail}
-          label="Usuario"
-          placeholder="Tu dirección de email"
-          inputType="email"
-        />
+        <div style={{ position: "relative" }} onClick={() => setErrorPopup("")}>
+          <LabelInputComponent
+            value={email}
+            setValue={setEmail}
+            label="Usuario"
+            placeholder="Tu dirección de email"
+            inputType="email"
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                handleAddConnection();
+              }
+            }}
+          />
+        </div>
 
         <a
           href="https://myaccount.google.com/apppasswords"
@@ -107,17 +85,49 @@ const ModalAddConnectionGmail = ({ close }) => {
         >
           Link
         </a>
-        <LabelInputComponent
-          value={appPassword}
-          setValue={setAppPassword}
-          label="Contraseña"
-          placeholder="Contraseña de tu cuenta"
-          inputType="password"
-        />
+
+        <div style={{ position: "relative" }} onClick={() => setErrorPopup("")}>
+          <LabelInputComponent
+            value={appPassword}
+            setValue={setAppPassword}
+            label="Contraseña"
+            placeholder="Contraseña de tu cuenta"
+            inputType={showPassword ? "text" : "password"}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                handleAddConnection();
+              }
+            }}
+          />
+          <button
+            onClick={() => setShowPassword(!showPassword)}
+            style={{
+              border: "none",
+              background: "transparent",
+              cursor: "pointer",
+              padding: "5px",
+              position: "absolute",
+              right: "0px", // Adjust as needed
+              top: "50%", // Adjust as needed
+            }}
+          >
+            {showPassword ? (
+              <EyePassword className={styles.eye} />
+            ) : (
+              <EyePasswordSlash className={styles.eye} />
+            )}
+          </button>
+        </div>
 
         <Button action={handleAddConnection}>
           <span>Add Connection</span>
         </Button>
+
+        {errorPopup && (
+          <div className={styles.errorPopup}>
+            <p>{errorPopup}</p>
+          </div>
+        )}
       </div>
     </AddConnectionModal>
   );

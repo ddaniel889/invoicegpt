@@ -249,3 +249,34 @@ export const getUserAutomatiosByInputSearch = createAsyncThunk(
     }
   }
 );
+
+export const addConnectionAutomationsByGmail = createAsyncThunk(
+  "automate/addConnectionAutomationsByGmail",
+  async ({ userId, inputValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const userIdAndInputValue = { userId, inputValue, token };
+
+      console.log("entro en getUserAutomatiosByInputSearch", userIdAndInputValue)
+
+      const res = await apiBackend.post(
+        "/emailManager/addConnectionAutomationsByGmail", userIdAndInputValue, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+      console.log("res res res", res);
+
+      return res.data;
+    } catch (error) {
+      console.log("Error fetching user automations:", error);
+
+      if (error.response.status === 501) logout();
+
+      throw error;
+    }
+  }
+);

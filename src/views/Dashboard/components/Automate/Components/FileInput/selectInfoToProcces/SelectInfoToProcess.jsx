@@ -12,6 +12,7 @@ import { ReactComponent as WhiteClock } from "../../../../../assets/whiteClock.s
 import { ReactComponent as GrayArrow } from "../../../../../assets/arrowDownBold.svg";
 import { ReactComponent as SearchWhite } from "../../../../../assets/searchWhite.svg";
 import { ReactComponent as CircuitryIcon } from "../../../../../assets/CircuitryIcon.svg";
+import { ReactComponent as WindMagic } from "../../../../../assets/WindMagic.svg";
 import Button from "../../../../Button/Button";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
 import FiltersLabelOptionsTemplate from "../../FiltersLabelOptionsTemplate/FiltersLabelOptionsTemplate";
@@ -603,7 +604,13 @@ const SelectInfoToProcess = ({ configuration, handleConfigurationChange }) => {
                               padding: "13px 11px",
                             }}
                           >
-                            {editConditionIndex == null ? "Generar" : "Guardar"}
+                            {editConditionIndex == null ? (
+                              <>
+                                <WindMagic /> Generar
+                              </>
+                            ) : (
+                              "Guardar"
+                            )}
                           </Button>
                         </div>
 
@@ -618,14 +625,16 @@ const SelectInfoToProcess = ({ configuration, handleConfigurationChange }) => {
                                     className={`${styles.buttonAddFilter} ${filter.type == "AND" && styles.typeFilterBtn}`}
                                     onClick={() => {
                                       const updatedLabels = [...labels];
-                                      const updatedFilters = [...updatedLabels[index].filters];
+                                      const updatedFilters = [
+                                        ...updatedLabels[index].filters,
+                                      ];
                                       updatedFilters[filterIndex] = {
                                         ...updatedFilters[filterIndex],
-                                        type: "AND"
+                                        type: "AND",
                                       };
                                       updatedLabels[index] = {
                                         ...updatedLabels[index],
-                                        filters: updatedFilters
+                                        filters: updatedFilters,
                                       };
                                       setLabels(updatedLabels);
                                     }}
@@ -636,14 +645,16 @@ const SelectInfoToProcess = ({ configuration, handleConfigurationChange }) => {
                                     className={`${styles.buttonAddFilter} ${filter.type == "OR" && styles.typeFilterBtn}`}
                                     onClick={() => {
                                       const updatedLabels = [...labels];
-                                      const updatedFilters = [...updatedLabels[index].filters];
+                                      const updatedFilters = [
+                                        ...updatedLabels[index].filters,
+                                      ];
                                       updatedFilters[filterIndex] = {
                                         ...updatedFilters[filterIndex],
-                                        type: "OR"
+                                        type: "OR",
                                       };
                                       updatedLabels[index] = {
                                         ...updatedLabels[index],
-                                        filters: updatedFilters
+                                        filters: updatedFilters,
                                       };
                                       setLabels(updatedLabels);
                                     }}
