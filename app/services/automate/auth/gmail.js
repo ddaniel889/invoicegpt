@@ -10,7 +10,7 @@ const connectToImap = (config) => {
 
         imap.once("ready", () => resolve(imap));
         imap.once("error", (err) => {
-            console.error("IMAP Connection Error:", err);
+            console.error("IMAP Connection Error ==>:", err);
             reject(err);
         });
 

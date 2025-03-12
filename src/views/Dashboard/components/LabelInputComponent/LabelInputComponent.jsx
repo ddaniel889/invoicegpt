@@ -10,6 +10,7 @@ const LabelInputComponent = ({
   value,
   setValue,
   maxLength,
+  onKeyDown,
 }) => {
   return (
     <div className={styles.labelInputContainer}>
@@ -33,6 +34,7 @@ const LabelInputComponent = ({
           }}
           type={inputType}
           placeholder={placeholder}
+          onKeyDown={onKeyDown && onKeyDown}
         />
       ) : (
         <select className={styles.select}>

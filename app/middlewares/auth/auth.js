@@ -7,18 +7,15 @@ const { connectDB } = require("../../controllers/utils");
 
 const authenticateToken = async (req, res, next) => {
   try {
-    const { userId, inputValue } = req.params;
+    const { userId, email } = req.params;
 
-    if (userId || inputValue) {
-      console.log("entro en con userId e authenticateToken", { userId, inputValue });
-    }
     const authHeader = req.headers.authorization;
     const token = authHeader && authHeader.split(" ")[1];
     if (!token) {
       throw new ClientError("Authorization token missing", 401);
     }
 
-    console.log("entro en tokern", { userId, inputValue });
+    console.log("entro en tokern", { userId, email });
 
     const decodedToken = jwt.verify(token, "your-secret-key"); // TODO: Move secret to env vars
 
