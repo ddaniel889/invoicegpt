@@ -21,21 +21,21 @@ import {
   updateUserPassword,
 } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
-// import { useAuth0 } from "@auth0/auth0-react";
 import sentEmail from "../../assets/sentEmail.svg";
 import i18n from "../../../../i18";
 import { FaLock } from "react-icons/fa";
 import { sendRecoveryCode, verifyRecoveryCode } from "../../../../actions/user";
 
-// import { useSelector } from "react-redux";
 
 const DashboardLogin = () => {
   const { t } = useTranslation("dahsboardLogin");
-  // const { loginWithRedirect, isAuthenticated } = useAuth0();
 
   const { user } = useSelector((state) => state.user);
+
+  const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
+
   const [mode, setMode] = useState("signin");
   const [email, setEmail] = useState("");
   const [nombre, setNombre] = useState("");
@@ -48,9 +48,7 @@ const DashboardLogin = () => {
   const [error, setError] = useState("");
   const [storedEmail, setStoredEmail] = useState("");
   const [storedPassword, setStoredPassword] = useState("");
-  const [recaptchaValue, setRecaptchaValue] = useState("");
   const [forgotPasswordStep, setForgotPasswordStep] = useState(1);
-  const navigate = useNavigate();
   const [recoveryCode, setRecoveryCode] = useState("");
 
   const validatePassword = (password) => {
@@ -80,25 +78,24 @@ const DashboardLogin = () => {
   };
 
   useEffect(() => {
-    console.log("locationn", location);
-
-    console.log("user", user);
     if (user) {
       if (user.success) {
         navigate("/admin/chat");
       } else {
-        // navigate('/login')
         localStorage.clear();
       }
     }
-    // if (user) navigate('/panel')
 
-    if (location?.pathname === "/login" && mode !== "signin") setMode("signin");
+    if (location?.pathname === "/login" && mode !== "signin") {
+      setMode("signin");
+    }
     if (location?.pathname === "/register" && mode !== "signup")
       setMode("signup");
     if (location?.pathname === "/recover" && mode !== "forgot-password")
       setMode("forgot-password");
-    if (location?.pathname === "/otp" && mode !== "otp") setMode("otp");
+    if (location?.pathname === "/otp" && mode !== "otp") {
+      setMode("otp")
+    }
   }, [location, user]);
 
   const handlePasswordChange = (e) => {
@@ -107,11 +104,17 @@ const DashboardLogin = () => {
     validatePassword(newPassword);
   };
 
-  const handleResetPassword = () => {
+  const handleResetPassword = async () => {
     setIsLoading(true);
     if (email.length > 1) {
       if (confirmPassword.length > 1 && password.length > 1) {
         if (password === confirmPassword) {
+
+          const resp = await dispatch(updateUserPassword({ email, newPassword: password }))
+          navigate("/login");
+          clearStates();
+          setIsLoading(false);
+
           // dispatch(updateUserPassword({ email, newPassword: password }))
           //   .unwrap()
           //   .then(() => {
@@ -135,11 +138,6 @@ const DashboardLogin = () => {
     validatePassword(newPassword);
   };
 
-  // useEffect(() => {
-  //   if (isAuthenticated) {
-  //     navigate("/panel/home");
-  //   }
-  // }, [isAuthenticated]);
 
   useEffect(() => {
     let timer;
@@ -169,41 +167,44 @@ const DashboardLogin = () => {
     }
   }, [email, password, mode]);
 
-  const handleSignin = () => {
+  const handleSignin = async () => {
     if (error !== "") {
       return;
     }
 
     if (email.length > 1 && password.length > 1) {
       setIsLoading(true);
-      dispatch(loginToManager({ email, password }))
-        .unwrap()
-        .then((response) => {
-          if (response.success === false) {
-            setError(response.message || "Error al iniciar sesión");
-            return;
-          }
-          console.log("REPONSE LOGIN", response);
 
-          let accountData = {
-            accessToken: response?.token,
-          };
-          localStorage.setItem("user", JSON.stringify(accountData));
-          clearStates();
-          if (response?.role !== "user") {
-            navigate("/admin/chat");
-          } else {
-            navigate("/admin/chat");
-          }
-        })
-        .catch((error) => {
-          setError(error.message || "Failed to sign in");
+      const response = await dispatch(loginToManager({ email, password }))
+      console.log('response', response)
 
-          setError(error.message || "Error al iniciar sesión");
-        })
-        .finally(() => {
-          setIsLoading(false);
-        });
+      setIsLoading(false);
+      clearStates();
+
+      // console.log('aaa')
+      if(response.payload && response.payload.token){
+
+        let accountData = {
+          accessToken: response?.payload.token,
+        };
+        localStorage.setItem("user", JSON.stringify(accountData));
+        if (response?.role !== "user") {
+          navigate("/admin/chat");
+        } else {
+          navigate("/admin/chat");
+        }
+  
+      }else{
+        setError(error.message || "Failed to sign in");
+
+      }
+
+      // console.log("REPONSE LOGIN", response);
+
+
+
+
+
     }
   };
 
@@ -260,61 +261,32 @@ const DashboardLogin = () => {
     }
   };
 
-  const handleVerifyOTP = (receivedOtp) => {
+  const handleVerifyOTP = async (receivedOtp) => {
     console.log("on handleVerifyOTP", receivedOtp);
     if (receivedOtp.length === 6) {
       setIsLoading(true);
       console.log({ email: storedEmail, otp: receivedOtp });
-      dispatch(verifyOTP({ nombre, email: storedEmail, otp: receivedOtp }))
-        .unwrap()
-        .then(() => {
-          dispatch(
-            createAccount({
-              nombre,
-              email: storedEmail,
-              password: storedPassword,
-            })
-          )
-            .unwrap()
-            .then(() => {
-              dispatch(loginToManager({ email, password }))
-                .unwrap()
-                .then((response) => {
-                  if (response.success === false) {
-                    setError(response.message || "Error al iniciar sesión");
-                    return;
-                  }
-                  console.log("REPONSE LOGIN", response);
+      const respOTP = await dispatch(
+        verifyOTP({
+          nombre,
+          email: storedEmail,
+          otp: receivedOtp
+        }))
 
-                  let accountData = {
-                    accessToken: response?.password,
-                  };
-                  localStorage.setItem("user", JSON.stringify(accountData));
-                  clearStates();
-                  if (response?.role !== "user") {
-                    navigate("/home");
-                  } else {
-                    navigate("/");
-                  }
-                })
-                .catch((error) => {
-                  setError(error.message || "Failed to sign in");
+      const respAccount = await dispatch(
+        createAccount({
+          nombre,
+          email: storedEmail,
+          password: storedPassword,
+        })
+      )
 
-                  setError(error.message || "Error al iniciar sesión");
-                });
-            })
-            .catch((error) => {
-              setError(error.message || "Error al crear cuenta");
-            });
-        })
-        .catch((error) => {
-          setError(error.message || "Error al verificar código");
-        })
-        .finally(() => {
-          setTimeout(() => {
-            setIsLoading(false);
-          }, 1000);
-        });
+      console.log('respOtp', respOTP)
+      console.log('respAccount', respAccount)
+
+      if (respAccount.payload && respAccount.payload.success) {
+        navigate('/login')
+      }
     }
   };
 
@@ -431,9 +403,8 @@ const DashboardLogin = () => {
             onBlur={() => setIsFocused(false)}
           />
           <span
-            className={`${styles.icon} ${
-              password.length > 0 && isFocused ? styles.visible : ""
-            }`}
+            className={`${styles.icon} ${password.length > 0 && isFocused ? styles.visible : ""
+              }`}
             onClick={togglePasswordVisibility}
           >
             {showPassword ? (
@@ -626,9 +597,8 @@ const DashboardLogin = () => {
             </div>
             <div
               onClick={() => handleVerifyOTP(otp)}
-              className={`${styles.signInButton} ${
-                isLoading ? styles.loading : ""
-              }`}
+              className={`${styles.signInButton} ${isLoading ? styles.loading : ""
+                }`}
             >
               {isLoading ? "Verifying..." : "Next"}
             </div>

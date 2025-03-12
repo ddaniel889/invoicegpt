@@ -14,6 +14,7 @@ import Button from "../Button/Button";
 
 import { useDispatch } from "react-redux";
 import { goAutomate } from "@src/actions/automate";
+import { useNavigate } from "react-router-dom";
 
 const SelectLocation = ({
   onClose,
@@ -23,8 +24,10 @@ const SelectLocation = ({
   showNewFolder = true,
   emailListColab,
   configuration,
+  setIsLoading
 }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const { user } = useSelector((state) => state.user);
   const { userFiles } = useSelector((state) => state.scaleway);
@@ -178,6 +181,7 @@ const SelectLocation = ({
 
   const handleUploadFile = async () => {
     try {
+      setIsLoading(true)
       // Create file input element
       const fileInput = document.createElement("input");
       fileInput.type = "file";
@@ -210,9 +214,16 @@ const SelectLocation = ({
           })
         );
 
+        if(response.payload && response.payload.status == 301) {
+          alert('token not introducido')
+          navigate('/chat/admin')
+        }
+
         console.log("response", response);
 
         img.src = objectUrl;
+
+        setIsLoading(false)
       };
 
       fileInput.click();
@@ -241,9 +252,11 @@ const SelectLocation = ({
           </Button>
           <Button
             action={() => {
-              // if (1) {
-              //   handleUploadFile();
-              // }
+              // condicional por si es de "subir documento"
+              if (1) {
+                handleUploadFile();
+              }
+              
               pickLocation(selectedLocation);
               setSelectedLocationNew &&
                 setSelectedLocationNew(selectedLocation);

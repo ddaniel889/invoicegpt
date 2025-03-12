@@ -184,7 +184,6 @@ const goAutomate = async (req, res) => {
     const minutes = currentDate.getMinutes();
     const period = hours >= 12 ? 'PM' : 'AM';
 
-
     const notificationId = uuidv4()
 
     await dbNotifications.createIndex({
@@ -234,7 +233,10 @@ const goAutomate = async (req, res) => {
 
 
         if (!user.tokenGPT) {
-          return res.status(200).json({ message: 'Token not authorizated' })
+          return res.status(200).json({ 
+            status: 301,
+            message: 'Token not authorizated' 
+          })
         }
 
         const attachmentData = await getGPTData({

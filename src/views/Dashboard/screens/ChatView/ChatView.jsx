@@ -413,8 +413,8 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
               top: selectedOption.y,
               left: selectedOption.x,
             }}
-            // className={isOpenMenu[chat.id] ? styles.active : ""}
-            // className={true ? styles.active : ""}
+          // className={isOpenMenu[chat.id] ? styles.active : ""}
+          // className={true ? styles.active : ""}
           >
             {/* {JSON.stringify(selectedOption)} */}
             <li onClick={() => handleDeleteMessage(selectedOption.chat.id)}>
@@ -546,6 +546,7 @@ const ChatBody = ({
               </button>
             </div>
             {messages.length === 0 && inputValue && isFocused && (
+
               <div className={styles.recomendQuestions}>
                 {[
                   "¿Cuántos contactos han comprado este mes?",
@@ -560,6 +561,23 @@ const ChatBody = ({
               </div>
             )}
           </div>
+          {isTokenValid ? (
+              <p className={styles.errorAlert}>
+                FacturaGPT puede cometer errores. Revise la información
+                importante.
+              </p>
+            ) : (
+              <p className={styles.errorAlert}>
+                Introduce un
+                <a
+                  href="https://platform.openai.com/settings/organization/api-keys"
+                  target="_blank"
+                >
+                  token
+                </a>
+                válido para usar FacturaGPT.
+              </p>
+            )}
           {messages.length === 0 && (
             <div className={styles.buttonContainer}>
               {actions.map((action, index) => (
@@ -589,6 +607,7 @@ const ChatBody = ({
               válido para usar FacturaGPT.
             </p>
           )}
+
         </div>
       </div>
       {messages.length == 0 && (
@@ -741,7 +760,7 @@ const ChatView = () => {
           };
 
           processStream()
-            .then(() => {})
+            .then(() => { })
             .catch(console.error);
         }
       });

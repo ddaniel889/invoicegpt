@@ -20,8 +20,8 @@ const DynamicTable = ({
   // Ordenar los datos según el estado actual
   const sortedData = [...data].sort((a, b) => {
     return isAscending
-      ? a.id.localeCompare(b.id) // Compara las cadenas en orden ascendente
-      : b.id.localeCompare(a.id); // Compara las cadenas en orden descendente
+      ? a.id?.localeCompare(b.id) // Compara las cadenas en orden ascendente
+      : b.id?.localeCompare(a.id); // Compara las cadenas en orden descendente
   });
 
   return (

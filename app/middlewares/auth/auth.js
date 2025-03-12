@@ -7,44 +7,30 @@ const { connectDB } = require("../../controllers/utils");
 
 const authenticateToken = async (req, res, next) => {
   try {
-    const { userId, inputValue } = req.params;
+    // const { userId, inputValue } = req.params;
 
-    if (userId || inputValue) {
-      console.log("entro en con userId e authenticateToken", { userId, inputValue });
-    }
+    // if (userId || inputValue) {
+    //   console.log("entro en con userId e authenticateToken", { userId, inputValue });
+    // }
     const authHeader = req.headers.authorization;
     const token = authHeader && authHeader.split(" ")[1];
     if (!token) {
       throw new ClientError("Authorization token missing", 401);
     }
 
-    console.log("entro en tokern", { userId, inputValue });
 
     const decodedToken = jwt.verify(token, "your-secret-key"); // TODO: Move secret to env vars
 
-    // console.log('decodedToken', decodedToken)
-    // console.log("token", token);
-
-    // const decodedToken = jwt.verify(
-    //   token,
-    //   "your-secret-key"
-    // );
-
-    // console.log("decodedToken", decodedToken);
 
     const query = {
       selector: {
-        // "_id": decodedToken.userId,
         _id: decodedToken.userId,
-        // "user": decodedToken.user,
-        // "isverified": true
       },
     };
 
     let db_account = await connectDB(`db_accounts`);
     const resp = await db_account.find(query);
 
-    // console.log("resp", resp);
 
     if (resp.docs.length == 0) {
       throw new ClientError("User not found", 404);
@@ -52,14 +38,6 @@ const authenticateToken = async (req, res, next) => {
 
     const user = resp.docs[0];
 
-    // if (user.token_login !== token) {
-    //   return res.status(409).send({ message: 'Session has been logged out on another device' });
-    // }
-
-    // delete user.avatar;
-    // delete user.banner;
-
-    // req.user = decodedToken;
     req.user = user;
 
     next();

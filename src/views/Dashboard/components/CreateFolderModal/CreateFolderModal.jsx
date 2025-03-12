@@ -45,8 +45,8 @@ const CreateFolderModal = ({
   };
 
   useEffect(() => {
-    setEmailList(configuration.emailListColab);
-  }, [configuration.emailListColab]);
+    setEmailList(configuration?.emailListColab);
+  }, [configuration?.emailListColab]);
 
   const handleCreateFolder = async () => {
     if (!validateFolderName(folderName)) return;
