@@ -94,7 +94,7 @@
   -o-border-radius: 6px;
   padding: 6px;
   gap: 10px;
-  width: 300px;
+  width: 100%;
   button {
     border-radius: 6px;
     -webkit-border-radius: 6px;
@@ -103,14 +103,16 @@
     -o-border-radius: 6px;
     flex: 1;
     background-color: transparent;
-  }
-}
-
-.typeClientActivate {
-  button {
-    background-color: transparent;
+    outline: none;
+    border: none;
+    padding: 12px;
     cursor: pointer;
     color: #999999;
+    font-family: Inter;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 24px;
   }
   .selected {
     background-color: white;
@@ -119,9 +121,6 @@
   }
 }
 
-.typeClientDisabled {
-  background-color: transparent;
-}
 .infoContact {
   .row {
     display: flex;

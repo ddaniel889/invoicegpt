@@ -43,22 +43,22 @@ const Dashboard = () => {
   const statistics = [
     {
       title: "Tokens",
-      // year: "año actual",
+      year: "mes actual",
       total: "0,00",
     },
     {
       title: "Ventas",
-      // year: "año actual",
+      year: "mes actual",
       total: "0,00",
     },
     {
       title: "Gastos",
-      // year: "año actual",
+      year: "mes actual",
       total: "0,00",
     },
     {
       title: "Beneficios",
-      // year: "año actual",
+      year: "mes actual",
       total: "0,00",
     },
   ];

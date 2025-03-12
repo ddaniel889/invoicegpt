@@ -27,7 +27,6 @@
 
 .clientsTable {
   width: 83vw;
-
   overflow-x: auto;
   box-sizing: border-box;
   border-radius: 10px;
@@ -45,6 +44,10 @@
     position: sticky;
     top: 0;
     z-index: 9;
+  }
+
+  @media (width <= 768px) {
+    width: 100vw;
   }
 }
 
@@ -223,6 +226,7 @@
     }
 
     /* Opcional: agregar un texto cuando está vacío */
+
     &:empty::after {
       content: " - - ";
       color: #1d1d1d;
@@ -238,7 +242,6 @@
       border-radius: 10px;
     }
   }
-
   thead th {
     min-width: fit-content;
     width: fit-content; /* Ajusta el ancho del td al contenido */
@@ -834,4 +837,27 @@ input[type="checkbox"] {
   cursor: pointer;
   user-select: none;
   border-radius: 3px;
+}
+.chevronIcon {
+  transform: rotate(180deg);
+  -webkit-transform: rotate(180deg);
+  -moz-transform: rotate(180deg);
+  -ms-transform: rotate(180deg);
+  -o-transform: rotate(180deg);
+}
+.chevronIconDesc {
+  transform: rotate(0deg);
+  -webkit-transform: rotate(0deg);
+  -moz-transform: rotate(0deg);
+  -ms-transform: rotate(0deg);
+  -o-transform: rotate(0deg);
+}
+
+.ascendTh {
+  min-width: 50px;
+  max-width: 50px;
+  width: 50px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }

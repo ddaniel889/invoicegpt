@@ -1,5 +1,5 @@
 .container {
-  max-width: 345px;
+  max-width: 445px;
   /* min-width: 260px; */
   width: 100%;
   margin: 0 auto;
@@ -371,7 +371,7 @@
   -o-border-radius: 10px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 10px;
   background-color: #ffffff;
 
   .state {
@@ -612,4 +612,124 @@
   z-index: 9999;
   bottom: -140px;
   right: 2px;
+}
+.documentsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  .document {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    img {
+      height: 30px;
+      width: 30px;
+    }
+    .acceptedDoc {
+      color: #009f7a;
+    }
+    .canceledDoc {
+      color: #c5221f;
+    }
+
+    &:hover {
+      .optionDots {
+        display: block;
+      }
+    }
+    .optionDots {
+      display: none;
+      cursor: pointer;
+      svg {
+        transform: rotate(90deg);
+        -webkit-transform: rotate(90deg);
+        -moz-transform: rotate(90deg);
+        -ms-transform: rotate(90deg);
+        -o-transform: rotate(90deg);
+      }
+    }
+  }
+  .optionsPopupContainer {
+    position: absolute;
+    z-index: 9999;
+    bottom: -50px;
+    right: 2px;
+  }
+}
+
+.documentCanceledTag {
+  display: flex;
+  height: 31px;
+  padding: 5px 22px;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  align-self: stretch;
+  border-radius: 12px;
+  border: 1px solid #f4f4f4;
+  background: #fff6d4;
+  color: #c5221f;
+  font-family: Inter;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 150%; /* 21px */
+}
+
+.accountingEntryContainer {
+  width: 100%;
+}
+
+.accountingEntryText {
+  display: flex;
+  align-items: center;
+  padding: 0 20px 0 0;
+  box-sizing: border-box;
+  > div {
+    flex: 1;
+    margin: 20px 0;
+    p {
+      margin: 0;
+      color: #71717a;
+      font-family: Inter;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: 150%; /* 21px */
+    }
+  }
+}
+.logoSelectorContainer {
+  display: flex;
+  padding: 20px;
+  flex-direction: column;
+  gap: 15px;
+  flex: 1 0 0;
+  border-radius: 8px;
+  border: 1px solid #ececf1;
+  background: #fff;
+}
+.qrContainer {
+  display: flex;
+  padding: 20px;
+  flex-direction: column;
+  gap: 15px;
+  flex: 1 0 0;
+  border-radius: 8px;
+  border: 1px solid #ececf1;
+  background: #fff;
+  p {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    -webkit-user-select: none;
+    user-select: none;
+    color: #222222;
+  }
+  img {
+    width: 150px;
+    height: 150px;
+  }
 }

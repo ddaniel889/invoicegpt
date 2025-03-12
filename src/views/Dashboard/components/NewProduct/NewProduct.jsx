@@ -140,7 +140,7 @@ const NewProduct = ({
     handleEditAll(creatingBill);
   }, [creatingBill]);
 
-  const [selectTypeClient, setSelectTypeClient] = useState(0);
+  const [selectTypeClient, setSelectTypeClient] = useState("producto");
 
   const handleCloseNewClient = () => {
     setIsAnimating(true);
@@ -188,7 +188,12 @@ const NewProduct = ({
       <div className={styles.bg} onClick={() => handleCloseNewClient()}></div>
       <div className={styles.newProductContainer}>
         <ModalTemplate
-          text="Activo"
+          text={selectTypeClient}
+          typeTextHeader={
+            selectTypeClient == "servicio" || selectTypeClient == "producto"
+              ? "Nuevo"
+              : "Nueva"
+          }
           onClick={() => handleCloseNewClient()}
           isAnimating={isAnimating}
           newContact={newContactProp}
@@ -198,6 +203,39 @@ const NewProduct = ({
             className={`${styles.newClientContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
           >
             <form className={styles.formNewProduct}>
+              <div
+                className={`
+                    ${styles.typeClient}
+                 
+                      `}
+              >
+                <button
+                  className={selectTypeClient == "servicio" && styles.selected}
+                  onClick={() => setSelectTypeClient("servicio")}
+                  type="button"
+                  // disabled={!inputsEditing.name}
+                >
+                  Servicio
+                </button>
+                <button
+                  className={selectTypeClient == "producto" && styles.selected}
+                  onClick={() => setSelectTypeClient("producto")}
+                  type="button"
+                  // disabled={!inputsEditing.name}
+                >
+                  Producto
+                </button>
+                <button
+                  className={
+                    selectTypeClient == "sucripcion" && styles.selected
+                  }
+                  onClick={() => setSelectTypeClient("sucripcion")}
+                  type="button"
+                  // disabled={!inputsEditing.name}
+                >
+                  Suscripción
+                </button>
+              </div>
               <div className={styles.label}>
                 {" "}
                 <div>
@@ -230,43 +268,7 @@ const NewProduct = ({
                         name: !prev.name,
                       }))
                     }
-                  >
-                    <div
-                      className={`
-                    ${styles.typeClient}
-                    ${
-                      inputsEditing.name
-                        ? styles.typeClientActivate
-                        : styles.typeClientDisabled
-                    }
-                      `}
-                    >
-                      <button
-                        className={selectTypeClient == 0 && styles.selected}
-                        onClick={() => setSelectTypeClient(0)}
-                        type="button"
-                        disabled={!inputsEditing.name}
-                      >
-                        Servicio
-                      </button>
-                      <button
-                        className={selectTypeClient == 1 && styles.selected}
-                        onClick={() => setSelectTypeClient(1)}
-                        type="button"
-                        disabled={!inputsEditing.name}
-                      >
-                        Producto
-                      </button>
-                      <button
-                        className={selectTypeClient == 3 && styles.selected}
-                        onClick={() => setSelectTypeClient(3)}
-                        type="button"
-                        disabled={!inputsEditing.name}
-                      >
-                        Suscripción
-                      </button>
-                    </div>
-                  </EditableInput>
+                  ></EditableInput>
                   <EditableInput
                     type="categories"
                     options={false}

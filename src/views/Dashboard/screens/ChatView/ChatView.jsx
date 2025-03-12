@@ -456,13 +456,20 @@ const ChatBody = ({
         messageContainerRef.current.scrollHeight;
     }
   }, [messages]);
-
+  const handleClick = (text) => {
+    setTimeout(() => {
+      handleChat({ text });
+    }, 0); // Espera un instante antes de ocultar el div
+  };
   return (
     <div className={styles.chatContainerPage}>
       <div className={styles.chatContainer}>
-        <div className={styles.messageContainer} ref={messageContainerRef}>
+        <div
+          className={`${styles.messageContainer} ${inputValue.length >= 1 && styles.messageContainerEnd}`}
+          ref={messageContainerRef}
+        >
           {messages.length === 0 && (
-            <div className={styles.initialMessage}>
+            <div className={`${styles.initialMessage}`}>
               {inputValue.length >= 1 ? (
                 <h2>¿En qué puedo ayudarte?</h2>
               ) : (
@@ -505,7 +512,9 @@ const ChatBody = ({
             </>
           ))}
         </div>
-        <div className={styles.chatTextContainer}>
+        <div
+          className={`${styles.chatTextContainer} ${messages.length >= 1 && styles.chatTextContainerEnd}`}
+        >
           <div className={styles.chat}>
             <textarea
               spellCheck="false"
@@ -536,22 +545,19 @@ const ChatBody = ({
                 <img src={arrowUp} alt="Icon" />
               </button>
             </div>
+            {messages.length === 0 && inputValue && isFocused && (
 
-           
-            {messages.length == 0 && inputValue && isFocused && (
               <div className={styles.recomendQuestions}>
-                <div>
-                  <p>¿Cuántos contactos han comprado este mes?</p>
-                  <Arrow />
-                </div>
-                <div>
-                  <p>¿Cuántos activos tengo?</p>
-                  <Arrow />
-                </div>
-                <div>
-                  <p>¿Cuántos contactos tengo?</p>
-                  <Arrow />
-                </div>
+                {[
+                  "¿Cuántos contactos han comprado este mes?",
+                  "¿Cuántos activos tengo?",
+                  "¿Cuántos contactos tengo?",
+                ].map((text, index) => (
+                  <div key={index} onMouseDown={() => handleChat({ text })}>
+                    <p>{text}</p>
+                    <Arrow />
+                  </div>
+                ))}
               </div>
             )}
           </div>
@@ -584,19 +590,38 @@ const ChatBody = ({
             </div>
           )}
 
+          {isTokenValid ? (
+            <p className={styles.errorAlert}>
+              FacturaGPT puede cometer errores. Revise la información
+              importante.
+            </p>
+          ) : (
+            <p className={styles.errorAlert}>
+              Introduce un {""}
+              <a
+                href="https://platform.openai.com/settings/organization/api-keys"
+                target="_blank"
+              >
+                token
+              </a>{" "}
+              válido para usar FacturaGPT.
+            </p>
+          )}
 
         </div>
       </div>
-      <div className={styles.chatTags}>
-        <div>
-          {tags.map((tag) => (
-            <div className={styles.tag}>
-              <p>{tag}</p>
-              <Arrow />
-            </div>
-          ))}
+      {messages.length == 0 && (
+        <div className={styles.chatTags}>
+          <div>
+            {tags.map((tag) => (
+              <div className={styles.tag}>
+                <p>{tag}</p>
+                <Arrow />
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

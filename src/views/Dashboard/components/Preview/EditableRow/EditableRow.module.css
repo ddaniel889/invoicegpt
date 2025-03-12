@@ -1,3 +1,45 @@
+.editableRow {
+  .topRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    > div {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      svg {
+        min-width: 20px;
+        height: 20px;
+        cursor: pointer;
+      }
+    }
+  }
+  .infoEditableRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    justify-content: end;
+    /* min-width: 120px; */
+    p {
+      margin: 0;
+      min-width: fit-content;
+      display: flex;
+    }
+  }
+  .inputBottom {
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    padding: 5px 9px;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 5px;
+    background: #f4f4f4;
+    input {
+      width: 100%;
+    }
+  }
+}
 .editableRow,
 .editableRowFlex {
   > div {
@@ -5,12 +47,12 @@
     justify-content: start;
     align-items: center;
     gap: 5px;
-    width: 100%;
+    /* width: 100%; */
     box-sizing: border-box;
     overflow: hidden;
   }
   input {
-    width: 15px;
+    width: 50px;
     border-radius: 4px;
     -webkit-border-radius: 4px;
     -moz-border-radius: 4px;

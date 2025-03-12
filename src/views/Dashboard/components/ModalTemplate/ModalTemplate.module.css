@@ -65,6 +65,9 @@
   display: flex;
   align-items: center;
   gap: 30px;
+  h3 {
+    text-transform: capitalize;
+  }
   .iconContainer {
     background-color: #10a37f;
     padding: 6px;
