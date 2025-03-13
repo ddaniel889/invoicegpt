@@ -24,6 +24,7 @@ const InfoBill = ({ isEditing, setIsEditing }) => {
   const [seeArticles, setSeeArticles] = useState(true);
   const [articlesTags, setArticlesTags] = useState({});
   const [parameters, setParameters] = useState([]);
+  const [isAnimating, setIsAnimating] = useState(false);
   const [articles, setArticles] = useState([]);
   const [showTaxModal, setShowTaxModal] = useState(false);
   const [showDiscountModal, setShowDiscountModal] = useState(false);
@@ -239,9 +240,19 @@ const InfoBill = ({ isEditing, setIsEditing }) => {
           </SortableContext>
         </DndContext>
         {showDiscountModal && (
-          <AddDiscount setShowDiscountModal={setShowDiscountModal} />
+          <AddDiscount
+            setShowDiscountModal={setShowDiscountModal}
+            isAnimating={isAnimating}
+            setIsAnimating={setIsAnimating}
+          />
         )}
-        {showTaxModal && <AddTax setShowTaxModal={setShowTaxModal} />}
+        {showTaxModal && (
+          <AddTax
+            setShowTaxModal={setShowTaxModal}
+            isAnimating={isAnimating}
+            setIsAnimating={setIsAnimating}
+          />
+        )}
         {showNewContactPopup && (
           <NewContact setShowNewContact={setShowNewContactPopup} />
         )}

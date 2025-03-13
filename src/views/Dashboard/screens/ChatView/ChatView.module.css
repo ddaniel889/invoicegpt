@@ -80,7 +80,7 @@
   width: 100%;
   position: relative;
   box-sizing: border-box;
-  height: calc(100vh - 50px);
+  max-height: calc(100vh - 50px);
   display: inline-flex;
   flex-direction: column;
   background: #ffffff;
@@ -101,7 +101,7 @@
     width: 80%;
     overflow-y: scroll;
     max-height: 90%;
-    height: 56%;
+    height: 50vh;
     margin: 0px auto;
     display: inline-flex;
     flex-direction: column;
@@ -123,6 +123,11 @@
       margin: 0;
     }
     .initialMessage {
+      min-height: 60vh;
+      align-items: center;
+      display: flex;
+      justify-content: center;
+      flex-direction: column;
       h2 {
         margin: 0;
         color: #222;

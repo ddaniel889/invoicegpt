@@ -86,9 +86,9 @@ const PanelIniAutomate = ({ typeContent }) => {
               <div className={styles.header}>
                 <div className={styles.icon}>
                   {automate.icon}
-                  <div className={styles.icon_path}>
+                  {/* <div className={styles.icon_path}>
                     <IconStar />
-                  </div>
+                  </div> */}
                 </div>
                 <div className={styles.info}>
                   <b>{automate.name}</b>

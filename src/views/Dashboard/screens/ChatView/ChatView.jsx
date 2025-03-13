@@ -37,6 +37,7 @@ import {
 import { clearCurrentChat } from "@src/slices/chatSlices";
 import useFocusShortcut from "../../../../utils/useFocusShortcut.js";
 import useSwipe from "../../../../utils/useSwipe.jsx";
+import ChatTags from "./ChatTags/ChatTags.jsx";
 // import user from "../../../../../app/services/user.js";
 
 const actions = [
@@ -75,18 +76,6 @@ const actions = [
     img: askHelp,
     text: "Pide Ayuda",
   },
-];
-
-const tags = [
-  "¿Qué datos necesito para emitir una factura correcta?",
-  "¿FacturaGPT puede identificar clientes con pagos atrasados?",
-  "¿Cómo calcular correctamente el IVA o impuestos aplicables?",
-  "¿Cómo verifico si una factura cumple con los requisitos fiscales?",
-  "¿Qué clientes generan más ingresos en mi negocio?",
-  "¿Puedo detectar errores contables en mis registros?",
-  "¿Cómo puedo ver el historial de facturación de un cliente específico?",
-  "¿Cómo gestionar facturas recurrentes de manera automática?",
-  "¿Qué tendencias puedo identificar en mi facturación?",
 ];
 
 const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
@@ -413,8 +402,8 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
               top: selectedOption.y,
               left: selectedOption.x,
             }}
-          // className={isOpenMenu[chat.id] ? styles.active : ""}
-          // className={true ? styles.active : ""}
+            // className={isOpenMenu[chat.id] ? styles.active : ""}
+            // className={true ? styles.active : ""}
           >
             {/* {JSON.stringify(selectedOption)} */}
             <li onClick={() => handleDeleteMessage(selectedOption.chat.id)}>
@@ -465,7 +454,7 @@ const ChatBody = ({
     <div className={styles.chatContainerPage}>
       <div className={styles.chatContainer}>
         <div
-          className={`${styles.messageContainer} ${inputValue.length >= 1 && styles.messageContainerEnd}`}
+          className={`${styles.messageContainer} `}
           ref={messageContainerRef}
         >
           {messages.length === 0 && (
@@ -546,7 +535,6 @@ const ChatBody = ({
               </button>
             </div>
             {messages.length === 0 && inputValue && isFocused && (
-
               <div className={styles.recomendQuestions}>
                 {[
                   "¿Cuántos contactos han comprado este mes?",
@@ -561,24 +549,24 @@ const ChatBody = ({
               </div>
             )}
           </div>
-          {isTokenValid ? (
-              <p className={styles.errorAlert}>
-                FacturaGPT puede cometer errores. Revise la información
-                importante.
-              </p>
-            ) : (
-              <p className={styles.errorAlert}>
-                Introduce un
-                <a
-                  href="https://platform.openai.com/settings/organization/api-keys"
-                  target="_blank"
-                >
-                  token
-                </a>
-                válido para usar FacturaGPT.
-              </p>
-            )}
-          {messages.length === 0 && (
+          {/* {isTokenValid ? (
+            <p className={styles.errorAlert}>
+              FacturaGPT puede cometer errores. Revise la información
+              importante.
+            </p>
+          ) : (
+            <p className={styles.errorAlert}>
+              Introduce un
+              <a
+                href="https://platform.openai.com/settings/organization/api-keys"
+                target="_blank"
+              >
+                token
+              </a>
+              válido para usar FacturaGPT.
+            </p>
+          )} */}
+          {!inputValue && messages.length === 0 && (
             <div className={styles.buttonContainer}>
               {actions.map((action, index) => (
                 <button key={index} onClick={() => handleChat(action)}>
@@ -607,21 +595,9 @@ const ChatBody = ({
               válido para usar FacturaGPT.
             </p>
           )}
-
         </div>
       </div>
-      {messages.length == 0 && (
-        <div className={styles.chatTags}>
-          <div>
-            {tags.map((tag) => (
-              <div className={styles.tag}>
-                <p>{tag}</p>
-                <Arrow />
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      {!inputValue && messages.length == 0 && <ChatTags />}
     </div>
   );
 };
@@ -760,7 +736,7 @@ const ChatView = () => {
           };
 
           processStream()
-            .then(() => { })
+            .then(() => {})
             .catch(console.error);
         }
       });

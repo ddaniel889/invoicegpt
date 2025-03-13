@@ -51,7 +51,7 @@ const Clients = () => {
   const { allClients } = useSelector((state) => state.user);
 
   const { clients, loading, client } = useSelector((state) => state.clients);
-
+  console.log(clients);
   const [clientData, setClientData] = useState({
     clientName: "",
     companyEmail: "",
@@ -171,38 +171,6 @@ const Clients = () => {
   const handleSearchChange = (e) => {
     setSearch(e.target.value);
   };
-
-  const tableHeaders = [
-    t("tableCol1"),
-    t("tableCol2"),
-    t("tableCol3"),
-    t("tableCol4"),
-    t("tableCol5"),
-    t("tableCol6"),
-    t("tableCol7"),
-    t("tableCol8"),
-  ];
-
-  const tableData = [
-    {
-      nombre: "Aythen",
-      email: ["info@aythen.com", "support@aythen.com"],
-      telefono: "+34600789012",
-      direccion: "Calle A, Barcelona",
-      numeroFiscal: "ES123456789",
-      metodosPago: ["Visa ****1234", "Paypal: juan@gmail.com"],
-      moneda: "EUR",
-    },
-    {
-      nombre: "Aythen",
-      email: "info@aythen.com",
-      telefono: "+584243356112",
-      direccion: "Calle A, Barcelona",
-      numeroFiscal: "ES123456789",
-      metodosPago: ["Visa ****1234", "Paypal: juan@gmail.com"],
-      moneda: "EUR",
-    },
-  ];
 
   const formatCardNumber = (value) => {
     return value.replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
@@ -576,13 +544,45 @@ const Clients = () => {
     );
   };
 
-  const selectAll = () => {
-    setSelectedIds(
-      selectedIds.length === tableData.length
-        ? []
-        : tableData.map((_, index) => index)
-    );
-  };
+  const tableHeaders = [
+    { label: "Nombre", key: "clientName" },
+    { label: "Correo", key: "email" },
+    { label: "Teléfono", key: "number" },
+    { label: "Dirección Física", key: "companyAddress" },
+    { label: "Número Fiscal", key: "taxNumber" },
+    { label: "Métodos de Pago", key: "cardNumber" },
+    { label: "Moneda Preferida", key: "preferredCurrency" },
+    { label: "Transacciones", key: "state" },
+  ];
+
+  const tableData = [
+    {
+      id: "1", // Añadido ID para identificadores únicos
+      img: "", // Añadido para la imagen si es necesario
+      clientName: "FacturaGPT", // Cambié nombre a clientName
+      companyName: "Empresa",
+      email: ["info@aythen.com", "support@aythen.com"], // Se mantiene el formato
+      number: "+34600789012", // Número de teléfono
+      companyAddress: "Calle A, Barcelona", // Dirección de la empresa
+      taxNumber: "ES423456789", // Número fiscal
+      cardNumber: "Visa ****7890", // Método de pago
+      preferredCurrency: "EUR", // Moneda preferida
+      state: ["Pendiente", "stripe"], // Estado del cliente
+    },
+    {
+      id: "2", // Añadido ID
+      img: "", // Añadido para imagen
+      clientName: "Aythen", // Cambié nombre a clientName
+      companyName: "Empresa",
+      email: "info@aythen.com", // Dirección de email
+      number: "+584243356112", // Número de teléfono
+      companyAddress: "Calle B, Barcelona", // Dirección de la empresa
+      taxNumber: "ES123456789", // Número fiscal
+      cardNumber: "Visa ****1234", // Método de pago
+      preferredCurrency: "USD", // Moneda preferida
+      state: ["Pagada"], // Estado del cliente
+    },
+  ];
 
   const renderRow = (row, index, onSelect) => (
     <tr key={index}>
@@ -594,12 +594,45 @@ const Clients = () => {
           onClick={() => selectClient(index, row)}
           checked={clientSelected.includes(index) ? true : false}
         />
+        <div className={styles.edit}>
+          <div
+            onClick={() => handleActions(index, row)}
+            className={styles.dotsOptions}
+          >
+            <img src={optionDots} />
+          </div>
+          {selectedRowIndex === index && (
+            <div className={styles.optionsPopupContainer}>
+              <OptionsPopup
+                close={() => setSelectedRowIndex(null)}
+                options={[
+                  {
+                    label: "Editar",
+                    onClick: () => {
+                      handleEditClient();
+                      setSelectedRowIndex(null);
+                      setSelectedContact(row?.id);
+                      setNewContact(false);
+                    },
+                  },
+                  {
+                    label: "Eliminar",
+                    onClick: (e) => {
+                      handleDeleteClient(e, row?.id);
+                      setSelectedRowIndex(null);
+                    },
+                  },
+                ]}
+              />
+            </div>
+          )}
+        </div>
       </td>
       <td className={styles.name}>
         <img src={row?.img || emptyImage} alt="" />
         <div>
           <span>{row?.clientName}</span>
-          <span>{row?.clientName}</span>
+          <span>{row?.companyName}</span>
         </div>
       </td>
       <td>{row?.companyEmail || row?.email}</td>
@@ -611,10 +644,7 @@ const Clients = () => {
       ))
     : row.email}
 </td> */}
-      <td>
-        {row?.countryCode}
-        {row?.number}
-      </td>
+      <td>{row?.number}</td>
       <td>
         {row?.companyAddress} {row?.clientProvice}
       </td>
@@ -641,58 +671,7 @@ const Clients = () => {
           </a>
           <span>(2.345)</span>
         </div>
-        <div onClick={() => handleActions(index, row)}>
-          <img src={optionDots} />
-        </div>
-        {selectedRowIndex === index && (
-          // <ul className={styles.content_menu_actions}>
-          //   <li
-          //     onClick={() => {
-          //       handleEditClient();
-          //       setSelectedRowIndex(null);
-          //       setSelectedContact(row?.id);
-          //       setNewContact(false);
-          //     }}
-          //     className={styles.item_menu_actions}
-          //   >
-          //     Editar
-          //   </li>
-          //   <li
-          //     onClick={(e) => {
-          //       handleDeleteClient(e, row?.id);
-          //       setSelectedRowIndex(null);
-          //     }}
-          //     className={styles.item_menu_actions}
-          //   >
-          //     Eliminar
-          //   </li>
-          // </ul>
-          <div className={styles.optionsPopupContainer}>
-            <OptionsPopup
-              close={() => setSelectedRowIndex(null)}
-              options={[
-                {
-                  label: "Editar",
-                  onClick: () => {
-                    handleEditClient();
-                    setSelectedRowIndex(null);
-                    setSelectedContact(row?.id);
-                    setNewContact(false);
-                  },
-                },
-                {
-                  label: "Eliminar",
-                  onClick: (e) => {
-                    handleDeleteClient(e, row?.id);
-                    setSelectedRowIndex(null);
-                  },
-                },
-              ]}
-            />
-          </div>
-        )}
       </td>
-      <td></td>
     </tr>
   );
 
@@ -782,6 +761,7 @@ const Clients = () => {
           />
         )}
         {clients.length == 0 ? (
+          // {false ? (
           <SkeletonScreen
             labelText="No se han encontrado contactos"
             helperText="Todos los clientes y proveedores estarán listados aquí."
@@ -792,6 +772,7 @@ const Clients = () => {
           <DynamicTable
             columns={tableHeaders}
             data={clients}
+            // data={tableData}
             renderRow={renderRow}
             selectedIds={clientSelected}
             onSelectAll={selectAllClients}

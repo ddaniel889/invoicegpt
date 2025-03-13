@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import styles from "./NewProduct.module.css";
 import PayMethod from "../PayMethod/PayMethod";
 import ModalTemplate from "../ModalTemplate/ModalTemplate";
@@ -12,24 +12,76 @@ import NewTag from "../NewTag/NewTag";
 import AddTemplate from "./AddTemplate/AddTemplate";
 import { getOneClient } from "../../../../actions/clients";
 import { useDispatch } from "react-redux";
+import ContactsPopup from "../ContactsPopup/ContactsPopup";
+import AddTax from "../AddTax/AddTax";
+import AddDiscount from "../AddDiscount/AddDiscount";
 
 const ButtonLabelCommponentWithButton = ({
   textHeader,
   buttonText,
-  placeholder,
+  inputValue,
+  setInputValue,
+  typeInput = "text",
+  stylesButton,
 }) => {
+  const [addedLabel, setAddedLabel] = useState(false);
+  const [editing, setEditing] = useState(false);
   return (
-    <LabelCommponent textHeader={textHeader} buttonText={buttonText}>
-      <Button
-        type="white"
-        headerStyle={{ textAlign: "start", fontsize: "13px", padding: "6px" }}
-      >
-        {buttonText}
-      </Button>
-      <div className={styles.edit}>
-        <span>{placeholder}</span>
-        <div className={styles.button}>Editar</div>
-      </div>
+    <LabelCommponent
+      textHeader={textHeader}
+      buttonText={buttonText}
+      editing={editing}
+      setEditing={setEditing}
+    >
+      {addedLabel ? (
+        <div className={styles.edit}>
+          <div className={styles.inputContainer}>
+            {typeInput == "number" ? (
+              <input
+                type="number"
+                disabled={!editing}
+                value={inputValue}
+                onChange={(e) => {
+                  const newValue = Number(e.target.value);
+                  if (newValue >= 0 && newValue <= 100) {
+                    setInputValue(newValue);
+                  }
+                }}
+                min={0}
+                max={100}
+              />
+            ) : (
+              <input
+                type="text"
+                disabled={!editing}
+                value={inputValue}
+                onChange={(e) => {
+                  setInputValue(e.target.value);
+                }}
+              />
+            )}
+          </div>
+          <div
+            className={styles.button}
+            onClick={() => setEditing((prev) => !prev)}
+          >
+            {editing ? "Guardar" : "Editar"}
+          </div>
+        </div>
+      ) : (
+        <Button
+          type="white"
+          headerStyle={{
+            textAlign: "start",
+            fontsize: "13px",
+            padding: "6px",
+            ...stylesButton,
+          }}
+          action={() => setAddedLabel(true)}
+        >
+          {buttonText}
+        </Button>
+      )}
     </LabelCommponent>
   );
 };
@@ -45,19 +97,64 @@ const ButtonLabelCommponentWithoutButton = ({
     </LabelCommponent>
   );
 };
-const LabelCommponent = ({ textHeader, buttonText, placeholder, children }) => {
+const LabelCommponent = ({
+  textHeader,
+  buttonText,
+  placeholder,
+  children,
+  editing,
+  setEditing,
+}) => {
   return (
     <div className={styles.ButtonLabelCommponent}>
-      <p>{textHeader}</p>
+      <div>
+        {" "}
+        <p>{textHeader}</p>{" "}
+        {/* <div
+          className={styles.button}
+          onClick={() => setEditing((prev) => !prev)}
+        >
+          {editing ? "Guardar" : "Editar"}
+        </div> */}
+      </div>
 
       {children}
     </div>
   );
 };
 
-const CheckedInput = ({ text, title }) => {
+const CheckedInput = ({
+  text,
+  title,
+  type,
+  inputPlaceholder = "Ingrese un Valor",
+  setShowNewContact,
+  showNewContact,
+}) => {
   const [isChecked, setIsChecked] = useState(false);
+  const [inputValue, setInputValue] = useState("");
+  const [isFocused, setIsFocused] = useState(false);
+  const [selectedContact, setSelectedContact] = useState(null);
+  const contactsRef = useRef(null);
 
+  console.log(showNewContact);
+  const handleContactClick = (contact) => {
+    setSelectedContact(contact);
+    setInputValue(contact.name);
+    setIsFocused(false); // Cierra el dropdown después de seleccionar
+  };
+
+  // Manejar clics fuera del contenedor de contactos
+  const handleBlur = (event) => {
+    setTimeout(() => {
+      if (
+        contactsRef.current &&
+        !contactsRef.current.contains(event.relatedTarget)
+      ) {
+        setIsFocused(false);
+      }
+    }, 100);
+  };
   return (
     <div className={styles.CheckedInput}>
       {title && <p>{title}</p>}
@@ -71,7 +168,25 @@ const CheckedInput = ({ text, title }) => {
       </div>
 
       {/* Solo se muestra el input si el checkbox está marcado */}
-      {isChecked && <input type="text" placeholder="Ingrese un valor" />}
+      {isChecked && (
+        <input
+          type="text"
+          placeholder={inputPlaceholder}
+          onFocus={() => setIsFocused(true)}
+          onBlur={handleBlur}
+          value={inputValue}
+          onChange={(e) => setInputValue(e.target.value)}
+        />
+      )}
+
+      {/* Mostrar "hola" si type es "supplier", el input está enfocado y tiene un valor */}
+      {type === "supplier" && isFocused && inputValue && (
+        <ContactsPopup
+          ref={contactsRef}
+          handleContactClick={handleContactClick}
+          setShowNewContact={setShowNewContact}
+        />
+      )}
     </div>
   );
 };
@@ -87,8 +202,11 @@ const NewProduct = ({
   tags,
   creatingBill,
   newContactProp,
+  setShowNewContact,
+  showNewContact,
 }) => {
   const [isAnimating, setIsAnimating] = useState(false);
+  const [isAnimatingModal, setIsAnimatingModal] = useState(false);
   const [userData, setUserData] = useState();
   const [editingAcr, setEditingAcr] = useState(true);
   const [editingProductsCategory, setEditingProductsCategory] = useState(true);
@@ -182,7 +300,14 @@ const NewProduct = ({
       console.error("Error al obtener el cliente:", error);
     }
   };
-
+  const [taxState, setTaxState] = useState(false);
+  const [shopState, setShopState] = useState("Almacén");
+  const [discountState, setDiscountState] = useState(false);
+  const [category, setCategory] = useState("Compra");
+  const [taxQuantity, setTaxQuantity] = useState(21);
+  const [DiscountQuantity, setDiscoundQuantity] = useState(21);
+  const [editingTax, setEditingTax] = useState(false);
+  const [editingDiscount, setEditingDiscount] = useState(false);
   return (
     <div className={styles.overlay}>
       <div className={styles.bg} onClick={() => handleCloseNewClient()}></div>
@@ -192,7 +317,7 @@ const NewProduct = ({
           typeTextHeader={
             selectTypeClient == "servicio" || selectTypeClient == "producto"
               ? "Nuevo"
-              : "Nueva"
+              : "Nuevo"
           }
           onClick={() => handleCloseNewClient()}
           isAnimating={isAnimating}
@@ -210,8 +335,20 @@ const NewProduct = ({
                       `}
               >
                 <button
+                  className={selectTypeClient == "otros" && styles.selected}
+                  onClick={() => setSelectTypeClient("otros")}
+                  type="button"
+                  // disabled={!inputsEditing.name}
+                >
+                  Otros
+                </button>
+
+                <button
                   className={selectTypeClient == "servicio" && styles.selected}
-                  onClick={() => setSelectTypeClient("servicio")}
+                  onClick={() => {
+                    setSelectTypeClient("servicio");
+                    setCategory("Servicios Recurrentes");
+                  }}
                   type="button"
                   // disabled={!inputsEditing.name}
                 >
@@ -219,21 +356,14 @@ const NewProduct = ({
                 </button>
                 <button
                   className={selectTypeClient == "producto" && styles.selected}
-                  onClick={() => setSelectTypeClient("producto")}
+                  onClick={() => {
+                    setSelectTypeClient("producto");
+                    setCategory("Compra");
+                  }}
                   type="button"
                   // disabled={!inputsEditing.name}
                 >
                   Producto
-                </button>
-                <button
-                  className={
-                    selectTypeClient == "sucripcion" && styles.selected
-                  }
-                  onClick={() => setSelectTypeClient("sucripcion")}
-                  type="button"
-                  // disabled={!inputsEditing.name}
-                >
-                  Suscripción
                 </button>
               </div>
               <div className={styles.label}>
@@ -269,21 +399,45 @@ const NewProduct = ({
                       }))
                     }
                   ></EditableInput>
-                  <EditableInput
-                    type="categories"
-                    options={false}
-                    label={"Categoría"}
-                    nameInput={"category"}
-                    isEditing={inputsEditing.name}
-                    value={userData?.category || clientDataInputs.category}
-                    onChange={(e) => {
-                      setClientDataInputs({
-                        ...clientDataInputs,
-                        category: e.target.value,
-                      });
-                      // handleClientData("category", e.target.value);
-                    }}
-                  />
+                  <div className={styles.categoryContainer}>
+                    <p>
+                      <strong>Categoria</strong>
+                    </p>
+                    <CustomDropdown
+                      options={
+                        selectTypeClient == "producto"
+                          ? [
+                              "Compra",
+                              "Venta",
+                              "Inventario",
+                              "Producción",
+                              "Consumo Interno",
+                            ]
+                          : selectTypeClient == "servicio"
+                            ? [
+                                "Servicios Recurrentes",
+                                "Servicios Únicos",
+                                "Horas de Trabajo",
+                                "Proyectos",
+                                "Asesoría",
+                              ]
+                            : [
+                                "Compra",
+                                "Venta",
+                                "Inventario",
+                                "Producción",
+                                "Consumo Interno",
+                                "Servicios Recurrentes",
+                                "Servicios Únicos",
+                                "Horas de Trabajo",
+                                "Proyectos",
+                                "Asesoría",
+                              ]
+                      }
+                      selectedOption={category}
+                      setSelectedOption={(selected) => setCategory(selected)}
+                    />
+                  </div>
                 </div>
               </div>
               <div className={styles.label}>
@@ -377,11 +531,45 @@ const NewProduct = ({
                       }))
                     }
                   />
-                  <ButtonLabelCommponentWithButton
-                    textHeader={"Impuesto"}
-                    buttonText={"Añadir Impuesto"}
-                    placeholder={"21.00%"}
-                  />
+                  <div className={styles.customLabel}>
+                    <p>Impuesto</p>
+                    <Button
+                      type="transparent"
+                      action={() => setTaxState(true)}
+                      headerStyle={{
+                        borderRadius: "3.2px",
+                        border: " 1px solid #CED4DA",
+                        background: "#FAFAFA",
+                        width: "100%",
+                        justifyContent: "start",
+                      }}
+                    >
+                      Añadir Impuesto
+                    </Button>
+                    <div className={styles.infoCustomLabel}>
+                      <input
+                        type="number"
+                        value={taxQuantity}
+                        onChange={(e) => {
+                          if (e.target.value >= 0 && e.target.value <= 100) {
+                            setTaxQuantity(e.target.value);
+                          }
+                        }}
+                        min={0}
+                        max={100}
+                        disabled={!editingTax}
+                      />
+                      %
+                      <div className={styles.btnContainer}>
+                        <Button
+                          type="button"
+                          action={() => setEditingTax((prev) => !prev)}
+                        >
+                          {editingTax ? "Guardar" : "Editar"}
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
               <div className={styles.infoContact}>
@@ -392,6 +580,10 @@ const NewProduct = ({
                       text={
                         "Marca la casilla si tu eres el dueño de este activo"
                       }
+                      inputPlaceholder="Busca y selecciona proveedores..."
+                      type={"supplier"}
+                      setShowNewContact={setShowNewContact}
+                      showNewContact={showNewContact}
                     />
                     <CheckedInput
                       title={"Coste de Producción/Adquisición"}
@@ -454,6 +646,8 @@ const NewProduct = ({
                       textHeader={"Tienda o Almacén"}
                       buttonText={"Añadir Ubicación"}
                       placeholder={"Almacén"}
+                      inputValue={shopState}
+                      setInputValue={setShopState}
                     />
                   </div>
                 </div>
@@ -535,12 +729,55 @@ const NewProduct = ({
                         />
                       </ButtonLabelCommponentWithoutButton>
                     </div> */}
-                    <div className={styles.column}>
+                    {/* <div className={styles.column}>
                       <ButtonLabelCommponentWithButton
                         textHeader={"Retención"}
                         buttonText={"Añadir Retención"}
                         placeholder={"15.00%"}
+                        inputValue={retentionState}
+                        setInputValue={setDiscountState}
+                        type="number"
+                        stylesButton={{ justifyContent: "start" }}
                       />
+                    </div> */}
+                    <div className={styles.customLabel}>
+                      <p>Descuento</p>
+                      <Button
+                        type="transparent"
+                        action={() => setDiscountState(true)}
+                        headerStyle={{
+                          borderRadius: "3.2px",
+                          border: " 1px solid #CED4DA",
+                          background: "#FAFAFA",
+                          width: "100%",
+                          justifyContent: "start",
+                        }}
+                      >
+                        Añadir Descuento
+                      </Button>
+                      <div className={styles.infoCustomLabel}>
+                        <input
+                          type="number"
+                          value={DiscountQuantity}
+                          onChange={(e) => {
+                            if (e.target.value >= 0 && e.target.value <= 100) {
+                              setDiscoundQuantity(e.target.value);
+                            }
+                          }}
+                          min={0}
+                          max={100}
+                          disabled={!editingDiscount}
+                        />
+                        %
+                        <div className={styles.btnContainer}>
+                          <Button
+                            type="button"
+                            action={() => setEditingDiscount((prev) => !prev)}
+                          >
+                            {editingDiscount ? "Guardar" : "Editar"}
+                          </Button>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -575,6 +812,24 @@ const NewProduct = ({
           <ProfileModalTemplate />
         </ModalTemplate>
       </div>
+      {taxState && (
+        <AddTax
+          setShowTaxModal={setTaxState}
+          showTaxModal={taxState}
+          isAnimating={isAnimatingModal}
+          setIsAnimating={setIsAnimatingModal}
+          setTaxQuantity={setTaxQuantity}
+        />
+      )}
+
+      {discountState && (
+        <AddDiscount
+          setShowDiscountModal={setDiscountState}
+          isAnimating={isAnimatingModal}
+          setIsAnimating={setIsAnimatingModal}
+          setDiscountQuantity={setDiscoundQuantity}
+        />
+      )}
     </div>
   );
 };
