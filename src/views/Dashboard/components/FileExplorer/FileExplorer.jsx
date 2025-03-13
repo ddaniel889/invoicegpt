@@ -739,7 +739,8 @@ export default function FileExplorer({
                 const uuid = match ? match[1] : null;
 
                 // Quitar el "FILE-[uuid]" del nombre
-                fileName = fileName.replace(/^FILE-[^_]+/, "");
+                // fileName = fileName.replace(/^FILE-[^_]+/, "");
+                fileName = fileName.replace(/^FILE-[^_]+_/, "");
 
                 return (
                   <div
@@ -752,14 +753,14 @@ export default function FileExplorer({
                       if (isFolder) {
                         navigate("/admin/panel");
                       } else if (uuid) {
-                        alert("111");
+                        // alert("111");
                         console.log("item.Key", item);
                         navigate("/admin/panel/" + uuid);
-                        setMobileSelectedDocument(true);
+                        // setMobileSelectedDocument(true);
                       } else {
                         console.log("item.Key", item);
                         navigate("/admin/panel/" + item.ETag);
-                        setMobileSelectedDocument(true);
+                        // setMobileSelectedDocument(true);
                       }
                     }}
                     key={index}
