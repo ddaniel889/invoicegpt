@@ -5,16 +5,21 @@ import {
   getAllUserAutomations,
   updateAutomation,
   getUserAutomatiosByInputSearch,
+  addConnectionAutomationsByGmail
 } from "../actions/automate";
 
 const automationsSlices = createSlice({
   name: "automate",
   initialState: {
     userAutomations: [],
+    addConnectionAutomationsByGmail: ''
   },
   reducers: {
     setUserAutomations: (state, action) => {
       state.userAutomations = action.payload;
+    },
+    setAddConnectionAutomationsByGmail: (state) => {
+      state.addConnectionAutomationsByGmail = "";
     },
   },
   extraReducers: (builder) => {
@@ -86,10 +91,24 @@ const automationsSlices = createSlice({
       .addCase(deleteAutomation.rejected, (state, action) => {
         state.error = action.payload;
         state.loading = false;
+      })
+
+      // ADD CONNECTION
+      .addCase(addConnectionAutomationsByGmail.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(addConnectionAutomationsByGmail.fulfilled, (state, action) => {
+        console.log("action.payload from deleteAutomation", action.payload);
+        state.loading = false;
+        state.addConnectionAutomationsByGmail = action.payload;
+      })
+      .addCase(addConnectionAutomationsByGmail.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loading = false;
       });
   },
 });
 
-export const { setUserAutomations } = automationsSlices.actions;
+export const { setUserAutomations, setAddConnectionAutomationsByGmail } = automationsSlices.actions;
 
 export default automationsSlices.reducer;

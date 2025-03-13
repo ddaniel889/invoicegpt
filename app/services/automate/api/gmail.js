@@ -1,7 +1,6 @@
 const { catchedAsync } = require("../../../utils/err");
 
 const { getImapConfig, connectToImap, openInbox, searchEmails } = require('../auth/gmail')
-=
 
 const gmailFilter = async ({
     email,

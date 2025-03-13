@@ -18,14 +18,13 @@ import {
   verifyOTP,
   sendOTP,
   updateUser,
-  updateUserPassword,
+  updateAccountPassword,
 } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
 import sentEmail from "../../assets/sentEmail.svg";
 import i18n from "../../../../i18";
 import { FaLock } from "react-icons/fa";
 import { sendRecoveryCode, verifyRecoveryCode } from "../../../../actions/user";
-
 
 const DashboardLogin = () => {
   const { t } = useTranslation("dahsboardLogin");
@@ -94,7 +93,7 @@ const DashboardLogin = () => {
     if (location?.pathname === "/recover" && mode !== "forgot-password")
       setMode("forgot-password");
     if (location?.pathname === "/otp" && mode !== "otp") {
-      setMode("otp")
+      setMode("otp");
     }
   }, [location, user]);
 
@@ -109,8 +108,9 @@ const DashboardLogin = () => {
     if (email.length > 1) {
       if (confirmPassword.length > 1 && password.length > 1) {
         if (password === confirmPassword) {
-
-          const resp = await dispatch(updateUserPassword({ email, newPassword: password }))
+          const resp = await dispatch(
+            updateAccountPassword({ email, newPassword: password })
+          );
           navigate("/login");
           clearStates();
           setIsLoading(false);
@@ -137,7 +137,6 @@ const DashboardLogin = () => {
     setConfirmPassword(newPassword);
     validatePassword(newPassword);
   };
-
 
   useEffect(() => {
     let timer;
@@ -175,15 +174,14 @@ const DashboardLogin = () => {
     if (email.length > 1 && password.length > 1) {
       setIsLoading(true);
 
-      const response = await dispatch(loginToManager({ email, password }))
-      console.log('response', response)
+      const response = await dispatch(loginToManager({ email, password }));
+      console.log("response", response);
 
       setIsLoading(false);
       clearStates();
 
       // console.log('aaa')
-      if(response.payload && response.payload.token){
-
+      if (response.payload && response.payload.token) {
         let accountData = {
           accessToken: response?.payload.token,
         };
@@ -193,18 +191,11 @@ const DashboardLogin = () => {
         } else {
           navigate("/admin/chat");
         }
-  
-      }else{
+      } else {
         setError(error.message || "Failed to sign in");
-
       }
 
       // console.log("REPONSE LOGIN", response);
-
-
-
-
-
     }
   };
 
@@ -270,8 +261,9 @@ const DashboardLogin = () => {
         verifyOTP({
           nombre,
           email: storedEmail,
-          otp: receivedOtp
-        }))
+          otp: receivedOtp,
+        })
+      );
 
       const respAccount = await dispatch(
         createAccount({
@@ -279,13 +271,13 @@ const DashboardLogin = () => {
           email: storedEmail,
           password: storedPassword,
         })
-      )
+      );
 
-      console.log('respOtp', respOTP)
-      console.log('respAccount', respAccount)
+      console.log("respOtp", respOTP);
+      console.log("respAccount", respAccount);
 
       if (respAccount.payload && respAccount.payload.success) {
-        navigate('/login')
+        navigate("/login");
       }
     }
   };
@@ -403,8 +395,9 @@ const DashboardLogin = () => {
             onBlur={() => setIsFocused(false)}
           />
           <span
-            className={`${styles.icon} ${password.length > 0 && isFocused ? styles.visible : ""
-              }`}
+            className={`${styles.icon} ${
+              password.length > 0 && isFocused ? styles.visible : ""
+            }`}
             onClick={togglePasswordVisibility}
           >
             {showPassword ? (
@@ -597,8 +590,9 @@ const DashboardLogin = () => {
             </div>
             <div
               onClick={() => handleVerifyOTP(otp)}
-              className={`${styles.signInButton} ${isLoading ? styles.loading : ""
-                }`}
+              className={`${styles.signInButton} ${
+                isLoading ? styles.loading : ""
+              }`}
             >
               {isLoading ? "Verifying..." : "Next"}
             </div>

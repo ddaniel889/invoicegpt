@@ -1,5 +1,7 @@
 import React from "react";
 import styles from "./LabelInputComponent.module.css";
+import { ReactComponent as EyePassword } from "../../assets/eyePassword.svg";
+import { ReactComponent as EyePasswordSlash } from "../../assets/eyePasswordSlash.svg";
 
 const LabelInputComponent = ({
   label,
@@ -11,6 +13,8 @@ const LabelInputComponent = ({
   setValue,
   maxLength,
   onKeyDown,
+  showPassword,
+  setShowPassword
 }) => {
   return (
     <div className={styles.labelInputContainer}>
@@ -18,24 +22,45 @@ const LabelInputComponent = ({
         {label}
       </label>
       {!isSelect ? (
-        <input
-          className={styles.input}
-          value={value}
-          maxLength={maxLength}
-          onChange={(e) => {
-            const value = e.target.value;
-            if (!maxLength) {
-              setValue(value);
-              return;
-            }
-            if (value.length <= maxLength) {
-              setValue(value);
-            }
-          }}
-          type={inputType}
-          placeholder={placeholder}
-          onKeyDown={onKeyDown && onKeyDown}
-        />
+        <div>
+
+          <input
+            className={styles.input}
+            value={value}
+            maxLength={maxLength}
+            onChange={(e) => {
+              const value = e.target.value;
+              if (!maxLength) {
+                setValue(value);
+                return;
+              }
+              if (value.length <= maxLength) {
+                setValue(value);
+              }
+            }}
+            type={inputType}
+            placeholder={placeholder}
+            onKeyDown={onKeyDown && onKeyDown}
+          />
+           {label === "Contraseña" && <button
+            onClick={() => setShowPassword(!showPassword)}
+            style={{
+              border: "none",
+              background: "transparent",
+              cursor: "pointer",
+              padding: "5px",
+              position: "absolute",
+              right: "0px", // Adjust as needed
+              top: "40px", // Adjust as needed
+            }}
+          >
+            {showPassword ? (
+              <EyePassword className={styles.eye} />
+            ) : (
+              <EyePasswordSlash className={styles.eye} />
+            )}
+          </button>}
+        </div>
       ) : (
         <select className={styles.select}>
           {options.map((option) => (

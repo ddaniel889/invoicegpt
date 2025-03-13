@@ -229,14 +229,20 @@ export const getUserAutomatiosByInputSearch = createAsyncThunk(
 
       const userIdAndInputValue = { userId, inputValue, token };
 
-      console.log("entro en getUserAutomatiosByInputSearch", userIdAndInputValue)
+      console.log(
+        "entro en getUserAutomatiosByInputSearch",
+        userIdAndInputValue
+      );
 
       const res = await apiBackend.post(
-        "/automate/getAllUserAutomations/", userIdAndInputValue, {
+        "/automate/getAllUserAutomations/",
+        userIdAndInputValue,
+        {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        });
+        }
+      );
       console.log("res res res", res);
 
       return res.data;
@@ -252,31 +258,35 @@ export const getUserAutomatiosByInputSearch = createAsyncThunk(
 
 export const addConnectionAutomationsByGmail = createAsyncThunk(
   "automate/addConnectionAutomationsByGmail",
-  async ({ userId, inputValue }) => {
+  async ({ userId, password, email }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const userIdAndInputValue = { userId, inputValue, token };
-
-      console.log("entro en getUserAutomatiosByInputSearch", userIdAndInputValue)
+      const userIdAndInputValue = { userId, password, token, email };
 
       const res = await apiBackend.post(
-        "/emailManager/addConnectionAutomationsByGmail", userIdAndInputValue, {
+        "/emailManager/addConnectionByGmail",
+        userIdAndInputValue,
+        {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        });
-      console.log("res res res", res);
+        }
+      );
 
-      return res.data;
+      console.log("getUserAutomatiosByInputSearch", res);
+      const data = res.data;
+
+      return data.message;
     } catch (error) {
-      console.log("Error fetching user automations:", error);
-
-      if (error.response.status === 501) logout();
-
-      throw error;
+      console.log("error al obener conexion",error.response.data.message)
+      if (error.response.data.message) {
+        return  error.response.data.message
+      } else {
+        return "Error server"
+      }
     }
   }
 );
