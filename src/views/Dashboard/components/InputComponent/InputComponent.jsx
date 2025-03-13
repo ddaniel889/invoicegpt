@@ -12,7 +12,10 @@ const InputComponent = ({
   action,
   options = [],
   onKeyDown,
+  fromImport,
 }) => {
+  console.log("value ==>", value);
+
   return (
     <div className={styles.inputContainer}>
       <div className={styles.inputWrapper}>
@@ -37,7 +40,9 @@ const InputComponent = ({
             value={
               value === "/Inicio/"
                 ? "/Inicio/"
-                : `/Inicio${value?.indexOf("/") !== -1 ? value?.slice(value.indexOf("/")) : ""}`
+                : fromImport
+                  ? `/Inicio${value?.indexOf("/") !== -1 ? value?.slice(value.indexOf("/")) : ""}`
+                  : value
             }
             onChange={(e) => setValue(e.target.value)}
             type={typeInput}

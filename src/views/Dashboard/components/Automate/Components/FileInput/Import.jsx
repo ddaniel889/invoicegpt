@@ -75,6 +75,7 @@ const Import = ({
             placeholder="/Inicio"
             icon={<SearchSVG />}
             action={() => setShowSelectOutputLocation(true)}
+            fromImport={"fromImport"}
           />
         </div>
 

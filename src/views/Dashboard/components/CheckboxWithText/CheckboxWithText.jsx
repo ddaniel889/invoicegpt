@@ -8,18 +8,18 @@ const CheckboxWithText = ({
   text,
   color = "#0A5B48",
   marginTop = "0px",
+  from,
 }) => {
   return (
     <div style={{ marginTop }} className={styles.checkboxWithTextContainer}>
-    
-     <input
+      <input
         type="checkbox"
         onChange={(e) => setState(e.target.checked)}
         value={state}
         checked={state}
       />
 
-      <span className={styles.text}>{text}</span>
+      {!from && <span className={styles.text}>{text}</span>}
     </div>
   );
 };

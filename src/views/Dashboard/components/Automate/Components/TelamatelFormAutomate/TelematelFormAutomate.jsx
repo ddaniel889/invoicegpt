@@ -33,7 +33,7 @@ import FileInputImport from "../FileInput/Import";
 
 import { ReactComponent as NewCategoryIcon } from "../../../../assets/NewCategoryIcon.svg";
 import NewCategory from "../../../NewCategory/NewCategory";
-import SelectInfoToProcess from "../FileInput/selectInfoToProcces/SelectInfoToProcess";
+import SelectInfoToProcess from "./selectInfoToProcces/SelectInfoToProcess";
 
 const TelematelFormAutomate = ({
   type,
