@@ -1,12 +1,15 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap");
+
 .container {
   display: flex;
   justify-content: center;
   align-items: center;
 }
+
 .content::-webkit-scrollbar {
   display: none;
 }
+
 .content {
   font-family: "Inter", sans-serif;
   display: flex;
@@ -20,12 +23,14 @@
   z-index: 999;
   overflow: hidden;
 }
+
 .cardsContainer {
   display: flex;
   flex-direction: column;
   gap: 9px;
   width: 100%;
 }
+
 .formAutomateContainer {
   border: 1px solid #ececf1;
   padding: 8px 20px;
@@ -33,10 +38,12 @@
   background: #fff;
   overflow-y: auto;
   height: calc(80vh - 80px);
+
   select {
     padding: 0;
   }
 }
+
 .formAutomateContainer::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -46,20 +53,24 @@
   background-color: #e2e2e2;
   border-radius: 12px;
 }
+
 .formAutomateContainer::-webkit-scrollbar-track {
   background: #fff;
 }
+
 .body {
   display: grid;
   grid-template-columns: 240px 2fr;
   background: #f5f5f5;
 }
+
 .leftContainer {
   background: #f5f5f5;
   padding: 0px 10px;
   overflow-y: auto;
   height: calc(80vh - 105px);
 }
+
 .leftContainer::-webkit-scrollbar {
   width: 0px;
   height: 0px;
@@ -69,9 +80,11 @@
   background-color: transparent;
   border-radius: 12px;
 }
+
 .leftContainer::-webkit-scrollbar-track {
   background: transparent;
 }
+
 /* .body > div:first-child {
   padding-right: 24px;
 } */
@@ -93,6 +106,33 @@
   display: flex;
   justify-content: center;
   gap: 2%;
+}
+
+
+@media screen and (max-width: 900px) {
+  .body {
+    grid-template-columns: 80px 2fr;
+  }
+
+  .leftContainer {
+    .buttons_header {
+      button {
+        display: inline-block;
+        width: 1ch;
+        overflow: hidden;
+      }
+    }
+
+    [class^="automate_name"] {
+      display: none;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    [class^="searchContainer"] {
+      display: none !important;
+    }
+  }
 }
 
 .button_header {
@@ -192,6 +232,7 @@
   min-height: 64px;
   padding: 0px 20px;
 }
+
 .headerLeft {
   display: flex;
   align-items: center;
@@ -200,12 +241,14 @@
   font-size: 20px;
   font-weight: 600;
   gap: 18px;
+
   h2 {
     font-size: 22px;
     font-weight: 600;
     color: #000;
   }
 }
+
 .closeIcon {
   display: flex;
   align-items: center;

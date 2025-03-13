@@ -5,6 +5,7 @@ import PanelTemplate from "../../components/PanelTemplate/PanelTemplate.jsx";
 
 import { v4 as uuidv4 } from "uuid"; // Add this import at the top with other imports
 import { ReactComponent as BlackClip } from "../../assets/paperClipBlack.svg";
+import { ReactComponent as BlackMicrophone } from "../../assets/paperMicrophone.svg";
 import { useParams, useNavigate } from "react-router-dom";
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
 import { ReactComponent as GrayDiagonalArrow } from "../../assets/GrayDiagonalArrow.svg";
@@ -402,8 +403,8 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
               top: selectedOption.y,
               left: selectedOption.x,
             }}
-            // className={isOpenMenu[chat.id] ? styles.active : ""}
-            // className={true ? styles.active : ""}
+          // className={isOpenMenu[chat.id] ? styles.active : ""}
+          // className={true ? styles.active : ""}
           >
             {/* {JSON.stringify(selectedOption)} */}
             <li onClick={() => handleDeleteMessage(selectedOption.chat.id)}>
@@ -500,6 +501,13 @@ const ChatBody = ({
               )}
             </>
           ))}
+
+          {true && (
+            <div className={`${styles.message} ${styles.botMessage}`}>
+              <img src={facturaGPTWhite} className={styles.avatar} />
+              <p>Cargando..</p>
+            </div>
+          )}
         </div>
         <div
           className={`${styles.chatTextContainer} ${messages.length >= 1 && styles.chatTextContainerEnd}`}
@@ -521,7 +529,12 @@ const ChatBody = ({
               }}
             />
             <div className={styles.optionsChat}>
-              <BlackClip />
+              <button data-tooltip="Tu texto aquí">
+                <BlackClip />
+              </button>
+              <button data-tooltip="Tu texto aquí">
+                <BlackMicrophone />
+              </button>
               <button
                 className={`${styles.sendMessageBtn} `}
                 onClick={() =>
@@ -737,7 +750,7 @@ const ChatView = () => {
           };
 
           processStream()
-            .then(() => {})
+            .then(() => { })
             .catch(console.error);
         }
       });

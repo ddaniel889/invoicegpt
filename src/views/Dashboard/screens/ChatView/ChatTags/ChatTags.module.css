@@ -28,7 +28,7 @@
     --slider-width: 260px;
   }
   .slider_container {
-    row-gap: 15px;
+    row-gap: 0px;
   }
 }
 

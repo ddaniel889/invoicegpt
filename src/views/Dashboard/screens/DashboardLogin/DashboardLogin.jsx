@@ -186,8 +186,12 @@ const DashboardLogin = () => {
           accessToken: response?.payload.token,
         };
         localStorage.setItem("user", JSON.stringify(accountData));
-        if (response?.role !== "user") {
+       
+        console.log('response login', response)
+        if (response?.payload?.role == "user") {
           navigate("/admin/chat");
+        } else if(response?.payload?.role == "superadmin" || response?.payload?.role == "admin" ) {
+          navigate("/admin/accounts");
         } else {
           navigate("/admin/chat");
         }

@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useDispatch } from "react-redux";
+import { useNavigate, useParams } from "react-router-dom";
 // import axios from "axios";
 import styles from "./ContactForm.module.css";
 // import handPointer from "../../assets/handPointer.svg";
@@ -13,8 +15,29 @@ import apiBackend from "@src/apiBackend.js";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 
+import { sendEmail } from "@src/actions/user";
+
 const ContactForm = () => {
   const { t } = useTranslation("contactForm");
+
+  const { id } = useParams()
+  
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if(id) {
+      dispatch(sendEmail({
+        email: "info@aythen.com",
+        template: "",
+        data: {
+          hello: "world"
+        }
+      }))
+
+      navigate('/contact')
+    }
+  }, [id])
 
   const [formData, setFormData] = useState({
     name: "",

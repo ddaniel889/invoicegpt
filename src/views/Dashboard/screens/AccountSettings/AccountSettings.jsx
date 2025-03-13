@@ -73,6 +73,7 @@ const AccountSettings = ({
     cif: false,
     address: false,
     emergencyContact: false,
+    tokenGPT: false,
   });
 
   const [fieldValues, setFieldValues] = useState({
@@ -165,13 +166,9 @@ const AccountSettings = ({
       ([key, value]) => isEmpty(value)
     );
 
-    console.log("requiredFields", requiredFields);
-
     const emailQueries = [firstTag, secondTag, thirdTag, fourthTag].filter(
       (item) => item && item.length > 0
     );
-
-
 
     let finalData = {
       ...requiredFields,
@@ -186,9 +183,6 @@ const AccountSettings = ({
     const nextPaymentDate = getNextPaymentDate();
     finalData.nextPaymentDate = nextPaymentDate;
 
-    console.log("Adding new client with:", finalData);
-
-    // dispatch(addNewClient({ clientData: finalData }));
     dispatch(updateAccount(finalData));
 
     // =================================================
@@ -212,16 +206,11 @@ const AccountSettings = ({
     //   isPaymentConfigured: false,
     // };
 
-    // console.log('Adding new client with default values:', defaultClient);
-    // dispatch(addNewClient({ c: defaultClient }));
-    // navigate("/home");
     alert("Cliente agregado satisfactoriamente!");
   };
 
 
   const handleDeleteAccount = async () => {
-    console.log("showAccountSettings ID", showAccountSettings)
-    console.log("s!!!!!!!!!!!")
     const res = await dispatch(deleteAccount({
       id: showAccountSettings.id
     }));
@@ -238,9 +227,9 @@ const AccountSettings = ({
     }
   };
 
-  useEffect(() => {
-    console.log("Payment id changed to", paymentId);
-  }, [paymentId]);
+  // useEffect(() => {
+  //   console.log("Payment id changed to", paymentId);
+  // }, [paymentId]);
 
 
   const [automations, setAutomations] = useState([])
@@ -269,24 +258,24 @@ const AccountSettings = ({
         VatId: showAccountSettings.VatId || "",
         address: showAccountSettings.address || "",
         emergencyContact: showAccountSettings.emergencyContact || "",
-        // tokenGPT: showAccountSettings.tokenGPT || ""
+        tokenGPT: showAccountSettings.tokenGPT || ""
       })
 
 
-      setTokenEmail(showAccountSettings.tokenEmail || "")
-      setTokenPassword(showAccountSettings.tokenPassword || "")
-      setTokenGPT(showAccountSettings.tokenGPT || "")
-      setHost(showAccountSettings.host || "")
-      setPort(showAccountSettings.port || "")
-      setTokenUser(showAccountSettings.tokenUser || "")
-      setTokenUserPassword(showAccountSettings.tokenUserPassword || "")
+      // setTokenEmail(showAccountSettings.tokenEmail || "")
+      // setTokenPassword(showAccountSettings.tokenPassword || "")
+      // setTokenGPT(showAccountSettings.tokenGPT || "")
+      // setHost(showAccountSettings.host || "")
+      // setPort(showAccountSettings.port || "")
+      // setTokenUser(showAccountSettings.tokenUser || "")
+      // setTokenUserPassword(showAccountSettings.tokenUserPassword || "")
 
-      if (showAccountSettings.emailQueries && showAccountSettings.emailQueries.length > 0) {
-        setFirstTag(showAccountSettings.emailQueries[0] || "")
-        setSecondTag(showAccountSettings.emailQueries[1] || "")
-        setThirdTag(showAccountSettings.emailQueries[2] || "")
-        setFourthTag(showAccountSettings.emailQueries[3] || "")
-      }
+      // if (showAccountSettings.emailQueries && showAccountSettings.emailQueries.length > 0) {
+      //   setFirstTag(showAccountSettings.emailQueries[0] || "")
+      //   setSecondTag(showAccountSettings.emailQueries[1] || "")
+      //   setThirdTag(showAccountSettings.emailQueries[2] || "")
+      //   setFourthTag(showAccountSettings.emailQueries[3] || "")
+      // }
     }
   }, [showAccountSettings])
 
@@ -414,7 +403,7 @@ const AccountSettings = ({
                 ))}
               </div>
               {/* Tokens Section */}
-              <div className={styles.tokensContainer}>
+              {/* <div className={styles.tokensContainer}>
                 <div className={styles.leftTokensContent}>
                   {" "}
                   <h2 className={styles.title}>Tokens</h2>
@@ -552,7 +541,7 @@ const AccountSettings = ({
                     />
                   </div>
                 </div>
-              </div>
+              </div> */}
               {/* Automations Section */}
 
               {automations.length > 0 && (

@@ -35,7 +35,7 @@ import SeeHistory from "../SeeHistory/SeeHistory";
 const stripePromise = loadStripe(
   "pk_live_51QUTjnJrDWENnRIxIm6EQ1yy5vckKRurXT3yYO9DcnzXI3hBB38LNtvILX2UgG1pvWcWcO00OCNs1laMyATAl320000RoIx74j"
 );
-const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
+const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -96,6 +96,18 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
 
     setClickTimer(timer);
   };
+
+
+  const handleClickRole = (e) => {
+    e.stopPropagation()
+
+    console.log('user', user)
+    if(user.role == 'superadmin' || user.role == 'admin') {
+      navigate('/admin/accounts')
+    } else {
+      navigate('/admin/home')
+    }
+  }
 
   // const handleProfileClick = () => {
   //   setShowSidebar(!showSidebar);
@@ -204,7 +216,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
             >
               <div className={styles.profileText}>
                 <p>{user?.nombre || "Not found"}</p>
-                <span>{user?.role || "Not found"}</span>
+                <span
+                  onClick={(e) => handleClickRole(e)}
+                >
+                  {user?.role || "Not found"}
+                </span>
               </div>
               {user?.profileImage ? (
                 <img

@@ -66,10 +66,15 @@
   -ms-transition: all 1s ease-in-out;
   -o-transition: all 1s ease-in-out;
   width: 240px;
+  cursor: pointer;
+  transition: all 1s ease-in;
   svg {
     height: 25px;
     width: 25px;
     vertical-align: end;
+  }
+  &:hover{
+    background: rgba(0, 0, 0, 0.004);
   }
 }
 /* Añadir estilo para los elementos que no son visibles */
