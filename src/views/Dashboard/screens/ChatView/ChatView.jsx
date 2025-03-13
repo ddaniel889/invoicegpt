@@ -562,35 +562,6 @@ const ChatBody = ({
             )}
           </div>
           {isTokenValid ? (
-              <p className={styles.errorAlert}>
-                FacturaGPT puede cometer errores. Revise la información
-                importante.
-              </p>
-            ) : (
-              <p className={styles.errorAlert}>
-                Introduce un
-                <a
-                  href="https://platform.openai.com/settings/organization/api-keys"
-                  target="_blank"
-                >
-                  token
-                </a>
-                válido para usar FacturaGPT.
-              </p>
-            )}
-          {messages.length === 0 && (
-            <div className={styles.buttonContainer}>
-              {actions.map((action, index) => (
-                <button key={index} onClick={() => handleChat(action)}>
-                  <img src={action.img} alt="Icon" />
-                  {action.text}
-                  <GrayDiagonalArrow />
-                </button>
-              ))}
-            </div>
-          )}
-
-          {isTokenValid ? (
             <p className={styles.errorAlert}>
               FacturaGPT puede cometer errores. Revise la información
               importante.
@@ -607,6 +578,19 @@ const ChatBody = ({
               válido para usar FacturaGPT.
             </p>
           )}
+          {messages.length === 0 && (
+            <div className={styles.buttonContainer}>
+              {actions.map((action, index) => (
+                <button key={index} onClick={() => handleChat(action)}>
+                  <img src={action.img} alt="Icon" />
+                  {action.text}
+                  <GrayDiagonalArrow />
+                </button>
+              ))}
+            </div>
+          )}
+
+          
 
         </div>
       </div>

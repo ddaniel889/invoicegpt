@@ -497,6 +497,7 @@ const getAllAccountsController = async (req, res) => {
   try {
     // const accounts = await getAllAccounts();
     // return res.status(200).send(accounts);
+    const { search } = req.body
 
     try {
       const db = await connectDB("db_accounts");
