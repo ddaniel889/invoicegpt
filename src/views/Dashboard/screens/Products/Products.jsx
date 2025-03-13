@@ -513,7 +513,7 @@ const Products = () => {
             tags={tags}
           />
         )}
-        {products.length == 0 ? (
+        {products?.length == 0 ? (
           // {docByClient?.doc?.totalData?.productList.length == 0 ? (
           <SkeletonScreen
             labelText="No se han encontrado productos ni servicios"

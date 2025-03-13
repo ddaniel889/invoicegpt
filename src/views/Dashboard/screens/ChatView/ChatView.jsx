@@ -595,6 +595,7 @@ const ChatBody = ({
               válido para usar FacturaGPT.
             </p>
           )}
+
         </div>
       </div>
       {!inputValue && messages.length == 0 && <ChatTags />}
