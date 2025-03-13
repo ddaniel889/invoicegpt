@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import starIcon from "../../assets/starGroup.svg";
 import logo from "../../assets/FacturaLogoIconGreen.svg";
 import styles from "./NavHeader.module.css";
@@ -25,6 +25,30 @@ const NavHeader = () => {
       });
     }
   };
+
+
+  const [isVideoOpen, setIsVideoOpen] = useState(false);
+
+  useEffect(() => {
+    const handleEscKey = (event) => {
+      if (event.key === 'Escape') {
+        setIsVideoOpen(false);
+      }
+    };
+
+    if (isVideoOpen) {
+      document.addEventListener('keydown', handleEscKey);
+    }
+
+    return () => {
+      document.removeEventListener('keydown', handleEscKey);
+    };
+  }, [isVideoOpen]);
+
+  const handleClosePopup = () => {
+    setIsVideoOpen(false);
+  };
+
   return (
     <div className={styles.navHeaderContainer}>
       <div
@@ -59,8 +83,32 @@ const NavHeader = () => {
           stylesProp={{ padding: "0 20px" }}
         />
         {/* <span className={styles.navHeaderDescription}>{t("description")}</span> */}
-        <FreeTrialButton />
+          <FreeTrialButton />
+        {/* <div>
+          <FreeTrialButton />
+          <button>
+            Video
+          </button>
+        </div> */}
       </div>
+
+      {false && (
+        <div className={styles.videoPopupOverlay} onClick={handleClosePopup}>
+          <div className={styles.videoPopupContent} onClick={(e) => e.stopPropagation()}>
+            <button className={styles.closeButton} onClick={handleClosePopup}>×</button>
+            <div className={styles.videoWrapper}>
+              <video
+                controls
+                autoPlay
+                className={styles.video}
+              >
+                <source src="tu_video.mp4" type="video/mp4" />
+                Tu navegador no soporta el elemento de video.
+              </video>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

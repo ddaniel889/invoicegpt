@@ -8,6 +8,7 @@ import { ReactComponent as NewBill } from "../../assets/penIconOutline.svg";
 import { ReactComponent as PlusIcon } from "../../assets/automatizaIconNew.svg";
 import { ReactComponent as PaperClipWhite } from "../../assets/paperClipWhite.svg";
 import { ReactComponent as NewContact } from "../../assets/bookOutline.svg";
+import { ReactComponent as NewActive } from "../../assets/bookOutline.svg";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import HeaderCard from "../HeaderCard/HeaderCard";
@@ -96,6 +97,14 @@ export default function FloatingMenu({
       },
     },
     {
+      icon: <FolderIcon />,
+      text: "Nueva Carpeta",
+      action: () => {
+        setShowCreateFolder(true);
+        setIsOpen(false);
+      },
+    },
+    {
       icon: <NewBill />,
       text: "Nueva Factura",
       action: () => {
@@ -105,13 +114,15 @@ export default function FloatingMenu({
       },
     },
     {
-      icon: <FolderIcon />,
-      text: "Nueva Carpeta",
+      icon: <NewActive />,
+      text: "Nuevo Activo",
       action: () => {
-        setShowCreateFolder(true);
+        // navigate("/admin/panel");
+        setShowNewProduct(true);
         setIsOpen(false);
       },
     },
+   
     {
       icon: <NewContact />,
       text: "Nuevo Contacto",

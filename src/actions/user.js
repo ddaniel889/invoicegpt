@@ -4,18 +4,18 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 
 export const sendEmail =
   createAsyncThunk('user/sendEmail',
-    async ({ id, email }, { dispatch }) => {
+    async ({ email, data }, { dispatch }) => {
       try {
-        const user = localStorage.getItem("user");
-        const userJson = JSON.parse(user);
-        const token = userJson.accessToken;
+        // const user = localStorage.getItem("user");
+        // const userJson = JSON.parse(user);
+        // const token = userJson.accessToken;
 
         const resp = await apiBackend.post(
-          `/user/send`,
-          { email },
+          `/user/send-email`,
+          { email, data },
           {
             headers: {
-              'Authorization': `Bearer ${token}`
+              // 'Authorization': `Bearer ${token}`
             },
           }
         );

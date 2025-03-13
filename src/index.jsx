@@ -149,6 +149,8 @@ const Layout = () => {
                     <Route path="/recover" element={<DashboardLogin />} />
                     <Route path="/otp" element={<DashboardLogin />} />
 
+                    <Route path="/share/:id" element={<ContactForm />} />
+
                     <Route path="/admin/*" element={<ComponentPrivate />} />
 
                     {/* <Route path="*" element={<LandingPage />} /> */}

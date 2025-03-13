@@ -699,11 +699,12 @@ const senderEmail = async (req, res) => {
   try {
     const { user } = req;
     // const { id } = req.params;
-    const { email } = req.body;
+    const { email, template = "form-action", data = {} } = req.body;
 
     console.log("SEND EMAIL ID USER", email, user);
 
-    const resp = await sendEmail(email, "form-action", {});
+    // const resp = await sendEmail(email, "form-action", {});
+    const resp = await sendEmail(email, template, data);
 
     console.log("resp", resp);
 

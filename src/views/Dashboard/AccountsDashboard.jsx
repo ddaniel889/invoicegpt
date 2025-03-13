@@ -657,13 +657,19 @@ const AccountsDashboard = () => {
           <div className={styles.tableContainer}>
             <div className={styles.tableHeader}>
               <span className={styles.columnName}>{t("tableCol1")}</span>
-              <span className={styles.columnStatus}>{t("tableCol2")}</span>
+              {/* <span className={styles.columnStatus}>{t("tableCol2")}</span> */}
               <span className={styles.columnTokens}>{t("tableCol4")}</span>
               <span className={styles.columnRecognitions}>
-                {t("tableCol6")}
+                Documentos
               </span>
-              <span className={styles.columnPort}>{t("tableCol7")}</span>
-              <span className={styles.columnActive}>{t("tableCol8")}</span>
+              <span className={styles.columnRecognitions}>
+                Mensual
+              </span>
+              <span className={styles.columnRecognitions}>
+                Total
+              </span>
+              {/* <span className={styles.columnPort}>{t("tableCol7")}</span> */}
+              {/* <span className={styles.columnActive}>{t("tableCol8")}</span> */}
             </div>
             {filteredAccounts.length > 0 ? (
               filteredAccounts.map((account, index) => (
@@ -675,7 +681,7 @@ const AccountsDashboard = () => {
                   >
                     {account.email || "Not Found"}
                   </span>
-                  <span className={styles.columnStatus}>
+                  {/* <span className={styles.columnStatus}>
                     {account.paymentMethodId ? (
                       <div
                         // onClick={() => setShowPaymentModal(client.id)}
@@ -694,7 +700,7 @@ const AccountsDashboard = () => {
                         Agregar <FaPlus size={12} color="#fff" />
                       </div>
                     )}
-                  </span>
+                  </span> */}
                   {/* <span className={styles.columnContact}>
                     {account.phoneNumber}
                   </span> */}
@@ -720,9 +726,15 @@ const AccountsDashboard = () => {
                     onClick={() => resetProcessedEmails(account)}
                     className={styles.columnRecognitions}
                   >
-                    {account.processedEmails?.length}
+                    {account.processedEmails?.length || '0'}
                   </span>
-                  <span className={styles.columnPort}>{account.port}</span>
+                  <span>
+                    0$
+                  </span>
+                  <span>
+                    0$
+                  </span>
+                  {/* <span className={styles.columnPort}>{account.port}</span>
                   <span className={styles.columnActive}>
                     <label className={styles.switch}>
                       <input
@@ -732,7 +744,7 @@ const AccountsDashboard = () => {
                       />
                       <span className={styles.slider}></span>
                     </label>
-                  </span>
+                  </span> */}
                 </div>
               ))
             ) : (

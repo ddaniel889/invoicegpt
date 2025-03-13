@@ -10,10 +10,10 @@ const api = require(`./routers/index`);
 const app = express();
 const server = http.createServer(app);
 
-const fs = require("fs");
-const https = require("https");
+// const fs = require("fs");
+// const https = require("https");
 
-const { createSecureServer } = require("http2");
+// const { createSecureServer } = require("http2");
 
 require("dotenv").config();
 
@@ -54,6 +54,8 @@ const pdfsPath = path.join(__dirname, "public", "pdfs");
 // Hacer que solo la carpeta "pdfs" sea accesible dentro de "public"
 app.use("/pdfs", express.static(pdfsPath));
 app.use("/api", api);
+
+
 
 const PORT = 3006;
 server.listen(PORT, () => {

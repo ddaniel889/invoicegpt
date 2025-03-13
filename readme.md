@@ -1,10 +1,32 @@
 
 
+sudo nano /etc/systemd/system/facturagpt-backend.service
+
+systemctl daemon-reload
+
+sudo systemctl enable facturagpt-backend
+sudo systemctl disable facturagpt-backend
+
+# Detener el servicio
+sudo systemctl stop facturagpt-backend
+
+# Reiniciar el servicio
+sudo systemctl restart facturagpt-backend
+
+# Status del servicio
+sudo systemctl status facturagpt-backend
+
+# Ver los logs
+sudo journalctl -u facturagpt-backend -f
+
+pm2 stop backend
+
+
 
 <h2 align="center">A. Comandos Utiles</h2>
 
 - Poder eliminar los procesos del puerto [3004]:
-kill -9 $(lsof -t -i:3004) 
+kill -9 $(lsof -t -i:3006) 
 
 - Ejecutar pm2 en deploy
 pm2 start npm --name "frontend" -- run start

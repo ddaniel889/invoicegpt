@@ -68,11 +68,12 @@ const setEmail = async (template, item) => {
 };
 
 async function sendEmail(email, template, data) {
+  // https://myaccount.google.com/apppasswords
   const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: {
       user: "info@aythen.com",
-      pass: "azyx mpfz fveg bqlr",
+      pass: "mpgy xkya lzkh guas",
     },
   });
 
