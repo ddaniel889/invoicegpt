@@ -107,6 +107,7 @@ const Automate = ({
         className={`
           ${styles.content} ${isAnimating ? styles.scaleDown : styles.scaleUp}
           ${true ? styles.expand : ""}
+          ${userAutomations?.length <= 0 && searchTerm.length === 0 ? styles.iniAutomateContainer : styles.automateContainer}
           `}
       >
         {/* <div className={styles.headerContainer}>

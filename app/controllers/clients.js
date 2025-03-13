@@ -1,39 +1,44 @@
 const { catchedAsync } = require("../utils/err");
 const { connectDB } = require("./utils");
 
-
 const createClientController = async (req, res) => {
   try {
     const { email, userId, clientData: clientsData } = req.body;
+    console.log(clientsData);
+    // Si clientsData no es un array, lo convertimos en un array de un solo elemento
+    const dataToProcess = Array.isArray(clientsData)
+      ? clientsData
+      : [clientsData];
 
     // const resp = await createClient({ email, userId, clientData });
     // return res.status(200).send(resp);
 
-    const extractedId = userId.split('_').pop();
+    const extractedId = userId.split("_").pop();
     const dbClients = await connectDB(`db_${extractedId}_clients`);
 
     try {
       const clientDocs = [];
-  
-      for (const clientData of clientsData) {
-        const { attachment, email, processedData, processedemails } = clientData;
-  
+
+      for (const clientData of dataToProcess) {
+        const { attachment, email, processedData, processedemails } =
+          clientData;
+        console.log(clientData);
+
         const emailId = attachment?.attachment?.emailId || "";
-  
+
         if (!emailId) {
           console.log("Error: emailId no está presente en attachment");
           continue;
         }
-  
+
         const sanitizedEmailId = emailId.replace(/[^a-zA-Z0-9-_@.]+/g, "_");
         const clientId = `client_${sanitizedEmailId}`;
-  
+
         const existingClient = await dbClients.find({
           selector: { email: email },
           limit: 1,
         });
-  
-  
+
         if (existingClient.docs.length > 0) {
           console.log("YA EXISTE UN DOC CON ESE emailId");
         } else {
@@ -46,37 +51,33 @@ const createClientController = async (req, res) => {
             processedemails,
             clientData: processedData,
           };
-  
+
           console.log("Cliente a insertar:", clientDoc);
-  
+
           try {
             const result = await dbClients.insert(clientDoc);
-  
           } catch (err) {
             console.error("Error inserting client document:", err);
           }
-  
+          const dbAccounts = await connectDB("db_accounts");
           const userDoc = await dbAccounts.get(userId);
           if (!userDoc.clients) {
             userDoc.clients = [];
           }
           userDoc.clients.push(clientId);
-  
+
           await dbAccounts.insert(userDoc);
-  
+
           clientDocs.push(clientDoc);
         }
       }
-  
+
       // return clientDocs;
       return res.status(200).send(clientDocs);
     } catch (error) {
       console.error("Error creating clients:", error);
       throw new Error("Failed to create clients");
     }
-
-
-
   } catch (err) {
     console.log("err", err);
     return res.status(500).send("Error on createClientController");
@@ -87,36 +88,34 @@ const createClientsController = async (req, res) => {
   try {
     const { userId, clientsData } = req.body;
 
-
     // const createdClients = await createClients({ userId, clientsData });
     // return res.status(200).send(createdClients);
 
-
-    const extractedId = userId.split('_').pop();
+    const extractedId = userId.split("_").pop();
     const dbClients = await connectDB(`db_${extractedId}_clients`);
 
     try {
       const clientDocs = [];
-  
+
       for (const clientData of clientsData) {
-        const { attachment, email, processedData, processedemails } = clientData;
-  
+        const { attachment, email, processedData, processedemails } =
+          clientData;
+
         const emailId = attachment?.attachment?.emailId || "";
-  
+
         if (!emailId) {
           console.log("Error: emailId no está presente en attachment");
           continue;
         }
-  
+
         const sanitizedEmailId = emailId.replace(/[^a-zA-Z0-9-_@.]+/g, "_");
         const clientId = `client_${sanitizedEmailId}`;
-  
+
         const existingClient = await dbClients.find({
           selector: { email: email },
           limit: 1,
         });
-  
-  
+
         if (existingClient.docs.length > 0) {
           console.log("YA EXISTE UN DOC CON ESE emailId");
         } else {
@@ -129,35 +128,32 @@ const createClientsController = async (req, res) => {
             processedemails,
             clientData: processedData,
           };
-  
+
           console.log("Cliente a insertar:", clientDoc);
-  
+
           try {
             const result = await dbClients.insert(clientDoc);
-  
           } catch (err) {
             console.error("Error inserting client document:", err);
           }
-  
+
           const userDoc = await dbAccounts.get(userId);
           if (!userDoc.clients) {
             userDoc.clients = [];
           }
           userDoc.clients.push(clientId);
-  
+
           await dbAccounts.insert(userDoc);
-  
+
           clientDocs.push(clientDoc);
         }
       }
-  
+
       return clientDocs;
     } catch (error) {
       console.error("Error creating clients:", error);
       throw new Error("Failed to create clients");
     }
-
-
   } catch (err) {
     console.log("Error:", err);
     return res.status(500).send("Error on createClientsController");
@@ -172,19 +168,17 @@ const getAllClientsController = async (req, res) => {
     // const resp = await getAllUserClients({ userId });
     // return res.status(200).send(resp);
 
-    const extractedId = userId.split('_').pop();
+    const extractedId = userId.split("_").pop();
     const dbClients = await connectDB(`db_${extractedId}_clients`);
 
     const clients = await dbClients.find({
       // selector: { userId },
-      selector: { },
+      selector: {},
     });
 
     const data = clients.docs.length > 0 ? clients.docs : [];
 
     return res.status(200).send(data);
-    
-
   } catch (err) {
     console.log("err", err);
     return res.status(500).send("Error on getAllUserClientsController");
@@ -196,10 +190,8 @@ const updateClientController = async (req, res) => {
     const { clientId } = req.params;
     const { userId, ...clientData } = req.body;
 
-
-    const extractedId = userId.split('_').pop();
+    const extractedId = userId.split("_").pop();
     const dbClients = await connectDB(`db_${extractedId}_clients`);
-
 
     const clientDoc = await dbClients.get(clientId);
 
@@ -211,7 +203,6 @@ const updateClientController = async (req, res) => {
       },
     };
 
-
     await dbClients.insert(updatedDoc);
 
     const clients = await dbClients.find({
@@ -220,7 +211,6 @@ const updateClientController = async (req, res) => {
 
     // return clients.docs;
     return res.status(200).send(clients.docs);
-
   } catch (err) {
     console.log("err", err);
     return res.status(500).send("Error on updateClientController");
@@ -233,11 +223,10 @@ const getOneClientController = async (req, res) => {
 
     // const client = await getOneClient({ userId, clientId });
     // return res.status(200).send(client);
-    const extractedId = userId.split('_').pop();
+    const extractedId = userId.split("_").pop();
     const dbClients = await connectDB(`db_${extractedId}_clients`);
-    
+
     // dbClients = nano.use(dbClientsName);
-    
 
     const clientDoc = await dbClients.get(clientId);
 
@@ -254,8 +243,7 @@ const deleteClientController = async (req, res) => {
     const { clientIds } = req.body;
     const { userId } = req.body;
 
-
-    const extractedId = userId.split('_').pop();
+    const extractedId = userId.split("_").pop();
     const dbClients = await connectDB(`db_${extractedId}_clients`);
     const dbAccounts = await connectDB("db_accounts");
 
@@ -275,8 +263,7 @@ const deleteClientController = async (req, res) => {
       selector: { userId },
     });
 
-    return res.status(200).send(clients.docs);  
-
+    return res.status(200).send(clients.docs);
   } catch (err) {
     console.error("Error on deleteClientsController:", err);
     return res.status(500).send("Error on deleteClientsController");

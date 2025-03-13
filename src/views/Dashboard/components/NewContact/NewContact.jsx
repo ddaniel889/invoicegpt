@@ -26,7 +26,7 @@ const NewContact = ({
   selectedContact,
 }) => {
   const [showNewClient, setShowNewClient] = useState(false);
-  const [selectTypeClient, setSelectTypeClient] = useState(0);
+  const [selectTypeClient, setSelectTypeClient] = useState("contact");
   const [isAnimating, setIsAnimating] = useState(false);
   const [showImportContacts, setShowImportContacts] = useState(false);
   // const [selectedContact, setSelectedContact] = useState(null);

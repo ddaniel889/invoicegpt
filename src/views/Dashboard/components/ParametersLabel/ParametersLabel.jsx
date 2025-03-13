@@ -192,6 +192,8 @@ function SortableItem({
     transform: CSS.Transform.toString(transform),
     transition,
   };
+  const [addUnitMeasurement, setAddUnitMeasurement] = useState(false);
+  const [UnitMeasurement, setUnitMeasurement] = useState("");
 
   return (
     <div ref={setNodeRef} style={style} className={styles.parameterContent}>
@@ -281,12 +283,22 @@ function SortableItem({
           <div>
             <input
               type="checkbox"
-              checked={false}
+              checked={addUnitMeasurement}
               disabled={!isEditing}
-              onChange={() => {}}
+              onChange={(e) => {
+                setAddUnitMeasurement(e.target.checked);
+              }}
             />
             <p>Añadir Unidad de medida</p>
           </div>
+          {addUnitMeasurement && (
+            <input
+              type="text"
+              placeholder="Unidad de Medida"
+              value={UnitMeasurement}
+              onChange={(e) => setUnitMeasurement(e.target.value)}
+            />
+          )}
         </div>
       )}
     </div>

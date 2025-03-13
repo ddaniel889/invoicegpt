@@ -6,9 +6,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  @media (width <= 768px) {
+  box-sizing: border-box;
+  /* @media (width <= 768px) {
     padding: 0;
-  }
+  } */
 }
 
 .clientsHeader {
@@ -466,6 +467,15 @@ input[type="checkbox"] {
   }
   .dotsOptions {
     cursor: pointer;
+    transform: rotate(90deg);
+    -webkit-transform: rotate(90deg);
+    -moz-transform: rotate(90deg);
+    -ms-transform: rotate(90deg);
+    -o-transform: rotate(90deg);
+    img {
+      width: 18px;
+      height: 18px;
+    }
   }
 }
 
@@ -627,4 +637,10 @@ select[disabled],
 option[disabled],
 textarea[disabled] {
   background-color: transparent;
+}
+.optionsPopupContainer {
+  position: absolute;
+  z-index: 9999;
+  bottom: -106px;
+  left: 41px;
 }

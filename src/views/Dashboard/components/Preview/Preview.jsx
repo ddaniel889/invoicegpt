@@ -663,9 +663,9 @@ const DocumentPreview = ({
             />
             <EditableRow label="Total" percentShow={true} />
             <div className={styles.accountingEntryContainer}>
-              <Button type="white" headerStyle={{ width: "100%" }}>
+              {/* <Button type="white" headerStyle={{ width: "100%" }}>
                 Añade el Asiento Contable
-              </Button>
+              </Button> */}
               <div className={styles.accountingEntryText}>
                 <div>
                   <p>Debe: 600 Compras de mercancías</p>

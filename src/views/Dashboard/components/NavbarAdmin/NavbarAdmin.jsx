@@ -130,213 +130,215 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   return (
     <>
       {/* <Elements stripe={stripePromise}> */}
-        <div className={`${styles.navbarAdmin}`}>
-          <div className={`${styles.loading} ${isLoading ? styles.active : ''}`} />
-          <div className={styles.navbarAdminIcons}>
-            <a href={user ? "/admin/chat" : "/"}>
-              <img src={facturaGPT} alt="Icon" />
-            </a>
-            <div
-              onClick={() => setMenuOpen(true)}
-              className={styles.MenuMobileIcon}
-            >
-              <MenuMobileIcon />
-            </div>
-          </div>
-
-          <div className={styles.hiddenMobile}>
-            {" "}
-            <button
-              onClick={() => setShowPlusModal(true)}
-              className={styles.plus}
-            >
-              {t("buttonGetPlus")} <img src={star} alt="Icon" />
-            </button>
-          </div>
-
-          <div className={styles.hiddenMobile}>
-            <div className={styles.profile}>
-              {!isOpen ? (
-                <a
-                  onClick={() => setIsOpen((prev) => !prev)}
-                  className={styles.addIcon}
-                >
-                  <AddPlus />
-                </a>
-              ) : (
-                <a className={`${styles.addIconGreen} ${styles.addIcon}`}>
-                  <AddPlusWhite />
-                </a>
-              )}
-              <a
-                // href="/admin/chat"
-                onClick={() => setFromPath("chat")}
-                className={fromPath == "chat" ? styles.active : ""}
-              >
-                <ChatIcon />
-              </a>
-              <a
-                onClick={() => setFromPath("clients")}
-                className={fromPath?.startsWith("clients") ? styles.active : ""}
-              >
-                <ClientIcon />
-              </a>
-              <a
-                onClick={() => setFromPath("products")}
-                className={fromPath == "products" ? styles.active : ""}
-              >
-                <BoxIcon />
-              </a>
-              <a
-                className={`${styles.number} 
-                ${fromPath == "notification" ? styles.active : ""}`}
-                onClick={() => setFromPath("notification")}
-              >
-                <DotsNotification />
-                {numNotification !== 0 && <span>{numNotification}</span>}
-              </a>
-
-              <div
-                onClick={handleProfileClick}
-                className={styles.profileContainer}
-              >
-                <div className={styles.profileText}>
-                  <p>{user?.nombre || "Not found"}</p>
-                  <span>{user?.role || "Not found"}</span>
-                </div>
-                {user?.profileImage ? (
-                  <img
-                    className={styles.profileImage}
-                    src={user?.profileImage}
-                    alt=""
-                  />
-                ) : (
-                  <div className={styles.initials}>
-                    {user?.nombre
-                      ?.split(" ")
-                      .map((letter) => letter?.[0] || "U")}
-                  </div>
-                )}
-              </div>
-            </div>
-            <div
-              className={` ${showSidebar ? styles.settingsBg : styles.none}`}
-              onClick={() => setShowSidebar(false)}
-            ></div>
-          </div>
-        </div>
-        <div className={`${styles.sidebar} ${showSidebar ? styles.show : ""}`}>
-          <AccountSettings />
-        </div>
-
-        <MobileAsidebarNavigation
-          menuOpen={menuOpen}
-          setMenuOpen={setMenuOpen}
-          fromPath={fromPath}
-          setFromPath={setFromPath}
-          setShowPlusModal={setShowPlusModal}
-          setIsOpen={setIsOpen}
+      <div className={`${styles.navbarAdmin}`}>
+        <div
+          className={`${styles.loading} ${isLoading ? styles.active : ""}`}
         />
-        {showPlusModal && (
-          <UpgradePlanWrapper
-            onClose={() => setShowPlusModal(false)}
-            setShowSelectCurrencyPopup={setShowChangeCurrencyPopup}
-            setSelectedCurrency={setSelectedCurrency}
-            selectedCurrency={selectedCurrency}
+        <div className={styles.navbarAdminIcons}>
+          <a href={user ? "/admin/chat" : "/"}>
+            <img src={facturaGPT} alt="Icon" />
+          </a>
+          <div
+            onClick={() => setMenuOpen(true)}
+            className={styles.MenuMobileIcon}
+          >
+            <MenuMobileIcon />
+          </div>
+        </div>
+
+        <div className={styles.hiddenMobile}>
+          {" "}
+          <button
+            onClick={() => setShowPlusModal(true)}
+            className={styles.plus}
+          >
+            {t("buttonGetPlus")} <img src={star} alt="Icon" />
+          </button>
+        </div>
+
+        <div className={styles.hiddenMobile}>
+          <div className={styles.profile}>
+            {!isOpen ? (
+              <a
+                onClick={() => setIsOpen((prev) => !prev)}
+                className={styles.addIcon}
+              >
+                <AddPlus />
+              </a>
+            ) : (
+              <a className={`${styles.addIconGreen} ${styles.addIcon}`}>
+                <AddPlusWhite />
+              </a>
+            )}
+            <a
+              // href="/admin/chat"
+              onClick={() => setFromPath("chat")}
+              className={fromPath == "chat" ? styles.active : ""}
+            >
+              <ChatIcon />
+            </a>
+            <a
+              onClick={() => setFromPath("clients")}
+              className={fromPath?.startsWith("clients") ? styles.active : ""}
+            >
+              <ClientIcon />
+            </a>
+            <a
+              onClick={() => setFromPath("products")}
+              className={fromPath == "products" ? styles.active : ""}
+            >
+              <BoxIcon />
+            </a>
+            <a
+              className={`${styles.number} 
+                ${fromPath == "notification" ? styles.active : ""}`}
+              onClick={() => setFromPath("notification")}
+            >
+              <DotsNotification />
+              {numNotification !== 0 && <span>{numNotification}</span>}
+            </a>
+
+            <div
+              onClick={handleProfileClick}
+              className={styles.profileContainer}
+            >
+              <div className={styles.profileText}>
+                <p>{user?.nombre || "Not found"}</p>
+                <span>{user?.role || "Not found"}</span>
+              </div>
+              {user?.profileImage ? (
+                <img
+                  className={styles.profileImage}
+                  src={user?.profileImage}
+                  alt=""
+                />
+              ) : (
+                <div className={styles.initials}>
+                  {user?.nombre?.split(" ").map((letter) => letter?.[0] || "U")}
+                </div>
+              )}
+            </div>
+          </div>
+          <div
+            className={` ${showSidebar ? styles.settingsBg : styles.none}`}
+            onClick={() => setShowSidebar(false)}
+          ></div>
+        </div>
+      </div>
+      <div className={`${styles.sidebar} ${showSidebar ? styles.show : ""}`}>
+        <AccountSettings />
+      </div>
+
+      <MobileAsidebarNavigation
+        menuOpen={menuOpen}
+        setMenuOpen={setMenuOpen}
+        fromPath={fromPath}
+        setFromPath={setFromPath}
+        setShowPlusModal={setShowPlusModal}
+        setIsOpen={setIsOpen}
+      />
+      {showPlusModal && (
+        <UpgradePlanWrapper
+          onClose={() => setShowPlusModal(false)}
+          setShowSelectCurrencyPopup={setShowChangeCurrencyPopup}
+          setSelectedCurrency={setSelectedCurrency}
+          selectedCurrency={selectedCurrency}
+          setSeeHistory={setSeeHistory}
+          seeHistory={seeHistory}
+          isAnimating={isAnimating}
+          setIsAnimating={setIsAnimating}
+        />
+      )}
+      {seeHistory && (
+        <div className={styles.seeHistoryContainer}>
+          <SeeHistory
             setSeeHistory={setSeeHistory}
             seeHistory={seeHistory}
             isAnimating={isAnimating}
             setIsAnimating={setIsAnimating}
           />
-        )}
-        {seeHistory && (
-          <div className={styles.seeHistoryContainer}>
-            <SeeHistory
-              setSeeHistory={setSeeHistory}
-              seeHistory={seeHistory}
-              isAnimating={isAnimating}
-              setIsAnimating={setIsAnimating}
-            />
-          </div>
-        )}
+        </div>
+      )}
 
-        {showChangeCurrencyPopup && (
-          <SelectCurrencyPopup
-            setShowSelectCurrencyPopup={setShowChangeCurrencyPopup}
-            setSelectedCurrency={setSelectedCurrency}
-            selectedCurrency={selectedCurrency}
-          />
-        )}
+      {showChangeCurrencyPopup && (
+        <SelectCurrencyPopup
+          setShowSelectCurrencyPopup={setShowChangeCurrencyPopup}
+          setSelectedCurrency={setSelectedCurrency}
+          selectedCurrency={selectedCurrency}
+        />
+      )}
 
-        {isOpen && (
-          <FloatingMenu
-            isOpen={isOpen}
-            setIsOpen={setIsOpen}
-            openModalAutomate={openModalAutomate}
-            closeModalAutomate={closeModalAutomate}
-            showCreateFolder={showCreateFolder}
-            setShowCreateFolder={setShowCreateFolder}
-            showNewTagModal={showNewTagModal}
-            setShowNewTagModal={setShowNewTagModal}
-            showNewContact={showNewContact}
-            setShowNewContact={setShowNewContact}
-            showNewProduct={showNewProduct}
-            setShowNewProduct={setShowNewProduct}
-            setShowNewBill={setShowNewBill}
-            setShowUplaodFile={setShowUplaodFile}
-            setShowLocationModal={setShowLocationModal}
-          />
-        )}
-        {isModalAutomate && (
-          <Automate
-            typeContent={handleShowContentAutomate}
-            close={closeModalAutomate}
-            isModalAutomate={isModalAutomate}
-            setIsModalAutomate={setIsModalAutomate}
-            isAnimating={isAnimating}
-            setIsAnimating={setIsAnimating}
-          />
-        )}
-        {showNewTagModal && <NewTag setShowNewTagModal={setShowNewTagModal} />}
-        {showCreateFolder && (
-          <CreateFolderModal
-            onClose={() => setShowCreateFolder(false)}
-            location={selectedLocationNew}
-            setShowLocationModal={setShowLocationModal}
-          />
-        )}
-        {showLocationModal && (
-          <SelectLocation
-            onClose={() => setShowLocationModal(false)}
-            setSelectedLocationNew={setSelectedLocationNew}
-            showNewFolder={false}
-            setIsLoading={setIsLoading}
-          />
-        )}
-        {typeContentAutomate && (
-          <PanelAutomate
-            automationData={selectedAutomationData}
-            typeContent={handleShowContentAutomate}
-            setIsModalAutomate={setIsModalAutomate}
-            close={handleCloseNewClient}
-            type={typeContentAutomate}
-            isAnimating={isAnimating}
-          />
-        )}
-        {showNewContact && (
-          <NewContact
-            setShowNewContact={setShowNewContact}
-            showNewContact={showNewContact}
-          />
-        )}
-        {showNewProduct && (
-          <NewProduct
-            setShowNewProduct={setShowNewProduct}
-            showNewProduct={showNewProduct}
-          />
-        )}
-        {showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}
-        {showUploadFile && <UploadFIle setShowUplaodFile={setShowUplaodFile} />}
+      {isOpen && (
+        <FloatingMenu
+          isOpen={isOpen}
+          setIsOpen={setIsOpen}
+          openModalAutomate={openModalAutomate}
+          closeModalAutomate={closeModalAutomate}
+          showCreateFolder={showCreateFolder}
+          setShowCreateFolder={setShowCreateFolder}
+          showNewTagModal={showNewTagModal}
+          setShowNewTagModal={setShowNewTagModal}
+          showNewContact={showNewContact}
+          setShowNewContact={setShowNewContact}
+          showNewProduct={showNewProduct}
+          setShowNewProduct={setShowNewProduct}
+          setShowNewBill={setShowNewBill}
+          setShowUplaodFile={setShowUplaodFile}
+          setShowLocationModal={setShowLocationModal}
+        />
+      )}
+      {isModalAutomate && (
+        <Automate
+          typeContent={handleShowContentAutomate}
+          close={closeModalAutomate}
+          isModalAutomate={isModalAutomate}
+          setIsModalAutomate={setIsModalAutomate}
+          isAnimating={isAnimating}
+          setIsAnimating={setIsAnimating}
+        />
+      )}
+      {showNewTagModal && <NewTag setShowNewTagModal={setShowNewTagModal} />}
+      {showCreateFolder && (
+        <CreateFolderModal
+          onClose={() => setShowCreateFolder(false)}
+          location={selectedLocationNew}
+          setShowLocationModal={setShowLocationModal}
+        />
+      )}
+      {showLocationModal && (
+        <SelectLocation
+          onClose={() => setShowLocationModal(false)}
+          setSelectedLocationNew={setSelectedLocationNew}
+          showNewFolder={false}
+          setIsLoading={setIsLoading}
+        />
+      )}
+      {typeContentAutomate && (
+        <PanelAutomate
+          automationData={selectedAutomationData}
+          typeContent={handleShowContentAutomate}
+          setIsModalAutomate={setIsModalAutomate}
+          close={handleCloseNewClient}
+          type={typeContentAutomate}
+          isAnimating={isAnimating}
+        />
+      )}
+      {showNewContact && (
+        <NewContact
+          setShowNewContact={setShowNewContact}
+          showNewContact={showNewContact}
+        />
+      )}
+      {showNewProduct && (
+        <NewProduct
+          setShowNewProduct={setShowNewProduct}
+          showNewProduct={showNewProduct}
+          setShowNewContact={setShowNewContact}
+          showNewContact={showNewContact}
+        />
+      )}
+      {showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}
+      {showUploadFile && <UploadFIle setShowUplaodFile={setShowUplaodFile} />}
       {/* </Elements> */}
     </>
   );

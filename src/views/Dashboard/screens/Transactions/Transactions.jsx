@@ -98,22 +98,10 @@ const Docs = () => {
     }
   };
 
-  const tableHeaders = [
-    "ID Transacción",
-    "Descripción y Categoria",
-    "Notas",
-    "Total",
-    "Fecha",
-    "Vencimiento",
-    "Método de Pago",
-    "Estado",
-    "Artículos",
-  ];
-
   const tableData = [
     {
       id: "T001",
-      desc: ["Gasto", "Gastos Operativos"],
+      desc: ["Gasto 1", "Gastos Operativos"],
       total: "00,00",
       date: "25 Dec 2025",
       expire: "25 Dec 2025",
@@ -122,7 +110,7 @@ const Docs = () => {
     },
     {
       id: "T001",
-      desc: ["Gasto", "Gastos Operativos"],
+      desc: ["Gasto2", "Gastos Operativos"],
       total: "00,00",
       date: "25 Dec 2025",
       expire: "25 Dec 2025",
@@ -131,7 +119,7 @@ const Docs = () => {
     },
     {
       id: "T001",
-      desc: ["Gasto", "Gastos Operativos"],
+      desc: ["Gasto3", "Gastos Operativos"],
       total: "00,00",
       date: "25 Dec 2025",
       expire: "25 Dec 2025",
@@ -233,6 +221,61 @@ const Docs = () => {
           onClick={() => selectClient(index)}
           checked={clientSelected.includes(index) ? true : false}
         />
+        <div className={styles.edit}>
+          <div
+            onClick={() => {
+              toggleTransactionSelection(row.id);
+              handleActions(index, row);
+            }}
+            className={styles.dotsOptions}
+          >
+            <img src={optionDots} />
+          </div>
+          {selectedRowIndex === index && (
+            // <ul className={styles.content_menu_actions}>
+            //   <li
+            //     onClick={() => {
+            //       setShowNewClient(true);
+            //       setSelectedRowIndex(null);
+            //     }}
+            //     className={styles.item_menu_actions}
+            //   >
+            //     Editar
+            //   </li>
+            //   <li
+            //     onClick={(e) => {
+            //       handleDeleteDocs(e);
+            //       setSelectedRowIndex(null);
+            //     }}
+            //     className={styles.item_menu_actions}
+            //   >
+            //     Eliminar
+            //   </li>
+            // </ul>
+
+            <div className={styles.optionsPopupContainer}>
+              <OptionsPopup
+                close={() => setSelectedRowIndex(null)}
+                options={[
+                  {
+                    label: "Editar",
+                    onClick: () => {
+                      setShowNewClient(true);
+                      setSelectedRowIndex(null);
+                    },
+                  },
+                  {
+                    label: "Eliminar",
+                    onClick: (e) => {
+                      handleDeleteDocs(e);
+                      setSelectedRowIndex(null);
+                    },
+                  },
+                ]}
+              />
+            </div>
+          )}
+        </div>
       </td>
       <td className={styles.idContainer}>
         <p>
@@ -295,11 +338,7 @@ const Docs = () => {
         {row?.doc?.totalData?.totalAmount} {""} {user?.currency || "EUR"}
       </td>
       <td>{row?.doc?.totalData?.invoiceIssueDate}</td>
-      <td>
-        {row?.doc?.totalData?.expirationDateYear}-
-        {row?.doc?.totalData?.expirationDateMonth}-
-        {row?.doc?.totalData?.expirationDateDay}
-      </td>
+      <td>{row?.doc?.totalData?.expirationDate}</td>
       <td>
         {row.doc?.totalData?.payMethod
           ? row.doc?.totalData?.payMethod
@@ -353,63 +392,20 @@ const Docs = () => {
           </a>
           <span>(2.345)</span>
         </div>
-        <div
-          onClick={() => {
-            toggleTransactionSelection(row.id);
-            handleActions(index, row);
-          }}
-        >
-          <img src={optionDots} />
-        </div>
-        {selectedRowIndex === index && (
-          // <ul className={styles.content_menu_actions}>
-          //   <li
-          //     onClick={() => {
-          //       setShowNewClient(true);
-          //       setSelectedRowIndex(null);
-          //     }}
-          //     className={styles.item_menu_actions}
-          //   >
-          //     Editar
-          //   </li>
-          //   <li
-          //     onClick={(e) => {
-          //       handleDeleteDocs(e);
-          //       setSelectedRowIndex(null);
-          //     }}
-          //     className={styles.item_menu_actions}
-          //   >
-          //     Eliminar
-          //   </li>
-          // </ul>
-
-          <div className={styles.optionsPopupContainer}>
-            <OptionsPopup
-              close={() => setSelectedRowIndex(null)}
-              options={[
-                {
-                  label: "Editar",
-                  onClick: () => {
-                    setShowNewClient(true);
-                    setSelectedRowIndex(null);
-                  },
-                },
-                {
-                  label: "Eliminar",
-                  onClick: (e) => {
-                    handleDeleteDocs(e);
-                    setSelectedRowIndex(null);
-                  },
-                },
-              ]}
-            />
-          </div>
-        )}
       </td>
-      <td className={styles.ascendTh}></td>
     </tr>
   );
-
+  const tableHeaders = [
+    { label: "ID Transacción", key: "id" },
+    { label: "Descripción y Categoria", key: "description" },
+    { label: "Notas", key: "tag" },
+    { label: "Total", key: "totalAmount" },
+    { label: "Fecha", key: "invoiceIssueDate" },
+    { label: "Vencimiento", key: "expirationDate" },
+    { label: "Método de Pago", key: "payMethod" },
+    { label: "Estado", key: "state" },
+    { label: "Artículos", key: "items" },
+  ];
   useEffect(() => {
     // Si docsByClient está vacío, usamos datos de ejemplo
     if (docsByClient.length === 0) {
@@ -418,12 +414,10 @@ const Docs = () => {
           id: "A001",
           doc: {
             totalData: {
-              description: ["Gasto", "Gastos Operativos"],
-              totalAmount: "150,00 ",
+              description: ["Gasto1", "Gastos Operativos"],
+              totalAmount: 150,
               invoiceIssueDate: "2025-01-15",
-              expirationDateYear: "2025",
-              expirationDateMonth: "02",
-              expirationDateDay: "15",
+              expirationDate: "2026-01-10",
               payMethod: "Visa ****1234",
               status: "Pendiente",
               tag: "tagRed",
@@ -432,15 +426,13 @@ const Docs = () => {
           state: ["Pendiente", "stripe"],
         },
         {
-          id: "B002",
+          id: "J007",
           doc: {
             totalData: {
-              description: ["Gasto", "Gastos Operativos"],
-              totalAmount: "1.200,00 ",
+              description: ["Aasto2", "Gastos Operativos"],
+              totalAmount: 1.2,
               invoiceIssueDate: "2025-01-10",
-              expirationDateYear: "2025",
-              expirationDateMonth: "02",
-              expirationDateDay: "10",
+              expirationDate: "2025-01-10",
               payMethod: "Transferencia bancaria",
               status: "Pagada",
               tag: "tagYellow",
@@ -452,12 +444,10 @@ const Docs = () => {
           id: "C003",
           doc: {
             totalData: {
-              description: ["Gasto", "Gastos Operativos"],
-              totalAmount: "3.500,00 ",
+              description: ["Masto3", "Gastos Operativos"],
+              totalAmount: 3.5,
               invoiceIssueDate: "2024-12-01",
-              expirationDateYear: "2025",
-              expirationDateMonth: "01",
-              expirationDateDay: "01",
+              expirationDate: "2024-12-01",
               payMethod: "Mastercard ****5678",
               status: "Vencida",
               tag: "tagWhite",
@@ -642,6 +632,7 @@ const Docs = () => {
             selectedIds={clientSelected}
             onSelectAll={selectAllClients}
             onSelect={toggleSelection}
+            path="doc.totalData."
           />
         )}
       </div>
