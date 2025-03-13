@@ -31,6 +31,7 @@ import DynamicTable from "../../components/DynamicTable/DynamicTable";
 import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
+import NewContact from "../../components/NewContact/NewContact";
 
 const Products = () => {
   const { t } = useTranslation("clients");
@@ -116,58 +117,6 @@ const Products = () => {
   const handleSearchChange = (e) => {
     setSearch(e.target.value);
   };
-
-  const tableHeaders = [
-    "Código",
-    "Nombre o Descripción",
-    "Proveedor",
-    "Categoría",
-    ["Cantidad", "(Último mes)"],
-    "Generado",
-    "Precio máximo",
-    "Precio mínimo",
-    "Precio medio",
-    "",
-  ];
-
-  const tableData = [
-    {
-      imageUrl: "",
-      code: "9172389",
-      productDescription: ["Articulo 1", "Descripción"],
-      supplier: ["Aythen", "Email adress, Phone number , Zip code "],
-      category: ["Gasto", "Gastos Operativos"],
-      quantity: "1.0",
-      generated: "00,00",
-      maxPrice: "00,00 ",
-      minPrice: "00,00 ",
-      averagePrice: "00,00 ",
-    },
-    {
-      imageUrl: "",
-      code: "9172389",
-      productDescription: ["Articulo 1", "Descripción"],
-      supplier: ["Aythen", "Email adress, Phone number , Zip code "],
-      category: ["Gasto", "Gastos Operativos"],
-      quantity: "1.0",
-      generated: "00,00 ",
-      maxPrice: "00,00 ",
-      minPrice: "00,00 ",
-      averagePrice: "00,00 ",
-    },
-    {
-      imageUrl: "",
-      code: "9172389",
-      productDescription: ["Articulo 1", "Descripción"],
-      supplier: ["Aythen", "Email adress, Phone number , Zip code "],
-      category: ["Gasto", "Gastos Operativos"],
-      quantity: "1.0",
-      generated: "00,00 ",
-      maxPrice: "00,00 ",
-      minPrice: "00,00 ",
-      averagePrice: "00,00 ",
-    },
-  ];
 
   const formatCardNumber = (value) => {
     return value.replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
@@ -279,6 +228,60 @@ const Products = () => {
     // console.log('RESPONSE==', response);
   };
 
+  const tableHeaders = [
+    { label: "Código", key: "code" },
+    { label: "Nombre o Descripción", key: "productDescription" },
+    { label: "Proveedor", key: "supplier" },
+    { label: "Categoría", key: "category" },
+    { label: ["Cantidad", "(Último mes)"], key: "quantity" },
+    { label: "Generado", key: "generated" },
+    { label: "Precio máximo", key: "maxPrice" },
+    { label: "Precio mínimo", key: "minPrice" },
+    { label: "Precio medio", key: "averagePrice" },
+  ];
+
+  const tableData = [
+    {
+      id: "1", // Añadido ID único para cada fila
+      imageUrl: "", // URL de imagen del producto
+      code: "9172389", // Código del producto
+      productDescription: ["Articulo 1", "Descripción"], // Descripción del producto (puede ser un array)
+      supplier: ["Aythen", "Email address, Phone number, Zip code"], // Proveedor
+      category: ["Gasto", "Gastos Operativos"], // Categoría
+      quantity: 1, // Cantidad
+      generated: 0, // Generado
+      maxPrice: 8, // Precio máximo
+      minPrice: 0, // Precio mínimo
+      averagePrice: 0, // Precio promedio
+    },
+    {
+      id: "2", // Añadido ID único para cada fila
+      imageUrl: "", // URL de imagen del producto
+      code: "9172389", // Código del producto
+      productDescription: ["Articulo 2", "Descripción"], // Descripción del producto
+      supplier: ["Aythen", "Email address, Phone number, Zip code"], // Proveedor
+      category: ["Gasto", "Gastos Operativos"], // Categoría
+      quantity: 2, // Cantidad
+      generated: 0, // Generado
+      maxPrice: 2, // Precio máximo
+      minPrice: 0, // Precio mínimo
+      averagePrice: 0, // Precio promedio
+    },
+    {
+      id: "3", // Añadido ID único para cada fila
+      imageUrl: "", // URL de imagen del producto
+      code: "9172389", // Código del producto
+      productDescription: ["Articulo 3", "Descripción"], // Descripción del producto
+      supplier: ["Aythen", "Email address, Phone number, Zip code"], // Proveedor
+      category: ["Gasto", "Gastos Operativos"], // Categoría
+      quantity: 3, // Cantidad
+      generated: 0, // Generado
+      maxPrice: 0, // Precio máximo
+      minPrice: 0, // Precio mínimo
+      averagePrice: 0, // Precio promedio
+    },
+  ];
+
   const renderRow = (row, index, onSelect) => (
     <tr key={index}>
       {/* Checkbox */}
@@ -290,6 +293,47 @@ const Products = () => {
           onClick={() => selectClient(index)}
           checked={clientSelected.includes(index)}
         />
+        <div className={styles.edit}>
+          {/* <a href="#">Editar</a> */}
+          <div
+            onClick={() => handleActions(index, row)}
+            className={styles.dotsOptions}
+          >
+            <img src={optionDots} alt="options" />
+          </div>
+          {selectedRowIndex === index && (
+            <div className={styles.optionsPopupContainer}>
+              <OptionsPopup
+                close={setSelectedRowIndex}
+                options={[
+                  {
+                    label: "Ver Parámetros  (1828)",
+                  },
+                  {
+                    label: "Ver Transacciones (1828)",
+                  },
+                  {
+                    label: "Eliminar",
+                    onClick: () => {
+                      handleDelete(row.productRef);
+                      setSelectedRowIndex(null);
+                    },
+                  },
+                  {
+                    label: "Editar",
+                    onClick: () => {
+                      setCreatingBill(false);
+                      setShowNewClient(true);
+                      setNewContact(false);
+                      setSelectedRowIndex(null);
+                    },
+                  },
+                  // Puedes agregar más opciones aquí
+                ]}
+              />
+            </div>
+          )}
+        </div>
       </td>
 
       {/* Imagen del producto */}
@@ -360,48 +404,6 @@ const Products = () => {
           <a href="#">Ver</a>
         </div>
       </td> */}
-      <td>
-        <div className={styles.edit}>
-          {/* <a href="#">Editar</a> */}
-          <div
-            onClick={() => handleActions(index, row)}
-            className={styles.dotsOptions}
-          >
-            <img src={optionDots} alt="options" />
-          </div>
-          {selectedRowIndex === index && (
-            <OptionsPopup
-              close={setSelectedRowIndex}
-              options={[
-                {
-                  label: "Ver Parámetros  (1828)",
-                },
-                {
-                  label: "Ver Transacciones (1828)",
-                },
-                {
-                  label: "Eliminar",
-                  onClick: () => {
-                    handleDelete(row.productRef);
-                    setSelectedRowIndex(null);
-                  },
-                },
-                {
-                  label: "Editar",
-                  onClick: () => {
-                    setCreatingBill(false);
-                    setShowNewClient(true);
-                    setNewContact(false);
-                    setSelectedRowIndex(null);
-                  },
-                },
-                // Puedes agregar más opciones aquí
-              ]}
-            />
-          )}
-        </div>
-      </td>
-      <td></td>
     </tr>
   );
 
@@ -422,6 +424,7 @@ const Products = () => {
   const [newContactProp, setNewContact] = useState(false);
   const [selectedOption, setSelectedOption] = useState("Nombre");
   const [swiped, setSwiped] = useState(false);
+  const [showNewContact, setShowNewContact] = useState(false);
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
       <div className={styles.container}>
@@ -497,6 +500,8 @@ const Products = () => {
             tags={tags}
             creatingBill={creatingBill}
             newContactProp={newContactProp}
+            setShowNewContact={setShowNewContact}
+            showNewContact={showNewContact}
           />
         )}
         {showAddTags && (
@@ -677,6 +682,12 @@ const Products = () => {
             </div>
             <ProfileModalTemplate />
           </ModalTemplate>
+        )}
+        {showNewContact && (
+          <NewContact
+            setShowNewContact={setShowNewContact}
+            showNewContact={showNewContact}
+          />
         )}
       </div>
     </PanelTemplate>

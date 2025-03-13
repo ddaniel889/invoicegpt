@@ -57,6 +57,11 @@
     -ms-border-radius: 4px;
     -o-border-radius: 4px;
   }
+  textarea {
+    field-sizing: content;
+    min-height: 100px;
+    max-height: 200px;
+  }
   input::placeholder,
   select::placeholder,
   option::placeholder,

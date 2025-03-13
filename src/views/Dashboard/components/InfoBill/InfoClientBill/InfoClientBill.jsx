@@ -6,6 +6,7 @@ import profile2 from "../../../assets/profile2.png";
 import profile3 from "../../../assets/profile3.png";
 import { ReactComponent as Lupa } from "../../../assets/searchGray.svg";
 import { ReactComponent as PlusIconGray } from "../../../assets/plusIconGray.svg";
+import ContactsPopup from "../../ContactsPopup/ContactsPopup";
 
 const InfoClientBill = ({
   name,
@@ -128,36 +129,41 @@ const InfoClientBill = ({
             className={styles.searchContactInput}
           />
           {isFocused && inputValue.length > 0 && (
-            <div className={styles.contacts} ref={contactsRef}>
-              {contacts.map((contact, index) => (
-                <div
-                  key={index}
-                  className={styles.contact}
-                  onMouseDown={() => handleContactClick(contact)}
-                >
-                  <img
-                    src={contact.imgUrl || emptyImage}
-                    width={30}
-                    height={30}
-                    alt=""
-                  />
-                  <div>
-                    <p>{contact.name}</p>
-                    <span>
-                      {contact.email}, {contact.address}
-                    </span>
-                  </div>
-                </div>
-              ))}
-              <div
-                className={styles.newContactInfoClient}
-                onClick={() => {
-                  setShowNewContact(true);
-                }}
-              >
-                <PlusIconGray /> Nuevo contacto
-              </div>
-            </div>
+            // <div className={styles.contacts} ref={contactsRef}>
+            //   {contacts.map((contact, index) => (
+            //     <div
+            //       key={index}
+            //       className={styles.contact}
+            //       onMouseDown={() => handleContactClick(contact)}
+            //     >
+            //       <img
+            //         src={contact.imgUrl || emptyImage}
+            //         width={30}
+            //         height={30}
+            //         alt=""
+            //       />
+            //       <div>
+            //         <p>{contact.name}</p>
+            //         <span>
+            //           {contact.email}, {contact.address}
+            //         </span>
+            //       </div>
+            //     </div>
+            //   ))}
+            //   <div
+            //     className={styles.newContactInfoClient}
+            //     onClick={() => {
+            //       setShowNewContact(true);
+            //     }}
+            //   >
+            //     <PlusIconGray /> Nuevo contacto
+            //   </div>
+            // </div>
+            <ContactsPopup
+              ref={contactsRef}
+              handleContactClick={handleContactClick}
+              setShowNewContact={setShowNewContact}
+            />
           )}
         </div>
       ) : (

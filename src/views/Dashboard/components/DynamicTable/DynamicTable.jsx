@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import styles from "./DynamicTable.module.css"; // Archivo de estilos
-import { FaChevronDown } from "react-icons/fa";
+import { FaChevronDown, FaChevronUp } from "react-icons/fa";
+
 const DynamicTable = ({
   columns,
   data,
@@ -9,19 +10,51 @@ const DynamicTable = ({
   onSelectAll,
   onSelect,
   hideCheckbox = false,
+  path = "",
 }) => {
-  const [isAscending, setIsAscending] = useState(true);
+  const [sortConfig, setSortConfig] = useState({
+    key: null,
+    isAscending: true,
+  });
 
-  // Función para alternar entre ascendente y descendente
-  const toggleSortOrder = () => {
-    setIsAscending((prev) => !prev);
+  // Función para obtener el valor correcto basado en la clave
+  const getValue = (item, key) => {
+    if (!key) return "";
+
+    if (key === "id") return item.id; // Si es ID, lo obtenemos directamente
+    if (key === "state") return item.state?.[0] || ""; // Si es state, tomamos el primer estado
+
+    // Si la clave pertenece a doc.totalData
+    return key.split(".").reduce((acc, part) => acc?.[part], item) || "";
   };
 
-  // Ordenar los datos según el estado actual
+  // Función para alternar el orden de clasificación según la columna seleccionada
+  const toggleSortOrder = (key) => {
+    setSortConfig((prev) => ({
+      key,
+      isAscending: prev.key === key ? !prev.isAscending : true, // Si es la misma columna, invierte el orden; si no, inicia ascendente
+    }));
+  };
+
+  // Ordenar los datos según la columna seleccionada y el orden actual
   const sortedData = [...data].sort((a, b) => {
-    return isAscending
-      ? a.id?.localeCompare(b.id) // Compara las cadenas en orden ascendente
-      : b.id?.localeCompare(a.id); // Compara las cadenas en orden descendente
+    if (!sortConfig.key) return 0; // Si no hay clave seleccionada, no se ordena
+
+    let valueA = getValue(a, sortConfig.key);
+    let valueB = getValue(b, sortConfig.key);
+
+    // Si ambos valores son números, ordenarlos como números
+    if (typeof valueA === "number" && typeof valueB === "number") {
+      return sortConfig.isAscending ? valueA - valueB : valueB - valueA;
+    }
+
+    // Si uno de los valores es null/undefined, tratarlo como una cadena vacía
+    valueA = valueA ?? "";
+    valueB = valueB ?? "";
+
+    return sortConfig.isAscending
+      ? valueA.toString().localeCompare(valueB.toString())
+      : valueB.toString().localeCompare(valueA.toString());
   });
 
   return (
@@ -39,34 +72,32 @@ const DynamicTable = ({
               </th>
             )}
 
-            {columns.map((header, index) => {
-              if (Array.isArray(header)) {
-                return (
-                  <th key={index} className={styles.columnTh}>
-                    {header.map((subHeader, subIndex) => (
-                      <span
-                        key={subIndex}
-                        className={subIndex >= 1 && styles.smallColumn}
-                      >
-                        {subHeader}
-                      </span>
+            {columns.map(({ label, key }, index) => {
+              const sortKey =
+                key === "id" || key === "state" ? key : `${path || ""}${key}`;
+
+              return (
+                <th
+                  key={index}
+                  onClick={() => toggleSortOrder(sortKey)}
+                  style={{ cursor: "pointer" }}
+                >
+                  {label}{" "}
+                  {/* Verifica si el label es "articulos" o "transacciones" */}
+                  {label !== "Artículos" &&
+                    label !== "Transacciones" &&
+                    (sortConfig.key === sortKey ? (
+                      sortConfig.isAscending ? (
+                        <FaChevronUp className={styles.chevronIcon} />
+                      ) : (
+                        <FaChevronDown className={styles.chevronIcon} />
+                      )
+                    ) : (
+                      <FaChevronDown className={styles.chevronIcon} />
                     ))}
-                  </th>
-                );
-              }
-              return <th key={index}>{header}</th>;
+                </th>
+              );
             })}
-            <th
-              onClick={toggleSortOrder}
-              style={{ cursor: "pointer" }}
-              className={styles.ascendTh}
-            >
-              {isAscending ? (
-                <FaChevronDown className={styles.chevronIcon} />
-              ) : (
-                <FaChevronDown className={styles.chevronIconDesc} />
-              )}
-            </th>
           </tr>
         </thead>
         <tbody>
