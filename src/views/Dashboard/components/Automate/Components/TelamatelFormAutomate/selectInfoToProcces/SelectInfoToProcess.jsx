@@ -13,29 +13,119 @@ import { ReactComponent as GrayArrow } from "../../../../../assets/arrowDownBold
 import { ReactComponent as SearchWhite } from "../../../../../assets/searchWhite.svg";
 import { ReactComponent as CircuitryIcon } from "../../../../../assets/CircuitryIcon.svg";
 import { ReactComponent as WindMagic } from "../../../../../assets/WindMagic.svg";
+import { ReactComponent as Imagen } from "../../../../../assets/telematelImage.svg";
+import { ReactComponent as Texto } from "../../../../../assets/telematelText.svg";
+import { ReactComponent as Fecha } from "../../../../../assets/telematelCalendar.svg";
+import { ReactComponent as Archivo } from "../../../../../assets/telematelFile.svg";
+import { ReactComponent as Codigo } from "../../../../../assets/telematelCode.svg";
+import { ReactComponent as Retry } from "../../../../../assets/retry.svg";
+import SearchSVG from "../../../svgs/SearchSVG";
 import Button from "../../../../Button/Button";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
 import FiltersLabelOptionsTemplate from "../../FiltersLabelOptionsTemplate/FiltersLabelOptionsTemplate";
 import { filter } from "jszip";
 import SelectCurrencyPopup from "../../../../SelectCurrencyPopup/SelectCurrencyPopup";
 import { ifft, log } from "@tensorflow/tfjs";
+import { data } from "../../../utils/automatesJson";
 
-import { Currency } from "lucide-react";
+import { Currency, Dice1 } from "lucide-react";
+import CardAutomate from "../../CardAutomate/CardAutomate";
+import RulesFilterAvanced from "./RulesFilterAvanced/RulesFilterAvanced";
 
-const images = [
-  "https://st.depositphotos.com/1016440/2534/i/450/depositphotos_25344733-stock-photo-sunrise-at-the-beach.jpg",
-  "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
-  "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
-  "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
-  "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
-  "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
-  "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
-  "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
-  "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
-  "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
-  "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
-  "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
-  "https://st.depositphotos.com/1016440/2534/i/450/depositphotos_25344733-stock-photo-sunrise-at-the-beach.jpg",
+const mockDataCarrucel = [
+  {
+    image:
+      "https://st.depositphotos.com/1016440/2534/i/450/depositphotos_25344733-stock-photo-sunrise-at-the-beach.jpg",
+    name: "Nombre",
+    range: "Tú",
+  },
+  {
+    image:
+      "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
+    name: "Nombre",
+    range: "Admin",
+  },
+  {
+    image:
+      "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
+    name: "Nombre",
+    range: "Colaborador",
+  },
+  {
+    image:
+      "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
+    name: "Nombre",
+    range: "Colaborador",
+  },
+  {
+    image:
+      "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
+    name: "Nombre",
+    range: "Colaborador",
+  },
+  {
+    image:
+      "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
+    name: "Nombre",
+    range: "Colaborador",
+  },
+  {
+    image:
+      "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
+    name: "Nombre",
+    range: "Colaborador",
+  },
+  {
+    image:
+      "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
+    name: "Nombre",
+    range: "Colaborador",
+  },
+  {
+    image:
+      "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
+    name: "Nombre",
+    range: "Colaborador",
+  },
+  {
+    image:
+      "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
+    name: "Nombre",
+    range: "Colaborador",
+  },
+  {
+    image:
+      "https://st.depositphotos.com/1016440/2534/i/450/depositphotos_25344733-stock-photo-sunrise-at-the-beach.jpg",
+    name: "Nombre",
+    range: "Colaborador",
+  },
+];
+
+const mockDataAutomatesKson = data.map((ele, index) => {
+  return (
+    <CardAutomate
+      fullContent={true}
+      type={ele.type}
+      typeContent={() => console.log("text")}
+      key={ele.id}
+      name={ele?.automateName}
+      nameTitle={ele.inputValue || "Nombre de la automatización"}
+      image={ele.image}
+      contactType={ele.contactType}
+      automationData={""}
+      isBorders={true}
+      last={index === data.length - 1}
+      contentTelematel="contentTelematel"
+    />
+  );
+});
+
+const mockBoxes = [
+  { name: "Imagen", icon: <Imagen /> },
+  { name: "Texto", icon: <Texto /> },
+  { name: "Fecha", icon: <Fecha /> },
+  { name: "Archivo", icon: <Archivo /> },
+  { name: "Código", icon: <Codigo /> },
 ];
 
 const CheckboxOption = ({ label, isChecked, onChange }) => {
@@ -62,6 +152,7 @@ const SelectInfoToProcess = ({ configuration, handleConfigurationChange }) => {
   const [editConditionIndex, setEditConditionIndex] = useState(null);
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [symbolSelected, setSymbolSelected] = useState("$");
+  const [images, setImages] = useState(mockDataCarrucel);
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
   const [showContent, setShowContent] = useState({
     info1: false,
@@ -88,6 +179,30 @@ const SelectInfoToProcess = ({ configuration, handleConfigurationChange }) => {
     parametrosContacto: true,
   });
   const [selectedImages, setSelectedImages] = useState([]);
+  const [filterName, setFilterName] = useState("");
+  const [promptInput, setPromptInput] = useState("");
+  const [conditions, setConditions] = useState([
+    { id: 1, prompt: "Condición 1", selected: true },
+    { id: 2, prompt: "Condición 2", selected: true },
+    { id: 3, prompt: "Condición 3", selected: true },
+    { id: 4, prompt: "Condición 4", selected: true },
+  ]);
+  const toggleCondition = (id) => {
+    setConditions(
+      conditions.map((condition) =>
+        condition.id === id
+          ? { ...condition, selected: !condition.selected }
+          : condition
+      )
+    );
+  };
+  const handleDetectVariables = () => {
+    console.log("Detecting variables from prompt:", promptInput);
+  };
+  const handleRetry = () => {
+    console.log("Retrying...");
+  };
+
   const carouselRef = useRef(null);
   const isScrollingRef = useRef(false);
 
@@ -102,7 +217,7 @@ const SelectInfoToProcess = ({ configuration, handleConfigurationChange }) => {
       event.preventDefault();
       carouselRef.current.scrollTo({
         left: carouselRef.current.scrollLeft + event.deltaY,
-        behavior: 'smooth'
+        behavior: "smooth",
       });
     }
   };
@@ -240,14 +355,6 @@ const SelectInfoToProcess = ({ configuration, handleConfigurationChange }) => {
 
   console.log("configuration ==>", configuration);
 
-  const handleTotalAmountFilter = (e, minMax) => {
-    const minMaxAmount = {
-      ...configuration.totalAmount,
-      [minMax]: e.target.value,
-    };
-    handleConfigurationChange("totalAmount", minMaxAmount);
-  };
-
   const handleSetShowContent = (infoNumber) => {
     setShowContent({ ...showContent, [infoNumber]: !showContent[infoNumber] });
     handleConfigurationChange("showContentSelectInfoToProcess", {
@@ -255,58 +362,6 @@ const SelectInfoToProcess = ({ configuration, handleConfigurationChange }) => {
       [infoNumber]: !showContent[infoNumber],
     });
   };
-
-  console.log("esto es labels anotado", labels);
-
-  const updateFilterProperty = (
-    labelIndex,
-    filterIndex,
-    propertyName,
-    value
-  ) => {
-    const updatedLabels = [...labels];
-    const updatedFilters = [...updatedLabels[labelIndex].filters];
-    updatedFilters[filterIndex] = {
-      ...updatedFilters[filterIndex],
-      [propertyName]: value,
-    };
-    updatedLabels[labelIndex] = {
-      ...updatedLabels[labelIndex],
-      filters: updatedFilters,
-    };
-    setLabels(updatedLabels);
-  };
-
-  const getFilterOptions = (label) => {
-    return label.conditions.length > 0
-      ? label.conditions
-      : ["No hay opciones disponibles"];
-  };
-
-  const operatorOptions = [
-    "=",
-    "!=",
-    ">",
-    "<",
-    ">=",
-    "<=",
-    "between",
-    "not between",
-    "in",
-    "not in",
-    "contains",
-    "not contains",
-    "starts with",
-    "ends with",
-    "matches regex",
-    "before",
-    "after",
-    "on",
-    "between dates",
-    "day of week",
-    "is null",
-    "is not null",
-  ];
 
   return (
     <div>
@@ -346,77 +401,16 @@ const SelectInfoToProcess = ({ configuration, handleConfigurationChange }) => {
               </div>
             </div>
             <div
-              className={`${styles.contentContainer} ${showContent.info8 ? styles.active : styles.disabled}`}
+              className={` ${styles.contentContainer} ${showContent.info8 ? styles.active : styles.disabled}`}
+              style={{
+                gap: "20px",
+                display: showContent.info8 ? "flex" : "none",
+                flexDirection: "column",
+              }}
             >
-              <div className={styles.contentInput}>
-                <p
-                  style={{
-                    fontSize: "12px",
-                    color: "#1F184B",
-                    paddingBottom: "6px",
-                    margin: "0px",
-                    fontWeight: "500",
-                  }}
-                >
-                  Equipo
-                </p>
-                <div
-                  className={styles.carouselContainer}
-                  ref={carouselRef}
-                  onMouseEnter={() => (isScrollingRef.current = true)}
-                  onMouseLeave={() => (isScrollingRef.current = false)}
-                  onWheel={handleScroll}
-                >
-                  {images.map((img, index) => (
-                    <div
-                      key={index}
-                      className={`${styles.story} ${selectedImages.includes(img + index) ? styles.selected : ""}`}
-                      onClick={() => handleSelect(img + index)}
-                    >
-                      <img
-                        src={img}
-                        alt={`Story ${index + 1}`}
-                        className={styles.image}
-                      />
-                    </div>
-                  ))}
-                </div>
-                <CustomDropdown
-                  options={[
-                    "Automatizacion 1",
-                    "Automatizacion 2",
-                    "Automatizacion 3",
-                    "Automatizacion 4",
-                  ]}
-                  selectedOption={configuration?.teamProcces || []}
-                  height="31px"
-                  textStyles={{
-                    fontWeight: 300,
-                    color: "#1E0045",
-                    fontSize: "13px",
-                    marginLeft: "6px",
-                    userSelect: "none",
-                  }}
-                  placeholder="Equipo"
-                  setSelectedOption={(selected) =>
-                    handleConfigurationChange(
-                      "teamProcces",
-                      configuration?.teamProcces?.includes(selected)
-                        ? configuration?.teamProcces?.filter(
-                            (option) => option !== selected
-                          )
-                        : [...(configuration?.teamProcces || []), selected]
-                    )
-                  }
-                />
-              </div>
+              {/* Check Box Equipo */}
               <div className={styles.formGroup}>
-                <div
-                  className={styles.dateHeader}
-                  style={{ marginTop: "20px" }}
-                >
-                  <label className={styles.formLabel}>Fecha</label>
-                </div>
+                <label className={styles.formLabel}>Equipo</label>
                 <div className={styles.dateFilterOption}>
                   <input
                     type="checkbox"
@@ -431,88 +425,188 @@ const SelectInfoToProcess = ({ configuration, handleConfigurationChange }) => {
                     onChange={toggleFiltroFechas}
                   />
                   <span className={styles.checkboxLabel}>
-                    Filtrar por período
+                    Seleecionar todos
                   </span>
                 </div>
-                <div className={styles.dateSelectors}>
-                  <CustomDropdown
-                    options={["25 DEC 2024"]}
-                    selectedOption={configuration?.startDate || []}
-                    height="31px"
-                    textStyles={{
-                      fontWeight: 300,
-                      color: "#1E0045",
-                      fontSize: "13px",
-                      marginLeft: "6px",
-                      userSelect: "none",
-                    }}
-                    setSelectedOption={(selected) =>
-                      handleConfigurationChange(
-                        "startDate",
-                        configuration?.startDate?.includes(selected)
-                          ? configuration?.startDate?.filter(
-                              (option) => option !== selected
-                            )
-                          : [...(configuration?.startDate || []), selected]
-                      )
-                    }
-                    placeholder="Fecha Inicio"
-                  />
-                  <CustomDropdown
-                    options={["25 DEC 2024"]}
-                    selectedOption={configuration?.endDate || []}
-                    height="31px"
-                    textStyles={{
-                      fontWeight: 300,
-                      color: "#1E0045",
-                      fontSize: "13px",
-                      marginLeft: "6px",
-                      userSelect: "none",
-                    }}
-                    setSelectedOption={(selected) =>
-                      handleConfigurationChange(
-                        "endDate",
-                        configuration?.endDate?.includes(selected)
-                          ? configuration?.endDate?.filter(
-                              (option) => option !== selected
-                            )
-                          : [...(configuration?.endDate || []), selected]
-                      )
-                    }
-                    placeholder="Fecha Fin"
-                  />
-                </div>
               </div>
-              <div className={styles.checkboxGroups}>
-                <CheckboxOption
-                  label="Horas Trabajadas"
-                  isChecked={checkboxes.horasTrabajadas}
-                  onChange={() => toggleCheckbox("horasTrabajadas")}
-                />
 
-                <CheckboxOption
-                  label="Horas Extras"
-                  isChecked={checkboxes.horasExtras}
-                  onChange={() => toggleCheckbox("horasExtras")}
-                />
+              {/* Carrucel de colaborador */}
+              <div
+                className={styles.carouselContainer}
+                ref={carouselRef}
+                onMouseEnter={() => (isScrollingRef.current = true)}
+                onMouseLeave={() => (isScrollingRef.current = false)}
+                onWheel={handleScroll}
+              >
+                {images.map((ele, index) => (
+                  <div>
+                    <div
+                      key={index}
+                      className={`${styles.story} ${selectedImages.includes(ele.image + index) ? styles.selected : ""}`}
+                      onClick={() => handleSelect(ele.image + index)}
+                    >
+                      <img
+                        src={ele.image}
+                        alt={`Story ${index + 1}`}
+                        className={styles.image}
+                      />
+                    </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        fontSize: "10px",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <span
+                        style={{
+                          display: "flex",
+                          justifyContent: "center",
+                        }}
+                      >
+                        {ele.name}
+                      </span>
+                      <span
+                        style={{
+                          display: "flex",
+                          justifyContent: "center",
+                        }}
+                      >
+                        {ele.range}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
 
-                <CheckboxOption
-                  label="Días trabajados"
-                  isChecked={checkboxes.diasTrabajados}
-                  onChange={() => toggleCheckbox("diasTrabajados")}
+              {/* Seleccionar ubicacion */}
+              <div>
+                <label className={styles.formLabel}>
+                  Seleccionar Ubicacíon
+                </label>
+                <InputComponent
+                  readOnly={true}
+                  value={configuration?.folderLocation || ""}
+                  setValue={(value) =>
+                    handleConfigurationChange("folderLocation", value)
+                  }
+                  textButton="Seleccionar Ubicación"
+                  placeholder="/Inicio"
+                  icon={<SearchSVG />}
+                  action={() => setShowSelectOutputLocation(true)}
+                  fromImport={"fromImport"}
                 />
+              </div>
 
-                <CheckboxOption
-                  label="Días laborables"
-                  isChecked={checkboxes.diasLaborables}
-                  onChange={() => toggleCheckbox("diasLaborables")}
+              {/* Concepto */}
+              <div>
+                <label className={styles.formLabel}>Concepto</label>
+                <CustomDropdown
+                  options={["Factura 1", "Factura 2", "Factura 3", "Factura 4"]}
+                  selectedOption={configuration?.facturaConcepto || []}
+                  height="31px"
+                  textStyles={{
+                    fontWeight: 300,
+                    color: "#1E0045",
+                    fontSize: "13px",
+                    marginLeft: "6px",
+                    userSelect: "none",
+                  }}
+                  placeholder="Factura"
+                  setSelectedOption={(selected) =>
+                    handleConfigurationChange(
+                      "facturaConcepto",
+                      configuration?.teamProcces?.includes(selected)
+                        ? configuration?.teamProcces?.filter(
+                            (option) => option !== selected
+                          )
+                        : [...(configuration?.teamProcces || []), selected]
+                    )
+                  }
                 />
+              </div>
 
-                <CheckboxOption
-                  label="Parámetros del contacto"
-                  isChecked={checkboxes.parametrosContacto}
-                  onChange={() => toggleCheckbox("parametrosContacto")}
+              {/* Seleccionar Automatización */}
+              <div>
+                <label className={styles.formLabel}>
+                  Seleccionar Automatización
+                </label>
+                <CustomDropdown
+                  options={mockDataAutomatesKson}
+                  height="65px"
+                  textStyles={{
+                    fontWeight: 300,
+                    color: "#1E0045",
+                    fontSize: "13px",
+                    marginLeft: "6px",
+                    userSelect: "none",
+                  }}
+                  placeholder="Telematel"
+                  contentTelematel={"contentTelematel"}
+                  // selectedOption={false}
+                  /* setSelectedOption={(selected) =>
+                    handleConfigurationChange(
+                      "facturaConcepto",
+                      configuration?.teamProcces?.includes(selected)
+                        ? configuration?.teamProcces?.filter(
+                            (option) => option !== selected
+                          )
+                        : [...(configuration?.teamProcces || []), selected]
+                    )
+                  } */
                 />
+              </div>
+
+              {/* Output */}
+              <div>
+                <label className={styles.formLabel}>Output</label>
+                <div
+                  style={{
+                    display: "flex",
+                    width: "100%",
+                    justifyContent: "space-between",
+                    gap: "5px",
+                  }}
+                >
+                  {mockBoxes.map((ele, index) => {
+                    console.log(ele);
+
+                    return (
+                      <div
+                        key={index}
+                        style={{
+                          background: "#f3f3f3",
+                          width: "100%",
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                          padding: "10px",
+                          flexDirection: "column",
+                          borderRadius: "10px",
+                        }}
+                      >
+                        <div
+                          style={{
+                            width: "100%",
+                            display: "flex",
+                            justifyContent: "center",
+                            alignItems: "center",
+                            flexDirection: "column",
+                            gap: "10px",
+                          }}
+                        >
+                          {ele.icon}
+                          <label>{ele.name}</label>
+                        </div>
+                        <div>
+                          <input type="checkbox" />
+                          <input type="checkbox" />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </CustomAutomationsWrapper>
@@ -537,346 +631,7 @@ const SelectInfoToProcess = ({ configuration, handleConfigurationChange }) => {
                 showContent.info9 ? styles.active : styles.disabled
               }`}
             >
-              <div className={styles.contentInput}>
-                {labels?.map((label, index) => (
-                  <div key={index}>
-                    <div className={styles.titleContentInput}>
-                      <div className={styles.labelName}>
-                        <input
-                          type="text"
-                          placeholder="Nombre del Filtro"
-                          value={label.name}
-                          onChange={(e) => {
-                            const updatedLabels = [...labels];
-                            updatedLabels[index] = {
-                              ...updatedLabels[index],
-                              name: e.target.value,
-                            };
-                            setLabels(updatedLabels);
-                          }}
-                          disabled={editIndex !== index}
-                        />
-                      </div>
-                      <div className={styles.optionsContentInput}>
-                        <Button
-                          type="button"
-                          action={() => {
-                            if (editIndex === index) {
-                              handleConfigurationChange("labels", labels);
-                              editLabel(null);
-                            } else {
-                              editLabel(index);
-                            }
-                          }}
-                        >
-                          {editIndex === index ? "Guardar" : "Editar"}
-                        </Button>
-                        <DeleteButton action={() => deleteLabel(index)} />
-                      </div>
-                    </div>
-                    {editIndex === index && (
-                      <div className={styles.labelOptions}>
-                        <div className={styles.conditionsContainer}>
-                          <div className={styles.conditions}>
-                            {label.conditions.map((condition, i) => {
-                              if (
-                                condition === "" &&
-                                editConditionIndex === null
-                              ) {
-                                const updatedLabels = [...labels];
-                                updatedLabels[index].conditions.splice(i, 1);
-                                setLabels(updatedLabels);
-                                return null;
-                              }
-                              return (
-                                <div key={i} className={styles.condition}>
-                                  {editIndex === index &&
-                                  editConditionIndex === i ? (
-                                    <textarea
-                                      className={styles.conditionInput}
-                                      type="text"
-                                      value={condition}
-                                      onChange={(e) => {
-                                        const updatedLabels = [...labels];
-                                        updatedLabels[index].conditions[i] =
-                                          e.target.value;
-                                        setLabels(updatedLabels);
-                                      }}
-                                      onBlur={() => setEditConditionIndex(null)}
-                                      onKeyDown={(e) => {
-                                        if (
-                                          e.key === "Enter" ||
-                                          e.key === "Escape"
-                                        ) {
-                                          setEditConditionIndex(null);
-                                        }
-                                      }}
-                                    />
-                                  ) : (
-                                    <>
-                                      <span
-                                        onClick={() => setEditConditionIndex(i)}
-                                      >
-                                        {condition}
-                                      </span>
-                                      <DeleteButton
-                                        action={() => {
-                                          const updatedLabels = [...labels];
-                                          const newConditions = [
-                                            ...updatedLabels[index].conditions,
-                                          ];
-                                          newConditions.splice(i, 1);
-                                          updatedLabels[index] = {
-                                            ...updatedLabels[index],
-                                            conditions: newConditions,
-                                          };
-                                          setLabels(updatedLabels);
-                                        }}
-                                      />
-                                    </>
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </div>
-                          <input
-                            type="text"
-                            placeholder="Escribe el prompt para identificar variables"
-                            onChange={(e) => {
-                              const updatedLabels = labels.map((label, i) => {
-                                if (i === index) {
-                                  return {
-                                    ...label,
-                                    newCondition: e.target.value,
-                                  };
-                                }
-                                return label;
-                              });
-                              setLabels(updatedLabels);
-                            }}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                addCondition(index);
-                                setEditConditionIndex(null);
-                              }
-                            }}
-                          />
-                          <Button
-                            action={() => {
-                              // Create a copy of the labels array to modify
-                              const updatedLabels = [...labels];
-                              // Only proceed if newCondition exists
-                              if (updatedLabels[index]?.newCondition) {
-                                // Ensure conditions array exists and is an array
-                                if (
-                                  !Array.isArray(
-                                    updatedLabels[index].conditions
-                                  )
-                                ) {
-                                  updatedLabels[index].conditions = [];
-                                }
-                                // Add the new condition
-                                updatedLabels[index].conditions = [
-                                  ...updatedLabels[index].conditions,
-                                  updatedLabels[index].newCondition,
-                                ];
-                                updatedLabels[index].newCondition = "";
-                                updatedLabels[index].conditionCurrency =
-                                  updatedLabels[index].conditions[0];
-                                setLabels(updatedLabels);
-                              }
-                              setEditConditionIndex(null);
-                            }}
-                            headerStyle={{
-                              height: "40px",
-                              padding: "13px 11px",
-                            }}
-                          >
-                            {editConditionIndex == null ? (
-                              <>
-                                <WindMagic /> Generar
-                              </>
-                            ) : (
-                              "Guardar"
-                            )}
-                          </Button>
-                        </div>
-
-                        <div className={styles.filtersLabelOptions}>
-                          {label.filters.map((filter, filterIndex) => (
-                            <React.Fragment key={`${filter.id}-${filterIndex}`}>
-                              {filter.type !== "Condition" ? (
-                                <div
-                                  className={styles.changeTypeContainerButton}
-                                >
-                                  <button
-                                    className={`${styles.buttonAddFilter} ${filter.type == "AND" && styles.typeFilterBtn}`}
-                                    onClick={() => {
-                                      const updatedLabels = [...labels];
-                                      const updatedFilters = [
-                                        ...updatedLabels[index].filters,
-                                      ];
-                                      updatedFilters[filterIndex] = {
-                                        ...updatedFilters[filterIndex],
-                                        type: "AND",
-                                      };
-                                      updatedLabels[index] = {
-                                        ...updatedLabels[index],
-                                        filters: updatedFilters,
-                                      };
-                                      setLabels(updatedLabels);
-                                    }}
-                                  >
-                                    AND
-                                  </button>
-                                  <button
-                                    className={`${styles.buttonAddFilter} ${filter.type == "OR" && styles.typeFilterBtn}`}
-                                    onClick={() => {
-                                      const updatedLabels = [...labels];
-                                      const updatedFilters = [
-                                        ...updatedLabels[index].filters,
-                                      ];
-                                      updatedFilters[filterIndex] = {
-                                        ...updatedFilters[filterIndex],
-                                        type: "OR",
-                                      };
-                                      updatedLabels[index] = {
-                                        ...updatedLabels[index],
-                                        filters: updatedFilters,
-                                      };
-                                      setLabels(updatedLabels);
-                                    }}
-                                  >
-                                    OR
-                                  </button>
-                                </div>
-                              ) : (
-                                <p>Condition</p>
-                              )}
-                              <FiltersLabelOptionsTemplate
-                                key={filter.id}
-                                conditionCurrency={
-                                  filter.conditionCurrency || ""
-                                }
-                                setConditionCurrency={(value) =>
-                                  updateFilterProperty(
-                                    index,
-                                    filterIndex,
-                                    "conditionCurrency",
-                                    value
-                                  )
-                                }
-                                conditionOperator={
-                                  filter.conditionOperator || ""
-                                }
-                                setConditionOperator={(value) =>
-                                  updateFilterProperty(
-                                    index,
-                                    filterIndex,
-                                    "conditionOperator",
-                                    value
-                                  )
-                                }
-                                conditionValue={filter.conditionValue || ""}
-                                setConditionValue={(value) =>
-                                  updateFilterProperty(
-                                    index,
-                                    filterIndex,
-                                    "conditionValue",
-                                    value
-                                  )
-                                }
-                                text={filter.type}
-                                optionsFirst={getFilterOptions(label)}
-                                optionsSecond={operatorOptions}
-                              />
-                            </React.Fragment>
-                          ))}
-                          <button
-                            onClick={() => addFilter(editIndex, "AND")}
-                            className={styles.buttonAddFilter}
-                          >
-                            Añadir Condición
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-              <div className={styles.buttonsTypeCondition}>
-                <Button
-                  headerStyle={{
-                    height: "40px",
-                    padding: "13px 11px",
-                  }}
-                  action={() => {
-                    if (editIndex != null) {
-                      handleConfigurationChange("labels", labels);
-                      editLabel(null);
-                    } else {
-                      createNewFilter();
-                    }
-                  }}
-                >
-                  {editIndex != null ? "Guardar Filtro" : "Crear Filtro"}
-                </Button>
-              </div>
-            </div>
-          </CustomAutomationsWrapper>
-
-          <CustomAutomationsWrapper
-            Icon={<WhiteClock />}
-            showContent={configuration?.actionFrequency}
-          >
-            <div className={styles.infoContainerWrapper}>
-              <div className={styles.infoContainer}>
-                <div>
-                  Selecciona la frecuencia del tiempo que se ejecutará la acción
-                </div>
-                <span>
-                  Si no se marca esta opción se ejecutara siempre y de forma
-                  inmediata
-                </span>
-              </div>
-
-              <OptionsSwitchComponent
-                border={"none"}
-                marginLeft={"auto"}
-                isChecked={configuration?.actionFrequency || false}
-                setIsChecked={(value) =>
-                  handleConfigurationChange("actionFrequency", value)
-                }
-              />
-            </div>
-            <div
-              className={`${styles.contentContainer} ${configuration?.actionFrequency ? styles.active : styles.disabled}`}
-            >
-              <CustomDropdown
-                options={[
-                  "Inmediatamente",
-                  "5 Minutos",
-                  "10 Minutos",
-                  "30 Minutos",
-                  "1 Hora",
-                  "3 Horas",
-                  "6  Horas",
-                  "12 Horas",
-                  "1 Día",
-                ]}
-                selectedOption={configuration?.selectedActionFrequency || []}
-                height="31px"
-                textStyles={{
-                  fontWeight: 300,
-                  color: "#1E0045",
-                  fontSize: "13px",
-                  marginLeft: "6px",
-                  userSelect: "none",
-                }}
-                setSelectedOption={(selected) =>
-                  handleConfigurationChange("selectedActionFrequency", selected)
-                }
-              />
+              <RulesFilterAvanced />
             </div>
           </CustomAutomationsWrapper>
         </div>

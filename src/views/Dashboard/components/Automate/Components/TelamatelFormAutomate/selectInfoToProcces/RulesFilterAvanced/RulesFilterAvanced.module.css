@@ -1,0 +1,130 @@
+.container {
+  width: 100%;
+  max-width: 350px;
+  background-color: white;
+  padding: 1rem;
+  border-radius: 0.375rem;
+}
+
+.inputGroup {
+  margin-bottom: 1rem;
+}
+
+.input {
+  width: 100%;
+  padding: 0.5rem;
+  border-radius: 0.375rem;
+  background-color: #f4f4f4;
+  border: 0px;
+}
+
+.labelContainer {
+  margin-bottom: 0.5rem;
+}
+
+.label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.conditionsContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 0.5rem;
+  /* background-color: white; */
+  border-radius: 0.375rem;
+}
+
+.conditionButton {
+  display: flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  background-color: #f3f4f6;
+  color: #4b5563;
+}
+
+.conditionButton.selected {
+  background-color: #fee2e2;
+  color: #dc2626;
+}
+
+.icon {
+  margin-left: 0.25rem;
+  color: #dc2626;
+}
+
+.textarea {
+  width: 100%;
+  max-width: 330px;
+  padding: 0.5rem;
+  border: 0px solid #e5e7eb;
+  border-radius: 0.375rem;
+  resize: none;
+  /* height: 6rem; */
+  background-color: #f4f4f400;
+  outline: none;
+  height: 50px;
+}
+
+.actionButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.detectButton {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  background-color: #10a37f;
+  color: white;
+  border-radius: 0.375rem;
+  border: none;
+  cursor: pointer;
+}
+
+.detectButton:hover {
+  background-color: #0d9488;
+}
+
+.retryButton {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  background-color: rgba(255, 255, 255, 0);
+  border: 0px solid #d1d5db;
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+.retryButton:hover {
+  background-color: #f9fafb;
+}
+
+.buttonIcon {
+  margin-right: 0.5rem;
+}
+
+.optionsContentInput {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  padding: 5px;
+  border-radius: 20px;
+  -webkit-box-shadow: 0px 0px 0px 1px rgba(189, 189, 189, 1);
+  -moz-box-shadow: 0px 0px 0px 1px rgba(189, 189, 189, 1);
+  box-shadow: 0px 0px 5px 1px rgba(189, 189, 189, 1);
+}
+
+.containerElements {
+  background-color: #f4f4f4;
+  /* display: flex; */
+  width: 350px;
+  padding: 5px 5px;
+  border-radius: 5px;
+}

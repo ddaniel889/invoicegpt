@@ -20,6 +20,7 @@ const CardAutomate = ({
   fromPanel,
   automationData,
   nameTitle,
+  contentTelematel,
 }) => {
   const dispatch = useDispatch();
   const [showDeletePopup, setShowDeletePopup] = useState(false);
@@ -37,7 +38,7 @@ const CardAutomate = ({
     <>
       <div
         onClick={() => available && typeContent(type, automationData)}
-        className={`${styles.content} 
+        className={`${contentTelematel === "contentTelematel" ? styles.contentTelematel : styles.content} 
         ${fromPanel && styles.content_panel} 
         ${isActive ? styles.content_active : ""}
         ${!available ? styles.content_disabled : ""}
@@ -45,8 +46,13 @@ const CardAutomate = ({
         style={{ borderBottom: !last && !fromPanel && "1px solid #e2f4f0" }}
       >
         <div className={styles.data_contain}>
-          <div>
-            <img className={styles.image} src={image} alt="logo" />
+          <div className={contentTelematel && `${styles.boxShadow}`}>
+            <img
+              className={styles.image}
+              src={image}
+              alt="logo"
+              style={contentTelematel && { width: "34px", height: "34px" }}
+            />
           </div>
           <div>
             {nameTitle && (
