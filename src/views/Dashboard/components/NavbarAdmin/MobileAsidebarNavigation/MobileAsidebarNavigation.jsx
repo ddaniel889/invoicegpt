@@ -1,12 +1,12 @@
 import React, { useState } from "react";
 import styles from "./MobileAsidebarNavigation.module.css";
 
-import { ReactComponent as ChatIcon } from "../../../assets/ChatIconMobile.svg";
-import { ReactComponent as PanelMobileIcon } from "../../../assets/panelMobileIcon.svg";
-import { ReactComponent as FileMobileIcon } from "../../../assets/fileIcon.svg";
-import { ReactComponent as BoxIcon } from "../../../assets/boxIcon.svg";
-import { ReactComponent as DotsNotification } from "../../../assets/dotsNotification.svg";
-import { ReactComponent as ClientIcon } from "../../../assets/clientsIcon.svg";
+import { ReactComponent as ChatIcon } from "../../../assets/chatBlack.svg";
+import { ReactComponent as PanelMobileIcon } from "../../../assets/panelBlack.svg";
+import { ReactComponent as FileMobileIcon } from "../../../assets/documentsBlack.svg";
+import { ReactComponent as BoxIcon } from "../../../assets/assetsBlack.svg";
+import { ReactComponent as DotsNotification } from "../../../assets/dotsNotificationBlack.svg";
+import { ReactComponent as ClientIcon } from "../../../assets/contactsBlack.svg";
 import { useSelector } from "react-redux";
 import GetPlusButton from "../../GetPlusButton/GetPlusButton.jsx";
 import { ReactComponent as Plusgreen } from "../../../assets/plusIconGreen2.svg";
@@ -48,7 +48,7 @@ const MobileAsidebarNavigation = ({
 
     setClickTimer(timer);
   };
-
+  console.log(fromPath);
   return (
     <>
       <div
@@ -71,7 +71,9 @@ const MobileAsidebarNavigation = ({
               href="/admin/chat"
               className={`${fromPath == "chat" ? styles.active : ""} ${styles.bigger}`}
             >
-              <ChatIcon />
+              <div className={styles.svgContainer}>
+                <ChatIcon />
+              </div>
               Chat
             </a>
           </li>
@@ -80,7 +82,9 @@ const MobileAsidebarNavigation = ({
               href="/admin/panel"
               className={fromPath == "panel" ? styles.active : ""}
             >
-              <PanelMobileIcon />
+              <div className={styles.svgContainer}>
+                <PanelMobileIcon />
+              </div>
               Panel
             </a>
           </li>
@@ -89,16 +93,20 @@ const MobileAsidebarNavigation = ({
               href="/admin/documents"
               className={fromPath == "documents" ? styles.active : ""}
             >
-              <FileMobileIcon />
+              <div className={styles.svgContainer}>
+                <FileMobileIcon />
+              </div>
               Documentos
             </a>
           </li>
           <li>
             <a
               href="/admin/contacts"
-              className={fromPath == "contacts" ? styles.active : ""}
+              className={`${fromPath == "contacts" ? styles.active : ""} ${styles.bigger}`}
             >
-              <ClientIcon />
+              <div className={styles.svgContainer}>
+                <ClientIcon />
+              </div>
               Contactos
             </a>
           </li>{" "}
@@ -107,7 +115,9 @@ const MobileAsidebarNavigation = ({
               href="/admin/products"
               className={`${fromPath == "products" ? styles.active : ""} ${styles.bigger}`}
             >
-              <BoxIcon />
+              <div className={styles.svgContainer}>
+                <BoxIcon />
+              </div>
               Activos
             </a>
           </li>{" "}
@@ -115,9 +125,11 @@ const MobileAsidebarNavigation = ({
             <a
               href="/admin/notification"
               className={`${styles.number} 
-          ${fromPath == "notification" ? styles.active : ""}`}
+          ${fromPath == "notification" ? styles.active : ""} ${styles.bigger}`}
             >
-              <DotsNotification />
+              <div className={styles.svgContainer}>
+                <DotsNotification />
+              </div>
               Notificaciones
               {numNotification !== 0 && <span>{numNotification}</span>}
             </a>

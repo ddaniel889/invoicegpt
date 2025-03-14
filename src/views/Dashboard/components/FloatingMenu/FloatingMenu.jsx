@@ -27,6 +27,7 @@ export default function FloatingMenu({
   setShowNewProduct,
   setShowNewBill,
   setShowUplaodFile,
+  customPosition = {},
 }) {
   const [activeModal, setActiveModal] = useState(null);
   const dispach = useDispatch();
@@ -122,7 +123,7 @@ export default function FloatingMenu({
         setIsOpen(false);
       },
     },
-   
+
     {
       icon: <NewContact />,
       text: "Nuevo Contacto",
@@ -144,7 +145,10 @@ export default function FloatingMenu({
       <div className={styles.fabContainer}>
         {isOpen && (
           <div className={styles.overlay} onClick={handleClickOutside}>
-            <div className={`${styles.menuContainer} ${styles.menuOpen}`}>
+            <div
+              className={`${styles.menuContainer} ${styles.menuOpen}`}
+              style={customPosition}
+            >
               {isMobile && (
                 <HeaderCard
                   setState={handleClickOutside}

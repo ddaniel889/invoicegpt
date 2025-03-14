@@ -162,7 +162,13 @@ const Pricing = () => {
     return (sliderValue - min) / (max - min) / 10; // Calcula el progreso en porcentaje
   };
 
-  const tableHeaders = ["", "Free", "Plus", "Pro", "Enterprise"];
+  const tableHeaders = [
+    { label: "" },
+    { label: "Free" },
+    { label: "Plus" },
+    { label: "Pro" },
+    { label: "Enterprise" },
+  ];
 
   const renderRow = (row, index, onSelect) => (
     <tr key={row.name}>

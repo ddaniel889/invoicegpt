@@ -126,3 +126,13 @@
   line-height: 20.02px;
   word-wrap: break-word;
 }
+
+.scrollDropdown {
+  overflow: scroll;
+  scrollbar-width: none; /* Para Firefox */
+  -ms-overflow-style: none; /* Para Internet Explorer 10+ */
+}
+
+.scrollDropdown::-webkit-scrollbar {
+  display: none; /* Para Webkit (Chrome, Safari, Opera) */
+}

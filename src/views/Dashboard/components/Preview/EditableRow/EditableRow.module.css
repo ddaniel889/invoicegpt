@@ -1,12 +1,18 @@
 .editableRow {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   .topRow {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    p {
+      margin: 0;
+    }
     > div {
-      display: flex;
       align-items: center;
       gap: 10px;
+      display: none;
       svg {
         min-width: 20px;
         height: 20px;
@@ -14,12 +20,15 @@
       }
     }
   }
+  &:hover .topRow > div {
+    display: flex;
+  }
   .infoEditableRow {
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
     justify-content: end;
-    /* min-width: 120px; */
+    width: 30%;
     p {
       margin: 0;
       min-width: fit-content;
@@ -34,10 +43,29 @@
     justify-content: space-between;
     align-items: center;
     border-radius: 5px;
-    background: #f4f4f4;
+    /* background: #f4f4f4; */
     input {
       width: 100%;
     }
+
+    .disabledInputContainer {
+      background-color: transparent;
+      /* width: fit-content; */
+    }
+    input[disabled] {
+      /* width: 40px; */
+    }
+  }
+
+  .inputContainer {
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    padding: 5px 9px;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 5px;
+    background: #f4f4f4;
   }
 }
 .editableRow,
