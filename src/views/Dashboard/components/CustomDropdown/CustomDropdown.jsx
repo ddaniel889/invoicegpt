@@ -5,6 +5,9 @@ import { FaChevronDown } from "react-icons/fa";
 import Deletebutton from "../DeleteButton/DeleteButton";
 import spanish_flag from "../../assets/spain_flag.svg";
 import english_flag from "../../assets/english_flag.svg";
+// import { data } from "../../../utils/automatesJson";
+import { data } from "../../../Dashboard/components/Automate/utils/automatesJson";
+import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
 
 const CustomDropdown = ({
   editing,
@@ -29,10 +32,14 @@ const CustomDropdown = ({
   stateStripe,
   biggerWidth,
   acceptButton = false,
+  contentTelematel,
+  scrollDropdown = false,
+  heightScroll
 }) => {
   const { t } = useTranslation("dashboard");
   const dropdownRef = useRef(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [markRender, setMarkRender] = useState(false);
 
   const handleToggle = (e) => {
     if (editable) {
@@ -46,6 +53,15 @@ const CustomDropdown = ({
     console.log(option);
     setIsOpen(false);
   };
+
+  useEffect(() => {
+    if (placeholder === "Telematel") {
+      const telematel = data.find((ele) => ele.type === placeholder);
+      if (telematel) {
+        setMarkRender(telematel);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     function handleClickOutside(e) {
@@ -85,31 +101,48 @@ const CustomDropdown = ({
           handleToggle(e);
         }}
       >
-        <div
-          style={{
-            ...textStyles,
-            color: (stateStripe && selectedColor) || textStyles.colorHeader,
-          }}
-          className={styles.dropdownHeader}
-        >
-          {Array.isArray(selectedOption) && selectedOption.length > 0 ? (
-            selectedOption.join(", ")
-          ) : Array.isArray(selectedOption) && selectedOption.length === 0 ? (
-            placeholder
-          ) : selectedOption == "es" ? (
-            <>
-              <img src={spanish_flag} />
-              Español
-            </>
-          ) : selectedOption == "en" ? (
-            <>
-              <img src={english_flag} />
-              Inglés
-            </>
-          ) : (
-            selectedOption || placeholder
-          )}
-        </div>
+        {markRender ? (
+          <CardAutomate
+            // fullContent={true}
+            type={markRender.type}
+            typeContent={() => console.log("text")}
+            key={markRender.id}
+            name={markRender?.automateName}
+            nameTitle={markRender.inputValue || "Nombre de la automatización"}
+            image={markRender.image}
+            contactType={markRender.contactType}
+            automationData={""}
+            isBorders={true}
+            last={markRender === data.length - 1}
+            fromPanel="contentTelematel"
+          />
+        ) : (
+          <div
+            style={{
+              ...textStyles,
+              color: (stateStripe && selectedColor) || textStyles.colorHeader,
+            }}
+            className={styles.dropdownHeader}
+          >
+            {Array.isArray(selectedOption) && selectedOption.length > 0 ? (
+              selectedOption.join(", ")
+            ) : Array.isArray(selectedOption) && selectedOption.length === 0 ? (
+              placeholder
+            ) : selectedOption == "es" ? (
+              <>
+                <img src={spanish_flag} />
+                Español
+              </>
+            ) : selectedOption == "en" ? (
+              <>
+                <img src={english_flag} />
+                Inglés
+              </>
+            ) : (
+              selectedOption || placeholder
+            )}
+          </div>
+        )}
         {editable && (
           <FaChevronDown
             className={styles.chevronIcon}
@@ -124,7 +157,11 @@ const CustomDropdown = ({
       </div>
       {isOpen && (
         <div
-          className={styles.dropdownOptions}
+          className={
+            contentTelematel
+              ? styles.dropdownOptionsTelematel
+              : styles.dropdownOptions
+          }
           style={{ width: biggerWidth && "150%" }}
         >
           {multioption
@@ -143,7 +180,9 @@ const CustomDropdown = ({
                         fontWeight: textStyles.fontWeight,
                       }}
                       className={styles.dropdownOption}
-                      onClick={() => handleOptionClick(item.value)}
+                      onClick={() => {
+                        selectedOption && handleOptionClick(item.value);
+                      }}
                     >
                       {item.label}
                     </div>
@@ -159,7 +198,8 @@ const CustomDropdown = ({
                   }}
                   className={styles.dropdownOption}
                   onClick={() => {
-                    handleOptionClick(hasObject ? option.value : option);
+                    selectedOption &&
+                      handleOptionClick(hasObject ? option.value : option);
                     setSelectedColor(colorMap[option]);
                   }}
                 >

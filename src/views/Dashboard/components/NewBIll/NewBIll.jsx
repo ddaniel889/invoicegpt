@@ -126,7 +126,7 @@ const NewBIll = ({ setShowNewBill }) => {
   const [createdNote, setCreatedNote] = useState(false);
   const [noteColor, setNoteColor] = useState("tagGreen");
   const [fileUploaded, setFileUploaded] = useState(false);
-
+  const [approveDocument, setApproveDocument] = useState(false);
   return (
     <div>
       <div className={styles.bg} onClick={() => setShowNewBill(false)}></div>
@@ -325,6 +325,8 @@ const NewBIll = ({ setShowNewBill }) => {
             noteColor={noteColor}
             editorContentFinal={editorContentFinal}
             setEditorContentFinal={setEditorContentFinal}
+            approveDocument={approveDocument}
+            setApproveDocument={setApproveDocument}
 
             // customStyles={{ paddingBottom: "230px" }}
           />

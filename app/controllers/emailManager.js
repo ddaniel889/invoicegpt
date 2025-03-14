@@ -165,12 +165,13 @@ const verifyOTPController = async (req, res) => {
 
 const generateAndSendRecoveryCodeController = async (req, res) => {
   try {
-    const { email, language } = req.body;
+    const { email, language, name } = req.body;
     console.log("Generating recovery code for email:", email);
 
     const response = await generateAndSendRecoveryCodeService({
       email,
       language,
+      name,
     });
 
     return res.status(200).send(response);

@@ -64,8 +64,22 @@
   overflow: hidden;
 }
 
+.dropdownOptionsTelematel {
+  position: absolute;
+  top: calc(100% - 2px);
+  left: 0;
+  width: 100%;
+  margin-top: 4px;
+  background: #f4f4f4;
+  border-radius: 4px;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  overflow: hidden;
+  padding: 0px 0px 30px 0px;
+}
+
 .dropdownOption {
-  padding: 8px 12px;
+  padding: 1px 1px;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
@@ -90,7 +104,7 @@
 }
 
 .dropdownOption:hover {
-  background-color: #ececf1;
+  background-color: #dbdbdb;
 }
 
 .disabledBtn {
@@ -125,4 +139,14 @@
   font-weight: 600;
   line-height: 20.02px;
   word-wrap: break-word;
+}
+
+.scrollDropdown {
+  overflow: scroll;
+  scrollbar-width: none; /* Para Firefox */
+  -ms-overflow-style: none; /* Para Internet Explorer 10+ */
+}
+
+.scrollDropdown::-webkit-scrollbar {
+  display: none; /* Para Webkit (Chrome, Safari, Opera) */
 }

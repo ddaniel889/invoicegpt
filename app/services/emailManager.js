@@ -807,7 +807,11 @@ const verifyOTPService = async ({ email, otp }) => {
   }
 };
 
-const generateAndSendRecoveryCodeService = async ({ email, language }) => {
+const generateAndSendRecoveryCodeService = async ({
+  email,
+  language,
+  name,
+}) => {
   const dbName = "db_emailmanager_recovery_codes";
   let db;
 
@@ -844,7 +848,7 @@ const generateAndSendRecoveryCodeService = async ({ email, language }) => {
       recoveryCode
     );
 
-    await sendRecoveryCode(email, recoveryCode, language);
+    await sendRecoveryCode(email, recoveryCode, language, name);
 
     return {
       success: true,

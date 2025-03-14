@@ -9,7 +9,23 @@
   cursor: pointer;
 }
 
+.contentTelematel {
+  display: flex;
+  padding: 0px 10px;
+  align-items: center;
+  background: #fff;
+  justify-content: space-between;
+  height: 74px;
+  user-select: none;
+  cursor: pointer;
+  width: 100%;
+}
+
 .content:hover {
+  background-color: #fafafa;
+}
+
+.contentTelematel:hover {
   background-color: #fafafa;
 }
 
@@ -36,6 +52,22 @@
   display: flex;
   align-items: center;
   gap: 18px;
+}
+
+.boxShadow {
+  border: 1px solid #efefef;
+  height: 35px;
+  width: 35px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+}
+
+.imageTelematel {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
 }
 
 .image {

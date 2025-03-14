@@ -186,11 +186,14 @@ const DashboardLogin = () => {
           accessToken: response?.payload.token,
         };
         localStorage.setItem("user", JSON.stringify(accountData));
-       
-        console.log('response login', response)
+
+        console.log("response login", response);
         if (response?.payload?.role == "user") {
           navigate("/admin/chat");
-        } else if(response?.payload?.role == "superadmin" || response?.payload?.role == "admin" ) {
+        } else if (
+          response?.payload?.role == "superadmin" ||
+          response?.payload?.role == "admin"
+        ) {
           navigate("/admin/accounts");
         } else {
           navigate("/admin/chat");
@@ -304,7 +307,7 @@ const DashboardLogin = () => {
   const handleForgotPassword = () => {
     if (email.length > 1) {
       setIsLoading(true);
-      dispatch(sendRecoveryCode({ email, language: i18n.language }))
+      dispatch(sendRecoveryCode({ email, language: i18n.language, name }))
         .unwrap()
         .then((res) => {
           if (res.success) {

@@ -13,16 +13,18 @@ const EditableRow = ({
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [percentageValue, setPercentageValue] = useState(hasPercentage || "");
-  const [priceValue, setPriceValue] = useState(""); // Nuevo estado para el precio
+  const [priceValue, setPriceValue] = useState(0); // Nuevo estado para el precio
 
   const handleChange = (e) => {
     const newValue = e.target.value;
     // setPercentageValue(newValue);
+    // if (newValue >= 0 && newValue <= 100) {
     setPriceValue(newValue); // Ejemplo: Precio basado en el porcentaje
 
     if (updateValue) {
       updateValue(newValue);
     }
+    // }
   };
   // const handleChange = (e) => {
   //   const newValue = e.target.value;
@@ -39,26 +41,13 @@ const EditableRow = ({
       <div className={styles.topRow}>
         <p>{label}</p>{" "}
         <div>
-          {hasButton && (
-            <Button
-              type="white"
-              headerStyle={{
-                padding: "2px 4px",
-                fontSize: "13px",
-              }}
-              action={action}
-              disabledOption={!isEditing}
-            >
-              {buttonLabel}
-            </Button>
-          )}
-          <PencilEdit onClick={() => setIsEditing(!isEditing)} />
+          {/* <PencilEdit onClick={() => setIsEditing(!isEditing)} /> */}
           <Button
-            type="white"
-            // action={() => setIsEditing(!isEditing)}
-            headerStyle={{ border: "1px solid #CBCBCB", borderRadius: "12px" }}
+            type="button"
+            action={() => setIsEditing(!isEditing)}
+            // headerStyle={{ border: "1px solid #CBCBCB", borderRadius: "12px" }}
           >
-            Guardar
+            {isEditing ? "Guardar" : "Editar"}
           </Button>
           {/* <input
             type="text"
@@ -67,25 +56,55 @@ const EditableRow = ({
             value={percentageValue}
             onChange={handleChange}
           /> */}
-          <div className={styles.infoEditableRow}>
-            {percentShow && (
-              <p>
-                {" "}
-                <span>{percentageValue || "0,00"}</span> <span>%</span>
-              </p>
-            )}
-            <span>{priceValue || "0.00"} €</span>
-          </div>
+
           {/* {!isEditing && "€"} */}
         </div>
       </div>
-      {isEditing && (
-        <div className={styles.inputBottom}>
-          <span>-</span>
-          <input type="number" onChange={handleChange} value={priceValue} />
-          <span>€</span>
-        </div>
+      {/* {isEditing && ( */}
+      {hasButton && (
+        <Button
+          type="white"
+          headerStyle={{
+            padding: "4px",
+            fontSize: "13px",
+            width: "100%",
+          }}
+          action={action}
+          disabledOption={!isEditing}
+        >
+          {buttonLabel}
+        </Button>
       )}
+      <div className={styles.inputBottom}>
+        <div
+          className={`${styles.inputContainer} ${!isEditing && styles.disabledInputContainer}`}
+        >
+          {isEditing ? (
+            <>
+              <span>-</span>
+              <input
+                type="number"
+                onChange={handleChange}
+                value={priceValue}
+                disabled={!isEditing}
+              />
+              <span>€</span>
+            </>
+          ) : (
+            <span>{priceValue} €</span>
+          )}
+        </div>
+        <div className={styles.infoEditableRow}>
+          {percentShow && (
+            <p>
+              {" "}
+              <span>{percentageValue || "0,00"}</span> <span>%</span>
+            </p>
+          )}
+          {/* <span>{priceValue || "0.00"} €</span> */}
+        </div>
+      </div>
+      {/* )} */}
       {/* {oneRow && (
         <div>
           <Button
