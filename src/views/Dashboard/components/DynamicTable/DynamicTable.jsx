@@ -75,17 +75,29 @@ const DynamicTable = ({
             {columns.map(({ label, key }, index) => {
               const sortKey =
                 key === "id" || key === "state" ? key : `${path || ""}${key}`;
-
+              console.log(key);
               return (
                 <th
                   key={index}
-                  onClick={() => toggleSortOrder(sortKey)}
-                  style={{ cursor: "pointer" }}
+                  onClick={() => {
+                    label !== "Artículos" &&
+                      label !== "Transacciones" &&
+                      key != undefined &&
+                      toggleSortOrder(sortKey);
+                  }}
+                  style={{
+                    cursor:
+                      label !== "Artículos" &&
+                      label !== "Transacciones" &&
+                      key != undefined &&
+                      "pointer",
+                  }}
                 >
                   {label}{" "}
                   {/* Verifica si el label es "articulos" o "transacciones" */}
                   {label !== "Artículos" &&
                     label !== "Transacciones" &&
+                    key != undefined &&
                     (sortConfig.key === sortKey ? (
                       sortConfig.isAscending ? (
                         <FaChevronUp className={styles.chevronIcon} />

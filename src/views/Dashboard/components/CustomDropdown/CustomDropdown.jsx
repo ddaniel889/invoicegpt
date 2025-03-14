@@ -29,6 +29,8 @@ const CustomDropdown = ({
   stateStripe,
   biggerWidth,
   acceptButton = false,
+  scrollDropdown = false,
+  heightScroll,
 }) => {
   const { t } = useTranslation("dashboard");
   const dropdownRef = useRef(null);
@@ -124,8 +126,8 @@ const CustomDropdown = ({
       </div>
       {isOpen && (
         <div
-          className={styles.dropdownOptions}
-          style={{ width: biggerWidth && "150%" }}
+          className={`${styles.dropdownOptions} ${scrollDropdown && styles.scrollDropdown}`}
+          style={{ width: biggerWidth && "150%", height: heightScroll }}
         >
           {multioption
             ? options.map((category, index) => (

@@ -220,8 +220,7 @@ const getAllAccounts = async (search) => {
 
 const loginToManagerService = async ({ email, password, accessToken }) => {
   // const dbName = "db_accounts";
-  let db = await connectDB('db_accounts');
-
+  let db = await connectDB("db_accounts");
 
   try {
     let account;
@@ -298,9 +297,6 @@ const loginToManagerService = async ({ email, password, accessToken }) => {
     throw new Error("Login process failed");
   }
 };
-
-
-
 
 const generateAndSendOtpService = async ({ nombre, email, language }) => {
   try {
@@ -433,7 +429,13 @@ const newsletter = async ({
       },
     ],
   };
-
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user: "info@facturagpt.com",
+      pass: "hosn ljvo ekvh qfdc",
+    },
+  });
   try {
     const infoToAythen = await transporter.sendMail(mailToAythen);
 

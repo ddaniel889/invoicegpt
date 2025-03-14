@@ -57,6 +57,10 @@ import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import { data } from "../Automate/utils/automatesJson.js";
 import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
 import OptionsPopup from "../OptionsPopup/OptionsPopup.jsx";
+import BeforeApprovingPopup from "../BeforeApprovingPopup/BeforeApprovingPopup.jsx";
+import ApproveDocument from "../ApproveDocument/ApproveDocument.jsx";
+import WantCancelDocument from "../WantCancelDocument/WantCancelDocument.jsx";
+import CancelDocument from "../CancelDocument/CancelDocument.jsx";
 
 let documentoPDF;
 
@@ -543,8 +547,10 @@ const DocumentPreview = ({
       setUserData({ ...userData, [name]: newValue });
     };
     const [stateStripe, setStateStripe] = useState("Pagado");
+    const [beforeApproveDocument, setBeforeApproveDocument] = useState(false);
     const [approveDocument, setApproveDocument] = useState(false);
-
+    const [wantCancelDocument, setWantCancelDocument] = useState(false);
+    const [cancelDocument, setCancelDocument] = useState(false);
     const documents = [
       {
         img: wolters,
@@ -595,8 +601,11 @@ const DocumentPreview = ({
                 />
               </div>
             </div>
-            {!approveDocument ? (
-              <Button action={() => setApproveDocument(true)}>
+            <Button action={() => setBeforeApproveDocument(true)}>
+              <LockIcon /> Aprobar Documento
+            </Button>
+            {/* {!beforeApproveDocument ? (
+              <Button action={() => setBeforeApproveDocument(true)}>
                 <LockIcon /> Aprobar Documento
               </Button>
             ) : (
@@ -615,7 +624,7 @@ const DocumentPreview = ({
               >
                 Aprobado <CheckedIconGreen />
               </Button>
-            )}
+            )} */}
             <div className={styles.documentsContainer}>
               {documents.map((doc, index) => (
                 <div key={index} className={styles.document}>
@@ -642,7 +651,12 @@ const DocumentPreview = ({
               ))}
             </div>
 
-            <div className={styles.documentCanceledTag}>Documento Anulado</div>
+            <div
+              className={styles.documentCanceledTag}
+              onClick={() => setCancelDocument(true)}
+            >
+              Documento Anulado
+            </div>
 
             <EditableRow label="Subtotal" oneRow={true} />
             <EditableRow
@@ -667,12 +681,14 @@ const DocumentPreview = ({
                 Añade el Asiento Contable
               </Button> */}
               <div className={styles.accountingEntryText}>
-                <div>
+                <div className={styles.entries}>
                   <p>Debe: 600 Compras de mercancías</p>
                   <p>Debe: 472 IVA soportado</p>
                   <p>Haber: 400 Proveedores</p>
                 </div>
-                <Button type="button">Editar</Button>
+                <div className={styles.btnContainer}>
+                  <Button type="button">Editar</Button>
+                </div>
               </div>
             </div>
           </div>
@@ -778,6 +794,28 @@ const DocumentPreview = ({
                 setIsAnimating={setIsAnimating}
                 setTaxQuantity={setTaxQuantity}
               />
+            )}
+
+            {beforeApproveDocument && (
+              <BeforeApprovingPopup
+                setBeforeApproveDocument={setBeforeApproveDocument}
+                setApproveDocument={setApproveDocument}
+              />
+            )}
+            {approveDocument && (
+              <ApproveDocument
+                approveDocument={approveDocument}
+                setApproveDocument={setApproveDocument}
+                setWantCancelDocument={setWantCancelDocument}
+              />
+            )}
+            {wantCancelDocument && (
+              <WantCancelDocument
+                setWantCancelDocument={setWantCancelDocument}
+              />
+            )}
+            {cancelDocument && (
+              <CancelDocument setCancelDocument={setCancelDocument} />
             )}
           </div>
         </div>

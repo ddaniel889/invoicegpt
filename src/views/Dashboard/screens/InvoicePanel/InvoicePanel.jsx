@@ -134,6 +134,7 @@ export default function InvoicePanel() {
     mobileSelectedDocument,
     "mobileSelectedDocumentmobileSelectedDocumentmobileSelectedDocumentmobileSelectedDocumentmobileSelectedDocumentmobileSelectedDocumentmobileSelectedDocument"
   );
+  const [approveDocument, setApproveDocument] = useState(false);
   return (
     <PanelTemplate
       mobileSelectedDocument={mobileSelectedDocument}
@@ -221,6 +222,8 @@ export default function InvoicePanel() {
             setSwiped={setSwiped}
             swiped={swiped}
             setHasNote={setHasNote}
+            approveDocument={approveDocument}
+            setApproveDocument={setApproveDocument}
           />
           {hasNote && (
             <>
