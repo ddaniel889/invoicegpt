@@ -104,7 +104,7 @@
     max-height: 90%;
     height: 70vh;
     margin: 0px auto;
-    display: grid;
+    display: flex;
     flex-direction: column;
     gap: 20px;
     justify-content: center;
@@ -168,7 +168,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    height: 33%;
+    /* height: 33%; */
     /* overflow-y: scroll; */
   }
   .chatTextContainerEnd {

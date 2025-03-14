@@ -162,6 +162,8 @@ const AccountSettings = ({
       ...(showAccountSettings?.id && { id: showAccountSettings.id })
     };
 
+    console.log('required', requiredFields)
+
     const missingFields = Object.entries(requiredFields).filter(
       ([key, value]) => isEmpty(value)
     );

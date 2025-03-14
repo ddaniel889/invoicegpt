@@ -2,11 +2,16 @@ import React, { useEffect, useState } from "react";
 import starIcon from "../../assets/starGroup.svg";
 import logo from "../../assets/FacturaLogoIconGreen.svg";
 import styles from "./NavHeader.module.css";
-import ArrowDown from "../../assets/ArrowDown.svg";
+// import ArrowDown from "../../assets/ArrowDown.svg";
 
 import { useTranslation } from "react-i18next";
 import FreeTrialButton from "../FreeTrialButton/FreeTrialButton";
 import SubtitleTemplate from "../SubtitleTemplate/SubtitleTemplate";
+
+import videoSource from '../../assets/video_home.mp4';  // Importar el video
+
+
+
 const NavHeader = () => {
   const { t } = useTranslation("navBarHeader");
 
@@ -83,16 +88,19 @@ const NavHeader = () => {
           stylesProp={{ padding: "0 20px" }}
         />
         {/* <span className={styles.navHeaderDescription}>{t("description")}</span> */}
+        {/* <FreeTrialButton /> */}
+        <div className={styles.navButtons}>
           <FreeTrialButton />
-        {/* <div>
-          <FreeTrialButton />
-          <button>
+          <button
+            onClick={() => setIsVideoOpen(true)}
+            className={styles.button}
+          >
             Video
           </button>
-        </div> */}
+        </div>
       </div>
 
-      {false && (
+      {isVideoOpen && (
         <div className={styles.videoPopupOverlay} onClick={handleClosePopup}>
           <div className={styles.videoPopupContent} onClick={(e) => e.stopPropagation()}>
             <button className={styles.closeButton} onClick={handleClosePopup}>×</button>
@@ -102,7 +110,7 @@ const NavHeader = () => {
                 autoPlay
                 className={styles.video}
               >
-                <source src="tu_video.mp4" type="video/mp4" />
+                <source src={videoSource} />
                 Tu navegador no soporta el elemento de video.
               </video>
             </div>

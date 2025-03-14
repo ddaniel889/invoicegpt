@@ -1,0 +1,58 @@
+const webpush = require('web-push');
+
+// const VAPID_PUBLIC_KEY = 'TU_CLAVE_PUBLICA_VAPID';
+// const VAPID_PRIVATE_KEY = 'TU_CLAVE_PRIVADA_VAPID';
+
+// Public Key:
+// BKyvE1esLMUvLrYRB7c2oQ9dOb96-UARL6Z-FD-Wa0_J92UREJ-Q5We3BHFAHywpFz2TEoBYW5Ah_L2ZfNDBvck
+
+// Private Key:
+// y53UHwcZskwbvWJvu5_Sh1m7JhfQ-NR_EaFbtNfJ5U0
+
+
+webpush.setVapidDetails(
+  'mailto:tu@email.com',
+  'BKyvE1esLMUvLrYRB7c2oQ9dOb96-UARL6Z-FD-Wa0_J92UREJ-Q5We3BHFAHywpFz2TEoBYW5Ah_L2ZfNDBvck',
+  'y53UHwcZskwbvWJvu5_Sh1m7JhfQ-NR_EaFbtNfJ5U0'
+);
+
+const sendTestNotification = async (req, res) => {
+    try {
+      const { subscription, title, body, icon } = req.body;
+  
+      const payload = JSON.stringify({
+        title,
+        body,
+        icon,
+        data: {
+          dateOfArrival: Date.now(),
+          primaryKey: 1
+        },
+        actions: [
+          {
+            action: 'explore',
+            title: 'Ver más'
+          },
+          {
+            action: 'close',
+            title: 'Cerrar'
+          }
+        ]
+      });
+  
+      await webpush.sendNotification(subscription, payload);
+      res.status(200).json({ message: 'Notificación enviada' });
+    } catch (error) {
+      console.error('Error:', error);
+      res.status(500).json({ error: error.message });
+    }
+  };
+
+  const getVapidPublicKey = (req, res) => {
+    res.send(vapidKeys.publicKey);
+  };
+  
+  module.exports = {
+    sendTestNotification,
+    getVapidPublicKey
+  };

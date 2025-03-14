@@ -6,6 +6,8 @@ import PanelTemplate from "../../components/PanelTemplate/PanelTemplate.jsx";
 import { v4 as uuidv4 } from "uuid"; // Add this import at the top with other imports
 import { ReactComponent as BlackClip } from "../../assets/paperClipBlack.svg";
 import { ReactComponent as BlackMicrophone } from "../../assets/paperMicrophone.svg";
+import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
+import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
 import { useParams, useNavigate } from "react-router-dom";
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
 import { ReactComponent as GrayDiagonalArrow } from "../../assets/GrayDiagonalArrow.svg";
@@ -39,6 +41,15 @@ import { clearCurrentChat } from "@src/slices/chatSlices";
 import useFocusShortcut from "../../../../utils/useFocusShortcut.js";
 import useSwipe from "../../../../utils/useSwipe.jsx";
 import ChatTags from "./ChatTags/ChatTags.jsx";
+import mermaid from 'mermaid';
+
+// Inicializar mermaid
+mermaid.initialize({
+  startOnLoad: true,
+  theme: 'default',
+  securityLevel: 'loose',
+});
+import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
 // import user from "../../../../../app/services/user.js";
 
 const actions = [
@@ -279,6 +290,7 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [selectedOption]);
+
   return (
     <div
       className={styles.chatMenu}
@@ -403,8 +415,8 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
               top: selectedOption.y,
               left: selectedOption.x,
             }}
-          // className={isOpenMenu[chat.id] ? styles.active : ""}
-          // className={true ? styles.active : ""}
+            // className={isOpenMenu[chat.id] ? styles.active : ""}
+            // className={true ? styles.active : ""}
           >
             {/* {JSON.stringify(selectedOption)} */}
             <li onClick={() => handleDeleteMessage(selectedOption.chat.id)}>
@@ -451,6 +463,104 @@ const ChatBody = ({
       handleChat({ text });
     }, 0); // Espera un instante antes de ocultar el div
   };
+
+  const [seeHistory, setSeeHistory] = useState(false);
+
+  const [isModalAutomate, setIsModalAutomate] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+
+  const [showCreateFolder, setShowCreateFolder] = useState(false);
+  const [showLocationModal, setShowLocationModal] = useState(false);
+
+  const [showNewTagModal, setShowNewTagModal] = useState(false);
+  const [showNewContact, setShowNewContact] = useState(false);
+  const [showNewProduct, setShowNewProduct] = useState(false);
+  const [showNewBill, setShowNewBill] = useState(false);
+  const [showUploadFile, setShowUplaodFile] = useState(false);
+  const [selectedAutomationData, setSelectedAutomationData] = useState(null);
+
+  const [showPlusModal, setShowPlusModal] = useState(false);
+  const [showSidebar, setShowSidebar] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [numNotification, setNumNotification] = useState(0);
+  const [showChangeCurrencyPopup, setShowChangeCurrencyPopup] = useState(false);
+  const [selectedCurrency, setSelectedCurrency] = useState("USD");
+  // =======================
+  const [typeContentAutomate, setTypeContentAutomate] = useState("");
+  const handleCloseNewClient = () => {
+    setIsAnimating(true);
+    setTimeout(() => {
+      setTypeContentAutomate(false);
+      setIsAnimating(false);
+    }, 300);
+  };
+  // =======================
+  const [clickCount, setClickCount] = useState(0);
+  const [clickTimer, setClickTimer] = useState(null);
+
+  const handleProfileClick = () => {
+    setClickCount((prev) => prev + 1);
+
+    if (clickTimer) {
+      clearTimeout(clickTimer);
+    }
+
+    const timer = setTimeout(() => {
+      if (clickCount === 0) {
+        // Single click
+        setShowSidebar(!showSidebar);
+      } else {
+        // Double click
+        // window.location.href = "/admin/home";
+        navigate("/admin/home");
+      }
+      setClickCount(0);
+    }, 300); // 300ms window for double click
+
+    setClickTimer(timer);
+  };
+
+  const handleClickRole = (e) => {
+    e.stopPropagation();
+
+    console.log("user", user);
+    if (user.role == "superadmin" || user.role == "admin") {
+      navigate("/admin/accounts");
+    } else {
+      navigate("/admin/home");
+    }
+  };
+
+  // const handleProfileClick = () => {
+  //   setShowSidebar(!showSidebar);
+  // };
+  const openModalAutomate = () => {
+    setIsModalAutomate(true);
+    setIsOpen(false);
+  };
+  const closeModalAutomate = () => {
+    setTypeContentAutomate("");
+    setIsModalAutomate(false);
+  };
+
+  const handleShowContentAutomate = (type, automationData) => {
+    setIsModalAutomate(false);
+    setTypeContentAutomate(type);
+    setSelectedAutomationData(automationData);
+  };
+
+  const handleCloseContentAutomate = (type) => {
+    setIsModalAutomate(false);
+    setTypeContentAutomate("");
+  };
+
+  // ========================
+
+  const [selectedLocationNew, setSelectedLocationNew] = useState("/Inicio/");
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const [isLoading, setIsLoading] = useState(false);
+
   return (
     <div className={styles.chatContainerPage}>
       <div className={styles.chatContainer}>
@@ -488,17 +598,22 @@ const ChatBody = ({
 
           {messages.map((message, index) => (
             <>
-              {message.type !== "bot" ? (
+              {message.type == "me" ? (
                 <div className={`${styles.message} ${styles.userMessage}`}>
+                  {/* <div dangerouslySetInnerHTML={{ __html: message.content }} /> */}
                   <p>{message.text}</p>
                   <div className={styles.avatar}>{"A"}</div>
                 </div>
-              ) : (
+              ) : message.type == "bot" ? (
                 <div className={`${styles.message} ${styles.botMessage}`}>
                   <img src={facturaGPTWhite} className={styles.avatar} />
-                  <p>{message.text}</p>
+                  {message.isGraph ? (
+                    <div dangerouslySetInnerHTML={{ __html: message.content }} />
+                  ) : (
+                    <div>{message.content}</div>
+                  )}
                 </div>
-              )}
+              ) : null}
             </>
           ))}
 
@@ -529,6 +644,48 @@ const ChatBody = ({
               }}
             />
             <div className={styles.optionsChat}>
+              {inputValue && (
+                <>
+                  <button
+                    data-tooltip="Tu texto aquí"
+                    onClick={() => setIsOpen((prev) => !prev)}
+                  >
+                    <AddPlus />
+                  </button>
+
+                  {isOpen && (
+                    <FloatingMenu
+                      isOpen={isOpen}
+                      setIsOpen={setIsOpen}
+                      openModalAutomate={openModalAutomate}
+                      closeModalAutomate={closeModalAutomate}
+                      showCreateFolder={showCreateFolder}
+                      setShowCreateFolder={setShowCreateFolder}
+                      showNewTagModal={showNewTagModal}
+                      setShowNewTagModal={setShowNewTagModal}
+                      showNewContact={showNewContact}
+                      setShowNewContact={setShowNewContact}
+                      showNewProduct={showNewProduct}
+                      setShowNewProduct={setShowNewProduct}
+                      setShowNewBill={setShowNewBill}
+                      setShowUplaodFile={setShowUplaodFile}
+                      setShowLocationModal={setShowLocationModal}
+                      customPosition={{
+                        top: "285px",
+                        left: "453px",
+                        height: "fit-content",
+                        width: "fit-content",
+                        flexDirection: "column-reverse",
+                      }}
+                    />
+                  )}
+
+                  <button data-tooltip="Tu texto aquí">
+                    <DotsNotification /> Ayuda
+                  </button>
+                </>
+              )}
+
               <button data-tooltip="Tu texto aquí">
                 <BlackClip />
               </button>
@@ -562,6 +719,23 @@ const ChatBody = ({
               </div>
             )}
           </div>
+          {isTokenValid ? (
+            <p className={styles.errorAlert}>
+              FacturaGPT puede cometer errores. Revise la información
+              importante.
+            </p>
+          ) : (
+            <p className={styles.errorAlert}>
+              Introduce un {""}
+              <a
+                href="https://platform.openai.com/settings/organization/api-keys"
+                target="_blank"
+              >
+                token
+              </a>{" "}
+              válido para usar FacturaGPT.
+            </p>
+          )}
           {/* {isTokenValid ? (
             <p className={styles.errorAlert}>
               FacturaGPT puede cometer errores. Revise la información
@@ -591,23 +765,7 @@ const ChatBody = ({
             </div>
           )}
 
-          {isTokenValid ? (
-            <p className={styles.errorAlert}>
-              FacturaGPT puede cometer errores. Revise la información
-              importante.
-            </p>
-          ) : (
-            <p className={styles.errorAlert}>
-              Introduce un {""}
-              <a
-                href="https://platform.openai.com/settings/organization/api-keys"
-                target="_blank"
-              >
-                token
-              </a>{" "}
-              válido para usar FacturaGPT.
-            </p>
-          )}
+
 
         </div>
       </div>
@@ -704,19 +862,20 @@ const ChatView = () => {
           let accumulatedChunks = "";
           let accumulatedText = "";
 
-          const insertMessageBot = (newText) => {
-            accumulatedText += newText;
+          const insertMessageBot = (content, isGraph = false) => {
             setMessages((prevMessages) => {
               const newMessages = [...prevMessages];
               if (
                 newMessages.length > 0 &&
                 newMessages[newMessages.length - 1].type === "bot"
               ) {
-                newMessages[newMessages.length - 1].text = accumulatedText;
+                newMessages[newMessages.length - 1].content = content;
+                newMessages[newMessages.length - 1].isGraph = isGraph;
               } else {
                 newMessages.push({
-                  text: accumulatedText,
+                  content,
                   type: "bot",
+                  isGraph: isGraph
                 });
               }
               return newMessages;
@@ -738,9 +897,40 @@ const ChatView = () => {
                 if (line.trim()) {
                   try {
                     const chunk = JSON.parse(line);
-                    const text = chunk.data.text;
-                    console.log("data", chunk);
-                    insertMessageBot(text);
+                    // const text = chunk.data.text;
+                    const { text, type } = chunk.data;
+                    // console.log("data", chunk);
+
+                    // Verificar si es un gráfico
+                    if (type === "graph") {
+
+                      console.log('chunk type', text, type)
+                      const mermaidCode = `pie
+                      title ${text.title || 'Distribución'}
+                  ${text.slices
+                          .map(slice => `    "${slice.name || slice.label}" : ${slice.value || slice.count}`)
+                          .join('\n')}`;
+
+                      console.log('Mermaid code generado:', mermaidCode); // Para depurar
+
+
+                      // Crear un ID único para el div del gráfico
+                      const graphId = `mermaid-${Date.now()}`;
+
+
+                      try {
+                        // Renderizar el gráfico
+                        const { svg } = await mermaid.render(graphId, mermaidCode);
+                        insertMessageBot(`<div class="${styles.mermaidGraph}">${svg}</div>`, true);
+                      } catch (mermaidError) {
+                        console.error('Error renderizando gráfico:', mermaidError);
+                        console.log('Código Mermaid:', mermaidCode);
+                        insertMessageBot(`Error en el gráfico`, false);
+                      }
+                    } else {
+                      // Mensaje normal de texto
+                      insertMessageBot(text);
+                    }
                   } catch (error) {
                     console.error("Failed to parse JSON:", error);
                   }
@@ -750,7 +940,7 @@ const ChatView = () => {
           };
 
           processStream()
-            .then(() => { })
+            .then(() => {})
             .catch(console.error);
         }
       });

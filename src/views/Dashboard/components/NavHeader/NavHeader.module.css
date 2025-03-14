@@ -40,6 +40,29 @@
   }
 }
 
+.navButtons{
+  margin-top: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  .button{
+    cursor: pointer;
+    border: 2px solid #10a37f;
+    color: #10a37f;
+    /* color: #fff; */
+    background: transparent;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 12px 24px;
+    border-radius: 23px;
+    &:hover{
+      border: 2px solid #076c53;
+      color: #076c53;
+      
+    }
+  }
+}
+
 .navHeaderTitle {
   /* font-size: 66px; */
   font-size: clamp(20px, 3vw, 11vw); /* Tamaño escalable */
@@ -166,6 +189,7 @@
   background: white;
   padding: 20px;
   border-radius: 10px;
+  width: 800px;
   max-width: 90vw;
   max-height: 90vh;
   overflow: hidden;

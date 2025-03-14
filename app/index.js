@@ -10,6 +10,8 @@ const api = require(`./routers/index`);
 const app = express();
 const server = http.createServer(app);
 
+const fs = require('fs');
+
 // const fs = require("fs");
 // const https = require("https");
 
@@ -55,6 +57,22 @@ const pdfsPath = path.join(__dirname, "public", "pdfs");
 app.use("/pdfs", express.static(pdfsPath));
 app.use("/api", api);
 
+
+app.get('/api/worker.js', (req, res) => {
+  // console.log('Solicitando worker.js');
+  // Corregimos la ruta: subimos un nivel menos ya que estamos en app/
+  const workerPath = path.join(__dirname, '../public/worker.js');
+  // console.log('Path del worker:', workerPath);
+  
+  if (!fs.existsSync(workerPath)) {
+    console.error('El archivo worker.js no existe en:', workerPath);
+    return res.status(404).send('Worker not found');
+  }
+
+  res.setHeader('Content-Type', 'application/javascript');
+  res.setHeader('Service-Worker-Allowed', '/');
+  res.sendFile(workerPath);
+});
 
 
 const PORT = 3006;

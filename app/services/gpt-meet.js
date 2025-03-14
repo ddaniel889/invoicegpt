@@ -10,6 +10,7 @@ const meetGPT = async (res, prompt, token, userId, id) => {
   return new Promise(async (resolve, reject) => {
 
 
+
     const skProjRegex = /^sk-proj-[A-Za-z0-9-_]{100,}$/;
     if (skProjRegex.test(prompt)) {
       const userData = {
@@ -17,11 +18,12 @@ const meetGPT = async (res, prompt, token, userId, id) => {
         tokenGPT: prompt
       }
       await updateAccount(userData);
-  
+
       // return res.status(200).send({
       //   succes: true,
       //   message: 'Token valid'
       // })
+      const text = `El token ha sido ingresado correctamente. ¡Acceso autorizado! 🎉`
 
       for (let i = 0; i < 2; i++) {
         res.write(
@@ -30,17 +32,26 @@ const meetGPT = async (res, prompt, token, userId, id) => {
             // timestamp: '',
             timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
             status: 301,
+            data: {
+              id: '123',
+              text: text
+            }
           }) + '\n'
         )
       }
 
       resolve({
         success: false,
-        text: 'hello world!'
+        text: text
       });
+
+      return false
     }
+    // console.log('tt', token)
+    // return false
 
-    if(!token) {
+    if (!token || token === '' || token === undefined || token === null) {
+      let text = `Parece que falta el token necesario para continuar. Asegúrate de ingresarlo correctamente. Si no tienes un token válido, es posible que necesites generar uno nuevo o revisar la configuración de autenticación. Si el problema persiste, revisa la documentación o contacta al soporte técnico para obtener asistencia.`
       for (let i = 0; i < 2; i++) {
         res.write(
           JSON.stringify({
@@ -48,14 +59,20 @@ const meetGPT = async (res, prompt, token, userId, id) => {
             // timestamp: '',
             timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
             status: 301,
+            data: {
+              id: '123',
+              text: text,
+            },
           }) + '\n'
         )
       }
 
       resolve({
         success: false,
-        text: 'hello world!'
+        text: text
       });
+      console.log('11')
+      return false
     }
 
 
@@ -89,7 +106,38 @@ const meetGPT = async (res, prompt, token, userId, id) => {
     }
     `
 
-
+    const chartTemplates = {
+      flow: `
+    \`\`\`mermaid
+    graph TD
+        A[Inicio] --> B[Proceso]
+        B --> C[Fin]
+    \`\`\``,
+      
+      pie: `
+    \`\`\`mermaid
+    pie
+        title Distribución
+        "A" : 30
+        "B" : 70
+    \`\`\``,
+      
+      sequence: `
+    \`\`\`mermaid
+    sequenceDiagram
+        A->>B: Mensaje
+        B-->>A: Respuesta
+    \`\`\``,
+      
+      bar: `
+    \`\`\`mermaid
+    bar
+        title Valores
+        "A" : 20
+        "B" : 30
+        "C" : 50
+    \`\`\``
+    };
 
     const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
       {
@@ -100,7 +148,8 @@ const meetGPT = async (res, prompt, token, userId, id) => {
           role: 'user',
           content: [{
             type: 'text',
-            text: systemPrompt
+            text: `Basándote en este text ${systemPrompt} devuelve un JSon con la grafica
+            añade type graph y style pie, luego crea un data con title y slices: ${chartTemplates.pie}`
           }],
         }],
       }, {
@@ -115,7 +164,29 @@ const meetGPT = async (res, prompt, token, userId, id) => {
     const json_response = JSON.parse(value_response[1])
     console.log('pre_response', json_response)
 
-    if (json_response.type === 'other') {
+    if(json_response.type === 'graph') {
+      for (let i = 0; i < 2; i++) {
+        res.write(
+          JSON.stringify({
+            type: 'info',
+            // timestamp: '',
+            timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
+            data: {
+              id: '123',
+              type: 'graph',
+              text: json_response.data,
+            },
+          }) + '\n'
+        )
+      }
+
+      resolve({
+        success: true,
+        text: 'Mira tu nueva grafica'
+      })
+
+      return false
+    } else if (json_response.type === 'other') {
       const text = json_response.response
 
       const tokenInput = enc.encode(systemPrompt).length
@@ -160,8 +231,8 @@ const meetGPT = async (res, prompt, token, userId, id) => {
       console.log(`db_${userId}_${json_response.type}`)
       let selector = json_response.sql.selector
       delete selector.type
-      
-      console.log('selector', selector)
+
+      // console.log('selector', selector)
 
       const result = await db.find({
         selector: {}
@@ -174,7 +245,7 @@ const meetGPT = async (res, prompt, token, userId, id) => {
       ${prompt}
       `
 
-      if(result.docs.length > 0){
+      if (result.docs.length > 0) {
         systemPrompt += `
         Ten en cuenta el siguiente contexto:
         ${JSON.stringify(result.docs)}
@@ -267,7 +338,7 @@ const meetGPT = async (res, prompt, token, userId, id) => {
 
 
           response.data.on('end', () => {
-            console.log('end', value)
+            // console.log('end', value)
 
             resolve({
               success: true,

@@ -1,10 +1,10 @@
 // const config = require('../../../config')
 const dataSupportForm = require("./support-form");
-const dataLeadForm = require("./lead-form");
+// const dataLeadForm = require("./lead-form");
 
 const dataPromoEmail = require("./promo-email");
 
-const dataBackupEmail = require("./backup-email");
+// const dataBackupEmail = require("./backup-email");
 // const dataAds = require("./ads");
 const dataConfirmEmail = require("./confirm-email");
 const dataRecoverPassword = require("./recover-password");
@@ -13,23 +13,23 @@ const dataConfirmAccess = require("./confirm-access");
 const dataEndedPremium = require("./ended-premium");
 // const dataExpertFeature = require("./expert-feature");
 const dataInviteFriends = require("./invite-friends");
-const dataNewAccount = require("./new-account");
+// const dataNewAccount = require("./new-account");
 // const dataNotification = require("./notification");
 // const dataNotification2 = require("./notification2");
 const dataPremiumConfirm = require("./premium-confirm");
 // const dataNotification2 = require("./notification2");
-const dataOrderConfirm = require("./order-confirm");
-const dataTrailConfirm = require("./trail-confirm");
+// const dataOrderConfirm = require("./order-confirm");
+// const dataTrailConfirm = require("./trail-confirm");
 // const dataProductUpdate = require("./product-update");
-const dataRequiredAction = require("./required-action");
+// const dataRequiredAction = require("./required-action");
 // const dataSecondEndedPremium = require("./second-ended-premium");
 const dataStartPremium = require("./start-premium");
 // const dataTaskDelivery = require("./task-delivery");
 // const dataTeamCommunity = require("./team-community");
 // const dataJobConfirm = require("./job-confirm");
-const dataErrorEmail = require("./error-email");
-const dataFormAction = require("./form-action");
-const dataDesactiveAccount = require("./desactive-account");
+// const dataErrorEmail = require("./error-email");
+// const dataFormAction = require("./form-action");
+// const dataDesactiveAccount = require("./desactive-account");
 
 
 
