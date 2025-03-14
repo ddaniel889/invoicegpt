@@ -33,6 +33,8 @@ const CustomDropdown = ({
   biggerWidth,
   acceptButton = false,
   contentTelematel,
+  scrollDropdown = false,
+  heightScroll
 }) => {
   const { t } = useTranslation("dashboard");
   const dropdownRef = useRef(null);

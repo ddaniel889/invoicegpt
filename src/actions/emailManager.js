@@ -297,12 +297,13 @@ export const verifyOTP = createAsyncThunk(
 
 export const sendRecoveryCode = createAsyncThunk(
   "emailManager/send-recovery-code",
-  async ({ email, language }, { rejectWithValue }) => {
+  async ({ email, language, name }, { rejectWithValue }) => {
     console.log("Sending recovery code to:", email);
     try {
       const res = await apiBackend.post(`/emailManager/send-recovery-code`, {
         email,
         language,
+        name,
       });
       return res.data;
     } catch (error) {
