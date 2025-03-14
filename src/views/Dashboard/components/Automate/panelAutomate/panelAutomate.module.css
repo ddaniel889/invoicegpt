@@ -37,8 +37,8 @@
   border-radius: 8px;
   background: #fff;
   overflow-y: auto;
-  height: calc(80vh - 80px);
-
+  height: calc(80vh - 100px);
+  margin-bottom: 1px;
   select {
     padding: 0;
   }
@@ -107,7 +107,6 @@
   justify-content: center;
   gap: 2%;
 }
-
 
 @media screen and (max-width: 900px) {
   .body {
