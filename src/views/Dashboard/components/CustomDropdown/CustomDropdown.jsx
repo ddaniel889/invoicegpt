@@ -34,7 +34,7 @@ const CustomDropdown = ({
   acceptButton = false,
   contentTelematel,
   scrollDropdown = false,
-  heightScroll
+  heightScroll,
 }) => {
   const { t } = useTranslation("dashboard");
   const dropdownRef = useRef(null);
@@ -181,7 +181,7 @@ const CustomDropdown = ({
                       }}
                       className={styles.dropdownOption}
                       onClick={() => {
-                        selectedOption && handleOptionClick(item.value);
+                        setSelectedOption && handleOptionClick(item.value);
                       }}
                     >
                       {item.label}
@@ -198,7 +198,7 @@ const CustomDropdown = ({
                   }}
                   className={styles.dropdownOption}
                   onClick={() => {
-                    selectedOption &&
+                    setSelectedOption &&
                       handleOptionClick(hasObject ? option.value : option);
                     setSelectedColor(colorMap[option]);
                   }}

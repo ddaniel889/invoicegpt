@@ -1,0 +1,243 @@
+.filterContainer {
+  width: 300px;
+  /* max-width: 400px; */
+  border: 0px solid #e0e0e0;
+  border-radius: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+    Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+}
+
+.filterHeader {
+  display: flex;
+  align-items: center;
+  padding: 0px 16px;
+  border: 1px solid #e8e8e8;
+  height: 44px;
+}
+
+.filterNameContainer {
+  display: flex;
+  align-items: center;
+  padding: 0px 0px;
+  border: 0px solid #e8e8e8;
+  height: 44px;
+  width: 100%;
+}
+
+.headerIcon {
+  color: #888;
+  margin-right: 12px;
+  font-size: 18px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.headerTitle {
+  flex-grow: 1;
+  font-size: 14px;
+  font-weight: 400;
+  color: #191919;
+}
+
+.headerDate {
+  margin-right: 16px;
+  color: #333;
+}
+
+.headerClose {
+  background: none;
+  border: none;
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f44336;
+  color: white;
+}
+
+.closeIcon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.filterBody {
+  padding: 16px 0px;
+}
+
+.conditionRow {
+  display: flex;
+  margin-bottom: 12px;
+  gap: 8px;
+  flex-direction: column;
+}
+
+.fieldSelect,
+.operatorSelect {
+  position: relative;
+  width: auto;
+  min-width: 120px;
+}
+
+.valueInput {
+  flex-grow: 1;
+}
+
+.fieldSelect select,
+.operatorSelect select,
+.valueInput input {
+  width: 100%;
+  padding: 0px 0px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  background-color: #f5f5f5;
+  appearance: none;
+}
+
+.dropdownArrow {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-size: 10px;
+  color: #666;
+}
+
+.actionButtons {
+  display: flex;
+  /* justify-content: space-between; */
+  margin-top: 20px;
+  margin-left: 10px;
+  gap: 10px;
+}
+
+.addButton,
+.applyButton {
+  padding: 0px 0px;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  border: none;
+  font-weight: 500;
+  height: 40px;
+  flex: 1;
+}
+
+.addButton {
+  background-color: white;
+  border: 1px solid #ccc;
+  color: #333;
+  flex-grow: 1;
+  margin-right: 0px;
+}
+
+.applyButton {
+  background-color: #00a884;
+  color: white;
+  flex-grow: 1;
+  margin-left: 0px;
+}
+
+.filterFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.nameContainer {
+  display: flex;
+  align-items: center;
+  /* width: 100%; */
+}
+
+.filterName {
+  font-size: 14px;
+  margin-right: 8px;
+}
+
+.nameInput {
+  font-size: 14px;
+  padding: 4px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  margin-right: 8px;
+  width: 200px;
+}
+
+.editButton,
+.deleteButton {
+  background: none;
+  border: none;
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.editButton {
+  color: #666;
+}
+
+.deleteButton {
+  color: white;
+  background-color: #f44336;
+  margin-left: 8px;
+}
+
+.saveButton {
+  background-color: #00a884;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.FiltersLabelOptionsTemplate {
+  padding-left: 10px;
+  margin-left: 10px;
+  border-left: 1px solid #c3c3c3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  align-self: stretch;
+  box-sizing: border-box;
+  p {
+    margin: 0;
+    color: #292a2b;
+    font-family: Inter;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+  }
+  input {
+    background-color: #f5f5f5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 32px;
+    border-radius: 4px;
+    padding: 0px 18px;
+    font-family: "Inter", sans-serif;
+    border: none;
+    outline: none;
+    box-sizing: border-box;
+  }
+  .transparentBG {
+    background-color: transparent;
+    border: 1px solid #d9d9d9;
+  }
+}

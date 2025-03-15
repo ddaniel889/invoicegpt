@@ -7,8 +7,8 @@
   box-sizing: border-box;
   margin-top: 10px;
   cursor: pointer;
-  &.open{
-    >.leftContainer{
+  &.open {
+    > .leftContainer {
       background-color: #10a37f !important;
     }
   }
