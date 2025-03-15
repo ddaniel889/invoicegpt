@@ -79,16 +79,25 @@
   align-items: center;
   gap: 22px;
   img {
-    height: 55px;
+    width: 150px;
   }
+
   p {
-    font-size: clamp(30px, 12vw, 45px);
+    font-size: clamp(30px, 12vw, 85px);
     color: #222222;
     margin: 0;
+  }
 
-    /* font-weight: bold; */
-    span {
-      font-weight: bolder;
+  p span {
+    font-weight: bolder;
+  }
+
+  @media (width<= 1150px) {
+    img {
+      width: 120px;
+    }
+    p {
+      font-size: 65px;
     }
   }
 }

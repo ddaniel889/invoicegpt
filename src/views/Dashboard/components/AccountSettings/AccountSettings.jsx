@@ -34,6 +34,7 @@ import { useNavigate } from "react-router-dom";
 import LogoSelector from "../LogoSelector/LogoSelector";
 import DetailsBillInputs from "../InfoContact/DetailsBillInputs/DetailsBillInputs";
 import { resizeImage } from "../../../../utils/resizeImage";
+import ProfileImage from "../ProfileImage/ProfileImage";
 
 const AccountSettings = () => {
   const dispatch = useDispatch();
@@ -370,7 +371,7 @@ const AccountSettings = () => {
       {userData && (
         <div className={styles.profile}>
           <div className={styles.profileImageContainer}>
-            {userData?.profileImage ? (
+            {/* {userData?.profileImage ? (
               <img
                 className={styles.profileImage}
                 src={userData?.profileImage}
@@ -393,7 +394,11 @@ const AccountSettings = () => {
               className={styles.editProfile}
             >
               <img src={editProfile} alt="" />
-            </div>
+            </div> */}
+            <ProfileImage
+              initials={true}
+              letters={userData?.nombre.split(" ").map((letter) => letter[0])}
+            />
           </div>
           <div className={styles.profileInfo}>
             <p>{user?.nombre}</p>

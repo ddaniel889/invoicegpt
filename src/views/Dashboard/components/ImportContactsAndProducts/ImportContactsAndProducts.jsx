@@ -3,10 +3,17 @@ import styles from "./ImportContactsAndProducts.module.css";
 import { ReactComponent as DownloadIcon } from "../../assets/uploadIconGreen.svg";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
-const ImportContactsAndProducts = ({ state, text, isAnimating, quantity }) => {
+import * as XLSX from "xlsx";
+const ImportContactsAndProducts = ({
+  state,
+  text, // 'contactos', 'productos' o 'transacciones'
+  isAnimating,
+  quantity,
+  data,
+  selectedOption,
+}) => {
   const fileInputRef = useRef(null);
   const [dragging, setDragging] = useState(false);
-
   const [uploadedFile, setUploadedFile] = useState(null);
 
   const handleButtonClick = () => {
@@ -84,6 +91,166 @@ const ImportContactsAndProducts = ({ state, text, isAnimating, quantity }) => {
       alert("No hay archivo de muestra disponible para esta opción.");
     }
   };
+  // Función para aplicar los filtros
+  const applyFilters = (data) => {
+    return data.filter((item) => {
+      console.log(item); // Para depuración
+
+      // Filtro por Estado (solo para clientes o productos, ajustado según 'text')
+      if (selectedOption.Estado !== "Todos") {
+        if (!item.state || !item.state.includes(selectedOption.Estado)) {
+          return false; // Si no existe el estado o no contiene el valor, se filtra
+        }
+      }
+
+      // Filtro por Generado (si el valor es distinto de "2")
+      if (
+        selectedOption.Generado !== "Todos" &&
+        item.generated?.toString() !== selectedOption.Generado
+      ) {
+        return false;
+      }
+
+      // Filtro por Moneda Preferida (solo para clientes y productos)
+      if (
+        selectedOption["Moneda Preferida"] &&
+        item.doc?.totalData?.preferredCurrency !==
+          selectedOption["Moneda Preferida"]
+      ) {
+        return false;
+      }
+
+      // Filtro por Categoría (solo para transacciones)
+      if (
+        selectedOption.Categoria !== "Todos" &&
+        item.doc?.totalData?.description[1] !== selectedOption.Categoria
+      ) {
+        return false;
+      }
+
+      // Filtro por Fecha (compara invoiceIssueDate con la fecha seleccionada en selectedOption)
+      if (
+        selectedOption.Fecha !== "Todos" &&
+        item.doc?.totalData?.invoiceIssueDate !== selectedOption.Fecha
+      ) {
+        return false;
+      }
+
+      // Filtro por Fecha de Vencimiento (compara expirationDate con la fecha de vencimiento seleccionada en selectedOption)
+      if (
+        selectedOption["Fecha de Vencimiento"] !== "Todos" &&
+        item.doc?.totalData?.expirationDate !==
+          selectedOption["Fecha de Vencimiento"]
+      ) {
+        return false;
+      }
+
+      return true;
+    });
+  };
+
+  // Función para aplicar el orden alfabético (generalizado)
+  const sortData = (data) => {
+    const sortedData = [...data];
+
+    // Determina qué propiedad usar para el orden alfabético
+    sortedData.sort((a, b) => {
+      let aValue, bValue;
+
+      // Para clientes, usa `clientName`
+      if (a.clientName) {
+        aValue = a.clientName;
+        bValue = b.clientName;
+      }
+      // Para productos, usa `productDescription[0]`
+      else if (a.productDescription) {
+        aValue = a.productDescription[0];
+        bValue = b.productDescription[0];
+      }
+      // Para transacciones, usa `desc[0]`
+      else if (a.doc && a.doc.totalData && a.doc.totalData.description) {
+        aValue = a.doc.totalData.description[0];
+        bValue = b.doc.totalData.description[0];
+      }
+
+      // Realiza la comparación alfabética
+      if (selectedOption["Orden Alfabético"] === "A-Z") {
+        return aValue.localeCompare(bValue);
+      } else if (selectedOption["Orden Alfabético"] === "Z-A") {
+        return bValue.localeCompare(aValue);
+      }
+
+      return 0; // Si no hay opción de ordenamiento, no se cambia el orden
+    });
+
+    return sortedData;
+  };
+
+  console.log(selectedOption);
+  const handleDownloadExcel = () => {
+    // Filtramos los datos según los filtros seleccionados
+    let filteredData = applyFilters(data);
+
+    // Aplicamos el orden alfabético
+    filteredData = sortData(filteredData);
+
+    // Transformar `filteredData` a un formato adecuado para Excel (array de objetos)
+    const formattedData = filteredData.map((item) => {
+      if (text === "contactos") {
+        // Clientes
+        return {
+          ID: item.id,
+          "Client Name": item.clientName,
+          "Company Name": item.companyName,
+          Email: Array.isArray(item.email) ? item.email.join(", ") : item.email,
+          "Phone Number": item.number,
+          "Company Address": item.companyAddress,
+          "Tax Number": item.taxNumber,
+          "Card Number": item.cardNumber,
+          "Preferred Currency": item.preferredCurrency,
+          State: item.state.join(", "),
+        };
+      } else if (text === "productos") {
+        // Productos
+        return {
+          ID: item.id,
+          "Product Code": item.code,
+          "Product Description": item.productDescription.join(", "),
+          Supplier: item.supplier.join(", "),
+          Category: item.category.join(", "),
+          Quantity: item.quantity,
+          Generated: item.generated,
+          "Max Price": item.maxPrice,
+          "Min Price": item.minPrice,
+          "Average Price": item.averagePrice,
+        };
+      } else if (text === "transacciones") {
+        // Transacciones
+        return {
+          ID: item.id,
+          Description: item.doc.totalData.description.join(", "),
+          "Total Amount": item.doc.totalData.totalAmount,
+          "Invoice Issue Date": item.doc.totalData.invoiceIssueDate,
+          "Expiration Date": item.doc.totalData.expirationDate,
+          "Payment Method": item.doc.totalData.payMethod,
+          Status: item.doc.totalData.status,
+          Tag: item.doc.totalData.tag,
+        };
+      }
+      return {}; // Fallback
+    });
+
+    // Crear una nueva hoja de cálculo con los datos filtrados y ordenados
+    const ws = XLSX.utils.json_to_sheet(formattedData);
+
+    // Crear un libro de trabajo con la hoja
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, text); // Usamos 'text' para el nombre de la hoja
+
+    // Descargar el archivo como .xlsx
+    XLSX.writeFile(wb, `${text}_data.xlsx`);
+  };
+
   return (
     <div className={styles.overlay}>
       <div className={styles.bg} onClick={() => state(false)}></div>
@@ -93,12 +260,12 @@ const ImportContactsAndProducts = ({ state, text, isAnimating, quantity }) => {
       >
         <HeaderCard title={`Importar ${text}`} setState={state}>
           <Button type="white" action={() => setShowDiscardChange(true)}>
-            Cancel
+            Cancelar
           </Button>
           {uploadedFile ? (
             <Button>Importar</Button>
           ) : (
-            <Button>Exportar ({quantity})</Button>
+            <Button action={handleDownloadExcel}>Exportar ({quantity})</Button>
           )}
         </HeaderCard>
 
@@ -112,11 +279,7 @@ const ImportContactsAndProducts = ({ state, text, isAnimating, quantity }) => {
               onDrop={handleDrop}
             >
               <DownloadIcon />
-              <button
-                type="button"
-                className={styles.uploadButton}
-                // onClick={handleButtonClick}
-              >
+              <button type="button" className={styles.uploadButton}>
                 {uploadedFile ? "Cancelar" : "Subir archivo"}
               </button>
               <p>
