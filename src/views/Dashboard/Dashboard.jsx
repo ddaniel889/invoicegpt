@@ -19,6 +19,8 @@ import i18n from "../../i18";
 import FileExplorer from "./components/FileExplorer/FileExplorer";
 import CustomDropdown from "./components/CustomDropdown/CustomDropdown";
 
+import {NotificationDemo} from "../../components/NotificationDemo"
+
 import {
   getAllClients,
   getAllNotifications,
@@ -307,9 +309,14 @@ const Dashboard = () => {
     }
   };
 
+  
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
       {/* </Elements>  */}
+
+      notification
+      <NotificationDemo />
+      notification
       <div className={styles.homeContainer}>
         <div>
           <button onClick={() => handleAddNotification()}>Añadir venta</button>

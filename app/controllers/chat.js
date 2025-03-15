@@ -183,6 +183,7 @@ const sendMessageController = async (req, res) => {
   const result_meet = await meetGPT(res, text, tokenGPT, id, user._id);
 
 
+  // return false
   try {
     const dbChat = await connectDB(`db_${id}_chat`);
 

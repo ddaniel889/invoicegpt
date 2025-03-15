@@ -41,6 +41,14 @@ import { clearCurrentChat } from "@src/slices/chatSlices";
 import useFocusShortcut from "../../../../utils/useFocusShortcut.js";
 import useSwipe from "../../../../utils/useSwipe.jsx";
 import ChatTags from "./ChatTags/ChatTags.jsx";
+import mermaid from 'mermaid';
+
+// Inicializar mermaid
+mermaid.initialize({
+  startOnLoad: true,
+  theme: 'default',
+  securityLevel: 'loose',
+});
 import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
 // import user from "../../../../../app/services/user.js";
 
@@ -590,17 +598,22 @@ const ChatBody = ({
 
           {messages.map((message, index) => (
             <>
-              {message.type !== "bot" ? (
+              {message.type == "me" ? (
                 <div className={`${styles.message} ${styles.userMessage}`}>
+                  {/* <div dangerouslySetInnerHTML={{ __html: message.content }} /> */}
                   <p>{message.text}</p>
                   <div className={styles.avatar}>{"A"}</div>
                 </div>
-              ) : (
+              ) : message.type == "bot" ? (
                 <div className={`${styles.message} ${styles.botMessage}`}>
                   <img src={facturaGPTWhite} className={styles.avatar} />
-                  <p>{message.text}</p>
+                  {message.isGraph ? (
+                    <div dangerouslySetInnerHTML={{ __html: message.content }} />
+                  ) : (
+                    <div>{message.content}</div>
+                  )}
                 </div>
-              )}
+              ) : null}
             </>
           ))}
 
@@ -706,6 +719,23 @@ const ChatBody = ({
               </div>
             )}
           </div>
+          {isTokenValid ? (
+            <p className={styles.errorAlert}>
+              FacturaGPT puede cometer errores. Revise la información
+              importante.
+            </p>
+          ) : (
+            <p className={styles.errorAlert}>
+              Introduce un {""}
+              <a
+                href="https://platform.openai.com/settings/organization/api-keys"
+                target="_blank"
+              >
+                token
+              </a>{" "}
+              válido para usar FacturaGPT.
+            </p>
+          )}
           {/* {isTokenValid ? (
             <p className={styles.errorAlert}>
               FacturaGPT puede cometer errores. Revise la información
@@ -735,23 +765,8 @@ const ChatBody = ({
             </div>
           )}
 
-          {isTokenValid ? (
-            <p className={styles.errorAlert}>
-              FacturaGPT puede cometer errores. Revise la información
-              importante.
-            </p>
-          ) : (
-            <p className={styles.errorAlert}>
-              Introduce un {""}
-              <a
-                href="https://platform.openai.com/settings/organization/api-keys"
-                target="_blank"
-              >
-                token
-              </a>{" "}
-              válido para usar FacturaGPT.
-            </p>
-          )}
+
+
         </div>
       </div>
       {!inputValue && messages.length == 0 && <ChatTags />}
@@ -847,19 +862,20 @@ const ChatView = () => {
           let accumulatedChunks = "";
           let accumulatedText = "";
 
-          const insertMessageBot = (newText) => {
-            accumulatedText += newText;
+          const insertMessageBot = (content, isGraph = false) => {
             setMessages((prevMessages) => {
               const newMessages = [...prevMessages];
               if (
                 newMessages.length > 0 &&
                 newMessages[newMessages.length - 1].type === "bot"
               ) {
-                newMessages[newMessages.length - 1].text = accumulatedText;
+                newMessages[newMessages.length - 1].content = content;
+                newMessages[newMessages.length - 1].isGraph = isGraph;
               } else {
                 newMessages.push({
-                  text: accumulatedText,
+                  content,
                   type: "bot",
+                  isGraph: isGraph
                 });
               }
               return newMessages;
@@ -881,9 +897,40 @@ const ChatView = () => {
                 if (line.trim()) {
                   try {
                     const chunk = JSON.parse(line);
-                    const text = chunk.data.text;
-                    console.log("data", chunk);
-                    insertMessageBot(text);
+                    // const text = chunk.data.text;
+                    const { text, type } = chunk.data;
+                    // console.log("data", chunk);
+
+                    // Verificar si es un gráfico
+                    if (type === "graph") {
+
+                      console.log('chunk type', text, type)
+                      const mermaidCode = `pie
+                      title ${text.title || 'Distribución'}
+                  ${text.slices
+                          .map(slice => `    "${slice.name || slice.label}" : ${slice.value || slice.count}`)
+                          .join('\n')}`;
+
+                      console.log('Mermaid code generado:', mermaidCode); // Para depurar
+
+
+                      // Crear un ID único para el div del gráfico
+                      const graphId = `mermaid-${Date.now()}`;
+
+
+                      try {
+                        // Renderizar el gráfico
+                        const { svg } = await mermaid.render(graphId, mermaidCode);
+                        insertMessageBot(`<div class="${styles.mermaidGraph}">${svg}</div>`, true);
+                      } catch (mermaidError) {
+                        console.error('Error renderizando gráfico:', mermaidError);
+                        console.log('Código Mermaid:', mermaidCode);
+                        insertMessageBot(`Error en el gráfico`, false);
+                      }
+                    } else {
+                      // Mensaje normal de texto
+                      insertMessageBot(text);
+                    }
                   } catch (error) {
                     console.error("Failed to parse JSON:", error);
                   }

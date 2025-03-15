@@ -10,6 +10,7 @@ const scalewayRouter = require("./scaleway");
 const clientRouter = require("./clients");
 const docsRouter = require("./docs");
 const chatRouter = require("./chat");
+const notificationRouter = require("./notifications");
 
 mainRouter.use("/emailManager", routerEmailManager);
 
@@ -20,6 +21,7 @@ mainRouter.use("/scaleway", scalewayRouter);
 mainRouter.use("/clients", clientRouter);
 mainRouter.use("/docs", docsRouter);
 
+mainRouter.use("/notifications", notificationRouter);
 mainRouter.use("/chat", chatRouter);
 mainRouter.use("/automate", automateRouter);
 
