@@ -20,6 +20,7 @@ import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAu
 import { ReactComponent as WhiteCheck } from "../../../../assets/whiteCheck.svg";
 // import { ReactComponent as WhiteText } from "../../../../assets/whiteText.svg";
 import { ReactComponent as ArrowSquare } from "../../../../assets/whiteArrowSquareIn.svg";
+import { ReactComponent as CampanaBordes } from "../../../../assets/CampanaBordes.svg";
 import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
 import { ReactComponent as WhiteBell } from "../../../../assets/whiteBell.svg";
 import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
@@ -34,6 +35,7 @@ import FileInputImport from "../FileInput/Import";
 import { ReactComponent as NewCategoryIcon } from "../../../../assets/NewCategoryIcon.svg";
 import NewCategory from "../../../NewCategory/NewCategory";
 import SelectInfoToProcess from "./selectInfoToProcces/SelectInfoToProcess";
+import CustomNotify from "./CustomNotify/CustomNotify";
 
 const TelematelFormAutomate = ({
   type,
@@ -231,7 +233,7 @@ const TelematelFormAutomate = ({
         handleConfigurationChange={handleConfigurationChange}
       />
 
-      <CustomAutomationsWrapper Icon={<ArrowSquare />}>
+      <CustomAutomationsWrapper Icon={<CampanaBordes />}>
         <div
           className={styles.infoContainerWrapper}
           onClick={() =>
@@ -239,57 +241,17 @@ const TelematelFormAutomate = ({
           }
         >
           <div className={styles.infoContainer}>
-            <div>Decide dónde guardar los documentos procesados</div>
+            <div>Configura tus notificaciones personalizadas</div>
             <span>
-              Elige una ubicación en FacturaGPT para organizar tus archivos
-              procesados
+              Recibe alertas en tiempo real para mantenerte informado sobre cada
+              proceso.
             </span>
           </div>
         </div>
         <div
           className={`${styles.contentContainer} ${showContent.info7 ? styles.active : styles.disabled}`}
         >
-          <p className={styles.titleContentInput}>Ubicación</p>
-
-          <InputComponent
-            readOnly={true}
-            value={configuration.folderLocation}
-            setValue={(value) =>
-              handleConfigurationChange("folderLocation", value)
-            }
-            textButton="Seleccionar Ubicación"
-            placeholder="/Inicio"
-            icon={<SearchSVG />}
-            action={() => setShowSelectOutputLocation(true)}
-          />
-          <CustomAutomationsWrapper Icon={<ArrowSquare />}>
-            <div
-              className={`${styles.contentContainer} ${true ? styles.active : styles.disabled}`}
-            >
-              <div className={styles.contentInput}>
-                <p className={styles.titleContentInput}>Formato del Archivo</p>
-
-                <CustomDropdown
-                  options={["XML", "FacturaE", "UBL", "PEPPOL"]}
-                  selectedOption={configuration.selectedStandardExport || []}
-                  height="31px"
-                  textStyles={{
-                    fontWeight: 300,
-                    color: "#1E0045",
-                    fontSize: "13px",
-                    marginLeft: "6px",
-                    userSelect: "none",
-                  }}
-                  setSelectedOption={(selected) =>
-                    handleConfigurationChange(
-                      "selectedStandardExport",
-                      selected
-                    )
-                  }
-                />
-              </div>
-            </div>
-          </CustomAutomationsWrapper>
+          <CustomNotify />
 
           <CustomAutomationsWrapper Icon={<WhiteText />}>
             <div className={styles.infoContainerWrapper}>

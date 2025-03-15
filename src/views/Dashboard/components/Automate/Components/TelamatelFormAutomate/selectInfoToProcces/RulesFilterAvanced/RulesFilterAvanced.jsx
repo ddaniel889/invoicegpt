@@ -1,27 +1,37 @@
 import React, { useState } from "react";
 import styles from "./RulesFilterAvanced.module.css";
 import { ReactComponent as WindMagic } from "../../../../../../assets/WindMagic.svg";
-import { ReactComponent as Imagen } from "../../../../../../assets/telematelImage.svg";
+import { ReactComponent as SelectMultiple } from "../../../../../../assets/SelectMultiple.svg";
 import { ReactComponent as Retry } from "../../../../../../assets/retry.svg";
+import { ReactComponent as WhiteClock } from "../../../../../../assets/whiteClock.svg";
 import DeleteButton from "../../../../../DeleteButton/DeleteButton";
 import Button from "../../../../../Button/Button";
+import CustomAutomationsWrapper from "../../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
+import SelectDataToExport from "../SelectDataToExport/SelectDataToExport";
+import CustomDropdown from "../../../../../CustomDropdown/CustomDropdown";
 
 const RulesFilterAvanced = () => {
-  // State for the filter name
   const [filterName, setFilterName] = useState("");
-
-  // State for the prompt input
   const [promptInput, setPromptInput] = useState("");
-
-  // State for the conditions (buttons with X)
   const [conditions, setConditions] = useState([
     { id: 1, prompt: "Condición 1", selected: true },
     { id: 2, prompt: "Condición 2", selected: true },
     { id: 3, prompt: "Condición 3", selected: true },
     { id: 4, prompt: "Condición 4", selected: true },
   ]);
+  const [showContent, setShowContent] = useState({
+    info1: false,
+    info2: false,
+    info3: false,
+    info4: false,
+    info5: false,
+    info6: false,
+    info7: false,
+    info8: false,
+    info9: false,
+  });
+  const [aplicationOffsetTime, setAplicationOffsetTime] = useState("");
 
-  // Toggle condition selection
   const toggleCondition = (id) => {
     setConditions(
       conditions.map((condition) =>
@@ -49,6 +59,14 @@ const RulesFilterAvanced = () => {
   const handleRetry = () => {
     console.log("Retrying...");
     // Implementation would go here
+  };
+
+  const handleSetShowContent = (infoNumber) => {
+    setShowContent({ ...showContent, [infoNumber]: !showContent[infoNumber] });
+    // handleConfigurationChange("showContentSelectInfoToProcess", {
+    //   ...showContent,
+    //   [infoNumber]: !showContent[infoNumber],
+    // });
   };
 
   return (
@@ -122,6 +140,88 @@ const RulesFilterAvanced = () => {
           </button>
         </div>
       </div>
+      <CustomAutomationsWrapper
+        Icon={<SelectMultiple />}
+        showContent={showContent.info9}
+        minWidth={39}
+      >
+        <div
+          className={styles.infoContainerWrapper}
+          onClick={() => handleSetShowContent("info9")}
+        >
+          {/* <GrayChevron /> */}
+          <div className={styles.infoContainer}>
+            <div>Selección de datos a exportar</div>
+            <span>Selecciona las variables identificadas</span>
+          </div>
+        </div>
+        <div
+          className={`${styles.contentContainer} ${
+            showContent.info9 ? styles.active : styles.disabled
+          }`}
+        >
+          <SelectDataToExport />
+        </div>
+      </CustomAutomationsWrapper>
+
+      <CustomAutomationsWrapper
+        Icon={<WhiteClock />}
+        showContent={showContent.info8}
+      >
+        <div
+          className={styles.infoContainerWrapper}
+          onClick={() => handleSetShowContent("info8")}
+        >
+          <div className={styles.infoContainer}>
+            <div>
+              Selecciona el offset de tiempo que se aplicará a la acción
+            </div>
+            <span>
+              Sin no se marca esta opción se ejecutara siempre y de forma
+              inmediata
+            </span>
+          </div>
+
+          {/* <OptionsSwitchComponent
+                border={"none"}
+                marginLeft={"auto"}
+                isChecked={configuration?.actionFrequency || false}
+                setIsChecked={(value) =>
+                  handleConfigurationChange("actionFrequency", value)
+                }
+              /> */}
+        </div>
+        <div
+          className={`${styles.contentContainer} ${showContent.info8 ? styles.active : styles.disabled}`}
+        >
+          <CustomDropdown
+            options={[
+              "Inmediatamente",
+              "5 Minutos",
+              "10 Minutos",
+              "30 Minutos",
+              "1 Hora",
+              "3 Horas",
+              "6  Horas",
+              "12 Horas",
+              "1 Día",
+            ]}
+            selectedOption={aplicationOffsetTime}
+            height="31px"
+            textStyles={{
+              fontWeight: 300,
+              color: "#1E0045",
+              fontSize: "13px",
+              marginLeft: "6px",
+              userSelect: "none",
+            }}
+            setSelectedOption={(selected) =>
+              // handleConfigurationChange("selectedActionFrequency", selected)
+              setAplicationOffsetTime(selected)
+            }
+          />
+        </div>
+      </CustomAutomationsWrapper>
     </div>
   );
 };
