@@ -15,6 +15,7 @@ import emptyimage from "../../assets/ImageEmpty.svg";
 import { useDispatch, useSelector } from "react-redux";
 import { deleteDocs, getAllDocsByClient } from "../../../../actions/docs";
 import { updateClient } from "../../../../actions/user";
+import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.svg";
 
 import { useNavigate } from "react-router-dom";
 import { clearClient } from "../../../../slices/clientsSlices";
@@ -31,6 +32,7 @@ import NewContact from "../../components/NewContact/NewContact";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
+import ImportContactsAndProducts from "../../components/ImportContactsAndProducts/ImportContactsAndProducts";
 
 const Docs = () => {
   const [clientSelected, setClientSelected] = useState([]);
@@ -203,7 +205,53 @@ const Docs = () => {
 
   console.log("TRANSACTIONS SELECTED IDS----", selectedTransactionIds);
 
-  const [mockDocs, setMockDocs] = useState([]);
+  const [mockDocs, setMockDocs] = useState([
+    {
+      id: "A001",
+      doc: {
+        totalData: {
+          description: ["Gasto1", "Gastos Operativos"],
+          totalAmount: 150,
+          invoiceIssueDate: "2025-01-15",
+          expirationDate: "2025-01-15",
+          payMethod: "Visa ****1234",
+          preferredCurrency: "USD",
+          tag: "tagRed",
+        },
+      },
+      state: ["Pendiente", "stripe"],
+    },
+    {
+      id: "J007",
+      doc: {
+        totalData: {
+          description: ["Aasto2", "Gastos Operativos"],
+          totalAmount: 1.2,
+          invoiceIssueDate: "2025-01-10",
+          expirationDate: "2025-01-10",
+          payMethod: "Transferencia bancaria",
+          preferredCurrency: "EUR",
+          tag: "tagYellow",
+        },
+      },
+      state: ["Pagada"],
+    },
+    {
+      id: "C003",
+      doc: {
+        totalData: {
+          description: ["Masto3", "Gastos Operativos"],
+          totalAmount: 3.5,
+          invoiceIssueDate: "2024-12-01",
+          expirationDate: "2024-12-01",
+          payMethod: "Mastercard ****5678",
+          preferredCurrency: "USD",
+          tag: "tagWhite",
+        },
+      },
+      state: ["Vencida"],
+    },
+  ]);
 
   const toggleSelection = (id) => {
     setSelectedIds((prev) =>
@@ -406,66 +454,85 @@ const Docs = () => {
     { label: "Estado", key: "state" },
     { label: "Artículos", key: "items" },
   ];
-  useEffect(() => {
-    // Si docsByClient está vacío, usamos datos de ejemplo
-    if (docsByClient.length === 0) {
-      setMockDocs([
-        {
-          id: "A001",
-          doc: {
-            totalData: {
-              description: ["Gasto1", "Gastos Operativos"],
-              totalAmount: 150,
-              invoiceIssueDate: "2025-01-15",
-              expirationDate: "2026-01-10",
-              payMethod: "Visa ****1234",
-              status: "Pendiente",
-              tag: "tagRed",
-            },
-          },
-          state: ["Pendiente", "stripe"],
-        },
-        {
-          id: "J007",
-          doc: {
-            totalData: {
-              description: ["Aasto2", "Gastos Operativos"],
-              totalAmount: 1.2,
-              invoiceIssueDate: "2025-01-10",
-              expirationDate: "2025-01-10",
-              payMethod: "Transferencia bancaria",
-              status: "Pagada",
-              tag: "tagYellow",
-            },
-          },
-          state: ["Pagada"],
-        },
-        {
-          id: "C003",
-          doc: {
-            totalData: {
-              description: ["Masto3", "Gastos Operativos"],
-              totalAmount: 3.5,
-              invoiceIssueDate: "2024-12-01",
-              expirationDate: "2024-12-01",
-              payMethod: "Mastercard ****5678",
-              status: "Vencida",
-              tag: "tagWhite",
-            },
-          },
-          state: ["Vencida"],
-        },
-      ]);
-    }
-  }, [docsByClient]);
+
   console.log(mockDocs);
+  const [showImportContacts, setShowImportContacts] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
 
   const searchInputRef = useRef(null);
 
   // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "k");
-  const [selectedOption, setSelectedOption] = useState("Nombre");
+  // const [selectedOption, setSelectedOption] = useState({});
+  const [selectedOption, setSelectedOption] = useState({
+    Categoria: "Gastos Operativos", // Valor predeterminado para la categoría, por ejemplo "Gasto"
+    "Moneda Preferida": "USD", // Valor predeterminado para la moneda preferida, por ejemplo "USD"
+    Estado: "Todos", // Valor predeterminado para el estado, puedes usar "Todos" o el estado que desees
+    Fecha: "Todos", // Valor predeterminado para la fecha, puedes usar cualquier fecha
+    "Fecha de Vencimiento": "Todos", // Valor predeterminado para la fecha de vencimiento
+    Activos: "Todos", // Valor predeterminado para los activos, puedes usar "Todos" o el estado que prefieras
+  });
+
   const [swiped, setSwiped] = useState(false);
+
+  const options = [
+    { name: "Categoría", subOptions: ["A-Z", "Z-A"] },
+    { name: "Moneda Preferida", subOptions: "currencies" },
+    {
+      name: "Estado",
+      subOptions: [
+        "Todos",
+        "Aprobados",
+        "No aprobados",
+        "Pagados",
+        "Pendiente",
+        "Incumplidos",
+        "Vencido",
+        "Anulados",
+      ],
+    },
+    { name: "Generado", subOptions: ["Generado 1", "Generado 2"] },
+    {
+      name: "Fecha",
+      subOptions: [
+        "Hoy",
+        "Ayer",
+        "Antes de ayer",
+        "Última semana",
+        "Último mes",
+        "Últimos 6 meses",
+        "Último año",
+        "Custom",
+      ],
+    },
+    {
+      name: "Vencimiento",
+      subOptions: [
+        "Hoy",
+        "Ayer",
+        "Antes de ayer",
+        "Última semana",
+        "Último mes",
+        "Últimos 6 meses",
+        "Último año",
+        "Custom",
+      ],
+    },
+    {
+      name: "# Activos",
+      subOptions: ["Mayor a menor", "Menor a mayor"],
+    },
+  ];
+  const handleCloseNewClient = () => {
+    setIsAnimating(true);
+    setTimeout(() => {
+      dispatch(clearClient());
+      setShowNewClient(false);
+      setShowImportContacts(false);
+      setIsAnimating(false);
+    }, 300);
+  };
+
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
       <div className={styles.container}>
@@ -523,6 +590,14 @@ const Docs = () => {
               ),
               onClick: () => setShowNewClient(true),
             },
+            {
+              label: <DownloadIcon />,
+              headerStyle: { padding: "6px 10px" },
+              type: "white",
+              onClick: () => {
+                setShowImportContacts(true);
+              },
+            },
             // {
             //   label: <DownloadIcon />,
             //   headerStyle: { padding: "6px 10px" },
@@ -549,8 +624,9 @@ const Docs = () => {
                 <img src={KIcon} alt="kIcon" />
               </div>
               <FiltersDropdownContainer
-                setSelectedOption={setSelectedOption}
-                selectedOption={selectedOption}
+                setSelectedFilters={setSelectedOption}
+                selectedFilters={selectedOption}
+                options={options}
               />
             </>
           }
@@ -637,6 +713,16 @@ const Docs = () => {
         )}
       </div>
       <div>
+        {showImportContacts && (
+          <ImportContactsAndProducts
+            text="transacciones"
+            state={handleCloseNewClient}
+            isAnimating={isAnimating}
+            quantity={mockDocs.length}
+            data={mockDocs}
+            selectedOption={selectedOption}
+          />
+        )}
         {showEditContact && (
           <NewContact
             setShowNewContact={setShowEditContact}

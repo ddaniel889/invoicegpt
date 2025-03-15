@@ -61,6 +61,8 @@ import BeforeApprovingPopup from "../BeforeApprovingPopup/BeforeApprovingPopup.j
 import ApproveDocument from "../ApproveDocument/ApproveDocument.jsx";
 import WantCancelDocument from "../WantCancelDocument/WantCancelDocument.jsx";
 import CancelDocument from "../CancelDocument/CancelDocument.jsx";
+import QRCodeGenerator from "../QRCodeGenerator/QRCodeGenerator.jsx";
+import { useParams } from "react-router-dom";
 
 let documentoPDF;
 
@@ -134,7 +136,7 @@ const DocumentPreview = ({
     setIsModalAutomate(false);
     setTypeContentAutomate("");
   };
-
+  const { id } = useParams();
   // ========================
 
   const handleSendEmail = async () => {
@@ -744,7 +746,7 @@ const DocumentPreview = ({
 
           <div className={styles.qrContainer}>
             <p>Identificación QR</p>
-            <img src={qrCodeExample} alt="" />
+            <QRCodeGenerator url={`https://facturagpt.com/admin/panel/${id}`} />
           </div>
           <div className={styles.btnTemplateContainer}>
             <Button

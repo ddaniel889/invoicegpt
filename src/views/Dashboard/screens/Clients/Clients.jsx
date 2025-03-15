@@ -4,7 +4,6 @@ import plusIcon from "../../assets/Plus Icon.svg";
 import optionDots from "../../assets/optionDots.svg";
 import { useTranslation } from "react-i18next";
 import emptyImage from "../../assets/ImageEmpty.svg";
-
 import { useDispatch, useSelector } from "react-redux";
 import {
   createClient,
@@ -557,30 +556,69 @@ const Clients = () => {
 
   const tableData = [
     {
-      id: "1", // Añadido ID para identificadores únicos
-      img: "", // Añadido para la imagen si es necesario
-      clientName: "FacturaGPT", // Cambié nombre a clientName
-      companyName: "Empresa",
-      email: ["info@aythen.com", "support@aythen.com"], // Se mantiene el formato
-      number: "+34600789012", // Número de teléfono
-      companyAddress: "Calle A, Barcelona", // Dirección de la empresa
-      taxNumber: "ES423456789", // Número fiscal
-      cardNumber: "Visa ****7890", // Método de pago
-      preferredCurrency: "EUR", // Moneda preferida
-      state: ["Pendiente", "stripe"], // Estado del cliente
+      id: "1", // ID único
+      img: "",
+      clientName: "TechCorp",
+      companyName: "Tech Solutions",
+      email: ["contact@techcorp.com", "support@techcorp.com"],
+      number: "+34123456789",
+      companyAddress: "Calle Tech, Madrid",
+      taxNumber: "ES987654321",
+      cardNumber: "MasterCard ****5678",
+      preferredCurrency: "GBP", // Moneda preferida
+      state: ["Aprobados"], // Estado basado en las opciones
     },
     {
-      id: "2", // Añadido ID
-      img: "", // Añadido para imagen
-      clientName: "Aythen", // Cambié nombre a clientName
-      companyName: "Empresa",
-      email: "info@aythen.com", // Dirección de email
-      number: "+584243356112", // Número de teléfono
-      companyAddress: "Calle B, Barcelona", // Dirección de la empresa
-      taxNumber: "ES123456789", // Número fiscal
-      cardNumber: "Visa ****1234", // Método de pago
+      id: "2", // ID único
+      img: "",
+      clientName: "GlobalInvest",
+      companyName: "Global Investments",
+      email: ["contact@globalinvest.com"],
+      number: "+34987654321",
+      companyAddress: "Avenida Global, Barcelona",
+      taxNumber: "ES112233445",
+      cardNumber: "Visa ****1234",
       preferredCurrency: "USD", // Moneda preferida
-      state: ["Pagada"], // Estado del cliente
+      state: ["Pagados"], // Estado basado en las opciones
+    },
+    {
+      id: "3", // ID único
+      img: "",
+      clientName: "RetailHub",
+      companyName: "Retail Ventures",
+      email: ["info@retailhub.com"],
+      number: "+34876543210",
+      companyAddress: "Calle Retail, Valencia",
+      taxNumber: "ES223344556",
+      cardNumber: "Amex ****7890",
+      preferredCurrency: "GBP", // Moneda preferida
+      state: ["Pendiente"], // Estado basado en las opciones
+    },
+    {
+      id: "4", // ID único
+      img: "",
+      clientName: "Foodies",
+      companyName: "Food Enterprises",
+      email: ["support@foodies.com"],
+      number: "+34987654322",
+      companyAddress: "Calle Food, Sevilla",
+      taxNumber: "ES334455667",
+      cardNumber: "Visa ****8901",
+      preferredCurrency: "MXN", // Moneda preferida
+      state: ["Aprobados"], // Estado basado en las opciones
+    },
+    {
+      id: "5", // ID único
+      img: "",
+      clientName: "AutoParts",
+      companyName: "Auto Supplies",
+      email: ["info@autoparts.com"],
+      number: "+34987654323",
+      companyAddress: "Calle Automóvil, Madrid",
+      taxNumber: "ES445566778",
+      cardNumber: "MasterCard ****2345",
+      preferredCurrency: "USD", // Moneda preferida
+      state: ["Anulados"], // Estado basado en las opciones
     },
   ];
 
@@ -675,8 +713,44 @@ const Clients = () => {
     </tr>
   );
 
-  const [selectedOption, setSelectedOption] = useState("Nombre");
+  // const [selectedOption, setSelectedOption] = useState({});
+  const [selectedOption, setSelectedOption] = useState({
+    "Orden Alfabético": "A-Z", // Subopción predeterminada
+    Estado: "Todos", // Subopción predeterminada
+    "Moneda Preferida": "USD", // Subopción predeterminada (puedes cambiarla si es necesario)
+    "# Transacciones": "Mayor a menos", // Subopción predeterminada
+    "Ingresos/Costes": "Ingresos de mayor a menor", // Subopción predeterminada
+  });
+
   const [swiped, setSwiped] = useState(false);
+
+  const options = [
+    { name: "Orden Alfabético", subOptions: ["A-Z", "Z-A"] },
+    {
+      name: "Estado",
+      subOptions: [
+        "Todos",
+        "Aprobados",
+        "No aprobados",
+        "Pagados",
+        "Pendiente",
+        "Incumplidos",
+        "Vencido",
+        "Anulados",
+      ],
+    },
+    { name: "Moneda Preferida", subOptions: "currencies" },
+    { name: "# Transacciones", subOptions: ["Mayor a menos", "Menor a mayor"] },
+    {
+      name: "Ingresos/Costes",
+      subOptions: [
+        "Ingresos de mayor a menor",
+        "Ingresos de menor a mayor",
+        "Costes de mayor a menor",
+        "Costes de menor a mayor",
+      ],
+    },
+  ];
 
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
@@ -702,7 +776,9 @@ const Clients = () => {
               label: <DownloadIcon />,
               headerStyle: { padding: "6px 10px" },
               type: "white",
-              onClick: () => setShowImportContacts(true),
+              onClick: () => {
+                setShowImportContacts(true);
+              },
             },
           ]}
           searchProps={{
@@ -745,19 +821,26 @@ const Clients = () => {
                 )}
               </div> */}
               <FiltersDropdownContainer
-                setSelectedOption={setSelectedOption}
-                selectedOption={selectedOption}
+                setSelectedFilters={setSelectedOption}
+                selectedFilters={selectedOption}
+                options={options}
               />
             </>
           }
         />
-
+        {Object.entries(selectedOption).map(([key, value], index) => (
+          <div key={index}>
+            <strong>{key}:</strong> {value}
+          </div>
+        ))}
         {showImportContacts && (
           <ImportContactsAndProducts
             text="contactos"
             state={handleCloseNewClient}
             isAnimating={isAnimating}
             quantity={clients.length}
+            data={tableData}
+            selectedOption={selectedOption}
           />
         )}
         {clients.length == 0 ? (
@@ -771,8 +854,8 @@ const Clients = () => {
         ) : (
           <DynamicTable
             columns={tableHeaders}
-            data={clients}
-            // data={tableData}
+            // data={clients}
+            data={tableData}
             renderRow={renderRow}
             selectedIds={clientSelected}
             onSelectAll={selectAllClients}

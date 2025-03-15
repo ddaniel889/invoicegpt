@@ -2,7 +2,7 @@
   position: fixed;
   height: 100vh;
   width: 100vw;
-  /* background-color: rgba(0, 0, 0, 0.5); */
+
   background-color: transparent;
   top: 0;
   left: 0;
@@ -13,6 +13,7 @@
   display: inline-block;
   margin-left: 10px;
   font-size: 12px;
+  min-width: 200px;
   .filterSort {
     display: flex;
     align-items: center;
@@ -37,8 +38,56 @@
       font-size: 12px;
       font-weight: 500;
       color: #9c9d9f;
+      display: flex;
+      align-items: center;
+      gap: 5px;
       cursor: pointer;
       transition: background-color 0.2s;
+      -webkit-transition: background-color 0.2s;
+      -moz-transition: background-color 0.2s;
+      -ms-transition: background-color 0.2s;
+      -o-transition: background-color 0.2s;
+
+      &:hover {
+        background-color: #ececf1;
+      }
     }
+  }
+  .subOptions {
+    max-height: 40vh;
+    overflow-y: auto;
+  }
+
+  .subOptions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .customDateInput {
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .customDateInput input {
+    font-family: "Inter", sans-serif;
+    font-size: 16px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: #fff;
+    width: 100%;
+    max-width: 250px;
+    transition: all 0.3s ease;
+  }
+
+  .customDateInput input:focus {
+    outline: none;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
+  }
+
+  .customDateInput input::placeholder {
+    color: #888;
+    font-size: 14px;
   }
 }

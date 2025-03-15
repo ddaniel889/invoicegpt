@@ -249,36 +249,39 @@ const Products = () => {
       supplier: ["Aythen", "Email address, Phone number, Zip code"], // Proveedor
       category: ["Gasto", "Gastos Operativos"], // Categoría
       quantity: 1, // Cantidad
-      generated: 0, // Generado
+      generated: 2, // Generado
       maxPrice: 8, // Precio máximo
       minPrice: 0, // Precio mínimo
       averagePrice: 0, // Precio promedio
+      state: ["aprobado"],
     },
     {
       id: "2", // Añadido ID único para cada fila
       imageUrl: "", // URL de imagen del producto
       code: "9172389", // Código del producto
-      productDescription: ["Articulo 2", "Descripción"], // Descripción del producto
+      productDescription: ["Brticulo 2", "Descripción"], // Descripción del producto
       supplier: ["Aythen", "Email address, Phone number, Zip code"], // Proveedor
       category: ["Gasto", "Gastos Operativos"], // Categoría
       quantity: 2, // Cantidad
-      generated: 0, // Generado
+      generated: 3, // Generado
       maxPrice: 2, // Precio máximo
       minPrice: 0, // Precio mínimo
       averagePrice: 0, // Precio promedio
+      state: ["no aprobado"],
     },
     {
       id: "3", // Añadido ID único para cada fila
       imageUrl: "", // URL de imagen del producto
       code: "9172389", // Código del producto
-      productDescription: ["Articulo 3", "Descripción"], // Descripción del producto
+      productDescription: ["Crticulo 3", "Descripción"], // Descripción del producto
       supplier: ["Aythen", "Email address, Phone number, Zip code"], // Proveedor
       category: ["Gasto", "Gastos Operativos"], // Categoría
       quantity: 3, // Cantidad
-      generated: 0, // Generado
+      generated: 4, // Generado
       maxPrice: 0, // Precio máximo
       minPrice: 0, // Precio mínimo
       averagePrice: 0, // Precio promedio
+      state: ["aprobado"],
     },
   ];
 
@@ -422,9 +425,35 @@ const Products = () => {
   };
 
   const [newContactProp, setNewContact] = useState(false);
-  const [selectedOption, setSelectedOption] = useState("Nombre");
+  // const [selectedOption, setSelectedOption] = useState({});
+  const [selectedOption, setSelectedOption] = useState({
+    "Orden Alfabético": "A-Z", // Valor predeterminado para "Orden Alfabético"
+    Estado: "Todos", // Valor predeterminado para "Estado"
+    Generado: "Todos", // Valor predeterminado para "Generado"
+    Contacto: "Contacto 1", // Valor predeterminado para "Contacto"
+  });
   const [swiped, setSwiped] = useState(false);
   const [showNewContact, setShowNewContact] = useState(false);
+
+  const options = [
+    { name: "Orden Alfabético", subOptions: ["A-Z", "Z-A"] },
+    {
+      name: "Estado",
+      subOptions: [
+        "Todos",
+        "Aprobados",
+        "No aprobados",
+        "Pagados",
+        "Pendiente",
+        "Incumplidos",
+        "Vencido",
+        "Anulados",
+      ],
+    },
+    { name: "Generado", subOptions: ["0", "1", "2"] },
+    { name: "Contacto", subOptions: ["Contacto 1", "Contacto 2"] },
+  ];
+
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
       <div className={styles.container}>
@@ -476,8 +505,9 @@ const Products = () => {
                 <img src={KIcon} alt="kIcon" />
               </div>
               <FiltersDropdownContainer
-                setSelectedOption={setSelectedOption}
-                selectedOption={selectedOption}
+                setSelectedFilters={setSelectedOption}
+                selectedFilters={selectedOption}
+                options={options}
               />
             </>
           }
@@ -488,6 +518,9 @@ const Products = () => {
             state={handleCloseNewClient}
             isAnimating={isAnimating}
             text="productos"
+            data={tableData}
+            quantity={tableData.length}
+            selectedOption={selectedOption}
           />
         )}
         {newClient && (
@@ -513,8 +546,8 @@ const Products = () => {
             tags={tags}
           />
         )}
-        {products?.length == 0 ? (
-          // {docByClient?.doc?.totalData?.productList.length == 0 ? (
+        {/* {products?.length == 0 ? ( */}
+        {docByClient?.doc?.totalData?.productList.length == 0 ? (
           <SkeletonScreen
             labelText="No se han encontrado productos ni servicios"
             helperText="Todos tus activos estarán listados aquí."
@@ -524,8 +557,8 @@ const Products = () => {
         ) : (
           <DynamicTable
             columns={tableHeaders}
-            // data={docByClient?.doc?.totalData?.productList || tableData}
-            data={products}
+            data={docByClient?.doc?.totalData?.productList || tableData}
+            // data={products}
             renderRow={renderRow}
             selectedIds={clientSelected}
             onSelectAll={selectAllClients}
