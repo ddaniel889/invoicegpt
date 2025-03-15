@@ -79,11 +79,11 @@
   align-items: center;
   gap: 22px;
   img {
-    width: 150px;
+    width: 100px;
   }
 
   p {
-    font-size: clamp(30px, 12vw, 85px);
+    font-size: clamp(30px, 12vw, 60px);
     color: #222222;
     margin: 0;
   }

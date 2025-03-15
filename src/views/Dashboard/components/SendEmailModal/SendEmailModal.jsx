@@ -40,6 +40,7 @@ const SendEmailModal = ({
   isAnimating,
   setIsAnimating,
   emailSubject = "",
+  currentId,
 }) => {
   const [documentoPDF, setDocumentoPDF] = useState(null);
   const [localEmailSubject, setLocalEmailSubject] = useState(emailSubject);
@@ -227,24 +228,13 @@ const SendEmailModal = ({
                 style={{ display: "none" }} // Ocultamos el input
                 onChange={handleFileChange}
               />
-              {file && (
+              {currentId && (
                 <div>
-                  {["jpg", "jpeg", "png"].includes(
-                    fileName.split(".").pop().toLowerCase()
-                  ) ? (
-                    <img
-                      src={file}
-                      alt="Vista previa de la imagen"
-                      width="500"
-                    />
-                  ) : (
-                    <embed
-                      src={`${file}#zoom=50&toolbar=0`}
-                      width="500"
-                      height="500"
-                      type="application/pdf"
-                    />
-                  )}
+                  <embed
+                    src={`${process.env.REACT_APP_GET_PDF || "https://facturagpt.com/api/user/get-file-pdf/"}${currentId}#zoom=25`}
+                    type="application/pdf"
+                    height="400px"
+                  />
                 </div>
               )}
             </div>

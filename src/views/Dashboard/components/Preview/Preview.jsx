@@ -63,7 +63,7 @@ import WantCancelDocument from "../WantCancelDocument/WantCancelDocument.jsx";
 import CancelDocument from "../CancelDocument/CancelDocument.jsx";
 import QRCodeGenerator from "../QRCodeGenerator/QRCodeGenerator.jsx";
 import { useParams } from "react-router-dom";
-
+import { fetchFiles } from "../../../../utils/pdfUtils.js";
 let documentoPDF;
 
 try {
@@ -103,6 +103,8 @@ const DocumentPreview = ({
   setSwiped,
   swiped,
   isNewBill = false,
+  selectedPdf,
+  pdfUrl,
 }) => {
   const [options, setOptions] = useState(0);
   const [showMovetoFolder, setShowMovetoFolder] = useState(false);
@@ -840,8 +842,6 @@ const DocumentPreview = ({
       handleVisualizar();
     }
   };
-  const [pdfUrl, setPdfUrl] = useState(null);
-
   // Mostrar el modal y generar el PDF dependiendo del archivo subido
   const handleVisualizar = () => {
     setSeeBill(true); // Mostrar el modal
@@ -902,6 +902,27 @@ const DocumentPreview = ({
   const [typeExpense, setTypeExpense] = useState();
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
   const [showNotesOptions, setShowNotesOptions] = useState(false);
+
+  // const [files, setFiles] = useState([]);
+
+  // useEffect(() => {
+  //   const getFiles = async () => {
+  //     const data = await fetchFiles();
+  //     setFiles(data); // Actualizar el estado con los archivos obtenidos
+  //   };
+
+  //   getFiles();
+  // }, []);
+  // console.log(files);
+  const [currentId, setCurrentId] = useState(id.replace(/^"|"$/g, "")); // Limpia las comillas al inicializar
+
+  useEffect(() => {
+    if (id) {
+      const cleanId = id.replace(/^"|"$/g, ""); // Elimina comillas al inicio y al final
+      setCurrentId(cleanId);
+    }
+  }, [id]);
+
   return (
     <div className={styles.container} style={customStyles}>
       {isMobile && (
@@ -1186,7 +1207,7 @@ const DocumentPreview = ({
           </Button>
         </>
       )}
-      <div className={styles.previewSection}>
+      {/* <div className={styles.previewSection}>
         {documentoPDF ? (
           <div className={styles.documentWrapper}>
             <div className={styles.billContainerPreview}>
@@ -1222,13 +1243,48 @@ const DocumentPreview = ({
               style={{ display: "none" }}
             />
             <span>Drop your document here</span>
-            {/* <div className={styles.visualizar} onClick={handleVisualizar}>
-              <EyeWhiteIcon />
-              {documentoPDF ? "Visualizar" : "Crear PDF"}
-            </div> */}
+           
           </div>
         )}
+      </div> */}
+
+      {/* <div>
+        <h2>Subir y visualizar PDFs</h2>
+        <input
+          type="file"
+          accept="application/pdf"
+          onChange={handleFileUpload}
+        />
+
+        <h3>Archivos subidos:</h3>
+        <ul>
+          {files.map((file, index) => (
+            <li
+              key={index}
+              onClick={() => setSelectedPdf(file)}
+              style={{ cursor: "pointer", color: "blue" }}
+            >
+              {file}
+            </li>
+          ))}
+        </ul>
+
+        </div> */}
+      {/* 
+      {selectedPdf && (
+        <div>
+          <embed src={pdfUrl} height={500} />
+        </div>
+      )} */}
+      <div>
+        {" "}
+        <embed
+          src={`${process.env.REACT_APP_GET_PDF || "https://facturagpt.com/api/user/get-file-pdf/"}${currentId}#zoom=25`}
+          type="application/pdf"
+          height="400px"
+        />
       </div>
+
       {showSelectLocation && (
         <SelectLocation onClose={() => setShowSelectLocation(false)} />
       )}
@@ -1242,14 +1298,14 @@ const DocumentPreview = ({
           setIsAnimating={setIsAnimating}
         />
       )}
-      {seeBill && (
+      {/* {seeBill && (
         <SeeBill
           ref={seeBillRef}
           document={document}
           setSeeBill={setSeeBill}
           fileUser={fileUser}
         />
-      )}
+      )} */}
 
       <div className={styles.actionsSection}>
         <div className={styles.actionsContainer}>
@@ -1284,6 +1340,7 @@ const DocumentPreview = ({
           mailModal={mailModal}
           isAnimating={isAnimating}
           setIsAnimating={setIsAnimating}
+          currentId={currentId}
         />
       )}
 

@@ -28,6 +28,7 @@ const PanelTemplate = ({
   setMobileSelectedDocument,
   setSwiped,
   swiped,
+  setSelectedPdf,
 }) => {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
@@ -129,6 +130,7 @@ const PanelTemplate = ({
               pagePath={pagePath}
               setSwiped={setSwiped}
               swiped={swiped}
+              setSelectedPdf={setSelectedPdf}
             />
           )}
         <>

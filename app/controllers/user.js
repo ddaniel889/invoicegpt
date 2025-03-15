@@ -61,33 +61,27 @@ const { catchedAsync } = require("../utils/err");
 const { sendEmail, getTemplate } = require("../services/email");
 const { log } = require("console");
 
-
-
-
-
-
 const getDB = async (req, res) => {
   try {
-    const { type } = req.params
+    const { type } = req.params;
 
-    if (type == 'delete-all') {
+    if (type == "delete-all") {
       const dbs = await nano.db.list();
       for (const db of dbs) {
         await nano.db.destroy(db);
       }
       return res.status(200).send("All databases deleted");
-    } else if (type == 'resume') {
+    } else if (type == "resume") {
       const dbs = await nano.db.list();
       return res.status(200).send({
         total: dbs.length,
-        message: `Total databases: ${dbs.length}`
+        message: `Total databases: ${dbs.length}`,
       });
     } else if (type) {
-
       const dbs = await nano.db.list();
-      const filteredDbs = dbs.filter(db => db.startsWith(`db_${type}`));
+      const filteredDbs = dbs.filter((db) => db.startsWith(`db_${type}`));
 
-      const dbsWithLinks = filteredDbs.map(db => ({
+      const dbsWithLinks = filteredDbs.map((db) => ({
         name: db,
         link: `http://127.0.0.1:5984/_utils/#database/${db}/_all_docs`,
         // También podrías usar una variable de entorno para la URL base
@@ -97,7 +91,7 @@ const getDB = async (req, res) => {
       return res.status(200).send({
         databases: dbsWithLinks,
         total: filteredDbs.length,
-        message: `Found ${filteredDbs.length} databases with prefix db_${type}`
+        message: `Found ${filteredDbs.length} databases with prefix db_${type}`,
       });
     } else {
       return res.status(200).send({
@@ -106,27 +100,23 @@ const getDB = async (req, res) => {
           "/": "Muestra esta guía de ayuda",
           "/resume": "Muestra el número total de bases de datos",
           "/delete-all": "⚠️ CUIDADO: Elimina todas las bases de datos",
-          "/{tipo}": "Muestra todas las bases de datos que empiezan con db_{tipo}",
+          "/{tipo}":
+            "Muestra todas las bases de datos que empiezan con db_{tipo}",
         },
         ejemplos: {
           "GET /resume": "Ver total de bases de datos",
-          "GET /accounts": "Ver todas las bases de datos que empiezan con db_accounts",
-          "GET /notifications": "Ver todas las bases de datos que empiezan con db_notifications"
+          "GET /accounts":
+            "Ver todas las bases de datos que empiezan con db_accounts",
+          "GET /notifications":
+            "Ver todas las bases de datos que empiezan con db_notifications",
         },
-        nota: "⚠️ Ten mucho cuidado con delete-all, esta acción no se puede deshacer"
+        nota: "⚠️ Ten mucho cuidado con delete-all, esta acción no se puede deshacer",
       });
     }
-
-
-
   } catch (err) {
-    return res.status(400).send('Not found')
+    return res.status(400).send("Not found");
   }
-}
-
-
-
-
+};
 
 const createAccountController = async (req, res) => {
   try {
@@ -156,11 +146,11 @@ const createAccountController = async (req, res) => {
 
       const account = await dbAccounts.find({
         selector: {
-          email: clientData.email
-        }
-      })
+          email: clientData.email,
+        },
+      });
 
-      console.log('accoint', account)
+      console.log("accoint", account);
 
       if (account.docs.length > 0) {
         return { success: false, message: "Account already exists." };
@@ -414,7 +404,7 @@ const loginToManagerController = async (req, res) => {
           selector: { email },
         });
 
-        console.log('login data', queryResponse)
+        console.log("login data", queryResponse);
 
         if (queryResponse.docs.length === 0) {
           return { success: false, message: "Invalid email or password." };
@@ -423,15 +413,14 @@ const loginToManagerController = async (req, res) => {
         account = queryResponse.docs[0];
         const hashedPassword = Buffer.from(password).toString("base64");
 
-        console.log('account login data', account)
+        console.log("account login data", account);
         if (
-          account.password !== hashedPassword 
+          account.password !== hashedPassword
           // && account.password !== password
         ) {
           console.log("Invalid password provided.");
           return { success: false, message: "Invalid email or password." };
         }
-
 
         const token = jwt.sign(
           {
@@ -466,14 +455,14 @@ const loginToManagerController = async (req, res) => {
           //   _rev: account._rev,
           // };
           // const updateResponse = await db.insert(updatedDoc);
-         
+
           const currentDoc = await db.get(account._id);
           const updateResponse = await db.insert({
             _id: account._id,
             _rev: currentDoc._rev,
             // ...account,
             ...currentDoc,
-            bucketCreated: true
+            bucketCreated: true,
           });
           console.log("Bucket created for user:", updateResponse);
         } catch (error) {
@@ -497,7 +486,7 @@ const getAllAccountsController = async (req, res) => {
   try {
     // const accounts = await getAllAccounts();
     // return res.status(200).send(accounts);
-    const { search } = req.body
+    const { search } = req.body;
 
     try {
       const db = await connectDB("db_accounts");
@@ -583,17 +572,17 @@ const verifyOTPController = async (req, res) => {
     try {
       const db = await connectDB("db_otp");
       const queryResponse = await db.find({
-        selector: { 
-          // email, 
-          // otp 
+        selector: {
+          // email,
+          // otp
         },
       });
 
-      console.log('queryResponse', queryResponse)
+      console.log("queryResponse", queryResponse);
       if (queryResponse.docs.length === 0) {
         return res
-        .status(200)
-        .send({ success: false, message: "Invalid or expired OTP." });
+          .status(200)
+          .send({ success: false, message: "Invalid or expired OTP." });
       }
 
       const otpDoc = queryResponse.docs[0];
@@ -602,8 +591,8 @@ const verifyOTPController = async (req, res) => {
 
       if (now > expiresAt) {
         return res
-        .status(200)
-        .send({ success: false, message: "OTP has expired." });
+          .status(200)
+          .send({ success: false, message: "OTP has expired." });
       }
 
       await db.destroy(otpDoc._id, otpDoc._rev);
@@ -715,22 +704,16 @@ const senderEmail = async (req, res) => {
 };
 
 // Controlador para subir el archivo PDF
-const uploadPDF = (req, res) => {
-  res.json({ message: "Archivo PDF guardado correctamente" });
-};
-
 
 const addNotificationController = async (req, res) => {
   try {
     const { user } = req;
-    const id = user._id.split('_').pop()
+    const id = user._id.split("_").pop();
 
     const { notification } = req.body;
     console.log("Notification received:", notification);
 
-    const dbNotifications = await connectDB(`db_${id}_notifications`)
-
-
+    const dbNotifications = await connectDB(`db_${id}_notifications`);
 
     //     sales
     // expenses
@@ -751,29 +734,29 @@ const addNotificationController = async (req, res) => {
 
     await dbNotifications.createIndex({
       index: {
-        fields: ['createdAt']
-      }
+        fields: ["createdAt"],
+      },
     });
 
-    const notificationId = uuidv4()
+    const notificationId = uuidv4();
 
-    const currentMonth = new Date().getMonth()
-    const currentYear = new Date().getFullYear()
+    const currentMonth = new Date().getMonth();
+    const currentYear = new Date().getFullYear();
 
     const currentDate = new Date();
-    const day = currentDate.getDate().toString().padStart(2, '0');
-    const month = currentDate.toLocaleString('en-US', { month: 'short' });
+    const day = currentDate.getDate().toString().padStart(2, "0");
+    const month = currentDate.toLocaleString("en-US", { month: "short" });
     const year = currentDate.getFullYear();
     const hours = currentDate.getHours();
     const minutes = currentDate.getMinutes();
-    const period = hours >= 12 ? 'PM' : 'AM';
+    const period = hours >= 12 ? "PM" : "AM";
 
     const dataNotification = {
       title: "Titulo de la factura",
       email: "johndoe@email.com",
       icon: "https://aythen.com/logo.png",
       location: "Q1>Facturas",
-    }
+    };
 
     dbNotifications.insert({
       // id: 1,
@@ -783,20 +766,25 @@ const addNotificationController = async (req, res) => {
       time: `${hours}:${minutes} ${period}`,
       month: `${currentMonth}-${currentYear}`,
       icon: "https://aythen.com/logo.png",
-      notifications: [
-        dataNotification,
-        dataNotification,
-        dataNotification
-      ],
+      notifications: [dataNotification, dataNotification, dataNotification],
       options: ["Compartir"], // Solo 2 opciones
-      category: ["excepcional", "current_lost", "social_security", "compensations", "salary", "services", "supplies", "publicity", "banking"],
-      type: 'pay',
+      category: [
+        "excepcional",
+        "current_lost",
+        "social_security",
+        "compensations",
+        "salary",
+        "services",
+        "supplies",
+        "publicity",
+        "banking",
+      ],
+      type: "pay",
       value: 1000,
-      currency: 'EUR',
+      currency: "EUR",
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-    })
-
+    });
 
     // dbNotifications.insert({
     //   accountId: user._id,
@@ -825,37 +813,33 @@ const getAllNotificationsController = async (req, res) => {
   try {
     const { notifications } = req.body;
     console.log("Notifications received:", notifications);
-    const user = req.user
-    const id = user._id.split('_').pop()
+    const user = req.user;
+    const id = user._id.split("_").pop();
 
-    const dbNotifications = await connectDB(`db_${id}_notifications`)
+    const dbNotifications = await connectDB(`db_${id}_notifications`);
 
-  
-
-    console.log('log1')
-
+    console.log("log1");
 
     const notificationsDb = await dbNotifications.find({
       // selector: {},
       selector: {
-        date: { "$exists": true }
+        date: { $exists: true },
       },
       limit: 1000,
-      sort: [{ "createdAt": 'desc' }],
-       use_index: "date-index"
-    })
+      sort: [{ createdAt: "desc" }],
+      use_index: "date-index",
+    });
 
     const notificationsDocs = notificationsDb.docs.map((doc) => {
       const { _id, _rev, ...rest } = doc;
       return rest;
-    })
+    });
 
     return res.status(200).send({
       success: true,
       message: "Notifications fetched successfully",
       notifications: notificationsDocs,
     });
-
   } catch (err) {
     console.log("Error in getAllNotificationsController:", err);
     return res.status(500).send("Error getting notifications");
@@ -867,10 +851,10 @@ const deleteNotificationController = async (req, res) => {
     const { notification } = req.body;
     console.log("Notification received:", notification);
 
-    const user = req.user
-    const id = user._id.split('_').pop()
+    const user = req.user;
+    const id = user._id.split("_").pop();
 
-    const dbNotifications = await connectDB(`db_${id}_notifications`)
+    const dbNotifications = await connectDB(`db_${id}_notifications`);
 
     await dbNotifications.destroy(notification._id, notification._rev);
 
@@ -885,56 +869,54 @@ const deleteNotificationController = async (req, res) => {
   }
 };
 
-
 const getTruncatedTime = () => {
   const now = new Date();
   // Sumamos una hora
   now.setHours(now.getHours() + 1);
-  
+
   const minutes = now.getMinutes();
-  
+
   // Truncar a intervalos de 15 minutos
   const truncatedMinutes = Math.floor(minutes / 15) * 15;
   now.setMinutes(truncatedMinutes);
   now.setSeconds(0);
   now.setMilliseconds(0);
-  
+
   // Formatear la hora en HH:MM
-  const hours = now.getHours().toString().padStart(2, '0');
-  const mins = truncatedMinutes.toString().padStart(2, '0');
-  
+  const hours = now.getHours().toString().padStart(2, "0");
+  const mins = truncatedMinutes.toString().padStart(2, "0");
+
   return `${hours}:${mins}`;
 };
 
-
 const getResumeAccount = async (req, res) => {
   try {
-    console.log('get resume account')
+    console.log("get resume account");
     const user = req.user;
-    const id = user._id.split('_').pop()
+    const id = user._id.split("_").pop();
 
-    const dbNotifications = await connectDB(`db_${id}_notifications`)
+    const dbNotifications = await connectDB(`db_${id}_notifications`);
 
-    const operationDate = getTruncatedTime()
+    const operationDate = getTruncatedTime();
 
-    console.log('operationDate', operationDate)
+    console.log("operationDate", operationDate);
     const notificationResume = await dbNotifications.find({
       selector: {
-        type: 'resume',
-        date: operationDate
-      }
-    })
+        type: "resume",
+        date: operationDate,
+      },
+    });
 
-    let resume = {}
+    let resume = {};
 
-    console.log('notificationresume', notificationResume)
+    console.log("notificationresume", notificationResume);
 
-    if(notificationResume.docs && notificationResume.docs.length == 0){
+    if (notificationResume.docs && notificationResume.docs.length == 0) {
       const currentDate = new Date();
       const currentMonth = `${currentDate.getMonth() + 1}-${currentDate.getFullYear()}`;
 
       resume = {
-        type: 'resume',
+        type: "resume",
         date: operationDate,
         month: currentMonth,
         income: 0,
@@ -948,9 +930,8 @@ const getResumeAccount = async (req, res) => {
         services: 0,
         supplies: 0,
         publicity: 0,
-        banking: 0
-      }
-
+        banking: 0,
+      };
 
       // const notifications = await dbNotifications.find({
       //   selector: {
@@ -961,23 +942,22 @@ const getResumeAccount = async (req, res) => {
       const notifications = await dbNotifications.find({
         selector: {
           type: {
-            "$ne": "resume"
+            $ne: "resume",
           },
-          createdAt: { "$exists": true },
-          value: { "$exists": true }
+          createdAt: { $exists: true },
+          value: { $exists: true },
         },
-        sort: [{ "createdAt": "desc" }],
+        sort: [{ createdAt: "desc" }],
         limit: 1000,
-        use_index: "date-index"
+        use_index: "date-index",
       });
 
-
-       // Sumar todos los valores
-       const totalIncome = notifications.docs.reduce((sum, notification) => {
+      // Sumar todos los valores
+      const totalIncome = notifications.docs.reduce((sum, notification) => {
         // Si el tipo es 'income' sumamos, si es 'expense' restamos
-        if (notification.type === 'income') {
+        if (notification.type === "income") {
           return sum + (notification.value || 0);
-        } else if (notification.type === 'expense') {
+        } else if (notification.type === "expense") {
           return sum - (notification.value || 0);
         }
         return sum;
@@ -985,36 +965,166 @@ const getResumeAccount = async (req, res) => {
 
       // Actualizar el resumen
       resume.income += totalIncome;
-      resume.expenses = Math.abs(notifications.docs
-        .filter(doc => doc.type === 'expense')
-        .reduce((sum, doc) => sum + (doc.value || 0), 0));
+      resume.expenses = Math.abs(
+        notifications.docs
+          .filter((doc) => doc.type === "expense")
+          .reduce((sum, doc) => sum + (doc.value || 0), 0)
+      );
       resume.benefits = resume.income - resume.expenses;
 
-      console.log('resume', resume)
+      console.log("resume", resume);
       // Actualizar el documento resumen en la base de datos
       await dbNotifications.insert(resume);
       // console.log('notifications dbdbdbd', notifications)
       // dbNotifications.insert(resume)
     } else {
-      resume = notificationResume.docs[0]
+      resume = notificationResume.docs[0];
     }
 
-
-   
     return res.status(200).send({
       success: true,
       message: "Resume account fetched successfully",
       resume: resume,
     });
-
   } catch (err) {
     console.log("Error in getResumeAccount:", err);
     return res.status(500).send("Error getting resume account");
   }
-}
+};
+const uploadFileController = async (req, res) => {
+  try {
+    // Verificar si no se ha subido un archivo
+    if (!req.file) {
+      return res
+        .status(400)
+        .json({ message: "No se ha subido ningún archivo" });
+    }
 
+    console.log("Buffer del archivo recibido:", req.file.buffer); // Imprimir el objeto de archivo recibido
+    console.log("Tipo MIME:", req.file.mimetype);
+    console.log("Tamaño del archivo:", req.file.buffer.length);
 
+    // Obtener el ETag enviado desde el frontend
+    const ETag = req.body.ETag;
+    if (!ETag) {
+      return res
+        .status(400)
+        .json({ message: "ETag es requerido en la cabecera" });
+    }
 
+    // Limpiar el ETag para remover comillas
+    const cleanETag = ETag.replace(/^"|"$/g, "");
+    const modifiedFilename = `${cleanETag}-${req.file.originalname}`; // Nombre del archivo con ETag
+
+    // Conectar a la base de datos de CouchDB
+    const db = await connectDB("db_pdfs");
+
+    // Crear un documento en CouchDB
+    const doc = {
+      _id: cleanETag,
+      type: "pdf",
+      filename: modifiedFilename,
+      content_type: req.file.mimetype,
+      ETag: cleanETag,
+    };
+
+    // Insertar el documento en CouchDB (sin el adjunto)
+    const docResponse = await db.insert(doc); // Inserta el documento
+    const revision = docResponse.rev;
+    console.log("Documento insertado con éxito:", docResponse);
+
+    // Subir el archivo como adjunto
+    const attachmentName = modifiedFilename;
+    const attachmentBuffer = req.file.buffer;
+    const attachmentType = req.file.mimetype;
+
+    // Verificar si los parámetros de adjunto son válidos
+    if (!attachmentBuffer || !attachmentName || !attachmentType) {
+      return res
+        .status(400)
+        .json({ message: "Error: Datos del adjunto inválidos" });
+    }
+
+    // Intentar agregar el adjunto al documento
+    await db.attachment.insert(
+      docResponse.id, // ID del documento
+      modifiedFilename, // Nombre del archivo adjunto
+      req.file.buffer, // Buffer del archivo subido
+      req.file.mimetype, // Tipo de contenido (MIME)
+      { rev: revision } // Asegúrate de enviar la revisión del documento
+    );
+
+    // Responder con éxito
+    res.status(200).json({
+      message: "Archivo subido con éxito",
+      filename: modifiedFilename,
+      response: docResponse,
+    });
+  } catch (err) {
+    console.error("Error al subir el archivo:", err);
+    res
+      .status(500)
+      .json({ message: "Error al subir el archivo", error: err.message });
+  }
+};
+
+// Listar archivos PDF
+const getUploadedFilesController = async (req, res) => {
+  try {
+    const db = await connectDB("db_pdfs"); // Conectar a la base de datos de PDFs
+
+    // Obtener todos los documentos de la base de datos donde type sea "pdf"
+    const docs = await db.find({ selector: { type: "pdf" } });
+
+    if (!docs.docs.length) {
+      return res.status(404).json({ message: "No hay archivos disponibles." });
+    }
+
+    res.status(200).json(docs.docs); // Retorna toda la información de los documentos
+  } catch (err) {
+    console.error("Error al obtener archivos:", err);
+    res.status(500).json({ message: "Error al obtener la lista de archivos" });
+  }
+};
+
+const getUniqueFileController = async (req, res) => {
+  const { etag } = req.params; // Obtener el ETag desde los parámetros de la URL
+  console.log("Buscando archivo con ETag:", etag);
+
+  try {
+    const db = await connectDB("db_pdfs"); // Conectar a la base de datos de PDFs
+
+    // Buscar el documento en CouchDB usando el ETag
+    const doc = await db.find({
+      selector: {
+        ETag: etag, // Buscar por el campo ETag
+        type: "pdf", // Filtrar solo los documentos de tipo pdf
+      },
+    });
+
+    if (doc.docs.length === 0) {
+      console.log("Archivo no encontrado en CouchDB para el ETag:", etag);
+      return res.status(404).json({ message: "Archivo no encontrado" });
+    }
+
+    const fileDoc = doc.docs[0];
+
+    // // Obtener el archivo adjunto desde CouchDB
+    const attachment = await db.attachment.get(fileDoc._id, fileDoc.filename);
+
+    if (!attachment) {
+      console.log("Adjunto no encontrado.");
+      return res.status(404).json({ message: "Adjunto no encontrado" });
+    }
+
+    // // Enviar el archivo PDF como respuesta
+    res.setHeader("Content-Type", fileDoc.content_type);
+    res.send(attachment);
+  } catch (err) {
+    console.error("Error al obtener archivo:", err);
+    res.status(500).json({ message: "Error al obtener el archivo" });
+  }
+};
 
 module.exports = {
   getDB: catchedAsync(getDB),
@@ -1031,8 +1141,9 @@ module.exports = {
   updateAccountController: catchedAsync(updateAccountController),
   getAllAccountsController: catchedAsync(getAllAccountsController),
   deleteAccountController: catchedAsync(deleteAccountController),
-  updateAccountPasswordController: catchedAsync(updateAccountPasswordController),
-
+  updateAccountPasswordController: catchedAsync(
+    updateAccountPasswordController
+  ),
 
   addNotificationController: catchedAsync(addNotificationController),
   getAllNotificationsController: catchedAsync(getAllNotificationsController),
@@ -1041,6 +1152,8 @@ module.exports = {
 
   loginToManagerController: catchedAsync(loginToManagerController),
 
-  uploadPDF: catchedAsync(uploadPDF),
-  // upload: upload,
+  // Controladores para manejo de archivos PDF
+  uploadFileController: catchedAsync(uploadFileController),
+  getUploadedFilesController: catchedAsync(getUploadedFilesController),
+  getUniqueFileController: catchedAsync(getUniqueFileController),
 };
