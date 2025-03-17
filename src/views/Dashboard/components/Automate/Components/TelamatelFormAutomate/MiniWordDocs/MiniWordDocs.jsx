@@ -15,6 +15,8 @@ import { ReactComponent as TextColor } from "../../../../../assets/TextColor.svg
 import { ReactComponent as ArrowDownGray } from "../../../../../assets/arrowDownGray.svg";
 import styles from "./MiniWordDocs.module.css";
 
+console.log("log de prueba para subir PR");
+
 function MiniWordDocs() {
   const [formatState, setFormatState] = useState({
     bold: false,

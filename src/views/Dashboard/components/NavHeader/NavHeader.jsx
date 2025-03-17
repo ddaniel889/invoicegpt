@@ -107,8 +107,12 @@ const NavHeader = () => {
               ×
             </button>
             <div className={styles.videoWrapper}>
-              <video controls autoPlay className={styles.video}>
-                <source src={videoSource} />
+              <video
+                controls
+                autoPlay
+                className={styles.video}
+              >
+                {/* <source src={videoSource} /> */}
                 Tu navegador no soporta el elemento de video.
               </video>
             </div>
