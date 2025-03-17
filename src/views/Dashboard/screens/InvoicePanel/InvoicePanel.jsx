@@ -135,12 +135,31 @@ export default function InvoicePanel() {
     "mobileSelectedDocumentmobileSelectedDocumentmobileSelectedDocumentmobileSelectedDocumentmobileSelectedDocumentmobileSelectedDocumentmobileSelectedDocument"
   );
   const [approveDocument, setApproveDocument] = useState(false);
+  const [pdfUrl, setPdfUrl] = useState(null);
+
+  const [files, setFiles] = useState([]);
+  const [selectedPdf, setSelectedPdf] = useState(null);
+  console.log(id);
+  useEffect(() => {
+    if (selectedPdf) {
+      // Asegúrate de que selectedPdf contenga solo el nombre del archivo
+      const fileName = selectedPdf.split("/").pop(); // Extrae solo el nombre del archivo
+      console.log(fileName);
+      // Construir la URL para el archivo PDF
+      const pdfUrl = require(`../../assets/pdfs/${fileName}`);
+
+      // Actualiza el estado con la URL del archivo PDF
+      setPdfUrl(pdfUrl);
+    }
+  }, [selectedPdf]); // El efecto se ejecuta cada vez que selectedPdf cambia
+
   return (
     <PanelTemplate
       mobileSelectedDocument={mobileSelectedDocument}
       setMobileSelectedDocument={setMobileSelectedDocument}
       setSwiped={setSwiped}
       swiped={swiped}
+      setSelectedPdf={setSelectedPdf}
     >
       {/* <NavbarAdmin setIsOpen={setIsOpen} isOpen={isOpen} /> */}
       {/* <div className={styles.container}> */}
@@ -224,6 +243,9 @@ export default function InvoicePanel() {
             setHasNote={setHasNote}
             approveDocument={approveDocument}
             setApproveDocument={setApproveDocument}
+            setSelectedPdf={setSelectedPdf}
+            selectedPdf={selectedPdf}
+            pdfUrl={pdfUrl}
           />
           {hasNote && (
             <>

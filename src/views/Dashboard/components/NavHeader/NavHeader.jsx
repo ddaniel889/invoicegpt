@@ -10,8 +10,6 @@ import SubtitleTemplate from "../SubtitleTemplate/SubtitleTemplate";
 
 // import videoSource from '../../assets/video_home.mp4';  // Importar el video
 
-
-
 const NavHeader = () => {
   const { t } = useTranslation("navBarHeader");
 
@@ -31,22 +29,21 @@ const NavHeader = () => {
     }
   };
 
-
   const [isVideoOpen, setIsVideoOpen] = useState(false);
 
   useEffect(() => {
     const handleEscKey = (event) => {
-      if (event.key === 'Escape') {
+      if (event.key === "Escape") {
         setIsVideoOpen(false);
       }
     };
 
     if (isVideoOpen) {
-      document.addEventListener('keydown', handleEscKey);
+      document.addEventListener("keydown", handleEscKey);
     }
 
     return () => {
-      document.removeEventListener('keydown', handleEscKey);
+      document.removeEventListener("keydown", handleEscKey);
     };
   }, [isVideoOpen]);
 
@@ -102,8 +99,13 @@ const NavHeader = () => {
 
       {isVideoOpen && (
         <div className={styles.videoPopupOverlay} onClick={handleClosePopup}>
-          <div className={styles.videoPopupContent} onClick={(e) => e.stopPropagation()}>
-            <button className={styles.closeButton} onClick={handleClosePopup}>×</button>
+          <div
+            className={styles.videoPopupContent}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button className={styles.closeButton} onClick={handleClosePopup}>
+              ×
+            </button>
             <div className={styles.videoWrapper}>
               <video
                 controls

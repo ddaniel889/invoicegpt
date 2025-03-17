@@ -39,6 +39,7 @@ import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import GetPlusButton from "../GetPlusButton/GetPlusButton";
 import useSwipe from "../../../../utils/useSwipe";
+import { fetchFiles, handleFileUpload } from "../../../../utils/pdfUtils";
 export default function FileExplorer({
   isOpen,
   setIsOpen,
@@ -48,6 +49,7 @@ export default function FileExplorer({
   pagePath,
   setSwiped,
   swiped,
+  setSelectedPdf,
 }) {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.user);
@@ -307,7 +309,6 @@ export default function FileExplorer({
 
     if (!userFilters) {
       const lowerSearchTerm = searchTerm.trim().toLowerCase();
-
       const result = userFiles.filter((item) => {
         const isFolder = item.Key.endsWith("/");
         const fileName = isFolder
@@ -458,14 +459,39 @@ export default function FileExplorer({
 
     return finalFiltered;
   }, [userFiles, currentPath, searchTerm, userFilters]);
+  const handleDropFiles = async (event) => {
+    event.preventDefault();
 
-  const handleDropFiles = (event) => {
     if (!draggedItem) {
-      event.preventDefault();
       const files = Array.from(event.dataTransfer.files);
-      dispatch(uploadFiles({ files, currentPath }));
+      const uploadResponse = await dispatch(
+        uploadFiles({ files, currentPath })
+      );
+      console.log("Respuesta de uploadFiles:", uploadResponse);
+      const ETag = uploadResponse.payload[0].ETag; // Aseguramos que obtenemos el ETag
+
+      console.log("ETag: ", ETag); // Verificamos que se obtiene correctamente
+
+      // Filtramos solo los archivos PDF
+      const pdfFiles = files.filter((file) => file.type === "application/pdf");
+
+      if (pdfFiles.length > 0) {
+        // Subimos cada archivo PDF utilizando la función handleFileUpload
+        try {
+          for (const file of pdfFiles) {
+            await handleFileUpload(file, fetchFiles, ETag); // Subimos el archivo junto con el ETag
+          }
+        } catch (error) {
+          console.error("Error al subir archivo(s):", error);
+        }
+      } else {
+        console.warn("No se ha soltado un archivo PDF");
+      }
+    } else {
+      // Lógica para manejar archivos ya arrastrados
     }
   };
+
   const [dragingOverContainer, setDragingOverContainer] = useState(false);
   const handleContainerDragOver = (event) => {
     event.preventDefault();
@@ -745,6 +771,20 @@ export default function FileExplorer({
                 return (
                   <div
                     onClick={() => {
+                      const cleanAndExtract = (itemKey, itemETag) => {
+                        // Eliminar las comillas del ETag
+                        const cleanedETag = itemETag.replace(/^"|"$/g, "");
+
+                        // Extraer la última parte después del "/"
+                        const fileName = itemKey.split("/").pop();
+
+                        // Concatenar el ETag limpio con el nombre del archivo
+                        return `${cleanedETag}_${fileName}`;
+                      };
+
+                      // Llamar a la función y actualizar el estado
+                      // setSelectedPdf(cleanAndExtract(item.Key, item.ETag));
+
                       if (isFolder) {
                         console.log("setting current path to", item.Key);
                         dispatch(setCurrentPath(item.Key));

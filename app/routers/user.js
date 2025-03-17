@@ -1,10 +1,9 @@
 const { Router } = require("express");
-const userManagerRouter = Router();
-
-const { authenticateToken } = require('../middlewares/auth/auth')
+const path = require("path");
+const fs = require("fs");
+const { authenticateToken } = require("../middlewares/auth/auth");
 
 const multer = require("multer");
-const upload = multer();
 
 const {
   getDB,
@@ -28,19 +27,28 @@ const {
   generateAndSendOtpController,
   verifyOTPController,
   sendNewsletter,
-  uploadPDF,
 
   addNotificationController,
   getAllNotificationsController,
   deleteNotificationController,
 
   getResumeAccount,
+  uploadFileController,
+  getUploadedFilesController,
+  getUniqueFileController,
   // upload,
   // deleteAllDB,
   // getDB
 } = require("../controllers/user");
 
 // const { goAutomate } = require("../services/automate");
+
+const userManagerRouter = Router();
+
+// Configurar almacenamiento en memoria para subir directamente a CouchDB
+const storage = multer.memoryStorage();
+
+const upload = multer({ storage: storage });
 
 // -------------------------------
 userManagerRouter
@@ -50,7 +58,6 @@ userManagerRouter
   .get("/db/:type", getDB)
   // .get("/deleteAllDB", deleteAllDB)
 
-
   .post("/resume", authenticateToken, getResumeAccount)
   .post("/addNotification", authenticateToken, addNotificationController)
   .get("/getAllNotifications", authenticateToken, getAllNotificationsController)
@@ -59,7 +66,6 @@ userManagerRouter
   .get("/getAllAccounts", authenticateToken, getAllAccountsController)
   .put("/updateAccount", authenticateToken, updateAccountController)
   .post("/deleteAccount", authenticateToken, deleteAccountController)
-  
 
   .post("/updateAccountPassword", updateAccountPasswordController)
   .post("/loginToManager", loginToManagerController)
@@ -67,7 +73,7 @@ userManagerRouter
   // .get("/getAllClients", getAllClientsController)
   // .delete("/deleteClient", deleteClientController)
   // .put("/updateClient", updateClientController)
-  
+
   .post("/createAccount", createAccountController)
   .post("/send-otp", generateAndSendOtpController)
   .post("/verify-otp", verifyOTPController)
@@ -75,7 +81,10 @@ userManagerRouter
   .post("/send-email", sendEmail)
   .get("/get-email", getEmail)
   .get("/get-file/:name", getFile)
-  .post("/upload-pdf", upload.single("file"), uploadPDF)
 
+  // Rutas para manejar archivos PDF
+  .post("/upload", upload.single("pdf"), uploadFileController) // Controlador para subir archivo
+  .get("/get-uploaded-files", getUploadedFilesController) // Controlador para listar archivos
+  .get("/get-file-pdf/:etag", getUniqueFileController);
 
 module.exports = userManagerRouter;
