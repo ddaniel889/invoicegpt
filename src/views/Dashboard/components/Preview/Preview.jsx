@@ -643,8 +643,8 @@ const DocumentPreview = ({
                       <OptionsPopup
                         close={() => setOpenPopupIndex(null)}
                         options={[
-                          { label: "Editar", onClick: () => {} },
-                          { label: "Eliminar", onClick: (e) => {} },
+                          { label: "Editar", onClick: () => { } },
+                          { label: "Eliminar", onClick: (e) => { } },
                         ]}
                       />
                     </div>
@@ -745,7 +745,12 @@ const DocumentPreview = ({
           </div>
 
           <div className={styles.qrContainer}>
-            <p>Identificación QR</p>
+            <div className={styles.qrHeader}>
+              <p>Identificación QR</p>
+              <button>
+                Copiar
+              </button>
+            </div>
             <QRCodeGenerator url={`https://facturagpt.com/admin/panel/${id}`} />
           </div>
           <div className={styles.btnTemplateContainer}>

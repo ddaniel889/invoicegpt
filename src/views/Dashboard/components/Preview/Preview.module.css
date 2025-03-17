@@ -727,16 +727,27 @@
   border-radius: 8px;
   border: 1px solid #ececf1;
   background: #fff;
-  p {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 500;
-    -webkit-user-select: none;
-    user-select: none;
-    color: #222222;
+  .qrHeader{
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    p {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 500;
+      -webkit-user-select: none;
+      user-select: none;
+      color: #222222;
+    }
+    button{
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      outline: none;
+    }
   }
   img {
-    width: 150px;
-    height: 150px;
+    width: 255px;
+    height: 250px;
   }
 }
