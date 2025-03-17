@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import FreeTrialButton from "../FreeTrialButton/FreeTrialButton";
 import SubtitleTemplate from "../SubtitleTemplate/SubtitleTemplate";
 
-import videoSource from '../../assets/video_home.mp4';  // Importar el video
+// import videoSource from '../../assets/video_home.mp4';  // Importar el video
 
 
 
@@ -110,7 +110,7 @@ const NavHeader = () => {
                 autoPlay
                 className={styles.video}
               >
-                <source src={videoSource} />
+                {/* <source src={videoSource} /> */}
                 Tu navegador no soporta el elemento de video.
               </video>
             </div>

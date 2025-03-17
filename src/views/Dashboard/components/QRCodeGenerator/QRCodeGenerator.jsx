@@ -5,7 +5,7 @@ const QRCodeGenerator = ({ url }) => {
     <div>
       <ReactQRCode
         value={url} // El valor que quieres codificar en el QR
-        size={128} // Tamaño del QR
+        size={280} // Tamaño del QR
       />
     </div>
   );
