@@ -470,6 +470,9 @@ const PanelAutomate = ({
       } else if (automationData.type === "FTP") {
         console.log("FTP configuration", automationData);
         setFtpConfiguration(automationData);
+      } else if (automationData.type === "Telematel") {
+        console.log("Telematel configuration", automationData);
+        setTelematelConfiguration(automationData);
       }
     }
   }, [automationData]);

@@ -36,22 +36,19 @@ const ModalAddConnectionGmail = ({ close }) => {
     } else if (!globalState.loading && connectionSuccefull) {
       setTimeout(() => {
         if (
-          globalState.addConnectionAutomationsByGmail ===
-          "Conexión a Gmail establecida con éxito"
+          globalState.addConnectionAutomationsByGmail.email
         ) {
           close();
         }
       }, 1000);
     }
-    
   }, [globalState.loading]);
 
   useEffect(() => {
     return () => {
-      dispatch(setAddConnectionAutomationsByGmail())
-    }
-  }, [])
-  
+      dispatch(setAddConnectionAutomationsByGmail());
+    };
+  }, []);
 
   const handleAddConnection = async () => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -62,22 +59,27 @@ const ModalAddConnectionGmail = ({ close }) => {
 
     if (!isEmailValid) {
       setErrorPopup("Direccion de correo electrónico no válida.");
+      dispatch(setAddConnectionAutomationsByGmail());
       return;
     }
 
     if (!isAppPasswordProvided) {
       setErrorPopup("Contraseña de aplicación es requerida.");
+      dispatch(setAddConnectionAutomationsByGmail());
       return;
     }
 
     const connection = {
       type: "gmail",
       email,
-      password: appPassword,
+      appPassword,
     };
 
     console.log("Adding connection with values:", connection);
-    dispatch(addConnectionAutomationsByGmail(connection));
+    // dispatch(addConnectionAutomationsByGmail(connection));
+    const resp = await dispatch(addAuth(connection));
+    console.log("resp add connection", resp);
+    // close();
   };
 
   return (
@@ -130,13 +132,19 @@ const ModalAddConnectionGmail = ({ close }) => {
             showPassword={showPassword}
             setShowPassword={setShowPassword}
           />
+          {errorPopup && (
+            <Advertency
+              text={errorPopup}
+              // addConnection="https://myaccount.google.com/apppasswords"
+            />
+          )}
           {globalState.addConnectionAutomationsByGmail ===
-            "Error al establecer conexión con Gmail" && (
-              <Advertency
-                text={"Datos incorrectes, verifica tu contraseña"}
-                addConnection="https://myaccount.google.com/apppasswords"
-              />
-            )}
+            "Error on addAuthController" && (
+            <Advertency
+              text={"Datos incorrectes, verifica tu contraseña"}
+              addConnection="https://myaccount.google.com/apppasswords"
+            />
+          )}
         </div>
 
         <Button action={handleAddConnection}>
@@ -156,11 +164,12 @@ const ModalAddConnectionGmail = ({ close }) => {
               )}
             </div>
           )} */}
-          {!globalState.loading && globalState.addConnectionAutomationsByGmail !==
-          "Conexión a Gmail establecida con éxito" ? (
+          {!globalState.loading &&
+          !globalState.addConnectionAutomationsByGmail?.email ? (
             <div>Add Connection</div>
-          ) : globalState.addConnectionAutomationsByGmail ===
-          "Conexión a Gmail establecida con éxito" ? <span className={styles.checkOk}>✓</span> : (
+          ) : globalState.addConnectionAutomationsByGmail?.email ? (
+            <span className={styles.checkOk}>✓</span>
+          ) : (
             <span className={styles.loader}></span>
           )}
         </Button>

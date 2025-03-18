@@ -52,10 +52,32 @@ const CustomNotify = ({
   });
 
   const handleSetShowContent = (infoNumber) => {
-    setShowContent({ ...showContent, [infoNumber]: !showContent[infoNumber] });
+    console.log("entro en handleSetShowContent ==>", infoNumber);
+    setShowContent((prev) => ({ ...prev, [infoNumber]: !prev[infoNumber] }));
+    handleConfigurationChange("showContentCustomNotify", {
+      ...showContent,
+      [infoNumber]: !showContent[infoNumber],
+    });
   };
 
-  console.log("optionSwitch ==>", optionSwitch);
+  useEffect(() => {
+    if (
+      configuration?.showContentCustomNotify &&
+      JSON.stringify(configuration?.showContentCustomNotify) !==
+        JSON.stringify(showContent)
+    ) {
+      setShowContent(configuration?.showContentCustomNotify);
+    }
+  }, [configuration?.showContentCustomNotify]);
+
+  useEffect(() => {
+    if (
+      configuration?.mailBox &&
+      JSON.stringify(configuration?.mailBox) !== JSON.stringify(mailBox)
+    ) {
+      setMailBox(configuration?.mailBox);
+    }
+  }, [configuration?.mailBox]);
 
   return (
     <div>
@@ -65,7 +87,7 @@ const CustomNotify = ({
       >
         <div
           className={styles.infoContainerWrapper}
-          onClick={() => handleSetShowContent("info1")}
+          // onClick={() => handleSetShowContent("info1")}
         >
           <GrayChevron />
           <div className={styles.infoContainer}>
@@ -80,7 +102,7 @@ const CustomNotify = ({
               // setOptionSwitch(value);
               console.log("handleSetShowContent ==>", value);
 
-              return handleSetShowContent("info1");
+              handleSetShowContent("info1");
               // setOptionSwitch(value);
             }}
           />
@@ -91,15 +113,27 @@ const CustomNotify = ({
           <div style={{ display: "flex", alignItems: "center", width: "100%" }}>
             <CheckboxWithText
               state={mailBox.box1}
-              setState={(newState) =>
-                setMailBox((prev) => ({ ...prev, box1: newState }))
-              }
+              setState={(newState) => {
+                setMailBox((prev) => {
+                  handleConfigurationChange("mailBox", {
+                    ...prev,
+                    box1: newState,
+                  });
+                  return { ...prev, box1: newState };
+                });
+              }}
             />
             <CheckboxWithText
               state={mailBox.box2}
-              setState={(newState) =>
-                setMailBox((prev) => ({ ...prev, box2: newState }))
-              }
+              setState={(newState) => {
+                setMailBox((prev) => {
+                  handleConfigurationChange("mailBox", {
+                    ...prev,
+                    box2: newState,
+                  });
+                  return { ...prev, box2: newState };
+                });
+              }}
             />
             <div
               style={{
@@ -258,7 +292,12 @@ const CustomNotify = ({
               />
             </div>
           </div>
-          <MiniWordDocs />
+          <MiniWordDocs
+            configuration={configuration}
+            handleConfigurationChange={handleConfigurationChange}
+            message={forToMessage.message}
+            setMessage={setForToMessage}
+          />
         </div>
       </CustomAutomationsWrapper>
       {showSelectCurrencyPopup && (

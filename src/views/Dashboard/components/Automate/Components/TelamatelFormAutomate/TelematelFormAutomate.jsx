@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./TelematelFormAutomate.module.css";
 import SearchSVG from "../../svgs/SearchSVG";
 import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
@@ -136,67 +136,15 @@ const TelematelFormAutomate = ({
     }
   };
 
-  const addCondition = () => {
-    if (newCondition) {
-      setConditions([...conditions, newCondition]);
-      setNewCondition("");
+  useEffect(() => {
+    if (
+      configuration?.showContentCustomNotify &&
+      JSON.stringify(configuration?.showContentCustomNotify) !==
+        JSON.stringify(showContent)
+    ) {
+      setShowContent(configuration?.showContentCustomNotify);
     }
-  };
-
-  const addFilter = (type) => {
-    if (type === "AND") {
-      setAndFilters((prevFilters) => [
-        ...prevFilters,
-        {
-          id: Date.now(),
-          conditionCurrency: "provider",
-          conditionOperator: "=",
-          conditionValue: "",
-          type: "AND",
-        },
-      ]);
-    } else if (type === "OR") {
-      setOrFilters((prevFilters) => [
-        ...prevFilters,
-        {
-          id: Date.now(),
-          conditionCurrency: "title",
-          conditionOperator: "CONTAINS",
-          conditionValue: "",
-          type: "OR",
-        },
-      ]);
-    }
-  };
-
-  const updateFilter = (id, key, value, type) => {
-    if (type === "AND") {
-      setAndFilters((prevFilters) =>
-        prevFilters.map((filter) =>
-          filter.id === id ? { ...filter, [key]: value } : filter
-        )
-      );
-    } else if (type === "OR") {
-      setOrFilters((prevFilters) =>
-        prevFilters.map((filter) =>
-          filter.id === id ? { ...filter, [key]: value } : filter
-        )
-      );
-    }
-  };
-
-  const saveFilter = () => {
-    const newLabel = "Nuevo Label";
-    setLabels([...labels, newLabel]);
-  };
-
-  const deleteLabel = (index) => {
-    setLabels(labels.filter((_, i) => i !== index));
-  };
-
-  const editLabel = (index) => {
-    setEditIndex(index);
-  };
+  }, [configuration]);
 
   return (
     <div>
@@ -226,18 +174,30 @@ const TelematelFormAutomate = ({
         placeholder="Automatización 1"
         options={true}
         readOnly={false}
+        configuration={configuration}
+        handleConfigurationChange={handleConfigurationChange}
       />
 
       <SelectInfoToProcess
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
+        setShowSelectOutputLocation={setShowSelectOutputLocation}
       />
 
-      <CustomAutomationsWrapper Icon={<CampanaBordes />}>
+      <CustomAutomationsWrapper
+        Icon={<CampanaBordes />}
+        showContent={showContent.info7}
+      >
         <div
           className={styles.infoContainerWrapper}
           onClick={() =>
-            setShowContent({ ...showContent, info7: !showContent.info7 })
+            setShowContent((prev) => {
+              handleConfigurationChange("showContentCustomNotify", {
+                ...prev,
+                info7: !prev.info7,
+              });
+              return { ...prev, info7: !prev.info7 };
+            })
           }
         >
           <div className={styles.infoContainer}>
@@ -251,7 +211,11 @@ const TelematelFormAutomate = ({
         <div
           className={`${styles.contentContainer} ${showContent.info7 ? styles.active : styles.disabled}`}
         >
-          <CustomNotify />
+          <CustomNotify
+            showContent={showContent.info7}
+            handleConfigurationChange={handleConfigurationChange}
+            configuration={configuration}
+          />
 
           <CustomAutomationsWrapper Icon={<WhiteText />}>
             <div className={styles.infoContainerWrapper}>
