@@ -199,7 +199,7 @@ const goAutomate = async (req, res) => {
       updatedAt: new Date().toISOString(),
     });
 
-    if (automate) {
+    if (!automate) {
       try {
         const file = req.file;
         const path = `${user._id}/`;

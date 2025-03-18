@@ -860,10 +860,10 @@ const processImageSections = async (
   imageBuffer,
   token,
   searchCif = false,
-  searchNif = false
+  // searchNif = false
 ) => {
   try {
-    if (!searchCif && !searchNif) {
+    if (!searchCif) {
       throw new Error("At least one of searchCif or searchNif must be true.");
     }
 
@@ -936,7 +936,7 @@ const processImageSections = async (
           token,
           image: sectionImageUrl,
           searchCif,
-          searchNif,
+          // searchNif,
           imageSize,
         });
 
@@ -953,13 +953,12 @@ const processImageSections = async (
           );
           return result;
         }
-
-        if (searchNif && result.clientNif && result.clientNif !== "NOT FOUND") {
-          console.log(
-            `Client NIF found in section: ${section.name}, NIF: ${result.clientNif}`
-          );
-          return result;
-        }
+        // if (searchNif && result.clientNif && result.clientNif !== "NOT FOUND") {
+        //   console.log(
+        //     `Client NIF found in section: ${section.name}, NIF: ${result.clientNif}`
+        //   );
+        //   return result;
+        // }
       } catch (sectionError) {
         console.error(
           `Error processing section "${section.name}":`,

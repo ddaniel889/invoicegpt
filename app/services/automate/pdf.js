@@ -3,214 +3,218 @@ const sharp = require('sharp')
 const { default: axios } = require("axios");
 
 
-const {
-  // getProductsGPT,
-  // documentGPT
-} = require('./gpt.js')
+// const {
+//   // getProductsGPT,
+//   documentGPT
+// } = require('./gpt')
 
 const { 
   extractCodeBlocks 
 } = require('./utils')
 
-const documentGPT = async ({
-  token,
-  image,
-  isDocument = false, 
-  searchCif = false,
-  searchNif = false,
-  imageSize = "1536x2048",
-  recheckProducts = false,
-}) => {
-  let systemPrompt;
+// const documentGPT = async ({
+//   token,
+//   image,
+//   isDocument = false, 
+//   searchCif = false,
+//   // searchNif = false,
+//   imageSize = "1536x2048",
+//   recheckProducts = false,
+// }) => {
+//   let systemPrompt;
 
-  let document = isDocument ? ini_document : false
+//   let document = isDocument ? ini_document : false
 
-  if (searchNif && searchCif) {
-    systemPrompt = `Busca ambos atributos: el CIF y el NIF del cliente.
+//   if (searchNif && searchCif) {
+//     systemPrompt = `Busca ambos atributos: el CIF y el NIF del cliente y del proveedor.
     
-    - **CIF**: Puede aparecer como "CIF", "C.I.F.", o variantes similares. 
-      - Representado por 1 letra seguida de 8 números, separados opcionalmente por guiones o espacios (por ejemplo, "A-53466839").
-      - Si encuentras el valor con la letra "A" y el número "58861311", descártalo, ya que corresponde al vendedor.
-      - Puede aparecer sin estar precedido por ninguna etiqueta que haga referencia al CIF. (por ejemplo, "A53466839").
-      - Si encuentras el CIF, devuélvelo como un objeto con la propiedad "clientCif" y ese valor. Si no encuentras ninguno, usa {"clientCif": "NOT FOUND"}.
+//     - **CIF**: Puede aparecer como "CIF", "C.I.F.", o variantes similares. 
+//       - Representado por 1 letra seguida de 8 números, separados opcionalmente por guiones o espacios (por ejemplo, "A-53466839").
+//       - Si encuentras el valor con la letra "A" y el número "58861311", descártalo, ya que corresponde al vendedor.
+//       - Puede aparecer sin estar precedido por ninguna etiqueta que haga referencia al CIF. (por ejemplo, "A53466839").
+//       - Si encuentras el CIF del cliente, devuélvelo como un objeto con la propiedad "clientCif" y ese valor. Si no encuentras ninguno, usa {"clientCif": "NOT FOUND"}.
+//       - Si encuentras el CIF del proveedor, devuélvelo como un objeto con la propiedad "providerCif" y ese valor. Si no encuentras ninguno, usa {"clientCif": "NOT FOUND"}.
   
-    - **NIF**: Puede aparecer como "NIF", "N.I.F." o variantes similares.
-      - Para ciudadanos con DNI: 8 números seguidos de una letra (por ejemplo, "12345678Z").
-      - Para otros: 1 letra, 7 números, y otra letra (por ejemplo, "X1234567L").
-      - Si encuentras el NIF, devuélvelo como un objeto con la propiedad "clientNif" y ese valor. Si no encuentras ninguno, usa {"clientNif": "NOT FOUND"}.
+//     - **NIF**: Puede aparecer como "NIF", "N.I.F." o variantes similares.
+//       - Para ciudadanos con DNI: 8 números seguidos de una letra (por ejemplo, "12345678Z").
+//       - Para otros: 1 letra, 7 números, y otra letra (por ejemplo, "X1234567L").
+//       - Si encuentras el NIF del cliente, devuélvelo como un objeto con la propiedad "clientNif" y ese valor. Si no encuentras ninguno, usa {"clientNif": "NOT FOUND"}.
+//       - Si encuentras el NIF del proveedor, devuélvelo como un objeto con la propiedad "providerNif" y ese valor. Si no encuentras ninguno, usa {"clientNif": "NOT FOUND"}.
   
-  Devuelve los resultados como un JSON válido, incluyendo ambos atributos.`;
-  } else if (searchNif) {
-    systemPrompt = `Busca el NIF del cliente (puede aparecer como "NIF", "N.I.F." o variantes similares).
+//   Devuelve los resultados como un JSON válido, incluyendo ambos atributos.`;
+//   } 
+//   // else if (searchNif) {
+//   //   systemPrompt = `Busca el NIF del cliente (puede aparecer como "NIF", "N.I.F." o variantes similares).
     
-    - **Formato del NIF**:
-      - Para ciudadanos con DNI: 8 números seguidos de una letra (por ejemplo, "12345678Z").
-      - Para otros: 1 letra, 7 números, y otra letra (por ejemplo, "X1234567L").
+//   //   - **Formato del NIF**:
+//   //     - Para ciudadanos con DNI: 8 números seguidos de una letra (por ejemplo, "12345678Z").
+//   //     - Para otros: 1 letra, 7 números, y otra letra (por ejemplo, "X1234567L").
     
-    - Si encuentras el NIF, devuélvelo como un objeto con la propiedad "clientNif" y ese valor.
-    - Si no encuentras ningún NIF del cliente, devuelve {"clientNif": "NOT FOUND"}.`;
-  } else if (searchCif) {
-    systemPrompt = `Busca el CIF del cliente (puede aparecer como "CIF", "C.I.F." o variantes similares).
+//   //   - Si encuentras el NIF, devuélvelo como un objeto con la propiedad "clientNif" y ese valor.
+//   //   - Si no encuentras ningún NIF del cliente, devuelve {"clientNif": "NOT FOUND"}.`;
+//   // } else if (searchCif) {
+//   //   systemPrompt = `Busca el CIF del cliente (puede aparecer como "CIF", "C.I.F." o variantes similares).
     
-    - **Formato del CIF**:
-      - Representado por 1 letra seguida de 8 números, separados opcionalmente por guiones o espacios (por ejemplo, "A-53466839").
-      - Puede incluir un prefijo "ES" (por ejemplo, "ES A53466839").
+//   //   - **Formato del CIF**:
+//   //     - Representado por 1 letra seguida de 8 números, separados opcionalmente por guiones o espacios (por ejemplo, "A-53466839").
+//   //     - Puede incluir un prefijo "ES" (por ejemplo, "ES A53466839").
     
-    - **Validaciones**:
-      - Si encuentras el valor con la letra "A" y el número "58861311", descártalo, ya que corresponde al vendedor.
+//   //   - **Validaciones**:
+//   //     - Si encuentras el valor con la letra "A" y el número "58861311", descártalo, ya que corresponde al vendedor.
     
-    - **Respuesta**:
-      - Si encuentras el CIF, devuélvelo como un objeto con la propiedad "clientCif" y ese valor.
-      - Si no encuentras ninguno, devuelve {"clientCif": "NOT FOUND"}.`;
-  } else if (recheckProducts) {
-    systemPrompt = `Tu objetivo es verificar los productos que se encuentran en el objeto proporcionado 
-    y determinar si son correctos o incorrectos. Analiza profundamente la imagen. 
-    Manten el mismo formato exacto para la respuesta. Haz las correcciones necesarias, 
-    puede que algunos productRef no existan en la imagen, debes eliminarlos.`;
-  } else {
-    systemPrompt = `Tu objetivo es detectar atributos y devolver un bloque de código. 
+//   //   - **Respuesta**:
+//   //     - Si encuentras el CIF, devuélvelo como un objeto con la propiedad "clientCif" y ese valor.
+//   //     - Si no encuentras ninguno, devuelve {"clientCif": "NOT FOUND"}.`;
+//   // } 
+//   else if (recheckProducts) {
+//     systemPrompt = `Tu objetivo es verificar los productos que se encuentran en el objeto proporcionado 
+//     y determinar si son correctos o incorrectos. Analiza profundamente la imagen. 
+//     Manten el mismo formato exacto para la respuesta. Haz las correcciones necesarias, 
+//     puede que algunos productRef no existan en la imagen, debes eliminarlos.`;
+//   } else {
+//     systemPrompt = `Tu objetivo es detectar atributos y devolver un bloque de código. 
     
-    - **Formato de la Respuesta**:
-      Si no encuentras ningún atributo, devuelve {"error": true}.
-      Devuelve en formato JSON correcto:
-      {
-        "param1": "valor encontrado",
-        "param2": "valor encontrado",
-        ...
-      }
+//     - **Formato de la Respuesta**:
+//       Si no encuentras ningún atributo, devuelve {"error": true}.
+//       Devuelve en formato JSON correcto:
+//       {
+//         "param1": "valor encontrado",
+//         "param2": "valor encontrado",
+//         ...
+//       }
     
-    - **Atributos a detectar**:
-      ${document?.prompt || "Sin especificar"}
-    `;
-  }
+//     - **Atributos a detectar**:
+//       ${document?.prompt || "Sin especificar"}
+//     `;
+//   }
 
-  const agents = searchCif || searchNif ? [] : document?.agents;
+//   const agents = searchCif || searchNif ? [] : document?.agents;
 
-  if (agents && agents.length > 0) {
-    systemPrompt += `\n\nTodas las condiciones extras añádelas en una clave "agent" que es un objeto con clave del id de la condición extra y valor booleano.
-        Pon true si es verdadero, false si no es correcto, y si no hay información posible para contestar, pon null.\n`;
+//   if (agents && agents.length > 0) {
+//     systemPrompt += `\n\nTodas las condiciones extras añádelas en una clave "agent" que es un objeto con clave del id de la condición extra y valor booleano.
+//         Pon true si es verdadero, false si no es correcto, y si no hay información posible para contestar, pon null.\n`;
 
-    agents.forEach((agent) => {
-      systemPrompt += `\nCondición extra ${agent.id}: ${agent.prompt}\n`;
-    });
-  }
+//     agents.forEach((agent) => {
+//       systemPrompt += `\nCondición extra ${agent.id}: ${agent.prompt}\n`;
+//     });
+//   }
 
-  const conversation = [
-    {
-      role: "user",
-      content: [
-        {
-          type: "image_url",
-          image_url: {
-            url: image,
-            detail: "high",
-            size: imageSize,
-          },
-        },
-        {
-          type: "text",
-          text: systemPrompt,
-        },
-      ],
-    },
-  ];
+//   const conversation = [
+//     {
+//       role: "user",
+//       content: [
+//         {
+//           type: "image_url",
+//           image_url: {
+//             url: image,
+//             detail: "high",
+//             size: imageSize,
+//           },
+//         },
+//         {
+//           type: "text",
+//           text: systemPrompt,
+//         },
+//       ],
+//     },
+//   ];
 
-  try {
-    const body = {
-      model: "gpt-4o-mini",
-      temperature: 0.7,
-      max_tokens: 12096,
-      messages: conversation,
-    };
+//   try {
+//     const body = {
+//       model: "gpt-4o-mini",
+//       temperature: 0.7,
+//       max_tokens: 12096,
+//       messages: conversation,
+//     };
 
-    const response = await axios.post(
-      "https://api.openai.com/v1/chat/completions",
-      body,
-      {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
+//     const response = await axios.post(
+//       "https://api.openai.com/v1/chat/completions",
+//       body,
+//       {
+//         headers: {
+//           "Content-Type": "application/json",
+//           Authorization: `Bearer ${token}`,
+//         },
+//       }
+//     );
 
-    const result = response.data.choices[0].message.content;
-    // console.log("result", result);
+//     const result = response.data.choices[0].message.content;
+//     // console.log("result", result);
 
-    // Calculate token usage for text (input + output)
-    const inputTokens = systemPrompt.split(/\s+/).length;
-    const outputTokens = result.split(/\s+/).length;
-    const totalTokens = inputTokens + outputTokens;
+//     // Calculate token usage for text (input + output)
+//     const inputTokens = systemPrompt.split(/\s+/).length;
+//     const outputTokens = result.split(/\s+/).length;
+//     const totalTokens = inputTokens + outputTokens;
 
-    // Token pricing
-    // $0.150 per 1M input tokens = $0.00000015 per input token
-    // $0.600 per 1M output tokens = $0.0000006 per output token
-    const pricePerToken = {
-      input: 0.00000015,
-      output: 0.0000006,
-    };
+//     // Token pricing
+//     // $0.150 per 1M input tokens = $0.00000015 per input token
+//     // $0.600 per 1M output tokens = $0.0000006 per output token
+//     const pricePerToken = {
+//       input: 0.00000015,
+//       output: 0.0000006,
+//     };
 
-    // Text token-based cost
-    const totalPriceTokens =
-      inputTokens * pricePerToken.input + outputTokens * pricePerToken.output;
+//     // Text token-based cost
+//     const totalPriceTokens =
+//       inputTokens * pricePerToken.input + outputTokens * pricePerToken.output;
 
-    // Calculate image cost based on size
-    // Baseline: 2048x2048 = 4,194,304 pixels → $0.003825 total
-    const [widthStr, heightStr] = imageSize.split("x");
-    const imageWidth = parseInt(widthStr, 10);
-    const imageHeight = parseInt(heightStr, 10);
+//     // Calculate image cost based on size
+//     // Baseline: 2048x2048 = 4,194,304 pixels → $0.003825 total
+//     const [widthStr, heightStr] = imageSize.split("x");
+//     const imageWidth = parseInt(widthStr, 10);
+//     const imageHeight = parseInt(heightStr, 10);
 
-    const baselineWidth = 1536;
-    const baselineHeight = 2048;
-    const baselinePixels = baselineWidth * baselineHeight;
-    const baselineCost = 0.003825; // cost for 1536x2048 image
+//     const baselineWidth = 1536;
+//     const baselineHeight = 2048;
+//     const baselinePixels = baselineWidth * baselineHeight;
+//     const baselineCost = 0.003825; // cost for 1536x2048 image
 
-    // Cost per pixel
-    const costPerPixel = baselineCost / baselinePixels;
+//     // Cost per pixel
+//     const costPerPixel = baselineCost / baselinePixels;
 
-    // Calculate the cost for the given image size
-    const pixels = imageWidth * imageHeight;
-    const imageCost = pixels * costPerPixel;
+//     // Calculate the cost for the given image size
+//     const pixels = imageWidth * imageHeight;
+//     const imageCost = pixels * costPerPixel;
 
-    // Final price = token text cost + image cost
-    const finalPrice = totalPriceTokens + imageCost;
+//     // Final price = token text cost + image cost
+//     const finalPrice = totalPriceTokens + imageCost;
 
-    let [codeType, cleanedCode] = await extractCodeBlocks(result);
+//     let [codeType, cleanedCode] = await extractCodeBlocks(result);
 
-    let parsedResponse;
-    try {
-      parsedResponse = JSON.parse(cleanedCode);
-    } catch (parseError) {
-      // console.error('JSON parse error:', parseError);
-      // return { error: 'Failed to parse JSON response', totalTokens, totalPrice: finalPrice };
-    }
+//     let parsedResponse;
+//     try {
+//       parsedResponse = JSON.parse(cleanedCode);
+//     } catch (parseError) {
+//       // console.error('JSON parse error:', parseError);
+//       // return { error: 'Failed to parse JSON response', totalTokens, totalPrice: finalPrice };
+//     }
 
-    // console.log(
-    //   "TOTAL TOKENS CONSUMED:",
-    //   totalTokens,
-    //   "FINAL REQUEST PRICE:",
-    //   finalPrice,
-    //   "IMG SIZE:",
-    //   imageSize
-    // );
-    if (parsedResponse.error) {
-      return {
-        error: parsedResponse?.error,
-        totalTokens,
-        totalPrice: finalPrice,
-      };
-    }
+//     // console.log(
+//     //   "TOTAL TOKENS CONSUMED:",
+//     //   totalTokens,
+//     //   "FINAL REQUEST PRICE:",
+//     //   finalPrice,
+//     //   "IMG SIZE:",
+//     //   imageSize
+//     // );
+//     if (parsedResponse.error) {
+//       return {
+//         error: parsedResponse?.error,
+//         totalTokens,
+//         totalPrice: finalPrice,
+//       };
+//     }
 
-    return { ...parsedResponse, totalTokens, totalPrice: finalPrice };
-  } catch (e) {
-    console.error("Error in documentGPT:", e);
-    return {
-      error: e.message || "An error occurred in documentGPT",
-      totalTokens: 0,
-      totalPrice: 0,
-    };
-  }
-};
+//     return { ...parsedResponse, totalTokens, totalPrice: finalPrice };
+//   } catch (e) {
+//     console.error("Error in documentGPT:", e);
+//     return {
+//       error: e.message || "An error occurred in documentGPT",
+//       totalTokens: 0,
+//       totalPrice: 0,
+//     };
+//   }
+// };
 
 
 const getProductsGPT = async ({
@@ -400,8 +404,14 @@ const processDataAndAppend = async (spreadsheetId, items) => {
     imageBuffer,
     token,
     searchCif = false,
-    searchNif = false
+    // searchNif = false
   ) => {
+
+    const {
+      // getProductsGPT,
+      documentGPT
+    } = require('./gpt')
+
     try {
       if (!searchCif && !searchNif) {
         throw new Error("At least one of searchCif or searchNif must be true.");
@@ -470,12 +480,12 @@ const processDataAndAppend = async (spreadsheetId, items) => {
   
           const imageSize = `${validSection.width}x${validSection.height}`;
           
-          console.log('sectionImageUrl', documentGPT)
+          // console.log('sectionImageUrl', documentGPT)
           const result = await documentGPT({
             token,
             image: sectionImageUrl,
             searchCif,
-            searchNif,
+            // searchNif,
             imageSize,
           });
   
@@ -493,12 +503,12 @@ const processDataAndAppend = async (spreadsheetId, items) => {
             return result;
           }
   
-          if (searchNif && result.clientNif && result.clientNif !== "NOT FOUND") {
-            console.log(
-              `Client NIF found in section: ${section.name}, NIF: ${result.clientNif}`
-            );
-            return result;
-          }
+          // if (searchNif && result.clientNif && result.clientNif !== "NOT FOUND") {
+          //   console.log(
+          //     `Client NIF found in section: ${section.name}, NIF: ${result.clientNif}`
+          //   );
+          //   return result;
+          // }
         } catch (sectionError) {
           console.error(
             `Error processing section "${section.name}":`,

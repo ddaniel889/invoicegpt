@@ -38,11 +38,7 @@ const xmlFilter = async ({
       // XML FILEs
       let xmlFile;
       let xmlData;
-      let uploadType;
   
-      console.log('original', attach)
-  
-      // const file_xml = `${attach.filename.split(".")[0]}.xml`;
       const file_xml = `${attach.originalname.split(".")[0]}.xml`;
       
       console.log('processedData ALBARAN', processedData)
