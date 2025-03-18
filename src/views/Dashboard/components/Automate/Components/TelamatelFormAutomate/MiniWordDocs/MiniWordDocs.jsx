@@ -17,7 +17,7 @@ import styles from "./MiniWordDocs.module.css";
 
 console.log("log de prueba para subir PR");
 
-function MiniWordDocs() {
+function MiniWordDocs({ configuration, handleConfigurationChange, message, setMessage }) {
   const [formatState, setFormatState] = useState({
     bold: false,
     italic: false,
@@ -196,6 +196,15 @@ function MiniWordDocs() {
       document.removeEventListener("selectionchange", checkFormatState);
     };
   }, []);
+
+  useEffect(() => {
+    if (
+      configuration?.miniWordDocs &&
+      JSON.stringify(configuration?.miniWordDocs) !== JSON.stringify(formatState)
+    ) {
+      setFormatState(configuration?.miniWordDocs);
+    }
+  }, [configuration?.miniWordDocs]);
 
   return (
     <div className={styles.wordApp}>

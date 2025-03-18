@@ -1,7 +1,8 @@
 const { catchedAsync } = require("../utils/err");
 const { connectDB } = require("./utils");
 const { v4: uuidv4 } = require('uuid');
-
+const Imap = require('imap');
+const nodemailer = require('nodemailer');
 
 
 
@@ -22,7 +23,68 @@ const addAuthController = async (req, res) => {
       return res.status(400).send("Type is required");
     }
     
-
+    /* Verificacion Imao */
+    
+    const imapConfig = {
+      user: auth.email,
+      password: auth.appPassword,
+      host: 'imap.gmail.com',
+      port: 993,
+      tls: true,
+      tlsOptions: { rejectUnauthorized: false }
+    };
+    
+    // Crear una promesa para manejar la conexión IMAP
+    const imapConnectionPromise = new Promise((resolve, reject) => {
+      const imap = new Imap(imapConfig);
+      
+      imap.once('ready', () => {
+        console.log('Conexión IMAP a Gmail establecida con éxito');
+        imap.end();
+        resolve(true);
+      });
+      
+      imap.once('error', (err) => {
+        console.error('Error en la conexión IMAP:', err);
+        // Personaliza el error antes de rechazar la promesa
+        const customError = new Error(`Error de autenticación IMAP: ${err.message}`);
+        customError.originalError = err;
+        reject(customError);
+      });
+      
+      imap.once('end', () => {
+        console.log('Conexión IMAP terminada');
+      });
+      
+      console.log('Intentando conectar a Gmail mediante IMAP...');
+      imap.connect();
+    });
+    
+    // Crear una promesa para verificar Nodemailer
+    const nodemailerPromise = new Promise((resolve, reject) => {
+      const transporter = nodemailer.createTransport({
+        host: 'smtp.gmail.com',
+        port: 465,
+        secure: true,
+        auth: {
+          user: auth.email,
+          pass: auth.appPassword
+        }
+      });
+      
+      transporter.verify((error, success) => {
+        if (error) {
+          console.error('Error en la verificación de Nodemailer:', error);
+          reject(error);
+        } else {
+          console.log('Servidor Nodemailer está listo para enviar mensajes');
+          resolve(true);
+        }
+      });
+    });
+    
+    // Esperar a que ambas conexiones se verifiquen
+    await Promise.all([imapConnectionPromise, nodemailerPromise]);
 
     // if(auth.type == 'Gmail'){
     //   getImapConfig(email, password)

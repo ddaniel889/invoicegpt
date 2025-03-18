@@ -38,66 +38,77 @@ const mockDataCarrucel = [
       "https://st.depositphotos.com/1016440/2534/i/450/depositphotos_25344733-stock-photo-sunrise-at-the-beach.jpg",
     name: "Nombre",
     range: "Tú",
+    id: 1,
   },
   {
     image:
       "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
     name: "Nombre",
     range: "Admin",
+    id: 2,
   },
   {
     image:
       "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
     name: "Nombre",
     range: "Colaborador",
+    id: 3,
   },
   {
     image:
       "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
     name: "Nombre",
     range: "Colaborador",
+    id: 4,
   },
   {
     image:
       "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
     name: "Nombre",
     range: "Colaborador",
+    id: 5,
   },
   {
     image:
       "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
     name: "Nombre",
     range: "Colaborador",
+    id: 6,
   },
   {
     image:
       "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
     name: "Nombre",
     range: "Colaborador",
+    id: 7,
   },
   {
     image:
       "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
     name: "Nombre",
     range: "Colaborador",
+    id: 8,
   },
   {
     image:
       "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
     name: "Nombre",
     range: "Colaborador",
+    id: 9,
   },
   {
     image:
       "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
     name: "Nombre",
     range: "Colaborador",
+    id: 10,
   },
   {
     image:
       "https://st.depositphotos.com/1016440/2534/i/450/depositphotos_25344733-stock-photo-sunrise-at-the-beach.jpg",
     name: "Nombre",
     range: "Colaborador",
+    id: 11,
   },
 ];
 
@@ -121,38 +132,28 @@ const mockDataAutomatesKson = data.map((ele, index) => {
 });
 
 const mockBoxes = [
-  { name: "Imagen", icon: <Imagen /> },
-  { name: "Texto", icon: <Texto /> },
-  { name: "Fecha", icon: <Fecha /> },
-  { name: "Archivo", icon: <Archivo /> },
-  { name: "Código", icon: <Codigo /> },
+  { name: "Imagen", icon: <Imagen />, id: "image" },
+  { name: "Texto", icon: <Texto />, id: "text" },
+  { name: "Fecha", icon: <Fecha />, id: "date" },
+  { name: "Archivo", icon: <Archivo />, id: "file" },
+  { name: "Código", icon: <Codigo />, id: "code" },
 ];
 
-const CheckboxOption = ({ label, isChecked, onChange }) => {
-  console.log("isChecked ==>", isChecked);
-  return (
-    <div className={styles.checkboxOption}>
-      <input
-        type="checkbox"
-        className={`${styles.checkboxInput} ${isChecked ? `${styles.checkboxChecked}` : ""}`}
-        checked={isChecked}
-        onChange={onChange}
-      />
-      <input type="checkbox" className={styles.checkboxInput} />
-      <span className={styles.checkboxLabel}>{label}</span>
-    </div>
-  );
-};
-
-const SelectInfoToProcess = ({ configuration, handleConfigurationChange }) => {
+const SelectInfoToProcess = ({
+  configuration,
+  handleConfigurationChange,
+  setShowSelectOutputLocation,
+}) => {
   const [count, setCount] = useState(0);
   const [fileKeywords, setFileKeywords] = useState([]);
   const [labels, setLabels] = useState([]); // Ahora labels contiene toda la información necesaria
   const [editIndex, setEditIndex] = useState(null);
-  const [editConditionIndex, setEditConditionIndex] = useState(null);
+  const [teamCheckboxes, setTeamCheckboxes] = useState({
+    team1: false,
+    team2: false,
+  });
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [symbolSelected, setSymbolSelected] = useState("$");
-  const [images, setImages] = useState(mockDataCarrucel);
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
   const [showContent, setShowContent] = useState({
     info1: false,
@@ -165,51 +166,46 @@ const SelectInfoToProcess = ({ configuration, handleConfigurationChange }) => {
     info8: false,
     info9: false,
   });
-  const [totalAmount, setTotalAmount] = useState({
-    min: 0,
-    max: 0,
-  });
-  const [collapsed, setCollapsed] = useState(false);
-  const [filtroFechas, setFiltroFechas] = useState(true);
-  const [checkboxes, setCheckboxes] = useState({
-    horasTrabajadas: true,
-    horasExtras: true,
-    diasTrabajados: true,
-    diasLaborables: true,
-    parametrosContacto: true,
-  });
+
+  /* imagenes de los colaboradores desde la base de datos */
+  const [images, setImages] = useState(mockDataCarrucel);
   const [selectedImages, setSelectedImages] = useState([]);
-  const [filterName, setFilterName] = useState("");
-  const [promptInput, setPromptInput] = useState("");
-  const [conditions, setConditions] = useState([
-    { id: 1, prompt: "Condición 1", selected: true },
-    { id: 2, prompt: "Condición 2", selected: true },
-    { id: 3, prompt: "Condición 3", selected: true },
-    { id: 4, prompt: "Condición 4", selected: true },
-  ]);
-  const toggleCondition = (id) => {
-    setConditions(
-      conditions.map((condition) =>
-        condition.id === id
-          ? { ...condition, selected: !condition.selected }
-          : condition
-      )
-    );
-  };
-  const handleDetectVariables = () => {
-    console.log("Detecting variables from prompt:", promptInput);
-  };
-  const handleRetry = () => {
-    console.log("Retrying...");
-  };
+  const [checkBoxFromOutput, setCheckBoxFromOutput] = useState({
+    image: {
+      checkBox1: false,
+      checkBox2: false,
+    },
+    text: {
+      checkBox1: false,
+      checkBox2: false,
+    },
+    date: {
+      checkBox1: false,
+      checkBox2: false,
+    },
+    file: {
+      checkBox1: false,
+      checkBox2: false,
+    },
+    code: {
+      checkBox1: false,
+      checkBox2: false,
+    },
+  });
 
   const carouselRef = useRef(null);
   const isScrollingRef = useRef(false);
 
   const handleSelect = (img) => {
-    setSelectedImages((prev) =>
-      prev.includes(img) ? prev.filter((i) => i !== img) : [...prev, img]
-    );
+    setSelectedImages((prev) => {
+      const newSelectedImages = prev.includes(img)
+        ? prev.filter((i) => i !== img)
+        : [...prev, img];
+
+      handleConfigurationChange("selectedImages", newSelectedImages);
+
+      return newSelectedImages;
+    });
   };
 
   const handleScroll = (event) => {
@@ -236,20 +232,39 @@ const SelectInfoToProcess = ({ configuration, handleConfigurationChange }) => {
     };
   }, []);
 
+  useEffect(() => {
+    if (
+      configuration?.selectedImages?.length > 0 &&
+      JSON.stringify(configuration.selectedImages) !==
+        JSON.stringify(selectedImages)
+    ) {
+      setSelectedImages(configuration.selectedImages);
+    }
+  }, [configuration?.selectedImages]);
+
+  useEffect(() => {
+    if (
+      configuration.teamCheckboxes &&
+      JSON.stringify(configuration.teamCheckboxes) !==
+        JSON.stringify(teamCheckboxes)
+    ) {
+      setTeamCheckboxes(configuration.teamCheckboxes);
+    }
+  }, [configuration.teamCheckboxes]);
+
+  useEffect(() => {
+    if (
+      configuration.checkBoxFromOutput &&
+      JSON.stringify(configuration.checkBoxFromOutput) !==
+        JSON.stringify(checkBoxFromOutput)
+    ) {
+      setCheckBoxFromOutput(configuration.checkBoxFromOutput);
+    }
+  }, [configuration.checkBoxFromOutput]);
+
   // const toggleCollapse = () => {
   //   setCollapsed(!collapsed);
   // };
-
-  const toggleFiltroFechas = () => {
-    setFiltroFechas(!filtroFechas);
-  };
-
-  const toggleCheckbox = (name) => {
-    setCheckboxes((prev) => ({
-      ...prev,
-      [name]: !prev[name],
-    }));
-  };
 
   useEffect(() => {
     if (
@@ -260,75 +275,6 @@ const SelectInfoToProcess = ({ configuration, handleConfigurationChange }) => {
       setShowContent(configuration.showContentSelectInfoToProcess);
     }
   }, [configuration.showContentSelectInfoToProcess]);
-
-  const addCondition = (index) => {
-    if (labels[index].newCondition) {
-      const updatedLabels = [...labels];
-      updatedLabels[index].conditions.push(updatedLabels[index].newCondition);
-      updatedLabels[index].newCondition = "";
-      updatedLabels[index].conditionCurrency = labels[index].conditions[0];
-      setLabels(updatedLabels);
-    }
-  };
-
-  const addFilter = (index, type) => {
-    const updatedLabels = [...labels];
-    updatedLabels[index].filters.push({
-      id: Date.now(),
-      // conditionCurrency: type === "AND" ? "provider" : "title",
-      // conditionOperator: type === "AND" ? "=" : "CONTAINS",
-      conditionCurrency: "",
-      conditionOperator: "",
-      conditionValue: "",
-      type,
-    });
-    setLabels(updatedLabels);
-  };
-
-  const updateFilter = (labelIndex, filterId, key, value) => {
-    const updatedLabels = [...labels];
-    updatedLabels[labelIndex].filters = updatedLabels[labelIndex].filters.map(
-      (filter) =>
-        filter.id === filterId ? { ...filter, [key]: value } : filter
-    );
-    setLabels(updatedLabels);
-  };
-
-  const createNewFilter = () => {
-    const updatedLabels = [
-      ...labels,
-      {
-        name: "",
-        conditions: [],
-        newCondition: "",
-        filters: [
-          {
-            id: Date.now(),
-            // conditionCurrency: type === "AND" ? "provider" : "title",
-            // conditionOperator: type === "AND" ? "=" : "CONTAINS",
-            conditionCurrency: "",
-            conditionOperator: "CONTAINS",
-            conditionValue: "",
-            type: "Condition",
-          },
-        ],
-      },
-    ];
-    console.log("createNewFilter", updatedLabels);
-
-    setLabels(updatedLabels);
-  };
-
-  const deleteLabel = (index) => {
-    const updatedLabels = labels.filter((_, i) => i !== index);
-    setLabels(updatedLabels);
-    handleConfigurationChange("labels", updatedLabels);
-    setEditIndex(null);
-  };
-
-  const editLabel = (index) => {
-    setEditIndex(index);
-  };
 
   useEffect(() => {
     if (configuration?.selectedFileTypes?.length == 6) {
@@ -414,19 +360,47 @@ const SelectInfoToProcess = ({ configuration, handleConfigurationChange }) => {
                 <div className={styles.dateFilterOption}>
                   <input
                     type="checkbox"
-                    className={styles.checkboxInput}
-                    checked={!filtroFechas}
-                    onChange={toggleFiltroFechas}
+                    checked={teamCheckboxes.team1}
+                    onChange={() => {
+                      setTeamCheckboxes({
+                        ...teamCheckboxes,
+                        team1: !teamCheckboxes.team1,
+                      });
+                      handleConfigurationChange("teamCheckboxes", {
+                        ...teamCheckboxes,
+                        team1: !teamCheckboxes.team1,
+                      });
+                    }}
                   />
                   <input
                     type="checkbox"
-                    className={`${styles.checkboxInput} ${filtroFechas ? `${styles.checkboxChecked}` : ""}`}
-                    checked={filtroFechas}
-                    onChange={toggleFiltroFechas}
+                    checked={teamCheckboxes.team2}
+                    onChange={() => {
+                      setTeamCheckboxes({
+                        ...teamCheckboxes,
+                        team2: !teamCheckboxes.team2,
+                      });
+                      handleConfigurationChange("teamCheckboxes", {
+                        ...teamCheckboxes,
+                        team2: !teamCheckboxes.team2,
+                      });
+                    }}
                   />
-                  <span className={styles.checkboxLabel}>
+                  <button
+                    className={styles.checkboxLabel}
+                    onClick={() => {
+                      /* aqui seleccionare todas la imagenes o deseleccionare todas las imagenes */
+                      setSelectedImages(
+                        images.map((ele, index) => ele.image + index)
+                      );
+                      handleConfigurationChange(
+                        "selectedImages",
+                        images.map((ele, index) => ele.image + index)
+                      );
+                    }}
+                  >
                     Seleecionar todos
-                  </span>
+                  </button>
                 </div>
               </div>
 
@@ -488,9 +462,10 @@ const SelectInfoToProcess = ({ configuration, handleConfigurationChange }) => {
                 <InputComponent
                   readOnly={true}
                   value={configuration?.folderLocation || ""}
-                  setValue={(value) =>
-                    handleConfigurationChange("folderLocation", value)
-                  }
+                  setValue={(value) => {
+                    console.log("value ==>", value);
+                    handleConfigurationChange("folderLocation", value);
+                  }}
                   textButton="Seleccionar Ubicación"
                   placeholder="/Inicio"
                   icon={<SearchSVG />}
@@ -600,8 +575,46 @@ const SelectInfoToProcess = ({ configuration, handleConfigurationChange }) => {
                           <label>{ele.name}</label>
                         </div>
                         <div>
-                          <input type="checkbox" />
-                          <input type="checkbox" />
+                          <input
+                            type="checkbox"
+                            checked={checkBoxFromOutput[ele.id].checkBox1}
+                            onChange={() => {
+                              setCheckBoxFromOutput((prev) => {
+                                const newCheckBoxFromOutput = {
+                                  ...prev,
+                                  [ele.id]: {
+                                    ...prev[ele.id],
+                                    checkBox1: !prev[ele.id].checkBox1,
+                                  },
+                                };
+                                handleConfigurationChange(
+                                  "checkBoxFromOutput",
+                                  newCheckBoxFromOutput
+                                );
+                                return newCheckBoxFromOutput;
+                              });
+                            }}
+                          />
+                          <input
+                            type="checkbox"
+                            checked={checkBoxFromOutput[ele.id].checkBox2}
+                            onChange={() => {
+                              setCheckBoxFromOutput((prev) => {
+                                const newCheckBoxFromOutput = {
+                                  ...prev,
+                                  [ele.id]: {
+                                    ...prev[ele.id],
+                                    checkBox2: !prev[ele.id].checkBox2,
+                                  },
+                                };
+                                handleConfigurationChange(
+                                  "checkBoxFromOutput",
+                                  newCheckBoxFromOutput
+                                );
+                                return newCheckBoxFromOutput;
+                              });
+                            }}
+                          />
                         </div>
                       </div>
                     );
@@ -631,7 +644,10 @@ const SelectInfoToProcess = ({ configuration, handleConfigurationChange }) => {
                 showContent.info9 ? styles.active : styles.disabled
               }`}
             >
-              <RulesFilterAvanced />
+              <RulesFilterAvanced
+                handleConfigurationChange={handleConfigurationChange}
+                configuration={configuration}
+              />
             </div>
           </CustomAutomationsWrapper>
         </div>

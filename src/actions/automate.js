@@ -167,11 +167,14 @@ export const addAuth = createAsyncThunk("automate/addAuth", async (data) => {
         Authorization: `Bearer ${token}`,
       },
     });
+    console.log("res.data ==>", res.data);
+    
     return res.data;
   } catch (error) {
     console.log("Error creating automation:", error);
 
     if (error.response.status === 501) logout();
+    return error.response.data
   }
 });
 

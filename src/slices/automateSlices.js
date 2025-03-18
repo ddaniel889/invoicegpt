@@ -5,7 +5,8 @@ import {
   getAllUserAutomations,
   updateAutomation,
   getUserAutomatiosByInputSearch,
-  addConnectionAutomationsByGmail
+  addConnectionAutomationsByGmail,
+  addAuth
 } from "../actions/automate";
 
 const automationsSlices = createSlice({
@@ -94,15 +95,15 @@ const automationsSlices = createSlice({
       })
 
       // ADD CONNECTION
-      .addCase(addConnectionAutomationsByGmail.pending, (state) => {
+      .addCase(addAuth.pending, (state) => {
         state.loading = true;
       })
-      .addCase(addConnectionAutomationsByGmail.fulfilled, (state, action) => {
+      .addCase(addAuth.fulfilled, (state, action) => {
         console.log("action.payload from deleteAutomation", action.payload);
         state.loading = false;
         state.addConnectionAutomationsByGmail = action.payload;
       })
-      .addCase(addConnectionAutomationsByGmail.rejected, (state, action) => {
+      .addCase(addAuth.rejected, (state, action) => {
         state.error = action.payload;
         state.loading = false;
       });

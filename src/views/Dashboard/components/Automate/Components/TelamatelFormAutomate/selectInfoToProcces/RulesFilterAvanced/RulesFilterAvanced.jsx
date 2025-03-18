@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import styles from "./RulesFilterAvanced.module.css";
 import { ReactComponent as WindMagic } from "../../../../../../assets/WindMagic.svg";
 import { ReactComponent as SelectMultiple } from "../../../../../../assets/SelectMultiple.svg";
@@ -9,8 +9,10 @@ import Button from "../../../../../Button/Button";
 import CustomAutomationsWrapper from "../../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import SelectDataToExport from "../SelectDataToExport/SelectDataToExport";
 import CustomDropdown from "../../../../../CustomDropdown/CustomDropdown";
+import FiltersLabelOptionsTemplate from "../../../FiltersLabelOptionsTemplate/FiltersLabelOptionsTemplate";
+import SelectInfoToProcess from "../../../FileInput/selectInfoToProcces/SelectInfoToProcess";
 
-const RulesFilterAvanced = () => {
+const RulesFilterAvanced = ({ handleConfigurationChange, configuration }) => {
   const [filterName, setFilterName] = useState("");
   const [promptInput, setPromptInput] = useState("");
   const [conditions, setConditions] = useState([
@@ -31,115 +33,46 @@ const RulesFilterAvanced = () => {
     info9: false,
   });
   const [aplicationOffsetTime, setAplicationOffsetTime] = useState("");
+  const [labels, setLabels] = useState([]);
+  const [editIndex, setEditIndex] = useState(null);
+  const [editConditionIndex, setEditConditionIndex] = useState(null);
 
-  const toggleCondition = (id) => {
-    setConditions(
-      conditions.map((condition) =>
-        condition.id === id
-          ? { ...condition, selected: !condition.selected }
-          : condition
-      )
-    );
-  };
+  useEffect(() => {
+    if (
+      configuration.showContentRulesFilterAvanced &&
+      JSON.stringify(configuration.showContentRulesFilterAvanced) !==
+        JSON.stringify(showContent)
+    ) {
+      setShowContent(configuration.showContentRulesFilterAvanced);
+    }
+  }, [configuration.showContentRulesFilterAvanced]);
 
-  const deleteLabel = (index) => {
-    const updatedLabels = conditions.filter((_, i) => i !== index);
-    setConditions(updatedLabels);
-    // handleConfigurationChange("labels", updatedLabels);
-    // setEditIndex(null);
-  };
-
-  // Handle detecting variables
-  const handleDetectVariables = () => {
-    console.log("Detecting variables from prompt:", promptInput);
-    // Implementation would go here
-  };
-
-  // Handle retry
-  const handleRetry = () => {
-    console.log("Retrying...");
-    // Implementation would go here
-  };
+  useEffect(() => {
+    if (
+      configuration.aplicationOffsetTime &&
+      JSON.stringify(configuration.aplicationOffsetTime) !==
+        JSON.stringify(aplicationOffsetTime)
+    ) {
+      setAplicationOffsetTime(configuration.aplicationOffsetTime);
+    }
+  }, [configuration.aplicationOffsetTime]);
 
   const handleSetShowContent = (infoNumber) => {
     setShowContent({ ...showContent, [infoNumber]: !showContent[infoNumber] });
-    // handleConfigurationChange("showContentSelectInfoToProcess", {
-    //   ...showContent,
-    //   [infoNumber]: !showContent[infoNumber],
-    // });
+    handleConfigurationChange("showContentRulesFilterAvanced", {
+      ...showContent,
+      [infoNumber]: !showContent[infoNumber],
+    });
   };
 
   return (
-    <div className={styles.container}>
+    <>
       {/* Filter name input */}
-      <div className={styles.inputGroup}>
-        <input
-          type="text"
-          placeholder="Nombre del filtro"
-          className={styles.input}
-          value={filterName}
-          onChange={(e) => setFilterName(e.target.value)}
-        />
-      </div>
-
-      {/* Condition label */}
-      <div className={styles.labelContainer}>
-        <label className={styles.label}>Condición</label>
-      </div>
-
-      <div className={styles.containerElements}>
-        {/* Condition buttons */}
-        <div className={styles.conditionsContainer}>
-          {conditions.map((condition, index) => (
-            <div className={styles.optionsContentInput}>
-              <button
-                type="button"
-                action={() => {
-                  // if (editIndex === index) {
-                  // handleConfigurationChange("labels", labels);
-                  // editLabel(null);
-                  // } else {
-                  //   editLabel(index);
-                  // }
-                  console.log("entro en Buuton");
-                }}
-                style={{ background: "none", border: "none" }}
-              >
-                <span style={{ fontSize: "12px", decorate: "none" }}>
-                  {condition.prompt}
-                </span>
-              </button>
-              <DeleteButton action={() => deleteLabel(index)} />
-            </div>
-          ))}
-        </div>
-
-        {/* Prompt input */}
-        <div className={styles.inputGroup}>
-          <textarea
-            placeholder="Escribe el prompt para identificar variables"
-            className={styles.textarea}
-            value={promptInput}
-            onChange={(e) => setPromptInput(e.target.value)}
-          />
-        </div>
-
-        {/* Action buttons */}
-        <div className={styles.actionButtons}>
-          <button
-            className={styles.detectButton}
-            onClick={handleDetectVariables}
-          >
-            <WindMagic size={18} className={styles.buttonIcon} />
-            Detectar variables
-          </button>
-
-          <button className={styles.retryButton} onClick={handleRetry}>
-            <Retry size={18} className={styles.buttonIcon} />
-            Retry
-          </button>
-        </div>
-      </div>
+      <SelectInfoToProcess
+        handleConfigurationChange={handleConfigurationChange}
+        configuration={configuration}
+        from="RulesFilterAvanced"
+      />
       <CustomAutomationsWrapper
         Icon={<SelectMultiple />}
         showContent={showContent.info9}
@@ -149,7 +82,6 @@ const RulesFilterAvanced = () => {
           className={styles.infoContainerWrapper}
           onClick={() => handleSetShowContent("info9")}
         >
-          {/* <GrayChevron /> */}
           <div className={styles.infoContainer}>
             <div>Selección de datos a exportar</div>
             <span>Selecciona las variables identificadas</span>
@@ -181,15 +113,6 @@ const RulesFilterAvanced = () => {
               inmediata
             </span>
           </div>
-
-          {/* <OptionsSwitchComponent
-                border={"none"}
-                marginLeft={"auto"}
-                isChecked={configuration?.actionFrequency || false}
-                setIsChecked={(value) =>
-                  handleConfigurationChange("actionFrequency", value)
-                }
-              /> */}
         </div>
         <div
           className={`${styles.contentContainer} ${showContent.info8 ? styles.active : styles.disabled}`}
@@ -215,14 +138,14 @@ const RulesFilterAvanced = () => {
               marginLeft: "6px",
               userSelect: "none",
             }}
-            setSelectedOption={(selected) =>
-              // handleConfigurationChange("selectedActionFrequency", selected)
-              setAplicationOffsetTime(selected)
-            }
+            setSelectedOption={(selected) => {
+              setAplicationOffsetTime(selected);
+              handleConfigurationChange("aplicationOffsetTime", selected);
+            }}
           />
         </div>
       </CustomAutomationsWrapper>
-    </div>
+    </>
   );
 };
 
