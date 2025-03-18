@@ -16,7 +16,7 @@ export const countryFlags = [
     value: "+34",
     label: (
       <>
-        <Flag_of_Spain /> España (+34)
+        <Flag_of_Spain /> España
       </>
     ),
   },
@@ -24,7 +24,7 @@ export const countryFlags = [
     value: "+58",
     label: (
       <>
-        <Flag_of_Venezuela /> Venezuela (+58)
+        <Flag_of_Venezuela /> Venezuela
       </>
     ),
   },
@@ -32,7 +32,7 @@ export const countryFlags = [
     value: "+54",
     label: (
       <>
-        <Flag_of_Argentina /> Argentina (+54)
+        <Flag_of_Argentina /> Argentina
       </>
     ),
   },
@@ -40,7 +40,7 @@ export const countryFlags = [
     value: "+1",
     label: (
       <>
-        <Flag_of_UnitedStates /> EE.UU. (+1)
+        <Flag_of_UnitedStates /> EE.UU.
       </>
     ),
   },
@@ -48,7 +48,7 @@ export const countryFlags = [
     value: "+591",
     label: (
       <>
-        <Flag_of_Bolivia /> Bolivia (+591)
+        <Flag_of_Bolivia /> Bolivia
       </>
     ),
   },
@@ -56,7 +56,7 @@ export const countryFlags = [
     value: "+55",
     label: (
       <>
-        <Flag_of_Brasil /> Brasil (+55)
+        <Flag_of_Brasil /> Brasil
       </>
     ),
   },
@@ -64,7 +64,7 @@ export const countryFlags = [
     value: "+56",
     label: (
       <>
-        <Flag_of_Chile /> Chile (+56)
+        <Flag_of_Chile /> Chile
       </>
     ),
   },
@@ -72,7 +72,7 @@ export const countryFlags = [
     value: "+593",
     label: (
       <>
-        <Flag_of_Ecuador /> Ecuador (+593)
+        <Flag_of_Ecuador /> Ecuador
       </>
     ),
   },
@@ -80,7 +80,7 @@ export const countryFlags = [
     value: "+592",
     label: (
       <>
-        <Flag_of_Guyana /> Guyana (+592)
+        <Flag_of_Guyana /> Guyana
       </>
     ),
   },
@@ -88,7 +88,7 @@ export const countryFlags = [
     value: "+51",
     label: (
       <>
-        <Flag_of_Peru /> Perú (+51)
+        <Flag_of_Peru /> Perú
       </>
     ),
   },
@@ -96,7 +96,7 @@ export const countryFlags = [
     value: "+597",
     label: (
       <>
-        <Flag_of_Suriname /> Surinam (+597)
+        <Flag_of_Suriname /> Surinam
       </>
     ),
   },
@@ -104,7 +104,7 @@ export const countryFlags = [
     value: "+598",
     label: (
       <>
-        <Flag_of_Uruguay /> Uruguay (+598)
+        <Flag_of_Uruguay /> Uruguay
       </>
     ),
   },

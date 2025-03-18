@@ -105,21 +105,21 @@ const SeeHistory = ({
 
   return (
     <>
-      <div className={styles.bg} onClick={handleCloseNewClient}></div>
+      {/* <div className={styles.bg} onClick={handleCloseNewClient}></div> */}
 
       <div
         // className={`${styles.historyContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
         className={`${styles.historyContainer} `}
       >
-        {/* <header className={styles.headerHistory}>
+        <header className={styles.headerHistory}>
           <img src={arrow} onClick={handleCloseNewClient} />
           <p>
             Historial Guardado en /<strong>NombredelaCuenta</strong>
           </p>
-        </header> */}
-        <HeaderCard setState={handleCloseNewClient}>
+        </header>
+        {/* <HeaderCard setState={handleCloseNewClient}>
           Historial Guardado en /<strong>NombredelaCuenta</strong>
-        </HeaderCard>
+        </HeaderCard> */}
         <div className={styles.contentHistory}>
           {historyData.map((item, index) => (
             <div key={index} className={styles.content}>

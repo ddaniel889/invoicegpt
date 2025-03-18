@@ -771,20 +771,6 @@ export default function FileExplorer({
                 return (
                   <div
                     onClick={() => {
-                      const cleanAndExtract = (itemKey, itemETag) => {
-                        // Eliminar las comillas del ETag
-                        const cleanedETag = itemETag.replace(/^"|"$/g, "");
-
-                        // Extraer la última parte después del "/"
-                        const fileName = itemKey.split("/").pop();
-
-                        // Concatenar el ETag limpio con el nombre del archivo
-                        return `${cleanedETag}_${fileName}`;
-                      };
-
-                      // Llamar a la función y actualizar el estado
-                      // setSelectedPdf(cleanAndExtract(item.Key, item.ETag));
-
                       if (isFolder) {
                         console.log("setting current path to", item.Key);
                         dispatch(setCurrentPath(item.Key));

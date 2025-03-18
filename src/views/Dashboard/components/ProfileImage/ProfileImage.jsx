@@ -61,18 +61,17 @@ const ProfileImage = ({ initials, letters }) => {
     >
       {initials ? (
         <>
-          {image ? (
-            <img src={image || ImageEmpty} alt="Profile" />
-          ) : (
-            <div className={styles.initials}>{letters}</div>
-          )}
           <div onClick={handleClick} className={styles.editProfile}>
             <img src={editProfile} alt="" />
           </div>
         </>
       ) : (
         <>
-          <img src={image || ImageEmpty} alt="Profile" />
+          {image ? (
+            <img src={image || ImageEmpty} alt="Profile" />
+          ) : (
+            <div className={styles.initials}>{letters}</div>
+          )}
           <div className={styles.changeProfileImage} onClick={handleClick}>
             <CamIconBW />
           </div>
