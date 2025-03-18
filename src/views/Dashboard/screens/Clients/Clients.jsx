@@ -828,11 +828,11 @@ const Clients = () => {
             </>
           }
         />
-        {Object.entries(selectedOption).map(([key, value], index) => (
+        {/* {Object.entries(selectedOption).map(([key, value], index) => (
           <div key={index}>
             <strong>{key}:</strong> {value}
           </div>
-        ))}
+        ))} */}
         {showImportContacts && (
           <ImportContactsAndProducts
             text="contactos"

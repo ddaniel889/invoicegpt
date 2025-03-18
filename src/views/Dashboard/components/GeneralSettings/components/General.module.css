@@ -1,0 +1,123 @@
+.generalContainer {
+  height: 100%;
+  position: relative;
+}
+.labelGeneral {
+  display: flex;
+  padding: 11px 0px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  align-self: stretch;
+  border-bottom: 1px solid #ebebeb;
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    p {
+      margin: 0;
+    }
+    .colors {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      .color {
+        width: 42px;
+        height: 20px;
+        flex-shrink: 0;
+        border-radius: 9999px;
+      }
+    }
+  }
+}
+.bg {
+  position: fixed;
+  height: 100vh;
+  width: 100vw;
+  top: 0;
+  left: 0;
+  background-color: rgba(0, 0, 0, 0.2);
+}
+.newCurrencyPopup {
+  position: fixed;
+  background-color: white;
+  padding: 10px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  -webkit-transform: translate(-50%, -50%);
+  -moz-transform: translate(-50%, -50%);
+  -ms-transform: translate(-50%, -50%);
+  -o-transform: translate(-50%, -50%);
+  border-radius: 8px;
+  -webkit-border-radius: 8px;
+  -moz-border-radius: 8px;
+  -ms-border-radius: 8px;
+  -o-border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 70vh;
+  overflow-y: scroll;
+  .dropdownOption {
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #9c9d9f;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    -webkit-transition: background-color 0.2s;
+    -moz-transition: background-color 0.2s;
+    -ms-transition: background-color 0.2s;
+    -o-transition: background-color 0.2s;
+
+    &:hover {
+      background-color: #ececf1;
+    }
+  }
+}
+
+.deleteChatsContainer {
+  width: 80%;
+  background-color: #fff;
+  margin: 0 auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  p {
+    margin: 0;
+    color: #38343d;
+  }
+  .password {
+    display: flex;
+    align-items: center;
+    span,
+    > div {
+      flex: 1;
+    }
+    > div {
+      input {
+        border: none;
+        outline: none;
+        font-size: 14px;
+        font-weight: 400;
+        color: #757575;
+        min-height: 21px;
+        background-color: #f4f4f4;
+        border-radius: 5px;
+        box-sizing: border-box;
+        width: 100%;
+        padding: 12px;
+      }
+      span {
+        color: #b40e1b;
+        font-size: 13px;
+      }
+    }
+  }
+}

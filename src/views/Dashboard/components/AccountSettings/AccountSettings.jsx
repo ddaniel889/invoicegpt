@@ -396,28 +396,27 @@ const AccountSettings = () => {
               <img src={editProfile} alt="" />
             </div> */}
             <ProfileImage
-              initials={true}
+              // initials={true}
               letters={userData?.nombre.split(" ").map((letter) => letter[0])}
             />
           </div>
-          <div className={styles.profileInfo}>
+          {/* <div className={styles.profileInfo}>
             <p>{user?.nombre}</p>
             <span>{user?.email}</span>
-            {/* <button>{t("changeAccount")}</button> */}
             <button
               style={{ cursor: "pointer", color: "red" }}
               onClick={handleLogOut}
             >
               {t("logout")}
             </button>
-          </div>
+          </div> */}
         </div>
       )}
 
       {userData && (
         <div>
           <div className={styles.form}>
-            <label>
+            {/* <label>
               <div className={styles.row}>
                 <p>{t("currentPlan")}</p>
                 <span className={styles.taxes}>{t("taxes")}</span>
@@ -428,9 +427,9 @@ const AccountSettings = () => {
                 </p>
                 <span>322,20 € {t("day")} 1 Septiembre 2025</span>
               </div>
-            </label>
+            </label> */}
 
-            <label>
+            {/* <label>
               <div className={styles.row}>
                 <p>{t("lastBilling")}</p>
                 <button onClick={() => setSeeHistory(true)}>
@@ -444,7 +443,7 @@ const AccountSettings = () => {
                 </p>
                 <p>1 Agosto 2025</p>
               </div>
-            </label>
+            </label> */}
 
             <label>
               <EditableInput

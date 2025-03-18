@@ -1,0 +1,42 @@
+.SecurityContainer {
+  /* max-height: 75vh;
+  overflow-y: scroll; */
+}
+.securityLabel {
+  border-bottom: 1px solid #0000001a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 0;
+  .rightSide {
+    width: 70%;
+    .inputWrapper {
+      display: flex;
+      align-items: center;
+      background-color: #f4f4f4;
+      box-sizing: border-box;
+      padding: 12px;
+      border-radius: 6px;
+      -webkit-border-radius: 6px;
+      -moz-border-radius: 6px;
+      -ms-border-radius: 6px;
+      -o-border-radius: 6px;
+      input {
+        background-color: transparent;
+        border: none;
+        outline: none;
+      }
+    }
+  }
+
+  .info {
+    p {
+      margin: 0;
+      color: #0d0d0d;
+    }
+    span {
+      color: #717171;
+      font-size: 13px;
+    }
+  }
+}

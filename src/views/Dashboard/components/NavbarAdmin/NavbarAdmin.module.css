@@ -38,7 +38,7 @@
     text-decoration: none;
   }
 
-  .loading{
+  .loading {
     display: none;
     position: absolute;
     top: 0px;
@@ -55,8 +55,8 @@
     background-size: 200% 100%;
     animation: loading 2s infinite ease-in-out;
     opacity: 0.8;
-    &.active{
-        display: block;
+    &.active {
+      display: block;
     }
   }
 }
@@ -210,18 +210,19 @@
 .sidebar {
   position: fixed;
   top: 0;
+  width: 600px;
   right: -800px;
-  width: 340px;
-  height: 90vh;
-  margin-top: 5vh;
-  overflow-y: scroll;
+  height: 100vh;
+  /* overflow-y: scroll; */
   background-color: white;
   z-index: 1000;
-  transition: right 0.3s ease-in-out, opacity 0.3s ease-in-out;
+  transition:
+    right 0.3s ease-in-out,
+    opacity 0.3s ease-in-out;
   color: black;
   scrollbar-width: none;
   box-shadow: 6px 0px 44px -24px black;
-  border-radius: 26px;
+  /* border-radius: 26px; */
 }
 
 .sidebar::-webkit-scrollbar {
@@ -230,7 +231,7 @@
 }
 
 .show {
-  right: 20px;
+  right: 0px;
 }
 
 .sidebarContent {

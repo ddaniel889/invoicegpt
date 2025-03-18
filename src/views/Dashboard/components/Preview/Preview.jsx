@@ -645,8 +645,8 @@ const DocumentPreview = ({
                       <OptionsPopup
                         close={() => setOpenPopupIndex(null)}
                         options={[
-                          { label: "Editar", onClick: () => { } },
-                          { label: "Eliminar", onClick: (e) => { } },
+                          { label: "Editar", onClick: () => {} },
+                          { label: "Eliminar", onClick: (e) => {} },
                         ]}
                       />
                     </div>
@@ -749,9 +749,7 @@ const DocumentPreview = ({
           <div className={styles.qrContainer}>
             <div className={styles.qrHeader}>
               <p>Identificación QR</p>
-              <button>
-                Copiar
-              </button>
+              <button>Copiar</button>
             </div>
             <QRCodeGenerator url={`https://facturagpt.com/admin/panel/${id}`} />
           </div>
@@ -919,11 +917,11 @@ const DocumentPreview = ({
   //   getFiles();
   // }, []);
   // console.log(files);
-  const [currentId, setCurrentId] = useState(id.replace(/^"|"$/g, "")); // Limpia las comillas al inicializar
+  const [currentId, setCurrentId] = useState(id?.replace(/^"|"$/g, "")); // Limpia las comillas al inicializar
 
   useEffect(() => {
     if (id) {
-      const cleanId = id.replace(/^"|"$/g, ""); // Elimina comillas al inicio y al final
+      const cleanId = id?.replace(/^"|"$/g, ""); // Elimina comillas al inicio y al final
       setCurrentId(cleanId);
     }
   }, [id]);
@@ -1283,11 +1281,13 @@ const DocumentPreview = ({
       )} */}
       <div>
         {" "}
-        <embed
-          src={`${process.env.REACT_APP_GET_PDF || "https://facturagpt.com/api/user/get-file-pdf/"}${currentId}#zoom=25`}
-          type="application/pdf"
-          height="400px"
-        />
+        {currentId && (
+          <embed
+            src={`${process.env.REACT_APP_GET_PDF || "https://facturagpt.com/api/user/get-file-pdf/"}${currentId}#zoom=25`}
+            type="application/pdf"
+            height="400px"
+          />
+        )}
       </div>
 
       {showSelectLocation && (

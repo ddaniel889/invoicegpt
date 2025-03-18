@@ -1,8 +1,9 @@
 .settingsProfile {
-  padding: 5px 20px;
-  box-sizing: border-box;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
-  /* overflow-x: hidden; */
+  /* padding: 5px 20px; */
+  /* box-sizing: border-box;
+  overflow-x: hidden;
+  max-height: 75vh;
+  overflow-y: scroll; */
 }
 
 .seeHistoryContainer {
@@ -15,7 +16,7 @@
   align-items: center;
   gap: 10px;
   position: sticky;
-  top: 0px;
+  top: -10px;
   padding-top: 0px;
   background-color: white;
   height: 100%;

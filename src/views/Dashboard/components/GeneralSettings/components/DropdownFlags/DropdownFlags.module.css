@@ -1,0 +1,38 @@
+.dropdownContainer {
+  position: relative;
+  min-width: 150px;
+  .dropdownHeader {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    gap: 5px;
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+}
+.dropdownList {
+  position: absolute;
+  max-height: 150px;
+  overflow-y: scroll;
+  background-color: #fff;
+  width: 100%;
+  .dropdownItem {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding: 3px;
+    box-sizing: border-box;
+    gap: 5px;
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+    &:hover {
+      background-color: #f5f5f5;
+    }
+  }
+}
