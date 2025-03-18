@@ -1,0 +1,148 @@
+.NewAgentContainer {
+  display: flex;
+  gap: 20px;
+}
+.ProfileImageContainer {
+  width: 400px;
+  height: 400px;
+  padding: 40px;
+  box-sizing: border-box;
+}
+.infoAgentSection{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.infoAgentSection,
+.chatSection {
+  background-color: white;
+  flex: 1;
+  border: 1px solid #ececf1;
+  border-radius: 8px;
+  padding: 8px;
+  -webkit-border-radius: 8px;
+  -moz-border-radius: 8px;
+  -ms-border-radius: 8px;
+  -o-border-radius: 8px;
+  max-height: 75vh;
+  min-height: 75vh;
+  overflow-y: scroll;
+}
+.instructionsWrapper {
+  background-color: #f4f4f4;
+  padding: 4px;
+  box-sizing: border-box;
+  textarea {
+    border: none;
+    outline: none;
+    font-size: 14px;
+    font-weight: 400;
+    color: #757575;
+    min-height: 21px !important;
+    background-color: transparent;
+    border-radius: 5px;
+    box-sizing: border-box;
+    width: 100%;
+    resize: none;
+    width: 100%;
+    font-family: "Inter", sans-serif;
+    min-height: 60px;
+  }
+  .instructionsTagsContainer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .instructionTag {
+    background-color: white;
+    border-radius: 999px;
+    -webkit-border-radius: 999px;
+    -moz-border-radius: 999px;
+    -ms-border-radius: 999px;
+    -o-border-radius: 999px;
+    padding: 4px 6px;
+    border: 1px solid #E0E3E6;
+  }
+}
+
+
+.rowQuantity{
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    >div{
+        border: 1px solid #B8B8B8;
+        padding: 8px;
+        border-radius: 4px;
+        -webkit-border-radius: 4px;
+        -moz-border-radius: 4px;
+        -ms-border-radius: 4px;
+        -o-border-radius: 4px;
+        min-width: 130px;
+}
+    input{
+        outline: none;
+        border: 1px solid #E5E5E5;
+        width: 50px;
+        padding: 8px;
+        border-radius: 12px;
+        -webkit-border-radius: 12px;
+        -moz-border-radius: 12px;
+        -ms-border-radius: 12px;
+        -o-border-radius: 12px;
+}
+}
+.capacitiesContainer{
+  .row{
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    span{
+      color: #71717A;
+    }
+  }
+}  .automateConnectedApps {
+  /* border-bottom: 1px solid #d9d9e3; */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px;
+  justify-content: space-between;
+  .connect{
+    height: 10px;
+    width: 10px;
+  }
+  .container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  &:last-child {
+    border-bottom: none;
+  }
+
+  .automateConnectedAppsInfo {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+    > div {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    p {
+      margin: 0;
+      color: #666666;
+    }
+  }
+}
+.Knowledge{
+  p{
+    margin: 0;
+    color: #0D0D0D;
+  }
+  span{
+    color: #B4B4B4;
+  }
+}

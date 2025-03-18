@@ -6,6 +6,9 @@
   justify-content: flex-start;
   /* height: 40px; */
 }
+.paymentSingleOptionContainerDisabled{
+  opacity: 0.6;
+}
 
 .paymentSingleOptionIcons {
   /* display: flex; */
@@ -68,4 +71,8 @@
 .cvcInput::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+.radioInputDisabled{
+  /* cursor: not-allowed !important; */
+  cursor: initial !important;
 }

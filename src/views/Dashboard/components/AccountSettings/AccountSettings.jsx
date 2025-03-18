@@ -396,7 +396,7 @@ const AccountSettings = () => {
               <img src={editProfile} alt="" />
             </div> */}
             <ProfileImage
-              // initials={true}
+              initials={true}
               letters={userData?.nombre.split(" ").map((letter) => letter[0])}
             />
           </div>

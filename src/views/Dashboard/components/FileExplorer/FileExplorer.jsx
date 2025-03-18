@@ -12,7 +12,7 @@ import filterIconGreen from "../../assets/filtersIconBarGreen.svg";
 import { ReactComponent as Plusgreen } from "../../assets/plusIconGreen2.svg";
 import { MutatingDots } from "react-loader-spinner";
 import Filter from "./Filters";
-import { ReactComponent as HouseContainer } from "../../assets/HouseContainerIcon.svg";
+import { ReactComponent as HouseIcon } from "../../assets/HouseIcon.svg";
 import { ReactComponent as ArrowRightText } from "../../assets/arrowRightText.svg";
 import menuIcon from "../../assets/menuIconBlack.svg"; // Ícono de menú
 import ImageEmpty from "../../assets/ImageEmpty.svg";
@@ -720,7 +720,7 @@ export default function FileExplorer({
               <GetPlusButton />
             </div>
           )} */}
-          <div className={styles.fileList}>
+          <div className={styles.fileList} >
             {getFilesLoading ? (
               <div className={styles.loaderContainer}>
                 <MutatingDots
@@ -900,10 +900,12 @@ export default function FileExplorer({
           </div>
           {currentPath?.split("/").filter(Boolean).length >= 2 && (
             <div className={styles.bottomMenu}>
-              <HouseContainer
+            <div className={styles.houseContainer} onClick={() => dispatch(setCurrentPath(user.id + "/"))}>
+            <HouseIcon
                 onClick={() => dispatch(setCurrentPath(user.id + "/"))}
-                className={styles.icon}
+                className={`${styles.icon} ${styles.house}`}
               />
+            </div>
 
               {renderBreadcrumbs()}
             </div>

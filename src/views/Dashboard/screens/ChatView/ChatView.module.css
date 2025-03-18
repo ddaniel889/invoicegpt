@@ -312,7 +312,7 @@
     }
   }
 
-  .errorAlert {
+  .errorAlert,.loading {
     color: #5d5d5d;
     font-size: 12px;
     text-align: center;
