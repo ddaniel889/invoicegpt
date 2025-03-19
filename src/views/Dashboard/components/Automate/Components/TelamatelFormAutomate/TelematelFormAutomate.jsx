@@ -187,6 +187,7 @@ const TelematelFormAutomate = ({
       <CustomAutomationsWrapper
         Icon={<CampanaBordes />}
         showContent={showContent.info7}
+        minWidth={40}
       >
         <div
           className={styles.infoContainerWrapper}
@@ -217,7 +218,7 @@ const TelematelFormAutomate = ({
             configuration={configuration}
           />
 
-          <CustomAutomationsWrapper Icon={<WhiteText />}>
+          {/* <CustomAutomationsWrapper Icon={<WhiteText />}>
             <div className={styles.infoContainerWrapper}>
               <div
                 className={styles.infoContainer}
@@ -334,10 +335,10 @@ const TelematelFormAutomate = ({
                 </div>
               </div>
             </div>
-          </CustomAutomationsWrapper>
+          </CustomAutomationsWrapper> */}
         </div>
       </CustomAutomationsWrapper>
-      <CustomAutomationsWrapper Icon={<WhiteBell />}>
+      {/* <CustomAutomationsWrapper Icon={<WhiteBell />}>
         <div
           className={styles.infoContainerWrapper}
           onClick={() =>
@@ -457,7 +458,7 @@ const TelematelFormAutomate = ({
             </CustomAutomationsWrapper>
           </div>
         </div>
-      </CustomAutomationsWrapper>
+      </CustomAutomationsWrapper> */}
       {showNewCategory && (
         <NewCategory setShowNewCategory={setShowNewCategory} />
       )}

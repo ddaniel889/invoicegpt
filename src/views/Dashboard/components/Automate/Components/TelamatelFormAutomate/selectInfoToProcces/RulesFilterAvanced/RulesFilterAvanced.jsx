@@ -73,7 +73,7 @@ const RulesFilterAvanced = ({ handleConfigurationChange, configuration }) => {
         configuration={configuration}
         from="RulesFilterAvanced"
       />
-      <CustomAutomationsWrapper
+      {/* <CustomAutomationsWrapper
         Icon={<SelectMultiple />}
         showContent={showContent.info9}
         minWidth={39}
@@ -94,7 +94,7 @@ const RulesFilterAvanced = ({ handleConfigurationChange, configuration }) => {
         >
           <SelectDataToExport />
         </div>
-      </CustomAutomationsWrapper>
+      </CustomAutomationsWrapper> */}
 
       <CustomAutomationsWrapper
         Icon={<WhiteClock />}
