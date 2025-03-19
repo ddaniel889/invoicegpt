@@ -14,6 +14,40 @@ const {
 } = require('./utils')
 
 
+// - **CIF del Cliente**: Busca y extrae el CIF del cliente siguiendo estas reglas:
+  
+// El CIF puede aparecer precedido de etiquetas como "CIF", "C.I.F.", "CF" (o variantes similares). Estas etiquetas pueden estar en mayúsculas, minúsculas o una combinación de ambas.
+// Formato esperado:
+// Un CIF válido está compuesto de:
+// 1 letra inicial (puede ser A, B, C, etc.).
+// 8 números consecutivos.
+// Pueden estar separados por guiones o espacios (por ejemplo, "A-12345678", "A 12345678").
+// Puede incluir el prefijo "ES" antes del valor (por ejemplo, "ES A12345678").
+// Validaciones:
+// Si el valor encontrado tiene la letra A y los números 58861311, descártalo porque corresponde al vendedor, no al cliente.
+// Si encuentras más de un CIF posible, selecciona el primero que cumpla con las reglas anteriores y que no sea del vendedor.
+// Respuesta en caso de no encontrar un CIF válido:
+// Si no encuentras ningún CIF del cliente, devuelve: {"clientCif": "NOT FOUND"}.
+// NIF del Cliente: Busca y extrae el NIF del cliente siguiendo estas reglas:
+
+
+// - **CIF de la compañia**:
+// El CIF puede aparecer precedido de etiquetas como "CIF", "C.I.F." o variantes similares. 
+// Estas etiquetas pueden estar en mayúsculas, minúsculas o una combinación de ambas.
+
+// Un CIF válido está compuesto de:
+// Para ciudadanos españoles con DNI: 8 números consecutivos + 1 letra de control (por ejemplo, "12345678Z").
+// Para otros casos: 1 letra inicial + 7 números consecutivos + 1 letra de control (por ejemplo, "X1234567L").
+// Los números y letras pueden estar separados por guiones o espacios.
+// Validaciones:
+// Asegúrate de que el valor encontrado cumple estrictamente con el formato descrito.
+// Si encuentras múltiples valores posibles, selecciona el primero que cumpla con las reglas.
+// Respuesta en caso de no encontrar un CIF válido:
+// Si no encuentras ningún Cif, devuelve: {"companyCif": "NOT FOUND"}.
+
+
+// - "clientCif": CIF del cliente.
+
 const ini_document = {
     prompt: `**INSTRUCCIONES**
     Tu tarea es analizar el contenido del documento proporcionado para extraer información relevante. Debes seguir estas reglas estrictamente:
@@ -24,77 +58,48 @@ const ini_document = {
     
     2. **Valores Comunes para Ambos Tipos de Documento**
         - **Número de Pedido (numberOrder)**: Busca el número de pedido (puede aparecer como "Número de pedido:", "Pedido:", "Ped: " o variantes similares).
-         - *Nota*: Este número no debe confundirse con el número de factura o albarán.
-         - Si no encuentras este dato, devuelve "numberOrder": "NOT FOUND".
+        - *Nota*: Este número no debe confundirse con el número de factura o albarán.
+        - Si no encuentras este dato, devuelve "numberOrder": "NOT FOUND".
   
       - **Número de Cliente**: Este dato es confidencial. Siempre devuelve "clientNumber": "PRIVATE".
-  
-  - **CIF del Cliente**: Busca y extrae el CIF del cliente siguiendo estas reglas:
-  
-  El CIF puede aparecer precedido de etiquetas como "CIF", "C.I.F.", "CF" (o variantes similares). Estas etiquetas pueden estar en mayúsculas, minúsculas o una combinación de ambas.
-  Formato esperado:
-  Un CIF válido está compuesto de:
-  1 letra inicial (puede ser A, B, C, etc.).
-  8 números consecutivos.
-  Pueden estar separados por guiones o espacios (por ejemplo, "A-12345678", "A 12345678").
-  Puede incluir el prefijo "ES" antes del valor (por ejemplo, "ES A12345678").
-  Validaciones:
-  Si el valor encontrado tiene la letra A y los números 58861311, descártalo porque corresponde al vendedor, no al cliente.
-  Si encuentras más de un CIF posible, selecciona el primero que cumpla con las reglas anteriores y que no sea del vendedor.
-  Respuesta en caso de no encontrar un CIF válido:
-  Si no encuentras ningún CIF del cliente, devuelve: {"clientCif": "NOT FOUND"}.
-  NIF del Cliente: Busca y extrae el NIF del cliente siguiendo estas reglas:
-  
-  - **NIF del Cliente**:
-  El NIF puede aparecer precedido de etiquetas como "NIF", "N.I.F." o variantes similares. Estas etiquetas pueden estar en mayúsculas, minúsculas o una combinación de ambas.
-  Formato esperado:
-  Un NIF válido está compuesto de:
-  Para ciudadanos españoles con DNI: 8 números consecutivos + 1 letra de control (por ejemplo, "12345678Z").
-  Para otros casos: 1 letra inicial + 7 números consecutivos + 1 letra de control (por ejemplo, "X1234567L").
-  Los números y letras pueden estar separados por guiones o espacios.
-  Validaciones:
-  Asegúrate de que el valor encontrado cumple estrictamente con el formato descrito.
-  Si encuentras múltiples valores posibles, selecciona el primero que cumpla con las reglas.
-  Respuesta en caso de no encontrar un NIF válido:
-  Si no encuentras ningún NIF del cliente, devuelve: {"clientNif": "NOT FOUND"}.
     
     3. **Reglas Generales**
        - Si no encuentras un valor esperado, asignale "NOT FOUND".
     
     4. **Datos Específicos por Tipo de Documento**
   
-       - Extrae los siguientes datos:
-         - "documentType": Si es un albaran o factura
-         - "invoiceDate": Fecha de la factura
-       - "invoiceIssueDate": Fecha de emisión de la factura en formato YYYY-MM-DD.
-         - "expirationDateYear": Año de vencimiento de la factura.
-         - "expirationDateMonth": Mes de vencimiento de la factura.
-         - "expirationDateDay": Día de vencimiento de la factura.
-         - "numberDocument": Número de la factura / albaran.
-         - "clientCif": CIF del cliente.
-         - "clientNif": NIF del cliente.
-       - "clientPhoneNumber": Número de telefono del cliente.
-       - "clientEmail": Correo electrónico del cliente.
-         - "clientName": Nombre del cliente.
-         - "clientAddress": Dirección completa del cliente.
-       - "clientAddressNumber": Número de la dirección del cliente.
-       - "clientAddressStreet": Calle de la dirección del cliente.
-       - "clientAddressFloor": Piso de la dirección del cliente.
-         - "clientCity": Ciudad del cliente.
-       - "clientProvince": Provincia del cliente.
-         - "clientZip": Código postal del cliente.
-       - "companyPhoneNumber": Número de telefono de la empresa.
-       - "companyEmail": Correo electrónico de la empresa.
-         - "companyName": Nombre de la empresa.
-         - "companyAddress": Dirección completa de la empresa.
-         - "companyCity": Ciudad de la empresa.
-       - "companyProvince": Provincia de la empresa.
-         - "companyZip": Código postal de la empresa.
-         - "conditionPay": Condición de pago.
-         - Totales:
-           - "totalAmount": Importe total de la factura.
-           - "partialAmount": Importe parcial de la factura.
-           - "discountAmount": Descuento aplicado en la factura.
+      - Extrae los siguientes datos:
+      - "documentType": Si es un albaran o factura
+      - "invoiceDate": Fecha de la factura
+      - "invoiceIssueDate": Fecha de emisión de la factura en formato YYYY-MM-DD.
+      - "expirationDateYear": Año de vencimiento de la factura.
+      - "expirationDateMonth": Mes de vencimiento de la factura.
+      - "expirationDateDay": Día de vencimiento de la factura.
+      - "numberDocument": Número de la factura / albaran.
+      
+      - "clientPhoneNumber": Número de telefono del cliente.
+      - "clientEmail": Correo electrónico del cliente.
+      - "clientName": Nombre del cliente.
+      - "clientAddress": Dirección completa del cliente.
+      - "clientAddressNumber": Número de la dirección del cliente.
+      - "clientAddressStreet": Calle de la dirección del cliente.
+      - "clientAddressFloor": Piso de la dirección del cliente.
+      - "clientCity": Ciudad del cliente.
+      - "clientProvince": Provincia del cliente.
+      - "clientZip": Código postal del cliente.
+      - "companyCif": CIF de la empresa.
+      - "companyPhoneNumber": Número de telefono de la empresa.
+      - "companyEmail": Correo electrónico de la empresa.
+      - "companyName": Nombre de la empresa.
+      - "companyAddress": Dirección completa de la empresa.
+      - "companyCity": Ciudad de la empresa.
+      - "companyProvince": Provincia de la empresa.
+      - "companyZip": Código postal de la empresa.
+      - "conditionPay": Condición de pago.
+      - Totales:
+      - "totalAmount": Importe total de la factura.
+      - "partialAmount": Importe parcial de la factura.
+      - "discountAmount": Descuento aplicado en la factura.
     
     5. **Formato de Respuesta Ejemplo**
   
@@ -103,9 +108,9 @@ const ini_document = {
       "invoiceDate": "DD/MM/YYYY",
       "numberDocument": "404302292",
       "clientCif": "B12345678",
-      "clientNif": "12345678B",
+      "companyCif": "12345678B",
       "clientName": "APOLO SOLIS, JOSE LUIS",
-    ...
+      ...
     }
     
     Consideraciones Finales:
@@ -124,7 +129,7 @@ const documentGPT = async ({
     image,
     isDocument = false, 
     searchCif = false,
-    searchNif = false,
+    // searchNif = false,
     imageSize = "1536x2048",
     recheckProducts = false,
   }) => {
@@ -132,8 +137,14 @@ const documentGPT = async ({
 
     let document = isDocument ? ini_document : false
   
-    if (searchNif && searchCif) {
-      systemPrompt = `Busca ambos atributos: el CIF y el NIF del cliente.
+    // - **NIF**: Puede aparecer como "NIF", "N.I.F." o variantes similares.
+    // - Para ciudadanos con DNI: 8 números seguidos de una letra (por ejemplo, "12345678Z").
+    // - Para otros: 1 letra, 7 números, y otra letra (por ejemplo, "X1234567L").
+    // - Si encuentras el CIF, devuélvelo como un objeto con la propiedad "providerCif" y ese valor. Si no encuentras ninguno, usa {"providerCif": "NOT FOUND"}.
+
+
+    if (searchCif) {
+      systemPrompt = `Busca los atributos: el CIF del cliente.
       
       - **CIF**: Puede aparecer como "CIF", "C.I.F.", o variantes similares. 
         - Representado por 1 letra seguida de 8 números, separados opcionalmente por guiones o espacios (por ejemplo, "A-53466839").
@@ -141,35 +152,33 @@ const documentGPT = async ({
         - Puede aparecer sin estar precedido por ninguna etiqueta que haga referencia al CIF. (por ejemplo, "A53466839").
         - Si encuentras el CIF, devuélvelo como un objeto con la propiedad "clientCif" y ese valor. Si no encuentras ninguno, usa {"clientCif": "NOT FOUND"}.
     
-      - **NIF**: Puede aparecer como "NIF", "N.I.F." o variantes similares.
-        - Para ciudadanos con DNI: 8 números seguidos de una letra (por ejemplo, "12345678Z").
-        - Para otros: 1 letra, 7 números, y otra letra (por ejemplo, "X1234567L").
-        - Si encuentras el NIF, devuélvelo como un objeto con la propiedad "clientNif" y ese valor. Si no encuentras ninguno, usa {"clientNif": "NOT FOUND"}.
-    
+     
     Devuelve los resultados como un JSON válido, incluyendo ambos atributos.`;
-    } else if (searchNif) {
-      systemPrompt = `Busca el NIF del cliente (puede aparecer como "NIF", "N.I.F." o variantes similares).
+    } 
+    // else if (searchNif) {
+    //   systemPrompt = `Busca el NIF del cliente (puede aparecer como "NIF", "N.I.F." o variantes similares).
       
-      - **Formato del NIF**:
-        - Para ciudadanos con DNI: 8 números seguidos de una letra (por ejemplo, "12345678Z").
-        - Para otros: 1 letra, 7 números, y otra letra (por ejemplo, "X1234567L").
+    //   - **Formato del NIF**:
+    //     - Para ciudadanos con DNI: 8 números seguidos de una letra (por ejemplo, "12345678Z").
+    //     - Para otros: 1 letra, 7 números, y otra letra (por ejemplo, "X1234567L").
       
-      - Si encuentras el NIF, devuélvelo como un objeto con la propiedad "clientNif" y ese valor.
-      - Si no encuentras ningún NIF del cliente, devuelve {"clientNif": "NOT FOUND"}.`;
-    } else if (searchCif) {
-      systemPrompt = `Busca el CIF del cliente (puede aparecer como "CIF", "C.I.F." o variantes similares).
+    //   - Si encuentras el NIF, devuélvelo como un objeto con la propiedad "clientNif" y ese valor.
+    //   - Si no encuentras ningún NIF del cliente, devuelve {"clientNif": "NOT FOUND"}.`;
+    // } else if (searchCif) {
+    //   systemPrompt = `Busca el CIF del cliente (puede aparecer como "CIF", "C.I.F." o variantes similares).
       
-      - **Formato del CIF**:
-        - Representado por 1 letra seguida de 8 números, separados opcionalmente por guiones o espacios (por ejemplo, "A-53466839").
-        - Puede incluir un prefijo "ES" (por ejemplo, "ES A53466839").
+    //   - **Formato del CIF**:
+    //     - Representado por 1 letra seguida de 8 números, separados opcionalmente por guiones o espacios (por ejemplo, "A-53466839").
+    //     - Puede incluir un prefijo "ES" (por ejemplo, "ES A53466839").
       
-      - **Validaciones**:
-        - Si encuentras el valor con la letra "A" y el número "58861311", descártalo, ya que corresponde al vendedor.
+    //   - **Validaciones**:
+    //     - Si encuentras el valor con la letra "A" y el número "58861311", descártalo, ya que corresponde al vendedor.
       
-      - **Respuesta**:
-        - Si encuentras el CIF, devuélvelo como un objeto con la propiedad "clientCif" y ese valor.
-        - Si no encuentras ninguno, devuelve {"clientCif": "NOT FOUND"}.`;
-    } else if (recheckProducts) {
+    //   - **Respuesta**:
+    //     - Si encuentras el CIF, devuélvelo como un objeto con la propiedad "clientCif" y ese valor.
+    //     - Si no encuentras ninguno, devuelve {"clientCif": "NOT FOUND"}.`;
+    // } 
+    else if (recheckProducts) {
       systemPrompt = `Tu objetivo es verificar los productos que se encuentran en el objeto proporcionado 
       y determinar si son correctos o incorrectos. Analiza profundamente la imagen. 
       Manten el mismo formato exacto para la respuesta. Haz las correcciones necesarias, 
@@ -191,8 +200,9 @@ const documentGPT = async ({
       `;
     }
   
-    const agents = searchCif || searchNif ? [] : document?.agents;
-  
+    // const agents = searchCif || searchNif ? [] : document?.agents;
+    const agents = []
+    
     if (agents && agents.length > 0) {
       systemPrompt += `\n\nTodas las condiciones extras añádelas en una clave "agent" que es un objeto con clave del id de la condición extra y valor booleano.
           Pon true si es verdadero, false si no es correcto, y si no hay información posible para contestar, pon null.\n`;
@@ -679,11 +689,11 @@ const documentGPT = async ({
   const getGPTData = async ({ attach, token }) => {
     // console.log("ATTACH RECEIVED", attach);
     try {
-      console.log('att', attach)
+      // console.log('att', attach)
       const fileBuffer = attach.buffer;
       let imageBuffers = [];
   
-      console.log("ATTACH", attach)
+      // console.log("ATTACH", attach)
   
       if (attach.mimetype === "application/pdf" || attach.mimeType === "application/pdf") {
         imageBuffers = await convertPDFToPNG(fileBuffer);
@@ -691,12 +701,7 @@ const documentGPT = async ({
         imageBuffers.push(fileBuffer);
       }
   
-      // const token =
-      //   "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";
-  
-      // const token = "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"
-  
-      console.log("TOKEN", token);
+      // console.log("TOKEN", token);
       let allErrors = [];
       let totalTokens = 0; // Track total tokens consumed
       let totalPrice = 0; // Track total price in USD
@@ -709,7 +714,7 @@ const documentGPT = async ({
         let attempts = 0;
         const maxAttempts = 1;
         let clientCifFound = false;
-        let clientNifFound = false;
+        // let clientNifFound = false;
   
         while (attempts < maxAttempts) {
           attempts++;
@@ -719,7 +724,7 @@ const documentGPT = async ({
   
           let attemptResult;
   
-          if (attempts === 2 && !clientCifFound && !clientNifFound) {
+          if (attempts === 2 && !clientCifFound ) {
             console.log(`Attempt 2, Searching for CIF and NIF`);
             attemptResult = await documentGPT({
               token,
@@ -727,9 +732,7 @@ const documentGPT = async ({
               searchCif: true,
               searchNif: true,
             });
-          }
-          // ====================== UNCOMMENT BELOW =============================
-          else if (attempts === 2 && clientCifFound && !clientNifFound) {
+          } else if (attempts === 2 && clientCifFound ) {
             console.log(
               `Attempt 2, Searching for NIF, CIF FOUND: ${clientCifFound}`
             );
@@ -738,9 +741,9 @@ const documentGPT = async ({
               image: imageUrl,
               searchNif: true,
             });
-          } else if (attempts === 2 && !clientCifFound && clientNifFound) {
+          } else if (attempts === 2 && !clientCifFound) {
             console.log(
-              `Attempt 2, Searching for CIF, NIF FOUND: ${clientNifFound}`
+              `Attempt 2, Searching for CIF, NIF FOUND: ${clientCifFound}`
             );
             attemptResult = await documentGPT({
               token,
@@ -748,23 +751,15 @@ const documentGPT = async ({
               searchCif: true,
             });
           }
-  
           // ====================== UNCOMMENT ABOVE =============================
-          else {
-            // console.log("FALLS HERE ");
-  
+          else { 
             attemptResult = await documentGPT({
               token,
               image: imageUrl,
               isDocument: true
             });
           }
-          // console.log(
-          //   "PRODUCT LIST==> of attempt: ",
-          //   attempts,
-          //   " ",
-          //   attemptResult.productList
-          // );
+
   
           totalTokens += attemptResult.totalTokens || 0;
           totalPrice += attemptResult.totalPrice || 0;
@@ -774,22 +769,8 @@ const documentGPT = async ({
               `Error on attempt ${attempts} for page ${index + 1}/${imageBuffers?.length}: ${attemptResult.error}`
             );
             continue;
-          }
-  
-          // console.log("ATTEMPTRESULT BEFORE MERGING...", attemptResult);
-  
-          // let productList = attemptResult.productList || [];
-  
-          // let filteredProductList = productList.filter((attemptProduct) => {
-          //   const existsInResults = result?.productList?.some(
-          //     (existingProduct) =>
-          //       existingProduct.productRef === attemptProduct.productRef
-          //   );
-          //   return !existsInResults;
-          // });
-  
-          // attemptResult.productList = filteredProductList;
-  
+          }   
+
           const keysToExclude = ["totalPrice", "totalTokens"];
           const remainingKeys = Object.keys(attemptResult).filter(
             (key) => !keysToExclude.includes(key)
@@ -798,7 +779,7 @@ const documentGPT = async ({
           if (
             remainingKeys.length > 0 &&
             remainingKeys.every(
-              (key) => key === "clientCif" || key === "clientNif"
+              (key) => key === "clientCif" 
             )
           ) {
             remainingKeys.forEach((key) => {
@@ -810,12 +791,10 @@ const documentGPT = async ({
   
           if (
             attemptResult.clientCif &&
-            attemptResult.clientCif !== "NOT FOUND" &&
-            attemptResult.clientNif &&
-            attemptResult.clientNif !== "NOT FOUND"
+            attemptResult.clientCif !== "NOT FOUND"
           ) {
             clientCifFound = true;
-            clientNifFound = true;
+            // clientNifFound = true;
             console.log(
               `clientCif and clientNif found on attempt ${attempts} for page ${index + 1}`
             );
@@ -829,17 +808,16 @@ const documentGPT = async ({
   
         // ====================== UNCOMMENT BELOW =============================
   
-        if (!clientCifFound || !clientNifFound) {
+        if (!clientCifFound) {
           console.log(
-            `clientCif or clientNif not found after ${maxAttempts} attempts for page ${index + 1
-            }, proceeding with processImageSections`
+            `clientCif or clientNif not found after ${maxAttempts} attempts for page ${index + 1}, proceeding with processImageSections`
           );
   
           const sectionResult = await processImageSections(
             imageBuffer,
             token,
             !clientCifFound,
-            !clientNifFound
+            // !clientNifFound
           );
   
           console.log('sectionResult', sectionResult)
@@ -859,29 +837,22 @@ const documentGPT = async ({
             ) {
               result.clientCif = sectionResult.clientCif;
               clientCifFound = true;
-              console.log(`Client CIF found: ${sectionResult.clientCif}`);
+              console.log(`Client CIFF found: ${sectionResult.clientCif}`);
             }
   
-            if (
-              sectionResult.clientNif &&
-              sectionResult.clientNif !== "NOT FOUND"
-            ) {
-              result.clientNif = sectionResult.clientNif;
-              clientNifFound = true;
-              console.log(`Client NIF found: ${sectionResult.clientNif}`);
-            }
+            // if (
+            //   sectionResult.clientNif &&
+            //   sectionResult.clientNif !== "NOT FOUND"
+            // ) {
+            //   result.clientNif = sectionResult.clientNif;
+            //   clientNifFound = true;
+            //   console.log(`Client NIF found: ${sectionResult.clientNif}`);
+            // }
           }
         }
   
         // ====================== UNCOMMENT ABOVE =============================
   
-        // let recheckProducts = await recheckProductList(
-        //   token,
-        //   imageUrl,
-        //   result.productList
-        // );
-  
-        // result.productList = recheckProducts || result.productList;
         let products = await processProductsSection(imageBuffer, token);
         result.productList = products ? JSON.parse(products) : [];
         totalTokens += 1406;
@@ -889,6 +860,8 @@ const documentGPT = async ({
   
         allResults.push(result);
       }
+
+      console.log('all results', allResults)
   
       let mergedResult = mergeResults(allResults);
   
