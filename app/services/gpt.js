@@ -118,7 +118,7 @@ const documentGPT = async ({
   }) => {
     let systemPrompt;
 
-    let document = isDocument ? ini_document : false
+    let document = isDocument ? e : false
   
     if (searchNif && searchCif) {
       systemPrompt = `Busca ambos atributos: el CIF y el NIF del cliente.

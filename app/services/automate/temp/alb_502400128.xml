@@ -26,10 +26,10 @@
     </info_control>
     <interlocutores>
         <origen>
-            <tipo id_grupo="ZZZ" id_usuario=""/>
+            <tipo id_grupo="B58009176" id_usuario=""/>
         </origen>
         <destino>
-            <tipo id_grupo="ZZZ" id_usuario=""/>
+            <tipo id_grupo="B666291963" id_usuario=""/>
         </destino>
     </interlocutores>
     <datos_doc>
@@ -67,28 +67,28 @@
                     <volumen/>
                     <unidad_volumen/>
                     <centro_expedidor_nombre>GRICO, S.L.</centro_expedidor_nombre>
-                    <centro_expedidor_direccion>Cl. Terci Massini, 99, 08028 BARCELONA (Barcelona)</centro_expedidor_direccion>
-                    <centro_expedidor_poblacion>BARCELONA</centro_expedidor_poblacion>
+                    <centro_expedidor_direccion>Cl. Tercera Massia, 99</centro_expedidor_direccion>
+                    <centro_expedidor_poblacion>Barcelona</centro_expedidor_poblacion>
                     <centro_expedidor_cpostal>08028</centro_expedidor_cpostal>
                     <centro_expedidor_provincia>Barcelona</centro_expedidor_provincia>
                     <centro_expedidor_pais></centro_expedidor_pais>
                     <centro_expedidor_telefono></centro_expedidor_telefono>
-                    <cod_fabricante_externo/>
+                    <cod_fabricante_externo>B666291963</cod_fabricante_externo>
                     <cod_fabricante_fabricante/>
-                    <cliente_nif>NOT FOUND</cliente_nif>
+                    <cliente_nif>B58009176</cliente_nif>
                     <cliente_nombre>REFORMES LOPIS, S.L.</cliente_nombre>
-                    <cliente_direccion>Cl. Joan Guell, 82, 08028 BARCELONA (Barcelona)</cliente_direccion>
-                    <cliente_poblacion>BARCELONA</cliente_poblacion>
+                    <cliente_direccion>C/ Joan Guell, 82</cliente_direccion>
+                    <cliente_poblacion>Barcelona</cliente_poblacion>
                     <cliente_cpostal>08028</cliente_cpostal>
                     <cliente_provincia>Barcelona</cliente_provincia>
                     <cliente_pais>ES</cliente_pais>
                     <destino_nombre>REFORMES LOPIS, S.L.</destino_nombre>
-                    <destino_direccion>Cl. Joan Guell, 82, 08028 BARCELONA (Barcelona)</destino_direccion>
-                    <destino_poblacion>BARCELONA</destino_poblacion>
+                    <destino_direccion>C/ Joan Guell, 82</destino_direccion>
+                    <destino_poblacion>Barcelona</destino_poblacion>
                     <destino_cpostal>08028</destino_cpostal>
                     <destino_provincia>Barcelona</destino_provincia>
                     <destino_pais>ES</destino_pais>
-                    <destino_telefono></destino_telefono>
+                    <destino_telefono>933396218</destino_telefono>
                     <observaciones/>
                 </cabecera>
                 <posiciones id="1">
@@ -96,7 +96,7 @@
                     <posicion_pedido>1</posicion_pedido>
                     <referencia>001621</referencia>
                     <descripcion>DERIVACION TE PVC H-H 40-45°</descripcion>
-                    <pedido>NOT FOUND</pedido>
+                    <pedido></pedido>
                     <pedido_cliente>ND</pedido_cliente>
                     <cantidad_entregada>1.00</cantidad_entregada>
                     <unidad>UN</unidad>
