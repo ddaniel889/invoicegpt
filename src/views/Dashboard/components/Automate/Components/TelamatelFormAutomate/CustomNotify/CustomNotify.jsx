@@ -87,7 +87,6 @@ const CustomNotify = ({
   });
 
   const handleSetShowContent = (infoNumber) => {
-    console.log("entro en handleSetShowContent ==>", infoNumber);
     setShowContent((prev) => ({ ...prev, [infoNumber]: !prev[infoNumber] }));
     handleConfigurationChange("showContentCustomNotify", {
       ...showContent,
@@ -159,8 +158,6 @@ const CustomNotify = ({
     setSelectFileFromGmail(e.target.files[0]);
   };
 
-  console.log("selectFileFromGmail ==>", selectFileFromGmail);
-
   return (
     <div>
       <CustomAutomationsWrapper
@@ -171,10 +168,14 @@ const CustomNotify = ({
           className={styles.infoContainerWrapper}
           // onClick={() => handleSetShowContent("info1")}
         >
-          <GrayChevron />
-          <div className={styles.infoContainer}>
-            <div>Notificar tras el procesamiento de datos.</div>
-            <span>Configura donde quieres recibir la notificación.</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            {showContent.info1 && (
+              <CheckVector stroke="#10A37F" style={{ color: "#10A37F" }} />
+            )}
+            <div className={styles.infoContainer}>
+              <div>Notificar tras el procesamiento de datos.</div>
+              <span>Configura donde quieres recibir la notificación.</span>
+            </div>
           </div>
           <OptionsSwitchComponent
             border={"none"}
@@ -182,8 +183,6 @@ const CustomNotify = ({
             isChecked={showContent.info1}
             setIsChecked={(value) => {
               // setOptionSwitch(value);
-              console.log("handleSetShowContent ==>", value);
-
               handleSetShowContent("info1");
               // setOptionSwitch(value);
             }}
@@ -191,7 +190,10 @@ const CustomNotify = ({
         </div>
 
         {/* Email Configuration */}
-        <div className={styles.cssGmail}>
+        <div
+          className={showContent.info1 ? styles.cssGmail : ""}
+          style={{ display: showContent.info1 ? "block" : "none" }}
+        >
           <EmailConfiguration
             showContent={showContent}
             mailBox={mailBox}
@@ -211,66 +213,89 @@ const CustomNotify = ({
             configuration={configuration}
             setSubjectUpdated={setSubjectUpdated}
             icon={"Gmail"}
-            cssGmail={"styles.cssGmail"}
+            cssGmail={showContent.info1 ? styles.cssGmail : ""}
           />
-          <CustomAutomationsWrapper
-            Icon={<FileSelect />}
-            showContent={selectFileFromGmail?.name ? true : false}
-          >
-            <div className={styles.infoContainerWrapper}>
-              <div className={styles.infoContainerFile}>
-                <div
-                  style={{
-                    width: "100%",
-                    display: "flex",
-                    marginBottom: selectFileFromGmail ? "20px" : "0px",
-                  }}
-                >
-                  <label
-                    htmlFor="fileCustomNotify"
-                    className={styles.labelFile}
+          {showContent.info1 && (
+            <CustomAutomationsWrapper
+              Icon={<FileSelect />}
+              showContent={selectFileFromGmail?.name ? true : false}
+            >
+              <div className={styles.infoContainerWrapper}>
+                <div className={styles.infoContainerFile}>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "10px",
+                      justifyContent: "start",
+                      marginBottom: selectFileFromGmail ? "20px" : "0px",
+                      width: "100%",
+                    }}
                   >
-                    Añadir adjunto
-                  </label>
-                </div>
-                <input
-                  type="file"
-                  name="file"
-                  id="fileCustomNotify"
-                  style={{ display: "none" }}
-                  onChange={handleSelectFileFromGmail}
-                />
-                {selectFileFromGmail && (
-                  <div className={styles.fileContainer}>
+                    {selectFileFromGmail?.name && (
+                      <FileSelect
+                        stroke="#10A37F"
+                        style={{ color: "#10A37F", backgroundColor: "#10A37F" }}
+                        fill="#10A37F"
+                      />
+                    )}
                     <div
                       style={{
+                        width: "100%",
                         display: "flex",
-                        alignItems: "center",
-                        gap: "10px",
                       }}
                     >
-                      {
-                        fileIcons.find((icon) =>
-                          selectFileFromGmail.name.includes(icon.name)
-                        )?.icon
-                      }
-                      <span>{selectFileFromGmail.name}</span>
+                      <label
+                        htmlFor="fileCustomNotify"
+                        className={styles.labelFile}
+                      >
+                        Añadir adjunto
+                      </label>
                     </div>
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "10px",
-                      }}
-                    >
-                      <DeleteButton action={() => setSelectFileFromGmail("")} />
-                      {(selectFileFromGmail.size / 1024).toFixed(2)} KB
-                    </div>
+                    <input
+                      type="file"
+                      name="file"
+                      id="fileCustomNotify"
+                      style={{ display: "none" }}
+                      onChange={handleSelectFileFromGmail}
+                    />
                   </div>
-                )}
+                  {selectFileFromGmail && (
+                    <div className={styles.fileContainer}>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "10px",
+                        }}
+                      >
+                        {
+                          fileIcons.find((icon) =>
+                            selectFileFromGmail.name.includes(icon.name)
+                          )?.icon
+                        }
+                        <span style={{ fontSize: "13px" }}>
+                          {selectFileFromGmail.name}
+                        </span>
+                      </div>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "10px",
+                        }}
+                      >
+                        <DeleteButton
+                          action={() => setSelectFileFromGmail("")}
+                        />
+                        {(selectFileFromGmail.size / 1024).toFixed(2)} KB
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          </CustomAutomationsWrapper>
+            </CustomAutomationsWrapper>
+          )}
         </div>
 
         {/* Whatsapp Configuration */}

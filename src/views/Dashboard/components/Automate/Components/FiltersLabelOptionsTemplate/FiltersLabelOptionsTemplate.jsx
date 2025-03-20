@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./FiltersLabelOptionsTemplate.module.css";
 import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 
@@ -23,12 +23,22 @@ const FiltersLabelOptionsTemplate = ({
     gap: "8px",
   };
 
+  const [conditionCurrencyArray, setConditionCurrencyArray] = useState([]);
+
+  useEffect(() => {
+    if (optionsFirst[0].title) {
+      // convertir conditionCurrency a un array de title
+      const conditionCurrencyArray = optionsFirst.map((option) => option.title);
+      setConditionCurrencyArray(conditionCurrencyArray);
+    }
+  }, [optionsFirst]);
+
   return (
     <div className={styles.FiltersLabelOptionsTemplate}>
       <CustomDropdown
         editable={true}
         editing={true}
-        options={optionsFirst}
+        options={conditionCurrencyArray}
         selectedOption={conditionCurrency}
         setSelectedOption={setConditionCurrency}
         textStyles={{ ...customDropdownStyles }}

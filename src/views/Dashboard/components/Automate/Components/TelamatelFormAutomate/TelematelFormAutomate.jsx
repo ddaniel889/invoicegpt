@@ -201,13 +201,29 @@ const TelematelFormAutomate = ({
             })
           }
         >
-          <div className={styles.infoContainer}>
-            <div>Configura tus notificaciones personalizadas</div>
-            <span>
-              Recibe alertas en tiempo real para mantenerte informado sobre cada
-              proceso.
-            </span>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+            }}
+          >
+            {showContent.info7 && (
+              <CampanaBordes
+                stroke="#10A37F"
+                style={{ fill: "#10A37F", backgroundColor: "#10A37F" }}
+                fill="#10A37F"
+              />
+            )}
+            <div className={styles.infoContainer}>
+              <div>Configura tus notificaciones personalizadas</div>
+              <span>
+                Recibe alertas en tiempo real para mantenerte informado sobre
+                cada proceso.
+              </span>
+            </div>
           </div>
+          <GrayChevron />
         </div>
         <div
           className={`${styles.contentContainer} ${showContent.info7 ? styles.active : styles.disabled}`}

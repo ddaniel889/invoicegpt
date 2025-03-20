@@ -33,7 +33,6 @@ const EmailConfiguration = ({
   const handleDeletePhoneNumber = (index) => {
     setForToMessage((prev) => {
       const pre = prev.filter((_, i) => i !== index);
-      console.log("pre ==>", pre);
       handleConfigurationChange("phoneListNotificate", pre);
       return pre;
     });
@@ -48,22 +47,28 @@ const EmailConfiguration = ({
           state={mailBox.box1}
           setState={(newState) => {
             setMailBox((prev) => {
-              handleConfigurationChange(whatsappConfiguration ? "mailBoxWhatsapp" : "mailBox", {
-                ...prev,
-                box1: newState,
-              });
+              handleConfigurationChange(
+                whatsappConfiguration ? "mailBoxWhatsapp" : "mailBox",
+                {
+                  ...prev,
+                  box1: newState,
+                }
+              );
               return { ...prev, box1: newState };
             });
           }}
-        />  
+        />
         <CheckboxWithText
           state={mailBox.box2}
           setState={(newState) => {
             setMailBox((prev) => {
-              handleConfigurationChange(whatsappConfiguration ? "mailBoxWhatsapp" :     "mailBox", {
-                ...prev,
-                box2: newState,
-              });
+              handleConfigurationChange(
+                whatsappConfiguration ? "mailBoxWhatsapp" : "mailBox",
+                {
+                  ...prev,
+                  box2: newState,
+                }
+              );
               return { ...prev, box2: newState };
             });
           }}

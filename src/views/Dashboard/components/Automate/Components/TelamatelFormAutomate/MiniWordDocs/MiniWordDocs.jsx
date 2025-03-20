@@ -50,8 +50,6 @@ function MiniWordDocs({
     updateFormatState(command, value);
   };
 
-  console.log("htmlContent ==>", htmlContent);
-
   const updateFormatState = (command, value) => {
     switch (command) {
       case "bold":
@@ -121,7 +119,6 @@ function MiniWordDocs({
       fontSize: document.queryCommandValue("fontSize") || "3",
     });
 
-    console.log("editorRef.current.innerHTML ==>", editorRef.current.innerHTML);
     if (editorRef.current) {
       if (whatsappConfiguration) {
         setHtmlContent(editorRef.current.innerHTML);
@@ -176,7 +173,6 @@ function MiniWordDocs({
   }, [showEmojiPicker]);
 
   useEffect(() => {
-    console.log("editorRef ==>", editorRef.current);
     const handleClickInside = (event) => {
       if (editorRef.current && editorRef.current.contains(event.target)) {
         checkFormatState();
