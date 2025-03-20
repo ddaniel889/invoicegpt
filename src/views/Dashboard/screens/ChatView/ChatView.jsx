@@ -642,7 +642,7 @@ export const ChatBody = ({
           {messages.length === 0 && (
             <div className={`${styles.initialMessage}`}>
               {isAgentPopup ? (
-                <div>Prueba tu GPT conversando con nuestros modelos y ajusta su rendimiento en tiempo real.</div>
+                <div>Prueba tu GPT conversando con nuestros modelos y ajusta su rendimiento en tiempo real.</div>
               ): inputValue.length >= 1 ? (
                 <h2>¿En qué puedo ayudarte?</h2>
               ) : (
