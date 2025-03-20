@@ -129,7 +129,7 @@
   color: #767575;
 }
 .teamInvitation {
-  width: 80%;
+  width: 90%;
   background-color: #fff;
   margin: 0 auto;
   padding: 8px;
@@ -211,8 +211,8 @@
 /* Hide default checkbox */
 .toggleSwitch input {
   opacity: 0;
-  width: 0;
-  height: 0;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 /* The track */
@@ -314,6 +314,8 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding: 20px 0;
+  border-bottom: 1px solid #d9d9e3;
   p {
     margin: 0;
   }
@@ -334,5 +336,52 @@
     -moz-border-radius: 999px;
     -ms-border-radius: 999px;
     -o-border-radius: 999px;
+  }
+}
+
+.signature{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  border-bottom: 1px solid #d9d9e3;
+  padding: 20px 0;
+  p{
+    margin: 0;
+  }
+.DeleteButtonContainer{
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  cursor: pointer;
+}
+  .signatureContainer{
+    .signatureImage{
+      width: 50px;
+      height: 50px;
+    }
+  }
+}
+.deleteContact {
+  width: 95%;
+  margin: 30px 0;
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  color: #dc3545;
+  gap: 7px;
+  font-family: Inter;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 16.9px; /* 140.833% */
+  cursor: pointer;
+  .icon {
+    display: flex;
+    padding: 5px;
+    align-items: center;
+    gap: 10px;
+    border-radius: 200px;
+    background: #ededed;
   }
 }

@@ -50,45 +50,9 @@ mermaid.initialize({
   securityLevel: 'loose',
 });
 import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
+import NewAgentComponent from "../../components/NewAgentComponent/NewAgentComponent.jsx";
 // import user from "../../../../../app/services/user.js";
 
-const actions = [
-  {
-    id: 0,
-    img: orangeAgentIcon,
-    text: "Crea un Agente",
-  },
-  {
-    id: 1,
-    img: analizeBill,
-    text: "Analiza tu Facturación",
-  },
-  {
-    id: 2,
-    img: analizeBill,
-    text: "Crea una Factura",
-  },
-  {
-    id: 3,
-    img: askDocument,
-    text: "Pregunta sobre tus Documentos",
-  },
-  {
-    id: 4,
-    img: askAssets,
-    text: "Pregunta sobre tus Activos",
-  },
-  {
-    id: 5,
-    img: askClient,
-    text: "Pregunta sobre tus Clientes",
-  },
-  {
-    id: 6,
-    img: askHelp,
-    text: "Pide Ayuda",
-  },
-];
 
 const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
   const navigate = useNavigate();
@@ -435,12 +399,18 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
   );
 };
 
-const ChatBody = ({
+
+
+
+export const ChatBody = ({
   handleChat,
   messages,
   inputValue,
   setInputValue,
   isTokenValid,
+  showNewAgent,
+  setShowNewAgent,
+  isAgentPopup
 }) => {
   // const { id } = useParams()
   // const navigate = useNavigate();
@@ -463,7 +433,48 @@ const ChatBody = ({
       handleChat({ text });
     }, 0); // Espera un instante antes de ocultar el div
   };
-
+  
+  const actions = [
+    {
+      id: 0,
+      img: orangeAgentIcon,
+      text: "Crea un Agente",
+      action:() => {
+        setShowNewAgent(true)
+      }
+    },
+    {
+      id: 1,
+      img: analizeBill,
+      text: "Analiza tu Facturación",
+    },
+    {
+      id: 2,
+      img: analizeBill,
+      text: "Crea una Factura",
+    },
+    {
+      id: 3,
+      img: askDocument,
+      text: "Pregunta sobre tus Documentos",
+    },
+    {
+      id: 4,
+      img: askAssets,
+      text: "Pregunta sobre tus Activos",
+    },
+    {
+      id: 5,
+      img: askClient,
+      text: "Pregunta sobre tus Clientes",
+    },
+    {
+      id: 6,
+      img: askHelp,
+      text: "Pide Ayuda",
+    },
+  ];
+  
   const [seeHistory, setSeeHistory] = useState(false);
 
   const [isModalAutomate, setIsModalAutomate] = useState(false);
@@ -558,9 +569,69 @@ const ChatBody = ({
 
   const [selectedLocationNew, setSelectedLocationNew] = useState("/Inicio/");
   const [menuOpen, setMenuOpen] = useState(false);
+  const fileInputRef = useRef(null);
 
-  const [isLoading, setIsLoading] = useState(false);
+  const handleButtonClick = () => {
+    // Ejecuta el click en el input invisible
+    fileInputRef.current.click();
+  };
+  const [loading, setLoading] = useState(false);
+  const [hasToken, setHasToken] = useState(false);
+  // const [isTokenValid, setIsTokenValid] = useState(null); 
+  const verifyToken = (token) => {
+    if (!token) {
+      setHasToken(false);
+      return;
+    }
+  
+    setLoading(true);
+    setHasToken(true);
+  
+    // Simula un tiempo de verificación antes de que `isTokenValid` cambie desde props
+    setTimeout(() => {
+      setLoading(false);
+    }, 1500);
+  };
+  
+  // JSX para mostrar mensajes según el estado
+  const renderMessage = () => {
+    if (!hasToken) {
+      return (
+        <p className={styles.errorAlert}>
+          Introduce un{" "}
+          <a
+            href="https://platform.openai.com/settings/organization/api-keys"
+            target="_blank"
+          >
+            token
+          </a>{" "}
+          válido para usar FacturaGPT.
+        </p>
+      );
+    }
+  
+    if (loading) {
+      return <p className={styles.loading}>Verificando token...</p>;
+    }
+  
+    return isTokenValid ? (
+      <p className={styles.errorAlert}>
+        FacturaGPT puede cometer errores. Revise la información importante.
+      </p>
+    ) : (
+      <p className={styles.errorAlert}>
+        El token proporcionado no es válido.{" "}
+        <a
+          href="https://platform.openai.com/settings/organization/api-keys"
+          target="_blank"
+        >
+          Obtén un nuevo token
+        </a>.
+      </p>
+    );
+  };
 
+  
   return (
     <div className={styles.chatContainerPage}>
       <div className={styles.chatContainer}>
@@ -570,7 +641,9 @@ const ChatBody = ({
         >
           {messages.length === 0 && (
             <div className={`${styles.initialMessage}`}>
-              {inputValue.length >= 1 ? (
+              {isAgentPopup ? (
+                <div>Prueba tu GPT conversando con nuestros modelos y ajusta su rendimiento en tiempo real.</div>
+              ): inputValue.length >= 1 ? (
                 <h2>¿En qué puedo ayudarte?</h2>
               ) : (
                 <>
@@ -638,13 +711,14 @@ const ChatBody = ({
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
+                  verifyToken(e.target.value)
                   e.preventDefault(); // Prevents newline
                   handleChat({ text: inputValue });
                 }
               }}
             />
             <div className={styles.optionsChat}>
-              {inputValue && (
+              {inputValue && !isAgentPopup && (
                 <>
                   <button
                     data-tooltip="Tu texto aquí"
@@ -685,8 +759,14 @@ const ChatBody = ({
                   </button>
                 </>
               )}
-
-              <button data-tooltip="Tu texto aquí">
+     <input
+        ref={fileInputRef}
+        type="file"
+        accept=".pdf, .jpg, .jpeg, .xlsx"
+        style={{ display: 'none' }} // Lo hace invisible
+        onChange={(e) => console.log(e.target.files)} // Manejador para los archivos seleccionados
+      />
+              <button data-tooltip="Tu texto aquí"    onClick={handleButtonClick}>
                 <BlackClip />
               </button>
               <button data-tooltip="Tu texto aquí">
@@ -704,7 +784,7 @@ const ChatBody = ({
                 <img src={arrowUp} alt="Icon" />
               </button>
             </div>
-            {messages.length === 0 && inputValue && isFocused && (
+            {messages.length === 0 && inputValue && isFocused && !isAgentPopup && (
               <div className={styles.recomendQuestions}>
                 {[
                   "¿Cuántos contactos han comprado este mes?",
@@ -719,23 +799,40 @@ const ChatBody = ({
               </div>
             )}
           </div>
-          {isTokenValid ? (
-            <p className={styles.errorAlert}>
-              FacturaGPT puede cometer errores. Revise la información
-              importante.
-            </p>
-          ) : (
-            <p className={styles.errorAlert}>
-              Introduce un {""}
-              <a
-                href="https://platform.openai.com/settings/organization/api-keys"
-                target="_blank"
-              >
-                token
-              </a>{" "}
-              válido para usar FacturaGPT.
-            </p>
-          )}
+
+          {!isAgentPopup && renderMessage()}
+          {/* {loading ? (
+  <p className={styles.loading}>Verificando token...</p>
+) : hasToken ? (
+  isTokenValid ? (
+    <p className={styles.errorAlert}>
+      FacturaGPT puede cometer errores. Revise la información importante.
+    </p>
+  ) : (
+    <p className={styles.errorAlert}>
+      El token proporcionado no es válido.{" "}
+      <a
+        href="https://platform.openai.com/settings/organization/api-keys"
+        target="_blank"
+      >
+        Obtén un nuevo token
+      </a>.
+    </p>
+  )
+) : (
+  <p className={styles.errorAlert}>
+    Introduce un{" "}
+    <a
+      href="https://platform.openai.com/settings/organization/api-keys"
+      target="_blank"
+    >
+      token
+    </a>{" "}
+    válido para usar FacturaGPT.
+  </p>
+)} */}
+
+
           {/* {isTokenValid ? (
             <p className={styles.errorAlert}>
               FacturaGPT puede cometer errores. Revise la información
@@ -753,10 +850,10 @@ const ChatBody = ({
               válido para usar FacturaGPT.
             </p>
           )} */}
-          {!inputValue && messages.length === 0 && (
+          {!inputValue && messages.length === 0 && !isAgentPopup &&(
             <div className={styles.buttonContainer}>
               {actions.map((action, index) => (
-                <button key={index} onClick={() => handleChat(action)}>
+                <button key={index} onClick={action.action}>
                   <img src={action.img} alt="Icon" />
                   {action.text}
                   <GrayDiagonalArrow />
@@ -769,7 +866,7 @@ const ChatBody = ({
 
         </div>
       </div>
-      {!inputValue && messages.length == 0 && <ChatTags />}
+      {!inputValue && messages.length == 0 && !isAgentPopup && <ChatTags />}
     </div>
   );
 };
@@ -1017,6 +1114,7 @@ const ChatView = () => {
   const toggleMenu = () => {
     setMenuOpenChat(!menuOpenChat);
   };
+  const [showNewAgent,setShowNewAgent] = useState(false)
   const [swiped, setSwiped] = useState(false);
   return (
     <PanelTemplate
@@ -1049,7 +1147,9 @@ const ChatView = () => {
           inputValue={inputValue}
           setInputValue={setInputValue}
           isTokenValid={isTokenValid}
+          setShowNewAgent={setShowNewAgent}
         />
+        {showNewAgent && <NewAgentComponent setShowNewAgent={setShowNewAgent}/>}
       </div>
     </PanelTemplate>
   );

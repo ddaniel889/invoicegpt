@@ -109,3 +109,31 @@ export const countryFlags = [
     ),
   },
 ];
+
+export const languageFlags = [
+  {
+    code: "es",
+    label: (
+      <>
+        <Flag_of_Spain /> Español
+      </>
+    ),
+  },
+  {
+    code: "en",
+    label: (
+      <>
+        <Flag_of_UnitedStates /> Inglés
+      </>
+    ),
+  },
+
+  {
+    code: "pt",
+    label: (
+      <>
+        <Flag_of_Brasil /> Portugués
+      </>
+    ),
+  },
+];

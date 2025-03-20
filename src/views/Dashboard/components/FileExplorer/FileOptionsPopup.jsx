@@ -71,14 +71,12 @@ export const FolderOptionsPopup = ({
   onClose,
   style,
   onRename,
-  action,
   onDelete,
   parentRef,
 }) => {
   const folderOptions = [
     { label: "Renombrar", onClick: onRename },
     { label: "Eliminar Carpeta", onClick: onDelete },
-    { label: "Añadir Etiqueta", onClick: action },
   ];
 
   return (
