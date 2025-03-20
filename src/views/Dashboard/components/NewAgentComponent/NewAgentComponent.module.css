@@ -24,9 +24,16 @@
   -moz-border-radius: 8px;
   -ms-border-radius: 8px;
   -o-border-radius: 8px;
-  max-height: 75vh;
-  min-height: 75vh;
+  max-height: calc(100vh - 120px);
+  min-height: calc(100vh - 120px);
   overflow-y: scroll;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none; 
+}
+.infoAgentSection::-webkit-scrollbar,
+.chatSection::-webkit-scrollbar {
+  display: none; 
 }
 .instructionsWrapper {
   background-color: #f4f4f4;

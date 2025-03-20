@@ -402,13 +402,15 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
 
 
 
-const ChatBody = ({
+export const ChatBody = ({
   handleChat,
   messages,
   inputValue,
   setInputValue,
   isTokenValid,
-  showNewAgent,setShowNewAgent
+  showNewAgent,
+  setShowNewAgent,
+  isAgentPopup
 }) => {
   // const { id } = useParams()
   // const navigate = useNavigate();
@@ -639,7 +641,9 @@ const ChatBody = ({
         >
           {messages.length === 0 && (
             <div className={`${styles.initialMessage}`}>
-              {inputValue.length >= 1 ? (
+              {isAgentPopup ? (
+                <div>Conversa con nuestros modelos</div>
+              ): inputValue.length >= 1 ? (
                 <h2>¿En qué puedo ayudarte?</h2>
               ) : (
                 <>
@@ -714,7 +718,7 @@ const ChatBody = ({
               }}
             />
             <div className={styles.optionsChat}>
-              {inputValue && (
+              {inputValue && !isAgentPopup && (
                 <>
                   <button
                     data-tooltip="Tu texto aquí"
@@ -780,7 +784,7 @@ const ChatBody = ({
                 <img src={arrowUp} alt="Icon" />
               </button>
             </div>
-            {messages.length === 0 && inputValue && isFocused && (
+            {messages.length === 0 && inputValue && isFocused && !isAgentPopup && (
               <div className={styles.recomendQuestions}>
                 {[
                   "¿Cuántos contactos han comprado este mes?",
@@ -796,7 +800,7 @@ const ChatBody = ({
             )}
           </div>
 
-          {renderMessage()}
+          {!isAgentPopup && renderMessage()}
           {/* {loading ? (
   <p className={styles.loading}>Verificando token...</p>
 ) : hasToken ? (
@@ -846,7 +850,7 @@ const ChatBody = ({
               válido para usar FacturaGPT.
             </p>
           )} */}
-          {!inputValue && messages.length === 0 && (
+          {!inputValue && messages.length === 0 && !isAgentPopup &&(
             <div className={styles.buttonContainer}>
               {actions.map((action, index) => (
                 <button key={index} onClick={action.action}>
@@ -862,7 +866,7 @@ const ChatBody = ({
 
         </div>
       </div>
-      {!inputValue && messages.length == 0 && <ChatTags />}
+      {!inputValue && messages.length == 0 && !isAgentPopup && <ChatTags />}
     </div>
   );
 };

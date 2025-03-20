@@ -80,8 +80,8 @@
   width: 100%;
   position: relative;
   box-sizing: border-box;
-  height: 100%;
-  max-height: calc(100vh - 50px);
+  height: fit-content;
+  /* max-height: calc(100vh - 50px); */
   display: inline-flex;
   flex-direction: column;
   background: #ffffff;
@@ -632,7 +632,7 @@
 .recomendQuestions {
   position: absolute;
   width: 100%;
-  bottom: -135px;
+  top: -135px;
   display: flex;
   /* width: 843px; */
   flex-direction: column;

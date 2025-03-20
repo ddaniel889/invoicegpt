@@ -119,7 +119,7 @@ const Gmail = ({
           configuration={configuration}
           handleConfigurationChange={handleConfigurationChange}
         />
-
+a
         <FileInputNotification
           type="Gmail"
           handleConfigurationChange={handleConfigurationChange}

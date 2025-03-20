@@ -283,10 +283,18 @@
   align-items: center;
   gap: 12px;
   width: 100%;
+  height: 100%;
   padding: 0px;
   img {
     width: 18px;
     height: 18px;
+  }
+  input{
+    outline: none;
+    border: 1px solid #ececf1;
+    background-color: #fff;
+    padding: 4px;
+    
   }
 }
 

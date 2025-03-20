@@ -25,8 +25,10 @@ import {
 import l from "../../assets/lIcon.svg";
 import cmd from "../../assets/cmd.svg";
 import {
+  createFolder,
   deleteObject,
   moveObject,
+  updateObjectNameInS3,
   uploadFiles,
 } from "../../../../actions/scaleway";
 import SelectLocation from "../SelectLocation/SelectLocation";
@@ -543,9 +545,10 @@ export default function FileExplorer({
   }
 
   const handleShare = (item) => {
-    console.log("Sharing item:", item);
-    const fileUrl = item.Location;
+    console.log(item.ETag);
+    const fileUrl = `https://facturagpt.com/admin/panel/${encodeURIComponent(item.ETag)}`;
 
+console.log(fileUrl)
     if (navigator.share) {
       navigator
         .share({
@@ -630,6 +633,8 @@ export default function FileExplorer({
   // const [swiped, setSwiped] = useState(false);
   useSwipe(setSwiped);
 
+  const [renameFolder, setRenameFolder] = useState("");
+  const [nameRenameFolder, setNameRenameFolder] = useState("");
   return (
     <>
       <div
@@ -720,7 +725,7 @@ export default function FileExplorer({
               <GetPlusButton />
             </div>
           )} */}
-          <div className={styles.fileList} >
+          <div className={styles.fileList}>
             {getFilesLoading ? (
               <div className={styles.loaderContainer}>
                 <MutatingDots
@@ -770,25 +775,22 @@ export default function FileExplorer({
 
                 return (
                   <div
-                    onClick={() => {
-                      if (isFolder) {
-                        console.log("setting current path to", item.Key);
-                        dispatch(setCurrentPath(item.Key));
-                      }
+                    // onClick={() => {
+                    //   if (isFolder) {
+                    //     console.log("setting current path to", item.Key);
+                    //     dispatch(setCurrentPath(item.Key));
+                    //   }
 
-                      if (isFolder) {
-                        navigate("/admin/panel");
-                      } else if (uuid) {
-                        // alert("111");
-                        console.log("item.Key", item);
-                        navigate("/admin/panel/" + uuid);
-                        // setMobileSelectedDocument(true);
-                      } else {
-                        console.log("item.Key", item);
-                        navigate("/admin/panel/" + item.ETag);
-                        // setMobileSelectedDocument(true);
-                      }
-                    }}
+                    //   if (isFolder) {
+                    //     navigate("/admin/panel");
+                    //   } else if (uuid) {
+                    //     console.log("item.Key", item);
+                    //     navigate("/admin/panel/" + uuid);
+                    //   } else {
+                    //     console.log("item.Key", item);
+                    //     navigate("/admin/panel/" + item.ETag);
+                    //   }
+                    // }}
                     key={index}
                     draggable
                     onDragStart={(e) => handleDragStart(e, item)}
@@ -800,14 +802,42 @@ export default function FileExplorer({
                     onDragEnd={handleDragEnd}
                     className={styles.fileItem}
                   >
-                    <div className={styles.itemInner}>
+                    <div
+                      className={styles.itemInner}
+                      onClick={() => {
+                        if (isFolder) {
+                          console.log("setting current path to", item.Key);
+                          dispatch(setCurrentPath(item.Key));
+                        }
+
+                        if (isFolder) {
+                          navigate("/admin/panel");
+                        } else if (uuid) {
+                          // alert("111");
+                          console.log("item.Key", item);
+                          navigate("/admin/panel/" + uuid);
+                          // setMobileSelectedDocument(true);
+                        } else {
+                          console.log("item.Key", item);
+                          navigate("/admin/panel/" + item.ETag);
+                          // setMobileSelectedDocument(true);
+                        }
+                      }}
+                    >
                       <img
                         src={getFileIcon(item.Key)}
                         alt="file-icon"
                         className={styles.fileIcon}
                       />
-                      <span className={styles.itemText}>{fileName}</span>
-
+                      {renameFolder == item.ETag ? (
+                        <input
+                          value={nameRenameFolder}
+                          onChange={(e) => setNameRenameFolder(e.target.value)}
+                          onKeyDown={() => setRenameFolder(null)}
+                        />
+                      ) : (
+                        <span className={styles.itemText}>{fileName}</span>
+                      )}
                       <button
                         ref={(el) => (optionsButtonRefs.current[index] = el)}
                         className={styles.moreButton}
@@ -822,9 +852,13 @@ export default function FileExplorer({
                         <FolderOptionsPopup
                           parentRef={optionsButtonRefs.current[index]}
                           onClose={() => setActivePopup(null)}
-                          onRename={() => console.log("renombrar")}
+                          onRename={() => {
+                            console.log(item.ETag);
+                            setRenameFolder(item.ETag);
+                            console.log(renameFolder);
+                            setNameRenameFolder(fileName);
+                          }}
                           onDelete={() => handleDelete(item)}
-                          action={() => console.log("añadir etiqueta")}
                           // onClose={() => console.log("cerrar")}
                           style={{
                             position: "fixed",
@@ -900,12 +934,15 @@ export default function FileExplorer({
           </div>
           {currentPath?.split("/").filter(Boolean).length >= 2 && (
             <div className={styles.bottomMenu}>
-            <div className={styles.houseContainer} onClick={() => dispatch(setCurrentPath(user.id + "/"))}>
-            <HouseIcon
+              <div
+                className={styles.houseContainer}
                 onClick={() => dispatch(setCurrentPath(user.id + "/"))}
-                className={`${styles.icon} ${styles.house}`}
-              />
-            </div>
+              >
+                <HouseIcon
+                  onClick={() => dispatch(setCurrentPath(user.id + "/"))}
+                  className={`${styles.icon} ${styles.house}`}
+                />
+              </div>
 
               {renderBreadcrumbs()}
             </div>

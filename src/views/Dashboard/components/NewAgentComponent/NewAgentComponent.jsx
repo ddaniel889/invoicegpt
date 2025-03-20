@@ -14,6 +14,8 @@ import { ReactComponent as DetailGreenIcon } from "../../assets/DetailGreenIcon.
 import { ReactComponent as ConnectedAppsSettingIcon } from "../../assets/ConnectedAppsSettingIcon.svg";
 import { ReactComponent as OpenaiIcon } from "../../assets/openaiIcon.svg";
 import { ReactComponent as ArrowDiagonalWhite } from "../../assets/arrowDiagonalWhite.svg";
+import { ChatBody } from "../../screens/ChatView/ChatView";
+import { useNavigate } from "react-router-dom";
 
 const NewAgentComponent = ({ setShowNewAgent }) => {
   const [userData, setUserData] = useState({});
@@ -70,6 +72,27 @@ const NewAgentComponent = ({ setShowNewAgent }) => {
       logo: <OpenaiIcon />,
     },
   ];
+
+
+  
+  const handleChat = (action) => {
+    if (action.id == 0) {
+      navigate(`/admin/panel`);
+    } else if (action.id == 1) {
+      navigate(`/admin/home`);
+    } else if (action.id == 5) {
+      navigate(`/contact`);
+    } else if (!action.id) {
+      handleSendMessage(action.text);
+    }
+  };
+  const navigate = useNavigate();
+
+  const [messages, setMessages] = useState([]);
+  const [inputValue, setInputValue] = useState("");
+
+  const [isTokenValid, setIsTokenValid] = useState(false);
+
   return (
     <ModalBlackBgTemplate close={close}>
       <HeaderCard setState={setShowNewAgent} title={"New Agent"}>
@@ -257,7 +280,16 @@ const NewAgentComponent = ({ setShowNewAgent }) => {
             Upload files
           </Button>
         </div>
-        <div className={styles.chatSection}></div>
+        <div className={styles.chatSection}>
+          <ChatBody
+               handleChat={handleChat}
+               messages={messages}
+               inputValue={inputValue}
+               setInputValue={setInputValue}
+               isTokenValid={isTokenValid}
+               isAgentPopup={true}
+               />
+        </div>
       </div>
     </ModalBlackBgTemplate>
   );
