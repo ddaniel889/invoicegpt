@@ -44,6 +44,7 @@ import Loading from "./views/Dashboard/components/Loading/Loading.jsx";
 
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import HelpPage from "./views/Dashboard/screens/HelpPage/HelpPage.jsx";
 
 
 
@@ -141,6 +142,7 @@ const Layout = () => {
                     <Route path="/home" element={<LandingPage />} />
                     <Route path="/contact" element={<ContactForm />} />
                     <Route path="/pricing" element={<Pricing />} />
+                    <Route path="/help" element={<HelpPage />} />
                     <Route path="/terms" element={<Terms />} />
 
                     <Route path="/freetrial" element={<FreeTrial />} />

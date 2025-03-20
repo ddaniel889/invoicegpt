@@ -14,6 +14,8 @@ const SearchIconWithIcon = memo(
         onClickIconRight,
         placeholder = "Buscar",
         stylesComponent = {},
+        onFocusP,
+        onBlurP
       },
       ref
     ) => {
@@ -31,6 +33,8 @@ const SearchIconWithIcon = memo(
               className={styles.searchInput}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
+              onFocus={onFocusP}
+              onBlur={onBlurP}
             />
 
             {children}
