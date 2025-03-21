@@ -146,7 +146,6 @@ const Clients = () => {
       // Si todos los clientes están seleccionados, limpiar la selección
       setClientSelected([]);
       setSelectedIds(false);
-      console.log("a");
     } else {
       // Si no todos los clientes están seleccionados, agregar todos los índices
       setSelectedIds(true);
@@ -167,66 +166,11 @@ const Clients = () => {
   //   }
   // };
 
-  const handleSearchChange = (e) => {
-    setSearch(e.target.value);
-  };
 
   const formatCardNumber = (value) => {
     return value.replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
   };
 
-  const formatPhoneNumber = (phoneNumber) => {
-    return phoneNumber?.replace(
-      /(\+\d{2})(\d{3})(\d{3})(\d{3})/,
-      "$1 $2 $3 $4"
-    );
-  };
-
-  const handleCreateClient = (e) => {
-    e.preventDefault();
-    const userId = user?.id;
-    const email = user?.email;
-
-    console.log("CLIENTESSSSSSSSSS", clientData);
-    if (client && client.clientData) {
-      dispatch(
-        updateClient({
-          userId: userId,
-          id: client?.id,
-          clientData: clientData,
-          // toUpdate: clientData,
-        })
-      )
-        .then((result) => {
-          if (result.meta.requestStatus === "fulfilled") {
-            setShowNewClient(false);
-          } else {
-            console.error("Error creating client:", result.error);
-          }
-        })
-        .catch((error) => {
-          console.error("Unexpected error:", error);
-        });
-    } else {
-      dispatch(
-        createClient({
-          userId,
-          email,
-          clientData,
-        })
-      )
-        .then((result) => {
-          if (result.meta.requestStatus === "fulfilled") {
-            setShowNewClient(false);
-          } else {
-            console.error("Error creating client:", result.error);
-          }
-        })
-        .catch((error) => {
-          console.error("Unexpected error:", error);
-        });
-    }
-  };
 
   const toggleClientSelection = async (clientId) => {
     setSelectedClientIds((prev) =>
@@ -235,26 +179,6 @@ const Clients = () => {
         : [...prev, clientId]
     );
 
-    console.log("toggling clientId", clientId);
-    console.log("allClients", allClients);
-    // let singleUser = allClients[0];
-    // const response = await dispatch(
-    //   getEmailsByQuery({
-    //     userId: singleUser?.id || 'randomId',
-    //     email: singleUser.tokenEmail,
-    //     password: singleUser.tokenPassword,
-    //     query: singleUser.emailQueries,
-    //     tokenGpt: singleUser.tokenGPT,
-    //     logs: [],
-    //     ftpData: {
-    //       host: singleUser.host,
-    //       port: singleUser.port,
-    //       user: singleUser.tokenUser,
-    //       password: singleUser.tokenUserPassword,
-    //     },
-    //   })
-    // );
-    // console.log('RESPONSE==', response);
   };
 
   const handleDeleteClient = (e, clientID) => {
@@ -334,14 +258,7 @@ const Clients = () => {
     };
   }, [showNewClient]);
 
-  const [clientDataInputs, setClientDataInputs] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    web: "",
-    info: [],
-    parameters: [],
-  });
+
   const [inputsEditing, setInputsEditing] = useState({
     name: false,
     email: false,
@@ -351,81 +268,10 @@ const Clients = () => {
     billingDetails: [],
   });
 
-  const addParameter = () => {
-    setClientDataInputs((prev) => ({
-      ...prev,
-      parameters: [...prev.parameters, { name: "", value: "" }],
-    }));
-  };
 
-  const deleteParameter = (index) => {
-    setClientDataInputs((prev) => ({
-      ...prev,
-      parameters: prev.parameters.filter((_, i) => i !== index),
-    }));
-  };
 
-  const [editingIndices, setEditingIndices] = useState([]);
-  const handleAddBillingDetail = () => {
-    setClientData((prevData) => ({
-      ...prevData,
-      infoBill: [
-        ...prevData.infoBill,
-        {
-          direccion: "",
-          Población: "",
-          Provincia: "",
-          codigoPostal: "",
-          pais: "",
-        },
-      ],
-    }));
-  };
-  const [selectedBillIndex, setSelectedBillIndex] = useState(null); // Índice del detalle que se está editando
-  const [currentBill, setCurrentBill] = useState({
-    direccion: "",
-    Población: "",
-    Provincia: "",
-    codigoPostal: "",
-    pais: "",
-  });
 
-  const handleDeleteBillingDetail = (index) => {
-    setClientData((prev) => {
-      const updatedInfoBill = prev.infoBill.filter((_, i) => i !== index); // Elimina el índice seleccionado
-      return { ...prev, infoBill: updatedInfoBill };
-    });
 
-    // Si se está editando el mismo detalle que se eliminó, restablece la edición
-    if (selectedBillIndex === index) {
-      setSelectedBillIndex(null);
-      setInputsEditing((prev) => ({ ...prev, info: false }));
-    }
-  };
-
-  const handleEditBillingDetail = (index) => {
-    setSelectedBillIndex(index); // Establece el índice del detalle seleccionado
-    setCurrentBill({ ...clientData.infoBill[index] }); // Carga los datos en los inputs
-    setInputsEditing((prev) => ({ ...prev, info: true })); // Habilita la edición
-  };
-
-  const handleBillingDetailChange = (field, value) => {
-    setCurrentBill((prev) => ({ ...prev, [field]: value })); // Actualiza el detalle seleccionado
-  };
-
-  const handleSaveBillingDetail = () => {
-    if (selectedBillIndex !== null) {
-      setClientData((prev) => {
-        const updatedInfoBill = [...prev.infoBill];
-        updatedInfoBill[selectedBillIndex] = { ...currentBill }; // Guarda cambios en el detalle seleccionado
-
-        return { ...prev, infoBill: updatedInfoBill };
-      });
-
-      setInputsEditing((prev) => ({ ...prev, info: false })); // Deshabilita edición
-      setSelectedBillIndex(null); // Reinicia selección
-    }
-  };
   const [newContactProp, setNewContact] = useState(false);
 
   const handleEditAll = (value) => {
@@ -843,8 +689,8 @@ const Clients = () => {
             selectedOption={selectedOption}
           />
         )}
-        {clients.length == 0 ? (
-          // {false ? (
+        {/* {clients.length == 0 ? ( */}
+          {false ? (
           <SkeletonScreen
             labelText="No se han encontrado contactos"
             helperText="Todos los clientes y proveedores estarán listados aquí."
