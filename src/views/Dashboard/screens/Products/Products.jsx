@@ -432,6 +432,8 @@ const Products = () => {
     Generado: "Todos", // Valor predeterminado para "Generado"
     Contacto: "Contacto 1", // Valor predeterminado para "Contacto"
   });
+
+  
   const [swiped, setSwiped] = useState(false);
   const [showNewContact, setShowNewContact] = useState(false);
 

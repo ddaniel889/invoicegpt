@@ -41,7 +41,7 @@ const getAllDocsByClientController = async (req, res) => {
         .json({ error: "Se requiere un array de idsEmails válido" });
     }
 
-  
+
 
 
     const db = await connectDB(`db_${id}_docs`)
@@ -103,22 +103,28 @@ const getDocByIdController = async (req, res) => {
       const user = req.user
       const id = user._id.split('_').pop()
 
+      console.log('odidid', id)
       const db = await connectDB(`db_${id}_docs`)
 
       let matchingDocuments = [];
 
-     
-      try {
-        const doc = await db.get(docId);
 
-        if (doc) {
-          matchingDocuments.push({
-            id: doc._id,
-            key: doc._id,
-            value: { rev: doc._rev },
-            doc, // Incluye el documento completo
-          });
-        }
+      try {
+        const doc = await db.find({
+          selector: {
+            _id: id
+          }
+        });
+        console.log('doc', doc)
+
+        // if (doc) {
+        //   matchingDocuments.push({
+        //     id: doc._id,
+        //     key: doc._id,
+        //     value: { rev: doc._rev },
+        //     doc, // Incluye el documento completo
+        //   });
+        // }
       } catch (docError) {
         if (docError.status !== 404) {
           console.error(
@@ -204,13 +210,13 @@ const deleteDocsController = async (req, res) => {
     // });
 
     const user = req.user
-    const id = user._id.split('_').pop()  
+    const id = user._id.split('_').pop()
 
-    const db = await connectDB(`db_${id}_docs`)  
+    const db = await connectDB(`db_${id}_docs`)
 
     try {
 
-      
+
       for (const docId of docsIds) {
         try {
           const query = { selector: { _id: docId } };
@@ -277,11 +283,11 @@ const deleteProductFromDocsController = async (req, res) => {
 
 
     try {
-    
-      const user = req.user
-      const id = user._id.split('_').pop()  
 
-      const db = await connectDB(`db_${id}_docs`)    
+      const user = req.user
+      const id = user._id.split('_').pop()
+
+      const db = await connectDB(`db_${id}_docs`)
 
       try {
         const doc = await db.get(docId);
@@ -425,7 +431,7 @@ const getAllProducts = async (req, res) => {
       products: resp.docs
     })
 
-  } catch(err) {
+  } catch (err) {
     return res.status(400).send('Not found')
   }
 }
@@ -437,7 +443,7 @@ module.exports = {
   deleteDocsController: catchedAsync(deleteDocsController),
   deleteProductFromDocsController: catchedAsync(deleteProductFromDocsController),
   getAllProducts: catchedAsync(getAllProducts),
-  
+
   automateDocsController: catchedAsync(automateDocsController),
-  
+
 };
