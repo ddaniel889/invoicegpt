@@ -8,6 +8,7 @@ const CustomAutomationsWrapper = ({
   showContent,
   minWidth,
 }) => {
+  console.log("showContent 000", showContent);
   return (
     <div className={`${styles.wrapper} ${showContent ? styles.open : ""}`}>
       <div

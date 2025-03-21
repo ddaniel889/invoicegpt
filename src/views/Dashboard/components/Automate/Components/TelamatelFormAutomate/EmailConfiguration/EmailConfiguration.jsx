@@ -1,14 +1,18 @@
 // src/views/Dashboard/components/Automate/Components/TelamatelFormAutomate/EmailConfiguration/EmailConfiguration.jsx
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./EmailConfiguration.module.css"; // Asegúrate de crear un archivo CSS para los estilos
 import CheckboxWithText from "../../../../CheckboxWithText/CheckboxWithText";
 import { ReactComponent as MailBox } from "../../../../../assets/MailBox.svg";
 import { ReactComponent as Search } from "../../../../../assets/searchGray.svg";
+import { ReactComponent as Whatsaap } from "../../../../../assets/whatsapp-icon-green.svg";
 import CustomDropdown from "../../../../CustomDropdown/CustomDropdown";
 import MiniWordDocs from "../MiniWordDocs/MiniWordDocs";
 import InputComponent from "../../../../InputComponent/InputComponent";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
+import { useDispatch, useSelector } from "react-redux";
+import { getWhatssapQr } from "../../../../../../../actions/automate";
+import AddConnectionModal from "../../AddConenctionModal/AddConnectionModal";
 
 const EmailConfiguration = ({
   showContent,
@@ -30,6 +34,22 @@ const EmailConfiguration = ({
   icon,
   cssGmail,
 }) => {
+  const [showAddConnectionWhatsapp, setShowAddConnectionWhatsapp] =
+    useState(false);
+  const [qr, setQr] = useState("");
+
+  const dispatch = useDispatch();
+
+  // ontener el userId
+  const userId = useSelector((state) => state.user.user.id);
+  const whatsappQr = useSelector((state) => state.automate.whatsappQr);
+  console.log("whatsappQr ==>", whatsappQr);
+
+  useEffect(() => {
+    if (whatsappQr) {
+      setQr(whatsappQr);
+    }
+  }, [whatsappQr]);
   const handleDeletePhoneNumber = (index) => {
     setForToMessage((prev) => {
       const pre = prev.filter((_, i) => i !== index);
@@ -58,6 +78,19 @@ const EmailConfiguration = ({
             });
           }}
         />
+        {showAddConnectionWhatsapp && (
+          <AddConnectionModal
+            close={() => setShowAddConnectionWhatsapp(false)}
+            type="WhatsApp"
+            icon={<Whatsaap />}
+            iconHeader={Whatsaap}
+            custonHeight="auto"
+          >
+            <div className={styles.qrContainer}>
+              <img src={qr} alt="whatsapp" />
+            </div>
+          </AddConnectionModal>
+        )}
         <CheckboxWithText
           state={mailBox.box2}
           setState={(newState) => {
@@ -102,8 +135,14 @@ const EmailConfiguration = ({
               font: "Inter",
               fontWeight: "400px",
             }}
+            onClick={() => {
+              if (userId) {
+                dispatch(getWhatssapQr(userId));
+              }
+              setShowAddConnectionWhatsapp(true);
+            }}
           >
-            Neva Conexión
+            Nueva Conexión
           </button>
         </div>
       </div>

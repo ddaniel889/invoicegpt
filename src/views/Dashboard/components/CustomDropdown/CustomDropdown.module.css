@@ -107,6 +107,36 @@
   background-color: #dbdbdb;
 }
 
+.dropdownOptionHover {
+  padding: 1px 1px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: default;
+  user-select: none;
+  transition: background-color 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+
+  img {
+    width: 15px;
+  }
+  svg {
+    height: 20px;
+    width: 20px;
+  }
+  -webkit-transition: background-color 0.2s;
+  -moz-transition: background-color 0.2s;
+  -ms-transition: background-color 0.2s;
+  -o-transition: background-color 0.2s;
+}
+
+.dropdownOptionHover:hover {
+  background-color: #f4f4f4;
+  cursor: default;
+}
+
 .disabledBtn {
   background-color: transparent;
 }

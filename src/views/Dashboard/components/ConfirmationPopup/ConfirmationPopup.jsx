@@ -2,7 +2,15 @@ import React, { useState } from "react";
 import styles from "./ConfirmationPopup.module.css";
 import closeGray from "../../assets/closeGray.svg";
 import HeaderCard from "../HeaderCard/HeaderCard";
-const ConfirmationPopup = ({ onClose, title, message, handleAccept }) => {
+const ConfirmationPopup = ({
+  onClose,
+  title,
+  message,
+  handleAccept,
+  customStyles,
+  customStylesMessage,
+  titleMessage,
+}) => {
   const [isClosing, setIsClosing] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -37,6 +45,7 @@ const ConfirmationPopup = ({ onClose, title, message, handleAccept }) => {
           e.stopPropagation();
         }}
         className={`${styles.modalContent} ${isClosing ? styles.scaleDown : ""}`}
+        style={customStyles}
       >
         {/* Header */}
         {/* <div className={styles.headerContainer}>
@@ -59,7 +68,12 @@ const ConfirmationPopup = ({ onClose, title, message, handleAccept }) => {
         </HeaderCard>
         {/* Content */}
         <div className={styles.contentContainer}>
-          <p className={styles.messageText}>{message}</p>
+          {titleMessage && (
+            <h1 className={styles.titleMessage}>{titleMessage}</h1>
+          )}
+          <p className={styles.messageText} style={customStylesMessage}>
+            {message}
+          </p>
         </div>
         {/* Buttons */}
       </div>
