@@ -70,6 +70,10 @@
   box-sizing: border-box;
   height: 100%;
   justify-content: space-between;
+  .fileList {
+    display: flex !important;
+    flex-direction: column !important;
+  }
 }
 
 .fileExplorerGetPlusContainer {
@@ -279,10 +283,18 @@
   align-items: center;
   gap: 12px;
   width: 100%;
+  height: 100%;
   padding: 0px;
   img {
     width: 18px;
     height: 18px;
+  }
+  input{
+    outline: none;
+    border: 1px solid #ececf1;
+    background-color: #fff;
+    padding: 4px;
+    
   }
 }
 
@@ -466,6 +478,31 @@
   }
   .icon {
     cursor: pointer;
+  }
+  .houseContainer {
+    height: 30px;
+    width: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 99px;
+    -webkit-border-radius: 99px;
+    -moz-border-radius: 99px;
+    -ms-border-radius: 99px;
+    -o-border-radius: 99px;
+    border: 1px solid #DCDCDC;
+    background-color: #f5f5f5;
+    cursor: pointer;
+    .house {
+      height: 15px;
+      width: 15px;
+      fill: #222222;
+      opacity: 0.5;
+    }
+    &:hover .house{
+      opacity: 1;
+      fill: #10a37f;
+    }
   }
 }
 .activeMenu {

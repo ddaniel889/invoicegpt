@@ -17,6 +17,7 @@ const EditableInput = ({
   isTextarea = false, // Nueva prop para determinar si es textarea
   typeclient = false,
   info,
+  onEnter
 }) => {
   const { t } = useTranslation("accountSetting");
   const [sectionSelected, setSectionSelected] = useState(0);
@@ -64,7 +65,12 @@ const EditableInput = ({
     }
     setEditable(!editable);
   };
-
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter" && onEnter) {
+      e.preventDefault(); // Evita que el Enter agregue un salto de línea en textarea
+      onEnter(newValue); // Llamar la función con el valor actual
+    }
+  };
   return (
     <div className={styles.editableInputContainer}>
       <div className={styles.editableInputHeader}>
@@ -90,6 +96,7 @@ const EditableInput = ({
             placeholder={placeholder}
             name={name}
             value={newValue}
+            onKeyDown={handleKeyDown} 
             onChange={(e) => setNewValue(e.target.value)}
             readOnly={readOnly !== undefined ? readOnly : !editable}
             className={styles.textarea} // Agrega estilos específicos si es necesario

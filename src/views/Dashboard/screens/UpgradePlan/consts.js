@@ -13,30 +13,37 @@ export const paymentMethods = [
   {
     icons: [visaIcon, mastercardIcon, americanIcon],
     name: "creditCard",
+    disabledInput:false
   },
   {
     icons: [paypalIcon],
     name: "paypal",
+    disabledInput:true
   },
   {
     icons: [gPayIcon],
     name: "gPay",
+    disabledInput:true
   },
   {
     icons: [applePayIcon],
     name: "applePay",
+    disabledInput:true
   },
   {
     icons: [stripeIcon],
     name: "stripe",
+    disabledInput:true
   },
   {
     icons: [metamaskIcon],
     name: "metamask",
+    disabledInput:true
   },
   {
     icons: [coinbaseIcon],
     name: "crypto",
+    disabledInput:true
   },
 ];
 

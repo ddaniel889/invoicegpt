@@ -25,10 +25,18 @@ export const handleFileUpload = async (file, fetchFilesCallback, ETag) => {
   formData.append("ETag", ETag);
   console.log(ETag);
   try {
-    const response = await fetch("http://localhost:3006/api/user/upload", {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+    console.log('useruseruseruser' + token)
+    const response = await fetch(process.env.REACT_APP_API_CREATE_PDF || "https://facturagpt.com/api/user/upload", {
       method: "POST",
       body: formData,
+      headers: { 
+        Authorization: `Bearer ${token}` 
+      }
     });
+    
 
     if (!response.ok) {
       throw new Error("Error al subir archivo");

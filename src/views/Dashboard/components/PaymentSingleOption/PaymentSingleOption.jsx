@@ -8,14 +8,15 @@ const PaymentSingleOption = ({
   name,
   paymentMethod,
   setPaymentMethod,
+  disabledInput,
   title,
   description,
   cvc = false,
 }) => {
   const [cvcNumber, setCvcNumber] = useState("");
   return (
-    <div key={name} className={styles.paymentSingleOptionContainer}>
-      {paymentMethod === name ? (
+    <div key={name} className={`${styles.paymentSingleOptionContainer} ${disabledInput && styles.paymentSingleOptionContainerDisabled}`} >
+      {/* {paymentMethod === name ? (
         <img
           style={{ cursor: "pointer" }}
           src={checkedCircle}
@@ -28,7 +29,17 @@ const PaymentSingleOption = ({
           src={uncheckedCircle}
           alt="uncheckedCircle"
         />
-      )}
+      )} */}
+         <input
+        type="radio"
+        id={name}
+        name="paymentMethod"
+        checked={paymentMethod === name}
+        onChange={() => setPaymentMethod(name)}
+        className={disabledInput &&  styles.radioInputDisabled}
+        disabled={disabledInput}
+      />
+      
       <div className={styles.paymentSingleOptionIcons}>
         {icons.map((icon, index) => (
           <div className={styles.iconWrapper}>

@@ -4,6 +4,8 @@ import styles from "./Team.module.css";
 import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
 import KIcon from "../../../../assets/KIcon.svg";
 import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
+import { ReactComponent as RedTrash } from "../../../../assets/redTrash.svg";
+
 import { ReactComponent as TeamGreenIcon } from "../../../../assets/TeamGreenIcon.svg";
 import { ReactComponent as PencilEdit } from "../../../../assets/pencilEdit.svg";
 import ModalBlackBgTemplate from "../../../ModalBlackBgTemplate/ModalBlackBgTemplate";
@@ -60,6 +62,21 @@ const Team = () => {
       default:
         return "";
     }
+  };
+
+  const [image, setImage] = useState(null);
+
+  const handleFileChange = (event) => {
+    const file = event.target.files[0];
+    if (file && file.type.startsWith("image/")) {
+      const reader = new FileReader();
+      reader.onload = (e) => setImage(e.target.result);
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleButtonClick = () => {
+    document.getElementById("fileInput").click();
   };
 
   return (
@@ -449,7 +466,43 @@ const Team = () => {
                 </div>
               </div>
             </div>
+
+            <div className={styles.signature}>
+              <div>
+                <p>Firma Digital</p>
+                <span>Configura la firma digital del invitado</span>
+              </div>
+              <input
+                id="fileInput"
+                type="file"
+                accept="image/*"
+                style={{ display: "none" }}
+                onChange={handleFileChange}
+              />
+              <div>
+                <div className={styles.signatureContainer}>
+                  {image ? (
+                  <>
+                    <img
+                      src={image}
+                      alt="Firma Digital"
+                      className={styles.signatureImage}
+                    />
+                    <div className={styles.DeleteButtonContainer}>
+                    <DeleteButton action={() => setImage(null)}/>
+                    </div>
+                    </>
+
+                  ) : (
+                    <Button action={handleButtonClick} type="white" headerStyle={{borderRadius:"999px"}}>Añadir</Button>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
+          <div className={styles.deleteContact}>
+              <RedTrash className={styles.icon} /> Eliminar Acceso
+            </div>
         </ModalBlackBgTemplate>
       )}
     </div>

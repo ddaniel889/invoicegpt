@@ -103,6 +103,16 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    .profileImage{
+      max-width: 40px;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      -webkit-border-radius: 999px;
+      -moz-border-radius: 999px;
+      -ms-border-radius: 999px;
+      -o-border-radius: 999px;
+}
     p {
       font-size: 15px;
       margin: 0;

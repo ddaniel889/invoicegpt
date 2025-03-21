@@ -42,8 +42,10 @@ const SendEmailModal = ({
   emailSubject = "",
   currentId,
 }) => {
+  const [recipient, setRecipient] = useState("");
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
   const [documentoPDF, setDocumentoPDF] = useState(null);
-  const [localEmailSubject, setLocalEmailSubject] = useState(emailSubject);
 
   useEffect(() => {
     try {
@@ -190,14 +192,24 @@ const SendEmailModal = ({
 
         <div className={styles.sendEmailContent}>
           <div className={styles.infOptions}>
-            <input type="text" placeholder="Para: [email], ..." />
-            <input
-              type="text"
-              placeholder="Asunto: [document_title]"
-              value={localEmailSubject}
-              onChange={(e) => setLocalEmailSubject(e.target.value)}
-            />
-            <Toolbar />
+          <input
+        type="text"
+        placeholder="Para: [email], ..."
+        value={recipient}
+        onChange={(e) => setRecipient(e.target.value)}
+      />
+      <input
+        type="text"
+        placeholder="Asunto: [document_title]"
+        value={subject}
+        onChange={(e) => setSubject(e.target.value)}
+      />
+      <textarea
+        placeholder="Cuerpo"
+        value={body}
+        onChange={(e) => setBody(e.target.value)}
+      />
+            {/* <Toolbar /> */}
           </div>
         </div>
         <div className={styles.addFileEmail}>

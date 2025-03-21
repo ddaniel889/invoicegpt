@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import styles from "./DashboardLogin.module.css";
 import Navbar from "../../components/Navbar/Navbar";
 import CookiePopup from "../../components/CookiePopup/CookiePopup";
-
+import { GoogleOAuthProvider } from "@react-oauth/google";
 import { useLocation, useNavigate } from "react-router-dom";
 import facturaLogo from "../../assets/facturagptGreendDarkGreen.svg";
 import { useDispatch, useSelector } from "react-redux";
@@ -25,6 +25,7 @@ import sentEmail from "../../assets/sentEmail.svg";
 import i18n from "../../../../i18";
 import { FaLock } from "react-icons/fa";
 import { sendRecoveryCode, verifyRecoveryCode } from "../../../../actions/user";
+import LoginButton from "./LoginButton/LoginButton";
 
 const DashboardLogin = () => {
   const { t } = useTranslation("dahsboardLogin");
@@ -214,7 +215,11 @@ const DashboardLogin = () => {
   };
 
   const handleSignup = async () => {
+    console.log("hola");
+    console.log(storedEmail);
+    console.log(storedPassword);
     if (storedEmail.length > 1 && storedPassword.length > 1) {
+      console.log("chao");
       setIsLoading(true);
       const language = await localStorage.getItem("language");
       console.log("language", language);
@@ -450,16 +455,21 @@ const DashboardLogin = () => {
             ? t("buttonRegister1")
             : t("buttonRegister2")}
       </div>
-
-      <button
-        onClick={() => {
-          loginWithRedirect();
-        }}
-        className={styles.buttonGoogle}
-      >
-        <GoogleLogo width="20" />
-        <span>{t("loginIAButton")}</span>
-      </button>
+      {/* dispatch(sendOTP({ nombre, email: storedEmail, language })) */}
+      <GoogleOAuthProvider clientId="670878577763-49c9jt57nidq06ik86k7kaso7u217gpd.apps.googleusercontent.com">
+        <LoginButton
+          setNombre={setNombre}
+          nombre={nombre}
+          setStoredEmail={setStoredEmail}
+          storedEmail={storedEmail}
+          setEmail={setEmail}
+          handleSignup={handleSignup}
+          mode={mode}
+          handleSignin={handleSignin}
+          setStoredPassword={setStoredPassword}
+          setPassword={setPassword}
+        />
+      </GoogleOAuthProvider>
     </form>
   );
 

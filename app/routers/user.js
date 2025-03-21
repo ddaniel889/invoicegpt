@@ -85,6 +85,6 @@ userManagerRouter
   // Rutas para manejar archivos PDF
   .post("/upload", upload.single("pdf"), uploadFileController) // Controlador para subir archivo
   .get("/get-uploaded-files", getUploadedFilesController) // Controlador para listar archivos
-  .get("/get-file-pdf/:etag", getUniqueFileController);
+  .get("/get-file-pdf/:etag",authenticateToken, getUniqueFileController);
 
 module.exports = userManagerRouter;

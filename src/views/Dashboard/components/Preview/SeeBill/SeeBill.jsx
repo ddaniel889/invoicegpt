@@ -50,13 +50,19 @@ const SeeBill = forwardRef(({ document, setSeeBill, fileUser }, ref) => {
       "file",
       new File([pdfBlob], "document.pdf", { type: "application/pdf" })
     );
-
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+console.log(token)
     const response = await fetch(
       process.env.REACT_APP_API_CREATE_PDF ||
         "https://facturagpt.com/api/user/upload-pdf",
       {
         method: "POST",
         body: formData,
+      },
+      {
+        headers: { Authorization: `Bearer ${token}` },
       }
     );
 

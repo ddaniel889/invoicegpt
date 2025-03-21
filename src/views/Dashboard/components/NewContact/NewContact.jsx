@@ -39,36 +39,6 @@ const NewContact = ({
     setNewProductModal(false);
   };
 
-  const tableData = [
-    {
-      url: "https://img.freepik.com/foto-gratis/fondo-abstracto-textura_1258-30553.jpg?semt=ais_hybrid",
-      name: "Articulo 1",
-      price: "00,00 EUR",
-      quantity: "1.0 Qty",
-      maxPrice: "00,00 EUR",
-      minPrice: "00,00 EUR",
-      priceEn: "00,00 EUR",
-    },
-    {
-      url: "https://img.freepik.com/foto-gratis/fondo-abstracto-textura_1258-30553.jpg?semt=ais_hybrid",
-      name: "Articulo 1",
-      price: "00,00 EUR",
-      quantity: "1.0 Qty",
-      maxPrice: "00,00 EUR",
-      minPrice: "00,00 EUR",
-      priceEn: "00,00 EUR",
-    },
-    {
-      url: "https://img.freepik.com/foto-gratis/fondo-abstracto-textura_1258-30553.jpg?semt=ais_hybrid",
-      name: "Articulo 1",
-      price: "00,00 EUR",
-      quantity: "1.0 Qty",
-      maxPrice: "00,00 EUR",
-      minPrice: "00,00 EUR",
-      priceEn: "00,00 EUR",
-    },
-  ];
-
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key === "Escape" && showNewContact) {
