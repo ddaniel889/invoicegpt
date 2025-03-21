@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import CheckboxComponent from "./CheckboxComponent";
 import InputComponent from "../../InputComponent/InputComponent";
 import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
@@ -8,6 +8,10 @@ import TextareaComponent from "../../TextareaComponent/TextareaComponent";
 import HeaderFormsComponent from "../../HeadersFormsComponent/HeaderFormsComponent";
 import DeleteButton from "../../DeleteButton/DeleteButton";
 import { ReactComponent as Search } from "../../../assets/searchGray.svg";
+import { ReactComponent as Whatsaap } from "../../../assets/whatsapp-icon-green.svg";
+import AddConnectionModal from "../Components/AddConenctionModal/AddConnectionModal";
+import { useDispatch, useSelector } from "react-redux";
+import { getWhatssapQr } from "../../../../../actions/automate";
 const NotificationsConfirmComponent = ({
   title,
   icons,
@@ -39,6 +43,22 @@ const NotificationsConfirmComponent = ({
 }) => {
   // const [configuration.phoneListNotificate, setPhoneListNotificate] = useState([]); // Estado para números de teléfono
   const [inputValue, setInputValue] = useState(""); // Estado para el input
+  const [showAddConnectionWhatsapp, setShowAddConnectionWhatsapp] =
+    useState(false);
+  const [qr, setQr] = useState("");
+
+  const dispatch = useDispatch();
+
+  // ontener el userId
+  const userId = useSelector((state) => state.user.user.id);
+  const whatsappQr = useSelector((state) => state.automate.whatsappQr);
+  console.log("whatsappQr ==>", whatsappQr);
+
+  useEffect(() => {
+    if (whatsappQr) {
+      setQr(whatsappQr);
+    }
+  }, [whatsappQr]);
 
   const handleAddPhoneNumber = () => {
     if (
@@ -152,6 +172,18 @@ const NotificationsConfirmComponent = ({
           <p>{type2}</p>
         </div>
       </div>
+      {showAddConnectionWhatsapp && (
+        <AddConnectionModal
+          close={() => setShowAddConnectionWhatsapp(false)}
+          type="WhatsApp"
+          icon={<Whatsaap />}
+          iconHeader={Whatsaap}
+        >
+          <div className={styles.qrContainer}>
+            <img src={qr} alt="whatsapp" />
+          </div>
+        </AddConnectionModal>
+      )}
       {state2 && (
         <>
           <HeaderFormsComponent
@@ -162,7 +194,13 @@ const NotificationsConfirmComponent = ({
             emailConnections={(configuration?.emailConnectionData || []).map(
               (connection) => connection.email
             )}
-            action={() => setShowAddConnection(true)}
+            action={() => {
+              if (userId) {
+                console.log("userId234 ==>", userId);
+                dispatch(getWhatssapQr(userId));
+              }
+              setShowAddConnectionWhatsapp(true)
+            }}
             icon={icons[1]}
           />
           <InputComponent

@@ -319,13 +319,24 @@ const SelectInfoToProcess = ({
           className={styles.infoContainerWrapper}
           onClick={() => handleSetShowContent("info1")}
         >
-          <GrayChevron />
-          <div className={styles.infoContainer}>
-            <div>Selecciona la información a procesar</div>
-            <span>
-              Conecta la fuente de datos de Telematel que FacuraGPT procesará.
-            </span>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+            }}
+          >
+            {showContent.info1 && (
+              <ArrowSquare stroke="#10A37F" style={{ color: "#10A37F" }} />
+            )}
+            <div className={styles.infoContainer}>
+              <div>Selecciona la información a procesar</div>
+              <span>
+                Conecta la fuente de datos de Telematel que FacuraGPT procesará.
+              </span>
+            </div>
           </div>
+          <GrayChevron />
         </div>
         <div
           className={`${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
@@ -338,13 +349,24 @@ const SelectInfoToProcess = ({
               className={styles.infoContainerWrapper}
               onClick={() => handleSetShowContent("info8")}
             >
-              <GrayChevron />
-              <div className={styles.infoContainer}>
-                <div>Configura la identificación de datos clave</div>
-                <span>
-                  Configura los filtros para extraer información clave.
-                </span>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                }}
+              >
+                {showContent.info8 && (
+                  <SearchWhite stroke="#10A37F" style={{ color: "#10A37F" }} />
+                )}
+                <div className={styles.infoContainer}>
+                  <div>Configura la identificación de datos clave</div>
+                  <span>
+                    Configura los filtros para extraer información clave.
+                  </span>
+                </div>
               </div>
+              <GrayChevron />
             </div>
             <div
               className={` ${styles.contentContainer} ${showContent.info8 ? styles.active : styles.disabled}`}
@@ -545,8 +567,6 @@ const SelectInfoToProcess = ({
                   }}
                 >
                   {mockBoxes.map((ele, index) => {
-                    console.log(ele);
-
                     return (
                       <div
                         key={index}
@@ -631,13 +651,27 @@ const SelectInfoToProcess = ({
               className={styles.infoContainerWrapper}
               onClick={() => handleSetShowContent("info9")}
             >
-              <GrayChevron />
-              <div className={styles.infoContainer}>
-                <div>Reglas y filtros avanzados</div>
-                <span>
-                  Configura los criterios para extraer información clave
-                </span>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                }}
+              >
+                {showContent.info9 && (
+                  <CircuitryIcon
+                    stroke="#10A37F"
+                    style={{ color: "#10A37F" }}
+                  />
+                )}
+                <div className={styles.infoContainer}>
+                  <div>Reglas y filtros avanzados</div>
+                  <span>
+                    Configura los criterios para extraer información clave
+                  </span>
+                </div>
               </div>
+              <GrayChevron />
             </div>
             <div
               className={`${styles.contentContainer} ${

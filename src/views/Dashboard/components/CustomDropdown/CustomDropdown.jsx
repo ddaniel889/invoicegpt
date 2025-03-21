@@ -50,7 +50,6 @@ const CustomDropdown = ({
 
   const handleOptionClick = (option) => {
     setSelectedOption(option);
-    console.log(option);
     setIsOpen(false);
   };
 
@@ -80,6 +79,8 @@ const CustomDropdown = ({
     Vencido: "#C5221F",
     Anulado: "#8A0300",
   };
+
+  console.log("options 000", options);
 
   const [selectedColor, setSelectedColor] = useState("#009F7A");
   return (
@@ -189,47 +190,82 @@ const CustomDropdown = ({
                   ))}
                 </div>
               ))
-            : options.map((option, index) => (
-                <div
-                  key={index}
-                  style={{
-                    fontWeight: textStyles.fontWeight,
-                    color: stateStripe ? colorMap[option] : textStyles.color,
-                  }}
-                  className={styles.dropdownOption}
-                  onClick={() => {
-                    setSelectedOption &&
-                      handleOptionClick(hasObject ? option.value : option);
-                    setSelectedColor(colorMap[option]);
-                  }}
-                >
-                  {/* <img src={spanish_flag} />
-          ) : selectedOption == "en" ? (
-            <img src={english_flag} />
-          ) : (
-            selectedOption || placeholder
-          )} */}
-
-                  {hasObject ? (
-                    option.label
-                  ) : option == "es" ? (
-                    <>
-                      <img src={spanish_flag} />
-                      Español
-                    </>
-                  ) : option == "en" ? (
-                    <>
-                      <img src={english_flag} />
-                      Inglés
-                    </>
-                  ) : (
-                    option
-                  )}
-                  {emailsDropdown && (
-                    <Deletebutton action={() => console.log("eliminando")} />
-                  )}
-                </div>
-              ))}
+            : JSON.stringify(options) ===
+                JSON.stringify(["XML", "FacturaE", "UBL", "PEPPOL"])
+              ? options.map((option, index) => (
+                  <div
+                    key={index}
+                    style={{
+                      fontWeight: textStyles.fontWeight,
+                      color: option !== "XML" ? "#8e8eb7" : textStyles.color,
+                    }}
+                    className={
+                      option !== "XML"
+                        ? styles.dropdownOptionHover
+                        : styles.dropdownOption
+                    }
+                    onClick={() => {
+                      if (option === "XML") {
+                        setSelectedOption &&
+                          handleOptionClick(hasObject ? option.value : option);
+                        setSelectedColor(colorMap[option]);
+                      }
+                    }}
+                  >
+                    {hasObject ? (
+                      option.label
+                    ) : option == "es" ? (
+                      <>
+                        <img src={spanish_flag} />
+                        Español
+                      </>
+                    ) : option == "en" ? (
+                      <>
+                        <img src={english_flag} />
+                        Inglés
+                      </>
+                    ) : (
+                      option
+                    )}
+                    {emailsDropdown && (
+                      <Deletebutton action={() => console.log("eliminando")} />
+                    )}
+                  </div>
+                ))
+              : options.map((option, index) => (
+                  <div
+                    key={index}
+                    style={{
+                      fontWeight: textStyles.fontWeight,
+                      color: stateStripe ? colorMap[option] : textStyles.color,
+                    }}
+                    className={styles.dropdownOption}
+                    onClick={() => {
+                      setSelectedOption &&
+                        handleOptionClick(hasObject ? option.value : option);
+                      setSelectedColor(colorMap[option]);
+                    }}
+                  >
+                    {hasObject ? (
+                      option.label
+                    ) : option == "es" ? (
+                      <>
+                        <img src={spanish_flag} />
+                        Español
+                      </>
+                    ) : option == "en" ? (
+                      <>
+                        <img src={english_flag} />
+                        Inglés
+                      </>
+                    ) : (
+                      option
+                    )}
+                    {emailsDropdown && (
+                      <Deletebutton action={() => console.log("eliminando")} />
+                    )}
+                  </div>
+                ))}
         </div>
       )}
     </div>

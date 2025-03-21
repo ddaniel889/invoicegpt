@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import LabelInputComponent from "../../../LabelInputComponent/LabelInputComponent";
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
-import { ReactComponent as FTPIcon } from "../../../../assets/ftpWhite.svg";
+import { ReactComponent as FTPIcon } from "../../../../assets/telematel.svg";
 import styles from "./ModalAddConnectionTelematel.module.css";
 
 const ModalAddConnectionTelematel = ({ close, addConnection }) => {
@@ -16,6 +16,7 @@ const ModalAddConnectionTelematel = ({ close, addConnection }) => {
       close={close}
       type="Telematel"
       icon={<FTPIcon />}
+      IconHeader={FTPIcon}
     >
       <div className={styles.formContainer}>
         <LabelInputComponent

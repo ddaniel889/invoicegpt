@@ -7,7 +7,7 @@ import whatsApp from "../../../assets/whatsappIcon.svg";
 import esPublico from "../../../assets/gestionaEsPubliconNewLogo.svg";
 import googleSheets from "../../../assets/excelCircle.svg";
 import stripe from "../../../assets/stripePurple.svg";
-import xml from "../../../assets/XmlBlackLogo.svg";
+import xml from "../../../assets/xmlIconNew.svg";
 import odoo from "../../../assets/odoNewLogo.svg";
 import wolters from "../../../assets/wolters-icon.svg";
 import holded from "../../../assets/holdedNewLogo.svg";
@@ -86,7 +86,7 @@ export const data = [
     contactType: "Título de la hoja.xls",
     type: "Google Sheets",
     role: "output",
-    available: false,
+    available: true,
   },
   {
     id: 16,
@@ -95,7 +95,7 @@ export const data = [
     contactType: "682",
     type: "FTP",
     role: "output",
-    available: false,
+    available: true,
   },
   {
     id: 8,
@@ -104,7 +104,7 @@ export const data = [
     contactType: "example@gmail.com",
     type: "XML",
     role: "output",
-    available: false,
+    available: true,
   },
   {
     id: 11,

@@ -13,14 +13,7 @@ import FiltersLabelOptionsTemplate from "../../../FiltersLabelOptionsTemplate/Fi
 import SelectInfoToProcess from "../../../FileInput/selectInfoToProcces/SelectInfoToProcess";
 
 const RulesFilterAvanced = ({ handleConfigurationChange, configuration }) => {
-  const [filterName, setFilterName] = useState("");
-  const [promptInput, setPromptInput] = useState("");
-  const [conditions, setConditions] = useState([
-    { id: 1, prompt: "Condición 1", selected: true },
-    { id: 2, prompt: "Condición 2", selected: true },
-    { id: 3, prompt: "Condición 3", selected: true },
-    { id: 4, prompt: "Condición 4", selected: true },
-  ]);
+
   const [showContent, setShowContent] = useState({
     info1: false,
     info2: false,
@@ -33,9 +26,6 @@ const RulesFilterAvanced = ({ handleConfigurationChange, configuration }) => {
     info9: false,
   });
   const [aplicationOffsetTime, setAplicationOffsetTime] = useState("");
-  const [labels, setLabels] = useState([]);
-  const [editIndex, setEditIndex] = useState(null);
-  const [editConditionIndex, setEditConditionIndex] = useState(null);
 
   useEffect(() => {
     if (
@@ -73,7 +63,7 @@ const RulesFilterAvanced = ({ handleConfigurationChange, configuration }) => {
         configuration={configuration}
         from="RulesFilterAvanced"
       />
-      <CustomAutomationsWrapper
+      {/* <CustomAutomationsWrapper
         Icon={<SelectMultiple />}
         showContent={showContent.info9}
         minWidth={39}
@@ -94,7 +84,7 @@ const RulesFilterAvanced = ({ handleConfigurationChange, configuration }) => {
         >
           <SelectDataToExport />
         </div>
-      </CustomAutomationsWrapper>
+      </CustomAutomationsWrapper> */}
 
       <CustomAutomationsWrapper
         Icon={<WhiteClock />}
@@ -104,14 +94,25 @@ const RulesFilterAvanced = ({ handleConfigurationChange, configuration }) => {
           className={styles.infoContainerWrapper}
           onClick={() => handleSetShowContent("info8")}
         >
-          <div className={styles.infoContainer}>
-            <div>
-              Selecciona el offset de tiempo que se aplicará a la acción
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+            }}
+          >
+            {showContent.info8 && (
+              <WhiteClock stroke="#10A37F" style={{ color: "#10A37F" }} />
+            )}
+            <div className={styles.infoContainer}>
+              <div>
+                Selecciona el offset de tiempo que se aplicará a la acción
+              </div>
+              <span>
+                Sin no se marca esta opción se ejecutara siempre y de forma
+                inmediata
+              </span>
             </div>
-            <span>
-              Sin no se marca esta opción se ejecutara siempre y de forma
-              inmediata
-            </span>
           </div>
         </div>
         <div

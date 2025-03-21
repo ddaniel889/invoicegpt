@@ -46,12 +46,23 @@ const Notification = ({ handleConfigurationChange, configuration, type }) => {
           setShowContent({ ...showContent, info4: !showContent.info4 })
         }
       >
-        <div className={styles.infoContainer}>
-          <div>Configura tus notificaciones personalizadas</div>
-          <span>
-            Recibe alertas en tiempo real para mantenerte informado sobre cada
-            proceso.
-          </span>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+          }}
+        >
+          {configuration?.enableNotifications && (
+            <WhiteBell stroke="#10A37F" style={{ color: "#10A37F" }} />
+          )}
+          <div className={styles.infoContainer}>
+            <div>Configura tus notificaciones personalizadas</div>
+            <span>
+              Recibe alertas en tiempo real para mantenerte informado sobre cada
+              proceso.
+            </span>
+          </div>
         </div>
         <OptionsSwitchComponent
           border={"none"}
@@ -69,7 +80,16 @@ const Notification = ({ handleConfigurationChange, configuration, type }) => {
           Icon={<WhiteCheck />}
           showContent={configuration.notificateAfterExport}
         >
-          <div className={styles.infoContainerWrapper}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+            }}
+          >
+            {configuration?.notificateAfterExport && (
+              <WhiteCheck stroke="#10A37F" style={{ color: "#10A37F" }} />
+            )}
             <div className={styles.infoContainer}>
               <div>Notificar tras la exportación</div>
               <span>Configura donde quieres recibir la notificación</span>
@@ -149,7 +169,16 @@ const Notification = ({ handleConfigurationChange, configuration, type }) => {
             Icon={<WhiteBell />}
             showContent={configuration.notificateErrors}
           >
-            <div className={styles.infoContainerWrapper}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+              }}
+            >
+              {configuration?.notificateErrors && (
+                <WhiteBell stroke="#10A37F" style={{ color: "#10A37F" }} />
+              )}
               <div className={styles.infoContainer}>
                 <div>
                   Activa validaciones avanzadas para notificar posibles errores
