@@ -15,9 +15,13 @@ import { ReactComponent as TextColor } from "../../../../../assets/TextColor.svg
 import { ReactComponent as ArrowDownGray } from "../../../../../assets/arrowDownGray.svg";
 import styles from "./MiniWordDocs.module.css";
 
-console.log("log de prueba para subir PR");
-
-function MiniWordDocs({ configuration, handleConfigurationChange, message, setMessage }) {
+function MiniWordDocs({
+  configuration,
+  handleConfigurationChange,
+  message,
+  setMessage,
+  whatsappConfiguration,
+}) {
   const [formatState, setFormatState] = useState({
     bold: false,
     italic: false,
@@ -30,6 +34,8 @@ function MiniWordDocs({ configuration, handleConfigurationChange, message, setMe
     fontSize: "3",
   });
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [htmlContent, setHtmlContent] = useState("");
+  const [oneClickToStopReRender, setOneClickToStopReRender] = useState(true);
   const editorRef = useRef(null);
   const emojiButtonRef = useRef(null);
 
@@ -112,6 +118,18 @@ function MiniWordDocs({ configuration, handleConfigurationChange, message, setMe
       fontName: document.queryCommandValue("fontName"),
       fontSize: document.queryCommandValue("fontSize") || "3",
     });
+
+    if (editorRef.current) {
+      if (whatsappConfiguration) {
+        setHtmlContent(editorRef.current.innerHTML);
+        handleConfigurationChange("whatsAppMessage", editorRef.current.innerHTML);
+      } else {
+        setHtmlContent(editorRef.current.innerHTML);
+        handleConfigurationChange("gmailBody", editorRef.current.innerHTML);
+      }
+    } else {
+      console.log("editorRef.current ==>", editorRef.current);
+    }
   };
 
   // Emoji picker function
@@ -133,42 +151,7 @@ function MiniWordDocs({ configuration, handleConfigurationChange, message, setMe
 
   // Save document function
   const saveDocument = () => {
-    if (!editorRef.current) return;
-
-    // Get the HTML content
-    const htmlContent = editorRef.current.innerHTML;
-
-    // Create a Blob with the content
-    const blob = new Blob(
-      [
-        `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <meta charset="utf-8">
-          <title>Document</title>
-          <style>
-            body { font-family: Arial, sans-serif; }
-          </style>
-        </head>
-        <body>
-          ${htmlContent}
-        </body>
-      </html>
-    `,
-      ],
-      { type: "application/msword" }
-    );
-
-    // Create a download link
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "documento.doc";
-
-    // Append to the document, click it, and remove it
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    handleConfigurationChange("htmlContent", htmlContent);
   };
 
   // Close emoji picker when clicking outside
@@ -189,22 +172,48 @@ function MiniWordDocs({ configuration, handleConfigurationChange, message, setMe
     };
   }, [showEmojiPicker]);
 
-  // Add event listener for selection changes
   useEffect(() => {
-    document.addEventListener("selectionchange", checkFormatState);
-    return () => {
-      document.removeEventListener("selectionchange", checkFormatState);
+    const handleClickInside = (event) => {
+      if (editorRef.current && editorRef.current.contains(event.target)) {
+        checkFormatState();
+      }
     };
-  }, []);
+
+    const editorElement = editorRef.current;
+    if (editorElement) {
+      editorElement.addEventListener("click", handleClickInside);
+    }
+
+    return () => {
+      if (editorElement) {
+        editorElement.removeEventListener("click", handleClickInside);
+      }
+    };
+  }, [editorRef]);
 
   useEffect(() => {
-    if (
-      configuration?.miniWordDocs &&
-      JSON.stringify(configuration?.miniWordDocs) !== JSON.stringify(formatState)
-    ) {
-      setFormatState(configuration?.miniWordDocs);
+    if (whatsappConfiguration) {
+      if (
+        configuration?.whatsAppMessage &&
+        JSON.stringify(configuration?.whatsAppMessage) !==
+          JSON.stringify(htmlContent) &&
+        oneClickToStopReRender
+      ) {
+        setHtmlContent(configuration?.whatsAppMessage);
+        editorRef.current.innerHTML = configuration?.whatsAppMessage;
+      }
+    } else {
+      if (
+        configuration?.gmailBody &&
+        JSON.stringify(configuration?.gmailBody) !==
+          JSON.stringify(htmlContent) &&
+        oneClickToStopReRender
+      ) {
+        setHtmlContent(configuration?.gmailBody);
+        editorRef.current.innerHTML = configuration?.gmailBody;
+      }
     }
-  }, [configuration?.miniWordDocs]);
+  }, [configuration?.gmailBody, configuration?.whatsAppMessage]);
 
   return (
     <div className={styles.wordApp}>
@@ -406,6 +415,7 @@ function MiniWordDocs({ configuration, handleConfigurationChange, message, setMe
         contentEditable={true}
         onInput={checkFormatState}
         suppressContentEditableWarning={true}
+        onClick={() => setOneClickToStopReRender(false)}
       ></div>
     </div>
   );

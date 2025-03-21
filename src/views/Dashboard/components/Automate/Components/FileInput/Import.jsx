@@ -50,14 +50,27 @@ const Import = ({
           });
         }}
       >
-        <GrayChevron />
-        <div className={styles.infoContainer}>
-          <div>Decide dónde guardar los documentos procesados</div>
-          <span>
-            Elige una ubicación en FacturaGPT para organizar tus archivos
-            procesados
-          </span>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+          }}
+        >
+          {showContent.info1 && (
+            <WhiteFolder
+              stroke="#10A37F"
+              style={{ color: "#10A37F", backgroundColor: "#10A37F" }}
+            />
+          )}
+          <div className={styles.infoContainer}>
+            <div>Decide dónde guardar los documentos procesados</div>
+            <span>
+              Elige una ubicación en FacturaGPT para organizar tus archivos
+            </span>
+          </div>
         </div>
+        <GrayChevron />
       </div>
       <div
         className={`${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
@@ -89,9 +102,20 @@ const Import = ({
             //     setShowContent({ ...showContent, info7: !showContent.info7 })
             // }
           >
-            <div className={styles.infoContainer}>
-              <div>Selecciona el destino de exportación</div>
-              <span>Seleccionar estándar de exportación</span>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+              }}
+            >
+              {configuration?.selectStandardExport && (
+                <ArrowSquare stroke="#10A37F" style={{ color: "#10A37F" }} />
+              )}
+              <div className={styles.infoContainer}>
+                <div>Selecciona el destino de exportación</div>
+                <span>Seleccionar estándar de exportación</span>
+              </div>
             </div>
             <OptionsSwitchComponent
               border={"none"}

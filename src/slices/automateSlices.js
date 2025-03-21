@@ -6,14 +6,16 @@ import {
   updateAutomation,
   getUserAutomatiosByInputSearch,
   addConnectionAutomationsByGmail,
-  addAuth
+  addAuth,
+  getWhatssapQr,
 } from "../actions/automate";
 
 const automationsSlices = createSlice({
   name: "automate",
   initialState: {
     userAutomations: [],
-    addConnectionAutomationsByGmail: ''
+    addConnectionAutomationsByGmail: "",
+    whatsappQr: "",
   },
   reducers: {
     setUserAutomations: (state, action) => {
@@ -106,10 +108,25 @@ const automationsSlices = createSlice({
       .addCase(addAuth.rejected, (state, action) => {
         state.error = action.payload;
         state.loading = false;
+      })
+
+      // GET WHATSSAP QR
+      .addCase(getWhatssapQr.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(getWhatssapQr.fulfilled, (state, action) => {
+        console.log("action.payload from getWhatssapQr", action.payload);
+        state.loading = false;
+        state.whatsappQr = action.payload;
+      })
+      .addCase(getWhatssapQr.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loading = false;
       });
   },
 });
 
-export const { setUserAutomations, setAddConnectionAutomationsByGmail } = automationsSlices.actions;
+export const { setUserAutomations, setAddConnectionAutomationsByGmail } =
+  automationsSlices.actions;
 
 export default automationsSlices.reducer;

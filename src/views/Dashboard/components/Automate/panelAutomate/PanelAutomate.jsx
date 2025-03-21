@@ -882,6 +882,9 @@ const PanelAutomate = ({
                         type={type}
                         configuration={ftpConfiguration}
                         setConfiguration={setFtpConfiguration}
+                        setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+                        setSelectedCurrency={setSelectedCurrency}
+                        selectedCurrency={selectedCurrency}
                       />
                     );
                   case "Telematel":

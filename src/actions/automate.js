@@ -293,3 +293,38 @@ export const addConnectionAutomationsByGmail = createAsyncThunk(
     }
   }
 );
+
+export const getWhatssapQr = createAsyncThunk(
+  "automate/getWhatssapQr",
+  async ({ userId }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const userIdAndInputValue = { sessionId: userId };
+
+      const res = await apiBackend.post(
+        "/whatsappToken/createWhatsappToken",
+        userIdAndInputValue,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      console.log("getWhatssapQr", res);
+      const data = res.data;
+
+      return data.qr;
+    } catch (error) {
+      console.log("error al obener qr",error.response.data.message)
+      if (error.response.data.message) {
+        return  error.response.data.message
+      } else {
+        return "Error server"
+      }
+    }
+  }
+);

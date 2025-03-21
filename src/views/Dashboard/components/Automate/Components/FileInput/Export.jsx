@@ -62,14 +62,25 @@ const Export = ({ handleConfigurationChange, configuration }) => {
           handleConfigurationChange("showContentExport", updateShowContent);
         }}
       >
-        <GrayChevron />
-        <div className={styles.infoContainer}>
-          <div>Selecciona la información a extraer</div>
-          <span>
-            Aplica filtros avanzados para procesar solo los datos que realmente
-            importan.
-          </span>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+          }}
+        >
+          {showContent.info2 && (
+            <ArrowSquare stroke="#10A37F" style={{ color: "#10A37F" }} />
+          )}
+          <div className={styles.infoContainer}>
+            <div>Selecciona la información a extraer</div>
+            <span>
+              Aplica filtros avanzados para procesar solo los datos que
+              realmente importan.
+            </span>
+          </div>
         </div>
+        <GrayChevron />
       </div>
       <div
         className={`${styles.contentContainer} ${showContent.info2 ? styles.active : styles.disabled}`}
@@ -315,11 +326,24 @@ const Export = ({ handleConfigurationChange, configuration }) => {
                 setShowContent({ ...showContent, info5: !showContent.info5 })
               }
             >
-              <div>Renombra automáticamente tus archivos</div>
-              <span>
-                Configura nombres claros y personalizados para mantener todo
-                organizado.
-              </span>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                }}
+              >
+                {configuration?.renameFiles && (
+                  <ArrowSquare stroke="#10A37F" style={{ color: "#10A37F" }} />
+                )}
+                <div className={styles.infoContainer}>
+                  <div>Renombra automáticamente tus archivos</div>
+                  <span>
+                    Configura nombres claros y personalizados para mantener todo
+                    organizado.
+                  </span>
+                </div>
+              </div>
             </div>
             <OptionsSwitchComponent
               border={"none"}
@@ -353,13 +377,27 @@ const Export = ({ handleConfigurationChange, configuration }) => {
                 setShowContent({ ...showContent, info3: !showContent.info3 })
               }
             >
-              <div>
-                Selecciona la frecuencia del tiempo que se ejecutará la acción
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                }}
+              >
+                {configuration?.actionExtractionFrequency && (
+                  <WhiteClock stroke="#10A37F" style={{ color: "#10A37F" }} />
+                )}
+                <div className={styles.infoContainer}>
+                  <div>
+                    Selecciona la frecuencia del tiempo que se ejecutará la
+                    acción
+                  </div>
+                  <span>
+                    Si no se marca esta opción se ejecutara siempre y de forma
+                    inmediata
+                  </span>
+                </div>
               </div>
-              <span>
-                Si no se marca esta opción se ejecutara siempre y de forma
-                inmediata
-              </span>
             </div>
 
             <OptionsSwitchComponent

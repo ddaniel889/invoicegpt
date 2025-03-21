@@ -8,7 +8,7 @@ const AddConnectionModal = ({
   icon,
   close,
   headerColor,
-  iconHeader: IconHeader,
+  IconHeader,
 }) => {
   return (
     <div onClick={close} className={styles.container}>
@@ -21,9 +21,14 @@ const AddConnectionModal = ({
         /> */}
         <HeaderCard
           title={
-            <>
-              <IconHeader /> Añadir conexión con {type}
-            </>
+            <div className={styles.title}>
+              Añadir conexión con {type}
+              {IconHeader && (
+                <div className={styles.iconTitle}>
+                  <IconHeader style={{ height: "30px", width: "30px" }} />
+                </div>
+              )}
+            </div>
           }
           setState={close}
         />

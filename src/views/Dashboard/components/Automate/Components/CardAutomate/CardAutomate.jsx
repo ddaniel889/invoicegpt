@@ -97,9 +97,16 @@ const CardAutomate = ({
       {showDeletePopup && (
         <ConfirmationPopup
           onClose={() => setShowDeletePopup(false)}
-          title="Eliminar Automatización"
           message="¿Estás seguro de que deseas eliminar esta automatización?"
+          titleMessage="Eliminar Automatización"
           handleAccept={handleDelete}
+          customStyles={{
+            minHeight: "300px",
+            padding: "20px 0px",
+          }}
+          customStylesMessage={{
+            textAlign: "center",
+          }}
         />
       )}
     </>

@@ -11,6 +11,7 @@ import { Search } from "lucide-react";
 import k from "../../assets/k.svg";
 import cmd from "../../assets/cmd.svg";
 import { ReactComponent as IconLock } from "./panelAutomate/assets/icon_lock.svg";
+import { ReactComponent as Automation } from "../../assets/automation.svg";
 import searchMagnify from "../../assets/searchMagnify.svg";
 
 import automation from "../../assets/automation.svg";
@@ -207,6 +208,14 @@ const Automate = ({
             </div>
             <div className={styles.contentContainerScroll}>
               <div className={styles.contentContainer}>
+                {!filteredData?.length && (
+                  <div className={styles.noAutomations}>
+                    <span>No hay automatizaciones disponibles</span>
+                    <div className={styles.automationIcon}>
+                      <Automation height="35px" width="35px" />
+                    </div>
+                  </div>
+                )}
                 {userAutomations?.length > 0 &&
                   filteredData?.map((card, i) => {
                     console.log("automationData", card);
