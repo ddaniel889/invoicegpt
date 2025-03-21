@@ -112,6 +112,7 @@ export const getOneDocsById = createAsyncThunk(
         }
       );
 
+      console.log('·$%·"', res)
       // Retornar los datos de la respuesta si la solicitud es exitosa
       return res.data;
     } catch (error) {

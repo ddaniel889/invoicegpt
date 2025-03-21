@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<documento_ptl version="0.6">
+    <info_control>
+        <transaccion>
+            <fecha_creacion>
+                <anyo></anyo>
+                <mes></mes>
+                <dia></dia>
+                <hora>000</hora>
+                <minuto>000</minuto>
+                <segundo>000</segundo>
+                <msegundo>000</msegundo>
+            </fecha_creacion>
+            <fecha_modificacion>
+                <anyo></anyo>
+                <mes></mes>
+                <dia></dia>
+                <hora>000</hora>
+                <minuto>000</minuto>
+                <segundo>000</segundo>
+                <msegundo>000</msegundo>
+            </fecha_modificacion>
+            <estado/>
+        </transaccion>
+        <info_tipo version="0.6" url_xsd="">ALBARAN</info_tipo>
+    </info_control>
+    <interlocutores>
+        <origen>
+            <tipo id_grupo="" id_usuario=""/>
+        </origen>
+        <destino>
+            <tipo id_grupo="NOT FOUND" id_usuario=""/>
+        </destino>
+    </interlocutores>
+    <datos_doc>
+        <envio_albaran version="0.6">
+            <id_control_fabricante/>
+            <albaran>
+                <cabecera>
+                    <solicitante/>
+                    <destinatario/>
+                    <cod_punto_venta/>
+                    <numero_albaran>NOT FOUND</numero_albaran>
+                    <fecha_albaran>
+                        <anyo></anyo>
+                        <mes></mes>
+                        <dia></dia>
+                        <hora>000</hora>
+                        <minuto>000</minuto>
+                        <segundo>000</segundo>
+                    </fecha_albaran>
+                    <fecha_entrega>
+                        <anyo></anyo>
+                        <mes></mes>
+                        <dia></dia>
+                        <hora>000</hora>
+                        <minuto>000</minuto>
+                        <segundo>000</segundo>
+                    </fecha_entrega>
+                    <incoterm/>
+                    <desc_incoterm/>
+                    <transportista_texto/>
+                    <exped_transportista/>
+                    <bultos/>
+                    <peso/>
+                    <unidad_peso>KGM</unidad_peso>
+                    <volumen/>
+                    <unidad_volumen/>
+                    <centro_expedidor_nombre>NOT FOUND</centro_expedidor_nombre>
+                    <centro_expedidor_direccion>NOT FOUND</centro_expedidor_direccion>
+                    <centro_expedidor_poblacion>NOT FOUND</centro_expedidor_poblacion>
+                    <centro_expedidor_cpostal>NOT FOUND</centro_expedidor_cpostal>
+                    <centro_expedidor_provincia>NOT FOUND</centro_expedidor_provincia>
+                    <centro_expedidor_pais></centro_expedidor_pais>
+                    <centro_expedidor_telefono></centro_expedidor_telefono>
+                    <cod_fabricante_externo>NOT FOUND</cod_fabricante_externo>
+                    <cod_fabricante_fabricante/>
+                    <cliente_nif></cliente_nif>
+                    <cliente_nombre>NOT FOUND</cliente_nombre>
+                    <cliente_direccion>NOT FOUND</cliente_direccion>
+                    <cliente_poblacion>NOT FOUND</cliente_poblacion>
+                    <cliente_cpostal>NOT FOUND</cliente_cpostal>
+                    <cliente_provincia>NOT FOUND</cliente_provincia>
+                    <cliente_pais>ES</cliente_pais>
+                    <destino_nombre>NOT FOUND</destino_nombre>
+                    <destino_direccion>NOT FOUND</destino_direccion>
+                    <destino_poblacion>NOT FOUND</destino_poblacion>
+                    <destino_cpostal>NOT FOUND</destino_cpostal>
+                    <destino_provincia>NOT FOUND</destino_provincia>
+                    <destino_pais>ES</destino_pais>
+                    <destino_telefono>NOT FOUND</destino_telefono>
+                    <observaciones/>
+                </cabecera>
+            </albaran>
+        </envio_albaran>
+    </datos_doc>
+    <mensajes>
+        <severidad/>
+        <msg_ptl id="1"/>
+        <msg_funcional id=""/>
+    </mensajes>
+</documento_ptl>

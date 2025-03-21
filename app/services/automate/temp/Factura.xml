@@ -72,24 +72,24 @@
             </impuestos>
             <incoterm>CIP</incoterm>
             <desc_incoterm/>
-            <fabricante_nif>NOT FOUND</fabricante_nif>
+            <fabricante_nif></fabricante_nif>
             <fabricante_nombre>Company Name</fabricante_nombre>
-            <fabricante_direccion>Company address</fabricante_direccion>
+            <fabricante_direccion>Company address, City, Country - 00000</fabricante_direccion>
             <fabricante_poblacion>City</fabricante_poblacion>
-            <fabricante_cpostal>NOT FOUND</fabricante_cpostal>
-            <fabricante_provincia>NOT FOUND</fabricante_provincia>
+            <fabricante_cpostal>00000</fabricante_cpostal>
+            <fabricante_provincia>Country</fabricante_provincia>
             <fabricante_pais>ES</fabricante_pais>
             <fabricante_reg_mercantil>Company Name</fabricante_reg_mercantil>
-            <cod_fabricante_externo>NOT FOUND</cod_fabricante_externo>
+            <cod_fabricante_externo></cod_fabricante_externo>
             <cod_fabricante_fabricante/>
             <direcciones>
                 <direccion id="1">
                     <direc_tipo>01</direc_tipo>
-                    <direc_nombre>NOT FOUND</direc_nombre>
+                    <direc_nombre>Company address</direc_nombre>
                     <direc_direccion>NOT FOUND</direc_direccion>
                     <direc_poblacion>City</direc_poblacion>
-                    <direc_cpostal>NOT FOUND</direc_cpostal>
-                    <direc_provincia>NOT FOUND</direc_provincia>
+                    <direc_cpostal>00000</direc_cpostal>
+                    <direc_provincia>Country</direc_provincia>
                     <direc_pais>ES</direc_pais>
                 </direccion>
             </direcciones>
@@ -106,7 +106,7 @@
                 <segundo>0</segundo>
             </fecha_albaran>
             <albaran></albaran>
-            <referencia></referencia>
+            <referencia>#AB2324-01</referencia>
             <codigo_partida/>
             <desc_partida/>
             <descripcion>Item Name Item Description</descripcion>
