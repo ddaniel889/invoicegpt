@@ -33,6 +33,7 @@ const EmailConfiguration = ({
   whatsappConfiguration,
   icon,
   cssGmail,
+  fromWhatsApp,
 }) => {
   const [showAddConnectionWhatsapp, setShowAddConnectionWhatsapp] =
     useState(false);
@@ -60,7 +61,7 @@ const EmailConfiguration = ({
 
   return (
     <div
-      className={`${cssGmail ? styles.cssGmail : styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
+      className={`${cssGmail ? styles.cssGmail : styles.contentContainer} ${showContent ? styles.active : styles.disabled}`}
     >
       <div style={{ display: "flex", alignItems: "center", width: "100%" }}>
         <CheckboxWithText
@@ -78,6 +79,8 @@ const EmailConfiguration = ({
             });
           }}
         />
+
+        {/* qr whatsapp */}
         {showAddConnectionWhatsapp && (
           <AddConnectionModal
             close={() => setShowAddConnectionWhatsapp(false)}
@@ -85,12 +88,20 @@ const EmailConfiguration = ({
             icon={<Whatsaap />}
             iconHeader={Whatsaap}
             custonHeight="auto"
+            customCss={"customCss"}
           >
-            <div className={styles.qrContainer}>
-              <img src={qr} alt="whatsapp" />
-            </div>
+            {qr ? (
+              <div className={styles.qrContainer}>
+                <img src={qr} alt="whatsapp" />
+              </div>
+            ) : (
+              <div className={styles.qrContainer}>
+                <span className={styles.loader}></span>
+              </div>
+            )}
           </AddConnectionModal>
         )}
+
         <CheckboxWithText
           state={mailBox.box2}
           setState={(newState) => {
@@ -136,10 +147,13 @@ const EmailConfiguration = ({
               fontWeight: "400px",
             }}
             onClick={() => {
-              if (userId) {
-                dispatch(getWhatssapQr(userId));
+              if (fromWhatsApp) {
+                if (userId) {
+                  console.log("userId 000", userId);
+                  dispatch(getWhatssapQr(userId));
+                }
+                setShowAddConnectionWhatsapp(true);
               }
-              setShowAddConnectionWhatsapp(true);
             }}
           >
             Nueva Conexión

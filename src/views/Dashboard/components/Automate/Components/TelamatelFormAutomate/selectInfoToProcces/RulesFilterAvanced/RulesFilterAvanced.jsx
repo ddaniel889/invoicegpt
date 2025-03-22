@@ -26,26 +26,29 @@ const RulesFilterAvanced = ({ handleConfigurationChange, configuration }) => {
     info9: false,
   });
   const [aplicationOffsetTime, setAplicationOffsetTime] = useState("");
+  const [showSelectOutputLocation, setShowSelectOutputLocation] = useState(false);
+
+  console.log("configuration entraaaa", configuration);
 
   useEffect(() => {
     if (
-      configuration.showContentRulesFilterAvanced &&
-      JSON.stringify(configuration.showContentRulesFilterAvanced) !==
+      configuration?.showContentRulesFilterAvanced &&
+      JSON.stringify(configuration?.showContentRulesFilterAvanced) !==
         JSON.stringify(showContent)
     ) {
-      setShowContent(configuration.showContentRulesFilterAvanced);
+      setShowContent(configuration?.showContentRulesFilterAvanced);
     }
-  }, [configuration.showContentRulesFilterAvanced]);
+  }, [configuration?.showContentRulesFilterAvanced]);
 
   useEffect(() => {
     if (
-      configuration.aplicationOffsetTime &&
-      JSON.stringify(configuration.aplicationOffsetTime) !==
+      configuration?.aplicationOffsetTime &&
+      JSON.stringify(configuration?.aplicationOffsetTime) !==
         JSON.stringify(aplicationOffsetTime)
     ) {
-      setAplicationOffsetTime(configuration.aplicationOffsetTime);
+      setAplicationOffsetTime(configuration?.aplicationOffsetTime);
     }
-  }, [configuration.aplicationOffsetTime]);
+  }, [configuration?.aplicationOffsetTime]);
 
   const handleSetShowContent = (infoNumber) => {
     setShowContent({ ...showContent, [infoNumber]: !showContent[infoNumber] });
@@ -62,6 +65,7 @@ const RulesFilterAvanced = ({ handleConfigurationChange, configuration }) => {
         handleConfigurationChange={handleConfigurationChange}
         configuration={configuration}
         from="RulesFilterAvanced"
+        setShowSelectOutputLocation={setShowSelectOutputLocation}
       />
       {/* <CustomAutomationsWrapper
         Icon={<SelectMultiple />}

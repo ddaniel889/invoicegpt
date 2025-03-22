@@ -9,9 +9,10 @@ const AddConnectionModal = ({
   close,
   headerColor,
   IconHeader,
+  customCss
 }) => {
   return (
-    <div onClick={close} className={styles.container}>
+    <div onClick={close} className={customCss ? styles.containerCustom : styles.container}>
       <div onClick={(e) => e.stopPropagation()} className={styles.content}>
         {/* <Header
           headerColor={headerColor}

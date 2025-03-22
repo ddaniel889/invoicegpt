@@ -70,7 +70,12 @@ const Import = ({
             </span>
           </div>
         </div>
-        <GrayChevron />
+        <GrayChevron
+          style={{
+            transform: showContent.info1 ? "rotate(180deg)" : "",
+            transition: "transform 0.3s ease-in-out",
+          }}
+        />
       </div>
       <div
         className={`${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}

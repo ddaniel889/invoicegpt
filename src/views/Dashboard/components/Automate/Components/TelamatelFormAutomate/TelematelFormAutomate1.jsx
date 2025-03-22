@@ -99,7 +99,12 @@ const FTPFormAutomate = ({ type, configuration, setConfiguration }) => {
             setShowContent({ ...showContent, info1: !showContent.info1 })
           }
         >
-          <GrayChevron />
+          <GrayChevron
+            style={{
+              transform: showContent.info1 ? "rotate(180deg)" : "",
+              transition: "transform 0.3s ease-in-out",
+            }}
+          />
           <div className={styles.infoContainer}>
             <div>Selecciona la información a procesar</div>
             <span>
@@ -220,7 +225,12 @@ const FTPFormAutomate = ({ type, configuration, setConfiguration }) => {
             setShowContent({ ...showContent, info2: !showContent.info2 })
           }
         >
-          <GrayChevron />
+          <GrayChevron
+            style={{
+              transform: showContent.info2 ? "rotate(180deg)" : "",
+              transition: "transform 0.3s ease-in-out",
+            }}
+          />
           <div className={styles.infoContainer}>
             <div>Decide dónde guardar los documentos procesados</div>
             <span>

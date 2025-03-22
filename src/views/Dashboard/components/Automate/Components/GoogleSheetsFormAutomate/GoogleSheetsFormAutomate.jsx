@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import styles from "./GoogleSheetsFormAutomate.module.css";
 import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/sheets-icon.svg";
 
-
 import { ReactComponent as CampanaBordes } from "../../../../assets/CampanaBordes.svg";
 import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
 import { ReactComponent as TelematelIcon } from "../../../../assets/telematel.svg";
@@ -19,8 +18,9 @@ import FileInputNotification from "../FileInput/Notification";
 import FileInputExport from "../FileInput/Export";
 import FileInputImport from "../FileInput/Import";
 import NewCategory from "../../../NewCategory/NewCategory";
+import SaveProcessDocument from "../../../SaveProcessDocument/SaveProcessDocument";
 
-const TelematelFormAutomate = ({
+const GoogleSheetsFormAutomate = ({
   type,
   configuration,
   setConfiguration,
@@ -87,7 +87,7 @@ const TelematelFormAutomate = ({
         icon={<GoogleSheetsIcon />}
       />
       <TitleFormsComponent title="Automatiza tu Google Sheets" />
-      
+
       <EditableInput
         label={"Nombre de la Automatización"}
         // value={userData?.nombre}
@@ -104,6 +104,11 @@ const TelematelFormAutomate = ({
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
         setShowSelectOutputLocation={setShowSelectOutputLocation}
+      />
+
+      <SaveProcessDocument
+        configuration={configuration}
+        handleConfigurationChange={handleConfigurationChange}
       />
 
       <CustomAutomationsWrapper
@@ -145,7 +150,12 @@ const TelematelFormAutomate = ({
               </span>
             </div>
           </div>
-          <GrayChevron />
+          <GrayChevron
+            style={{
+              transform: showContent.info7 ? "rotate(180deg)" : "",
+              transition: "transform 0.3s ease-in-out",
+            }}
+          />
         </div>
         <div
           className={`${styles.contentContainer} ${showContent.info7 ? styles.active : styles.disabled}`}
@@ -160,31 +170,6 @@ const TelematelFormAutomate = ({
       {showNewCategory && (
         <NewCategory setShowNewCategory={setShowNewCategory} />
       )}
-      {showSelectInputLocation && (
-        <>
-          {" "}
-          <SelectLocation
-            onClose={() => setShowSelectInputLocation(false)}
-            pickLocation={(location) => {
-              console.log("location", location);
-              handleConfigurationChange("filesSource", location);
-            }}
-          />
-          <FileInputImport
-            handleConfigurationChange={handleConfigurationChange}
-            configuration={configuration}
-          />
-          <FileInputExport
-            configuration={configuration}
-            handleConfigurationChange={handleConfigurationChange}
-          />
-          <FileInputNotification
-            type="Gmail"
-            handleConfigurationChange={handleConfigurationChange}
-            configuration={configuration}
-          />
-        </>
-      )}
 
       {showSelectOutputLocation && (
         <SelectLocation
@@ -193,16 +178,18 @@ const TelematelFormAutomate = ({
             console.log("location", location);
             handleConfigurationChange("folderLocation", location);
           }}
+          configuration={configuration}
         />
       )}
       {showAddConnection && (
         <ModalAddConnectionGoogleSheets
           close={() => setShowAddConnection(false)}
           addConnection={addConnection}
+          configuration={configuration}
         />
       )}
     </div>
   );
 };
 
-export default TelematelFormAutomate;
+export default GoogleSheetsFormAutomate;

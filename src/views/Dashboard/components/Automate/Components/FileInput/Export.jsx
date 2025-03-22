@@ -80,7 +80,12 @@ const Export = ({ handleConfigurationChange, configuration }) => {
             </span>
           </div>
         </div>
-        <GrayChevron />
+        <GrayChevron
+          style={{
+            transform: showContent.info2 ? "rotate(180deg)" : "",
+            transition: "transform 0.3s ease-in-out",
+          }}
+        />
       </div>
       <div
         className={`${styles.contentContainer} ${showContent.info2 ? styles.active : styles.disabled}`}

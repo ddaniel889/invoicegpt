@@ -39,6 +39,7 @@ const SelectInfoToProcess = ({
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
   const [description, setDescription] = useState("");
   const [showDescription, setShowDescription] = useState(false);
+  const [inputFileKeywords, setInputFileKeywords] = useState("");
   const [showContent, setShowContent] = useState({
     info1: false,
     info2: false,
@@ -57,13 +58,13 @@ const SelectInfoToProcess = ({
 
   useEffect(() => {
     if (
-      configuration.showContentSelectInfoToProcess &&
-      JSON.stringify(configuration.showContentSelectInfoToProcess) !==
+      configuration?.showContentSelectInfoToProcess &&
+      JSON.stringify(configuration?.showContentSelectInfoToProcess) !==
         JSON.stringify(showContent)
     ) {
-      setShowContent(configuration.showContentSelectInfoToProcess);
+      setShowContent(configuration?.showContentSelectInfoToProcess);
     }
-  }, [configuration.showContentSelectInfoToProcess]);
+  }, [configuration?.showContentSelectInfoToProcess]);
 
   const addCondition = (index) => {
     if (labels[index].newCondition.title) {
@@ -168,12 +169,22 @@ const SelectInfoToProcess = ({
 
   useEffect(() => {
     if (
-      configuration.labels &&
-      JSON.stringify(configuration.labels) !== JSON.stringify(labels)
+      configuration?.labels &&
+      JSON.stringify(configuration?.labels) !== JSON.stringify(labels)
     ) {
-      setLabels(configuration.labels);
+      setLabels(configuration?.labels);
     }
-  }, [configuration.labels]);
+  }, [configuration?.labels]);
+
+  useEffect(() => {
+    if (
+      configuration?.filesArrayKeyWords &&
+      JSON.stringify(configuration?.filesArrayKeyWords) !==
+        JSON.stringify(fileKeywords)
+    ) {
+      setFileKeywords(configuration?.filesArrayKeyWords);
+    }
+  }, [configuration?.filesArrayKeyWords]);
 
   console.log("configuration ==>", configuration);
 
@@ -378,6 +389,7 @@ const SelectInfoToProcess = ({
                         <div key={i} className={styles.condition}>
                           {editIndex === index && editConditionIndex === i ? (
                             <textarea
+                              key={i}
                               className={styles.conditionInput}
                               type="text"
                               value={condition.title}
@@ -725,7 +737,12 @@ const SelectInfoToProcess = ({
               </span>
             </div>
           </div>
-          <GrayChevron />
+          <GrayChevron
+            style={{
+              transform: showContent.info1 ? "rotate(180deg)" : "",
+              transition: "transform 0.3s ease-in-out",
+            }}
+          />
         </div>
         <div
           className={`${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
@@ -756,7 +773,12 @@ const SelectInfoToProcess = ({
                   </span>
                 </div>
               </div>
-              <GrayChevron />
+              <GrayChevron
+                style={{
+                  transform: showContent.info8 ? "rotate(180deg)" : "",
+                  transition: "transform 0.3s ease-in-out",
+                }}
+              />
             </div>
             <div
               className={`${styles.contentContainer} ${showContent.info8 ? styles.active : styles.disabled}`}
@@ -780,10 +802,8 @@ const SelectInfoToProcess = ({
                   ))}
                 </div>
                 <InputComponent
-                  value={configuration?.filesKeyWords}
-                  setValue={(value) =>
-                    handleConfigurationChange("filesKeyWords", value)
-                  }
+                  value={inputFileKeywords}
+                  setValue={(value) => setInputFileKeywords(value)}
                   placeholder="Palabras clave separadas por coma"
                   typeInput="text"
                   onKeyDown={(e) => {
@@ -792,11 +812,15 @@ const SelectInfoToProcess = ({
                         .split(",")
                         .map((keyword) => keyword.trim())
                         .filter((keyword) => keyword !== "");
-                      setFileKeywords((prevKeywords) => [
-                        ...prevKeywords,
-                        ...keywords,
-                      ]);
-                      handleConfigurationChange("filesKeyWords", "");
+                      setFileKeywords((prevKeywords) => {
+                        const newKeywords = [...prevKeywords, ...keywords];
+                        handleConfigurationChange(
+                          "filesArrayKeyWords",
+                          newKeywords
+                        );
+                        return newKeywords;
+                      });
+                      setInputFileKeywords("");
                     }
                   }}
                 />
@@ -953,7 +977,12 @@ const SelectInfoToProcess = ({
                   </span>
                 </div>
               </div>
-              <GrayChevron />
+              <GrayChevron
+                style={{
+                  transform: showContent.info9 ? "rotate(180deg)" : "",
+                  transition: "transform 0.3s ease-in-out",
+                }}
+              />
             </div>
             <div
               className={`${styles.contentContainer} ${
