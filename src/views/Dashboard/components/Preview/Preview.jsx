@@ -63,7 +63,7 @@ import WantCancelDocument from "../WantCancelDocument/WantCancelDocument.jsx";
 import CancelDocument from "../CancelDocument/CancelDocument.jsx";
 import QRCodeGenerator from "../QRCodeGenerator/QRCodeGenerator.jsx";
 import { useParams } from "react-router-dom";
-import { fetchFiles } from "../../../../utils/pdfUtils.js";
+import { fetchFiles, fetchPDF } from "../../../../utils/pdfUtils.js";
 let documentoPDF;
 
 try {
@@ -104,7 +104,6 @@ const DocumentPreview = ({
   swiped,
   isNewBill = false,
   selectedPdf,
-  pdfUrl,
 }) => {
   const [options, setOptions] = useState(0);
   const [showMovetoFolder, setShowMovetoFolder] = useState(false);
@@ -129,27 +128,14 @@ const DocumentPreview = ({
   // =======================
 
   const handleShowContentAutomate = (type, automationData) => {
-    setIsModalAutomate(false);
     setTypeContentAutomate(type);
     setSelectedAutomationData(automationData);
   };
 
-  const handleCloseContentAutomate = (type) => {
-    setIsModalAutomate(false);
-    setTypeContentAutomate("");
-  };
+
   const { id } = useParams();
   // ========================
 
-  const handleSendEmail = async () => {
-    const resp = await dispatch(
-      sendEmail({
-        // id: user.id,
-        email: "info@aythen.com",
-      })
-    );
-    console.log("resp emails", resp);
-  };
 
   const [XMLConfiguration, setXMLConfiguration] = useState({
     filesSource: "/Inicio/",
@@ -157,8 +143,9 @@ const DocumentPreview = ({
   });
 
   const handleShare = (item) => {
-    console.log(`${window.location.origin}/document.pdf`);
-    const fileUrl = `${window.location.origin}/document.pdf`;
+    console.log(`${window.location.origin}/${id}`);
+    
+    const fileUrl = `${window.location.origin}/admin/panel/${id}`;
 
     if (navigator.share) {
       navigator
@@ -244,140 +231,12 @@ const DocumentPreview = ({
         };
       },
     },
-    // {
-    //   text: "Buscar automatizaciones",
-    //   icon: printIcon,
-    //   componente: (
-    //     <SearchIconWithIcon
-    //       ref={searchInputRef}
-    //       searchTerm={searchTerm}
-    //       setSearchTerm={setSearchTerm}
-    //       classNameIconRight={styles.searchContainerL}
-    //       onClickIconRight={() => setIsFilterOpen(true)}
-    //       placeholder="Buscar automatizaciones..."
-    //       stylesComponent={{ padding: "0" }}
-    //     >
-    //       <>
-    //         <div
-    //           style={{ marginLeft: "5px" }}
-    //           className={styles.searchIconsWrappers}
-    //         >
-    //           <img src={KIcon} alt="kIcon" />
-    //         </div>
-    //       </>
-    //     </SearchIconWithIcon>
-    //   ),
-    // },
+  
   ];
-  const automatizaBtn = [
-    {
-      icon: telematelWithoutBg,
-      click: () => {
-        handleShowContentAutomate("Telematel");
-      },
-      classOption: styles.bgTelematel,
-      services: false,
-      pseudoName: "telematel",
-    },
-    {
-      icon: stripeIcon,
-      click: () => {
-        handleShowContentAutomate("Stripe");
-      },
-      classOption: styles.bgStripe,
-      services: true,
-      pseudoName: "stripe",
-    },
-    {
-      icon: hubSpot,
-      click: () => {
-        handleShowContentAutomate("Google Sheets");
-      },
-      classOption: styles.hubspot,
-      services: true,
-      pseudoName: "hubspot",
-    },
-    {
-      icon: gestionaEsPublico,
-      click: () => {
-        handleShowContentAutomate("esPúblico Gestiona");
-      },
-      classOption: styles.bgGestiona,
-      services: true,
-      pseudoName: "espublico gestiona",
-    },
-    {
-      icon: ExcelWhiteIcon,
-      click: () => {
-        handleShowContentAutomate("Google Sheets");
-      },
-      classOption: styles.bgExcel,
-      services: true,
-      pseudoName: "excel",
-    },
-    {
-      icon: agenciatributariaLogo,
-      click: () => {
-        handleShowContentAutomate("Agencia Tributaria");
-      },
-      classOption: styles.bgAgencia,
-      services: true,
-      pseudoName: "agencia tributaria",
-    },
-    {
-      icon: XmlBlackLogo,
-      click: () => {
-        handleShowContentAutomate("XML");
-      },
-      classOption: styles.bgXml,
-      services: true,
-      pseudoName: "xml",
-    },
-    {
-      icon: PdfReaderIcon,
-      click: () => {
-        handleShowContentAutomate("FALTA");
-      },
-      classOption: styles.bgPdf,
-      services: true,
-      pseudoName: "pdf reader",
-    },
-
-    {
-      icon: a3,
-      click: () => {
-        handleShowContentAutomate("Wolters");
-      },
-      classOption: styles.bgA3,
-      services: true,
-      pseudoName: "wolters",
-    },
-    {
-      icon: odoo,
-      click: () => {
-        handleShowContentAutomate("Odoo");
-      },
-      classOption: styles.bgOdoo,
-      services: true,
-      pseudoName: "odoo",
-    },
-    {
-      icon: whatsapp,
-      click: () => {
-        handleShowContentAutomate("whatsApp notifications");
-      },
-      classOption: styles.bgWs,
-      services: true,
-      pseudoName: "whatsapp",
-    },
-  ];
+ 
 
   const Actions = () => {
-    // const handleShowContentAutomate = (type, automationData) => {
-    //   setIsModalAutomate(false);
-    //   setTypeContentAutomate(type);
-    //   setSelectedAutomationData(automationData);
-    // };
+
 
     const [searchTerm, setSearchTerm] = useState("");
 
@@ -446,24 +305,7 @@ const DocumentPreview = ({
           </>
         </SearchIconWithIcon>
 
-        {/* {automatizaBtn.map(
-          (automatiza) =>
-            !automatiza.text &&
-            (searchTerm === "" ||
-              dataFilter.type
-                .toLowerCase()
-                .includes(searchTerm.toLowerCase())) && (
-              <ButtonActionsWithText
-                key={automatiza.pseudoName}
-                classStyle={`${automatiza.text ? styles.btnWithText : automatiza.classOption} ${styles.btnAutomation}`}
-                click={automatiza.click}
-                disabledValue={automatiza.services}
-              >
-                <img src={automatiza.icon} alt="icon" />
-                {automatiza.text}
-              </ButtonActionsWithText>
-            )
-        )} */}
+      
         {dataFilter
           .sort((a, b) => b.available - a.available) // Ordena primero los disponibles (true) y luego los no disponibles (false)
           .map((card) => (
@@ -577,9 +419,7 @@ const DocumentPreview = ({
 
     return (
       <div className={styles.detailsContainer}>
-        {/* <Button type="white" headerStyle={{ width: "100%" }}>
-          Crea un asiento
-        </Button> */}
+    
         <div className={styles.detailsContent}>
           <div className={styles.containerEditableInput}>
             <div className={styles.state}>
@@ -608,27 +448,7 @@ const DocumentPreview = ({
             <Button action={() => setBeforeApproveDocument(true)}>
               <LockIcon /> Aprobar Documento
             </Button>
-            {/* {!beforeApproveDocument ? (
-              <Button action={() => setBeforeApproveDocument(true)}>
-                <LockIcon /> Aprobar Documento
-              </Button>
-            ) : (
-              <Button
-                type="white"
-                headerStyle={{
-                  border: "1px solid #F4F4F4",
-                  color: "#10A37F",
-                  cursor: "initial",
-                  fontFamily: "Inter",
-                  fontSize: "14px",
-                  fontStyle: "normal",
-                  fontWeight: "500",
-                  lineHeight: "150%",
-                }}
-              >
-                Aprobado <CheckedIconGreen />
-              </Button>
-            )} */}
+      
             <div className={styles.documentsContainer}>
               {documents.map((doc, index) => (
                 <div key={index} className={styles.document}>
@@ -829,60 +649,6 @@ const DocumentPreview = ({
       </div>
     );
   };
-  const [fileUser, setFile] = useState(null); // Para almacenar el archivo PDF subido
-  const seeBillRef = useRef();
-  const fileInputRef = useRef(null);
-
-  const handleClick = () => {
-    fileInputRef.current.click();
-  };
-
-  // Manejador para el cambio de archivo
-  const handleFileChangePdf = (e) => {
-    const selectedFile = e.target.files[0];
-    if (selectedFile) {
-      setFile(selectedFile); // Guardar el archivo en el estado
-      handleVisualizar();
-    }
-  };
-  // Mostrar el modal y generar el PDF dependiendo del archivo subido
-  const handleVisualizar = () => {
-    setSeeBill(true); // Mostrar el modal
-    if (fileUser) {
-      console.log("DESDE PREVIEWWWWWWWWWWWWWWWWWWWWWWWW");
-      // Si hay un archivo PDF subido, usar ese archivo
-      const fileUrl = URL.createObjectURL(fileUser);
-      setPdfUrl(fileUrl);
-      seeBillRef.current?.generatePDF(fileUrl); // Generar PDF desde el archivo subido
-    } else {
-      console.log("DESDE PREVIEWWWWWWWWWWWWWWWWWWWWWWWW22222222222222");
-      // Si no hay archivo, usar el componente FacturaTemplate
-      console.log("desde preview");
-      seeBillRef.current?.generatePDF(); // Generar PDF desde FacturaTemplate
-    }
-  };
-  const handleDragOver = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    e.currentTarget.classList.add(styles.dragOver); // Agrega una clase para cambiar el estilo
-  };
-
-  const handleDragLeave = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    e.currentTarget.classList.remove(styles.dragOver); // Remueve la clase cuando el archivo sale del área
-  };
-
-  const handleDrop = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    e.currentTarget.classList.remove(styles.dragOver); // Remueve la clase cuando se suelta el archivo
-
-    const files = e.dataTransfer.files;
-    if (files.length > 0) {
-      handleFileChangePdf({ target: { files } });
-    }
-  };
 
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
@@ -906,26 +672,29 @@ const DocumentPreview = ({
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
   const [showNotesOptions, setShowNotesOptions] = useState(false);
 
-  // const [files, setFiles] = useState([]);
 
-  // useEffect(() => {
-  //   const getFiles = async () => {
-  //     const data = await fetchFiles();
-  //     setFiles(data); // Actualizar el estado con los archivos obtenidos
-  //   };
-
-  //   getFiles();
-  // }, []);
-  // console.log(files);
   const [currentId, setCurrentId] = useState(id?.replace(/^"|"$/g, "")); // Limpia las comillas al inicializar
+  const [pdfUrl, setPdfUrl] = useState(null);
 
   useEffect(() => {
-    if (id) {
-      const cleanId = id?.replace(/^"|"$/g, ""); // Elimina comillas al inicio y al final
-      setCurrentId(cleanId);
-    }
+    // Si el `id` cambia, actualiza el estado de `currentId`.
+    console.log(id)
+    setCurrentId(id);
+ 
   }, [id]);
 
+  useEffect(() => {
+    const fetchPdfAndSetId = async () => {
+      console.log(currentId)
+      if (currentId) {
+        const cleanId = currentId.replace(/^"|"$/g, ""); // Elimina comillas al inicio y al final
+        const url = await fetchPDF(cleanId); // Cargar el PDF con el id limpio
+        setPdfUrl(url);
+      }
+    };
+
+    fetchPdfAndSetId();
+  }, [currentId]); 
   return (
     <div className={styles.container} style={customStyles}>
       {isMobile && (
@@ -1210,80 +979,12 @@ const DocumentPreview = ({
           </Button>
         </>
       )}
-      {/* <div className={styles.previewSection}>
-        {documentoPDF ? (
-          <div className={styles.documentWrapper}>
-            <div className={styles.billContainerPreview}>
-              {!documentoPDF ? (
-                "No existe ninguna factura"
-              ) : (
-                <embed
-                  src={`${documentoPDF}#zoom=10&toolbar=0`}
-                  width="100%"
-                  height="100%"
-                  type="application/pdf"
-                />
-              )}
-            </div>
-            <div className={styles.visualizar} onClick={handleVisualizar}>
-              <EyeWhiteIcon />
-              Visualizar
-            </div>
-          </div>
-        ) : (
-          <div
-            className={styles.emptyPreview}
-            onClick={handleClick}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-          >
-            <input
-              type="file"
-              accept="application/pdf"
-              ref={fileInputRef}
-              onChange={handleFileChangePdf}
-              style={{ display: "none" }}
-            />
-            <span>Drop your document here</span>
-           
-          </div>
-        )}
-      </div> */}
-
-      {/* <div>
-        <h2>Subir y visualizar PDFs</h2>
-        <input
-          type="file"
-          accept="application/pdf"
-          onChange={handleFileUpload}
-        />
-
-        <h3>Archivos subidos:</h3>
-        <ul>
-          {files.map((file, index) => (
-            <li
-              key={index}
-              onClick={() => setSelectedPdf(file)}
-              style={{ cursor: "pointer", color: "blue" }}
-            >
-              {file}
-            </li>
-          ))}
-        </ul>
-
-        </div> */}
-      {/* 
-      {selectedPdf && (
-        <div>
-          <embed src={pdfUrl} height={500} />
-        </div>
-      )} */}
+    
       <div>
         {" "}
         {currentId && (
           <embed
-            src={`${process.env.REACT_APP_GET_PDF || "https://facturagpt.com/api/user/get-file-pdf/"}${currentId}#zoom=25`}
+            src={pdfUrl}
             type="application/pdf"
             height="400px"
           />
@@ -1303,14 +1004,7 @@ const DocumentPreview = ({
           setIsAnimating={setIsAnimating}
         />
       )}
-      {/* {seeBill && (
-        <SeeBill
-          ref={seeBillRef}
-          document={document}
-          setSeeBill={setSeeBill}
-          fileUser={fileUser}
-        />
-      )} */}
+   
 
       <div className={styles.actionsSection}>
         <div className={styles.actionsContainer}>
@@ -1361,74 +1055,3 @@ const DocumentPreview = ({
 };
 
 export default DocumentPreview;
-
-const Details = () => {
-  return (
-    <div>
-      ---- Estado : stripe Pagado Subtotal Editar 0,00€ Descuento Añadir
-      Descuento Editar 10% 0,00€ Impuestos Añadir Impuestos Editar 21% 0,00€
-      Total Editar 0,00€ #Factura 0001 #Orden de compra 0001 Fecha Editar 25 Dec
-      2025 Fecha vencimiento 25 Dec 2025 Condiciones y formas de pago ex.
-      Payments is due within 15 days Logo icon Añade tu Logo Firma Añade tu
-      Firma Seleccionar Plantilla Editar Código HTML icon thunder
-    </div>
-  );
-};
-
-const PanelImpuesto = () => {
-  return (
-    <div>
-      <div>
-        <button>=!</button>
-        <h2>Seleccionar Impuesto</h2>
-        <div>
-          <button>Cancel</button>
-          <button>Seleccionar</button>
-        </div>
-        <div>
-          <div>Nombre del Impuesto [taxname]</div>
-          <div>Tasa de impuesto %</div>
-          <div>icon Impuesto compuesto</div>
-        </div>
-
-        <div>
-          <table>
-            <tr>
-              <td>Nombre del Impuesto</td>
-              <td>Tasa del Impuesto</td>
-              <td>Impuesto Compuesto</td>
-            </tr>
-          </table>
-        </div>
-      </div>
-      <div>
-        <div>
-          <button>=!</button>
-          <h2>Seleccionar Descuento</h2>
-        </div>
-        <div>
-          <b>Nombre o descripción del descuento</b>
-          <input type="text" placeholder="[discountname]" />
-        </div>
-        <div>
-          <b>Descuento</b>
-          <input type="text" placeholder="%" />
-        </div>
-        <button>Añadir Impuesto</button>
-        <button>Editar 10%</button>
-        <div>
-          <table>
-            <tr>
-              <td>Nombre del Impuesto</td>
-              <td>Descuento Aplicado</td>
-            </tr>
-            <tr>
-              <td>Descuento Aplicado</td>
-              <td>21.00%</td>
-            </tr>
-          </table>
-        </div>
-      </div>
-    </div>
-  );
-};

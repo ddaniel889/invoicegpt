@@ -105,15 +105,16 @@ const NewAgentComponent = ({ setShowNewAgent }) => {
         <div className={styles.ProfileImageContainer}>
           <ProfileImage
             customStyles={{
-              width: "300px",
-              maxWidth: "300px",
-              height: "300px",
+              width: "150px",
+              maxWidth: "150px",
+              height: "150px",
             }}
             changeImageStyles={{ height: "80px" }}
           />
         </div>
         <div className={styles.infoAgentSection}>
-          <EditableInput
+        <div className={styles.newAgentSection}>
+        <EditableInput
             label={"Name"}
             value={userData.name}
             name="name"
@@ -165,10 +166,12 @@ const NewAgentComponent = ({ setShowNewAgent }) => {
           <div>
             <p>AI Model</p>
             <CustomDropdown
-              options={["4.9", "mini"]}
+              options={["GPT4O-Mini","GPT-4","GPT-4 Turbo","GPT-3.5"]}
               placeholder={"Select a published model"}
               selectedOption={userData.aimodel}
               setSelectedOption={handleModelChange}
+              CustomDropdownOptionStyles={styles.padding}
+              AIModels={true}
             />
           </div>
 
@@ -213,7 +216,9 @@ const NewAgentComponent = ({ setShowNewAgent }) => {
               </div>
             </div>
           </div>
-          <div className={styles.capacitiesContainer}>
+        </div>
+        <div className={styles.newAgentSection}>
+        <div className={styles.capacitiesContainer}>
             <p>Capacidades</p>
             <div className={styles.row}>
               <input type="checkbox" />
@@ -279,6 +284,7 @@ const NewAgentComponent = ({ setShowNewAgent }) => {
           >
             Upload files
           </Button>
+        </div>
         </div>
         <div className={styles.chatSection}>
           <ChatBody

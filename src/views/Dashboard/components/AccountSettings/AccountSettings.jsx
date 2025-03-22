@@ -455,7 +455,7 @@ const AccountSettings = () => {
               />
             </label>
 
-            <label>
+            {/* <label>
               <EditableInput
                 label={t("email")}
                 value={userData?.email}
@@ -464,8 +464,8 @@ const AccountSettings = () => {
                 onSave={handleChange}
                 placeholder="Email"
               />
-            </label>
-
+            </label> */}
+{/* 
             <label>
               <EditableInput
                 label={t("password")}
@@ -476,7 +476,7 @@ const AccountSettings = () => {
                 onSave={handleChange}
                 placeholder="Contraseña"
               />
-            </label>
+            </label> */}
 
             <label className={styles.label}>
               <div className={styles.row}>

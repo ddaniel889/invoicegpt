@@ -993,6 +993,8 @@ const getResumeAccount = async (req, res) => {
 };
 const uploadFileController = async (req, res) => {
   try {
+    const { user } = req;
+    const id = user._id.split("_").pop();
     // Verificar si no se ha subido un archivo
     if (!req.file) {
       return res
@@ -1000,11 +1002,8 @@ const uploadFileController = async (req, res) => {
         .json({ message: "No se ha subido ningún archivo" });
     }
 
-    console.log("Buffer del archivo recibido:", req.file.buffer); // Imprimir el objeto de archivo recibido
-    console.log("Tipo MIME:", req.file.mimetype);
-    console.log("Tamaño del archivo:", req.file.buffer.length);
 
-    // Obtener el ETag enviado desde el frontend
+
     const ETag = req.body.ETag;
     if (!ETag) {
       return res
@@ -1012,14 +1011,11 @@ const uploadFileController = async (req, res) => {
         .json({ message: "ETag es requerido en la cabecera" });
     }
 
-    // Limpiar el ETag para remover comillas
     const cleanETag = ETag.replace(/^"|"$/g, "");
-    const modifiedFilename = `${cleanETag}-${req.file.originalname}`; // Nombre del archivo con ETag
+    const modifiedFilename = `${cleanETag}-${req.file.originalname}`; 
 
-    // Conectar a la base de datos de CouchDB
-    const db = await connectDB("db_pdfs");
+    const db = await connectDB(`db_${id}_pdfs`);
 
-    // Crear un documento en CouchDB
     const doc = {
       _id: cleanETag,
       type: "pdf",
@@ -1028,8 +1024,7 @@ const uploadFileController = async (req, res) => {
       ETag: cleanETag,
     };
 
-    // Insertar el documento en CouchDB (sin el adjunto)
-    const docResponse = await db.insert(doc); // Inserta el documento
+    const docResponse = await db.insert(doc); 
     const revision = docResponse.rev;
     console.log("Documento insertado con éxito:", docResponse);
 
@@ -1045,16 +1040,14 @@ const uploadFileController = async (req, res) => {
         .json({ message: "Error: Datos del adjunto inválidos" });
     }
 
-    // Intentar agregar el adjunto al documento
     await db.attachment.insert(
-      docResponse.id, // ID del documento
-      modifiedFilename, // Nombre del archivo adjunto
-      req.file.buffer, // Buffer del archivo subido
-      req.file.mimetype, // Tipo de contenido (MIME)
-      { rev: revision } // Asegúrate de enviar la revisión del documento
+      docResponse.id, 
+      modifiedFilename, 
+      req.file.buffer, 
+      req.file.mimetype,
+      { rev: revision } 
     );
 
-    // Responder con éxito
     res.status(200).json({
       message: "Archivo subido con éxito",
       filename: modifiedFilename,
@@ -1068,37 +1061,18 @@ const uploadFileController = async (req, res) => {
   }
 };
 
-// Listar archivos PDF
-const getUploadedFilesController = async (req, res) => {
-  try {
-    const db = await connectDB("db_pdfs"); // Conectar a la base de datos de PDFs
-
-    // Obtener todos los documentos de la base de datos donde type sea "pdf"
-    const docs = await db.find({ selector: { type: "pdf" } });
-
-    if (!docs.docs.length) {
-      return res.status(404).json({ message: "No hay archivos disponibles." });
-    }
-
-    res.status(200).json(docs.docs); // Retorna toda la información de los documentos
-  } catch (err) {
-    console.error("Error al obtener archivos:", err);
-    res.status(500).json({ message: "Error al obtener la lista de archivos" });
-  }
-};
-
 const getUniqueFileController = async (req, res) => {
-  const { etag } = req.params; // Obtener el ETag desde los parámetros de la URL
-  console.log("Buscando archivo con ETag:", etag);
-
+  
   try {
-    const db = await connectDB("db_pdfs"); // Conectar a la base de datos de PDFs
+    const { etag } = req.params; 
+    const { user } = req;
+    const id = user._id.split("_").pop();
+    const db = await connectDB(`db_${id}_pdfs`); 
 
-    // Buscar el documento en CouchDB usando el ETag
     const doc = await db.find({
       selector: {
-        ETag: etag, // Buscar por el campo ETag
-        type: "pdf", // Filtrar solo los documentos de tipo pdf
+        ETag: etag, 
+        type: "pdf", 
       },
     });
 
@@ -1125,6 +1099,66 @@ const getUniqueFileController = async (req, res) => {
     res.status(500).json({ message: "Error al obtener el archivo" });
   }
 };
+const deleteFileController = async (req, res) => {
+  console.log("ELIMINANDO");
+  try {
+    const { etag } = req.params;
+    const { user } = req;
+    const id = user._id.split("_").pop();
+    const db = await connectDB(`db_${id}_pdfs`);
+    const cleanETag = etag.replace(/^"|"$/g, "");
+    console.log("ETag a eliminar:", cleanETag);
+
+    // Buscar el documento con el ETag
+    const doc = await db.find({
+      selector: {
+        ETag: cleanETag,
+        type: "pdf",
+      },
+    });
+
+    if (doc.docs.length === 0) {
+      console.log("Archivo no encontrado en CouchDB para el ETag:", cleanETag);
+      return res.status(404).json({ message: "Archivo no encontrado" });
+    }
+
+    const fileDoc = doc.docs[0];
+
+    // Obtener la última versión del documento antes de eliminar
+    const latestDoc = await db.get(fileDoc._id);
+
+    // Verificar si el documento tiene adjuntos y eliminarlos
+    if (latestDoc._attachments && latestDoc._attachments[fileDoc.filename]) {
+      await db.attachment.destroy(fileDoc._id, fileDoc.filename, {
+        rev: latestDoc._rev, // Usamos la última revisión
+      });
+
+      // Ahora que hemos eliminado el adjunto, recargamos el documento para obtener el nuevo _rev
+      const updatedDoc = await db.get(fileDoc._id);
+
+      // Eliminar el documento usando el nuevo _rev
+      const deleteResponse = await db.destroy(fileDoc._id, updatedDoc._rev);
+      if (!deleteResponse.ok) {
+        console.log("No se pudo eliminar el documento:", deleteResponse);
+        return res.status(500).json({ message: "Error al eliminar el archivo" });
+      }
+    } else {
+      // Si no hay adjuntos, eliminamos el documento directamente
+      const deleteResponse = await db.destroy(fileDoc._id, latestDoc._rev);
+      if (!deleteResponse.ok) {
+        console.log("No se pudo eliminar el documento:", deleteResponse);
+        return res.status(500).json({ message: "Error al eliminar el archivo" });
+      }
+    }
+
+    console.log("Archivo eliminado correctamente:", cleanETag);
+    res.status(200).json({ message: "Archivo eliminado correctamente" });
+  } catch (err) {
+    console.error("Error al eliminar archivo:", err);
+    res.status(500).json({ message: "Error al eliminar el archivo" });
+  }
+};
+
 
 module.exports = {
   getDB: catchedAsync(getDB),
@@ -1154,6 +1188,6 @@ module.exports = {
 
   // Controladores para manejo de archivos PDF
   uploadFileController: catchedAsync(uploadFileController),
-  getUploadedFilesController: catchedAsync(getUploadedFilesController),
   getUniqueFileController: catchedAsync(getUniqueFileController),
+  deleteFileController: catchedAsync(deleteFileController),
 };

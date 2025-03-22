@@ -4,6 +4,7 @@ import Navbar from "../../components/Navbar/Navbar";
 import NavHeader from "../../components/NavHeader/NavHeader";
 import CookiePopup from "../../components/CookiePopup/CookiePopup";
 import Packs from "../Packs/Packs";
+import FooterLanding from "../../components/FooterLanding/FooterLanding";
 
 const Landing = () => {
   return (
@@ -12,6 +13,7 @@ const Landing = () => {
       <NavHeader />
       <Packs />
       <CookiePopup />
+      <FooterLanding/>
     </div>
   );
 };

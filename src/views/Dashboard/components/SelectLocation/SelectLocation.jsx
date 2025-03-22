@@ -246,7 +246,7 @@ const SelectLocation = ({
         }}
         className={`${styles.modalContent} ${isClosing ? styles.scaleDown : ""}`}
       >
-        <HeaderCard title={"Seleccionar Ubicación"} setState={handleClose}>
+        <HeaderCard title={"Ubicación"} setState={handleClose}>
           <Button type="white" action={handleClose}>
             Cancelar
           </Button>

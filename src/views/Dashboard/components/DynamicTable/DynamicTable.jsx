@@ -64,11 +64,14 @@ const DynamicTable = ({
           <tr>
             {!hideCheckbox && (
               <th style={{ minWidth: "40px" }}>
-                <input
-                  type="checkbox"
-                  checked={selectedIds.length === data.length}
-                  onChange={onSelectAll}
-                />
+                <div className={styles.inputWrapperHover}>
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.length === data.length}
+                    onChange={onSelectAll}
+                  />
+                  <div className={styles.inputContainer}></div>
+                </div>
               </th>
             )}
 

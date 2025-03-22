@@ -5,22 +5,49 @@ import ModalBlackBgTemplate from "../../../ModalBlackBgTemplate/ModalBlackBgTemp
 import { ReactComponent as WhiteLock } from "../../../../assets/WhiteLock.svg";
 
 import HeaderCard from "../../../HeaderCard/HeaderCard";
-const DataControls = () => {
+import { useNavigate } from "react-router-dom";
+const DataControls = ({ setShowImportContacts }) => {
   const [deleteChats, setDeleteChats] = useState(false);
 
   const close = () => {
     setDeleteChats(false);
   };
+
+  const navigate = useNavigate();
   return (
     <div>
       <div className={styles.labelGeneral}>
-        <p>Export Data</p> <Button type="white">Export</Button>
+        <p>Export Data</p>{" "}
+        <Button
+          type="white"
+          action={() => {
+            navigate("/admin/clients", { state: { showImport: true } });
+          }}
+        >
+          Export
+        </Button>
       </div>
       <div className={styles.labelGeneral}>
-        <p>Export contacts</p> <Button type="white">Export</Button>
+        <p>Export contacts</p>{" "}
+        <Button
+          type="white"
+          action={() => {
+            navigate("/admin/clients", { state: { showImport: true } });
+          }}
+        >
+          Export
+        </Button>
       </div>
       <div className={styles.labelGeneral}>
-        <p>Export assets</p> <Button type="white">Export</Button>
+        <p>Export assets</p>{" "}
+        <Button
+          type="white"
+          action={() => {
+            navigate("/admin/products", { state: { showImport: true } });
+          }}
+        >
+          Export
+        </Button>
       </div>
       <div className={styles.labelGeneral}>
         <p>Delete account</p>{" "}

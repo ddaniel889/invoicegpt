@@ -3,10 +3,12 @@ import styles from "./TermsAndConditions.module.css";
 import Navbar from "../../components/Navbar/Navbar";
 import { useTranslation } from "react-i18next";
 import CookiePopup from "../../components/CookiePopup/CookiePopup";
+import FooterLanding from "../../components/FooterLanding/FooterLanding";
 
 const TermsAndConditions = () => {
   const { t } = useTranslation("termsAndCondition");
   return (
+   <>
     <div className={styles.main}>
       <Navbar />
       <article className={styles.article}>
@@ -242,6 +244,7 @@ const TermsAndConditions = () => {
       </article>
       <CookiePopup />
     </div>
+      <FooterLanding/></>
   );
 };
 

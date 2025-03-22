@@ -903,6 +903,7 @@ input[type="radio"]:checked {
   display: flex;
   gap: 10px;
   align-items: end;
+  opacity: 0;
   a {
     color: #073f31;
   }
@@ -916,6 +917,45 @@ input[type="radio"]:checked {
     img {
       width: 18px;
       height: 18px;
+    }
+  }
+}
+.inputWrapperHover {
+  position: relative;
+  height: fit-content;
+  width: fit-content;
+}
+
+.inputWrapperHover input:hover + .inputContainer,
+.inputContainer:hover {
+  scale: 1;
+  background-color: rgba(82, 82, 82, 0.381);
+  border-radius: 999px;
+  transition: all 300ms;
+}
+
+.inputContainer {
+  width:25px;
+  height:25px;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 300ms;
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  pointer-events: none;
+  scale: 0;
+}
+.optionsTd{
+  display: flex;
+  flex-direction: row-reverse;
+}
+.optionsTr:hover{
+  .optionsTd{
+    .edit{
+      opacity: 1;
     }
   }
 }

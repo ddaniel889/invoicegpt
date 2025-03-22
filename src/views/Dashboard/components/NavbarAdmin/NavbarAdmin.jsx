@@ -9,7 +9,13 @@ import { ReactComponent as AddPlusWhite } from "../../assets/addPlusWhite.svg";
 import { ReactComponent as ChatIcon } from "../../assets/chatIcon.svg";
 import { ReactComponent as BoxIcon } from "../../assets/boxIcon.svg";
 import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
+import { ReactComponent as SettingBlackIcon } from "../../assets/SettingBlackIcon.svg";
+import { ReactComponent as DashboardBlackIcon } from "../../assets/DashboardBlackIcon.svg";
+import { ReactComponent as StarPlus} from "../../assets/starPlus.svg";
+import { ReactComponent as LogoutBlackIcon} from "../../assets/LogoutBlackIcon.svg";
+import { ReactComponent as GptsBlackIcon } from "../../assets/GptsBlackIcon.svg";
 import { ReactComponent as ClientIcon } from "../../assets/clientsIconGray.svg";
+import { ReactComponent as WhiteLock } from "../../assets/WhiteLock.svg";
 import { ReactComponent as MenuMobileIcon } from "../../assets/menuIconBlack.svg";
 import FloatingMenu from "../FloatingMenu/FloatingMenu";
 import Automate from "../Automate/Automate";
@@ -32,6 +38,10 @@ import MobileAsidebarNavigation from "./MobileAsidebarNavigation/MobileAsidebarN
 import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import SeeHistory from "../SeeHistory/SeeHistory";
 import GeneralSettings from "../GeneralSettings/GeneralSettings";
+import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import Button from "../Button/Button";
+import ColorPicker from "../ColorPicker/ColorPicker";
 
 const stripePromise = loadStripe(
   "pk_live_51QUTjnJrDWENnRIxIm6EQ1yy5vckKRurXT3yYO9DcnzXI3hBB38LNtvILX2UgG1pvWcWcO00OCNs1laMyATAl320000RoIx74j"
@@ -63,6 +73,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [numNotification, setNumNotification] = useState(0);
   const [showChangeCurrencyPopup, setShowChangeCurrencyPopup] = useState(false);
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
+  const [deleteChats, setDeleteChats] = useState(false);
+  const [showColorPicker, setShowColorPicker] = useState(null); 
+  const [showOptions, setShowOptions] = useState(false)
   // =======================
   const [typeContentAutomate, setTypeContentAutomate] = useState("");
   const handleCloseNewClient = () => {
@@ -86,7 +99,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
     const timer = setTimeout(() => {
       if (clickCount === 0) {
         // Single click
-        setShowSidebar(!showSidebar);
+        // setShowSidebar(!showSidebar);
+        setShowOptions(true)
       } else {
         // Double click
         // window.location.href = "/admin/home";
@@ -127,17 +141,31 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
     setSelectedAutomationData(automationData);
   };
 
-  const handleCloseContentAutomate = (type) => {
-    setIsModalAutomate(false);
-    setTypeContentAutomate("");
-  };
-
   // ========================
 
   const [selectedLocationNew, setSelectedLocationNew] = useState("/Inicio/");
   const [menuOpen, setMenuOpen] = useState(false);
 
   const [isLoading, setIsLoading] = useState(false);
+
+  const close = () => {
+    setDeleteChats(false);
+  };
+
+  const [colors, setColors] = useState({
+    color1: "#000000", // Color para el primer div
+    color2: "#10A37F", // Color para el segundo div
+  });
+
+  const [presetColors, setPresetColors] = useState([]);
+
+  // Función para actualizar el color específico
+  const handleSetColor = (key, newColor) => {
+    setColors((prevColors) => ({
+      ...prevColors,
+      [key]: newColor,
+    }));
+  };
 
   return (
     <>
@@ -234,14 +262,31 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
             </div>
           </div>
           <div
-            className={` ${showSidebar ? styles.settingsBg : styles.none}`}
-            onClick={() => setShowSidebar(false)}
+            className={` ${showSidebar || showOptions ? styles.settingsBg : styles.none}`}
+            onClick={() => {
+              setShowOptions(false)
+              setShowSidebar(false)
+            }}
           ></div>
         </div>
       </div>
+      {showOptions && (
+        <div className={styles.options}>
+          <ul>
+            <li onClick={() => {
+              setShowOptions(false)
+              setShowSidebar(true)
+            }}><SettingBlackIcon/> Ajustes</li>
+            <li><DashboardBlackIcon/> Dashboard</li>
+            <li onClick={() => navigate("/admin/chat", { state: { showAgent: true } })}><GptsBlackIcon/> GPTs</li>
+            <li><StarPlus/> Upgrade plan</li>
+            <li><LogoutBlackIcon/> Log out</li>
+          </ul>
+        </div>
+      )}
       <div className={`${styles.sidebar} ${showSidebar ? styles.show : ""}`}>
         {/* <AccountSettings /> */}
-        <GeneralSettings showSidebar={showSidebar} />
+        <GeneralSettings showSidebar={showSidebar} setDeleteChats={setDeleteChats} setShowColorPicker={setShowColorPicker} colors={colors}/>
       </div>
 
       <MobileAsidebarNavigation
@@ -264,6 +309,44 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
           setIsAnimating={setIsAnimating}
         />
       )}
+       {deleteChats && (
+         <ModalBlackBgTemplate close={close} customStyle={{minHeight:"50vh",width:"50vw"}}>
+          <HeaderCard
+            title={"¿Quieres borrar todos tus chats?"}
+            setState={setDeleteChats}
+          >
+            <Button type="white" action={() => setDeleteChats(false)}>
+              Descartar
+            </Button>
+            <Button type="discard">
+              Eliminar chats <WhiteLock />
+            </Button>
+          </HeaderCard>
+          <div className={styles.deleteChatsContainer}>
+            <p>
+              Si eliminas tus chats se perderán todos los conversaciones
+              guardadas
+            </p>
+            <div className={styles.password}>
+              <span>Introduce tu contraseña</span>
+              <div>
+                <input type="password" placeholder="****" />
+                <span>Debes introducir tu contraseña</span>
+              </div>
+            </div>
+          </div>
+        </ModalBlackBgTemplate>
+      )}
+
+{showColorPicker && (
+          <ColorPicker
+            setShowColorPicker={() => setShowColorPicker(null)}
+            color={colors[showColorPicker]} // Color según el estado activo
+            setColor={(newColor) => handleSetColor(showColorPicker, newColor)} // Actualiza el color correcto
+            presetColors={presetColors}
+            setPresetColors={setPresetColors}
+          />
+        )}
       {seeHistory && (
         <div className={styles.seeHistoryContainer}>
           <SeeHistory

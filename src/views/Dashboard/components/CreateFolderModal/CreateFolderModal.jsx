@@ -158,60 +158,62 @@ const CreateFolderModal = ({
                 action={() => setShowLocationModal(true)}
               />
             </div>
+{false && (
+  
+  <CustomAutomationsWrapper
+  Icon={<TwoPeople />}
+  showContent={addColab}
+>
+  <div className={styles.infoContainerWrapper}>
+    <div className={styles.infoContainer}>
+      <div>Añadir Colaboradores</div>
+    </div>
 
-            <CustomAutomationsWrapper
-              Icon={<TwoPeople />}
-              showContent={addColab}
-            >
-              <div className={styles.infoContainerWrapper}>
-                <div className={styles.infoContainer}>
-                  <div>Añadir Colaboradores</div>
-                </div>
+    <OptionsSwitchComponent
+      border={"none"}
+      marginLeft={"auto"}
+      isChecked={addColab || false}
+      setIsChecked={setAddColab}
+    />
+  </div>
+  <div
+    className={`${styles.contentContainerWrapp} ${
+      addColab ? styles.active : styles.disabled
+    }`}
+  >
+    <input
+      type="text"
+      placeholder="example@gmail.com"
+      value={emailInput}
+      onChange={(e) => setEmailInput(e.target.value)}
+    />
+    <div className={styles.inviteButton} onClick={handleAddEmail}>
+      Invitar
+    </div>
+  </div>
+  {emailError && (
+    <div className={styles.errorMessage}>{emailError}</div>
+  )}
+  {/* Renderiza la lista de correos */}
+  <div className={styles.emailList}>
+    {emailList?.map((email, index) => (
+      <div key={index} className={styles.emailItem}>
+        <div className={styles.nameEmail}>
+          <div className={styles.logo}>{email.slice(0, 1)}</div>
+          <span>{email}</span>
+        </div>
 
-                <OptionsSwitchComponent
-                  border={"none"}
-                  marginLeft={"auto"}
-                  isChecked={addColab || false}
-                  setIsChecked={setAddColab}
-                />
-              </div>
-              <div
-                className={`${styles.contentContainerWrapp} ${
-                  addColab ? styles.active : styles.disabled
-                }`}
-              >
-                <input
-                  type="text"
-                  placeholder="example@gmail.com"
-                  value={emailInput}
-                  onChange={(e) => setEmailInput(e.target.value)}
-                />
-                <div className={styles.inviteButton} onClick={handleAddEmail}>
-                  Invitar
-                </div>
-              </div>
-              {emailError && (
-                <div className={styles.errorMessage}>{emailError}</div>
-              )}
-              {/* Renderiza la lista de correos */}
-              <div className={styles.emailList}>
-                {emailList?.map((email, index) => (
-                  <div key={index} className={styles.emailItem}>
-                    <div className={styles.nameEmail}>
-                      <div className={styles.logo}>{email.slice(0, 1)}</div>
-                      <span>{email}</span>
-                    </div>
-
-                    <DeleteButton
-                      action={(e) => {
-                        e.stopPropagation();
-                        handleDeleteEmail(index);
-                      }}
-                    />
-                  </div>
-                ))}
-              </div>
-            </CustomAutomationsWrapper>
+        <DeleteButton
+          action={(e) => {
+            e.stopPropagation();
+            handleDeleteEmail(index);
+          }}
+        />
+      </div>
+    ))}
+  </div>
+</CustomAutomationsWrapper>
+)}
           </div>
         </div>
       </div>

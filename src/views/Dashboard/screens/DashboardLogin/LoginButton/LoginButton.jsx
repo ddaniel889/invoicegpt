@@ -63,7 +63,7 @@ const LoginButton = ({ setNombre, nombre, setStoredEmail,setEmail, storedEmail, 
       }}
       className={styles.buttonGoogle}>
           <GoogleLogo width="20" />
-          <span>Iniciar sesion</span>
+          <span>Iniciar sesión con Google</span>
       </button>
 
       {/* {user && (

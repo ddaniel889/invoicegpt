@@ -41,7 +41,7 @@ import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import GetPlusButton from "../GetPlusButton/GetPlusButton";
 import useSwipe from "../../../../utils/useSwipe";
-import { fetchFiles, handleFileUpload } from "../../../../utils/pdfUtils";
+import {  deletePDF, handleFileUpload } from "../../../../utils/pdfUtils";
 export default function FileExplorer({
   isOpen,
   setIsOpen,
@@ -470,18 +470,16 @@ export default function FileExplorer({
         uploadFiles({ files, currentPath })
       );
       console.log("Respuesta de uploadFiles:", uploadResponse);
-      const ETag = uploadResponse.payload[0].ETag; // Aseguramos que obtenemos el ETag
+      const ETag = uploadResponse.payload[0].ETag;
 
-      console.log("ETag: ", ETag); // Verificamos que se obtiene correctamente
+      console.log("ETag: ", ETag); 
 
-      // Filtramos solo los archivos PDF
       const pdfFiles = files.filter((file) => file.type === "application/pdf");
 
       if (pdfFiles.length > 0) {
-        // Subimos cada archivo PDF utilizando la función handleFileUpload
         try {
           for (const file of pdfFiles) {
-            await handleFileUpload(file, fetchFiles, ETag); // Subimos el archivo junto con el ETag
+            await handleFileUpload(file,  ETag); 
           }
         } catch (error) {
           console.error("Error al subir archivo(s):", error);
@@ -489,9 +487,7 @@ export default function FileExplorer({
       } else {
         console.warn("No se ha soltado un archivo PDF");
       }
-    } else {
-      // Lógica para manejar archivos ya arrastrados
-    }
+    } 
   };
 
   const [dragingOverContainer, setDragingOverContainer] = useState(false);
@@ -877,7 +873,14 @@ console.log(fileUrl)
                           parentRef={optionsButtonRefs.current[index]}
                           onDownload={() => handleDownload(item)}
                           onShare={() => handleShare(item)}
-                          onDelete={() => handleDelete(item)}
+                          onDelete={() =>
+                          {
+                            deletePDF(item.ETag)
+                            handleDelete(item)
+                            navigate("/admin/panel");
+                          }
+
+                          }
                           onClose={() => setActivePopup(null)}
                           style={{
                             position: "fixed",
