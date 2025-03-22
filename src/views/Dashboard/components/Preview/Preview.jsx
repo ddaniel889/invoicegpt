@@ -143,8 +143,9 @@ const DocumentPreview = ({
   });
 
   const handleShare = (item) => {
-    console.log(`${window.location.origin}/document.pdf`);
-    const fileUrl = `${window.location.origin}/document.pdf`;
+    console.log(`${window.location.origin}/${id}`);
+    
+    const fileUrl = `${window.location.origin}/admin/panel/${id}`;
 
     if (navigator.share) {
       navigator

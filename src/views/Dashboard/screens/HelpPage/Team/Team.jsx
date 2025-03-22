@@ -27,7 +27,7 @@ const Team = ({setSelectedCategory}) => {
     <div>
       <TemplateArticleHelp
         title={"Equipo"}
-        description="Gestiona tu equipo en  Ajustes> Equipo. Asigna y controla los permisos para una colaboración eficiente y segura. Define niveles de acceso según el rol de cada usuario, asegurando la trazabilidad y una gestión optimizada de documentos y transacciones."
+        description="Asigna y controla los permisos para una colaboración eficiente y segura. Define niveles de acceso según el rol de cada usuario, asegurando la trazabilidad y una gestión optimizada de documentos y transacciones."
         Icon={SettingGreenIcon}
         setSelectedCategory={setSelectedCategory}
       >
@@ -46,7 +46,7 @@ const Team = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-              Cada miembro del equipo tiene una ubicación asignada dentro de
+              Gestiona tu equipo en  Ajustes&gt; Equipo. Cada miembro del equipo tiene una ubicación asignada dentro de
               FacturaGPT por el administrador general. Los usuarios con permisos
               en dicha ubicación pueden acceder a los archivos y funciones según
               su rol.

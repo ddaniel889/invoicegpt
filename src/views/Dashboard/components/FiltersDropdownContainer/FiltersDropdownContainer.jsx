@@ -68,8 +68,8 @@ const FiltersDropdownContainer = ({
     });
 
     if (subOption !== "Custom") {
-      setIsOpen(false);
-      setSelectedCategory(null);
+      // setIsOpen(false);
+      // setSelectedCategory(null);
       setShowCustomInput(false);
     } else {
       setShowCustomInput(true);

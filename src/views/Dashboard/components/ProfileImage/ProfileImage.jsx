@@ -7,7 +7,12 @@ import editProfile from "../../assets/editProfile.svg";
 const MAX_WIDTH = 500;
 const MAX_HEIGHT = 500;
 
-const ProfileImage = ({ initials =false, letters,customStyles ={},changeImageStyles={}}) => {
+const ProfileImage = ({
+  initials = false,
+  letters,
+  customStyles = {},
+  changeImageStyles = {},
+}) => {
   const [image, setImage] = useState(null);
   const fileInputRef = useRef(null);
 
@@ -57,17 +62,24 @@ const ProfileImage = ({ initials =false, letters,customStyles ={},changeImageSty
   return (
     <div
       className={styles.profileImage}
-      style={{ overflow: 'hidden',...customStyles }}
+      style={{ overflow: "hidden", ...customStyles }}
     >
-         {/* <img src={image || ImageEmpty} alt="Profile" /> */}
-          {initials ? (
-            <div className={styles.initials}>{letters}</div>
-          ) : (
-            <img src={image || ImageEmpty} alt="Profile" />
-          )}
-          <div className={styles.changeProfileImage} onClick={handleClick} style={changeImageStyles}>
-            <CamIconBW />
-          </div>
+      {/* <img src={image || ImageEmpty} alt="Profile" /> */}
+      {image ? (
+        <img src={image} alt="Profile" />
+      ) : initials ? (
+        <div className={styles.initials}>{letters}</div>
+      ) : (
+        <img src={ImageEmpty} alt="Profile" />
+      )}
+
+      <div
+        className={styles.changeProfileImage}
+        onClick={handleClick}
+        style={changeImageStyles}
+      >
+        <CamIconBW />
+      </div>
       <input
         type="file"
         accept="image/*"

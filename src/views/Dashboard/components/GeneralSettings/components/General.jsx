@@ -12,27 +12,12 @@ import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplat
 import HeaderCard from "../../HeaderCard/HeaderCard";
 import SeeHistory from "../../SeeHistory/SeeHistory";
 
-const General = () => {
-  const [showColorPicker, setShowColorPicker] = useState(null); // Guarda cuál color picker está abierto
+const General = ({setDeleteChats,setShowColorPicker,colors}) => {
+  // Guarda cuál color picker está abierto
   const [showSelectCurrency, setShowSelectCurrency] = useState(false);
   const [selectedCurrency, setSelectedCurrency] = useState("EUR");
   const [seeHistory, setSeeHistory] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
-  const [deleteChats, setDeleteChats] = useState(false);
-  const [colors, setColors] = useState({
-    color1: "#000000", // Color para el primer div
-    color2: "#10A37F", // Color para el segundo div
-  });
-
-  const [presetColors, setPresetColors] = useState([]);
-
-  // Función para actualizar el color específico
-  const handleSetColor = (key, newColor) => {
-    setColors((prevColors) => ({
-      ...prevColors,
-      [key]: newColor,
-    }));
-  };
 
   const currenciesOptions = [
     { name: "United States Dollar", code: "USD", symbol: "US$" },
@@ -60,9 +45,7 @@ const General = () => {
     { name: "United Arab Emirates Dirham", code: "AED", symbol: "AED" },
   ];
   const [selectedCountry, setSelectedCountry] = useState(null);
-  const close = () => {
-    setDeleteChats(false);
-  };
+
   return (
     <div className={styles.generalContainer}>
       <div className={styles.labelGeneral}>
@@ -92,24 +75,16 @@ const General = () => {
             <div
               className={styles.color}
               onClick={() => setShowColorPicker("color1")}
-              style={{ background: colors.color1 }}
+              style={{ background: colors?.color1 }}
             ></div>
             <div
               className={styles.color}
               onClick={() => setShowColorPicker("color2")}
-              style={{ background: colors.color2 }}
+              style={{ background: colors?.color2 }}
             ></div>
           </div>
         </div>
-        {showColorPicker && (
-          <ColorPicker
-            setShowColorPicker={() => setShowColorPicker(null)}
-            color={colors[showColorPicker]} // Color según el estado activo
-            setColor={(newColor) => handleSetColor(showColorPicker, newColor)} // Actualiza el color correcto
-            presetColors={presetColors}
-            setPresetColors={setPresetColors}
-          />
-        )}
+    
       </div>
 
       <div className={styles.labelGeneral}>
@@ -184,7 +159,7 @@ const General = () => {
         </>
       )}
 
-      {deleteChats && (
+      {/* {deleteChats && (
         <ModalBlackBgTemplate close={close}>
           <HeaderCard
             title={"¿Quieres borrar todos tus chats?"}
@@ -211,7 +186,7 @@ const General = () => {
             </div>
           </div>
         </ModalBlackBgTemplate>
-      )}
+      )} */}
       {seeHistory && (
         <SeeHistory
           setSeeHistory={setSeeHistory}

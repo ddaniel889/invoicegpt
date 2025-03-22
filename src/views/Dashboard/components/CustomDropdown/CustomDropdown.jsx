@@ -35,6 +35,8 @@ const CustomDropdown = ({
   contentTelematel,
   scrollDropdown = false,
   heightScroll,
+  CustomDropdownOptionStyles,
+  AIModels = false
 }) => {
   const { t } = useTranslation("dashboard");
   const dropdownRef = useRef(null);
@@ -180,7 +182,7 @@ const CustomDropdown = ({
                         color: textStyles.color,
                         fontWeight: textStyles.fontWeight,
                       }}
-                      className={styles.dropdownOption}
+                      className={`${styles.dropdownOption} `}
                       onClick={() => {
                         setSelectedOption && handleOptionClick(item.value);
                       }}
@@ -239,9 +241,9 @@ const CustomDropdown = ({
                       fontWeight: textStyles.fontWeight,
                       color: stateStripe ? colorMap[option] : textStyles.color,
                     }}
-                    className={styles.dropdownOption}
+                    className={`${styles.dropdownOption} ${CustomDropdownOptionStyles} ${AIModels && option !== 'GPT4O-Mini' && styles.disabledOptionAI}`}
                     onClick={() => {
-                      setSelectedOption &&
+                      setSelectedOption && AIModels && option == 'GPT4O-Mini' &&
                         handleOptionClick(hasObject ? option.value : option);
                       setSelectedColor(colorMap[option]);
                     }}

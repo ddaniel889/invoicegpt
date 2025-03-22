@@ -180,3 +180,11 @@
 .scrollDropdown::-webkit-scrollbar {
   display: none; /* Para Webkit (Chrome, Safari, Opera) */
 }
+
+.disabledOptionAI{
+  cursor: not-allowed;
+}
+
+.disabledOptionAI:hover {
+  background-color: transparent;
+}

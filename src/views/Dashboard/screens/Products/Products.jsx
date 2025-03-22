@@ -32,16 +32,20 @@ import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import NewContact from "../../components/NewContact/NewContact";
+import { useLocation } from "react-router-dom";
 
 const Products = () => {
   const { t } = useTranslation("clients");
   const dispatch = useDispatch();
-
+  const location = useLocation();
   const [showSidebar, setShowSidebar] = useState(false);
   const [search, setSearch] = useState("");
   const [clientSelected, setClientSelected] = useState([]);
   const [showModal, setShowModal] = useState(false);
-  const [showImportAssets, setShowImportAssets] = useState(false);
+  const [showImportAssets, setShowImportAssets] = useState(
+    location.state?.showImport || false
+  );
+  // const [showImportAssets, setShowImportAssets] = useState(false);
   const [newClient, setShowNewClient] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
   const [selectedClientIds, setSelectedClientIds] = useState([]);
@@ -286,16 +290,21 @@ const Products = () => {
   ];
 
   const renderRow = (row, index, onSelect) => (
-    <tr key={index}>
+    <tr key={index} className={styles.optionsTr}>
       {/* Checkbox */}
       <td>
-        <input
-          type="checkbox"
-          name="clientSelected"
-          onChange={() => toggleClientSelection(row?.id)}
-          onClick={() => selectClient(index)}
-          checked={clientSelected.includes(index)}
-        />
+       <div className={styles.optionsTd}>
+       <div className={styles.inputWrapperHover}>
+          <input
+            type="checkbox"
+            name="clientSelected"
+            onChange={() => toggleClientSelection(row?.id)}
+            onClick={() => selectClient(index)}
+            checked={clientSelected.includes(index)}
+          />
+          <div className={styles.inputContainer}></div>
+        </div>
+
         <div className={styles.edit}>
           {/* <a href="#">Editar</a> */}
           <div
@@ -337,6 +346,7 @@ const Products = () => {
             </div>
           )}
         </div>
+       </div>
       </td>
 
       {/* Imagen del producto */}

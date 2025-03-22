@@ -14,7 +14,7 @@ import {
 } from "@src/actions/clients";
 
 import { clearClient, setClient } from "@src/slices/clientsSlices";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { clearDoc } from "@src/slices/docsSlices";
 import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
 import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.svg";
@@ -30,6 +30,7 @@ import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 
 const Clients = () => {
   const { t } = useTranslation("clients");
+  const location = useLocation();
   const [showSidebar, setShowSidebar] = useState(false);
   const [search, setSearch] = useState("");
   const [clientSelected, setClientSelected] = useState([]);
@@ -39,7 +40,9 @@ const Clients = () => {
   const [selectedRowIndex, setSelectedRowIndex] = useState(null);
   const [selectTypeClient, setSelectTypeClient] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
-  const [showImportContacts, setShowImportContacts] = useState(false);
+  const [showImportContacts, setShowImportContacts] = useState(
+    location.state?.showImport || false
+  );
   const [selectedContact, setSelectedContact] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
 
@@ -146,6 +149,7 @@ const Clients = () => {
       // Si todos los clientes están seleccionados, limpiar la selección
       setClientSelected([]);
       setSelectedIds(false);
+      console.log("a");
     } else {
       // Si no todos los clientes están seleccionados, agregar todos los índices
       setSelectedIds(true);
@@ -166,11 +170,9 @@ const Clients = () => {
   //   }
   // };
 
-
   const formatCardNumber = (value) => {
     return value.replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
   };
-
 
   const toggleClientSelection = async (clientId) => {
     setSelectedClientIds((prev) =>
@@ -178,7 +180,6 @@ const Clients = () => {
         ? prev.filter((id) => id !== clientId)
         : [...prev, clientId]
     );
-
   };
 
   const handleDeleteClient = (e, clientID) => {
@@ -258,7 +259,6 @@ const Clients = () => {
     };
   }, [showNewClient]);
 
-
   const [inputsEditing, setInputsEditing] = useState({
     name: false,
     email: false,
@@ -267,10 +267,6 @@ const Clients = () => {
     info: false,
     billingDetails: [],
   });
-
-
-
-
 
   const [newContactProp, setNewContact] = useState(false);
 
@@ -469,15 +465,19 @@ const Clients = () => {
   ];
 
   const renderRow = (row, index, onSelect) => (
-    <tr key={index}>
+    <tr key={index} className={styles.optionsTr}>
       <td>
-        <input
-          type="checkbox"
-          name="clientSelected"
-          onChange={() => toggleClientSelection(row?.id)}
-          onClick={() => selectClient(index, row)}
-          checked={clientSelected.includes(index) ? true : false}
-        />
+       <div className={styles.optionsTd}>
+       <div className={styles.inputWrapperHover}>
+          <input
+            type="checkbox"
+            name="clientSelected"
+            onChange={() => toggleClientSelection(row?.id)}
+            onClick={() => selectClient(index, row)}
+            checked={clientSelected.includes(index) ? true : false}
+          />
+          <div className={styles.inputContainer}></div>
+        </div>
         <div className={styles.edit}>
           <div
             onClick={() => handleActions(index, row)}
@@ -511,6 +511,7 @@ const Clients = () => {
             </div>
           )}
         </div>
+       </div>
       </td>
       <td className={styles.name}>
         <img src={row?.img || emptyImage} alt="" />
@@ -689,8 +690,8 @@ const Clients = () => {
             selectedOption={selectedOption}
           />
         )}
-        {/* {clients.length == 0 ? ( */}
-          {false ? (
+        {clients.length == 0 ? (
+          // {false ? (
           <SkeletonScreen
             labelText="No se han encontrado contactos"
             helperText="Todos los clientes y proveedores estarán listados aquí."
@@ -700,8 +701,8 @@ const Clients = () => {
         ) : (
           <DynamicTable
             columns={tableHeaders}
-            // data={clients}
-            data={tableData}
+            data={clients}
+            // data={tableData}
             renderRow={renderRow}
             selectedIds={clientSelected}
             onSelectAll={selectAllClients}
