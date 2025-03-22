@@ -3,10 +3,9 @@
   gap: 20px;
 }
 .ProfileImageContainer {
-  width: 400px;
-  height: 400px;
+  width: 150px;
+  height: 150px;
   padding: 40px;
-  box-sizing: border-box;
 }
 .infoAgentSection{
   display: flex;
@@ -15,9 +14,8 @@
 }
 .infoAgentSection,
 .chatSection {
-  background-color: white;
+  
   flex: 1;
-  border: 1px solid #ececf1;
   border-radius: 8px;
   padding: 8px;
   -webkit-border-radius: 8px;
@@ -31,6 +29,19 @@
   scrollbar-width: none;
   -ms-overflow-style: none; 
 }
+.newAgentSection{
+  background-color: white;
+  border-radius: 8px;
+  border: 1px solid #ececf1;
+
+  padding: 8px;
+  -webkit-border-radius: 8px;
+  -moz-border-radius: 8px;
+  -ms-border-radius: 8px;
+  -o-border-radius: 8px;
+}
+
+
 .infoAgentSection::-webkit-scrollbar,
 .chatSection::-webkit-scrollbar {
   display: none; 
@@ -152,4 +163,7 @@
   span{
     color: #B4B4B4;
   }
+}
+.padding{
+  padding: 8px !important;
 }

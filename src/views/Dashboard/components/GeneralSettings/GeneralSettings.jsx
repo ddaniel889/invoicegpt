@@ -7,12 +7,15 @@ import { ReactComponent as TeamSettingIcon } from "../../assets/TeamSettingIcon.
 import { ReactComponent as DataControlsSettingIcon } from "../../assets/DataControlsSettingIcon.svg";
 import { ReactComponent as ConnectedAppsSettingIcon } from "../../assets/ConnectedAppsSettingIcon.svg";
 import { ReactComponent as SecuritySettingIcon } from "../../assets/SecuritySettingIcon.svg";
+import { ReactComponent as WhiteLock } from "../../assets/WhiteLock.svg";
 import General from "./components/General";
 import Team from "./components/Team/Team";
 import AccountSettings from "../AccountSettings/AccountSettings";
 import DataControls from "./components/DataControls/DataControls";
 import ConnectedApps from "./components/ConnectedApps/ConnectedApps";
 import Security from "./components/Security/Security";
+import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
+import Button from "../Button/Button";
 
 // Objeto con los nombres de las opciones y sus respectivos iconos
 const settingsOptions = [
@@ -33,29 +36,32 @@ const settingsOptions = [
 ];
 
 // Objeto con los componentes asociados a cada opción
-const settingsComponents = {
-  general: () => <General />,
-  account: () => <AccountSettings />,
-  team: () => <Team />,
-  "data-controls": () => <DataControls />,
-  "connected-apps": () => <ConnectedApps />,
-  security: () => <Security />,
-};
 
-const GeneralSettings = ({ showSidebar }) => {
+
+const GeneralSettings = ({ showSidebar,setDeleteChats,setShowColorPicker,colors }) => {
   const [selectedOption, setSelectedOption] = useState("general");
 
   const handleClick = useCallback((id) => {
     setSelectedOption(id);
   }, []);
+  const settingsComponents = {
+    general: () => <General setDeleteChats={setDeleteChats} setShowColorPicker={setShowColorPicker} colors={colors}/>,
+    account: () => <AccountSettings />,
+    team: () => <Team />,
+    "data-controls": () => <DataControls />,
+    "connected-apps": () => <ConnectedApps />,
+    security: () => <Security />,
+  };
 
   const renderedOptions = useMemo(
     () =>
       settingsOptions.map(({ id, icon, label }) => (
         <li
           key={id}
-          onClick={() => handleClick(id)}
-          className={selectedOption === id ? styles.selected : ""}
+          onClick={() => 
+            label != 'Equipo' && handleClick(id)
+          }
+          className={`${selectedOption === id ? styles.selected : ""} ${label == 'Equipo' && styles.disabledOption}`}
         >
           {icon} {label}
         </li>
@@ -67,6 +73,8 @@ const GeneralSettings = ({ showSidebar }) => {
   const SelectedComponent = selectedOption
     ? settingsComponents[selectedOption]
     : null;
+
+
 
   return (
     <div className={styles.GeneralSettings}>
@@ -82,6 +90,8 @@ const GeneralSettings = ({ showSidebar }) => {
           {SelectedComponent ? <SelectedComponent /> : "Seleccione una opción"}
         </div>
       </div>
+
+     
     </div>
   );
 };

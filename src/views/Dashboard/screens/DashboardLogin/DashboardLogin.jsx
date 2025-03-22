@@ -4,7 +4,7 @@ import Navbar from "../../components/Navbar/Navbar";
 import CookiePopup from "../../components/CookiePopup/CookiePopup";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { useLocation, useNavigate } from "react-router-dom";
-import facturaLogo from "../../assets/facturagptGreendDarkGreen.svg";
+import facturaLogo from "../../assets/newFacturaGPTGreenIcon.svg";
 import { useDispatch, useSelector } from "react-redux";
 import { OTPInput } from "../../components/OtpInput/OtpInput";
 import { ReactComponent as OpenAiLogo } from "../../assets/openai.svg";
@@ -26,6 +26,7 @@ import i18n from "../../../../i18";
 import { FaLock } from "react-icons/fa";
 import { sendRecoveryCode, verifyRecoveryCode } from "../../../../actions/user";
 import LoginButton from "./LoginButton/LoginButton";
+import FooterLanding from "../../components/FooterLanding/FooterLanding";
 
 const DashboardLogin = () => {
   const { t } = useTranslation("dahsboardLogin");
@@ -622,6 +623,7 @@ const DashboardLogin = () => {
             </p>
           </div>
         </div>
+        <FooterLanding/>
       </div>
     );
   }
@@ -634,6 +636,7 @@ const DashboardLogin = () => {
           <div className={styles.leftContainer}>{renderLogo()}</div>
           {renderForgotPasswordForm()}
         </div>
+        <FooterLanding/>
       </div>
     );
   }
@@ -665,7 +668,9 @@ const DashboardLogin = () => {
         </div>
       </div>
       <CookiePopup />
+      <FooterLanding/>
     </div>
+    
   );
 };
 

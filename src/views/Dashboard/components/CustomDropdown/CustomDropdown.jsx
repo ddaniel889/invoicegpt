@@ -36,6 +36,8 @@ const CustomDropdown = ({
   scrollDropdown = false,
   heightScroll,
   customOptions,
+  CustomDropdownOptionStyles,
+  AIModels = false
 }) => {
   const { t } = useTranslation("dashboard");
   const dropdownRef = useRef(null);
@@ -208,7 +210,7 @@ const CustomDropdown = ({
                         color: textStyles.color,
                         fontWeight: textStyles.fontWeight,
                       }}
-                      className={styles.dropdownOption}
+                      className={`${styles.dropdownOption} `}
                       onClick={() => {
                         setSelectedOption && handleOptionClick(item.value);
                       }}
@@ -324,6 +326,7 @@ const CustomDropdown = ({
                       )}
                     </div>
                   ))}
+
         </div>
       )}
     </div>

@@ -8,7 +8,7 @@ import { ReactComponent as BlackClip } from "../../assets/paperClipBlack.svg";
 import { ReactComponent as BlackMicrophone } from "../../assets/paperMicrophone.svg";
 import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
 import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
 import { ReactComponent as GrayDiagonalArrow } from "../../assets/GrayDiagonalArrow.svg";
 
@@ -642,7 +642,7 @@ export const ChatBody = ({
           {messages.length === 0 && (
             <div className={`${styles.initialMessage}`}>
               {isAgentPopup ? (
-                <div>Prueba tu GPT conversando con nuestros modelos y ajusta su rendimiento en tiempo real.</div>
+                <div>Prueba tu GPT conversando con nuestros modelos y ajusta su rendimiento en tiempo real.</div>
               ): inputValue.length >= 1 ? (
                 <h2>¿En qué puedo ayudarte?</h2>
               ) : (
@@ -766,10 +766,10 @@ export const ChatBody = ({
         style={{ display: 'none' }} // Lo hace invisible
         onChange={(e) => console.log(e.target.files)} // Manejador para los archivos seleccionados
       />
-              <button data-tooltip="Tu texto aquí"    onClick={handleButtonClick}>
+              <button data-tooltip="Adjuntar archivo"    onClick={handleButtonClick}>
                 <BlackClip />
               </button>
-              <button data-tooltip="Tu texto aquí">
+              <button data-tooltip="Hablar por voz">
                 <BlackMicrophone />
               </button>
               <button
@@ -1114,7 +1114,8 @@ const ChatView = () => {
   const toggleMenu = () => {
     setMenuOpenChat(!menuOpenChat);
   };
-  const [showNewAgent,setShowNewAgent] = useState(false)
+  const location = useLocation();
+  const [showNewAgent,setShowNewAgent] = useState(location.state?.showAgent || false)
   const [swiped, setSwiped] = useState(false);
   return (
     <PanelTemplate

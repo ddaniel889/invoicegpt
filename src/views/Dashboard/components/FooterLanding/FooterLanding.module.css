@@ -1,0 +1,41 @@
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  background-color: white;
+  color: #000000;
+  border-top: 1px solid #D2D2D5;
+  a {
+    color: #000000;
+    text-decoration: none;
+  }
+
+  .flagContainer{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #00000012;
+    padding: 6px 12px;
+    border-radius: 99px;
+    -webkit-border-radius: 99px;
+    -moz-border-radius: 99px;
+    -ms-border-radius: 99px;
+    -o-border-radius: 99px;
+    cursor: pointer;
+}
+
+  .flag {
+    border-radius: 2px;
+    -webkit-border-radius: 2px;
+    -moz-border-radius: 2px;
+    -ms-border-radius: 2px;
+    -o-border-radius: 2px;
+}
+  .leftSection,
+  .rightSection {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+}

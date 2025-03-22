@@ -92,7 +92,7 @@ const NavHeader = () => {
             onClick={() => setIsVideoOpen(true)}
             className={styles.button}
           >
-            Video
+            Ver vídeo
           </button>
         </div>
       </div>

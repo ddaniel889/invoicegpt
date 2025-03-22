@@ -28,7 +28,7 @@ const scalewaySlices = createSlice({
       .addCase(uploadFiles.fulfilled, (state, action) => {
         const newFiles = action.payload;
         newFiles.forEach((file) => {
-          const exists = state.userFiles.some(
+          const exists = state.userFiles?.some(
             (existingFile) => existingFile.Key === file.Key
           );
           if (!exists) {

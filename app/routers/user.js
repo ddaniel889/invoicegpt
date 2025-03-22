@@ -36,6 +36,7 @@ const {
   uploadFileController,
   getUploadedFilesController,
   getUniqueFileController,
+  deleteFileController,
   // upload,
   // deleteAllDB,
   // getDB
@@ -83,8 +84,8 @@ userManagerRouter
   .get("/get-file/:name", getFile)
 
   // Rutas para manejar archivos PDF
-  .post("/upload", upload.single("pdf"), uploadFileController) // Controlador para subir archivo
-  .get("/get-uploaded-files", getUploadedFilesController) // Controlador para listar archivos
-  .get("/get-file-pdf/:etag",authenticateToken, getUniqueFileController);
+  .post("/upload",authenticateToken, upload.single("pdf"), uploadFileController) // Controlador para subir archivo
+  .get("/get-file-pdf/:etag",authenticateToken, getUniqueFileController)
+  .delete("/delete-file-pdf/:etag",authenticateToken, deleteFileController);
 
 module.exports = userManagerRouter;

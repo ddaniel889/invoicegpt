@@ -119,7 +119,7 @@ const Navbar = () => {
           Cumplimiento normativo
         </p>
       ),
-      desc: "Exportación automática de datos con Hacienda, FacturaGPT está listo para cumplir con normativas locales e internacionales.",
+      desc: "Sistema de fichaje o exportación automática de datos con Hacienda. FacturaGPT está listo para cumplir con normativas locales e internacionales.",
     },
     {
       title: (
@@ -130,7 +130,7 @@ const Navbar = () => {
           Alertas y validación de datos
         </p>
       ),
-      desc: "Configura notificaciones por correo o WhatsApp con validación de datos en tiempo real, evitando errores y garantizando precisión en la facturación.",
+      desc: "Configura notificaciones por correo o WhatsApp con validación de datos en tiempo real, evitando errores y garantizando precisión en los procesos automatizados.",
     },
     {
       title: (
@@ -152,7 +152,7 @@ const Navbar = () => {
           Chatea con FacturaGPT
         </p>
       ),
-      desc: "Consulta métricas clave, genera reportes y resuelve dudas en cualquier momento, desde cualquier dispositivo. Tu asistente financiero siempre disponible.",
+      desc: "Consulta métricas clave, genera reportes y resuelve dudas en cualquier momento, desde cualquier dispositivo. Tus GPTs personalizados siempre disponibles.",
     },
     {
       title: (
@@ -277,7 +277,7 @@ const Navbar = () => {
             ))}
           </div>
 
-          <div className={styles.flagContainer}>
+          {/* <div className={styles.flagContainer}>
             <img
               onClick={() => handleLanguage("en")}
               src={english_flag}
@@ -300,7 +300,7 @@ const Navbar = () => {
                 borderRadius: "8px",
               }}
             />
-          </div>
+          </div> */}
         </div>
 
         {!user ? (

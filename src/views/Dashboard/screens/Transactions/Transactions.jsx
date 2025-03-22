@@ -260,15 +260,20 @@ const Docs = () => {
   };
 
   const renderRow = (row, index, onSelect) => (
-    <tr key={index}>
+    <tr key={index} className={styles.optionsTr}>
       <td>
-        <input
-          type="checkbox"
-          name="clientSelected"
-          onChange={() => toggleTransactionSelection(row.id)}
-          onClick={() => selectClient(index)}
-          checked={clientSelected.includes(index) ? true : false}
-        />
+     <div className={styles.optionsTd}>
+     <div className={styles.inputWrapperHover}>
+          <input
+            type="checkbox"
+            name="clientSelected"
+            onChange={() => toggleTransactionSelection(row.id)}
+            onClick={() => selectClient(index)}
+            checked={clientSelected.includes(index) ? true : false}
+          />
+          <div className={styles.inputContainer}></div>
+        </div>
+
         <div className={styles.edit}>
           <div
             onClick={() => {
@@ -324,6 +329,7 @@ const Docs = () => {
             </div>
           )}
         </div>
+     </div>
       </td>
       <td className={styles.idContainer}>
         <p>

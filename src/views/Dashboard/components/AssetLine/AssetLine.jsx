@@ -151,15 +151,7 @@ const AssetLine = ({
           </div>
         </div>
 
-        <div className={styles.column}>
-          <p>Retención</p>
-          <button
-            className={styles.addTax}
-            disabled={articlesEditing[article.id]}
-          >
-            Añadir Retención
-          </button>
-        </div>
+       
         <div className={styles.column}>
           <p>Impuesto</p>
           <button
