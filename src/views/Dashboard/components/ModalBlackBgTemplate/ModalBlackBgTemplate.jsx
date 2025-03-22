@@ -5,13 +5,15 @@ const ModalBlackBgTemplate = ({
   isAnimating,
   close,
   customStyle,
+  cssToPanelAutomate,
 }) => {
+  const cssFrom = cssToPanelAutomate ? styles.cssToPanelAutomate : styles.modalBlackContent;
   return (
     <div className={styles.ModalBlackBgTemplate}>
       <div className={styles.bgModalBlackBgTemplate} onClick={close}></div>
       <div
         style={customStyle}
-        className={`${styles.modalBlackContent} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
+        className={`${cssFrom} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
       >
         {children}
       </div>

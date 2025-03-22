@@ -172,16 +172,24 @@ const NotificationsConfirmComponent = ({
           <p>{type2}</p>
         </div>
       </div>
+      {/* qr whatsapp */}
       {showAddConnectionWhatsapp && (
         <AddConnectionModal
           close={() => setShowAddConnectionWhatsapp(false)}
           type="WhatsApp"
           icon={<Whatsaap />}
           iconHeader={Whatsaap}
+          customCss={"customCss"}
         >
-          <div className={styles.qrContainer}>
-            <img src={qr} alt="whatsapp" />
-          </div>
+          {qr ? (
+            <div className={styles.qrContainer}>
+              <img src={qr} alt="whatsapp" />
+            </div>
+          ) : (
+            <div className={styles.qrContainer}>
+              <span className={styles.loader}></span>
+            </div>
+          )}
         </AddConnectionModal>
       )}
       {state2 && (
@@ -199,7 +207,7 @@ const NotificationsConfirmComponent = ({
                 console.log("userId234 ==>", userId);
                 dispatch(getWhatssapQr(userId));
               }
-              setShowAddConnectionWhatsapp(true)
+              setShowAddConnectionWhatsapp(true);
             }}
             icon={icons[1]}
           />

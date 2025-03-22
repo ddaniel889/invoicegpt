@@ -48,7 +48,7 @@ const CustomNotify = ({
   action,
   emailConnections = [],
   selectedEmailConnection,
-  setSelectedEmailConnection = () => {},
+  setSelectedEmailConnection,
   placeholder = "Añade una cuenta de correo",
   headerStyle = {},
 }) => {
@@ -299,7 +299,7 @@ const CustomNotify = ({
         </div>
 
         {/* Whatsapp Configuration */}
-        <EmailConfiguration
+        {showContent.info1 && <EmailConfiguration
           showContent={showContent}
           mailBox={mailBoxWhatsapp}
           setMailBox={setMailBoxWhatsapp}
@@ -317,7 +317,8 @@ const CustomNotify = ({
           setSubjectUpdated={setSubjectUpdatedWhatsapp}
           whatsappConfiguration={"whatsapp"}
           icon={"WhatsApp"}
-        />
+          fromWhatsApp={true}
+        />}
       </CustomAutomationsWrapper>
       {showSelectCurrencyPopup && (
         <SelectCurrencyPopup

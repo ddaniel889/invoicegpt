@@ -102,6 +102,7 @@ const Gmail = ({
         <SelectInfoToProcess
           configuration={configuration}
           handleConfigurationChange={handleConfigurationChange}
+          setShowSelectOutputLocation={setShowSelectOutputLocation}
         />
 
         {/* <FileInputGPT
@@ -119,7 +120,6 @@ const Gmail = ({
           configuration={configuration}
           handleConfigurationChange={handleConfigurationChange}
         />
-a
         <FileInputNotification
           type="Gmail"
           handleConfigurationChange={handleConfigurationChange}

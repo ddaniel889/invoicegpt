@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 
@@ -10,6 +10,7 @@ import InputComponent from "../../../InputComponent/InputComponent";
 import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 
 import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
+import { data } from "../../utils/automatesJson";
 
 import { ReactComponent as WhiteBolt } from "../../../../assets/whiteBolt.svg";
 import { ReactComponent as WhiteBell } from "../../../../assets/whiteBell.svg";
@@ -20,32 +21,126 @@ import { ReactComponent as GmailIcon } from "../../../../assets/gmailwithoutbg.s
 import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
 
 import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
+import EmailConfiguration from "../TelamatelFormAutomate/EmailConfiguration/EmailConfiguration";
 
-const Notification = ({ handleConfigurationChange, configuration, type }) => {
+const Notification = ({
+  handleConfigurationChange,
+  configuration,
+  type,
+  emailConnections = [],
+  selectedEmailConnection,
+  setSelectedEmailConnection,
+  placeholder = "Añade una cuenta de correo",
+}) => {
+  const [selectFileFromGmail, setSelectFileFromGmail] = useState("");
+  const [inputFor, setInputFor] = useState("");
+  const [subjectUpdated, setSubjectUpdated] = useState(true);
+  const [forToMessage, setForToMessage] = useState({
+    for: [],
+    to: "",
+    message: "",
+  });
+  const [mailBox, setMailBox] = useState({
+    box1: false,
+    box2: false,
+  });
   const [showContent, setShowContent] = useState({
+    info1: false,
+    info2: false,
+    info3: false,
     info4: false,
+    info5: false,
+    info6: false,
+    info7: false,
+    info8: false,
+    info9: false,
+  });
+  const [forToMessageWhatsapp, setForToMessageWhatsapp] = useState([]);
+  const [inputForWhatsapp, setInputForWhatsapp] = useState("");
+  const [subjectUpdatedWhatsapp, setSubjectUpdatedWhatsapp] = useState(true);
+  const [mailBoxWhatsapp, setMailBoxWhatsapp] = useState({
+    box1: false,
+    box2: false,
   });
 
-  // useEffect(() => {
-  //     const compareValues =
-  //       JSON.stringify(configuration.shotContentNotification) !==
-  //       JSON.stringify(showContent);
-  //     if (configuration.shotContentNotification && compareValues) {
-  //       setShowContent(configuration.shotContentNotification);
-  //     }
-  //   }, [configuration.shotContentNotification]);
+  const handleSetShowContent = (infoNumber) => {
+    setShowContent((prev) => ({ ...prev, [infoNumber]: !prev[infoNumber] }));
+    handleConfigurationChange("showContentCustomNotify", {
+      ...showContent,
+      [infoNumber]: !showContent[infoNumber],
+    });
+  };
+
+  useEffect(() => {
+    if (
+      configuration?.showContentCustomNotify &&
+      JSON.stringify(configuration?.showContentCustomNotify) !==
+        JSON.stringify(showContent)
+    ) {
+      setShowContent(configuration?.showContentCustomNotify);
+    }
+  }, [configuration?.showContentCustomNotify]);
+
+  useEffect(() => {
+    if (
+      configuration?.mailBox &&
+      JSON.stringify(configuration?.mailBox) !== JSON.stringify(mailBox)
+    ) {
+      setMailBox(configuration?.mailBox);
+    }
+  }, [configuration?.mailBox]);
+
+  useEffect(() => {
+    if (
+      configuration?.gmailTo &&
+      JSON.stringify(configuration?.gmailTo) !==
+        JSON.stringify(forToMessage.for)
+    ) {
+      setForToMessage((prev) => ({ ...prev, for: configuration?.gmailTo }));
+    }
+  }, [configuration?.gmailTo]);
+
+  useEffect(() => {
+    if (
+      configuration?.gmailSubject &&
+      JSON.stringify(configuration?.gmailSubject) !==
+        JSON.stringify(forToMessage.to) &&
+      subjectUpdated
+    ) {
+      setForToMessage((prev) => ({ ...prev, to: configuration?.gmailSubject }));
+    }
+  }, [configuration?.gmailSubject]);
+
+  useEffect(() => {
+    if (
+      configuration?.phoneListNotificate &&
+      JSON.stringify(configuration?.phoneListNotificate) !==
+        JSON.stringify(forToMessageWhatsapp)
+    ) {
+      setForToMessageWhatsapp(configuration?.phoneListNotificate);
+    }
+  }, [configuration?.phoneListNotificate]);
+
+  useEffect(() => {
+    if (
+      configuration?.mailBoxWhatsapp &&
+      JSON.stringify(configuration?.mailBoxWhatsapp) !==
+        JSON.stringify(mailBoxWhatsapp)
+    ) {
+      setMailBoxWhatsapp(configuration?.mailBoxWhatsapp);
+    }
+  }, [configuration?.mailBoxWhatsapp]);
+
+  const handleSelectFileFromGmail = (e) => {
+    setSelectFileFromGmail(e.target.files[0]);
+  };
 
   return (
     <CustomAutomationsWrapper
       Icon={<WhiteBell />}
-      showContent={configuration.enableNotifications}
+      showContent={showContent.info4}
     >
-      <div
-        className={styles.infoContainerWrapper}
-        onClick={() =>
-          setShowContent({ ...showContent, info4: !showContent.info4 })
-        }
-      >
+      <div className={styles.infoContainerWrapper}>
         <div
           style={{
             display: "flex",
@@ -53,7 +148,7 @@ const Notification = ({ handleConfigurationChange, configuration, type }) => {
             gap: "10px",
           }}
         >
-          {configuration?.enableNotifications && (
+          {showContent.info4 && (
             <WhiteBell stroke="#10A37F" style={{ color: "#10A37F" }} />
           )}
           <div className={styles.infoContainer}>
@@ -67,138 +162,99 @@ const Notification = ({ handleConfigurationChange, configuration, type }) => {
         <OptionsSwitchComponent
           border={"none"}
           marginLeft={"auto"}
-          isChecked={configuration?.enableNotifications || false}
-          setIsChecked={(value) =>
-            handleConfigurationChange("enableNotifications", value)
-          }
+          isChecked={showContent.info4}
+          setIsChecked={(value) => {
+            console.log("info4444 ==>");
+            handleSetShowContent("info4")
+          }}
         />
       </div>
       <div
-        className={`${styles.contentContainer} ${configuration?.enableNotifications ? styles.active : styles.disabled}`}
+        className={`${styles.contentContainer} ${showContent.info4 ? styles.active : styles.disabled}`}
       >
-        <CustomAutomationsWrapper
-          Icon={<WhiteCheck />}
-          showContent={configuration.notificateAfterExport}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
-            }}
-          >
-            {configuration?.notificateAfterExport && (
-              <WhiteCheck stroke="#10A37F" style={{ color: "#10A37F" }} />
-            )}
-            <div className={styles.infoContainer}>
-              <div>Notificar tras la exportación</div>
-              <span>Configura donde quieres recibir la notificación</span>
-            </div>
-            <OptionsSwitchComponent
-              border={"none"}
-              marginLeft={"auto"}
-              isChecked={configuration?.notificateAfterExport || false}
-              setIsChecked={(value) =>
-                handleConfigurationChange("notificateAfterExport", value)
-              }
-            />
-          </div>
-          <div
-            className={`${styles.contentContainer} ${configuration?.notificateAfterExport ? styles.active : styles.disabled}`}
-          >
-            <NotificationsConfirmComponent
-              configuration={configuration}
-              setPhoneListNotificate={(phoneListNotificate) =>
-                handleConfigurationChange(
-                  "phoneListNotificate",
-                  phoneListNotificate
-                )
-              }
-              icon={type === "Outlook" ? <OutlookIcon /> : <GmailIcon />}
-              disableSwitch={true}
-              mainState={configuration?.notificateAfterExport || false}
-              setMainState={(value) =>
-                handleConfigurationChange("notificateAfterExport", value)
-              }
-              placeholder1="[email],..."
-              placeholder2="Número de telefóno o nombre del contacto"
-              type1="Gmail"
-              type2="WhatsApp"
-              gmailTo={configuration?.gmailTo || ""}
-              setGmailTo={(value) =>
-                handleConfigurationChange("gmailTo", value)
-              }
-              gmailSubject={configuration?.gmailSubject || ""}
-              setGmailSubject={(value) =>
-                handleConfigurationChange("gmailSubject", value)
-              }
-              gmailBody={configuration?.gmailBody || ""}
-              setGmailBody={(value) =>
-                handleConfigurationChange("gmailBody", value)
-              }
-              state1={configuration?.notificateGmail || false}
-              state1Value={configuration?.gmailToNotificate || ""}
-              setState1={(value) =>
-                handleConfigurationChange("notificateGmail", value)
-              }
-              setState1Value={(value) =>
-                handleConfigurationChange("gmailToNotificate", value)
-              }
-              state2={configuration?.notificateWhatsApp || false}
-              state2Value={configuration?.whatsAppToNotificate || ""}
-              setState2={(value) =>
-                handleConfigurationChange("notificateWhatsApp", value)
-              }
-              setState2Value={(value) =>
-                handleConfigurationChange("whatsAppToNotificate", value)
-              }
-              whatsAppMessage={configuration?.whatsAppMessage || ""}
-              setWhatsAppMessage={(value) =>
-                handleConfigurationChange("whatsAppMessage", value)
-              }
-              title="Notificar tras la exportación"
-              icons={[
-                <GmailIcon style={{ width: 25 }} />,
-                <WhatsAppIcon style={{ width: 25 }} />,
-              ]}
-            />{" "}
-          </div>
-        </CustomAutomationsWrapper>
-        <div style={{ marginTop: "20px" }}>
-          <CustomAutomationsWrapper
-            Icon={<WhiteBell />}
-            showContent={configuration.notificateErrors}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "10px",
-              }}
-            >
-              {configuration?.notificateErrors && (
-                <WhiteBell stroke="#10A37F" style={{ color: "#10A37F" }} />
-              )}
-              <div className={styles.infoContainer}>
-                <div>
-                  Activa validaciones avanzadas para notificar posibles errores
-                </div>
-                <span>
-                  Asegura la precisión de tus datos con alertas en caso de
-                  inconsistencias.
-                </span>
-              </div>
-              <OptionsSwitchComponent
-                border={"none"}
-                marginLeft={"auto"}
-                isChecked={configuration?.notificateErrors || false}
-                setIsChecked={(value) =>
-                  handleConfigurationChange("notificateErrors", value)
-                }
-              />
-            </div>
-          </CustomAutomationsWrapper>
+        <div className={styles.messageConfigurationContainer}>
+          <EmailConfiguration
+            showContent={showContent.info4}
+            mailBox={mailBox}
+            setMailBox={setMailBox}
+            data={data}
+            emailConnections={emailConnections}
+            placeholder={placeholder}
+            selectedEmailConnection={
+              selectedEmailConnection || "ejemplo@email.com"
+            }
+            setSelectedEmailConnection={setSelectedEmailConnection}
+            forToMessage={forToMessage}
+            setForToMessage={setForToMessage}
+            inputFor={inputFor}
+            setInputFor={setInputFor}
+            setSubjectUpdated={setSubjectUpdated}
+            icon={"Gmail"}
+            cssGmail={showContent.info1 ? styles.cssGmail : ""}
+            handleConfigurationChange={handleConfigurationChange}
+            configuration={configuration}
+          />
+
+          {/* Whatsapp Configuration */}
+          <EmailConfiguration
+            showContent={showContent.info4}
+            mailBox={mailBoxWhatsapp}
+            setMailBox={setMailBoxWhatsapp}
+            handleConfigurationChange={handleConfigurationChange}
+            data={data}
+            emailConnections={emailConnections}
+            placeholder={placeholder}
+            selectedEmailConnection={selectedEmailConnection || "+987654321"}
+            setSelectedEmailConnection={setSelectedEmailConnection}
+            forToMessage={forToMessageWhatsapp}
+            setForToMessage={setForToMessageWhatsapp}
+            inputFor={inputForWhatsapp}
+            setInputFor={setInputForWhatsapp}
+            configuration={configuration}
+            setSubjectUpdated={setSubjectUpdatedWhatsapp}
+            whatsappConfiguration={"whatsapp"}
+            icon={"WhatsApp"}
+            fromWhatsApp={true}
+          />
         </div>
+        {showContent.info4 && (
+          <div style={{ marginTop: "20px" }}>
+            <CustomAutomationsWrapper
+              Icon={<WhiteBell />}
+              showContent={configuration.notificateErrors}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                }}
+              >
+                {configuration?.notificateErrors && (
+                  <WhiteBell stroke="#10A37F" style={{ color: "#10A37F" }} />
+                )}
+                <div className={styles.infoContainer}>
+                  <div>
+                    Activa validaciones avanzadas para notificar posibles
+                    errores
+                  </div>
+                  <span>
+                    Asegura la precisión de tus datos con alertas en caso de
+                    inconsistencias.
+                  </span>
+                </div>
+                <OptionsSwitchComponent
+                  border={"none"}
+                  marginLeft={"auto"}
+                  isChecked={configuration?.notificateErrors || false}
+                  setIsChecked={(value) =>
+                    handleConfigurationChange("notificateErrors", value)
+                  }
+                />
+              </div>
+            </CustomAutomationsWrapper>
+          </div>
+        )}
       </div>
     </CustomAutomationsWrapper>
   );

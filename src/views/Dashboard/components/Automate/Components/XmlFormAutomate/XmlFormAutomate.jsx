@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import styles from "./XmlFormAutomate.module.css";
 import { ReactComponent as XmlIcon } from "../../../../assets/xmlIconNew.svg";
 
-
 import { ReactComponent as CampanaBordes } from "../../../../assets/CampanaBordes.svg";
 import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
 import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
@@ -18,8 +17,9 @@ import FileInputExport from "../FileInput/Export";
 import FileInputImport from "../FileInput/Import";
 import NewCategory from "../../../NewCategory/NewCategory";
 import ModalAddConnectionFTP from "../FTPFormAutomate/ModalAddConnectionFTP";
+import SaveProcessDocument from "../../../SaveProcessDocument/SaveProcessDocument";
 
-const TelematelFormAutomate = ({
+const XmlFormAutomate = ({
   type,
   configuration,
   setConfiguration,
@@ -58,9 +58,7 @@ const TelematelFormAutomate = ({
     setDataAddConnection(connection);
   };
 
-  useEffect(() => {
-    console.log("dataAddConnection", dataAddConnection);
-  }, [dataAddConnection]);
+  console.log("configuration esto 123", configuration);
 
   useEffect(() => {
     if (
@@ -86,7 +84,7 @@ const TelematelFormAutomate = ({
         icon={<XmlIcon />}
       />
       <TitleFormsComponent title="Automatiza tu XML" />
-      
+
       <EditableInput
         label={"Nombre de la Automatización"}
         // value={userData?.nombre}
@@ -103,6 +101,11 @@ const TelematelFormAutomate = ({
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
         setShowSelectOutputLocation={setShowSelectOutputLocation}
+      />
+
+      <SaveProcessDocument
+        configuration={configuration}
+        handleConfigurationChange={handleConfigurationChange}
       />
 
       <CustomAutomationsWrapper
@@ -144,7 +147,12 @@ const TelematelFormAutomate = ({
               </span>
             </div>
           </div>
-          <GrayChevron />
+          <GrayChevron
+            style={{
+              transform: showContent.info7 ? "rotate(180deg)" : "",
+              transition: "transform 0.3s ease-in-out",
+            }}
+          />
         </div>
         <div
           className={`${styles.contentContainer} ${showContent.info7 ? styles.active : styles.disabled}`}
@@ -206,4 +214,4 @@ const TelematelFormAutomate = ({
   );
 };
 
-export default TelematelFormAutomate;
+export default XmlFormAutomate;

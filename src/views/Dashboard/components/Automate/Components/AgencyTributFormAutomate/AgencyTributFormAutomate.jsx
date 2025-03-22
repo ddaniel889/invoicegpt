@@ -195,38 +195,7 @@ const AgencyTributFormAutomate = ({
           options={true}
           readOnly={false}
         />
-        {/* <CustomAutomationsWrapper Icon={<WhiteFolder />}>
-        <div
-          className={styles.infoContainerWrapper}
-          onClick={() => setShowContent({ ...showContent, info1: !showContent.info2 })}
-        >
-          <GrayChevron />
-          <div className={styles.infoContainer}>
-            <div>Decide dónde guardar los documentos procesados</div>
-            <span>
-              Elige una ubicación en FacturaGPT para organizar tus archivos
-              procesados
-            </span>
-          </div>
-        </div>
-        <div className={`${styles.contentContainer} ${(showContent.info1) ? styles.active : styles.disabled}`}>
-          <div className={styles.contentInput}>
-            <p className={styles.titleContentInput}>Ubicación</p>
 
-            <InputComponent
-              readOnly={true}
-              value={configuration?.folderLocation}
-              setValue={(value) =>
-                handleConfigurationChange("folderLocation", value)
-              }
-              textButton="Seleccionar Ubicación"
-              placeholder="/Inicio"
-              icon={<SearchSVG />}
-              action={() => setShowSelectOutputLocation(true)}
-            />
-          </div>
-        </div>
-      </CustomAutomationsWrapper> */}
         <CustomAutomationsWrapper Icon={<ArrowSquare />}>
           <div
             className={styles.infoContainerWrapper}
@@ -234,7 +203,12 @@ const AgencyTributFormAutomate = ({
               setShowContent({ ...showContent, info1: !showContent.info1 })
             }
           >
-            <GrayChevron />
+            <GrayChevron
+              style={{
+                transform: showContent.info7 ? "rotate(180deg)" : "",
+                transition: "transform 0.3s ease-in-out",
+              }}
+            />
             <div className={styles.infoContainer}>
               <div>Selecciona la información a procesar</div>
               <span>
@@ -442,7 +416,12 @@ const AgencyTributFormAutomate = ({
                   setShowContent({ ...showContent, info1: !showContent.info1 })
                 }
               >
-                <GrayChevron />
+                <GrayChevron
+                  style={{
+                    transform: showContent.info7 ? "rotate(180deg)" : "",
+                    transition: "transform 0.3s ease-in-out",
+                  }}
+                />
                 <div className={styles.infoContainer}>
                   <div>Decide dónde guardar los documentos procesados</div>
                   <span>

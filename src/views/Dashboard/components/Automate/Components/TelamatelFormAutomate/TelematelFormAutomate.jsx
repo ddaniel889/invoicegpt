@@ -20,6 +20,7 @@ import FileInputImport from "../FileInput/Import";
 import NewCategory from "../../../NewCategory/NewCategory";
 import SelectInfoToProcess from "./selectInfoToProcces/SelectInfoToProcess";
 import CustomNotify from "./CustomNotify/CustomNotify";
+import SaveProcessDocument from "../../../SaveProcessDocument/SaveProcessDocument";
 
 const TelematelFormAutomate = ({
   type,
@@ -29,7 +30,6 @@ const TelematelFormAutomate = ({
   setSelectedCurrency,
   selectedCurrency,
 }) => {
-
   const [showAddConnection, setShowAddConnection] = useState(false);
   const [showSelectInputLocation, setShowSelectInputLocation] = useState(false);
   const [showNewCategory, setShowNewCategory] = useState(false);
@@ -112,6 +112,10 @@ const TelematelFormAutomate = ({
         handleConfigurationChange={handleConfigurationChange}
         setShowSelectOutputLocation={setShowSelectOutputLocation}
       />
+      <SaveProcessDocument
+        configuration={configuration}
+        handleConfigurationChange={handleConfigurationChange}
+      />
 
       <CustomAutomationsWrapper
         Icon={<CampanaBordes />}
@@ -152,7 +156,12 @@ const TelematelFormAutomate = ({
               </span>
             </div>
           </div>
-          <GrayChevron />
+          <GrayChevron
+            style={{
+              transform: showContent.info7 ? "rotate(180deg)" : "",
+              transition: "transform 0.3s ease-in-out",
+            }}
+          />
         </div>
         <div
           className={`${styles.contentContainer} ${showContent.info7 ? styles.active : styles.disabled}`}
@@ -162,7 +171,6 @@ const TelematelFormAutomate = ({
             handleConfigurationChange={handleConfigurationChange}
             configuration={configuration}
           />
-
         </div>
       </CustomAutomationsWrapper>
       {showNewCategory && (

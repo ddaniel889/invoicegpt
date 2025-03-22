@@ -296,7 +296,8 @@ export const addConnectionAutomationsByGmail = createAsyncThunk(
 
 export const getWhatssapQr = createAsyncThunk(
   "automate/getWhatssapQr",
-  async ({ userId }) => {
+  async (id) => {
+    const userId = id.split("@")[0];
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);

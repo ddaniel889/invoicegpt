@@ -55,6 +55,8 @@ const PanelAutomate = ({
     setDataFilter(filteredData);
   };
 
+  console.log("automationData 123", automationData);
+
   //   ================================ INPUT CONFIGS =====================================
 
   const [gmailConfiguration, setGmailConfiguration] = useState({
@@ -610,7 +612,11 @@ const PanelAutomate = ({
   };
 
   return (
-    <ModalBlackBgTemplate close={close} isAnimating={isAnimating}>
+    <ModalBlackBgTemplate
+      close={close}
+      isAnimating={isAnimating}
+      cssToPanelAutomate="cssToPanelAutomate"
+    >
       <div className={styles.container}>
         <div className={styles.content}>
           {/* <div className={styles.headerContainer}>

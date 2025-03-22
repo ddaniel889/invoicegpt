@@ -35,6 +35,7 @@ const CustomDropdown = ({
   contentTelematel,
   scrollDropdown = false,
   heightScroll,
+  customOptions,
   CustomDropdownOptionStyles,
   AIModels = false
 }) => {
@@ -82,7 +83,34 @@ const CustomDropdown = ({
     Anulado: "#8A0300",
   };
 
-  console.log("options 000", options);
+  let content = [];
+
+  if (customOptions) {
+    console.log("options bbb", options);
+    content = options.map((automate, index) => {
+      return data
+        .filter((ele) => ele.type === automate.type)
+        .map((ele, idx) => (
+          <CardAutomate
+            fullContent={true}
+            type={ele.type}
+            typeContent={() => console.log("text")}
+            key={ele.id}
+            name={ele?.automateName}
+            nameTitle={automate.inputValue || "Nombre de la automatización"}
+            image={ele.image}
+            contactType={ele.contactType}
+            automationData={""}
+            isBorders={true}
+            last={
+              index === data.length - 1 &&
+              idx === data.filter((e) => e.type === automate.type).length - 1
+            }
+            contentTelematel="contentTelematel"
+          />
+        ));
+    });
+  }
 
   const [selectedColor, setSelectedColor] = useState("#009F7A");
   return (
@@ -161,7 +189,7 @@ const CustomDropdown = ({
       {isOpen && (
         <div
           className={
-            contentTelematel
+            contentTelematel || customOptions
               ? styles.dropdownOptionsTelematel
               : styles.dropdownOptions
           }
@@ -234,40 +262,71 @@ const CustomDropdown = ({
                     )}
                   </div>
                 ))
-              : options.map((option, index) => (
-                  <div
-                    key={index}
-                    style={{
-                      fontWeight: textStyles.fontWeight,
-                      color: stateStripe ? colorMap[option] : textStyles.color,
-                    }}
-                    className={`${styles.dropdownOption} ${CustomDropdownOptionStyles} ${AIModels && option !== 'GPT4O-Mini' && styles.disabledOptionAI}`}
-                    onClick={() => {
-                      setSelectedOption && AIModels && option == 'GPT4O-Mini' &&
-                        handleOptionClick(hasObject ? option.value : option);
-                      setSelectedColor(colorMap[option]);
-                    }}
-                  >
-                    {hasObject ? (
-                      option.label
-                    ) : option == "es" ? (
-                      <>
-                        <img src={spanish_flag} />
-                        Español
-                      </>
-                    ) : option == "en" ? (
-                      <>
-                        <img src={english_flag} />
-                        Inglés
-                      </>
-                    ) : (
-                      option
-                    )}
-                    {emailsDropdown && (
-                      <Deletebutton action={() => console.log("eliminando")} />
-                    )}
-                  </div>
-                ))}
+              : customOptions
+                ? content.map((option, index) => (
+                    <div
+                      key={index}
+                      style={{
+                        fontWeight: textStyles.fontWeight,
+                        color: stateStripe
+                          ? colorMap[option]
+                          : textStyles.color,
+                        padding: "0px 0px",
+                      }}
+                      className={styles.dropdownOption}
+                      onClick={() => {
+                        setSelectedOption &&
+                          handleOptionClick(hasObject ? option.value : option);
+                        setSelectedColor(colorMap[option]);
+                      }}
+                    >
+                      {option}
+                      {emailsDropdown && (
+                        <Deletebutton
+                          action={() => console.log("eliminando")}
+                        />
+                      )}
+                    </div>
+                  ))
+                : options.map((option, index) => (
+                    <div
+                      key={index}
+                      style={{
+                        fontWeight: textStyles.fontWeight,
+                        color: stateStripe
+                          ? colorMap[option]
+                          : textStyles.color,
+                      }}
+                      className={styles.dropdownOption}
+                      onClick={() => {
+                        setSelectedOption &&
+                          handleOptionClick(hasObject ? option.value : option);
+                        setSelectedColor(colorMap[option]);
+                      }}
+                    >
+                      {hasObject ? (
+                        option.label
+                      ) : option == "es" ? (
+                        <>
+                          <img src={spanish_flag} />
+                          Español
+                        </>
+                      ) : option == "en" ? (
+                        <>
+                          <img src={english_flag} />
+                          Inglés
+                        </>
+                      ) : (
+                        option
+                      )}
+                      {emailsDropdown && (
+                        <Deletebutton
+                          action={() => console.log("eliminando")}
+                        />
+                      )}
+                    </div>
+                  ))}
+
         </div>
       )}
     </div>

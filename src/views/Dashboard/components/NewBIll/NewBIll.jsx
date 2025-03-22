@@ -163,7 +163,6 @@ const NewBIll = ({ setShowNewBill }) => {
                     })
                   }
                 >
-                  <GrayChevron />
                   <div className={styles.infoContainer}>
                     <div>Decide dónde guardar los documentos procesados</div>
                     <span>
@@ -207,7 +206,6 @@ const NewBIll = ({ setShowNewBill }) => {
                     })
                   }
                 >
-                  <GrayChevron />
                   <div className={styles.infoContainer}>
                     <div>
                       Quieres que se cree un documento recurrente a partir de

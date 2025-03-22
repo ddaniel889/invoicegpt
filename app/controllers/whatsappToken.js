@@ -7,6 +7,12 @@ const clients = {};
 const createWhatsappTokenController = async (req, res) => {
   const { sessionId } = req.body;
 
+  console.log("sessionId", sessionId);
+  
+  if (!sessionId) {
+    return res.status(400).json({ error: "No se proporcionó un ID de sesión." });
+  }
+
   if (clients[sessionId]) {
     res.json({ qr: clients[sessionId].qrCode });
     return;
@@ -20,6 +26,9 @@ const createWhatsappTokenController = async (req, res) => {
   try {
     const client = new Client({
       authStrategy: new LocalAuth({ clientId: sessionId }),
+      puppeteer: {
+        args: ["--no-sandbox", "--disable-setuid-sandbox"],
+      },
     });
 
     clients[sessionId] = { client, qrCode: null };

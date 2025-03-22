@@ -31,6 +31,7 @@ import { data } from "../../../utils/automatesJson";
 import { Currency, Dice1 } from "lucide-react";
 import CardAutomate from "../../CardAutomate/CardAutomate";
 import RulesFilterAvanced from "./RulesFilterAvanced/RulesFilterAvanced";
+import { useSelector } from "react-redux";
 
 const mockDataCarrucel = [
   {
@@ -170,6 +171,7 @@ const SelectInfoToProcess = ({
   /* imagenes de los colaboradores desde la base de datos */
   const [images, setImages] = useState(mockDataCarrucel);
   const [selectedImages, setSelectedImages] = useState([]);
+  const [automateSelected, setAutomateSelected] = useState([]);
   const [checkBoxFromOutput, setCheckBoxFromOutput] = useState({
     image: {
       checkBox1: false,
@@ -195,6 +197,7 @@ const SelectInfoToProcess = ({
 
   const carouselRef = useRef(null);
   const isScrollingRef = useRef(false);
+  const { userAutomations } = useSelector((state) => state.automate);
 
   const handleSelect = (img) => {
     setSelectedImages((prev) => {
@@ -217,6 +220,27 @@ const SelectInfoToProcess = ({
       });
     }
   };
+
+  useEffect(() => {
+    if (userAutomations.length > 0) {
+      const automateSelected = userAutomations?.filter((automate) => {
+        const foundAutomate = data?.find((ele) => {
+          console.log("ele ==>", ele, automate);
+          return ele.type === automate.type && ele.role === "input";
+        });
+
+        console.log("foundAutomate ==>", foundAutomate);
+
+        if (foundAutomate) {
+          return foundAutomate;
+        }
+
+        return null;
+      });
+      console.log("automateSelected 999", automateSelected);
+      setAutomateSelected(automateSelected);
+    }
+  }, [userAutomations]);
 
   useEffect(() => {
     const disableScroll = (event) => {
@@ -244,23 +268,23 @@ const SelectInfoToProcess = ({
 
   useEffect(() => {
     if (
-      configuration.teamCheckboxes &&
-      JSON.stringify(configuration.teamCheckboxes) !==
+      configuration?.teamCheckboxes &&
+      JSON.stringify(configuration?.teamCheckboxes) !==
         JSON.stringify(teamCheckboxes)
     ) {
-      setTeamCheckboxes(configuration.teamCheckboxes);
+      setTeamCheckboxes(configuration?.teamCheckboxes);
     }
-  }, [configuration.teamCheckboxes]);
+  }, [configuration?.teamCheckboxes]);
 
   useEffect(() => {
     if (
-      configuration.checkBoxFromOutput &&
-      JSON.stringify(configuration.checkBoxFromOutput) !==
+      configuration?.checkBoxFromOutput &&
+      JSON.stringify(configuration?.checkBoxFromOutput) !==
         JSON.stringify(checkBoxFromOutput)
     ) {
-      setCheckBoxFromOutput(configuration.checkBoxFromOutput);
+      setCheckBoxFromOutput(configuration?.checkBoxFromOutput);
     }
-  }, [configuration.checkBoxFromOutput]);
+  }, [configuration?.checkBoxFromOutput]);
 
   // const toggleCollapse = () => {
   //   setCollapsed(!collapsed);
@@ -268,13 +292,13 @@ const SelectInfoToProcess = ({
 
   useEffect(() => {
     if (
-      configuration.showContentSelectInfoToProcess &&
-      JSON.stringify(configuration.showContentSelectInfoToProcess) !==
+      configuration?.showContentSelectInfoToProcess &&
+      JSON.stringify(configuration?.showContentSelectInfoToProcess) !==
         JSON.stringify(showContent)
     ) {
-      setShowContent(configuration.showContentSelectInfoToProcess);
+      setShowContent(configuration?.showContentSelectInfoToProcess);
     }
-  }, [configuration.showContentSelectInfoToProcess]);
+  }, [configuration?.showContentSelectInfoToProcess]);
 
   useEffect(() => {
     if (configuration?.selectedFileTypes?.length == 6) {
@@ -292,12 +316,12 @@ const SelectInfoToProcess = ({
 
   useEffect(() => {
     if (
-      configuration.labels &&
-      JSON.stringify(configuration.labels) !== JSON.stringify(labels)
+      configuration?.labels &&
+      JSON.stringify(configuration?.labels) !== JSON.stringify(labels)
     ) {
-      setLabels(configuration.labels);
+      setLabels(configuration?.labels);
     }
-  }, [configuration.labels]);
+  }, [configuration?.labels]);
 
   console.log("configuration ==>", configuration);
 
@@ -336,7 +360,12 @@ const SelectInfoToProcess = ({
               </span>
             </div>
           </div>
-          <GrayChevron />
+          <GrayChevron
+            style={{
+              transform: showContent.info1 ? "rotate(180deg)" : "",
+              transition: "transform 0.3s ease-in-out",
+            }}
+          />
         </div>
         <div
           className={`${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
@@ -366,7 +395,12 @@ const SelectInfoToProcess = ({
                   </span>
                 </div>
               </div>
-              <GrayChevron />
+              <GrayChevron
+                style={{
+                  transform: showContent.info8 ? "rotate(180deg)" : "",
+                  transition: "transform 0.3s ease-in-out",
+                }}
+              />
             </div>
             <div
               className={` ${styles.contentContainer} ${showContent.info8 ? styles.active : styles.disabled}`}
@@ -435,7 +469,7 @@ const SelectInfoToProcess = ({
                 onWheel={handleScroll}
               >
                 {images.map((ele, index) => (
-                  <div>
+                  <div key={index}>
                     <div
                       key={index}
                       className={`${styles.story} ${selectedImages.includes(ele.image + index) ? styles.selected : ""}`}
@@ -530,7 +564,7 @@ const SelectInfoToProcess = ({
                   Seleccionar Automatización
                 </label>
                 <CustomDropdown
-                  options={mockDataAutomatesKson}
+                  options={automateSelected}
                   height="65px"
                   textStyles={{
                     fontWeight: 300,
@@ -541,6 +575,7 @@ const SelectInfoToProcess = ({
                   }}
                   placeholder="Telematel"
                   contentTelematel={"contentTelematel"}
+                  customOptions={"toComponent"}
                   // selectedOption={false}
                   /* setSelectedOption={(selected) =>
                     handleConfigurationChange(
@@ -671,7 +706,12 @@ const SelectInfoToProcess = ({
                   </span>
                 </div>
               </div>
-              <GrayChevron />
+              <GrayChevron
+                style={{
+                  transform: showContent.info9 ? "rotate(180deg)" : "",
+                  transition: "transform 0.3s ease-in-out",
+                }}
+              />
             </div>
             <div
               className={`${styles.contentContainer} ${

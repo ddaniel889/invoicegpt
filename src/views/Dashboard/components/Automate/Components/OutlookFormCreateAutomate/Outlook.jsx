@@ -116,62 +116,6 @@ const Outlook = ({
           setConfiguration={setConfiguration}
           handleConfigurationChange={handleConfigurationChange}
         />
-        {/* <CustomAutomationsWrapper Icon={<WhiteClock />}>
-          <div className={styles.infoContainerWrapper}>
-            <div
-              className={styles.infoContainer}
-              onClick={() =>
-                setShowContent({ ...showContent, info3: !showContent.info3 })
-              }
-            >
-              <div>
-                Selecciona la frecuencia del tiempo que se ejecutará la acción
-              </div>
-              <span>
-                Si no se marca esta opción se ejecutara siempre y de forma
-                inmediata
-              </span>
-            </div>
-
-            <OptionsSwitchComponent
-              border={"none"}
-              marginLeft={"auto"}
-              isChecked={configuration?.actionFrequency || false}
-              setIsChecked={(value) =>
-                handleConfigurationChange("actionFrequency", value)
-              }
-            />
-          </div>
-          <div
-            className={`${styles.contentContainer} ${configuration?.actionFrequency ? styles.active : styles.disabled}`}
-          >
-            <CustomDropdown
-              options={[
-                "Inmediatamente",
-                "5 Minutos",
-                "10 Minutos",
-                "30 Minutos",
-                "1 Hora",
-                "3 Horas",
-                "6  Horas",
-                "12 Horas",
-                "1 Día",
-              ]}
-              selectedOption={configuration?.selectedActionFrequency || []}
-              height="31px"
-              textStyles={{
-                fontWeight: 300,
-                color: "#1E0045",
-                fontSize: "13px",
-                marginLeft: "6px",
-                userSelect: "none",
-              }}
-              setSelectedOption={(selected) =>
-                handleConfigurationChange("selectedActionFrequency", selected)
-              }
-            />
-          </div>
-        </CustomAutomationsWrapper> */}
         <FileInputImport
           handleConfigurationChange={handleConfigurationChange}
           configuration={configuration}
@@ -279,7 +223,6 @@ const Outlook = ({
               setShowContent({ ...showContent, info1: !showContent.info1 })
             }
           >
-            <GrayChevron />
             <div className={styles.infoContainer}>
               <div>Decide dónde guardar los documentos procesados</div>
               <span>
