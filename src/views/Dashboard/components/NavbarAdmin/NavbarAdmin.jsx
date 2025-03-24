@@ -11,8 +11,8 @@ import { ReactComponent as BoxIcon } from "../../assets/boxIcon.svg";
 import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
 import { ReactComponent as SettingBlackIcon } from "../../assets/SettingBlackIcon.svg";
 import { ReactComponent as DashboardBlackIcon } from "../../assets/DashboardBlackIcon.svg";
-import { ReactComponent as StarPlus} from "../../assets/starPlus.svg";
-import { ReactComponent as LogoutBlackIcon} from "../../assets/LogoutBlackIcon.svg";
+import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
+import { ReactComponent as LogoutBlackIcon } from "../../assets/LogoutBlackIcon.svg";
 import { ReactComponent as GptsBlackIcon } from "../../assets/GptsBlackIcon.svg";
 import { ReactComponent as ClientIcon } from "../../assets/clientsIconGray.svg";
 import { ReactComponent as WhiteLock } from "../../assets/WhiteLock.svg";
@@ -74,14 +74,21 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [showChangeCurrencyPopup, setShowChangeCurrencyPopup] = useState(false);
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [deleteChats, setDeleteChats] = useState(false);
-  const [showColorPicker, setShowColorPicker] = useState(null); 
-  const [showOptions, setShowOptions] = useState(false)
+  const [showColorPicker, setShowColorPicker] = useState(null);
+  const [showOptions, setShowOptions] = useState(false);
   // =======================
   const [typeContentAutomate, setTypeContentAutomate] = useState("");
   const handleCloseNewClient = () => {
     setIsAnimating(true);
     setTimeout(() => {
       setTypeContentAutomate(false);
+      setIsAnimating(false);
+    }, 300);
+  };
+  const handleCloseSetting = () => {
+    setIsAnimating(true);
+    setTimeout(() => {
+      setShowSidebar(false);
       setIsAnimating(false);
     }, 300);
   };
@@ -100,7 +107,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
       if (clickCount === 0) {
         // Single click
         // setShowSidebar(!showSidebar);
-        setShowOptions(true)
+        setShowOptions(true);
       } else {
         // Double click
         // window.location.href = "/admin/home";
@@ -167,6 +174,18 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
     }));
   };
 
+  const logout = () => {
+    localStorage.clear();
+    navigate("/login");
+    // window.href = "/login";
+  };
+  const handleLogOut = () => {
+    const isConfirm = confirm("Deseas Cerrar Sesion?");
+    if (isConfirm) {
+      // localStorage.removeItem("user");
+      logout();
+    }
+  };
   return (
     <>
       {/* <Elements stripe={stripePromise}> */}
@@ -264,8 +283,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
           <div
             className={` ${showSidebar || showOptions ? styles.settingsBg : styles.none}`}
             onClick={() => {
-              setShowOptions(false)
-              setShowSidebar(false)
+              setShowOptions(false);
+              handleCloseSetting();
             }}
           ></div>
         </div>
@@ -273,21 +292,52 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
       {showOptions && (
         <div className={styles.options}>
           <ul>
-            <li onClick={() => {
-              setShowOptions(false)
-              setShowSidebar(true)
-            }}><SettingBlackIcon/> Ajustes</li>
-            <li><DashboardBlackIcon/> Dashboard</li>
-            <li onClick={() => navigate("/admin/chat", { state: { showAgent: true } })}><GptsBlackIcon/> GPTs</li>
-            <li><StarPlus/> Upgrade plan</li>
-            <li><LogoutBlackIcon/> Log out</li>
+            <li
+              onClick={() => {
+                setShowOptions(false);
+                setShowSidebar(true);
+              }}
+            >
+              <SettingBlackIcon /> Ajustes
+            </li>
+            <li onClick={() => navigate("/admin/home")}>
+              <DashboardBlackIcon /> Dashboard
+            </li>
+            <li
+              onClick={() =>
+                navigate("/admin/chat", { state: { showAgent: true } })
+              }
+            >
+              <GptsBlackIcon /> GPTs
+            </li>
+            <li
+              onClick={() => {
+                setShowOptions(false);
+                setShowPlusModal(true);
+              }}
+            >
+              <StarPlus /> Upgrade plan
+            </li>
+            <li onClick={handleLogOut}>
+              <LogoutBlackIcon /> Log out
+            </li>
           </ul>
         </div>
       )}
-      <div className={`${styles.sidebar} ${showSidebar ? styles.show : ""}`}>
-        {/* <AccountSettings /> */}
-        <GeneralSettings showSidebar={showSidebar} setDeleteChats={setDeleteChats} setShowColorPicker={setShowColorPicker} colors={colors}/>
-      </div>
+
+      {showSidebar && (
+        <div
+          className={`${styles.sidebar} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
+        >
+          {/* <AccountSettings /> */}
+          <GeneralSettings
+            showSidebar={showSidebar}
+            setDeleteChats={setDeleteChats}
+            setShowColorPicker={setShowColorPicker}
+            colors={colors}
+          />
+        </div>
+      )}
 
       <MobileAsidebarNavigation
         menuOpen={menuOpen}
@@ -309,11 +359,16 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
           setIsAnimating={setIsAnimating}
         />
       )}
-       {deleteChats && (
-         <ModalBlackBgTemplate close={close} customStyle={{minHeight:"50vh",width:"50vw"}}>
+      {deleteChats && (
+        <ModalBlackBgTemplate
+          close={close}
+          customStyle={{ minHeight: "30vh", width: "50vw" }}
+        >
           <HeaderCard
             title={"¿Quieres borrar todos tus chats?"}
             setState={setDeleteChats}
+            titleStyle={{fontSize:" clamp(9px, 1.5vw, 18px)", 
+              }}
           >
             <Button type="white" action={() => setDeleteChats(false)}>
               Descartar
@@ -322,31 +377,33 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
               Eliminar chats <WhiteLock />
             </Button>
           </HeaderCard>
-          <div className={styles.deleteChatsContainer}>
-            <p>
-              Si eliminas tus chats se perderán todos los conversaciones
-              guardadas
-            </p>
-            <div className={styles.password}>
-              <span>Introduce tu contraseña</span>
-              <div>
-                <input type="password" placeholder="****" />
-                <span>Debes introducir tu contraseña</span>
+          <div className={styles.deleteChatContent}>
+            <div className={styles.deleteChatsContainer}>
+              <p>
+                Si eliminas tus chats se perderán todos los conversaciones
+                guardadas
+              </p>
+              <div className={styles.password}>
+                <span>Introduce tu contraseña</span>
+                <div>
+                  <input type="password" placeholder="****" />
+                  <span>Debes introducir tu contraseña</span>
+                </div>
               </div>
             </div>
           </div>
         </ModalBlackBgTemplate>
       )}
 
-{showColorPicker && (
-          <ColorPicker
-            setShowColorPicker={() => setShowColorPicker(null)}
-            color={colors[showColorPicker]} // Color según el estado activo
-            setColor={(newColor) => handleSetColor(showColorPicker, newColor)} // Actualiza el color correcto
-            presetColors={presetColors}
-            setPresetColors={setPresetColors}
-          />
-        )}
+      {showColorPicker && (
+        <ColorPicker
+          setShowColorPicker={() => setShowColorPicker(null)}
+          color={colors[showColorPicker]} // Color según el estado activo
+          setColor={(newColor) => handleSetColor(showColorPicker, newColor)} // Actualiza el color correcto
+          presetColors={presetColors}
+          setPresetColors={setPresetColors}
+        />
+      )}
       {seeHistory && (
         <div className={styles.seeHistoryContainer}>
           <SeeHistory

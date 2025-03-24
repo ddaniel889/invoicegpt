@@ -7,7 +7,10 @@ const {
   getChatMessagesController,
   deleteChatController,
   sendMessageController,
-  validateTokenGPT
+  validateTokenGPT,
+  createAgentController,
+  getAgentsController,
+  updateAgentPinnedController
 } = require("../controllers/chat");
 
 const chatByClientRouter = Router();
@@ -18,6 +21,11 @@ chatByClientRouter
   .get("/:chatId/messages", authenticateToken, getChatMessagesController)
   .delete("/:chatId", authenticateToken, deleteChatController)
   .post("/:chatId/messages", authenticateToken, sendMessageController)
-  .post("/validate-token", authenticateToken, validateTokenGPT);
+  .post("/validate-token", authenticateToken, validateTokenGPT)
+  
+  .post("/create-agent", authenticateToken, createAgentController)
+  .get("/get-agents", authenticateToken, getAgentsController)
+  .put("/pin-agents/:agentId", authenticateToken, updateAgentPinnedController)
+
 
 module.exports = chatByClientRouter;

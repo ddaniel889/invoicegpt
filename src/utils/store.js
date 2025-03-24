@@ -7,6 +7,7 @@ import clientsSlices from "../slices/clientsSlices";
 import userSlices from "../slices/userSlices";
 import docsSlices from "../slices/docsSlices";
 import chatSlices from "../slices/chatSlices";
+import agentsSlices from "../slices/agentSlices";
 
 const store = configureStore({
   reducer: {
@@ -18,6 +19,8 @@ const store = configureStore({
     user: userSlices,
     chat: chatSlices,
     docs: docsSlices,
+    docs: docsSlices,
+    agents: agentsSlices,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

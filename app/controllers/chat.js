@@ -1,34 +1,32 @@
-const { connectDB } = require('./utils');
-const { meetGPT, validateToken } = require('../services/gpt-meet');
+const { connectDB } = require("./utils");
+const { meetGPT, validateToken } = require("../services/gpt-meet");
 // const { updateAccount } = require('../services/user');
 
 const getChatListController = async (req, res) => {
   const user = req.user;
-  const search = req.query.search || '';
+  const search = req.query.search || "";
 
-  const id = user._id.split('_').pop();
+  const id = user._id.split("_").pop();
   try {
     const dbName = `db_${id}_chat`;
     const db = await connectDB(dbName);
 
     const selector = {
-      _id: { $gt: null }
+      _id: { $gt: null },
     };
 
     if (search) {
       selector.name = {
-        $regex: `(?i)${search}`
+        $regex: `(?i)${search}`,
       };
     }
 
-
     const result = await db.find({
       selector: selector,
-      fields: ['_id', 'name', 'createdAt']
+      fields: ["_id", "name", "createdAt"],
     });
 
-
-    let chats = result.docs.map(row => {
+    let chats = result.docs.map((row) => {
       const chat = row;
       const createdAt = new Date(chat.createdAt);
       const now = new Date();
@@ -39,27 +37,27 @@ const getChatListController = async (req, res) => {
         id: chat._id,
         name: chat.name,
         older: diffDays,
-        createdAt: chat.createdAt
+        createdAt: chat.createdAt,
       };
     });
 
     return res.json({ success: true, chats });
   } catch (error) {
-    console.error('Error en getChatListController:', error);
+    console.error("Error en getChatListController:", error);
     return res.status(500).json({
       success: false,
-      error: 'Error al obtener la lista de chats'
+      error: "Error al obtener la lista de chats",
     });
   }
 };
 
 const getChatMessagesController = async (req, res) => {
-
   console.log("getChatMessagesController");
+  console.log("enviando mensaje");
   const user = req.user;
   const { chatId } = req.params;
 
-  const id = user._id.split('_').pop();
+  const id = user._id.split("_").pop();
 
   try {
     const dbName = `db_${id}_chat`;
@@ -67,31 +65,29 @@ const getChatMessagesController = async (req, res) => {
 
     const result = await db.find({
       selector: {
-        _id: chatId
-      }
+        _id: chatId,
+      },
     });
-
 
     if (!result.docs || result.docs.length === 0) {
       return res.status(404).json({
         success: false,
-        error: 'Chat no encontrado'
+        error: "Chat no encontrado",
       });
     }
 
     const chat = result.docs[0];
 
-
     return res.json({
       success: true,
       messages: chat.messages || [],
-      chatName: chat.name
+      chatName: chat.name,
     });
   } catch (error) {
-    console.error('Error en getChatMessagesController:', error);
+    console.error("Error en getChatMessagesController:", error);
     return res.status(500).json({
       success: false,
-      error: 'Error al obtener los mensajes del chat'
+      error: "Error al obtener los mensajes del chat",
     });
   }
 };
@@ -100,7 +96,7 @@ const deleteChatController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params;
 
-  const id = user._id.split('_').pop();
+  const id = user._id.split("_").pop();
 
   try {
     const dbName = `db_${id}_chat`;
@@ -108,15 +104,14 @@ const deleteChatController = async (req, res) => {
 
     const result = await db.find({
       selector: {
-        _id: chatId
-      }
+        _id: chatId,
+      },
     });
-
 
     if (!result.docs || result.docs.length === 0) {
       return res.status(404).json({
         success: false,
-        error: 'Chat no encontrado'
+        error: "Chat no encontrado",
       });
     }
 
@@ -126,50 +121,44 @@ const deleteChatController = async (req, res) => {
 
     return res.json({
       success: true,
-      message: 'Chat eliminado exitosamente'
+      message: "Chat eliminado exitosamente",
     });
   } catch (error) {
-    console.error('Error en deleteChatController:', error);
+    console.error("Error en deleteChatController:", error);
     return res.status(500).json({
       success: false,
-      error: 'Error al eliminar el chat'
+      error: "Error al eliminar el chat",
     });
   }
 };
-
-
 
 const validateTokenGPT = async (req, res) => {
   const user = req?.user;
 
   if (!res?.send) {
-    return true
+    return true;
   }
 
   if (!user) {
     return res.send({
       success: false,
-      error: 'Token GPT no encontrado'
+      error: "Token GPT no encontrado",
     });
   }
-
 
   const response = await validateToken(user.tokenGPT);
   return res.send({
     success: response,
-    message: 'Token GPT validado correctamente'
+    message: "Token GPT validado correctamente",
   });
-}
-
-
+};
 
 const sendMessageController = async (req, res) => {
   const user = req.user;
-  const id = user._id.split('_').pop()
+  const id = user._id.split("_").pop();
 
   const { chatId } = req.params;
-  const text = req.body.toString().replace('text=', '');
-
+  const text = req.body.toString().replace("text=", "");
 
   const tokenGPT = user.tokenGPT;
 
@@ -182,17 +171,15 @@ const sendMessageController = async (req, res) => {
 
   const result_meet = await meetGPT(res, text, tokenGPT, id, user._id);
 
-
   // return false
   try {
     const dbChat = await connectDB(`db_${id}_chat`);
 
     const result = await dbChat.find({
       selector: {
-        _id: chatId
-      }
+        _id: chatId,
+      },
     });
-
 
     let chat = result.docs[0];
     let isNewChat = false;
@@ -204,25 +191,24 @@ const sendMessageController = async (req, res) => {
         name: "Nuevo Chat",
         messages: [],
         createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      }
+        updatedAt: new Date().toISOString(),
+      };
     }
 
     const newMessage = {
-      type: 'me',
+      type: "me",
       userId: id,
       text: text,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
 
-
-    console.log('tedxt', newMessage)
+    console.log("tedxt", newMessage);
     const botMessage = {
-      type: 'bot',
-      userId: '1234',
+      type: "bot",
+      userId: "1234",
       text: result_meet?.text,
-      timestamp: new Date().toISOString()
-    }
+      timestamp: new Date().toISOString(),
+    };
 
     if (!chat.messages) {
       chat.messages = [];
@@ -235,27 +221,172 @@ const sendMessageController = async (req, res) => {
       await dbChat.insert({
         ...chat,
         messages: chat.messages,
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
       });
     } else {
       await dbChat.insert({
         ...chat,
         messages: chat.messages,
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
       });
     }
 
-
-    console.log('succesfully')
-   
+    console.log("succesfully");
   } catch (error) {
-    console.error('Error en sendMessageController:', error);
+    console.error("Error en sendMessageController:", error);
     // return res.status(500).json({
     //   success: false,
     //   error: 'Error al enviar el mensaje'
     // });
   }
 };
+const createAgentController = async (req, res) => {
+  const user = req.user;
+  const id = user._id.split("_").pop();
+
+  // Desestructurar todos los datos enviados en la solicitud
+  const { 
+    name, 
+    description, 
+    language, 
+    instructions, 
+    aiModel, 
+    tone, 
+    answer, 
+    Capabilities, 
+    connectedApps 
+  } = req.body.agent;
+console.log(req.body)
+  try {
+    // Conexión a la base de datos específica del usuario
+    const dbAgent = await connectDB(`db_${id}_agents`);
+
+    // Crear el nuevo agente con los datos recibidos
+    const newAgent = {
+      _id: `agent_${Date.now()}`, // Generar un ID único para el agente
+      name: name || "Nuevo Agente", // Si no se pasa un nombre, usar un valor por defecto
+      description: description || "Descripción no proporcionada", // Descripción por defecto
+      language: language || "es", // Lenguaje por defecto
+      instructions: instructions || ["Instrucciones no proporcionadas"], // Instrucciones por defecto
+      aiModel: aiModel || "GPT40-Mini", // Modelo de AI por defecto
+      tone: tone || 1, // Tono por defecto
+      answer: answer || 1, // Respuesta por defecto
+      Capabilities: Capabilities || [{ webSearch: false, dallEImageGeneration: false, facturaGPTCodeInterpretor: false }],
+      connectedApps: connectedApps || [], // Aplicaciones conectadas (vacío por defecto)
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    // Insertar el nuevo agente en la base de datos
+    await dbAgent.insert(newAgent);
+
+    // Enviar respuesta exitosa con los datos del nuevo agente
+    res.status(201).json({
+      success: true,
+      message: "Agente creado exitosamente",
+      agent: newAgent,
+    });
+  } catch (error) {
+    console.error("Error en createAgentController:", error);
+
+    // Enviar respuesta de error si algo salió mal
+    res.status(500).json({
+      success: false,
+      error: "Error al crear el agente",
+    });
+  }
+};
+
+
+const getAgentsController = async (req, res) => {
+  const user = req.user;
+  const id = user._id.split("_").pop();
+
+  const {searchTerm} = req.params; // Convertir el término de búsqueda a minúsculas para hacer una búsqueda insensible a mayúsculas
+console.log('searchTermsearchTerm11',searchTerm)
+  try {
+    // Conexión a la base de datos específica del usuario
+    const dbAgent = await connectDB(`db_${id}_agents`);
+
+    // Buscar los agentes que coincidan con el término de búsqueda (en el nombre del agente)
+    const result = await dbAgent.find({
+      selector: {}, // Selecciona todos los documentos
+    });
+
+
+    // Si no se encuentran agentes, enviar un mensaje de no encontrado
+    if (result.docs.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "No se encontraron agentes que coincidan con la búsqueda",
+      });
+    }
+
+    // Devolver los agentes encontrados
+    res.status(200).json({
+      success: true,
+      message: "Agentes encontrados",
+      agents: result.docs,
+    });
+  } catch (error) {
+    console.error("Error en getAgentsController:", error);
+
+    // Enviar respuesta de error si algo salió mal
+    res.status(500).json({
+      success: false,
+      error: "Error al obtener los agentes",
+    });
+  }
+};
+
+
+
+const updateAgentPinnedController = async (req, res) => {
+  const user = req.user;
+  const id = user._id.split("_").pop();
+  const { agentId } = req.params; // ID del agente a actualizar
+  const { pinned } = req.body; // Nuevo valor del campo "pinned"
+
+  console.log('pineando el agente', agentId);
+
+  try {
+    // Conectar a la base de datos del usuario
+    const dbAgent = await connectDB(`db_${id}_agents`);
+
+    // Obtener el documento del agente por su ID
+    const agent = await dbAgent.get(agentId);
+
+    if (!agent) {
+      return res.status(404).json({
+        success: false,
+        message: "Agente no encontrado",
+      });
+    }
+
+    // Actualizar el campo "pinned"
+    const updatedAgent = {
+      ...agent,
+      pinned, // Actualiza el valor de "pinned" con el nuevo valor recibido
+    };
+
+    // Guardar los cambios en la base de datos
+    const response = await dbAgent.insert(updatedAgent);
+
+    res.status(200).json({
+      success: true,
+      message: "Agente actualizado correctamente",
+      agent: { ...updatedAgent, _rev: response.rev }, // Se actualiza el _rev después del update
+    });
+  } catch (error) {
+    console.error("Error en updateAgentPinnedController:", error);
+
+    res.status(500).json({
+      success: false,
+      error: "Error al actualizar el agente",
+    });
+  }
+};
+
 
 
 module.exports = {
@@ -263,5 +394,8 @@ module.exports = {
   getChatMessagesController,
   deleteChatController,
   sendMessageController,
-  validateTokenGPT
+  validateTokenGPT,
+  createAgentController,
+  getAgentsController,
+  updateAgentPinnedController
 };

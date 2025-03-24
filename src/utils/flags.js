@@ -113,6 +113,7 @@ export const countryFlags = [
 export const languageFlags = [
   {
     code: "es",
+    text:"Español",
     label: (
       <>
         <Flag_of_Spain /> Español
@@ -121,6 +122,7 @@ export const languageFlags = [
   },
   {
     code: "en",
+    text:"Inglés",
     label: (
       <>
         <Flag_of_UnitedStates /> Inglés
@@ -130,6 +132,7 @@ export const languageFlags = [
 
   {
     code: "pt",
+    text:"Portugués",
     label: (
       <>
         <Flag_of_Brasil /> Portugués

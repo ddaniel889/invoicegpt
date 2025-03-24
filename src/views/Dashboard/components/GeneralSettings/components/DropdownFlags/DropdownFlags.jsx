@@ -13,6 +13,7 @@ const DropdownFlags = ({ selectedCountry, setSelectedCountry, type = "country" }
   };
 
   const handleSelect = (item) => {
+    
     setSelectedCountry(item); // Actualiza el estado con el país o idioma seleccionado
     setIsOpen(false); // Cierra el dropdown
   };
