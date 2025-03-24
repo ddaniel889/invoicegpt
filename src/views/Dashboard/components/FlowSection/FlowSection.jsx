@@ -10,7 +10,6 @@ const steps = () => [
   {
     icon: (
       <>
-        {/* <ArrowPointingTop className={`${styles.Arrow} ${styles.arrow1}`} /> */}
         <EntradaIcon className={styles.icon} />
       </>
     ),
@@ -20,7 +19,6 @@ const steps = () => [
   {
     icon: (
       <>
-        {/* <ArrowPointingBottom className={`${styles.Arrow} ${styles.arrow2}`} /> */}
         <EstructuracionIcon className={styles.icon} />
       </>
     ),
@@ -30,9 +28,7 @@ const steps = () => [
   {
     icon: (
       <>
-        {/* <ArrowPointingTop className={`${styles.Arrow} ${styles.arrow3}`} /> */}
         <SalidaIcon className={styles.icon} />
-        {/* <ArrowPointingBottom className={`${styles.Arrow} ${styles.arrow4}`} /> */}
       </>
     ),
     title: "Salida",
@@ -50,7 +46,6 @@ const FlowSection = () => {
             text={step.description}
             stylesProp={{ fontSize: "17px" }}
           />
-          {/* <p>{step.description}</p> */}
         </div>
       ))}
     </div>

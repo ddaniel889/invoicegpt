@@ -44,18 +44,10 @@ import { Elements } from "@stripe/react-stripe-js";
 import SetupPayment from "./screens/AccountSettings/StripeComponents/SetupPayment";
 import { loadStripe } from "@stripe/stripe-js";
 import AccountSettings from "./screens/AccountSettings/AccountSettings";
-import NavbarAdmin from "./components/NavbarAdmin/NavbarAdmin";
-const stripePromise = loadStripe(
-  "pk_live_51QUTjnJrDWENnRIxIm6EQ1yy5vckKRurXT3yYO9DcnzXI3hBB38LNtvILX2UgG1pvWcWcO00OCNs1laMyATAl320000RoIx74j"
-);
+
 import { useTranslation } from "react-i18next";
 import i18n from "../../i18";
-// import { setUser } from "../../slices/emailManagerSlices";
 import AddAdminModal from "./components/AddAdminModal/AddAdminModal";
-import {
-  createAutomation,
-  getAllUserAutomations,
-} from "../../actions/automate";
 
 const UsersDashboard = () => {
   const { t } = useTranslation("dashboard");
@@ -144,45 +136,23 @@ const UsersDashboard = () => {
 
   useEffect(() => {
     if (userData) {
-      console.log("userrrss", userData);
       if (userData?.role === "user") {
         navigate("/admin/chat");
       }
     }
   }, [userData]);
 
-  // useEffect(() => {
-  //   if (userData) {
-  //     dispatch(getAllUserAutomations({ userId: userData.id }));
-  //   }
-  // }, [userData]);
+
 
   // useEffect(() => {
-  //   if (userData) {
-  //     dispatch(
-  //       createAutomation({
-  //         userId: userData.id,
-  //         email: userData.email,
-  //         automationData: {
-  //           name: "New Automation",
-  //           description: "This is a new automation",
-  //           type: "gmail",
-  //         },
-  //       })
-  //     );
-  //   }
-  // }, [userData]);
-
-  useEffect(() => {
-    console.log("userAutomations", userAutomations);
-  }, [userAutomations]);
+  //   console.log("userAutomations", userAutomations);
+  // }, [userAutomations]);
 
   useEffect(() => {
     dispatch(getAllAccounts());
     // dispatch(getAllUsers());
   }, [dispatch]);
 
-  // const [filteredAccounts, setFilteredAccounts] = useState([]);
 
   useEffect(() => {
     let updatedAccounts = [...allAccounts];
@@ -284,12 +254,6 @@ const UsersDashboard = () => {
       );
     }
   };
-
-  // useEffect(() => {
-  //   dispatch(
-  //     updateUser({ userId: user?.id, toUpdate: { role: "superadmin" } })
-  //   );
-  // }, []);
 
   const resetProcessedEmails = (user) => {
     dispatch(
@@ -403,15 +367,6 @@ const UsersDashboard = () => {
     setUserOptions(initialOptions);
   }, [allAccounts]);
 
-  //   useEffect(() => {
-  //     if (allUsers.length > 0) {
-  //       allUsers.forEach((user) => {
-  //         if (!user?.pin) {
-  //           dispatch(updateUser({ userId: user?.id, toUpdate: { pin: "1234" } }));
-  //         }
-  //       });
-  //     }
-  //   }, [allUsers]);
 
   useEffect(() => {
     const handleOutsideClick = (event) => {
@@ -429,29 +384,33 @@ const UsersDashboard = () => {
     };
   }, []);
 
-  // Handle dropdown toggle for a specific user
   const handleRoleDropdownToggle = (userId) => {
     setOpenRoleDropdown((prev) => (prev === userId ? null : userId));
   };
 
-  // Handle role change for a specific user
   const handleRoleOptionClick = (userId, option) => {
     setUserOptions((prevOptions) => ({
       ...prevOptions,
       [userId]: option,
     }));
-    setOpenRoleDropdown(false); // Close the dropdown
-    // Here you can dispatch an update action to save the new role
+    setOpenRoleDropdown(false);
     console.log(`Updated role for user ${userId}: ${option}`);
     dispatch(updateUser({ userId, toUpdate: { role: option } }));
   };
 
   if (!userData) return null;
 
-  // <Elements stripe={stripePromise}>
-  //   <NavbarAdmin showSidebar={showSidebar} setShowSidebar={setShowSidebar} />
-  //   </Elements>
   const [swiped, setSwiped] = useState(false);
+
+
+  const [account, setAccount] = useState(null)
+
+  const handleOpenAccount = (account) => {
+    setAccount(account)
+    setShowAddAdminModal(true)
+  }
+
+
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
       <div className={styles.container} onClick={() => setShowSidebar(false)}>
@@ -561,7 +520,10 @@ const UsersDashboard = () => {
             <div className={styles.filters}>
               {userData?.role === "superadmin" && (
                 <button
-                  onClick={() => setShowAddAdminModal(true)}
+                  onClick={() => {
+                    setAccount(null)
+                    setShowAddAdminModal(true)
+                  }}
                   className={styles.addClientButton}
                 >
                   <img src={plus} alt="Add admin" />
@@ -619,7 +581,11 @@ const UsersDashboard = () => {
               filteredAccounts
                 .filter((account) => account.role !== "user")
                 .map((account) => (
-                  <div key={account.id} className={style.tableRow}>
+                  <div 
+                  key={account.id} 
+                  className={style.tableRow}
+                  onClick={() => handleOpenAccount(account)}
+                  >
                     <span className={style.columnName}>
                       {account.email || "-"}
                     </span>
@@ -686,7 +652,10 @@ const UsersDashboard = () => {
         )}
       </div>
       {showAddAdminModal && (
-        <AddAdminModal onClose={() => setShowAddAdminModal(false)} />
+        <AddAdminModal
+          onClose={() => setShowAddAdminModal(false)}
+          account={account}
+        />
       )}
     </PanelTemplate>
   );

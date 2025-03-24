@@ -133,7 +133,7 @@
                     <tipo_importe>06</tipo_importe>
                     <desc_tipo_importe>Descuento Comercial</desc_tipo_importe>
                     <valor_importe></valor_importe>
-                    <porcentaje>10%</porcentaje>
+                    <porcentaje>10</porcentaje>
                     <signo_importe>02</signo_importe>
                 </importe>
             </importes>

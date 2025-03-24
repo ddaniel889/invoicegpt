@@ -70,19 +70,12 @@ const Docs = () => {
       setClientSelected([]);
       setSelectedIds(false);
     } else {
-      // Si no todos los clientes están seleccionados, agregar todos los índices
       setSelectedIds(true);
       const allClientIndexes = mockDocs.map((_, index) => index); // Crear un arreglo con los índices
       setClientSelected(allClientIndexes);
     }
   };
-  const selectAll = () => {
-    setSelectedIds(
-      selectedIds.length === tableData.length
-        ? []
-        : tableData.map((_, index) => index)
-    );
-  };
+
   const getStateClass = (state) => {
     switch (state.toLowerCase()) {
       case "pagada":

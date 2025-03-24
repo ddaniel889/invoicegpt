@@ -1,8 +1,6 @@
 import React from "react";
 import styles from "./ParameterGrab.module.css";
 import minus from "../../assets/minus.svg";
-import Tags from "../Tags/Tags";
-import tagIcon from "../../assets/tagIcon.svg";
 import { ReactComponent as GrabIcon } from "../../assets/grabIcon.svg";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";

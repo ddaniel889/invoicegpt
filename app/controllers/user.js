@@ -690,7 +690,7 @@ const senderEmail = async (req, res) => {
     // const { id } = req.params;
     const { email, template = "form-action", data = {} } = req.body;
 
-    console.log("SEND EMAIL ID USER", email, user);
+    console.log("SEND EMAIL ID USER", email, template, user);
 
     // const resp = await sendEmail(email, "form-action", {});
     const resp = await sendEmail(email, template, data);
@@ -710,27 +710,10 @@ const addNotificationController = async (req, res) => {
     const { user } = req;
     const id = user._id.split("_").pop();
 
-    const { notification } = req.body;
+    const notification = req.body;
     console.log("Notification received:", notification);
 
     const dbNotifications = await connectDB(`db_${id}_notifications`);
-
-    //     sales
-    // expenses
-    // benefits
-
-    // month [0..11]
-
-    // accounts
-    // -exceptional
-    // -current_lost
-    // -social_security
-    // -compensations
-    // -salary
-    // -services
-    // -supplies
-    // -publicity
-    // -banking
 
     await dbNotifications.createIndex({
       index: {
@@ -751,52 +734,61 @@ const addNotificationController = async (req, res) => {
     const minutes = currentDate.getMinutes();
     const period = hours >= 12 ? "PM" : "AM";
 
-    const dataNotification = {
-      title: "Titulo de la factura",
-      email: "johndoe@email.com",
-      icon: "https://aythen.com/logo.png",
-      location: "Q1>Facturas",
-    };
+    const dataNotification = notification.data || []
+    
+    // {
+    //   title: "Titulo de la factura",
+    //   email: "johndoe@email.com",
+    //   icon: "https://aythen.com/logo.png",
+    //   location: "Q1>Facturas",
+    // };
 
-    dbNotifications.insert({
+
+    const category = notification.category || []
+    
+    // [
+    //   "excepcional",
+    //   "current_lost",
+    //   "social_security",
+    //   "compensations",
+    //   "salary",
+    //   "services",
+    //   "supplies",
+    //   "publicity",
+    //   "banking",
+    // ]
+
+    const type = notification.type || "other"
+    
+    const options = notification.options || []
+    // ["Compartir"]
+
+    const title = notification.title || "Document Title"
+
+    const icon = notification.icon || "https://aythen.com/logo.png"
+
+    const value = notification.value || 0
+
+    const data = {
       // id: 1,
       id: notificationId,
-      title: "Document Title",
+      title: title,
       date: `${day} ${month} ${year}`,
       time: `${hours}:${minutes} ${period}`,
       month: `${currentMonth}-${currentYear}`,
-      icon: "https://aythen.com/logo.png",
-      notifications: [dataNotification, dataNotification, dataNotification],
-      options: ["Compartir"], // Solo 2 opciones
-      category: [
-        "excepcional",
-        "current_lost",
-        "social_security",
-        "compensations",
-        "salary",
-        "services",
-        "supplies",
-        "publicity",
-        "banking",
-      ],
-      type: "pay",
-      value: 1000,
+      icon: icon,
+      notifications: dataNotification,
+      options: options, // Solo 2 opciones
+      category: category,
+      type: type,
+      value: value,
       currency: "EUR",
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-    });
+    }
 
-    // dbNotifications.insert({
-    //   accountId: user._id,
-    //   user: 'info@aythen.com',
-    //   type: 'automation',
-    //   title: 'Titulo de la factura',
-    //   message: 'Automating docs',
-    //   path: 'automate/docs',
-    //   status: 'pending',
-    //   createdAt: new Date().toISOString(),
-    //   updatedAt: new Date().toISOString(),
-    // })
+    console.log('data', data)
+    dbNotifications.insert(data);
 
     return res.status(200).send({
       success: true,
@@ -889,6 +881,24 @@ const getTruncatedTime = () => {
   return `${hours}:${mins}`;
 };
 
+
+const getPreviousMonths = (currentMonth) => {
+  const [month, year] = currentMonth.split('-').map(Number);
+  const months = [];
+
+  // Solo iteramos hasta el mes actual o hasta llegar a 1
+  for (let i = 1; i <= month - 1; i++) {
+    let prevMonth = month - i;
+    // Solo añadimos si el mes es mayor que 0 (del mismo año)
+    if (prevMonth > 0) {
+      months.push(`${prevMonth}-${year}`);
+    }
+  }
+
+  return months;
+};
+
+
 const getResumeAccount = async (req, res) => {
   try {
     console.log("get resume account");
@@ -896,7 +906,6 @@ const getResumeAccount = async (req, res) => {
     const id = user._id.split("_").pop();
 
     const dbNotifications = await connectDB(`db_${id}_notifications`);
-
     const operationDate = getTruncatedTime();
 
     console.log("operationDate", operationDate);
@@ -909,28 +918,80 @@ const getResumeAccount = async (req, res) => {
 
     let resume = {};
 
-    console.log("notificationresume", notificationResume);
-
-    if (notificationResume.docs && notificationResume.docs.length == 0) {
+    // console.log("notificationresume", notificationResume);
+    if (true) {
+      // if (notificationResume.docs && notificationResume.docs.length == 0) {
       const currentDate = new Date();
       const currentMonth = `${currentDate.getMonth() + 1}-${currentDate.getFullYear()}`;
+
+      let previousMonths = getPreviousMonths(currentMonth);
+      console.log('Meses previos:', previousMonths);
+
+      // previousMonths
+      // {
+      //   [month]: encontrar un resume hacerlo con wait y poderlo poner,
+      //   primero encontrar de este mes si existe ya coges ese pero si no existe coges el del mes anterior
+      // }
+
+      const dbMonth = await dbNotifications.find({
+        selector: {
+          type: "resume",
+          month: currentMonth,
+          // date: operationDate,
+        },
+        limit: 1
+      });
+
+      // let previousMonths
+
+      if (dbMonth.docs && dbMonth.docs.length > 0) {
+        // console.log('edwjnrfrufrnurfjruu', dbMonth.docs)
+
+        if (dbMonth.docs[0].previous_month) {
+          previousMonths = dbMonth.docs[0].previous_month
+        } else {
+          previousMonths = Object.fromEntries(
+            previousMonths.map(key => [
+              key,
+              {
+                // text: 'hello world',
+                value: 200
+              }
+            ])
+          );
+        }
+      }
 
       resume = {
         type: "resume",
         date: operationDate,
         month: currentMonth,
         income: 0,
-        expenses: 0,
-        benefits: 0,
-        exceptional: 0,
-        current_lost: 0,
-        social_security: 0,
+        expense: 0,
+        other_management_losses: 0,
+        company_social_security: 0,
         compensations: 0,
-        salary: 0,
-        services: 0,
-        supplies: 0,
-        publicity: 0,
-        banking: 0,
+        wages_and_salaries: 0,
+        other_services: 0,
+        utilities: 0,
+        advertising_and_pr: 0,
+        banking_services: 0,
+        product_sales: 0,
+        service_income: 0,
+        bank_interest: 0,
+        previous_month: previousMonths
+
+        // expenses: 0,
+        // benefits: 0,
+        // exceptional: 0,
+        // current_lost: 0,
+        // social_security: 0,
+        // compensations: 0,
+        // salary: 0,
+        // services: 0,
+        // supplies: 0,
+        // publicity: 0,
+        // banking: 0,
       };
 
       // const notifications = await dbNotifications.find({
@@ -942,7 +1003,7 @@ const getResumeAccount = async (req, res) => {
       const notifications = await dbNotifications.find({
         selector: {
           type: {
-            $ne: "resume",
+            $nin: ["resume", "pay", "other"] 
           },
           createdAt: { $exists: true },
           value: { $exists: true },
@@ -952,25 +1013,37 @@ const getResumeAccount = async (req, res) => {
         use_index: "date-index",
       });
 
+      // console.log('not', notifications)
+
       // Sumar todos los valores
-      const totalIncome = notifications.docs.reduce((sum, notification) => {
-        // Si el tipo es 'income' sumamos, si es 'expense' restamos
-        if (notification.type === "income") {
-          return sum + (notification.value || 0);
-        } else if (notification.type === "expense") {
-          return sum - (notification.value || 0);
+      // const totalIncome = notifications.docs.reduce((sum, notification) => {
+      //   // Si el tipo es 'income' sumamos, si es 'expense' restamos
+      //   if (notification.type === "income") {
+      //     return sum + (notification.value || 0);
+      //   } else if (notification.type === "expense") {
+      //     return sum - (notification.value || 0);
+      //   } else if (notification.type === "pay") {
+      //     return sum - (notification.value || 0);
+      //   }
+      //   return sum;
+      // }, 0);
+
+
+      // console.log('doc', doc)
+      notifications.docs.map((doc, index) => {
+        if(doc.type && typeof resume[doc.type]){
+          resume[doc.type] += doc.value
         }
-        return sum;
-      }, 0);
+      })
 
       // Actualizar el resumen
-      resume.income += totalIncome;
-      resume.expenses = Math.abs(
-        notifications.docs
-          .filter((doc) => doc.type === "expense")
-          .reduce((sum, doc) => sum + (doc.value || 0), 0)
-      );
-      resume.benefits = resume.income - resume.expenses;
+      // resume.income += totalIncome;
+      // resume.expenses = Math.abs(
+      //   notifications.docs
+      //     .filter((doc) => doc.type === "expense")
+      //     .reduce((sum, doc) => sum + (doc.value || 0), 0)
+      // );
+      // resume.benefits = resume.income - resume.expenses;
 
       console.log("resume", resume);
       // Actualizar el documento resumen en la base de datos
@@ -991,6 +1064,42 @@ const getResumeAccount = async (req, res) => {
     return res.status(500).send("Error getting resume account");
   }
 };
+
+
+const deleteResumeAccount = async (req, res) => {
+  try {
+    const user = req.user;
+    const id = user._id.split("_").pop();
+
+    const dbNotifications = await connectDB(`db_${id}_notifications`);
+
+    const result = await dbNotifications.find({
+      selector: {
+        type: 'resume'
+      }
+    });
+
+
+    // console.log('result', result)
+    let deletedCount = 0;
+    if (result.docs.length > 0) {
+      for (const doc of result.docs) {
+        try {
+          await dbNotifications.destroy(doc._id, doc._rev);
+        } catch (error) {
+          console.error(`Error eliminando documento ${doc._id}:`, error);
+        }
+      }
+    }
+
+    console.log(`Total documentos eliminados: ${deletedCount}`);
+
+  } catch (err) {
+    console.log('Err ', err)
+  }
+}
+
+
 const uploadFileController = async (req, res) => {
   try {
     const { user } = req;
@@ -1012,7 +1121,7 @@ const uploadFileController = async (req, res) => {
     }
 
     const cleanETag = ETag.replace(/^"|"$/g, "");
-    const modifiedFilename = `${cleanETag}-${req.file.originalname}`; 
+    const modifiedFilename = `${cleanETag}-${req.file.originalname}`;
 
     const db = await connectDB(`db_${id}_pdfs`);
 
@@ -1024,7 +1133,7 @@ const uploadFileController = async (req, res) => {
       ETag: cleanETag,
     };
 
-    const docResponse = await db.insert(doc); 
+    const docResponse = await db.insert(doc);
     const revision = docResponse.rev;
     console.log("Documento insertado con éxito:", docResponse);
 
@@ -1041,11 +1150,11 @@ const uploadFileController = async (req, res) => {
     }
 
     await db.attachment.insert(
-      docResponse.id, 
-      modifiedFilename, 
-      req.file.buffer, 
+      docResponse.id,
+      modifiedFilename,
+      req.file.buffer,
       req.file.mimetype,
-      { rev: revision } 
+      { rev: revision }
     );
 
     res.status(200).json({
@@ -1062,17 +1171,17 @@ const uploadFileController = async (req, res) => {
 };
 
 const getUniqueFileController = async (req, res) => {
-  
+
   try {
-    const { etag } = req.params; 
+    const { etag } = req.params;
     const { user } = req;
     const id = user._id.split("_").pop();
-    const db = await connectDB(`db_${id}_pdfs`); 
+    const db = await connectDB(`db_${id}_pdfs`);
 
     const doc = await db.find({
       selector: {
-        ETag: etag, 
-        type: "pdf", 
+        ETag: etag,
+        type: "pdf",
       },
     });
 
@@ -1175,14 +1284,14 @@ module.exports = {
   updateAccountController: catchedAsync(updateAccountController),
   getAllAccountsController: catchedAsync(getAllAccountsController),
   deleteAccountController: catchedAsync(deleteAccountController),
-  updateAccountPasswordController: catchedAsync(
-    updateAccountPasswordController
-  ),
+  updateAccountPasswordController: catchedAsync( updateAccountPasswordController ),
 
   addNotificationController: catchedAsync(addNotificationController),
   getAllNotificationsController: catchedAsync(getAllNotificationsController),
   deleteNotificationController: catchedAsync(deleteNotificationController),
+
   getResumeAccount: catchedAsync(getResumeAccount),
+  deleteResumeAccount: catchedAsync(deleteResumeAccount),
 
   loginToManagerController: catchedAsync(loginToManagerController),
 

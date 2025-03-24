@@ -29,9 +29,9 @@ const ContactForm = () => {
     if(id) {
       dispatch(sendEmail({
         email: "info@aythen.com",
-        template: "",
+        template: "share-form",
         data: {
-          hello: "world"
+          pin: id
         }
       }))
 
