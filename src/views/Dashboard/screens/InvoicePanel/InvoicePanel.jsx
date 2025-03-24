@@ -99,11 +99,16 @@ export default function InvoicePanel() {
     setShowSelectLocation(true);
   };
 
+  const [stateDoc, setStateDoc] = useState({})
+
   useEffect(() => {
     // console.log("id", id);
     // if (id) {
     //   setFileUploaded(true);
     // }
+
+    console.log('$$$$$ id', id)
+
 
     const fn = async () => {
       setFileUploaded(true);
@@ -111,12 +116,17 @@ export default function InvoicePanel() {
       // const automation = await db.get(id)
       // console.log('automation', automation)
 
+      console.log('id', id)
       const response = await dispatch(
         getOneDocsById({
           docId: id,
         })
       );
+
       console.log("db", response);
+      if (response.payload) {
+        setStateDoc(response.payload.doc)
+      }
     };
 
     if (id) {
@@ -197,6 +207,7 @@ export default function InvoicePanel() {
         //   </label>
         // </div>
         <>
+
           <InvoiceForm
             hasNote={hasNote}
             setHasNote={setHasNote}
@@ -220,6 +231,9 @@ export default function InvoicePanel() {
             isEditing={isEditing}
             setIsEditing={setIsEditing}
           />
+          <div style={{ width: '50px', height: '50px' }}>
+            {JSON.stringify(stateDoc)}
+          </div>
           {showSelectLocation && (
             <SelectLocation onClose={() => setShowSelectLocation(false)} />
           )}

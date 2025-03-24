@@ -7,17 +7,13 @@ import { ReactComponent as TeamSettingIcon } from "../../assets/TeamSettingIcon.
 import { ReactComponent as DataControlsSettingIcon } from "../../assets/DataControlsSettingIcon.svg";
 import { ReactComponent as ConnectedAppsSettingIcon } from "../../assets/ConnectedAppsSettingIcon.svg";
 import { ReactComponent as SecuritySettingIcon } from "../../assets/SecuritySettingIcon.svg";
-import { ReactComponent as WhiteLock } from "../../assets/WhiteLock.svg";
 import General from "./components/General";
 import Team from "./components/Team/Team";
 import AccountSettings from "../AccountSettings/AccountSettings";
 import DataControls from "./components/DataControls/DataControls";
 import ConnectedApps from "./components/ConnectedApps/ConnectedApps";
 import Security from "./components/Security/Security";
-import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import Button from "../Button/Button";
 
-// Objeto con los nombres de las opciones y sus respectivos iconos
 const settingsOptions = [
   { id: "general", icon: <GeneralIcon />, label: "General" },
   { id: "account", icon: <AccountSettingIcon />, label: "Cuenta" },

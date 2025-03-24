@@ -24,10 +24,8 @@ import { useNavigate } from "react-router-dom";
 import {
   getAllAccounts,
   updateAccount,
-  // goAutomate, //
   updateAcount,
-  // getAllUsers,
-  // getClient
+  createPaymentIntent
 } from "../../actions/user";
 
 import { useDispatch, useSelector } from "react-redux";
@@ -43,7 +41,6 @@ const stripePromise = loadStripe(
 );
 import { useTranslation } from "react-i18next";
 import i18n from "../../i18";
-import { createAccounts } from "../../actions/user";
 import PanelTemplate from "./components/PanelTemplate/PanelTemplate";
 
 const AccountsDashboard = () => {
@@ -69,7 +66,7 @@ const AccountsDashboard = () => {
     console.log("ALL CLIENTS", allAccounts);
   }, [allAccounts]);
 
-  const stats = [
+  const [stats, setStats] = useState([
     {
       icon: profiles,
       title: "# Clientes",
@@ -116,16 +113,8 @@ const AccountsDashboard = () => {
       isPositive: true,
       value: 0,
       currency: "EUR",
-    },
-    {
-      icon: dbIcon,
-      title: "# GB",
-      change: "16%",
-      isPositive: true,
-      value: 0,
-      currency: "TB",
-    },
-  ];
+    }
+  ]);
 
   useEffect(() => {
     dispatch(getAllAccounts());
@@ -174,35 +163,46 @@ const AccountsDashboard = () => {
 
   useEffect(() => {
     const checkUserPayments = async () => {
+      let totalValue = 0
       for (const account of allAccounts) {
-        const hasToPay = hasDatePassed(account.nextPaymentDate);
+        totalValue += account.tokenMonth || 0
+
+        // const hasToPay = hasDatePassed(account.nextPaymentDate);
         // console.log(
         //   `Checking payment for ${client.tokenEmail}, has to pay?`,
         //   hasToPay
         // );
 
-        if (hasToPay) {
-          const startDate = getPreviousPaymentDate(account.nextPaymentDate);
-          const endDate = account.nextPaymentDate;
-          const paymentData = await checkUserMonthlyPayment(
-            account,
-            startDate,
-            endDate
-          );
-          console.log(
-            `This client has to pay ${paymentData?.finalPrice} euros`
-          );
+        // if (hasToPay) {
+        //   const startDate = getPreviousPaymentDate(account.nextPaymentDate);
+        //   const endDate = account.nextPaymentDate;
+        //   // const paymentData = await checkUserMonthlyPayment(
+        //   //   account,
+        //   //   startDate,
+        //   //   endDate
+        //   // );
+        //   // console.log(
+        //   //   `This client has to pay ${paymentData?.finalPrice} euros`
+        //   // );
 
-          if (paymentData?.finalPrice >= 0.5) {
-            console.log(
-              `This client has to pay ${paymentData.finalPrice} euros`
-            );
-            setShowPaymentModal(account.id);
-            setAmountToPay(paymentData.finalPrice * 100);
-            break;
-          }
-        }
+        //   // if (paymentData?.finalPrice >= 0.5) {
+        //   //   console.log(
+        //   //     `This client has to pay ${paymentData.finalPrice} euros`
+        //   //   );
+        //   //   setShowPaymentModal(account.id);
+        //   //   setAmountToPay(paymentData.finalPrice * 100);
+        //   //   break;
+        //   // }
+        // }
       }
+
+      setStats(prevStats => 
+        prevStats.map((stat, index) => 
+          index === 3
+            ? { ...stat, value: totalValue }
+            : stat
+        )
+      );
     };
 
     if (allAccounts?.length) {
@@ -223,174 +223,126 @@ const AccountsDashboard = () => {
     setSearchQuery(event.target.value);
   };
 
-  const toggleUserActive = async (singleUser) => {
-    // console.log("USERIDDDDDD DASH--------", singleUser);
-    // console.log("CLIENT", singleUser);
-
-    setFilteredAccounts(
-      filteredAccounts.map((account) =>
-        account.id === singleUser.id
-          ? { ...account, active: !account.active }
-          : account
-      )
-    );
-
-    dispatch(
-      // updateAcount({
-      //   accountId: singleUser.id,
-      //   toUpdate: { active: !singleUser.active },
-      // })
-      updateAccount({
-        // accountId: singleUser.id,
-        id: singleUser.id,
-        active: !singleUser.active,
-      })
-    );
-
-    if (!singleUser.active) {
-      alert(2);
-      const response = await dispatch(
-        goAutomate({
-          userId: singleUser?.id || "randomId",
-          email: singleUser.tokenEmail,
-          password: singleUser.tokenPassword,
-          query: singleUser.emailQueries,
-          tokenGpt: singleUser.tokenGPT,
-          // logs: singleUser.processedEmails,
-          ftpData: {
-            host: singleUser.host,
-            port: singleUser.port,
-            user: singleUser.tokenUser,
-            password: singleUser.tokenUserPassword,
-          },
-        })
-      );
-      console.log("REPONSEEEE 1", response);
-
-      // if (response.meta.requestStatus === "fulfilled") {
-      //   // console.log("ENTRE A LA CREACION DE CLIENTES");
-
-      //   const accountsData = response.payload.processedAttachments.map(
-      //     (attachment) => {
-      //       const { xmlContent, ...attachmentWithoutXml } = attachment;
-
-      //       const emailFromAttachment =
-      //         attachmentWithoutXml.email.fromEmail[0].address;
-
-      //       const emailIds = response.payload.filteredEmails
-      //         .filter(
-      //           (email) => email.fromEmail[0].address === emailFromAttachment
-      //         )
-      //         .map((email) => email.emailId);
-
-      //       return {
-      //         attachment: attachmentWithoutXml,
-      //         email: emailFromAttachment,
-      //         processedData: attachment.processedData,
-      //         processedemails: emailIds,
-      //       };
-      //     }
-      //   );
-
-      //   // const createdAccountsResponse = await dispatch(
-      //   //   createAccounts({
-      //   //     userId: userRedux?.id,
-      //   //     clientsData: accountsData,
-      //   //   })
-      //   // );
-
-      //   console.log("Accounts creados:", accountsData);
-      // }
-    }
-  };
-
-  // useEffect(() => {
-  //   dispatch(
-  //     updateUser({ userId: user?.id, toUpdate: { role: "superadmin" } })
+  // const toggleUserActive = async (singleUser) => {
+  //   setFilteredAccounts(
+  //     filteredAccounts.map((account) =>
+  //       account.id === singleUser.id
+  //         ? { ...account, active: !account.active }
+  //         : account
+  //     )
   //   );
-  // }, []);
 
-  const resetProcessedEmails = (user) => {
-    dispatch(
-      updateAccount({
-        accountId: user.id,
-        toUpdate: { processedEmails: ["reset"] },
-      })
-    );
-  };
+  //   dispatch(
+  //     updateAccount({
+  //       id: singleUser.id,
+  //       active: !singleUser.active,
+  //     })
+  //   );
 
-  const checkUserMonthlyPayment = async (user, start, end) => {
-    const getMonthlyCosts = ({
-      startDate,
-      endDate,
-      detailedTokenConsumption,
-    }) => {
-      const pricing = {
-        20000: 0.2,
-        30000: 0.15,
-        50000: 0.12,
-        80000: 0.1,
-        100000: 0.08,
-      };
+  //   if (!singleUser.active) {
+  //     alert(2);
+  //     const response = await dispatch(
+  //       goAutomate({
+  //         userId: singleUser?.id || "randomId",
+  //         email: singleUser.tokenEmail,
+  //         password: singleUser.tokenPassword,
+  //         query: singleUser.emailQueries,
+  //         tokenGpt: singleUser.tokenGPT,
+  //         // logs: singleUser.processedEmails,
+  //         ftpData: {
+  //           host: singleUser.host,
+  //           port: singleUser.port,
+  //           user: singleUser.tokenUser,
+  //           password: singleUser.tokenUserPassword,
+  //         },
+  //       })
+  //     );
+  //     console.log("REPONSEEEE 1", response);
+  //   }
+  // };
 
-      const start = new Date(startDate).toISOString();
-      const end = new Date(endDate).toISOString();
 
-      const results = [];
-      let totalTokensConsumed = 0;
-      let totalTokensPrice = 0;
+  // const resetProcessedEmails = (user) => {
+  //   dispatch(
+  //     updateAccount({
+  //       accountId: user.id,
+  //       toUpdate: { processedEmails: ["reset"] },
+  //     })
+  //   );
+  // };
 
-      for (const emailId in detailedTokenConsumption) {
-        const record = detailedTokenConsumption[emailId];
-        const processedAt = new Date(record.processedAt).toISOString();
+  // const checkUserMonthlyPayment = async (user, start, end) => {
+  //   const getMonthlyCosts = ({
+  //     startDate,
+  //     endDate,
+  //     detailedTokenConsumption,
+  //   }) => {
+  //     const pricing = {
+  //       20000: 0.2,
+  //       30000: 0.15,
+  //       50000: 0.12,
+  //       80000: 0.1,
+  //       100000: 0.08,
+  //     };
 
-        if (processedAt >= start && processedAt <= end) {
-          results.push({
-            emailId,
-            processedAt: record.processedAt,
-            totalTokens: record.totalTokens,
-            totalTokensPrice: record.totalTokensPrice,
-            attachments: record.attachments,
-          });
+  //     const start = new Date(startDate).toISOString();
+  //     const end = new Date(endDate).toISOString();
 
-          totalTokensConsumed += record.totalTokens;
-          totalTokensPrice += record.totalTokensPrice;
-        }
-      }
+  //     const results = [];
+  //     let totalTokensConsumed = 0;
+  //     let totalTokensPrice = 0;
 
-      const emailsProcessedCount = results.length;
-      let pricePerRequest = 0;
+  //     for (const emailId in detailedTokenConsumption) {
+  //       const record = detailedTokenConsumption[emailId];
+  //       const processedAt = new Date(record.processedAt).toISOString();
 
-      for (const [threshold, price] of Object.entries(pricing)) {
-        if (emailsProcessedCount <= threshold) {
-          pricePerRequest = price;
-          break;
-        }
-      }
+  //       if (processedAt >= start && processedAt <= end) {
+  //         results.push({
+  //           emailId,
+  //           processedAt: record.processedAt,
+  //           totalTokens: record.totalTokens,
+  //           totalTokensPrice: record.totalTokensPrice,
+  //           attachments: record.attachments,
+  //         });
 
-      const finalPrice = (emailsProcessedCount * pricePerRequest).toFixed(2);
+  //         totalTokensConsumed += record.totalTokens;
+  //         totalTokensPrice += record.totalTokensPrice;
+  //       }
+  //     }
 
-      return {
-        finalPrice,
-        totalTokensConsumed,
-        totalTokensPrice,
-        emailsProcessed: results,
-      };
-    };
+  //     const emailsProcessedCount = results.length;
+  //     let pricePerRequest = 0;
 
-    const startDate = start || "2024-11-12T00:00:00.000Z";
-    const endDate = end || "2025-01-12T23:59:59.999Z";
+  //     for (const [threshold, price] of Object.entries(pricing)) {
+  //       if (emailsProcessedCount <= threshold) {
+  //         pricePerRequest = price;
+  //         break;
+  //       }
+  //     }
 
-    const detailedTokenConsumption = user.detailedTokenConsumption || {};
+  //     const finalPrice = (emailsProcessedCount * pricePerRequest).toFixed(2);
 
-    const result = getMonthlyCosts({
-      startDate,
-      endDate,
-      detailedTokenConsumption,
-    });
-    console.log(`DETAILED MONTHLY COSTS FOR USER ${user.id}`, result);
-    return result;
-  };
+  //     return {
+  //       finalPrice,
+  //       totalTokensConsumed,
+  //       totalTokensPrice,
+  //       emailsProcessed: results,
+  //     };
+  //   };
+
+  //   const startDate = start || "2024-11-12T00:00:00.000Z";
+  //   const endDate = end || "2025-01-12T23:59:59.999Z";
+
+  //   const detailedTokenConsumption = user.detailedTokenConsumption || {};
+
+  //   const result = getMonthlyCosts({
+  //     startDate,
+  //     endDate,
+  //     detailedTokenConsumption,
+  //   });
+  //   console.log(`DETAILED MONTHLY COSTS FOR USER ${user.id}`, result);
+  //   return result;
+  // };
 
   const [showPaymentModal, setShowPaymentModal] = useState();
   const [showSetPaymentModal, setShowSetPaymentModal] = useState();
@@ -411,82 +363,19 @@ const AccountsDashboard = () => {
     }
   }, [userRedux]);
 
-  const statistics = [
-    {
-      title: "ventas",
-      year: "año actual",
-      total: "0,00",
-    },
-    {
-      title: "Gastos",
-      year: "año actual",
-      total: "0,00",
-    },
-    {
-      title: "Beneficios",
-      year: "año actual",
-      total: "0,00",
-    },
-  ];
 
-  const salesSummaries = [
-    {
-      title: "Resumen ventas",
-      total: "0,00€",
-      month: "abril 2024",
-      options: [], // Sin opciones
-    },
-    {
-      title: "Resumen gastos",
-      total: "0,00€",
-      month: "abril 2024",
-      options: ["Facturas y Pedidos", "Nóminas"], // Opciones disponibles
-    },
-  ];
+  const handlePay = async() => {
+    const response = await dispatch(
+      createPaymentIntent()
+    )
 
-  const spentData = [
-    { title: "Gastios excepcionales", amount: "0,00€", percentage: "0%" },
-    {
-      title: "Otras pérdidas en gestión corriente",
-      amount: "0,00€",
-      percentage: "0%",
-    },
-    {
-      title: "Seguridad Social a cargo de la empresa",
-      amount: "0,00€",
-      percentage: "0%",
-    },
-    {
-      title: "Indemnizaciones",
-      amount: "0,00€",
-      percentage: "0%",
-    },
-    {
-      title: "Sueldos y salarios",
-      amount: "0,00€",
-      percentage: "0%",
-    },
-    {
-      title: "Otros servicios",
-      amount: "0,00€",
-      percentage: "0%",
-    },
-    {
-      title: "Suministros",
-      amount: "0,00€",
-      percentage: "0%",
-    },
-    {
-      title: "Publicidad, propaganda y relaciones públicas",
-      amount: "0,00€",
-      percentage: "0%",
-    },
-    {
-      title: "Servicios bancarios y similares",
-      amount: "0,00€",
-      percentage: "0%",
-    },
-  ];
+    console.log('response pay', response)
+    if(response) {
+
+    }
+  }
+
+
   const [swiped, setSwiped] = useState(false);
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
@@ -504,8 +393,6 @@ const AccountsDashboard = () => {
             clientId={clientIdForPaymentSetup}
           />
         )}
-
-        {/* <NavbarAdmin showSidebar={showSidebar} setShowSidebar={setShowSidebar} /> */}
 
         <div
           className={styles.statsContainer}
@@ -662,11 +549,14 @@ const AccountsDashboard = () => {
               <span className={styles.columnRecognitions}>
                 Documentos
               </span>
-              <span className={styles.columnRecognitions}>
+              <span className={styles.columnMonth}>
                 Mensual
               </span>
-              <span className={styles.columnRecognitions}>
+              <span className={styles.columnTotal}>
                 Total
+              </span>
+              <span className={styles.columnPay}>
+                Pay
               </span>
               {/* <span className={styles.columnPort}>{t("tableCol7")}</span> */}
               {/* <span className={styles.columnActive}>{t("tableCol8")}</span> */}
@@ -681,29 +571,7 @@ const AccountsDashboard = () => {
                   >
                     {account.email || "Not Found"}
                   </span>
-                  {/* <span className={styles.columnStatus}>
-                    {account.paymentMethodId ? (
-                      <div
-                        // onClick={() => setShowPaymentModal(client.id)}
-                        className={styles.greenButton}
-                      >
-                        Configurado <FaCheck size={12} color="#fff" />
-                      </div>
-                    ) : (
-                      <div
-                        onClick={() => {
-                          setClientIdForPaymentSetup(account.id);
-                          setShowSetPaymentModal(true);
-                        }}
-                        className={styles.redButton}
-                      >
-                        Agregar <FaPlus size={12} color="#fff" />
-                      </div>
-                    )}
-                  </span> */}
-                  {/* <span className={styles.columnContact}>
-                    {account.phoneNumber}
-                  </span> */}
+               
                   <span className={styles.columnTokens}>
                     <div className={styles.gapDiv}>
                       <img
@@ -728,11 +596,16 @@ const AccountsDashboard = () => {
                   >
                     {account.processedEmails?.length || '0'}
                   </span>
-                  <span>
-                    0$
+                  <span className={styles.columnMonth}>
+                    {parseFloat(account.tokenTotal || 0).toFixed(2)}€
                   </span>
-                  <span>
-                    0$
+                  <span className={styles.columnTotal}>
+                    {parseFloat(account.tokenMonth || 0).toFixed(2)}€
+                  </span>
+                  <span className={styles.columnPay}>
+                    <button onClick={() => handlePay(account._id)}>
+                      Pay
+                    </button>
                   </span>
                   {/* <span className={styles.columnPort}>{account.port}</span>
                   <span className={styles.columnActive}>

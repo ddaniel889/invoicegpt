@@ -39,6 +39,7 @@
   .articleCard {
     background: #F5F5F5;
     padding: 20px;
+    cursor: pointer;
     border-radius: 8px;
     -webkit-border-radius: 8px;
     -moz-border-radius: 8px;
@@ -91,6 +92,7 @@
   cursor: pointer;
 }
 .recomendQuestions{
+  cursor: pointer;
   position: absolute;
   background-color: white;
   display: flex;

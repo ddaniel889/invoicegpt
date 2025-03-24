@@ -1,19 +1,14 @@
 import React, { useState } from "react";
-import stripePurple from "../../assets/stripePurple.svg";
 import styles from "./InfoBill.module.css";
 import arrowDown from "../../assets/arrowDownBold.svg";
-import minus from "../../assets/minus.svg";
-import Tags from "../Tags/Tags";
-import tagIcon from "../../assets/tagIcon.svg";
+
 import InfoClientBill from "./InfoClientBill/InfoClientBill";
 import profileImage from "../../assets/profileIcon.svg";
-import { ReactComponent as GrabIcon } from "../../assets/grabIcon.svg";
 import AddTax from "../AddTax/AddTax";
 import AddDiscount from "../AddDiscount/AddDiscount";
 import NewContact from "../NewContact/NewContact";
 import { DndContext, closestCenter } from "@dnd-kit/core";
 import { SortableContext, useSortable, arrayMove } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 import AssetLine from "../AssetLine/AssetLine";
 import ParameterGrab from "../ParameterGrab/ParameterGrab";
 const InfoBill = ({ isEditing, setIsEditing }) => {

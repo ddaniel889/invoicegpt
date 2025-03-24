@@ -48,7 +48,7 @@ const MobileAsidebarNavigation = ({
 
     setClickTimer(timer);
   };
-  console.log(fromPath);
+
   return (
     <>
       <div

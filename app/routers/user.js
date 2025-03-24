@@ -33,6 +33,8 @@ const {
   deleteNotificationController,
 
   getResumeAccount,
+  deleteResumeAccount,
+
   uploadFileController,
   getUploadedFilesController,
   getUniqueFileController,
@@ -60,6 +62,8 @@ userManagerRouter
   // .get("/deleteAllDB", deleteAllDB)
 
   .post("/resume", authenticateToken, getResumeAccount)
+  .post("/deleteResume", authenticateToken, deleteResumeAccount)
+
   .post("/addNotification", authenticateToken, addNotificationController)
   .get("/getAllNotifications", authenticateToken, getAllNotificationsController)
   .post("/deleteNotification", authenticateToken, deleteNotificationController)

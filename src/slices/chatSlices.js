@@ -50,12 +50,7 @@ const chatSlice = createSlice({
             older: 0
           });
         }
-        // // Actualizar el chat actual con el nuevo ID si es necesario
-        // if (action.payload.chatId) {
-        //   state.currentChat.id = action.payload.chatId;
-        // }
-        // // Añadir el mensaje a la conversación actual
-        // state.currentChat.messages.push(action.payload.message);
+       
       })
       .addCase(sendMessage.rejected, (state, action) => {
         state.loading = false;

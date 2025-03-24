@@ -19,7 +19,6 @@ const StripeModal = ({ onClose, onPaymentSuccess, clientSecret }) => {
 
     setLoading(true);
 
-    // Confirm the setup using the clientSecret for the SetupIntent
     const cardElement = elements.getElement(CardElement);
 
     const { setupIntent, error } = await stripe.confirmCardSetup(clientSecret, {
@@ -69,31 +68,6 @@ const StripeModal = ({ onClose, onPaymentSuccess, clientSecret }) => {
             />
           </div>
 
-          {/* If you want country and postal code fields separately, 
-              you can either integrate them into the PaymentElement 
-              or handle them as Billing Details. For simplicity, 
-              CardElement can also capture postal code if enabled in its options.
-              
-              Example for separate fields (not strictly needed if CardElement 
-              has postal code collection enabled):
-          */}
-
-          {/* 
-          <div className={styles.inputGroup}>
-            <label className={styles.label}>Country</label>
-            <select className={styles.select} defaultValue="US">
-              <option value="US">United States</option>
-              <option value="ES">Spain</option>
-              <option value="GB">United Kingdom</option>
-              // ... add other countries as needed
-            </select>
-          </div>
-
-          <div className={styles.inputGroup}>
-            <label className={styles.label}>Postal code</label>
-            <input type="text" className={styles.input} placeholder="90210" />
-          </div> 
-          */}
 
           {errorMsg && <div className={styles.error}>{errorMsg}</div>}
 

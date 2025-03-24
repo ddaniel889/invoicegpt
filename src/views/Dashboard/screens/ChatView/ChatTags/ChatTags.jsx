@@ -2,7 +2,9 @@ import React from "react";
 import Slider from "./Slider";
 import styles from "./ChatTags.module.css";
 import Scroller from "./Scroller";
-const ChatTags = () => {
+const ChatTags = ({
+  handleChat
+}) => {
   const tagsTop = [
     "¿Cómo puedo analizar mis facturas para detectar inconsistencias?",
     "¿Qué datos necesito para emitir una factura correcta?",
@@ -26,9 +28,24 @@ const ChatTags = () => {
   ];
   return (
     <div className={styles.slider_container}>
-      <Scroller direction="right" speed="slow" content={tagsTop} />
-      <Scroller direction="left" speed="slow" content={tagsMid} />
-      <Scroller direction="right" speed="slow" content={tagsBottom} />
+      <Scroller
+        direction="right"
+        speed="slow"
+        handleChat={handleChat}
+        content={tagsTop}
+      />
+      <Scroller
+        direction="left"
+        speed="slow"
+        handleChat={handleChat}
+        content={tagsMid}
+      />
+      <Scroller
+        direction="right"
+        speed="slow"
+        handleChat={handleChat}
+        content={tagsBottom}
+      />
     </div>
   );
 };

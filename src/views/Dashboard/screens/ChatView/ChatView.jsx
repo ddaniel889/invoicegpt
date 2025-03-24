@@ -479,7 +479,7 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
               top: selectedOption.y,
               left: selectedOption.x,
             }}
-          >
+
             {typesChatsBtn == 0 ? (
               <>
                 <li
@@ -520,18 +520,19 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
 };
 
 export const ChatBody = ({
+  isLoadBot,
   handleChat,
   messages,
   inputValue,
   setInputValue,
-  isTokenValid,
+  // isTokenValid,
   showNewAgent,
   setShowNewAgent,
   isAgentPopup,
 }) => {
   // const { id } = useParams()
   // const navigate = useNavigate();
-  // const dispatch = useDispatch();
+  const dispatch = useDispatch();
   // const { currentChat, loading } = useSelector((state) => state.chat);
   // const { id } = useParams();
   const { user } = useSelector((state) => state.user);
@@ -545,6 +546,8 @@ export const ChatBody = ({
         messageContainerRef.current.scrollHeight;
     }
   }, [messages]);
+
+
   const handleClick = (text) => {
     setTimeout(() => {
       handleChat({ text });
@@ -556,9 +559,11 @@ export const ChatBody = ({
       id: 0,
       img: orangeAgentIcon,
       text: "Crea un Agente",
+
       action: () => {
         setShowNewAgent(true);
       },
+
     },
     {
       id: 1,
@@ -592,7 +597,9 @@ export const ChatBody = ({
     },
   ];
 
+
   const [seeHistory, setSeeHistory] = useState(false);
+
 
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -607,57 +614,57 @@ export const ChatBody = ({
   const [showUploadFile, setShowUplaodFile] = useState(false);
   const [selectedAutomationData, setSelectedAutomationData] = useState(null);
 
-  const [showPlusModal, setShowPlusModal] = useState(false);
-  const [showSidebar, setShowSidebar] = useState(false);
-  const [isAnimating, setIsAnimating] = useState(false);
-  const [numNotification, setNumNotification] = useState(0);
-  const [showChangeCurrencyPopup, setShowChangeCurrencyPopup] = useState(false);
-  const [selectedCurrency, setSelectedCurrency] = useState("USD");
+  // const [showPlusModal, setShowPlusModal] = useState(false);
+  // const [showSidebar, setShowSidebar] = useState(false);
+  // const [isAnimating, setIsAnimating] = useState(false);
+  // const [numNotification, setNumNotification] = useState(0);
+  // const [showChangeCurrencyPopup, setShowChangeCurrencyPopup] = useState(false);
+  // const [selectedCurrency, setSelectedCurrency] = useState("USD");
+  // // =======================
+  // const [typeContentAutomate, setTypeContentAutomate] = useState("");
+  // const handleCloseNewClient = () => {
+  //   setIsAnimating(true);
+  //   setTimeout(() => {
+  //     setTypeContentAutomate(false);
+  //     setIsAnimating(false);
+  //   }, 300);
+  // };
   // =======================
-  const [typeContentAutomate, setTypeContentAutomate] = useState("");
-  const handleCloseNewClient = () => {
-    setIsAnimating(true);
-    setTimeout(() => {
-      setTypeContentAutomate(false);
-      setIsAnimating(false);
-    }, 300);
-  };
-  // =======================
-  const [clickCount, setClickCount] = useState(0);
-  const [clickTimer, setClickTimer] = useState(null);
+  // const [clickCount, setClickCount] = useState(0);
+  // const [clickTimer, setClickTimer] = useState(null);
 
-  const handleProfileClick = () => {
-    setClickCount((prev) => prev + 1);
+  // const handleProfileClick = () => {
+  //   setClickCount((prev) => prev + 1);
 
-    if (clickTimer) {
-      clearTimeout(clickTimer);
-    }
+  //   if (clickTimer) {
+  //     clearTimeout(clickTimer);
+  //   }
 
-    const timer = setTimeout(() => {
-      if (clickCount === 0) {
-        // Single click
-        setShowSidebar(!showSidebar);
-      } else {
-        // Double click
-        // window.location.href = "/admin/home";
-        navigate("/admin/home");
-      }
-      setClickCount(0);
-    }, 300); // 300ms window for double click
+  //   const timer = setTimeout(() => {
+  //     if (clickCount === 0) {
+  //       // Single click
+  //       setShowSidebar(!showSidebar);
+  //     } else {
+  //       // Double click
+  //       // window.location.href = "/admin/home";
+  //       navigate("/admin/home");
+  //     }
+  //     setClickCount(0);
+  //   }, 300); // 300ms window for double click
 
-    setClickTimer(timer);
-  };
+  //   setClickTimer(timer);
+  // };
 
-  const handleClickRole = (e) => {
-    e.stopPropagation();
+  // const handleClickRole = (e) => {
+  //   e.stopPropagation();
 
-    console.log("user", user);
-    if (user.role == "superadmin" || user.role == "admin") {
-      navigate("/admin/accounts");
-    } else {
-      navigate("/admin/home");
-    }
-  };
+  //   console.log("user", user);
+  //   if (user.role == "superadmin" || user.role == "admin") {
+  //     navigate("/admin/accounts");
+  //   } else {
+  //     navigate("/admin/home");
+  //   }
+  // };
 
   // const handleProfileClick = () => {
   //   setShowSidebar(!showSidebar);
@@ -684,14 +691,15 @@ export const ChatBody = ({
 
   // ========================
 
-  const [selectedLocationNew, setSelectedLocationNew] = useState("/Inicio/");
-  const [menuOpen, setMenuOpen] = useState(false);
+  // const [selectedLocationNew, setSelectedLocationNew] = useState("/Inicio/");
+  // const [menuOpen, setMenuOpen] = useState(false);
   const fileInputRef = useRef(null);
 
   const handleButtonClick = () => {
     // Ejecuta el click en el input invisible
     fileInputRef.current.click();
   };
+
   const [loading, setLoading] = useState(false);
   const [hasToken, setHasToken] = useState(false);
   // const [isTokenValid, setIsTokenValid] = useState(null);
@@ -710,9 +718,14 @@ export const ChatBody = ({
     }, 1500);
   };
 
+
   // JSX para mostrar mensajes según el estado
   const renderMessage = () => {
-    if (!hasToken) {
+    if (loadingToken) {
+      return <p className={styles.loading}>Verificando token...</p>;
+    }
+
+    if (!isTokenValid) {
       return (
         <p className={styles.errorAlert}>
           Introduce un{" "}
@@ -727,9 +740,11 @@ export const ChatBody = ({
       );
     }
 
+
     if (loading) {
       return <p className={styles.loading}>Verificando token...</p>;
     }
+
 
     return isTokenValid ? (
       <p className={styles.errorAlert}>
@@ -748,6 +763,7 @@ export const ChatBody = ({
       </p>
     );
   };
+
 
   return (
     <div className={styles.chatContainerPage}>
@@ -769,21 +785,18 @@ export const ChatBody = ({
                 <>
                   <div className={styles.facturaGPTLogo}>
                     <img src={facturaGPT} alt="Icon" />
+
                   </div>
-                  <h2>
-                    Obtén respuestas. Encuentra inspiración. Aumenta tu
-                    productividad.
-                  </h2>
-                  <div className={styles.messageSettings}>
-                    <p>
-                      Antes de hablar con FacturaGPT, debes completar tu
-                      información en la sección de Ajustes.
-                    </p>
-                    <span>
-                      Esto garantiza que todos los datos necesarios estén
-                      presentes y evita errores en el proceso de facturación.
-                    </span>
+                ) : message.type == "bot" ? (
+                  <div className={`${styles.message} ${styles.botMessage}`}>
+                    <img src={facturaGPTWhite} className={styles.avatar} />
+                    {message.isGraph ? (
+                      <div dangerouslySetInnerHTML={{ __html: message.text }} />
+                    ) : (
+                      <p>{message.text}</p>
+                    )}
                   </div>
+
                 </>
               )}
             </div>
@@ -818,6 +831,7 @@ export const ChatBody = ({
               <p>Cargando..</p>
             </div>
           )}
+
         </div>
         <div
           className={`${styles.chatTextContainer} ${messages.length >= 1 && styles.chatTextContainerEnd}`}
@@ -833,7 +847,9 @@ export const ChatBody = ({
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
+
                   verifyToken(e.target.value);
+
                   e.preventDefault(); // Prevents newline
                   handleChat({ text: inputValue });
                 }
@@ -885,6 +901,7 @@ export const ChatBody = ({
                 ref={fileInputRef}
                 type="file"
                 accept=".pdf, .jpg, .jpeg, .xlsx"
+
                 style={{ display: "none" }} // Lo hace invisible
                 onChange={(e) => console.log(e.target.files)} // Manejador para los archivos seleccionados
               />
@@ -892,6 +909,7 @@ export const ChatBody = ({
                 data-tooltip="Adjuntar archivo"
                 onClick={handleButtonClick}
               >
+
                 <BlackClip />
               </button>
               <button data-tooltip="Hablar por voz">
@@ -980,7 +998,10 @@ export const ChatBody = ({
           {!inputValue && messages.length === 0 && !isAgentPopup && (
             <div className={styles.buttonContainer}>
               {actions.map((action, index) => (
-                <button key={index} onClick={action.action}>
+                <button 
+                key={index} 
+                onClick={() => handleChat(action)}
+                >
                   <img src={action.img} alt="Icon" />
                   {action.text}
                   <GrayDiagonalArrow />
@@ -990,7 +1011,9 @@ export const ChatBody = ({
           )}
         </div>
       </div>
-      {!inputValue && messages.length == 0 && !isAgentPopup && <ChatTags />}
+      {!inputValue && messages.length == 0 && !isAgentPopup && (
+        <ChatTags handleChat={handleChat} />
+      )}
     </div>
   );
 };
@@ -1040,24 +1063,29 @@ const ChatView = () => {
     // dispatch(fetchByChat({ chatId: id }));
   }, [id, dispatch]);
 
-  const [isTokenValid, setIsTokenValid] = useState(false);
+  // const [isTokenValid, setIsTokenValid] = useState(false);
 
-  useEffect(() => {
-    const fn = async () => {
-      const response = await dispatch(validateTokenGPT());
-      console.log("response validateTokenGPT", response);
-      setIsTokenValid(response.payload.success);
-    };
+  // useEffect(() => {
+  //   const fn = async () => {
+  //     const response = await dispatch(validateTokenGPT());
+  //     console.log("response validateTokenGPT", response);
+  //     setIsTokenValid(response.payload.success);
+  //   };
 
-    fn();
-  }, []);
+  //   fn();
+  // }, []);
+
+
+  const [isLoadBot, setIsLoadBot] = useState(false)
 
   const handleSendMessage = async (text = false) => {
     try {
+      setIsLoadBot(true)
+
       if (text) {
         setMessages([
           ...messages,
-          { text: text || inputValue, sender: "user" },
+          { text: text, type: "me" },
         ]);
         setInputValue("");
       }
@@ -1076,6 +1104,7 @@ const ChatView = () => {
           "Content-Type": "application/octet-stream",
           Authorization: `Bearer ${token}`,
         },
+
       });
 
       if (res.status === 200) {
@@ -1151,6 +1180,7 @@ const ChatView = () => {
                       );
                       console.log("Código Mermaid:", mermaidCode);
                       insertMessageBot(`Error en el gráfico`, false);
+
                     }
                   } else {
                     insertMessageBot(text);
@@ -1163,16 +1193,20 @@ const ChatView = () => {
           }
         };
 
+
         processStream().catch(console.error);
       }
+
     } catch (error) {
       console.log("error handleSendMessage", error);
     }
   };
 
   const handleChat = (action) => {
+    console.log('chataction', action)
     if (action.id == 0) {
-      navigate(`/admin/panel`);
+      setShowNewAgent(true)
+      // navigate(`/admin/panel`);
     } else if (action.id == 1) {
       navigate(`/admin/home`);
     } else if (action.id == 5) {
@@ -1239,9 +1273,11 @@ const ChatView = () => {
     setMenuOpenChat(!menuOpenChat);
   };
   const location = useLocation();
+
   const [showNewAgent, setShowNewAgent] = useState(
     location.state?.showAgent || false
   );
+
   const [swiped, setSwiped] = useState(false);
 
   return (
@@ -1270,16 +1306,19 @@ const ChatView = () => {
           ></div>
         )}
         <ChatBody
+          isLoadBot={isLoadBot}
           handleChat={handleChat}
           messages={messages}
           inputValue={inputValue}
           setInputValue={setInputValue}
-          isTokenValid={isTokenValid}
+          // isTokenValid={isTokenValid}
           setShowNewAgent={setShowNewAgent}
         />
+
         {showNewAgent && (
           <NewAgentComponent setShowNewAgent={setShowNewAgent} />
         )}
+
       </div>
     </PanelTemplate>
   );

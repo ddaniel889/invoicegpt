@@ -67,7 +67,7 @@
                     <volumen/>
                     <unidad_volumen/>
                     <centro_expedidor_nombre>GRICO, S.L.</centro_expedidor_nombre>
-                    <centro_expedidor_direccion>Cl. Tercera Massia, 99</centro_expedidor_direccion>
+                    <centro_expedidor_direccion>Cll. Terrac Massini, 99</centro_expedidor_direccion>
                     <centro_expedidor_poblacion>Barcelona</centro_expedidor_poblacion>
                     <centro_expedidor_cpostal>08028</centro_expedidor_cpostal>
                     <centro_expedidor_provincia>Barcelona</centro_expedidor_provincia>
@@ -77,25 +77,25 @@
                     <cod_fabricante_fabricante/>
                     <cliente_nif>B58009176</cliente_nif>
                     <cliente_nombre>REFORMES LOPIS, S.L.</cliente_nombre>
-                    <cliente_direccion>C/ Joan Guell, 82</cliente_direccion>
+                    <cliente_direccion>C. Joan Güell, 82</cliente_direccion>
                     <cliente_poblacion>Barcelona</cliente_poblacion>
                     <cliente_cpostal>08028</cliente_cpostal>
                     <cliente_provincia>Barcelona</cliente_provincia>
                     <cliente_pais>ES</cliente_pais>
                     <destino_nombre>REFORMES LOPIS, S.L.</destino_nombre>
-                    <destino_direccion>C/ Joan Guell, 82</destino_direccion>
+                    <destino_direccion>C. Joan Güell, 82</destino_direccion>
                     <destino_poblacion>Barcelona</destino_poblacion>
                     <destino_cpostal>08028</destino_cpostal>
                     <destino_provincia>Barcelona</destino_provincia>
                     <destino_pais>ES</destino_pais>
-                    <destino_telefono>933396218</destino_telefono>
+                    <destino_telefono>933396262</destino_telefono>
                     <observaciones/>
                 </cabecera>
                 <posiciones id="1">
                     <posicion_albaran>1</posicion_albaran>
                     <posicion_pedido>1</posicion_pedido>
                     <referencia>001621</referencia>
-                    <descripcion>DERIVACION TE PVC H-H 40-45°</descripcion>
+                    <descripcion>DERIVACION TE PVC H-H-H 40-45°</descripcion>
                     <pedido></pedido>
                     <pedido_cliente>ND</pedido_cliente>
                     <cantidad_entregada>1.00</cantidad_entregada>
