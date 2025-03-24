@@ -23,7 +23,6 @@ import { ReactComponent as Flag_of_Suriname } from "../../assets/Flag_of_Surinam
 import { ReactComponent as Flag_of_Uruguay } from "../../assets/Flag_of_Uruguay.svg";
 
 import { useTranslation } from "react-i18next";
-// import { useAuth0 } from "@auth0/auth0-react";
 import SeeHistory from "../SeeHistory/SeeHistory";
 import { useDispatch, useSelector } from "react-redux";
 import EditableInput from "./EditableInput/EditableInput";
@@ -40,7 +39,7 @@ const AccountSettings = () => {
   const dispatch = useDispatch();
   const { t } = useTranslation("accountSetting");
   const { user, updatingUserLoading } = useSelector((state) => state.user);
-  // const { logout } = useAuth0();
+
   const navigate = useNavigate();
   const [userData, setUserData] = useState();
   const [initialUserData, setInitialUserData] = useState(null);
@@ -55,7 +54,6 @@ const AccountSettings = () => {
   const logout = () => {
     localStorage.clear();
     navigate("/login");
-    // window.href = "/login";
   };
 
   const handleAddImageClick = (type) => {

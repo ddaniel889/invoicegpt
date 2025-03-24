@@ -24,116 +24,203 @@ export function NotificationDemo() {
     }
   ];
 
-  const requestPermission = async () => {
-    try {
-      const result = await Notification.requestPermission();
-      setPermission(result);
-    } catch (error) {
-      console.error('Error solicitando permiso:', error);
-    }
-  };
 
-  const showNotification = async (notification) => {
-    setLoading(true);
-    try {
-      if (permission === 'granted') {
-        const registration = await navigator.serviceWorker.ready;
-        await registration.showNotification(notification.title, {
-          body: notification.body,
-          icon: notification.icon,
-          vibrate: [200, 100, 200],
-          actions: [
-            {
-              action: 'open',
-              title: 'Ver más'
-            },
-            {
-              action: 'close',
-              title: 'Cerrar'
-            }
-          ]
-        });
-      }
-    } catch (error) {
-      console.error('Error mostrando notificación:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [swRegistration, setSwRegistration] = useState(null);
 
-  const sendTestNotification = async () => {
-    try {
-      // Primero obtenemos la suscripción
-      const registration = await navigator.serviceWorker.ready;
-      let sub = await registration.pushManager.getSubscription();
-      
-      console.log('sub,', sub)
-      if (!sub) {
-        // Si no hay suscripción, creamos una nueva
-        const response = await fetch('/api/notifications/vapidPublicKey');
-        const vapidPublicKey = await response.text();
-        
-        sub = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: vapidPublicKey
-        });
-        
-        setSubscription(sub);
-      }
 
-      // Enviamos la notificación de prueba
-      await fetch('/api/notifications/send-test', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          subscription: sub,
-          title: "¡Prueba de Notificación!",
-          body: "Esta es una notificación de prueba desde FacturaGPT",
-          icon: "/logo192.png"
-        })
-      });
-    } catch (error) {
-      console.error('Error enviando notificación:', error);
-      alert('Error al enviar la notificación');
-    }
-  };
+
+  // Añadir esta función al inicio del archivo
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding)
+    .replace(/-/g, '+')
+    .replace(/_/g, '/');
+
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
+
 
   useEffect(() => {
-    // Registrar el service worker si no está registrado
-    async function registerSW() {
+    // Registrar el service worker al cargar el componente
+    const registerSW = async () => {
       try {
         if ('serviceWorker' in navigator) {
-          const registration = await navigator.serviceWorker.register('/api/worker.js');
+          const registration = await navigator.serviceWorker.register('/worker.js');
           console.log('Service Worker registrado:', registration);
+          setSwRegistration(registration);
+
+          // Esperar a que el SW esté activo
+          // await navigator.serviceWorker.ready;
+          // console.log('Service Worker está listo');
+          navigator.serviceWorker.ready.then(registration => {
+            registration.active.postMessage({
+              type: 'GET_LOGS'
+            });
+          });
+
+
+          const subscription = await registration.pushManager.getSubscription();
+          if (!subscription) {
+            // Si no hay suscripción, crear una nueva
+            const response = await fetch('/api/notifications/vapidPublicKey');
+            console.log('vapid', response)
+            const vapidPublicKey = await response.text();
+            
+            const convertedVapidKey = urlBase64ToUint8Array(vapidPublicKey);
+            
+            await registration.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: convertedVapidKey
+            });
+          }
         }
       } catch (error) {
-        console.error('Error registrando Service Worker:', error);
+        console.error('Error registrando SW:', error);
       }
-    }
+    };
     registerSW();
   }, []);
+
+  const showNotification = async (notification) => {
+    try {
+
+      // Verificar si tenemos el SW registrado
+      if (!swRegistration) {
+        throw new Error('Service Worker no registrado');
+      }
+
+      // Solicitar permiso
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        throw new Error('Permiso denegado');
+      }
+
+
+      const testData = {
+        title: 'Test Notification',
+        body: 'Esta es una notificación de prueba',
+        timestamp: Date.now(),
+        id: Math.random().toString(36).substr(2, 9)
+      };
+
+      console.log('[Componente] Enviando notificación:', testData);
+
+      // Enviar mensaje al Service Worker
+      swRegistration.active.postMessage({
+        type: 'NOTIFICATION_SENT',
+        data: testData
+      });
+
+
+      await swRegistration.showNotification(testData.title, {
+        body: testData.body,
+        data: testData,
+        requireInteraction: true
+      });
+
+
+      console.log('Notificación enviada');
+    } catch (error) {
+      console.log('Error mostrando notificación:', error);
+      alert('Error: ' + error.message);
+    }
+  };
+
+  // const sendTestNotification = async () => {
+  //   try {
+  //     // Primero obtenemos la suscripción
+  //     if ('serviceWorker' in navigator) {
+  //       const registration = await navigator.serviceWorker.register('/worker.js');
+  //       console.log('Service Worker registrado:', registration);
+  //       setSwRegistration(registration);
+
+
+  //       if (!sub) {
+  //         // Si no hay suscripción, creamos una nueva
+  //         // const response = await fetch('/api/notifications/vapidPublicKey');
+  //         // const vapidPublicKey = await response.text();
+
+  //         const response = await fetch('/api/notifications/vapidPublicKey');
+  //         const vapidPublicKey = await response.text();
+
+  //         const convertedVapidKey = urlBase64ToUint8Array(vapidPublicKey);
+
+
+  //         await registration.pushManager.subscribe({
+  //           userVisibleOnly: true,
+  //           applicationServerKey: convertedVapidKey
+  //         });
+
+
+  //         // sub = await registration.pushManager.subscribe({
+  //         //   userVisibleOnly: true,
+  //         //   applicationServerKey: vapidPublicKey
+  //         // });
+
+  //         // setSubscription(sub);
+  //       }
+
+  //       // Enviamos la notificación de prueba
+  //       await fetch('/api/notifications/send-test', {
+  //         method: 'POST',
+  //         headers: {
+  //           'Content-Type': 'application/json',
+  //         },
+  //         body: JSON.stringify({
+  //           subscription: sub,
+  //           title: "¡Prueba de Notificación!",
+  //           body: "Esta es una notificación de prueba desde FacturaGPT",
+  //           icon: "/logo192.png"
+  //         })
+  //       });
+  //     }
+  //   } catch (error) {
+  //     console.error('Error enviando notificación:', error);
+  //     alert('Error al enviar la notificación');
+  //   }
+  // };
+
+  // Verificar permisos
+  console.log('Estado de permisos:', Notification.permission);
+
+  // Verificar registro del Service Worker
+  navigator.serviceWorker.getRegistration().then(reg => {
+    console.log('Service Worker registrado:', reg);
+  });
 
   return (
     <div className={styles.container}>
       <h2>Demo de Notificaciones</h2>
-      
+      {permission} ||| permission?·?$
       {permission !== 'granted' && (
         <div className={styles.permissionSection}>
           <p>Para ver las demos, necesitamos tu permiso para mostrar notificaciones</p>
-          <button 
-            onClick={requestPermission}
+          <button
+            onClick={() => showNotification({
+              title: 'Prueba de Notificación',
+              body: 'Esta es una notificación de prueba',
+              icon: '/logo192.png'
+            })}
+            disabled={permission === 'denied'}
             className={styles.permissionButton}
           >
-            Permitir Notificaciones
+            {permission === 'denied'
+              ? 'Notificaciones bloqueadas'
+              : 'Permitir Notificaciones'}
           </button>
         </div>
       )}
 
       {permission === 'granted' && (
         <div className={styles.demoSection}>
-          <p>Haz clic en cualquier ejemplo para ver la notificación:</p>
+          <p>!!Haz clic en cualquier ejemplo para ver la notificación:</p>
           <div className={styles.notificationGrid}>
             {demoNotifications.map((notification, index) => (
               <button
@@ -151,11 +238,11 @@ export function NotificationDemo() {
         </div>
       )}
 
-      <div>
+      {/* <div>
         <button onClick={sendTestNotification}>
           Enviar Notificación de Prueba
         </button>
-      </div>
+      </div> */}
     </div>
   );
 } 

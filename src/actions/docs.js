@@ -128,6 +128,39 @@ export const getOneDocsById = createAsyncThunk(
 
 
 
+// -----------------------------------------
+
+export const getAllProducts = createAsyncThunk(
+  "docs/getAllProducts",
+  async (_, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        "/docs/getAllProducts",
+        { },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      console.log('reees product', res)
+
+      return res.data.products; // Retornar datos de la respuesta del servidor
+    } catch (error) {
+      console.error("Error deleting docs:", error);
+
+      if (error.response.status === 501) logout()
+
+      return rejectWithValue(
+        error.response ? error.response.data : error.message
+      );
+    }
+  }
+);
+
 
 export const deleteProductFromDocs = createAsyncThunk(
   "docs/deleteProductFromDocs",
@@ -160,32 +193,5 @@ export const deleteProductFromDocs = createAsyncThunk(
 
 
 
-export const getAllProducts = createAsyncThunk(
-  "docs/getAllProducts",
-  async (_, { rejectWithValue }) => {
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
 
-      const res = await apiBackend.post(
-        "/docs/getAllProducts",
-        { },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-
-      return res.data; // Retornar datos de la respuesta del servidor
-    } catch (error) {
-      console.error("Error deleting docs:", error);
-
-      if (error.response.status === 501) logout()
-
-      return rejectWithValue(
-        error.response ? error.response.data : error.message
-      );
-    }
-  }
-);
 

@@ -379,8 +379,8 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
               top: selectedOption.y,
               left: selectedOption.x,
             }}
-            // className={isOpenMenu[chat.id] ? styles.active : ""}
-            // className={true ? styles.active : ""}
+          // className={isOpenMenu[chat.id] ? styles.active : ""}
+          // className={true ? styles.active : ""}
           >
             {/* {JSON.stringify(selectedOption)} */}
             <li onClick={() => handleDeleteMessage(selectedOption.chat.id)}>
@@ -403,18 +403,19 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
 
 
 export const ChatBody = ({
+  isLoadBot,
   handleChat,
   messages,
   inputValue,
   setInputValue,
-  isTokenValid,
+  // isTokenValid,
   showNewAgent,
   setShowNewAgent,
   isAgentPopup
 }) => {
   // const { id } = useParams()
   // const navigate = useNavigate();
-  // const dispatch = useDispatch();
+  const dispatch = useDispatch();
   // const { currentChat, loading } = useSelector((state) => state.chat);
   // const { id } = useParams();
   const { user } = useSelector((state) => state.user);
@@ -428,20 +429,22 @@ export const ChatBody = ({
         messageContainerRef.current.scrollHeight;
     }
   }, [messages]);
+
+
   const handleClick = (text) => {
     setTimeout(() => {
       handleChat({ text });
     }, 0); // Espera un instante antes de ocultar el div
   };
-  
+
   const actions = [
     {
       id: 0,
       img: orangeAgentIcon,
       text: "Crea un Agente",
-      action:() => {
-        setShowNewAgent(true)
-      }
+      // action: () => {
+      //   setShowNewAgent(true)
+      // }
     },
     {
       id: 1,
@@ -474,8 +477,8 @@ export const ChatBody = ({
       text: "Pide Ayuda",
     },
   ];
-  
-  const [seeHistory, setSeeHistory] = useState(false);
+
+  // const [seeHistory, setSeeHistory] = useState(false);
 
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -490,57 +493,57 @@ export const ChatBody = ({
   const [showUploadFile, setShowUplaodFile] = useState(false);
   const [selectedAutomationData, setSelectedAutomationData] = useState(null);
 
-  const [showPlusModal, setShowPlusModal] = useState(false);
-  const [showSidebar, setShowSidebar] = useState(false);
-  const [isAnimating, setIsAnimating] = useState(false);
-  const [numNotification, setNumNotification] = useState(0);
-  const [showChangeCurrencyPopup, setShowChangeCurrencyPopup] = useState(false);
-  const [selectedCurrency, setSelectedCurrency] = useState("USD");
+  // const [showPlusModal, setShowPlusModal] = useState(false);
+  // const [showSidebar, setShowSidebar] = useState(false);
+  // const [isAnimating, setIsAnimating] = useState(false);
+  // const [numNotification, setNumNotification] = useState(0);
+  // const [showChangeCurrencyPopup, setShowChangeCurrencyPopup] = useState(false);
+  // const [selectedCurrency, setSelectedCurrency] = useState("USD");
+  // // =======================
+  // const [typeContentAutomate, setTypeContentAutomate] = useState("");
+  // const handleCloseNewClient = () => {
+  //   setIsAnimating(true);
+  //   setTimeout(() => {
+  //     setTypeContentAutomate(false);
+  //     setIsAnimating(false);
+  //   }, 300);
+  // };
   // =======================
-  const [typeContentAutomate, setTypeContentAutomate] = useState("");
-  const handleCloseNewClient = () => {
-    setIsAnimating(true);
-    setTimeout(() => {
-      setTypeContentAutomate(false);
-      setIsAnimating(false);
-    }, 300);
-  };
-  // =======================
-  const [clickCount, setClickCount] = useState(0);
-  const [clickTimer, setClickTimer] = useState(null);
+  // const [clickCount, setClickCount] = useState(0);
+  // const [clickTimer, setClickTimer] = useState(null);
 
-  const handleProfileClick = () => {
-    setClickCount((prev) => prev + 1);
+  // const handleProfileClick = () => {
+  //   setClickCount((prev) => prev + 1);
 
-    if (clickTimer) {
-      clearTimeout(clickTimer);
-    }
+  //   if (clickTimer) {
+  //     clearTimeout(clickTimer);
+  //   }
 
-    const timer = setTimeout(() => {
-      if (clickCount === 0) {
-        // Single click
-        setShowSidebar(!showSidebar);
-      } else {
-        // Double click
-        // window.location.href = "/admin/home";
-        navigate("/admin/home");
-      }
-      setClickCount(0);
-    }, 300); // 300ms window for double click
+  //   const timer = setTimeout(() => {
+  //     if (clickCount === 0) {
+  //       // Single click
+  //       setShowSidebar(!showSidebar);
+  //     } else {
+  //       // Double click
+  //       // window.location.href = "/admin/home";
+  //       navigate("/admin/home");
+  //     }
+  //     setClickCount(0);
+  //   }, 300); // 300ms window for double click
 
-    setClickTimer(timer);
-  };
+  //   setClickTimer(timer);
+  // };
 
-  const handleClickRole = (e) => {
-    e.stopPropagation();
+  // const handleClickRole = (e) => {
+  //   e.stopPropagation();
 
-    console.log("user", user);
-    if (user.role == "superadmin" || user.role == "admin") {
-      navigate("/admin/accounts");
-    } else {
-      navigate("/admin/home");
-    }
-  };
+  //   console.log("user", user);
+  //   if (user.role == "superadmin" || user.role == "admin") {
+  //     navigate("/admin/accounts");
+  //   } else {
+  //     navigate("/admin/home");
+  //   }
+  // };
 
   // const handleProfileClick = () => {
   //   setShowSidebar(!showSidebar);
@@ -567,35 +570,57 @@ export const ChatBody = ({
 
   // ========================
 
-  const [selectedLocationNew, setSelectedLocationNew] = useState("/Inicio/");
-  const [menuOpen, setMenuOpen] = useState(false);
+  // const [selectedLocationNew, setSelectedLocationNew] = useState("/Inicio/");
+  // const [menuOpen, setMenuOpen] = useState(false);
   const fileInputRef = useRef(null);
 
   const handleButtonClick = () => {
     // Ejecuta el click en el input invisible
     fileInputRef.current.click();
   };
-  const [loading, setLoading] = useState(false);
-  const [hasToken, setHasToken] = useState(false);
+  const [loadingToken, setLoadingToken] = useState(true);
+  const [isTokenValid, setIsTokenValid] = useState(false);
   // const [isTokenValid, setIsTokenValid] = useState(null); 
-  const verifyToken = (token) => {
-    if (!token) {
-      setHasToken(false);
-      return;
-    }
-  
-    setLoading(true);
-    setHasToken(true);
-  
-    // Simula un tiempo de verificación antes de que `isTokenValid` cambie desde props
-    setTimeout(() => {
-      setLoading(false);
-    }, 1500);
-  };
-  
+  // const verifyToken = (token) => {
+  //   if (!token) {
+  //     setIsTokenValid(false);
+  //     return;
+  //   }
+
+  //   setLoadingToken(true);
+  //   setIsTokenValid(true);
+
+  //   // Simula un tiempo de verificación antes de que `isTokenValid` cambie desde props
+  //   setTimeout(() => {
+  //     setLoadingToken(false);
+  //   }, 1500);
+  // };
+
+
+   useEffect(() => {
+    const fn = async () => {
+      setLoadingToken(true);
+      const response = await dispatch(validateTokenGPT());
+      console.log("response validateTokenGPT", response);
+      setIsTokenValid(response.payload.success);
+      // setLoadingToken(false);ç
+      setTimeout(() => {
+        setLoadingToken(false);
+      }, 1500);
+    };
+
+    fn();
+  }, []);
+
+
+
   // JSX para mostrar mensajes según el estado
   const renderMessage = () => {
-    if (!hasToken) {
+    if (loadingToken) {
+      return <p className={styles.loading}>Verificando token...</p>;
+    }
+
+    if (!isTokenValid) {
       return (
         <p className={styles.errorAlert}>
           Introduce un{" "}
@@ -609,11 +634,9 @@ export const ChatBody = ({
         </p>
       );
     }
-  
-    if (loading) {
-      return <p className={styles.loading}>Verificando token...</p>;
-    }
-  
+
+   
+
     return isTokenValid ? (
       <p className={styles.errorAlert}>
         FacturaGPT puede cometer errores. Revise la información importante.
@@ -631,71 +654,74 @@ export const ChatBody = ({
     );
   };
 
-  
+
   return (
     <div className={styles.chatContainerPage}>
       <div className={styles.chatContainer}>
-        <div
-          className={`${styles.messageContainer} `}
-          ref={messageContainerRef}
-        >
-          {messages.length === 0 && (
-            <div className={`${styles.initialMessage}`}>
-              {isAgentPopup ? (
-                <div>Prueba tu GPT conversando con nuestros modelos y ajusta su rendimiento en tiempo real.</div>
-              ): inputValue.length >= 1 ? (
-                <h2>¿En qué puedo ayudarte?</h2>
-              ) : (
-                <>
-                  <div className={styles.facturaGPTLogo}>
-                    <img src={facturaGPT} alt="Icon" />
-                  </div>
-                  <h2>
-                    Obtén respuestas. Encuentra inspiración. Aumenta tu
-                    productividad.
-                  </h2>
-                  <div className={styles.messageSettings}>
-                    <p>
-                      Antes de hablar con FacturaGPT, debes completar tu
-                      información en la sección de Ajustes.
-                    </p>
-                    <span>
-                      Esto garantiza que todos los datos necesarios estén
-                      presentes y evita errores en el proceso de facturación.
-                    </span>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
+        <div className={`${styles.messageContainer} `} >
+          <div
+            className={styles.scroller}
+            ref={messageContainerRef}
+          >
+            {messages.length === 0 && (
+              <div className={`${styles.initialMessage}`}>
+                {isAgentPopup ? (
+                  <div>Prueba tu GPT conversando con nuestros modelos y ajusta su rendimiento en tiempo real.</div>
+                ) : inputValue.length >= 1 ? (
+                  <h2>¿En qué puedo ayudarte?</h2>
+                ) : (
+                  <>
+                    <div className={styles.facturaGPTLogo}>
+                      <img src={facturaGPT} alt="Icon" />
+                    </div>
+                    <h2>
+                      Obtén respuestas. Encuentra inspiración. Aumenta tu
+                      productividad.
+                    </h2>
+                    <div className={styles.messageSettings}>
+                      <p>
+                        Antes de hablar con FacturaGPT, debes completar tu
+                        información en la sección de Ajustes.
+                      </p>
+                      <span>
+                        Esto garantiza que todos los datos necesarios estén
+                        presentes y evita errores en el proceso de facturación.
+                      </span>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
 
-          {messages.map((message, index) => (
-            <>
-              {message.type == "me" ? (
-                <div className={`${styles.message} ${styles.userMessage}`}>
-                  {/* <div dangerouslySetInnerHTML={{ __html: message.content }} /> */}
-                  <p>{message.text}</p>
-                  <div className={styles.avatar}>{"A"}</div>
-                </div>
-              ) : message.type == "bot" ? (
-                <div className={`${styles.message} ${styles.botMessage}`}>
-                  <img src={facturaGPTWhite} className={styles.avatar} />
-                  {message.isGraph ? (
-                    <div dangerouslySetInnerHTML={{ __html: message.content }} />
-                  ) : (
-                    <div>{message.content}</div>
-                  )}
-                </div>
-              ) : null}
-            </>
-          ))}
+            {messages.map((message, index) => (
+              <>
+                {/* {JSON.stringify(message)} */}
+                {message.type == "me" ? (
+                  <div className={`${styles.message} ${styles.userMessage}`}>
+                    {/* <div dangerouslySetInnerHTML={{ __html: message.content }} /> */}
+                    <p>{message.text}</p>
+                    <div className={styles.avatar}>{"A"}</div>
+                  </div>
+                ) : message.type == "bot" ? (
+                  <div className={`${styles.message} ${styles.botMessage}`}>
+                    <img src={facturaGPTWhite} className={styles.avatar} />
+                    {message.isGraph ? (
+                      <div dangerouslySetInnerHTML={{ __html: message.text }} />
+                    ) : (
+                      <p>{message.text}</p>
+                    )}
+                  </div>
+                ) : null}
+              </>
+            ))}
 
-          {true && (
-            <div className={`${styles.message} ${styles.botMessage}`}>
-              <img src={facturaGPTWhite} className={styles.avatar} />
-              <p>Cargando..</p>
-            </div>
-          )}
+            {isLoadBot && (
+              <div className={`${styles.message} ${styles.botMessage}`}>
+                <img src={facturaGPTWhite} className={styles.avatar} />
+                <p>Cargando..</p>
+              </div>
+            )}
+          </div>
         </div>
         <div
           className={`${styles.chatTextContainer} ${messages.length >= 1 && styles.chatTextContainerEnd}`}
@@ -711,7 +737,7 @@ export const ChatBody = ({
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
-                  verifyToken(e.target.value)
+                  // verifyToken(e.target.value)
                   e.preventDefault(); // Prevents newline
                   handleChat({ text: inputValue });
                 }
@@ -759,14 +785,14 @@ export const ChatBody = ({
                   </button>
                 </>
               )}
-     <input
-        ref={fileInputRef}
-        type="file"
-        accept=".pdf, .jpg, .jpeg, .xlsx"
-        style={{ display: 'none' }} // Lo hace invisible
-        onChange={(e) => console.log(e.target.files)} // Manejador para los archivos seleccionados
-      />
-              <button data-tooltip="Adjuntar archivo"    onClick={handleButtonClick}>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".pdf, .jpg, .jpeg, .xlsx"
+                style={{ display: 'none' }} // Lo hace invisible
+                onChange={(e) => console.log(e.target.files)} // Manejador para los archivos seleccionados
+              />
+              <button data-tooltip="Adjuntar archivo" onClick={handleButtonClick}>
                 <BlackClip />
               </button>
               <button data-tooltip="Hablar por voz">
@@ -850,10 +876,13 @@ export const ChatBody = ({
               válido para usar FacturaGPT.
             </p>
           )} */}
-          {!inputValue && messages.length === 0 && !isAgentPopup &&(
+          {!inputValue && messages.length === 0 && !isAgentPopup && (
             <div className={styles.buttonContainer}>
               {actions.map((action, index) => (
-                <button key={index} onClick={action.action}>
+                <button 
+                key={index} 
+                onClick={() => handleChat(action)}
+                >
                   <img src={action.img} alt="Icon" />
                   {action.text}
                   <GrayDiagonalArrow />
@@ -866,7 +895,9 @@ export const ChatBody = ({
 
         </div>
       </div>
-      {!inputValue && messages.length == 0 && !isAgentPopup && <ChatTags />}
+      {!inputValue && messages.length == 0 && !isAgentPopup && (
+        <ChatTags handleChat={handleChat} />
+      )}
     </div>
   );
 };
@@ -916,24 +947,29 @@ const ChatView = () => {
     // dispatch(fetchByChat({ chatId: id }));
   }, [id, dispatch]);
 
-  const [isTokenValid, setIsTokenValid] = useState(false);
+  // const [isTokenValid, setIsTokenValid] = useState(false);
 
-  useEffect(() => {
-    const fn = async () => {
-      const response = await dispatch(validateTokenGPT());
-      console.log("response validateTokenGPT", response);
-      setIsTokenValid(response.payload.success);
-    };
+  // useEffect(() => {
+  //   const fn = async () => {
+  //     const response = await dispatch(validateTokenGPT());
+  //     console.log("response validateTokenGPT", response);
+  //     setIsTokenValid(response.payload.success);
+  //   };
 
-    fn();
-  }, []);
+  //   fn();
+  // }, []);
+
+
+  const [isLoadBot, setIsLoadBot] = useState(false)
 
   const handleSendMessage = async (text = false) => {
     try {
+      setIsLoadBot(true)
+
       if (text) {
         setMessages([
           ...messages,
-          { text: text || inputValue, sender: "user" },
+          { text: text, type: "me" },
         ]);
         setInputValue("");
       }
@@ -953,24 +989,30 @@ const ChatView = () => {
           Authorization: `Bearer ${token}`,
         },
       }).then((response) => {
+        setIsLoadBot(false)
+
         if (response.ok) {
           const reader = response.body.getReader();
           const decoder = new TextDecoder();
           let accumulatedChunks = "";
           let accumulatedText = "";
 
-          const insertMessageBot = (content, isGraph = false) => {
+          const insertMessageBot = (text, isGraph = false) => {
             setMessages((prevMessages) => {
               const newMessages = [...prevMessages];
+              // console.log('eeee', text)
+              accumulatedText += text
+
               if (
                 newMessages.length > 0 &&
                 newMessages[newMessages.length - 1].type === "bot"
               ) {
-                newMessages[newMessages.length - 1].content = content;
+                newMessages[newMessages.length - 1].text = accumulatedText;
                 newMessages[newMessages.length - 1].isGraph = isGraph;
               } else {
                 newMessages.push({
-                  content,
+                  // text: content,
+                  text: accumulatedText,
                   type: "bot",
                   isGraph: isGraph
                 });
@@ -1037,7 +1079,7 @@ const ChatView = () => {
           };
 
           processStream()
-            .then(() => {})
+            .then(() => { })
             .catch(console.error);
         }
       });
@@ -1047,8 +1089,10 @@ const ChatView = () => {
   };
 
   const handleChat = (action) => {
+    console.log('chataction', action)
     if (action.id == 0) {
-      navigate(`/admin/panel`);
+      setShowNewAgent(true)
+      // navigate(`/admin/panel`);
     } else if (action.id == 1) {
       navigate(`/admin/home`);
     } else if (action.id == 5) {
@@ -1115,7 +1159,7 @@ const ChatView = () => {
     setMenuOpenChat(!menuOpenChat);
   };
   const location = useLocation();
-  const [showNewAgent,setShowNewAgent] = useState(location.state?.showAgent || false)
+  const [showNewAgent, setShowNewAgent] = useState(location.state?.showAgent || false)
   const [swiped, setSwiped] = useState(false);
   return (
     <PanelTemplate
@@ -1143,14 +1187,15 @@ const ChatView = () => {
           ></div>
         )}
         <ChatBody
+          isLoadBot={isLoadBot}
           handleChat={handleChat}
           messages={messages}
           inputValue={inputValue}
           setInputValue={setInputValue}
-          isTokenValid={isTokenValid}
+          // isTokenValid={isTokenValid}
           setShowNewAgent={setShowNewAgent}
         />
-        {showNewAgent && <NewAgentComponent setShowNewAgent={setShowNewAgent}/>}
+        {showNewAgent && <NewAgentComponent setShowNewAgent={setShowNewAgent} />}
       </div>
     </PanelTemplate>
   );

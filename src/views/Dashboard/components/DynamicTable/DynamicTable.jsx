@@ -78,7 +78,7 @@ const DynamicTable = ({
             {columns.map(({ label, key }, index) => {
               const sortKey =
                 key === "id" || key === "state" ? key : `${path || ""}${key}`;
-              console.log(key);
+              // console.log(key);
               return (
                 <th
                   key={index}

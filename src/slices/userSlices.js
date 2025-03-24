@@ -14,10 +14,14 @@ const userSlices = createSlice({
     updatingAccountLoading: false,
     loginLoading: false,
     error: false,
+    showNotification: {}
   },
   reducers: {
     setuser: (state, action) => {
       state.user = action.payload;
+    },
+    setNotification: (state, action) => {
+      state.showNotification = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -89,7 +93,7 @@ const userSlices = createSlice({
   },
 });
 
-export const { setuser } = userSlices.actions;
+export const { setuser, setNotification } = userSlices.actions;
 
 export default userSlices.reducer;
 

@@ -1,8 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./NavbarAdmin.module.css";
 import star from "../../assets/starPlus.svg";
 import facturaGPT from "../../assets/FacturaGPTBlack.svg";
-import AccountSettings from "../AccountSettings/AccountSettings";
 import { useTranslation } from "react-i18next";
 import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
 import { ReactComponent as AddPlusWhite } from "../../assets/addPlusWhite.svg";
@@ -11,8 +10,8 @@ import { ReactComponent as BoxIcon } from "../../assets/boxIcon.svg";
 import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
 import { ReactComponent as SettingBlackIcon } from "../../assets/SettingBlackIcon.svg";
 import { ReactComponent as DashboardBlackIcon } from "../../assets/DashboardBlackIcon.svg";
-import { ReactComponent as StarPlus} from "../../assets/starPlus.svg";
-import { ReactComponent as LogoutBlackIcon} from "../../assets/LogoutBlackIcon.svg";
+import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
+import { ReactComponent as LogoutBlackIcon } from "../../assets/LogoutBlackIcon.svg";
 import { ReactComponent as GptsBlackIcon } from "../../assets/GptsBlackIcon.svg";
 import { ReactComponent as ClientIcon } from "../../assets/clientsIconGray.svg";
 import { ReactComponent as WhiteLock } from "../../assets/WhiteLock.svg";
@@ -23,15 +22,14 @@ import PanelAutomate from "../Automate/panelAutomate/PanelAutomate";
 import { useSelector, useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import UpgradePlanWrapper from "../../screens/UpgradePlan/UpgradePlan";
-import { Elements } from "@stripe/react-stripe-js";
-import { loadStripe } from "@stripe/stripe-js";
 import NewTag from "../NewTag/NewTag";
 import SelectLocation from "../SelectLocation/SelectLocation";
 
-import { sendEmail } from "@src/actions/user";
+import { sendEmail, setNotification } from "@src/actions/user";
 import NewContact from "../NewContact/NewContact";
 import NewProduct from "../NewProduct/NewProduct";
 import NewBIll from "../NewBIll/NewBIll";
+import Notification from "../Notification/Notification";
 import UploadFIle from "../UploadFIle/UploadFIle";
 import CreateFolderModal from "../CreateFolderModal/CreateFolderModal";
 import MobileAsidebarNavigation from "./MobileAsidebarNavigation/MobileAsidebarNavigation";
@@ -43,16 +41,17 @@ import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import ColorPicker from "../ColorPicker/ColorPicker";
 
-const stripePromise = loadStripe(
-  "pk_live_51QUTjnJrDWENnRIxIm6EQ1yy5vckKRurXT3yYO9DcnzXI3hBB38LNtvILX2UgG1pvWcWcO00OCNs1laMyATAl320000RoIx74j"
-);
-const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
+
+
+
+
+const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const [seeHistory, setSeeHistory] = useState(false);
 
-  const { user } = useSelector((state) => state.user);
+  const { user, showNotification } = useSelector((state) => state.user);
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const { t } = useTranslation("navbarAdmin");
@@ -66,6 +65,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [showNewBill, setShowNewBill] = useState(false);
   const [showUploadFile, setShowUplaodFile] = useState(false);
   const [selectedAutomationData, setSelectedAutomationData] = useState(null);
+  // const [showNotifications, setShowNotifications] = useState(true);
 
   const [showPlusModal, setShowPlusModal] = useState(false);
   const [showSidebar, setShowSidebar] = useState(false);
@@ -74,7 +74,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [showChangeCurrencyPopup, setShowChangeCurrencyPopup] = useState(false);
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [deleteChats, setDeleteChats] = useState(false);
-  const [showColorPicker, setShowColorPicker] = useState(null); 
+  const [showColorPicker, setShowColorPicker] = useState(null);
   const [showOptions, setShowOptions] = useState(false)
   // =======================
   const [typeContentAutomate, setTypeContentAutomate] = useState("");
@@ -166,6 +166,16 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
       [key]: newColor,
     }));
   };
+
+
+
+  useEffect(() => {
+    if(showNotification.id){
+      setTimeout(function(){
+        dispatch(setNotification({}))
+      }, 5000)
+    }
+  }, [showNotification])
 
   return (
     <>
@@ -276,17 +286,17 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
             <li onClick={() => {
               setShowOptions(false)
               setShowSidebar(true)
-            }}><SettingBlackIcon/> Ajustes</li>
-            <li><DashboardBlackIcon/> Dashboard</li>
-            <li onClick={() => navigate("/admin/chat", { state: { showAgent: true } })}><GptsBlackIcon/> GPTs</li>
-            <li><StarPlus/> Upgrade plan</li>
-            <li><LogoutBlackIcon/> Log out</li>
+            }}><SettingBlackIcon /> Ajustes</li>
+            <li><DashboardBlackIcon /> Dashboard</li>
+            <li onClick={() => navigate("/admin/chat", { state: { showAgent: true } })}><GptsBlackIcon /> GPTs</li>
+            <li><StarPlus /> Upgrade plan</li>
+            <li><LogoutBlackIcon /> Log out</li>
           </ul>
         </div>
       )}
       <div className={`${styles.sidebar} ${showSidebar ? styles.show : ""}`}>
         {/* <AccountSettings /> */}
-        <GeneralSettings showSidebar={showSidebar} setDeleteChats={setDeleteChats} setShowColorPicker={setShowColorPicker} colors={colors}/>
+        <GeneralSettings showSidebar={showSidebar} setDeleteChats={setDeleteChats} setShowColorPicker={setShowColorPicker} colors={colors} />
       </div>
 
       <MobileAsidebarNavigation
@@ -309,8 +319,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
           setIsAnimating={setIsAnimating}
         />
       )}
-       {deleteChats && (
-         <ModalBlackBgTemplate close={close} customStyle={{minHeight:"50vh",width:"50vw"}}>
+      {deleteChats && (
+        <ModalBlackBgTemplate close={close} customStyle={{ minHeight: "50vh", width: "50vw" }}>
           <HeaderCard
             title={"¿Quieres borrar todos tus chats?"}
             setState={setDeleteChats}
@@ -338,15 +348,15 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
         </ModalBlackBgTemplate>
       )}
 
-{showColorPicker && (
-          <ColorPicker
-            setShowColorPicker={() => setShowColorPicker(null)}
-            color={colors[showColorPicker]} // Color según el estado activo
-            setColor={(newColor) => handleSetColor(showColorPicker, newColor)} // Actualiza el color correcto
-            presetColors={presetColors}
-            setPresetColors={setPresetColors}
-          />
-        )}
+      {showColorPicker && (
+        <ColorPicker
+          setShowColorPicker={() => setShowColorPicker(null)}
+          color={colors[showColorPicker]} // Color según el estado activo
+          setColor={(newColor) => handleSetColor(showColorPicker, newColor)} // Actualiza el color correcto
+          presetColors={presetColors}
+          setPresetColors={setPresetColors}
+        />
+      )}
       {seeHistory && (
         <div className={styles.seeHistoryContainer}>
           <SeeHistory
@@ -438,6 +448,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
       {showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}
       {showUploadFile && <UploadFIle setShowUplaodFile={setShowUplaodFile} />}
       {/* </Elements> */}
+
+
+      {showNotification.id && (
+        <Notification />
+      )}
+
+
     </>
   );
 };

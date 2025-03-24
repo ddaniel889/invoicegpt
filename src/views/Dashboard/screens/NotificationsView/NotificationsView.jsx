@@ -3,8 +3,8 @@ import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
 import styles from "./NotificationsView.module.css";
 import FileIcon from "../../assets/S3/fileIcon.svg";
 import CodeIcon from "../../assets/S3/codeIcon.svg";
-import { ReactComponent as FolderIcon } from "../../assets/S3/folderMail.svg";
-import { ReactComponent as CloseMenu } from "../../assets/closeMenu.svg";
+
+
 import NotificationComponent from "../../components/NotificationComponent/NotificationComponent";
 
 import { useDispatch } from "react-redux";
@@ -71,7 +71,7 @@ const ButtonsOptions = ({ option, index }) => {
 const NotificationsView = () => {
   const dispatch = useDispatch();
 
-  const [unreadEmails, setUnreadEmails] = useState(true);
+  // const [unreadEmails, setUnreadEmails] = useState(true);
   const [expandedNotifications, setExpandedNotifications] = useState({});
 
   const toggleNotification = (id) => {
@@ -132,28 +132,31 @@ const NotificationsView = () => {
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
 
       <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column'
-        }}>
+        className={styles.container}
+      // style={{
+      //   display: 'flex',
+      //   flexDirection: 'column'
+      // }}
+      >
 
         <ClientsHeader
-          title={"Gestión de Activos (X)"}
+          title={"Gestión de Notificaciones (X)"}
           ref={searchInputRef}
-          buttons={[
-            {
-              label: (
-                <>
-                  <img src={plusIcon} alt="Nuevo cliente" />
-                  Nuevo Activo
-                </>
-              ),
-              onClick: () => {
-                setCreatingBill(false);
-                setShowNewClient(true);
-                setNewContact(true);
-              },
-            },
+          buttons={
+            [
+            // {
+            //   label: (
+            //     <>
+            //       <img src={plusIcon} alt="Nuevo cliente" />
+            //       Nuevo Activo
+            //     </>
+            //   ),
+            //   onClick: () => {
+            //     setCreatingBill(false);
+            //     setShowNewClient(true);
+            //     setNewContact(true);
+            //   },
+            // },
             {
               label: <DownloadIcon />,
               headerStyle: { padding: "6px 10px" },
@@ -217,22 +220,7 @@ const NotificationsView = () => {
           </div>
         )}
 
-        {unreadEmails && (
-          <div className={styles.unreadEmails}>
-            <CloseMenu
-              className={styles.closeMenu}
-              onClick={() => setUnreadEmails(false)}
-            />
-            <div className={styles.content}>
-              <FolderIcon className={styles.folderIcon} />
-              <span>1 Emails no Leídos</span>
-              <p>
-                Envía facturas y presupuestos por email y podrás saber si han sido
-                leídos.
-              </p>
-            </div>
-          </div>
-        )}
+        
       </div>
     </PanelTemplate>
   );

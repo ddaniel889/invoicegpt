@@ -94,20 +94,27 @@
     list-style-type: disc;
   }
 
-  .messageContainer::-webkit-scrollbar {
-    display: none;
-  }
 
   .messageContainer {
     width: 80%;
-    overflow-y: scroll;
     max-height: 90%;
     height: 70vh;
     margin: 0px auto;
     display: flex;
-    flex-direction: column;
-    gap: 20px;
     justify-content: center;
+
+    .scroller {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: scroll;
+      width: 100%;
+      padding: 20px 0px;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
 
     .messageSettings {
       text-align: center;
@@ -123,12 +130,14 @@
     p {
       margin: 0;
     }
+
     .initialMessage {
       min-height: 60vh;
       align-items: center;
       display: flex;
       justify-content: center;
       flex-direction: column;
+
       h2 {
         margin: 0;
         color: #222;
@@ -153,11 +162,13 @@
       }
     }
   }
+
   .messageContainerEnd {
     justify-content: end;
     padding-bottom: 50px;
     box-sizing: border-box;
   }
+
   .chatTextContainer {
     width: 100%;
     /* position: sticky; */
@@ -171,9 +182,11 @@
     /* height: 33%; */
     /* overflow-y: scroll; */
   }
+
   .chatTextContainerEnd {
     justify-content: end;
   }
+
   .chat {
     width: 65%;
     background-color: #f4f4f4;
@@ -191,20 +204,23 @@
     -webkit-border-radius: 20px;
     padding: 10px 20px;
     box-sizing: border-box;
+
     .optionsChat {
       width: 100%;
       display: flex;
       justify-content: space-between;
       gap: 10px;
+
       /* align-items: center; */
-      > button:nth-of-type(2) {
+      >button:nth-of-type(2) {
         border-radius: 30px;
         -webkit-border-radius: 30px;
         -moz-border-radius: 30px;
         -ms-border-radius: 30px;
         -o-border-radius: 30px;
       }
-      > button {
+
+      >button {
         cursor: pointer;
         border-radius: 50%;
         display: inline-flex;
@@ -224,6 +240,7 @@
         &:last-child {
           border: none;
         }
+
         &::before {
           content: attr(data-tooltip);
           position: absolute;
@@ -268,6 +285,7 @@
         }
       }
     }
+
     textarea::-webkit-scrollbar {
       display: none;
     }
@@ -306,16 +324,19 @@
       outline: none;
       border: none;
     }
+
     .sendMessageBtn[disabled] {
       background: #d7d7d7;
       cursor: not-allowed;
     }
   }
 
-  .errorAlert,.loading {
+  .errorAlert,
+  .loading {
     color: #5d5d5d;
     font-size: 12px;
     text-align: center;
+
     a {
       color: #073f31;
     }
@@ -408,6 +429,7 @@
   /* max-width: 200px; */
   min-width: 200px;
   z-index: 9999;
+
   .chatsContainer {
     height: 100%;
     overflow-y: auto;
@@ -644,7 +666,8 @@
   -ms-border-radius: 8px;
   -o-border-radius: 8px;
   overflow: hidden;
-  > div {
+
+  >div {
     display: flex;
     padding: 11px 9px;
     align-items: center;
@@ -653,6 +676,7 @@
     align-self: stretch;
     border-top: 1px solid #d9d9e3;
     background: #fff;
+
     P {
       margin: 0;
       color: #717171;
@@ -660,12 +684,15 @@
       font-size: 14px;
       font-style: normal;
       font-weight: 400;
-      line-height: 18px; /* 150% */
+      line-height: 18px;
+      /* 150% */
     }
+
     svg {
       height: 15px;
       width: 15px;
     }
+
     &:first-child {
       border-top: none;
       border-radius: 8px 8px 0 0;
@@ -681,7 +708,8 @@
   width: 100%;
   display: flex;
   align-items: center;
-  > button {
+
+  >button {
     background-color: transparent;
     outline: none;
     border: 1px solid transparent;
@@ -708,6 +736,7 @@
     font-weight: 500;
     line-height: 24px;
   }
+
   .selectedTypeChat {
     border-radius: 8px;
     border: 1px solid rgba(0, 0, 0, 0.1);
@@ -721,14 +750,16 @@
     font-size: 16px;
     font-style: normal;
     font-weight: 500;
-    line-height: 24px; /* 150% */
+    line-height: 24px;
+    /* 150% */
   }
 }
+
 .chatTags {
   width: 70%;
   margin: 80px auto;
 
-  > div {
+  >div {
     display: grid;
     align-items: center;
     grid-template-columns: repeat(3, 1fr);
@@ -751,13 +782,16 @@
       font-size: 14px;
       font-style: normal;
       font-weight: 400;
-      line-height: 22.96px; /* 164% */
+      line-height: 22.96px;
+      /* 164% */
       letter-spacing: -0.14px;
       cursor: pointer;
+
       svg {
         height: 20px;
         width: 20px;
       }
+
       &:hover {
         background: rgba(0, 0, 0, 0.004);
       }
@@ -765,17 +799,18 @@
   }
 
   @media (max-width: 768px) {
-    > div {
+    >div {
       grid-template-columns: repeat(2, 1fr);
     }
   }
 
   @media (max-width: 480px) {
-    > div {
+    >div {
       grid-template-columns: repeat(1, 1fr);
     }
   }
 }
+
 .chatContainerPage {
   overflow-y: scroll;
   height: calc(100vh - 50px);

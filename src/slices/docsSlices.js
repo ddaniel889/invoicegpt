@@ -4,6 +4,7 @@ import {
   deleteDocs,
   getAllDocsByClient,
   getOneDocsById,
+  getAllProducts
 } from "../actions/docs";
 
 const docsSlices = createSlice({
@@ -13,6 +14,7 @@ const docsSlices = createSlice({
     docByClient: {},
     loading: false,
     error: false,
+    products: []
   },
   reducers: {
     setDoc: (state, action) => {
@@ -51,6 +53,19 @@ const docsSlices = createSlice({
         state.loading = false;
       })
 
+      // DELETE PRODUCT FROM DOCUMENT
+      // .addCase(getAllProducts.pending, (state) => {
+      //   state.loading = true;
+      // })
+      .addCase(getAllProducts.fulfilled, (state, action) => {
+        
+        // console.log('products', action.payload)
+        state.products = action.payload;
+      })
+      // .addCase(getAllProducts.rejected, (state, action) => {
+      //   state.error = action.payload;
+      //   state.loading = false;
+      // })
       // DELETE PRODUCT FROM DOCUMENT
       .addCase(deleteProductFromDocs.pending, (state) => {
         state.loading = true;
