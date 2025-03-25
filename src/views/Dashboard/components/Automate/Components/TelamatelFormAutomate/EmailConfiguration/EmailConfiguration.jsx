@@ -38,6 +38,7 @@ const EmailConfiguration = ({
   const [showAddConnectionWhatsapp, setShowAddConnectionWhatsapp] =
     useState(false);
   const [qr, setQr] = useState("");
+  const [showMailBox, setShowMailBox] = useState(false);
 
   const dispatch = useDispatch();
 
@@ -59,23 +60,40 @@ const EmailConfiguration = ({
     });
   };
 
+  useEffect(() => {
+    if (whatsappConfiguration) {
+      if (
+        configuration?.mailBoxWhatsapp &&
+        JSON.stringify(configuration?.mailBoxWhatsapp) !==
+          JSON.stringify(showMailBox)
+      ) {
+        setShowMailBox(configuration?.mailBoxWhatsapp);
+      }
+    } else {
+      if (
+        configuration?.mailBox &&
+        JSON.stringify(configuration?.mailBox) !==
+          JSON.stringify(showMailBox)
+      ) {
+        setShowMailBox(configuration?.mailBox);
+      }
+    }
+  }, [configuration?.mailBox, configuration?.mailBoxWhatsapp]);
+
   return (
     <div
       className={`${cssGmail ? styles.cssGmail : styles.contentContainer} ${showContent ? styles.active : styles.disabled}`}
     >
       <div style={{ display: "flex", alignItems: "center", width: "100%" }}>
         <CheckboxWithText
-          state={mailBox.box1}
+          state={showMailBox}
           setState={(newState) => {
-            setMailBox((prev) => {
+            setShowMailBox((prev) => {
               handleConfigurationChange(
                 whatsappConfiguration ? "mailBoxWhatsapp" : "mailBox",
-                {
-                  ...prev,
-                  box1: newState,
-                }
+                !prev
               );
-              return { ...prev, box1: newState };
+              return !prev;
             });
           }}
         />
@@ -102,21 +120,6 @@ const EmailConfiguration = ({
           </AddConnectionModal>
         )}
 
-        <CheckboxWithText
-          state={mailBox.box2}
-          setState={(newState) => {
-            setMailBox((prev) => {
-              handleConfigurationChange(
-                whatsappConfiguration ? "mailBoxWhatsapp" : "mailBox",
-                {
-                  ...prev,
-                  box2: newState,
-                }
-              );
-              return { ...prev, box2: newState };
-            });
-          }}
-        />
         <div
           style={{
             border: "1px solid #F4F4F4",
@@ -128,208 +131,224 @@ const EmailConfiguration = ({
             alignItems: "center",
           }}
         >
-          <MailBox />
+          {whatsappConfiguration ? <Whatsaap /> : <MailBox />}
         </div>
+
         <span
           style={{ color: "#222222", fontSize: "14px", marginLeft: "10px" }}
         >
-          Email
+          {whatsappConfiguration ? "Whatsapp" : "Email"}
         </span>
-        <div style={{ display: "flex", width: "100%", justifyContent: "end" }}>
-          <button
-            style={{
-              borderRadius: "999px",
-              height: "45px",
-              border: "1px solid #00000026",
-              backgroundColor: "transparent",
-              padding: "0px 14px",
-              font: "Inter",
-              fontWeight: "400px",
-            }}
-            onClick={() => {
-              if (fromWhatsApp) {
-                if (userId) {
-                  console.log("userId 000", userId);
-                  dispatch(getWhatssapQr(userId));
-                }
-                setShowAddConnectionWhatsapp(true);
-              }
-            }}
-          >
-            Nueva Conexión
-          </button>
-        </div>
-      </div>
-      <div className={styles.headerMail}>
-        <div className={styles.iconContainer}>
-          <img
-            src={data.filter((item) => item.type === icon)[0]?.image}
-            alt="gmail"
-            style={{ width: "26px" }}
-          />
-        </div>
-        <CustomDropdown
-          options={emailConnections}
-          isEmail={true}
-          height="27px"
-          borderRadius="0px 8px 8px 0px"
-          placeholder={placeholder}
-          selectedOption={selectedEmailConnection}
-          setSelectedOption={setSelectedEmailConnection}
-          emailsDropdown={true}
-        />
-      </div>
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          margin: "10px 0px",
-          gap: "10px",
-        }}
-      >
-        {whatsappConfiguration ? (
-          <div>
-            <InputComponent
-              icon={<Search />}
-              placeholder="Número de telefóno o nombre del contacto"
-              textButton="Añadir"
-              typeInput="text"
-              value={inputFor}
-              setValue={setInputFor}
-              readOnly={false}
-              action={() => {
-                setForToMessage((prev) => {
-                  const pre = [...prev];
-                  pre.push(inputFor);
-                  setInputFor("");
-                  handleConfigurationChange("phoneListNotificate", pre);
-                  return pre;
-                });
-              }}
-              options={forToMessage?.for}
-              onKeyDown={() => {}}
-              fromImport={false}
-              color="#71717A"
-            />
-            <div className={styles.phoneNumbersList}>
-              {configuration?.phoneListNotificate?.map((number, index) => (
-                <div key={index} className={styles.phoneNumberItem}>
-                  <span>{number}</span>
-                  <DeleteButton action={() => handleDeletePhoneNumber(index)}>
-                    Delete
-                  </DeleteButton>
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : (
+
+        {showMailBox && (
           <div
-            style={{
-              backgroundColor: "#F4F4F4",
-              display: "flex",
-              alignItems: "center",
-              padding: "0px 16px",
-              flexWrap: "wrap",
-              maxHeight: "90px",
-              borderRadius: "4px",
-            }}
+            style={{ display: "flex", width: "100%", justifyContent: "end" }}
           >
-            <label
+            <button
               style={{
-                display: "flex",
-                widt: "auto",
-                alignItems: "center",
-                margin: "0px",
+                borderRadius: "999px",
+                height: "45px",
+                border: "1px solid #00000026",
+                backgroundColor: "transparent",
+                padding: "0px 14px",
+                font: "Inter",
+                fontWeight: "400px",
               }}
-            >
-              Para:{" "}
-              {forToMessage.for.length
-                ? forToMessage.for.join(", ")
-                : "[email]"}
-              ,
-            </label>
-            <input
-              type="text"
-              placeholder="..."
-              style={{
-                background: "transparent",
-                border: "0px",
-                padding: "0px 8px",
-                outline: "0px",
-                width: "auto",
-                height: "31px",
-              }}
-              onChange={(e) => setInputFor(e.target.value)}
-              value={inputFor}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                  if (emailRegex.test(inputFor)) {
-                    setForToMessage((prev) => {
-                      const pre = [...prev.for];
-                      pre.push(inputFor);
-                      handleConfigurationChange("gmailTo", pre);
-                      return {
-                        ...prev,
-                        for: pre,
-                      };
-                    });
-                    setInputFor("");
+              onClick={() => {
+                if (fromWhatsApp) {
+                  if (userId) {
+                    console.log("userId 000", userId);
+                    dispatch(getWhatssapQr(userId));
                   }
+                  setShowAddConnectionWhatsapp(true);
                 }
               }}
-            />
-          </div>
-        )}
-        {!whatsappConfiguration && (
-          <div
-            style={{
-              backgroundColor: "#F4F4F4",
-              display: "flex",
-              height: "31px",
-              alignItems: "center",
-              padding: "0px 16px",
-              borderRadius: "4px",
-            }}
-          >
-            <label
-              style={{
-                display: "flex",
-                widt: "auto",
-                alignItems: "center",
-                margin: "0px",
-              }}
             >
-              Asunto:
-            </label>
-            <input
-              type="text"
-              placeholder="[document_title]"
-              style={{
-                background: "transparent",
-                border: "0px",
-                padding: "0px 8px",
-                outline: "0px",
-                width: "100%",
-                height: "31px",
-              }}
-              onChange={(e) => {
-                setForToMessage((prev) => ({ ...prev, to: e.target.value }));
-                handleConfigurationChange("gmailSubject", e.target.value);
-              }}
-              value={forToMessage.to}
-              onClick={() => setSubjectUpdated(false)}
-            />
+              Nueva Conexión
+            </button>
           </div>
         )}
       </div>
-      <MiniWordDocs
-        configuration={configuration}
-        handleConfigurationChange={handleConfigurationChange}
-        message={forToMessage.message}
-        setMessage={setForToMessage}
-        whatsappConfiguration={whatsappConfiguration}
-      />
+
+      {showMailBox && (
+        <>
+          <div className={styles.headerMail}>
+            <div className={styles.iconContainer}>
+              <img
+                src={data.filter((item) => item.type === icon)[0]?.image}
+                alt="gmail"
+                style={{ width: "26px" }}
+              />
+            </div>
+            <CustomDropdown
+              options={emailConnections}
+              isEmail={true}
+              height="27px"
+              borderRadius="0px 8px 8px 0px"
+              placeholder={placeholder}
+              selectedOption={selectedEmailConnection}
+              setSelectedOption={setSelectedEmailConnection}
+              emailsDropdown={true}
+            />
+          </div>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              margin: "10px 0px",
+              gap: "10px",
+            }}
+          >
+            {whatsappConfiguration ? (
+              <div>
+                <InputComponent
+                  icon={<Search />}
+                  placeholder="Número de telefóno o nombre del contacto"
+                  textButton="Añadir"
+                  typeInput="text"
+                  value={inputFor}
+                  setValue={setInputFor}
+                  readOnly={false}
+                  action={() => {
+                    setForToMessage((prev) => {
+                      const pre = [...prev];
+                      pre.push(inputFor);
+                      setInputFor("");
+                      handleConfigurationChange("phoneListNotificate", pre);
+                      return pre;
+                    });
+                  }}
+                  options={forToMessage?.for}
+                  onKeyDown={() => {}}
+                  fromImport={false}
+                  color="#71717A"
+                />
+                <div className={styles.phoneNumbersList}>
+                  {configuration?.phoneListNotificate?.map((number, index) => (
+                    <div key={index} className={styles.phoneNumberItem}>
+                      <span>{number}</span>
+                      <DeleteButton
+                        action={() => handleDeletePhoneNumber(index)}
+                      >
+                        Delete
+                      </DeleteButton>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div
+                style={{
+                  backgroundColor: "#F4F4F4",
+                  display: "flex",
+                  alignItems: "center",
+                  padding: "0px 16px",
+                  flexWrap: "wrap",
+                  maxHeight: "90px",
+                  borderRadius: "4px",
+                }}
+              >
+                <label
+                  style={{
+                    display: "flex",
+                    widt: "auto",
+                    alignItems: "center",
+                    margin: "0px",
+                  }}
+                >
+                  Para:{" "}
+                  {forToMessage.for.length
+                    ? forToMessage.for.join(", ")
+                    : "[email]"}
+                  ,
+                </label>
+                <input
+                  type="text"
+                  placeholder="..."
+                  style={{
+                    background: "transparent",
+                    border: "0px",
+                    padding: "0px 8px",
+                    outline: "0px",
+                    width: "auto",
+                    height: "31px",
+                  }}
+                  onChange={(e) => setInputFor(e.target.value)}
+                  value={inputFor}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                      if (emailRegex.test(inputFor)) {
+                        setForToMessage((prev) => {
+                          const pre = [...prev.for];
+                          pre.push(inputFor);
+                          handleConfigurationChange("gmailTo", pre);
+                          return {
+                            ...prev,
+                            for: pre,
+                          };
+                        });
+                        setInputFor("");
+                      }
+                    }
+                  }}
+                />
+              </div>
+            )}
+            {!whatsappConfiguration && (
+              <div
+                style={{
+                  backgroundColor: "#F4F4F4",
+                  display: "flex",
+                  height: "31px",
+                  alignItems: "center",
+                  padding: "0px 16px",
+                  borderRadius: "4px",
+                }}
+              >
+                <label
+                  style={{
+                    display: "flex",
+                    widt: "auto",
+                    alignItems: "center",
+                    margin: "0px",
+                  }}
+                >
+                  Asunto:
+                </label>
+                <input
+                  type="text"
+                  placeholder="[document_title]"
+                  style={{
+                    background: "transparent",
+                    border: "0px",
+                    padding: "0px 8px",
+                    outline: "0px",
+                    width: "100%",
+                    height: "31px",
+                  }}
+                  onChange={(e) => {
+                    setForToMessage((prev) => ({
+                      ...prev,
+                      to: e.target.value,
+                    }));
+                    handleConfigurationChange("gmailSubject", e.target.value);
+                  }}
+                  value={forToMessage.to}
+                  onClick={() => setSubjectUpdated(false)}
+                />
+              </div>
+            )}
+          </div>
+          <MiniWordDocs
+            configuration={configuration}
+            handleConfigurationChange={handleConfigurationChange}
+            message={forToMessage.message}
+            setMessage={setForToMessage}
+            whatsappConfiguration={whatsappConfiguration}
+          />
+        </>
+      )}
     </div>
   );
 };

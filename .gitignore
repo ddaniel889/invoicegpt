@@ -4,3 +4,5 @@ data/
 app/data
 src/apiBackend.js
 .env
+
+.wwebjs_auth

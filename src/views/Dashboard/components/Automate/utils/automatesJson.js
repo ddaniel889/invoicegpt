@@ -7,13 +7,18 @@ import whatsApp from "../../../assets/whatsappIcon.svg";
 import esPublico from "../../../assets/gestionaEsPubliconNewLogo.svg";
 import googleSheets from "../../../assets/excelCircle.svg";
 import stripe from "../../../assets/stripePurple.svg";
-import xml from "../../../assets/xmlIconNew.svg";
+import xml from "../../../assets/XmlsCircle.svg";
 import odoo from "../../../assets/odoNewLogo.svg";
 import wolters from "../../../assets/wolters-icon.svg";
 import holded from "../../../assets/holdedNewLogo.svg";
 import agencyTribut from "../../../assets/agencia.svg";
 import acrobat from "../../../assets/acrobat.svg";
 import ftp from "../../../assets/ftp.svg";
+import onedrive from "../../../assets/oneDriveCircle.svg";
+import sharepoint from "../../../assets/sharePointCircle.svg";
+import hubspot from "../../../assets/HubSportCircleWhite.svg";
+import emailRecurrent from "../../../assets/emailRecurrente.svg";
+import fichaje from "../../../assets/fichajeRecurrente.svg";
 
 export const data = [
   {
@@ -62,15 +67,6 @@ export const data = [
     available: false,
   },
   {
-    id: 6,
-    automateName: "Sincroniza con esPúblico Gestiona",
-    image: esPublico,
-    contactType: "example@gmail.com",
-    type: "esPúblico Gestiona",
-    role: "input",
-    available: false,
-  },
-  {
     id: 18,
     automateName: "Actualiza tu Telematel",
     image: telematel,
@@ -79,6 +75,7 @@ export const data = [
     role: "output",
     available: true,
   },
+
   {
     id: 7,
     automateName: "Actualiza tu Google Sheets",
@@ -105,6 +102,15 @@ export const data = [
     type: "XML",
     role: "output",
     available: true,
+  },
+  {
+    id: 6,
+    automateName: "Sincroniza con esPúblico Gestiona",
+    image: esPublico,
+    contactType: "example@gmail.com",
+    type: "esPúblico Gestiona",
+    role: "output",
+    available: false,
   },
   {
     id: 11,
@@ -167,6 +173,51 @@ export const data = [
     image: acrobat,
     contactType: "+00000000",
     type: "Acrobat",
+    role: "output",
+    available: false,
+  },
+  {
+    id: 16,
+    automateName: "Genera y Envía Informes PDF",
+    image: sharepoint,
+    contactType: "+00000000",
+    type: "Sharepoint",
+    role: "input",
+    available: false,
+  },
+  {
+    id: 17,
+    automateName: "Genera y Envía Informes PDF",
+    image: onedrive,
+    contactType: "+00000000",
+    type: "One Drive",
+    role: "input",
+    available: false,
+  },
+  {
+    id: 15,
+    automateName: "Exporta a HubSpot",
+    image: hubspot,
+    contactType: "+00000000",
+    type: "HubSpot",
+    role: "output",
+    available: false,
+  },
+  {
+    id: 15,
+    automateName: "Enviar un Email Recurrente",
+    image: emailRecurrent,
+    contactType: "+00000000",
+    type: "Email Recurrente",
+    role: "output",
+    available: false,
+  },
+  {
+    id: 15,
+    automateName: "Sistema de fichaje de RH",
+    image: fichaje,
+    contactType: "+00000000",
+    type: "Fichaje de RH",
     role: "output",
     available: false,
   },

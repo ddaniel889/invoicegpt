@@ -215,7 +215,7 @@ const CustomNotify = ({
             icon={"Gmail"}
             cssGmail={showContent.info1 ? styles.cssGmail : ""}
           />
-          {showContent.info1 && (
+          {(showContent.info1 && configuration.mailBox) && (
             <CustomAutomationsWrapper
               Icon={<FileSelect />}
               showContent={selectFileFromGmail?.name ? true : false}

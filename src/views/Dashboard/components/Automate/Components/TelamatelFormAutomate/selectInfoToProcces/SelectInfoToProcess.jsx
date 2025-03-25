@@ -144,6 +144,8 @@ const SelectInfoToProcess = ({
   configuration,
   handleConfigurationChange,
   setShowSelectOutputLocation,
+  typeContent,
+  type,
 }) => {
   const [count, setCount] = useState(0);
   const [fileKeywords, setFileKeywords] = useState([]);
@@ -213,7 +215,7 @@ const SelectInfoToProcess = ({
 
   const handleScroll = (event) => {
     if (carouselRef.current) {
-      event.preventDefault();
+      // event.preventDefault();
       carouselRef.current.scrollTo({
         left: carouselRef.current.scrollLeft + event.deltaY,
         behavior: "smooth",
@@ -225,7 +227,6 @@ const SelectInfoToProcess = ({
     if (userAutomations.length > 0) {
       const automateSelected = userAutomations?.filter((automate) => {
         const foundAutomate = data?.find((ele) => {
-          console.log("ele ==>", ele, automate);
           return ele.type === automate.type && ele.role === "input";
         });
 
@@ -333,6 +334,9 @@ const SelectInfoToProcess = ({
     });
   };
 
+  console.log("esto es type desde SelectInfoToProcess", type);
+  console.log("esto es typeContent desde SelectInfoToProcess", typeContent);
+
   return (
     <div>
       <CustomAutomationsWrapper
@@ -356,7 +360,7 @@ const SelectInfoToProcess = ({
             <div className={styles.infoContainer}>
               <div>Selecciona la información a procesar</div>
               <span>
-                Conecta la fuente de datos de Telematel que FacuraGPT procesará.
+                Conecta la fuente de datos que FacuraGPT procesará.
               </span>
             </div>
           </div>
@@ -576,6 +580,8 @@ const SelectInfoToProcess = ({
                   placeholder="Telematel"
                   contentTelematel={"contentTelematel"}
                   customOptions={"toComponent"}
+                  type={type}
+                  typeContent={typeContent}
                   // selectedOption={false}
                   /* setSelectedOption={(selected) =>
                     handleConfigurationChange(

@@ -1,0 +1,36 @@
+.carouselContainer {
+    display: flex;
+    gap: 10px;
+    padding: 10px;
+    overflow-x: auto;
+    white-space: nowrap;
+    background-color: #f3f4f6;
+    border-radius: 8px;
+    scrollbar-width: none; /* Oculta la barra de desplazamiento en Firefox */
+    max-width: 530px;
+  }
+  
+  .carouselContainer::-webkit-scrollbar {
+    display: none; /* Oculta la barra de desplazamiento en Chrome, Safari y Edge */
+  }
+  
+  .optionButton {
+    padding: 8px 16px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: white;
+    color: black;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  
+  .optionButton:hover {
+    background-color: #e5e7eb;
+  }
+  
+  .selected {
+    background-color: #3b82f6;
+    color: white;
+    border-color: #3b82f6;
+  }
+  

@@ -567,3 +567,52 @@
 .buttonRetry:hover {
   background-color: #e6e6e6;
 }
+
+.descriptionInput {
+  width: 535px;
+  height: 100%;
+  border: 1px solid #E0E0E0;
+  border-radius: 4px;
+  padding: 10px;
+  margin-bottom: 5px;
+  outline: none;
+}
+
+/* Drag And Drop */
+.labelContainer {
+  display: flex;
+  flex-direction: column;
+  background: white;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 5px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  transition: background 0.2s ease;
+}
+
+.labelContainer:hover {
+  background: #f8f9fa;
+}
+
+.labelHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.labelHeader span {
+  font-weight: bold;
+}
+
+.labelHeader button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.droppableContainer {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
