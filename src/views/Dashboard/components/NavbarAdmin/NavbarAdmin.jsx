@@ -137,6 +137,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const handleShowContentAutomate = (type, automationData) => {
     setIsModalAutomate(false);
+    console.log("type 123 ==>", type);
     setTypeContentAutomate(type);
     setSelectedAutomationData(automationData);
   };

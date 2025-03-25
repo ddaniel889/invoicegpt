@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import styles from "./FiltersLabelOptionsTemplate.module.css";
 import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
+import CarouselSelector from "../FileInput/selectInfoToProcces/CarouselSelector";
 
 const FiltersLabelOptionsTemplate = ({
   conditionCurrency,
@@ -44,14 +45,23 @@ const FiltersLabelOptionsTemplate = ({
         textStyles={{ ...customDropdownStyles }}
         customStyles={styles.transparentBG}
       />
-      <CustomDropdown
-        editable={true}
-        editing={true}
-        options={optionsSecond}
-        selectedOption={conditionOperator}
-        setSelectedOption={setConditionOperator}
-        customStyles={styles.transparentBG}
-      />
+      {optionsSecond === "carrusel" ? (
+        <CustomDropdown
+          editable={true}
+          editing={true}
+          options={optionsSecond}
+          selectedOption={conditionOperator}
+          setSelectedOption={setConditionOperator}
+          customStyles={styles.transparentBG}
+        />
+      ) : (
+        <CarouselSelector
+          operatorOptions={optionsSecond}
+          selectedOperator={conditionOperator}
+          setSelectedOperator={setConditionOperator}
+        />
+      )}
+
       <input
         type="text"
         placeholder="1000"

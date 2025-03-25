@@ -429,7 +429,7 @@ const PanelAutomate = ({
       console.log("AUTOMATIONDATA LOADED", automationData);
       if (automationData.type === "WhatsApp") {
         console.log("Setting whatsAppConfiguration", automationData);
-        setWhatsAppConfiguration(automationData.automationData);
+        setWhatsAppConfiguration(automationData);
       } else if (automationData.type === "Gmail") {
         console.log("Setting gmailAndOutlookConfiguration", automationData);
         // setGmailConfiguration(automationData.automationData);
@@ -451,7 +451,7 @@ const PanelAutomate = ({
         setGoogleSheetsConfiguration(automationData);
       } else if (automationData.type === "XML") {
         console.log("Setting XML configuration", automationData);
-        setXMLConfiguration(automationData.automationData);
+        setXMLConfiguration(automationData);
       } else if (automationData.type === "Odoo") {
         console.log("Setting Odoo configuration", automationData);
         setOdooConfiguration(automationData);
@@ -610,6 +610,8 @@ const PanelAutomate = ({
       );
     }
   };
+
+  console.log("typeContent desde PanelAutomate", typeContent);
 
   return (
     <ModalBlackBgTemplate
@@ -832,12 +834,14 @@ const PanelAutomate = ({
                         configuration={googleSheetsConfiguration}
                         setConfiguration={setGoogleSheetsConfiguration}
                         type={type}
+                        typeContent={typeContent}
                       />
                     );
                   case "XML":
                     return (
                       <XmlFormAutomate
                         type={type}
+                        typeContent={typeContent}
                         configuration={XMLConfiguration}
                         setConfiguration={setXMLConfiguration}
                       />
@@ -891,6 +895,7 @@ const PanelAutomate = ({
                         setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
                         setSelectedCurrency={setSelectedCurrency}
                         selectedCurrency={selectedCurrency}
+                        typeContent={typeContent}
                       />
                     );
                   case "Telematel":
@@ -902,6 +907,7 @@ const PanelAutomate = ({
                         setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
                         setSelectedCurrency={setSelectedCurrency}
                         selectedCurrency={selectedCurrency}
+                        typeContent={typeContent}
                       />
                     );
                   default:
