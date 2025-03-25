@@ -308,9 +308,9 @@ const CustomDropdown = ({
                           ? colorMap[option]
                           : textStyles.color,
                       }}
-                      className={styles.dropdownOption}
+                      className={`${styles.dropdownOption} ${CustomDropdownOptionStyles} ${AIModels && option !== 'GPT4O-Mini' && styles.disabledOptionAI}`}
                       onClick={() => {
-                        setSelectedOption &&
+                        setSelectedOption &&  setSelectedOption && AIModels && option == 'GPT4O-Mini' &&
                           handleOptionClick(hasObject ? option.value : option);
                         setSelectedColor(colorMap[option]);
                       }}

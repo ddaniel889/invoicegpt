@@ -31,7 +31,7 @@ const ColorPicker = ({
 
   return (
     <ModalBlackBgTemplate
-      customStyle={{ width: "fit-content",minHeight:"70vh" }}
+      customStyle={{ width: "fit-content",minHeight:"40vh" }}
       close={() => setShowColorPicker(false)}
     >
       <div className={styles.NewCategoryContainer}>
@@ -70,7 +70,7 @@ const ColorPicker = ({
             styles={{
               default: {
                 picker: {
-                  width: "100%", // Hace que el picker ocupe todo el ancho
+                  width: "40%", // Hace que el picker ocupe todo el ancho
                   maxHeight: "500px", // Define una altura máxima
                   overflowY: "auto", // Habilita el scroll vertical cuando sea necesario
                   borderRadius: "8px", // Opcional: Bordes redondeados

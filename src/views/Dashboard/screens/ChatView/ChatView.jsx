@@ -2,7 +2,7 @@ import styles from "./ChatView.module.css";
 import { useRef, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import PanelTemplate from "../../components/PanelTemplate/PanelTemplate.jsx";
-
+import apiBackend from "@src/apiBackend.js";
 import { v4 as uuidv4 } from "uuid"; // Add this import at the top with other imports
 import { ReactComponent as BlackClip } from "../../assets/paperClipBlack.svg";
 import { ReactComponent as BlackMicrophone } from "../../assets/paperMicrophone.svg";
@@ -11,7 +11,9 @@ import { ReactComponent as DotsNotification } from "../../assets/dotsNotificatio
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
 import { ReactComponent as GrayDiagonalArrow } from "../../assets/GrayDiagonalArrow.svg";
-
+import { ReactComponent as Pinned } from "../../assets/PinnedIcon.svg";
+import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
+import ImageEmpty from "../../assets/ImageEmpty.svg";
 import React, { useState } from "react";
 import arrowUp from "../../assets/arrowUp.svg";
 import facturaGPT from "../../assets/FacturaLogoIconGreen.svg";
@@ -41,23 +43,24 @@ import { clearCurrentChat } from "@src/slices/chatSlices";
 import useFocusShortcut from "../../../../utils/useFocusShortcut.js";
 import useSwipe from "../../../../utils/useSwipe.jsx";
 import ChatTags from "./ChatTags/ChatTags.jsx";
-import mermaid from 'mermaid';
+import mermaid from "mermaid";
 
 // Inicializar mermaid
 mermaid.initialize({
   startOnLoad: true,
-  theme: 'default',
-  securityLevel: 'loose',
+  theme: "default",
+  securityLevel: "loose",
 });
 import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
 import NewAgentComponent from "../../components/NewAgentComponent/NewAgentComponent.jsx";
+import { createAsyncThunk } from "@reduxjs/toolkit";
+import { getAgents } from "../../../../actions/agents.js";
 // import user from "../../../../../app/services/user.js";
-
 
 const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [typesChatsBtn, setTypesChatsBtn] = useState("0");
+  const [typesChatsBtn, setTypesChatsBtn] = useState(0);
   const {
     chatList,
     searchTerm: searchTermState,
@@ -255,6 +258,62 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
     };
   }, [selectedOption]);
 
+  const {
+    agents,
+    loading: loadingAgent,
+    error,
+  } = useSelector((state) => state.agents);
+  const user = localStorage.getItem("user");
+  const userJson = JSON.parse(user);
+  const token = userJson.accessToken;
+  const [loadingAgents, setLoading] = useState(false); // Para el estado de carga
+  const [filteredAgents, setFilteredAgents] = useState([]);
+  useEffect(() => {
+    if (token) {
+      dispatch(getAgents({ token }));
+    }
+    console.log(agents.agents);
+  }, [dispatch, token]);
+
+  // Filtrar agentes cuando `searchTerm` cambie
+  useEffect(() => {
+    console.log(agents.agents);
+    if (searchTerm.trim() === "") {
+      setFilteredAgents(agents.agents); // Si no hay búsqueda, mostrar todos los agentes
+    } else {
+      setFilteredAgents(
+        agents.agents.filter((agent) =>
+          agent.name.toLowerCase().includes(searchTerm.toLowerCase())
+        )
+      );
+    }
+  }, [searchTerm, agents]);
+  const handleTogglePinned = async (agentId, currentPinned = false) => {
+    if (!token) {
+      console.error("Token no disponible, evitando la petición");
+      return;
+    }
+
+    try {
+      console.log("Agent ID:", agentId);
+      console.log("Token:", token);
+
+      const res = await apiBackend.put(
+        `/chat/pin-agents/${agentId}`,
+        { pinned: !currentPinned }, // 🔹 Axios usa `data` en vez de `body`
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      dispatch(getAgents({ token }));
+    } catch (error) {
+      console.error("Error en la petición PUT:", error.response?.data || error);
+    }
+  };
+
   return (
     <div
       className={styles.chatMenu}
@@ -292,84 +351,125 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
           <div className={styles.typesChatsBtn}>
             <button
               onClick={() => setTypesChatsBtn(0)}
-              className={typesChatsBtn == 0 && styles.selectedTypeChat}
+              className={typesChatsBtn === 0 ? styles.selectedTypeChat : ""}
             >
               Agentes
             </button>
             <button
               onClick={() => setTypesChatsBtn(1)}
-              className={typesChatsBtn == 1 && styles.selectedTypeChat}
+              className={typesChatsBtn === 1 ? styles.selectedTypeChat : ""}
             >
               Chats
             </button>
           </div>
-          {searchTerm !== "" && Object.keys(sortChat).length === 0 ? (
-            <div className={styles.noChats}>
-              <p>Ningún chat coincide con esta búsqueda.</p>
-            </div>
-          ) : Object.keys(sortChat).length === 0 ? (
-            <div className={styles.noChats}>
-              <p>Actualmente no tienes chats.</p>
-              <p>Envía un mensaje para iniciar un chat nuevo.</p>
-            </div>
-          ) : (
-            Object.entries(sortChat).map(([group, chatArray]) => {
-              let groupTitle = "Antiguo";
 
-              if (group == 0) groupTitle = "Hoy";
-              else if (group == 1) groupTitle = "Ayer";
-              else if (group > 1 && group < 7) groupTitle = "Esta semana";
-              else if (group >= 7 && group < 14) groupTitle = "Semana pasada";
-              else if (group >= 14 && group < 30) groupTitle = "Este mes";
-              else if (group >= 30 && group < 60) groupTitle = "Mes pasado";
-              else if (group >= 60) groupTitle = "Hace varios meses";
-              // console.log(sortChat);
-              return (
-                <div key={group}>
-                  <h3>{groupTitle}</h3>
-                  <ul>
-                    {chatArray.map((chat) => {
-                      return (
-                        <li
-                          key={chat.id}
-                          className={`${id == chat.id && styles.active}`}
-                          onClick={() => navigate(`/admin/chat/${chat.id}`)}
-                        >
-                          {true && <div>fix</div>}
-                          <input
-                            type="text"
-                            value={chat.name}
-                            onChange={(e) =>
-                              handleChangeName(chat.id, e.target.value)
-                            }
-                          />
-                          {/* {chat.name} */}
-                          <div className={styles.chatMenuSettings}>
-                            <button
-                              // onClick={() =>
-                              //   setIsOpenMenu({
-                              //     ...isOpenMenu,
-                              //     [chat.id]: !isOpenMenu[chat.id],
-                              //   })
-                              // }
-                              onClick={(e) =>
-                                setSelectedOption({
-                                  chat,
-                                  x: e.clientX,
-                                  y: e.clientY,
-                                })
-                              }
-                            >
-                              <DotsOptions className={styles.icon} />
-                            </button>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
+          {/* Condición para mostrar "Agentes" o "Chats" */}
+          {typesChatsBtn === 1 && (
+            <>
+              {searchTerm !== "" && Object.keys(sortChat).length === 0 ? (
+                <div className={styles.noChats}>
+                  <p>Ningún chat coincide con esta búsqueda.</p>
                 </div>
-              );
-            })
+              ) : Object.keys(sortChat).length === 0 ? (
+                <div className={styles.noChats}>
+                  <p>Actualmente no tienes chats.</p>
+                  <p>Envía un mensaje para iniciar un chat nuevo.</p>
+                </div>
+              ) : (
+                Object.entries(sortChat).map(([group, chatArray]) => {
+                  let groupTitle = "Antiguo";
+
+                  // Definir el título de los grupos por fecha
+                  if (group == 0) groupTitle = "Hoy";
+                  else if (group == 1) groupTitle = "Ayer";
+                  else if (group > 1 && group < 7) groupTitle = "Esta semana";
+                  else if (group >= 7 && group < 14)
+                    groupTitle = "Semana pasada";
+                  else if (group >= 14 && group < 30) groupTitle = "Este mes";
+                  else if (group >= 30 && group < 60) groupTitle = "Mes pasado";
+                  else if (group >= 60) groupTitle = "Hace varios meses";
+
+                  return (
+                    <div key={group}>
+                      <h3>{groupTitle}</h3>
+                      <ul>
+                        {chatArray.map((chat) => (
+                          <li
+                            key={chat.id}
+                            className={`${id === chat.id ? styles.active : ""}`}
+                            onClick={() => navigate(`/admin/chat/${chat.id}`)}
+                          >
+                            {/* Aquí puedes agregar el componente o lógica que necesites para cada chat */}
+                            <input
+                              type="text"
+                              value={chat.name}
+                              onChange={(e) =>
+                                handleChangeName(chat.id, e.target.value)
+                              }
+                            />
+                            <div className={styles.chatMenuSettings}>
+                              <button
+                                onClick={(e) =>
+                                  setSelectedOption({
+                                    chat,
+                                    x: e.clientX,
+                                    y: e.clientY,
+                                  })
+                                }
+                              >
+                                <DotsOptions className={styles.icon} />
+                              </button>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })
+              )}
+            </>
+          )}
+
+          {/* Puedes agregar la vista de "Agentes" aquí si es necesario */}
+          {typesChatsBtn === 0 && (
+            <div className={styles.agentsContainer}>
+              {filteredAgents?.length > 0 ? (
+                <ul>
+                  {[...filteredAgents] // Hacemos una copia del array antes de ordenar
+                    .sort((a, b) => b.pinned - a.pinned) // Ordena por "pinned", primero los true
+                    .map((agent) => (
+                      <li key={agent._id}>
+                        <img src={agent.img || ImageEmpty} alt="" />
+                        {agent.name}
+                        <div
+                          className={styles.pinnedIcon}
+                          onClick={() =>
+                            handleTogglePinned(agent._id, agent?.pinned)
+                          }
+                          style={{ cursor: "pointer" }} // Agregar un cursor para indicar que es interactivo
+                        >
+                          {agent.pinned ? <Pinned /> : <NotPinned />}
+                        </div>
+                        <div className={styles.chatMenuSettings}>
+                          <button
+                            onClick={(e) =>
+                              setSelectedOption({
+                                agent,
+                                x: e.clientX,
+                                y: e.clientY,
+                              })
+                            }
+                          >
+                            <DotsOptions className={styles.icon} />
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                </ul>
+              ) : (
+                <p>No agents found</p>
+              )}
+            </div>
           )}
         </div>
         {selectedOption && (
@@ -379,28 +479,45 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
               top: selectedOption.y,
               left: selectedOption.x,
             }}
-          // className={isOpenMenu[chat.id] ? styles.active : ""}
-          // className={true ? styles.active : ""}
-          >
-            {/* {JSON.stringify(selectedOption)} */}
-            <li onClick={() => handleDeleteMessage(selectedOption.chat.id)}>
-              Eliminar chat
-            </li>
-            <li onClick={() => handleChangeName(selectedOption.chat.id)}>
-              Cambiar nombre
-            </li>
-            <li onClick={() => handleFixChat(selectedOption.chat.id)}>
-              Fijar chat
-            </li>
+
+            {typesChatsBtn == 0 ? (
+              <>
+                <li
+                  onClick={() =>
+                    console.log("Opción especial para typesChatsBtn 0")
+                  }
+                >
+                  Opción modelo
+                </li>
+                <li
+                  onClick={() =>
+                    console.log("Opción especial para typesChatsBtn 0")
+                  }
+                >
+                  Opción modelo
+                </li>
+              </>
+            ) : (
+              <>
+                <li
+                  onClick={() => handleDeleteMessage(selectedOption.chat?.id)}
+                >
+                  Eliminar chat
+                </li>
+                <li onClick={() => handleChangeName(selectedOption.chat?.id)}>
+                  Cambiar nombre
+                </li>
+                <li onClick={() => handleFixChat(selectedOption.chat?.id)}>
+                  Fijar chat
+                </li>
+              </>
+            )}
           </ul>
         )}
       </div>
     </div>
   );
 };
-
-
-
 
 export const ChatBody = ({
   isLoadBot,
@@ -411,7 +528,7 @@ export const ChatBody = ({
   // isTokenValid,
   showNewAgent,
   setShowNewAgent,
-  isAgentPopup
+  isAgentPopup,
 }) => {
   // const { id } = useParams()
   // const navigate = useNavigate();
@@ -442,9 +559,11 @@ export const ChatBody = ({
       id: 0,
       img: orangeAgentIcon,
       text: "Crea un Agente",
-      // action: () => {
-      //   setShowNewAgent(true)
-      // }
+
+      action: () => {
+        setShowNewAgent(true);
+      },
+
     },
     {
       id: 1,
@@ -478,7 +597,9 @@ export const ChatBody = ({
     },
   ];
 
-  // const [seeHistory, setSeeHistory] = useState(false);
+
+  const [seeHistory, setSeeHistory] = useState(false);
+
 
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -578,40 +699,24 @@ export const ChatBody = ({
     // Ejecuta el click en el input invisible
     fileInputRef.current.click();
   };
-  const [loadingToken, setLoadingToken] = useState(true);
-  const [isTokenValid, setIsTokenValid] = useState(false);
-  // const [isTokenValid, setIsTokenValid] = useState(null); 
-  // const verifyToken = (token) => {
-  //   if (!token) {
-  //     setIsTokenValid(false);
-  //     return;
-  //   }
 
-  //   setLoadingToken(true);
-  //   setIsTokenValid(true);
+  const [loading, setLoading] = useState(false);
+  const [hasToken, setHasToken] = useState(false);
+  // const [isTokenValid, setIsTokenValid] = useState(null);
+  const verifyToken = (token) => {
+    if (!token) {
+      setHasToken(false);
+      return;
+    }
 
-  //   // Simula un tiempo de verificación antes de que `isTokenValid` cambie desde props
-  //   setTimeout(() => {
-  //     setLoadingToken(false);
-  //   }, 1500);
-  // };
+    setLoading(true);
+    setHasToken(true);
 
-
-   useEffect(() => {
-    const fn = async () => {
-      setLoadingToken(true);
-      const response = await dispatch(validateTokenGPT());
-      console.log("response validateTokenGPT", response);
-      setIsTokenValid(response.payload.success);
-      // setLoadingToken(false);ç
-      setTimeout(() => {
-        setLoadingToken(false);
-      }, 1500);
-    };
-
-    fn();
-  }, []);
-
+    // Simula un tiempo de verificación antes de que `isTokenValid` cambie desde props
+    setTimeout(() => {
+      setLoading(false);
+    }, 1500);
+  };
 
 
   // JSX para mostrar mensajes según el estado
@@ -635,7 +740,11 @@ export const ChatBody = ({
       );
     }
 
-   
+
+    if (loading) {
+      return <p className={styles.loading}>Verificando token...</p>;
+    }
+
 
     return isTokenValid ? (
       <p className={styles.errorAlert}>
@@ -649,7 +758,8 @@ export const ChatBody = ({
           target="_blank"
         >
           Obtén un nuevo token
-        </a>.
+        </a>
+        .
       </p>
     );
   };
@@ -658,49 +768,24 @@ export const ChatBody = ({
   return (
     <div className={styles.chatContainerPage}>
       <div className={styles.chatContainer}>
-        <div className={`${styles.messageContainer} `} >
-          <div
-            className={styles.scroller}
-            ref={messageContainerRef}
-          >
-            {messages.length === 0 && (
-              <div className={`${styles.initialMessage}`}>
-                {isAgentPopup ? (
-                  <div>Prueba tu GPT conversando con nuestros modelos y ajusta su rendimiento en tiempo real.</div>
-                ) : inputValue.length >= 1 ? (
-                  <h2>¿En qué puedo ayudarte?</h2>
-                ) : (
-                  <>
-                    <div className={styles.facturaGPTLogo}>
-                      <img src={facturaGPT} alt="Icon" />
-                    </div>
-                    <h2>
-                      Obtén respuestas. Encuentra inspiración. Aumenta tu
-                      productividad.
-                    </h2>
-                    <div className={styles.messageSettings}>
-                      <p>
-                        Antes de hablar con FacturaGPT, debes completar tu
-                        información en la sección de Ajustes.
-                      </p>
-                      <span>
-                        Esto garantiza que todos los datos necesarios estén
-                        presentes y evita errores en el proceso de facturación.
-                      </span>
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
+        <div
+          className={`${styles.messageContainer} `}
+          ref={messageContainerRef}
+        >
+          {messages.length === 0 && (
+            <div className={`${styles.initialMessage}`}>
+              {isAgentPopup ? (
+                <div>
+                  Prueba tu GPT conversando con nuestros modelos y ajusta su
+                  rendimiento en tiempo real.
+                </div>
+              ) : inputValue.length >= 1 ? (
+                <h2>¿En qué puedo ayudarte?</h2>
+              ) : (
+                <>
+                  <div className={styles.facturaGPTLogo}>
+                    <img src={facturaGPT} alt="Icon" />
 
-            {messages.map((message, index) => (
-              <>
-                {/* {JSON.stringify(message)} */}
-                {message.type == "me" ? (
-                  <div className={`${styles.message} ${styles.userMessage}`}>
-                    {/* <div dangerouslySetInnerHTML={{ __html: message.content }} /> */}
-                    <p>{message.text}</p>
-                    <div className={styles.avatar}>{"A"}</div>
                   </div>
                 ) : message.type == "bot" ? (
                   <div className={`${styles.message} ${styles.botMessage}`}>
@@ -711,17 +796,42 @@ export const ChatBody = ({
                       <p>{message.text}</p>
                     )}
                   </div>
-                ) : null}
-              </>
-            ))}
 
-            {isLoadBot && (
-              <div className={`${styles.message} ${styles.botMessage}`}>
-                <img src={facturaGPTWhite} className={styles.avatar} />
-                <p>Cargando..</p>
-              </div>
-            )}
-          </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {messages.map((message, index) => (
+            <>
+              {message.type == "me" ? (
+                <div className={`${styles.message} ${styles.userMessage}`}>
+                  {/* <div dangerouslySetInnerHTML={{ __html: message.content }} /> */}
+                  <p>{message.text}</p>
+                  <div className={styles.avatar}>{"A"}</div>
+                </div>
+              ) : message.type == "bot" ? (
+                <div className={`${styles.message} ${styles.botMessage}`}>
+                  <img src={facturaGPTWhite} className={styles.avatar} />
+                  {message.isGraph ? (
+                    <div
+                      dangerouslySetInnerHTML={{ __html: message.content }}
+                    />
+                  ) : (
+                    <div>{message.content}</div>
+                  )}
+                </div>
+              ) : null}
+            </>
+          ))}
+
+          {true && (
+            <div className={`${styles.message} ${styles.botMessage}`}>
+              <img src={facturaGPTWhite} className={styles.avatar} />
+              <p>Cargando..</p>
+            </div>
+          )}
+
         </div>
         <div
           className={`${styles.chatTextContainer} ${messages.length >= 1 && styles.chatTextContainerEnd}`}
@@ -737,7 +847,9 @@ export const ChatBody = ({
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
-                  // verifyToken(e.target.value)
+
+                  verifyToken(e.target.value);
+
                   e.preventDefault(); // Prevents newline
                   handleChat({ text: inputValue });
                 }
@@ -789,10 +901,15 @@ export const ChatBody = ({
                 ref={fileInputRef}
                 type="file"
                 accept=".pdf, .jpg, .jpeg, .xlsx"
-                style={{ display: 'none' }} // Lo hace invisible
+
+                style={{ display: "none" }} // Lo hace invisible
                 onChange={(e) => console.log(e.target.files)} // Manejador para los archivos seleccionados
               />
-              <button data-tooltip="Adjuntar archivo" onClick={handleButtonClick}>
+              <button
+                data-tooltip="Adjuntar archivo"
+                onClick={handleButtonClick}
+              >
+
                 <BlackClip />
               </button>
               <button data-tooltip="Hablar por voz">
@@ -810,20 +927,23 @@ export const ChatBody = ({
                 <img src={arrowUp} alt="Icon" />
               </button>
             </div>
-            {messages.length === 0 && inputValue && isFocused && !isAgentPopup && (
-              <div className={styles.recomendQuestions}>
-                {[
-                  "¿Cuántos contactos han comprado este mes?",
-                  "¿Cuántos activos tengo?",
-                  "¿Cuántos contactos tengo?",
-                ].map((text, index) => (
-                  <div key={index} onMouseDown={() => handleChat({ text })}>
-                    <p>{text}</p>
-                    <Arrow />
-                  </div>
-                ))}
-              </div>
-            )}
+            {messages.length === 0 &&
+              inputValue &&
+              isFocused &&
+              !isAgentPopup && (
+                <div className={styles.recomendQuestions}>
+                  {[
+                    "¿Cuántos contactos han comprado este mes?",
+                    "¿Cuántos activos tengo?",
+                    "¿Cuántos contactos tengo?",
+                  ].map((text, index) => (
+                    <div key={index} onMouseDown={() => handleChat({ text })}>
+                      <p>{text}</p>
+                      <Arrow />
+                    </div>
+                  ))}
+                </div>
+              )}
           </div>
 
           {!isAgentPopup && renderMessage()}
@@ -858,7 +978,6 @@ export const ChatBody = ({
   </p>
 )} */}
 
-
           {/* {isTokenValid ? (
             <p className={styles.errorAlert}>
               FacturaGPT puede cometer errores. Revise la información
@@ -890,9 +1009,6 @@ export const ChatBody = ({
               ))}
             </div>
           )}
-
-
-
         </div>
       </div>
       {!inputValue && messages.length == 0 && !isAgentPopup && (
@@ -981,108 +1097,106 @@ const ChatView = () => {
       const token = userJson.accessToken;
       console.log("ttt", token);
 
-      await fetch(`https://facturagpt.com/api/chat/${id}/messages`, {
-        method: "POST",
-        body: text,
+      // Suponiendo que `apiBackend` esté configurado como una instancia de axios
+
+      const res = await apiBackend.post(`/chat/${id}/messages`, text, {
         headers: {
           "Content-Type": "application/octet-stream",
           Authorization: `Bearer ${token}`,
         },
-      }).then((response) => {
-        setIsLoadBot(false)
 
-        if (response.ok) {
-          const reader = response.body.getReader();
-          const decoder = new TextDecoder();
-          let accumulatedChunks = "";
-          let accumulatedText = "";
+      });
 
-          const insertMessageBot = (text, isGraph = false) => {
-            setMessages((prevMessages) => {
-              const newMessages = [...prevMessages];
-              // console.log('eeee', text)
-              accumulatedText += text
+      if (res.status === 200) {
+        const reader = res.data.body.getReader(); // Ajuste según respuesta de API
+        const decoder = new TextDecoder();
+        let accumulatedChunks = "";
+        let accumulatedText = "";
 
-              if (
-                newMessages.length > 0 &&
-                newMessages[newMessages.length - 1].type === "bot"
-              ) {
-                newMessages[newMessages.length - 1].text = accumulatedText;
-                newMessages[newMessages.length - 1].isGraph = isGraph;
-              } else {
-                newMessages.push({
-                  // text: content,
-                  text: accumulatedText,
-                  type: "bot",
-                  isGraph: isGraph
-                });
-              }
-              return newMessages;
-            });
-          };
+        const insertMessageBot = (content, isGraph = false) => {
+          setMessages((prevMessages) => {
+            const newMessages = [...prevMessages];
+            if (
+              newMessages.length > 0 &&
+              newMessages[newMessages.length - 1].type === "bot"
+            ) {
+              newMessages[newMessages.length - 1].content = content;
+              newMessages[newMessages.length - 1].isGraph = isGraph;
+            } else {
+              newMessages.push({
+                content,
+                type: "bot",
+                isGraph: isGraph,
+              });
+            }
+            return newMessages;
+          });
+        };
 
-          const processStream = async () => {
-            while (true) {
-              const { done, value } = await reader.read();
-              if (done) break;
+        const processStream = async () => {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
 
-              const chunk = decoder.decode(value, { stream: true });
-              accumulatedChunks += chunk;
+            const chunk = decoder.decode(value, { stream: true });
+            accumulatedChunks += chunk;
 
-              let lines = accumulatedChunks.split("\n");
-              accumulatedChunks = lines.pop();
+            let lines = accumulatedChunks.split("\n");
+            accumulatedChunks = lines.pop();
 
-              for (const line of lines) {
-                if (line.trim()) {
-                  try {
-                    const chunk = JSON.parse(line);
-                    // const text = chunk.data.text;
-                    const { text, type } = chunk.data;
-                    // console.log("data", chunk);
+            for (const line of lines) {
+              if (line.trim()) {
+                try {
+                  const chunk = JSON.parse(line);
+                  const { text, type } = chunk.data;
 
-                    // Verificar si es un gráfico
-                    if (type === "graph") {
+                  // Verificar si es un gráfico
+                  if (type === "graph") {
+                    const mermaidCode = `pie
+                title ${text.title || "Distribución"}
+                ${text.slices
+                  .map(
+                    (slice) =>
+                      `    "${slice.name || slice.label}" : ${slice.value || slice.count}`
+                  )
+                  .join("\n")}`;
 
-                      console.log('chunk type', text, type)
-                      const mermaidCode = `pie
-                      title ${text.title || 'Distribución'}
-                  ${text.slices
-                          .map(slice => `    "${slice.name || slice.label}" : ${slice.value || slice.count}`)
-                          .join('\n')}`;
+                    const graphId = `mermaid-${Date.now()}`;
 
-                      console.log('Mermaid code generado:', mermaidCode); // Para depurar
+                    try {
+                      // Renderizar el gráfico
+                      const { svg } = await mermaid.render(
+                        graphId,
+                        mermaidCode
+                      );
+                      insertMessageBot(
+                        `<div class="${styles.mermaidGraph}">${svg}</div>`,
+                        true
+                      );
+                    } catch (mermaidError) {
+                      console.error(
+                        "Error renderizando gráfico:",
+                        mermaidError
+                      );
+                      console.log("Código Mermaid:", mermaidCode);
+                      insertMessageBot(`Error en el gráfico`, false);
 
-
-                      // Crear un ID único para el div del gráfico
-                      const graphId = `mermaid-${Date.now()}`;
-
-
-                      try {
-                        // Renderizar el gráfico
-                        const { svg } = await mermaid.render(graphId, mermaidCode);
-                        insertMessageBot(`<div class="${styles.mermaidGraph}">${svg}</div>`, true);
-                      } catch (mermaidError) {
-                        console.error('Error renderizando gráfico:', mermaidError);
-                        console.log('Código Mermaid:', mermaidCode);
-                        insertMessageBot(`Error en el gráfico`, false);
-                      }
-                    } else {
-                      // Mensaje normal de texto
-                      insertMessageBot(text);
                     }
-                  } catch (error) {
-                    console.error("Failed to parse JSON:", error);
+                  } else {
+                    insertMessageBot(text);
                   }
+                } catch (error) {
+                  console.error("Failed to parse JSON:", error);
                 }
               }
             }
-          };
+          }
+        };
 
-          processStream()
-            .then(() => { })
-            .catch(console.error);
-        }
-      });
+
+        processStream().catch(console.error);
+      }
+
     } catch (error) {
       console.log("error handleSendMessage", error);
     }
@@ -1159,8 +1273,13 @@ const ChatView = () => {
     setMenuOpenChat(!menuOpenChat);
   };
   const location = useLocation();
-  const [showNewAgent, setShowNewAgent] = useState(location.state?.showAgent || false)
+
+  const [showNewAgent, setShowNewAgent] = useState(
+    location.state?.showAgent || false
+  );
+
   const [swiped, setSwiped] = useState(false);
+
   return (
     <PanelTemplate
       menuOpenChat={menuOpenChat}
@@ -1195,7 +1314,11 @@ const ChatView = () => {
           // isTokenValid={isTokenValid}
           setShowNewAgent={setShowNewAgent}
         />
-        {showNewAgent && <NewAgentComponent setShowNewAgent={setShowNewAgent} />}
+
+        {showNewAgent && (
+          <NewAgentComponent setShowNewAgent={setShowNewAgent} />
+        )}
+
       </div>
     </PanelTemplate>
   );
