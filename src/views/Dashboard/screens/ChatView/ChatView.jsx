@@ -820,13 +820,13 @@ export const ChatBody = ({
             </>
           ))}
 
-            {isLoadBot && (
-              <div className={`${styles.message} ${styles.botMessage}`}>
-                <img src={facturaGPTWhite} className={styles.avatar} />
-                <p>Cargando..</p>
-              </div>
-            )}
-          </div>
+          {true && (
+            <div className={`${styles.message} ${styles.botMessage}`}>
+              <img src={facturaGPTWhite} className={styles.avatar} />
+              <p>Cargando..</p>
+            </div>
+          )}
+
         </div>
         <div
           className={`${styles.chatTextContainer} ${messages.length >= 1 && styles.chatTextContainerEnd}`}
@@ -959,6 +959,7 @@ export const ChatBody = ({
       {!inputValue && messages.length === 0 && !isAgentPopup && (
          <ChatTags handleChat={handleChat}/>
       )} 
+    </div>
     </div>
   );
 };
@@ -1124,6 +1125,7 @@ const ChatView = () => {
                       );
                       console.log("Código Mermaid:", mermaidCode);
                       insertMessageBot(`Error en el gráfico`, false);
+
                     }
                   } else {
                     insertMessageBot(text);
