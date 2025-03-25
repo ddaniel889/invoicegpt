@@ -1,14 +1,15 @@
 self.addEventListener('install', (event) => {
-  console.log('Service Worker instalado');
-  self.skipWaiting(); // Fuerza la activación
+  console.log('Service Worker: Instalado');
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
-  console.log('Service Worker activado');
-  event.waitUntil(clients.claim()); // Toma el control inmediatamente
+  console.log('Service Worker: Activado');
+  event.waitUntil(clients.claim());
 });
 
 self.addEventListener('push', function(event) {
+  console.log('event', event)
   if (event.data) {
     const data = event.data.json();
     
@@ -27,11 +28,12 @@ self.addEventListener('push', function(event) {
   }
 });
 
-self.addEventListener('notificationclick', function(event) {
+self.addEventListener('notificationclick', (event) => {
+  console.log('Notificación clickeada');
   event.notification.close();
+});
 
-  if (event.action === 'explore') {
-    clients.openWindow('/dashboard');
-  }
+self.addEventListener('message', (event) => {
+  console.log('Service Worker: Mensaje recibido', event.data);
 });
 

@@ -1,0 +1,2 @@
+2025/03/22-15:00:52.799 22ebde Creating DB /var/www/facturagpt/app/.wwebjs_auth/session-account_info/Default/Local Storage/leveldb since it was missing.
+2025/03/22-15:00:52.835 22ebde Reusing MANIFEST /var/www/facturagpt/app/.wwebjs_auth/session-account_info/Default/Local Storage/leveldb/MANIFEST-000001

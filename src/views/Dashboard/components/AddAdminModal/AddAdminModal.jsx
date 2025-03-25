@@ -1,24 +1,55 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./AddAdminModal.module.css";
 import { MdClose } from "react-icons/md";
 import { useTranslation } from "react-i18next";
 import { createAccount } from "../../../../actions/user";
 import { useDispatch } from "react-redux";
 
-const AddAdminModal = ({ onClose }) => {
+import HeaderCard from "../HeaderCard/HeaderCard";
+import Button from "../Button/Button";
+
+
+const AddAdminModal = ({
+  onClose,
+  account
+  // email,
+  // password,
+  // pin
+}) => {
+  // const { email: _email, password: _password, pin: _pin } = account
+
   const dispatch = useDispatch();
   const { t } = useTranslation("dahsboardLogin");
+
+  const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [PIN, setPIN] = useState("");
+
+
+
+  useEffect(() => {
+    if (account) {
+      setNombre(account.nombre)
+      setEmail(account.email)
+      setPassword(account.password)
+      setPIN(account.pin)
+    }
+  }, [account])
+
+
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [nombre, setNombre] = useState("");
   const [isClosing, setIsClosing] = useState(false);
 
   const handlePasswordChange = (e) => {
     const newPassword = e.target.value;
     setPassword(newPassword);
-    // Add validation logic here if needed
+  };
+
+  const handlePINChange = (e) => {
+    const newPIN = e.target.value;
+    setPIN(newPIN);
   };
 
   const handleAddAdmin = async () => {
@@ -29,11 +60,11 @@ const AddAdminModal = ({ onClose }) => {
       return;
     }
     try {
-      await dispatch(createAccount({ 
-        nombre, 
-        email, 
-        password, 
-        role: "admin" 
+      await dispatch(createAccount({
+        nombre,
+        email,
+        password,
+        role: "admin"
       }));
     } catch (error) {
       console.log("error", error);
@@ -59,50 +90,72 @@ const AddAdminModal = ({ onClose }) => {
         onClick={(e) => e.stopPropagation()}
         className={`${styles.upgradePlanContainer} ${isClosing ? styles.scaleDown : ""}`}
       >
-        <div className={styles.header}>
+        <HeaderCard
+          title="Administrador"
+          setState={handleClose}
+        >
+          <Button type="white" action={handleClose}>
+            Cancelar
+          </Button>
+        </HeaderCard>
+        {/* <div className={styles.header}>
           <h2>Agregar Administrador</h2>
           <div className={styles.closeButton} onClick={handleClose}>
             <MdClose size={20} />
           </div>
-        </div>
-        <label className={styles.label}>
-          Nombre Completo*
-          <input
-            value={nombre}
-            onChange={(e) => setNombre(e.target.value)}
-            type="text"
-            placeholder="Name"
-            className={styles.input}
-          />
-        </label>
-        <label className={styles.label}>
-          {t("label1")}
-          <input
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            type="email"
-            placeholder={t("placeholder1")}
-            className={styles.input}
-          />
-        </label>
-        <label className={styles.label}>
-          {t("label2")}
-          <input
-            value={password}
-            onChange={handlePasswordChange}
-            type="password"
-            placeholder={t("placeholder2")}
-            className={styles.input}
-          />
-          <span className={styles.passwordRequirements}>
-            {t("conditionPassword")}
-          </span>
-        </label>
-        <div
-          onClick={handleAddAdmin}
-          className={`${styles.signInButton} ${isLoading ? styles.loading : ""}`}
-        >
-          {isLoading ? "Creando Admin..." : "Crear Admin"}
+        </div> */}
+        <div className={styles.upgradeContainer}>
+          <label className={styles.label}>
+            Nombre Completo*
+            <input
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+              type="text"
+              placeholder="Name"
+              className={styles.input}
+            />
+          </label>
+          <label className={styles.label}>
+            {t("label1")}
+            <input
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              type="email"
+              placeholder={t("placeholder1")}
+              className={styles.input}
+            />
+          </label>
+          <label className={styles.label}>
+            {t("label2")}
+            <input
+              value={password}
+              onChange={handlePasswordChange}
+              type="password"
+              placeholder={t("placeholder2")}
+              className={styles.input}
+            />
+            <span className={styles.passwordRequirements}>
+              {t("conditionPassword")}
+            </span>
+          </label>
+          <label className={styles.label}>
+            {"PIN"}
+            <input
+              value={password}
+              onChange={handlePINChange}
+              placeholder={"Introducir PIN"}
+              className={styles.input}
+            />
+            <span className={styles.passwordRequirements}>
+              {"4 Carácteres"}
+            </span>
+          </label>
+          <div
+            onClick={handleAddAdmin}
+            className={`${styles.signInButton} ${isLoading ? styles.loading : ""}`}
+          >
+            {isLoading ? "Creando Admin..." : "Crear Admin"}
+          </div>
         </div>
       </div>
     </div>

@@ -20,13 +20,19 @@
   border-radius: 8px;
   width: 360px;
   display: flex;
-  padding: 0px 24px;
+  /* padding: 0px 24px; */
   flex-direction: column;
   max-height: 90vh;
   font-family: "Inter", sans-serif;
   box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
   transform: scale(1);
   animation: scaleUp 300ms ease-out forwards;
+  .upgradeContainer{
+    
+    display: flex;
+    padding: 0px 24px;
+    flex-direction: column;
+  }
 }
 
 .scaleDown {
@@ -97,7 +103,7 @@
 
 .passwordRequirements {
   position: absolute;
-  bottom: -20px;
+  bottom: 2px;
   left: 0;
   color: #8897ad;
   font-size: 9px;

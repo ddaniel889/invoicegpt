@@ -2,13 +2,10 @@ import React, { useEffect, useState } from "react";
 import starIcon from "../../assets/starGroup.svg";
 import logo from "../../assets/FacturaLogoIconGreen.svg";
 import styles from "./NavHeader.module.css";
-// import ArrowDown from "../../assets/ArrowDown.svg";
-
 import { useTranslation } from "react-i18next";
 import FreeTrialButton from "../FreeTrialButton/FreeTrialButton";
 import SubtitleTemplate from "../SubtitleTemplate/SubtitleTemplate";
 
-// import videoSource from '../../assets/video_home.mp4';  // Importar el video
 
 const NavHeader = () => {
   const { t } = useTranslation("navBarHeader");

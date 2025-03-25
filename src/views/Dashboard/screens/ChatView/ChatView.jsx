@@ -520,18 +520,19 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
 };
 
 export const ChatBody = ({
+  isLoadBot,
   handleChat,
   messages,
   inputValue,
   setInputValue,
-  isTokenValid,
+  // isTokenValid,
   showNewAgent,
   setShowNewAgent,
   isAgentPopup,
 }) => {
   // const { id } = useParams()
   // const navigate = useNavigate();
-  // const dispatch = useDispatch();
+  const dispatch = useDispatch();
   // const { currentChat, loading } = useSelector((state) => state.chat);
   // const { id } = useParams();
   const { user } = useSelector((state) => state.user);
@@ -545,11 +546,14 @@ export const ChatBody = ({
         messageContainerRef.current.scrollHeight;
     }
   }, [messages]);
+
+
   const handleClick = (text) => {
     setTimeout(() => {
       handleChat({ text });
     }, 0); // Espera un instante antes de ocultar el div
   };
+
 
   const actions = [
     {
@@ -607,57 +611,57 @@ export const ChatBody = ({
   const [showUploadFile, setShowUplaodFile] = useState(false);
   const [selectedAutomationData, setSelectedAutomationData] = useState(null);
 
-  const [showPlusModal, setShowPlusModal] = useState(false);
-  const [showSidebar, setShowSidebar] = useState(false);
-  const [isAnimating, setIsAnimating] = useState(false);
-  const [numNotification, setNumNotification] = useState(0);
-  const [showChangeCurrencyPopup, setShowChangeCurrencyPopup] = useState(false);
-  const [selectedCurrency, setSelectedCurrency] = useState("USD");
+  // const [showPlusModal, setShowPlusModal] = useState(false);
+  // const [showSidebar, setShowSidebar] = useState(false);
+  // const [isAnimating, setIsAnimating] = useState(false);
+  // const [numNotification, setNumNotification] = useState(0);
+  // const [showChangeCurrencyPopup, setShowChangeCurrencyPopup] = useState(false);
+  // const [selectedCurrency, setSelectedCurrency] = useState("USD");
+  // // =======================
+  // const [typeContentAutomate, setTypeContentAutomate] = useState("");
+  // const handleCloseNewClient = () => {
+  //   setIsAnimating(true);
+  //   setTimeout(() => {
+  //     setTypeContentAutomate(false);
+  //     setIsAnimating(false);
+  //   }, 300);
+  // };
   // =======================
-  const [typeContentAutomate, setTypeContentAutomate] = useState("");
-  const handleCloseNewClient = () => {
-    setIsAnimating(true);
-    setTimeout(() => {
-      setTypeContentAutomate(false);
-      setIsAnimating(false);
-    }, 300);
-  };
-  // =======================
-  const [clickCount, setClickCount] = useState(0);
-  const [clickTimer, setClickTimer] = useState(null);
+  // const [clickCount, setClickCount] = useState(0);
+  // const [clickTimer, setClickTimer] = useState(null);
 
-  const handleProfileClick = () => {
-    setClickCount((prev) => prev + 1);
+  // const handleProfileClick = () => {
+  //   setClickCount((prev) => prev + 1);
 
-    if (clickTimer) {
-      clearTimeout(clickTimer);
-    }
+  //   if (clickTimer) {
+  //     clearTimeout(clickTimer);
+  //   }
 
-    const timer = setTimeout(() => {
-      if (clickCount === 0) {
-        // Single click
-        setShowSidebar(!showSidebar);
-      } else {
-        // Double click
-        // window.location.href = "/admin/home";
-        navigate("/admin/home");
-      }
-      setClickCount(0);
-    }, 300); // 300ms window for double click
+  //   const timer = setTimeout(() => {
+  //     if (clickCount === 0) {
+  //       // Single click
+  //       setShowSidebar(!showSidebar);
+  //     } else {
+  //       // Double click
+  //       // window.location.href = "/admin/home";
+  //       navigate("/admin/home");
+  //     }
+  //     setClickCount(0);
+  //   }, 300); // 300ms window for double click
 
-    setClickTimer(timer);
-  };
+  //   setClickTimer(timer);
+  // };
 
-  const handleClickRole = (e) => {
-    e.stopPropagation();
+  // const handleClickRole = (e) => {
+  //   e.stopPropagation();
 
-    console.log("user", user);
-    if (user.role == "superadmin" || user.role == "admin") {
-      navigate("/admin/accounts");
-    } else {
-      navigate("/admin/home");
-    }
-  };
+  //   console.log("user", user);
+  //   if (user.role == "superadmin" || user.role == "admin") {
+  //     navigate("/admin/accounts");
+  //   } else {
+  //     navigate("/admin/home");
+  //   }
+  // };
 
   // const handleProfileClick = () => {
   //   setShowSidebar(!showSidebar);
@@ -684,8 +688,8 @@ export const ChatBody = ({
 
   // ========================
 
-  const [selectedLocationNew, setSelectedLocationNew] = useState("/Inicio/");
-  const [menuOpen, setMenuOpen] = useState(false);
+  // const [selectedLocationNew, setSelectedLocationNew] = useState("/Inicio/");
+  // const [menuOpen, setMenuOpen] = useState(false);
   const fileInputRef = useRef(null);
 
   const handleButtonClick = () => {
@@ -712,41 +716,45 @@ export const ChatBody = ({
 
   // JSX para mostrar mensajes según el estado
   const renderMessage = () => {
-    if (!hasToken) {
-      return (
-        <p className={styles.errorAlert}>
-          Introduce un{" "}
-          <a
-            href="https://platform.openai.com/settings/organization/api-keys"
-            target="_blank"
-          >
-            token
-          </a>{" "}
-          válido para usar FacturaGPT.
-        </p>
-      );
-    }
+    // if (loadingToken) {
+    //   return <p className={styles.loading}>Verificando token...</p>;
+    // }
+
+    // if (!isTokenValid) {
+    //   return (
+    //     <p className={styles.errorAlert}>
+    //       Introduce un{" "}
+    //       <a
+    //         href="https://platform.openai.com/settings/organization/api-keys"
+    //         target="_blank"
+    //       >
+    //         token
+    //       </a>{" "}
+    //       válido para usar FacturaGPT.
+    //     </p>
+    //   );
+    // }
 
     if (loading) {
       return <p className={styles.loading}>Verificando token...</p>;
     }
 
-    return isTokenValid ? (
-      <p className={styles.errorAlert}>
-        FacturaGPT puede cometer errores. Revise la información importante.
-      </p>
-    ) : (
-      <p className={styles.errorAlert}>
-        El token proporcionado no es válido.{" "}
-        <a
-          href="https://platform.openai.com/settings/organization/api-keys"
-          target="_blank"
-        >
-          Obtén un nuevo token
-        </a>
-        .
-      </p>
-    );
+    // return isTokenValid ? (
+    //   <p className={styles.errorAlert}>
+    //     FacturaGPT puede cometer errores. Revise la información importante.
+    //   </p>
+    // ) : (
+    //   <p className={styles.errorAlert}>
+    //     El token proporcionado no es válido.{" "}
+    //     <a
+    //       href="https://platform.openai.com/settings/organization/api-keys"
+    //       target="_blank"
+    //     >
+    //       Obtén un nuevo token
+    //     </a>
+    //     .
+    //   </p>
+    // );
   };
 
   return (
@@ -812,12 +820,13 @@ export const ChatBody = ({
             </>
           ))}
 
-          {true && (
-            <div className={`${styles.message} ${styles.botMessage}`}>
-              <img src={facturaGPTWhite} className={styles.avatar} />
-              <p>Cargando..</p>
-            </div>
-          )}
+            {isLoadBot && (
+              <div className={`${styles.message} ${styles.botMessage}`}>
+                <img src={facturaGPTWhite} className={styles.avatar} />
+                <p>Cargando..</p>
+              </div>
+            )}
+          </div>
         </div>
         <div
           className={`${styles.chatTextContainer} ${messages.length >= 1 && styles.chatTextContainerEnd}`}
@@ -929,58 +938,14 @@ export const ChatBody = ({
           </div>
 
           {!isAgentPopup && renderMessage()}
-          {/* {loading ? (
-  <p className={styles.loading}>Verificando token...</p>
-) : hasToken ? (
-  isTokenValid ? (
-    <p className={styles.errorAlert}>
-      FacturaGPT puede cometer errores. Revise la información importante.
-    </p>
-  ) : (
-    <p className={styles.errorAlert}>
-      El token proporcionado no es válido.{" "}
-      <a
-        href="https://platform.openai.com/settings/organization/api-keys"
-        target="_blank"
-      >
-        Obtén un nuevo token
-      </a>.
-    </p>
-  )
-) : (
-  <p className={styles.errorAlert}>
-    Introduce un{" "}
-    <a
-      href="https://platform.openai.com/settings/organization/api-keys"
-      target="_blank"
-    >
-      token
-    </a>{" "}
-    válido para usar FacturaGPT.
-  </p>
-)} */}
-
-          {/* {isTokenValid ? (
-            <p className={styles.errorAlert}>
-              FacturaGPT puede cometer errores. Revise la información
-              importante.
-            </p>
-          ) : (
-            <p className={styles.errorAlert}>
-              Introduce un
-              <a
-                href="https://platform.openai.com/settings/organization/api-keys"
-                target="_blank"
-              >
-                token
-              </a>
-              válido para usar FacturaGPT.
-            </p>
-          )} */}
+   
           {!inputValue && messages.length === 0 && !isAgentPopup && (
             <div className={styles.buttonContainer}>
               {actions.map((action, index) => (
-                <button key={index} onClick={action.action}>
+                <button 
+                key={index} 
+                onClick={() => handleChat(action)}
+                >
                   <img src={action.img} alt="Icon" />
                   {action.text}
                   <GrayDiagonalArrow />
@@ -989,8 +954,11 @@ export const ChatBody = ({
             </div>
           )}
         </div>
-      </div>
-      {!inputValue && messages.length == 0 && !isAgentPopup && <ChatTags />}
+      
+
+      {!inputValue && messages.length === 0 && !isAgentPopup && (
+         <ChatTags handleChat={handleChat}/>
+      )} 
     </div>
   );
 };
@@ -1040,24 +1008,29 @@ const ChatView = () => {
     // dispatch(fetchByChat({ chatId: id }));
   }, [id, dispatch]);
 
-  const [isTokenValid, setIsTokenValid] = useState(false);
+  // const [isTokenValid, setIsTokenValid] = useState(false);
 
-  useEffect(() => {
-    const fn = async () => {
-      const response = await dispatch(validateTokenGPT());
-      console.log("response validateTokenGPT", response);
-      setIsTokenValid(response.payload.success);
-    };
+  // useEffect(() => {
+  //   const fn = async () => {
+  //     const response = await dispatch(validateTokenGPT());
+  //     console.log("response validateTokenGPT", response);
+  //     setIsTokenValid(response.payload.success);
+  //   };
 
-    fn();
-  }, []);
+  //   fn();
+  // }, []);
+
+
+  const [isLoadBot, setIsLoadBot] = useState(false)
 
   const handleSendMessage = async (text = false) => {
     try {
+      setIsLoadBot(true)
+
       if (text) {
         setMessages([
           ...messages,
-          { text: text || inputValue, sender: "user" },
+          { text: text, type: "me" },
         ]);
         setInputValue("");
       }
@@ -1171,8 +1144,10 @@ const ChatView = () => {
   };
 
   const handleChat = (action) => {
+    console.log('chataction', action)
     if (action.id == 0) {
-      navigate(`/admin/panel`);
+      setShowNewAgent(true)
+      // navigate(`/admin/panel`);
     } else if (action.id == 1) {
       navigate(`/admin/home`);
     } else if (action.id == 5) {
@@ -1270,11 +1245,12 @@ const ChatView = () => {
           ></div>
         )}
         <ChatBody
+          isLoadBot={isLoadBot}
           handleChat={handleChat}
           messages={messages}
           inputValue={inputValue}
           setInputValue={setInputValue}
-          isTokenValid={isTokenValid}
+          // isTokenValid={isTokenValid}
           setShowNewAgent={setShowNewAgent}
         />
         {showNewAgent && (

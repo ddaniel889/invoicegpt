@@ -13,13 +13,17 @@ const DocumentHeader = ({ title, date, time, icon }) => (
   </div>
 );
 
-const NotificationItem = ({ email, title, location, icon }) => (
+const NotificationItem = ({ email, title, location, value, icon }) => (
   <div className={styles.notificationItem}>
     <img src={icon} alt="" />
     <p>
       <strong>{email}</strong> ha creado <strong>{title}</strong> en{" "}
       <strong>{location}</strong>
     </p>
+    <span>
+      {value || '0,00'}
+      {'EUR'}
+    </span>
   </div>
 );
 
@@ -99,8 +103,9 @@ const NotificationComponent = ({ data, handleHeaderClick, isActive, type }) => {
                 <NotificationItem
                   key={index}
                   email={notification.email}
-                  title={notification.title}
+                  title={notification.text}
                   location={notification.location}
+                  value={notification.value}
                   icon={notification.icon}
                 />
               ))}
@@ -109,6 +114,7 @@ const NotificationComponent = ({ data, handleHeaderClick, isActive, type }) => {
             <div className={styles.documentDate}>
               <p>{data.date}</p>
               <p>{data.time}</p>
+              <p>{data.value || '0,00'} {'EUR'}</p>
             </div>
 
             {/* <button onClick={toggleOptions}>

@@ -1,19 +1,14 @@
 import { useEffect, useState } from "react";
 import styles from "./InvoiceForm.module.css";
 import imageIcon from "../../assets/imageIcon.svg";
-import fileIcon from "../../assets/fileIcon.svg";
-import codeIcon from "../../assets/codeIcon.svg";
-import arrowDown from "../../assets/arrowDownBold.svg";
-import Tags from "../Tags/Tags";
+
 import InfoContact from "../InfoContact/InfoContact";
 import InfoBill from "../InfoBill/InfoBill";
 import InfoActivity from "../InfoActivity/InfoActivity";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { ReactComponent as OptionDots } from "../../assets/optionDots.svg";
 import { ReactComponent as ArrowLeftTextBlack } from "../../assets/ArrowLeftTextBlack.svg";
-import { ReactComponent as AiIcon } from "../../assets/AIcon.svg";
 import AiIcon2 from "../../assets/AIcon.svg";
-import CreateNotePopup from "../CreateNotePopup/CreateNotePopup";
 const documentTypes = [
   "Factura",
   "Factura de impuestos",
@@ -62,7 +57,6 @@ export default function InvoiceForm({
 
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
-  // Actualizar el ancho de la ventana cuando se cambie el tamaño de la pantalla
   useEffect(() => {
     const handleResize = () => {
       setWindowWidth(window.innerWidth);
@@ -70,7 +64,6 @@ export default function InvoiceForm({
 
     window.addEventListener("resize", handleResize);
 
-    // Limpiar el evento cuando el componente se desmonta
     return () => {
       window.removeEventListener("resize", handleResize);
     };
@@ -86,7 +79,6 @@ export default function InvoiceForm({
     >
       {isMobile && (
         <div className={styles.headerBillMobile}>
-          {/* <button onClick={() => setShowInfoMobileBill(false)}>Ir atras</button> */}
           <button onClick={() => setShowInfoMobileBill(false)}>
             <ArrowLeftTextBlack /> Título del Documento
           </button>

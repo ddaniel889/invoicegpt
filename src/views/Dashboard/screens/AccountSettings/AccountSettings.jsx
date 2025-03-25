@@ -404,146 +404,7 @@ const AccountSettings = ({
                   </div>
                 ))}
               </div>
-              {/* Tokens Section */}
-              {/* <div className={styles.tokensContainer}>
-                <div className={styles.leftTokensContent}>
-                  {" "}
-                  <h2 className={styles.title}>Tokens</h2>
-                  <button
-                    onClick={handleTestingButton}
-                  >
-                    Testing button
-                  </button>
-                  <div className={styles.tokensWrapper}>
-                    <div className={styles.inputGroup}>
-                      <img
-                        src={openEmail}
-                        alt="Bandejas"
-                        className={styles.icon}
-                      />
-                      <div className={styles.inputWrapper}>
-                        <input
-                          value={tokenEmail}
-                          onChange={(e) => setTokenEmail(e.target.value)}
-                          type="text"
-                          placeholder={t("placeholderInboxes")}
-                          className={styles.input}
-                        />
-                      </div>
-                      <img
-                        src={passwordIcon}
-                        alt="Contraseña"
-                        className={styles.icon}
-                      />
-                      <div className={styles.inputWrapper}>
-                        <input
-                          value={tokenPassword}
-                          onChange={(e) => setTokenPassword(e.target.value)}
-                          type="password"
-                          placeholder={t("placeholderPassword")}
-                          className={styles.input}
-                        />
-                      </div>
-                    </div>
-                    <div className={styles.inputGroup}>
-                      <img
-                        src={circuit}
-                        alt="Token GPT"
-                        className={styles.icon}
-                      />
-                      <div className={styles.inputWrapper}>
-                        <input
-                          value={tokenGPT}
-                          onChange={(e) => setTokenGPT(e.target.value)}
-                          type="text"
-                          placeholder={t("placeholderTokenGPT")}
-                          className={styles.input}
-                        />
-                      </div>
-                    </div>
-                    <div className={styles.inputGroup}>
-                      <img
-                        src={connection}
-                        alt="Host"
-                        className={styles.icon}
-                      />
-                      <div className={styles.inputWrapper}>
-                        <input
-                          value={host}
-                          onChange={(e) => setHost(e.target.value)}
-                          type="text"
-                          placeholder={t("placeholderHost")}
-                          className={styles.input}
-                        />
-                      </div>
-                    </div>
-
-                    <div className={styles.portGroup}>
-                      <div className={styles.portInputWrapper}>
-                        <input
-                          value={port}
-                          onChange={(e) => setPort(e.target.value)}
-                          type="text"
-                          placeholder={t("placeholderPort")}
-                          className={styles.input}
-                        />
-                      </div>
-                      <div className={styles.portInputWrapper}>
-                        <input
-                          value={tokenUser}
-                          onChange={(e) => setTokenUser(e.target.value)}
-                          type="text"
-                          placeholder={t("placeholderUser")}
-                          className={styles.input}
-                        />
-                      </div>
-                      <div className={styles.portInputWrapper}>
-                        <input
-                          value={tokenUserPassword}
-                          onChange={(e) => setTokenUserPassword(e.target.value)}
-                          type="password"
-                          placeholder={t("placeholderPasswordHost")}
-                          className={styles.input}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className={styles.tagsWrapper}>
-                  <img
-                    src={paperSearch}
-                    alt="Etiquetas"
-                    className={styles.icon}
-                  />
-                  <div className={styles.tagsContent}>
-                    <label>#{t("labels")}</label>
-                    <input
-                      value={firstTag}
-                      onChange={(e) => setFirstTag(e.target.value)}
-                      type="text"
-                      className={styles.tagInput}
-                    />
-                    <input
-                      value={secondTag}
-                      onChange={(e) => setSecondTag(e.target.value)}
-                      type="text"
-                      className={styles.tagInput}
-                    />
-                    <input
-                      value={thirdTag}
-                      onChange={(e) => setThirdTag(e.target.value)}
-                      type="text"
-                      className={styles.tagInput}
-                    />
-                    <input
-                      value={fourthTag}
-                      onChange={(e) => setFourthTag(e.target.value)}
-                      type="text"
-                      className={styles.tagInput}
-                    />
-                  </div>
-                </div>
-              </div> */}
+     
               {/* Automations Section */}
 
               {automations.length > 0 && (
@@ -553,20 +414,21 @@ const AccountSettings = ({
                     {automations.map((automation, index) => (
                       <div className={styles.automationItem} key={index}>
                         {/* <h3>Automation {index + 1}</h3> */}
-                        {/* <p>Description of automation {index + 1}</p> */}
-                        {/* <button>Edit</button> */}
+
+                        <div>
+                          {automation.type === "Gmail" && (
+                            <IconGmail />
+                          )}
+                        </div>
+                        <div>
+                          <b>
+                            {automation.inputValue}
+                          </b>
+                          <p>
+                            {automation.type}
+                          </p>
+                        </div>
                         <button>Borrar</button>
-                        <button>Probar</button>
-
-                        {automation.type === "Gmail" && (
-                          <IconGmail />
-                        )}
-
-                        {automation.type}
-
-
-
-                        {/* {JSON.stringify(automation)} */}
                       </div>
                     ))}
                   </div>

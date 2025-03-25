@@ -158,194 +158,194 @@
     padding-bottom: 50px;
     box-sizing: border-box;
   }
-  .chatTextContainer {
+}
+.chatTextContainer {
+  width: 100%;
+  /* position: sticky; */
+  bottom: 0px;
+  left: 0;
+  background-color: white;
+  padding: 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* height: 33%; */
+  /* overflow-y: scroll; */
+}
+.chatTextContainerEnd {
+  justify-content: end;
+}
+.chat {
+  width: 65%;
+  background-color: #f4f4f4;
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  padding-right: 4px;
+  margin: 0 auto;
+  justify-content: center;
+  align-items: center;
+  border-radius: 20px;
+  -moz-border-radius: 20px;
+  -ms-border-radius: 20px;
+  -o-border-radius: 20px;
+  -webkit-border-radius: 20px;
+  padding: 10px 20px;
+  box-sizing: border-box;
+  .optionsChat {
     width: 100%;
-    /* position: sticky; */
-    bottom: 0px;
-    left: 0;
-    background-color: white;
-    padding: 10px 0;
     display: flex;
-    flex-direction: column;
+    justify-content: space-between;
     gap: 10px;
-    /* height: 33%; */
-    /* overflow-y: scroll; */
-  }
-  .chatTextContainerEnd {
-    justify-content: end;
-  }
-  .chat {
-    width: 65%;
-    background-color: #f4f4f4;
-    display: flex;
-    position: relative;
-    flex-direction: column;
-    padding-right: 4px;
-    margin: 0 auto;
-    justify-content: center;
-    align-items: center;
-    border-radius: 20px;
-    -moz-border-radius: 20px;
-    -ms-border-radius: 20px;
-    -o-border-radius: 20px;
-    -webkit-border-radius: 20px;
-    padding: 10px 20px;
-    box-sizing: border-box;
-    .optionsChat {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      /* align-items: center; */
-      > button:nth-of-type(2) {
-        border-radius: 30px;
-        -webkit-border-radius: 30px;
-        -moz-border-radius: 30px;
-        -ms-border-radius: 30px;
-        -o-border-radius: 30px;
-      }
-      > button {
-        cursor: pointer;
-        border-radius: 50%;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        background: transparent;
-        outline: none;
-        border: none;
-        position: relative;
-        border: 1px solid #00000036;
-        -webkit-border-radius: 50%;
-        -moz-border-radius: 50%;
-        -ms-border-radius: 50%;
-        -o-border-radius: 50%;
-        min-width: 40px;
-
-        &:last-child {
-          border: none;
-        }
-        &::before {
-          content: attr(data-tooltip);
-          position: absolute;
-          top: 120%;
-          left: 50%;
-          transform: translateX(-50%);
-          padding: 5px 10px;
-          background: rgba(0, 0, 0, 0.8);
-          color: white;
-          border-radius: 4px;
-          font-size: 12px;
-          white-space: nowrap;
-          opacity: 0;
-          visibility: hidden;
-          transition: all 0.3s ease;
-        }
-
-        /* Flecha del tooltip */
-        &::after {
-          content: "";
-          position: absolute;
-          top: calc(100% - 2px);
-          left: 50%;
-          transform: translateX(-50%);
-          border: 5px solid transparent;
-          border-bottom-color: rgba(0, 0, 0, 0.8);
-          opacity: 0;
-          visibility: hidden;
-          transition: all 0.3s ease;
-        }
-
-        /* Mostrar tooltip al hover */
-        &:hover::before,
-        &:hover::after {
-          opacity: 1;
-          visibility: visible;
-        }
-
-        svg {
-          width: 20px;
-          height: 20px;
-        }
-      }
+    /* align-items: center; */
+    > button:nth-of-type(2) {
+      border-radius: 30px;
+      -webkit-border-radius: 30px;
+      -moz-border-radius: 30px;
+      -ms-border-radius: 30px;
+      -o-border-radius: 30px;
     }
-    textarea::-webkit-scrollbar {
-      display: none;
-    }
-
-    textarea {
-      box-sizing: border-box;
-      width: 100%;
-      height: 100%;
-      background-color: transparent;
+    > button {
+      cursor: pointer;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
       outline: none;
       border: none;
-      /* padding-top: 15px;
-      padding-left: 20px; */
-      resize: none;
-      font-family: "Inter", serif;
-    }
-
-    textarea::placeholder {
-      font-family: "Inter", serif;
-    }
-
-    .sendMessageBtn {
-      background-color: #073f31;
-      height: 40px;
-      min-width: 40px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      border-radius: 50%;
-      margin-left: auto;
+      position: relative;
+      border: 1px solid #00000036;
       -webkit-border-radius: 50%;
       -moz-border-radius: 50%;
       -ms-border-radius: 50%;
       -o-border-radius: 50%;
-      cursor: pointer;
-      outline: none;
-      border: none;
-    }
-    .sendMessageBtn[disabled] {
-      background: #d7d7d7;
-      cursor: not-allowed;
+      min-width: 40px;
+
+      &:last-child {
+        border: none;
+      }
+      &::before {
+        content: attr(data-tooltip);
+        position: absolute;
+        top: 120%;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 5px 10px;
+        background: rgba(0, 0, 0, 0.8);
+        color: white;
+        border-radius: 4px;
+        font-size: 12px;
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+      }
+
+      /* Flecha del tooltip */
+      &::after {
+        content: "";
+        position: absolute;
+        top: calc(100% - 2px);
+        left: 50%;
+        transform: translateX(-50%);
+        border: 5px solid transparent;
+        border-bottom-color: rgba(0, 0, 0, 0.8);
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+      }
+
+      /* Mostrar tooltip al hover */
+      &:hover::before,
+      &:hover::after {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      svg {
+        width: 20px;
+        height: 20px;
+      }
     }
   }
-
-  .errorAlert,.loading {
-    color: #5d5d5d;
-    font-size: 12px;
-    text-align: center;
-    a {
-      color: #073f31;
-    }
+  textarea::-webkit-scrollbar {
+    display: none;
   }
 
-  .buttonContainer {
+  textarea {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    background-color: transparent;
+    outline: none;
+    border: none;
+    /* padding-top: 15px;
+    padding-left: 20px; */
+    resize: none;
+    font-family: "Inter", serif;
+  }
+
+  textarea::placeholder {
+    font-family: "Inter", serif;
+  }
+
+  .sendMessageBtn {
+    background-color: #073f31;
+    height: 40px;
+    min-width: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    margin-left: auto;
+    -webkit-border-radius: 50%;
+    -moz-border-radius: 50%;
+    -ms-border-radius: 50%;
+    -o-border-radius: 50%;
+    cursor: pointer;
+    outline: none;
+    border: none;
+  }
+  .sendMessageBtn[disabled] {
+    background: #d7d7d7;
+    cursor: not-allowed;
+  }
+}
+
+.errorAlert,.loading {
+  color: #5d5d5d;
+  font-size: 12px;
+  text-align: center;
+  a {
+    color: #073f31;
+  }
+}
+
+.buttonContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 80%;
+  margin: 0 auto;
+  gap: 10px;
+  margin-bottom: 20px;
+
+  button {
+    background-color: #fff;
+    color: #676767;
+    border: 1px solid #00000036;
+    padding: 8px;
+    border-radius: 20px;
+    -webkit-border-radius: 20px;
+    -moz-border-radius: 20px;
+    -ms-border-radius: 20px;
+    -o-border-radius: 20px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    width: 80%;
-    margin: 0 auto;
     gap: 10px;
-    margin-bottom: 20px;
-
-    button {
-      background-color: #fff;
-      color: #676767;
-      border: 1px solid #00000036;
-      padding: 8px;
-      border-radius: 20px;
-      -webkit-border-radius: 20px;
-      -moz-border-radius: 20px;
-      -ms-border-radius: 20px;
-      -o-border-radius: 20px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-    }
+    cursor: pointer;
   }
 }
 

@@ -25,6 +25,7 @@ const getTemplate = async (name) => {
 
     const html = await fs.readFile(filePath, "utf8");
 
+    console.log('html', html)
     return { status: 200, html };
   } catch (error) {
     return { status: 404, error };
@@ -54,6 +55,7 @@ const insertData = (htmlTemplate, data) => {
 
 const setEmail = async (template, item) => {
   const resp = await getTemplate(template);
+  // console.log('$$$',resp)
   if (resp.status == 404) {
     return false;
   }

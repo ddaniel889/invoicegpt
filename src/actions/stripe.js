@@ -3,31 +3,31 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 
 // ==================================== STRIPE ===========================================
 
-export const createPaymentRecurrent = createAsyncThunk(
-  "stripe/createPaymentRecurrent",
-  async (_) => {
-    console.log("=== ON CREATE PAYMENT RECURRENT ===");
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
+// export const createPaymentRecurrent = createAsyncThunk(
+//   "stripe/createPaymentRecurrent",
+//   async (_) => {
+//     console.log("=== ON CREATE PAYMENT RECURRENT ===");
+//     try {
+//       const user = localStorage.getItem("user");
+//       const userJson = JSON.parse(user);
+//       const token = userJson.accessToken;
 
-      const res = await apiBackend.post(
-        `/stripe/create-payment-recurrent`,
-        { },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-      return res.data;
-    } catch (error) {
-      console.log("Error adding new payment intent:", error);
-      throw new Error("Failed to add new payment intent");
-    }
-  }
-);
+//       const res = await apiBackend.post(
+//         `/stripe/create-payment-recurrent`,
+//         { },
+//         {
+//           headers: {
+//             Authorization: `Bearer ${token}`,
+//           },
+//         }
+//       );
+//       return res.data;
+//     } catch (error) {
+//       console.log("Error adding new payment intent:", error);
+//       throw new Error("Failed to add new payment intent");
+//     }
+//   }
+// );
 
 // ==================================== STRIPE ===========================================
 
@@ -111,27 +111,28 @@ export const attachCustomPaymentMethod = createAsyncThunk(
   }
 );
 
-export const createCustomPaymentIntent = createAsyncThunk(
-  "stripe/createCustomPaymentIntent",
-  async ({ amount, currency = "usd" }) => {
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
+// export const createCustomPaymentIntent = createAsyncThunk(
+//   // 
+//   "stripe/createCustomPaymentIntent",
+//   async ({ amount, currency = "usd" }) => {
+//     try {
+//       const user = localStorage.getItem("user");
+//       const userJson = JSON.parse(user);
+//       const token = userJson.accessToken;
 
-      const res = await apiBackend.post(
-        `/stripe/create-custom-payment-intent`,
-        { amount, currency },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-      return res.data;
-    } catch (error) {
-      console.log("Error adding new payment intent:", error);
-      throw new Error("Failed to add new payment intent");
-    }
-  }
-);
+//       const res = await apiBackend.post(
+//         `/stripe/create-custom-payment-intent`,
+//         { amount, currency },
+//         {
+//           headers: {
+//             Authorization: `Bearer ${token}`,
+//           },
+//         }
+//       );
+//       return res.data;
+//     } catch (error) {
+//       console.log("Error adding new payment intent:", error);
+//       throw new Error("Failed to add new payment intent");
+//     }
+//   }
+// );

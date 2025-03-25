@@ -55,6 +55,9 @@ const pdfsPath = path.join(__dirname, "public", "pdfs");
 app.use("/pdfs", express.static(pdfsPath));
 app.use("/api", api);
 
+// https://facturagpt.com/public/assets/icon/file.svg
+// app.use('/public', express.static('public'));
+
 app.get("/api/worker.js", (req, res) => {
   // console.log('Solicitando worker.js');
   // Corregimos la ruta: subimos un nivel menos ya que estamos en app/

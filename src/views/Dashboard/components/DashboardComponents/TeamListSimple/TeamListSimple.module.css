@@ -2,6 +2,11 @@
   display: flex;
   flex-direction: column;
   /* gap: 10px; */
+  max-height: 80vh;
+  overflow-y: scroll;
+  &::-webkit-scrollbar{
+    display: none;
+  }
 }
 .team {
   display: flex;

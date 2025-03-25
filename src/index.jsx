@@ -1,4 +1,7 @@
 import React, { Suspense, lazy, useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import { Provider } from "react-redux";
@@ -7,13 +10,10 @@ import { HTML5Backend } from "react-dnd-html5-backend";
 
 import { createRoot } from "react-dom/client";
 
-
 import { I18nextProvider } from "react-i18next";
 import i18n from "./i18.js";
 
 import { AppProvider } from "./context/AppContext.js";
-import { Elements } from "@stripe/react-stripe-js";
-import { loadStripe } from "@stripe/stripe-js";
 
 import store from "./utils/store";
 
@@ -36,14 +36,6 @@ import AccountsDashboard from "./views/Dashboard/AccountsDashboard.jsx";
 import NotificationsView from "./views/Dashboard/screens/NotificationsView/NotificationsView.jsx";
 import Loading from "./views/Dashboard/components/Loading/Loading.jsx";
 
-// const stripePromise = loadStripe(
-//   "pk_live_51QUTjnJrDWENnRIxIm6EQ1yy5vckKRurXT3yYO9DcnzXI3hBB38LNtvILX2UgG1pvWcWcO00OCNs1laMyATAl320000RoIx74j"
-// );
-
-
-
-import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
 import HelpPage from "./views/Dashboard/screens/HelpPage/HelpPage.jsx";
 
 
