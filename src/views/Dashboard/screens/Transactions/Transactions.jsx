@@ -1,29 +1,17 @@
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./Transactions.module.css";
-import NavbarAdmin from "../../components/NavbarAdmin/NavbarAdmin";
-import searchGray from "../../assets/searchGray.svg";
 import optionDots from "../../assets/optionDots.svg";
 import plusIcon from "../../assets/Plus Icon.svg";
-import filterSearch from "../../assets/Filters Search.png";
-import creditCard from "../../assets/creditCardIcon.png";
-import closeIcon from "../../assets/closeMenu.svg";
 import pdf from "../../assets/fileIcon.svg";
 import KIcon from "../../assets/KIcon.svg";
-import arrow from "../../assets/arrow.svg";
-import winIcon from "../../assets/winIcon.svg";
 import emptyimage from "../../assets/ImageEmpty.svg";
 import { useDispatch, useSelector } from "react-redux";
 import { deleteDocs, getAllDocsByClient } from "../../../../actions/docs";
-import { updateClient } from "../../../../actions/user";
 import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.svg";
-
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { clearClient } from "../../../../slices/clientsSlices";
-import FileExplorer from "../../components/FileExplorer/FileExplorer";
 import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
 import NewBIll from "../../components/NewBIll/NewBIll";
-import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon";
-import Button from "../../components/Button/Button";
 import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
 import { ReactComponent as Arrow } from "../../assets/ArrowLeftWhite.svg";
 import DynamicTable from "../../components/DynamicTable/DynamicTable";
@@ -41,15 +29,15 @@ const Docs = () => {
   const [selectedTransactionIds, setSelectedTransactionIds] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
 
+  const { id } = useParams()
   const { user } = useSelector((state) => state.user);
-  const dispatch = useDispatch();
   const { client } = useSelector((state) => state.clients);
+  
+  const dispatch = useDispatch();
   const { docsByClient, loading } = useSelector((state) => state.docs);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    dispatch(getAllDocsByClient({ idsEmails: client?.processedemails }));
-  }, [loading]);
+ 
 
   const selectClient = (rowIndex) => {
     setClientSelected((prevItem) => {
@@ -93,53 +81,53 @@ const Docs = () => {
     }
   };
 
-  const tableData = [
-    {
-      id: "T001",
-      desc: ["Gasto 1", "Gastos Operativos"],
-      total: "00,00",
-      date: "25 Dec 2025",
-      expire: "25 Dec 2025",
-      PayMethod: "Mastercard ****5678",
-      state: ["Pagada", "stripe"],
-    },
-    {
-      id: "T001",
-      desc: ["Gasto2", "Gastos Operativos"],
-      total: "00,00",
-      date: "25 Dec 2025",
-      expire: "25 Dec 2025",
-      PayMethod: "Mastercard ****5678",
-      state: ["Pendiente"],
-    },
-    {
-      id: "T001",
-      desc: ["Gasto3", "Gastos Operativos"],
-      total: "00,00",
-      date: "25 Dec 2025",
-      expire: "25 Dec 2025",
-      PayMethod: "Mastercard ****5678",
-      state: ["Incumplida"],
-    },
-    {
-      id: "T001",
-      desc: ["Gasto", "Gastos Operativos"],
-      total: "00,00",
-      date: "25 Dec 2025",
-      expire: "25 Dec 2025",
-      PayMethod: "Mastercard ****5678",
-      state: ["Vencida"],
-    },
-    {
-      id: "T001",
-      desc: ["Gasto", "Gastos Operativos"],
-      total: "00,00",
-      date: "25 Dec 2025",
-      expire: "25 Dec 2025",
-      PayMethod: "Mastercard ****5678",
-      state: ["Anulada"],
-    },
-  ];
+  // const tableData = [
+  //   {
+  //     id: "T001",
+  //     desc: ["Gasto 1", "Gastos Operativos"],
+  //     total: "00,00",
+  //     date: "25 Dec 2025",
+  //     expire: "25 Dec 2025",
+  //     PayMethod: "Mastercard ****5678",
+  //     state: ["Pagada", "stripe"],
+  //   },
+  //   {
+  //     id: "T001",
+  //     desc: ["Gasto2", "Gastos Operativos"],
+  //     total: "00,00",
+  //     date: "25 Dec 2025",
+  //     expire: "25 Dec 2025",
+  //     PayMethod: "Mastercard ****5678",
+  //     state: ["Pendiente"],
+  //   },
+  //   {
+  //     id: "T001",
+  //     desc: ["Gasto3", "Gastos Operativos"],
+  //     total: "00,00",
+  //     date: "25 Dec 2025",
+  //     expire: "25 Dec 2025",
+  //     PayMethod: "Mastercard ****5678",
+  //     state: ["Incumplida"],
+  //   },
+  //   {
+  //     id: "T001",
+  //     desc: ["Gasto", "Gastos Operativos"],
+  //     total: "00,00",
+  //     date: "25 Dec 2025",
+  //     expire: "25 Dec 2025",
+  //     PayMethod: "Mastercard ****5678",
+  //     state: ["Vencida"],
+  //   },
+  //   {
+  //     id: "T001",
+  //     desc: ["Gasto", "Gastos Operativos"],
+  //     total: "00,00",
+  //     date: "25 Dec 2025",
+  //     expire: "25 Dec 2025",
+  //     PayMethod: "Mastercard ****5678",
+  //     state: ["Anulada"],
+  //   },
+  // ];
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -196,55 +184,73 @@ const Docs = () => {
     );
   };
 
-  console.log("TRANSACTIONS SELECTED IDS----", selectedTransactionIds);
+  // console.log("TRANSACTIONS SELECTED IDS----", selectedTransactionIds);
 
-  const [mockDocs, setMockDocs] = useState([
-    {
-      id: "A001",
-      doc: {
-        totalData: {
-          description: ["Gasto1", "Gastos Operativos"],
-          totalAmount: 150,
-          invoiceIssueDate: "2025-01-15",
-          expirationDate: "2025-01-15",
-          payMethod: "Visa ****1234",
-          preferredCurrency: "USD",
-          tag: "tagRed",
-        },
-      },
-      state: ["Pendiente", "stripe"],
-    },
-    {
-      id: "J007",
-      doc: {
-        totalData: {
-          description: ["Aasto2", "Gastos Operativos"],
-          totalAmount: 1.2,
-          invoiceIssueDate: "2025-01-10",
-          expirationDate: "2025-01-10",
-          payMethod: "Transferencia bancaria",
-          preferredCurrency: "EUR",
-          tag: "tagYellow",
-        },
-      },
-      state: ["Pagada"],
-    },
-    {
-      id: "C003",
-      doc: {
-        totalData: {
-          description: ["Masto3", "Gastos Operativos"],
-          totalAmount: 3.5,
-          invoiceIssueDate: "2024-12-01",
-          expirationDate: "2024-12-01",
-          payMethod: "Mastercard ****5678",
-          preferredCurrency: "USD",
-          tag: "tagWhite",
-        },
-      },
-      state: ["Vencida"],
-    },
-  ]);
+  // const [mockDocs, setMockDocs] = useState([
+  //   {
+  //     id: "A001",
+  //     doc: {
+  //       totalData: {
+  //         description: ["Gasto1", "Gastos Operativos"],
+  //         totalAmount: 150,
+  //         invoiceIssueDate: "2025-01-15",
+  //         expirationDate: "2025-01-15",
+  //         payMethod: "Visa ****1234",
+  //         preferredCurrency: "USD",
+  //         tag: "tagRed",
+  //       },
+  //     },
+  //     state: ["Pendiente", "stripe"],
+  //   },
+  //   {
+  //     id: "J007",
+  //     doc: {
+  //       totalData: {
+  //         description: ["Aasto2", "Gastos Operativos"],
+  //         totalAmount: 1.2,
+  //         invoiceIssueDate: "2025-01-10",
+  //         expirationDate: "2025-01-10",
+  //         payMethod: "Transferencia bancaria",
+  //         preferredCurrency: "EUR",
+  //         tag: "tagYellow",
+  //       },
+  //     },
+  //     state: ["Pagada"],
+  //   },
+  //   {
+  //     id: "C003",
+  //     doc: {
+  //       totalData: {
+  //         description: ["Masto3", "Gastos Operativos"],
+  //         totalAmount: 3.5,
+  //         invoiceIssueDate: "2024-12-01",
+  //         expirationDate: "2024-12-01",
+  //         payMethod: "Mastercard ****5678",
+  //         preferredCurrency: "USD",
+  //         tag: "tagWhite",
+  //       },
+  //     },
+  //     state: ["Vencida"],
+  //   },
+  // ]);
+
+  const [mockDocs, setMockDocs] = useState([])
+
+
+  useEffect(() => {
+    const fn = async () => {
+
+      const response = await dispatch(getAllDocsByClient({ clientId: id }));
+      console.log('Resposnse', response)
+
+      if(response.payload && response.payload.success){
+        setMockDocs(response.payload.docs)
+      }
+    }
+
+    fn()
+  }, [loading]);
+
 
   const toggleSelection = (id) => {
     setSelectedIds((prev) =>
@@ -346,8 +352,8 @@ const Docs = () => {
             alignItems: "start",
           }}
         >
-          {row?.doc?.totalData?.description
-            ? row?.doc?.totalData?.description.map((item, index) => (
+          {row?.description
+            ? row?.description.map((item, index) => (
                 <span key={index}>{item}</span>
               ))
             : "Sin descripción"}
@@ -356,7 +362,7 @@ const Docs = () => {
       <td>
         <div className={styles.tags}>
           <span
-            className={`${styles.tag} ${styles[row?.doc?.totalData?.tag]}`}
+            className={`${styles.tag} ${styles[row?.tag]}`}
           ></span>
           {/* <span
           className={`${styles.tag} ${styles.tagRed}`}
@@ -382,13 +388,13 @@ const Docs = () => {
         </div>
       </td>
       <td>
-        {row?.doc?.totalData?.totalAmount} {""} {user?.currency || "EUR"}
+        {row?.totalAmount} {""} {user?.currency || "EUR"}
       </td>
-      <td>{row?.doc?.totalData?.invoiceIssueDate}</td>
-      <td>{row?.doc?.totalData?.expirationDate}</td>
+      <td>{row?.invoiceIssueDate}</td>
+      <td>{row?.expirationDate}</td>
       <td>
-        {row.doc?.totalData?.payMethod
-          ? row.doc?.totalData?.payMethod
+        {row?.payMethod
+          ? row?.payMethod
           : "Sin especificar"}
       </td>
       <td>
@@ -399,7 +405,7 @@ const Docs = () => {
             gap: "5px",
           }}
         >
-          <span className={getStateClass(row.state[0])}>&bull;</span>
+          <span className={getStateClass(row.state?.[0]  || 'default')}>&bull;</span>
 
           <div
             style={{

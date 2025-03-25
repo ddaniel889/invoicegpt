@@ -73,6 +73,8 @@ const FTPFormAutomate = ({
     }
   }, [configuration]);
 
+  console.log("esto es type desde Panel automate", type);
+
   return (
     <div>
       <HeaderFormsComponent

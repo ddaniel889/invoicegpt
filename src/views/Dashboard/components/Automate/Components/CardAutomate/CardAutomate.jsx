@@ -37,7 +37,13 @@ const CardAutomate = ({
   return (
     <>
       <div
-        onClick={() => available && typeContent(type, automationData)}
+        onClick={() => {
+          console.log("type 654 ==>", type);
+          console.log("available 654 ==>", available);
+          console.log("typeContent 654 ==>", typeContent);
+          console.log("automationData 654 ==>", automationData);
+          available && typeContent(type, automationData);
+        }}
         className={`${contentTelematel === "contentTelematel" ? styles.contentTelematel : styles.content} 
         ${fromPanel && styles.content_panel} 
         ${isActive ? styles.content_active : ""}

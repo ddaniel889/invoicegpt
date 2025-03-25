@@ -29,6 +29,7 @@ const TelematelFormAutomate = ({
   setShowSelectCurrencyPopup,
   setSelectedCurrency,
   selectedCurrency,
+  typeContent,
 }) => {
   const [showAddConnection, setShowAddConnection] = useState(false);
   const [showSelectInputLocation, setShowSelectInputLocation] = useState(false);
@@ -75,6 +76,8 @@ const TelematelFormAutomate = ({
     }
   }, [configuration]);
 
+  console.log("esto es type desde Panel automate", type);
+
   return (
     <div>
       <HeaderFormsComponent
@@ -111,6 +114,8 @@ const TelematelFormAutomate = ({
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
         setShowSelectOutputLocation={setShowSelectOutputLocation}
+        typeContent={typeContent}
+        type={type}
       />
       <SaveProcessDocument
         configuration={configuration}

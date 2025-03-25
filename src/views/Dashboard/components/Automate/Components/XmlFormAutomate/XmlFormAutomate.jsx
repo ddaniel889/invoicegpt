@@ -26,6 +26,7 @@ const XmlFormAutomate = ({
   setShowSelectCurrencyPopup,
   setSelectedCurrency,
   selectedCurrency,
+  typeContent,
 }) => {
   const [showAddConnection, setShowAddConnection] = useState(false);
   const [showSelectInputLocation, setShowSelectInputLocation] = useState(false);
@@ -70,6 +71,8 @@ const XmlFormAutomate = ({
     }
   }, [configuration]);
 
+  console.log("esto es type desde XmlFormAutomate", type);
+
   return (
     <div>
       <HeaderFormsComponent
@@ -101,6 +104,8 @@ const XmlFormAutomate = ({
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
         setShowSelectOutputLocation={setShowSelectOutputLocation}
+        typeContent={typeContent}
+        type={type}
       />
 
       <SaveProcessDocument
