@@ -85,18 +85,18 @@ const ButtonLabelCommponentWithButton = ({
     </LabelCommponent>
   );
 };
-const ButtonLabelCommponentWithoutButton = ({
-  textHeader,
-  buttonText,
-  placeholder,
-  children,
-}) => {
-  return (
-    <LabelCommponent textHeader={textHeader} buttonText={buttonText}>
-      {children}
-    </LabelCommponent>
-  );
-};
+// const ButtonLabelCommponentWithoutButton = ({
+//   textHeader,
+//   buttonText,
+//   placeholder,
+//   children,
+// }) => {
+//   return (
+//     <LabelCommponent textHeader={textHeader} buttonText={buttonText}>
+//       {children}
+//     </LabelCommponent>
+//   );
+// };
 const LabelCommponent = ({
   textHeader,
   buttonText,

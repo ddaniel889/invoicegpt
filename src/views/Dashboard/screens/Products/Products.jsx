@@ -75,7 +75,7 @@ const Products = () => {
       if (response.payload) {
         console.log("resp product", response);
 
-        setProducts(response.payload.products);
+        setProducts(response.payload);
       }
     };
 
@@ -569,7 +569,7 @@ const Products = () => {
         ) : (
           <DynamicTable
             columns={tableHeaders}
-            data={docByClient?.doc?.totalData?.productList || tableData}
+            data={docByClient?.doc?.totalData?.productList || products}
             // data={products}
             renderRow={renderRow}
             selectedIds={clientSelected}
