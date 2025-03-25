@@ -76,11 +76,32 @@ const saveAttachmentData = async ({ userId, docId, data }) => {
 
     let client = {
       _id: clientId,
-      name: data.clientName,
-      cif: data.clientCif,
-      nif: data.clientCif,
-      phone_number: data.clientPhoneNumber,
-      address: data.clientAddress,
+      // name: data.clientName,
+      // cif: data.clientCif,
+      // nif: data.clientCif,
+      // email: '',
+      // phone: data.clientPhoneNumber,
+      // // address: data.clientAddress,
+
+
+      clientName: data.clientName || "",
+      companyEmail: "",
+      companyPhoneNumber: data.clientPhoneNumber ? [data.clientPhoneNumber] : [],
+      codeCountry: "",
+      webSite: "",
+      billingEmail: "",
+      clientZip: "",
+      country: "",
+      clientCif: data.clientCif || "",
+      preferredCurrency: "",
+      cardNumber: "",
+      companyAddress: data.clientAddress || "",
+      companyCity: "",
+      companyProvince: "",
+      companyCountry: "",
+      infoBill: [],
+      paymethod: [],
+  
     };
 
     data.productList?.map(async (product, index) => {
@@ -90,10 +111,22 @@ const saveAttachmentData = async ({ userId, docId, data }) => {
         docId: docId,
         clientId: clientId,
         ref: product.productRef,
+        name: "",
+        type: "other",
+        category: "other",
+        taxe: "",
+        provider_default: "",
+        cost_production: "",
+        retail_price: "",
+        supplement: "",
+        name_store: "",
+        sku: "",
+        tags: [],
+
         description: product.productDescription,
         quantity: product.productQuantity,
         unit: product.productUnit,
-        quantity: product.productPartial,
+        partial: product.productPartial,
         import: product.productImport,
         discount: product.productDiscount,
         rate: product.productDiscountRate,
@@ -148,7 +181,7 @@ const goAutomate = async (req, res) => {
     let price = 0
     let dataCategory = []
     let dataOptions = []
-    let icon = "https://aythen.com/public/logo.png"
+    let icon = "https://facturagpt.com/assets/icon/logo.svg"
     let location = 'path>subpath'
     let email = 'me'
 

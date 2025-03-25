@@ -33,7 +33,7 @@ export const addDoc = createAsyncThunk(
 
 export const getAllDocsByClient = createAsyncThunk(
   "docs/allDocsByClient",
-  async ({ idsEmails }, { rejectWithValue }) => {
+  async ({ clientId }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -41,7 +41,7 @@ export const getAllDocsByClient = createAsyncThunk(
 
       const res = await apiBackend.post(
         "/docs/alldocsByClient",
-        { idsEmails },
+        { clientId },
         {
           headers: { Authorization: `Bearer ${token}` },
         }
