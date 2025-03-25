@@ -290,10 +290,35 @@
   text-align: center;
 }
 
-.columnPort {
-  flex: 0.05;
+.columnMonth {
+  flex: 0.20;
   color: #16c098;
   text-align: center;
+}
+
+.columnTotal {
+  flex: 0.20;
+  color: #16c098;
+  text-align: center;
+}
+
+.columnPay {
+  flex: 0.20;
+  /* color: #16c098; */
+  text-align: center;
+  button{
+    background-color: red;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 10px;
+    border: none;
+    padding: 2px 6px;
+    cursor: pointer;
+    &.active{
+      background-color: #16c098;
+    }
+  }
 }
 
 .columnActive {
@@ -562,7 +587,7 @@ input:checked + .slider:before {
 .statisticsHeader {
   display: flex;
   width: 100%;
-  padding: 10px 10px 0 10px;
+  padding: 0px 10px;
   box-sizing: border-box;
   gap: 20px;
   > div {
@@ -638,13 +663,15 @@ input:checked + .slider:before {
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
+  padding: 10px;
   .data {
     display: flex;
     align-items: center;
     margin-left: 10px;
+    gap: 10px;
     svg {
-      width: 39px;
-      height: 39px;
+      width: 30px;
+      height: 30px;
     }
   }
 }
@@ -760,7 +787,9 @@ input:checked + .slider:before {
 
   p::before {
     content: "";
-    height: 2px;
+    /* height: 2px; */
+    height: var(--percent, 2px);
+    min-height: 2px;
     /* Ajustado a 5px */
     width: 100%;
     background-color: #2b0e50;
@@ -795,7 +824,7 @@ input:checked + .slider:before {
     display: flex;
     flex-direction: column;
     gap: 10px;
-
+    margin-bottom: 10px;
     .row {
       display: flex;
       align-items: center;

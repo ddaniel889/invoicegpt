@@ -46,7 +46,7 @@ const {
   getGPTData,
 } = require("./gpt");
 
-const saveAttachmentData = async ({ userId, data }) => {
+const saveAttachmentData = async ({ userId, docId, data }) => {
   try {
     const dbClients = await connectDB(`db_${userId}_clients`);
     const dbDocs = await connectDB(`db_${userId}_docs`);
@@ -59,10 +59,10 @@ const saveAttachmentData = async ({ userId, data }) => {
     }
 
     let clientId = uuidv4();
-    let docId = uuidv4();
+    // let docId = uuidv4();
 
     let doc = {
-      id: docId,
+      _id: docId,
       clientId: clientId,
       date: data.invoiceDate,
       year: data.invoiceDate,
@@ -75,7 +75,7 @@ const saveAttachmentData = async ({ userId, data }) => {
     };
 
     let client = {
-      id: clientId,
+      _id: clientId,
       name: data.clientName,
       cif: data.clientCif,
       nif: data.clientCif,
@@ -83,10 +83,10 @@ const saveAttachmentData = async ({ userId, data }) => {
       address: data.clientAddress,
     };
 
-    data.productList?.map((product, index) => {
+    data.productList?.map(async (product, index) => {
       let productId = uuidv4();
       let productDoc = {
-        id: productId,
+        _id: productId,
         docId: docId,
         clientId: clientId,
         ref: product.productRef,
@@ -100,11 +100,12 @@ const saveAttachmentData = async ({ userId, data }) => {
         partial: product.productPartial,
       };
 
-      dbProducts.insert(productDoc);
+      await dbProducts.insert(productDoc);
     });
 
-    dbDocs.insert(doc);
-    dbClients.insert(client);
+    const doc_resp = await dbDocs.insert(doc);
+    console.log('eeee db doc insert', doc_resp)
+    await dbClients.insert(client);
   } catch (err) {
     console.log("err", err);
   }
@@ -121,7 +122,6 @@ const goAutomate = async (req, res) => {
     console.log("user ==>", user);
     const id = user._id.split("_").pop();
 
-    console.log("id", user._id, id);
 
     const dbAccounts = await connectDB("db_accounts");
     const dbAutomations = await connectDB("db_automations");
@@ -145,12 +145,81 @@ const goAutomate = async (req, res) => {
     // -publicity
     // -banking
 
-    const dataNotification = {
-      title: "Titulo de la factura",
-      email: "johndoe@email.com",
-      icon: "https://aythen.com/logo.png",
-      location: "Q1>Facturas",
-    };
+    let price = 0
+    let dataCategory = []
+    let dataOptions = []
+    let icon = "https://aythen.com/public/logo.png"
+    let location = 'path>subpath'
+    let email = 'me'
+
+    const notifications = [{
+      // icon,
+      email,
+      type: 'file',
+      text: "Archivo encontrado",
+      value: 10,
+      location,
+      category: [
+        "excepcional",
+        "current_lost",
+        "social_security",
+        "compensations"
+      ],
+      options: ["Compartir"]
+    }, {
+      // icon,
+      email,
+      type: 'data',
+      text: "Datos procesados",
+      value: 10,
+      location,
+      category: [
+        "salary",
+        "services",
+        "supplies",
+        "publicity",
+        "banking",
+      ],
+      options: ["Compartir"]
+    }, {
+      // icon,
+      email,
+      type: 'auto',
+      text: "Automatización procesada",
+      value: 2,
+      location,
+      category: [],
+      options: ["Compartir"]
+    }]
+
+
+
+    const dataNotification = notifications.map((item, index) => {
+      price += item.value
+
+      dataCategory = [...new Set([...dataCategory, item.category])];
+      dataOptions = [...new Set([...dataOptions, item.options])];
+
+      let icon = ''
+
+      if (item.type == 'file') {
+        icon = 'https://facturagpt.com/assets/icon/file.svg'
+      } else if (item.type == 'data') {
+        icon = 'https://facturagpt.com/assets/icon/data.svg'
+      } else if (item.type == 'auto') {
+        icon = 'https://facturagpt.com/assets/icon/auto.svg'
+      }
+
+      return {
+        email,
+        location,
+        icon,
+        text: item.text,
+        value: item.value,
+        category: item.category,
+        options: item.options,
+      }
+    });
 
     const currentMonth = new Date().getMonth();
     const currentYear = new Date().getFullYear();
@@ -164,6 +233,7 @@ const goAutomate = async (req, res) => {
     const period = hours >= 12 ? "PM" : "AM";
 
     const notificationId = uuidv4();
+    const docId = uuidv4()
 
     await dbNotifications.createIndex({
       index: {
@@ -171,29 +241,31 @@ const goAutomate = async (req, res) => {
       },
     });
 
+
+
+    // AUTOMATES
+    const account = await dbAccounts.get(user._id);
+    console.log("account AUTOMATIONS", account);
+
+    await dbAccounts.insert({
+      ...account,
+      tokenTotal: parseFloat(account.tokenTotal || 0) + 10,
+      tokenMonth: parseFloat(account.tokenMonth || 0) + 30,
+    });
+
     dbNotifications.insert({
       // id: 1,
       id: notificationId,
-      title: "Document Title",
+      title: "Document procesado con éxito",
       date: `${day} ${month} ${year}`,
       time: `${hours}:${minutes} ${period}`,
       month: `${currentMonth}-${currentYear}`,
-      icon: "https://aythen.com/logo.png",
-      notifications: [dataNotification, dataNotification, dataNotification],
-      options: ["Compartir"], // Solo 2 opciones
-      category: [
-        "excepcional",
-        "current_lost",
-        "social_security",
-        "compensations",
-        "salary",
-        "services",
-        "supplies",
-        "publicity",
-        "banking",
-      ],
+      icon: icon,
+      notifications: dataNotification,
+      options: dataOptions, // Solo 2 opciones
+      category: dataCategory,
       type: "pay",
-      value: 1000,
+      value: price,
       currency: "EUR",
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -208,7 +280,7 @@ const goAutomate = async (req, res) => {
         const params = {
           Bucket: bucketName,
           // Key: `${path}${file.originalname}`,
-          Key: `${path}FILE-${uuidv4()}_${file.originalname}`,
+          Key: `${path}FILE-${docId}_${file.originalname}`,
           Body: file.buffer,
           ContentType: file.mimetype,
         };
@@ -229,6 +301,7 @@ const goAutomate = async (req, res) => {
 
         await saveAttachmentData({
           userId: id,
+          docId: docId,
           data: attachmentData,
         });
 
@@ -240,6 +313,7 @@ const goAutomate = async (req, res) => {
           processedData: attachmentData,
         });
 
+        
         return res.status(200).json({
           success: true,
           status: 201,
@@ -251,9 +325,6 @@ const goAutomate = async (req, res) => {
       }
     }
 
-    // AUTOMATES
-    const account = await dbAccounts.get(user._id);
-    console.log("account AUTOMATIONS", account);
 
     if (!account.token) {
       return res.status(200).json({ message: "Token not authorizated" });
@@ -336,7 +407,7 @@ const goAutomate = async (req, res) => {
 const addConnectionByGmail = async (req, res) => {
   try {
     const { email, password } = req.body;
-    
+
     // Configuración IMAP
     const imapConfig = {
       user: email,
@@ -346,30 +417,30 @@ const addConnectionByGmail = async (req, res) => {
       tls: true,
       tlsOptions: { rejectUnauthorized: false }
     };
-    
+
     // Crear una promesa para manejar la conexión IMAP
     const imapConnectionPromise = new Promise((resolve, reject) => {
       const imap = new Imap(imapConfig);
-      
+
       imap.once('ready', () => {
         console.log('Conexión IMAP a Gmail establecida con éxito');
         imap.end();
         resolve(true);
       });
-      
+
       imap.once('error', (err) => {
         console.error('Error en la conexión IMAP:', err);
         reject(err);
       });
-      
+
       imap.once('end', () => {
         console.log('Conexión IMAP terminada');
       });
-      
+
       console.log('Intentando conectar a Gmail mediante IMAP...');
       imap.connect();
     });
-    
+
     // Crear una promesa para verificar Nodemailer
     const nodemailerPromise = new Promise((resolve, reject) => {
       const transporter = nodemailer.createTransport({
@@ -381,7 +452,7 @@ const addConnectionByGmail = async (req, res) => {
           pass: password
         }
       });
-      
+
       transporter.verify((error, success) => {
         if (error) {
           console.error('Error en la verificación de Nodemailer:', error);
@@ -392,17 +463,17 @@ const addConnectionByGmail = async (req, res) => {
         }
       });
     });
-    
+
     // Esperar a que ambas conexiones se verifiquen
     await Promise.all([imapConnectionPromise, nodemailerPromise]);
-    
+
     // Si llegamos aquí, ambas conexiones tuvieron éxito
     return res.status(200).json({
       success: true,
       message: 'Conexión a Gmail establecida con éxito',
       data: { email }
     });
-    
+
   } catch (error) {
     console.error('Error al conectar con Gmail:', error);
     return res.status(400).json({

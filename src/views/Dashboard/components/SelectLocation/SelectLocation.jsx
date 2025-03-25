@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import styles from "./SelectLocation.module.css";
 import closeGray from "../../assets/closeGray.svg";
 import folderIcon from "../../assets/S3/folderIcon.svg";
@@ -12,9 +14,8 @@ import { ReactComponent as HouseContainer } from "../../assets/blackHouse.svg";
 import FolderClosed from "../../assets/folderClosed.svg";
 import Button from "../Button/Button";
 
-import { useDispatch } from "react-redux";
 import { goAutomate } from "@src/actions/automate";
-import { useNavigate } from "react-router-dom";
+import { setNotification } from "@src/actions/user";
 
 const SelectLocation = ({
   onClose,
@@ -182,6 +183,8 @@ const SelectLocation = ({
   const handleUploadFile = async () => {
     try {
       setIsLoading(true)
+
+    
       // Create file input element
       const fileInput = document.createElement("input");
       fileInput.type = "file";
@@ -189,10 +192,17 @@ const SelectLocation = ({
 
       fileInput.onchange = async (e) => {
         const file = e.target.files[0];
-        console.log("file", file);
         if (!file) return;
 
         console.log("file!!!!!!!!!!!", file);
+
+
+        dispatch(setNotification({
+          id: 'is-loading',
+          type: 'folder',
+          text: 'notification #1'
+        }))
+  
 
         // Convert to PNG if needed
         const img = new Image();
@@ -224,6 +234,12 @@ const SelectLocation = ({
         img.src = objectUrl;
 
         setIsLoading(false)
+
+        dispatch(setNotification({
+          id: 'is-completed',
+          type: 'folder',
+          text: 'notification #1'
+        }))
       };
 
       fileInput.click();

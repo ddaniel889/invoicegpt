@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from "react";
 import styles from "./Packs.module.css";
-import PricingCards from "../../components/PricingCard/PricingCard";
-import BillingSlider from "../../components/BillingSlider/BillingSlider";
 import image from "../../assets/imageIcon.svg";
 import code from "../../assets/codeIcon.svg";
 import txt from "../../assets/fileIcon.svg";
@@ -21,10 +19,7 @@ import drive from "../../assets/drive.svg";
 import onedrive from "../../assets/onedrive.svg";
 import droopbox from "../../assets/droopbox.svg";
 import Reviews from "../../components/Reviews/Reviews";
-import CompatibleProgramsSection from "../../components/CompatibleProgramsSection/CompatibleProgramsSection";
 import { useTranslation } from "react-i18next";
-import TagsLanding from "../../components/TagsLanding/TagsLanding";
-import CircleProgressBar from "../../components/CircleProgressBar/CircleProgressBar";
 import LinesLandingSection from "../../components/LinesLandingSection/LinesLandingSection";
 import FlowSection from "../../components/FlowSection/FlowSection";
 import SubtitleTemplate from "../../components/SubtitleTemplate/SubtitleTemplate";
@@ -90,7 +85,6 @@ const Packs = () => {
     imageGreen,
     txtGreen,
     codeGreen,
-    ,
     imageGreen,
     txtGreen,
     codeGreen,

@@ -103,19 +103,50 @@ const getDocByIdController = async (req, res) => {
       const user = req.user
       const id = user._id.split('_').pop()
 
-      console.log('odidid', id)
-      const db = await connectDB(`db_${id}_docs`)
+      // console.log('odidid', id)
+      const db_doc = await connectDB(`db_${id}_docs`)
+      const db_client = await connectDB(`db_${id}_clients`)
+      const db_asset = await connectDB(`db_${id}_products`)
 
-      let matchingDocuments = [];
+      // let matchingDocuments = [];
 
 
       try {
-        const doc = await db.find({
+        const dbDoc = await db_doc.find({
           selector: {
-            _id: id
+            _id: docId
           }
         });
-        console.log('doc', doc)
+        console.log('doc', dbDoc)
+
+        if(dbDoc.docs.length == 0){
+          return res.status(404).send({
+            success: false
+          })
+        }
+
+        const dbClients = await db_client.find({
+          selector: {}
+        })
+
+        console.log('dbCloetns', dbClients)
+
+        const dbClient = await db_client.find({
+          selector: {
+            _id: dbDoc.docs[0].clientId
+          }
+        });
+
+        let client = {}
+        if(dbClient.docs.length !== 0){
+          client = dbClient.docs[0]
+        }
+
+        const dbAsset = await db_asset.find({
+          selector: {
+            docId: docId
+          }
+        });
 
         // if (doc) {
         //   matchingDocuments.push({
@@ -125,6 +156,18 @@ const getDocByIdController = async (req, res) => {
         //     doc, // Incluye el documento completo
         //   });
         // }
+
+
+
+
+        
+
+        return res.status(200).send({
+          success: true,
+          doc: dbDoc.docs[0],
+          client: client,
+          assets: dbAsset.docs
+        })
       } catch (docError) {
         if (docError.status !== 404) {
           console.error(
@@ -133,32 +176,35 @@ const getDocByIdController = async (req, res) => {
           );
         }
       }
-      if (matchingDocuments.length === 0) {
+      // if (matchingDocuments.length === 0) {
 
-        return {
-          success: false,
-          message: `No se encontró el documento con ID ${docId}.`,
-          matchingDocuments,
-        };
-      }
+      //   return {
+      //     success: false,
+      //     message: `No se encontró el documento con ID ${docId}.`,
+      //     matchingDocuments,
+      //   };
+      // }
 
       // return {
       //   success: true,
       //   matchingDocuments,
       // };
 
-      if (!matchingDocuments.success) {
-        return res.status(404).json({
-          success: false,
-          message: matchingDocuments,
-          matchingDocuments: [],
-        });
-      }
+      // if (!matchingDocuments.success) {
+      //   return res.status(404).json({
+      //     success: false,
+      //     message: matchingDocuments,
+      //     matchingDocuments: [],
+      //   });
+      // }
 
 
     } catch (error) {
       console.error("Error al obtener la transacción:", error);
-      throw new Error("No se pudo obtener la transacción");
+      // throw new Error("No se pudo obtener la transacción");
+      return res.status(500).send({
+        success: false
+      })
     }
 
 
@@ -169,11 +215,11 @@ const getDocByIdController = async (req, res) => {
 
 
     // Retornar la transacción encontrada
-    return res.status(200).json({
-      success: true,
-      message: "Transacción obtenida correctamente",
-      matchingDocuments: result.matchingDocuments, // Ahora es un array
-    });
+    // return res.status(200).json({
+    //   success: true,
+    //   message: "Transacción obtenida correctamente",
+    //   matchingDocuments: result.matchingDocuments, // Ahora es un array
+    // });
   } catch (error) {
     console.error("Error en getTransactionByIdController:", error);
     return res.status(500).json({
@@ -424,7 +470,7 @@ const getAllProducts = async (req, res) => {
       selector: {}
     })
 
-    console.log('products', resp)
+    // console.log('products', resp)
 
     return res.status(200).send({
       succeess: true,

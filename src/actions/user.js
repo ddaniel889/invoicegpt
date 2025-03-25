@@ -1,9 +1,25 @@
 import apiBackend from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
+import { setNotification as _setNotification } from "../slices/userSlices";
+
+
+export const setNotification = createAsyncThunk(
+  "user/setNotification",
+  async (data, { dispatch }) => {
+    try {
+      dispatch(
+        _setNotification(data)
+      )
+    } catch (error) {
+      throw error;
+    }
+  }
+);
+
 
 export const sendEmail = createAsyncThunk(
   "user/sendEmail",
-  async ({ email, data }, { dispatch }) => {
+  async ({ email, data, template }, { dispatch }) => {
     try {
       // const user = localStorage.getItem("user");
       // const userJson = JSON.parse(user);
@@ -11,7 +27,7 @@ export const sendEmail = createAsyncThunk(
 
       const resp = await apiBackend.post(
         `/user/send-email`,
-        { email, data },
+        { email, data, template },
         {
           headers: {
             // 'Authorization': `Bearer ${token}`
@@ -383,71 +399,100 @@ export const sendEmailNewsletter = createAsyncThunk(
 
 // ==================================== STRIPE ===========================================
 
-export const createPaymentIntent = createAsyncThunk(
-  "emailManager/createPaymentIntent",
-  async ({ amount, currency, clientId }) => {
-    console.log("=== ON CREATE PAYMENT INTENT ===", {
-      amount,
-      currency,
-      clientId,
-    });
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
+// export const createPaymentCurrent = createAsyncThunk(
+//   "user/createPaymentCurrent",
+//   async (_) => {
+  
+//     try {
+//       const user = localStorage.getItem("user");
+//       const userJson = JSON.parse(user);
+//       const token = userJson.accessToken;
 
-      const res = await apiBackend.post(
-        `/user/create-payment-intent`,
-        { amount, currency, clientId },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-      return res.data;
-    } catch (error) {
-      console.log("Error adding new payment intent:", error);
-      if (error.response.status === 501) logout();
+//       const res = await apiBackend.post(
+//         `/stripe/create-payment-current`,
+//         { },
+//         {
+//           headers: {
+//             Authorization: `Bearer ${token}`,
+//           },
+//         }
+//       );
+//       return res.data;
+//     } catch (error) {
+//       console.log("Error adding new payment intent:", error);
+//       if (error.response.status === 501) logout();
 
-      throw new Error("Failed to add new payment intent");
-    }
-  }
-);
+//       throw new Error("Failed to add new payment intent");
+//     }
+//   }
+// );
 
-export const createSetupIntent = createAsyncThunk(
-  "emailManager/createSetupIntent",
-  async (_, { rejectWithValue }) => {
-    console.log("=== ON CREATE SETUP INTENT ===");
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
 
-      const res = await apiBackend.post(
-        `/user/create-setup-intent`,
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-      return res.data;
-    } catch (error) {
-      console.error(
-        "Error creating setup intent:",
-        error.response?.data || error.message
-      );
+// export const createPaymentIntent = createAsyncThunk(
+//   "user/createPaymentIntent",
+//   async ({ }) => {
+//     // console.log("=== ON CREATE PAYMENT INTENT ===", {
+//     //   amount,
+//     //   currency,
+//     //   clientId,
+//     // });
+//     try {
+//       const user = localStorage.getItem("user");
+//       const userJson = JSON.parse(user);
+//       const token = userJson.accessToken;
 
-      if (error.response.status === 501) logout();
+//       const res = await apiBackend.post(
+//         `/stripe/create-payment-intent`,
+//         {  },
+//         {
+//           headers: {
+//             Authorization: `Bearer ${token}`,
+//           },
+//         }
+//       );
+//       return res.data;
+//     } catch (error) {
+//       console.log("Error adding new payment intent:", error);
+//       if (error.response.status === 501) logout();
 
-      return rejectWithValue(
-        error.response?.data || "Failed to create setup intent"
-      );
-    }
-  }
-);
+//       throw new Error("Failed to add new payment intent");
+//     }
+//   }
+// );
+
+// export const createSetupIntent = createAsyncThunk(
+//   "user/createSetupIntent",
+//   async (_, { rejectWithValue }) => {
+//     console.log("=== ON CREATE SETUP INTENT ===");
+//     try {
+//       const user = localStorage.getItem("user");
+//       const userJson = JSON.parse(user);
+//       const token = userJson.accessToken;
+
+//       const res = await apiBackend.post(
+//         `/stripe/create-setup-intent`,
+//         {},
+//         {
+//           headers: {
+//             Authorization: `Bearer ${token}`,
+//           },
+//         }
+//       );
+//       return res.data;
+//     } catch (error) {
+//       console.error(
+//         "Error creating setup intent:",
+//         error.response?.data || error.message
+//       );
+
+//       if (error.response.status === 501) logout();
+
+//       return rejectWithValue(
+//         error.response?.data || "Failed to create setup intent"
+//       );
+//     }
+//   }
+// );
 
 export const logout = async (_) => {
   try {
@@ -468,9 +513,40 @@ export const logout = async (_) => {
   }
 };
 
+// ==================================== Notification ===========================================
+
+
+export const deleteResume = createAsyncThunk(
+  "user/deleteResume",
+  async (_, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        `/user/deleteResume`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return res.data;
+    } catch (error) {
+      console.log("Error adding notification:", error);
+      return rejectWithValue(
+        error.response?.data || "Failed to add notification"
+      );
+    }
+  }
+);
+
 export const addNotification = createAsyncThunk(
   "user/addNotification",
-  async ({ notification }, { rejectWithValue }) => {
+  async (notification, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -478,9 +554,7 @@ export const addNotification = createAsyncThunk(
 
       const res = await apiBackend.post(
         `/user/addNotification`,
-        {
-          notification,
-        },
+        notification,
         {
           headers: {
             Authorization: `Bearer ${token}`,

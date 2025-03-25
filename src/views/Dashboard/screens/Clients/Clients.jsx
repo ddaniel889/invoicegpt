@@ -159,16 +159,6 @@ const Clients = () => {
     }
   };
 
-  // const selectAllClients = () => {
-  //   if (clientSelected.length > 0) {
-  //     // Si ya hay clientes seleccionados, limpiar la selección
-  //     setClientSelected([]);
-  //   } else {
-  //     // Si no hay clientes seleccionados, agregar todos los índices
-  //     const allClientIndexes = tableData.map((_, index) => index); // Crear un arreglo con los índices
-  //     setClientSelected(allClientIndexes);
-  //   }
-  // };
 
   const formatCardNumber = (value) => {
     return value.replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
@@ -218,10 +208,7 @@ const Clients = () => {
     console.log("CLIENTIDDD", clientId);
 
     try {
-      // const response = await dispatch(
-      //   getOneClient({ userId: user?.id, clientId })
-      // ).unwrap();
-      // console.log("Cliente obtenido:", response);
+     
       navigate(`/admin/clients/${clientId}`);
     } catch (error) {
       console.error("Error al obtener el cliente:", error);
@@ -644,29 +631,7 @@ const Clients = () => {
               >
                 <img src={KIcon} alt="kIcon" />
               </div>
-              {/* <div className={styles.dropdownContainer}>
-                <div
-                  className={styles.filterSort}
-                  onClick={handleDropdownToggle}
-                  ref={dropdownRef}
-                >
-                  Ordenar por: <b>{selectedOption}</b>
-                  <FaChevronDown className={styles.chevronIcon} />
-                </div>
-                {isOpen && (
-                  <div className={styles.dropdownOptions}>
-                    {options.map((option, index) => (
-                      <div
-                        key={index}
-                        className={styles.dropdownOption}
-                        onClick={() => handleOptionClick(option)}
-                      >
-                        {option}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div> */}
+            
               <FiltersDropdownContainer
                 setSelectedFilters={setSelectedOption}
                 selectedFilters={selectedOption}
@@ -675,11 +640,6 @@ const Clients = () => {
             </>
           }
         />
-        {/* {Object.entries(selectedOption).map(([key, value], index) => (
-          <div key={index}>
-            <strong>{key}:</strong> {value}
-          </div>
-        ))} */}
         {showImportContacts && (
           <ImportContactsAndProducts
             text="contactos"

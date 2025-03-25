@@ -2,16 +2,17 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px;
-  background-color: white;
+  padding: 0px 20px;
+  /* background-color: white; */
   color: #000000;
-  border-top: 1px solid #D2D2D5;
+  border-top: 1px solid #e5e5e5;
+
   a {
     color: #000000;
     text-decoration: none;
   }
 
-  .flagContainer{
+  .flagContainer {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -23,7 +24,7 @@
     -ms-border-radius: 99px;
     -o-border-radius: 99px;
     cursor: pointer;
-}
+  }
 
   .flag {
     border-radius: 2px;
@@ -31,7 +32,8 @@
     -moz-border-radius: 2px;
     -ms-border-radius: 2px;
     -o-border-radius: 2px;
-}
+  }
+
   .leftSection,
   .rightSection {
     display: flex;

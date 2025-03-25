@@ -1,27 +1,36 @@
 import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import styles from "./UpgradePlan.module.css";
 import greenStar from "../../assets/greenStar.svg";
-import closeGray from "../../assets/closeGray.svg";
 import grayCard from "../../assets/grayCard.svg";
 import InputWithTitle from "../../components/InputWithTitle/InputWithTitle";
 import CheckboxWithText from "../../components/CheckboxWithText/CheckboxWithText";
 import greenTagIcon from "../../assets/greenTagIcon.svg";
-import { currentPaymentMethods, paymentMethods, plansPricing } from "./consts";
 import PaymentSingleOption from "../../components/PaymentSingleOption/PaymentSingleOption";
-import SelectPlanModal from "./SelectPlanModal/SelectPlanModal";
-import uncheckedCircle from "../../assets/uncheckedCircle.svg";
-import checkedCircle from "../../assets/checkedCircle.svg";
+// import SelectPlanModal from "./SelectPlanModal/SelectPlanModal";
 import PlanUpdatedModal from "../../components/PlanUpdatedModal/PlanUpdatedModal";
-import { useDispatch, useSelector } from "react-redux";
 import HeaderCard from "../../components/HeaderCard/HeaderCard";
-// import { updateUser } from "../../../../actions/user";
+
 import {
-  attachCustomPaymentMethod,
-  createCustomPaymentIntent,
-} from "@src/actions/stripe";
-import SelectCurrencyPopup from "../../components/SelectCurrencyPopup/SelectCurrencyPopup";
-import SeeHistory from "../../components/SeeHistory/SeeHistory";
+  // currentPaymentMethods, 
+  paymentMethods,
+  plansPricing
+} from "./consts";
+
+import visaIcon from "../../assets/visaIcon.svg";
+
 import DetailsBillLabel from "../../components/InfoContact/DetailsBillLabel/DetailsBillLabel";
+
+
+import {
+  updateAccount,
+} from "@src/actions/user";
+
+import {
+  attachCustomPaymentMethod
+} from "@src/actions/stripe"
+
+
 
 const UpgradePlan = ({
   onClose,
@@ -34,32 +43,30 @@ const UpgradePlan = ({
   const { user } = useSelector((state) => state.user);
   const [selectedModal, setSelectedModal] = useState("upgradePlan");
   const [selectedPlan, setSelectedPlan] = useState(user?.userPlan || "Plus");
-  const [cardNumber, setCardNumber] = useState(
-    user?.paymentMethod?.details?.cardNumber || ""
-  );
+  const [cardNumber, setCardNumber] = useState(user?.paymentMethod?.details?.cardNumber || "");
   const [paymentDetailsData, setPaymentDetailsData] = useState(true);
-  const [expirationDate, setExpirationDate] = useState(
-    user?.paymentMethod?.details?.expirationDate || ""
-  );
-  const [securityCode, setSecurityCode] = useState(
-    user?.paymentMethod?.details?.securityCode || ""
-  );
+  const [expirationDate, setExpirationDate] = useState(user?.paymentMethod?.details?.expirationDate || "");
+  const [securityCode, setSecurityCode] = useState(user?.paymentMethod?.details?.securityCode || "");
   const [showPlansModal, setShowPlansModal] = useState(false);
-  const [email, setEmail] = useState(
-    user?.facturationEmail || user?.email || ""
-  );
+  const [email, setEmail] = useState(user?.facturationEmail || user?.email || "");
   const [areaCode, setAreaCode] = useState(user?.areaCode || "");
   const [country, setCountry] = useState(user?.country || "");
   const [savePaymentInfo, setSavePaymentInfo] = useState(true);
   const [afiliatedCode, setAfiliatedCode] = useState(user?.afiliatedCode || "");
   const [showUpdatedSuccessfully, setShowUpdatedSuccessfully] = useState(false);
-  const [selectedPaymentOption, setSelectedPaymentOption] = useState(
-    user?.paymentMethod?.method || "creditCard"
-  );
-  const [selectedCurrentPaymentMethond, setSelectedCurrentPaymentMethod] =
-    useState(user?.paymentMethod?.details?.method || "gPay");
+  const [selectedPaymentOption, setSelectedPaymentOption] = useState(user?.paymentMethod?.method || "creditCard");
+  const [selectedCurrentPaymentMethond, setSelectedCurrentPaymentMethod] = useState(user?.paymentMethod?.details?.method || "gPay");
   const [isClosing, setIsClosing] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+
+
+
+  useEffect(() => {
+    console.log('%%%%%%%', user)
+    if (user.paymentMethodId) {
+      setSelectedModal("methodPlan")
+    }
+  }, [user])
 
   const handleClose = () => {
     setIsClosing(true);
@@ -72,7 +79,7 @@ const UpgradePlan = ({
     try {
       setIsProcessing(true);
 
-      const data = {
+      const dataAccount = {
         email,
         areaCode,
         country,
@@ -82,32 +89,54 @@ const UpgradePlan = ({
         paymentMethod: {
           method: selectedPaymentOption,
           details: {
-            cardNumber,
-            expirationDate,
-            securityCode,
+            // cardNumber,
+            // expirationDate,
+            // securityCode,
           },
         },
       };
 
-      console.log("Updating user with", data);
+      // alert(2)
 
+      console.log("Updating user with", dataAccount);
+
+      const response = await dispatch(
+        attachCustomPaymentMethod({
+          cardNumber,
+          expirationDate,
+          securityCode,
+        })
+      )
+
+      console.log('response update card', response)
+
+
+      // return false
+
+      const _response = await dispatch(
+        updateAccount({
+          afiliatedCode
+        })
+      )
+
+      console.log('response update account', _response)
       // await dispatch(updateUser({ userId: user?.id, toUpdate: data }));
 
-      const amountInCents = getMinPricingInCents(selectedPlan);
+      // const amountInCents = getMinPricingInCents(selectedPlan);
 
-      if (!amountInCents) {
-        console.error("Unable to calculate the amount for the selected plan.");
-        return;
-      }
+      // if (!amountInCents) {
+      //   console.error("Unable to calculate the amount for the selected plan.");
+      //   return;
+      // }
 
-      const paymentIntentResult = await dispatch(
-        createCustomPaymentIntent({
-          amount: amountInCents,
-          currency: "eur",
-        })
-      );
+      // const paymentIntentResult = await dispatch(
+      //   createCustomPaymentIntent({
+      //     // amount: amountInCents,
+      //     currency: "eur",
+      //   })
+      // );
 
-      console.log("Result from PAYMENT INTENT:", paymentIntentResult);
+      // console.log("Result from PAYMENT INTENT:", paymentIntentResult);
 
       setShowUpdatedSuccessfully(true);
     } catch (error) {
@@ -117,28 +146,28 @@ const UpgradePlan = ({
     }
   };
 
-  const handleSaveCardData = () => {
-    const data = {
-      userPlan: selectedPlan,
-      facturationEmail: email,
-      areaCode,
-      country,
-      paymentMethod: {
-        method: selectedPaymentOption,
-        details: {
-          cardNumber,
-          expirationDate,
-          securityCode,
-        },
-      },
-    };
-    console.log("updating user with", data);
+  // const handleSaveCardData = () => {
+  //   const data = {
+  //     userPlan: selectedPlan,
+  //     facturationEmail: email,
+  //     areaCode,
+  //     country,
+  //     paymentMethod: {
+  //       method: selectedPaymentOption,
+  //       details: {
+  //         cardNumber,
+  //         expirationDate,
+  //         securityCode,
+  //       },
+  //     },
+  //   };
+  //   console.log("updating user with", data);
 
-    dispatch(attachCustomPaymentMethod(data));
-    // dispatch(updateUser({ userId: user?.id, toUpdate: data })).then(() => {
-    //   dispatch(attachCustomPaymentMethod({ userId: user?.id }));
-    // });
-  };
+  //   dispatch(attachCustomPaymentMethod(data));
+  //   // dispatch(updateUser({ userId: user?.id, toUpdate: data })).then(() => {
+  //   //   dispatch(attachCustomPaymentMethod({ userId: user?.id }));
+  //   // });
+  // };
 
   const getMinPricingInCents = (selectedPlan) => {
     const pricingString = plansPricing[selectedPlan].pricing;
@@ -176,6 +205,16 @@ const UpgradePlan = ({
     setExpirationDate(val);
   };
 
+
+  const [currentPaymentMethods, setCurrentPaymentMethods] = useState([{
+      icons: [visaIcon],
+      name: "visa",
+      title: "Visa",
+      description: "***** **** ***** 0880",
+      cvc: true,
+      default: true
+  }])
+
   const showPaymentMethodsModal = () => {
     const [billingDetails, setBillingDetails] = useState([]);
     return (
@@ -201,122 +240,24 @@ const UpgradePlan = ({
           }
           setState={handleClose}
         >
-          <div className={styles.upgradePlanHeader}>
+          {/* <div className={styles.upgradePlanHeader}>
             <div className={styles.headerLeft}></div>
             <div onClick={handleClose} className={styles.closeIcon}>
               Editar
             </div>
-          </div>
+          </div> */}
         </HeaderCard>
         {/* ================ CONTENT ================ */}
         <div className={styles.content}>
           {/* ================ LEFT ================ */}
-          <div style={{ borderLeft: "none" }} className={styles.rightContainer}>
-            <span className={styles.lightText}>
-              La facturación se realiza el primer día de cada mes, según los
-              documentos reconocidos durante el mes anterior
-            </span>
-            <span className={styles.lightText}>
-              Si superas tu plan actual, te pediremos autorización para
-              actualizarlo antes de aplicar cualquier cargo adicional.
-            </span>
-            <h2 className={styles.upgradePlanTitle}>Forma de pago </h2>
-            <div
-              style={{ marginTop: "-14px", marginBottom: "5px" }}
-              className={styles.spacedBetween}
-            >
-              <span>Google Pay, Visa terminada en 2069</span>
-            </div>
-            <span className={styles.planPlusTitle}>
-              Plan {selectedPlan}{" "}
-              {/* <strong
-                onClick={() => setShowPlansModal(true)}
-                style={{
-                  textDecoration: "underline",
-                  cursor: "pointer",
-                  fontSize: "12px",
-                  fontWeight: 400,
-                  marginLeft: "5px",
-                }}
-              >
-                Cambiar plan
-              </strong> */}
-            </span>
-            <div className={styles.spacedBetween}>
-              <span>{plansPricing[selectedPlan].docs}</span>
-              <span>{plansPricing[selectedPlan].pricing}</span>
-            </div>
-            <div className={styles.separator} />
-            <span className={styles.lightTextRight}>
-              Impuestos locales no incluidos
-            </span>
-            <div className={styles.greenTag}>
-              <img src={greenTagIcon} alt="greenTagIcon" />
-              <span className={styles.greenText}>
-                Añadir código de afiliado
-              </span>
-            </div>
-            <div className={styles.validateContainer}>
-              <input
-                className={styles.validateInput}
-                type="number"
-                value={afiliatedCode}
-                placeholder="0000"
-                onChange={(e) => {
-                  const value = e.target.value;
-                  if (value.length <= 4) {
-                    setAfiliatedCode(value);
-                  }
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "e" || e.key === "+" || e.key === "-") {
-                    e.preventDefault();
-                  }
-                }}
-              />
-
-              <span className={styles.validateButton}>Validar</span>
-            </div>
-            <div className={styles.spacedBetween}>
-              <span>Descuento</span>
-              <span style={{ color: "#929598" }}>10 %</span>
-            </div>
-            <div className={styles.separator} />
-            <button
-              onClick={() => {
-                console.log("showing modal..");
-                handleSaveData();
-              }}
-              className={styles.upgradePlanButton}
-            >
-              {isProcessing ? (
-                <span>Procesando...</span>
-              ) : (
-                <span>
-                  Mejorar a plan
-                  <strong> {selectedPlan}</strong>
-                </span>
-              )}
-            </button>
-            <div className={styles.currencyContainer}>
-              Prices in USD/EUR/ETH/BTC/USDC
-              <span onClick={() => setShowSelectCurrencyPopup(true)}>
-                Change Currency
-              </span>
-            </div>
-            <p className={styles.bottomText}>
-              * Obtén{" "}
-              <a href="/terms" className={styles.link}>
-                más información
-              </a>{" "}
-              sobre los impuestos, los aranceles y las tasas adicionales que
-              pueden aplicarse.
-            </p>
-          </div>
           {/* ================ RIGHT ================ */}
           <div
-            style={{ borderRight: "1px solid #E3E3E3", paddingBottom: "24px" }}
             className={styles.leftContainer}
+            style={{
+              borderRight: "1px solid #E3E3E3",
+              paddingBottom: "24px",
+              width: '100%'
+            }}
           >
             <h2 className={styles.upgradePlanTitle}>Forma de pago</h2>
             <div
@@ -377,12 +318,12 @@ const UpgradePlan = ({
           }
           setState={handleClose}
         >
-          <div className={styles.upgradePlanHeader}>
+          {/* <div className={styles.upgradePlanHeader}>
             <div className={styles.headerLeft}></div>
             <div onClick={handleClose} className={styles.closeIcon}>
               Cambiar Plan
             </div>
-          </div>
+          </div> */}
         </HeaderCard>
         {/* ================ CONTENT ================ */}
         <div className={styles.content}>
@@ -423,25 +364,14 @@ const UpgradePlan = ({
                 />
               ))}
             </div>
-            <span className={styles.planPlusTitle}>
+            {/* <span className={styles.planPlusTitle}>
               Plan {selectedPlan}{" "}
-              {/* <strong
-                onClick={() => setShowPlansModal(true)}
-                style={{
-                  textDecoration: "underline",
-                  cursor: "pointer",
-                  fontSize: "12px",
-                  fontWeight: 400,
-                  marginLeft: "5px",
-                }}
-              >
-                Cambiar plan
-              </strong> */}
+             
             </span>
             <div className={styles.spacedBetween}>
               <span>{plansPricing[selectedPlan].docs}</span>
               <span>{plansPricing[selectedPlan].pricing}</span>
-            </div>
+            </div> */}
             <div className={styles.separator} />
             <span className={styles.lightTextRight}>
               Impuestos locales no incluidos
@@ -600,12 +530,12 @@ const UpgradePlan = ({
       {selectedModal === "upgradePlan"
         ? upgradePlanModal()
         : showPaymentMethodsModal()}
-      {showPlansModal && (
+      {/* {showPlansModal && (
         <SelectPlanModal
           setSelectedPlan={setSelectedPlan}
           onClose={() => setShowPlansModal(false)}
         />
-      )}
+      )} */}
       {showUpdatedSuccessfully && (
         <PlanUpdatedModal
           setSeeHistory={setSeeHistory}

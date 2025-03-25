@@ -3,6 +3,7 @@
     align-items: center;
     gap: 5px;
     color: #1A1A1A;
+    cursor: pointer;
     p{
         color: #737373;
         margin: 0;

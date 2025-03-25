@@ -4,7 +4,6 @@ import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
 import ModalTemplate from "../ModalTemplate/ModalTemplate";
 
 import { ParametersLabel } from "../ParametersLabel/ParametersLabel";
-import Tags from "../Tags/Tags";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
@@ -14,8 +13,6 @@ import { clearClient } from "../../../../slices/clientsSlices";
 import EditableInput from "../../screens/Clients/EditableInput/EditableInput";
 import { createClient, getOneClient } from "../../../../actions/clients";
 import DetailsBillInputs from "../InfoContact/DetailsBillInputs/DetailsBillInputs";
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
-import { countryFlags } from "../../../../utils/flags";
 import FlagPhoneDropdown from "../FlagPhoneDropdown/FlagPhoneDropdown";
 
 const NewContact = ({
