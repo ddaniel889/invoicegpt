@@ -33,46 +33,61 @@ const getAllDocsByClientController = async (req, res) => {
     const user = req.user
     const id = user._id.split('_').pop()
 
-    const { idsEmails } = req.body;
+    const { clientId } = req.body;
 
-    if (!idsEmails || !Array.isArray(idsEmails)) {
+    if (!clientId) {
       return res
         .status(400)
-        .json({ error: "Se requiere un array de idsEmails válido" });
+        .json({ error: "Se requiere un id de cliente válido" });
     }
 
 
 
 
     const db = await connectDB(`db_${id}_docs`)
+
+    const doc = await db.find({
+      selector: {
+        clientId: clientId
+      }
+    })
+
+    if(doc.docs.length == 0) {
+      return res.status(200).json({
+        success: false,
+        docs: []
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      docs: doc.docs
+    });
+
+
     // const allDatabases = await nano.db.list();
 
     // const processedDbNames = allDatabases.filter((dbName) =>
     //   dbName.includes("_processedemails")
     // );
 
-    let matchingDocuments = [];
+    // let matchingDocuments = [];
 
 
-    const processedEmails = await db.list({
-      include_docs: true,
-    });
+    // const processedEmails = await db.list({
+    //   include_docs: true,
+    // });
 
 
-    const matchingProcessedDocs = processedEmails.rows.filter(
-      (processedEmailDoc) => idsEmails.includes(processedEmailDoc.doc._id)
-    );
+    // const matchingProcessedDocs = processedEmails.rows.filter(
+    //   (processedEmailDoc) => idsEmails.includes(processedEmailDoc.doc._id)
+    // );
 
-    matchingDocuments = [...matchingDocuments, ...matchingProcessedDocs];
-
-
+    // matchingDocuments = [...matchingDocuments, ...matchingProcessedDocs];
 
 
-    return res.status(200).json({
-      success: true,
-      message: "Bases de datos obtenidas correctamente",
-      databases: matchingDocuments,
-    });
+
+
 
 
 

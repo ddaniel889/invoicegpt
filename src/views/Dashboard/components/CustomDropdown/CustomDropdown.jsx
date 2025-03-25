@@ -8,6 +8,8 @@ import english_flag from "../../assets/english_flag.svg";
 // import { data } from "../../../utils/automatesJson";
 import { data } from "../../../Dashboard/components/Automate/utils/automatesJson";
 import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
+import { useDispatch, useSelector } from "react-redux";
+import { deleteAutomation } from "../../../../actions/automate";
 
 const CustomDropdown = ({
   editing,
@@ -37,13 +39,18 @@ const CustomDropdown = ({
   heightScroll,
   customOptions,
   CustomDropdownOptionStyles,
-  AIModels = false
+  AIModels = false,
+  type,
+  typeContent,
 }) => {
   const { t } = useTranslation("dashboard");
   const dropdownRef = useRef(null);
   const [isOpen, setIsOpen] = useState(false);
   const [markRender, setMarkRender] = useState(false);
 
+  const dispatch = useDispatch();
+  const userId = useSelector((state) => state.user.user.id);
+  
   const handleToggle = (e) => {
     if (editable) {
       e.stopPropagation();
@@ -87,26 +94,27 @@ const CustomDropdown = ({
 
   if (customOptions) {
     console.log("options bbb", options);
+    console.log("typeContent bbb", typeContent);
+    console.log("type bbb", type);
     content = options.map((automate, index) => {
       return data
         .filter((ele) => ele.type === automate.type)
         .map((ele, idx) => (
           <CardAutomate
             fullContent={true}
-            type={ele.type}
-            typeContent={() => console.log("text")}
-            key={ele.id}
+            type={type}
+            typeContent={typeContent}
+            key={idx}
             name={ele?.automateName}
             nameTitle={automate.inputValue || "Nombre de la automatización"}
             image={ele.image}
-            contactType={ele.contactType}
-            automationData={""}
+            automationData={automate}
             isBorders={true}
             last={
               index === data.length - 1 &&
               idx === data.filter((e) => e.type === automate.type).length - 1
             }
-            contentTelematel="contentTelematel"
+            contentTelematel={contentTelematel || "contentTelematel"}
           />
         ));
     });
@@ -283,7 +291,10 @@ const CustomDropdown = ({
                       {option}
                       {emailsDropdown && (
                         <Deletebutton
-                          action={() => console.log("eliminando")}
+                          action={() => dispatch(deleteAutomation({
+                            automationId: options[index].id,
+                            userId: userId,
+                          }))}
                         />
                       )}
                     </div>
