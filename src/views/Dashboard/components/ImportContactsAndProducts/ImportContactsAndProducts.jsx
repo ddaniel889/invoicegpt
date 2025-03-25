@@ -23,21 +23,42 @@ const ImportContactsAndProducts = ({
       fileInputRef.current.click(); // Subir archivo
     }
   };
-
   const handleFileChange = (event) => {
     const file = event.target.files[0];
     if (file) {
-      const validExtension =
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-
+      const validExtension = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  
       if (file.type !== validExtension) {
         alert("Por favor, selecciona un archivo con extensión .xlsx");
         event.target.value = ""; // Resetea el input para evitar que suba archivos inválidos
         return;
       }
-      setUploadedFile(file);
-      console.log("Archivo seleccionado:", file.name);
-      // Aquí puedes manejar la subida del archivo
+  
+      // Leer el archivo y contar filas con información
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+        const sheetName = workbook.SheetNames[0]; // Primera hoja
+        const sheet = workbook.Sheets[sheetName];
+        const jsonData = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+  
+        // Filtrar filas vacías (que sean arrays vacíos o contengan solo valores vacíos)
+        const nonEmptyRows = jsonData.filter((row) =>
+          row.some((cell) => cell !== null && cell !== undefined && cell !== "")
+        );
+  
+        if (nonEmptyRows.length === 0) {
+          alert("El archivo no contiene información.");
+          event.target.value = ""; // Resetea el input
+          return;
+        }
+  
+        console.log("Cantidad de filas con información:", nonEmptyRows.length);
+        setUploadedFile(file);
+      };
+  
+      reader.readAsArrayBuffer(file);
     }
   };
 
@@ -52,22 +73,42 @@ const ImportContactsAndProducts = ({
   const handleDrop = (event) => {
     event.preventDefault();
     setDragging(false);
-
+  
     const file = event.dataTransfer.files[0];
     if (file) {
-      const validExtension =
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-
+      const validExtension = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  
       if (file.type !== validExtension) {
         alert("Por favor, arrastra un archivo con extensión .xlsx");
         return;
       }
-      setUploadedFile(file);
-      console.log("Archivo arrastrado:", file.name);
-      // Aquí puedes manejar la subida del archivo
+  
+      // Leer el archivo y contar filas con información
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+        const sheetName = workbook.SheetNames[0]; // Primera hoja
+        const sheet = workbook.Sheets[sheetName];
+        const jsonData = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+  
+        // Filtrar filas vacías (que sean arrays vacíos o contengan solo valores vacíos)
+        const nonEmptyRows = jsonData.filter((row) =>
+          row.some((cell) => cell !== null && cell !== undefined && cell !== "")
+        );
+  
+        if (nonEmptyRows.length === 0) {
+          alert("El archivo no contiene información.");
+          return;
+        }
+  
+        console.log("Cantidad de filas con información:", nonEmptyRows.length);
+        setUploadedFile(file);
+      };
+  
+      reader.readAsArrayBuffer(file);
     }
   };
-
   const getFilePath = (text) => {
     switch (text) {
       case "productos":

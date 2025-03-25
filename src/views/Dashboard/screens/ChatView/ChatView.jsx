@@ -10,6 +10,8 @@ import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
 import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
+import { ReactComponent as ArrowLeft } from "../../assets/ArrowLeftWhite.svg";
+
 import { ReactComponent as GrayDiagonalArrow } from "../../assets/GrayDiagonalArrow.svg";
 import { ReactComponent as Pinned } from "../../assets/PinnedIcon.svg";
 import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
@@ -57,7 +59,14 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import { getAgents } from "../../../../actions/agents.js";
 // import user from "../../../../../app/services/user.js";
 
-const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
+const ChatMenu = ({
+  id,
+  leftWidth,
+  setShowNewAgent,
+  selectedAgent,
+  setSelectedAgent,
+  setIdSelectedAgent,
+}) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [typesChatsBtn, setTypesChatsBtn] = useState(0);
@@ -71,98 +80,7 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
     dispatch(fetchByMenu({ query: searchTermState }));
   }, [searchTermState, dispatch]);
 
-  const [chats, setChats] = useState([
-    // {
-    //   name: "React Hooks",
-    //   id: "chat-1",
-    //   older: 0,
-    // },
-    // {
-    //   name: "JavaScript Async/Await",
-    //   id: "chat-2",
-    //   older: 1,
-    // },
-    // {
-    //   name: "CSS Flexbox y Grid",
-    //   id: "chat-3",
-    //   older: 1,
-    // },
-    // {
-    //   name: "Node.js y Express",
-    //   id: "chat-4",
-    //   older: 0,
-    // },
-    // {
-    //   name: "APIs REST y GraphQL",
-    //   id: "chat-5",
-    //   older: 6,
-    // },
-    // {
-    //   name: "MongoDB y Mongoose",
-    //   id: "chat-6",
-    //   older: 13,
-    // },
-    // {
-    //   name: "Next.js vs. Remix",
-    //   id: "chat-7",
-    //   older: 28,
-    // },
-    // {
-    //   name: "Optimización Web",
-    //   id: "chat-8",
-    //   older: 98,
-    // },
-    // {
-    //   name: "Seguridad en Web Apps",
-    //   id: "chat-9",
-    //   older: 58,
-    // },
-    // {
-    //   name: "Testing con Jest",
-    //   id: "chat-10",
-    //   older: 0,
-    // },
-    // {
-    //   name: "TypeScript en React",
-    //   id: "chat-11",
-    //   older: 1,
-    // },
-    // {
-    //   name: "Redux vs. Zustand",
-    //   id: "chat-12",
-    //   older: 1,
-    // },
-    // {
-    //   name: "Mejorando el SEO",
-    //   id: "chat-13",
-    //   older: 0,
-    // },
-    // {
-    //   name: "Tailwind CSS en proyectos",
-    //   id: "chat-14",
-    //   older: 6,
-    // },
-    // {
-    //   name: "Accesibilidad en la Web",
-    //   id: "chat-15",
-    //   older: 13,
-    // },
-    // {
-    //   name: "Deploy con Vercel",
-    //   id: "chat-16",
-    //   older: 28,
-    // },
-    // {
-    //   name: "Microservicios con Docker",
-    //   id: "chat-17",
-    //   older: 98,
-    // },
-    // {
-    //   name: "GraphQL vs. REST",
-    //   id: "chat-18",
-    //   older: 58,
-    // },
-  ]);
+  const [chats, setChats] = useState([]);
   const [isOpenMenu, setIsOpenMenu] = useState({});
 
   useEffect(() => {
@@ -195,12 +113,13 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
     await dispatch(deleteChat({ chatId }));
     setSelectedOption(false);
   };
-
+  const [selectedChat, setSelectedChat] = useState(null);
   const handleChangeName = async (chatId) => {
     console.log("handleChangeName", chatId);
     // dispatch(deleteChat({ chatId }));
-    await dispatch(deleteChat({ chatId }));
+    // await dispatch(deleteChat({ chatId }));
     setSelectedOption(false);
+    setSelectedChat(chatId);
   };
 
   const handleFixChat = async (chatId) => {
@@ -348,7 +267,7 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
         </SearchIconWithIcon>
 
         <div className={styles.chatsContainer}>
-          <div className={styles.typesChatsBtn}>
+          {/* <div className={styles.typesChatsBtn}>
             <button
               onClick={() => setTypesChatsBtn(0)}
               className={typesChatsBtn === 0 ? styles.selectedTypeChat : ""}
@@ -361,11 +280,24 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
             >
               Chats
             </button>
-          </div>
+          </div> */}
 
           {/* Condición para mostrar "Agentes" o "Chats" */}
-          {typesChatsBtn === 1 && (
+          {selectedAgent && (
             <>
+              <div className={styles.goToAgents}>
+                <button
+                  type="button"
+                  className={styles.iconContainer}
+                  onClick={() => setSelectedAgent(null)}
+                >
+                  <ArrowLeft />
+                </button>
+                <div>
+                  <img src={selectedAgent.img || ImageEmpty} alt="" />
+                  {selectedAgent.name}
+                </div>
+              </div>
               {searchTerm !== "" && Object.keys(sortChat).length === 0 ? (
                 <div className={styles.noChats}>
                   <p>Ningún chat coincide con esta búsqueda.</p>
@@ -391,7 +323,7 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
 
                   return (
                     <div key={group}>
-                      <h3>{groupTitle}</h3>
+                      {/* <h3>{groupTitle}</h3> */}
                       <ul>
                         {chatArray.map((chat) => (
                           <li
@@ -400,13 +332,27 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
                             onClick={() => navigate(`/admin/chat/${chat.id}`)}
                           >
                             {/* Aquí puedes agregar el componente o lógica que necesites para cada chat */}
-                            <input
-                              type="text"
-                              value={chat.name}
-                              onChange={(e) =>
-                                handleChangeName(chat.id, e.target.value)
-                              }
-                            />
+                            {selectedChat != chat?.id ? (
+                              <span>{chat.name}</span>
+                            ) : (
+                              <input
+                                type="text"
+                                value={chat.name}
+                                className={
+                                  selectedChat == chat?.id &&
+                                  styles.selectedChat
+                                }
+                                // disabled={selectedChat != chat?.id}
+                                onChange={(e) =>
+                                  handleChangeName(chat.id, e.target.value)
+                                }
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") {
+                                    setSelectedChat(null);
+                                  }
+                                }}
+                              />
+                            )}
                             <div className={styles.chatMenuSettings}>
                               <button
                                 onClick={(e) =>
@@ -431,34 +377,46 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
           )}
 
           {/* Puedes agregar la vista de "Agentes" aquí si es necesario */}
-          {typesChatsBtn === 0 && (
+          {!selectedAgent && (
             <div className={styles.agentsContainer}>
               {filteredAgents?.length > 0 ? (
                 <ul>
                   {[...filteredAgents] // Hacemos una copia del array antes de ordenar
                     .sort((a, b) => b.pinned - a.pinned) // Ordena por "pinned", primero los true
                     .map((agent) => (
-                      <li key={agent._id}>
-                        <img src={agent.img || ImageEmpty} alt="" />
-                        {agent.name}
+                      <li
+                        key={agent._id}
+                        onClick={() =>
+                          setSelectedAgent({
+                            img: agent.img,
+                            name: agent.name,
+                          })
+                        }
+                      >
+                        <div className={styles.agentInfo}>
+                          <img src={agent.img || ImageEmpty} alt="" />
+                          {agent.name}
+                        </div>
                         <div
                           className={styles.pinnedIcon}
-                          onClick={() =>
-                            handleTogglePinned(agent._id, agent?.pinned)
-                          }
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleTogglePinned(agent._id, agent?.pinned);
+                          }}
                           style={{ cursor: "pointer" }} // Agregar un cursor para indicar que es interactivo
                         >
                           {agent.pinned ? <Pinned /> : <NotPinned />}
                         </div>
                         <div className={styles.chatMenuSettings}>
                           <button
-                            onClick={(e) =>
+                            onClick={(e) => {
+                              e.stopPropagation();
                               setSelectedOption({
                                 agent,
                                 x: e.clientX,
                                 y: e.clientY,
-                              })
-                            }
+                              });
+                            }}
                           >
                             <DotsOptions className={styles.icon} />
                           </button>
@@ -480,19 +438,22 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
               left: selectedOption.x,
             }}
           >
-            {typesChatsBtn == 0 ? (
+            {!selectedAgent ? (
               <>
                 <li
-                  onClick={() =>
-                    console.log("Opción especial para typesChatsBtn 0")
-                  }
+                  onClick={() => {
+                    console.log(selectedOption.agent._id);
+
+                    setIdSelectedAgent(selectedOption.agent._id);
+                    setShowNewAgent(true);
+                  }}
                 >
-                  Opción modelo
+                  Editar Agente
                 </li>
                 <li
-                  onClick={() =>
-                    console.log("Opción especial para typesChatsBtn 0")
-                  }
+                  onClick={() => {
+                    console.log("Opción especial para typesChatsBtn 0");
+                  }}
                 >
                   Opción modelo
                 </li>
@@ -529,6 +490,8 @@ export const ChatBody = ({
   showNewAgent,
   setShowNewAgent,
   isAgentPopup,
+  setUserData,
+  setIdSelectedAgent
 }) => {
   // const { id } = useParams()
   // const navigate = useNavigate();
@@ -547,13 +510,11 @@ export const ChatBody = ({
     }
   }, [messages]);
 
-
   const handleClick = (text) => {
     setTimeout(() => {
       handleChat({ text });
     }, 0); // Espera un instante antes de ocultar el div
   };
-
 
   const actions = [
     {
@@ -561,6 +522,9 @@ export const ChatBody = ({
       img: orangeAgentIcon,
       text: "Crea un Agente",
       action: () => {
+        console.log(hola)
+        setUserData(null)
+        setIdSelectedAgent(null)
         setShowNewAgent(true);
       },
     },
@@ -826,7 +790,6 @@ export const ChatBody = ({
               <p>Cargando..</p>
             </div>
           )}
-
         </div>
         <div
           className={`${styles.chatTextContainer} ${messages.length >= 1 && styles.chatTextContainerEnd}`}
@@ -938,14 +901,11 @@ export const ChatBody = ({
           </div>
 
           {!isAgentPopup && renderMessage()}
-   
+
           {!inputValue && messages.length === 0 && !isAgentPopup && (
             <div className={styles.buttonContainer}>
               {actions.map((action, index) => (
-                <button 
-                key={index} 
-                onClick={() => handleChat(action)}
-                >
+                <button key={index} onClick={() => handleChat(action)}>
                   <img src={action.img} alt="Icon" />
                   {action.text}
                   <GrayDiagonalArrow />
@@ -954,12 +914,11 @@ export const ChatBody = ({
             </div>
           )}
         </div>
-      
 
-      {!inputValue && messages.length === 0 && !isAgentPopup && (
-         <ChatTags handleChat={handleChat}/>
-      )} 
-    </div>
+        {!inputValue && messages.length === 0 && !isAgentPopup && (
+          <ChatTags handleChat={handleChat} />
+        )}
+      </div>
     </div>
   );
 };
@@ -1021,18 +980,14 @@ const ChatView = () => {
   //   fn();
   // }, []);
 
-
-  const [isLoadBot, setIsLoadBot] = useState(false)
+  const [isLoadBot, setIsLoadBot] = useState(false);
 
   const handleSendMessage = async (text = false) => {
     try {
-      setIsLoadBot(true)
+      setIsLoadBot(true);
 
       if (text) {
-        setMessages([
-          ...messages,
-          { text: text, type: "me" },
-        ]);
+        setMessages([...messages, { text: text, type: "me" }]);
         setInputValue("");
       }
 
@@ -1125,7 +1080,6 @@ const ChatView = () => {
                       );
                       console.log("Código Mermaid:", mermaidCode);
                       insertMessageBot(`Error en el gráfico`, false);
-
                     }
                   } else {
                     insertMessageBot(text);
@@ -1146,9 +1100,14 @@ const ChatView = () => {
   };
 
   const handleChat = (action) => {
-    console.log('chataction', action)
+    console.log("chataction", action);
     if (action.id == 0) {
-      setShowNewAgent(true)
+      setShowNewAgent(true);
+      setUserData({
+        Capabilities: [{ webSearch: false, dallEImageGeneration: false, facturaGPTCodeInterpretor: false }],
+        pinned: false,
+      })
+      setIdSelectedAgent(null)
       // navigate(`/admin/panel`);
     } else if (action.id == 1) {
       navigate(`/admin/home`);
@@ -1220,7 +1179,13 @@ const ChatView = () => {
     location.state?.showAgent || false
   );
   const [swiped, setSwiped] = useState(false);
+  const [selectedAgent, setSelectedAgent] = useState(null);
+  const [idSelectedAgent, setIdSelectedAgent] = useState(null);
 
+  const [userData, setUserData] = useState({
+    Capabilities: [],
+    pinned: false,
+  });
   return (
     <PanelTemplate
       menuOpenChat={menuOpenChat}
@@ -1234,6 +1199,10 @@ const ChatView = () => {
           leftWidth={leftWidth}
           toggleMenu={toggleMenu}
           isMobile={isMobile}
+          setShowNewAgent={setShowNewAgent}
+          setSelectedAgent={setSelectedAgent}
+          selectedAgent={selectedAgent}
+          setIdSelectedAgent={setIdSelectedAgent}
         />
         {!isMobile && (
           <div
@@ -1254,9 +1223,11 @@ const ChatView = () => {
           setInputValue={setInputValue}
           // isTokenValid={isTokenValid}
           setShowNewAgent={setShowNewAgent}
+          setUserData={setUserData}
+          setIdSelectedAgent={setIdSelectedAgent}
         />
         {showNewAgent && (
-          <NewAgentComponent setShowNewAgent={setShowNewAgent} />
+          <NewAgentComponent setShowNewAgent={setShowNewAgent} idSelectedAgent={idSelectedAgent} setUserData={setUserData} userData={userData}/>
         )}
       </div>
     </PanelTemplate>

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import apiBackend from "@src/apiBackend.js";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
@@ -7,6 +7,8 @@ import ProfileImage from "../ProfileImage/ProfileImage";
 import styles from "./NewAgentComponent.module.css";
 import EditableInput from "../AccountSettings/EditableInput/EditableInput";
 import DropdownFlags from "../GeneralSettings/components/DropdownFlags/DropdownFlags";
+import { data } from "../Automate/utils/automatesJson";
+
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { ReactComponent as MoreCasualGreenIcon } from "../../assets/MoreCasualGreenIcon.svg";
 import { ReactComponent as MoreFormalGreenIcon } from "../../assets/MoreFormalGreenIcon.svg";
@@ -20,12 +22,18 @@ import { useNavigate } from "react-router-dom";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { useDispatch, useSelector } from "react-redux";
 import { getAgents } from "../../../../actions/agents";
+import {
+  createAgent,
+  getAgentById,
+  updateAgent,
+} from "../../../../actions/chat";
 
-const NewAgentComponent = ({ setShowNewAgent }) => {
-  const [userData, setUserData] = useState({
-    Capabilities: [],
-    pinned:false
-  });
+const NewAgentComponent = ({
+  setShowNewAgent,
+  idSelectedAgent,
+  userData,
+  setUserData,
+}) => {
   const [instructionText, setInstructionText] = useState("");
   const [tempInstruction, setTempInstruction] = useState("");
   const [language, setlanguage] = useState("");
@@ -34,9 +42,27 @@ const NewAgentComponent = ({ setShowNewAgent }) => {
     setShowNewAgent(false);
   };
 
+  const [tempCapabilities, setTempCapabilities] = useState({
+    webSearch: false,
+    dallEImageGeneration: false,
+    facturaGPTCodeInterpretor: false,
+  });
+
+  useEffect(() => {
+    if (userData.Capabilities && userData.Capabilities.length > 0) {
+      setTempCapabilities({
+        webSearch: userData.Capabilities[0]?.webSearch || false,
+        dallEImageGeneration:
+          userData.Capabilities[0]?.dallEImageGeneration || false,
+        facturaGPTCodeInterpretor:
+          userData.Capabilities[0]?.facturaGPTCodeInterpretor || false,
+      });
+    }
+  }, [userData]);
+
   const handleChange = ({ name, newValue }) => {
     console.log(`Setting ${name} to ${newValue}`);
-  
+
     if (
       name === "webSearch" ||
       name === "dallEImageGeneration" ||
@@ -57,18 +83,17 @@ const NewAgentComponent = ({ setShowNewAgent }) => {
       const updatedData = { ...userData, [name]: newValue };
       setUserData(updatedData);
     }
-    
   };
   const handleSelectLanguage = (selectedLanguage) => {
     console.log(selectedLanguage);
-    setlanguage(selectedLanguage);
+    setlanguage(selectedLanguage.text);
     setUserData((prevUserData) => ({
       ...prevUserData,
       selectedLanguage: selectedLanguage.text, // Solo actualiza el valor de 'text'
     }));
   };
   console.log(userData);
-  
+
   const handleEnterPress = () => {
     if (tempInstruction.trim() !== "") {
       // Verifica si la instrucción ya existe en userData.instructions
@@ -87,22 +112,22 @@ const NewAgentComponent = ({ setShowNewAgent }) => {
   const handleModelChange = (selectedModel) => {
     setUserData((prevUserData) => ({
       ...prevUserData,
-      aimodel: selectedModel, // Actualiza el modelo de IA en userData
+      aiModel: selectedModel, // Actualiza el modelo de IA en userData
     }));
   };
 
-  const automates = [
-    {
-      name: "OpenAi",
-      token: "tokenid",
-      logo: <OpenaiIcon />,
-    },
-    {
-      name: "OpenAi",
-      token: "tokenid",
-      logo: <OpenaiIcon />,
-    },
-  ];
+  // const automates = [
+  //   {
+  //     name: "OpenAi",
+  //     token: "tokenid",
+  //     logo: <OpenaiIcon />,
+  //   },
+  //   {
+  //     name: "OpenAi",
+  //     token: "tokenid",
+  //     logo: <OpenaiIcon />,
+  //   },
+  // ];
 
   const handleChat = (action) => {
     if (action.id == 0) {
@@ -122,74 +147,61 @@ const NewAgentComponent = ({ setShowNewAgent }) => {
 
   const [isTokenValid, setIsTokenValid] = useState(false);
 
-  const [agentData, seAgentData] = useState({
-    name: "FacturaGPT Modelo Corsa",
-    description: "Esta es la descripcion del modelo de prueba de FacturaGPT",
-    language: "español",
-    instructions: ["hola", "el modelo debe identificar los colores"],
-    aiModel: "GPT40-Mini",
-    tone: 3,
-    answer: 2,
-    Capabilities: [
-      {
-        webSearch: true,
-        dallEImageGeneration: true,
-        facturaGPTCodeInterpretor: false,
-      },
-    ],
-    connectedApps: [
-      {
-        name: "Telematel",
-        token: "tokenIdTelematel",
-      },
-    ],
-  });
-
-  const createAgent = createAsyncThunk(
-    "/chat/createAgent",
-    async ({ userData }, { rejectWithValue }) => {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
-      console.log("Creating Agent");
-      try {
-        console.log(userData);
-        const res = await apiBackend.post(
-          `/chat/create-agent`,
-          { agent: userData }, // Enviar los datos en el body como un objeto { agent: agentData }
-          {
-            headers: {
-              Authorization: `Bearer ${token}`, // Enviar el token en los headers
-            },
-          }
-        );
-        return res.data;
-      } catch (error) {
-        console.error(
-          "Error Creating Agent:",
-          error.response?.data || error.message
-        );
-        return rejectWithValue(
-          error.response?.data || "Failed to create Agent"
-        );
-      }
-    }
-  );
+  const handleCheckboxChange = (name, newValue) => {
+    setTempCapabilities((prev) => ({
+      ...prev,
+      [name]: newValue,
+    }));
+  };
 
   const handleCreateAgent = async () => {
-    // Esperamos a que se complete el primer dispatch
-    await dispatch(createAgent({ userData }));
-  
+    // Actualiza userData con los valores temporales de las capacidades
+    const updatedUserData = {
+      ...userData,
+      Capabilities: [tempCapabilities],
+    };
+
+    if (idSelectedAgent) {
+      // await updateAgent(idSelectedAgent, userData )
+      await dispatch(
+        updateAgent({ agentId: idSelectedAgent, agentData: updatedUserData })
+      );
+    } else {
+      await dispatch(createAgent({ userData: updatedUserData }));
+    }
+
     // Luego de que el primer dispatch termine, ejecutamos el siguiente
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
-    
+
     if (token) {
       dispatch(getAgents({ token }));
     }
+    setShowNewAgent(false);
   };
-  
+
+  useEffect(() => {
+    if (idSelectedAgent) {
+      console.log("editando");
+      dispatch(getAgentById({ idSelectedAgent, setUserData, setlanguage }));
+    }
+  }, [idSelectedAgent]); // Solo se ejecuta cuando idSelectedAgent cambia
+  const { userAutomations } = useSelector((state) => state.automate);
+
+  const filteredData = userAutomations.filter((item) => {
+    // if (selectedType === "all") return true;
+    // if (selectedType === "input") return item.inputType;
+    // if (selectedType === "output") return !item.inputType;
+    return true;
+  });
+
+  const handleConnectApp = (app) => {
+    setUserData((prevUserData) => ({
+      ...prevUserData,
+      connectedApps: [...(prevUserData.connectedApps || []), app], // Agrega la aplicación conectada
+    }));
+  };
 
   return (
     <ModalBlackBgTemplate close={close}>
@@ -198,7 +210,9 @@ const NewAgentComponent = ({ setShowNewAgent }) => {
           Cancel
         </Button>
 
-        <Button action={handleCreateAgent}>Guardar</Button>
+        <Button action={handleCreateAgent}>
+          {idSelectedAgent ? "Actualizar" : "Guardar"}
+        </Button>
         {/* <Button action={() => console.log(userData)}>Guardar</Button> */}
       </HeaderCard>
       <div className={styles.NewAgentContainer}>
@@ -233,6 +247,7 @@ const NewAgentComponent = ({ setShowNewAgent }) => {
               <DropdownFlags
                 selectedCountry={language}
                 setSelectedCountry={handleSelectLanguage}
+                textMode={true}
                 type="language"
               />
             </div>
@@ -285,7 +300,7 @@ const NewAgentComponent = ({ setShowNewAgent }) => {
                   "StableCode 7B",
                 ]}
                 placeholder={"Select a published model"}
-                selectedOption={userData.aimodel}
+                selectedOption={userData.aiModel}
                 setSelectedOption={handleModelChange}
                 CustomDropdownOptionStyles={styles.padding}
                 AIModels={true}
@@ -356,12 +371,9 @@ const NewAgentComponent = ({ setShowNewAgent }) => {
               <div className={styles.row}>
                 <input
                   type="checkbox"
-                  checked={userData.Capabilities.includes("webSearch")}
+                  checked={tempCapabilities.webSearch}
                   onChange={(e) =>
-                    handleChange({
-                      name: "webSearch",
-                      newValue: e.target.checked,
-                    })
+                    handleCheckboxChange("webSearch", e.target.checked)
                   }
                 />
                 <span>Web Search</span>
@@ -369,12 +381,12 @@ const NewAgentComponent = ({ setShowNewAgent }) => {
               <div className={styles.row}>
                 <input
                   type="checkbox"
-                  checked={userData.Capabilities.includes("dallEImageGeneration")}
+                  checked={tempCapabilities.dallEImageGeneration}
                   onChange={(e) =>
-                    handleChange({
-                      name: "dallEImageGeneration",
-                      newValue: e.target.checked,
-                    })
+                    handleCheckboxChange(
+                      "dallEImageGeneration",
+                      e.target.checked
+                    )
                   }
                 />
                 <span>DALL·E Image Generation</span>
@@ -382,12 +394,12 @@ const NewAgentComponent = ({ setShowNewAgent }) => {
               <div className={styles.row}>
                 <input
                   type="checkbox"
-                  checked={userData.Capabilities.includes("facturaGPTCodeInterpretor")}
+                  checked={tempCapabilities.facturaGPTCodeInterpretor}
                   onChange={(e) =>
-                    handleChange({
-                      name: "facturaGPTCodeInterpretor",
-                      newValue: e.target.checked,
-                    })
+                    handleCheckboxChange(
+                      "facturaGPTCodeInterpretor",
+                      e.target.checked
+                    )
                   }
                 />
                 <span>FacturaGPT Code Interpreter & Data Analysis</span>
@@ -402,32 +414,50 @@ const NewAgentComponent = ({ setShowNewAgent }) => {
               Connected Apps
             </Button>
             <div className={styles.automates}>
-              {automates.map((automate) => (
-                <div className={styles.automateConnectedApps}>
-                  <div className={styles.container}>
-                    {automate.logo}
-                    <div className={styles.automateConnectedAppsInfo}>
-                      <div>
-                        <p>{automate.name}</p>
-                        {/* <Button headerStyle={{ fontSize: "9px", padding: "4px 2px" }}>
-                    Conectar
-                  </Button> */}
+              {filteredData.map((card) => {
+                const filteredAutomation = data.find(
+                  (automation) => automation?.type === card?.type
+                );
+
+                const isConnected = userData.connectedApps?.some(
+                  (connectedApp) => connectedApp.type === filteredAutomation?.type
+                );
+
+                return (
+                  <div className={styles.automateConnectedApps} key={card.id}>
+                    <div className={styles.container}>
+                      <img src={filteredAutomation?.image} alt="" />
+                      <div className={styles.automateConnectedAppsInfo}>
+                        <div>
+                          <p>{filteredAutomation?.type}</p>
+                        </div>
+                        <p>tokenId</p>{" "}
                       </div>
-                      <p>{automate.token}</p>{" "}
                     </div>
+                    {!isConnected ?(
+
+                      <Button
+                      headerStyle={{ fontSize: "9px", padding: "4px 2px" }}
+                      action={() => handleConnectApp(filteredAutomation)}
+                      >
+                      Conectar
+                    </Button>
+                    ): (
+
+                      <Button
+                      type="white"
+                      headerStyle={{
+                        borderRadius: "999px",
+                        fontSize: "9px",
+                        padding: "7px",
+                      }}
+                      >
+                      Añadido
+                    </Button>
+                    )}
                   </div>
-                  <Button
-                    // type="white"
-                    headerStyle={{
-                      borderRadius: "999px",
-                      fontSize: "12px",
-                      padding: "7px",
-                    }}
-                  >
-                    Conectar <ArrowDiagonalWhite className={styles.connect} />
-                  </Button>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             <div className={styles.Knowledge}>

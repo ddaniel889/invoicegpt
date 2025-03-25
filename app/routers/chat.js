@@ -10,7 +10,9 @@ const {
   validateTokenGPT,
   createAgentController,
   getAgentsController,
-  updateAgentPinnedController
+  updateAgentPinnedController,
+  getAgentByIdController,
+  updateAgentController
 } = require("../controllers/chat");
 
 const chatByClientRouter = Router();
@@ -26,6 +28,8 @@ chatByClientRouter
   .post("/create-agent", authenticateToken, createAgentController)
   .get("/get-agents", authenticateToken, getAgentsController)
   .put("/pin-agents/:agentId", authenticateToken, updateAgentPinnedController)
+  .get("/search-agent/:agentId", authenticateToken, getAgentByIdController)
+  .put("/update-agent/:agentId", authenticateToken, updateAgentController)
 
 
 module.exports = chatByClientRouter;

@@ -167,3 +167,39 @@
 .padding{
   padding: 8px !important;
 }
+.automateConnectedApps {
+  border-bottom: 1px solid #d9d9e3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px;
+  justify-content: space-between;
+  .container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    img{
+      width: 30px;
+      height: 30px;
+    }
+  }
+  &:last-child {
+    border-bottom: none;
+  }
+
+  .automateConnectedAppsInfo {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+    > div {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    p {
+      margin: 0;
+      color: #666666;
+    }
+  }
+}

@@ -248,7 +248,7 @@ const createAgentController = async (req, res) => {
   const { 
     name, 
     description, 
-    language, 
+    selectedLanguage, 
     instructions, 
     aiModel, 
     tone, 
@@ -264,10 +264,10 @@ console.log(req.body)
     // Crear el nuevo agente con los datos recibidos
     const newAgent = {
       _id: `agent_${Date.now()}`, // Generar un ID único para el agente
-      name: name || "Nuevo Agente", // Si no se pasa un nombre, usar un valor por defecto
-      description: description || "Descripción no proporcionada", // Descripción por defecto
-      language: language || "es", // Lenguaje por defecto
-      instructions: instructions || ["Instrucciones no proporcionadas"], // Instrucciones por defecto
+      name: name || "", // Si no se pasa un nombre, usar un valor por defecto
+      description: description || "", // Descripción por defecto
+      selectedLanguage: selectedLanguage || "", // Lenguaje por defecto
+      instructions: instructions || [], // Instrucciones por defecto
       aiModel: aiModel || "GPT40-Mini", // Modelo de AI por defecto
       tone: tone || 1, // Tono por defecto
       answer: answer || 1, // Respuesta por defecto
@@ -339,6 +339,44 @@ console.log('searchTermsearchTerm11',searchTerm)
   }
 };
 
+const getAgentByIdController = async (req, res) => {
+  const user = req.user;
+  const id = user._id.split("_").pop();
+  const { agentId } = req.params; // Extrae el ID del agente desde los parámetros de la URL
+
+  try {
+    // Conexión a la base de datos específica del usuario
+    const dbAgent = await connectDB(`db_${id}_agents`);
+
+    // Buscar el agente con el _id especificado
+    const result = await dbAgent.find({
+      selector: { _id: agentId }, // Filtra por el _id recibido en params
+    });
+
+    // Si no se encuentra el agente, devolver un mensaje de no encontrado
+    if (result.docs.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "No se encontró el agente con el ID proporcionado",
+      });
+    }
+
+    // Devolver el agente encontrado
+    res.status(200).json({
+      success: true,
+      message: "Agente encontrado",
+      agent: result.docs[0], // Como es por _id, solo debería haber un documento
+    });
+  } catch (error) {
+    console.error("Error en getAgentByIdController:", error);
+
+    // Enviar respuesta de error si algo salió mal
+    res.status(500).json({
+      success: false,
+      error: "Error al obtener el agente",
+    });
+  }
+};
 
 
 const updateAgentPinnedController = async (req, res) => {
@@ -388,6 +426,73 @@ const updateAgentPinnedController = async (req, res) => {
 };
 
 
+const updateAgentController = async (req, res) => {
+  const user = req.user;
+  const id = user._id.split("_").pop();
+
+  const { agentId } = req.params; // Extraemos el ID del agente de los parámetros de la URL
+  const { 
+    name, 
+    description, 
+    selectedLanguage, 
+    instructions, 
+    aiModel, 
+    tone, 
+    answer, 
+    Capabilities, 
+    connectedApps 
+  } = req.body.agent;
+
+  try {
+    // Conexión a la base de datos específica del usuario
+    const dbAgent = await connectDB(`db_${id}_agents`);
+
+    // Buscar el agente existente por su _id
+    const agent = await dbAgent.get(agentId);
+
+    if (!agent) {
+      return res.status(404).json({
+        success: false,
+        message: "Agente no encontrado",
+      });
+    }
+
+    // Actualizar los campos del agente, manteniendo los valores existentes si no se envían nuevos datos
+    const updatedAgent = {
+      ...agent, // Mantiene todos los datos existentes
+      name: name || agent.name,
+      description: description || agent.description,
+      selectedLanguage: selectedLanguage || agent.selectedLanguage,
+      instructions: instructions || agent.instructions,
+      aiModel: aiModel || agent.aiModel,
+      tone: tone || agent.tone,
+      answer: answer || agent.answer,
+      Capabilities: Capabilities || agent.Capabilities,
+      connectedApps: connectedApps || agent.connectedApps,
+      updatedAt: new Date().toISOString(), // Actualizamos la fecha de modificación
+    };
+
+    // Guardar los cambios en la base de datos
+    await dbAgent.insert(updatedAgent);
+
+    // Enviar respuesta exitosa con los datos del agente actualizado
+    res.status(200).json({
+      success: true,
+      message: "Agente actualizado exitosamente",
+      agent: updatedAgent,
+    });
+  } catch (error) {
+    console.error("Error en updateAgentController:", error);
+
+    // Enviar respuesta de error si algo salió mal
+    res.status(500).json({
+      success: false,
+      error: "Error al actualizar el agente",
+    });
+  }
+};
+
+
 
 module.exports = {
   getChatListController,
@@ -397,5 +502,7 @@ module.exports = {
   validateTokenGPT,
   createAgentController,
   getAgentsController,
-  updateAgentPinnedController
+  updateAgentPinnedController,
+  getAgentByIdController,
+  updateAgentController
 };
