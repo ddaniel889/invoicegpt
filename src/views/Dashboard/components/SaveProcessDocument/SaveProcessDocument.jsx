@@ -8,17 +8,23 @@ import { ReactComponent as SettingsGreen } from "../../assets/SettingsGreen.svg"
 import { ReactComponent as SettingsWhite } from "../../assets/SettingsWhite.svg";
 import { ReactComponent as Plus } from "../../assets/plus.svg";
 import styles from "./SaveProcessDocument.module.css";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import InputComponent from "../InputComponent/InputComponent";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
 import Advertency from "../Automate/Components/Advertency/Advertency";
 import Button from "../Button/Button";
 import SelectLocation from "../SelectLocation/SelectLocation";
+import HeaderCard from "../HeaderCard/HeaderCard";
 
-const SaveProcessDocument = ({ configuration, handleConfigurationChange }) => {
+const SaveProcessDocument = ({
+  configuration,
+  handleConfigurationChange,
+  setShowCategory,
+}) => {
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
+  const [dataCategoryConcept, setDataCategoryConcept] = useState([]);
   const [showContent, setShowContent] = useState({
     info1: false,
     info2: false,
@@ -51,7 +57,15 @@ const SaveProcessDocument = ({ configuration, handleConfigurationChange }) => {
     }
   }, [configuration?.docsProcessedShowContent]);
 
-  console.log("showContent", showContent);
+  useEffect(() => {
+    if (
+      configuration?.categoryConcept &&
+      JSON.stringify(configuration?.categoryConcept) !==
+        JSON.stringify(dataCategoryConcept)
+    ) {
+      setDataCategoryConcept(configuration?.categoryConcept);
+    }
+  }, [configuration?.categoryConcept]);
 
   return (
     <CustomAutomationsWrapper
@@ -247,12 +261,12 @@ const SaveProcessDocument = ({ configuration, handleConfigurationChange }) => {
                   display: "flex",
                   alignItems: "center",
                   gap: "10px",
-                  justifyContent: "space-between",
+                  justifyContent: "end",
                 }}
               >
-                <p className={styles.formLabel}>Concepto del documento</p>
                 <Button
                   action={() => {}}
+                  actionCategory={setShowCategory}
                   type="button"
                   headerStyle={{
                     backgroundColor: "#666666",
@@ -270,104 +284,166 @@ const SaveProcessDocument = ({ configuration, handleConfigurationChange }) => {
                   <Plus /> Nueva Categoría
                 </Button>
               </div>
-              <CustomDropdown
-                options={["XML", "FacturaE", "UBL", "PEPPOL"]}
-                selectedOption={
-                  configuration?.docsProcessedSelectedStandardExport1 || []
-                }
-                height="31px"
-                textStyles={{
-                  fontWeight: 300,
-                  color: "#1E0045",
-                  fontSize: "13px",
-                  marginLeft: "6px",
-                  userSelect: "none",
-                }}
-                setSelectedOption={(selected) =>
-                  handleConfigurationChange(
-                    "docsProcessedSelectedStandardExport1",
-                    selected
-                  )
-                }
-                placeholder="Factura"
-              />
-              <div style={{ display: "flex", gap: "10px" }}>
-                <CustomDropdown
-                  options={["XML", "FacturaE", "UBL", "PEPPOL"]}
-                  selectedOption={
-                    configuration?.docsProcessedSelectedStandardExport2 || []
-                  }
-                  height="31px"
-                  textStyles={{
-                    fontWeight: 300,
-                    color: "#1E0045",
-                    fontSize: "13px",
-                    marginLeft: "6px",
-                    userSelect: "none",
-                  }}
-                  setSelectedOption={(selected) =>
-                    handleConfigurationChange(
-                      "docsProcessedSelectedStandardExport2",
-                      selected
-                    )
-                  }
-                  placeholder="Ordinaria"
-                />
-                <CustomDropdown
-                  options={["XML", "FacturaE", "UBL", "PEPPOL"]}
-                  selectedOption={
-                    configuration?.docsProcessedSelectedStandardExport3 || []
-                  }
-                  height="31px"
-                  textStyles={{
-                    fontWeight: 300,
-                    color: "#1E0045",
-                    fontSize: "13px",
-                    marginLeft: "6px",
-                    userSelect: "none",
-                  }}
-                  setSelectedOption={(selected) =>
-                    handleConfigurationChange(
-                      "docsProcessedSelectedStandardExport3",
-                      selected
-                    )
-                  }
-                  placeholder="Gastos-Otros"
-                />
-              </div>
-              <div style={{ display: "flex", gap: "10px" }}>
-                <label
-                  style={{
-                    margin: "0px",
-                    display: "flex",
-                    alignItems: "center",
-                    color: "#1E0045",
-                  }}
-                >
-                  Estado
-                </label>
-                <CustomDropdown
-                  options={["XML", "FacturaE", "UBL", "PEPPOL"]}
-                  selectedOption={
-                    configuration?.docsProcessedSelectedStandardExport4 || []
-                  }
-                  height="31px"
-                  textStyles={{
-                    fontWeight: 300,
-                    color: "#1E0045",
-                    fontSize: "13px",
-                    marginLeft: "6px",
-                    userSelect: "none",
-                  }}
-                  setSelectedOption={(selected) =>
-                    handleConfigurationChange(
-                      "docsProcessedSelectedStandardExport4",
-                      selected
-                    )
-                  }
-                  placeholder="Pendiente"
-                />
-              </div>
+              {dataCategoryConcept &&
+                dataCategoryConcept.map((categoryConcept, index) => (
+                  <React.Fragment key={index}>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "10px",
+                        justifyContent: "space-between",
+                      }}
+                    >
+                      <p className={styles.formLabel}>{categoryConcept.name}</p>
+                    </div>
+                    <CustomDropdown
+                      options={["XML", "FacturaE", "UBL", "PEPPOL", "Otros"]}
+                      selectedOption={categoryConcept?.firstSelected || ""}
+                      height="31px"
+                      textStyles={{
+                        fontWeight: 300,
+                        color: "#1E0045",
+                        fontSize: "13px",
+                        marginLeft: "6px",
+                        userSelect: "none",
+                      }}
+                      setSelectedOption={(selected) => {
+                        const newCategoryConcept = [
+                          ...configuration?.categoryConcept,
+                        ];
+                        newCategoryConcept[index].firstSelected = selected;
+                        setDataCategoryConcept(newCategoryConcept);
+                        handleConfigurationChange(
+                          "categoryConcept",
+                          newCategoryConcept
+                        );
+                      }}
+                      placeholder="Selecciona una categoría"
+                      optionsSecond={true}
+                    />
+                    {categoryConcept?.firstSelected && (
+                      <>
+                        <div style={{ display: "flex", gap: "10px" }}>
+                          <CustomDropdown
+                            options={[
+                              "XML",
+                              "FacturaE",
+                              "UBL",
+                              "PEPPOL",
+                              "Otros",
+                            ]}
+                            selectedOption={
+                              categoryConcept?.secondSelected || ""
+                            }
+                            height="31px"
+                            textStyles={{
+                              fontWeight: 300,
+                              color: "#1E0045",
+                              fontSize: "13px",
+                              marginLeft: "6px",
+                              userSelect: "none",
+                            }}
+                            setSelectedOption={(selected) => {
+                              const newCategoryConcept = [
+                                ...dataCategoryConcept,
+                              ];
+                              newCategoryConcept[index].secondSelected =
+                                selected;
+                              setDataCategoryConcept(newCategoryConcept);
+                              handleConfigurationChange(
+                                "categoryConcept",
+                                newCategoryConcept
+                              );
+                            }}
+                            placeholder="Ordinaria"
+                            optionsSecond={true}
+                          />
+                          <CustomDropdown
+                            options={[
+                              "XML",
+                              "FacturaE",
+                              "UBL",
+                              "PEPPOL",
+                              "Otros",
+                            ]}
+                            selectedOption={
+                              categoryConcept?.thirdSelected || ""
+                            }
+                            height="31px"
+                            textStyles={{
+                              fontWeight: 300,
+                              color: "#1E0045",
+                              fontSize: "13px",
+                              marginLeft: "6px",
+                              userSelect: "none",
+                            }}
+                            setSelectedOption={(selected) => {
+                              const newCategoryConcept = [
+                                ...dataCategoryConcept,
+                              ];
+                              newCategoryConcept[index].thirdSelected =
+                                selected;
+                              setDataCategoryConcept(newCategoryConcept);
+                              handleConfigurationChange(
+                                "categoryConcept",
+                                newCategoryConcept
+                              );
+                            }}
+                            placeholder="Gastos-Otros"
+                            optionsSecond={true}
+                          />
+                        </div>
+                        <div style={{ display: "flex", gap: "10px" }}>
+                          <label
+                            style={{
+                              margin: "0px",
+                              display: "flex",
+                              alignItems: "center",
+                              color: "#1E0045",
+                            }}
+                          >
+                            Estado
+                          </label>
+                          <CustomDropdown
+                            options={[
+                              "XML",
+                              "FacturaE",
+                              "UBL",
+                              "PEPPOL",
+                              "Otros",
+                            ]}
+                            selectedOption={
+                              categoryConcept?.fourthSelected || ""
+                            }
+                            height="31px"
+                            textStyles={{
+                              fontWeight: 300,
+                              color: "#1E0045",
+                              fontSize: "13px",
+                              marginLeft: "6px",
+                              userSelect: "none",
+                            }}
+                            setSelectedOption={(selected) => {
+                              const newCategoryConcept = [
+                                ...dataCategoryConcept,
+                              ];
+                              newCategoryConcept[index].fourthSelected =
+                                selected;
+                              setDataCategoryConcept(newCategoryConcept);
+                              handleConfigurationChange(
+                                "categoryConcept",
+                                newCategoryConcept
+                              );
+                            }}
+                            placeholder="Pendiente"
+                            optionsSecond={true}
+                          />
+                        </div>
+                      </>
+                    )}
+                  </React.Fragment>
+                ))}
             </div>
           </div>
         </CustomAutomationsWrapper>

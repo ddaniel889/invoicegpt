@@ -34,6 +34,8 @@ const FiltersLabelOptionsTemplate = ({
     }
   }, [optionsFirst]);
 
+  console.log("conditionOperator", conditionOperator);
+
   return (
     <div className={styles.FiltersLabelOptionsTemplate}>
       <CustomDropdown
@@ -44,8 +46,15 @@ const FiltersLabelOptionsTemplate = ({
         setSelectedOption={setConditionCurrency}
         textStyles={{ ...customDropdownStyles }}
         customStyles={styles.transparentBG}
+        optionsSecond={optionsSecond}
       />
       {optionsSecond === "carrusel" ? (
+        <CarouselSelector
+          operatorOptions={optionsSecond}
+          selectedOperator={conditionOperator}
+          setSelectedOperator={setConditionOperator}
+        />
+      ) : (
         <CustomDropdown
           editable={true}
           editing={true}
@@ -53,12 +62,6 @@ const FiltersLabelOptionsTemplate = ({
           selectedOption={conditionOperator}
           setSelectedOption={setConditionOperator}
           customStyles={styles.transparentBG}
-        />
-      ) : (
-        <CarouselSelector
-          operatorOptions={optionsSecond}
-          selectedOperator={conditionOperator}
-          setSelectedOperator={setConditionOperator}
         />
       )}
 

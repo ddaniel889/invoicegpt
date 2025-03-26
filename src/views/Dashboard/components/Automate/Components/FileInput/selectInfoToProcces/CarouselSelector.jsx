@@ -31,16 +31,28 @@ export default function CarouselSelector({
   selectedOperator,
   setSelectedOperator,
 }) {
-  const [selected, setSelected] = useState([]);
+  const [selected, setSelected] = useState(selectedOperator ? [selectedOperator] : []);
   const [options, setOptions] = useState(itemsOptions || operatorOptions);
   const carouselRef = useRef(null);
 
-  const handleSelect = (option) => {
+  const handleSelect = (e, option) => {
+    e.preventDefault();
+    e.stopPropagation();
     const selectedOperator = operatorOptions.filter((item) => item !== option);
     setSelected([option]);
     setOptions([option, ...selectedOperator]);
     setSelectedOperator(option);
   };
+
+  useEffect(() => {
+    if (selectedOperator && !selected.includes(selectedOperator)) {
+      const selectedOperators = operatorOptions.filter(
+        (item) => item !== selectedOperator
+      );
+      setSelected([selectedOperator]);
+      setOptions([selectedOperator, ...selectedOperators]);
+    }
+  }, [selectedOperator]);
 
   useEffect(() => {
     console.log("selectedOperator ==>", selectedOperator);
@@ -83,7 +95,7 @@ export default function CarouselSelector({
         <button
           key={index}
           className={`${styles.optionButton} ${selected.includes(option) ? styles.selected : ""}`}
-          onClick={() => handleSelect(option)}
+          onClick={(e) => handleSelect(e, option)}
         >
           {option}
         </button>

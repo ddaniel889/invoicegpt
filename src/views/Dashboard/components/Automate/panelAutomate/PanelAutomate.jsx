@@ -30,6 +30,8 @@ import TelematelFormAutomate from "../Components/TelamatelFormAutomate/Telematel
 import SelectCurrencyPopup from "../../SelectCurrencyPopup/SelectCurrencyPopup";
 import HeaderCard from "../../HeaderCard/HeaderCard";
 import Button from "../../Button/Button";
+import { ReactComponent as Plus } from "../../../assets/plus.svg";
+import SelectCategori from "./SelectCategori";
 
 const PanelAutomate = ({
   type,
@@ -48,6 +50,7 @@ const PanelAutomate = ({
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
+  const [showCategory, setShowCategory] = useState(false);
   const handleDataFilter = (searchTerm) => {
     const filteredData = data.filter((card) =>
       card.automateName.toLowerCase().includes(searchTerm.toLowerCase())
@@ -705,7 +708,7 @@ const PanelAutomate = ({
                       ? "No hay automatizaciones disponibles de tipo entrada"
                       : dataFilter
                           .filter((card) => card.role === "input")
-                          .map((card) => (
+                          .map((card, index) => (
                             <CardAutomate
                               fromPanel={true}
                               key={card.id}
@@ -717,6 +720,7 @@ const PanelAutomate = ({
                               typeContent={typeContent}
                               isActive={activeCard === card.id}
                               onCardClick={() => handleCardClick(card.id)}
+                              id={index}
                             />
                           ))}
                   </div>
@@ -728,7 +732,7 @@ const PanelAutomate = ({
                       ? "No hay automatizaciones disponibles de tipo salida"
                       : dataFilter
                           .filter((card) => card.role === "output")
-                          .map((card) => (
+                          .map((card, index) => (
                             <CardAutomate
                               key={card.id}
                               type={card.type}
@@ -740,6 +744,7 @@ const PanelAutomate = ({
                               fromPanel={true}
                               isActive={activeCard === card.id}
                               onCardClick={() => handleCardClick(card.id)}
+                              id={index}
                             />
                           ))}
                   </div>
@@ -752,7 +757,7 @@ const PanelAutomate = ({
                   <div className={styles.cardsContainer}>
                     {dataFilter
                       .filter((card) => card.role === typeFilterButton)
-                      .map((card) => (
+                      .map((card, index) => (
                         <CardAutomate
                           key={card.id}
                           fromPanel={true}
@@ -764,6 +769,7 @@ const PanelAutomate = ({
                           typeContent={typeContent}
                           isActive={activeCard === card.id}
                           onCardClick={() => handleCardClick(card.id)}
+                          id={index}
                         />
                       ))}
                   </div>
@@ -783,6 +789,7 @@ const PanelAutomate = ({
                         setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
                         setSelectedCurrency={setSelectedCurrency}
                         selectedCurrency={selectedCurrency}
+                        setShowCategory={setShowCategory}
                       />
                     );
                   case "Outlook":
@@ -794,6 +801,7 @@ const PanelAutomate = ({
                         setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
                         setSelectedCurrency={setSelectedCurrency}
                         selectedCurrency={selectedCurrency}
+                        setShowCategory={setShowCategory}
                       />
                     );
                   case "Google Drive":
@@ -802,6 +810,7 @@ const PanelAutomate = ({
                         configuration={googleDriveConfiguration}
                         setConfiguration={setGoogleDriveConfiguration}
                         type={type}
+                        setShowCategory={setShowCategory}
                       />
                     );
                   case "Dropbox":
@@ -810,6 +819,7 @@ const PanelAutomate = ({
                         configuration={dropBoxConfiguration}
                         setConfiguration={setDropBoxConfiguration}
                         type={type}
+                        setShowCategory={setShowCategory}
                       />
                     );
                   case "WhatsApp":
@@ -818,6 +828,7 @@ const PanelAutomate = ({
                         type={type}
                         configuration={whatsAppConfiguration}
                         setConfiguration={setWhatsAppConfiguration}
+                        setShowCategory={setShowCategory}
                       />
                     );
                   case "esPúblico Gestiona":
@@ -826,6 +837,7 @@ const PanelAutomate = ({
                         configuration={esPublicoGestionaConfiguration}
                         setConfiguration={setEsPublicoGestionaConfiguration}
                         type={type}
+                        setShowCategory={setShowCategory}
                       />
                     );
                   case "Google Sheets":
@@ -835,6 +847,7 @@ const PanelAutomate = ({
                         setConfiguration={setGoogleSheetsConfiguration}
                         type={type}
                         typeContent={typeContent}
+                        setShowCategory={setShowCategory}
                       />
                     );
                   case "XML":
@@ -844,6 +857,7 @@ const PanelAutomate = ({
                         typeContent={typeContent}
                         configuration={XMLConfiguration}
                         setConfiguration={setXMLConfiguration}
+                        setShowCategory={setShowCategory}
                       />
                     );
                   case "Odoo":
@@ -852,6 +866,7 @@ const PanelAutomate = ({
                         type={type}
                         configuration={odooConfiguration}
                         setConfiguration={setOdooConfiguration}
+                        setShowCategory={setShowCategory}
                       />
                     );
                   case "Wolters":
@@ -868,6 +883,7 @@ const PanelAutomate = ({
                         type={type}
                         configuration={agenciaConfiguration}
                         setConfiguration={setAgenciaConfiguration}
+                        setShowCategory={setShowCategory}
                       />
                     );
                   case "whatsApp notifications":
@@ -876,6 +892,7 @@ const PanelAutomate = ({
                         type={type}
                         configuration={whatsAppNotificationsConfiguration}
                         setConfiguration={setWhatsAppNotificationsConfiguration}
+                        setShowCategory={setShowCategory}
                       />
                     );
                   case "Holded":
@@ -884,6 +901,7 @@ const PanelAutomate = ({
                         type={type}
                         configuration={holdedConfiguration}
                         setConfiguration={setHoldedConfiguration}
+                        setShowCategory={setShowCategory}
                       />
                     );
                   case "FTP":
@@ -896,6 +914,7 @@ const PanelAutomate = ({
                         setSelectedCurrency={setSelectedCurrency}
                         selectedCurrency={selectedCurrency}
                         typeContent={typeContent}
+                        setShowCategory={setShowCategory}
                       />
                     );
                   case "Telematel":
@@ -908,6 +927,7 @@ const PanelAutomate = ({
                         setSelectedCurrency={setSelectedCurrency}
                         selectedCurrency={selectedCurrency}
                         typeContent={typeContent}
+                        setShowCategory={setShowCategory}
                       />
                     );
                   default:
@@ -915,6 +935,147 @@ const PanelAutomate = ({
                 }
               })()}
             </div>
+            {(() => {
+              switch (type) {
+                case "Gmail":
+                  return (
+                    <SelectCategori
+                      configuration={gmailConfiguration}
+                      setConfiguration={setGmailConfiguration}
+                      showCategory={showCategory}
+                      setShowCategory={setShowCategory}
+                    />
+                  );
+                case "Outlook":
+                  return (
+                    <SelectCategori
+                      configuration={outlookConfiguration}
+                      setConfiguration={setOutlookConfiguration}
+                      showCategory={showCategory}
+                      setShowCategory={setShowCategory}
+                    />
+                  );
+                case "Google Drive":
+                  return (
+                    <SelectCategori
+                      configuration={googleDriveConfiguration}
+                      setConfiguration={setGoogleDriveConfiguration}
+                      showCategory={showCategory}
+                      setShowCategory={setShowCategory}
+                    />
+                  );
+                case "Dropbox":
+                  return (
+                    <SelectCategori
+                      configuration={dropBoxConfiguration}
+                      setConfiguration={setDropBoxConfiguration}
+                      showCategory={showCategory}
+                      setShowCategory={setShowCategory}
+                    />
+                  );
+                case "WhatsApp":
+                  return (
+                    <SelectCategori
+                      configuration={whatsAppConfiguration}
+                      setConfiguration={setWhatsAppConfiguration}
+                      showCategory={showCategory}
+                      setShowCategory={setShowCategory}
+                    />
+                  );
+                case "esPúblico Gestiona":
+                  return (
+                    <SelectCategori
+                      configuration={esPublicoGestionaConfiguration}
+                      setConfiguration={setEsPublicoGestionaConfiguration}
+                      showCategory={showCategory}
+                      setShowCategory={setShowCategory}
+                    />
+                  );
+                case "Google Sheets":
+                  return (
+                    <SelectCategori
+                      configuration={googleSheetsConfiguration}
+                      setConfiguration={setGoogleSheetsConfiguration}
+                      showCategory={showCategory}
+                      setShowCategory={setShowCategory}
+                    />
+                  );
+                case "XML":
+                  return (
+                    <SelectCategori
+                      configuration={XMLConfiguration}
+                      setConfiguration={setXMLConfiguration}
+                      showCategory={showCategory}
+                      setShowCategory={setShowCategory}
+                    />
+                  );
+                case "Odoo":
+                  return (
+                    <SelectCategori
+                      configuration={odooConfiguration}
+                      setConfiguration={setOdooConfiguration}
+                      showCategory={showCategory}
+                      setShowCategory={setShowCategory}
+                    />
+                  );
+                case "Wolters":
+                  return (
+                    <SelectCategori
+                      configuration={woltersConfiguration}
+                      setConfiguration={setWoltersConfiguration}
+                      showCategory={showCategory}
+                      setShowCategory={setShowCategory}
+                    />
+                  );
+                case "Agencia Tributaria":
+                  return (
+                    <SelectCategori
+                      configuration={agenciaConfiguration}
+                      setConfiguration={setAgenciaConfiguration}
+                      showCategory={showCategory}
+                      setShowCategory={setShowCategory}
+                    />
+                  );
+                case "whatsApp notifications":
+                  return (
+                    <SelectCategori
+                      configuration={whatsAppNotificationsConfiguration}
+                      setConfiguration={setWhatsAppNotificationsConfiguration}
+                      showCategory={showCategory}
+                      setShowCategory={setShowCategory}
+                    />
+                  );
+                case "Holded":
+                  return (
+                    <SelectCategori
+                      configuration={holdedConfiguration}
+                      setConfiguration={setHoldedConfiguration}
+                      showCategory={showCategory}
+                      setShowCategory={setShowCategory}
+                    />
+                  );
+                case "FTP":
+                  return (
+                    <SelectCategori
+                      configuration={ftpConfiguration}
+                      setConfiguration={setFtpConfiguration}
+                      showCategory={showCategory}
+                      setShowCategory={setShowCategory}
+                    />
+                  );
+                case "Telematel":
+                  return (
+                    <SelectCategori
+                      configuration={telematelConfiguration}
+                      setConfiguration={setTelematelConfiguration}
+                      showCategory={showCategory}
+                      setShowCategory={setShowCategory}
+                    />
+                  );
+                default:
+                  return null;
+              }
+            })()}
           </div>
           {showSelectCurrencyPopup && (
             <SelectCurrencyPopup

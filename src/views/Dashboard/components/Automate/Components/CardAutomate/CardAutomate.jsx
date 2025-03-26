@@ -21,6 +21,8 @@ const CardAutomate = ({
   automationData,
   nameTitle,
   contentTelematel,
+  id,
+  prueba
 }) => {
   const dispatch = useDispatch();
   const [showDeletePopup, setShowDeletePopup] = useState(false);
@@ -34,8 +36,9 @@ const CardAutomate = ({
     );
     return res;
   };
+  console.log("prueba 123 ==>", prueba, typeContent);
   return (
-    <>
+    <React.Fragment key={id}>
       <div
         onClick={() => {
           console.log("type 654 ==>", type);
@@ -84,7 +87,11 @@ const CardAutomate = ({
         {fullContent && (
           <div className={styles.buttons_contains}>
             <button
-              onClick={() => typeContent(type, automationData)}
+              onClick={(e) => {
+                e.stopPropagation();
+                console.log("typeContent 123 ==>", prueba, typeContent);
+                typeContent(automationData.type, automationData, true)
+              }}
               className={styles.button_edit}
             >
               <PencilEdit />
@@ -115,7 +122,7 @@ const CardAutomate = ({
           }}
         />
       )}
-    </>
+    </React.Fragment>
   );
 };
 

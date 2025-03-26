@@ -7,6 +7,7 @@ const Button = ({
   action,
   headerStyle = {},
   disabledOption = false,
+  actionCategory,
 }) => {
   const typeClasses = {
     green: styles.buttonTemplateGreen,
@@ -18,7 +19,7 @@ const Button = ({
 
   return (
     <button
-      onClick={action}
+      onClick={actionCategory ? () => actionCategory(true) : action}
       type="button"
       className={`${styles.buttonTemplate} ${typeClasses[type] || ""}`}
       style={headerStyle}
