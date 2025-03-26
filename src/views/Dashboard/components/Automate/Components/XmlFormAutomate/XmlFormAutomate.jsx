@@ -27,6 +27,7 @@ const XmlFormAutomate = ({
   setSelectedCurrency,
   selectedCurrency,
   typeContent,
+  setShowCategory,
 }) => {
   const [showAddConnection, setShowAddConnection] = useState(false);
   const [showSelectInputLocation, setShowSelectInputLocation] = useState(false);
@@ -111,6 +112,7 @@ const XmlFormAutomate = ({
       <SaveProcessDocument
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
+        setShowCategory={setShowCategory}
       />
 
       <CustomAutomationsWrapper

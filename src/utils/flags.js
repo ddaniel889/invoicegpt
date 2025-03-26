@@ -114,29 +114,20 @@ export const languageFlags = [
   {
     code: "es",
     text:"Español",
-    label: (
-      <>
-        <Flag_of_Spain /> Español
-      </>
-    ),
+    label:"Español",
+    flag:<Flag_of_Spain/>
   },
   {
     code: "en",
     text:"Inglés",
-    label: (
-      <>
-        <Flag_of_UnitedStates /> Inglés
-      </>
-    ),
+    label: "Inglés",
+    flag:<Flag_of_UnitedStates/>
   },
 
   {
     code: "pt",
     text:"Portugués",
-    label: (
-      <>
-        <Flag_of_Brasil /> Portugués
-      </>
-    ),
+    label: "Portugués",
+    flag:<Flag_of_Brasil/>
   },
 ];

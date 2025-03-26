@@ -27,6 +27,7 @@ const FTPFormAutomate = ({
   setShowSelectCurrencyPopup,
   setSelectedCurrency,
   selectedCurrency,
+  setShowCategory,
 }) => {
   const [showAddConnection, setShowAddConnection] = useState(false);
   const [showSelectInputLocation, setShowSelectInputLocation] = useState(false);
@@ -112,6 +113,7 @@ const FTPFormAutomate = ({
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
         setShowSelectOutputLocation={setShowSelectOutputLocation}
+        setShowCategory={setShowCategory}
       />
       <CustomAutomationsWrapper
         Icon={<CampanaBordes />}

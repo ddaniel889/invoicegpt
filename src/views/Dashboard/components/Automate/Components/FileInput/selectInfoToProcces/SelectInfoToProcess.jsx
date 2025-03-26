@@ -174,6 +174,7 @@ const SelectInfoToProcess = ({
       configuration?.labels &&
       JSON.stringify(configuration?.labels) !== JSON.stringify(labels)
     ) {
+      console.log("entro en useEffect ==>", configuration?.labels);
       setLabels(configuration?.labels);
     }
   }, [configuration?.labels]);
@@ -332,7 +333,9 @@ const SelectInfoToProcess = ({
                 }
                 style={{ display: "flex", alignItems: "center" }}
               >
-                <DragDrop />
+                {editIndex === null || editIndex !== index ? (
+                  <DragDrop />
+                ) : null}
                 <input
                   type="text"
                   placeholder="Nombre del Filtro"
@@ -675,7 +678,7 @@ const SelectInfoToProcess = ({
                         }
                         text={filter.type}
                         optionsFirst={getFilterOptions(label)}
-                        optionsSecond={operatorOptions}
+                        optionsSecond={"carrusel"}
                       />
                     </React.Fragment>
                   ))}
@@ -1033,22 +1036,8 @@ const SelectInfoToProcess = ({
                     onDrop={(e) => handleDrop(e, index)}
                     className={`${draggedItem === index ? styles.beingDragged : ""}`}
                   >
-                    <div
-                      className={
-                        editIndex === null || editIndex !== index
-                          ? styles.titleContentInput
-                          : styles.titleContentInputFromRulesFilter
-                      }
-                    >
-                      <div
-                        className={
-                          editIndex === null || editIndex !== index
-                            ? styles.labelName
-                            : styles.labelNameFromRulesFilter
-                        }
-                        style={{ display: "flex", alignItems: "center" }}
-                      >
-                        <DragDrop />
+                    <div className={styles.titleContentInput}>
+                      <div className={styles.labelName}>
                         <input
                           type="text"
                           placeholder="Nombre del Filtro"
@@ -1064,24 +1053,22 @@ const SelectInfoToProcess = ({
                           disabled={editIndex !== index}
                         />
                       </div>
-                      {(editIndex === null || editIndex !== index) && (
-                        <div className={styles.optionsContentInput}>
-                          <Button
-                            type="button"
-                            action={() => {
+                      <div className={styles.optionsContentInput}>
+                        <Button
+                          type="button"
+                          action={() => {
+                            if (editIndex === index) {
+                              handleConfigurationChange("labels", labels);
+                              editLabel(null);
+                            } else {
                               editLabel(index);
-                            }}
-                          >
-                            {editIndex === index ? "Guardar" : <Editor />}
-                          </Button>
-                          <DeleteButton action={() => deleteLabel(index)} />
-                          {/* {from && (
-                    <button className={styles.saveFilterButton}>
-                      Save Filter
-                    </button>
-                  )} */}
-                        </div>
-                      )}
+                            }
+                          }}
+                        >
+                          {editIndex === index ? "Guardar" : <Editor />}
+                        </Button>
+                        <DeleteButton action={() => deleteLabel(index)} />
+                      </div>
                     </div>
                     {editIndex === index && (
                       <div className={styles.labelOptions}>
@@ -1089,9 +1076,15 @@ const SelectInfoToProcess = ({
                           type="text"
                           value={description}
                           onChange={(e) => setDescription(e.target.value)}
-                          className={styles.descriptionInput}
                           style={{
+                            width: "535px",
+                            height: "100%",
+                            border: "1px solid #E0E0E0",
+                            borderRadius: "4px",
+                            padding: "10px",
                             display: showDescription ? "block" : "none",
+                            marginBottom: "5px",
+                            outline: "none",
                           }}
                           placeholder="Añade una descripción"
                           onBlur={() => setShowDescription(false)}
@@ -1141,7 +1134,6 @@ const SelectInfoToProcess = ({
                                   {editIndex === index &&
                                   editConditionIndex === i ? (
                                     <textarea
-                                      key={i}
                                       className={styles.conditionInput}
                                       type="text"
                                       value={condition.title}
@@ -1180,6 +1172,10 @@ const SelectInfoToProcess = ({
 
                                           return updatedLabels;
                                         });
+                                        console.log(
+                                          "e.target.value 333",
+                                          e.target.value
+                                        );
                                       }}
                                       onBlur={() => setEditConditionIndex(null)}
                                       onKeyDown={(e) => {
@@ -1195,6 +1191,7 @@ const SelectInfoToProcess = ({
                                     <>
                                       <span
                                         onClick={() => {
+                                          console.log(i, condition);
                                           setEditConditionIndex(i);
                                           setShowDescription(true);
                                           setDescription(
@@ -1268,11 +1265,11 @@ const SelectInfoToProcess = ({
                                   updatedLabels[index].conditionCurrency =
                                     updatedLabels[index].conditions[0];
                                   setLabels(updatedLabels);
+                                  e.target.value = "";
                                 }
                                 setEditConditionIndex(null);
                               }
                             }}
-                            value={label.newCondition.title}
                           />
                           <div className={styles.buttonsAddFilter}>
                             <Button
@@ -1311,7 +1308,7 @@ const SelectInfoToProcess = ({
                             >
                               {editConditionIndex == null ? (
                                 <>
-                                  <WindMagic /> Detectar variables
+                                  <WindMagic /> Generar
                                 </>
                               ) : (
                                 "Guardar"
@@ -1334,112 +1331,107 @@ const SelectInfoToProcess = ({
                         </div>
 
                         <div className={styles.filtersLabelOptions}>
-                          {label.filters.map((filter, filterIndex) => (
-                            <React.Fragment key={`${filter.id}-${filterIndex}`}>
-                              {filter.type !== "Condition" ? (
-                                <div
-                                  className={styles.changeTypeContainerButton}
-                                >
-                                  <button
-                                    className={`${styles.buttonAddFilter} ${filter.type == "AND" && styles.typeFilterBtn}`}
-                                    onClick={() => {
-                                      const updatedLabels = [...labels];
-                                      const updatedFilters = [
-                                        ...updatedLabels[index].filters,
-                                      ];
-                                      updatedFilters[filterIndex] = {
-                                        ...updatedFilters[filterIndex],
-                                        type: "AND",
-                                      };
-                                      updatedLabels[index] = {
-                                        ...updatedLabels[index],
-                                        filters: updatedFilters,
-                                      };
-                                      setLabels(updatedLabels);
-                                    }}
+                          {label.filters.map((filter, filterIndex) => {
+                            console.log("filterfilterIndex", filter);
+                            return (
+                              <React.Fragment
+                                key={`${filter.id}-${filterIndex}`}
+                              >
+                                {filter.type !== "Condition" ? (
+                                  <div
+                                    className={styles.changeTypeContainerButton}
                                   >
-                                    AND
-                                  </button>
-                                  <button
-                                    className={`${styles.buttonAddFilter} ${filter.type == "OR" && styles.typeFilterBtn}`}
-                                    onClick={() => {
-                                      const updatedLabels = [...labels];
-                                      const updatedFilters = [
-                                        ...updatedLabels[index].filters,
-                                      ];
-                                      updatedFilters[filterIndex] = {
-                                        ...updatedFilters[filterIndex],
-                                        type: "OR",
-                                      };
-                                      updatedLabels[index] = {
-                                        ...updatedLabels[index],
-                                        filters: updatedFilters,
-                                      };
-                                      setLabels(updatedLabels);
-                                    }}
-                                  >
-                                    OR
-                                  </button>
-                                </div>
-                              ) : (
-                                <p></p>
-                              )}
-                              <FiltersLabelOptionsTemplate
-                                key={filter.id}
-                                conditionCurrency={
-                                  filter.conditionCurrency.title || ""
-                                }
-                                setConditionCurrency={(value) =>
-                                  updateFilterProperty(
-                                    index,
-                                    filterIndex,
-                                    "conditionCurrency",
-                                    value
-                                  )
-                                }
-                                conditionOperator={
-                                  filter.conditionOperator || ""
-                                }
-                                setConditionOperator={(value) =>
-                                  updateFilterProperty(
-                                    index,
-                                    filterIndex,
-                                    "conditionOperator",
-                                    value
-                                  )
-                                }
-                                conditionValue={filter.conditionValue || ""}
-                                setConditionValue={(value) =>
-                                  updateFilterProperty(
-                                    index,
-                                    filterIndex,
-                                    "conditionValue",
-                                    value
-                                  )
-                                }
-                                text={filter.type}
-                                optionsFirst={getFilterOptions(label)}
-                                optionsSecond={"carrusel"}
-                              />
-                            </React.Fragment>
-                          ))}
-                          <div className={styles.buttonsAddFilter}>
-                            <button
-                              onClick={() => addFilter(editIndex, "AND")}
-                              className={styles.buttonAddFilter}
-                            >
-                              Añadir Condición
-                            </button>
-                            <button
-                              onClick={() => {
-                                handleConfigurationChange("labels", labels);
-                                editLabel(null);
-                              }}
-                              className={styles.buttonAplyFilter}
-                            >
-                              Aplicar filtro
-                            </button>
-                          </div>
+                                    <button
+                                      className={`${styles.buttonAddFilter} ${filter.type == "AND" && styles.typeFilterBtn}`}
+                                      onClick={() => {
+                                        const updatedLabels = [...labels];
+                                        const updatedFilters = [
+                                          ...updatedLabels[index].filters,
+                                        ];
+                                        updatedFilters[filterIndex] = {
+                                          ...updatedFilters[filterIndex],
+                                          type: "AND",
+                                        };
+                                        updatedLabels[index] = {
+                                          ...updatedLabels[index],
+                                          filters: updatedFilters,
+                                        };
+                                        setLabels(updatedLabels);
+                                      }}
+                                    >
+                                      AND
+                                    </button>
+                                    <button
+                                      className={`${styles.buttonAddFilter} ${filter.type == "OR" && styles.typeFilterBtn}`}
+                                      onClick={() => {
+                                        const updatedLabels = [...labels];
+                                        const updatedFilters = [
+                                          ...updatedLabels[index].filters,
+                                        ];
+                                        updatedFilters[filterIndex] = {
+                                          ...updatedFilters[filterIndex],
+                                          type: "OR",
+                                        };
+                                        updatedLabels[index] = {
+                                          ...updatedLabels[index],
+                                          filters: updatedFilters,
+                                        };
+                                        setLabels(updatedLabels);
+                                      }}
+                                    >
+                                      OR
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <p>Condition</p>
+                                )}
+                                <FiltersLabelOptionsTemplate
+                                  key={filter.id}
+                                  conditionCurrency={
+                                    filter.conditionCurrency.title || ""
+                                  }
+                                  setConditionCurrency={(value) => {
+                                    console.log("value123", value);
+                                    updateFilterProperty(
+                                      index,
+                                      filterIndex,
+                                      "conditionCurrency",
+                                      value
+                                    );
+                                  }}
+                                  conditionOperator={
+                                    filter.conditionOperator || ""
+                                  }
+                                  setConditionOperator={(value) =>
+                                    updateFilterProperty(
+                                      index,
+                                      filterIndex,
+                                      "conditionOperator",
+                                      value
+                                    )
+                                  }
+                                  conditionValue={filter.conditionValue || ""}
+                                  setConditionValue={(value) =>
+                                    updateFilterProperty(
+                                      index,
+                                      filterIndex,
+                                      "conditionValue",
+                                      value
+                                    )
+                                  }
+                                  text={filter.type}
+                                  optionsFirst={getFilterOptions(label)}
+                                  optionsSecond={"carrusel"}
+                                />
+                              </React.Fragment>
+                            );
+                          })}
+                          <button
+                            onClick={() => addFilter(editIndex, "AND")}
+                            className={styles.buttonAddFilter}
+                          >
+                            Añadir Condición
+                          </button>
                         </div>
                       </div>
                     )}

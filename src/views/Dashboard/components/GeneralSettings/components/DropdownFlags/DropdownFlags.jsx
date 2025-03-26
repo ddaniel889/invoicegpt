@@ -21,7 +21,14 @@ const DropdownFlags = ({ selectedCountry, setSelectedCountry, type = "country" }
   return (
     <div className={styles.dropdownContainer}>
       <div className={styles.dropdownHeader} onClick={toggleDropdown}>
-        {selectedCountry ? selectedCountry.label : `Selecciona un ${type === "country" ? "país" : "idioma"}`}
+        {selectedCountry
+          ? (
+              <>
+                {options.find(option => option.text === selectedCountry)?.flag || selectedCountry}
+                {selectedCountry}
+              </>
+            )
+          : `Selecciona un ${type === "country" ? "país" : "idioma"}`}
       </div>
       {isOpen && (
         <div className={styles.dropdownList}>
@@ -31,7 +38,8 @@ const DropdownFlags = ({ selectedCountry, setSelectedCountry, type = "country" }
               className={styles.dropdownItem}
               onClick={() => handleSelect(item)}
             >
-              {item.label}
+              {item.flag}
+              {item.text}
             </div>
           ))}
         </div>

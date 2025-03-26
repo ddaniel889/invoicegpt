@@ -25,7 +25,7 @@ import {
   getAllAccounts,
   updateAccount,
   updateAcount,
-  createPaymentIntent
+  // createPaymentIntent
 } from "../../actions/user";
 
 import { useDispatch, useSelector } from "react-redux";
@@ -366,7 +366,7 @@ const AccountsDashboard = () => {
 
   const handlePay = async() => {
     const response = await dispatch(
-      createPaymentIntent()
+      // createPaymentIntent()
     )
 
     console.log('response pay', response)

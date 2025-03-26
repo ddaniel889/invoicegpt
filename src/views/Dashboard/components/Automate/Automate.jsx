@@ -250,6 +250,7 @@ const Automate = ({
                         automationData={card}
                         isBorders={true}
                         last={i === dataFilter.length - 1}
+                        id={card.id}
                       />
                     );
                   })}

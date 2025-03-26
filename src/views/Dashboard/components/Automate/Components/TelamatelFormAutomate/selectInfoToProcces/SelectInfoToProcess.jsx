@@ -128,6 +128,7 @@ const mockDataAutomatesKson = data.map((ele, index) => {
       isBorders={true}
       last={index === data.length - 1}
       contentTelematel="contentTelematel"
+      id={index}
     />
   );
 });
@@ -582,6 +583,8 @@ const SelectInfoToProcess = ({
                   customOptions={"toComponent"}
                   type={type}
                   typeContent={typeContent}
+                  configuration={configuration}
+                  handleConfigurationChange={handleConfigurationChange}
                   // selectedOption={false}
                   /* setSelectedOption={(selected) =>
                     handleConfigurationChange(

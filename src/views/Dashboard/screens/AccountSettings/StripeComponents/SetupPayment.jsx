@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Elements } from "@stripe/react-stripe-js";
 import SetupCheckoutForm from "./SetupCheckoutForm";
 import { loadStripe } from "@stripe/stripe-js";
-import { createSetupIntent } from "../../../../../actions/user";
+// import { createSetupIntent } from "../../../../../actions/user";
 import { useDispatch } from "react-redux";
 import styles from "./Payment.module.css";
 
@@ -20,7 +20,7 @@ function SetupPayment({ setPaymentId, onClose, clientId }) {
 
   useEffect(() => {
     const getSetupIntent = async () => {
-      const response = await dispatch(createSetupIntent());
+      // const response = await dispatch(createSetupIntent());
       console.log("Setup Intent response", response);
       const { clientSecret } = response.payload;
       setClientSecret(clientSecret);

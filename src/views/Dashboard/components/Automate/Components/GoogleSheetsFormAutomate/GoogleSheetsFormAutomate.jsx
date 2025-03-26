@@ -27,6 +27,7 @@ const GoogleSheetsFormAutomate = ({
   setShowSelectCurrencyPopup,
   setSelectedCurrency,
   selectedCurrency,
+  setShowCategory
 }) => {
   const [showAddConnection, setShowAddConnection] = useState(false);
   const [showSelectInputLocation, setShowSelectInputLocation] = useState(false);
@@ -109,6 +110,7 @@ const GoogleSheetsFormAutomate = ({
       <SaveProcessDocument
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
+        setShowCategory={setShowCategory}
       />
 
       <CustomAutomationsWrapper

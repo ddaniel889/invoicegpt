@@ -39,6 +39,10 @@ const EditableInput = ({
       }
     }
   }, [editable, newValue]);
+  useEffect(() => {
+    // Actualiza el estado si `value` cambia
+    setNewValue(value);
+  }, [value]); // Solo se ejecutará cuando `value` cambie
 
   useEffect(() => {
     if (name === "email") {
