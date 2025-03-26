@@ -46,6 +46,16 @@ const Export = ({ handleConfigurationChange, configuration }) => {
     }
   }, [configuration.showContentExport]);
 
+  useEffect(() => {
+    if (
+      configuration?.messageContains &&
+      JSON.stringify(configuration?.messageContains) !==
+        JSON.stringify(messageContains)
+    ) {
+      setMessageContains(configuration?.messageContains);
+    }
+  }, [configuration?.messageContains]);
+
   return (
     <CustomAutomationsWrapper
       Icon={<ArrowSquare />}
@@ -217,10 +227,11 @@ const Export = ({ handleConfigurationChange, configuration }) => {
                   .map((keyword) => keyword.trim())
                   .filter((keyword) => keyword !== "");
                 console.log(keywords);
-                setMessageContains((prevKeywords) => [
-                  ...prevKeywords,
-                  ...keywords,
-                ]);
+                setMessageContains((prevKeywords) => {
+                  const newKeywords = [...prevKeywords, ...keywords];
+                  handleConfigurationChange("messageContains", newKeywords);
+                  return newKeywords;
+                });
                 handleConfigurationChange("bodyKeyWords", "");
               }
             }}

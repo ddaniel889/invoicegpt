@@ -42,15 +42,19 @@ const CustomDropdown = ({
   AIModels = false,
   type,
   typeContent,
+  optionsSecond,
+  configuration,
+  handleConfigurationChange,
 }) => {
   const { t } = useTranslation("dashboard");
   const dropdownRef = useRef(null);
   const [isOpen, setIsOpen] = useState(false);
   const [markRender, setMarkRender] = useState(false);
+  const [selectedAutomations, setSelectedAutomations] = useState([]);
 
   const dispatch = useDispatch();
   const userId = useSelector((state) => state.user.user.id);
-  
+
   const handleToggle = (e) => {
     if (editable) {
       e.stopPropagation();
@@ -90,6 +94,16 @@ const CustomDropdown = ({
     Anulado: "#8A0300",
   };
 
+  useEffect(() => {
+    if (
+      configuration?.automateSelected &&
+      JSON.stringify(configuration?.automateSelected) !==
+        JSON.stringify(selectedAutomations)
+    ) {
+      setSelectedAutomations(configuration?.automateSelected);
+    }
+  }, [configuration?.automateSelected]);
+
   let content = [];
 
   if (customOptions) {
@@ -99,12 +113,12 @@ const CustomDropdown = ({
     content = options.map((automate, index) => {
       return data
         .filter((ele) => ele.type === automate.type)
-        .map((ele, idx) => (
+        .map((ele) => (
           <CardAutomate
             fullContent={true}
             type={type}
             typeContent={typeContent}
-            key={idx}
+            key={`${automate.id}-${ele.id}`}
             name={ele?.automateName}
             nameTitle={automate.inputValue || "Nombre de la automatización"}
             image={ele.image}
@@ -112,9 +126,12 @@ const CustomDropdown = ({
             isBorders={true}
             last={
               index === data.length - 1 &&
-              idx === data.filter((e) => e.type === automate.type).length - 1
+              ele.id ===
+                data.filter((e) => e.type === automate.type).slice(-1)[0]?.id
             }
             contentTelematel={contentTelematel || "contentTelematel"}
+            id={ele.id}
+            prueba="elementoPrueba"
           />
         ));
     });
@@ -144,9 +161,9 @@ const CustomDropdown = ({
           <CardAutomate
             // fullContent={true}
             type={markRender.type}
-            typeContent={() => console.log("text")}
+            typeContent={() => console.log("text 123 ==>")}
             key={markRender.id}
-            name={markRender?.automateName}
+            name={"Actualiza tu automatización"}
             nameTitle={markRender.inputValue || "Nombre de la automatización"}
             image={markRender.image}
             contactType={markRender.contactType}
@@ -271,73 +288,152 @@ const CustomDropdown = ({
                   </div>
                 ))
               : customOptions
-                ? content.map((option, index) => (
-                    <div
-                      key={index}
-                      style={{
-                        fontWeight: textStyles.fontWeight,
-                        color: stateStripe
-                          ? colorMap[option]
-                          : textStyles.color,
-                        padding: "0px 0px",
-                      }}
-                      className={styles.dropdownOption}
-                      onClick={() => {
-                        setSelectedOption &&
-                          handleOptionClick(hasObject ? option.value : option);
-                        setSelectedColor(colorMap[option]);
-                      }}
-                    >
-                      {option}
-                      {emailsDropdown && (
-                        <Deletebutton
-                          action={() => dispatch(deleteAutomation({
-                            automationId: options[index].id,
-                            userId: userId,
-                          }))}
+                ? content.map((option, index) => {
+                    /* Aqui se renderizan las opciones de la automatización */
+                    return (
+                      <div
+                        key={index}
+                        style={{
+                          fontWeight: textStyles.fontWeight,
+                          color: stateStripe
+                            ? colorMap[option]
+                            : textStyles.color,
+                          padding: "0px 0px",
+                          backgroundColor: "#ffffff",
+                        }}
+                        className={styles.dropdownOption}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedOption &&
+                            handleOptionClick(
+                              hasObject ? option.value : option
+                            );
+                          setSelectedColor(colorMap[option]);
+                        }}
+                      >
+                        <input
+                          type="checkbox"
+                          style={{ marginLeft: "10px" }}
+                          checked={selectedAutomations.includes(
+                            options[index].id
+                          )}
+                          onChange={(e) => {
+                            e.stopPropagation();
+                            console.log("option index ==>", options[index].id);
+                            console.log(
+                              "selectedAutomations ==>",
+                              selectedAutomations
+                            );
+                            if (
+                              selectedAutomations.includes(options[index].id)
+                            ) {
+                              setSelectedAutomations((prev) => {
+                                if (prev.includes(options[index].id)) {
+                                  const newSelectedAutomations = prev.filter(
+                                    (automationId) =>
+                                      automationId !== options[index].id
+                                  );
+                                  handleConfigurationChange(
+                                    "automateSelected",
+                                    newSelectedAutomations
+                                  );
+                                  return newSelectedAutomations;
+                                } else {
+                                  const newSelectedAutomations =  [
+                                    ...prev,
+                                    options[index].id,
+                                  ];
+                                  handleConfigurationChange(
+                                    "automateSelected",
+                                    newSelectedAutomations
+                                  );
+                                  return newSelectedAutomations;
+                                }
+                              });
+                            } else {
+                              setSelectedAutomations([
+                                ...selectedAutomations,
+                                options[index].id,
+                              ]);
+                              handleConfigurationChange(
+                                "automateSelected",
+                                [
+                                  ...selectedAutomations,
+                                  options[index].id,
+                                ]
+                              );
+                            }
+                          }}
                         />
-                      )}
-                    </div>
-                  ))
-                : options.map((option, index) => (
-                    <div
-                      key={index}
-                      style={{
-                        fontWeight: textStyles.fontWeight,
-                        color: stateStripe
-                          ? colorMap[option]
-                          : textStyles.color,
-                      }}
-                      className={`${styles.dropdownOption} ${CustomDropdownOptionStyles} ${AIModels && option !== 'GPT4O-Mini' && styles.disabledOptionAI}`}
-                      onClick={() => {
-                        setSelectedOption &&  setSelectedOption && AIModels && option == 'GPT4O-Mini' &&
-                          handleOptionClick(hasObject ? option.value : option);
-                        setSelectedColor(colorMap[option]);
-                      }}
-                    >
-                      {hasObject ? (
-                        option.label
-                      ) : option == "es" ? (
-                        <>
-                          <img src={spanish_flag} />
-                          Español
-                        </>
-                      ) : option == "en" ? (
-                        <>
-                          <img src={english_flag} />
-                          Inglés
-                        </>
-                      ) : (
-                        option
-                      )}
-                      {emailsDropdown && (
-                        <Deletebutton
-                          action={() => console.log("eliminando")}
-                        />
-                      )}
-                    </div>
-                  ))}
-
+                        {option}
+                        {emailsDropdown && (
+                          <Deletebutton
+                            action={() =>
+                              dispatch(
+                                deleteAutomation({
+                                  automationId: options[index].id,
+                                  userId: userId,
+                                })
+                              )
+                            }
+                          />
+                        )}
+                      </div>
+                    );
+                  })
+                : options.map((option, index) => {
+                    return (
+                      <div
+                        key={index}
+                        style={{
+                          fontWeight: textStyles.fontWeight,
+                          color: stateStripe
+                            ? colorMap[option]
+                            : textStyles.color,
+                        }}
+                        className={`${styles.dropdownOption} ${CustomDropdownOptionStyles} ${AIModels && option !== "GPT4O-Mini" && styles.disabledOptionAI}`}
+                        onClick={() => {
+                          if (optionsSecond) {
+                            setSelectedOption &&
+                              handleOptionClick(
+                                hasObject ? option.value : option
+                              );
+                            setSelectedColor(colorMap[option]);
+                          } else {
+                            setSelectedOption &&
+                              setSelectedOption &&
+                              AIModels &&
+                              option == "GPT4O-Mini" &&
+                              handleOptionClick(
+                                hasObject ? option.value : option
+                              );
+                            setSelectedColor(colorMap[option]);
+                          }
+                        }}
+                      >
+                        {hasObject ? (
+                          option.label
+                        ) : option == "es" ? (
+                          <>
+                            <img src={spanish_flag} />
+                            Español
+                          </>
+                        ) : option == "en" ? (
+                          <>
+                            <img src={english_flag} />
+                            Inglés
+                          </>
+                        ) : (
+                          option
+                        )}
+                        {emailsDropdown && (
+                          <Deletebutton
+                            action={() => console.log("eliminando")}
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
         </div>
       )}
     </div>

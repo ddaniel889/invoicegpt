@@ -30,6 +30,7 @@ const TelematelFormAutomate = ({
   setSelectedCurrency,
   selectedCurrency,
   typeContent,
+  setShowCategory
 }) => {
   const [showAddConnection, setShowAddConnection] = useState(false);
   const [showSelectInputLocation, setShowSelectInputLocation] = useState(false);
@@ -120,6 +121,7 @@ const TelematelFormAutomate = ({
       <SaveProcessDocument
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
+        setShowCategory={setShowCategory}
       />
 
       <CustomAutomationsWrapper

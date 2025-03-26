@@ -41,11 +41,7 @@ import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import ColorPicker from "../ColorPicker/ColorPicker";
 
-
-
-
-
-const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
+const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -142,11 +138,24 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     setIsModalAutomate(false);
   };
 
-  const handleShowContentAutomate = (type, automationData) => {
+  const handleShowContentAutomate = (
+    type,
+    automationData,
+    fromSelectedAutomation
+  ) => {
     setIsModalAutomate(false);
-    console.log("type 123 ==>", type);
-    setTypeContentAutomate(type);
-    setSelectedAutomationData(automationData);
+    if (fromSelectedAutomation) {
+      setTypeContentAutomate("");
+      setTimeout(() => {
+        console.log("type 123 ==> 123...", type, fromSelectedAutomation);
+        setTypeContentAutomate(type);
+        setSelectedAutomationData(automationData);
+      }, 300);
+    } else {
+      console.log("type 123 ==> fromSelectedAutomation...", type, fromSelectedAutomation);
+      setTypeContentAutomate(type);
+      setSelectedAutomationData(automationData);
+    }
   };
 
   // ========================
@@ -190,12 +199,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
 
   useEffect(() => {
-    if(showNotification.id){
-      setTimeout(function(){
-        dispatch(setNotification({}))
-      }, 5000)
+    if (showNotification.id) {
+      setTimeout(function () {
+        dispatch(setNotification({}));
+      }, 5000);
     }
-  }, [showNotification])
+  }, [showNotification]);
 
   return (
     <>
@@ -373,13 +382,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       {deleteChats && (
         <ModalBlackBgTemplate
           close={close}
-          customStyle={{ minHeight: "30vh", width: "50vw" }}
+          customStyle={{ minHeight: "50vh", width: "50vw" }}
         >
           <HeaderCard
             title={"¿Quieres borrar todos tus chats?"}
             setState={setDeleteChats}
-            titleStyle={{fontSize:" clamp(9px, 1.5vw, 18px)", 
-              }}
+            titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
           >
             <Button type="white" action={() => setDeleteChats(false)}>
               Descartar
@@ -516,12 +524,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       {showUploadFile && <UploadFIle setShowUplaodFile={setShowUplaodFile} />}
       {/* </Elements> */}
 
-
-      {showNotification.id && (
-        <Notification />
-      )}
-
-
+      {showNotification.id && <Notification />}
     </>
   );
 };
