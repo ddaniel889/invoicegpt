@@ -61,6 +61,7 @@ const SelectLocation = ({
     userFiles?.filter((file) => file.Key.endsWith("/"))
   );
 
+  console.log(folderStructure)
   const handleClose = () => {
     setIsClosing(true);
     setTimeout(() => {
@@ -83,6 +84,11 @@ const SelectLocation = ({
   // Verifica si la ruta está vacía o si es la ruta seleccionada para expandir
 
   const renderFolders = (folders, path = "", depth = 0) => {
+    if (!folderStructure || Object.keys(folderStructure).length === 0) {
+      return <p>No hay Carpetas</p>;
+    }
+    
+
     return Object.keys(folders).map((folderName) => {
       const currentPath = `${path}${folderName}/`;
       const isExpanded = expandedPaths.has(currentPath) || currentPath === "";
@@ -90,7 +96,7 @@ const SelectLocation = ({
       const hasMultipleSubFolders = Object.keys(subFolders).length > 1;
       // Si currentPath es vacío, siempre aplicar 'expanded'
       const shouldExpand = path === "" || isExpanded;
-
+console.log(folderName)
       return (
         <div
           key={currentPath}
@@ -285,6 +291,7 @@ const SelectLocation = ({
         {/* Content */}
         <div className={styles.contentContainer}>
           <div className={styles.content}>
+            
             {renderFolders(folderStructure)}
             {showNewFolder && (
               <div

@@ -14,14 +14,6 @@ import winIcon from "../../assets/winIcon.svg";
 import KIcon from "../../assets/KIcon.svg";
 import imageIcon from "../../assets/imageIcon.svg";
 import AiIcon2 from "../../assets/AIcon.svg";
-import hubSpot from "../../assets/hubspotIcon.svg";
-import ExcelWhiteIcon from "../../assets/ExcelWhiteIcon.svg";
-import agenciatributariaLogo from "../../assets/AgenciaTributariaWithoutBg.svg";
-import XmlBlackLogo from "../../assets/XmlBlackLogo.svg";
-import PdfReaderIcon from "../../assets/PdfReaderIcon.svg";
-import telematelWithoutBg from "../../assets/telematelWithoutBg.svg";
-import a3 from "../../assets/A3WithoutBg.svg";
-import odoo from "../../assets/OdooIconNew.svg";
 import whatsapp from "../../assets/WhatsappOutlineWhite.svg";
 import SendEmailModal from "../SendEmailModal/SendEmailModal";
 import { ReactComponent as EyeWhiteIcon } from "../../assets/eyeWhiteIcon.svg";
@@ -265,7 +257,7 @@ const DocumentPreview = ({
             return action.componente;
           } else if (action.text === "Descargar") {
             return (
-              <a href={documentoPDF} download="Factura" key={action.text}>
+              <a href={documentoPDF} download="Factura" key={action.text} >
                 <img src={action.icon} alt="icon" />
                 {action.text}
               </a>

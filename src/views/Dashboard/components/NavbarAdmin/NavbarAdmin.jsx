@@ -75,9 +75,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [deleteChats, setDeleteChats] = useState(false);
   const [showColorPicker, setShowColorPicker] = useState(null);
-
   const [showOptions, setShowOptions] = useState(false);
-
   // =======================
   const [typeContentAutomate, setTypeContentAutomate] = useState("");
   const handleCloseNewClient = () => {
@@ -177,7 +175,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     }));
   };
 
-
   const logout = () => {
     localStorage.clear();
     navigate("/login");
@@ -190,6 +187,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       logout();
     }
   };
+
 
   useEffect(() => {
     if(showNotification.id){
@@ -305,24 +303,23 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       {showOptions && (
         <div className={styles.options}>
           <ul>
-
             <li
               onClick={() => {
                 setShowOptions(false);
                 setShowSidebar(true);
               }}
             >
-              <SettingBlackIcon /> Ajustes
+              <SettingBlackIcon  /> Ajustes
             </li>
             <li onClick={() => navigate("/admin/home")}>
-              <DashboardBlackIcon /> Dashboard
+              <DashboardBlackIcon  /> Dashboard
             </li>
             <li
               onClick={() =>
                 navigate("/admin/chat", { state: { showAgent: true } })
               }
             >
-              <GptsBlackIcon /> GPTs
+              <GptsBlackIcon  /> GPTs
             </li>
             <li
               onClick={() => {
@@ -330,10 +327,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                 setShowPlusModal(true);
               }}
             >
-              <StarPlus /> Upgrade plan
+              <StarPlus  /> Upgrade plan
             </li>
             <li onClick={handleLogOut}>
-              <LogoutBlackIcon /> Log out
+              <LogoutBlackIcon  /> Log out
             </li>
           </ul>
         </div>
@@ -349,7 +346,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             setDeleteChats={setDeleteChats}
             setShowColorPicker={setShowColorPicker}
             colors={colors}
-          />
+           />
         </div>
       )}
 
@@ -374,14 +371,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         />
       )}
       {deleteChats && (
-
         <ModalBlackBgTemplate
           close={close}
           customStyle={{ minHeight: "30vh", width: "50vw" }}
         >
-
-        <ModalBlackBgTemplate close={close} customStyle={{ minHeight: "50vh", width: "50vw" }}>
-
           <HeaderCard
             title={"¿Quieres borrar todos tus chats?"}
             setState={setDeleteChats}
@@ -413,6 +406,15 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         </ModalBlackBgTemplate>
       )}
 
+      {showColorPicker && (
+        <ColorPicker
+          setShowColorPicker={() => setShowColorPicker(null)}
+          color={colors[showColorPicker]} // Color según el estado activo
+          setColor={(newColor) => handleSetColor(showColorPicker, newColor)} // Actualiza el color correcto
+          presetColors={presetColors}
+          setPresetColors={setPresetColors}
+        />
+      )}
       {showColorPicker && (
         <ColorPicker
           setShowColorPicker={() => setShowColorPicker(null)}

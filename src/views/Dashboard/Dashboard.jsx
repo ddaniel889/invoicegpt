@@ -7,7 +7,7 @@ import { ReactComponent as ChatGPTWhiteOutline } from "./assets/ChatGPTWhiteOutl
 import { ReactComponent as GrayClock } from "./assets/GrayClock.svg";
 import { ReactComponent as ChatIcon } from "./assets/chatIconGray.svg";
 import { useNavigate } from "react-router-dom";
-import { createPaymentRecurrent } from "@src/actions/stripe";
+// import { createPaymentRecurrent } from "@src/actions/stripe";
 
 import { useTranslation } from "react-i18next";
 import i18n from "../../i18";
@@ -284,7 +284,7 @@ const Dashboard = () => {
   }
 
   const handlePayStripe = async () => {
-    const response = await dispatch(createPaymentRecurrent());
+    // const response = await dispatch(createPaymentRecurrent());
     console.log("!", response);
   };
   const [firtsTimer, setFirtsTimer] = useState("25 Dec 2024");

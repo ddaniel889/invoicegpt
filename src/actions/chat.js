@@ -4,7 +4,7 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 
 export const fetchByMenu = createAsyncThunk(
   "chat/fetchByMenu",
-  async ({ query = '' }, { rejectWithValue }) => {
+  async ({ query = "" }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -22,7 +22,7 @@ export const fetchByMenu = createAsyncThunk(
       // La respuesta incluirá los chats con sus días de antigüedad
       return res.data;
     } catch (error) {
-      if(error.response.status === 501) logout()      
+      if (error.response.status === 501) logout();
 
       console.error("Error fetching chats:", error);
       return rejectWithValue(
@@ -40,18 +40,15 @@ export const fetchByChat = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const res = await apiBackend.get(
-        `/chat/${chatId}/messages`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
+      const res = await apiBackend.get(`/chat/${chatId}/messages`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
       return res.data;
     } catch (error) {
       console.error("Error fetching chat messages:", error);
 
-      if(error.response.status === 501) logout()
+      if (error.response.status === 501) logout();
 
       return rejectWithValue(
         error.response ? error.response.data : error.message
@@ -68,18 +65,15 @@ export const deleteChat = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const res = await apiBackend.delete(
-        `/chat/${chatId}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
+      const res = await apiBackend.delete(`/chat/${chatId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
       return res.data;
     } catch (error) {
       console.error("Error deleting chat:", error);
 
-      if(error.response.status === 501) logout()
+      if (error.response.status === 501) logout();
 
       return rejectWithValue(
         error.response ? error.response.data : error.message
@@ -87,7 +81,6 @@ export const deleteChat = createAsyncThunk(
     }
   }
 );
-
 
 export const sendMessage = createAsyncThunk(
   "chat/sendMessage",
@@ -109,12 +102,12 @@ export const sendMessage = createAsyncThunk(
 
       return {
         ...res.data,
-        chatId: chatId
+        chatId: chatId,
       };
     } catch (error) {
       console.error("Error sending message:", error);
 
-      if(error.response.status === 501) logout()
+      if (error.response.status === 501) logout();
 
       return rejectWithValue(
         error.response ? error.response.data : error.message
@@ -122,7 +115,6 @@ export const sendMessage = createAsyncThunk(
     }
   }
 );
-
 
 export const validateTokenGPT = createAsyncThunk(
   "chat/validateTokenGPT",
@@ -134,7 +126,7 @@ export const validateTokenGPT = createAsyncThunk(
 
       const res = await apiBackend.post(
         `/chat/validate-token`,
-        {  },
+        {},
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -149,11 +141,106 @@ export const validateTokenGPT = createAsyncThunk(
     } catch (error) {
       console.error("Error sending message:", error);
 
-      if(error.response.status === 501) logout()
+      if (error.response.status === 501) logout();
 
       return rejectWithValue(
         error.response ? error.response.data : error.message
       );
+    }
+  }
+);
+
+export const createAgent = createAsyncThunk(
+  "/chat/createAgent",
+  async ({ userData }, { rejectWithValue }) => {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+    console.log("Creating Agent");
+    try {
+      console.log(userData);
+      const res = await apiBackend.post(
+        `/chat/create-agent`,
+        { agent: userData }, // Enviar los datos en el body como un objeto { agent: agentData }
+        {
+          headers: {
+            Authorization: `Bearer ${token}`, // Enviar el token en los headers
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.error(
+        "Error Creating Agent:",
+        error.response?.data || error.message
+      );
+      return rejectWithValue(error.response?.data || "Failed to create Agent");
+    }
+  }
+);
+
+export const updateAgent = createAsyncThunk(
+  "/chat/updateAgent", // Acción única
+  async ({ agentId, agentData }, { rejectWithValue }) => {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+
+    if (!token) {
+      console.error("Token no disponible, evitando la petición");
+      return rejectWithValue("Token no disponible");
+    }
+
+    try {
+      console.log("agentData:", agentData);
+      console.log("Agent ID:", agentId);
+      console.log("Token:", token);
+
+      const res = await apiBackend.put(
+        `/chat/update-agent/${agentId}`,
+        { agent: agentData }, // Enviar los datos en el body como un objeto { agent: agentData }
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      // Si la actualización es exitosa, retorna la respuesta
+      return res.data;
+    } catch (error) {
+      console.error("Error en la petición PUT:", error.response?.data || error);
+      // Devuelve el error para manejarlo en los reducers
+      return rejectWithValue(error.response?.data || "Failed to update agent");
+    }
+  }
+);
+
+export const getAgentById = createAsyncThunk(
+  "chat/searchAgent",
+  async ({ idSelectedAgent,setUserData,setlanguage }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.get(
+        `/chat/search-agent/${idSelectedAgent}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      setUserData(res.data.agent);
+      console.log(res.data.agent.language)
+      setlanguage(res.data.agent.selectedLanguage)
+      return res.data;
+    } catch (error) {
+      console.log("Error fetching user automations:", error);
+
+      if (error.response.status === 501) logout();
+
+      throw error;
     }
   }
 );

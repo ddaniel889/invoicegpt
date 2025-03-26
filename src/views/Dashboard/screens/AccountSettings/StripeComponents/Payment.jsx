@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Elements } from "@stripe/react-stripe-js";
 // import CheckoutForm from "./CheckoutForm";
 import { loadStripe } from "@stripe/stripe-js";
-import { createPaymentIntent } from "../../../../../actions/user";
+// import { createPaymentIntent } from "../../../../../actions/user";
 import { useDispatch } from "react-redux";
 import styles from "./Payment.module.css";
 import { dispatch } from "d3";
@@ -22,7 +22,7 @@ function Payment({ onClose, clientId, amountToPay }) {
   useEffect(() => {
     const getPaymentIntent = async () => {
       const response = await dispatch(
-        createPaymentIntent({ clientId, amount: amountToPay, currency: "eur" })
+        // createPaymentIntent({ clientId, amount: amountToPay, currency: "eur" })
       );
       console.log("response", response);
       const { clientSecret } = response.payload;
