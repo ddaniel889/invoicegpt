@@ -479,6 +479,7 @@ const ChatMenu = ({ id, leftWidth, toggleMenu }) => {
               top: selectedOption.y,
               left: selectedOption.x,
             }}
+            >
 
             {typesChatsBtn == 0 ? (
               <>
@@ -703,6 +704,21 @@ export const ChatBody = ({
   const [loading, setLoading] = useState(false);
   const [hasToken, setHasToken] = useState(false);
   // const [isTokenValid, setIsTokenValid] = useState(null);
+  
+  const [isTokenValid, setIsTokenValid] = useState(false);
+
+  useEffect(() => {
+    const fn = async () => {
+      const response = await dispatch(validateTokenGPT());
+      console.log("response validateTokenGPT", response);
+      setIsTokenValid(response.payload.success);
+    };
+
+    fn();
+  }, []);
+
+
+  
   const verifyToken = (token) => {
     if (!token) {
       setHasToken(false);
@@ -721,7 +737,7 @@ export const ChatBody = ({
 
   // JSX para mostrar mensajes según el estado
   const renderMessage = () => {
-    if (loadingToken) {
+    if (loading) {
       return <p className={styles.loading}>Verificando token...</p>;
     }
 
@@ -782,23 +798,10 @@ export const ChatBody = ({
               ) : inputValue.length >= 1 ? (
                 <h2>¿En qué puedo ayudarte?</h2>
               ) : (
-                <>
                   <div className={styles.facturaGPTLogo}>
                     <img src={facturaGPT} alt="Icon" />
-
                   </div>
-                ) : message.type == "bot" ? (
-                  <div className={`${styles.message} ${styles.botMessage}`}>
-                    <img src={facturaGPTWhite} className={styles.avatar} />
-                    {message.isGraph ? (
-                      <div dangerouslySetInnerHTML={{ __html: message.text }} />
-                    ) : (
-                      <p>{message.text}</p>
-                    )}
-                  </div>
-
-                </>
-              )}
+                )}
             </div>
           )}
 
@@ -1063,17 +1066,6 @@ const ChatView = () => {
     // dispatch(fetchByChat({ chatId: id }));
   }, [id, dispatch]);
 
-  // const [isTokenValid, setIsTokenValid] = useState(false);
-
-  // useEffect(() => {
-  //   const fn = async () => {
-  //     const response = await dispatch(validateTokenGPT());
-  //     console.log("response validateTokenGPT", response);
-  //     setIsTokenValid(response.payload.success);
-  //   };
-
-  //   fn();
-  // }, []);
 
 
   const [isLoadBot, setIsLoadBot] = useState(false)
