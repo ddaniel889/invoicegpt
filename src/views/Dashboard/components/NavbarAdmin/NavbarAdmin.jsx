@@ -384,6 +384,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
           close={close}
           customStyle={{ minHeight: "50vh", width: "50vw" }}
         >
+
           <HeaderCard
             title={"¿Quieres borrar todos tus chats?"}
             setState={setDeleteChats}

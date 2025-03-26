@@ -437,8 +437,10 @@ const ChatMenu = ({
               top: selectedOption.y,
               left: selectedOption.x,
             }}
+
           >
             {!selectedAgent ? (
+
               <>
                 <li
                   onClick={() => {
@@ -663,6 +665,21 @@ export const ChatBody = ({
   const [loading, setLoading] = useState(false);
   const [hasToken, setHasToken] = useState(false);
   // const [isTokenValid, setIsTokenValid] = useState(null);
+  
+  const [isTokenValid, setIsTokenValid] = useState(false);
+
+  useEffect(() => {
+    const fn = async () => {
+      const response = await dispatch(validateTokenGPT());
+      console.log("response validateTokenGPT", response);
+      setIsTokenValid(response.payload.success);
+    };
+
+    fn();
+  }, []);
+
+
+  
   const verifyToken = (token) => {
     if (!token) {
       setHasToken(false);
@@ -680,9 +697,24 @@ export const ChatBody = ({
 
   // JSX para mostrar mensajes según el estado
   const renderMessage = () => {
-    // if (loadingToken) {
-    //   return <p className={styles.loading}>Verificando token...</p>;
-    // }
+    if (loading) {
+      return <p className={styles.loading}>Verificando token...</p>;
+    }
+
+    if (!isTokenValid) {
+      return (
+        <p className={styles.errorAlert}>
+          Introduce un{" "}
+          <a
+            href="https://platform.openai.com/settings/organization/api-keys"
+            target="_blank"
+          >
+            token
+          </a>{" "}
+          válido para usar FacturaGPT.
+        </p>
+      );
+    }
 
     // if (!isTokenValid) {
     //   return (
@@ -738,7 +770,7 @@ export const ChatBody = ({
               ) : inputValue.length >= 1 ? (
                 <h2>¿En qué puedo ayudarte?</h2>
               ) : (
-                <>
+              <>
                   <div className={styles.facturaGPTLogo}>
                     <img src={facturaGPT} alt="Icon" />
                   </div>
@@ -968,17 +1000,6 @@ const ChatView = () => {
     // dispatch(fetchByChat({ chatId: id }));
   }, [id, dispatch]);
 
-  // const [isTokenValid, setIsTokenValid] = useState(false);
-
-  // useEffect(() => {
-  //   const fn = async () => {
-  //     const response = await dispatch(validateTokenGPT());
-  //     console.log("response validateTokenGPT", response);
-  //     setIsTokenValid(response.payload.success);
-  //   };
-
-  //   fn();
-  // }, []);
 
   const [isLoadBot, setIsLoadBot] = useState(false);
 
