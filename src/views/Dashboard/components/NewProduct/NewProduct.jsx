@@ -23,6 +23,7 @@ const ButtonLabelCommponentWithButton = ({
   setInputValue,
   typeInput = "text",
   stylesButton,
+  fieldName
 }) => {
   const [addedLabel, setAddedLabel] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -44,7 +45,7 @@ const ButtonLabelCommponentWithButton = ({
                 onChange={(e) => {
                   const newValue = Number(e.target.value);
                   if (newValue >= 0 && newValue <= 100) {
-                    setInputValue(newValue);
+                    setInputValue(fieldName,newValue);
                   }
                 }}
                 min={0}
@@ -56,7 +57,7 @@ const ButtonLabelCommponentWithButton = ({
                 disabled={!editing}
                 value={inputValue}
                 onChange={(e) => {
-                  setInputValue(e.target.value);
+                  setInputValue(fieldName,e.target.value);
                 }}
               />
             )}
@@ -130,6 +131,9 @@ const CheckedInput = ({
   inputPlaceholder = "Ingrese un Valor",
   setShowNewContact,
   showNewContact,
+  setValueState,
+  fieldName,
+  value
 }) => {
   const [isChecked, setIsChecked] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -140,7 +144,8 @@ const CheckedInput = ({
   console.log(showNewContact);
   const handleContactClick = (contact) => {
     setSelectedContact(contact);
-    setInputValue(contact.name);
+    setValueState(fieldName,contact.name)
+    // setInputValue(contact.name);
     setIsFocused(false); // Cierra el dropdown después de seleccionar
   };
 
@@ -174,13 +179,12 @@ const CheckedInput = ({
           placeholder={inputPlaceholder}
           onFocus={() => setIsFocused(true)}
           onBlur={handleBlur}
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
+          value={value}
+          onChange={(e) => setValueState(fieldName, e.target.value)}
         />
       )}
-
       {/* Mostrar "hola" si type es "supplier", el input está enfocado y tiene un valor */}
-      {type === "supplier" && isFocused && inputValue && (
+      {type === "supplier" && isFocused && value && (
         <ContactsPopup
           ref={contactsRef}
           handleContactClick={handleContactClick}
@@ -204,21 +208,21 @@ const NewProduct = ({
   newContactProp,
   setShowNewContact,
   showNewContact,
+  showAddTags
 }) => {
   const [isAnimating, setIsAnimating] = useState(false);
   const [isAnimatingModal, setIsAnimatingModal] = useState(false);
-  const [userData, setUserData] = useState();
-  const [editingAcr, setEditingAcr] = useState(true);
-  const [editingProductsCategory, setEditingProductsCategory] = useState(true);
+  const [userData, setUserData] = useState({
+    category: "Selecciona una opción",
+    parameters: [],
+    tags: [],
+    suppliesData: [],
+    alternateData: [],
+  });
+
   const [suppliesData, setSuppliesData] = useState([]);
   const [alternateData, setAlternateData] = useState([]);
 
-  // Etiquetas seleccionadas
-  const handleChange = ({ name, newValue }) => {
-    console.log(`Setting ${name} to ${newValue}`);
-    const updatedData = { ...userData, [name]: newValue };
-    setUserData(updatedData);
-  };
 
   const [editingIndices, setEditingIndices] = useState([]);
   const [clientDataInputs, setClientDataInputs] = useState({
@@ -303,11 +307,22 @@ const NewProduct = ({
   const [taxState, setTaxState] = useState(false);
   const [shopState, setShopState] = useState("Almacén");
   const [discountState, setDiscountState] = useState(false);
-  const [category, setCategory] = useState("Compra");
+  const [category, setCategory] = useState("Selecciona una opcion");
   const [taxQuantity, setTaxQuantity] = useState(21);
   const [DiscountQuantity, setDiscoundQuantity] = useState(21);
   const [editingTax, setEditingTax] = useState(false);
   const [editingDiscount, setEditingDiscount] = useState(false);
+
+  const handleTaxQuantityChange = (newTaxQuantity) => {
+    setUserData((prev) => ({ ...prev, taxQuantity: newTaxQuantity }));
+  };
+  const handleDiscountQuantityChange = (newDiscountQuantity) => {
+    setUserData((prev) => ({ ...prev, DiscountQuantity: newDiscountQuantity }));
+  };
+  const handleCheckedInputs = (field, value) => {
+    setUserData((prev) => ({ ...prev, [field]: value }));
+  };
+
   return (
     <div className={styles.overlay}>
       <div className={styles.bg} onClick={() => handleCloseNewClient()}></div>
@@ -323,6 +338,7 @@ const NewProduct = ({
           isAnimating={isAnimating}
           newContact={newContactProp}
           handleGetOneClient={handleGetOneClient}
+          actionSave={console.log(userData)}
         >
           <div
             className={`${styles.newClientContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
@@ -335,33 +351,32 @@ const NewProduct = ({
                       `}
               >
                 <button
-                  className={selectTypeClient == "otros" && styles.selected}
-                  onClick={() => setSelectTypeClient("otros")}
+                  className={userData.type == "otros" && styles.selected}
+                  onClick={() => {
+                    setUserData((prev) => ({ ...prev, type: "otros" }));
+                  }}
                   type="button"
-                  // disabled={!inputsEditing.name}
                 >
                   Otros
                 </button>
 
                 <button
-                  className={selectTypeClient == "servicio" && styles.selected}
+                  className={userData.type == "servicio" && styles.selected}
                   onClick={() => {
-                    setSelectTypeClient("servicio");
+                    setUserData((prev) => ({ ...prev, type: "servicio" }));
                     setCategory("Servicios Recurrentes");
                   }}
                   type="button"
-                  // disabled={!inputsEditing.name}
                 >
                   Servicio
                 </button>
                 <button
-                  className={selectTypeClient == "producto" && styles.selected}
+                  className={userData.type == "producto" && styles.selected}
                   onClick={() => {
-                    setSelectTypeClient("producto");
+                    setUserData((prev) => ({ ...prev, type: "producto" }));
                     setCategory("Compra");
                   }}
                   type="button"
-                  // disabled={!inputsEditing.name}
                 >
                   Producto
                 </button>
@@ -369,28 +384,18 @@ const NewProduct = ({
               <div className={styles.label}>
                 {" "}
                 <div>
-                  {/* <EditableInput
-                    label={"Nombre"}
-                    value={userData?.nombre}
-                    name="nombre"
-                    onSave={handleChange}
-                    placeholder="Añade un nombre a tu producto"
-                    typeclient={true}
-                    readOnly={true}
-                  /> */}
-
+                 
                   <EditableInput
                     label={"Nombre "}
-                    nameInput={"nombre"}
-                    placeholderInput={userData?.nombre || "yeremi"}
+                    nameInput={"name"}
+                    placeholderInput={userData?.name || "John Doe"}
                     isEditing={inputsEditing.name}
-                    value={userData?.nombre || clientDataInputs.name}
+                    value={userData?.name}
                     onChange={(e) => {
-                      setClientDataInputs({
-                        ...clientDataInputs,
+                      setUserData({
+                        ...userData,
                         name: e.target.value,
                       });
-                      // handleClientData("clientName", e.target.value);
                     }}
                     onClick={() =>
                       setInputsEditing((prev) => ({
@@ -434,21 +439,19 @@ const NewProduct = ({
                                 "Asesoría",
                               ]
                       }
-                      selectedOption={category}
-                      setSelectedOption={(selected) => setCategory(selected)}
+                      selectedOption={userData?.category}
+                      setSelectedOption={(selected) =>
+                        setUserData({
+                          ...userData,
+                          category: selected,
+                        })
+                      }
                     />
                   </div>
                 </div>
               </div>
               <div className={styles.label}>
-                {/* <EditableInput
-                  label={"Descripcion"}
-                  value={userData?.description}
-                  name="description"
-                  onSave={handleChange}
-                  placeholder="Especifica las características del artículo"
-                  isTextarea={true}
-                /> */}
+            
 
                 <EditableInput
                   label={"Descripcion"}
@@ -458,13 +461,12 @@ const NewProduct = ({
                   }
                   type="textarea"
                   isEditing={inputsEditing.description}
-                  value={userData?.description || clientDataInputs.description}
+                  value={userData?.description}
                   onChange={(e) => {
-                    setClientDataInputs({
-                      ...clientDataInputs,
+                    setUserData({
+                      ...userData,
                       description: e.target.value,
                     });
-                    // handleClientData("description", e.target.value);
                   }}
                   onClick={() =>
                     setInputsEditing((prev) => ({
@@ -475,40 +477,7 @@ const NewProduct = ({
                 />
               </div>
               <div className={styles.label}>
-                <div>
-                  {" "}
-                  {/* <EditableInput
-                    label={"Base Importe"}
-                    value={userData?.baseImport}
-                    name="baseImport"
-                    onSave={handleChange}
-                    placeholder="Base Importe"
-                    options={true}
-                    readOnly={false}
-                    info="Precio de venta al público sin IVA"
-                  /> */}
-                  <EditableInput
-                    label={"Base Importe"}
-                    nameInput={"baseImport"}
-                    placeholderInput={"0.0"}
-                    isEditing={inputsEditing.baseImport}
-                    value={userData?.baseImport || clientDataInputs.baseImport}
-                    rigthText="Precio de venta al público sin IVA"
-                    onChange={(e) => {
-                      setClientDataInputs({
-                        ...clientDataInputs,
-                        baseImport: e.target.value,
-                      });
-                      // handleClientData("baseImport", e.target.value);
-                    }}
-                    onClick={() =>
-                      setInputsEditing((prev) => ({
-                        ...prev,
-                        baseImport: !prev.baseImport,
-                      }))
-                    }
-                  />
-                </div>
+              
                 <div className={styles.baseImportContainer}>
                   <EditableInput
                     label={"Base Importe"}
@@ -516,13 +485,13 @@ const NewProduct = ({
                     placeholderInput={"0.0"}
                     isEditing={inputsEditing.baseImport}
                     rigthText="Precio de venta al público sin IVA"
-                    value={userData?.baseImport || clientDataInputs.baseImport}
+                    value={userData?.baseImport}
+                    type="number"
                     onChange={(e) => {
-                      setClientDataInputs({
-                        ...clientDataInputs,
+                      setUserData({
+                        ...userData,
                         baseImport: e.target.value,
                       });
-                      // handleClientData("baseImport", e.target.value);
                     }}
                     onClick={() =>
                       setInputsEditing((prev) => ({
@@ -549,10 +518,13 @@ const NewProduct = ({
                     <div className={styles.infoCustomLabel}>
                       <input
                         type="number"
-                        value={taxQuantity}
+                        value={userData.taxQuantity}
                         onChange={(e) => {
                           if (e.target.value >= 0 && e.target.value <= 100) {
-                            setTaxQuantity(e.target.value);
+                            setUserData({
+                              ...userData,
+                              taxQuantity: e.target.value,
+                            });
                           }
                         }}
                         min={0}
@@ -582,14 +554,20 @@ const NewProduct = ({
                       }
                       inputPlaceholder="Busca y selecciona proveedores..."
                       type={"supplier"}
+                      value={userData.provider_default}
                       setShowNewContact={setShowNewContact}
                       showNewContact={showNewContact}
+                      setValueState={handleCheckedInputs}
+                      fieldName="provider_default"
                     />
                     <CheckedInput
                       title={"Coste de Producción/Adquisición"}
                       text={
                         "Marca la casilla si quieres añadir el coste de aquisición del activo "
                       }
+                      setValueState={handleCheckedInputs}
+                      fieldName="cost_production"
+                    value={userData.cost_production}
                     />
                   </div>
                 </div>
@@ -601,43 +579,42 @@ const NewProduct = ({
                       text={
                         "Marca la casilla si quieres añadir un precio de venta al público recomendado diferente al PVP"
                       }
+                      setValueState={handleCheckedInputs}
+                      fieldName="retail_price"
+                      value={userData.retail_price}
                     />
                     <CheckedInput
                       title={"Suplemento"}
                       text={
                         "Marca la casilla si deseas agregar un suplemento al importe base, ya sea por embalaje, servicios adicionales u otros cargos."
                       }
+                      setValueState={handleCheckedInputs}
+                      fieldName="supplement"
+                      value={userData.supplement}
                     />
                   </div>
                 </div>
                 <div className={styles.label}>
                   {" "}
                   <div className={styles.row}>
-                    {/* <EditableInput
-                      label={"# (SKU)"}
-                      value={userData?.sku}
-                      name="sku"
-                      onSave={handleChange}
-                      placeholder="#"
-                    /> */}
+                  
 
                     <EditableInput
-                      label={"# (SKU)"}
-                      nameInput={"sku"}
+                      label={"# Código"}
+                      nameInput={"code"}
                       placeholderInput={"#"}
-                      isEditing={inputsEditing.sku}
-                      value={userData?.sku || clientDataInputs.sku}
+                      isEditing={inputsEditing.code}
+                      value={userData?.code}
                       onChange={(e) => {
-                        setClientDataInputs({
-                          ...clientDataInputs,
-                          sku: e.target.value,
+                        setUserData({
+                          ...userData,
+                          code: e.target.value,
                         });
-                        // handleClientData("sku", e.target.value);
                       }}
                       onClick={() =>
                         setInputsEditing((prev) => ({
                           ...prev,
-                          sku: !prev.sku,
+                          code: !prev.code,
                         }))
                       }
                     />
@@ -646,16 +623,18 @@ const NewProduct = ({
                       textHeader={"Tienda o Almacén"}
                       buttonText={"Añadir Ubicación"}
                       placeholder={"Almacén"}
-                      inputValue={shopState}
-                      setInputValue={setShopState}
+                      inputValue={userData.name_store}
+                      setInputValue={handleCheckedInputs}
+                      fieldName="name_store"
+                      
                     />
                   </div>
                 </div>
                 <div className={styles.label}>
                   {" "}
                   <ParametersLabel
-                    parameters={clientDataInputs.parameters}
-                    setClientDataInputs={setClientDataInputs}
+                    parameters={userData.parameters}
+                    setClientDataInputs={setUserData}
                     editingIndices={editingIndices}
                     setEditingIndices={setEditingIndices}
                     addUnit={true}
@@ -665,81 +644,7 @@ const NewProduct = ({
                 <div className={styles.label}>
                   {" "}
                   <div className={styles.productsCategory}>
-                    {/* <div className={styles.column}>
-                      <ButtonLabelCommponentWithoutButton
-                        textHeader={"Categoria"}
-                      >
-                        <CustomDropdown
-                          editable={editingProductsCategory}
-                          setSelectedOption={(option) =>
-                            handleChange({
-                              name: "productsCategory",
-                              newValue: option,
-                            })
-                          }
-                          editing={editingProductsCategory}
-                          hasObject={true}
-                          options={[
-                            { value: "Compra", label: "Compra" },
-                            { value: "Venta", label: "Venta" },
-                            { value: "Inventario", label: "Inventario" },
-                            { value: "Producción", label: "Producción" },
-                            { value: "Consumo", label: "Consumo" },
-                          ]}
-                          selectedOption={userData?.productsCategory}
-                        />
-                      </ButtonLabelCommponentWithoutButton>
-                    </div> */}
-                    {/* <div className={styles.column}>
-                      <ButtonLabelCommponentWithoutButton
-                        textHeader={"Asiento Contable Relacionado"}
-                      >
-                        <CustomDropdown
-                          editable={editingAcr}
-                          setSelectedOption={(option) =>
-                            handleChange({ name: "acr", newValue: option })
-                          }
-                          editing={editingAcr}
-                          hasObject={true}
-                          options={[
-                            {
-                              value: "600 - Compras de mercancías",
-                              label: "600 - Compras de mercancías",
-                            },
-                            {
-                              value: "700 - Compras de mercancías",
-                              label: "700 - Compras de mercancías",
-                            },
-                            {
-                              value: "800 - Compras de mercancías",
-                              label: "800 - Compras de mercancías",
-                            },
-                            {
-                              value: "900 - Compras de mercancías",
-                              label: "900 - Compras de mercancías",
-                            },
-                          ]}
-                          selectedOption={userData?.acr}
-                        />
-
-                        <input
-                          type="text"
-                          placeholder="0.0"
-                          className={styles.acr}
-                        />
-                      </ButtonLabelCommponentWithoutButton>
-                    </div> */}
-                    {/* <div className={styles.column}>
-                      <ButtonLabelCommponentWithButton
-                        textHeader={"Retención"}
-                        buttonText={"Añadir Retención"}
-                        placeholder={"15.00%"}
-                        inputValue={retentionState}
-                        setInputValue={setDiscountState}
-                        type="number"
-                        stylesButton={{ justifyContent: "start" }}
-                      />
-                    </div> */}
+                   
                     <div className={styles.customLabel}>
                       <p>Descuento</p>
                       <Button
@@ -758,10 +663,13 @@ const NewProduct = ({
                       <div className={styles.infoCustomLabel}>
                         <input
                           type="number"
-                          value={DiscountQuantity}
+                          value={userData.DiscountQuantity}
                           onChange={(e) => {
                             if (e.target.value >= 0 && e.target.value <= 100) {
-                              setDiscoundQuantity(e.target.value);
+                              setUserData({
+                                ...userData,
+                                DiscountQuantity: e.target.value,
+                              });
                             }
                           }}
                           min={0}
@@ -786,23 +694,23 @@ const NewProduct = ({
                     setShowNewTagModal={setShowAddTags}
                     setSelectedTags={setSelectedTags}
                     selectedTags={selectedTags}
-                    setTags={setTags}
-                    tags={tags}
+                    setTags={userData}
+                    tags={userData.tags}
                     setShowAddTags={setShowAddTags}
                   />
                 </div>
                 <div className={styles.label}>
                   <AddTemplate
-                    state={suppliesData}
-                    setState={setSuppliesData}
+                    state={userData.suppliesData}
+                    setState={setUserData}
                     textButton="Insumo"
                   />
                 </div>
                 <div className={styles.label}>
                   {" "}
                   <AddTemplate
-                    state={alternateData}
-                    setState={setAlternateData}
+                    state={userData.alternateData}
+                    setState={setUserData}
                     textButton="Suplente"
                   />
                 </div>
@@ -818,16 +726,25 @@ const NewProduct = ({
           showTaxModal={taxState}
           isAnimating={isAnimatingModal}
           setIsAnimating={setIsAnimatingModal}
-          setTaxQuantity={setTaxQuantity}
+          setTaxQuantity={handleTaxQuantityChange}
         />
       )}
 
+ {showAddTags && (
+          <NewTag
+            setShowNewTagModal={setShowAddTags}
+            setSelectedTags={setSelectedTags}
+            selectedTags={selectedTags}
+            setTags={setUserData}
+            tags={userData.tags}
+          />
+        )}
       {discountState && (
         <AddDiscount
           setShowDiscountModal={setDiscountState}
           isAnimating={isAnimatingModal}
           setIsAnimating={setIsAnimatingModal}
-          setDiscountQuantity={setDiscoundQuantity}
+          setDiscountQuantity={handleDiscountQuantityChange}
         />
       )}
     </div>

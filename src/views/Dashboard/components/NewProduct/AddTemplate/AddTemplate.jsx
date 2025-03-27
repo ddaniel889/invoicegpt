@@ -13,26 +13,45 @@ const AddTemplate = ({ textButton, setState, state = [] }) => {
       tax: "",
       isEditing: false,
     };
-    setState([...state, newItem]);
+  
+    setState((prevUserData) => ({
+      ...prevUserData,
+      [textButton === "Insumo" ? "suppliesData" : "alternateData"]: [
+        ...prevUserData[textButton === "Insumo" ? "suppliesData" : "alternateData"],
+        newItem,
+      ],
+    }));
   };
-
+  
   const handleDelete = (id) => {
-    setState(state.filter((item) => item.id !== id));
+    setState((prevUserData) => ({
+      ...prevUserData,
+      [textButton === "Insumo" ? "suppliesData" : "alternateData"]: prevUserData[
+        textButton === "Insumo" ? "suppliesData" : "alternateData"
+      ].filter((item) => item.id !== id),
+    }));
   };
-
+  
   const handleEditToggle = (id) => {
-    setState(
-      state.map((item) =>
+    setState((prevUserData) => ({
+      ...prevUserData,
+      [textButton === "Insumo" ? "suppliesData" : "alternateData"]: prevUserData[
+        textButton === "Insumo" ? "suppliesData" : "alternateData"
+      ].map((item) =>
         item.id === id ? { ...item, isEditing: !item.isEditing } : item
-      )
-    );
+      ),
+    }));
   };
-
+  
   const handleChange = (id, field, value) => {
-    setState(
-      state.map((item) => (item.id === id ? { ...item, [field]: value } : item))
-    );
+    setState((prevUserData) => ({
+      ...prevUserData,
+      [textButton === "Insumo" ? "suppliesData" : "alternateData"]: prevUserData[
+        textButton === "Insumo" ? "suppliesData" : "alternateData"
+      ].map((item) => (item.id === id ? { ...item, [field]: value } : item)),
+    }));
   };
+  
 
   return (
     <div className={styles.AddTemplateContainer}>
@@ -51,7 +70,7 @@ const AddTemplate = ({ textButton, setState, state = [] }) => {
             </tr>
           </thead>
           <tbody className={styles.bodyAddTemplate}>
-            {state.map((item, index) => (
+            {state?.map((item, index) => (
               <tr key={item.id}>
                 <td>
                   <div className={styles.nameArticle}>

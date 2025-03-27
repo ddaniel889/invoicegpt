@@ -570,6 +570,7 @@ const getAllAccountsController = async (req, res) => {
 
       const accounts = result.docs.map((doc) => {
         const { _id, _rev, ...rest } = doc;
+        console.log('docdocdoc', doc)
         return rest;
       });
 

@@ -109,7 +109,7 @@ export const ParametersLabel = ({
         <ArrowDown
           className={`${styles.icon} ${isParametersVisible ? styles.rotated : ""}`}
         />
-        Parámetros ({parameters.length})
+        Parámetros ({parameters?.length})
       </div>
       <div
         className={styles.parametersContainer}
@@ -147,9 +147,9 @@ export const ParametersLabel = ({
           collisionDetection={closestCenter}
           onDragEnd={handleDragEnd}
         >
-          <SortableContext items={parameters.map((item) => item.id)}>
+          <SortableContext items={parameters?.map((item) => item.id)}>
             <div className="space-y-2">
-              {parameters.map((item, index) => (
+              {parameters?.map((item, index) => (
                 <SortableItem
                   key={item.id}
                   item={item}
@@ -240,6 +240,16 @@ function SortableItem({
               disabled={!isEditing}
             >
               <option value="">Seleccione una categoría</option>
+              <option value="Identificación del Activo">Identificación del Activo</option>
+              <option value="Clasificación del Activo">Clasificación del Activo</option>
+              <option value="Información Financiera">Información Financiera</option>
+              <option value="Mantenimiento">Mantenimiento</option>
+              <option value="Operaciones">Operaciones</option>
+              <option value="Gestión de Inventarios">Gestión de Inventarios</option>
+              <option value="Riesgos y Cumplimiento">Riesgos y Cumplimiento</option>
+              <option value="Datos IoT y Monitorización">Datos IoT y Monitorización</option>
+              <option value="Retiro o Sustitución">Retiro o Sustitución</option>
+              <option value="Indicadores Clave (KPIs)">Indicadores Clave (KPIs)</option>
             </select>
           </div>
         )}
@@ -295,8 +305,15 @@ function SortableItem({
             <input
               type="text"
               placeholder="Unidad de Medida"
-              value={UnitMeasurement}
-              onChange={(e) => setUnitMeasurement(e.target.value)}
+              value={item.UnitMeasurement}
+              onChange={(e) => {
+                const newParameters = [...parameters];
+                newParameters[index].UnitMeasurement = e.target.value;
+                setClientDataInputs((prev) => ({
+                  ...prev,
+                  parameters: newParameters,
+                }));
+              }}
             />
           )}
         </div>

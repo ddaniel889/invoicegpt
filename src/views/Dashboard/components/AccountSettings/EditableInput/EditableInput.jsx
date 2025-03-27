@@ -52,7 +52,7 @@ const EditableInput = ({
       );
     }
   }, [newValue]);
-
+console.log(newValue)
   const handlePasswordVerify = () => {
     const passwordRegex =
       /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d!@#$%^&*()_+={}\-;:'",.<>?]{8,}$/;

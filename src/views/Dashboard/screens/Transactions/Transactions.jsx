@@ -603,6 +603,26 @@ const Docs = () => {
                 setShowImportContacts(true);
               },
             },
+            ...(selectedTransactionIds.length >= 1
+              ? [
+                {
+                  label: <>Eliminar</>,
+                  headerStyle: { padding: "6px 10px" },
+                  type: "white",
+                  onClick: () => {
+                    setShowImportContacts(true);
+                  },
+                },
+                {
+                  label: <>Exportar</>,
+                  headerStyle: { padding: "6px 10px" },
+                  type: "white",
+                  onClick: () => {
+                    setShowImportContacts(true);
+                  },
+                },
+              ]
+              : []),
             // {
             //   label: <DownloadIcon />,
             //   headerStyle: { padding: "6px 10px" },

@@ -50,7 +50,7 @@ const saveAttachmentData = async ({ userId, docId, data }) => {
   try {
     const dbClients = await connectDB(`db_${userId}_clients`);
     const dbDocs = await connectDB(`db_${userId}_docs`);
-    const dbProducts = await connectDB(`db_${userId}_products`);
+    const dbProducts = await connectDB(`db_${userId}_assets`);
 
     if (data?.documentType == "factura") {
       console.log("EXITO ES UNA FACTURA");
@@ -122,7 +122,7 @@ const saveAttachmentData = async ({ userId, docId, data }) => {
         name_store: "",
         sku: "",
         tags: [],
-
+        parameters:[],
         description: product.productDescription,
         quantity: product.productQuantity,
         unit: product.productUnit,

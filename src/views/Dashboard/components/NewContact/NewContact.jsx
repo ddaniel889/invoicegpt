@@ -11,7 +11,11 @@ import DeleteButton from "../DeleteButton/DeleteButton";
 import PayMethod from "../PayMethod/PayMethod";
 import { clearClient } from "../../../../slices/clientsSlices";
 import EditableInput from "../../screens/Clients/EditableInput/EditableInput";
-import { createClient, getOneClient, updateClient } from "../../../../actions/clients";
+import {
+  createClient,
+  getOneClient,
+  updateClient,
+} from "../../../../actions/clients";
 import DetailsBillInputs from "../InfoContact/DetailsBillInputs/DetailsBillInputs";
 import FlagPhoneDropdown from "../FlagPhoneDropdown/FlagPhoneDropdown";
 
@@ -75,6 +79,7 @@ const NewContact = ({
     companyCountry: "",
     infoBill: [],
     paymethod: [],
+    parameters: [],
   });
 
   useEffect(() => {
@@ -97,6 +102,7 @@ const NewContact = ({
         companyCountry: client.clientData.companyCountry || "",
         infoBill: client.clientData.infoBill || [],
         paymethod: client.clientData.paymethod || [],
+        parameters: client.clientData.parameters || [],
       });
     } else {
       setClientData({
@@ -117,10 +123,11 @@ const NewContact = ({
         companyCountry: "",
         infoBill: [],
         paymethod: [],
+        parameters: [],
       });
     }
   }, [client]);
-
+  console.log(clientData);
   const handleClientData = (field, value) => {
     const formattedValue =
       field === "cardNumber" ? formatCardNumber(value) : value;
@@ -367,7 +374,7 @@ const NewContact = ({
   const addPhoneNumber = () => {
     handleClientData("companyPhoneNumber", [
       ...clientData.companyPhoneNumber,
-      { countryCode: "+34", number: "" }, // Por defecto con España, ajusta según tus necesidades
+      {  number: "" }, // Por defecto con España, ajusta según tus necesidades
     ]);
   };
 
@@ -432,7 +439,6 @@ const NewContact = ({
   // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "k");
 
-  
   const [selectedCountry, setSelectedCountry] = useState(null);
   return (
     <div>
@@ -467,8 +473,10 @@ const NewContact = ({
                       `}
               >
                 <button
-                  className={selectTypeClient == "contact" && styles.selected}
-                  onClick={() => setSelectTypeClient("contact")}
+                  className={clientData.type == "contact" && styles.selected}
+                  onClick={() =>
+                    setClientData((prev) => ({ ...prev, type: "contact" }))
+                  }
                   type="button"
                   // disabled={!inputsEditing.name}
                 >
@@ -476,8 +484,8 @@ const NewContact = ({
                 </button>
 
                 <button
-                  className={selectTypeClient == "company" && styles.selected}
-                  onClick={() => setSelectTypeClient("company")}
+                  className={clientData.type == "company" && styles.selected}
+                  onClick={() => setClientData((prev) => ({ ...prev, type: "company" }))}
                   type="button"
                   // disabled={!inputsEditing.name}
                 >
@@ -489,12 +497,8 @@ const NewContact = ({
                 nameInput={"nombre"}
                 placeholderInput={clientData.clientName || "yeremi"}
                 isEditing={inputsEditing.name}
-                value={clientData.clientName || clientDataInputs.name}
+                value={clientData.clientName}
                 onChange={(e) => {
-                  setClientDataInputs({
-                    ...clientDataInputs,
-                    name: e.target.value,
-                  });
                   handleClientData("clientName", e.target.value);
                 }}
                 onClick={() =>
@@ -509,12 +513,8 @@ const NewContact = ({
                 nameInput={"email"}
                 placeholderInput={"johndoe@gmail.com"}
                 isEditing={inputsEditing.email}
-                value={clientData.companyEmail || clientDataInputs.email}
+                value={clientData.companyEmail}
                 onChange={(e) => {
-                  setClientDataInputs({
-                    ...clientDataInputs,
-                    email: e.target.value,
-                  });
                   handleClientData("companyEmail", e.target.value);
                 }}
                 onClick={() =>
@@ -524,29 +524,6 @@ const NewContact = ({
                   }))
                 }
               />
-              {/* <EditableInput
-                  label={"Teléfono"}
-                  nameInput={"phone"}
-                  placeholderInput={"phone"}
-                  isEditing={inputsEditing.phone}
-                  value={
-                    clientData.companyPhoneNumber || clientDataInputs.phone
-                  }
-                  phone={true}
-                  onChange={(e) => {
-                    setClientDataInputs({
-                      ...clientDataInputs,
-                      phone: e.target.value,
-                    });
-                    handleClientData("companyPhoneNumber", e.target.value);
-                  }}
-                  onClick={() =>
-                    setInputsEditing((prev) => ({
-                      ...prev,
-                      phone: !prev.phone,
-                    }))
-                  }
-                /> */}
 
               <label className={styles.phoneNumber}>
                 <div className={styles.headerPhoneNumer}>
@@ -591,58 +568,9 @@ const NewContact = ({
                               option
                             );
                           }}
+                          editing={inputsEditing.phone}
                         />
-                        {/* <CustomDropdown
-                          editable={true}
-                          setSelectedOption={(option) => {
-                            handleChangePhoneNumbers(
-                              index,
-                              "companyPhoneNumber",
-                              option
-                            );
-                          }}
-                          customStyles={styles.FlagsDropdown}
-                          editing={true}
-                          hasObject={true}
-                          options={countryFlags}
-                          selectedOption={
-                            clientData?.companyPhoneNumber[index]
-                              ?.companyPhoneNumber ? (
-                              <>
-                                {
-                                  countryFlags.find((country) =>
-                                    clientData?.companyPhoneNumber[
-                                      index
-                                    ]?.companyPhoneNumber.startsWith(
-                                      country.value
-                                    )
-                                  )?.label
-                                }
-                              </>
-                            ) : (
-                              "Seleccione un país"
-                            )
-                          }
-                        /> */}
 
-                        {/* <select
-                          value={phone.countryCode}
-                          onChange={(e) =>
-                            handleChangePhoneNumbers(
-                              index,
-                              "countryCode",
-                              e.target.value
-                            )
-                          }
-                          className={styles.select}
-                          disabled={!inputsEditing.phone}
-                        >
-                          <option value="+1">+1 (EE.UU.)</option>
-                          <option value="+44">+44 (Reino Unido)</option>
-                          <option value="+34">+34 (España)</option>
-                          <option value="+52">+52 (México)</option>
-                          <option value="+57">+57 (Colombia)</option>
-                        </select> */}
                         <input
                           type="text"
                           disabled={!inputsEditing.phone}
@@ -671,13 +599,9 @@ const NewContact = ({
                 nameInput={"web"}
                 placeholderInput={"www.web.com"}
                 isEditing={inputsEditing.web}
-                value={clientData.webSite || clientDataInputs.web}
+                value={clientData.webSite}
                 onChange={(e) => {
                   handleClientData("webSite", e.target.value);
-                  setClientDataInputs({
-                    ...clientDataInputs,
-                    web: e.target.value,
-                  });
                 }}
                 onClick={() =>
                   setInputsEditing((prev) => ({ ...prev, web: !prev.web }))
@@ -778,12 +702,8 @@ const NewContact = ({
                   nameInput={"DNI"}
                   placeholderInput={"Número de identidad (DNI, NIE, Otros)"}
                   isEditing={inputsEditing.dni}
-                  value={clientData.dni || clientDataInputs.dni}
+                  value={clientData.dni}
                   onChange={(e) => {
-                    setClientDataInputs({
-                      ...clientDataInputs,
-                      dni: e.target.value,
-                    });
                     handleClientData("dni", e.target.value);
                   }}
                   onClick={() =>
@@ -801,12 +721,8 @@ const NewContact = ({
                   nameInput={"taxNumber"}
                   placeholderInput={"CIF, Otros"}
                   isEditing={inputsEditing.taxNumber}
-                  value={clientData.taxNumber || clientDataInputs.taxNumber}
+                  value={clientData.taxNumber}
                   onChange={(e) => {
-                    setClientDataInputs({
-                      ...clientDataInputs,
-                      taxNumber: e.target.value,
-                    });
                     handleClientData("taxNumber", e.target.value);
                   }}
                   onClick={() =>
@@ -924,8 +840,8 @@ const NewContact = ({
               </label>
 
               <ParametersLabel
-                parameters={clientDataInputs.parameters}
-                setClientDataInputs={setClientDataInputs}
+                parameters={clientData.parameters}
+                setClientDataInputs={setClientData}
                 editingIndices={editingIndices}
                 setEditingIndices={setEditingIndices}
               />
