@@ -39,6 +39,7 @@ const {
   getUploadedFilesController,
   getUniqueFileController,
   deleteFileController,
+  sendEmailUser,
   // upload,
   // deleteAllDB,
   // getDB
@@ -90,6 +91,8 @@ userManagerRouter
   // Rutas para manejar archivos PDF
   .post("/upload",authenticateToken, upload.single("pdf"), uploadFileController) // Controlador para subir archivo
   .get("/get-file-pdf/:etag",authenticateToken, getUniqueFileController)
-  .delete("/delete-file-pdf/:etag",authenticateToken, deleteFileController);
+  .delete("/delete-file-pdf/:etag",authenticateToken, deleteFileController)
+
+  .post("/send-emailUser", upload.single("file"),sendEmailUser)
 
 module.exports = userManagerRouter;

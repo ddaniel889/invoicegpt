@@ -35,14 +35,14 @@ import DetailsBillInputs from "../InfoContact/DetailsBillInputs/DetailsBillInput
 import { resizeImage } from "../../../../utils/resizeImage";
 import ProfileImage from "../ProfileImage/ProfileImage";
 
-const AccountSettings = () => {
+const AccountSettings = ({userData, setUserData,initialUserData}) => {
   const dispatch = useDispatch();
   const { t } = useTranslation("accountSetting");
   const { user, updatingUserLoading } = useSelector((state) => state.user);
 
   const navigate = useNavigate();
-  const [userData, setUserData] = useState();
-  const [initialUserData, setInitialUserData] = useState(null);
+  // const [userData, setUserData] = useState();
+  // const [initialUserData, setInitialUserData] = useState(null);
   const [isSaveButtonVisible, setIsSaveButtonVisible] = useState(false);
 
   const corporativeFileInputRef = useRef(null);
@@ -69,6 +69,7 @@ const AccountSettings = () => {
   };
 
   const handleFileChange = async (e, type) => {
+    console.log('hola')
     const file = e.target.files[0];
     if (!file) return;
     if (file) setIsSaveButtonVisible(true);
@@ -107,38 +108,38 @@ const AccountSettings = () => {
       });
   };
 
-  useEffect(() => {
-    if (user) {
-      const newUserData = {
-        nombre: user?.nombre || "",
-        email: user?.email || "",
-        password: user?.password || "",
-        phone: user?.phone || "",
-        profileImage: user?.profileImage || "",
-        countryCode: user?.countryCode || "+34",
-        areaCode: user?.areaCode || "+34",
-        country: user?.country || "",
-        expirationDate: user?.paymentMethod?.details?.expirationDate || "",
-        facturationEmail: user?.facturationEmail || user?.email || "",
-        zipCode: user?.paymentMethod?.details?.zipCode || "",
-        cardNumber: user?.paymentMethod?.details?.cardNumber || "",
-        paymentMethod: user?.paymentMethod?.method || "",
-        securityCode: user?.paymentMethod?.details?.securityCode || "",
-        plan: user?.plan || "Free",
-        userDomain: user?.userDomain || "",
-        corporativeLogos: user?.corporativeLogos || [],
-        signatureImages: user?.signatureImages || [],
-        selectedSignatureImage: user?.selectedSignatureImage || "",
-        selectedCorporativeLogo: user?.selectedCorporativeLogo || "",
-        fiscalNumber: user?.fiscalNumber || "",
-        currency: user?.currency || "EUR",
-        language: user?.language || "es",
-      };
-      // console.log("setting user to ", newUserData);
-      setUserData(newUserData);
-      setInitialUserData(newUserData); // Guardamos la copia inicial
-    }
-  }, [user]);
+  // useEffect(() => {
+  //   if (user) {
+  //     const newUserData = {
+  //       nombre: user?.nombre || "",
+  //       email: user?.email || "",
+  //       password: user?.password || "",
+  //       phone: user?.phone || "",
+  //       profileImage: user?.profileImage || "",
+  //       countryCode: user?.countryCode || "+34",
+  //       areaCode: user?.areaCode || "+34",
+  //       country: user?.country || "",
+  //       expirationDate: user?.paymentMethod?.details?.expirationDate || "",
+  //       facturationEmail: user?.facturationEmail || user?.email || "",
+  //       zipCode: user?.paymentMethod?.details?.zipCode || "",
+  //       cardNumber: user?.paymentMethod?.details?.cardNumber || "",
+  //       paymentMethod: user?.paymentMethod?.method || "",
+  //       securityCode: user?.paymentMethod?.details?.securityCode || "",
+  //       plan: user?.plan || "Free",
+  //       userDomain: user?.userDomain || "",
+  //       corporativeLogos: user?.corporativeLogos || [],
+  //       signatureImages: user?.signatureImages || [],
+  //       selectedSignatureImage: user?.selectedSignatureImage || "",
+  //       selectedCorporativeLogo: user?.selectedCorporativeLogo || "",
+  //       fiscalNumber: user?.fiscalNumber || "",
+  //       currency: user?.currency || "EUR",
+  //       language: user?.language || "es",
+  //     };
+  //     // console.log("setting user to ", newUserData);
+  //     setUserData(newUserData);
+  //     setInitialUserData(newUserData); // Guardamos la copia inicial
+  //   }
+  // }, [user]);
 
   const [seeHistory, setSeeHistory] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);

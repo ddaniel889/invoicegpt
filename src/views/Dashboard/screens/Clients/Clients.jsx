@@ -529,7 +529,7 @@ const Clients = () => {
       ))
     : row.metodosPago}
 </td> */}
-      <td>{row?.preferredCurrency}</td>
+      <td>{user?.currency}</td>
       <td className={styles.actions}>
         <div className={styles.transacciones}>
           <a
@@ -646,7 +646,7 @@ const Clients = () => {
             state={handleCloseNewClient}
             isAnimating={isAnimating}
             quantity={clients.length}
-            data={tableData}
+            data={clients}
             selectedOption={selectedOption}
           />
         )}

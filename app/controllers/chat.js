@@ -23,7 +23,7 @@ const getChatListController = async (req, res) => {
 
     const result = await db.find({
       selector: selector,
-      fields: ["_id", "name", "createdAt"],
+      fields: ["_id", "name", "createdAt",'agent','pinned'],
     });
 
     let chats = result.docs.map((row) => {
@@ -32,12 +32,14 @@ const getChatListController = async (req, res) => {
       const now = new Date();
       const diffTime = Math.abs(now - createdAt);
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
+console.log('chatchat',chat)
       return {
         id: chat._id,
         name: chat.name,
         older: diffDays,
         createdAt: chat.createdAt,
+        agent: chat.agent,
+        pinned: chat.pinned,
       };
     });
 
@@ -156,9 +158,10 @@ const validateTokenGPT = async (req, res) => {
 const sendMessageController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
-
+console.log('req.bodyreq.body',req.body)
   const { chatId } = req.params;
   const text = req.body.toString().replace("text=", "");
+
 
   const tokenGPT = user.tokenGPT;
 
@@ -184,11 +187,16 @@ const sendMessageController = async (req, res) => {
     let chat = result.docs[0];
     let isNewChat = false;
 
+    // Extraer text y agent del JSON en newMessage.text
+    const parsedText = JSON.parse(text);
+    const messageText = parsedText.text; // Extrae el texto
+    const agent = parsedText.agent; // Extrae el agente
     if (!result.docs || result.docs.length === 0) {
       isNewChat = true;
       chat = {
         _id: chatId,
         name: "Nuevo Chat",
+        agent:agent,
         messages: [],
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -198,11 +206,15 @@ const sendMessageController = async (req, res) => {
     const newMessage = {
       type: "me",
       userId: id,
-      text: text,
+      text: messageText,
+      agent:agent,
       timestamp: new Date().toISOString(),
     };
 
     console.log("tedxt", newMessage);
+
+
+
     const botMessage = {
       type: "bot",
       userId: "1234",
@@ -492,7 +504,101 @@ const updateAgentController = async (req, res) => {
   }
 };
 
+const updateChatPinnedController = async (req, res) => {
+  const user = req.user;
+  const { chatId } = req.params; // ID del chat a actualizar
+  const { pinned } = req.body; // Nuevo valor del campo "pinned"
+console.log('pineando chat')
+  try {
+    const id = user._id.split("_").pop();
+    const dbName = `db_${id}_chat`;
+    const db = await connectDB(dbName);
 
+    const result = await db.find({
+      selector: {
+        _id: chatId,
+      },
+    });
+
+    if (!result.docs || result.docs.length === 0) {
+      return res.status(404).json({
+        success: false,
+        error: "Chat no encontrado",
+      });
+    }
+
+    const chat = result.docs[0];
+
+    // Actualizar el campo "pinned"
+    const updatedChat = {
+      ...chat,
+      pinned, // Actualiza el valor de "pinned" con el nuevo valor recibido
+    };
+
+    // Guardar los cambios en la base de datos
+    await db.insert(updatedChat);
+
+    res.status(200).json({
+      success: true,
+      message: "Chat actualizado correctamente",
+      chat: updatedChat,
+    });
+  } catch (error) {
+    console.error("Error en updateChatPinnedController:", error);
+    res.status(500).json({
+      success: false,
+      error: "Error al actualizar el chat",
+    });
+  }
+};
+
+const updateChatNameController = async (req, res) => {
+  const user = req.user;
+  const { chatId } = req.params; // ID del chat a actualizar
+  const { name } = req.body; // Nuevo valor del campo "name"
+
+  try {
+    const id = user._id.split("_").pop();
+    const dbName = `db_${id}_chat`;
+    const db = await connectDB(dbName);
+
+    const result = await db.find({
+      selector: {
+        _id: chatId,
+      },
+    });
+
+    if (!result.docs || result.docs.length === 0) {
+      return res.status(404).json({
+        success: false,
+        error: "Chat no encontrado",
+      });
+    }
+
+    const chat = result.docs[0];
+
+    // Actualizar el campo "name"
+    const updatedChat = {
+      ...chat,
+      name, // Actualiza el valor de "name" con el nuevo valor recibido
+    };
+
+    // Guardar los cambios en la base de datos
+    await db.insert(updatedChat);
+
+    res.status(200).json({
+      success: true,
+      message: "Nombre del chat actualizado correctamente",
+      chat: updatedChat,
+    });
+  } catch (error) {
+    console.error("Error en updateChatNameController:", error);
+    res.status(500).json({
+      success: false,
+      error: "Error al actualizar el nombre del chat",
+    });
+  }
+};
 
 module.exports = {
   getChatListController,
@@ -504,5 +610,7 @@ module.exports = {
   getAgentsController,
   updateAgentPinnedController,
   getAgentByIdController,
-  updateAgentController
+  updateAgentController,
+  updateChatPinnedController,
+  updateChatNameController
 };

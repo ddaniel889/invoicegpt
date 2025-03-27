@@ -11,7 +11,7 @@ import DeleteButton from "../DeleteButton/DeleteButton";
 import PayMethod from "../PayMethod/PayMethod";
 import { clearClient } from "../../../../slices/clientsSlices";
 import EditableInput from "../../screens/Clients/EditableInput/EditableInput";
-import { createClient, getOneClient } from "../../../../actions/clients";
+import { createClient, getOneClient, updateClient } from "../../../../actions/clients";
 import DetailsBillInputs from "../InfoContact/DetailsBillInputs/DetailsBillInputs";
 import FlagPhoneDropdown from "../FlagPhoneDropdown/FlagPhoneDropdown";
 
@@ -432,7 +432,7 @@ const NewContact = ({
   // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "k");
 
-  console.log(selectedContact, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+  
   const [selectedCountry, setSelectedCountry] = useState(null);
   return (
     <div>

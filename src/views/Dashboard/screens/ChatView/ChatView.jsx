@@ -114,12 +114,16 @@ const ChatMenu = ({
     setSelectedOption(false);
   };
   const [selectedChat, setSelectedChat] = useState(null);
+  const [tempChatNames, setTempChatNames] = useState({});
+
   const handleChangeName = async (chatId) => {
     console.log("handleChangeName", chatId);
-    // dispatch(deleteChat({ chatId }));
-    // await dispatch(deleteChat({ chatId }));
     setSelectedOption(false);
     setSelectedChat(chatId);
+    const selectedChat = chats.find(chat => chat.id === chatId);
+    if (selectedChat) {
+        setTempChatNames(prev => ({ ...prev, [chatId]: selectedChat.name }));
+    }
   };
 
   const handleFixChat = async (chatId) => {
@@ -232,7 +236,56 @@ const ChatMenu = ({
       console.error("Error en la petición PUT:", error.response?.data || error);
     }
   };
+  const handleTogglePinnedChat = async (chatId, currentPinned = false) => {
+    if (!token) {
+      console.error("Token no disponible, evitando la petición");
+      return;
+    }
 
+    try {
+      console.log("Agent ID:", chatId);
+      console.log("Token:", token);
+
+      const res = await apiBackend.put(
+        `/chat/${chatId}/pin`,
+        { pinned: !currentPinned }, // 🔹 Axios usa `data` en vez de `body`
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      dispatch(fetchByMenu({ query: searchTermState }));
+    } catch (error) {
+      console.error("Error en la petición PUT:", error.response?.data || error);
+    }
+  };
+  const handleChageNameChat = async (chatId, name ) => {
+    if (!token) {
+      console.error("Token no disponible, evitando la petición");
+      return;
+    }
+
+    try {
+      console.log("Agent ID:", chatId);
+      console.log("Token:", token);
+
+      const res = await apiBackend.put(
+        `/chat/${chatId}/update-name`,
+        {  name }, // 🔹 Axios usa `data` en vez de `body`
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      dispatch(fetchByMenu({ query: searchTermState }));
+    } catch (error) {
+      console.error("Error en la petición PUT:", error.response?.data || error);
+    }
+  };
   return (
     <div
       className={styles.chatMenu}
@@ -309,11 +362,12 @@ const ChatMenu = ({
                 </div>
               ) : (
                 Object.entries(sortChat).map(([group, chatArray]) => {
+                  
                   let groupTitle = "Antiguo";
 
                   // Definir el título de los grupos por fecha
                   if (group == 0) groupTitle = "Hoy";
-                  else if (group == 1) groupTitle = "Ayer";
+                  else if (group == 1) groupTitle = "Hoy";
                   else if (group > 1 && group < 7) groupTitle = "Esta semana";
                   else if (group >= 7 && group < 14)
                     groupTitle = "Semana pasada";
@@ -323,32 +377,34 @@ const ChatMenu = ({
 
                   return (
                     <div key={group}>
-                      {/* <h3>{groupTitle}</h3> */}
+                      <h3>{groupTitle}</h3>
                       <ul>
-                        {chatArray.map((chat) => (
+                        {chatArray
+                          .filter(chat => chat.agent === selectedAgent.name)
+                          .sort((a, b) => b.pinned - a.pinned) // Ordenar por 'pinned'
+                          .map((chat) => (
                           <li
                             key={chat.id}
                             className={`${id === chat.id ? styles.active : ""}`}
                             onClick={() => navigate(`/admin/chat/${chat.id}`)}
                           >
+                            <div onClick={() => handleTogglePinnedChat(chat.id,chat.pinned)}>{chat.pinned ? <Pinned /> : <NotPinned />}</div>
                             {/* Aquí puedes agregar el componente o lógica que necesites para cada chat */}
                             {selectedChat != chat?.id ? (
-                              <span>{chat.name}</span>
+                              <span>{tempChatNames[chat.id] || chat.name}</span>
                             ) : (
                               <input
                                 type="text"
-                                value={chat.name}
+                                value={tempChatNames[chat.id] || ""}
                                 className={
                                   selectedChat == chat?.id &&
                                   styles.selectedChat
                                 }
-                                // disabled={selectedChat != chat?.id}
-                                onChange={(e) =>
-                                  handleChangeName(chat.id, e.target.value)
-                                }
+                                onChange={(e) => setTempChatNames(prev => ({ ...prev, [chat.id]: e.target.value }))}
                                 onKeyDown={(e) => {
                                   if (e.key === "Enter") {
                                     setSelectedChat(null);
+                                    handleChageNameChat(chat.id,tempChatNames[chat.id]  )
                                   }
                                 }}
                               />
@@ -493,7 +549,9 @@ export const ChatBody = ({
   setShowNewAgent,
   isAgentPopup,
   setUserData,
-  setIdSelectedAgent
+  setIdSelectedAgent,
+  setSelectedAgent,
+  selectedAgent
 }) => {
   // const { id } = useParams()
   // const navigate = useNavigate();
@@ -839,7 +897,7 @@ export const ChatBody = ({
                 if (e.key === "Enter" && !e.shiftKey) {
                   verifyToken(e.target.value);
                   e.preventDefault(); // Prevents newline
-                  handleChat({ text: inputValue });
+                  handleChat({ text: inputValue,agent:selectedAgent?.name });
                 }
               }}
             />
@@ -870,6 +928,7 @@ export const ChatBody = ({
                       setShowNewBill={setShowNewBill}
                       setShowUplaodFile={setShowUplaodFile}
                       setShowLocationModal={setShowLocationModal}
+                      setExistCreateFolder={setExistCreateFolder}
                       customPosition={{
                         top: "285px",
                         left: "453px",
@@ -1003,15 +1062,16 @@ const ChatView = () => {
 
   const [isLoadBot, setIsLoadBot] = useState(false);
 
-  const handleSendMessage = async (text = false) => {
+  const handleSendMessage = async (text = false,agent) => {
+    
     try {
       setIsLoadBot(true);
 
       if (text) {
-        setMessages([...messages, { text: text, type: "me" }]);
+        setMessages([...messages, { text: text, type: "me",agent }]);
         setInputValue("");
       }
-
+console.log('messagesmessagesmessages',messages)
       console.log("ini");
       // const id = user._id.split('_').pop()
       const user = localStorage.getItem("user");
@@ -1021,7 +1081,7 @@ const ChatView = () => {
 
       // Suponiendo que `apiBackend` esté configurado como una instancia de axios
 
-      const res = await apiBackend.post(`/chat/${id}/messages`, text, {
+      const res = await apiBackend.post(`/chat/${id}/messages`, {text,agent}, {
         headers: {
           "Content-Type": "application/octet-stream",
           Authorization: `Bearer ${token}`,
@@ -1135,7 +1195,8 @@ const ChatView = () => {
     } else if (action.id == 5) {
       navigate(`/contact`);
     } else if (!action.id) {
-      handleSendMessage(action.text);
+      console.log(action)
+      handleSendMessage(action.text,action.agent);
     }
   };
 
@@ -1246,6 +1307,8 @@ const ChatView = () => {
           setShowNewAgent={setShowNewAgent}
           setUserData={setUserData}
           setIdSelectedAgent={setIdSelectedAgent}
+          setSelectedAgent={setSelectedAgent}
+          selectedAgent={selectedAgent}
         />
         {showNewAgent && (
           <NewAgentComponent setShowNewAgent={setShowNewAgent} idSelectedAgent={idSelectedAgent} setUserData={setUserData} userData={userData}/>

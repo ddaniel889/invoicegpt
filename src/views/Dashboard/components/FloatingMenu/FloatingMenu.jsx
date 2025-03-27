@@ -8,7 +8,7 @@ import { ReactComponent as NewBill } from "../../assets/penIconOutline.svg";
 import { ReactComponent as PlusIcon } from "../../assets/automatizaIconNew.svg";
 import { ReactComponent as PaperClipWhite } from "../../assets/paperClipWhite.svg";
 import { ReactComponent as NewContact } from "../../assets/bookOutline.svg";
-import { ReactComponent as NewActive } from "../../assets/bookOutline.svg";
+import { ReactComponent as NewActive } from "../../assets/NewAssetWhiteIcon.svg";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import HeaderCard from "../HeaderCard/HeaderCard";
@@ -28,6 +28,7 @@ export default function FloatingMenu({
   setShowNewBill,
   setShowUplaodFile,
   customPosition = {},
+  setExistCreateFolder
 }) {
   const [activeModal, setActiveModal] = useState(null);
   const dispach = useDispatch();
@@ -95,6 +96,7 @@ export default function FloatingMenu({
       action: () => {
         setShowLocationModal(true);
         setIsOpen(false);
+        setExistCreateFolder(false)
       },
     },
     {
@@ -103,6 +105,7 @@ export default function FloatingMenu({
       action: () => {
         setShowCreateFolder(true);
         setIsOpen(false);
+        setExistCreateFolder(true)
       },
     },
     {

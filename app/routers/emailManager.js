@@ -15,6 +15,7 @@ const {
   verifyOTPController,
   generateAndSendRecoveryCodeController,
   verifyRecoveryCodeController,
+  sendEmail,
 } = require("../controllers/emailManager");
 
 const { goAutomate, addConnectionByGmail } = require("../services/automate/index");
@@ -37,6 +38,8 @@ emailManagerRouter
   .post("/addConnectionByGmail", addConnectionByGmail)
   .post("/getEmailsByQuery",authenticateToken, goAutomate)
   .post("/send-recovery-code", generateAndSendRecoveryCodeController)
-  .post("/verify-recovery-code", verifyRecoveryCodeController);
+  .post("/verify-recovery-code", verifyRecoveryCodeController)
+
+  
 
 module.exports = emailManagerRouter;

@@ -400,7 +400,7 @@ const Products = () => {
       {/* Precios */}
       <td>
         {row.generated}
-        {""} {user?.currency || "EUR"}
+        {""} {user?.currency }
       </td>
       <td>
         {row.maxPrice} {""} {user?.currency || "EUR"}

@@ -12,6 +12,7 @@ export const goAutomate = createAsyncThunk(
     tokenGpt,
     /*logs,*/ ftpData,
     file,
+    path
   }) => {
     try {
       console.log("EMAIL FETCH REQUEST:", { userId, email, query, ftpData });
@@ -20,12 +21,13 @@ export const goAutomate = createAsyncThunk(
       const token = userJson.accessToken;
 
       const formData = new FormData();
-
+console.log(path)
       formData.append("userId", userId);
       formData.append("email", email);
       formData.append("password", password);
       formData.append("query", query);
       formData.append("tokenGpt", tokenGpt);
+      formData.append("pathKey", path);
       formData.append("ftpData", JSON.stringify(ftpData));
       if (file) {
         formData.append("file", file);

@@ -12,7 +12,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { deleteAutomation } from "../../../../actions/automate";
 
 const CustomDropdown = ({
-  editing,
+  editing= true,
   editable = true,
   options = [],
   optionsLabel = {},
@@ -298,7 +298,7 @@ const CustomDropdown = ({
                           color: stateStripe
                             ? colorMap[option]
                             : textStyles.color,
-                          padding: "0px 0px",
+                          // padding: "0px 0px",
                           backgroundColor: "#ffffff",
                         }}
                         className={styles.dropdownOption}
@@ -393,7 +393,7 @@ const CustomDropdown = ({
                         }}
                         className={`${styles.dropdownOption} ${CustomDropdownOptionStyles} ${AIModels && option !== "GPT4O-Mini" && styles.disabledOptionAI}`}
                         onClick={() => {
-                          if (optionsSecond) {
+                          if (!AIModels) {
                             setSelectedOption &&
                               handleOptionClick(
                                 hasObject ? option.value : option
@@ -401,7 +401,6 @@ const CustomDropdown = ({
                             setSelectedColor(colorMap[option]);
                           } else {
                             setSelectedOption &&
-                              setSelectedOption &&
                               AIModels &&
                               option == "GPT4O-Mini" &&
                               handleOptionClick(

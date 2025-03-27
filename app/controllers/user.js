@@ -3,6 +3,7 @@ const path = require("path");
 const fs = require("fs");
 // const nano = require('nano')('http://localhost:5984')
 // DELETE
+const nodemailer = require("nodemailer");
 const nano = require("nano")("http://admin:1234@127.0.0.1:5984");
 
 const { sendOtpEmail } = require("../services/email");
@@ -229,35 +230,101 @@ const createAccountController = async (req, res) => {
   }
 };
 
+// const updateAccountController = async (req, res) => {
+//   try {
+//     const { userData: data } = req.body;
+//     // console.log("User update data received:", { userId, toUpdate });
+
+//     // const response = await updateAccount(userData);
+//     // console.log("response", response);
+//     // return res.status(200).send(response);
+
+//     try {
+//       const db = await connectDB("db_accounts");
+//       let updatedDoc;
+
+//       if (data.id) {
+//         const existingDoc = await db.get(data.id);
+
+//         if (!existingDoc) {
+//           console.log(`No user found with ID: ${data.id}`);
+//           return { success: false, message: "User not found." };
+//         }
+
+//         console.log("existingDoc", existingDoc);
+
+//         updatedDoc = {
+//           ...existingDoc,
+//           ...data,
+//           _rev: existingDoc._rev,
+//         };
+//       } else {
+//         const accountId = uuidv4();
+//         const docId = `account_${data.email}_${accountId}`;
+
+//         updatedDoc = {
+//           ...data,
+//           _id: docId,
+//           id: docId,
+//           role: data.email === "info@aythen.com" ? "superadmin" : "user",
+//           bucketCreated: false,
+//         };
+//       }
+
+//       const response = await db.insert(updatedDoc);
+
+//       const { _id, _rev, ...sanitizedDoc } = updatedDoc;
+//       // return sanitizedDoc;
+
+//       return res.status(200).send(sanitizedDoc);
+//     } catch (error) {
+//       console.error("Error updating/creating account:", error);
+//       throw new Error("Failed to update/create account");
+//     }
+//   } catch (err) {
+//     console.log("Error in updateAccountController:", err);
+//     return res.status(500).send("Error updating user");
+//   }
+// };
+
 const updateAccountController = async (req, res) => {
   try {
     const { userData: data } = req.body;
-    // console.log("User update data received:", { userId, toUpdate });
+    const db = await connectDB("db_accounts");
 
-    // const response = await updateAccount(userData);
-    // console.log("response", response);
-    // return res.status(200).send(response);
+    let updatedDoc;
 
-    try {
-      const db = await connectDB("db_accounts");
-      let updatedDoc;
-
-      if (data.id) {
+    if (data.id) {
+      // Intentamos obtener el documento por su ID para actualizarlo
+      try {
         const existingDoc = await db.get(data.id);
+        updatedDoc = {
+          ...existingDoc,
+          ...data,
+          _rev: existingDoc._rev, // Necesario para actualizar en CouchDB
+        };
+      } catch (error) {
+        console.error(`No user found with ID: ${data.id}`);
+        return res.status(404).json({ success: false, message: "User not found." });
+      }
+    } else {
+      // Buscar si ya existe una cuenta con el mismo email
+      const existingDocByEmail = await db.find({
+        selector: { email: data.email },
+        limit: 1,
+      });
 
-        if (!existingDoc) {
-          console.log(`No user found with ID: ${data.id}`);
-          return { success: false, message: "User not found." };
-        }
-
-        console.log("existingDoc", existingDoc);
+      if (existingDocByEmail.docs.length > 0) {
+        // Si ya existe, actualizamos ese documento en lugar de crear uno nuevo
+        const existingDoc = existingDocByEmail.docs[0];
 
         updatedDoc = {
           ...existingDoc,
           ...data,
-          _rev: existingDoc._rev,
+          _rev: existingDoc._rev, // Necesario para actualizar en CouchDB
         };
       } else {
+        // Si NO existe, creamos un nuevo documento
         const accountId = uuidv4();
         const docId = `account_${data.email}_${accountId}`;
 
@@ -269,22 +336,19 @@ const updateAccountController = async (req, res) => {
           bucketCreated: false,
         };
       }
-
-      const response = await db.insert(updatedDoc);
-
-      const { _id, _rev, ...sanitizedDoc } = updatedDoc;
-      // return sanitizedDoc;
-
-      return res.status(200).send(sanitizedDoc);
-    } catch (error) {
-      console.error("Error updating/creating account:", error);
-      throw new Error("Failed to update/create account");
     }
-  } catch (err) {
-    console.log("Error in updateAccountController:", err);
-    return res.status(500).send("Error updating user");
+
+    // Insertar o actualizar el documento en CouchDB
+    await db.insert(updatedDoc);
+
+    const { _id, _rev, ...sanitizedDoc } = updatedDoc;
+    return res.status(200).send(sanitizedDoc);
+  } catch (error) {
+    console.error("Error updating/creating account:", error);
+    return res.status(500).json({ success: false, message: "Failed to update/create account" });
   }
 };
+
 
 const deleteAccountController = async (req, res) => {
   try {
@@ -1268,6 +1332,56 @@ const deleteFileController = async (req, res) => {
   }
 };
 
+const sendEmailUser = async (req, res) => {
+  console.log("Enviando correo de usuario...");
+
+  try {
+    const { senderEmail, appPassword, recipientEmail, subject, htmlContent } = req.body;
+    const file = req.file; // Archivo adjunto
+console.log('filefile',file)
+    if (!senderEmail || !appPassword || !recipientEmail || !subject || !htmlContent) {
+      return res.status(400).json({ error: "Faltan datos obligatorios" });
+    }
+
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: senderEmail,
+        pass: appPassword,
+      },
+    });
+
+    let attachments = [];
+
+    if (file) {
+      attachments.push({
+        filename: file.originalname || "adjunto.pdf",
+        content: file.buffer,
+        contentType: file.mimetype,
+      });
+    }
+
+    const mailOptions = {
+      from: senderEmail,
+      to: recipientEmail,
+      subject,
+      html: htmlContent,
+      attachments,
+    };
+
+    const info = await transporter.sendMail(mailOptions);
+
+    return res.status(200).json({
+      message: "Correo enviado con éxito",
+      messageId: info.messageId,
+    });
+  } catch (error) {
+    console.error("Error enviando correo:", error);
+    return res.status(500).json({ error: "Error al enviar el correo" });
+  }
+};
+
+
 
 module.exports = {
   getDB: catchedAsync(getDB),
@@ -1299,4 +1413,5 @@ module.exports = {
   uploadFileController: catchedAsync(uploadFileController),
   getUniqueFileController: catchedAsync(getUniqueFileController),
   deleteFileController: catchedAsync(deleteFileController),
+  sendEmailUser: catchedAsync(sendEmailUser),
 };
