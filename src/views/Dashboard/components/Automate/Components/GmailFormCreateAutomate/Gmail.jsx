@@ -27,6 +27,8 @@ const Gmail = ({
   setShowSelectCurrencyPopup,
   setSelectedCurrency,
   selectedCurrency,
+  setShowCategory,
+  formAutomateContainerRef,
 }) => {
   const dispatch = useDispatch();
 
@@ -97,12 +99,14 @@ const Gmail = ({
         <EditableInput
           configuration={configuration}
           handleConfigurationChange={handleConfigurationChange}
+          formAutomateContainerRef={formAutomateContainerRef}
         />
 
         <SelectInfoToProcess
           configuration={configuration}
           handleConfigurationChange={handleConfigurationChange}
           setShowSelectOutputLocation={setShowSelectOutputLocation}
+          formAutomateContainerRef={formAutomateContainerRef}
         />
 
         {/* <FileInputGPT
@@ -114,16 +118,19 @@ const Gmail = ({
           handleConfigurationChange={handleConfigurationChange}
           configuration={configuration}
           setShowSelectOutputLocation={setShowSelectOutputLocation}
+          setShowCategory={setShowCategory}
+          formAutomateContainerRef={formAutomateContainerRef}
         />
 
-        <FileInputExport
+        {/* <FileInputExport
           configuration={configuration}
           handleConfigurationChange={handleConfigurationChange}
-        />
+        /> */}
         <FileInputNotification
           type="Gmail"
           handleConfigurationChange={handleConfigurationChange}
           configuration={configuration}
+          formAutomateContainerRef={formAutomateContainerRef}
         />
       </div>
 

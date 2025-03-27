@@ -1,5 +1,7 @@
 import React from "react";
 import styles from "./InputComponent.module.css";
+import DeleteButton from "../DeleteButton/DeleteButton";
+import { ReactComponent as CloseVector } from "../../assets/CloseVector.svg";
 
 const InputComponent = ({
   icon,
@@ -13,12 +15,13 @@ const InputComponent = ({
   options = [],
   onKeyDown,
   fromImport,
+  fromRemitentes,
 }) => {
-  console.log("value ==>", value);
+  console.log("options ==>", options);
 
   return (
-    <div className={styles.inputContainer}>
-      <div className={styles.inputWrapper}>
+    <div className={fromRemitentes ? styles.remitentesInputContainer : styles.inputContainer}>
+      <div className={fromRemitentes ? styles.remitentesInputWrapper : styles.inputWrapper}>
         {icon && <div className={styles.iconContainer}>{icon}</div>}
         {typeInput === "select" ? (
           <select
@@ -34,21 +37,30 @@ const InputComponent = ({
             ))}
           </select>
         ) : (
-          <input
-            readOnly={readOnly}
-            className={styles.inputField}
-            value={
-              value === "/Inicio/"
-                ? "/Inicio/"
-                : fromImport
-                  ? `/Inicio${value?.indexOf("/") !== -1 ? value?.slice(value.indexOf("/")) : ""}`
-                  : value
-            }
-            onChange={(e) => setValue(e.target.value)}
-            type={typeInput}
-            placeholder={placeholder}
-            onKeyDown={onKeyDown}
-          />
+          <>
+            {fromRemitentes &&
+              options.map((option, index) => (
+                <div className={styles.remitenteOption} key={index}>
+                  {option}
+                  <DeleteButton action={() => action(index)} CustonIcon={CloseVector} />
+                </div>
+              ))}
+            <input
+              readOnly={readOnly}
+              className={styles.inputField}
+              value={
+                value === "/Inicio/"
+                  ? "/Inicio/"
+                  : fromImport
+                    ? `/Inicio${value?.indexOf("/") !== -1 ? value?.slice(value.indexOf("/")) : ""}`
+                    : value
+              }
+              onChange={(e) => setValue(e.target.value)}
+              type={typeInput}
+              placeholder={placeholder}
+              onKeyDown={onKeyDown}
+            />
+          </>
         )}
       </div>
       {textButton && (

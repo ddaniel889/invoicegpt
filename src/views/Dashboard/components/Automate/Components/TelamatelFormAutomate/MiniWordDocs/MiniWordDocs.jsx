@@ -122,7 +122,10 @@ function MiniWordDocs({
     if (editorRef.current) {
       if (whatsappConfiguration) {
         setHtmlContent(editorRef.current.innerHTML);
-        handleConfigurationChange("whatsAppMessage", editorRef.current.innerHTML);
+        handleConfigurationChange(
+          "whatsAppMessage",
+          editorRef.current.innerHTML
+        );
       } else {
         setHtmlContent(editorRef.current.innerHTML);
         handleConfigurationChange("gmailBody", editorRef.current.innerHTML);
@@ -258,11 +261,24 @@ function MiniWordDocs({
             className={styles.fontSelect}
             value={formatState.fontName}
           >
-            <option value="Arial">Arial</option>
-            <option value="Times New Roman">Times New Roman</option>
-            <option value="Courier New">Courier New</option>
-            <option value="Georgia">Georgia</option>
-            <option value="Verdana">Verdana</option>
+            <option value="Arial" style={{ fontFamily: "Arial" }}>
+              Arial
+            </option>
+            <option
+              value="Times New Roman"
+              style={{ fontFamily: "Times New Roman" }}
+            >
+              Times New Roman
+            </option>
+            <option value="Courier New" style={{ fontFamily: "Courier New" }}>
+              Courier New
+            </option>
+            <option value="Georgia" style={{ fontFamily: "Georgia" }}>
+              Georgia
+            </option>
+            <option value="Verdana" style={{ fontFamily: "Verdana" }}>
+              Verdana
+            </option>
           </select>
         </div>
 

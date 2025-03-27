@@ -187,6 +187,7 @@ const XmlFormAutomate = ({
           <FileInputImport
             handleConfigurationChange={handleConfigurationChange}
             configuration={configuration}
+            setShowCategory={setShowCategory}
           />
           <FileInputExport
             configuration={configuration}

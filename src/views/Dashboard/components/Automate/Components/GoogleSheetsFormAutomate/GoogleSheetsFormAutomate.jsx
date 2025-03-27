@@ -14,9 +14,6 @@ import CustomNotify from "../TelamatelFormAutomate/CustomNotify/CustomNotify";
 import SelectLocation from "../../../SelectLocation/SelectLocation";
 import ModalAddConnectionGoogleSheets from "./ModalAddConnectionGoogleSheets";
 
-import FileInputNotification from "../FileInput/Notification";
-import FileInputExport from "../FileInput/Export";
-import FileInputImport from "../FileInput/Import";
 import NewCategory from "../../../NewCategory/NewCategory";
 import SaveProcessDocument from "../../../SaveProcessDocument/SaveProcessDocument";
 
@@ -27,7 +24,8 @@ const GoogleSheetsFormAutomate = ({
   setShowSelectCurrencyPopup,
   setSelectedCurrency,
   selectedCurrency,
-  setShowCategory
+  setShowCategory,
+  formAutomateContainerRef,
 }) => {
   const [showAddConnection, setShowAddConnection] = useState(false);
   const [showSelectInputLocation, setShowSelectInputLocation] = useState(false);
@@ -105,12 +103,14 @@ const GoogleSheetsFormAutomate = ({
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
         setShowSelectOutputLocation={setShowSelectOutputLocation}
+        formAutomateContainerRef={formAutomateContainerRef}
       />
 
       <SaveProcessDocument
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
         setShowCategory={setShowCategory}
+        formAutomateContainerRef={formAutomateContainerRef}
       />
 
       <CustomAutomationsWrapper
@@ -166,6 +166,7 @@ const GoogleSheetsFormAutomate = ({
             showContent={showContent.info7}
             handleConfigurationChange={handleConfigurationChange}
             configuration={configuration}
+            formAutomateContainerRef={formAutomateContainerRef}
           />
         </div>
       </CustomAutomationsWrapper>

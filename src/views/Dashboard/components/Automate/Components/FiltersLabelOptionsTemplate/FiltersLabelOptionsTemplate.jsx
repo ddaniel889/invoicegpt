@@ -13,6 +13,7 @@ const FiltersLabelOptionsTemplate = ({
   text,
   optionsFirst,
   optionsSecond,
+  formAutomateContainerRef
 }) => {
   const customDropdownStyles = {
     colorHeader: "#FFFFFF",
@@ -47,12 +48,14 @@ const FiltersLabelOptionsTemplate = ({
         textStyles={{ ...customDropdownStyles }}
         customStyles={styles.transparentBG}
         optionsSecond={optionsSecond}
+        formAutomateContainerRef={formAutomateContainerRef}
       />
       {optionsSecond === "carrusel" ? (
         <CarouselSelector
           operatorOptions={optionsSecond}
           selectedOperator={conditionOperator}
           setSelectedOperator={setConditionOperator}
+          formAutomateContainerRef={formAutomateContainerRef}
         />
       ) : (
         <CustomDropdown
@@ -62,6 +65,7 @@ const FiltersLabelOptionsTemplate = ({
           selectedOption={conditionOperator}
           setSelectedOption={setConditionOperator}
           customStyles={styles.transparentBG}
+          formAutomateContainerRef={formAutomateContainerRef}
         />
       )}
 

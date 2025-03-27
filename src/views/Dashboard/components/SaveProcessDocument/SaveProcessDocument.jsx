@@ -21,6 +21,7 @@ const SaveProcessDocument = ({
   configuration,
   handleConfigurationChange,
   setShowCategory,
+  formAutomateContainerRef,
 }) => {
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
@@ -152,6 +153,7 @@ const SaveProcessDocument = ({
                 selected
               )
             }
+            formAutomateContainerRef={formAutomateContainerRef}
           />
         </div>
         <CustomAutomationsWrapper
@@ -321,6 +323,7 @@ const SaveProcessDocument = ({
                       }}
                       placeholder="Selecciona una categoría"
                       optionsSecond={true}
+                      formAutomateContainerRef={formAutomateContainerRef}
                     />
                     {categoryConcept?.firstSelected && (
                       <>

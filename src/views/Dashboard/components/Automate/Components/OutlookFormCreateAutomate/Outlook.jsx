@@ -49,6 +49,8 @@ const Outlook = ({
   setShowSelectCurrencyPopup,
   setSelectedCurrency,
   selectedCurrency,
+  setShowCategory,
+  formAutomateContainerRef,
 }) => {
   const [showSelectLocation, setShowSelectLocation] = useState(false);
   const [showAddConnection, setShowAddConnection] = useState(false);
@@ -107,6 +109,7 @@ const Outlook = ({
           readOnly={false}
           configuration={configuration}
           handleConfigurationChange={handleConfigurationChange}
+          formAutomateContainerRef={formAutomateContainerRef}
         />
         <SelectInfoToProcess
           setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
@@ -115,16 +118,19 @@ const Outlook = ({
           configuration={configuration}
           setConfiguration={setConfiguration}
           handleConfigurationChange={handleConfigurationChange}
+          formAutomateContainerRef={formAutomateContainerRef}
         />
         <FileInputImport
           handleConfigurationChange={handleConfigurationChange}
           configuration={configuration}
           setShowSelectOutputLocation={setShowSelectOutputLocation}
+          setShowCategory={setShowCategory}
+          formAutomateContainerRef={formAutomateContainerRef}
         />
-        <FileInputExport
+        {/* <FileInputExport
           configuration={configuration}
           handleConfigurationChange={handleConfigurationChange}
-        />
+        /> */}
         {/* <CustomAutomationsWrapper Icon={<WhiteBolt />}>
           <div
             className={styles.infoContainerWrapper}
@@ -377,6 +383,7 @@ const Outlook = ({
           type="Gmail"
           handleConfigurationChange={handleConfigurationChange}
           configuration={configuration}
+          formAutomateContainerRef={formAutomateContainerRef}
         />
       </div>
 

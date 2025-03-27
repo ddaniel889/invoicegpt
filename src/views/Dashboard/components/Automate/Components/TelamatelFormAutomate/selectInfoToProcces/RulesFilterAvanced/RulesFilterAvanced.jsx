@@ -12,7 +12,7 @@ import CustomDropdown from "../../../../../CustomDropdown/CustomDropdown";
 import FiltersLabelOptionsTemplate from "../../../FiltersLabelOptionsTemplate/FiltersLabelOptionsTemplate";
 import SelectInfoToProcess from "../../../FileInput/selectInfoToProcces/SelectInfoToProcess";
 
-const RulesFilterAvanced = ({ handleConfigurationChange, configuration }) => {
+const RulesFilterAvanced = ({ handleConfigurationChange, configuration, formAutomateContainerRef }) => {
 
   const [showContent, setShowContent] = useState({
     info1: false,
@@ -66,6 +66,7 @@ const RulesFilterAvanced = ({ handleConfigurationChange, configuration }) => {
         configuration={configuration}
         from="RulesFilterAvanced"
         setShowSelectOutputLocation={setShowSelectOutputLocation}
+        formAutomateContainerRef={formAutomateContainerRef}
       />
       {/* <CustomAutomationsWrapper
         Icon={<SelectMultiple />}
@@ -147,6 +148,7 @@ const RulesFilterAvanced = ({ handleConfigurationChange, configuration }) => {
               setAplicationOffsetTime(selected);
               handleConfigurationChange("aplicationOffsetTime", selected);
             }}
+            formAutomateContainerRef={formAutomateContainerRef}
           />
         </div>
       </CustomAutomationsWrapper>
