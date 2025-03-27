@@ -5,6 +5,10 @@ import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAu
 import { ReactComponent as WhiteFolder } from "../../../../assets/whiteFolder.svg";
 import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
 import { ReactComponent as ArrowSquare } from "../../../../assets/whiteArrowSquareIn.svg";
+import { ReactComponent as GreenFileDesk } from "../../../../assets/GreenFileDesk.svg";
+import { ReactComponent as TorkWhiteIcon } from "../../../../assets/TorkWhiteIcon.svg";
+import { ReactComponent as TorkGreenIcon } from "../../../../assets/TorkGreenIcon.svg";
+import { ReactComponent as Plus } from "../../../../assets/plus.svg";
 
 import styles from "./FileInput.module.css";
 
@@ -16,14 +20,22 @@ import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
 
 import SearchSVG from "../../svgs/SearchSVG";
+import DeleteButton from "../../../DeleteButton/DeleteButton";
+import Advertency from "../Advertency/Advertency";
+import Button from "../../../Button/Button";
 
 const Import = ({
   setShowSelectOutputLocation,
   handleConfigurationChange,
   configuration,
+  setShowCategory,
+  formAutomateContainerRef,
 }) => {
+  const [dataCategoryConcept, setDataCategoryConcept] = useState([]);
   const [showContent, setShowContent] = useState({
     info1: false,
+    info2: false,
+    info3: false,
   });
 
   useEffect(() => {
@@ -34,6 +46,16 @@ const Import = ({
       setShowContent(configuration.showContentImport);
     }
   }, [configuration.showContentImport]);
+
+  useEffect(() => {
+    if (
+      configuration?.categoryConcept &&
+      JSON.stringify(configuration?.categoryConcept) !==
+        JSON.stringify(dataCategoryConcept)
+    ) {
+      setDataCategoryConcept(configuration?.categoryConcept);
+    }
+  }, [configuration?.categoryConcept]);
 
   return (
     <CustomAutomationsWrapper
@@ -57,12 +79,7 @@ const Import = ({
             gap: "10px",
           }}
         >
-          {showContent.info1 && (
-            <WhiteFolder
-              stroke="#10A37F"
-              style={{ color: "#10A37F", backgroundColor: "#10A37F" }}
-            />
-          )}
+          {showContent.info1 && <GreenFileDesk />}
           <div className={styles.infoContainer}>
             <div>Decide dónde guardar los documentos procesados</div>
             <span>
@@ -97,6 +114,70 @@ const Import = ({
           />
         </div>
 
+        <div className={styles.contentInput}>
+          <p
+            className={styles.titleContentInput}
+            style={{ marginBottom: "6px" }}
+          >
+            Formato del Archivo
+          </p>
+
+          <CustomDropdown
+            options={["XML", "FacturaE", "UBL", "PEPPOL", "Otros"]}
+            selectedOption={configuration?.fileFormat || []}
+            height="31px"
+            textStyles={{
+              fontWeight: 300,
+              color: "#1E0045",
+              fontSize: "13px",
+              marginLeft: "6px",
+              userSelect: "none",
+            }}
+            setSelectedOption={(selected) =>
+              handleConfigurationChange(
+                "fileFormat",
+                configuration?.fileFormat?.includes(selected)
+                  ? configuration?.fileFormat?.filter(
+                      (option) => option !== selected
+                    )
+                  : [...(configuration?.fileFormat || []), selected]
+              )
+            }
+            formAutomateContainerRef={formAutomateContainerRef}
+          />
+          <div className={styles.cardTypesContainer}>
+            {(configuration?.fileFormat || []).map((type) => (
+              <div className={styles.singleTypeCard} key={type}>
+                <span>{type}</span>
+                <DeleteButton
+                  action={() =>
+                    handleConfigurationChange(
+                      "fileFormat",
+                      (configuration?.fileFormat || []).filter(
+                        (option) => option !== type
+                      )
+                    )
+                  }
+                ></DeleteButton>
+              </div>
+            ))}
+          </div>
+          {/* <CheckboxWithText
+            marginTop="10px"
+            color="#10A37F"
+            state={configuration?.allowAllFileTypes || false}
+            setState={(value) => {
+              handleConfigurationChange("allowAllFileTypes", value);
+              handleConfigurationChange(
+                "selectedFileTypes",
+
+                value ? ["PDF", "PNG", "JPG", "XML", "JSON", "HTML"] : []
+              );
+            }}
+            text="Permitir todos los tipos adjuntos"
+          /> */}
+        </div>
+
         <CustomAutomationsWrapper
           Icon={<ArrowSquare />}
           showContent={configuration?.selectStandardExport}
@@ -118,8 +199,12 @@ const Import = ({
                 <ArrowSquare stroke="#10A37F" style={{ color: "#10A37F" }} />
               )}
               <div className={styles.infoContainer}>
-                <div>Selecciona el destino de exportación</div>
-                <span>Seleccionar estándar de exportación</span>
+                <div>Renombra automáticamente tus archivos</div>
+                <span>
+                  Configura nombres claros y personalizados para mantener todo
+                  organizado. Si no se marca esta opción, se añadirán con el
+                  nombre del archivo
+                </span>
               </div>
             </div>
             <OptionsSwitchComponent
@@ -134,13 +219,13 @@ const Import = ({
           <div
             className={`${styles.contentContainer} ${configuration?.selectStandardExport ? styles.active : styles.disabled}`}
           >
-            <p
+            {/* <p
               style={{ marginBottom: "10px" }}
               className={styles.titleContentInput}
             >
               Formato del Archivo
-            </p>
-            <CustomDropdown
+            </p> */}
+            {/* <CustomDropdown
               options={["XML", "FacturaE", "UBL", "PEPPOL"]}
               selectedOption={configuration?.selectedStandardExport || []}
               height="31px"
@@ -154,7 +239,273 @@ const Import = ({
               setSelectedOption={(selected) =>
                 handleConfigurationChange("selectedStandardExport", selected)
               }
+            /> */}
+            <InputComponent
+              value={configuration?.renameFile}
+              setValue={(value) =>
+                handleConfigurationChange("renameFile", value)
+              }
+              placeholder="Nombre del archivo [-]"
             />
+            <Advertency
+              text="Escribe [id], [title], [date], [totalamount], [contactid], [category] para personalizar los documentos subidos"
+              marginTop="10px"
+            />
+          </div>
+        </CustomAutomationsWrapper>
+        <CustomAutomationsWrapper
+          Icon={<TorkWhiteIcon />}
+          showContent={configuration?.actionExtractionFrequency}
+        >
+          <div className={styles.infoContainerWrapper} style={{ gap: "10px" }}>
+            <div
+              className={styles.infoContainer}
+              onClick={() =>
+                setShowContent({ ...showContent, info3: !showContent.info3 })
+              }
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                }}
+              >
+                {configuration?.actionExtractionFrequency && (
+                  <TorkGreenIcon height="45px" width="45px" />
+                )}
+                <div className={styles.infoContainer}>
+                  <div>
+                    Configura la categoría y el estado de los documentos
+                    procesados
+                  </div>
+                  <span>
+                    Sin no se marca esta opción todos los documentos procesados
+                    estarán pendientes de pago y se categorizan automáticamente.
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <OptionsSwitchComponent
+              border={"none"}
+              marginLeft={"auto"}
+              isChecked={configuration?.actionExtractionFrequency || false}
+              setIsChecked={(value) =>
+                handleConfigurationChange("actionExtractionFrequency", value)
+              }
+            />
+          </div>
+          <div
+            className={`${styles.contentContainer} ${configuration?.actionExtractionFrequency ? styles.active : styles.disabled}`}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+                justifyContent: "end",
+              }}
+            >
+              <Button
+                action={() => {}}
+                actionCategory={setShowCategory}
+                type="button"
+                headerStyle={{
+                  backgroundColor: "#666666",
+                  color: "#fff",
+                  fontSize: "11px",
+                  // fontWeight: 500,
+                  padding: "5px 10px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "5px",
+                  textDecoration: "none",
+                  borderRadius: "20px",
+                }}
+              >
+                <Plus /> Nueva Categoría
+              </Button>
+            </div>
+            {dataCategoryConcept &&
+              dataCategoryConcept.map((categoryConcept, index) => (
+                <div key={index} style={{ display: "flex", gap: "10px", flexDirection: "column" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "10px",
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <p className={styles.formLabel}>{categoryConcept.name}</p>
+                  </div>
+                  <CustomDropdown
+                    options={["XML", "FacturaE", "UBL", "PEPPOL", "Otros"]}
+                    selectedOption={categoryConcept?.firstSelected || ""}
+                    height="31px"
+                    textStyles={{
+                      fontWeight: 300,
+                      color: "#1E0045",
+                      fontSize: "13px",
+                      marginLeft: "6px",
+                      userSelect: "none",
+                    }}
+                    setSelectedOption={(selected) => {
+                      const newCategoryConcept = [
+                        ...configuration?.categoryConcept,
+                      ];
+                      newCategoryConcept[index].firstSelected = selected;
+                      setDataCategoryConcept(newCategoryConcept);
+                      handleConfigurationChange(
+                        "categoryConcept",
+                        newCategoryConcept
+                      );
+                    }}
+                    placeholder="Selecciona una categoría"
+                    optionsSecond={true}
+                    formAutomateContainerRef={formAutomateContainerRef}
+                  />
+                  {categoryConcept?.firstSelected && (
+                    <>
+                      <div style={{ display: "flex", gap: "10px" }}>
+                        <CustomDropdown
+                          options={[
+                            "XML",
+                            "FacturaE",
+                            "UBL",
+                            "PEPPOL",
+                            "Otros",
+                          ]}
+                          selectedOption={categoryConcept?.secondSelected || ""}
+                          height="31px"
+                          textStyles={{
+                            fontWeight: 300,
+                            color: "#1E0045",
+                            fontSize: "13px",
+                            marginLeft: "6px",
+                            userSelect: "none",
+                          }}
+                          setSelectedOption={(selected) => {
+                            const newCategoryConcept = [...dataCategoryConcept];
+                            newCategoryConcept[index].secondSelected = selected;
+                            setDataCategoryConcept(newCategoryConcept);
+                            handleConfigurationChange(
+                              "categoryConcept",
+                              newCategoryConcept
+                            );
+                          }}
+                          placeholder="Ordinaria"
+                          optionsSecond={true}
+                          formAutomateContainerRef={formAutomateContainerRef}
+                        />
+                        <CustomDropdown
+                          options={[
+                            "XML",
+                            "FacturaE",
+                            "UBL",
+                            "PEPPOL",
+                            "Otros",
+                          ]}
+                          selectedOption={categoryConcept?.thirdSelected || ""}
+                          height="31px"
+                          textStyles={{
+                            fontWeight: 300,
+                            color: "#1E0045",
+                            fontSize: "13px",
+                            marginLeft: "6px",
+                            userSelect: "none",
+                          }}
+                          setSelectedOption={(selected) => {
+                            const newCategoryConcept = [...dataCategoryConcept];
+                            newCategoryConcept[index].thirdSelected = selected;
+                            setDataCategoryConcept(newCategoryConcept);
+                            handleConfigurationChange(
+                              "categoryConcept",
+                              newCategoryConcept
+                            );
+                          }}
+                          placeholder="Gastos-Otros"
+                          optionsSecond={true}
+                          formAutomateContainerRef={formAutomateContainerRef}
+                        />
+                      </div>
+                      <div style={{ display: "flex", gap: "10px" }}>
+                        <label
+                          style={{
+                            margin: "0px",
+                            display: "flex",
+                            alignItems: "center",
+                            color: "#1E0045",
+                          }}
+                        >
+                          Estado
+                        </label>
+                        <CustomDropdown
+                          options={[
+                            "XML",
+                            "FacturaE",
+                            "UBL",
+                            "PEPPOL",
+                            "Otros",
+                          ]}
+                          selectedOption={categoryConcept?.fourthSelected || ""}
+                          height="31px"
+                          textStyles={{
+                            fontWeight: 300,
+                            color: "#1E0045",
+                            fontSize: "13px",
+                            marginLeft: "6px",
+                            userSelect: "none",
+                          }}
+                          setSelectedOption={(selected) => {
+                            const newCategoryConcept = [...dataCategoryConcept];
+                            newCategoryConcept[index].fourthSelected = selected;
+                            setDataCategoryConcept(newCategoryConcept);
+                            handleConfigurationChange(
+                              "categoryConcept",
+                              newCategoryConcept
+                            );
+                          }}
+                          placeholder="Pendiente"
+                          optionsSecond={true}
+                          formAutomateContainerRef={formAutomateContainerRef}
+                        />
+                      </div>
+                    </>
+                  )}
+                </div>
+              ))}
+            {/* <CustomDropdown
+              options={[
+                "Inmediatamente",
+                "5 Minutos",
+                "10 Minutos",
+                "30 Minutos",
+                "1 Hora",
+                "3 Horas",
+                "6  Horas",
+                "12 Horas",
+                "1 Día",
+              ]}
+              selectedOption={
+                configuration?.selectedActionExtractionFrequency || []
+              }
+              height="31px"
+              textStyles={{
+                fontWeight: 300,
+                color: "#1E0045",
+                fontSize: "13px",
+                marginLeft: "6px",
+                userSelect: "none",
+              }}
+              setSelectedOption={(selected) =>
+                handleConfigurationChange(
+                  "selectedActionExtractionFrequency",
+                  selected
+                )
+              }
+            /> */}
           </div>
         </CustomAutomationsWrapper>
       </div>

@@ -3,9 +3,9 @@
 import React, { useEffect, useState } from "react";
 import styles from "./EmailConfiguration.module.css"; // Asegúrate de crear un archivo CSS para los estilos
 import CheckboxWithText from "../../../../CheckboxWithText/CheckboxWithText";
-import { ReactComponent as MailBox } from "../../../../../assets/MailBox.svg";
 import { ReactComponent as Search } from "../../../../../assets/searchGray.svg";
 import { ReactComponent as Whatsaap } from "../../../../../assets/whatsapp-icon-green.svg";
+import { ReactComponent as GmailIcon } from "../../../../../assets/gmailwithoutbg.svg";
 import CustomDropdown from "../../../../CustomDropdown/CustomDropdown";
 import MiniWordDocs from "../MiniWordDocs/MiniWordDocs";
 import InputComponent from "../../../../InputComponent/InputComponent";
@@ -131,7 +131,7 @@ const EmailConfiguration = ({
             alignItems: "center",
           }}
         >
-          {whatsappConfiguration ? <Whatsaap /> : <MailBox />}
+          {whatsappConfiguration ? <Whatsaap /> : <GmailIcon />}
         </div>
 
         <span

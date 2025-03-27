@@ -147,6 +147,7 @@ const SelectInfoToProcess = ({
   setShowSelectOutputLocation,
   typeContent,
   type,
+  formAutomateContainerRef,
 }) => {
   const [count, setCount] = useState(0);
   const [fileKeywords, setFileKeywords] = useState([]);
@@ -560,6 +561,7 @@ const SelectInfoToProcess = ({
                         : [...(configuration?.teamProcces || []), selected]
                     )
                   }
+                  formAutomateContainerRef={formAutomateContainerRef}
                 />
               </div>
 
@@ -570,7 +572,6 @@ const SelectInfoToProcess = ({
                 </label>
                 <CustomDropdown
                   options={automateSelected}
-                  height="65px"
                   textStyles={{
                     fontWeight: 300,
                     color: "#1E0045",
@@ -578,7 +579,7 @@ const SelectInfoToProcess = ({
                     marginLeft: "6px",
                     userSelect: "none",
                   }}
-                  placeholder="Telematel"
+                  placeholder="Selecciona uno o varios fliujos"
                   contentTelematel={"contentTelematel"}
                   customOptions={"toComponent"}
                   type={type}
@@ -596,6 +597,7 @@ const SelectInfoToProcess = ({
                         : [...(configuration?.teamProcces || []), selected]
                     )
                   } */
+                  formAutomateContainerRef={formAutomateContainerRef}
                 />
               </div>
 
@@ -730,6 +732,7 @@ const SelectInfoToProcess = ({
               <RulesFilterAvanced
                 handleConfigurationChange={handleConfigurationChange}
                 configuration={configuration}
+                formAutomateContainerRef={formAutomateContainerRef}
               />
             </div>
           </CustomAutomationsWrapper>

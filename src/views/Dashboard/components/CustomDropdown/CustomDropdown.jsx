@@ -45,12 +45,16 @@ const CustomDropdown = ({
   optionsSecond,
   configuration,
   handleConfigurationChange,
+  overflowSelector = '[style*="overflow-y: auto"]',
+  maxAncestorLevels = 10,
+  formAutomateContainerRef,
 }) => {
   const { t } = useTranslation("dashboard");
-  const dropdownRef = useRef(null);
+  // const dropdownRef = useRef(null);
   const [isOpen, setIsOpen] = useState(false);
   const [markRender, setMarkRender] = useState(false);
   const [selectedAutomations, setSelectedAutomations] = useState([]);
+  const [automateName, setAutomateName] = useState([]);
 
   const dispatch = useDispatch();
   const userId = useSelector((state) => state.user.user.id);
@@ -68,7 +72,7 @@ const CustomDropdown = ({
   };
 
   useEffect(() => {
-    if (placeholder === "Telematel") {
+    if (placeholder === "Selecciona uno o varios fliujos") {
       const telematel = data.find((ele) => ele.type === placeholder);
       if (telematel) {
         setMarkRender(telematel);
@@ -76,16 +80,16 @@ const CustomDropdown = ({
     }
   }, []);
 
-  useEffect(() => {
-    function handleClickOutside(e) {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setIsOpen(false);
-      }
-    }
+  // useEffect(() => {
+  //   function handleClickOutside(e) {
+  //     if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+  //       setIsOpen(false);
+  //     }
+  //   }
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  //   document.addEventListener("mousedown", handleClickOutside);
+  //   return () => document.removeEventListener("mousedown", handleClickOutside);
+  // }, []);
   const colorMap = {
     Pagado: "#009F7A",
     Pendiente: "#FF9D00",
@@ -107,9 +111,6 @@ const CustomDropdown = ({
   let content = [];
 
   if (customOptions) {
-    console.log("options bbb", options);
-    console.log("typeContent bbb", typeContent);
-    console.log("type bbb", type);
     content = options.map((automate, index) => {
       return data
         .filter((ele) => ele.type === automate.type)
@@ -138,13 +139,87 @@ const CustomDropdown = ({
   }
 
   const [selectedColor, setSelectedColor] = useState("#009F7A");
+
+  /* Referencia a la automatización */
+  const [popupPosition, setPopupPosition] = useState("bottom");
+  const selectorRef = useRef(null);
+  const popupRef = useRef(null);
+
+  const updatePopupPosition = () => {
+    if (
+      isOpen &&
+      selectorRef.current &&
+      popupRef.current &&
+      formAutomateContainerRef?.current
+    ) {
+      const selectorRect = selectorRef.current.getBoundingClientRect();
+      const popupRect = popupRef.current.getBoundingClientRect();
+      const parentRect =
+        formAutomateContainerRef.current.getBoundingClientRect();
+      const windowHeight = window.innerHeight;
+
+      // Calcular espacio disponible considerando los límites del padre
+      const spaceBelow = Math.min(
+        windowHeight - selectorRect.bottom,
+        parentRect.bottom - selectorRect.bottom
+      );
+      const spaceAbove = Math.min(
+        selectorRect.top,
+        parentRect.bottom - parentRect.top
+      );
+
+      // Determinar la posición del popup
+      if (spaceBelow >= popupRect.height) {
+        setPopupPosition("bottom");
+      } else if (spaceAbove >= popupRect.height) {
+        setPopupPosition("top");
+      } else {
+        // Si no hay suficiente espacio, priorizar la parte inferior
+        setPopupPosition("bottom");
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (isOpen) {
+      updatePopupPosition();
+
+      // Agregar listeners para resize y scroll
+      const handleResize = () => updatePopupPosition();
+      const handleScroll = () => updatePopupPosition();
+
+      window.addEventListener("resize", handleResize);
+
+      if (formAutomateContainerRef?.current) {
+        formAutomateContainerRef.current.addEventListener(
+          "scroll",
+          handleScroll
+        );
+      }
+
+      return () => {
+        window.removeEventListener("resize", handleResize);
+
+        if (formAutomateContainerRef?.current) {
+          formAutomateContainerRef.current.removeEventListener(
+            "scroll",
+            handleScroll
+          );
+        }
+      };
+    }
+  }, [isOpen, formAutomateContainerRef]);
+
+  /* Fin de Referencia a la automatización */
+
   return (
     <div
       onClick={(e) => e.stopPropagation()}
       className={styles.dropdownContainer}
-      ref={dropdownRef}
+      // ref={dropdownRef}
     >
       <div
+        id="selectorRef"
         style={{
           height,
           borderRadius,
@@ -156,49 +231,52 @@ const CustomDropdown = ({
           if (options.length === 0) return;
           handleToggle(e);
         }}
+        ref={selectorRef}
       >
-        {markRender ? (
-          <CardAutomate
-            // fullContent={true}
-            type={markRender.type}
-            typeContent={() => console.log("text 123 ==>")}
-            key={markRender.id}
-            name={"Actualiza tu automatización"}
-            nameTitle={markRender.inputValue || "Nombre de la automatización"}
-            image={markRender.image}
-            contactType={markRender.contactType}
-            automationData={""}
-            isBorders={true}
-            last={markRender === data.length - 1}
-            fromPanel="contentTelematel"
-          />
-        ) : (
-          <div
-            style={{
-              ...textStyles,
-              color: (stateStripe && selectedColor) || textStyles.colorHeader,
-            }}
-            className={styles.dropdownHeader}
-          >
-            {Array.isArray(selectedOption) && selectedOption.length > 0 ? (
-              selectedOption.join(", ")
-            ) : Array.isArray(selectedOption) && selectedOption.length === 0 ? (
-              placeholder
-            ) : selectedOption == "es" ? (
-              <>
-                <img src={spanish_flag} />
-                Español
-              </>
-            ) : selectedOption == "en" ? (
-              <>
-                <img src={english_flag} />
-                Inglés
-              </>
-            ) : (
-              selectedOption || placeholder
-            )}
-          </div>
-        )}
+        <div
+          style={{
+            ...textStyles,
+            color: (stateStripe && selectedColor) || textStyles.colorHeader,
+          }}
+          className={styles.dropdownHeader}
+        >
+          {Array.isArray(selectedOption) && selectedOption.length > 0 ? (
+            selectedOption.join(", ")
+          ) : Array.isArray(selectedOption) && selectedOption.length === 0 ? (
+            placeholder
+          ) : selectedOption == "es" ? (
+            <>
+              <img src={spanish_flag} />
+              Español
+            </>
+          ) : selectedOption == "en" ? (
+            <>
+              <img src={english_flag} />
+              Inglés
+            </>
+          ) : (
+            (automateName.length > 0 &&
+              automateName.map((ele, index) => {
+                return (
+                  <div
+                    key={index}
+                    style={{
+                      backgroundColor: "white",
+                      color: "#000000",
+                      padding: "5px 10px",
+                      borderRadius: "15px",
+                      border: "1px solid rgb(196, 196, 196)",
+                    }}
+                  >
+                    {ele}
+                  </div>
+                );
+              })) ||
+            selectedOption ||
+            (content.length <= 0 && "No hay automatizaciones") ||
+            placeholder
+          )}
+        </div>
         {editable && (
           <FaChevronDown
             className={styles.chevronIcon}
@@ -218,7 +296,13 @@ const CustomDropdown = ({
               ? styles.dropdownOptionsTelematel
               : styles.dropdownOptions
           }
-          style={{ width: biggerWidth && "150%" }}
+          style={{
+            width: biggerWidth && "150%",
+            top: popupPosition === "bottom" ? "100%" : "auto",
+            bottom: popupPosition === "top" ? "100%" : "auto",
+          }}
+          ref={popupRef}
+          id="popupRef"
         >
           {multioption
             ? options.map((category, index) => (
@@ -319,11 +403,6 @@ const CustomDropdown = ({
                           )}
                           onChange={(e) => {
                             e.stopPropagation();
-                            console.log("option index ==>", options[index].id);
-                            console.log(
-                              "selectedAutomations ==>",
-                              selectedAutomations
-                            );
                             if (
                               selectedAutomations.includes(options[index].id)
                             ) {
@@ -333,13 +412,17 @@ const CustomDropdown = ({
                                     (automationId) =>
                                       automationId !== options[index].id
                                   );
+                                  console.log(
+                                    "newSelectedAutomations",
+                                    newSelectedAutomations
+                                  );
                                   handleConfigurationChange(
                                     "automateSelected",
                                     newSelectedAutomations
                                   );
                                   return newSelectedAutomations;
                                 } else {
-                                  const newSelectedAutomations =  [
+                                  const newSelectedAutomations = [
                                     ...prev,
                                     options[index].id,
                                   ];
@@ -350,18 +433,55 @@ const CustomDropdown = ({
                                   return newSelectedAutomations;
                                 }
                               });
+                              setAutomateName((prev) => {
+                                if (prev.includes(options[index].inputValue)) {
+                                  const newSelectedAutomations = prev.filter(
+                                    (automationName) =>
+                                      automationName !==
+                                      options[index].inputValue
+                                  );
+                                  console.log(
+                                    "automateName",
+                                    newSelectedAutomations
+                                  );
+                                  handleConfigurationChange(
+                                    "automateName",
+                                    newSelectedAutomations
+                                  );
+                                  return newSelectedAutomations;
+                                } else {
+                                  const newSelectedAutomations = [
+                                    ...prev,
+                                    options[index].inputValue,
+                                  ];
+                                  handleConfigurationChange(
+                                    "automateName",
+                                    newSelectedAutomations
+                                  );
+                                  return newSelectedAutomations;
+                                }
+                              });
                             } else {
+                              console.log(
+                                "esto es options[index]",
+                                options[index]
+                              );
                               setSelectedAutomations([
                                 ...selectedAutomations,
                                 options[index].id,
                               ]);
-                              handleConfigurationChange(
-                                "automateSelected",
-                                [
-                                  ...selectedAutomations,
-                                  options[index].id,
-                                ]
-                              );
+                              handleConfigurationChange("automateSelected", [
+                                ...selectedAutomations,
+                                options[index].id,
+                              ]);
+                              setAutomateName([
+                                ...automateName,
+                                options[index].inputValue,
+                              ]);
+                              handleConfigurationChange("automateName", [
+                                ...automateName,
+                                options[index].inputValue,
+                              ]);
                             }
                           }}
                         />
@@ -393,7 +513,7 @@ const CustomDropdown = ({
                         }}
                         className={`${styles.dropdownOption} ${CustomDropdownOptionStyles} ${AIModels && option !== "GPT4O-Mini" && styles.disabledOptionAI}`}
                         onClick={() => {
-                          if (optionsSecond) {
+                          if (!AIModels) {
                             setSelectedOption &&
                               handleOptionClick(
                                 hasObject ? option.value : option
@@ -401,7 +521,6 @@ const CustomDropdown = ({
                             setSelectedColor(colorMap[option]);
                           } else {
                             setSelectedOption &&
-                              setSelectedOption &&
                               AIModels &&
                               option == "GPT4O-Mini" &&
                               handleOptionClick(

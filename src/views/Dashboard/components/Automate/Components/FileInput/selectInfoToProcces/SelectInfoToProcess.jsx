@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import styles from "./selectInfoToProcces.module.css";
 import OptionsSwitchComponent from "../../../../OptionsSwichComponent/OptionsSwitchComponent";
 import InputComponent from "../../../../InputComponent/InputComponent";
@@ -9,9 +9,12 @@ import { ReactComponent as ArrowSquare } from "../../../../../assets/whiteArrowS
 import { ReactComponent as GrayChevron } from "../../../../../assets/grayChevron.svg";
 import { ReactComponent as WhiteFolder } from "../../../../../assets/whiteFolder.svg";
 import { ReactComponent as WhiteClock } from "../../../../../assets/whiteClock.svg";
+import { ReactComponent as GreenClock } from "../../../../../assets/WachtGreen.svg";
 import { ReactComponent as GrayArrow } from "../../../../../assets/arrowDownBold.svg";
 import { ReactComponent as SearchWhite } from "../../../../../assets/searchWhite.svg";
+import { ReactComponent as SearchGreen } from "../../../../../assets/SearchIconGreen.svg";
 import { ReactComponent as CircuitryIcon } from "../../../../../assets/CircuitryIcon.svg";
+import { ReactComponent as CircuitryGreen } from "../../../../../assets/CircuitryGreen.svg";
 import { ReactComponent as WindMagic } from "../../../../../assets/WindMagic.svg";
 import { ReactComponent as Editor } from "../../../../../assets/editor.svg";
 import { ReactComponent as Retry } from "../../../../../assets/Retryvetor.svg";
@@ -30,6 +33,7 @@ const SelectInfoToProcess = ({
   configuration,
   handleConfigurationChange,
   from,
+  formAutomateContainerRef,
 }) => {
   const [count, setCount] = useState(0);
   const [fileKeywords, setFileKeywords] = useState([]);
@@ -42,6 +46,10 @@ const SelectInfoToProcess = ({
   const [description, setDescription] = useState("");
   const [showDescription, setShowDescription] = useState(false);
   const [inputFileKeywords, setInputFileKeywords] = useState("");
+  const [inputFileEmails, setInputFileEmails] = useState("");
+  const [fileArrayEmails, setFileArrayEmails] = useState([]);
+  const [bodyArrayKeywords, setBodyArrayKeywords] = useState([]);
+  const [inputBodyKeywords, setInputBodyKeywords] = useState("");
   const [showContent, setShowContent] = useState({
     info1: false,
     info2: false,
@@ -68,18 +76,18 @@ const SelectInfoToProcess = ({
     }
   }, [configuration?.showContentSelectInfoToProcess]);
 
-  const addCondition = (index) => {
-    if (labels[index].newCondition.title) {
-      const updatedLabels = [...labels];
-      updatedLabels[index].conditions.push(updatedLabels[index].newCondition);
-      updatedLabels[index].newCondition = {
-        title: "",
-        description: "",
-      };
-      updatedLabels[index].conditionCurrency = labels[index].conditions[0];
-      setLabels(updatedLabels);
-    }
-  };
+  // const addCondition = (index) => {
+  //   if (labels[index].newCondition.title) {
+  //     const updatedLabels = [...labels];
+  //     updatedLabels[index].conditions.push(updatedLabels[index].newCondition);
+  //     updatedLabels[index].newCondition = {
+  //       title: "",
+  //       description: "",
+  //     };
+  //     updatedLabels[index].conditionCurrency = labels[index].conditions[0];
+  //     setLabels(updatedLabels);
+  //   }
+  // };
 
   const addFilter = (index, type) => {
     console.log("entro en addFilter ==>", labels, index, type);
@@ -188,6 +196,26 @@ const SelectInfoToProcess = ({
       setFileKeywords(configuration?.filesArrayKeyWords);
     }
   }, [configuration?.filesArrayKeyWords]);
+
+  useEffect(() => {
+    if (
+      configuration?.filesArrayEmails &&
+      JSON.stringify(configuration?.filesArrayEmails) !==
+        JSON.stringify(inputFileEmails)
+    ) {
+      setFileArrayEmails(configuration?.filesArrayEmails);
+    }
+  }, [configuration?.filesArrayEmails]);
+
+  useEffect(() => {
+    if (
+      configuration?.bodyArrayKeyWords &&
+      JSON.stringify(configuration?.bodyArrayKeyWords) !==
+        JSON.stringify(bodyArrayKeywords)
+    ) {
+      setBodyArrayKeywords(configuration?.bodyArrayKeyWords);
+    }
+  }, [configuration?.bodyArrayKeyWords]);
 
   console.log("configuration ==>", configuration);
 
@@ -305,7 +333,27 @@ const SelectInfoToProcess = ({
     setDraggedItem(null);
   };
 
-  const toTelematelAndOthers = (
+  /* Start Date */
+  const [startDate, setStartDate] = useState("");
+  const startDateInputRef = useRef(null);
+  const [showStartDate, setShowStartDate] = useState(false);
+  const handleLabelClickStartDate = () => {
+    if (startDateInputRef.current) {
+      startDateInputRef.current.showPicker(); // Abre el selector de fecha
+    }
+  };
+
+  /* End Date */
+  const [endDate, setEndDate] = useState("");
+  const endDateInputRef = useRef(null);
+  const [showEndDate, setShowEndDate] = useState(false);
+  const handleLabelClickEndDate = () => {
+    if (endDateInputRef.current) {
+      endDateInputRef.current.showPicker(); // Abre el selector de fecha
+    }
+  };
+
+  const toTelematelAndOthers = (buttonValue) => (
     <>
       <div className={styles.contentInput}>
         {labels?.map((label, index) => (
@@ -576,7 +624,7 @@ const SelectInfoToProcess = ({
                     >
                       {editConditionIndex == null ? (
                         <>
-                          <WindMagic /> Detectar variables
+                          <WindMagic /> {buttonValue}
                         </>
                       ) : (
                         "Guardar"
@@ -679,6 +727,7 @@ const SelectInfoToProcess = ({
                         text={filter.type}
                         optionsFirst={getFilterOptions(label)}
                         optionsSecond={"carrusel"}
+                        formAutomateContainerRef={formAutomateContainerRef}
                       />
                     </React.Fragment>
                   ))}
@@ -705,45 +754,25 @@ const SelectInfoToProcess = ({
           </div>
         ))}
       </div>
-      {!from ? (
-        <div className={styles.buttonsTypeCondition}>
-          <Button
-            headerStyle={{
-              height: "40px",
-              padding: "13px 11px",
-            }}
-            action={() => {
-              if (editIndex != null) {
-                handleConfigurationChange("labels", labels);
-                editLabel(null);
-              } else {
-                createNewFilter();
-              }
-            }}
-          >
-            {editIndex != null ? "Guardar Filtro" : "Crear Filtro"}
-          </Button>
-        </div>
-      ) : (
-        <button
-          onClick={() => {
-            // if (editIndex != null) {
-            // handleConfigurationChange("labels", labels);
-            // editLabel(null);
-            // } else {
-            createNewFilter();
-            // }
-          }}
-          className={styles.buttonsTypeConditionAbsolute}
-        >
-          Añadir variable
-        </button>
-      )}
+
+      <button
+        onClick={() => {
+          // if (editIndex != null) {
+          // handleConfigurationChange("labels", labels);
+          // editLabel(null);
+          // } else {
+          createNewFilter();
+          // }
+        }}
+        className={styles.buttonsTypeConditionAbsolute}
+      >
+        Añadir variable
+      </button>
     </>
   );
 
   if (from === "RulesFilterAvanced") {
-    return toTelematelAndOthers;
+    return toTelematelAndOthers("Detectar variables");
   }
 
   return (
@@ -800,7 +829,7 @@ const SelectInfoToProcess = ({
                 }}
               >
                 {showContent.info8 && (
-                  <SearchWhite stroke="#10A37F" style={{ color: "#10A37F" }} />
+                  <SearchGreen stroke="#10A37F" style={{ color: "#10A37F" }} />
                 )}
                 <div className={styles.infoContainer}>
                   <div>Configura la identificación de datos clave</div>
@@ -819,10 +848,61 @@ const SelectInfoToProcess = ({
             <div
               className={`${styles.contentContainer} ${showContent.info8 ? styles.active : styles.disabled}`}
             >
+              {/* Remitentes */}
               <div className={styles.contentInput}>
-                <p className={styles.titleContentInput}>
-                  Título del archivo Contiene
+                <p
+                  className={styles.titleContentInput}
+                  style={{ marginBottom: "6px" }}
+                >
+                  Remitentes
                 </p>
+                <InputComponent
+                  value={inputFileEmails}
+                  setValue={(value) => setInputFileEmails(value)}
+                  placeholder="example@email.com"
+                  typeInput="text"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      // hay que verificar si el valor es un email
+                      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                      const keywords = e.target.value;
+                      console.log("newKeywords 123 ==>", keywords);
+                      if (emailRegex.test(keywords)) {
+                        setFileArrayEmails((prevKeywords) => {
+                          console.log("prevKeywords 123 ==>", prevKeywords);
+                          const newKeywords = [...prevKeywords, keywords];
+                          handleConfigurationChange(
+                            "filesArrayEmails",
+                            newKeywords
+                          );
+                          return newKeywords;
+                        });
+                        setInputFileEmails("");
+                      }
+                    }
+                  }}
+                  options={fileArrayEmails}
+                  fromRemitentes="remitentes"
+                  action={(index) => {
+                    setFileArrayEmails((prevKeywords) =>
+                      prevKeywords.filter((_, i) => i !== index)
+                    );
+                  }}
+                />
+                <CheckboxWithText
+                  marginTop="10px"
+                  color="#10A37F"
+                  state={configuration?.allRemitentes || false}
+                  setState={(value) =>
+                    handleConfigurationChange("allRemitentes", value)
+                  }
+                  text="Incluir todos los remitentes"
+                />
+              </div>
+
+              {/* Asunto Contiene */}
+              <div className={styles.contentInput}>
+                <p className={styles.titleContentInput}>Asunto Contiene</p>
                 <div className={styles.keywordContainer}>
                   {fileKeywords.map((keyword, index) => (
                     <div className={styles.keyword} key={index}>
@@ -867,87 +947,67 @@ const SelectInfoToProcess = ({
                   setState={(value) =>
                     handleConfigurationChange("filesExactMatch", value)
                   }
-                  text="Match exacto"
+                  text="Coincidencia exacta"
                 />
               </div>
 
+              {/* Body Contiene */}
               <div className={styles.contentInput}>
-                <p className={styles.titleContentInput}>Tipos de Archivo</p>
-
+                <p className={styles.titleContentInput}>Body Contiene</p>
+                <div className={styles.keywordContainer}>
+                  {bodyArrayKeywords.map((keyword, index) => (
+                    <div className={styles.keyword} key={index}>
+                      {keyword}
+                      <DeleteButton
+                        action={() => {
+                          setBodyArrayKeywords((prevKeywords) =>
+                            prevKeywords.filter((_, i) => i !== index)
+                          );
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
+                <InputComponent
+                  value={inputBodyKeywords}
+                  setValue={(value) => setInputBodyKeywords(value)}
+                  placeholder="Palabras clave separadas por coma"
+                  typeInput="text"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      const keywords = e.target.value
+                        .split(",")
+                        .map((keyword) => keyword.trim())
+                        .filter((keyword) => keyword !== "");
+                      setBodyArrayKeywords((prevKeywords) => {
+                        const newKeywords = [...prevKeywords, ...keywords];
+                        handleConfigurationChange(
+                          "bodyArrayKeyWords",
+                          newKeywords
+                        );
+                        return newKeywords;
+                      });
+                      setInputBodyKeywords("");
+                    }
+                  }}
+                />
                 <CheckboxWithText
                   marginTop="10px"
                   color="#10A37F"
-                  state={configuration?.allowAllFileTypes || false}
-                  setState={(value) => {
-                    handleConfigurationChange("allowAllFileTypes", value);
-                    handleConfigurationChange(
-                      "selectedFileTypes",
-
-                      value ? ["PDF", "PNG", "JPG", "XML", "JSON", "HTML"] : []
-                    );
-                  }}
-                  text="Incluir todos los tipos de archivos"
-
-                  //     configuration?.selectedFileTypes?.includes(selected)
-                  //       ? configuration?.selectedFileTypes?.filter(
-                  //           (option) => option !== selected
-                  //         )
-                  //       : [
-                  //           ...(configuration?.selectedFileTypes || []),
-                  //           selected,
-                  //         ]
-                  //   )
-                  // }
+                  state={configuration?.bodyCoincidenceExact || false}
+                  setState={(value) =>
+                    handleConfigurationChange("bodyCoincidenceExact", value)
+                  }
+                  text="Coincidencia exacta"
                 />
-                {!configuration?.allowAllFileTypes && (
-                  <>
-                    <div className={styles.cardTypesContainer}>
-                      {(configuration?.selectedFileTypes || []).map((type) => (
-                        <div className={styles.singleTypeCard} key={type}>
-                          <span>{type}</span>
-                          <DeleteButton
-                            action={() =>
-                              handleConfigurationChange(
-                                "selectedFileTypes",
-                                (configuration?.selectedFileTypes || []).filter(
-                                  (option) => option !== type
-                                )
-                              )
-                            }
-                          ></DeleteButton>
-                        </div>
-                      ))}
-                    </div>
-                    <CustomDropdown
-                      options={["PDF", "PNG", "JPG", "XML", "JSON", "HTML"]}
-                      selectedOption={configuration?.selectedFileTypes || []}
-                      height="31px"
-                      textStyles={{
-                        fontWeight: 300,
-                        color: "#1E0045",
-                        fontSize: "13px",
-                        marginLeft: "6px",
-                        userSelect: "none",
-                      }}
-                      setSelectedOption={(selected) =>
-                        handleConfigurationChange(
-                          "selectedFileTypes",
-                          configuration?.selectedFileTypes?.includes(selected)
-                            ? configuration?.selectedFileTypes?.filter(
-                                (option) => option !== selected
-                              )
-                            : [
-                                ...(configuration?.selectedFileTypes || []),
-                                selected,
-                              ]
-                        )
-                      }
-                    />
-                  </>
-                )}
               </div>
-              <p className={styles.titleContentInput}>
-                Filtro de Importe Total
+
+              {/* Filtro de Importe Total */}
+              <p
+                className={styles.titleContentInput}
+                style={{ marginBottom: "6px" }}
+              >
+                Filtrar por Cantidad Total
                 <div className={styles.currencyContainer}>
                   <div
                     className={styles.currencyDropdownButton}
@@ -987,6 +1047,203 @@ const SelectInfoToProcess = ({
                   {symbolSelected}
                 </div>
               </span>
+
+              {/* Tipos de Archivos */}
+              <div className={styles.contentInput}>
+                <p
+                  className={styles.titleContentInput}
+                  style={{ marginBottom: "6px" }}
+                >
+                  Attatchment Type
+                </p>
+
+                {!configuration?.allowAllFileTypes && (
+                  <>
+                    <CustomDropdown
+                      options={["PDF", "PNG", "JPG", "XML", "JSON", "HTML"]}
+                      selectedOption={configuration?.selectedFileTypes || []}
+                      height="31px"
+                      textStyles={{
+                        fontWeight: 300,
+                        color: "#1E0045",
+                        fontSize: "13px",
+                        marginLeft: "6px",
+                        userSelect: "none",
+                      }}
+                      setSelectedOption={(selected) =>
+                        handleConfigurationChange(
+                          "selectedFileTypes",
+                          configuration?.selectedFileTypes?.includes(selected)
+                            ? configuration?.selectedFileTypes?.filter(
+                                (option) => option !== selected
+                              )
+                            : [
+                                ...(configuration?.selectedFileTypes || []),
+                                selected,
+                              ]
+                        )
+                      }
+                      formAutomateContainerRef={formAutomateContainerRef}
+                    />
+                    <div className={styles.cardTypesContainer}>
+                      {(configuration?.selectedFileTypes || []).map((type) => (
+                        <div className={styles.singleTypeCard} key={type}>
+                          <span>{type}</span>
+                          <DeleteButton
+                            action={() =>
+                              handleConfigurationChange(
+                                "selectedFileTypes",
+                                (configuration?.selectedFileTypes || []).filter(
+                                  (option) => option !== type
+                                )
+                              )
+                            }
+                          ></DeleteButton>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+                <CheckboxWithText
+                  marginTop="10px"
+                  color="#10A37F"
+                  state={configuration?.allowAllFileTypes || false}
+                  setState={(value) => {
+                    handleConfigurationChange("allowAllFileTypes", value);
+                    handleConfigurationChange(
+                      "selectedFileTypes",
+
+                      value ? ["PDF", "PNG", "JPG", "XML", "JSON", "HTML"] : []
+                    );
+                  }}
+                  text="Permitir todos los tipos adjuntos"
+                />
+              </div>
+
+              {/* Fechas de envio */}
+              <>
+                <p
+                  className={styles.titleContentInput}
+                  style={{ marginBottom: "6px" }}
+                >
+                  Fechas de envío
+                </p>
+                <CheckboxWithText
+                  marginTop="10px"
+                  color="#10A37F"
+                  state={configuration?.filterByPeriod || false}
+                  setState={(value) =>
+                    handleConfigurationChange("filterByPeriod", value)
+                  }
+                  text="Filtrar por periodo"
+                />
+                <span className={styles.quantityContainer}>
+                  <div className={styles.quantityContent}>
+                    <div
+                      className={styles.quantityContent}
+                      style={{ position: "relative" }}
+                      onClick={() => setShowStartDate(!showStartDate)}
+                    >
+                      <label
+                        onClick={handleLabelClickStartDate}
+                        style={{
+                          cursor: "pointer",
+                          width: "100%",
+                          background: "#f4f4f4",
+                          height: "35px",
+                          borderRadius: "8px",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          padding: "0 10px",
+                        }}
+                      >
+                        {startDate ? startDate : "Desde"}
+                        {/* <GrayChevron
+                          style={{
+                            transform: showStartDate
+                              ? "rotate(180deg)"
+                              : "",
+                            transition: "transform 0.3s ease-in-out",
+                          }}
+                        /> */}
+                      </label>
+                      <input
+                        ref={startDateInputRef}
+                        id="startDate"
+                        type="date"
+                        onChange={(e) => {
+                          console.log("startDate", e.target.value);
+                          setStartDate(e.target.value);
+                          handleConfigurationChange(
+                            "startDate",
+                            e.target.value
+                          );
+                        }}
+                        value={startDate}
+                        style={{
+                          position: "absolute",
+                          top: "100%", // Coloca el popup debajo del label
+                          left: "0",
+                          width: "1px", // Lo hace prácticamente invisible
+                          height: "1px",
+                          opacity: 0,
+                          pointerEvents: "none", // Evita que interfiera con otros elementos
+                        }}
+                      />
+                    </div>
+                  </div>
+                  <div
+                    className={styles.quantityContent}
+                    style={{ position: "relative" }}
+                    onClick={() => setShowEndDate(!showEndDate)}
+                  >
+                    <label
+                      onClick={handleLabelClickEndDate}
+                      style={{
+                        cursor: "pointer",
+                        width: "100%",
+                        background: "#f4f4f4",
+                        height: "35px",
+                        borderRadius: "8px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        padding: "0 10px",
+                      }}
+                    >
+                      {endDate ? endDate : "Hasta"}
+                      {/* <GrayChevron
+                        style={{
+                          transform: showEndDate ? "rotate(180deg)" : "",
+                          transition: "transform 0.3s ease-in-out",
+                        }}
+                      /> */}
+                    </label>
+                    <input
+                      ref={endDateInputRef}
+                      id="endDate"
+                      type="date"
+                      onChange={(e) => {
+                        console.log("endDate", e.target.value);
+                        setEndDate(e.target.value);
+                        handleConfigurationChange("endDate", e.target.value);
+                      }}
+                      value={endDate}
+                      style={{
+                        position: "absolute",
+                        top: "100%", // Coloca el popup debajo del label
+                        left: "0",
+                        width: "1px", // Lo hace prácticamente invisible
+                        height: "1px",
+                        opacity: 0,
+                        pointerEvents: "none", // Evita que interfiera con otros elementos
+                      }}
+                      onBlur={() => setShowEndDate(false)}
+                    />
+                  </div>
+                </span>
+              </>
             </div>
           </CustomAutomationsWrapper>
           <CustomAutomationsWrapper
@@ -1005,7 +1262,7 @@ const SelectInfoToProcess = ({
                   width: "100%",
                 }}
               >
-                {showContent.info9 && <CircuitryIcon stroke="#10A37F" />}
+                {showContent.info9 && <CircuitryGreen />}
                 <div className={styles.infoContainer}>
                   <div>Reglas y filtros avanzados</div>
                   <span>
@@ -1025,420 +1282,8 @@ const SelectInfoToProcess = ({
                 showContent.info9 ? styles.active : styles.disabled
               }`}
             >
-              <div className={styles.contentInput}>
-                {labels?.map((label, index) => (
-                  <div
-                    key={index}
-                    draggable
-                    onDragStart={(e) => handleDragStart(e, index)}
-                    onDragEnd={handleDragEnd}
-                    onDragOver={handleDragOver}
-                    onDrop={(e) => handleDrop(e, index)}
-                    className={`${draggedItem === index ? styles.beingDragged : ""}`}
-                  >
-                    <div className={styles.titleContentInput}>
-                      <div className={styles.labelName}>
-                        <input
-                          type="text"
-                          placeholder="Nombre del Filtro"
-                          value={label.name}
-                          onChange={(e) => {
-                            const updatedLabels = [...labels];
-                            updatedLabels[index] = {
-                              ...updatedLabels[index],
-                              name: e.target.value,
-                            };
-                            setLabels(updatedLabels);
-                          }}
-                          disabled={editIndex !== index}
-                        />
-                      </div>
-                      <div className={styles.optionsContentInput}>
-                        <Button
-                          type="button"
-                          action={() => {
-                            if (editIndex === index) {
-                              handleConfigurationChange("labels", labels);
-                              editLabel(null);
-                            } else {
-                              editLabel(index);
-                            }
-                          }}
-                        >
-                          {editIndex === index ? "Guardar" : <Editor />}
-                        </Button>
-                        <DeleteButton action={() => deleteLabel(index)} />
-                      </div>
-                    </div>
-                    {editIndex === index && (
-                      <div className={styles.labelOptions}>
-                        <input
-                          type="text"
-                          value={description}
-                          onChange={(e) => setDescription(e.target.value)}
-                          style={{
-                            width: "535px",
-                            height: "100%",
-                            border: "1px solid #E0E0E0",
-                            borderRadius: "4px",
-                            padding: "10px",
-                            display: showDescription ? "block" : "none",
-                            marginBottom: "5px",
-                            outline: "none",
-                          }}
-                          placeholder="Añade una descripción"
-                          onBlur={() => setShowDescription(false)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              const updatedLabels = labels.map((label, idx) => {
-                                if (idx === index) {
-                                  return {
-                                    ...label,
-                                    conditions: label.conditions.map(
-                                      (condition, conditionIdx) => {
-                                        if (
-                                          conditionIdx === editConditionIndex
-                                        ) {
-                                          return {
-                                            ...condition,
-                                            description: description,
-                                          };
-                                        }
-                                        return condition;
-                                      }
-                                    ),
-                                  };
-                                }
-                                return label;
-                              });
-                              setLabels(updatedLabels);
-                              setShowDescription(false);
-                              setDescription("");
-                            }
-                          }}
-                        />
-                        <div className={styles.conditionsContainer}>
-                          <div className={styles.conditions}>
-                            {label.conditions.map((condition, i) => {
-                              if (
-                                condition.title === "" &&
-                                editConditionIndex === null
-                              ) {
-                                const updatedLabels = [...labels];
-                                updatedLabels[index].conditions.splice(i, 1);
-                                setLabels(updatedLabels);
-                                return null;
-                              }
-                              return (
-                                <div key={i} className={styles.condition}>
-                                  {editIndex === index &&
-                                  editConditionIndex === i ? (
-                                    <textarea
-                                      className={styles.conditionInput}
-                                      type="text"
-                                      value={condition.title}
-                                      onChange={(e) => {
-                                        setLabels((prevLabels) => {
-                                          // Realiza una copia profunda del array y sus objetos
-                                          const updatedLabels = prevLabels.map(
-                                            (label, idx) => {
-                                              if (idx === index) {
-                                                // Copia el objeto y modifica la propiedad deseada
-                                                return {
-                                                  ...label,
-                                                  conditions:
-                                                    label.conditions.map(
-                                                      (
-                                                        condition,
-                                                        conditionIndex
-                                                      ) => {
-                                                        if (
-                                                          conditionIndex === i
-                                                        ) {
-                                                          return {
-                                                            ...condition,
-                                                            title:
-                                                              e.target.value,
-                                                          }; // Modifica solo el elemento necesario
-                                                        }
-                                                        return condition;
-                                                      }
-                                                    ),
-                                                };
-                                              }
-                                              return label;
-                                            }
-                                          );
-
-                                          return updatedLabels;
-                                        });
-                                        console.log(
-                                          "e.target.value 333",
-                                          e.target.value
-                                        );
-                                      }}
-                                      onBlur={() => setEditConditionIndex(null)}
-                                      onKeyDown={(e) => {
-                                        if (
-                                          e.key === "Enter" ||
-                                          e.key === "Escape"
-                                        ) {
-                                          setEditConditionIndex(null);
-                                        }
-                                      }}
-                                    />
-                                  ) : (
-                                    <>
-                                      <span
-                                        onClick={() => {
-                                          console.log(i, condition);
-                                          setEditConditionIndex(i);
-                                          setShowDescription(true);
-                                          setDescription(
-                                            labels[index].conditions[i]
-                                              .description
-                                          );
-                                        }}
-                                      >
-                                        {condition.title}
-                                      </span>
-                                      <DeleteButton
-                                        action={() => {
-                                          const updatedLabels = [...labels];
-                                          const newConditions = [
-                                            ...updatedLabels[index].conditions,
-                                          ];
-                                          newConditions.splice(i, 1);
-                                          updatedLabels[index] = {
-                                            ...updatedLabels[index],
-                                            conditions: newConditions,
-                                          };
-                                          setLabels(updatedLabels);
-                                        }}
-                                      />
-                                    </>
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </div>
-                          <input
-                            type="text"
-                            placeholder="Escribe el prompt para identificar variables"
-                            onChange={(e) => {
-                              const updatedLabels = labels.map((label, i) => {
-                                if (i === index) {
-                                  return {
-                                    ...label,
-                                    newCondition: {
-                                      ...label.newCondition,
-                                      title: e.target.value,
-                                    },
-                                  };
-                                }
-                                return label;
-                              });
-                              setLabels(updatedLabels);
-                            }}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                const updatedLabels = [...labels];
-                                // Only proceed if newCondition exists
-                                if (updatedLabels[index]?.newCondition.title) {
-                                  // Ensure conditions array exists and is an array
-                                  if (
-                                    !Array.isArray(
-                                      updatedLabels[index].conditions
-                                    )
-                                  ) {
-                                    updatedLabels[index].conditions = [];
-                                  }
-                                  // Add the new condition
-                                  updatedLabels[index].conditions = [
-                                    ...updatedLabels[index].conditions,
-                                    updatedLabels[index].newCondition,
-                                  ];
-                                  updatedLabels[index].newCondition = {
-                                    title: "",
-                                    description: "",
-                                  };
-                                  updatedLabels[index].conditionCurrency =
-                                    updatedLabels[index].conditions[0];
-                                  setLabels(updatedLabels);
-                                  e.target.value = "";
-                                }
-                                setEditConditionIndex(null);
-                              }
-                            }}
-                          />
-                          <div className={styles.buttonsAddFilter}>
-                            <Button
-                              action={() => {
-                                // Create a copy of the labels array to modify
-                                const updatedLabels = [...labels];
-                                // Only proceed if newCondition exists
-                                if (updatedLabels[index]?.newCondition.title) {
-                                  // Ensure conditions array exists and is an array
-                                  if (
-                                    !Array.isArray(
-                                      updatedLabels[index].conditions
-                                    )
-                                  ) {
-                                    updatedLabels[index].conditions = [];
-                                  }
-                                  // Add the new condition
-                                  updatedLabels[index].conditions = [
-                                    ...updatedLabels[index].conditions,
-                                    updatedLabels[index].newCondition,
-                                  ];
-                                  updatedLabels[index].newCondition = {
-                                    title: "",
-                                    description: "",
-                                  };
-                                  updatedLabels[index].conditionCurrency =
-                                    updatedLabels[index].conditions[0];
-                                  setLabels(updatedLabels);
-                                }
-                                setEditConditionIndex(null);
-                              }}
-                              headerStyle={{
-                                height: "40px",
-                                padding: "13px 11px",
-                              }}
-                            >
-                              {editConditionIndex == null ? (
-                                <>
-                                  <WindMagic /> Generar
-                                </>
-                              ) : (
-                                "Guardar"
-                              )}
-                            </Button>
-                            <button
-                              className={styles.buttonRetry}
-                              onClick={() => {
-                                const updatedLabels = [...labels];
-                                updatedLabels[index].newCondition = {
-                                  title: "",
-                                  description: "",
-                                };
-                                setLabels(updatedLabels);
-                              }}
-                            >
-                              <Retry /> Retry
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className={styles.filtersLabelOptions}>
-                          {label.filters.map((filter, filterIndex) => {
-                            console.log("filterfilterIndex", filter);
-                            return (
-                              <React.Fragment
-                                key={`${filter.id}-${filterIndex}`}
-                              >
-                                {filter.type !== "Condition" ? (
-                                  <div
-                                    className={styles.changeTypeContainerButton}
-                                  >
-                                    <button
-                                      className={`${styles.buttonAddFilter} ${filter.type == "AND" && styles.typeFilterBtn}`}
-                                      onClick={() => {
-                                        const updatedLabels = [...labels];
-                                        const updatedFilters = [
-                                          ...updatedLabels[index].filters,
-                                        ];
-                                        updatedFilters[filterIndex] = {
-                                          ...updatedFilters[filterIndex],
-                                          type: "AND",
-                                        };
-                                        updatedLabels[index] = {
-                                          ...updatedLabels[index],
-                                          filters: updatedFilters,
-                                        };
-                                        setLabels(updatedLabels);
-                                      }}
-                                    >
-                                      AND
-                                    </button>
-                                    <button
-                                      className={`${styles.buttonAddFilter} ${filter.type == "OR" && styles.typeFilterBtn}`}
-                                      onClick={() => {
-                                        const updatedLabels = [...labels];
-                                        const updatedFilters = [
-                                          ...updatedLabels[index].filters,
-                                        ];
-                                        updatedFilters[filterIndex] = {
-                                          ...updatedFilters[filterIndex],
-                                          type: "OR",
-                                        };
-                                        updatedLabels[index] = {
-                                          ...updatedLabels[index],
-                                          filters: updatedFilters,
-                                        };
-                                        setLabels(updatedLabels);
-                                      }}
-                                    >
-                                      OR
-                                    </button>
-                                  </div>
-                                ) : (
-                                  <p>Condition</p>
-                                )}
-                                <FiltersLabelOptionsTemplate
-                                  key={filter.id}
-                                  conditionCurrency={
-                                    filter.conditionCurrency.title || ""
-                                  }
-                                  setConditionCurrency={(value) => {
-                                    console.log("value123", value);
-                                    updateFilterProperty(
-                                      index,
-                                      filterIndex,
-                                      "conditionCurrency",
-                                      value
-                                    );
-                                  }}
-                                  conditionOperator={
-                                    filter.conditionOperator || ""
-                                  }
-                                  setConditionOperator={(value) =>
-                                    updateFilterProperty(
-                                      index,
-                                      filterIndex,
-                                      "conditionOperator",
-                                      value
-                                    )
-                                  }
-                                  conditionValue={filter.conditionValue || ""}
-                                  setConditionValue={(value) =>
-                                    updateFilterProperty(
-                                      index,
-                                      filterIndex,
-                                      "conditionValue",
-                                      value
-                                    )
-                                  }
-                                  text={filter.type}
-                                  optionsFirst={getFilterOptions(label)}
-                                  optionsSecond={"carrusel"}
-                                />
-                              </React.Fragment>
-                            );
-                          })}
-                          <button
-                            onClick={() => addFilter(editIndex, "AND")}
-                            className={styles.buttonAddFilter}
-                          >
-                            Añadir Condición
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-              {!from ? (
+              {toTelematelAndOthers("Generar")}
+              {/* {!from ? (
                 <div className={styles.buttonsTypeCondition}>
                   <Button
                     headerStyle={{
@@ -1471,7 +1316,7 @@ const SelectInfoToProcess = ({
                 >
                   Añadir variable
                 </button>
-              )}
+              )} */}
             </div>
           </CustomAutomationsWrapper>
 
@@ -1488,7 +1333,7 @@ const SelectInfoToProcess = ({
                 }}
               >
                 {configuration?.actionFrequency && (
-                  <WhiteClock stroke="#10A37F" style={{ color: "#10A37F" }} />
+                  <GreenClock stroke="#10A37F" style={{ color: "#10A37F" }} />
                 )}
                 <div className={styles.infoContainer}>
                   <div>
@@ -1538,6 +1383,7 @@ const SelectInfoToProcess = ({
                 setSelectedOption={(selected) =>
                   handleConfigurationChange("selectedActionFrequency", selected)
                 }
+                formAutomateContainerRef={formAutomateContainerRef}
               />
             </div>
           </CustomAutomationsWrapper>

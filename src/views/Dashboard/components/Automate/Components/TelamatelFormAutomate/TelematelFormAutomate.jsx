@@ -30,7 +30,8 @@ const TelematelFormAutomate = ({
   setSelectedCurrency,
   selectedCurrency,
   typeContent,
-  setShowCategory
+  setShowCategory,
+  formAutomateContainerRef,
 }) => {
   const [showAddConnection, setShowAddConnection] = useState(false);
   const [showSelectInputLocation, setShowSelectInputLocation] = useState(false);
@@ -117,11 +118,13 @@ const TelematelFormAutomate = ({
         setShowSelectOutputLocation={setShowSelectOutputLocation}
         typeContent={typeContent}
         type={type}
+        formAutomateContainerRef={formAutomateContainerRef}
       />
       <SaveProcessDocument
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
         setShowCategory={setShowCategory}
+        formAutomateContainerRef={formAutomateContainerRef}
       />
 
       <CustomAutomationsWrapper
@@ -177,6 +180,7 @@ const TelematelFormAutomate = ({
             showContent={showContent.info7}
             handleConfigurationChange={handleConfigurationChange}
             configuration={configuration}
+            formAutomateContainerRef={formAutomateContainerRef}
           />
         </div>
       </CustomAutomationsWrapper>
@@ -196,6 +200,7 @@ const TelematelFormAutomate = ({
           <FileInputImport
             handleConfigurationChange={handleConfigurationChange}
             configuration={configuration}
+            setShowCategory={setShowCategory}
           />
           <FileInputExport
             configuration={configuration}

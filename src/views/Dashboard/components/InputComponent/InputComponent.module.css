@@ -62,3 +62,49 @@
   white-space: nowrap;
   font-weight: 700;
 }
+
+.remitenteOption {
+  font-size: 12px;
+  white-space: nowrap;
+  background-color: white;
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid #E8E8E8;
+  color: #5C6C74;
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.remitentesInputContainer {
+  background-color: #f5f5f5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  border-radius: 4px;
+  padding: 0px 18px;
+  font-family: "Inter", sans-serif;
+  overflow: hidden;
+}
+
+.remitentesInputWrapper {
+  display: flex;
+  gap: 5px;
+  width: 100%;
+  align-items: center;
+  overflow-x: auto;
+  max-width: 400px;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+  scroll-behavior: smooth;
+}
+
+.remitentesInputWrapper::-webkit-scrollbar {
+  display: none; /* Chrome, Safari and Opera */
+}
+
+
+
+

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import styles from "./panelAutomate.module.css";
 import CardAutomate from "../Components/CardAutomate/CardAutomate";
 import { data } from "../utils/automatesJson";
@@ -51,6 +51,7 @@ const PanelAutomate = ({
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
   const [showCategory, setShowCategory] = useState(false);
+  const formAutomateContainerRef = useRef(null);
   const handleDataFilter = (searchTerm) => {
     const filteredData = data.filter((card) =>
       card.automateName.toLowerCase().includes(searchTerm.toLowerCase())
@@ -777,7 +778,7 @@ const PanelAutomate = ({
               )}
             </div>
 
-            <div className={styles.formAutomateContainer}>
+            <div className={styles.formAutomateContainer} ref={formAutomateContainerRef}>
               {(() => {
                 switch (type) {
                   case "Gmail":
@@ -790,6 +791,7 @@ const PanelAutomate = ({
                         setSelectedCurrency={setSelectedCurrency}
                         selectedCurrency={selectedCurrency}
                         setShowCategory={setShowCategory}
+                        formAutomateContainerRef={formAutomateContainerRef}
                       />
                     );
                   case "Outlook":
@@ -802,6 +804,7 @@ const PanelAutomate = ({
                         setSelectedCurrency={setSelectedCurrency}
                         selectedCurrency={selectedCurrency}
                         setShowCategory={setShowCategory}
+                        formAutomateContainerRef={formAutomateContainerRef}
                       />
                     );
                   case "Google Drive":
@@ -811,6 +814,7 @@ const PanelAutomate = ({
                         setConfiguration={setGoogleDriveConfiguration}
                         type={type}
                         setShowCategory={setShowCategory}
+                        formAutomateContainerRef={formAutomateContainerRef}
                       />
                     );
                   case "Dropbox":
@@ -820,6 +824,7 @@ const PanelAutomate = ({
                         setConfiguration={setDropBoxConfiguration}
                         type={type}
                         setShowCategory={setShowCategory}
+                        formAutomateContainerRef={formAutomateContainerRef}
                       />
                     );
                   case "WhatsApp":
@@ -829,6 +834,7 @@ const PanelAutomate = ({
                         configuration={whatsAppConfiguration}
                         setConfiguration={setWhatsAppConfiguration}
                         setShowCategory={setShowCategory}
+                        formAutomateContainerRef={formAutomateContainerRef}
                       />
                     );
                   case "esPúblico Gestiona":
@@ -838,6 +844,7 @@ const PanelAutomate = ({
                         setConfiguration={setEsPublicoGestionaConfiguration}
                         type={type}
                         setShowCategory={setShowCategory}
+                        formAutomateContainerRef={formAutomateContainerRef}
                       />
                     );
                   case "Google Sheets":
@@ -848,6 +855,7 @@ const PanelAutomate = ({
                         type={type}
                         typeContent={typeContent}
                         setShowCategory={setShowCategory}
+                        formAutomateContainerRef={formAutomateContainerRef}
                       />
                     );
                   case "XML":
@@ -858,6 +866,7 @@ const PanelAutomate = ({
                         configuration={XMLConfiguration}
                         setConfiguration={setXMLConfiguration}
                         setShowCategory={setShowCategory}
+                        formAutomateContainerRef={formAutomateContainerRef}
                       />
                     );
                   case "Odoo":
@@ -867,6 +876,7 @@ const PanelAutomate = ({
                         configuration={odooConfiguration}
                         setConfiguration={setOdooConfiguration}
                         setShowCategory={setShowCategory}
+                        formAutomateContainerRef={formAutomateContainerRef}
                       />
                     );
                   case "Wolters":
@@ -875,6 +885,7 @@ const PanelAutomate = ({
                         type={type}
                         configuration={woltersConfiguration}
                         setConfiguration={setWoltersConfiguration}
+                        formAutomateContainerRef={formAutomateContainerRef}
                       />
                     );
                   case "Agencia Tributaria":
@@ -884,6 +895,7 @@ const PanelAutomate = ({
                         configuration={agenciaConfiguration}
                         setConfiguration={setAgenciaConfiguration}
                         setShowCategory={setShowCategory}
+                        formAutomateContainerRef={formAutomateContainerRef}
                       />
                     );
                   case "whatsApp notifications":
@@ -893,6 +905,7 @@ const PanelAutomate = ({
                         configuration={whatsAppNotificationsConfiguration}
                         setConfiguration={setWhatsAppNotificationsConfiguration}
                         setShowCategory={setShowCategory}
+                        formAutomateContainerRef={formAutomateContainerRef}
                       />
                     );
                   case "Holded":
@@ -902,6 +915,7 @@ const PanelAutomate = ({
                         configuration={holdedConfiguration}
                         setConfiguration={setHoldedConfiguration}
                         setShowCategory={setShowCategory}
+                        formAutomateContainerRef={formAutomateContainerRef}
                       />
                     );
                   case "FTP":
@@ -915,6 +929,7 @@ const PanelAutomate = ({
                         selectedCurrency={selectedCurrency}
                         typeContent={typeContent}
                         setShowCategory={setShowCategory}
+                        formAutomateContainerRef={formAutomateContainerRef}
                       />
                     );
                   case "Telematel":
@@ -928,6 +943,7 @@ const PanelAutomate = ({
                         selectedCurrency={selectedCurrency}
                         typeContent={typeContent}
                         setShowCategory={setShowCategory}
+                        formAutomateContainerRef={formAutomateContainerRef}
                       />
                     );
                   default:
