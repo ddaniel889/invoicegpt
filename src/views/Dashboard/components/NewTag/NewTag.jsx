@@ -43,7 +43,11 @@ const NewTag = ({
       return;
     }
     const newTag = { id: Date.now(), name: tagName, color: selectedColor };
-    setTags((prevTags) => [...prevTags, newTag]);
+  
+    setTags((prevTags) => ({
+      ...prevTags,
+      tags: [...prevTags.tags, newTag]
+    }));
     setTagName("");
     setSelectedColor("");
   }, [tagName, selectedColor, setTags]);

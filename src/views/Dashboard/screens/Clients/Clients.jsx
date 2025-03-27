@@ -529,7 +529,7 @@ const Clients = () => {
       ))
     : row.metodosPago}
 </td> */}
-      <td>{row?.preferredCurrency}</td>
+      <td>{user?.currency}</td>
       <td className={styles.actions}>
         <div className={styles.transacciones}>
           <a
@@ -590,7 +590,7 @@ const Clients = () => {
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
       <div className={styles.container} onClick={() => setShowSidebar(false)}>
         <ClientsHeader
-          title="Gestión de Contactos"
+          title={`Gestión de Contactos `}
           ref={searchInputRef}
           buttons={[
             {
@@ -614,6 +614,26 @@ const Clients = () => {
                 setShowImportContacts(true);
               },
             },
+            ...(selectedClientIds.length >= 1
+              ? [
+                {
+                  label: <>Eliminar</>,
+                  headerStyle: { padding: "6px 10px" },
+                  type: "white",
+                  onClick: () => {
+                    setShowImportContacts(true);
+                  },
+                },
+                {
+                  label: <>Exportar</>,
+                  headerStyle: { padding: "6px 10px" },
+                  type: "white",
+                  onClick: () => {
+                    setShowImportContacts(true);
+                  },
+                },
+              ]
+              : []),
           ]}
           searchProps={{
             ref: searchInputRef,
@@ -646,7 +666,7 @@ const Clients = () => {
             state={handleCloseNewClient}
             isAnimating={isAnimating}
             quantity={clients.length}
-            data={tableData}
+            data={clients}
             selectedOption={selectedOption}
           />
         )}

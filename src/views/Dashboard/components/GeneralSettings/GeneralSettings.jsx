@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useMemo, useEffect } from "react";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import styles from "./GeneralSettings.module.css";
 import { ReactComponent as GeneralIcon } from "../../assets/GeneralSettingIcon.svg";
@@ -13,6 +13,9 @@ import AccountSettings from "../AccountSettings/AccountSettings";
 import DataControls from "./components/DataControls/DataControls";
 import ConnectedApps from "./components/ConnectedApps/ConnectedApps";
 import Security from "./components/Security/Security";
+import Button from "../Button/Button";
+import { updateAccount } from "../../../../actions/user";
+import { useDispatch, useSelector } from "react-redux";
 
 const settingsOptions = [
   { id: "general", icon: <GeneralIcon />, label: "General" },
@@ -34,21 +37,66 @@ const settingsOptions = [
 // Objeto con los componentes asociados a cada opción
 
 
-const GeneralSettings = ({ showSidebar,setDeleteChats,setShowColorPicker,colors }) => {
+const GeneralSettings = ({ showSidebar,setShowSidebar,setDeleteChats,setShowColorPicker,colors }) => {
+  const dispatch = useDispatch()
   const [selectedOption, setSelectedOption] = useState("general");
+  const { user, updatingUserLoading } = useSelector((state) => state.user);
+  const [userData, setUserData] = useState();
+  const [initialUserData, setInitialUserData] = useState(null);
 
+  console.log(user?.currency)
+  const [selectedCurrency, setSelectedCurrency] = useState(user?.currency || 'EUR');
+  const [token, setToken] = useState(user?.tokenGPT || 'hola');
   const handleClick = useCallback((id) => {
     setSelectedOption(id);
   }, []);
+
+  
+  useEffect(() => {
+    if (user) {
+      const newUserData = {
+        nombre: user?.nombre || "",
+        email: user?.email || "",
+        password: user?.password || "",
+        phone: user?.phone || "",
+        profileImage: user?.profileImage || "",
+        countryCode: user?.countryCode || "+34",
+        areaCode: user?.areaCode || "+34",
+        country: user?.country || "",
+        expirationDate: user?.paymentMethod?.details?.expirationDate || "",
+        facturationEmail: user?.facturationEmail || user?.email || "",
+        zipCode: user?.paymentMethod?.details?.zipCode || "",
+        cardNumber: user?.paymentMethod?.details?.cardNumber || "",
+        paymentMethod: user?.paymentMethod?.method || "",
+        securityCode: user?.paymentMethod?.details?.securityCode || "",
+        plan: user?.plan || "Free",
+        userDomain: user?.userDomain || "",
+        corporativeLogos: user?.corporativeLogos || [],
+        signatureImages: user?.signatureImages || [],
+        selectedSignatureImage: user?.selectedSignatureImage || "",
+        selectedCorporativeLogo: user?.selectedCorporativeLogo || "",
+        fiscalNumber: user?.fiscalNumber || "",
+        currency: user?.currency || "EUR",
+        language: user?.language || "es",
+        tokenGPT: user?.tokenGPT || "TokenGPT",
+      };
+      // console.log("setting user to ", newUserData);
+      setUserData(newUserData);
+    setInitialUserData(newUserData); // Guardamos la copia inicial
+
+    }
+  }, [user]);
+
+
   const settingsComponents = {
-    general: () => <General setDeleteChats={setDeleteChats} setShowColorPicker={setShowColorPicker} colors={colors}/>,
-    account: () => <AccountSettings />,
+    general: () => <General setDeleteChats={setDeleteChats} setShowColorPicker={setShowColorPicker} colors={colors} setSelectedCurrency={setSelectedCurrency} selectedCurrency={selectedCurrency}/>,
+    account: () => <AccountSettings setUserData={setUserData} userData={userData} initialUserData={initialUserData} />,
     team: () => <Team />,
     "data-controls": () => <DataControls />,
     "connected-apps": () => <ConnectedApps />,
     security: () => <Security />,
   };
-
+  
   const renderedOptions = useMemo(
     () =>
       settingsOptions.map(({ id, icon, label }) => (
@@ -70,11 +118,28 @@ const GeneralSettings = ({ showSidebar,setDeleteChats,setShowColorPicker,colors 
     ? settingsComponents[selectedOption]
     : null;
 
-
-
+    const handleSave = async () => {
+      const userDataToSave = {
+        ...userData,
+        paymentMethod: {
+          method: userData?.paymentMethod,
+          details: {
+            cardNumber: userData?.cardNumber,
+            expirationDate: userData?.expirationDate,
+            securityCode: userData?.securityCode,
+          },
+        },
+        currency:selectedCurrency
+      };
+      console.log("saving user data", userDataToSave);
+      // dispatch(updateUser({ userId: user.id, toUpdate: userDataToSave }));
+      dispatch(updateAccount({ ...userDataToSave }));
+    };
   return (
     <div className={styles.GeneralSettings}>
-      <HeaderCard title={"Settings"} setState={showSidebar} />
+      <HeaderCard title={"Settings"} setState={setShowSidebar} >
+        <Button action={handleSave}>Guardar</Button>
+      </HeaderCard>
 
       <div className={styles.GeneralSettingsContent}>
         <div className={styles.leftGeneralSetting}>

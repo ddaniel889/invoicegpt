@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import styles from "./NavbarAdmin.module.css";
 import star from "../../assets/starPlus.svg";
 import facturaGPT from "../../assets/FacturaGPTBlack.svg";
+import ImageEmpty from "../../assets/ImageEmpty.svg";
 import { useTranslation } from "react-i18next";
 import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
 import { ReactComponent as AddPlusWhite } from "../../assets/addPlusWhite.svg";
@@ -51,7 +52,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const { t } = useTranslation("navbarAdmin");
-
+  const [imageError, setImageError] = useState(false);
   const [showCreateFolder, setShowCreateFolder] = useState(false);
   const [showLocationModal, setShowLocationModal] = useState(false);
 
@@ -68,7 +69,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [isAnimating, setIsAnimating] = useState(false);
   const [numNotification, setNumNotification] = useState(0);
   const [showChangeCurrencyPopup, setShowChangeCurrencyPopup] = useState(false);
-  const [selectedCurrency, setSelectedCurrency] = useState("USD");
+  const [selectedCurrency, setSelectedCurrency] = useState(user?.currency || 'EUR');
   const [deleteChats, setDeleteChats] = useState(false);
   const [showColorPicker, setShowColorPicker] = useState(null);
   const [showOptions, setShowOptions] = useState(false);
@@ -160,7 +161,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
 
   // ========================
 
-  const [selectedLocationNew, setSelectedLocationNew] = useState("/Inicio/");
+  const [selectedLocationNew, setSelectedLocationNew] = useState(user?.id + "/");
   const [menuOpen, setMenuOpen] = useState(false);
 
   const [isLoading, setIsLoading] = useState(false);
@@ -205,7 +206,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
       }, 5000);
     }
   }, [showNotification]);
-
+const [existCreateFolder,setExistCreateFolder]= useState(false)
   return (
     <>
       {/* <Elements stripe={stripePromise}> */}
@@ -234,7 +235,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
             {t("buttonGetPlus")} <img src={star} alt="Icon" />
           </button>
         </div>
-
         <div className={styles.hiddenMobile}>
           <div className={styles.profile}>
             {!isOpen ? (
@@ -287,17 +287,20 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
                   {user?.role || "Not found"}
                 </span>
               </div>
-              {user?.profileImage ? (
-                <img
-                  className={styles.profileImage}
-                  src={user?.profileImage}
-                  alt=""
-                />
-              ) : (
-                <div className={styles.initials}>
-                  {user?.nombre?.split(" ").map((letter) => letter?.[0] || "U")}
-                </div>
-              )}
+              <div>
+    {user?.profileImage && !imageError ? (
+      <img
+        className={styles.profileImage}
+        src={user.profileImage}
+        alt="Imagen de perfil del usuario"
+        onError={() => setImageError(true)}
+      />
+    ) : (
+      <div className={styles.initials}>
+        {user?.nombre?.split(" ").map((word) => word[0] || "U")}
+      </div>
+    )}
+  </div>
             </div>
           </div>
           <div
@@ -346,17 +349,23 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
       )}
 
       {showSidebar && (
-        <div
-          className={`${styles.sidebar} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
-        >
+      
+      <ModalBlackBgTemplate close={()=> setShowSidebar(false)} customStyle={{ width: "700px",height:"80vh",minHeight:"80vh" }}>
+   
+     
+      <div
+          className={`${styles.sidebar}`}
+          >
           {/* <AccountSettings /> */}
           <GeneralSettings
             showSidebar={showSidebar}
+            setShowSidebar={setShowSidebar}
             setDeleteChats={setDeleteChats}
             setShowColorPicker={setShowColorPicker}
             colors={colors}
-           />
+            />
         </div>
+            </ModalBlackBgTemplate>
       )}
 
       <MobileAsidebarNavigation
@@ -382,7 +391,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
       {deleteChats && (
         <ModalBlackBgTemplate
           close={close}
-          customStyle={{ minHeight: "50vh", width: "50vw" }}
+          customStyle={{ minHeight: "10vh", width: "50vw",maxHeight:"700px" }}
         >
 
           <HeaderCard
@@ -469,6 +478,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
           setShowNewBill={setShowNewBill}
           setShowUplaodFile={setShowUplaodFile}
           setShowLocationModal={setShowLocationModal}
+          setExistCreateFolder={setExistCreateFolder}
         />
       )}
       {isModalAutomate && (
@@ -487,14 +497,17 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
           onClose={() => setShowCreateFolder(false)}
           location={selectedLocationNew}
           setShowLocationModal={setShowLocationModal}
+          existCreateFolder={existCreateFolder}
         />
       )}
       {showLocationModal && (
         <SelectLocation
           onClose={() => setShowLocationModal(false)}
           setSelectedLocationNew={setSelectedLocationNew}
+          selectedLocationNew={selectedLocationNew}
           showNewFolder={false}
           setIsLoading={setIsLoading}
+          existCreateFolder={existCreateFolder}
         />
       )}
       {typeContentAutomate && (

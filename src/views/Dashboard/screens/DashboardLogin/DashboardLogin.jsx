@@ -106,6 +106,7 @@ const DashboardLogin = () => {
   };
 
   const handleResetPassword = async () => {
+    console.log('reiniciando')
     setIsLoading(true);
     if (email.length > 1) {
       if (confirmPassword.length > 1 && password.length > 1) {

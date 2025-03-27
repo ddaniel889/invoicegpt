@@ -456,6 +456,11 @@ const newsletter = async ({
   }
 };
 
+
+
+
+
+
 module.exports = {
   deleteAccount: deleteAccount,
   getAllAccounts: getAllAccounts,
@@ -466,4 +471,5 @@ module.exports = {
   verifyOTP: verifyOTPService,
   newsletter: newsletter,
   updateUserPassword: updateUserPassword,
+  
 };

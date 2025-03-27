@@ -79,7 +79,8 @@ const SelectCurrencyPopup = ({
             Seleccionar
           </Button>
         </HeaderCard>
-        <div className={styles.currencyContent}>
+      <div className={styles.scroll}>
+      <div className={styles.currencyContent}>
           {currencies.map((currency) => (
             <div
               key={currency.code}
@@ -104,6 +105,7 @@ const SelectCurrencyPopup = ({
             </div>
           ))}
         </div>
+      </div>
       </div>
     </div>
   );

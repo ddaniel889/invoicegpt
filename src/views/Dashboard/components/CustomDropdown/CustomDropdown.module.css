@@ -79,7 +79,7 @@
 }
 
 .dropdownOption {
-  padding: 1px 1px;
+  padding: 8px;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
@@ -110,7 +110,7 @@
 }
 
 .dropdownOptionHover {
-  padding: 1px 1px;
+  padding: 8px;
   font-size: 12px;
   font-weight: 500;
   cursor: default;
@@ -141,6 +141,10 @@
 
 .disabledBtn {
   background-color: transparent;
+  cursor: default;
+  .dropdownHeader{
+    cursor: default;
+  }
 }
 .subcategoryTitle {
   font-size: 13px;
@@ -183,8 +187,19 @@
   display: none; /* Para Webkit (Chrome, Safari, Opera) */
 }
 
-.disabledOptionAI{
-  cursor: not-allowed;
+.disabledOptionAI {
+  font-weight: 300;
+  color: #8e8eb7 !important;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: background-color 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
 }
 
 .disabledOptionAI:hover {

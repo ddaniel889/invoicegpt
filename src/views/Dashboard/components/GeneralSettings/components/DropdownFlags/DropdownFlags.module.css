@@ -16,6 +16,10 @@
       height: 20px;
     }
   }
+  .disabledDropdownHeader{
+    background-color: transparent;
+    cursor: default;
+  }
 }
 .dropdownList {
   position: absolute;

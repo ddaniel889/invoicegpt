@@ -202,7 +202,9 @@ const NewAgentComponent = ({
       connectedApps: [...(prevUserData.connectedApps || []), app], // Agrega la aplicación conectada
     }));
   };
-
+  const [editLanguage, setEditLanguage] = useState(false);
+  const [editInstructions, setEditInstructions] = useState(false);
+  const [editAIModel, setEditAIModel] = useState(false);
   return (
     <ModalBlackBgTemplate close={close}>
       <HeaderCard setState={setShowNewAgent} title={"New Agent"}>
@@ -243,23 +245,43 @@ const NewAgentComponent = ({
               placeholder="Add a short description about what this GPT does"
             />
             <div>
-              <p>Language</p>
+              <div className={styles.headerSectionOption}>
+                <p>Language</p>
+                <Button
+                  type="button"
+                  action={() => setEditLanguage((prev) => !prev)}
+                >
+                  {editLanguage ? "Guardar" : "Editar"}
+                </Button>
+              </div>
               <DropdownFlags
                 selectedCountry={language}
                 setSelectedCountry={handleSelectLanguage}
                 textMode={true}
                 type="language"
+                editing={editLanguage}
               />
             </div>
 
             <div>
-              <p>Instructions</p>
-              <div className={styles.instructionsWrapper}>
+              <div className={styles.headerSectionOption}>
+                <p>Instructions</p>
+                <Button
+                  type="button"
+                  action={() => setEditInstructions((prev) => !prev)}
+                >
+                  {editInstructions ? "Guardar" : "Editar"}
+                </Button>
+              </div>
+              <div
+                className={`${styles.instructionsWrapper} ${!editInstructions && styles.instructionsWrapperDisabled}`}
+              >
                 <textarea
                   value={tempInstruction}
                   onChange={(e) => setTempInstruction(e.target.value)} // Actualiza el estado temporal
                   placeholder="What does this GPT do? How does it behave? What should it avoid doing?"
                   rows={4}
+                  disabled={!editInstructions}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault(); // Prevenir el salto de línea
@@ -279,7 +301,15 @@ const NewAgentComponent = ({
             </div>
 
             <div>
-              <p>AI Model</p>
+              <div className={styles.headerSectionOption}>
+                <p>AI Model</p>
+                <Button
+                  type="button"
+                  action={() => setEditAIModel((prev) => !prev)}
+                >
+                  {editAIModel ? "Guardar" : "Editar"}
+                </Button>
+              </div>
               <CustomDropdown
                 options={[
                   "GPT4O-Mini",
@@ -304,6 +334,12 @@ const NewAgentComponent = ({
                 setSelectedOption={handleModelChange}
                 CustomDropdownOptionStyles={styles.padding}
                 AIModels={true}
+                editable={editAIModel}
+                textStyles={{
+                  fontWeight: 300,
+                  color: "#1E0045",
+                  // color: "#8e8eb7",
+                }}
               />
             </div>
 
@@ -322,52 +358,125 @@ const NewAgentComponent = ({
               <div>
                 <p>Tono (1-5)</p>
                 <div className={styles.rowQuantity}>
-                  <div>
+                  <button
+                    onClick={(e) => {
+                      console.log(userData.tone); // Verifica qué tipo de dato es
+
+                      const toneNumber = Number(userData.tone); // Asegura que sea un número
+
+                      if (toneNumber <= 5 && toneNumber > 0) {
+                        console.log("incrementando");
+
+                        handleChange({
+                          name: "tone",
+                          newValue: toneNumber - 1, // Suma en vez de concatenar
+                        });
+                      }
+                    }}
+                  >
                     {" "}
                     <MoreCasualGreenIcon /> More Casual
-                  </div>
+                  </button>
                   <input
                     type="number"
                     min={1}
                     max={5}
-                    value={userData.tone}
-                    onChange={(e) =>
-                      handleChange({ name: "tone", newValue: e.target.value })
-                    }
+                    value={userData.tone || 1}
+                    onChange={(e) => {
+                      if (e.target.value <= 5 && e.target.value >= 0) {
+                        handleChange({
+                          name: "tone",
+                          newValue: e.target.value,
+                        });
+                      }
+                    }}
                   />
-                  <div>
+                  <button
+                    onClick={(e) => {
+                      console.log(userData.tone); // Verifica qué tipo de dato es
+
+                      const toneNumber = Number(userData.tone); // Asegura que sea un número
+
+                      if (toneNumber < 5 && toneNumber >= 0) {
+                        console.log("incrementando");
+
+                        handleChange({
+                          name: "tone",
+                          newValue: toneNumber + 1, // Suma en vez de concatenar
+                        });
+                      }
+                    }}
+                  >
                     {" "}
                     <MoreFormalGreenIcon /> More Formal
-                  </div>
+                  </button>
                 </div>
               </div>
               <div>
                 <p>Respuesta (1-5)</p>
                 <div className={styles.rowQuantity}>
-                  <div>
+                  <button
+                    onClick={(e) => {
+                      console.log(userData.answer); // Verifica qué tipo de dato es
+
+                      const answerNumber = Number(userData.answer); // Asegura que sea un número
+
+                      if (answerNumber <= 5 && answerNumber > 0) {
+                        console.log("incrementando");
+
+                        handleChange({
+                          name: "answer",
+                          newValue: answerNumber - 1, // Suma en vez de concatenar
+                        });
+                      }
+                    }}
+                  >
                     {" "}
                     <ResumeGreenIcon /> Resumir
-                  </div>
+                  </button>
                   <input
                     type="number"
                     min={1}
                     max={5}
-                    value={userData.answer}
-                    onChange={(e) =>
-                      handleChange({ name: "answer", newValue: e.target.value })
-                    }
+                    value={userData.answer || 1}
+                    onChange={(e) => {
+                      if (e.target.value <= 5 && e.target.value >= 0) {
+                        handleChange({
+                          name: "answer",
+                          newValue: e.target.value,
+                        });
+                      }
+                    }}
                   />
-                  <div>
-                    {" "}
+                  <button
+                    onClick={(e) => {
+                      console.log(userData.answer); // Verifica qué tipo de dato es
+
+                      const answerNumber = Number(userData.answer); // Asegura que sea un número
+
+                      if (answerNumber < 5 && answerNumber >= 0) {
+                        console.log("incrementando");
+
+                        handleChange({
+                          name: "answer",
+                          newValue: answerNumber + 1, // Suma en vez de concatenar
+                        });
+                      }
+                    }}
+                  >
                     <DetailGreenIcon /> Detallar
-                  </div>
+                  </button>
                 </div>
               </div>
             </div>
           </div>
           <div className={styles.newAgentSection}>
-            <div className={styles.capacitiesContainer}>
+              <div className={styles.rowHeaderCapacities}>
               <p>Capacidades</p>
+              <span>Coming Soon</span>
+              </div>
+            <div className={styles.comingSoon} >
+            <div className={styles.capacitiesContainer}>
               <div className={styles.row}>
                 <input
                   type="checkbox"
@@ -375,6 +484,7 @@ const NewAgentComponent = ({
                   onChange={(e) =>
                     handleCheckboxChange("webSearch", e.target.checked)
                   }
+                  disabled
                 />
                 <span>Web Search</span>
               </div>
@@ -387,7 +497,7 @@ const NewAgentComponent = ({
                       "dallEImageGeneration",
                       e.target.checked
                     )
-                  }
+                  }disabled
                 />
                 <span>DALL·E Image Generation</span>
               </div>
@@ -400,7 +510,7 @@ const NewAgentComponent = ({
                       "facturaGPTCodeInterpretor",
                       e.target.checked
                     )
-                  }
+                  }disabled
                 />
                 <span>FacturaGPT Code Interpreter & Data Analysis</span>
               </div>
@@ -409,6 +519,7 @@ const NewAgentComponent = ({
             <Button
               type="white"
               headerStyle={{ borderRadius: "999px", width: "fit-content" }}
+              disabledOption={true}
             >
               <ConnectedAppsSettingIcon />
               Connected Apps
@@ -420,7 +531,8 @@ const NewAgentComponent = ({
                 );
 
                 const isConnected = userData.connectedApps?.some(
-                  (connectedApp) => connectedApp.type === filteredAutomation?.type
+                  (connectedApp) =>
+                    connectedApp.type === filteredAutomation?.type
                 );
 
                 return (
@@ -434,26 +546,25 @@ const NewAgentComponent = ({
                         <p>tokenId</p>{" "}
                       </div>
                     </div>
-                    {!isConnected ?(
-
+                    {!isConnected ? (
                       <Button
-                      headerStyle={{ fontSize: "9px", padding: "4px 2px" }}
-                      action={() => handleConnectApp(filteredAutomation)}
+                        headerStyle={{ fontSize: "9px", padding: "4px 2px" }}
+                        action={() => handleConnectApp(filteredAutomation)}
+                        disabledOption={true}
                       >
-                      Conectar
-                    </Button>
-                    ): (
-
+                        Conectar
+                      </Button>
+                    ) : (
                       <Button
-                      type="white"
-                      headerStyle={{
-                        borderRadius: "999px",
-                        fontSize: "9px",
-                        padding: "7px",
-                      }}
+                        type="white"
+                        headerStyle={{
+                          borderRadius: "999px",
+                          fontSize: "9px",
+                          padding: "7px",
+                        }}
                       >
-                      Añadido
-                    </Button>
+                        Añadido
+                      </Button>
                     )}
                   </div>
                 );
@@ -471,9 +582,11 @@ const NewAgentComponent = ({
             <Button
               type="white"
               headerStyle={{ borderRadius: "999px", width: "fit-content" }}
+              disabledOption={true}
             >
               Upload files
             </Button>
+            </div>
           </div>
         </div>
         <div className={styles.chatSection}>

@@ -12,7 +12,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { deleteAutomation } from "../../../../actions/automate";
 
 const CustomDropdown = ({
-  editing,
+  editing = true,
   editable = true,
   options = [],
   optionsLabel = {},
@@ -289,7 +289,7 @@ const CustomDropdown = ({
         )}
         {acceptButton && <div className={styles.acceptButton}>Aceptar</div>}
       </div>
-      {isOpen && (
+      {isOpen && editable  && (
         <div
           className={
             contentTelematel || customOptions
@@ -382,7 +382,7 @@ const CustomDropdown = ({
                           color: stateStripe
                             ? colorMap[option]
                             : textStyles.color,
-                          padding: "0px 0px",
+                          // padding: "0px 0px",
                           backgroundColor: "#ffffff",
                         }}
                         className={styles.dropdownOption}
@@ -531,7 +531,10 @@ const CustomDropdown = ({
                         }}
                       >
                         {hasObject ? (
-                          option.label
+                          <>
+                            {option.label}
+                            {option?.value}
+                          </>
                         ) : option == "es" ? (
                           <>
                             <img src={spanish_flag} />

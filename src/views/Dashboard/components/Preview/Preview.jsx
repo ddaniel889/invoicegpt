@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import sendMail from "../../assets/sendMail.svg";
 import moveToFolder from "../../assets/moveToFolderIcon.svg";
 import printIcon from "../../assets/printIcon.svg";
-import addNoteGray from "../../assets/addNoteGray.svg";
+import addNoteGray from "../../assets/addNoteBlack.svg";
 import downloadIconUpdated from "../../assets/downloadIconUpdated.svg";
 import doubleIcon from "../../assets/doubleIcon.svg";
 import shareDiagonalIcon from "../../assets/shareDiagonalIcon.svg";
@@ -70,6 +70,7 @@ const ButtonActionsWithText = ({
   classStyle,
   click,
   disabledValue,
+  type,
 }) => {
   return (
     <button className={classStyle} onClick={click} disabled={disabledValue}>
@@ -124,10 +125,8 @@ const DocumentPreview = ({
     setSelectedAutomationData(automationData);
   };
 
-
   const { id } = useParams();
   // ========================
-
 
   const [XMLConfiguration, setXMLConfiguration] = useState({
     filesSource: "/Inicio/",
@@ -136,7 +135,7 @@ const DocumentPreview = ({
 
   const handleShare = (item) => {
     console.log(`${window.location.origin}/${id}`);
-    
+
     const fileUrl = `${window.location.origin}/admin/panel/${id}`;
 
     if (navigator.share) {
@@ -209,6 +208,7 @@ const DocumentPreview = ({
     {
       text: "Mover a carpeta",
       icon: moveToFolder,
+      type: "default",
       click: () => {
         setShowMovetoFolder(true);
       },
@@ -216,6 +216,7 @@ const DocumentPreview = ({
     {
       text: "Imprimir",
       icon: printIcon,
+      type: "small",
       click: () => {
         const printWindow = window.open(documentoPDF, "_blank"); // Abre el PDF en una nueva ventana o pestaña
         printWindow.onload = () => {
@@ -223,13 +224,9 @@ const DocumentPreview = ({
         };
       },
     },
-  
   ];
- 
 
   const Actions = () => {
-
-
     const [searchTerm, setSearchTerm] = useState("");
 
     const [dataFilter, setDataFilter] = useState(data || newData);
@@ -257,7 +254,7 @@ const DocumentPreview = ({
             return action.componente;
           } else if (action.text === "Descargar") {
             return (
-              <a href={documentoPDF} download="Factura" key={action.text} >
+              <a href={documentoPDF} download="Factura" key={action.text}>
                 <img src={action.icon} alt="icon" />
                 {action.text}
               </a>
@@ -270,8 +267,26 @@ const DocumentPreview = ({
                 classStyle={`${action.text ? styles.btnWithText : action.classOption} ${styles.btnAutomation}`}
                 click={action.click}
                 disabledValue={action.services}
+                type={action.type}
               >
-                <img src={action.icon} alt="icon" />
+                <img
+                  src={action.icon}
+                  alt="icon"
+                  style={{
+                    width:
+                      action.type === "small"
+                        ? "25px"
+                        : action.type !== "default"
+                          ? "15px"
+                          : undefined,
+                    height:
+                      action.type === "small"
+                        ? "25px"
+                        : action.type !== "default"
+                          ? "15px"
+                          : undefined,
+                  }}
+                />
                 {action.text}
               </ButtonActionsWithText>
             );
@@ -297,7 +312,6 @@ const DocumentPreview = ({
           </>
         </SearchIconWithIcon>
 
-      
         {dataFilter
           .sort((a, b) => b.available - a.available) // Ordena primero los disponibles (true) y luego los no disponibles (false)
           .map((card) => (
@@ -346,7 +360,7 @@ const DocumentPreview = ({
     const handleFileChange = (e, type) => {
       const file = e.target.files[0];
       if (!file) return;
-
+console.log('hola')
       const currentPath =
         type === "corporativeLogos"
           ? "corporativeLogos/"
@@ -411,7 +425,6 @@ const DocumentPreview = ({
 
     return (
       <div className={styles.detailsContainer}>
-    
         <div className={styles.detailsContent}>
           <div className={styles.containerEditableInput}>
             <div className={styles.state}>
@@ -440,7 +453,7 @@ const DocumentPreview = ({
             <Button action={() => setBeforeApproveDocument(true)}>
               <LockIcon /> Aprobar Documento
             </Button>
-      
+
             <div className={styles.documentsContainer}>
               {documents.map((doc, index) => (
                 <div key={index} className={styles.document}>
@@ -664,20 +677,18 @@ const DocumentPreview = ({
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
   const [showNotesOptions, setShowNotesOptions] = useState(false);
 
-
   const [currentId, setCurrentId] = useState(id?.replace(/^"|"$/g, "")); // Limpia las comillas al inicializar
   const [pdfUrl, setPdfUrl] = useState(null);
 
   useEffect(() => {
     // Si el `id` cambia, actualiza el estado de `currentId`.
-    console.log(id)
+    console.log(id);
     setCurrentId(id);
- 
   }, [id]);
 
   useEffect(() => {
     const fetchPdfAndSetId = async () => {
-      console.log(currentId)
+      console.log(currentId);
       if (currentId) {
         const cleanId = currentId.replace(/^"|"$/g, ""); // Elimina comillas al inicio y al final
         const url = await fetchPDF(cleanId); // Cargar el PDF con el id limpio
@@ -686,7 +697,7 @@ const DocumentPreview = ({
     };
 
     fetchPdfAndSetId();
-  }, [currentId]); 
+  }, [currentId]);
   return (
     <div className={styles.container} style={customStyles}>
       {isMobile && (
@@ -971,15 +982,11 @@ const DocumentPreview = ({
           </Button>
         </>
       )}
-    
+
       <div>
         {" "}
         {currentId && (
-          <embed
-            src={pdfUrl}
-            type="application/pdf"
-            height="400px"
-          />
+          <embed src={pdfUrl} type="application/pdf" height="400px" />
         )}
       </div>
 
@@ -996,7 +1003,6 @@ const DocumentPreview = ({
           setIsAnimating={setIsAnimating}
         />
       )}
-   
 
       <div className={styles.actionsSection}>
         <div className={styles.actionsContainer}>
@@ -1032,6 +1038,7 @@ const DocumentPreview = ({
           isAnimating={isAnimating}
           setIsAnimating={setIsAnimating}
           currentId={currentId}
+          pdfUrl={pdfUrl}
         />
       )}
 
