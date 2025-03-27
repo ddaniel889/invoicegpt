@@ -24,6 +24,7 @@ const HeaderFormsComponent = ({
           selectedOption={selectedEmailConnection}
           setSelectedOption={setSelectedEmailConnection}
           emailsDropdown={true}
+          
         />
       </div>
       <p className={styles.addConnection} onClick={action}>

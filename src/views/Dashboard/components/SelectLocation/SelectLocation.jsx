@@ -16,16 +16,19 @@ import Button from "../Button/Button";
 
 import { goAutomate } from "@src/actions/automate";
 import { setNotification } from "@src/actions/user";
+import { getUserFiles } from "../../../../actions/scaleway";
 
 const SelectLocation = ({
   onClose,
   pickLocation = () => {},
   state,
   setSelectedLocationNew,
+  selectedLocationNew,
   showNewFolder = true,
   emailListColab,
   configuration,
-  setIsLoading
+  setIsLoading,
+  existCreateFolder
 }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -41,10 +44,10 @@ const SelectLocation = ({
 
   const buildFolderStructure = (files) => {
     const root = {};
-    files.forEach((file) => {
+    files?.forEach((file) => {
       const parts = file.Key.split("/").filter(Boolean);
       let current = root;
-      parts.forEach((part, index) => {
+      parts?.forEach((part, index) => {
         if (!current[part]) {
           current[part] = { __files: [], __folders: {} };
         }
@@ -84,8 +87,17 @@ const SelectLocation = ({
   // Verifica si la ruta está vacía o si es la ruta seleccionada para expandir
 
   const renderFolders = (folders, path = "", depth = 0) => {
-    if (!folderStructure || Object.keys(folderStructure).length === 0) {
-      return <p>No hay Carpetas</p>;
+    if (!folderStructure || Object.keys(folderStructure).length === 0 && !showNewFolder) {
+      return (<div
+      onClick={() => {
+        console.log("Creating new folder on", selectedLocation);
+        existCreateFolder ? handleClose() :
+        setShowCreateFolderModal(true);
+      }}
+      className={styles.newFolderButton}
+    >
+      Nueva Carpeta
+    </div>)
     }
     
 
@@ -186,11 +198,10 @@ console.log(folderName)
     });
   };
 
-  const handleUploadFile = async () => {
+  const handleUploadFile = async (location) => {
     try {
       setIsLoading(true)
 
-    
       // Create file input element
       const fileInput = document.createElement("input");
       fileInput.type = "file";
@@ -202,13 +213,11 @@ console.log(folderName)
 
         console.log("file!!!!!!!!!!!", file);
 
-
         dispatch(setNotification({
           id: 'is-loading',
           type: 'folder',
           text: 'notification #1'
-        }))
-  
+        }));
 
         // Convert to PNG if needed
         const img = new Image();
@@ -218,34 +227,31 @@ console.log(folderName)
         const objectUrl = URL.createObjectURL(file);
 
         console.log("objectUrl", objectUrl);
-
+        console.log(location);
         const response = await dispatch(
           goAutomate({
             userId: user?.id || "randomId",
             file: file,
-            // email: user.tokenEmail,
-            // password: user.tokenPassword,
-            // query: user.emailQueries,
-            // tokenGpt: user.tokenGPT,
+            path: location
           })
         );
 
-        if(response.payload && response.payload.status == 301) {
-          alert('token not introducido')
-          navigate('/chat/admin')
+        // Ejecutar getUserFiles solo si goAutomate fue exitoso
+        if (response && response.payload) {
+          dispatch(getUserFiles({ userId: user.id }));
         }
 
         console.log("response", response);
 
         img.src = objectUrl;
 
-        setIsLoading(false)
+        setIsLoading(false);
 
         dispatch(setNotification({
           id: 'is-completed',
           type: 'folder',
           text: 'notification #1'
-        }))
+        }));
       };
 
       fileInput.click();
@@ -274,14 +280,9 @@ console.log(folderName)
           </Button>
           <Button
             action={() => {
-              // condicional por si es de "subir documento"
-              if (1) {
-                handleUploadFile();
-              }
-              
               pickLocation(selectedLocation);
-              setSelectedLocationNew &&
-                setSelectedLocationNew(selectedLocation);
+              setSelectedLocationNew && setSelectedLocationNew(selectedLocation);
+              handleUploadFile(selectedLocation);
               handleClose();
             }}
           >

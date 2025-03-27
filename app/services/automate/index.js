@@ -150,7 +150,8 @@ const goAutomate = async (req, res) => {
     console.log("33333333333333333333333333333333333333333");
     // const { userId, email, password, query, tokenGpt, logs, ftpData } =  req.body;
     // const { folder } = req.body
-
+    const { pathKey } = req.body;
+    console.log('pathKeypathKeyNew', pathKey);
     const user = req.user;
     console.log("user ==>", user);
     const id = user._id.split("_").pop();
@@ -306,14 +307,15 @@ const goAutomate = async (req, res) => {
 
     if (!automate) {
       try {
+
         const file = req.file;
         const path = `${user._id}/`;
         const bucketName = "factura-gpt";
-
+const newPath = pathKey == '/Inicio/' ? path : pathKey
         const params = {
           Bucket: bucketName,
           // Key: `${path}${file.originalname}`,
-          Key: `${path}FILE-${docId}_${file.originalname}`,
+          Key: `${newPath}FILE-${docId}_${file.originalname}`,
           Body: file.buffer,
           ContentType: file.mimetype,
         };

@@ -21,6 +21,7 @@ import { useTranslation } from "react-i18next";
 import i18n from "../../../../i18";
 import { useDispatch, useSelector } from "react-redux";
 import HeaderCard from "../HeaderCard/HeaderCard";
+import Solutions from "./Solutions/Solutions";
 const Navbar = () => {
   const [t] = useTranslation("navBar");
 
@@ -261,12 +262,7 @@ const Navbar = () => {
                         </div>
                       )} */}
                       <div className={styles.showGrid}>
-                        {solutions.map((solution, index) => (
-                          <div key={index}>
-                            <p>{solution.title}</p>
-                            <span>{solution.desc}</span>
-                          </div>
-                        ))}
+                       <Solutions/>
                       </div>
                     </div>
                   </div>

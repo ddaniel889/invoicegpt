@@ -82,14 +82,18 @@
     border: 1px solid #E0E3E6;
   }
 }
-
+.instructionsWrapperDisabled{
+  background-color: transparent;
+}
 
 .rowQuantity{
     display: flex;
     align-items: center;
     gap: 20px;
-    >div{
+    >button{
         border: 1px solid #B8B8B8;
+        outline: none;
+        background-color: transparent;
         padding: 8px;
         border-radius: 4px;
         -webkit-border-radius: 4px;
@@ -110,7 +114,20 @@
         -o-border-radius: 12px;
 }
 }
+.comingSoon{
+  opacity: 0.5;
+}
+.rowHeaderCapacities{
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: space-between;
+  span{
+    color: #71717A;
+  }
+}
 .capacitiesContainer{
+  
   .row{
     display: flex;
     gap: 10px;
@@ -200,6 +217,22 @@
     p {
       margin: 0;
       color: #666666;
+    }
+  }
+}
+.headerSectionOption{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+
+  button{
+    display: none;
+  }
+
+  &:hover{
+    button{
+      display: flex;
     }
   }
 }

@@ -11,11 +11,12 @@ import SelectCurrencyPopup from "../../SelectCurrencyPopup/SelectCurrencyPopup";
 import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import HeaderCard from "../../HeaderCard/HeaderCard";
 import SeeHistory from "../../SeeHistory/SeeHistory";
+import { updateAccount } from "../../../../../actions/user";
 
-const General = ({setDeleteChats,setShowColorPicker,colors}) => {
+const General = ({setDeleteChats,setShowColorPicker,colors,selectedCurrency, setSelectedCurrency}) => {
   // Guarda cuál color picker está abierto
   const [showSelectCurrency, setShowSelectCurrency] = useState(false);
-  const [selectedCurrency, setSelectedCurrency] = useState("EUR");
+  
   const [seeHistory, setSeeHistory] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
 
@@ -45,6 +46,7 @@ const General = ({setDeleteChats,setShowColorPicker,colors}) => {
     { name: "United Arab Emirates Dirham", code: "AED", symbol: "AED" },
   ];
   const [selectedCountry, setSelectedCountry] = useState(null);
+
 
   return (
     <div className={styles.generalContainer}>

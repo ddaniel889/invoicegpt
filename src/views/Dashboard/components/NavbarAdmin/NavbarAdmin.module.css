@@ -220,8 +220,8 @@
   -moz-transform: translate(-50%, -50%);
   -ms-transform: translate(-50%, -50%);
   -o-transform: translate(-50%, -50%);
-  animation: scaleUp 300ms ease-out forwards;
-  -webkit-animation: scaleUp 300ms ease-out forwards;
+  /* animation: scaleUp 300ms ease-out forwards;
+  -webkit-animation: scaleUp 300ms ease-out forwards; */
 }
 .options{
   position: fixed;
