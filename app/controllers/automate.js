@@ -359,6 +359,13 @@ const getAllUserAutomationsByInputSeachController = async (req, res) => {
   }
 };
 
+const filterGptController = async (req, res) => {
+    const body = req.body;
+    const user = req?.user;
+    console.log("body ==>123", body, user);
+    return res.status(200).send(body);
+}
+
 module.exports = {
   addAuthController: catchedAsync(addAuthController),
   getAuthController: catchedAsync(getAuthController),
@@ -372,4 +379,5 @@ module.exports = {
   getAllUserAutomationsByInputSeachController: catchedAsync(
     getAllUserAutomationsByInputSeachController
   ),
+  filterGptController: catchedAsync(filterGptController),
 };

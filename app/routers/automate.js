@@ -15,7 +15,8 @@ const {
   addAuthController,
   getAuthController,
   deleteAuthController,
-  getAllUserAutomationsByInputSeachController
+  getAllUserAutomationsByInputSeachController,
+  filterGptController
 } = require("../controllers/automate");
 
 
@@ -35,5 +36,6 @@ automationsRouter
 .get("/getAuth/:type", authenticateToken, getAuthController)
 .delete("/deleteAuth", authenticateToken, deleteAuthController) 
 .post("/getAllUserAutomations", authenticateToken, getAllUserAutomationsByInputSeachController)
+.post("/filtergpt", authenticateToken, filterGptController)
 
 module.exports = automationsRouter;

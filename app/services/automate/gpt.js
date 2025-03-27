@@ -490,7 +490,7 @@ const documentGPT = async ({
       );
   
       let [codeType, cleanedCode] =  await extractCodeBlocks(response.data.choices[0].message.content);
-      // console.log("result", result);
+      console.log("cleanedCode", cleanedCode);
       return cleanedCode;
     } catch (e) {
       console.error("Error in documentGPT:", e);
@@ -882,7 +882,19 @@ const documentGPT = async ({
     }
   };
   
-
+  const filterGpt = async (prompt) => {
+    const response = await axios.post(
+      "https://api.openai.com/v1/chat/completions",
+      {prompt},
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+    return response.data;
+  }
   
 
 
@@ -891,7 +903,8 @@ const documentGPT = async ({
     documentGPT,
     getProductsGPT,
     processItems,
-    getGPTData
+    getGPTData,
+    filterGpt
   };
 
 
@@ -993,3 +1006,5 @@ async function extractCodeBlocks(fullCode) {
 //     }
 //   }
   
+
+
