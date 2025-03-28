@@ -27,6 +27,7 @@ import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import NewContact from "../../components/NewContact/NewContact";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
+import DeleteTableRow from "./DeleteTableRow/DeleteTableRow";
 
 const Clients = () => {
   const { t } = useTranslation("clients");
@@ -53,7 +54,8 @@ const Clients = () => {
   const { allClients } = useSelector((state) => state.user);
 
   const { clients, loading, client } = useSelector((state) => state.clients);
-  console.log(clients);
+  // const { loading, client } = useSelector((state) => state.clients);
+  // console.log(clients);
   const [clientData, setClientData] = useState({
     clientName: "",
     companyEmail: "",
@@ -159,7 +161,6 @@ const Clients = () => {
     }
   };
 
-
   const formatCardNumber = (value) => {
     return value.replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
   };
@@ -208,7 +209,6 @@ const Clients = () => {
     console.log("CLIENTIDDD", clientId);
 
     try {
-     
       navigate(`/admin/clients/${clientId}`);
     } catch (error) {
       console.error("Error al obtener el cliente:", error);
@@ -272,95 +272,6 @@ const Clients = () => {
     });
   };
 
-  const handleChangePhoneNumbers = (index, field, value) => {
-    const updatedNumbers = [...clientData.companyPhoneNumber];
-    updatedNumbers[index][field] = value;
-    handleClientData("companyPhoneNumber", updatedNumbers);
-  };
-
-  const addPhoneNumber = () => {
-    handleClientData("companyPhoneNumber", [
-      ...clientData.companyPhoneNumber,
-      { countryCode: "+34", number: "" }, // Por defecto con España, ajusta según tus necesidades
-    ]);
-  };
-
-  const removePhoneNumber = (index) => {
-    const updatedNumbers = clientData.companyPhoneNumber.filter(
-      (_, i) => i !== index
-    );
-    handleClientData("companyPhoneNumber", updatedNumbers);
-  };
-  const [currentPayMethod, setCurrentPayMethod] = useState({
-    bank: "",
-    accountNumber: "",
-    swift: "",
-    routingNumber: "",
-    currency: "",
-    default: false,
-  });
-  const [editingIndexPayMethod, setEditingIndexPayMethod] = useState(null);
-
-  // Añadir un nuevo método de pago vacío
-  const addPayMethod = () => {
-    setClientData((prevData) => ({
-      ...prevData,
-      paymethod: [...prevData.paymethod, { ...currentPayMethod }],
-    }));
-    setCurrentPayMethod({
-      bank: "",
-      accountNumber: "",
-      swift: "",
-      routingNumber: "",
-      currency: "",
-      default: false,
-    });
-    {
-      console.log(editingIndexPayMethod);
-    }
-  };
-  // Manejar cambios en el método de pago que se está editando
-  const handlePayMethodChange = (field, value) => {
-    setCurrentPayMethod((prev) => {
-      const updatedPayMethod = { ...prev, [field]: value };
-
-      // Si estamos marcando un banco como predeterminado, desmarcamos los demás
-      if (field === "default" && value) {
-        // Desmarcar todos los métodos de pago, excepto el actual
-        setClientData((prevData) => ({
-          ...prevData,
-          paymethod: prevData.paymethod.map((method) =>
-            method === updatedPayMethod
-              ? { ...method, default: true }
-              : { ...method, default: false }
-          ),
-        }));
-      }
-
-      return updatedPayMethod;
-    });
-  };
-
-  // Guardar el método de pago actualizado
-  const savePayMethod = (index) => {
-    setClientData((prevData) => {
-      const updatedMethods = [...prevData.paymethod];
-      updatedMethods[index] = currentPayMethod;
-      return {
-        ...prevData,
-        paymethod: updatedMethods,
-      };
-    });
-    setCurrentPayMethod({
-      bank: "",
-      accountNumber: "",
-      swift: "",
-      routingNumber: "",
-      currency: "",
-      default: false,
-    });
-  };
-
   const searchInputRef = useRef(null);
 
   // Llama a la función y pasa la referencia
@@ -383,122 +294,126 @@ const Clients = () => {
     { label: "Transacciones", key: "state" },
   ];
 
-  const tableData = [
-    {
-      id: "1", // ID único
-      img: "",
-      clientName: "TechCorp",
-      companyName: "Tech Solutions",
-      email: ["contact@techcorp.com", "support@techcorp.com"],
-      number: "+34123456789",
-      companyAddress: "Calle Tech, Madrid",
-      taxNumber: "ES987654321",
-      cardNumber: "MasterCard ****5678",
-      preferredCurrency: "GBP", // Moneda preferida
-      state: ["Aprobados"], // Estado basado en las opciones
-    },
-    {
-      id: "2", // ID único
-      img: "",
-      clientName: "GlobalInvest",
-      companyName: "Global Investments",
-      email: ["contact@globalinvest.com"],
-      number: "+34987654321",
-      companyAddress: "Avenida Global, Barcelona",
-      taxNumber: "ES112233445",
-      cardNumber: "Visa ****1234",
-      preferredCurrency: "USD", // Moneda preferida
-      state: ["Pagados"], // Estado basado en las opciones
-    },
-    {
-      id: "3", // ID único
-      img: "",
-      clientName: "RetailHub",
-      companyName: "Retail Ventures",
-      email: ["info@retailhub.com"],
-      number: "+34876543210",
-      companyAddress: "Calle Retail, Valencia",
-      taxNumber: "ES223344556",
-      cardNumber: "Amex ****7890",
-      preferredCurrency: "GBP", // Moneda preferida
-      state: ["Pendiente"], // Estado basado en las opciones
-    },
-    {
-      id: "4", // ID único
-      img: "",
-      clientName: "Foodies",
-      companyName: "Food Enterprises",
-      email: ["support@foodies.com"],
-      number: "+34987654322",
-      companyAddress: "Calle Food, Sevilla",
-      taxNumber: "ES334455667",
-      cardNumber: "Visa ****8901",
-      preferredCurrency: "MXN", // Moneda preferida
-      state: ["Aprobados"], // Estado basado en las opciones
-    },
-    {
-      id: "5", // ID único
-      img: "",
-      clientName: "AutoParts",
-      companyName: "Auto Supplies",
-      email: ["info@autoparts.com"],
-      number: "+34987654323",
-      companyAddress: "Calle Automóvil, Madrid",
-      taxNumber: "ES445566778",
-      cardNumber: "MasterCard ****2345",
-      preferredCurrency: "USD", // Moneda preferida
-      state: ["Anulados"], // Estado basado en las opciones
-    },
-  ];
-
+  // const clients = [
+  //   {
+  //     id: "1", // ID único
+  //     img: "",
+  //     clientName: "TechCorp",
+  //     companyName: "Tech Solutions",
+  //     email: ["contact@techcorp.com", "support@techcorp.com"],
+  //     number: "+34123456789",
+  //     companyAddress: "Calle Tech, Madrid",
+  //     taxNumber: "ES987654321",
+  //     cardNumber: "MasterCard ****5678",
+  //     preferredCurrency: "CAD", // Moneda preferida
+  //     state: ["Aprobados"], // Estado basado en las opciones
+  //   },
+  //   {
+  //     id: "2", // ID único
+  //     img: "",
+  //     clientName: "GlobalInvest",
+  //     companyName: "Global Investments",
+  //     email: ["contact@globalinvest.com"],
+  //     number: "+34987654321",
+  //     companyAddress: "Avenida Global, Barcelona",
+  //     taxNumber: "ES112233445",
+  //     cardNumber: "Visa ****1234",
+  //     preferredCurrency: "CAD", // Moneda preferida
+  //     state: ["Pagados"], // Estado basado en las opciones
+  //   },
+  //   {
+  //     id: "3", // ID único
+  //     img: "",
+  //     clientName: "RetailHub",
+  //     companyName: "Retail Ventures",
+  //     email: ["info@retailhub.com"],
+  //     number: "+34876543210",
+  //     companyAddress: "Calle Retail, Valencia",
+  //     taxNumber: "ES223344556",
+  //     cardNumber: "Amex ****7890",
+  //     preferredCurrency: "CAD", // Moneda preferida
+  //     state: ["Pendiente"], // Estado basado en las opciones
+  //   },
+  //   {
+  //     id: "4", // ID único
+  //     img: "",
+  //     clientName: "Foodies",
+  //     companyName: "Food Enterprises",
+  //     email: ["support@foodies.com"],
+  //     number: "+34987654322",
+  //     companyAddress: "Calle Food, Sevilla",
+  //     taxNumber: "ES334455667",
+  //     cardNumber: "Visa ****8901",
+  //     preferredCurrency: "CAD", // Moneda preferida
+  //     state: ["Aprobados"], // Estado basado en las opciones
+  //   },
+  //   {
+  //     id: "5", // ID único
+  //     img: "",
+  //     clientName: "AutoParts",
+  //     companyName: "Auto Supplies",
+  //     email: ["info@autoparts.com"],
+  //     number: "+34987654323",
+  //     companyAddress: "Calle Automóvil, Madrid",
+  //     taxNumber: "ES445566778",
+  //     cardNumber: "MasterCard ****2345",
+  //     preferredCurrency: "CAD", // Moneda preferida
+  //     state: ["Anulados"], // Estado basado en las opciones
+  //   },
+  // ];
+  const [clientsInfo, setClientsInfo] = useState([]);
+  console.log(clientsInfo)
   const renderRow = (row, index, onSelect) => (
     <tr key={index} className={styles.optionsTr}>
       <td>
-       <div className={styles.optionsTd}>
-       <div className={styles.inputWrapperHover}>
-          <input
-            type="checkbox"
-            name="clientSelected"
-            onChange={() => toggleClientSelection(row?.id)}
-            onClick={() => selectClient(index, row)}
-            checked={clientSelected.includes(index) ? true : false}
-          />
-          <div className={styles.inputContainer}></div>
-        </div>
-        <div className={styles.edit}>
-          <div
-            onClick={() => handleActions(index, row)}
-            className={styles.dotsOptions}
-          >
-            <img src={optionDots} />
+        <div className={styles.optionsTd}>
+          <div className={styles.inputWrapperHover}>
+            <input
+              type="checkbox"
+              name="clientSelected"
+              onChange={() => {
+                toggleClientSelection(row?.id);
+                setClientsInfo((prev) => [...prev, row]);
+              }}
+              onClick={() => selectClient(index, row)}
+              checked={clientSelected.includes(index) ? true : false}
+            />
+            <div className={styles.inputContainer}></div>
           </div>
-          {selectedRowIndex === index && (
-            <div className={styles.optionsPopupContainer}>
-              <OptionsPopup
-                close={() => setSelectedRowIndex(null)}
-                options={[
-                  {
-                    label: "Editar",
-                    onClick: () => {
-                      handleEditClient();
-                      setSelectedRowIndex(null);
-                      setSelectedContact(row?.id);
-                      setNewContact(false);
-                    },
-                  },
-                  {
-                    label: "Eliminar",
-                    onClick: (e) => {
-                      handleDeleteClient(e, row?.id);
-                      setSelectedRowIndex(null);
-                    },
-                  },
-                ]}
-              />
+          <div className={styles.edit}>
+            <div
+              onClick={() => handleActions(index, row)}
+              className={styles.dotsOptions}
+            >
+              <img src={optionDots} />
             </div>
-          )}
+            {selectedRowIndex === index && (
+              <div className={styles.optionsPopupContainer}>
+                <OptionsPopup
+                  close={() => setSelectedRowIndex(null)}
+                  options={[
+                    {
+                      label: "Editar",
+                      onClick: () => {
+                        handleEditClient();
+                        setSelectedRowIndex(null);
+                        setSelectedContact(row?.id);
+                        setNewContact(false);
+                      },
+                    },
+                    {
+                      label: "Eliminar",
+                      onClick: (e) => {
+                        handleDeleteClient(e, row?.id);
+                        setSelectedRowIndex(null);
+                      },
+                    },
+                  ]}
+                />
+              </div>
+            )}
+          </div>
         </div>
-       </div>
       </td>
       <td className={styles.name}>
         <img src={row?.img || emptyImage} alt="" />
@@ -551,7 +466,7 @@ const Clients = () => {
   const [selectedOption, setSelectedOption] = useState({
     "Orden Alfabético": "A-Z", // Subopción predeterminada
     Estado: "Todos", // Subopción predeterminada
-    "Moneda Preferida": "USD", // Subopción predeterminada (puedes cambiarla si es necesario)
+    "Moneda Preferida": "CAD", // Subopción predeterminada (puedes cambiarla si es necesario)
     "# Transacciones": "Mayor a menos", // Subopción predeterminada
     "Ingresos/Costes": "Ingresos de mayor a menor", // Subopción predeterminada
   });
@@ -585,7 +500,7 @@ const Clients = () => {
       ],
     },
   ];
-
+  const [showDeleteTableRow, setShowDeleteTableRow] = useState(false);
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
       <div className={styles.container} onClick={() => setShowSidebar(false)}>
@@ -616,23 +531,23 @@ const Clients = () => {
             },
             ...(selectedClientIds.length >= 1
               ? [
-                {
-                  label: <>Eliminar</>,
-                  headerStyle: { padding: "6px 10px" },
-                  type: "white",
-                  onClick: () => {
-                    setShowImportContacts(true);
+                  {
+                    label: <>Eliminar</>,
+                    headerStyle: { padding: "6px 10px" },
+                    type: "white",
+                    onClick: () => {
+                      setShowDeleteTableRow(true);
+                    },
                   },
-                },
-                {
-                  label: <>Exportar</>,
-                  headerStyle: { padding: "6px 10px" },
-                  type: "white",
-                  onClick: () => {
-                    setShowImportContacts(true);
+                  {
+                    label: <>Exportar</>,
+                    headerStyle: { padding: "6px 10px" },
+                    type: "white",
+                    onClick: () => {
+                      setShowImportContacts(true);
+                    },
                   },
-                },
-              ]
+                ]
               : []),
           ]}
           searchProps={{
@@ -651,7 +566,7 @@ const Clients = () => {
               >
                 <img src={KIcon} alt="kIcon" />
               </div>
-            
+
               <FiltersDropdownContainer
                 setSelectedFilters={setSelectedOption}
                 selectedFilters={selectedOption}
@@ -668,6 +583,7 @@ const Clients = () => {
             quantity={clients.length}
             data={clients}
             selectedOption={selectedOption}
+            selectedData={clientsInfo}
           />
         )}
         {clients.length == 0 ? (
@@ -690,6 +606,10 @@ const Clients = () => {
           />
         )}
       </div>
+
+      {showDeleteTableRow && (
+        <DeleteTableRow setShowDeleteTableRow={setShowDeleteTableRow} />
+      )}
       {showNewClient && (
         <>
           <NewContact

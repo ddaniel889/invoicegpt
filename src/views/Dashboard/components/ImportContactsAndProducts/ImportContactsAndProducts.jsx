@@ -11,6 +11,7 @@ const ImportContactsAndProducts = ({
   quantity,
   data,
   selectedOption,
+  selectedData
 }) => {
   const fileInputRef = useRef(null);
   const [dragging, setDragging] = useState(false);
@@ -140,11 +141,12 @@ const [messageInput, setMessageInput] = useState('Selecciona o arrastra tu archi
   // Función para aplicar los filtros
   const applyFilters = (data) => {
     return data.filter((item) => {
-      console.log(item); // Para depuración
+      console.log("Evaluando item:", item);
 
       // Filtro por Estado (solo para clientes o productos, ajustado según 'text')
       if (selectedOption.Estado !== "Todos") {
         if (!item.state || !item.state.includes(selectedOption.Estado)) {
+          console.log('eliminado')
           return false; // Si no existe el estado o no contiene el valor, se filtra
         }
       }
@@ -154,15 +156,19 @@ const [messageInput, setMessageInput] = useState('Selecciona o arrastra tu archi
         selectedOption.Generado !== "Todos" &&
         item.generated?.toString() !== selectedOption.Generado
       ) {
+        console.log('eliminado')
         return false;
       }
-
+console.log(item)
       // Filtro por Moneda Preferida (solo para clientes y productos)
       if (
         selectedOption["Moneda Preferida"] &&
-        item.doc?.totalData?.preferredCurrency !==
+        // item.doc?.totalData?.preferredCurrency !==
+        item.preferredCurrency !==
           selectedOption["Moneda Preferida"]
-      ) {
+      ) {console.log('eliminado')
+        console.log(item.preferredCurrency)
+        console.log(selectedOption["Moneda Preferida"])
         return false;
       }
 
@@ -170,7 +176,7 @@ const [messageInput, setMessageInput] = useState('Selecciona o arrastra tu archi
       if (
         selectedOption.Categoria !== "Todos" &&
         item.doc?.totalData?.description[1] !== selectedOption.Categoria
-      ) {
+      ) {console.log('eliminado')
         return false;
       }
 
@@ -178,7 +184,7 @@ const [messageInput, setMessageInput] = useState('Selecciona o arrastra tu archi
       if (
         selectedOption.Fecha !== "Todos" &&
         item.doc?.totalData?.invoiceIssueDate !== selectedOption.Fecha
-      ) {
+      ) {console.log('eliminado')
         return false;
       }
 
@@ -187,14 +193,13 @@ const [messageInput, setMessageInput] = useState('Selecciona o arrastra tu archi
         selectedOption["Fecha de Vencimiento"] !== "Todos" &&
         item.doc?.totalData?.expirationDate !==
           selectedOption["Fecha de Vencimiento"]
-      ) {
+      ) {console.log('eliminado')
         return false;
       }
 
       return true;
     });
   };
-
   // Función para aplicar el orden alfabético (generalizado)
   const sortData = (data) => {
     const sortedData = [...data];
@@ -234,12 +239,15 @@ const [messageInput, setMessageInput] = useState('Selecciona o arrastra tu archi
 
   console.log(selectedOption);
   const handleDownloadExcel = () => {
+    const dataNew = selectedData.length >= 1 ? selectedData : data
+    console.log(dataNew)
     // Filtramos los datos según los filtros seleccionados
-    let filteredData = applyFilters(data);
+    let filteredData = applyFilters(dataNew);
+    console.log(filteredData)
 
     // Aplicamos el orden alfabético
     filteredData = sortData(filteredData);
-
+console.log(filteredData)
     // Transformar `filteredData` a un formato adecuado para Excel (array de objetos)
     const formattedData = filteredData.map((item) => {
       if (text === "contactos") {
@@ -311,7 +319,7 @@ const [messageInput, setMessageInput] = useState('Selecciona o arrastra tu archi
           {uploadedFile ? (
             <Button>Importar</Button>
           ) : (
-            <Button action={handleDownloadExcel}>Exportar ({quantity})</Button>
+            <Button action={handleDownloadExcel}>Exportar ({selectedData.length >= 1 ? selectedData.length: quantity})</Button>
           )}
         </HeaderCard>
         <div className={styles.importContent}>

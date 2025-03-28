@@ -695,6 +695,16 @@
   width: 100%;
   bottom: 95px;
   left: 0;
+  max-height: 200px;
+  overflow-y: scroll;
+
+  /* Ocultar scrollbar en navegadores basados en WebKit (Chrome, Safari) */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+}
+
+.recommendesQuestionsContainer::-webkit-scrollbar {
+  display: none; /* Oculta la barra de desplazamiento en Chrome y Safari */
 }
 .recomendQuestions {
 

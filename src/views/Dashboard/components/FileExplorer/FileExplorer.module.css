@@ -70,7 +70,7 @@
   box-sizing: border-box;
   height: 100%;
   justify-content: space-between;
-  .fileList {
+  .fileListt {
     display: flex !important;
     flex-direction: column !important;
   }
@@ -312,7 +312,7 @@
   text-overflow: ellipsis;
 }
 
-.fileList {
+.fileListt {
   display: flex;
   flex-direction: column;
   max-height: 95%;
