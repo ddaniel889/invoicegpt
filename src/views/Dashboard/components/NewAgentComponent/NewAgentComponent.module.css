@@ -91,6 +91,7 @@
     align-items: center;
     gap: 20px;
     >button{
+      cursor: pointer;
         border: 1px solid #B8B8B8;
         outline: none;
         background-color: transparent;
