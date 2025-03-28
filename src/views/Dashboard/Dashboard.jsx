@@ -27,12 +27,12 @@ import {
 
 
 import {
-  getAllClients
-} from "@src/actions/clients"
+  getAllContacts
+} from "@src/actions/contacts"
 
 import {
-  getAllProducts
-} from "@src/actions/docs"
+  getAllAssets
+} from "@src/actions/assets"
 
 
 import TeamSheet from "./components/DashboardComponents/TeamSheet/TeamSheet";
@@ -47,8 +47,8 @@ const Dashboard = () => {
 
 
   const { user } = useSelector((state) => state.user);
-  const { clients } = useSelector((state) => state.clients);
-  const { products } = useSelector((state) => state.docs);
+  const { contacts } = useSelector((state) => state.contacts);
+  const { assets } = useSelector((state) => state.assets);
   
 
   const statistics = [
@@ -364,8 +364,8 @@ const Dashboard = () => {
 
 
   useEffect(() => {
-    dispatch(getAllClients({ userId: user?.id }));
-    dispatch(getAllProducts());
+    dispatch(getAllContacts({ userId: user?.id }));
+    dispatch(getAllAssets());
 
   }, [user]);
 
@@ -411,10 +411,10 @@ const Dashboard = () => {
           </>
         );
       case "Contactos":
-        return <TeamListSimple teams={clients} type="contact" />;
+        return <TeamListSimple teams={contacts} type="contact" />;
 
       case "Activos":
-        return <TeamListSimple teams={products} type="bill" />;
+        return <TeamListSimple teams={assets} type="bill" />;
       case "Equipo":
         return <TeamSheet />;
       default:

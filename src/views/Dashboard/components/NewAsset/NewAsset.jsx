@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import styles from "./NewProduct.module.css";
+import styles from "./NewAsset.module.css";
 import PayMethod from "../PayMethod/PayMethod";
 import ModalTemplate from "../ModalTemplate/ModalTemplate";
-import EditableInput from "../../screens/Clients/EditableInput/EditableInput";
+import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
 import { ParametersLabel } from "../ParametersLabel/ParametersLabel";
 import Button from "../Button/Button";
@@ -10,7 +10,7 @@ import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import SelectTag from "./SelectTag/SelectTag";
 import NewTag from "../NewTag/NewTag";
 import AddTemplate from "./AddTemplate/AddTemplate";
-import { getOneClient } from "../../../../actions/clients";
+import { getOneContact } from "../../../../actions/contacts";
 import { useDispatch } from "react-redux";
 import ContactsPopup from "../ContactsPopup/ContactsPopup";
 import AddTax from "../AddTax/AddTax";
@@ -296,7 +296,7 @@ const NewProduct = ({
 
     try {
       const response = await dispatch(
-        getOneClient({ userId: user?.id, clientId })
+        getOneContact({ userId: user?.id, clientId })
       ).unwrap();
       console.log("Cliente obtenido:", response);
       navigate(`/admin/clients/${clientId}`);

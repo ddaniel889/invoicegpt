@@ -6,10 +6,10 @@ import pdf from "../../assets/fileIcon.svg";
 import KIcon from "../../assets/KIcon.svg";
 import emptyimage from "../../assets/ImageEmpty.svg";
 import { useDispatch, useSelector } from "react-redux";
-import { deleteDocs, getAllDocsByClient } from "../../../../actions/docs";
+import { deleteDocs, getAllDocsByContact } from "../../../../actions/docs";
 import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.svg";
 import { useNavigate, useParams } from "react-router-dom";
-import { clearClient } from "../../../../slices/clientsSlices";
+import { clearContact } from "../../../../slices/contactsSlices";
 import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
 import NewBIll from "../../components/NewBIll/NewBIll";
 import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
@@ -23,24 +23,24 @@ import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import ImportContactsAndProducts from "../../components/ImportContactsAndProducts/ImportContactsAndProducts";
 
 const Docs = () => {
-  const [clientSelected, setClientSelected] = useState([]);
-  const [showNewClient, setShowNewClient] = useState(false);
+  const [contactSelected, setContactSelected] = useState([]);
+  const [showNewContact, setShowNewContact] = useState(false);
   const [showEditContact, setShowEditContact] = useState(false);
   const [selectedTransactionIds, setSelectedTransactionIds] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
 
   const { id } = useParams()
   const { user } = useSelector((state) => state.user);
-  const { client } = useSelector((state) => state.clients);
+  const { contact } = useSelector((state) => state.contacts);
   
   const dispatch = useDispatch();
-  const { docsByClient, loading } = useSelector((state) => state.docs);
+  const { docsByContact, loading } = useSelector((state) => state.docs);
   const navigate = useNavigate();
 
  
 
-  const selectClient = (rowIndex) => {
-    setClientSelected((prevItem) => {
+  const selectContact = (rowIndex) => {
+    setContactSelected((prevItem) => {
       if (prevItem.includes(rowIndex)) {
         return prevItem.filter((i) => i !== rowIndex);
       } else {
@@ -50,17 +50,17 @@ const Docs = () => {
   };
   const [mockTransactions, setMockTransactions] = useState([]);
 
-  const selectAllClients = () => {
-    console.log(clientSelected.length);
-    console.log(docsByClient);
-    if (clientSelected.length === mockDocs.length) {
-      // Si todos los clientes están seleccionados, limpiar la selección
-      setClientSelected([]);
+  const selectAllContacts = () => {
+    console.log(contactSelected.length);
+    console.log(docsByContact);
+    if (contactSelected.length === mockDocs.length) {
+      // Si todos los contactes están seleccionados, limpiar la selección
+      setContactSelected([]);
       setSelectedIds(false);
     } else {
       setSelectedIds(true);
-      const allClientIndexes = mockDocs.map((_, index) => index); // Crear un arreglo con los índices
-      setClientSelected(allClientIndexes);
+      const allContactIndexes = mockDocs.map((_, index) => index); // Crear un arreglo con los índices
+      setContactSelected(allContactIndexes);
     }
   };
 
@@ -131,10 +131,10 @@ const Docs = () => {
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === "Escape" && showNewClient) {
+      if (event.key === "Escape" && showNewContact) {
         setIsAnimating(true);
         setTimeout(() => {
-          setShowNewClient(false);
+          setShowNewContact(false);
           setIsAnimating(false);
         }, 300);
       }
@@ -145,12 +145,12 @@ const Docs = () => {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [showNewClient]);
+  }, [showNewContact]);
 
   const [selectedRowIndex, setSelectedRowIndex] = useState(null);
 
   const handleActions = (rowIndex) => {
-    // dispatch(setClient(client));
+    // dispatch(setContact(contact));
     setSelectedRowIndex(selectedRowIndex === rowIndex ? null : rowIndex);
   };
 
@@ -240,7 +240,7 @@ const Docs = () => {
   useEffect(() => {
     const fn = async () => {
 
-      const response = await dispatch(getAllDocsByClient({ clientId: id }));
+      const response = await dispatch(getAllDocsByContact({ contactId: id }));
       console.log('Resposnse', response)
 
       if(response.payload && response.payload.success){
@@ -265,10 +265,10 @@ const Docs = () => {
      <div className={styles.inputWrapperHover}>
           <input
             type="checkbox"
-            name="clientSelected"
+            name="contactSelected"
             onChange={() => toggleTransactionSelection(row.id)}
-            onClick={() => selectClient(index)}
-            checked={clientSelected.includes(index) ? true : false}
+            onClick={() => selectContact(index)}
+            checked={contactSelected.includes(index) ? true : false}
           />
           <div className={styles.inputContainer}></div>
         </div>
@@ -287,7 +287,7 @@ const Docs = () => {
             // <ul className={styles.content_menu_actions}>
             //   <li
             //     onClick={() => {
-            //       setShowNewClient(true);
+            //       setShowNewContact(true);
             //       setSelectedRowIndex(null);
             //     }}
             //     className={styles.item_menu_actions}
@@ -312,7 +312,7 @@ const Docs = () => {
                   {
                     label: "Editar",
                     onClick: () => {
-                      setShowNewClient(true);
+                      setShowNewContact(true);
                       setSelectedRowIndex(null);
                     },
                   },
@@ -528,11 +528,11 @@ const Docs = () => {
       subOptions: ["Mayor a menor", "Menor a mayor"],
     },
   ];
-  const handleCloseNewClient = () => {
+  const handleCloseNewContact = () => {
     setIsAnimating(true);
     setTimeout(() => {
-      dispatch(clearClient());
-      setShowNewClient(false);
+      dispatch(clearContact());
+      setShowNewContact(false);
       setShowImportContacts(false);
       setIsAnimating(false);
     }, 300);
@@ -545,29 +545,29 @@ const Docs = () => {
           ref={searchInputRef}
           additionalInfo={
             <>
-              <div className={styles.infoClient}>
+              <div className={styles.infoContact}>
                 <div className={styles.arrowContainer}>
                   <div
                     className={styles.iconContainer}
-                    onClick={() => navigate("/admin/clients")}
+                    onClick={() => navigate("/admin/contacts")}
                   >
                     <Arrow />
                   </div>
                 </div>
                 <img src={emptyimage} alt="" />
-                <div className={styles.clientInfo}>
+                <div className={styles.contactInfo}>
                   <div className={styles.contactInfo}>
-                    <h3>{client?.clientData?.clientName || "Aythen"}</h3>
-                    <span>{client?.email || "info@aythen.com"}</span>
+                    <h3>{contact?.contactData?.contactName || "Aythen"}</h3>
+                    <span>{contact?.email || "info@aythen.com"}</span>
                     <span>
-                      {client?.clientData?.codeCountry || "+34"}{" "}
-                      {client?.clientData?.numberPhone || "600 798 012"}
+                      {contact?.contactData?.codeCountry || "+34"}{" "}
+                      {contact?.contactData?.numberPhone || "600 798 012"}
                     </span>
                   </div>
                   <div className={styles.info}>
                     <p>Número Fiscal</p>
                     <span>
-                      {client?.clientData?.taxNumber || "Desconocido"}
+                      {contact?.contactData?.taxNumber || "Desconocido"}
                     </span>
                   </div>
                   <div className={styles.info}>
@@ -593,7 +593,7 @@ const Docs = () => {
                   Nueva transacción
                 </>
               ),
-              onClick: () => setShowNewClient(true),
+              onClick: () => setShowNewContact(true),
             },
             {
               label: <DownloadIcon />,
@@ -657,29 +657,29 @@ const Docs = () => {
           }
         />
 
-        {/* <div className={styles.clientsHeader}>
-          <div className={styles.infoClient}>
+        {/* <div className={styles.contactsHeader}>
+          <div className={styles.infoContact}>
             <div className={styles.arrowContainer}>
               <div
                 className={styles.iconContainer}
-                onClick={() => navigate("/admin/clients")}
+                onClick={() => navigate("/admin/contacts")}
               >
                 <Arrow />
               </div>
             </div>
             <img src={emptyimage} alt="" />
-            <div className={styles.clientInfo}>
+            <div className={styles.contactInfo}>
               <div className={styles.contactInfo}>
-                <h3>{client?.clientData?.clientName || "Aythen"}</h3>
-                <span>{client?.email || "info@aythen.com"}</span>
+                <h3>{contact?.contactData?.contactName || "Aythen"}</h3>
+                <span>{contact?.email || "info@aythen.com"}</span>
                 <span>
-                  {client?.clientData?.codeCountry || "+34"}{" "}
-                  {client?.clientData?.numberPhone || "600 798 012"}
+                  {contact?.contactData?.codeCountry || "+34"}{" "}
+                  {contact?.contactData?.numberPhone || "600 798 012"}
                 </span>
               </div>
               <div className={styles.info}>
                 <p>Número Fiscal</p>
-                <span>{client?.clientData?.taxNumber || "Desconocido"}</span>
+                <span>{contact?.contactData?.taxNumber || "Desconocido"}</span>
               </div>
               <div className={styles.info}>
                 <p># Transacciones</p>
@@ -691,7 +691,7 @@ const Docs = () => {
           </div>
           <div className={styles.searchContainer}>
             <div className={styles.button}>Editar Contacto</div>
-            <Button action={() => setShowNewClient(true)}>
+            <Button action={() => setShowNewContact(true)}>
               <img src={plusIcon} alt="" />
               Nueva transacción
             </Button>
@@ -721,7 +721,7 @@ const Docs = () => {
         {mockDocs.length == 0 ? (
           <SkeletonScreen
             labelText="No se han encontrado documentos con este contacto"
-            helperText="Todas las transacciones con este cliente o proveedor estarán listadas aquí."
+            helperText="Todas las transacciones con este contacte o proveedor estarán listadas aquí."
             showInput={true}
             enableLabelClick={false}
           />
@@ -730,8 +730,8 @@ const Docs = () => {
             columns={tableHeaders}
             data={mockDocs}
             renderRow={renderRow}
-            selectedIds={clientSelected}
-            onSelectAll={selectAllClients}
+            selectedIds={contactSelected}
+            onSelectAll={selectAllContacts}
             onSelect={toggleSelection}
             path="doc.totalData."
           />
@@ -741,7 +741,7 @@ const Docs = () => {
         {showImportContacts && (
           <ImportContactsAndProducts
             text="transacciones"
-            state={handleCloseNewClient}
+            state={handleCloseNewContact}
             isAnimating={isAnimating}
             quantity={mockDocs.length}
             data={mockDocs}
@@ -754,7 +754,7 @@ const Docs = () => {
             typeTextHeader={"Editar"}
           />
         )}
-        {showNewClient && <NewBIll setShowNewBill={setShowNewClient} />}
+        {showNewContact && <NewBIll setShowNewBill={setShowNewContact} />}
       </div>
     </PanelTemplate>
   );

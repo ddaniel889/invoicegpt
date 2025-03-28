@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useStripe, useElements } from "@stripe/react-stripe-js";
 import styles from "./Payment.module.css";
 import { useDispatch } from "react-redux";
-import { updateClient } from "@src/actions/clients";
+import { updateContact } from "@src/actions/contacts";
 
 export default function SetupCheckoutForm({ setPaymentId, onClose, clientId }) {
   const dispatch = useDispatch();
@@ -45,7 +45,7 @@ export default function SetupCheckoutForm({ setPaymentId, onClose, clientId }) {
           paymentMethodId
         );
         dispatch(
-          updateClient({
+          updateContact({
             clientId,
             toUpdate: { paymentMethodId: paymentMethodId },
           })

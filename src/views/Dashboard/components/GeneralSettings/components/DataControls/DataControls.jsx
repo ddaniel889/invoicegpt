@@ -21,7 +21,7 @@ const DataControls = ({ setShowImportContacts }) => {
         <Button
           type="white"
           action={() => {
-            navigate("/admin/clients", { state: { showImport: true } });
+            navigate("/admin/contacts", { state: { showImport: true } });
           }}
         >
           Export
@@ -32,7 +32,7 @@ const DataControls = ({ setShowImportContacts }) => {
         <Button
           type="white"
           action={() => {
-            navigate("/admin/clients", { state: { showImport: true } });
+            navigate("/admin/contacts", { state: { showImport: true } });
           }}
         >
           Export

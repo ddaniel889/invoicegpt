@@ -1,0 +1,23 @@
+const { Router } = require("express");
+const clientsRouter = Router();
+
+const { authenticateToken } = require('../middlewares/auth/auth')
+
+const {
+  createContactController,
+  getAllContactsController,
+  updateContactController,
+  deleteContactController,
+  getOneContactController,
+  // createContactsController,
+} = require("../controllers/contacts");
+
+clientsRouter
+// .post("/createContacts", authenticateToken, createContactsController)
+  .post("/createContact", authenticateToken, createContactController)
+  .get("/getAllContacts", authenticateToken, getAllContactsController)
+  .put("/updateContact/:contactId", authenticateToken, updateContactController)
+  .delete("/deleteContacts", authenticateToken, deleteContactController)
+  .get("/getContact/:clientId/:userId", authenticateToken, getOneContactController);
+
+module.exports = clientsRouter;

@@ -7,7 +7,8 @@ const routerStripe = require("./stripe");
 const routerUser = require("./user");
 const automateRouter = require("./automate");
 const scalewayRouter = require("./scaleway");
-const clientRouter = require("./clients");
+const contactsRouter = require("./contacts");
+const assetsRouter = require("./assets");
 const docsRouter = require("./docs");
 const chatRouter = require("./chat");
 const notificationRouter = require("./notifications");
@@ -19,7 +20,8 @@ mainRouter.use("/user", routerUser);
 mainRouter.use("/stripe", routerStripe);
 mainRouter.use("/scaleway", scalewayRouter);
 
-mainRouter.use("/clients", clientRouter);
+mainRouter.use("/assets", assetsRouter);
+mainRouter.use("/assets", contactsRouter);
 mainRouter.use("/docs", docsRouter);
 
 mainRouter.use("/notifications", notificationRouter);
