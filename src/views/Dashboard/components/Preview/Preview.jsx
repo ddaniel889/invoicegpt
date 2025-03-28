@@ -22,6 +22,7 @@ import Button from "../Button/Button";
 import EditableRow from "./EditableRow/EditableRow";
 import EditableInput from "../AccountSettings/EditableInput/EditableInput";
 import { ReactComponent as SeleccionarPlantilla } from "../../assets/seleccionar plantilla.svg";
+import { ReactComponent as FacturaGPTLogoIconandText } from "../../assets/FacturaGPTLogoIconandText.svg";
 import { ReactComponent as InfoPanelIcon } from "../../assets/infoPanelIcon.svg";
 import { ReactComponent as OptionDots } from "../../assets/optionDots.svg";
 import { ReactComponent as EditCode } from "../../assets/editCode.svg";
@@ -360,7 +361,7 @@ const DocumentPreview = ({
     const handleFileChange = (e, type) => {
       const file = e.target.files[0];
       if (!file) return;
-console.log('hola')
+      console.log("hola");
       const currentPath =
         type === "corporativeLogos"
           ? "corporativeLogos/"
@@ -679,7 +680,8 @@ console.log('hola')
 
   const [currentId, setCurrentId] = useState(id?.replace(/^"|"$/g, "")); // Limpia las comillas al inicializar
   const [pdfUrl, setPdfUrl] = useState(null);
-
+  const [loadingPdf, setLoadingPdf] = useState(false);
+  const [errorLoadingPdf, setErrorLoadingPdf] = useState(false);
   useEffect(() => {
     // Si el `id` cambia, actualiza el estado de `currentId`.
     console.log(id);
@@ -688,11 +690,21 @@ console.log('hola')
 
   useEffect(() => {
     const fetchPdfAndSetId = async () => {
+      setLoadingPdf(false);
+      setErrorLoadingPdf(false);
+      setPdfUrl(null)
       console.log(currentId);
       if (currentId) {
         const cleanId = currentId.replace(/^"|"$/g, ""); // Elimina comillas al inicio y al final
         const url = await fetchPDF(cleanId); // Cargar el PDF con el id limpio
-        setPdfUrl(url);
+        if (!url) {
+          setErrorLoadingPdf(true);
+        }
+        setLoadingPdf(true);
+        setTimeout(() => {
+          setPdfUrl(url);
+          setLoadingPdf(false);
+        }, 3000);
       }
     };
 
@@ -985,8 +997,16 @@ console.log('hola')
 
       <div>
         {" "}
-        {currentId && (
+        {pdfUrl ? (
           <embed src={pdfUrl} type="application/pdf" height="400px" />
+        ) : loadingPdf ? (
+          <div className={styles.centedText}>Cargando...</div>
+        ) : (
+          errorLoadingPdf && (
+            <div className={styles.centedText}>
+              Esta factura no contiene archivo
+            </div>
+          )
         )}
       </div>
 

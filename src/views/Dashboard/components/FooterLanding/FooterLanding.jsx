@@ -13,17 +13,15 @@ const FooterLanding = () => {
     i18n.changeLanguage(lng);
   };
 
-
-
   return (
     <footer className={styles.footer}>
       <div className={styles.leftSection}>
         <p>FacturaGPT &copy; {currentYear}</p>
         <a href="https://www.instagram.com/facturagpt/?igsh=MXA4NGdnY3p3YWRxZw%3D%3D&utm_source=qr#">
-        <BlackInstagramIcon className={styles.icon} />
+          <BlackInstagramIcon className={styles.icon} />
         </a>
         <a href="https://www.instagram.com/facturagpt/?igsh=MXA4NGdnY3p3YWRxZw%3D%3D&utm_source=qr#">
-        <BlackLinkedinIcon className={styles.icon} />
+          <BlackLinkedinIcon className={styles.icon} />
         </a>
       </div>
       <div className={styles.rightSection}>
@@ -42,12 +40,21 @@ const FooterLanding = () => {
         <a href="/help" className={styles.link}>
           Ayuda
         </a>
-        <div className={styles.flagContainer} onClick={() => handleLanguage("en")}>
-          <English_flag className={styles.flag} />
+        <div className={styles.flags}>
+          {" "}
+          <div
+            className={styles.flagContainer}
+            onClick={() => handleLanguage("en")}
+          >
+            <English_flag className={styles.flag} />
+          </div>
+          <div
+            className={styles.flagContainer}
+            onClick={() => handleLanguage("es")}
+          >
+            <Spain_flag className={styles.flag} />
+          </div>{" "}
         </div>
-        <div className={styles.flagContainer} onClick={() => handleLanguage("es")}>
-          <Spain_flag className={styles.flag} />
-        </div>{" "}
       </div>
     </footer>
   );

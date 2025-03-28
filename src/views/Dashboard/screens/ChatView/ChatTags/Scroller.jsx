@@ -2,37 +2,10 @@ import React, { useEffect, useRef } from "react";
 import styles from "./Scroller.module.css";
 import { ReactComponent as Arrow } from "../../../assets/BlackDiagonalArrow.svg";
 
-const Scroller = ({
-  handleChat,
-  direction = "left",
-  speed = "fast",
-  content = []
-}) => {
-  const listRef = useRef(null); // Referencia al contenedor de las listas de `li`
+const Scroller = ({ handleChat, direction = "left", speed = "fast", content = [] }) => {
+  const listRef = useRef(null);
 
   useEffect(() => {
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      addAnimation();
-    }
-
-    function addAnimation() {
-      const scrollers = document.querySelectorAll(`.${styles.scroller}`);
-      scrollers.forEach((scroller) => {
-        scroller.setAttribute("data-animated", true);
-
-        const scrollerInner = scroller.querySelector(
-          `.${styles.scrollerInner}`
-        );
-        const scrollerContent = Array.from(scrollerInner.children);
-
-        scrollerContent.forEach((item) => {
-          const duplicatedItem = item.cloneNode(true);
-          duplicatedItem.setAttribute("aria-hidden", true);
-          scrollerInner.appendChild(duplicatedItem);
-        });
-      });
-    }
-
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -44,7 +17,7 @@ const Scroller = ({
         });
       },
       {
-        threshold: 1, 
+        threshold: 0.5, // Se activa cuando al menos la mitad del elemento es visible
       }
     );
 
@@ -55,9 +28,7 @@ const Scroller = ({
       }
     };
 
-    setTimeout(() => {
-      observeItems();
-    }, 0);
+    observeItems();
 
     return () => {
       if (listRef.current) {
@@ -68,28 +39,14 @@ const Scroller = ({
   }, []);
 
   return (
-    <div>
-      <div
-        className={`${styles.scroller}`}
-        data-speed={speed}
-        data-direction={direction}
-      >
-        <ul
-          ref={listRef}
-          className={`${styles.tagList} ${styles.scrollerInner}`}
-        >
-          {content.map((tag, index) => (
-            <li
-              key={index}
-              onClick={() => {
-                alert(1)
-                console.log('tag', tag)
-                handleChat({
-                  text: tag
-                })
-              }
-              }
-            >
+    <div className={`${styles.scroller} ${direction === "right" ? styles.scrollRight : styles.scrollLeft}`} data-speed={speed}>
+      <div className={styles.scrollerInner}>
+        <ul ref={listRef} className={styles.tagList}>
+          {[...content, ...content].map((tag, index) => ( // Duplicamos los elementos aquí
+            <li key={index} onClick={() =>{
+              console.log(tag)
+              handleChat({ text: tag })
+            }}>
               {tag}
               <Arrow />
             </li>

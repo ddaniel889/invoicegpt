@@ -37,14 +37,14 @@ const settingsOptions = [
 // Objeto con los componentes asociados a cada opción
 
 
-const GeneralSettings = ({ showSidebar,setShowSidebar,setDeleteChats,setShowColorPicker,colors }) => {
+const GeneralSettings = ({ showSidebar,setShowSidebar,setDeleteChats,setShowColorPicker,colors,openModalAutomate }) => {
   const dispatch = useDispatch()
   const [selectedOption, setSelectedOption] = useState("general");
   const { user, updatingUserLoading } = useSelector((state) => state.user);
   const [userData, setUserData] = useState();
   const [initialUserData, setInitialUserData] = useState(null);
 
-  console.log(user?.currency)
+  console.log(user)
   const [selectedCurrency, setSelectedCurrency] = useState(user?.currency || 'EUR');
   const [token, setToken] = useState(user?.tokenGPT || 'hola');
   const handleClick = useCallback((id) => {
@@ -79,6 +79,9 @@ const GeneralSettings = ({ showSidebar,setShowSidebar,setDeleteChats,setShowColo
         currency: user?.currency || "EUR",
         language: user?.language || "es",
         tokenGPT: user?.tokenGPT || "TokenGPT",
+        colorPrimary: user?.colorPrimary || colors?.color1,
+        colorSecundary: user?.colorSecundary || colors?.color2,
+        selectedCountry: user?.selectedCountry || '',
       };
       // console.log("setting user to ", newUserData);
       setUserData(newUserData);
@@ -87,13 +90,23 @@ const GeneralSettings = ({ showSidebar,setShowSidebar,setDeleteChats,setShowColo
     }
   }, [user]);
 
-
+  
+  useEffect(() => {
+    if (userData) {
+      setUserData((prevUserData) => ({
+        ...prevUserData,  // Mantén el resto de los datos previos
+        colorPrimary: colors?.color1,
+        colorSecundary: colors?.color2,
+      }));
+    }
+  }, [colors]);  // Dependiendo de los cambios en colors
+  
   const settingsComponents = {
-    general: () => <General setDeleteChats={setDeleteChats} setShowColorPicker={setShowColorPicker} colors={colors} setSelectedCurrency={setSelectedCurrency} selectedCurrency={selectedCurrency}/>,
+    general: () => <General setDeleteChats={setDeleteChats} setShowColorPicker={setShowColorPicker} colors={colors} userData={userData}  setUserData={setUserData} setSelectedCurrency={setSelectedCurrency} selectedCurrency={selectedCurrency}/>,
     account: () => <AccountSettings setUserData={setUserData} userData={userData} initialUserData={initialUserData} />,
     team: () => <Team />,
     "data-controls": () => <DataControls />,
-    "connected-apps": () => <ConnectedApps />,
+    "connected-apps": () => <ConnectedApps openModalAutomate={openModalAutomate}/>,
     security: () => <Security />,
   };
   

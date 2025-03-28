@@ -5,7 +5,7 @@ import { ReactComponent as OpenaiIcon } from "../../../../assets/openaiIcon.svg"
 import { data } from "../../../Automate/utils/automatesJson";
 import { useSelector } from "react-redux";
 import CardAutomate from "../../../Automate/Components/CardAutomate/CardAutomate";
-const ConnectedApps = () => {
+const ConnectedApps = ({openModalAutomate}) => {
   const automates = [
     {
       name: "OpenAi",
@@ -68,7 +68,7 @@ const ConnectedApps = () => {
     <div>
       <div className={styles.headerConnectedApps}>
         <p>Tokens</p>
-        <Button headerStyle={{ borderRadius: "999px", background: "#10A37F" }}>
+        <Button headerStyle={{ borderRadius: "999px", background: "#10A37F" }} action={openModalAutomate}>
           Automatiza
         </Button>
       </div>

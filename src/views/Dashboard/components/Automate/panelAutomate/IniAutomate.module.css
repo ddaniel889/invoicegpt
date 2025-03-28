@@ -82,7 +82,9 @@
       gap: 16px;
       justify-content: space-between;
       width: 100%;
-
+@media (width<=350px) {
+  flex-direction: column;
+}
       .icon {
         min-width: 50px;
         width: 50px;
@@ -94,7 +96,9 @@
         justify-content: center;
         border: 1px solid #ececf1;
         background: #fff;
-
+        @media (width<=350px) {
+          margin:  0 auto;
+        }
         .icon_path {
           display: inline-flex;
           align-items: center;
@@ -157,7 +161,7 @@
         max-height: 28px;
         gap: 8px;
         padding: 10px 12px;
-
+       
         &.button_connect {
           background-color: #10a37f;
           color: #fff;

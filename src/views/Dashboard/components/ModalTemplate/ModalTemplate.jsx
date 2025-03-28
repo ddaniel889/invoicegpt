@@ -13,6 +13,7 @@ const ModalTemplate = ({
   newContact,
   selectedContact,
   typeTextHeader = "Nuevo",
+  reverseMobile
 }) => {
   const navigate = useNavigate();
   return (
@@ -49,7 +50,7 @@ const ModalTemplate = ({
             </Button>
           </div>
         </div>
-        <div className={styles.contentContainer}>{children}</div>
+        <div className={`${styles.contentContainer } ${reverseMobile && styles.reverseMobile}`}>{children}</div>
         <div>
           {!newContact && (
             <div className={styles.deleteContact}>

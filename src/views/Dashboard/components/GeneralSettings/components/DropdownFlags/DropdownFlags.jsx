@@ -13,7 +13,7 @@ const DropdownFlags = ({ selectedCountry, setSelectedCountry, type = "country",e
       setIsOpen((prev) => !prev);
     }
   };
-
+console.log(selectedCountry)
   const handleSelect = (item) => {
     
     setSelectedCountry(item); // Actualiza el estado con el país o idioma seleccionado
@@ -33,8 +33,10 @@ setIsOpen(false)
         {selectedCountry
           ? (
               <>
-                {options.find(option => option.text === selectedCountry)?.flag || selectedCountry}
-                {selectedCountry}
+              {type === "country" && selectedCountry} 
+                {options.find(option => option.value === selectedCountry)?.label }
+                {options.find(option => option.text === selectedCountry)?.flag }
+              {type !== "country" && selectedCountry} 
               </>
             )
           : `Selecciona un ${type === "country" ? "país" : "idioma"}`}
@@ -47,12 +49,15 @@ setIsOpen(false)
               className={styles.dropdownItem}
               onClick={() => {
                 if(editing) {
-                  handleSelect(item)
+                  type === "country"? 
+                  handleSelect( item.value):
+                  handleSelect( item.text )
                 }
               }}
             >
               {item.flag}
-              {item.text}
+              {item.value}
+              {item.label}
             </div>
           ))}
         </div>

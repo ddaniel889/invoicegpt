@@ -44,13 +44,18 @@
     left: 0px;
     width: 100%;
     height: 3px;
-    background: linear-gradient(      90deg,      transparent 0%,      #16c098 25%,      #16c098 75%,      transparent 100%    );
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      #16c098 25%,
+      #16c098 75%,
+      transparent 100%
+    );
     background-size: 200% 100%;
     animation: loading 2s infinite ease-in-out;
     opacity: 0.8;
     -webkit-animation: loading 2s infinite ease-in-out;
-    &.active 
-{
+    &.active {
       display: block;
     }
   }
@@ -206,12 +211,15 @@
   position: fixed;
   top: 50%;
   left: 50%;
-  width: 700px;
+  width: 100vw;
+  max-width: 700px;
   height: 80vh;
   overflow: hidden;
   background-color: white;
   z-index: 1000;
-  transition:    right 0.3s ease-in-out,    opacity 0.3s ease-in-out;
+  transition:
+    right 0.3s ease-in-out,
+    opacity 0.3s ease-in-out;
   color: black;
   scrollbar-width: none;
   box-shadow: 6px 0px 44px -24px black;
@@ -223,7 +231,7 @@
   /* animation: scaleUp 300ms ease-out forwards;
   -webkit-animation: scaleUp 300ms ease-out forwards; */
 }
-.options{
+.options {
   position: fixed;
   top: 50px;
   right: 15px;
@@ -235,13 +243,14 @@
   -moz-border-radius: 12px;
   -ms-border-radius: 12px;
   -o-border-radius: 12px;
-  ul{
+  box-shadow: 0 2px 13px rgb(0 0 0 / 20%);
+  ul {
     margin: 0;
     display: flex;
     flex-direction: column;
     gap: 10px;
     padding: 0;
-    li{
+    li {
       list-style: none;
       display: flex;
       align-items: center;
@@ -304,7 +313,7 @@
     -moz-transform: translate(-50%, -50%) scale(1);
     -ms-transform: translate(-50%, -50%) scale(1);
     -o-transform: translate(-50%, -50%) scale(1);
-}
+  }
   to {
     transform: translate(-50%, -50%) scale(0);
     -webkit-transform: translate(-50%, -50%) scale(0);
@@ -317,7 +326,6 @@
 .fadeOut {
   opacity: 0;
 }
-
 
 .mobileMenuOverlay {
   position: fixed;
@@ -384,7 +392,7 @@
   }
 }
 
-.deleteChatContent{
+.deleteChatContent {
   height: calc(30vh - 50px);
   display: flex;
   align-items: center;
@@ -432,7 +440,6 @@
   }
 }
 
-
 @media screen and (max-width: 768px) {
   .hiddenMobile {
     display: none;
@@ -442,6 +449,3 @@
     display: flex;
   }
 }
-
-
-

@@ -18,6 +18,10 @@
   gap: 10px;
   justify-content: center;
   min-width: fit-content;
+  @media (width<=768px) {
+    padding: 6px 10px;
+    
+  }
 }
 
 .buttonTemplateGreen {

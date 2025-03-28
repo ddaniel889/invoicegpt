@@ -22,6 +22,14 @@
     color: #1f184b;
     font-size: 12px;
     font-weight: 300;
+    @media (width<=768px) {
+      
+      display: -webkit-box;
+      -webkit-line-clamp: 2; /* Limitar a 3 líneas */
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
 }
 .editableInputHeader {

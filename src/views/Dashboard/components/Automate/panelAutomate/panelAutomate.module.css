@@ -110,7 +110,7 @@
 
 @media screen and (max-width: 900px) {
   .body {
-    grid-template-columns: 80px 2fr;
+    grid-template-columns: 100px 2fr;
   }
 
   .leftContainer {
@@ -119,6 +119,9 @@
         display: inline-block;
         width: 1ch;
         overflow: hidden;
+        flex: 1;
+        font-size: 13px;
+        padding: 0;
       }
     }
 

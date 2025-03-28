@@ -510,7 +510,7 @@
   left: 0%;
 }
 .offAsideBar {
-  z-index: 99;
+  z-index: 1;
   left: -100%;
 }
 .panel {

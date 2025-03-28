@@ -61,7 +61,7 @@ const CardAutomate = ({
               style={contentTelematel && { width: "34px", height: "34px" }}
             />
           </div>
-          <div>
+          <div className={styles.title}>
             {nameTitle && (
               <h3 style={{ fontSize: "14px", margin: "0px" }}>{nameTitle}</h3>
             )}

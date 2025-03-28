@@ -155,7 +155,7 @@ export default function FloatingMenu({
               {isMobile && (
                 <HeaderCard
                   setState={handleClickOutside}
-                  headerStyle={{ padding: "0 6px", background: "transparent" }}
+                  headerStyle={{ padding: "0 6px,",margin:"10px 0", background: "transparent" }}
                 />
               )}
               {menuItems.map((item, index) => (

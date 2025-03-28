@@ -18,7 +18,8 @@ const ImportContactsAndProducts = ({
 const [messageInput, setMessageInput] = useState('Selecciona o arrastra tu archivo')
   const handleButtonClick = () => {
     if (uploadedFile) {
-      setUploadedFile(null); // Cancelar subida
+      setUploadedFile(null); 
+      setMessageInput('Selecciona o arrastra tu archivo')// Cancelar subida
     } else {
       fileInputRef.current.click(); // Subir archivo
     }
@@ -53,9 +54,11 @@ const [messageInput, setMessageInput] = useState('Selecciona o arrastra tu archi
           event.target.value = ""; // Resetea el input
           return;
         }
-  
-        setMessageInput("Cantidad de filas con información:", nonEmptyRows.length);
-        setUploadedFile(file);
+        console.log(nonEmptyRows.length)
+        if(nonEmptyRows.length >=1) {
+          setMessageInput(`Cantidad de filas con información: ${nonEmptyRows.length}`);
+        }
+        setUploadedFile(`${file.name}, Se han encontrado ${nonEmptyRows.length} ${text}`);
       };
   
       reader.readAsArrayBuffer(file);
@@ -101,9 +104,11 @@ const [messageInput, setMessageInput] = useState('Selecciona o arrastra tu archi
           alert("El archivo no contiene información.");
           return;
         }
-  
-        setMessageInput("Cantidad de filas con información:", nonEmptyRows.length);
-        setUploadedFile(file);
+        console.log(nonEmptyRows.length)
+        if(nonEmptyRows.length >=1) {
+          setMessageInput(`Cantidad de filas con información: ${nonEmptyRows.length}`);
+        }
+        setUploadedFile(`${file.name}, Se han encontrado ${nonEmptyRows.length} ${text}`);
       };
   
       reader.readAsArrayBuffer(file);
@@ -309,7 +314,6 @@ const [messageInput, setMessageInput] = useState('Selecciona o arrastra tu archi
             <Button action={handleDownloadExcel}>Exportar ({quantity})</Button>
           )}
         </HeaderCard>
-        {messageInput}
         <div className={styles.importContent}>
           <div className={styles.dropZoneContainer}>
             <div
@@ -325,7 +329,7 @@ const [messageInput, setMessageInput] = useState('Selecciona o arrastra tu archi
               </button>
               <p>
                 {uploadedFile
-                  ? uploadedFile.name
+                  ? uploadedFile
                   : messageInput}
               </p>
               <input

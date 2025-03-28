@@ -67,6 +67,10 @@
   gap: 30px;
   h3 {
     text-transform: capitalize;
+    @media (width<=768px) {
+      font-size: 15px;
+      
+    }
   }
   .iconContainer {
     background-color: #10a37f;
@@ -98,6 +102,13 @@
   width: 70%;
   margin: 0 auto;
   gap: 10px;
+}
+.reverseMobile{
+  @media (width<=768px) {
+    flex-direction: column-reverse;
+  width: 100%;
+  padding: 0;
+  }
 }
 .scaleDown {
   animation: scaleDown 300ms ease-in forwards;

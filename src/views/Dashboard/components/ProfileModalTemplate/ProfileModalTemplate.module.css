@@ -2,6 +2,11 @@
   height: fit-content;
   position: sticky;
   top: 81px;
+  @media (width<=768px) {
+    position: initial;
+    width: fit-content;
+        margin: 0 auto;
+  }
 }
 .profileModalTemplate {
   height: 200px;
