@@ -112,7 +112,6 @@ const PanelTemplate = ({
   }, []);
 
   const isMobile = windowWidth <= 768;
-  console.log(pagePath);
   return (
     <div style={{ display: "flex", flexDirection: "column", width: "100%" }}>
       <NavbarAdmin fromPath={fromPath} setFromPath={setFromPath} />

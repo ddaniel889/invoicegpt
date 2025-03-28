@@ -103,10 +103,10 @@
     overflow-y: scroll;
     max-height: 90%;
     height: 70vh;
-    margin: 0px auto;
-    display: flex;
+    margin: 10px auto;
+    display: grid;
     flex-direction: column;
-    gap: 20px;
+    gap: 10px;
     justify-content: center;
 
     .messageSettings {
@@ -123,12 +123,14 @@
     p {
       margin: 0;
     }
+
     .initialMessage {
       min-height: 60vh;
       align-items: center;
       display: flex;
       justify-content: center;
       flex-direction: column;
+
       h2 {
         margin: 0;
         color: #222;
@@ -153,12 +155,14 @@
       }
     }
   }
+
   .messageContainerEnd {
     justify-content: end;
     padding-bottom: 50px;
     box-sizing: border-box;
   }
 }
+
 .chatTextContainer {
   width: 100%;
   /* position: sticky; */
@@ -172,9 +176,11 @@
   /* height: 33%; */
   /* overflow-y: scroll; */
 }
+
 .chatTextContainerEnd {
   justify-content: end;
 }
+
 .chat {
   width: 65%;
   background-color: #f4f4f4;
@@ -192,24 +198,29 @@
   -webkit-border-radius: 20px;
   padding: 10px 20px;
   box-sizing: border-box;
+
   @media (width<=768px) {
     width: 80%;
-    
+
   }
+
   .optionsChat {
     width: 100%;
     display: flex;
     justify-content: space-between;
     gap: 10px;
+
     /* align-items: center; */
-    > button:nth-of-type(2) {
+    >button:nth-of-type(2) {
+      gap: 5px;
       border-radius: 30px;
       -webkit-border-radius: 30px;
       -moz-border-radius: 30px;
       -ms-border-radius: 30px;
       -o-border-radius: 30px;
     }
-    > button {
+
+    >button {
       cursor: pointer;
       border-radius: 50%;
       display: inline-flex;
@@ -226,11 +237,12 @@
       -o-border-radius: 50%;
       min-width: 30px;
       height: 30px;
-      font-weight: 600;
+      font-weight: 500;
 
       &:last-child {
         border: none;
       }
+
       &::before {
         content: attr(data-tooltip);
         position: absolute;
@@ -275,6 +287,7 @@
       }
     }
   }
+
   textarea::-webkit-scrollbar {
     display: none;
   }
@@ -313,16 +326,19 @@
     outline: none;
     border: none;
   }
+
   .sendMessageBtn[disabled] {
     background: #d7d7d7;
     cursor: not-allowed;
   }
 }
 
-.errorAlert,.loading {
+.errorAlert,
+.loading {
   color: #5d5d5d;
   font-size: 12px;
   text-align: center;
+
   a {
     color: #073f31;
   }
@@ -355,17 +371,22 @@
     cursor: pointer;
   }
 }
+
 @media (max-width: 768px) {
   .buttonContainer {
     display: grid;
-    grid-template-columns: repeat(2, 1fr); /* 2 columnas */
-    gap: 10px; /* Espaciado entre los elementos */
+    grid-template-columns: repeat(2, 1fr);
+    /* 2 columnas */
+    gap: 10px;
+    /* Espaciado entre los elementos */
   }
 }
+
 .message {
   display: inline-flex;
   align-items: flex-end;
   gap: 16px;
+  margin-bottom: 14px;
 
   /* Estilo común para todos los mensajes */
   .avatar {
@@ -383,12 +404,43 @@
   }
 }
 
+.isApi {
+  [class^="newTagHead"] {
+    display: none;
+  }
+
+  [class^="container"] {
+    position: relative;
+    top: 0px;
+    left: 0px;
+    z-index: 0;
+    /* width: 600px; */
+    transform: none;
+    background: transparent;
+    border-radius: 0px;
+    /* margin-top: 20px; */
+    background: #fefefe;
+  }
+
+  [class^="content"] {
+    width: 100%;
+    box-shadow: none;
+    background: #f1f1f145;
+    padding: 10px;
+    margin-top: 10px;
+    [class^="input"] {
+      background: #fff;
+    }
+  }
+
+}
+
 .userMessage {
   text-align: right;
   justify-content: flex-end;
 
   /* Mensajes del usuario a la derecha */
-  p {
+  > p {
     font-size: 12px;
     background: #e6fff9;
     padding: 20px 10px;
@@ -402,7 +454,7 @@
   text-align: left;
 
   /* Mensajes del bot a la izquierda */
-  p {
+  > p {
     font-size: 12px;
     background: #f9f9f9;
     padding: 20px 10px;
@@ -448,7 +500,7 @@
       li {
         list-style: none;
         position: relative;
-        padding: 8px ;
+        padding: 8px;
         font-size: 12px;
         border-radius: 8px;
         -webkit-border-radius: 8px;
@@ -460,16 +512,18 @@
         align-items: center;
         justify-content: space-between;
         gap: 5px;
-        &:hover{
+
+        &:hover {
           background-color: #ECECF1;
         }
-        input{
+
+        input {
           background-color: transparent;
           border: none;
           outline: none;
         }
 
-        .selectedChat{
+        .selectedChat {
           background-color: white;
           /* border:1px solid rgb(24, 116, 214); */
           /* height: 100%; */
@@ -484,24 +538,25 @@
         opacity: 1;
       }
 
-      .agentInfo{
+      .agentInfo {
         display: flex;
         align-items: center;
         gap: 5px;
         min-width: 70%;
         overflow: hidden;
-        white-space: nowrap; /* Evita que el texto pase a una nueva línea */
+        white-space: nowrap;
+        /* Evita que el texto pase a una nueva línea */
         text-overflow: ellipsis;
       }
 
-      .pinnedIcon{
-        svg{
+      .pinnedIcon {
+        svg {
           height: 15px;
           width: 15px;
         }
       }
 
-      img{
+      img {
         width: 20px;
         height: 20px;
         border-radius: 999px;
@@ -509,7 +564,7 @@
         -moz-border-radius: 999px;
         -ms-border-radius: 999px;
         -o-border-radius: 999px;
-}
+      }
     }
 
     .active {
@@ -573,7 +628,8 @@
     background-color: transparent;
     outline: none;
     border: none;
-    cursor: pointer;    position: absolute;
+    cursor: pointer;
+    position: absolute;
     top: 50%;
     right: 0;
     transform: translateY(-50%);
@@ -690,7 +746,8 @@
     font-size: 14px;
   }
 }
-.recommendesQuestionsContainer{
+
+.recommendesQuestionsContainer {
   position: absolute;
   width: 100%;
   bottom: 95px;
@@ -706,6 +763,7 @@
 .recommendesQuestionsContainer::-webkit-scrollbar {
   display: none; /* Oculta la barra de desplazamiento en Chrome y Safari */
 }
+
 .recomendQuestions {
 
   display: flex;
@@ -718,9 +776,10 @@
   -moz-border-radius: 8px;
   -ms-border-radius: 8px;
   -o-border-radius: 8px;
-  
+
   overflow: hidden;
-  > div {
+
+  >div {
     display: flex;
     padding: 11px 9px;
     align-items: center;
@@ -729,6 +788,7 @@
     align-self: stretch;
     border: 1px solid #d9d9e3;
     background: #fff;
+
     P {
       margin: 0;
       color: #717171;
@@ -736,12 +796,15 @@
       font-size: 14px;
       font-style: normal;
       font-weight: 400;
-      line-height: 18px; /* 150% */
+      line-height: 18px;
+      /* 150% */
     }
+
     svg {
       height: 15px;
       width: 15px;
     }
+
     &:first-child {
       /* border-top: none; */
       border-radius: 8px 8px 0 0;
@@ -757,7 +820,8 @@
   width: 100%;
   display: flex;
   align-items: center;
-  > button {
+
+  >button {
     background-color: transparent;
     outline: none;
     border: 1px solid transparent;
@@ -784,6 +848,7 @@
     font-weight: 500;
     line-height: 24px;
   }
+
   .selectedTypeChat {
     border-radius: 8px;
     border: 1px solid rgba(0, 0, 0, 0.1);
@@ -797,14 +862,16 @@
     font-size: 16px;
     font-style: normal;
     font-weight: 500;
-    line-height: 24px; /* 150% */
+    line-height: 24px;
+    /* 150% */
   }
 }
+
 .chatTags {
   width: 70%;
   margin: 80px auto;
 
-  > div {
+  >div {
     display: grid;
     align-items: center;
     grid-template-columns: repeat(3, 1fr);
@@ -827,13 +894,16 @@
       font-size: 14px;
       font-style: normal;
       font-weight: 400;
-      line-height: 22.96px; /* 164% */
+      line-height: 22.96px;
+      /* 164% */
       letter-spacing: -0.14px;
       cursor: pointer;
+
       svg {
         height: 20px;
         width: 20px;
       }
+
       &:hover {
         background: rgba(0, 0, 0, 0.004);
       }
@@ -841,17 +911,18 @@
   }
 
   @media (max-width: 768px) {
-    > div {
+    >div {
       grid-template-columns: repeat(2, 1fr);
     }
   }
 
   @media (max-width: 480px) {
-    > div {
+    >div {
       grid-template-columns: repeat(1, 1fr);
     }
   }
 }
+
 .chatContainerPage {
   overflow-y: scroll;
   height: calc(100vh - 50px);
@@ -860,16 +931,19 @@
   border: 1px solid #ececf1;
   width: 100%;
 }
-.goToAgents{
+
+.goToAgents {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  >div{
+
+  >div {
     display: flex;
     align-items: center;
     gap: 5px;
   }
-  img{
+
+  img {
     height: 25px;
     width: 25px;
     border-radius: 999px;
@@ -877,8 +951,9 @@
     -moz-border-radius: 999px;
     -ms-border-radius: 999px;
     -o-border-radius: 999px;
+  }
 }
-}
+
 .iconContainer {
   border: none;
   outline: none;
@@ -902,7 +977,7 @@
   pointer-events: all;
 }
 
-.fileContainer{
+.fileContainer {
   width: fit-content;
   background-color: #f5f5f5;
   padding: 12px;
@@ -920,32 +995,38 @@
   min-width: 200px;
   max-width: 380px;
   position: relative;
+
   p {
     margin: 0;
-    white-space: nowrap; /* Evita saltos de línea */
-    overflow: hidden; /* Oculta el texto que no cabe */
-    text-overflow: ellipsis; /* Agrega "..." si el texto es muy largo */
-}
-span{
-  text-transform: uppercase;
-}
-.deleteFileButton{
-  position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  top: -5px;
-  right: -5px;
-  background-color: #3a3a3a;
-  color: #ffffff;
-  font-size: 8px;
-  height: 15px;
-  min-width: 15px;
-  border-radius: 999px;
-  -webkit-border-radius: 999px;
-  -moz-border-radius: 999px;
-  -ms-border-radius: 999px;
-  -o-border-radius: 999px;
-  cursor: pointer;
-}
+    white-space: nowrap;
+    /* Evita saltos de línea */
+    overflow: hidden;
+    /* Oculta el texto que no cabe */
+    text-overflow: ellipsis;
+    /* Agrega "..." si el texto es muy largo */
+  }
+
+  span {
+    text-transform: uppercase;
+  }
+
+  .deleteFileButton {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    top: -5px;
+    right: -5px;
+    background-color: #3a3a3a;
+    color: #ffffff;
+    font-size: 8px;
+    height: 15px;
+    min-width: 15px;
+    border-radius: 999px;
+    -webkit-border-radius: 999px;
+    -moz-border-radius: 999px;
+    -ms-border-radius: 999px;
+    -o-border-radius: 999px;
+    cursor: pointer;
+  }
 }

@@ -6,10 +6,43 @@ const { extractCodeBlocks } = require("./automate/utils");
 const { connectDB } = require("../controllers/utils");
 const { updateAccount } = require('./user');
 
+
+const chartTemplates = {
+  flow: `
+\`\`\`mermaid
+graph TD
+    A[Inicio] --> B[Proceso]
+    B --> C[Fin]
+\`\`\``,
+
+  pie: `
+\`\`\`mermaid
+pie
+    title Distribución
+    "A" : 30
+    "B" : 70
+\`\`\``,
+
+  sequence: `
+\`\`\`mermaid
+sequenceDiagram
+    A->>B: Mensaje
+    B-->>A: Respuesta
+\`\`\``,
+
+  bar: `
+\`\`\`mermaid
+bar
+    title Valores
+    "A" : 20
+    "B" : 30
+    "C" : 50
+\`\`\``
+};
+
+
 const meetGPT = async (res, prompt, token, userId, id) => {
   return new Promise(async (resolve, reject) => {
-
-
 
     const skProjRegex = /^sk-proj-[A-Za-z0-9-_]{100,}$/;
     if (skProjRegex.test(prompt)) {
@@ -18,13 +51,7 @@ const meetGPT = async (res, prompt, token, userId, id) => {
         tokenGPT: prompt
       }
       await updateAccount(userData);
-
-      // return res.status(200).send({
-      //   succes: true,
-      //   message: 'Token valid'
-      // })
       const text = `El token ha sido ingresado correctamente. ¡Acceso autorizado! 🎉`
-
       for (let i = 0; i < 2; i++) {
         res.write(
           JSON.stringify({
@@ -47,8 +74,7 @@ const meetGPT = async (res, prompt, token, userId, id) => {
 
       return false
     }
-    // console.log('tt', token)
-    // return false
+
 
     if (!token || token === '' || token === undefined || token === null) {
       let text = `Parece que falta el token necesario para continuar. Asegúrate de ingresarlo correctamente. Si no tienes un token válido, es posible que necesites generar uno nuevo o revisar la configuración de autenticación. Si el problema persiste, revisa la documentación o contacta al soporte técnico para obtener asistencia.`
@@ -76,6 +102,7 @@ const meetGPT = async (res, prompt, token, userId, id) => {
     }
 
 
+    // INI MEET GPT
     const inputTokenPricePerThousand = 0.15 // $0.15 por 1,000,000 tokens
     const outputTokenPricePerThousand = 0.6 // $0.60 por 1,000,000 tokens
     const enc = tiktoken.encoding_for_model('gpt-4o-mini')
@@ -86,11 +113,13 @@ const meetGPT = async (res, prompt, token, userId, id) => {
     pregunta: ${prompt}
     
 
-    Type puede ser:
+    TYPE puede ser:
     - products: Si está buscando productos
     - clients: Si está buscando clientes
     - docs: Si está buscando documentos
     - other: Si no está buscando nada en especifico
+    - graph: Si el usuario te pide una gráfica
+    - api: Si el usuario te pide una conexión api
 
 
     SQL es un objeto con la siguiente estructura:
@@ -100,44 +129,13 @@ const meetGPT = async (res, prompt, token, userId, id) => {
     No pongas el sql.selector.type
 
     {
-      "type": "products" | "clients" | "docs" | "other,
+      "type": "products" | "clients" | "docs" | "other" | "graph" | "api",
       "response": "respuesta del prompt",
       "sql": {}
     }
     `
 
-    const chartTemplates = {
-      flow: `
-    \`\`\`mermaid
-    graph TD
-        A[Inicio] --> B[Proceso]
-        B --> C[Fin]
-    \`\`\``,
-      
-      pie: `
-    \`\`\`mermaid
-    pie
-        title Distribución
-        "A" : 30
-        "B" : 70
-    \`\`\``,
-      
-      sequence: `
-    \`\`\`mermaid
-    sequenceDiagram
-        A->>B: Mensaje
-        B-->>A: Respuesta
-    \`\`\``,
-      
-      bar: `
-    \`\`\`mermaid
-    bar
-        title Valores
-        "A" : 20
-        "B" : 30
-        "C" : 50
-    \`\`\``
-    };
+ 
 
     const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
       {
@@ -148,8 +146,7 @@ const meetGPT = async (res, prompt, token, userId, id) => {
           role: 'user',
           content: [{
             type: 'text',
-            text: `Basándote en este text ${systemPrompt} devuelve un JSon con la grafica
-            añade type graph y style pie, luego crea un data con title y slices: ${chartTemplates.pie}`
+            text: systemPrompt
           }],
         }],
       }, {
@@ -164,7 +161,51 @@ const meetGPT = async (res, prompt, token, userId, id) => {
     const json_response = JSON.parse(value_response[1])
     console.log('pre_response', json_response)
 
-    if(json_response.type === 'graph') {
+    if(json_response.type == 'api') {
+      for (let i = 0; i < 2; i++) {
+        res.write(
+          JSON.stringify({
+            type: 'info',
+            // timestamp: '',
+            timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
+            data: {
+              id: '123',
+              type: 'api',
+              text: 'google',
+            },
+          }) + '\n'
+        )
+      }
+
+      resolve({
+        success: true,
+        text: 'Mira tu nueva api'
+      })
+
+      return false
+    }else if (json_response.type === 'graph') {
+
+      const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
+        {
+          model: "gpt-4o-mini",
+          temperature: 0.7,
+          max_tokens: 2096,
+          messages: [{
+            role: 'user',
+            content: [{
+              type: 'text',
+              text: `Basándote en este text ${systemPrompt} devuelve un JSon con la grafica
+              añade type graph y style pie, luego crea un data con title y slices: ${chartTemplates.pie}`
+            }],
+          }],
+        }, {
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+
       for (let i = 0; i < 2; i++) {
         res.write(
           JSON.stringify({
@@ -194,7 +235,7 @@ const meetGPT = async (res, prompt, token, userId, id) => {
 
       const tokenOutput = enc.encode(text).length
       const tokenOutputCost = (tokenOutput / 1000000) * outputTokenPricePerThousand
-      console.log('data ABCDF')
+      console.log('gpt-meet data other: ', text)
 
       for (let i = 0; i < 2; i++) {
         res.write(
@@ -224,7 +265,7 @@ const meetGPT = async (res, prompt, token, userId, id) => {
       })
 
       return false
-    } else if (json_response.type !== 'other' && json_response.sql) {
+    } else if (json_response.type !== 'other' && json_response.sql && json_response.sql.selector) {
       const db = await connectDB(`db_${userId}_${json_response.type}`)
 
 
@@ -239,7 +280,7 @@ const meetGPT = async (res, prompt, token, userId, id) => {
         // selector: selector
       })
 
-      console.log('result result', result)
+      // console.log('result result', result)
       systemPrompt =
         `Actua como un asesor fiscal y contesta la siguiente pregunta:
       ${prompt}
@@ -303,6 +344,8 @@ const meetGPT = async (res, prompt, token, userId, id) => {
                 const parsed = JSON.parse(message)
                 if (parsed.choices && parsed.choices.length > 0) {
                   let textChunk = parsed.choices[0].delta.content || ''
+                  textChunk = textChunk.replace(/\n/g, '<br/>');
+
                   let tokenOutput = enc.encode(textChunk).length
                   const tokenOutputCost =
                     (tokenOutput / 1000000) * outputTokenPricePerThousand
@@ -353,7 +396,7 @@ const meetGPT = async (res, prompt, token, userId, id) => {
         console.log('not work')
         resolve({
           success: false,
-          text: 'hello world!'
+          text: 'hello world a por otra cosa mariposa!'
         });
       }
     }

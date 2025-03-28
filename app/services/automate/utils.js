@@ -187,7 +187,7 @@ const extractCodeBlocks = (fullCode) => {
 			.replace(/```$/, '')
 			.trim()
 
-		// Eliminar líneas que comienzan con "//"
+		// Eliminar líneas qzue comienzan con "//"
 		const cleanedCodeWithoutComments = cleanedCodeBlock
 			.split('\n')
 			.filter((line) => !line.trim().startsWith('//'))
