@@ -33,6 +33,9 @@ import orangeAgentIcon from "../../assets/orangeAgentIcon.svg";
 import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon.jsx";
 import l from "../../assets/lIcon.svg";
 
+
+import ModalConnectionGoogle from "../../components/Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail.jsx"
+
 import {
   fetchByMenu,
   fetchByChat,
@@ -758,44 +761,48 @@ export const ChatBody = ({
     // Ejecuta el click en el input invisible
     fileInputRef.current.click();
   };
-  const [loading, setLoading] = useState(false);
-  const [hasToken, setHasToken] = useState(false);
+  // const [hasToken, setHasToken] = useState(false);
   // const [isTokenValid, setIsTokenValid] = useState(null);
 
-  const [isTokenValid, setIsTokenValid] = useState(false);
+  // const [isTokenLoading, setLoading] = useState(false);
+  const [isTokenValid, setIsTokenValid] = useState('loading');
 
   useEffect(() => {
     const fn = async () => {
       const response = await dispatch(validateTokenGPT());
       console.log("response validateTokenGPT", response);
-      setIsTokenValid(response.payload.success);
+      if (response.payload.success) {
+        setIsTokenValid('auth');
+      } else {
+        setIsTokenValid('not-auth');
+      }
     };
 
     fn();
   }, []);
 
-  const verifyToken = (token) => {
-    if (!token) {
-      setHasToken(false);
-      return;
-    }
+  // const verifyToken = (token) => {
+  //   if (!token) {
+  //     setHasToken(false);
+  //     return;
+  //   }
 
-    setLoading(true);
-    setHasToken(true);
+  //   setLoading(true);
+  //   setHasToken(true);
 
-    // Simula un tiempo de verificación antes de que `isTokenValid` cambie desde props
-    setTimeout(() => {
-      setLoading(false);
-    }, 1500);
-  };
+  //   // Simula un tiempo de verificación antes de que `isTokenValid` cambie desde props
+  //   setTimeout(() => {
+  //     setLoading(false);
+  //   }, 1500);
+  // };
 
   // JSX para mostrar mensajes según el estado
   const renderMessage = () => {
-    if (loading) {
+    if (isTokenValid == 'loading') {
       return <p className={styles.loading}>Verificando token...</p>;
     }
 
-    if (!isTokenValid) {
+    if (isTokenValid == 'not-auth') {
       return (
         <p className={styles.errorAlert}>
           Introduce un{" "}
@@ -810,27 +817,32 @@ export const ChatBody = ({
       );
     }
 
-    if (loading) {
-      return <p className={styles.loading}>Verificando token...</p>;
+
+    if (isTokenValid == 'auth') {
+      return (
+        <p className={styles.errorAlert}>
+          FacturaGPT puede cometer errores. Revise la información importante.
+        </p>
+      )
     }
 
-    return isTokenValid ? (
-      <p className={styles.errorAlert}>
-        FacturaGPT puede cometer errores. Revise la información importante.
-      </p>
-    ) : (
-      <p className={styles.errorAlert}>
-        El token proporcionado no es válido.{" "}
-        <a
-          href="https://platform.openai.com/settings/organization/api-keys"
-          target="_blank"
-        >
-          Obtén un nuevo token
-        </a>
-        .
-      </p>
-    );
   };
+
+
+
+  const renderApi = (type) => {
+
+    console.log('tocoo', type)
+    switch (type) {
+      case "google":
+        return <ModalConnectionGoogle />
+    }
+
+    return (<div>
+      Continua el juego aqui y metemos algo de miedo
+    </div>)
+  }
+
 
   return (
     <div className={styles.chatContainerPage}>
@@ -885,10 +897,23 @@ export const ChatBody = ({
                   <img src={facturaGPTWhite} className={styles.avatar} />
                   {message.isGraph ? (
                     <div
-                      dangerouslySetInnerHTML={{ __html: message.content }}
+                      dangerouslySetInnerHTML={{ __html: message.text }}
                     />
+                  ) : message.isApi ? (
+                    <div className={styles.isApi}>
+                      <div className={styles.message}>
+                        <p>
+
+                          Sigue los siguientes pasos
+                          para conectarte a la api de {message.text}.
+                        </p>
+
+                      </div>
+
+                      {renderApi(message.text)}
+                    </div>
                   ) : (
-                    <div>{message.content}</div>
+                    <p dangerouslySetInnerHTML={{ __html: message.text }} />
                   )}
                 </div>
               ) : null}
@@ -916,7 +941,7 @@ export const ChatBody = ({
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
-                  verifyToken(e.target.value);
+                  // verifyToken(e.target.value);
                   e.preventDefault(); // Prevents newline
                   handleChat({ text: inputValue, agent: selectedAgent?.name });
                 }
@@ -1002,70 +1027,65 @@ export const ChatBody = ({
               </button>
             </div>
             {messages.length === 0 &&
-              inputValue 
+              inputValue
               // && isFocused
-               &&
+              &&
               !isAgentPopup && (
-               <div className={styles.recommendesQuestionsContainer}>
-                 <div className={styles.recomendQuestions}>
-                 {[
-  "¿Cuántos contactos han comprado este mes?",
-  "¿Cuántos activos tengo?",
-  "¿Cuántos contactos tengo?",
-].map((text, index) => {
-  // Normalizar y eliminar acentos, pero mantener los espacios
-  const normalizedText = text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
+                <div className={styles.recommendesQuestionsContainer}>
+                  <div className={styles.recomendQuestions}>
+                    {[
+                      "¿Cuántos contactos han comprado este mes?",
+                      "¿Cuántos activos tengo?",
+                      "¿Cuántos contactos tengo?",
+                    ].map((text, index) => {
+                      // Normalizar y eliminar acentos, pero mantener los espacios
+                      const normalizedText = text
+                        .normalize("NFD")
+                        .replace(/[\u0300-\u036f]/g, "")
+                        .toLowerCase();
 
-  const normalizedInputValue = inputValue
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
+                      const normalizedInputValue = inputValue
+                        .normalize("NFD")
+                        .replace(/[\u0300-\u036f]/g, "")
+                        .toLowerCase();
 
-  // Verificar si el inputValue está contenido en el texto (hacia adelante)
-  const forwardMatchIndex = normalizedText.indexOf(normalizedInputValue);
+                      // Verificar si el inputValue está contenido en el texto (hacia adelante)
+                      const forwardMatchIndex = normalizedText.indexOf(normalizedInputValue);
 
-  // Verificar si el inputValue está contenido en el texto (hacia atrás)
-  const backwardMatchIndex = normalizedText.lastIndexOf(normalizedInputValue);
+                      // Verificar si el inputValue está contenido en el texto (hacia atrás)
+                      const backwardMatchIndex = normalizedText.lastIndexOf(normalizedInputValue);
 
-  // Si no hay coincidencia, no mostrar nada
-  if (forwardMatchIndex === -1 && backwardMatchIndex === -1) {
-    return null; // No renderizar nada si no hay coincidencia
-  }
+                      // Si no hay coincidencia, no mostrar nada
+                      if (forwardMatchIndex === -1 && backwardMatchIndex === -1) {
+                        return null; // No renderizar nada si no hay coincidencia
+                      }
 
-  const matchIndex = forwardMatchIndex !== -1 ? forwardMatchIndex : backwardMatchIndex;
-  const matchLength = inputValue.length;
+                      const matchIndex = forwardMatchIndex !== -1 ? forwardMatchIndex : backwardMatchIndex;
+                      const matchLength = inputValue.length;
 
-  return (
-    <div key={index} onMouseDown={() => handleChat({ text })}>
-      <p>
-        {/* Texto antes de la coincidencia */}
-        <span style={{ color: "black" }}>
-          {text.slice(0, matchIndex)}
-        </span>
+                      return (
+                        <div key={index} onMouseDown={() => handleChat({ text })}>
+                          <p>
+                            {/* Texto antes de la coincidencia */}
+                            <span style={{ color: "black" }}>
+                              {text.slice(0, matchIndex)}
+                            </span>
 
-        {/* Texto coincidente */}
-        <span style={{ color: "black" }}>
-          {text.slice(matchIndex, matchIndex + matchLength)}
-        </span>
+                            {/* Texto coincidente */}
+                            <span style={{ color: "black" }}>
+                              {text.slice(matchIndex, matchIndex + matchLength)}
+                            </span>
 
-        {/* Texto después de la coincidencia */}
-        {text.slice(matchIndex + matchLength)}
-      </p>
-      <Arrow />
-    </div>
-  );
-})}
+                            {/* Texto después de la coincidencia */}
+                            {text.slice(matchIndex + matchLength)}
+                          </p>
+                          <Arrow />
+                        </div>
+                      );
+                    })}
 
-
-
-
-
-
+                  </div>
                 </div>
-               </div>
               )}
           </div>
 
@@ -1155,106 +1175,123 @@ const ChatView = () => {
       const token = userJson.accessToken;
       console.log("ttt", token);
 
-      // Suponiendo que `apiBackend` esté configurado como una instancia de axios
 
-      const res = await apiBackend.post(
-        `/chat/${id}/messages`,
-        { text, agent },
-        {
-          headers: {
-            "Content-Type": "application/octet-stream",
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      await fetch(`https://facturagpt.com/api/chat/${id}/messages`, {
+        method: "POST",
+        body: text,
+        headers: {
+          "Content-Type": "application/octet-stream",
+          Authorization: `Bearer ${token}`,
+        },
+      }).then((response) => {
 
-      if (res.status === 200) {
-        const reader = res.data.body.getReader(); // Ajuste según respuesta de API
-        const decoder = new TextDecoder();
-        let accumulatedChunks = "";
-        let accumulatedText = "";
+        setIsLoadBot(false)
 
-        const insertMessageBot = (content, isGraph = false) => {
-          setMessages((prevMessages) => {
-            const newMessages = [...prevMessages];
-            if (
-              newMessages.length > 0 &&
-              newMessages[newMessages.length - 1].type === "bot"
-            ) {
-              newMessages[newMessages.length - 1].content = content;
-              newMessages[newMessages.length - 1].isGraph = isGraph;
-            } else {
-              newMessages.push({
-                content,
-                type: "bot",
-                isGraph: isGraph,
-              });
-            }
-            return newMessages;
-          });
-        };
+        if (response.ok) {
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let accumulatedChunks = "";
+          let accumulatedText = "";
 
-        const processStream = async () => {
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
+          const insertMessageBot = ({
+            text,
+            isGraph = false,
+            isApi = false
+          }) => {
+            setMessages((prevMessages) => {
+              const newMessages = [...prevMessages];
+              // console.log('eeee', text)
+              accumulatedText += text
 
-            const chunk = decoder.decode(value, { stream: true });
-            accumulatedChunks += chunk;
 
-            let lines = accumulatedChunks.split("\n");
-            accumulatedChunks = lines.pop();
+              if (
+                newMessages.length > 0 &&
+                newMessages[newMessages.length - 1].type === "bot"
+              ) {
+                newMessages[newMessages.length - 1].text = accumulatedText;
+                newMessages[newMessages.length - 1].isGraph = isGraph;
+                newMessages[newMessages.length - 1].isApi = isApi;
+              } else {
+                newMessages.push({
+                  // text: content,
+                  text: accumulatedText,
+                  type: "bot",
+                  isGraph: isGraph,
+                  isApi: isApi
+                });
+              }
+              return newMessages;
+            });
+          };
 
-            for (const line of lines) {
-              if (line.trim()) {
-                try {
-                  const chunk = JSON.parse(line);
-                  const { text, type } = chunk.data;
+          const processStream = async () => {
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
 
-                  // Verificar si es un gráfico
-                  if (type === "graph") {
-                    const mermaidCode = `pie
-                title ${text.title || "Distribución"}
-                ${text.slices
-                  .map(
-                    (slice) =>
-                      `    "${slice.name || slice.label}" : ${slice.value || slice.count}`
-                  )
-                  .join("\n")}`;
+              const chunk = decoder.decode(value, { stream: true });
+              accumulatedChunks += chunk;
 
-                    const graphId = `mermaid-${Date.now()}`;
+              let lines = accumulatedChunks.split("\n");
+              accumulatedChunks = lines.pop();
 
-                    try {
-                      // Renderizar el gráfico
-                      const { svg } = await mermaid.render(
-                        graphId,
-                        mermaidCode
-                      );
-                      insertMessageBot(
-                        `<div class="${styles.mermaidGraph}">${svg}</div>`,
-                        true
-                      );
-                    } catch (mermaidError) {
-                      console.error(
-                        "Error renderizando gráfico:",
-                        mermaidError
-                      );
-                      console.log("Código Mermaid:", mermaidCode);
-                      insertMessageBot(`Error en el gráfico`, false);
+              for (const line of lines) {
+                if (line.trim()) {
+                  try {
+                    const chunk = JSON.parse(line);
+                    // const text = chunk.data.text;
+                    const { text, type } = chunk.data;
+                    console.log("data", chunk);
+
+                    // Verificar si es un gráfico
+                    if (type === "graph") {
+
+                      console.log('chunk type', text, type)
+                      const mermaidCode = `pie
+                      title ${text.title || 'Distribución'}
+                  ${text.slices
+                          .map(slice => `    "${slice.name || slice.label}" : ${slice.value || slice.count}`)
+                          .join('\n')}`;
+
+                      console.log('Mermaid code generado:', mermaidCode); // Para depurar
+
+
+                      // Crear un ID único para el div del gráfico
+                      const graphId = `mermaid-${Date.now()}`;
+
+
+                      try {
+                        // Renderizar el gráfico
+                        const { svg } = await mermaid.render(graphId, mermaidCode);
+                        insertMessageBot({
+                          text: `<div class="${styles.mermaidGraph}">${svg}</div>`,
+                          isGraph: true
+                        });
+                      } catch (mermaidError) {
+                        console.error('Error renderizando gráfico:', mermaidError);
+                        console.log('Código Mermaid:', mermaidCode);
+                        insertMessageBot({
+                          text: `Error en el gráfico`
+                        });
+                      }
+                    } else if (type === "api") {
+                      insertMessageBot({ text, isApi: true });
+                    } else {
+                      // Mensaje normal de texto
+                      insertMessageBot({ text });
                     }
-                  } else {
-                    insertMessageBot(text);
+                  } catch (error) {
+                    console.error("Failed to parse JSON:", error);
                   }
-                } catch (error) {
-                  console.error("Failed to parse JSON:", error);
                 }
               }
             }
-          }
-        };
-
-        processStream().catch(console.error);
-      }
+          };
+          processStream()
+            .then(() => { })
+            .catch(console.error);
+        }
+      });
     } catch (error) {
       console.log("error handleSendMessage", error);
     }
