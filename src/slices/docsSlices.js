@@ -1,42 +1,42 @@
 import { createSlice } from "@reduxjs/toolkit";
 import {
-  deleteProductFromDocs,
+  deleteAssetFromDocs,
   deleteDocs,
-  getAllDocsByClient,
+  getAllDocsByContact,
   getOneDocsById,
-  getAllProducts
+  // getAllProducts
 } from "../actions/docs";
 
 const docsSlices = createSlice({
   name: "docs",
   initialState: {
-    docsByClient: [],
-    docByClient: {},
+    docsByContact: [],
+    docByContact: {},
     loading: false,
     error: false,
     products: []
   },
   reducers: {
     setDoc: (state, action) => {
-      state.docByClient = action.payload;
+      state.docByContact = action.payload;
     },
     clearDoc: (state) => {
-      state.docByClient = {};
+      state.docByContact = {};
     },
   },
   extraReducers: (builder) => {
     builder
 
       // ALL TRANSACTIONS BY CLIENT
-      .addCase(getAllDocsByClient.pending, (state) => {
+      .addCase(getAllDocsByContact.pending, (state) => {
         // state.loading = true;
       })
-      .addCase(getAllDocsByClient.fulfilled, (state, action) => {
+      .addCase(getAllDocsByContact.fulfilled, (state, action) => {
         // state.loading = false;
-        state.docsByClient =
+        state.docsByContact =
           action.payload?.databases?.matchingDocuments;
       })
-      .addCase(getAllDocsByClient.rejected, (state, action) => {
+      .addCase(getAllDocsByContact.rejected, (state, action) => {
         state.error = action.payload;
         // state.loading = false;
       })
@@ -53,27 +53,15 @@ const docsSlices = createSlice({
         state.loading = false;
       })
 
+
       // DELETE PRODUCT FROM DOCUMENT
-      // .addCase(getAllProducts.pending, (state) => {
-      //   state.loading = true;
-      // })
-      .addCase(getAllProducts.fulfilled, (state, action) => {
-        
-        // console.log('products', action.payload)
-        state.products = action.payload;
-      })
-      // .addCase(getAllProducts.rejected, (state, action) => {
-      //   state.error = action.payload;
-      //   state.loading = false;
-      // })
-      // DELETE PRODUCT FROM DOCUMENT
-      .addCase(deleteProductFromDocs.pending, (state) => {
+      .addCase(deleteAssetFromDocs.pending, (state) => {
         state.loading = true;
       })
-      .addCase(deleteProductFromDocs.fulfilled, (state, action) => {
+      .addCase(deleteAssetFromDocs.fulfilled, (state, action) => {
         state.loading = false;
       })
-      .addCase(deleteProductFromDocs.rejected, (state, action) => {
+      .addCase(deleteAssetFromDocs.rejected, (state, action) => {
         state.error = action.payload;
         state.loading = false;
       })
@@ -81,7 +69,7 @@ const docsSlices = createSlice({
       // GET ONE DOCUMENT BY ID
       .addCase(getOneDocsById.pending, (state) => {})
       .addCase(getOneDocsById.fulfilled, (state, action) => {
-        state.docByClient = action.payload?.matchingDocuments?.[0];
+        state.docByContact = action.payload?.matchingDocuments?.[0];
       })
       .addCase(getOneDocsById.rejected, (state, action) => {
         state.error = action.payload;

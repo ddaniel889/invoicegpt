@@ -36,9 +36,9 @@ const {
 
 
 
-const saveNotificationData = async () => {
+const saveNotificationData = async ({userId}) => {
   try {
-    const dbNotifications = await connectDB(`db_${id}_notifications`);
+    const dbNotifications = await connectDB(`db_${userId}_notifications`);
 
     let price = 0
     let dataCategory = []
@@ -127,7 +127,7 @@ const saveNotificationData = async () => {
     const period = hours >= 12 ? "PM" : "AM";
 
     const notificationId = uuidv4();
-    const docId = uuidv4()
+    // const docId = uuidv4()
 
     await dbNotifications.createIndex({
       index: {
@@ -136,7 +136,7 @@ const saveNotificationData = async () => {
     });
 
 
-    
+
     dbNotifications.insert({
       // id: 1,
       id: notificationId,
@@ -162,23 +162,23 @@ const saveNotificationData = async () => {
 
 const saveAttachmentData = async ({ userId, docId, data }) => {
   try {
-    const dbClients = await connectDB(`db_${userId}_clients`);
     const dbDocs = await connectDB(`db_${userId}_docs`);
-    const dbProducts = await connectDB(`db_${userId}_assets`);
+    const dbContacts = await connectDB(`db_${userId}_contacts`);
+    const dbAssets = await connectDB(`db_${userId}_assets`);
 
-    
+
     if (data?.documentType == "factura") {
       console.log("EXITO ES UNA FACTURA");
     } else {
       console.log("IS DIGITAL TRASH!!");
     }
 
-    let clientId = uuidv4();
+    let contactId = uuidv4();
     // let docId = uuidv4();
 
     let doc = {
       _id: docId,
-      clientId: clientId,
+      contactId: contactId,
       date: data.invoiceDate,
       year: data.invoiceDate,
       month: data.invoiceDate,
@@ -189,25 +189,23 @@ const saveAttachmentData = async ({ userId, docId, data }) => {
       partial: data.partialAmount,
     };
 
-    let client = {
-      _id: clientId,
+    let contact = {
+      _id: contactId,
       // name: data.clientName,
       // cif: data.clientCif,
       // nif: data.clientCif,
       // email: '',
       // phone: data.clientPhoneNumber,
       // // address: data.clientAddress,
-
-
-      clientName: data.clientName || "",
+      clontactName: data.clientName || "",
       companyEmail: "",
       companyPhoneNumber: data.clientPhoneNumber ? [data.clientPhoneNumber] : [],
       codeCountry: "",
       webSite: "",
       billingEmail: "",
-      clientZip: "",
+      contactZip: "",
       country: "",
-      clientCif: data.clientCif || "",
+      contactCif: data.clientCif || "",
       preferredCurrency: "",
       cardNumber: "",
       companyAddress: data.clientAddress || "",
@@ -216,16 +214,16 @@ const saveAttachmentData = async ({ userId, docId, data }) => {
       companyCountry: "",
       infoBill: [],
       paymethod: [],
-  
+
     };
 
-    data.productList?.map(async (product, index) => {
-      let productId = uuidv4();
-      let productDoc = {
-        _id: productId,
+    data.productList?.map(async (asset, index) => {
+      let assetId = uuidv4();
+      let assetDoc = {
+        _id: assetId,
         docId: docId,
-        clientId: clientId,
-        ref: product.productRef,
+        contactId: contactId,
+        ref: asset.productRef,
         name: "",
         type: "other",
         category: "other",
@@ -237,23 +235,23 @@ const saveAttachmentData = async ({ userId, docId, data }) => {
         name_store: "",
         sku: "",
         tags: [],
-        parameters:[],
-        description: product.productDescription,
-        quantity: product.productQuantity,
-        unit: product.productUnit,
-        partial: product.productPartial,
-        import: product.productImport,
-        discount: product.productDiscount,
-        rate: product.productDiscountRate,
-        partial: product.productPartial,
+        parameters: [],
+        description: asset.productDescription,
+        quantity: asset.productQuantity,
+        unit: asset.productUnit,
+        partial: asset.productPartial,
+        import: asset.productImport,
+        discount: asset.productDiscount,
+        rate: asset.productDiscountRate,
+        partial: asset.productPartial,
       };
 
-      await dbProducts.insert(productDoc);
+      await dbAssets.insert(assetDoc);
     });
 
     const doc_resp = await dbDocs.insert(doc);
     console.log('eeee db doc insert', doc_resp)
-    await dbClients.insert(client);
+    await dbContacts.insert(contact);
   } catch (err) {
     console.log("err", err);
   }
@@ -263,20 +261,19 @@ const goAutomate = async (req, res) => {
   try {
     let automate = false;
     console.log("33333333333333333333333333333333333333333");
-    // const { userId, email, password, query, tokenGpt, logs, ftpData } =  req.body;
-    // const { folder } = req.body
+
+
     const { pathKey } = req.body;
     console.log('pathKeypathKeyNew', pathKey);
     const user = req.user;
     console.log("user ==>", user);
     const id = user._id.split("_").pop();
-
+    
+    const docId = uuidv4()
 
     const dbAccounts = await connectDB("db_accounts");
     const dbAutomations = await connectDB("db_automations");
     const dbAuth = await connectDB(`db_${id}_auth`);
-
-
 
     // AUTOMATES
     const account = await dbAccounts.get(user._id);
@@ -294,7 +291,7 @@ const goAutomate = async (req, res) => {
         const file = req.file;
         const path = `${user._id}/`;
         const bucketName = "factura-gpt";
-const newPath = pathKey == '/Inicio/' ? path : pathKey
+        const newPath = pathKey == '/Inicio/' ? path : pathKey
         const params = {
           Bucket: bucketName,
           // Key: `${path}${file.originalname}`,
@@ -317,7 +314,9 @@ const newPath = pathKey == '/Inicio/' ? path : pathKey
           token: user.tokenGPT,
         });
 
-        await saveNotificationData()
+        await saveNotificationData({
+          userId: id
+        })
 
         await saveAttachmentData({
           userId: id,
@@ -339,7 +338,7 @@ const newPath = pathKey == '/Inicio/' ? path : pathKey
         //   processedData: attachmentData,
         // });
 
-        
+
         return res.status(200).json({
           success: true,
           status: 201,

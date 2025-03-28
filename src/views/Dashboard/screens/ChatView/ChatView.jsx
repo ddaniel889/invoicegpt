@@ -1175,6 +1175,7 @@ const ChatView = () => {
       const token = userJson.accessToken;
       console.log("ttt", token);
 
+      // action agent
 
       await fetch(`https://facturagpt.com/api/chat/${id}/messages`, {
         method: "POST",

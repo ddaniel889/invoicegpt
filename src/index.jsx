@@ -26,10 +26,10 @@ import DashboardLogin from "./views/Dashboard/screens/DashboardLogin/DashboardLo
 
 import Transactions from "./views/Dashboard/screens/Transactions/Transactions.jsx";
 import ArticlesTransactions from "./views/Dashboard/screens/ArticlesTransactions/ArticlesTransactions.jsx";
-import Products from "./views/Dashboard/screens/Products/Products.jsx";
+import Assets from "./views/Dashboard/screens/Assets/Assets.jsx";
 import Dashboard from "./views/Dashboard/Dashboard.jsx";
 import InvoicePanel from "./views/Dashboard/screens/InvoicePanel/InvoicePanel.jsx";
-import Clients from "./views/Dashboard/screens/Clients/Clients.jsx";
+import Contacts from "./views/Dashboard/screens/Contacts/Contacts.jsx";
 import UsersDashboard from "./views/Dashboard/UsersDashboard.jsx";
 import ChatView from "./views/Dashboard/screens/ChatView/ChatView.jsx";
 import AccountsDashboard from "./views/Dashboard/AccountsDashboard.jsx";
@@ -107,9 +107,9 @@ const Layout = () => {
         <Route path="/home" element={<Dashboard />} />
         <Route path="/accounts" element={<AccountsDashboard />} />
         <Route path="/users" element={<UsersDashboard />} />
-        <Route path="/clients" element={<Clients />} />
-        <Route path="/clients/:id" element={<Transactions />} />
-        <Route path="/products" element={<Products />} />
+        <Route path="/contacts" element={<Contacts />} />
+        <Route path="/contacts/:id" element={<Transactions />} />
+        <Route path="/assets" element={<Assets />} />
         <Route path="/chat" element={<ChatView />} />
         <Route path="/chat/:id" element={<ChatView />} />
         <Route path="/articlestransactions" element={<ArticlesTransactions />} />

@@ -1,0 +1,97 @@
+import { createSlice } from "@reduxjs/toolkit";
+import {
+  createContact,
+  deleteContacts,
+  getAllContacts,
+  getOneContact,
+  updateContact,
+} from "../actions/contacts";
+
+const contactsSlices = createSlice({
+  name: "contacts",
+  initialState: {
+    contacts: [],
+    contact: null,
+    loading: false,
+    error: false,
+  },
+  reducers: {
+    setContact: (state, action) => {
+      state.contact = action.payload;
+    },
+    clearContact: (state) => {
+      state.contact = null;
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+
+      // CREATE AUTOMATION
+      .addCase(createContact.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(createContact.fulfilled, (state, action) => {
+        state.loading = false;
+      })
+      .addCase(createContact.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loading = false;
+      })
+
+      // GET ALL USER CLIENTS
+      .addCase(getAllContacts.pending, (state) => {
+        state.error = false;
+      })
+      .addCase(getAllContacts.fulfilled, (state, action) => {
+        console.log("action.payload from getAllUserContacts", action.payload);
+        // state.loading = false;
+        state.error = false;
+        state.contacts = action.payload.contacts;
+      })
+      .addCase(getAllContacts.rejected, (state, action) => {
+        state.error = true;
+        // state.loading = false;
+      })
+
+      // UPDATE CLIENT
+      .addCase(updateContact.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(updateContact.fulfilled, (state, action) => {
+        state.loading = false;
+      })
+      .addCase(updateContact.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loading = false;
+      })
+
+      // DELETE USER CLIENT
+      .addCase(deleteContacts.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(deleteContacts.fulfilled, (state, action) => {
+        state.loading = false;
+      })
+      .addCase(deleteContacts.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loading = false;
+      })
+
+      //GET ONE CLIENT
+      .addCase(getOneContact.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(getOneContact.fulfilled, (state, action) => {
+        state.loading = false;
+        state.contact = action.payload;
+      })
+      .addCase(getOneContact.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loading = false;
+      });
+  },
+});
+
+export const { setContact, clearContact } = contactsSlices.actions;
+
+export default contactsSlices.reducer;

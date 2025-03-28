@@ -9,13 +9,13 @@ import { useDispatch, useSelector } from "react-redux";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import PayMethod from "../PayMethod/PayMethod";
-import { clearClient } from "../../../../slices/clientsSlices";
-import EditableInput from "../../screens/Clients/EditableInput/EditableInput";
+import { clearContact } from "../../../../slices/contactsSlices";
+import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
 import {
-  createClient,
-  getOneClient,
-  updateClient,
-} from "../../../../actions/clients";
+  createContact,
+  getOneContact,
+  updateContact,
+} from "../../../../actions/contacts";
 import DetailsBillInputs from "../InfoContact/DetailsBillInputs/DetailsBillInputs";
 import FlagPhoneDropdown from "../FlagPhoneDropdown/FlagPhoneDropdown";
 
@@ -26,8 +26,8 @@ const NewContact = ({
   newContactProp,
   selectedContact,
 }) => {
-  const [showNewClient, setShowNewClient] = useState(false);
-  const [selectTypeClient, setSelectTypeClient] = useState("contact");
+  // const [showNewContact, setShowNewContact] = useState(false);
+  const [selectTypeContact, setSelectTypeContact] = useState("contact");
   const [isAnimating, setIsAnimating] = useState(false);
   const [showImportContacts, setShowImportContacts] = useState(false);
   // const [selectedContact, setSelectedContact] = useState(null);
@@ -45,7 +45,7 @@ const NewContact = ({
       if (event.key === "Escape" && showNewContact) {
         setIsAnimating(true);
         setTimeout(() => {
-          dispatch(clearClient());
+          dispatch(clearContact());
           setShowNewContact(false);
           setIsAnimating(false);
         }, 300);
@@ -59,18 +59,18 @@ const NewContact = ({
     };
   }, [showNewContact]);
 
-  const { clients, loading, client } = useSelector((state) => state.clients);
+  const { contacts, loading, contact } = useSelector((state) => state.contacts);
 
-  const [clientData, setClientData] = useState({
-    clientName: "",
+  const [contactData, setContactData] = useState({
+    contactName: "",
     companyEmail: "",
     companyPhoneNumber: [],
     codeCountry: "",
     webSite: "",
     billingEmail: "",
-    clientZip: "",
+    contactZip: "",
     country: "",
-    clientCif: "",
+    contactCif: "",
     preferredCurrency: "",
     cardNumber: "",
     companyAddress: "",
@@ -83,38 +83,38 @@ const NewContact = ({
   });
 
   useEffect(() => {
-    if (client?.clientData) {
-      setClientData({
-        clientName: client.clientData.clientName || "",
-        companyEmail: client.clientData.companyEmail || "",
-        companyPhoneNumber: client.clientData.companyPhoneNumber || "",
-        codeCountry: client.clientData.codeCountry || "",
-        webSite: client.clientData.webSite || "",
-        billingEmail: client.email || "",
-        clientZip: client.clientData.clientZip || "",
-        country: client.clientData.country || "",
-        clientCif: client.clientData.clientCif || "",
-        preferredCurrency: client.clientData.preferredCurrency || "",
-        cardNumber: client.clientData.cardNumber || "",
-        companyAddress: client.clientData.companyAddress || "",
-        companyCity: client.clientData.companyCity || "",
-        companyProvince: client.clientData.companyProvince || "",
-        companyCountry: client.clientData.companyCountry || "",
-        infoBill: client.clientData.infoBill || [],
-        paymethod: client.clientData.paymethod || [],
-        parameters: client.clientData.parameters || [],
+    if (contact?.contactData) {
+      setContactData({
+        contactName: contact.contactData.contactName || "",
+        companyEmail: contact.contactData.companyEmail || "",
+        companyPhoneNumber: contact.contactData.companyPhoneNumber || "",
+        codeCountry: contact.contactData.codeCountry || "",
+        webSite: contact.contactData.webSite || "",
+        billingEmail: contact.email || "",
+        contactZip: contact.contactData.contactZip || "",
+        country: contact.contactData.country || "",
+        contactCif: contact.contactData.contactCif || "",
+        preferredCurrency: contact.contactData.preferredCurrency || "",
+        cardNumber: contact.contactData.cardNumber || "",
+        companyAddress: contact.contactData.companyAddress || "",
+        companyCity: contact.contactData.companyCity || "",
+        companyProvince: contact.contactData.companyProvince || "",
+        companyCountry: contact.contactData.companyCountry || "",
+        infoBill: contact.contactData.infoBill || [],
+        paymethod: contact.contactData.paymethod || [],
+        parameters: contact.contactData.parameters || [],
       });
     } else {
-      setClientData({
-        clientName: "",
+      setContactData({
+        contactName: "",
         companyEmail: "",
         companyPhoneNumber: [],
         codeCountry: "",
         webSite: "",
         billingEmail: "",
-        clientZip: "",
+        contactZip: "",
         country: "",
-        clientCif: "",
+        contactCif: "",
         preferredCurrency: "",
         cardNumber: "",
         companyAddress: "",
@@ -126,13 +126,13 @@ const NewContact = ({
         parameters: [],
       });
     }
-  }, [client]);
-  console.log(clientData);
-  const handleClientData = (field, value) => {
+  }, [contact]);
+  console.log(contactData);
+  const handleContactData = (field, value) => {
     const formattedValue =
       field === "cardNumber" ? formatCardNumber(value) : value;
 
-    setClientData((prev) => ({
+    setContactData((prev) => ({
       ...prev,
       [field]: formattedValue,
     }));
@@ -142,26 +142,26 @@ const NewContact = ({
     return value.replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
   };
 
-  const handleCreateClient = (e) => {
+  const handleCreateContact = (e) => {
     e.preventDefault();
-    const userId = user?.id;
-    const email = user?.email;
+    // const userId = user?.id;
+    // const email = user?.email;
 
-    console.log("CLIENTESSSSSSSSSS", clientData);
-    if (client && client.clientData) {
+    console.log("CLIENTESSSSSSSSSS", contactData);
+    if (contact && contact.contactData) {
       dispatch(
-        updateClient({
-          userId: userId,
-          id: client?.id,
-          clientData: clientData,
-          // toUpdate: clientData,
+        updateContact({
+          // userId: userId,
+          // id: contact?.id,
+          contactData: contactData,
+          // toUpdate: contactData,
         })
       )
         .then((result) => {
           if (result.meta.requestStatus === "fulfilled") {
-            setShowNewClient(false);
+            setShowNewContact(false);
           } else {
-            console.error("Error creating client:", result.error);
+            console.error("Error creating contact:", result.error);
           }
         })
         .catch((error) => {
@@ -169,17 +169,17 @@ const NewContact = ({
         });
     } else {
       dispatch(
-        createClient({
-          userId,
-          email,
-          clientData,
+        createContact({
+          // userId,
+          // email,
+          data: contactData,
         })
       )
         .then((result) => {
           if (result.meta.requestStatus === "fulfilled") {
-            setShowNewClient(false);
+            setShowNewContact(false);
           } else {
-            console.error("Error creating client:", result.error);
+            console.error("Error creating contact:", result.error);
           }
         })
         .catch((error) => {
@@ -188,11 +188,11 @@ const NewContact = ({
     }
   };
 
-  const handleCloseNewClient = () => {
+  const handleCloseNewContact = () => {
     setIsAnimating(true);
     setTimeout(() => {
-      dispatch(clearClient());
-      setShowNewClient(false);
+      dispatch(clearContact());
+      setShowNewContact(false);
       setShowNewContact(false);
       setShowImportContacts(false);
       setIsAnimating(false);
@@ -204,8 +204,8 @@ const NewContact = ({
       if (event.key === "Escape") {
         setIsAnimating(true);
         setTimeout(() => {
-          dispatch(clearClient());
-          setShowNewClient(false);
+          dispatch(clearContact());
+          setShowNewContact(false);
           setShowNewContact(false);
           setShowImportContacts(false);
 
@@ -219,11 +219,11 @@ const NewContact = ({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [showNewClient]);
+  }, [showNewContact]);
 
-  console.log("CLIENTSSSS", clients);
+  console.log("CLIENTSSSS", contacts);
 
-  const [clientDataInputs, setClientDataInputs] = useState({
+  const [contactDataInputs, setContactDataInputs] = useState({
     name: "",
     email: "",
     phone: "",
@@ -246,7 +246,7 @@ const NewContact = ({
 
   const [editingIndices, setEditingIndices] = useState([]);
   const handleAddBillingDetail = () => {
-    setClientData((prevData) => ({
+    setContactData((prevData) => ({
       ...prevData,
       infoBill: [
         ...prevData.infoBill,
@@ -276,7 +276,7 @@ const NewContact = ({
   });
 
   const handleDeleteBillingDetail = (index) => {
-    setClientData((prev) => {
+    setContactData((prev) => {
       const updatedInfoBill = prev.infoBill.filter((_, i) => i !== index); // Elimina el índice seleccionado
       return { ...prev, infoBill: updatedInfoBill };
     });
@@ -290,7 +290,7 @@ const NewContact = ({
 
   const handleEditBillingDetail = (index) => {
     setSelectedBillIndex(index); // Establece el índice del detalle seleccionado
-    setCurrentBill({ ...clientData.infoBill[index] }); // Carga los datos en los inputs
+    setCurrentBill({ ...contactData.infoBill[index] }); // Carga los datos en los inputs
     setInputsEditing((prev) => ({ ...prev, info: true })); // Habilita la edición
   };
 
@@ -301,7 +301,7 @@ const NewContact = ({
   //     // Si estamos marcando un banco como predeterminado, desmarcamos los demás
   //     if (field === "default" && value) {
   //       // Desmarcar todos los métodos de pago, excepto el actual
-  //       setClientData((prevData) => ({
+  //       setContactData((prevData) => ({
   //         ...prevData,
   //         paymethod: prevData.paymethod.map((method) =>
   //           method === updatedPayMethod
@@ -321,7 +321,7 @@ const NewContact = ({
 
       // Si estamos marcando este objeto como predeterminado, desmarcamos los demás
       if (field === "default" && value) {
-        setClientData((prevData) => ({
+        setContactData((prevData) => ({
           ...prevData,
           infoBill: prevData.infoBill.map((bill, i) =>
             i === index
@@ -337,7 +337,7 @@ const NewContact = ({
 
   const handleSaveBillingDetail = () => {
     if (selectedBillIndex !== null) {
-      setClientData((prev) => {
+      setContactData((prev) => {
         const updatedInfoBill = [...prev.infoBill];
         updatedInfoBill[selectedBillIndex] = { ...currentBill }; // Guarda cambios en el detalle seleccionado
 
@@ -366,23 +366,23 @@ const NewContact = ({
   };
 
   const handleChangePhoneNumbers = (index, field, value) => {
-    const updatedNumbers = [...clientData.companyPhoneNumber];
+    const updatedNumbers = [...contactData.companyPhoneNumber];
     updatedNumbers[index][field] = value;
-    handleClientData("companyPhoneNumber", updatedNumbers);
+    handleContactData("companyPhoneNumber", updatedNumbers);
   };
 
   const addPhoneNumber = () => {
-    handleClientData("companyPhoneNumber", [
-      ...clientData.companyPhoneNumber,
+    handleContactData("companyPhoneNumber", [
+      ...contactData.companyPhoneNumber,
       {  number: "" }, // Por defecto con España, ajusta según tus necesidades
     ]);
   };
 
   const removePhoneNumber = (index) => {
-    const updatedNumbers = clientData.companyPhoneNumber.filter(
+    const updatedNumbers = contactData.companyPhoneNumber.filter(
       (_, i) => i !== index
     );
-    handleClientData("companyPhoneNumber", updatedNumbers);
+    handleContactData("companyPhoneNumber", updatedNumbers);
   };
   const [currentPayMethod, setCurrentPayMethod] = useState({
     bank: "",
@@ -396,7 +396,7 @@ const NewContact = ({
 
   // Añadir un nuevo método de pago vacío
   const addPayMethod = () => {
-    setClientData((prevData) => ({
+    setContactData((prevData) => ({
       ...prevData,
       paymethod: [...prevData.paymethod, { ...currentPayMethod }],
     }));
@@ -420,7 +420,7 @@ const NewContact = ({
       // Si estamos marcando un banco como predeterminado, desmarcamos los demás
       if (field === "default" && value) {
         // Desmarcar todos los métodos de pago, excepto el actual
-        setClientData((prevData) => ({
+        setContactData((prevData) => ({
           ...prevData,
           paymethod: prevData.paymethod.map((method) =>
             method === updatedPayMethod
@@ -442,41 +442,41 @@ const NewContact = ({
   const [selectedCountry, setSelectedCountry] = useState(null);
   return (
     <div>
-      <div className={styles.bg} onClick={() => handleCloseNewClient()}></div>
+      <div className={styles.bg} onClick={() => handleCloseNewContact()}></div>
       <div className={styles.newContactContainer}>
         <ModalTemplate
-          actionSave={handleCreateClient}
-          onClick={handleCloseNewClient}
-          typeTextHeader={selectTypeClient == "contact" ? "Nuevo" : "Nueva"}
-          text={selectTypeClient == "contact" ? "Contacto" : "Empresa"}
+          actionSave={handleCreateContact}
+          onClick={handleCloseNewContact}
+          typeTextHeader={selectTypeContact == "contact" ? "Nuevo" : "Nueva"}
+          text={selectTypeContact == "contact" ? "Contacto" : "Empresa"}
           isAnimating={isAnimating}
-          className={`${styles.newClientContainer} `}
+          className={`${styles.newContactContainer} `}
           newContact={newContactProp}
           selectedContact={selectedContact}
           reverseMobile={true}
         >
-          <div className={styles.containerNewClientForm}>
+          <div className={styles.containerNewContactForm}>
             {/* <div className={styles.containerHeader}>
                 <h3>John Doe</h3>
-                <span onClick={handleCloseNewClient}>
+                <span onClick={handleCloseNewContact}>
                   <img src={closeIcon} />
                 </span>
               </div> */}
 
             <form
-              className={styles.newClientForm}
-              onSubmit={handleCreateClient}
+              className={styles.newContactForm}
+              onSubmit={handleCreateContact}
             >
               <div
                 className={`
-                    ${styles.typeClient}
+                    ${styles.typeContact}
                    
                       `}
               >
                 <button
-                  className={clientData.type == "contact" && styles.selected}
+                  className={contactData.type == "contact" && styles.selected}
                   onClick={() =>
-                    setClientData((prev) => ({ ...prev, type: "contact" }))
+                    setContactData((prev) => ({ ...prev, type: "contact" }))
                   }
                   type="button"
                   // disabled={!inputsEditing.name}
@@ -485,8 +485,8 @@ const NewContact = ({
                 </button>
 
                 <button
-                  className={clientData.type == "company" && styles.selected}
-                  onClick={() => setClientData((prev) => ({ ...prev, type: "company" }))}
+                  className={contactData.type == "company" && styles.selected}
+                  onClick={() => setContactData((prev) => ({ ...prev, type: "company" }))}
                   type="button"
                   // disabled={!inputsEditing.name}
                 >
@@ -496,11 +496,11 @@ const NewContact = ({
               <EditableInput
                 label={"Nombre completo"}
                 nameInput={"nombre"}
-                placeholderInput={clientData.clientName || "yeremi"}
+                placeholderInput={contactData.contactName || "yeremi"}
                 isEditing={inputsEditing.name}
-                value={clientData.clientName}
+                value={contactData.contactName}
                 onChange={(e) => {
-                  handleClientData("clientName", e.target.value);
+                  handleContactData("contactName", e.target.value);
                 }}
                 onClick={() =>
                   setInputsEditing((prev) => ({
@@ -514,9 +514,9 @@ const NewContact = ({
                 nameInput={"email"}
                 placeholderInput={"johndoe@gmail.com"}
                 isEditing={inputsEditing.email}
-                value={clientData.companyEmail}
+                value={contactData.companyEmail}
                 onChange={(e) => {
-                  handleClientData("companyEmail", e.target.value);
+                  handleContactData("companyEmail", e.target.value);
                 }}
                 onClick={() =>
                   setInputsEditing((prev) => ({
@@ -549,17 +549,17 @@ const NewContact = ({
                 </div>
                 <div
                   className={
-                    clientData.companyPhoneNumber.length >= 1
+                    contactData.companyPhoneNumber.length >= 1
                       ? styles.phoneContainer
                       : styles.phoneContainerUnknown
                   }
                 >
-                  {clientData.companyPhoneNumber.length >= 1 ? (
-                    clientData.companyPhoneNumber.map((phone, index) => (
+                  {contactData.companyPhoneNumber.length >= 1 ? (
+                    contactData.companyPhoneNumber.map((phone, index) => (
                       <div key={index} className={styles.phoneRow}>
                         <FlagPhoneDropdown
                           options={
-                            clientData?.companyPhoneNumber[index]
+                            contactData?.companyPhoneNumber[index]
                               ?.companyPhoneNumber
                           }
                           setSelectedOptionProp={(option) => {
@@ -600,9 +600,9 @@ const NewContact = ({
                 nameInput={"web"}
                 placeholderInput={"www.web.com"}
                 isEditing={inputsEditing.web}
-                value={clientData.webSite}
+                value={contactData.webSite}
                 onChange={(e) => {
-                  handleClientData("webSite", e.target.value);
+                  handleContactData("webSite", e.target.value);
                 }}
                 onClick={() =>
                   setInputsEditing((prev) => ({ ...prev, web: !prev.web }))
@@ -629,8 +629,8 @@ const NewContact = ({
                     </div>
                   </div>
                   <div className={styles.infoBill}>
-                    {clientData.infoBill?.length > 0 ? (
-                      clientData.infoBill
+                    {contactData.infoBill?.length > 0 ? (
+                      contactData.infoBill
                         .sort(
                           (a, b) => (b.default === true) - (a.default === true)
                         )
@@ -703,9 +703,9 @@ const NewContact = ({
                   nameInput={"DNI"}
                   placeholderInput={"Número de identidad (DNI, NIE, Otros)"}
                   isEditing={inputsEditing.dni}
-                  value={clientData.dni}
+                  value={contactData.dni}
                   onChange={(e) => {
-                    handleClientData("dni", e.target.value);
+                    handleContactData("dni", e.target.value);
                   }}
                   onClick={() =>
                     setInputsEditing((prev) => ({
@@ -722,9 +722,9 @@ const NewContact = ({
                   nameInput={"taxNumber"}
                   placeholderInput={"CIF, Otros"}
                   isEditing={inputsEditing.taxNumber}
-                  value={clientData.taxNumber}
+                  value={contactData.taxNumber}
                   onChange={(e) => {
-                    handleClientData("taxNumber", e.target.value);
+                    handleContactData("taxNumber", e.target.value);
                   }}
                   onClick={() =>
                     setInputsEditing((prev) => ({
@@ -744,7 +744,7 @@ const NewContact = ({
                       </div>
                       <div
                         onClick={() => {
-                          setClientData((prev) => {
+                          setContactData((prev) => {
                             const updatedPayMethods = [...prev.paymethod];
                             if (editingIndexPayMethod !== null) {
                               // Actualiza el método de pago en el índice correspondiente
@@ -773,8 +773,8 @@ const NewContact = ({
                     </div>
                   </div>
 
-                  {Array.isArray(clientData.paymethod) &&
-                    clientData.paymethod
+                  {Array.isArray(contactData.paymethod) &&
+                    contactData.paymethod
                       .sort(
                         (a, b) => (b.default === true) - (a.default === true)
                       )
@@ -799,7 +799,7 @@ const NewContact = ({
                             onClick={() => {
                               if (editingIndexPayMethod === index) {
                                 // Si ya estamos editando este índice, guarda los cambios
-                                setClientData((prev) => {
+                                setContactData((prev) => {
                                   const updatedPayMethods = [...prev.paymethod];
                                   updatedPayMethods[editingIndexPayMethod] =
                                     currentPayMethod;
@@ -841,8 +841,8 @@ const NewContact = ({
               </label>
 
               <ParametersLabel
-                parameters={clientData.parameters}
-                setClientDataInputs={setClientData}
+                parameters={contactData.parameters}
+                setContactDataInputs={setContactData}
                 editingIndices={editingIndices}
                 setEditingIndices={setEditingIndices}
               />

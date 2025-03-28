@@ -221,7 +221,7 @@ const InfoContact = ({ idFile }) => {
         </div>
         <button
           onClick={() => {
-            navigate(`/admin/clients/${idFile}`);
+            navigate(`/admin/contacts/${idFile}`);
           }}
         >
           Ver Transacciones
