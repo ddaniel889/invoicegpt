@@ -1,24 +1,25 @@
 .solutionsContainer{
     width: 100%;
-    
+    height: calc(100vh - 50px);
     h2,h3,p{
         margin: 0;
     }
     h2{
         color: #09090B;
         font-weight: 500;
+        font-size: 18px;
     }
     p{
         color: #737373;
-        font-size: 13px;
+        font-size: 11px;
     }
     .section{
         width: 100%;
-        background-color: #f5f5f5;
+        background-color: white;
         display: flex;
         flex-direction: column;
         gap: 10px;
-        padding: 20px;
+        padding: 5px;
         box-sizing: border-box;
         .grid{
             display: grid;
@@ -33,6 +34,7 @@
                 gap: 10px;
                 h3,h2{
                     color: #09090B;
+                    font-size: 15px;
                 }
                 p{
                     color: #5D5D5D;

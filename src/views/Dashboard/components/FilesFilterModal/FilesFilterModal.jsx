@@ -158,7 +158,7 @@ const FilesFilterModal = ({
         </HeaderCard>
         {/* Content */}
         <div className={styles.contentContainer}>
-          <h2 className={styles.inputTitle}>Buscar por palabra clave</h2>
+        <div>  <h2 className={styles.inputTitle}>Buscar por palabra clave</h2>
           <div className={styles.keyWordContainer}>
             {keyWordsList?.map((keyword) => (
               <div className={styles.keyword}>
@@ -199,15 +199,16 @@ const FilesFilterModal = ({
                   .filter(
                     (word) => word.length > 0 && !keyWordsList.includes(word)
                   );
-
+                  
                 if (newWords.length > 0) {
                   setKeyWordsList((prev) => [...prev, ...newWords]);
                 }
-
+                
                 setKeyWord(""); // Limpiar el input después de presionar Enter
               }
             }}
-          />
+            />
+            </div>
           <div>
             <h2 className={styles.inputTitle}>Buscar por categoría</h2>
             <CustomDropdown

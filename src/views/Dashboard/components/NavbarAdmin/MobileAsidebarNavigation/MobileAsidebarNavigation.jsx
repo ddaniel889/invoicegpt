@@ -26,6 +26,7 @@ const MobileAsidebarNavigation = ({
   const [clickCount, setClickCount] = useState(0);
   const [clickTimer, setClickTimer] = useState(null);
   const [showSidebar, setShowSidebar] = useState(false);
+  const [imageError, setImageError] = useState(false);
 
   const handleProfileClick = () => {
     setClickCount((prev) => prev + 1);
@@ -140,17 +141,18 @@ const MobileAsidebarNavigation = ({
               onClick={handleProfileClick}
               className={styles.profileContainer}
             >
-              {user?.profileImage ? (
-                <img
-                  className={styles.profileImage}
-                  src={user?.profileImage}
-                  alt=""
-                />
-              ) : (
-                <div className={styles.initials}>
-                  {user?.nombre?.split(" ").map((letter) => letter?.[0] || "U")}
-                </div>
-              )}{" "}
+              {user?.profileImage && !imageError ? (
+      <img
+        className={styles.profileImage}
+        src={user.profileImage}
+        alt="Imagen de perfil del usuario"
+        onError={() => setImageError(true)}
+      />
+    ) : (
+      <div className={styles.initials}>
+        {user?.nombre?.split(" ").map((word) => word[0] || "U")}
+      </div>
+    )}
               <div className={styles.profileText}>
                 <p>{user?.nombre || "Not found"}</p>
                 <span>{user?.role || "Not found"}</span>

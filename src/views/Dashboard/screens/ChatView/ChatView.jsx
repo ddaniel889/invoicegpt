@@ -120,9 +120,9 @@ const ChatMenu = ({
     console.log("handleChangeName", chatId);
     setSelectedOption(false);
     setSelectedChat(chatId);
-    const selectedChat = chats.find(chat => chat.id === chatId);
+    const selectedChat = chats.find((chat) => chat.id === chatId);
     if (selectedChat) {
-        setTempChatNames(prev => ({ ...prev, [chatId]: selectedChat.name }));
+      setTempChatNames((prev) => ({ ...prev, [chatId]: selectedChat.name }));
     }
   };
 
@@ -261,7 +261,7 @@ const ChatMenu = ({
       console.error("Error en la petición PUT:", error.response?.data || error);
     }
   };
-  const handleChageNameChat = async (chatId, name ) => {
+  const handleChageNameChat = async (chatId, name) => {
     if (!token) {
       console.error("Token no disponible, evitando la petición");
       return;
@@ -273,7 +273,7 @@ const ChatMenu = ({
 
       const res = await apiBackend.put(
         `/chat/${chatId}/update-name`,
-        {  name }, // 🔹 Axios usa `data` en vez de `body`
+        { name }, // 🔹 Axios usa `data` en vez de `body`
         {
           headers: {
             "Content-Type": "application/json",
@@ -362,7 +362,6 @@ const ChatMenu = ({
                 </div>
               ) : (
                 Object.entries(sortChat).map(([group, chatArray]) => {
-                  
                   let groupTitle = "Antiguo";
 
                   // Definir el título de los grupos por fecha
@@ -380,50 +379,60 @@ const ChatMenu = ({
                       <h3>{groupTitle}</h3>
                       <ul>
                         {chatArray
-                          .filter(chat => chat.agent === selectedAgent.name)
+                          .filter((chat) => chat.agent === selectedAgent.name)
                           .sort((a, b) => b.pinned - a.pinned) // Ordenar por 'pinned'
                           .map((chat) => (
-                          <li
-                            key={chat.id}
-                            className={`${id === chat.id ? styles.active : ""}`}
-                            onClick={() => navigate(`/admin/chat/${chat.id}`)}
-                          >
-                            <div onClick={() => handleTogglePinnedChat(chat.id,chat.pinned)}>{chat.pinned ? <Pinned /> : <NotPinned />}</div>
-                            {/* Aquí puedes agregar el componente o lógica que necesites para cada chat */}
-                            {selectedChat != chat?.id ? (
-                              <span>{tempChatNames[chat.id] || chat.name}</span>
-                            ) : (
-                              <input
-                                type="text"
-                                value={tempChatNames[chat.id] || ""}
-                                className={
-                                  selectedChat == chat?.id &&
-                                  styles.selectedChat
-                                }
-                                onChange={(e) => setTempChatNames(prev => ({ ...prev, [chat.id]: e.target.value }))}
-                                onKeyDown={(e) => {
-                                  if (e.key === "Enter") {
-                                    setSelectedChat(null);
-                                    handleChageNameChat(chat.id,tempChatNames[chat.id]  )
+                            <li
+                              key={chat.id}
+                              className={`${id === chat.id ? styles.active : ""}`}
+                              onClick={() => navigate(`/admin/chat/${chat.id}`)}
+                            >
+                              {/* <div onClick={() => handleTogglePinnedChat(chat.id,chat.pinned)}>{chat.pinned ? <Pinned /> : <NotPinned />}</div> */}
+                              {/* Aquí puedes agregar el componente o lógica que necesites para cada chat */}
+                              {selectedChat != chat?.id ? (
+                                <span>
+                                  {tempChatNames[chat.id] || chat.name}
+                                </span>
+                              ) : (
+                                <input
+                                  type="text"
+                                  value={tempChatNames[chat.id] || ""}
+                                  className={
+                                    selectedChat == chat?.id &&
+                                    styles.selectedChat
                                   }
-                                }}
-                              />
-                            )}
-                            <div className={styles.chatMenuSettings}>
-                              <button
-                                onClick={(e) =>
-                                  setSelectedOption({
-                                    chat,
-                                    x: e.clientX,
-                                    y: e.clientY,
-                                  })
-                                }
-                              >
-                                <DotsOptions className={styles.icon} />
-                              </button>
-                            </div>
-                          </li>
-                        ))}
+                                  onChange={(e) =>
+                                    setTempChatNames((prev) => ({
+                                      ...prev,
+                                      [chat.id]: e.target.value,
+                                    }))
+                                  }
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter") {
+                                      setSelectedChat(null);
+                                      handleChageNameChat(
+                                        chat.id,
+                                        tempChatNames[chat.id]
+                                      );
+                                    }
+                                  }}
+                                />
+                              )}
+                              <div className={styles.chatMenuSettings}>
+                                <button
+                                  onClick={(e) =>
+                                    setSelectedOption({
+                                      chat,
+                                      x: e.clientX,
+                                      y: e.clientY,
+                                    })
+                                  }
+                                >
+                                  <DotsOptions className={styles.icon} />
+                                </button>
+                              </div>
+                            </li>
+                          ))}
                       </ul>
                     </div>
                   );
@@ -453,16 +462,16 @@ const ChatMenu = ({
                           <img src={agent.img || ImageEmpty} alt="" />
                           {agent.name}
                         </div>
-                        <div
+                        {/* <div
                           className={styles.pinnedIcon}
                           onClick={(e) => {
                             e.stopPropagation();
                             handleTogglePinned(agent._id, agent?.pinned);
                           }}
-                          style={{ cursor: "pointer" }} // Agregar un cursor para indicar que es interactivo
+                          style={{ cursor: "pointer" }} 
                         >
                           {agent.pinned ? <Pinned /> : <NotPinned />}
-                        </div>
+                        </div> */}
                         <div className={styles.chatMenuSettings}>
                           <button
                             onClick={(e) => {
@@ -493,10 +502,8 @@ const ChatMenu = ({
               top: selectedOption.y,
               left: selectedOption.x,
             }}
-
           >
             {!selectedAgent ? (
-
               <>
                 <li
                   onClick={() => {
@@ -507,6 +514,16 @@ const ChatMenu = ({
                   }}
                 >
                   Editar Agente
+                </li>
+                <li
+                  onClick={() => {
+                    handleTogglePinned(
+                      selectedOption.agent._id,
+                      selectedOption.agent?.pinned
+                    );
+                  }}
+                >
+                  Fijar Agente
                 </li>
                 <li
                   onClick={() => {
@@ -522,6 +539,16 @@ const ChatMenu = ({
                   onClick={() => handleDeleteMessage(selectedOption.chat?.id)}
                 >
                   Eliminar chat
+                </li>
+                <li
+                  onClick={() =>
+                    handleTogglePinnedChat(
+                      selectedOption.chat.id,
+                      selectedOption.chat.pinned
+                    )
+                  }
+                >
+                  Fijar chat
                 </li>
                 <li onClick={() => handleChangeName(selectedOption.chat?.id)}>
                   Cambiar nombre
@@ -544,17 +571,17 @@ export const ChatBody = ({
   messages,
   inputValue,
   setInputValue,
-  // isTokenValid,
+
   showNewAgent,
   setShowNewAgent,
   isAgentPopup,
   setUserData,
   setIdSelectedAgent,
   setSelectedAgent,
-  selectedAgent
+  selectedAgent,
 }) => {
   // const { id } = useParams()
-  // const navigate = useNavigate();
+  const navigate = useNavigate();
   const dispatch = useDispatch();
   // const { currentChat, loading } = useSelector((state) => state.chat);
   // const { id } = useParams();
@@ -582,9 +609,9 @@ export const ChatBody = ({
       img: orangeAgentIcon,
       text: "Crea un Agente",
       action: () => {
-        console.log(hola)
-        setUserData(null)
-        setIdSelectedAgent(null)
+        console.log(hola);
+        setUserData(null);
+        setIdSelectedAgent(null);
         setShowNewAgent(true);
       },
     },
@@ -715,7 +742,18 @@ export const ChatBody = ({
   // const [selectedLocationNew, setSelectedLocationNew] = useState("/Inicio/");
   // const [menuOpen, setMenuOpen] = useState(false);
   const fileInputRef = useRef(null);
+  const [fileInfo, setFileInfo] = useState(null);
 
+  const handleFileChange = (e) => {
+    console.log('hola')
+    const file = e.target.files[0];
+    if (file) {
+      setFileInfo({
+        name: file.name,
+        size: (file.size / 1024).toFixed(2) + " KB", // Convertir bytes a KB
+      });
+    }
+  };
   const handleButtonClick = () => {
     // Ejecuta el click en el input invisible
     fileInputRef.current.click();
@@ -723,7 +761,7 @@ export const ChatBody = ({
   const [loading, setLoading] = useState(false);
   const [hasToken, setHasToken] = useState(false);
   // const [isTokenValid, setIsTokenValid] = useState(null);
-  
+
   const [isTokenValid, setIsTokenValid] = useState(false);
 
   useEffect(() => {
@@ -736,8 +774,6 @@ export const ChatBody = ({
     fn();
   }, []);
 
-
-  
   const verifyToken = (token) => {
     if (!token) {
       setHasToken(false);
@@ -774,41 +810,26 @@ export const ChatBody = ({
       );
     }
 
-    // if (!isTokenValid) {
-    //   return (
-    //     <p className={styles.errorAlert}>
-    //       Introduce un{" "}
-    //       <a
-    //         href="https://platform.openai.com/settings/organization/api-keys"
-    //         target="_blank"
-    //       >
-    //         token
-    //       </a>{" "}
-    //       válido para usar FacturaGPT.
-    //     </p>
-    //   );
-    // }
-
     if (loading) {
       return <p className={styles.loading}>Verificando token...</p>;
     }
 
-    // return isTokenValid ? (
-    //   <p className={styles.errorAlert}>
-    //     FacturaGPT puede cometer errores. Revise la información importante.
-    //   </p>
-    // ) : (
-    //   <p className={styles.errorAlert}>
-    //     El token proporcionado no es válido.{" "}
-    //     <a
-    //       href="https://platform.openai.com/settings/organization/api-keys"
-    //       target="_blank"
-    //     >
-    //       Obtén un nuevo token
-    //     </a>
-    //     .
-    //   </p>
-    // );
+    return isTokenValid ? (
+      <p className={styles.errorAlert}>
+        FacturaGPT puede cometer errores. Revise la información importante.
+      </p>
+    ) : (
+      <p className={styles.errorAlert}>
+        El token proporcionado no es válido.{" "}
+        <a
+          href="https://platform.openai.com/settings/organization/api-keys"
+          target="_blank"
+        >
+          Obtén un nuevo token
+        </a>
+        .
+      </p>
+    );
   };
 
   return (
@@ -828,7 +849,7 @@ export const ChatBody = ({
               ) : inputValue.length >= 1 ? (
                 <h2>¿En qué puedo ayudarte?</h2>
               ) : (
-              <>
+                <>
                   <div className={styles.facturaGPTLogo}>
                     <img src={facturaGPT} alt="Icon" />
                   </div>
@@ -874,7 +895,7 @@ export const ChatBody = ({
             </>
           ))}
 
-          {true && (
+          {false && (
             <div className={`${styles.message} ${styles.botMessage}`}>
               <img src={facturaGPTWhite} className={styles.avatar} />
               <p>Cargando..</p>
@@ -897,10 +918,17 @@ export const ChatBody = ({
                 if (e.key === "Enter" && !e.shiftKey) {
                   verifyToken(e.target.value);
                   e.preventDefault(); // Prevents newline
-                  handleChat({ text: inputValue,agent:selectedAgent?.name });
+                  handleChat({ text: inputValue, agent: selectedAgent?.name });
                 }
               }}
             />
+            {fileInfo && (
+              <div className={styles.fileContainer}>
+                <div className={styles.deleteFileButton} onClick={() => setFileInfo(null)}>X</div>
+                <p> {fileInfo.name}</p>
+                <span> {fileInfo.name.split(".").pop()}</span>
+              </div>
+            )}
             <div className={styles.optionsChat}>
               {inputValue && !isAgentPopup && (
                 <>
@@ -928,10 +956,10 @@ export const ChatBody = ({
                       setShowNewBill={setShowNewBill}
                       setShowUplaodFile={setShowUplaodFile}
                       setShowLocationModal={setShowLocationModal}
-                      setExistCreateFolder={setExistCreateFolder}
+                      // setExistCreateFolder={setExistCreateFolder}
                       customPosition={{
-                        top: "285px",
-                        left: "453px",
+                        top: "50px",
+                        right: "110px",
                         height: "fit-content",
                         width: "fit-content",
                         flexDirection: "column-reverse",
@@ -939,7 +967,7 @@ export const ChatBody = ({
                     />
                   )}
 
-                  <button data-tooltip="Tu texto aquí">
+                  <button data-tooltip="Tu texto aquí" onClick={() => navigate('/help')}>
                     <DotsNotification /> Ayuda
                   </button>
                 </>
@@ -949,8 +977,9 @@ export const ChatBody = ({
                 type="file"
                 accept=".pdf, .jpg, .jpeg, .xlsx"
                 style={{ display: "none" }} // Lo hace invisible
-                onChange={(e) => console.log(e.target.files)} // Manejador para los archivos seleccionados
+                onChange={handleFileChange}
               />
+
               <button
                 data-tooltip="Adjuntar archivo"
                 onClick={handleButtonClick}
@@ -973,21 +1002,70 @@ export const ChatBody = ({
               </button>
             </div>
             {messages.length === 0 &&
-              inputValue &&
-              isFocused &&
+              inputValue 
+              // && isFocused
+               &&
               !isAgentPopup && (
-                <div className={styles.recomendQuestions}>
-                  {[
-                    "¿Cuántos contactos han comprado este mes?",
-                    "¿Cuántos activos tengo?",
-                    "¿Cuántos contactos tengo?",
-                  ].map((text, index) => (
-                    <div key={index} onMouseDown={() => handleChat({ text })}>
-                      <p>{text}</p>
-                      <Arrow />
-                    </div>
-                  ))}
+               <div className={styles.recommendesQuestionsContainer}>
+                 <div className={styles.recomendQuestions}>
+                 {[
+  "¿Cuántos contactos han comprado este mes?",
+  "¿Cuántos activos tengo?",
+  "¿Cuántos contactos tengo?",
+].map((text, index) => {
+  // Normalizar y eliminar acentos, pero mantener los espacios
+  const normalizedText = text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
+  const normalizedInputValue = inputValue
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
+  // Verificar si el inputValue está contenido en el texto (hacia adelante)
+  const forwardMatchIndex = normalizedText.indexOf(normalizedInputValue);
+
+  // Verificar si el inputValue está contenido en el texto (hacia atrás)
+  const backwardMatchIndex = normalizedText.lastIndexOf(normalizedInputValue);
+
+  // Si no hay coincidencia, no mostrar nada
+  if (forwardMatchIndex === -1 && backwardMatchIndex === -1) {
+    return null; // No renderizar nada si no hay coincidencia
+  }
+
+  const matchIndex = forwardMatchIndex !== -1 ? forwardMatchIndex : backwardMatchIndex;
+  const matchLength = inputValue.length;
+
+  return (
+    <div key={index} onMouseDown={() => handleChat({ text })}>
+      <p>
+        {/* Texto antes de la coincidencia */}
+        <span style={{ color: "black" }}>
+          {text.slice(0, matchIndex)}
+        </span>
+
+        {/* Texto coincidente */}
+        <span style={{ color: "black" }}>
+          {text.slice(matchIndex, matchIndex + matchLength)}
+        </span>
+
+        {/* Texto después de la coincidencia */}
+        {text.slice(matchIndex + matchLength)}
+      </p>
+      <Arrow />
+    </div>
+  );
+})}
+
+
+
+
+
+
                 </div>
+               </div>
               )}
           </div>
 
@@ -1059,19 +1137,17 @@ const ChatView = () => {
     // dispatch(fetchByChat({ chatId: id }));
   }, [id, dispatch]);
 
-
   const [isLoadBot, setIsLoadBot] = useState(false);
 
-  const handleSendMessage = async (text = false,agent) => {
-    
+  const handleSendMessage = async (text = false, agent) => {
     try {
       setIsLoadBot(true);
 
       if (text) {
-        setMessages([...messages, { text: text, type: "me",agent }]);
+        setMessages([...messages, { text: text, type: "me", agent }]);
         setInputValue("");
       }
-console.log('messagesmessagesmessages',messages)
+      console.log("messagesmessagesmessages", messages);
       console.log("ini");
       // const id = user._id.split('_').pop()
       const user = localStorage.getItem("user");
@@ -1081,12 +1157,16 @@ console.log('messagesmessagesmessages',messages)
 
       // Suponiendo que `apiBackend` esté configurado como una instancia de axios
 
-      const res = await apiBackend.post(`/chat/${id}/messages`, {text,agent}, {
-        headers: {
-          "Content-Type": "application/octet-stream",
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const res = await apiBackend.post(
+        `/chat/${id}/messages`,
+        { text, agent },
+        {
+          headers: {
+            "Content-Type": "application/octet-stream",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
       if (res.status === 200) {
         const reader = res.data.body.getReader(); // Ajuste según respuesta de API
@@ -1185,18 +1265,26 @@ console.log('messagesmessagesmessages',messages)
     if (action.id == 0) {
       setShowNewAgent(true);
       setUserData({
-        Capabilities: [{ webSearch: false, dallEImageGeneration: false, facturaGPTCodeInterpretor: false }],
+        Capabilities: [
+          {
+            webSearch: false,
+            dallEImageGeneration: false,
+            facturaGPTCodeInterpretor: false,
+          },
+        ],
         pinned: false,
-      })
-      setIdSelectedAgent(null)
+      });
+      setIdSelectedAgent(null);
       // navigate(`/admin/panel`);
     } else if (action.id == 1) {
       navigate(`/admin/home`);
     } else if (action.id == 5) {
       navigate(`/contact`);
+    } else if (action.id == 6) {
+      navigate(`/help`);
     } else if (!action.id) {
-      console.log(action)
-      handleSendMessage(action.text,action.agent);
+      console.log(action);
+      handleSendMessage(action.text, action.agent);
     }
   };
 
@@ -1303,7 +1391,6 @@ console.log('messagesmessagesmessages',messages)
           messages={messages}
           inputValue={inputValue}
           setInputValue={setInputValue}
-          // isTokenValid={isTokenValid}
           setShowNewAgent={setShowNewAgent}
           setUserData={setUserData}
           setIdSelectedAgent={setIdSelectedAgent}
@@ -1311,7 +1398,12 @@ console.log('messagesmessagesmessages',messages)
           selectedAgent={selectedAgent}
         />
         {showNewAgent && (
-          <NewAgentComponent setShowNewAgent={setShowNewAgent} idSelectedAgent={idSelectedAgent} setUserData={setUserData} userData={userData}/>
+          <NewAgentComponent
+            setShowNewAgent={setShowNewAgent}
+            idSelectedAgent={idSelectedAgent}
+            setUserData={setUserData}
+            userData={userData}
+          />
         )}
       </div>
     </PanelTemplate>

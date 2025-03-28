@@ -171,8 +171,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   };
 
   const [colors, setColors] = useState({
-    color1: "#000000", // Color para el primer div
-    color2: "#10A37F", // Color para el segundo div
+    color1: user?.colorPrimary ||"#000000", // Color para el primer div
+    color2:user?.colorSecundary|| "#10A37F", // Color para el segundo div
   });
 
   const [presetColors, setPresetColors] = useState([]);
@@ -350,7 +350,7 @@ const [existCreateFolder,setExistCreateFolder]= useState(false)
 
       {showSidebar && (
       
-      <ModalBlackBgTemplate close={()=> setShowSidebar(false)} customStyle={{ width: "700px",height:"80vh",minHeight:"80vh" }}>
+      <ModalBlackBgTemplate close={()=> setShowSidebar(false)} customStyle={{ maxWidth: "700px",width:"100vw",height:"80vh",minHeight:"80vh" }}>
    
      
       <div
@@ -363,6 +363,7 @@ const [existCreateFolder,setExistCreateFolder]= useState(false)
             setDeleteChats={setDeleteChats}
             setShowColorPicker={setShowColorPicker}
             colors={colors}
+            openModalAutomate={openModalAutomate}
             />
         </div>
             </ModalBlackBgTemplate>

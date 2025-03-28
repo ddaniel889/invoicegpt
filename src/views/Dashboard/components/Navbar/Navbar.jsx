@@ -24,7 +24,8 @@ import HeaderCard from "../HeaderCard/HeaderCard";
 import Solutions from "./Solutions/Solutions";
 const Navbar = () => {
   const [t] = useTranslation("navBar");
-
+  
+  const [imageError, setImageError] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false); // Estado para el menú
   const [showSolutions, setShowSolutions] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -66,107 +67,7 @@ const Navbar = () => {
     navigate("/admin/chat");
   };
 
-  const solutions = [
-    {
-      title: (
-        <p className={styles.solutionTextHeader}>
-          <div className={styles.iconContainerSolutions}>
-            <SearchWhite className={styles.iconSolutions} />
-          </div>
-          Extracción inteligente de datos
-        </p>
-      ),
-      desc: "Subida, clasificación y procesamiento automático de documentos desde múltiples fuentes como Gmail, Drive y SharePoint. Extrae automáticamente la información que necesites. Optimiza la gestión documental y evita tareas manuales.",
-    },
-    {
-      title: (
-        <p className={styles.solutionTextHeader}>
-          <div className={styles.iconContainerSolutions}>
-            <FolderClosedWhite className={styles.iconSolutions} />{" "}
-          </div>
-          Centralización total de información
-        </p>
-      ),
-      desc: "Gestiona contactos, activos, precios y descuentos en un sistema unificado. Captura y recopila documentos de múltiples fuentes, facilitando el acceso colaborativo rápido y organizado.",
-    },
-    {
-      title: (
-        <p className={styles.solutionTextHeader}>
-          <div className={styles.iconContainerSolutions}>
-            <BillingWhite className={styles.iconSolutions} />
-          </div>
-          Facturación y presupuestos sin esfuerzo
-        </p>
-      ),
-      desc: "Simplifica el proceso de gestión de facturas. Crea y envía documentos recurrentes de forma rápida, adaptados a las necesidades de cada cliente. Configura condiciones comerciales y agiliza el flujo de trabajo.",
-    },
-    {
-      title: (
-        <p className={styles.solutionTextHeader}>
-          <div className={styles.iconContainerSolutions}>
-            <WorldWhite className={styles.iconSolutions} />
-          </div>
-          Conecta con terceros
-        </p>
-      ),
-      desc: "Sincronización ininterrumpida con ERP, CRM y sistemas de gestión empresarial a través de FTP, asegurando un intercambio de datos seguro y eficiente con tus herramientas favoritas.",
-    },
-    {
-      title: (
-        <p className={styles.solutionTextHeader}>
-          <div className={styles.iconContainerSolutions}>
-            <StandardsWhite className={styles.iconSolutions} />
-          </div>
-          Cumplimiento normativo
-        </p>
-      ),
-      desc: "Sistema de fichaje o exportación automática de datos con Hacienda. FacturaGPT está listo para cumplir con normativas locales e internacionales.",
-    },
-    {
-      title: (
-        <p className={styles.solutionTextHeader}>
-          <div className={styles.iconContainerSolutions}>
-            <WhiteCheck className={styles.iconSolutions} />
-          </div>
-          Alertas y validación de datos
-        </p>
-      ),
-      desc: "Configura notificaciones por correo o WhatsApp con validación de datos en tiempo real, evitando errores y garantizando precisión en los procesos automatizados.",
-    },
-    {
-      title: (
-        <p className={styles.solutionTextHeader}>
-          <div className={styles.iconContainerSolutions}>
-            <Automation className={styles.iconSolutions} />
-          </div>
-          Automatización personalizada
-        </p>
-      ),
-      desc: "Optimiza la gestión financiera de tu empresa desde hoy, con flujos de aprobación automáticos. Automatiza tu flujo de trabajo o contacta con el equipo de ventas para soluciones a medida.",
-    },
-    {
-      title: (
-        <p className={styles.solutionTextHeader}>
-          <div className={styles.iconContainerSolutions}>
-            <ChatIconWhite className={styles.iconSolutions} />
-          </div>
-          Chatea con FacturaGPT
-        </p>
-      ),
-      desc: "Consulta métricas clave, genera reportes y resuelve dudas en cualquier momento, desde cualquier dispositivo. Tus GPTs personalizados siempre disponibles.",
-    },
-    {
-      title: (
-        <p className={styles.solutionTextHeader}>
-          <div className={styles.iconContainerSolutions}>
-            <ImageIconWhite className={styles.iconSolutions} />
-          </div>
-          Análisis predictivos y comparativas
-        </p>
-      ),
-      desc: "Usa el panel de control para obtener una visión general de tu negocio. Para un análisis avanzado, pídeselo a FacturaGPT y descubre patrones, anticipa problemas y toma decisiones estratégicas basadas en datos.",
-    },
-  ];
+  
 
   return (
     <nav className={styles.navbar}>
@@ -320,17 +221,18 @@ const Navbar = () => {
               <p>{user?.nombre}</p>
               <span>{user?.role}</span>
             </div>
-            {user?.profileImage ? (
-              <img
-                className={styles.profileImage}
-                src={user?.profileImage}
-                alt=""
-              />
-            ) : (
-              <div className={styles.initials}>
-                {user?.nombre?.split(" ").map((letter) => letter?.[0] || "U")}
-              </div>
-            )}
+            {user?.profileImage && !imageError ? (
+      <img
+        className={styles.profileImage}
+        src={user.profileImage}
+        alt="Imagen de perfil del usuario"
+        onError={() => setImageError(true)}
+      />
+    ) : (
+      <div className={styles.initials}>
+        {user?.nombre?.split(" ").map((word) => word[0] || "U")}
+      </div>
+    )}
           </div>
         )}
       </div>

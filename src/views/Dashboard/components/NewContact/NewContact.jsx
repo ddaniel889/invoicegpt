@@ -453,6 +453,7 @@ const NewContact = ({
           className={`${styles.newClientContainer} `}
           newContact={newContactProp}
           selectedContact={selectedContact}
+          reverseMobile={true}
         >
           <div className={styles.containerNewClientForm}>
             {/* <div className={styles.containerHeader}>

@@ -13,7 +13,7 @@ import HeaderCard from "../../HeaderCard/HeaderCard";
 import SeeHistory from "../../SeeHistory/SeeHistory";
 import { updateAccount } from "../../../../../actions/user";
 
-const General = ({setDeleteChats,setShowColorPicker,colors,selectedCurrency, setSelectedCurrency}) => {
+const General = ({setDeleteChats,setShowColorPicker,colors,selectedCurrency, setSelectedCurrency,userData,setUserData}) => {
   // Guarda cuál color picker está abierto
   const [showSelectCurrency, setShowSelectCurrency] = useState(false);
   
@@ -46,8 +46,13 @@ const General = ({setDeleteChats,setShowColorPicker,colors,selectedCurrency, set
     { name: "United Arab Emirates Dirham", code: "AED", symbol: "AED" },
   ];
   const [selectedCountry, setSelectedCountry] = useState(null);
-
-
+const changeCountry = (country) => {
+  setUserData({
+    ...userData,
+    selectedCountry: country,
+  });
+}
+console.log(userData)
   return (
     <div className={styles.generalContainer}>
       <div className={styles.labelGeneral}>
@@ -77,12 +82,12 @@ const General = ({setDeleteChats,setShowColorPicker,colors,selectedCurrency, set
             <div
               className={styles.color}
               onClick={() => setShowColorPicker("color1")}
-              style={{ background: colors?.color1 }}
+              style={{ background: userData?.colorPrimary }}
             ></div>
             <div
               className={styles.color}
               onClick={() => setShowColorPicker("color2")}
-              style={{ background: colors?.color2 }}
+              style={{ background: userData?.colorSecundary}}
             ></div>
           </div>
         </div>
@@ -93,8 +98,9 @@ const General = ({setDeleteChats,setShowColorPicker,colors,selectedCurrency, set
         <div className={styles.row}>
           <p>Language</p>
           <DropdownFlags
-            selectedCountry={selectedCountry}
-            setSelectedCountry={setSelectedCountry}
+            selectedCountry={userData?.selectedCountry}
+            setSelectedCountry={changeCountry}
+            editing={true}
           />
         </div>
       </div>

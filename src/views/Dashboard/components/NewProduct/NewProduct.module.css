@@ -26,6 +26,9 @@
   &::-webkit-scrollbar {
     display: none;
   }
+  @media (width<=768px) {
+    width: 90%;
+  }
   .newClientForm {
     width: 90%;
     margin: 0 auto;

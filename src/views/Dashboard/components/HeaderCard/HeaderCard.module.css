@@ -11,6 +11,9 @@
   -moz-border-radius: 8px;
   -ms-border-radius: 8px;
   -o-border-radius: 8px;
+  @media (width<=768px) {
+    padding: 6px 4px;
+  }
   .leftSide {
     display: flex;
     align-items: center;
@@ -50,6 +53,10 @@
       font-weight: 500;
       line-height: 130%; /* 24.7px */
       margin: 0px 0;
+      @media (width<=768px) {
+        font-size: 15px;
+        
+      }
     }
   }
 

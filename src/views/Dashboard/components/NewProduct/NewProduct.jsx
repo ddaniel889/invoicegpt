@@ -334,6 +334,7 @@ const NewProduct = ({
               ? "Nuevo"
               : "Nuevo"
           }
+          reverseMobile={true}
           onClick={() => handleCloseNewClient()}
           isAnimating={isAnimating}
           newContact={newContactProp}

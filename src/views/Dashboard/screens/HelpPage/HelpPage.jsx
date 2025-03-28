@@ -111,7 +111,7 @@ const HelpPage = () => {
           <SecurityGreenIcon />
         </>
       ),
-      title: "Seguridad ",
+      title: "Seguridad",
       quantity: 3,
     },
   ];
@@ -119,7 +119,7 @@ const HelpPage = () => {
   // Datos de categorías y artículos
   const categories = [
     {
-      name: "Tu cuenta",
+      name: "Tu Cuenta",
       articles: [
         {
           title: "Plan actual y historial",
@@ -303,7 +303,7 @@ const HelpPage = () => {
   );
 
   const categoryComponents = {
-    "Tu cuenta": <YourAccount setSelectedCategory={setSelectedCategory}/>,
+    "Tu Cuenta": <YourAccount setSelectedCategory={setSelectedCategory}/>,
     Equipo: <Team setSelectedCategory={setSelectedCategory}/>,
     Apps: <App setSelectedCategory={setSelectedCategory}/>,
     "Gestión Documental": <DocumentManagement setSelectedCategory={setSelectedCategory}/>,
@@ -369,11 +369,10 @@ const HelpPage = () => {
         )}
           </div>
         </div>
-
         {!selectedCategory ? (
           <div className={styles.articlesContainer}>
             {articles.map((article, index) => (
-              <div key={index} className={styles.articleCard}>
+              <div key={index} className={styles.articleCard} onMouseDown={() => setSelectedCategory(article.title)} >
                 <div className={styles.articleIcon}>{article.icon}</div>
                 <h4>{article.title}</h4>
                 <p>{article.quantity} artículos</p>

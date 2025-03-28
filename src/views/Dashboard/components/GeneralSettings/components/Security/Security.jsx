@@ -158,7 +158,7 @@ console.log("Password:", newUser.password);
         <div className={styles.rightSide}>
           <div className={`${styles.inputWrapper} ${forgotPasswordStep !== 3 ? styles.disabled : ""}`}>
             <input
-              type="text"
+              type="password"
               name="password"
               placeholder="Contraseña"
               value={newUser.password}
