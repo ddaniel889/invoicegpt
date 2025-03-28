@@ -28,7 +28,7 @@ import SelectLocation from "../SelectLocation/SelectLocation";
 
 import { sendEmail, setNotification } from "@src/actions/user";
 import NewContact from "../NewContact/NewContact";
-import NewProduct from "../NewProduct/NewProduct";
+import NewAsset from "../NewAsset/NewAsset";
 import NewBIll from "../NewBIll/NewBIll";
 import Notification from "../Notification/Notification";
 import UploadFIle from "../UploadFIle/UploadFIle";
@@ -257,14 +257,14 @@ const [existCreateFolder,setExistCreateFolder]= useState(false)
               <ChatIcon />
             </a>
             <a
-              onClick={() => setFromPath("clients")}
-              className={fromPath?.startsWith("clients") ? styles.active : ""}
+              onClick={() => setFromPath("contacts")}
+              className={fromPath?.startsWith("contacts") ? styles.active : ""}
             >
               <ClientIcon />
             </a>
             <a
-              onClick={() => setFromPath("products")}
-              className={fromPath == "products" ? styles.active : ""}
+              onClick={() => setFromPath("assets")}
+              className={fromPath == "assets" ? styles.active : ""}
             >
               <BoxIcon />
             </a>
@@ -531,7 +531,7 @@ const [existCreateFolder,setExistCreateFolder]= useState(false)
         />
       )}
       {showNewProduct && (
-        <NewProduct
+        <NewAsset
           setShowNewProduct={setShowNewProduct}
           showNewProduct={showNewProduct}
           setShowNewContact={setShowNewContact}

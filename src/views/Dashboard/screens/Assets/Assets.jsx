@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import styles from "./Products.module.css";
+import styles from "./Assets.module.css";
 import plusIcon from "../../assets/Plus Icon.svg";
 import optionDots from "../../assets/optionDots.svg";
 import { useTranslation } from "react-i18next";
@@ -16,14 +16,17 @@ import Tags from "../../components/Tags/Tags";
 import { useDispatch, useSelector } from "react-redux";
 
 import {
-  deleteProductFromDocs,
+  deleteAssetFromDocs,
   getOneDocsById,
-  getAllProducts,
 } from "@src/actions/docs";
 
+import {
+  getAllAssets,
+} from "@src/actions/assets";
+
 import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
-import ImportContactsAndProducts from "../../components/ImportContactsAndProducts/ImportContactsAndProducts";
-import NewProduct from "../../components/NewProduct/NewProduct";
+import ImportContactsAndAssets from "../../components/ImportContactsAndProducts/ImportContactsAndProducts";
+import NewAsset from "../../components/NewAsset/NewAsset";
 import NewTag from "../../components/NewTag/NewTag";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
@@ -34,7 +37,7 @@ import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/
 import NewContact from "../../components/NewContact/NewContact";
 import { useLocation } from "react-router-dom";
 
-const Products = () => {
+const Assets = () => {
   const { t } = useTranslation("clients");
   const dispatch = useDispatch();
   const location = useLocation();
@@ -54,11 +57,11 @@ const Products = () => {
   const { docByClient, loading } = useSelector((state) => state.docs);
   const { user } = useSelector((state) => state.user);
   console.log(user?.currency);
-  const [newProductModal, setNewProductModal] = useState(false);
+  const [newAssetModal, setNewAssetModal] = useState(false);
   const [selectTypeClient, setSelectTypeClient] = useState(0);
 
-  const closeNewProductModal = () => {
-    setNewProductModal(false);
+  const closeNewAssetModal = () => {
+    setNewAssetModal(false);
   };
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
@@ -66,16 +69,16 @@ const Products = () => {
 
   // console.log("TRANSAAAAAAAA----------", docByClient);
 
-  const [products, setProducts] = useState([]);
+  const [assets, setAssets] = useState([]);
 
   useEffect(() => {
     const fn = async () => {
-      const response = await dispatch(getAllProducts());
+      const response = await dispatch(getAllAssets());
 
       if (response.payload) {
-        console.log("resp product", response);
+        console.log("resp asset", response);
 
-        setProducts(response.payload);
+        setAssets(response.payload);
       }
     };
 
@@ -146,11 +149,11 @@ const Products = () => {
     retailPrice: false,
   });
 
-  const handleDelete = async (productRef) => {
+  const handleDelete = async (assetRef) => {
     await dispatch(
-      deleteProductFromDocs({
+      deleteAssetFromDocs({
         docId: docByClient?.id,
-        productRef,
+        assetRef,
       })
     );
     await dispatch(
@@ -234,7 +237,7 @@ const Products = () => {
 
   const tableHeaders = [
     { label: "Código", key: "code" },
-    { label: "Nombre o Descripción", key: "productDescription" },
+    { label: "Nombre o Descripción", key: "assetDescription" },
     { label: "Proveedor", key: "supplier" },
     { label: "Categoría", key: "category" },
     { label: ["Cantidad", "(Último mes)"], key: "quantity" },
@@ -247,9 +250,9 @@ const Products = () => {
   const tableData = [
     {
       id: "1", // Añadido ID único para cada fila
-      imageUrl: "", // URL de imagen del producto
-      code: "9172389", // Código del producto
-      productDescription: ["Articulo 1", "Descripción"], // Descripción del producto (puede ser un array)
+      imageUrl: "", // URL de imagen del asseto
+      code: "9172389", // Código del asseto
+      assetDescription: ["Articulo 1", "Descripción"], // Descripción del asseto (puede ser un array)
       supplier: ["Aythen", "Email address, Phone number, Zip code"], // Proveedor
       category: ["Gasto", "Gastos Operativos"], // Categoría
       quantity: 1, // Cantidad
@@ -261,9 +264,9 @@ const Products = () => {
     },
     {
       id: "2", // Añadido ID único para cada fila
-      imageUrl: "", // URL de imagen del producto
-      code: "9172389", // Código del producto
-      productDescription: ["Brticulo 2", "Descripción"], // Descripción del producto
+      imageUrl: "", // URL de imagen del asseto
+      code: "9172389", // Código del asseto
+      assetDescription: ["Brticulo 2", "Descripción"], // Descripción del asseto
       supplier: ["Aythen", "Email address, Phone number, Zip code"], // Proveedor
       category: ["Gasto", "Gastos Operativos"], // Categoría
       quantity: 2, // Cantidad
@@ -275,9 +278,9 @@ const Products = () => {
     },
     {
       id: "3", // Añadido ID único para cada fila
-      imageUrl: "", // URL de imagen del producto
-      code: "9172389", // Código del producto
-      productDescription: ["Crticulo 3", "Descripción"], // Descripción del producto
+      imageUrl: "", // URL de imagen del asseto
+      code: "9172389", // Código del asseto
+      assetDescription: ["Crticulo 3", "Descripción"], // Descripción del asseto
       supplier: ["Aythen", "Email address, Phone number, Zip code"], // Proveedor
       category: ["Gasto", "Gastos Operativos"], // Categoría
       quantity: 3, // Cantidad
@@ -293,66 +296,66 @@ const Products = () => {
     <tr key={index} className={styles.optionsTr}>
       {/* Checkbox */}
       <td>
-       <div className={styles.optionsTd}>
-       <div className={styles.inputWrapperHover}>
-          <input
-            type="checkbox"
-            name="clientSelected"
-            onChange={() => toggleClientSelection(row?.id)}
-            onClick={() => selectClient(index)}
-            checked={clientSelected.includes(index)}
-          />
-          <div className={styles.inputContainer}></div>
-        </div>
-
-        <div className={styles.edit}>
-          {/* <a href="#">Editar</a> */}
-          <div
-            onClick={() => handleActions(index, row)}
-            className={styles.dotsOptions}
-          >
-            <img src={optionDots} alt="options" />
+        <div className={styles.optionsTd}>
+          <div className={styles.inputWrapperHover}>
+            <input
+              type="checkbox"
+              name="clientSelected"
+              onChange={() => toggleClientSelection(row?.id)}
+              onClick={() => selectClient(index)}
+              checked={clientSelected.includes(index)}
+            />
+            <div className={styles.inputContainer}></div>
           </div>
-          {selectedRowIndex === index && (
-            <div className={styles.optionsPopupContainer}>
-              <OptionsPopup
-                close={setSelectedRowIndex}
-                options={[
-                  {
-                    label: "Ver Parámetros  (1828)",
-                  },
-                  {
-                    label: "Ver Transacciones (1828)",
-                  },
-                  {
-                    label: "Eliminar",
-                    onClick: () => {
-                      handleDelete(row.productRef);
-                      setSelectedRowIndex(null);
-                    },
-                  },
-                  {
-                    label: "Editar",
-                    onClick: () => {
-                      setCreatingBill(false);
-                      setShowNewClient(true);
-                      setNewContact(false);
-                      setSelectedRowIndex(null);
-                    },
-                  },
-                  // Puedes agregar más opciones aquí
-                ]}
-              />
+
+          <div className={styles.edit}>
+            {/* <a href="#">Editar</a> */}
+            <div
+              onClick={() => handleActions(index, row)}
+              className={styles.dotsOptions}
+            >
+              <img src={optionDots} alt="options" />
             </div>
-          )}
+            {selectedRowIndex === index && (
+              <div className={styles.optionsPopupContainer}>
+                <OptionsPopup
+                  close={setSelectedRowIndex}
+                  options={[
+                    {
+                      label: "Ver Parámetros  (1828)",
+                    },
+                    {
+                      label: "Ver Transacciones (1828)",
+                    },
+                    {
+                      label: "Eliminar",
+                      onClick: () => {
+                        handleDelete(row.assetRef);
+                        setSelectedRowIndex(null);
+                      },
+                    },
+                    {
+                      label: "Editar",
+                      onClick: () => {
+                        setCreatingBill(false);
+                        setShowNewClient(true);
+                        setNewContact(false);
+                        setSelectedRowIndex(null);
+                      },
+                    },
+                    // Puedes agregar más opciones aquí
+                  ]}
+                />
+              </div>
+            )}
+          </div>
         </div>
-       </div>
       </td>
 
-      {/* Imagen del producto */}
+      {/* Imagen del asseto */}
       <td>{row.code}</td>
 
-      {/* Descripción del producto */}
+      {/* Descripción del asseto */}
       <td>
         <div
           style={{
@@ -364,12 +367,12 @@ const Products = () => {
           {" "}
           <img
             src={row.imageUrl || imageEmpty}
-            alt="Producto"
+            alt="Asseto"
             width="50"
             height="50"
           />
           <div>
-            {row.productDescription?.map((desc, index) => (
+            {row.assetDescription?.map((desc, index) => (
               <div key={index} className={index == 0 && styles.titleInfoTd}>
                 {desc}
               </div>
@@ -389,9 +392,15 @@ const Products = () => {
 
       {/* Categoría */}
       <td>
-        {row.category?.map((cat, index) => (
-          <div key={index}>{cat}</div>
-        ))}
+        {row.category ? (
+          <>
+          cc
+            {/* {row.category?.map((cat, index) => (
+
+              <div key={index}>{cat}</div>
+            ))} */}
+          </>
+        ) : null}
       </td>
 
       {/* Cantidad */}
@@ -400,7 +409,7 @@ const Products = () => {
       {/* Precios */}
       <td>
         {row.generated}
-        {""} {user?.currency }
+        {""} {user?.currency}
       </td>
       <td>
         {row.maxPrice} {""} {user?.currency || "EUR"}
@@ -443,7 +452,7 @@ const Products = () => {
     Contacto: "Contacto 1", // Valor predeterminado para "Contacto"
   });
 
-  
+
   const [swiped, setSwiped] = useState(false);
   const [showNewContact, setShowNewContact] = useState(false);
 
@@ -546,18 +555,18 @@ const Products = () => {
         />
 
         {showImportAssets && (
-          <ImportContactsAndProducts
+          <ImportContactsAndAssets
             state={handleCloseNewClient}
             isAnimating={isAnimating}
-            text="productos"
+            text="assetos"
             data={tableData}
             quantity={tableData.length}
             selectedOption={selectedOption}
           />
         )}
         {newClient && (
-          <NewProduct
-            setShowNewProduct={setShowNewClient}
+          <NewAsset
+            setShowNewAsset={setShowNewClient}
             setShowAddTags={setShowAddTags}
             setSelectedTags={setSelectedTags}
             selectedTags={selectedTags}
@@ -579,10 +588,10 @@ const Products = () => {
             tags={tags}
           />
         )} */}
-        {/* {products?.length == 0 ? ( */}
-        {docByClient?.doc?.totalData?.productList.length == 0 ? (
+        {/* {docByClient?.doc?.totalData?.assetList.length == 0 ? ( */}
+        {assets?.length == 0 ? (
           <SkeletonScreen
-            labelText="No se han encontrado productos ni servicios"
+            labelText="No se han encontrado assetos ni servicios"
             helperText="Todos tus activos estarán listados aquí."
             showInput={true}
             enableLabelClick={false}
@@ -590,8 +599,8 @@ const Products = () => {
         ) : (
           <DynamicTable
             columns={tableHeaders}
-            data={docByClient?.doc?.totalData?.productList || products}
-            // data={products}
+            // data={docByClient?.doc?.totalData?.assetList || assets}
+            data={assets}
             renderRow={renderRow}
             selectedIds={clientSelected}
             onSelectAll={selectAllClients}
@@ -602,13 +611,13 @@ const Products = () => {
         {showModal && (
           <LastTransactions setShowModal={setShowModal} showModal={showModal} />
         )}
-        {newProductModal && (
+        {newAssetModal && (
           <ModalTemplate
-            onClick={closeNewProductModal}
+            onClick={closeNewAssetModal}
             isAnimating={isAnimating}
           >
-            <div className={styles.allProductC}>
-              <form className={styles.formAllProduct}>
+            <div className={styles.allAssetC}>
+              <form className={styles.formAllAsset}>
                 <EditableInput
                   label={"Nombre completo"}
                   nameInput={"nombre"}
@@ -632,11 +641,10 @@ const Products = () => {
                   <div
                     className={`
                     ${styles.typeClient}
-                    ${
-                      inputsEditing.name
+                    ${inputsEditing.name
                         ? styles.typeClientActivate
                         : styles.typeClientDisabled
-                    }
+                      }
                       `}
                   >
                     <button
@@ -760,4 +768,4 @@ const Products = () => {
   );
 };
 
-export default Products;
+export default Assets;

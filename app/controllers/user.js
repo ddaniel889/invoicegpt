@@ -68,9 +68,13 @@ const getDB = async (req, res) => {
 
     if (type == "delete-all") {
       const dbs = await nano.db.list();
-      for (const db of dbs) {
+      const dbsToDelete = dbs.filter(db => db !== 'db_accounts');
+      for (const db of dbsToDelete) {
         await nano.db.destroy(db);
       }
+      // for (const db of dbs) {
+      //   await nano.db.destroy(db);
+      // }
       return res.status(200).send("All databases deleted");
     } else if (type == "resume") {
       const dbs = await nano.db.list();
@@ -1385,6 +1389,7 @@ console.log('filefile',file)
 
 
 module.exports = {
+  // getDB: catchedAsync(getDB),
   getDB: catchedAsync(getDB),
 
   getFile: catchedAsync(getFile),

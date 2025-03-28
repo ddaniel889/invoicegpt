@@ -1,4 +1,5 @@
 
+
 const schedule = require('node-schedule');
 const { catchedAsync } = require("../utils/err");
 
@@ -28,14 +29,14 @@ const addDoc = async (req, res) => {
 };
 
 
-const getAllDocsByClientController = async (req, res) => {
+const getAllDocsByContactController = async (req, res) => {
   try {
     const user = req.user
     const id = user._id.split('_').pop()
 
-    const { clientId } = req.body;
+    const { contactId } = req.body;
 
-    if (!clientId) {
+    if (!contactId) {
       return res
         .status(400)
         .json({ error: "Se requiere un id de cliente válido" });
@@ -48,7 +49,7 @@ const getAllDocsByClientController = async (req, res) => {
 
     const doc = await db.find({
       selector: {
-        clientId: clientId
+        contactId: contactId
       }
     })
 
@@ -120,8 +121,8 @@ const getDocByIdController = async (req, res) => {
 
       // console.log('odidid', id)
       const db_doc = await connectDB(`db_${id}_docs`)
-      const db_client = await connectDB(`db_${id}_clients`)
-      const db_asset = await connectDB(`db_${id}_products`)
+      const db_contact = await connectDB(`db_${id}_contacts`)
+      const db_asset = await connectDB(`db_${id}_assets`)
 
       // let matchingDocuments = [];
 
@@ -140,21 +141,21 @@ const getDocByIdController = async (req, res) => {
           })
         }
 
-        const dbClients = await db_client.find({
+        const dbContacts = await db_contact.find({
           selector: {}
         })
 
-        console.log('dbCloetns', dbClients)
+        console.log('dbContacts', dbContacts)
 
-        const dbClient = await db_client.find({
+        const dbContact = await dbContacts.find({
           selector: {
-            _id: dbDoc.docs[0].clientId
+            _id: dbDoc.docs[0].contactId
           }
         });
 
-        let client = {}
-        if(dbClient.docs.length !== 0){
-          client = dbClient.docs[0]
+        let contact = {}
+        if(dbContact.docs.length !== 0){
+          contact = dbContact.docs[0]
         }
 
         const dbAsset = await db_asset.find({
@@ -171,16 +172,10 @@ const getDocByIdController = async (req, res) => {
         //     doc, // Incluye el documento completo
         //   });
         // }
-
-
-
-
-        
-
         return res.status(200).send({
           success: true,
           doc: dbDoc.docs[0],
-          client: client,
+          contact: contact,
           assets: dbAsset.docs
         })
       } catch (docError) {
@@ -323,7 +318,7 @@ const deleteDocsController = async (req, res) => {
   }
 };
 
-const deleteProductFromDocsController = async (req, res) => {
+const deleteAssetFromDocsController = async (req, res) => {
   try {
     const { docId, productRef } = req.body;
 
@@ -474,36 +469,16 @@ const automateDocsController = async (req, res) => {
 };
 
 
-const getAllProducts = async (req, res) => {
-  try {
-    const user = req.user
-    const id = user._id.split('_').pop()
 
-    const dbProducts = await connectDB(`db_${id}_products`)
-
-    const resp = await dbProducts.find({
-      selector: {}
-    })
-
-    // console.log('products', resp)
-
-    return res.status(200).send({
-      succeess: true,
-      products: resp.docs
-    })
-
-  } catch (err) {
-    return res.status(400).send('Not found')
-  }
-}
 
 module.exports = {
   addDoc: catchedAsync(addDoc),
   getDocByIdController: catchedAsync(getDocByIdController),
-  getAllDocsByClientController: catchedAsync(getAllDocsByClientController),
+  getAllDocsByContactController: catchedAsync(getAllDocsByContactController),
   deleteDocsController: catchedAsync(deleteDocsController),
-  deleteProductFromDocsController: catchedAsync(deleteProductFromDocsController),
-  getAllProducts: catchedAsync(getAllProducts),
+  
+  deleteAssetFromDocsController: catchedAsync(deleteAssetFromDocsController),
+  // getAllProducts: catchedAsync(getAllProducts),
 
   automateDocsController: catchedAsync(automateDocsController),
 

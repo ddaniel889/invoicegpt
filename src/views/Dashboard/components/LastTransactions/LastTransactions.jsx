@@ -5,7 +5,7 @@ import filterSearch from "../../assets/Filters Search.png";
 import pdf from "../../assets/pdf-ico.svg";
 import closeMenu from "../../assets/close-menu.svg";
 import { useDispatch, useSelector } from "react-redux";
-import { clearClient, setClient } from "../../../../slices/clientsSlices";
+import { clearContact, setContact } from "../../../../slices/contactsSlices";
 const transactionsData = [
   {
     id: 1,
@@ -58,10 +58,10 @@ const LastTransactions = ({ setShowModal, showModal }) => {
   const dispatch = useDispatch();
   const [isAnimating, setIsAnimating] = useState(false);
 
-  const handleCloseNewClient = () => {
+  const handleCloseNewContact = () => {
     setIsAnimating(true);
     setTimeout(() => {
-      dispatch(clearClient());
+      dispatch(clearContact());
       setShowModal(false);
       setIsAnimating(false);
     }, 300);
@@ -71,7 +71,7 @@ const LastTransactions = ({ setShowModal, showModal }) => {
       if (event.key === "Escape" && showModal) {
         setIsAnimating(true);
         setTimeout(() => {
-          dispatch(clearClient());
+          dispatch(clearContact());
           setShowModal(false);
           setIsAnimating(false);
         }, 300);
@@ -87,7 +87,7 @@ const LastTransactions = ({ setShowModal, showModal }) => {
 
   return (
     <>
-      <div className={styles.overlay} onClick={handleCloseNewClient}></div>
+      <div className={styles.overlay} onClick={handleCloseNewContact}></div>
       <div
         className={`${styles.LastTransactionsContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
       >
@@ -103,7 +103,7 @@ const LastTransactions = ({ setShowModal, showModal }) => {
             <img
               src={closeMenu}
               className={styles.closeMenu}
-              onClick={handleCloseNewClient}
+              onClick={handleCloseNewContact}
             />
           </span>
         </div>

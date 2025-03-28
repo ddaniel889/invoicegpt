@@ -1,22 +1,22 @@
 import apiBackend from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
-export const createClient = createAsyncThunk(
-  "clients/createClient",
-  async ({ userId, email, clientData }) => {
-    console.log("data from createClient", {
-      userId,
-      email,
-      clientData,
-    });
+export const createContact = createAsyncThunk(
+  "contacts/createContact",
+  async ({ data }) => {
+    // console.log("data from createContact", {
+    //   userId,
+    //   email,
+    //   clientData,
+    // });
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
-
+      console.log('EXECUTE CREATE CLIENT')
       const res = await apiBackend.post(
-        `/clients/createClient`,
-        { userId, email, clientData },
+        `/contacts/createContact`,
+        { data },
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -32,9 +32,9 @@ export const createClient = createAsyncThunk(
   }
 );
 
-export const createClients = createAsyncThunk(
-  "clients/createClients",
-  async ({ userId, clientsData }, { rejectWithValue }) => {
+export const createContacts = createAsyncThunk(
+  "contacts/createContacts",
+  async ({ userId, contactsData }, { rejectWithValue }) => {
 
 
     try {
@@ -44,8 +44,8 @@ export const createClients = createAsyncThunk(
 
       // Realiza la solicitud POST a la API
       const res = await apiBackend.post(
-        `/clients/createClients`, // Ruta de la API en Next.js
-        { userId, clientsData },
+        `/contacts/createContacts`, // Ruta de la API en Next.js
+        { userId, contactsData },
         {
           headers: {
             Authorization: `Bearer ${token}`, // Autenticación con el token
@@ -61,7 +61,7 @@ export const createClients = createAsyncThunk(
       // Devuelve los datos recibidos como `payload`
       return res.data;
     } catch (error) {
-      console.error("Error creating clients:", error);
+      console.error("Error creating contacts:", error);
 
       if(error.response.status === 501) logout()
 
@@ -70,18 +70,20 @@ export const createClients = createAsyncThunk(
   }
 );
 
-export const getAllClients = createAsyncThunk(
-  "clients/getAllClients",
-  async ({ userId }) => {
-    console.log("Fetching clients for userId (REDUX):", userId);
+export const getAllContacts = createAsyncThunk(
+  "contacts/getAllContacts",
+  async ({ search = "", limit = 20, skip = 0 }) => {
+    // console.log("Fetching contacts for userId (REDUX):", userId);
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const res = await apiBackend.get(`/clients/getAllClients/${userId}`, {
+      const res = await apiBackend.get(`/contacts/getAllContacts?search=${search}&limit=${limit}&skip=${skip}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
+      
+      console.log('errr', res)
 
       return res.data;
     } catch (error) {
@@ -93,8 +95,8 @@ export const getAllClients = createAsyncThunk(
   }
 );
 
-export const updateClient = createAsyncThunk(
-  "clients/updateClient",
+export const updateContact = createAsyncThunk(
+  "contacts/updateContact",
   async ({ userID, id, clientData }) => {
     console.log("Updating client with ID:", id, "with data:", clientData);
     try {
@@ -103,7 +105,7 @@ export const updateClient = createAsyncThunk(
       const token = userJson.accessToken;
       
       const res = await apiBackend.put(
-        `/clients/updateClient/${id}`,
+        `/contacts/updateContact/${id}`,
         { userID, id, clientData },
         {
           headers: {
@@ -121,8 +123,8 @@ export const updateClient = createAsyncThunk(
   }
 );
 
-export const getOneClient = createAsyncThunk(
-  "/getClient/client",
+export const getOneContact = createAsyncThunk(
+  "/getContact/client",
   async ({ userId, clientId }) => {
     try {
       const user = localStorage.getItem("user");
@@ -130,7 +132,7 @@ export const getOneClient = createAsyncThunk(
       const token = userJson.accessToken;
 
       const res = await apiBackend.get(
-        `/clients/getClient/${clientId}/${userId}`,
+        `/contacts/getContact/${clientId}/${userId}`,
 
         {
           headers: {
@@ -148,15 +150,15 @@ export const getOneClient = createAsyncThunk(
   }
 );
 
-export const deleteClients = createAsyncThunk(
-  "clients/deleteClients",
+export const deleteContacts = createAsyncThunk(
+  "contacts/deleteContacts",
   async ({ clientIds, userId }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const res = await apiBackend.delete(`/clients/deleteClients`, {
+      const res = await apiBackend.delete(`/contacts/deleteContacts`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -164,7 +166,7 @@ export const deleteClients = createAsyncThunk(
       });
       return res.data;
     } catch (error) {
-      console.error("Error deleting clients:", error);
+      console.error("Error deleting contacts:", error);
       
       if(error.response.status === 501) logout()
       throw error;

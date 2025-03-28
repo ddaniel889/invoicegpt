@@ -54,43 +54,4 @@ const detectIAMMiddleware = (req, res, next, iam) => {
   console.log("method:", method);
   console.log("route:", reqPath);
 
-  // if (iam === true) {
-  //   // Verificar si la ruta y el método están permitidos en el archivo JSON
-  //   const route = allowedRoutes.find(
-  //     (r) => r.path === reqPath && r.method === method
-  //   );
-
-  //   if (route) {
-  //     console.log('Ruta permitida:', route.description);
-  //     return next(); // Si la ruta está permitida, continuamos
-  //   } else {
-  //     return res.status(405).send({ message: `Ruta ${reqPath} con el método ${method} no está permitida.` });
-  //   }
-  // } else {
-  //   return res.status(409).send({ message: 'No tienes permisos para realizar esta acción.' });
-  // }
 };
-
-// const connectDB = async (tableName) => {
-//   let db
-//   try {
-//     await nano.db.get(tableName);
-//     db = nano.db.use(tableName);
-//     return db
-//   } catch (error) {
-//     if (error.statusCode === 404) {
-//       try {
-//         await nano.db.create(tableName);
-//         db = nano.db.use(tableName);
-//         console.log('Base de datos creada:', tableName);
-//         return db
-//       } catch (createError) {
-//         console.log('Error al crear la base de datos:', createError);
-//         throw createError;
-//       }
-//     } else {
-//       console.log('Error al obtener información de la base de datos:', error);
-//       throw error;
-//     }
-//   }
-// }

@@ -1,19 +1,21 @@
 import React, { useEffect, useRef, useState } from "react";
-import styles from "./Clients.module.css";
+import styles from "./Contacts.module.css";
 import plusIcon from "../../assets/Plus Icon.svg";
 import optionDots from "../../assets/optionDots.svg";
 import { useTranslation } from "react-i18next";
 import emptyImage from "../../assets/ImageEmpty.svg";
 import { useDispatch, useSelector } from "react-redux";
 import {
-  createClient,
-  deleteClients,
-  getAllClients,
-  getOneClient,
-  updateClient,
-} from "@src/actions/clients";
+  createContact,
+  deleteContacts,
+  getAllContacts,
+  getOneContact,
+  updateContact,
+} from "@src/actions/contacts";
 
-import { clearClient, setClient } from "@src/slices/clientsSlices";
+import { clearContact, setContact } from "@src/slices/contactsSlices";
+
+
 import { useLocation, useNavigate } from "react-router-dom";
 import { clearDoc } from "@src/slices/docsSlices";
 import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
@@ -23,22 +25,22 @@ import ImportContactsAndProducts from "../../components/ImportContactsAndProduct
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import DynamicTable from "../../components/DynamicTable/DynamicTable";
 import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
-import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
+import ContactsHeader from "../../components/ClientsHeader/ClientsHeader";
 import NewContact from "../../components/NewContact/NewContact";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 
-const Clients = () => {
-  const { t } = useTranslation("clients");
+const Contacts = () => {
+  const { t } = useTranslation("contacts");
   const location = useLocation();
   const [showSidebar, setShowSidebar] = useState(false);
   const [search, setSearch] = useState("");
-  const [clientSelected, setClientSelected] = useState([]);
-  const [showNewClient, setShowNewClient] = useState(false);
+  const [contactSelected, setContactSelected] = useState([]);
+  const [showNewContact, setShowNewContact] = useState(false);
   const [emailError, setEmailError] = useState("");
-  const [selectedClientIds, setSelectedClientIds] = useState([]);
+  const [selectedContactIds, setSelectedContactIds] = useState([]);
   const [selectedRowIndex, setSelectedRowIndex] = useState(null);
-  const [selectTypeClient, setSelectTypeClient] = useState(0);
+  const [selectTypeContact, setSelectTypeContact] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
   const [showImportContacts, setShowImportContacts] = useState(
     location.state?.showImport || false
@@ -49,21 +51,21 @@ const Clients = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.user);
-  // const { allClients, allUsers } = useSelector((state) => state.user);
-  const { allClients } = useSelector((state) => state.user);
+  // const { allContacts, allUsers } = useSelector((state) => state.user);
+  const { allContacts } = useSelector((state) => state.user);
 
-  const { clients, loading, client } = useSelector((state) => state.clients);
-  console.log(clients);
-  const [clientData, setClientData] = useState({
-    clientName: "",
+  const { contacts, loading, contact } = useSelector((state) => state.contacts);
+  console.log(contacts);
+  const [contactData, setContactData] = useState({
+    contactName: "",
     companyEmail: "",
     companyPhoneNumber: [],
     codeCountry: "",
     webSite: "",
     billingEmail: "",
-    clientZip: "",
+    contactZip: "",
     country: "",
-    clientCif: "",
+    contactCif: "",
     preferredCurrency: "",
     cardNumber: "",
     companyAddress: "",
@@ -74,42 +76,53 @@ const Clients = () => {
     paymethod: [],
   });
 
+
+
+// const [contacts, setContacts] = useState([]);
+// const [search, setSearch] = useState('');
+const [page, setPage] = useState(1);
+const [totalPages, setTotalPages] = useState(0);
+
+
   useEffect(() => {
-    dispatch(getAllClients({ userId: user?.id }));
+    dispatch(getAllContacts({ userId: user?.id }));
+  
+    // setContacts(data.contacts);
+    // setTotalPages(data.pages);
   }, [loading, user]);
 
   useEffect(() => {
-    if (client?.clientData) {
-      setClientData({
-        clientName: client.clientData.clientName || "",
-        companyEmail: client.clientData.companyEmail || "",
-        companyPhoneNumber: client.clientData.companyPhoneNumber || "",
-        codeCountry: client.clientData.codeCountry || "",
-        webSite: client.clientData.webSite || "",
-        billingEmail: client.email || "",
-        clientZip: client.clientData.clientZip || "",
-        country: client.clientData.country || "",
-        clientCif: client.clientData.clientCif || "",
-        preferredCurrency: client.clientData.preferredCurrency || "",
-        cardNumber: client.clientData.cardNumber || "",
-        companyAddress: client.clientData.companyAddress || "",
-        companyCity: client.clientData.companyCity || "",
-        companyProvince: client.clientData.companyProvince || "",
-        companyCountry: client.clientData.companyCountry || "",
-        infoBill: client.clientData.infoBill || [],
-        paymethod: client.clientData.paymethod || [],
+    if (contact?.contactData) {
+      setContactData({
+        contactName: contact.contactData.contactName || "",
+        companyEmail: contact.contactData.companyEmail || "",
+        companyPhoneNumber: contact.contactData.companyPhoneNumber || "",
+        codeCountry: contact.contactData.codeCountry || "",
+        webSite: contact.contactData.webSite || "",
+        billingEmail: contact.email || "",
+        contactZip: contact.contactData.contactZip || "",
+        country: contact.contactData.country || "",
+        contactCif: contact.contactData.contactCif || "",
+        preferredCurrency: contact.contactData.preferredCurrency || "",
+        cardNumber: contact.contactData.cardNumber || "",
+        companyAddress: contact.contactData.companyAddress || "",
+        companyCity: contact.contactData.companyCity || "",
+        companyProvince: contact.contactData.companyProvince || "",
+        companyCountry: contact.contactData.companyCountry || "",
+        infoBill: contact.contactData.infoBill || [],
+        paymethod: contact.contactData.paymethod || [],
       });
     } else {
-      setClientData({
-        clientName: "",
+      setContactData({
+        contactName: "",
         companyEmail: "",
         companyPhoneNumber: [],
         codeCountry: "",
         webSite: "",
         billingEmail: "",
-        clientZip: "",
+        contactZip: "",
         country: "",
-        clientCif: "",
+        contactCif: "",
         preferredCurrency: "",
         cardNumber: "",
         companyAddress: "",
@@ -120,23 +133,23 @@ const Clients = () => {
         paymethod: [],
       });
     }
-  }, [client]);
+  }, [contact]);
 
-  const handleClientData = (field, value) => {
+  const handleContactData = (field, value) => {
     const formattedValue =
       field === "cardNumber" ? formatCardNumber(value) : value;
 
-    setClientData((prev) => ({
+    setContactData((prev) => ({
       ...prev,
       [field]: formattedValue,
     }));
   };
 
-  const [clientId, setClientId] = useState();
+  const [contactId, setContactId] = useState();
 
-  const selectClient = (rowIndex, client) => {
-    setClientId(client?.id);
-    setClientSelected((prevItem) => {
+  const selectContact = (rowIndex, contact) => {
+    setContactId(contact?.id);
+    setContactSelected((prevItem) => {
       if (prevItem.includes(rowIndex)) {
         return prevItem.filter((i) => i !== rowIndex);
       } else {
@@ -144,18 +157,18 @@ const Clients = () => {
       }
     });
   };
-  const selectAllClients = () => {
-    if (clientSelected.length === clients.length) {
-      // Si todos los clientes están seleccionados, limpiar la selección
-      setClientSelected([]);
+  const selectAllContacts = () => {
+    if (contactSelected.length === contacts.length) {
+      // Si todos los contactes están seleccionados, limpiar la selección
+      setContactSelected([]);
       setSelectedIds(false);
       console.log("a");
     } else {
-      // Si no todos los clientes están seleccionados, agregar todos los índices
+      // Si no todos los contactes están seleccionados, agregar todos los índices
       setSelectedIds(true);
-      const allClientIndexes = clients.map((_, index) => index); // Crear un arreglo con los índices
-      console.log(allClientIndexes);
-      setClientSelected(allClientIndexes);
+      const allContactIndexes = contacts.map((_, index) => index); // Crear un arreglo con los índices
+      console.log(allContactIndexes);
+      setContactSelected(allContactIndexes);
     }
   };
 
@@ -164,29 +177,29 @@ const Clients = () => {
     return value.replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
   };
 
-  const toggleClientSelection = async (clientId) => {
-    setSelectedClientIds((prev) =>
-      prev.includes(clientId)
-        ? prev.filter((id) => id !== clientId)
-        : [...prev, clientId]
+  const toggleContactSelection = async (contactId) => {
+    setSelectedContactIds((prev) =>
+      prev.includes(contactId)
+        ? prev.filter((id) => id !== contactId)
+        : [...prev, contactId]
     );
   };
 
-  const handleDeleteClient = (e, clientID) => {
+  const handleDeleteContact = (e, contactID) => {
     e.preventDefault();
 
     dispatch(
-      deleteClients({
-        clientIds: clientID ? [clientID] : selectedClientIds,
+      deleteContacts({
+        contactIds: contactID ? [contactID] : selectedContactIds,
         userId: user?.id,
       })
     )
       .then((result) => {
         if (result.meta.requestStatus === "fulfilled") {
-          console.log("Clients deleted successfully");
-          setSelectedClientIds([]);
+          console.log("Contacts deleted successfully");
+          setSelectedContactIds([]);
         } else {
-          console.error("Error deleting clients:", result.error);
+          console.error("Error deleting contacts:", result.error);
         }
       })
       .catch((error) => {
@@ -194,32 +207,32 @@ const Clients = () => {
       });
   };
 
-  const handleActions = (rowIndex, client) => {
-    dispatch(setClient(client));
+  const handleActions = (rowIndex, contact) => {
+    dispatch(setContact(contact));
     setSelectedRowIndex(selectedRowIndex === rowIndex ? null : rowIndex);
   };
 
-  const handleEditClient = () => {
-    setShowNewClient(true);
+  const handleEditContact = () => {
+    setShowNewContact(true);
     handleEditAll(false);
   };
 
-  const handleGetOneClient = async (clientId) => {
-    console.log("CLIENTIDDD", clientId);
+  const handleGetOneContact = async (contactId) => {
+    console.log("CLIENTIDDD", contactId);
 
     try {
      
-      navigate(`/admin/clients/${clientId}`);
+      navigate(`/admin/contacts/${contactId}`);
     } catch (error) {
-      console.error("Error al obtener el cliente:", error);
+      console.error("Error al obtener el contacte:", error);
     }
   };
 
-  const handleCloseNewClient = () => {
+  const handleCloseNewContact = () => {
     setIsAnimating(true);
     setTimeout(() => {
-      dispatch(clearClient());
-      setShowNewClient(false);
+      dispatch(clearContact());
+      setShowNewContact(false);
       setShowImportContacts(false);
       setIsAnimating(false);
     }, 300);
@@ -227,11 +240,11 @@ const Clients = () => {
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === "Escape" && showNewClient) {
+      if (event.key === "Escape" && showNewContact) {
         setIsAnimating(true);
         setTimeout(() => {
-          dispatch(clearClient());
-          setShowNewClient(false);
+          dispatch(clearContact());
+          setShowNewContact(false);
           setShowImportContacts(false);
 
           setIsAnimating(false);
@@ -244,7 +257,7 @@ const Clients = () => {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [showNewClient]);
+  }, [showNewContact]);
 
   const [inputsEditing, setInputsEditing] = useState({
     name: false,
@@ -273,23 +286,23 @@ const Clients = () => {
   };
 
   const handleChangePhoneNumbers = (index, field, value) => {
-    const updatedNumbers = [...clientData.companyPhoneNumber];
+    const updatedNumbers = [...contactData.companyPhoneNumber];
     updatedNumbers[index][field] = value;
-    handleClientData("companyPhoneNumber", updatedNumbers);
+    handleContactData("companyPhoneNumber", updatedNumbers);
   };
 
   const addPhoneNumber = () => {
-    handleClientData("companyPhoneNumber", [
-      ...clientData.companyPhoneNumber,
+    handleContactData("companyPhoneNumber", [
+      ...contactData.companyPhoneNumber,
       { countryCode: "+34", number: "" }, // Por defecto con España, ajusta según tus necesidades
     ]);
   };
 
   const removePhoneNumber = (index) => {
-    const updatedNumbers = clientData.companyPhoneNumber.filter(
+    const updatedNumbers = contactData.companyPhoneNumber.filter(
       (_, i) => i !== index
     );
-    handleClientData("companyPhoneNumber", updatedNumbers);
+    handleContactData("companyPhoneNumber", updatedNumbers);
   };
   const [currentPayMethod, setCurrentPayMethod] = useState({
     bank: "",
@@ -303,7 +316,7 @@ const Clients = () => {
 
   // Añadir un nuevo método de pago vacío
   const addPayMethod = () => {
-    setClientData((prevData) => ({
+    setContactData((prevData) => ({
       ...prevData,
       paymethod: [...prevData.paymethod, { ...currentPayMethod }],
     }));
@@ -327,7 +340,7 @@ const Clients = () => {
       // Si estamos marcando un banco como predeterminado, desmarcamos los demás
       if (field === "default" && value) {
         // Desmarcar todos los métodos de pago, excepto el actual
-        setClientData((prevData) => ({
+        setContactData((prevData) => ({
           ...prevData,
           paymethod: prevData.paymethod.map((method) =>
             method === updatedPayMethod
@@ -343,7 +356,7 @@ const Clients = () => {
 
   // Guardar el método de pago actualizado
   const savePayMethod = (index) => {
-    setClientData((prevData) => {
+    setContactData((prevData) => {
       const updatedMethods = [...prevData.paymethod];
       updatedMethods[index] = currentPayMethod;
       return {
@@ -373,7 +386,7 @@ const Clients = () => {
   };
 
   const tableHeaders = [
-    { label: "Nombre", key: "clientName" },
+    { label: "Nombre", key: "contactName" },
     { label: "Correo", key: "email" },
     { label: "Teléfono", key: "number" },
     { label: "Dirección Física", key: "companyAddress" },
@@ -387,7 +400,7 @@ const Clients = () => {
     {
       id: "1", // ID único
       img: "",
-      clientName: "TechCorp",
+      contactName: "TechCorp",
       companyName: "Tech Solutions",
       email: ["contact@techcorp.com", "support@techcorp.com"],
       number: "+34123456789",
@@ -400,7 +413,7 @@ const Clients = () => {
     {
       id: "2", // ID único
       img: "",
-      clientName: "GlobalInvest",
+      contactName: "GlobalInvest",
       companyName: "Global Investments",
       email: ["contact@globalinvest.com"],
       number: "+34987654321",
@@ -413,7 +426,7 @@ const Clients = () => {
     {
       id: "3", // ID único
       img: "",
-      clientName: "RetailHub",
+      contactName: "RetailHub",
       companyName: "Retail Ventures",
       email: ["info@retailhub.com"],
       number: "+34876543210",
@@ -426,7 +439,7 @@ const Clients = () => {
     {
       id: "4", // ID único
       img: "",
-      clientName: "Foodies",
+      contactName: "Foodies",
       companyName: "Food Enterprises",
       email: ["support@foodies.com"],
       number: "+34987654322",
@@ -439,7 +452,7 @@ const Clients = () => {
     {
       id: "5", // ID único
       img: "",
-      clientName: "AutoParts",
+      contactName: "AutoParts",
       companyName: "Auto Supplies",
       email: ["info@autoparts.com"],
       number: "+34987654323",
@@ -451,17 +464,26 @@ const Clients = () => {
     },
   ];
 
+  const handleClick = () => {
+    // alert(1)
+    setShowNewContact(true)
+  }
+
   const renderRow = (row, index, onSelect) => (
-    <tr key={index} className={styles.optionsTr}>
+    <tr 
+    key={index} 
+    className={styles.optionsTr}
+    onClick={() => handleClick(row)}
+    >
       <td>
        <div className={styles.optionsTd}>
        <div className={styles.inputWrapperHover}>
           <input
             type="checkbox"
-            name="clientSelected"
-            onChange={() => toggleClientSelection(row?.id)}
-            onClick={() => selectClient(index, row)}
-            checked={clientSelected.includes(index) ? true : false}
+            name="contactSelected"
+            onChange={() => toggleContactSelection(row?.id)}
+            onClick={() => selectContact(index, row)}
+            checked={contactSelected.includes(index) ? true : false}
           />
           <div className={styles.inputContainer}></div>
         </div>
@@ -480,7 +502,7 @@ const Clients = () => {
                   {
                     label: "Editar",
                     onClick: () => {
-                      handleEditClient();
+                      handleEditContact();
                       setSelectedRowIndex(null);
                       setSelectedContact(row?.id);
                       setNewContact(false);
@@ -489,7 +511,7 @@ const Clients = () => {
                   {
                     label: "Eliminar",
                     onClick: (e) => {
-                      handleDeleteClient(e, row?.id);
+                      handleDeleteContact(e, row?.id);
                       setSelectedRowIndex(null);
                     },
                   },
@@ -503,7 +525,7 @@ const Clients = () => {
       <td className={styles.name}>
         <img src={row?.img || emptyImage} alt="" />
         <div>
-          <span>{row?.clientName}</span>
+          <span>{row?.contactName}</span>
           <span>{row?.companyName}</span>
         </div>
       </td>
@@ -518,7 +540,7 @@ const Clients = () => {
 </td> */}
       <td>{row?.number}</td>
       <td>
-        {row?.companyAddress} {row?.clientProvice}
+        {row?.companyAddress} {row?.contactProvice}
       </td>
       <td>{row?.taxNumber}</td>
       <td>{row?.cardNumber}</td>
@@ -535,7 +557,7 @@ const Clients = () => {
           <a
             onClick={() => {
               dispatch(clearDoc());
-              handleGetOneClient(row?.id);
+              handleGetOneContact(row?.id);
             }}
             // href="#"
           >
@@ -589,20 +611,20 @@ const Clients = () => {
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
       <div className={styles.container} onClick={() => setShowSidebar(false)}>
-        <ClientsHeader
+        <ContactsHeader
           title={`Gestión de Contactos `}
           ref={searchInputRef}
           buttons={[
             {
               label: (
                 <>
-                  <img src={plusIcon} alt="Nuevo cliente" />
-                  {t("buttonNewClient")}
+                  <img src={plusIcon} alt="Nuevo contacte" />
+                  {t("buttonNewContact")}
                 </>
               ),
               onClick: () => {
                 handleEditAll(true);
-                setShowNewClient(true);
+                setShowNewContact(true);
                 setNewContact(true);
               },
             },
@@ -614,7 +636,7 @@ const Clients = () => {
                 setShowImportContacts(true);
               },
             },
-            ...(selectedClientIds.length >= 1
+            ...(selectedContactIds.length >= 1
               ? [
                 {
                   label: <>Eliminar</>,
@@ -663,37 +685,37 @@ const Clients = () => {
         {showImportContacts && (
           <ImportContactsAndProducts
             text="contactos"
-            state={handleCloseNewClient}
+            state={handleCloseNewContact}
             isAnimating={isAnimating}
-            quantity={clients.length}
-            data={clients}
+            quantity={contacts.length}
+            data={contacts}
             selectedOption={selectedOption}
           />
         )}
-        {clients.length == 0 ? (
+        {contacts.length == 0 ? (
           // {false ? (
           <SkeletonScreen
             labelText="No se han encontrado contactos"
-            helperText="Todos los clientes y proveedores estarán listados aquí."
+            helperText="Todos los contactes y proveedores estarán listados aquí."
             showInput={true}
             enableLabelClick={false}
           />
         ) : (
           <DynamicTable
             columns={tableHeaders}
-            data={clients}
+            data={contacts}
             // data={tableData}
             renderRow={renderRow}
-            selectedIds={clientSelected}
-            onSelectAll={selectAllClients}
+            selectedIds={contactSelected}
+            onSelectAll={selectAllContacts}
             onSelect={toggleSelection}
           />
         )}
       </div>
-      {showNewClient && (
+      {showNewContact && (
         <>
           <NewContact
-            setShowNewContact={setShowNewClient}
+            setShowNewContact={setShowNewContact}
             newContactProp={newContactProp}
             selectedContact={selectedContact}
           />
@@ -703,4 +725,4 @@ const Clients = () => {
   );
 };
 
-export default Clients;
+export default Contacts;

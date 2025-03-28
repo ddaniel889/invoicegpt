@@ -3,7 +3,8 @@ import { configureStore } from "@reduxjs/toolkit";
 import menuAutomateSlices from "../slices/menuAutomateSlices";
 import automateSlices from "../slices/automateSlices";
 import scalewaySlices from "../slices/scalewaySlices";
-import clientsSlices from "../slices/clientsSlices";
+import contactsSlices from "../slices/contactsSlices";
+import assetsSlices from "../slices/assetsSlices";
 import userSlices from "../slices/userSlices";
 import docsSlices from "../slices/docsSlices";
 import chatSlices from "../slices/chatSlices";
@@ -15,10 +16,10 @@ const store = configureStore({
     menuAutomate: menuAutomateSlices,
     automate: automateSlices,
     scaleway: scalewaySlices,
-    clients: clientsSlices,
+    contacts: contactsSlices,
+    assets: assetsSlices,
     user: userSlices,
     chat: chatSlices,
-    docs: docsSlices,
     docs: docsSlices,
     agents: agentsSlices,
   },
