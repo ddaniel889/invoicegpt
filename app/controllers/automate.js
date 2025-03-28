@@ -3,6 +3,7 @@ const { connectDB } = require("./utils");
 const { v4: uuidv4 } = require('uuid');
 const Imap = require('imap');
 const nodemailer = require('nodemailer');
+const { filterGpt } = require("../services/automate/gpt");
 
 
 
@@ -360,10 +361,12 @@ const getAllUserAutomationsByInputSeachController = async (req, res) => {
 };
 
 const filterGptController = async (req, res) => {
-    const body = req.body;
-    const user = req?.user;
-    console.log("body ==>123", body, user);
-    return res.status(200).send(body);
+    const {prompt, token} = req.body;
+    console.log("prompt", prompt);
+    console.log("token", token);
+    const reponseGPT = await filterGpt(prompt, token);
+    // const reponseGPT = await filterGpt(body.prompt, body.token);
+    return res.status(200).send(reponseGPT);
 }
 
 module.exports = {

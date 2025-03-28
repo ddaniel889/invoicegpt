@@ -22,7 +22,9 @@ const CardAutomate = ({
   nameTitle,
   contentTelematel,
   id,
-  prueba
+  prueba,
+  labelsNames,
+  actionSetLabels,
 }) => {
   const dispatch = useDispatch();
   const [showDeletePopup, setShowDeletePopup] = useState(false);
@@ -41,18 +43,14 @@ const CardAutomate = ({
     <React.Fragment key={id}>
       <div
         onClick={() => {
-          console.log("type 654 ==>", type);
-          console.log("available 654 ==>", available);
-          console.log("typeContent 654 ==>", typeContent);
-          console.log("automationData 654 ==>", automationData);
-          available && typeContent(type, automationData);
+          !labelsNames && available && typeContent(type, automationData);
         }}
         className={`${contentTelematel === "contentTelematel" ? styles.contentTelematel : styles.content} 
         ${fromPanel && styles.content_panel} 
         ${isActive ? styles.content_active : ""}
         ${!available ? styles.content_disabled : ""}
         `}
-        style={{ borderBottom: !last && !fromPanel && "1px solid #e2f4f0" }}
+        style={{ borderBottom: !last && !fromPanel && "1px solid #e2f4f0", cursor: labelsNames && "default" }}
       >
         <div className={styles.data_contain}>
           <div className={contentTelematel && `${styles.boxShadow}`}>
@@ -67,15 +65,34 @@ const CardAutomate = ({
             {nameTitle && (
               <h3 style={{ fontSize: "14px", margin: "0px" }}>{nameTitle}</h3>
             )}
-            <p
-              style={{
-                marginBottom: !fromPanel && "4px",
-                marginTop: nameTitle && "4px",
-              }}
-              className={styles.automate_name}
-            >
-              {name}
-            </p>
+            {labelsNames ? (
+              <div className={styles.labelsContainer}>
+                {labelsNames.map((filtro) => {
+                  console.log("filtro 123 ==>", filtro);
+                  return (
+                    <button
+                      className={styles.buttonLabel}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        actionSetLabels && actionSetLabels(filtro);
+                      }}
+                    >
+                      <span>{filtro.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <p
+                style={{
+                  marginBottom: !fromPanel && "4px",
+                  marginTop: nameTitle && "4px",
+                }}
+                className={styles.automate_name}
+              >
+                {name}
+              </p>
+            )}
 
             {/* {!fromPanel && fullContent && (
               <p className={styles.contact}>
@@ -90,7 +107,7 @@ const CardAutomate = ({
               onClick={(e) => {
                 e.stopPropagation();
                 console.log("typeContent 123 ==>", prueba, typeContent);
-                typeContent(automationData.type, automationData, true)
+                typeContent(automationData.type, automationData, true);
               }}
               className={styles.button_edit}
             >

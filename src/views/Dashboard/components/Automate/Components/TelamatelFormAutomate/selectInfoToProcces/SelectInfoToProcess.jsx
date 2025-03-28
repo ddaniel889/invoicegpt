@@ -361,9 +361,7 @@ const SelectInfoToProcess = ({
             )}
             <div className={styles.infoContainer}>
               <div>Selecciona la información a procesar</div>
-              <span>
-                Conecta la fuente de datos que FacuraGPT procesará.
-              </span>
+              <span>Conecta la fuente de datos que FacuraGPT procesará.</span>
             </div>
           </div>
           <GrayChevron
@@ -602,17 +600,10 @@ const SelectInfoToProcess = ({
               </div>
 
               {/* Output */}
-              <div>
+              <div className={styles.outputContainer}>
                 <label className={styles.formLabel}>Output</label>
-                <div
-                  style={{
-                    display: "flex",
-                    width: "100%",
-                    justifyContent: "space-between",
-                    gap: "5px",
-                  }}
-                >
-                  {mockBoxes.map((ele, index) => {
+                <div className={styles.outputContent}>
+                  {/* {mockBoxes.map((ele, index) => {
                     return (
                       <div
                         key={index}
@@ -684,6 +675,73 @@ const SelectInfoToProcess = ({
                         </div>
                       </div>
                     );
+                  })} */}
+                  {configuration.automateSelected?.map((automate, index) => {
+                    const filteredAutomates = data.filter(
+                      (ele) => automate.type === ele.type
+                    );
+
+                    return filteredAutomates.map((ele, indexData) => (
+                      <div
+                        key={ele.id}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "10px",
+                        }}
+                      >
+                        <input type="checkbox" checked={true} />
+                        <CardAutomate
+                          fullContent={false}
+                          type={ele.type}
+                          typeContent={typeContent}
+                          key={ele.id}
+                          name={""}
+                          nameTitle={
+                            automate.inputValue || "Nombre de la automatización"
+                          }
+                          image={ele.image}
+                          automationData={automate}
+                          isBorders={true}
+                          last={
+                            index === data.length - 1 &&
+                            ele.id === filteredAutomates.slice(-1)[0]?.id
+                          }
+                          contentTelematel={"contentTelematel"}
+                          id={ele.id}
+                          prueba="elementoPrueba"
+                          labelsNames={automate.labels}
+                          actionSetLabels={(label) => {
+                            console.log("label 123 ==>", label);
+                            if (configuration?.labels) {
+                              handleConfigurationChange("labels", [
+                                ...configuration?.labels,
+                                label,
+                              ]);
+                            } else {
+                              handleConfigurationChange("labels", [label]);
+                            }
+                          }}
+                        />
+                        <DeleteButton
+                          action={() => {
+                            console.log(
+                              "configuration?.automateSelected ==>",
+                              configuration?.automateSelected[index]
+                            );
+                            const automateFilter =
+                              configuration?.automateSelected?.filter(
+                                (automateSelected, indexAutomate) =>
+                                  indexAutomate !== index
+                              );
+                            handleConfigurationChange(
+                              "automateSelected",
+                              automateFilter
+                            );
+                          }}
+                        />
+                      </div>
+                    ));
                   })}
                 </div>
               </div>

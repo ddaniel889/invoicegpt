@@ -28,8 +28,9 @@ import { ifft, log } from "@tensorflow/tfjs";
 
 import { Currency } from "lucide-react";
 import CarouselSelector from "./CarouselSelector";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { createLabelTitleDescription } from "../../../../../../../actions/automate";
+import { setLabelTitleDescription } from "../../../../../../../slices/automateSlices";
 
 const SelectInfoToProcess = ({
   configuration,
@@ -58,6 +59,7 @@ const SelectInfoToProcess = ({
   const [titleDescription, setTitleDescription] = useState({
     title: "",
     description: "",
+    value: "",
   });
   const [showContent, setShowContent] = useState({
     info1: false,
@@ -76,6 +78,10 @@ const SelectInfoToProcess = ({
   // });
 
   const dispatch = useDispatch();
+  const { tokenGPT } = useSelector((state) => state.user.user);
+  const automate = useSelector((state) => state.automate);
+
+  console.log("automate ==>", automate);
 
   useEffect(() => {
     if (
@@ -182,29 +188,33 @@ const SelectInfoToProcess = ({
   useEffect(() => {
     if (titleDescription.title) {
       const updatedLabels = [...labels];
-      // Only proceed if newCondition exists
-      console.log("updatedLabels", updatedLabels);
-      // if (updatedLabels[index]?.newCondition.title) {
-      // Ensure conditions array exists and is an array
-      // if (!Array.isArray(updatedLabels[index].conditions)) {
-      //   updatedLabels[index].conditions = [];
-      // }
+      console.log("indexLabelToTitleDescription", indexLabelToTitleDescription);
+
       // Add the new condition
       updatedLabels[indexLabelToTitleDescription].conditions = [
         ...updatedLabels[indexLabelToTitleDescription].conditions,
         titleDescription,
       ];
-      // updatedLabels[index].newCondition = {
-      //   title: "",
-      //   description: "",
-      // };
+
       updatedLabels[indexLabelToTitleDescription].conditionCurrency =
         updatedLabels[indexLabelToTitleDescription].conditions[0];
       setLabels(updatedLabels);
-      // }
+      setTitleDescription({
+        title: "",
+        description: "",
+        value: "",
+      });
+      setInputPrompt("");
       setEditConditionIndex(null);
     }
   }, [titleDescription]);
+
+  useEffect(() => {
+    if (automate.labelTitleDescription.title) {
+      setTitleDescription(automate.labelTitleDescription);
+      dispatch(setLabelTitleDescription());
+    }
+  }, [automate.labelTitleDescription]);
 
   useEffect(() => {
     if (configuration?.selectedFileTypes?.length == 6) {
@@ -618,7 +628,13 @@ const SelectInfoToProcess = ({
                           setEditConditionIndex(null);
                           setInputPrompt("");
                         } else {
-                          dispatch(createLabelTitleDescription(inputPrompt));
+                          setIndexLabelToTitleDescription(index);
+                          dispatch(
+                            createLabelTitleDescription({
+                              prompt: inputPrompt,
+                              token: tokenGPT,
+                            })
+                          );
                         }
                       }
                     }}
@@ -648,17 +664,32 @@ const SelectInfoToProcess = ({
                           setEditConditionIndex(null);
                           setInputPrompt("");
                         } else {
-                          dispatch(createLabelTitleDescription(inputPrompt));
+                          setIndexLabelToTitleDescription(index);
+                          dispatch(
+                            createLabelTitleDescription({
+                              prompt: inputPrompt,
+                              token: tokenGPT,
+                            })
+                          );
                         }
                       }}
                       headerStyle={{
                         height: "40px",
                         padding: "13px 11px",
+                        width: "110px",
                       }}
                     >
                       {editConditionIndex == null ? (
                         <>
-                          <WindMagic /> {buttonValue}
+                          {automate.loading ? (
+                            <>
+                              <span className={styles.loaderGenerar}></span>
+                            </>
+                          ) : (
+                            <>
+                              {buttonValue} <WindMagic />
+                            </>
+                          )}
                         </>
                       ) : (
                         "Guardar"

@@ -12,7 +12,7 @@ export const goAutomate = createAsyncThunk(
     tokenGpt,
     /*logs,*/ ftpData,
     file,
-    path
+    path,
   }) => {
     try {
       console.log("EMAIL FETCH REQUEST:", { userId, email, query, ftpData });
@@ -21,7 +21,7 @@ export const goAutomate = createAsyncThunk(
       const token = userJson.accessToken;
 
       const formData = new FormData();
-console.log(path)
+      console.log(path);
       formData.append("userId", userId);
       formData.append("email", email);
       formData.append("password", password);
@@ -334,7 +334,7 @@ export const getWhatssapQr = createAsyncThunk(
 
 export const createLabelTitleDescription = createAsyncThunk(
   "automate/createLabelTitleDescription",
-  async (titleDescription) => {
+  async (pormpAndTokenGpt) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -342,7 +342,7 @@ export const createLabelTitleDescription = createAsyncThunk(
 
       const res = await apiBackend.post(
         "/automate/filtergpt",
-        { prompt: titleDescription },
+        pormpAndTokenGpt,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -352,7 +352,7 @@ export const createLabelTitleDescription = createAsyncThunk(
 
       console.log("createLabelTitleDescription", res.data);
 
-      // return res.data;
+      return res.data;
     } catch (error) {
       console.log("Error creating label title description:", error);
 
