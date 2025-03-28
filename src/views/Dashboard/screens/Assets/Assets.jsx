@@ -7,7 +7,7 @@ import LastTransactions from "../../components/LastTransactions/LastTransactions
 import KIcon from "../../assets/KIcon.svg";
 import imageEmpty from "../../assets/ImageEmpty.svg";
 import ModalTemplate from "../../components/ModalTemplate/ModalTemplate";
-import EditableInput from "../Clients/EditableInput/EditableInput";
+import EditableInput from "../Contacts/EditableInput/EditableInput";
 import ProfileModalTemplate from "../../components/ProfileModalTemplate/ProfileModalTemplate";
 import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.svg";
 
