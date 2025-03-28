@@ -35,7 +35,7 @@ import DetailsBillInputs from "../InfoContact/DetailsBillInputs/DetailsBillInput
 import { resizeImage } from "../../../../utils/resizeImage";
 import ProfileImage from "../ProfileImage/ProfileImage";
 
-const AccountSettings = ({userData, setUserData,initialUserData}) => {
+const AccountSettings = ({userData, setUserData,initialUserData,token}) => {
   const dispatch = useDispatch();
   const { t } = useTranslation("accountSetting");
   const { user, updatingUserLoading } = useSelector((state) => state.user);
@@ -354,7 +354,7 @@ const AccountSettings = ({userData, setUserData,initialUserData}) => {
   const handleToggleReadOnly = () => {
     setIsReadOnly((prev) => !prev);
   };
-
+console.log(userData)
   return (
     <div className={styles.settingsProfile}>
       {seeHistory && user && (
@@ -1021,6 +1021,14 @@ const AccountSettings = ({userData, setUserData,initialUserData}) => {
                 </div>
               </div> */}
             </label>
+
+            <EditableInput
+                label={'TokenGPT'}
+                value={userData?.tokenGPT}
+                name="tokenGPT"
+                onSave={handleChange}
+                placeholder="TokenGPT"
+              />
             {isSaveButtonVisible && (
               <div className={styles.saveButtonContainer}>
                 <button

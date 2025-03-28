@@ -3,13 +3,13 @@ import { countryFlags } from "../../../../utils/flags";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 // Importa las banderas que necesitas...
 import styles from "./FlagPhoneDropdown.module.css";
-const FlagPhoneDropdown = ({ setSelectedOptionProp, options }) => {
+const FlagPhoneDropdown = ({ setSelectedOptionProp, options,editing }) => {
   return (
     <CustomDropdown
-      editable={true}
+      editable={editing}
       setSelectedOption={setSelectedOptionProp}
       customStyles={styles.FlagsDropdown}
-      editing={true}
+      editing={editing}
       hasObject={true}
       options={countryFlags}
       selectedOption={
@@ -17,8 +17,11 @@ const FlagPhoneDropdown = ({ setSelectedOptionProp, options }) => {
           <>
             {
               countryFlags.find((country) => options.startsWith(country.value))
-                ?.label
+              ?.label
+              
             }
+            { countryFlags.find((country) => options.startsWith(country.value))
+                  ?.value}
           </>
         ) : (
           "Seleccione un país"

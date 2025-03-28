@@ -3,6 +3,7 @@ const { connectDB } = require("./utils");
 const { v4: uuidv4 } = require('uuid');
 const Imap = require('imap');
 const nodemailer = require('nodemailer');
+const { filterGpt } = require("../services/automate/gpt");
 
 
 
@@ -359,6 +360,15 @@ const getAllUserAutomationsByInputSeachController = async (req, res) => {
   }
 };
 
+const filterGptController = async (req, res) => {
+    const {prompt, token} = req.body;
+    console.log("prompt", prompt);
+    console.log("token", token);
+    const reponseGPT = await filterGpt(prompt, token);
+    // const reponseGPT = await filterGpt(body.prompt, body.token);
+    return res.status(200).send(reponseGPT);
+}
+
 module.exports = {
   addAuthController: catchedAsync(addAuthController),
   getAuthController: catchedAsync(getAuthController),
@@ -372,4 +382,5 @@ module.exports = {
   getAllUserAutomationsByInputSeachController: catchedAsync(
     getAllUserAutomationsByInputSeachController
   ),
+  filterGptController: catchedAsync(filterGptController),
 };

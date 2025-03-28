@@ -8,6 +8,7 @@ import {
   addConnectionAutomationsByGmail,
   addAuth,
   getWhatssapQr,
+  createLabelTitleDescription,
 } from "../actions/automate";
 
 const automationsSlices = createSlice({
@@ -16,6 +17,13 @@ const automationsSlices = createSlice({
     userAutomations: [],
     addConnectionAutomationsByGmail: "",
     whatsappQr: "",
+    labelTitleDescription: {
+      title: "",
+      description: "",
+      value: "",
+    },
+    loading: false,
+    automateSelectedFromDropdown: [],
   },
   reducers: {
     setUserAutomations: (state, action) => {
@@ -23,6 +31,16 @@ const automationsSlices = createSlice({
     },
     setAddConnectionAutomationsByGmail: (state) => {
       state.addConnectionAutomationsByGmail = "";
+    },
+    setLabelTitleDescription: (state) => {
+      state.labelTitleDescription = {
+        title: "",
+        description: "",
+        value: "",
+      };
+    },
+    setAutomateSelectedFromDropdown: (state, action) => {
+      state.automateSelectedFromDropdown = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -122,11 +140,32 @@ const automationsSlices = createSlice({
       .addCase(getWhatssapQr.rejected, (state, action) => {
         state.error = action.payload;
         state.loading = false;
+      })
+
+      // CREATE LABEL TITLE DESCRIPTION
+      .addCase(createLabelTitleDescription.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(createLabelTitleDescription.fulfilled, (state, action) => {
+        console.log(
+          "action.payload from createLabelTitleDescription",
+          action.payload
+        );
+        state.loading = false;
+        state.labelTitleDescription = action.payload;
+      })
+      .addCase(createLabelTitleDescription.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loading = false;
       });
   },
 });
 
-export const { setUserAutomations, setAddConnectionAutomationsByGmail } =
-  automationsSlices.actions;
+export const {
+  setUserAutomations,
+  setAddConnectionAutomationsByGmail,
+  setLabelTitleDescription,
+  setAutomateSelectedFromDropdown,
+} = automationsSlices.actions;
 
 export default automationsSlices.reducer;

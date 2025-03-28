@@ -28,6 +28,9 @@ import { ifft, log } from "@tensorflow/tfjs";
 
 import { Currency } from "lucide-react";
 import CarouselSelector from "./CarouselSelector";
+import { useDispatch, useSelector } from "react-redux";
+import { createLabelTitleDescription } from "../../../../../../../actions/automate";
+import { setLabelTitleDescription } from "../../../../../../../slices/automateSlices";
 
 const SelectInfoToProcess = ({
   configuration,
@@ -50,6 +53,14 @@ const SelectInfoToProcess = ({
   const [fileArrayEmails, setFileArrayEmails] = useState([]);
   const [bodyArrayKeywords, setBodyArrayKeywords] = useState([]);
   const [inputBodyKeywords, setInputBodyKeywords] = useState("");
+  const [inputPrompt, setInputPrompt] = useState("");
+  const [indexLabelToTitleDescription, setIndexLabelToTitleDescription] =
+    useState(null);
+  const [titleDescription, setTitleDescription] = useState({
+    title: "",
+    description: "",
+    value: "",
+  });
   const [showContent, setShowContent] = useState({
     info1: false,
     info2: false,
@@ -61,10 +72,16 @@ const SelectInfoToProcess = ({
     info8: false,
     info9: false,
   });
-  const [totalAmount, setTotalAmount] = useState({
-    min: 0,
-    max: 0,
-  });
+  // const [totalAmount, setTotalAmount] = useState({
+  //   min: 0,
+  //   max: 0,
+  // });
+
+  const dispatch = useDispatch();
+  const { tokenGPT } = useSelector((state) => state.user.user);
+  const automate = useSelector((state) => state.automate);
+
+  console.log("automate ==>", automate);
 
   useEffect(() => {
     if (
@@ -125,7 +142,12 @@ const SelectInfoToProcess = ({
       ...labels,
       {
         name: "",
-        conditions: [],
+        conditions: [
+          {
+            title: "",
+            description: "",
+          },
+        ],
         newCondition: {
           title: "",
           description: "",
@@ -162,6 +184,37 @@ const SelectInfoToProcess = ({
     console.log("entro en editLabel ==>", index);
     setEditIndex(index);
   };
+
+  useEffect(() => {
+    if (titleDescription.title) {
+      const updatedLabels = [...labels];
+      console.log("indexLabelToTitleDescription", indexLabelToTitleDescription);
+
+      // Add the new condition
+      updatedLabels[indexLabelToTitleDescription].conditions = [
+        ...updatedLabels[indexLabelToTitleDescription].conditions,
+        titleDescription,
+      ];
+
+      updatedLabels[indexLabelToTitleDescription].conditionCurrency =
+        updatedLabels[indexLabelToTitleDescription].conditions[0];
+      setLabels(updatedLabels);
+      setTitleDescription({
+        title: "",
+        description: "",
+        value: "",
+      });
+      setInputPrompt("");
+      setEditConditionIndex(null);
+    }
+  }, [titleDescription]);
+
+  useEffect(() => {
+    if (automate.labelTitleDescription.title) {
+      setTitleDescription(automate.labelTitleDescription);
+      dispatch(setLabelTitleDescription());
+    }
+  }, [automate.labelTitleDescription]);
 
   useEffect(() => {
     if (configuration?.selectedFileTypes?.length == 6) {
@@ -550,81 +603,93 @@ const SelectInfoToProcess = ({
                     type="text"
                     placeholder="Escribe el prompt para identificar variables"
                     onChange={(e) => {
-                      const updatedLabels = labels.map((label, i) => {
-                        if (i === index) {
-                          return {
-                            ...label,
-                            newCondition: {
-                              ...label.newCondition,
-                              title: e.target.value,
-                            },
-                          };
-                        }
-                        return label;
-                      });
-                      setLabels(updatedLabels);
+                      setInputPrompt(e.target.value);
                     }}
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
-                        const updatedLabels = [...labels];
-                        // Only proceed if newCondition exists
-                        if (updatedLabels[index]?.newCondition.title) {
-                          // Ensure conditions array exists and is an array
-                          if (!Array.isArray(updatedLabels[index].conditions)) {
-                            updatedLabels[index].conditions = [];
-                          }
-                          // Add the new condition
-                          updatedLabels[index].conditions = [
-                            ...updatedLabels[index].conditions,
-                            updatedLabels[index].newCondition,
-                          ];
-                          updatedLabels[index].newCondition = {
-                            title: "",
-                            description: "",
-                          };
-                          updatedLabels[index].conditionCurrency =
-                            updatedLabels[index].conditions[0];
+                        if (buttonValue === "Detectar variables") {
+                          console.log("entro en onKeyDown ==>", labels);
+                          const updatedLabels = labels?.map((label, i) => {
+                            if (i === index) {
+                              return {
+                                ...label,
+                                conditions: [
+                                  ...label.conditions,
+                                  {
+                                    description: "",
+                                    title: inputPrompt,
+                                  },
+                                ],
+                              };
+                            }
+                            return label;
+                          });
                           setLabels(updatedLabels);
+                          setEditConditionIndex(null);
+                          setInputPrompt("");
+                        } else {
+                          setIndexLabelToTitleDescription(index);
+                          dispatch(
+                            createLabelTitleDescription({
+                              prompt: inputPrompt,
+                              token: tokenGPT,
+                            })
+                          );
                         }
-                        setEditConditionIndex(null);
                       }
                     }}
-                    value={label.newCondition.title}
+                    value={inputPrompt}
                   />
                   <div className={styles.buttonsAddFilter}>
                     <Button
-                      action={() => {
-                        // Create a copy of the labels array to modify
-                        const updatedLabels = [...labels];
-                        // Only proceed if newCondition exists
-                        if (updatedLabels[index]?.newCondition.title) {
-                          // Ensure conditions array exists and is an array
-                          if (!Array.isArray(updatedLabels[index].conditions)) {
-                            updatedLabels[index].conditions = [];
-                          }
-                          // Add the new condition
-                          updatedLabels[index].conditions = [
-                            ...updatedLabels[index].conditions,
-                            updatedLabels[index].newCondition,
-                          ];
-                          updatedLabels[index].newCondition = {
-                            title: "",
-                            description: "",
-                          };
-                          updatedLabels[index].conditionCurrency =
-                            updatedLabels[index].conditions[0];
+                      action={async () => {
+                        if (buttonValue === "Detectar variables") {
+                          console.log("entro en onKeyDown ==>", labels);
+                          const updatedLabels = labels?.map((label, i) => {
+                            if (i === index) {
+                              return {
+                                ...label,
+                                conditions: [
+                                  ...label.conditions,
+                                  {
+                                    description: "",
+                                    title: inputPrompt,
+                                  },
+                                ],
+                              };
+                            }
+                            return label;
+                          });
                           setLabels(updatedLabels);
+                          setEditConditionIndex(null);
+                          setInputPrompt("");
+                        } else {
+                          setIndexLabelToTitleDescription(index);
+                          dispatch(
+                            createLabelTitleDescription({
+                              prompt: inputPrompt,
+                              token: tokenGPT,
+                            })
+                          );
                         }
-                        setEditConditionIndex(null);
                       }}
                       headerStyle={{
                         height: "40px",
                         padding: "13px 11px",
+                        width: "110px",
                       }}
                     >
                       {editConditionIndex == null ? (
                         <>
-                          <WindMagic /> {buttonValue}
+                          {automate.loading ? (
+                            <>
+                              <span className={styles.loaderGenerar}></span>
+                            </>
+                          ) : (
+                            <>
+                              {buttonValue} <WindMagic />
+                            </>
+                          )}
                         </>
                       ) : (
                         "Guardar"
@@ -1282,6 +1347,7 @@ const SelectInfoToProcess = ({
                 showContent.info9 ? styles.active : styles.disabled
               }`}
             >
+              {/* Labels y filtros */}
               {toTelematelAndOthers("Generar")}
               {/* {!from ? (
                 <div className={styles.buttonsTypeCondition}>

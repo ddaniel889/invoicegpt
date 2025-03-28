@@ -69,7 +69,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [isAnimating, setIsAnimating] = useState(false);
   const [numNotification, setNumNotification] = useState(0);
   const [showChangeCurrencyPopup, setShowChangeCurrencyPopup] = useState(false);
-  const [selectedCurrency, setSelectedCurrency] = useState("USD");
+  const [selectedCurrency, setSelectedCurrency] = useState(user?.currency || 'EUR');
   const [deleteChats, setDeleteChats] = useState(false);
   const [showColorPicker, setShowColorPicker] = useState(null);
   const [showOptions, setShowOptions] = useState(false);

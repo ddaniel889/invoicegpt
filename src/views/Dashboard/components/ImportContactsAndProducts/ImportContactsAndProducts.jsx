@@ -15,7 +15,7 @@ const ImportContactsAndProducts = ({
   const fileInputRef = useRef(null);
   const [dragging, setDragging] = useState(false);
   const [uploadedFile, setUploadedFile] = useState(null);
-
+const [messageInput, setMessageInput] = useState('Selecciona o arrastra tu archivo')
   const handleButtonClick = () => {
     if (uploadedFile) {
       setUploadedFile(null); // Cancelar subida
@@ -49,12 +49,12 @@ const ImportContactsAndProducts = ({
         );
   
         if (nonEmptyRows.length === 0) {
-          alert("El archivo no contiene información.");
+          setMessageInput("El archivo no contiene información.");
           event.target.value = ""; // Resetea el input
           return;
         }
   
-        console.log("Cantidad de filas con información:", nonEmptyRows.length);
+        setMessageInput("Cantidad de filas con información:", nonEmptyRows.length);
         setUploadedFile(file);
       };
   
@@ -102,7 +102,7 @@ const ImportContactsAndProducts = ({
           return;
         }
   
-        console.log("Cantidad de filas con información:", nonEmptyRows.length);
+        setMessageInput("Cantidad de filas con información:", nonEmptyRows.length);
         setUploadedFile(file);
       };
   
@@ -112,9 +112,9 @@ const ImportContactsAndProducts = ({
   const getFilePath = (text) => {
     switch (text) {
       case "productos":
-      // return require("../../assets/Plantillas/TemplateProductos.xlsx");
+      return require("../../assets/Plantillas/TemplateProductos.xlsx");
       case "contactos":
-      // return require("../../assets/Plantillas/TemplateContactos.xlsx");
+      return require("../../assets/Plantillas/TemplateContactos.xlsx");
       default:
         return null;
     }
@@ -309,7 +309,7 @@ const ImportContactsAndProducts = ({
             <Button action={handleDownloadExcel}>Exportar ({quantity})</Button>
           )}
         </HeaderCard>
-
+        {messageInput}
         <div className={styles.importContent}>
           <div className={styles.dropZoneContainer}>
             <div
@@ -326,7 +326,7 @@ const ImportContactsAndProducts = ({
               <p>
                 {uploadedFile
                   ? uploadedFile.name
-                  : "Selecciona o arrastra tu archivo"}
+                  : messageInput}
               </p>
               <input
                 type="file"

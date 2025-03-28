@@ -492,6 +492,26 @@ const Products = () => {
               type: "white",
               onClick: () => setShowImportAssets(true),
             },
+            ...(selectedClientIds.length >= 1
+              ? [
+                {
+                  label: <>Eliminar</>,
+                  headerStyle: { padding: "6px 10px" },
+                  type: "white",
+                  onClick: () => {
+                    setShowImportContacts(true);
+                  },
+                },
+                {
+                  label: <>Exportar</>,
+                  headerStyle: { padding: "6px 10px" },
+                  type: "white",
+                  onClick: () => {
+                    setShowImportContacts(true);
+                  },
+                },
+              ]
+              : []),
             // {
             //   label: <DownloadIcon />,
             //   headerStyle: { padding: "6px 10px" },
@@ -547,9 +567,10 @@ const Products = () => {
             newContactProp={newContactProp}
             setShowNewContact={setShowNewContact}
             showNewContact={showNewContact}
+            showAddTags={showAddTags}
           />
         )}
-        {showAddTags && (
+        {/* {showAddTags && (
           <NewTag
             setShowNewTagModal={setShowAddTags}
             setSelectedTags={setSelectedTags}
@@ -557,7 +578,7 @@ const Products = () => {
             setTags={setTags}
             tags={tags}
           />
-        )}
+        )} */}
         {/* {products?.length == 0 ? ( */}
         {docByClient?.doc?.totalData?.productList.length == 0 ? (
           <SkeletonScreen

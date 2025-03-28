@@ -46,6 +46,7 @@ const GeneralSettings = ({ showSidebar,setShowSidebar,setDeleteChats,setShowColo
 
   console.log(user?.currency)
   const [selectedCurrency, setSelectedCurrency] = useState(user?.currency || 'EUR');
+  const [token, setToken] = useState(user?.tokenGPT || 'hola');
   const handleClick = useCallback((id) => {
     setSelectedOption(id);
   }, []);
@@ -77,6 +78,7 @@ const GeneralSettings = ({ showSidebar,setShowSidebar,setDeleteChats,setShowColo
         fiscalNumber: user?.fiscalNumber || "",
         currency: user?.currency || "EUR",
         language: user?.language || "es",
+        tokenGPT: user?.tokenGPT || "TokenGPT",
       };
       // console.log("setting user to ", newUserData);
       setUserData(newUserData);
@@ -88,7 +90,7 @@ const GeneralSettings = ({ showSidebar,setShowSidebar,setDeleteChats,setShowColo
 
   const settingsComponents = {
     general: () => <General setDeleteChats={setDeleteChats} setShowColorPicker={setShowColorPicker} colors={colors} setSelectedCurrency={setSelectedCurrency} selectedCurrency={selectedCurrency}/>,
-    account: () => <AccountSettings setUserData={setUserData} userData={userData} initialUserData={initialUserData}/>,
+    account: () => <AccountSettings setUserData={setUserData} userData={userData} initialUserData={initialUserData} />,
     team: () => <Team />,
     "data-controls": () => <DataControls />,
     "connected-apps": () => <ConnectedApps />,

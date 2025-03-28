@@ -625,3 +625,23 @@
 .story.selected {
   border: 4px solid #10a37f;
 }
+
+
+.outputContainer {
+  display: flex;
+  flex-direction: column;
+  /* gap: 10px; */
+  width: 100%;
+  max-width: 405px;
+  justify-content: space-between;
+  /* gap: "5px", */
+}
+
+.outputContent {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  justify-content: space-between;
+  gap: "5px",
+}

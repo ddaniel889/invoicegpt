@@ -12,7 +12,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { deleteAutomation } from "../../../../actions/automate";
 
 const CustomDropdown = ({
-  editing= true,
+  editing = true,
   editable = true,
   options = [],
   optionsLabel = {},
@@ -54,7 +54,8 @@ const CustomDropdown = ({
   const [isOpen, setIsOpen] = useState(false);
   const [markRender, setMarkRender] = useState(false);
   const [selectedAutomations, setSelectedAutomations] = useState([]);
-  const [automateName, setAutomateName] = useState([]);
+
+  console.log("selectedAutomations", selectedAutomations);
 
   const dispatch = useDispatch();
   const userId = useSelector((state) => state.user.user.id);
@@ -144,7 +145,6 @@ const CustomDropdown = ({
   const [popupPosition, setPopupPosition] = useState("bottom");
   const selectorRef = useRef(null);
   const popupRef = useRef(null);
-
   const updatePopupPosition = () => {
     if (
       isOpen &&
@@ -179,7 +179,6 @@ const CustomDropdown = ({
       }
     }
   };
-
   useEffect(() => {
     if (isOpen) {
       updatePopupPosition();
@@ -196,7 +195,6 @@ const CustomDropdown = ({
           handleScroll
         );
       }
-
       return () => {
         window.removeEventListener("resize", handleResize);
 
@@ -209,7 +207,6 @@ const CustomDropdown = ({
       };
     }
   }, [isOpen, formAutomateContainerRef]);
-
   /* Fin de Referencia a la automatización */
 
   return (
@@ -255,8 +252,8 @@ const CustomDropdown = ({
               Inglés
             </>
           ) : (
-            (automateName.length > 0 &&
-              automateName.map((ele, index) => {
+            (selectedAutomations.length > 0 &&
+              selectedAutomations.map((ele, index) => {
                 return (
                   <div
                     key={index}
@@ -268,7 +265,7 @@ const CustomDropdown = ({
                       border: "1px solid rgb(196, 196, 196)",
                     }}
                   >
-                    {ele}
+                    {ele.inputValue}
                   </div>
                 );
               })) ||
@@ -289,7 +286,7 @@ const CustomDropdown = ({
         )}
         {acceptButton && <div className={styles.acceptButton}>Aceptar</div>}
       </div>
-      {isOpen && (
+      {isOpen && editable && (
         <div
           className={
             contentTelematel || customOptions
@@ -398,91 +395,105 @@ const CustomDropdown = ({
                         <input
                           type="checkbox"
                           style={{ marginLeft: "10px" }}
-                          checked={selectedAutomations.includes(
-                            options[index].id
+                          checked={selectedAutomations.find(
+                            (ele) => ele.id === options[index].id
                           )}
                           onChange={(e) => {
                             e.stopPropagation();
-                            if (
-                              selectedAutomations.includes(options[index].id)
-                            ) {
-                              setSelectedAutomations((prev) => {
-                                if (prev.includes(options[index].id)) {
-                                  const newSelectedAutomations = prev.filter(
-                                    (automationId) =>
-                                      automationId !== options[index].id
-                                  );
-                                  console.log(
-                                    "newSelectedAutomations",
-                                    newSelectedAutomations
-                                  );
-                                  handleConfigurationChange(
-                                    "automateSelected",
-                                    newSelectedAutomations
-                                  );
-                                  return newSelectedAutomations;
-                                } else {
-                                  const newSelectedAutomations = [
-                                    ...prev,
-                                    options[index].id,
-                                  ];
-                                  handleConfigurationChange(
-                                    "automateSelected",
-                                    newSelectedAutomations
-                                  );
-                                  return newSelectedAutomations;
-                                }
-                              });
-                              setAutomateName((prev) => {
-                                if (prev.includes(options[index].inputValue)) {
-                                  const newSelectedAutomations = prev.filter(
-                                    (automationName) =>
-                                      automationName !==
-                                      options[index].inputValue
-                                  );
-                                  console.log(
-                                    "automateName",
-                                    newSelectedAutomations
-                                  );
-                                  handleConfigurationChange(
-                                    "automateName",
-                                    newSelectedAutomations
-                                  );
-                                  return newSelectedAutomations;
-                                } else {
-                                  const newSelectedAutomations = [
-                                    ...prev,
-                                    options[index].inputValue,
-                                  ];
-                                  handleConfigurationChange(
-                                    "automateName",
-                                    newSelectedAutomations
-                                  );
-                                  return newSelectedAutomations;
-                                }
-                              });
-                            } else {
-                              console.log(
-                                "esto es options[index]",
-                                options[index]
+                            setSelectedAutomations((prev) => {
+                              const findAutomate = selectedAutomations.find(
+                                (ele) => ele.id === options[index].id
                               );
-                              setSelectedAutomations([
-                                ...selectedAutomations,
-                                options[index].id,
-                              ]);
-                              handleConfigurationChange("automateSelected", [
-                                ...selectedAutomations,
-                                options[index].id,
-                              ]);
-                              setAutomateName([
-                                ...automateName,
-                                options[index].inputValue,
-                              ]);
-                              handleConfigurationChange("automateName", [
-                                ...automateName,
-                                options[index].inputValue,
-                              ]);
-                            }
+                              if (findAutomate) {
+                                const newSelectedAutomations = prev.filter(
+                                  (automationId) =>
+                                    automationId.id !== options[index].id
+                                );
+                                handleConfigurationChange(
+                                  "automateSelected",
+                                  newSelectedAutomations
+                                );
+                                return newSelectedAutomations;
+                              } else {
+                                const newSelectedAutomations = [
+                                  ...prev,
+                                  options[index],
+                                ];
+                                handleConfigurationChange(
+                                  "automateSelected",
+                                  newSelectedAutomations
+                                );
+                                return newSelectedAutomations;
+                              }
+                            });
+                            // if (
+                            //   selectedAutomations.includes(options[index].id)
+                            // ) {
+                            //   setSelectedAutomations((prev) => {
+                            //     if (prev.includes(options[index].id)) {
+                            //       const newSelectedAutomations = prev.filter(
+                            //         (automationId) =>
+                            //           automationId !== options[index].id
+                            //       );
+                            //       handleConfigurationChange(
+                            //         "automateSelected",
+                            //         newSelectedAutomations
+                            //       );
+                            //       return newSelectedAutomations;
+                            //     } else {
+                            //       const newSelectedAutomations = [
+                            //         ...prev,
+                            //         options[index].id,
+                            //       ];
+                            //       handleConfigurationChange(
+                            //         "automateSelected",
+                            //         newSelectedAutomations
+                            //       );
+                            //       return newSelectedAutomations;
+                            //     }
+                            //   });
+                            //   setAutomateName((prev) => {
+                            //     if (prev.includes(options[index].inputValue)) {
+                            //       const newSelectedAutomations = prev.filter(
+                            //         (automationName) =>
+                            //           automationName !==
+                            //           options[index].inputValue
+                            //       );
+                            //       handleConfigurationChange(
+                            //         "automateName",
+                            //         newSelectedAutomations
+                            //       );
+                            //       return newSelectedAutomations;
+                            //     } else {
+                            //       const newSelectedAutomations = [
+                            //         ...prev,
+                            //         options[index].inputValue,
+                            //       ];
+                            //       handleConfigurationChange(
+                            //         "automateName",
+                            //         newSelectedAutomations
+                            //       );
+                            //       return newSelectedAutomations;
+                            //     }
+                            //   });
+                            // } else {
+                            //   setSelectedAutomations([
+                            //     ...selectedAutomations,
+                            //     options[index].id,
+                            //   ]);
+                            //   handleConfigurationChange("automateSelected", [
+                            //     ...selectedAutomations,
+                            //     options[index].id,
+                            //   ]);
+                            //   setAutomateName([
+                            //     ...automateName,
+                            //     options[index].inputValue,
+                            //   ]);
+                            //   handleConfigurationChange("automateName", [
+                            //     ...automateName,
+                            //     options[index].inputValue,
+                            //   ]);
+                            // }
                           }}
                         />
                         {option}
@@ -531,7 +542,10 @@ const CustomDropdown = ({
                         }}
                       >
                         {hasObject ? (
-                          option.label
+                          <>
+                            {option.label}
+                            {option?.value}
+                          </>
                         ) : option == "es" ? (
                           <>
                             <img src={spanish_flag} />

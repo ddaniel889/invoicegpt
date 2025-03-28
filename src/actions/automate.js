@@ -12,7 +12,7 @@ export const goAutomate = createAsyncThunk(
     tokenGpt,
     /*logs,*/ ftpData,
     file,
-    path
+    path,
   }) => {
     try {
       console.log("EMAIL FETCH REQUEST:", { userId, email, query, ftpData });
@@ -21,7 +21,7 @@ export const goAutomate = createAsyncThunk(
       const token = userJson.accessToken;
 
       const formData = new FormData();
-console.log(path)
+      console.log(path);
       formData.append("userId", userId);
       formData.append("email", email);
       formData.append("password", password);
@@ -170,13 +170,13 @@ export const addAuth = createAsyncThunk("automate/addAuth", async (data) => {
       },
     });
     console.log("res.data ==>", res.data);
-    
+
     return res.data;
   } catch (error) {
     console.log("Error creating automation:", error);
 
     if (error.response.status === 501) logout();
-    return error.response.data
+    return error.response.data;
   }
 });
 
@@ -286,11 +286,11 @@ export const addConnectionAutomationsByGmail = createAsyncThunk(
 
       return data.message;
     } catch (error) {
-      console.log("error al obener conexion",error.response.data.message)
+      console.log("error al obener conexion", error.response.data.message);
       if (error.response.data.message) {
-        return  error.response.data.message
+        return error.response.data.message;
       } else {
-        return "Error server"
+        return "Error server";
       }
     }
   }
@@ -322,12 +322,42 @@ export const getWhatssapQr = createAsyncThunk(
 
       return data.qr;
     } catch (error) {
-      console.log("error al obener qr",error.response.data.message)
+      console.log("error al obener qr", error.response.data.message);
       if (error.response.data.message) {
-        return  error.response.data.message
+        return error.response.data.message;
       } else {
-        return "Error server"
+        return "Error server";
       }
+    }
+  }
+);
+
+export const createLabelTitleDescription = createAsyncThunk(
+  "automate/createLabelTitleDescription",
+  async (pormpAndTokenGpt) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        "/automate/filtergpt",
+        pormpAndTokenGpt,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      console.log("createLabelTitleDescription", res.data);
+
+      return res.data;
+    } catch (error) {
+      console.log("Error creating label title description:", error);
+
+      if (error.response.status === 501) logout();
+      throw error;
     }
   }
 );
