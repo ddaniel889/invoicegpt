@@ -27,24 +27,138 @@ const { PDFDocument } = require("pdf-lib");
 const { ftpFilter } = require("./api/ftp");
 const { gmailFilter } = require("./api/gmail");
 const { xmlFilter } = require("./api/xml");
+const { telematelFilter } = require("./api/telematel");
 
-// const { updateClientService } = require("./emailManager");
-// const tempDir = "./temp";
-// const sheets = google.sheets("v4");
-// const { mul } = require("@tensorflow/tfjs");
-
-// const Imap = require("imap");
-
-// const nano = require("nano")("http://admin:1234@127.0.0.1:5984");
 
 const {
-  // convertPDFToPNG
-} = require("./utils");
-
-const {
-  // documentGPT,
   getGPTData,
 } = require("./gpt");
+
+
+
+const saveNotificationData = async () => {
+  try {
+    const dbNotifications = await connectDB(`db_${id}_notifications`);
+
+    let price = 0
+    let dataCategory = []
+    let dataOptions = []
+    let icon = "https://facturagpt.com/assets/icon/logo.svg"
+    let location = 'path>subpath'
+    let email = 'me'
+
+    const notifications = [{
+      // icon,
+      email,
+      type: 'file',
+      text: "Archivo encontrado",
+      value: 10,
+      location,
+      category: [
+        "excepcional",
+        "current_lost",
+        "social_security",
+        "compensations"
+      ],
+      options: ["Compartir"]
+    }, {
+      // icon,
+      email,
+      type: 'data',
+      text: "Datos procesados",
+      value: 10,
+      location,
+      category: [
+        "salary",
+        "services",
+        "supplies",
+        "publicity",
+        "banking",
+      ],
+      options: ["Compartir"]
+    }, {
+      // icon,
+      email,
+      type: 'auto',
+      text: "Automatización procesada",
+      value: 2,
+      location,
+      category: [],
+      options: ["Compartir"]
+    }]
+
+
+    const dataNotification = notifications.map((item, index) => {
+      price += item.value
+
+      dataCategory = [...new Set([...dataCategory, item.category])];
+      dataOptions = [...new Set([...dataOptions, item.options])];
+
+      let icon = ''
+
+      if (item.type == 'file') {
+        icon = 'https://facturagpt.com/assets/icon/file.svg'
+      } else if (item.type == 'data') {
+        icon = 'https://facturagpt.com/assets/icon/data.svg'
+      } else if (item.type == 'auto') {
+        icon = 'https://facturagpt.com/assets/icon/auto.svg'
+      }
+
+      return {
+        email,
+        location,
+        icon,
+        text: item.text,
+        value: item.value,
+        category: item.category,
+        options: item.options,
+      }
+    });
+
+
+    const currentMonth = new Date().getMonth();
+    const currentYear = new Date().getFullYear();
+    const currentDate = new Date();
+    const day = currentDate.getDate().toString().padStart(2, "0");
+    const month = currentDate.toLocaleString("en-US", { month: "short" });
+    const year = currentDate.getFullYear();
+    const hours = currentDate.getHours();
+    const minutes = currentDate.getMinutes();
+    const period = hours >= 12 ? "PM" : "AM";
+
+    const notificationId = uuidv4();
+    const docId = uuidv4()
+
+    await dbNotifications.createIndex({
+      index: {
+        fields: ["createdAt"],
+      },
+    });
+
+
+    
+    dbNotifications.insert({
+      // id: 1,
+      id: notificationId,
+      title: "Document procesado con éxito",
+      date: `${day} ${month} ${year}`,
+      time: `${hours}:${minutes} ${period}`,
+      month: `${currentMonth}-${currentYear}`,
+      icon: icon,
+      notifications: dataNotification,
+      options: dataOptions, // Solo 2 opciones
+      category: dataCategory,
+      type: "pay",
+      value: price,
+      currency: "EUR",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+
+  } catch (err) {
+
+  }
+}
 
 const saveAttachmentData = async ({ userId, docId, data }) => {
   try {
@@ -52,6 +166,7 @@ const saveAttachmentData = async ({ userId, docId, data }) => {
     const dbDocs = await connectDB(`db_${userId}_docs`);
     const dbProducts = await connectDB(`db_${userId}_products`);
 
+    
     if (data?.documentType == "factura") {
       console.log("EXITO ES UNA FACTURA");
     } else {
@@ -160,120 +275,6 @@ const goAutomate = async (req, res) => {
     const dbAccounts = await connectDB("db_accounts");
     const dbAutomations = await connectDB("db_automations");
     const dbAuth = await connectDB(`db_${id}_auth`);
-    const dbNotifications = await connectDB(`db_${id}_notifications`);
-
-    // sales
-    // expenses
-    // benefits
-
-    // month [0..11]
-
-    // accounts
-    // -exceptional
-    // -current_lost
-    // -social_security
-    // -compensations
-    // -salary
-    // -services
-    // -supplies
-    // -publicity
-    // -banking
-
-    let price = 0
-    let dataCategory = []
-    let dataOptions = []
-    let icon = "https://facturagpt.com/assets/icon/logo.svg"
-    let location = 'path>subpath'
-    let email = 'me'
-
-    const notifications = [{
-      // icon,
-      email,
-      type: 'file',
-      text: "Archivo encontrado",
-      value: 10,
-      location,
-      category: [
-        "excepcional",
-        "current_lost",
-        "social_security",
-        "compensations"
-      ],
-      options: ["Compartir"]
-    }, {
-      // icon,
-      email,
-      type: 'data',
-      text: "Datos procesados",
-      value: 10,
-      location,
-      category: [
-        "salary",
-        "services",
-        "supplies",
-        "publicity",
-        "banking",
-      ],
-      options: ["Compartir"]
-    }, {
-      // icon,
-      email,
-      type: 'auto',
-      text: "Automatización procesada",
-      value: 2,
-      location,
-      category: [],
-      options: ["Compartir"]
-    }]
-
-
-
-    const dataNotification = notifications.map((item, index) => {
-      price += item.value
-
-      dataCategory = [...new Set([...dataCategory, item.category])];
-      dataOptions = [...new Set([...dataOptions, item.options])];
-
-      let icon = ''
-
-      if (item.type == 'file') {
-        icon = 'https://facturagpt.com/assets/icon/file.svg'
-      } else if (item.type == 'data') {
-        icon = 'https://facturagpt.com/assets/icon/data.svg'
-      } else if (item.type == 'auto') {
-        icon = 'https://facturagpt.com/assets/icon/auto.svg'
-      }
-
-      return {
-        email,
-        location,
-        icon,
-        text: item.text,
-        value: item.value,
-        category: item.category,
-        options: item.options,
-      }
-    });
-
-    const currentMonth = new Date().getMonth();
-    const currentYear = new Date().getFullYear();
-
-    const currentDate = new Date();
-    const day = currentDate.getDate().toString().padStart(2, "0");
-    const month = currentDate.toLocaleString("en-US", { month: "short" });
-    const year = currentDate.getFullYear();
-    const hours = currentDate.getHours();
-    const minutes = currentDate.getMinutes();
-    const period = hours >= 12 ? "PM" : "AM";
-
-    const notificationId = uuidv4();
-    const docId = uuidv4()
-
-    await dbNotifications.createIndex({
-      index: {
-        fields: ["createdAt"],
-      },
-    });
 
 
 
@@ -285,24 +286,6 @@ const goAutomate = async (req, res) => {
       ...account,
       tokenTotal: parseFloat(account.tokenTotal || 0) + 10,
       tokenMonth: parseFloat(account.tokenMonth || 0) + 30,
-    });
-
-    dbNotifications.insert({
-      // id: 1,
-      id: notificationId,
-      title: "Document procesado con éxito",
-      date: `${day} ${month} ${year}`,
-      time: `${hours}:${minutes} ${period}`,
-      month: `${currentMonth}-${currentYear}`,
-      icon: icon,
-      notifications: dataNotification,
-      options: dataOptions, // Solo 2 opciones
-      category: dataCategory,
-      type: "pay",
-      value: price,
-      currency: "EUR",
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
     });
 
     if (!automate) {
@@ -334,6 +317,8 @@ const newPath = pathKey == '/Inicio/' ? path : pathKey
           token: user.tokenGPT,
         });
 
+        await saveNotificationData()
+
         await saveAttachmentData({
           userId: id,
           docId: docId,
@@ -342,11 +327,17 @@ const newPath = pathKey == '/Inicio/' ? path : pathKey
 
         console.log("file uploaded successfully", attachmentData);
 
-        const response = await xmlFilter({
+        await telematelFilter({
           user: user,
           attach: file,
           processedData: attachmentData,
         });
+
+        // await xmlFilter({
+        //   user: user,
+        //   attach: file,
+        //   processedData: attachmentData,
+        // });
 
         
         return res.status(200).json({

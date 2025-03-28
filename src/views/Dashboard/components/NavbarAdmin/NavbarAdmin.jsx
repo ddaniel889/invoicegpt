@@ -395,19 +395,22 @@ const [existCreateFolder,setExistCreateFolder]= useState(false)
         >
 
           <HeaderCard
-            title={"¿Quieres borrar todos tus chats?"}
+            title={"Borrar Cuenta"}
             setState={setDeleteChats}
             titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
           >
             <Button type="white" action={() => setDeleteChats(false)}>
-              Descartar
+              Cancelar
             </Button>
             <Button type="discard">
-              Eliminar chats <WhiteLock />
+              Eliminar <WhiteLock />
             </Button>
           </HeaderCard>
           <div className={styles.deleteChatContent}>
             <div className={styles.deleteChatsContainer}>
+              <b>
+              ¿Quieres borrar todos tus chats?
+              </b>
               <p>
                 Si eliminas tus chats se perderán todos los conversaciones
                 guardadas

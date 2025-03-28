@@ -5,6 +5,16 @@ const { google } = require("googleapis");
 const keys = require("../emailManagerRelated/service-account.json");
 
 
+// const { updateClientService } = require("./emailManager");
+// const tempDir = "./temp";
+// const sheets = google.sheets("v4");
+// const { mul } = require("@tensorflow/tfjs");
+
+// const Imap = require("imap");
+
+// const nano = require("nano")("http://admin:1234@127.0.0.1:5984");
+
+
 
 const client = new google.auth.JWT(keys.client_email, null, keys.private_key, [
     "https://www.googleapis.com/auth/spreadsheets",

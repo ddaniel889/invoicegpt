@@ -26,7 +26,7 @@ const SelectTag = ({
           Añadir Etiqueta
         </Button>
       </header>
-      {selectedTags.length > 0 && (
+      {selectedTags?.length > 0 && (
         <div className={styles.selectedTagsContainer}>
           {tags
             .filter((tag) => selectedTags.includes(tag.id))
