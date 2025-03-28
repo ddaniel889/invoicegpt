@@ -33,8 +33,7 @@ import orangeAgentIcon from "../../assets/orangeAgentIcon.svg";
 import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon.jsx";
 import l from "../../assets/lIcon.svg";
 
-
-import ModalConnectionGoogle from "../../components/Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail.jsx"
+import ModalConnectionGoogle from "../../components/Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail.jsx";
 
 import {
   fetchByMenu,
@@ -748,7 +747,7 @@ export const ChatBody = ({
   const [fileInfo, setFileInfo] = useState(null);
 
   const handleFileChange = (e) => {
-    console.log('hola')
+    console.log("hola");
     const file = e.target.files[0];
     if (file) {
       setFileInfo({
@@ -765,16 +764,16 @@ export const ChatBody = ({
   // const [isTokenValid, setIsTokenValid] = useState(null);
 
   // const [isTokenLoading, setLoading] = useState(false);
-  const [isTokenValid, setIsTokenValid] = useState('loading');
+  const [isTokenValid, setIsTokenValid] = useState("loading");
 
   useEffect(() => {
     const fn = async () => {
       const response = await dispatch(validateTokenGPT());
       console.log("response validateTokenGPT", response);
       if (response.payload.success) {
-        setIsTokenValid('auth');
+        setIsTokenValid("auth");
       } else {
-        setIsTokenValid('not-auth');
+        setIsTokenValid("not-auth");
       }
     };
 
@@ -798,11 +797,11 @@ export const ChatBody = ({
 
   // JSX para mostrar mensajes según el estado
   const renderMessage = () => {
-    if (isTokenValid == 'loading') {
+    if (isTokenValid == "loading") {
       return <p className={styles.loading}>Verificando token...</p>;
     }
 
-    if (isTokenValid == 'not-auth') {
+    if (isTokenValid == "not-auth") {
       return (
         <p className={styles.errorAlert}>
           Introduce un{" "}
@@ -817,33 +816,42 @@ export const ChatBody = ({
       );
     }
 
-
-    if (isTokenValid == 'auth') {
+    if (isTokenValid == "auth") {
       return (
         <p className={styles.errorAlert}>
           FacturaGPT puede cometer errores. Revise la información importante.
         </p>
-      )
+      );
     }
-
   };
 
-
-
   const renderApi = (type) => {
-
-    console.log('tocoo', type)
+    console.log("tocoo", type);
     switch (type) {
       case "google":
-        return <ModalConnectionGoogle />
+        return <ModalConnectionGoogle />;
     }
 
-    return (<div>
-      Continua el juego aqui y metemos algo de miedo
-    </div>)
-  }
+    return <div>Continua el juego aqui y metemos algo de miedo</div>;
+  };
 
-
+  const recommendedQuestions = [
+    "¿Cómo puedo analizar mis facturas para detectar inconsistencias?",
+    "¿Qué datos necesito para emitir una factura correcta?",
+    "¿FacturaGPT puede identificar clientes con pagos atrasados?",
+    "¿Cómo calcular correctamente el IVA o impuestos aplicables?",
+    "¿Cómo comparar mis ingresos entre diferentes periodos?",
+    "¿Puedo extraer información clave de mis facturas automáticamente?",
+    "¿Cómo verifico si una factura cumple con los requisitos fiscales?",
+    "¿Qué clientes generan más ingresos en mi negocio?",
+    "¿Puedo detectar errores contables en mis registros?",
+    "¿Cómo identificar clientes con historial de pagos tardíos?",
+    "¿FacturaGPT puede identificar gastos deducibles en mis facturas?",
+    "¿Cómo puedo ver el historial de facturación de un cliente específico?",
+    "¿Cómo gestionar facturas recurrentes de manera automática?",
+    "¿Qué tendencias puedo identificar en mi facturación?",
+    "¿Puedo visualizar gráficos de evolución de mis facturas?",
+  ];
   return (
     <div className={styles.chatContainerPage}>
       <div className={styles.chatContainer}>
@@ -896,18 +904,14 @@ export const ChatBody = ({
                 <div className={`${styles.message} ${styles.botMessage}`}>
                   <img src={facturaGPTWhite} className={styles.avatar} />
                   {message.isGraph ? (
-                    <div
-                      dangerouslySetInnerHTML={{ __html: message.text }}
-                    />
+                    <div dangerouslySetInnerHTML={{ __html: message.text }} />
                   ) : message.isApi ? (
                     <div className={styles.isApi}>
                       <div className={styles.message}>
                         <p>
-
-                          Sigue los siguientes pasos
-                          para conectarte a la api de {message.text}.
+                          Sigue los siguientes pasos para conectarte a la api de{" "}
+                          {message.text}.
                         </p>
-
                       </div>
 
                       {renderApi(message.text)}
@@ -949,7 +953,12 @@ export const ChatBody = ({
             />
             {fileInfo && (
               <div className={styles.fileContainer}>
-                <div className={styles.deleteFileButton} onClick={() => setFileInfo(null)}>X</div>
+                <div
+                  className={styles.deleteFileButton}
+                  onClick={() => setFileInfo(null)}
+                >
+                  X
+                </div>
                 <p> {fileInfo.name}</p>
                 <span> {fileInfo.name.split(".").pop()}</span>
               </div>
@@ -992,7 +1001,10 @@ export const ChatBody = ({
                     />
                   )}
 
-                  <button data-tooltip="Tu texto aquí" onClick={() => navigate('/help')}>
+                  <button
+                    data-tooltip="Tu texto aquí"
+                    onClick={() => navigate("/help")}
+                  >
                     <DotsNotification /> Ayuda
                   </button>
                 </>
@@ -1027,18 +1039,17 @@ export const ChatBody = ({
               </button>
             </div>
             {messages.length === 0 &&
-              inputValue
+              inputValue &&
               // && isFocused
-              &&
               !isAgentPopup && (
-               <div className={styles.recommendesQuestionsContainer}>
-                 <div className={styles.recomendQuestions}>
-                 {recommendedQuestions.map((text, index) => {
-  // Normalizar y eliminar acentos, pero mantener los espacios
-  const normalizedText = text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
+                <div className={styles.recommendesQuestionsContainer}>
+                  <div className={styles.recomendQuestions}>
+                    {recommendedQuestions.map((text, index) => {
+                      // Normalizar y eliminar acentos, pero mantener los espacios
+                      const normalizedText = text
+                        .normalize("NFD")
+                        .replace(/[\u0300-\u036f]/g, "")
+                        .toLowerCase();
 
                       const normalizedInputValue = inputValue
                         .normalize("NFD")
@@ -1046,21 +1057,32 @@ export const ChatBody = ({
                         .toLowerCase();
 
                       // Verificar si el inputValue está contenido en el texto (hacia adelante)
-                      const forwardMatchIndex = normalizedText.indexOf(normalizedInputValue);
+                      const forwardMatchIndex =
+                        normalizedText.indexOf(normalizedInputValue);
 
                       // Verificar si el inputValue está contenido en el texto (hacia atrás)
-                      const backwardMatchIndex = normalizedText.lastIndexOf(normalizedInputValue);
+                      const backwardMatchIndex =
+                        normalizedText.lastIndexOf(normalizedInputValue);
 
                       // Si no hay coincidencia, no mostrar nada
-                      if (forwardMatchIndex === -1 && backwardMatchIndex === -1) {
+                      if (
+                        forwardMatchIndex === -1 &&
+                        backwardMatchIndex === -1
+                      ) {
                         return null; // No renderizar nada si no hay coincidencia
                       }
 
-                      const matchIndex = forwardMatchIndex !== -1 ? forwardMatchIndex : backwardMatchIndex;
+                      const matchIndex =
+                        forwardMatchIndex !== -1
+                          ? forwardMatchIndex
+                          : backwardMatchIndex;
                       const matchLength = inputValue.length;
 
                       return (
-                        <div key={index} onMouseDown={() => handleChat({ text })}>
+                        <div
+                          key={index}
+                          onMouseDown={() => handleChat({ text })}
+                        >
                           <p>
                             {/* Texto antes de la coincidencia */}
                             <span style={{ color: "black" }}>
@@ -1079,7 +1101,6 @@ export const ChatBody = ({
                         </div>
                       );
                     })}
-
                   </div>
                 </div>
               )}
@@ -1181,8 +1202,7 @@ const ChatView = () => {
           Authorization: `Bearer ${token}`,
         },
       }).then((response) => {
-
-        setIsLoadBot(false)
+        setIsLoadBot(false);
 
         if (response.ok) {
           const reader = response.body.getReader();
@@ -1193,13 +1213,12 @@ const ChatView = () => {
           const insertMessageBot = ({
             text,
             isGraph = false,
-            isApi = false
+            isApi = false,
           }) => {
             setMessages((prevMessages) => {
               const newMessages = [...prevMessages];
               // console.log('eeee', text)
-              accumulatedText += text
-
+              accumulatedText += text;
 
               if (
                 newMessages.length > 0 &&
@@ -1214,7 +1233,7 @@ const ChatView = () => {
                   text: accumulatedText,
                   type: "bot",
                   isGraph: isGraph,
-                  isApi: isApi
+                  isApi: isApi,
                 });
               }
               return newMessages;
@@ -1242,33 +1261,39 @@ const ChatView = () => {
 
                     // Verificar si es un gráfico
                     if (type === "graph") {
-
-                      console.log('chunk type', text, type)
+                      console.log("chunk type", text, type);
                       const mermaidCode = `pie
-                      title ${text.title || 'Distribución'}
+                      title ${text.title || "Distribución"}
                   ${text.slices
-                          .map(slice => `    "${slice.name || slice.label}" : ${slice.value || slice.count}`)
-                          .join('\n')}`;
+                    .map(
+                      (slice) =>
+                        `    "${slice.name || slice.label}" : ${slice.value || slice.count}`
+                    )
+                    .join("\n")}`;
 
-                      console.log('Mermaid code generado:', mermaidCode); // Para depurar
-
+                      console.log("Mermaid code generado:", mermaidCode); // Para depurar
 
                       // Crear un ID único para el div del gráfico
                       const graphId = `mermaid-${Date.now()}`;
 
-
                       try {
                         // Renderizar el gráfico
-                        const { svg } = await mermaid.render(graphId, mermaidCode);
+                        const { svg } = await mermaid.render(
+                          graphId,
+                          mermaidCode
+                        );
                         insertMessageBot({
                           text: `<div class="${styles.mermaidGraph}">${svg}</div>`,
-                          isGraph: true
+                          isGraph: true,
                         });
                       } catch (mermaidError) {
-                        console.error('Error renderizando gráfico:', mermaidError);
-                        console.log('Código Mermaid:', mermaidCode);
+                        console.error(
+                          "Error renderizando gráfico:",
+                          mermaidError
+                        );
+                        console.log("Código Mermaid:", mermaidCode);
                         insertMessageBot({
-                          text: `Error en el gráfico`
+                          text: `Error en el gráfico`,
                         });
                       }
                     } else if (type === "api") {
@@ -1285,7 +1310,7 @@ const ChatView = () => {
             }
           };
           processStream()
-            .then(() => { })
+            .then(() => {})
             .catch(console.error);
         }
       });
