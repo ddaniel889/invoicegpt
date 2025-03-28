@@ -187,6 +187,7 @@ console.log('req.bodyreq.body',req.body)
     let chat = result.docs[0];
     let isNewChat = false;
 
+    console.log('text', text)
     // Extraer text y agent del JSON en newMessage.text
     const parsedText = JSON.parse(text);
     const messageText = parsedText.text; // Extrae el texto

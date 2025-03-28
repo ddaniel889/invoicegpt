@@ -7,7 +7,8 @@
   /* flex-wrap: wrap; */
   color: #000000;
   border-top: 1px solid #e5e5e5;
-  @media (width <= 800px) {
+
+  @media (width <=800px) {
     align-items: center;
     flex-direction: column;
   }
@@ -16,11 +17,13 @@
     color: #000000;
     text-decoration: none;
   }
-.flags{
-  display: flex;
-  gap: 15px;
-  align-items: center;
-}
+
+  .flags {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+  }
+
   .flagContainer {
     display: flex;
     align-items: center;
@@ -48,12 +51,16 @@
     display: flex;
     align-items: center;
     gap: 15px;
-    
+
   }
-  @media (width <= 768px) {
-    .rightSection{
-      flex-direction: column;
+
+  @media (width <=768px) {
+    .rightSection {
+      display: grid;
       margin-bottom: 20px;
+      width: 100%;
+      grid-template-columns: 1fr 1fr;
+      margin-top: 10px;
     }
   }
 }
