@@ -176,7 +176,7 @@ export const addAuth = createAsyncThunk("automate/addAuth", async (data) => {
     console.log("Error creating automation:", error);
 
     if (error.response.status === 501) logout();
-    return error.response.data;
+    return "Error on addAuthController";
   }
 });
 
@@ -202,18 +202,20 @@ export const getAuth = createAsyncThunk("automate/getAuth", async (type) => {
 
 export const deleteAuth = createAsyncThunk(
   "automate/deleteAuth",
-  async ({ data }) => {
+  async (authId) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const res = await apiBackend.delete(`/automate/deleteAuth`, {
+      console.log("authId", authId);
+
+      const res = await apiBackend.delete(`/automate/deleteAuth/${authId}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-        data: {},
       });
+      console.log("res.deleteAuth ==>", res.data);
       return res.data;
     } catch (error) {
       console.log("Error deleting automation:", error);

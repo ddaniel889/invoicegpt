@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import styles from "./TelematelFormAutomate.module.css";
 // import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
-import { ReactComponent as FTPIcon } from "../../../../assets/telematelWithoutBg.svg";
+import { ReactComponent as GreenBell } from "../../../../assets/GreenBell.svg";
 import TitleFormsComponent from "../../shared/TitleFormsComponent";
 import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
 import ModalAddConnectionTelematel from "./ModalAddConnectionTelematel";
@@ -21,6 +21,7 @@ import NewCategory from "../../../NewCategory/NewCategory";
 import SelectInfoToProcess from "./selectInfoToProcces/SelectInfoToProcess";
 import CustomNotify from "./CustomNotify/CustomNotify";
 import SaveProcessDocument from "../../../SaveProcessDocument/SaveProcessDocument";
+import DataToSync from "../DataToSync/DataToSync";
 
 const TelematelFormAutomate = ({
   type,
@@ -78,8 +79,6 @@ const TelematelFormAutomate = ({
     }
   }, [configuration]);
 
-  console.log("esto es type desde Panel automate", type);
-
   return (
     <div>
       <HeaderFormsComponent
@@ -120,6 +119,13 @@ const TelematelFormAutomate = ({
         type={type}
         formAutomateContainerRef={formAutomateContainerRef}
       />
+      <DataToSync
+        configuration={configuration}
+        handleConfigurationChange={handleConfigurationChange}
+        formAutomateContainerRef={formAutomateContainerRef}
+        typeContent={typeContent}
+        type={type}
+      />
       <SaveProcessDocument
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
@@ -151,13 +157,7 @@ const TelematelFormAutomate = ({
               gap: "10px",
             }}
           >
-            {showContent.info7 && (
-              <CampanaBordes
-                stroke="#10A37F"
-                style={{ fill: "#10A37F", backgroundColor: "#10A37F" }}
-                fill="#10A37F"
-              />
-            )}
+            {showContent.info7 && <GreenBell />}
             <div className={styles.infoContainer}>
               <div>Configura tus notificaciones personalizadas</div>
               <span>
@@ -184,6 +184,7 @@ const TelematelFormAutomate = ({
           />
         </div>
       </CustomAutomationsWrapper>
+
       {showNewCategory && (
         <NewCategory setShowNewCategory={setShowNewCategory} />
       )}

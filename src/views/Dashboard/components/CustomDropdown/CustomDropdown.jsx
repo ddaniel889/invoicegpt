@@ -9,7 +9,8 @@ import english_flag from "../../assets/english_flag.svg";
 import { data } from "../../../Dashboard/components/Automate/utils/automatesJson";
 import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
 import { useDispatch, useSelector } from "react-redux";
-import { deleteAutomation } from "../../../../actions/automate";
+import { deleteAuth, deleteAutomation } from "../../../../actions/automate";
+import { setDeleteAuthData, setSelectedEmailConnection } from "../../../../slices/automateSlices";
 
 const CustomDropdown = ({
   editing = true,
@@ -45,17 +46,15 @@ const CustomDropdown = ({
   optionsSecond,
   configuration,
   handleConfigurationChange,
-  overflowSelector = '[style*="overflow-y: auto"]',
-  maxAncestorLevels = 10,
   formAutomateContainerRef,
+  emailConnectionsId,
+  fromHeader,
 }) => {
   const { t } = useTranslation("dashboard");
   // const dropdownRef = useRef(null);
   const [isOpen, setIsOpen] = useState(false);
   const [markRender, setMarkRender] = useState(false);
   const [selectedAutomations, setSelectedAutomations] = useState([]);
-
-  console.log("selectedAutomations", selectedAutomations);
 
   const dispatch = useDispatch();
   const userId = useSelector((state) => state.user.user.id);
@@ -68,8 +67,13 @@ const CustomDropdown = ({
   };
 
   const handleOptionClick = (option) => {
-    setSelectedOption(option);
-    setIsOpen(false);
+    if (fromHeader && option.email) {
+      setSelectedOption(option.email);
+      setIsOpen(false);
+    } else {
+      setSelectedOption(option);
+      setIsOpen(false);
+    }
   };
 
   useEffect(() => {
@@ -270,19 +274,36 @@ const CustomDropdown = ({
                 );
               })) ||
             selectedOption ||
-            (content.length <= 0 && "No hay automatizaciones") ||
+            (content.length <= 0 &&
+              customOptions &&
+              "No hay automatizaciones") ||
+            (emailsDropdown &&
+              options.length <= 0 &&
+              "Todavía no se ha añadido") ||
             placeholder
           )}
         </div>
-        {editable && (
-          <FaChevronDown
-            className={styles.chevronIcon}
-            color={stateStripe ? selectedColor : "#71717A"}
-            style={{
-              transform: isOpen ? "rotate(180deg)" : "",
-              transition: "transform 0.3s ease-in-out",
+        {fromHeader && selectedOption ? (
+          <button
+            className={styles.deleteEmailFormHeader}
+            onClick={() => {
+              setSelectedOption(null);
+              handleConfigurationChange("selectedEmailConnection", null);
             }}
-          />
+          >
+            X
+          </button>
+        ) : fromHeader && options.length === 0 ? null : (
+          editable && (
+            <FaChevronDown
+              className={styles.chevronIcon}
+              color={stateStripe ? selectedColor : "#71717A"}
+              style={{
+                transform: isOpen ? "rotate(180deg)" : "",
+                transition: "transform 0.3s ease-in-out",
+              }}
+            />
+          )
         )}
         {acceptButton && <div className={styles.acceptButton}>Aceptar</div>}
       </div>
@@ -556,12 +577,22 @@ const CustomDropdown = ({
                             <img src={english_flag} />
                             Inglés
                           </>
+                        ) : option.email && fromHeader ? (
+                          option.email
                         ) : (
                           option
                         )}
                         {emailsDropdown && (
                           <Deletebutton
-                            action={() => console.log("eliminando")}
+                            action={(e) => {
+                              e.stopPropagation();
+                              dispatch(deleteAuth(option._id));
+                              dispatch(setDeleteAuthData(option._id));
+                              dispatch(setSelectedEmailConnection(""));
+                              handleConfigurationChange("selectedEmailConnection", null);
+                              setIsOpen(false);
+                              console.log("option 123", option["_id"]);
+                            }}
                           />
                         )}
                       </div>

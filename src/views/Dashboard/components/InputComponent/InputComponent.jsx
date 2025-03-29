@@ -17,7 +17,6 @@ const InputComponent = ({
   fromImport,
   fromRemitentes,
 }) => {
-  console.log("options ==>", options);
 
   return (
     <div className={fromRemitentes ? styles.remitentesInputContainer : styles.inputContainer}>

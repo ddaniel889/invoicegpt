@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import styles from "./CustomNotify.module.css";
 import CustomAutomationsWrapper from "../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import { ReactComponent as CheckVector } from "../../../../../assets/CheckVector.svg";
-import { ReactComponent as GrayChevron } from "../../../../../assets/grayChevron.svg";
+import { ReactComponent as GreenCheck } from "../../../../../assets/GreenCheck.svg";
 import { ReactComponent as FileSelect } from "../../../../../assets/fileSelect.svg";
 import { ReactComponent as FilePdf } from "../../../../../assets/filePdf.svg";
 import { ReactComponent as FileDir } from "../../../../../assets/fileDir.svg";
@@ -170,7 +170,7 @@ const CustomNotify = ({
         >
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             {showContent.info1 && (
-              <CheckVector stroke="#10A37F" style={{ color: "#10A37F" }} />
+              <GreenCheck />
             )}
             <div className={styles.infoContainer}>
               <div>Notificar tras el procesamiento de datos.</div>

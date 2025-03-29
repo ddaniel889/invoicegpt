@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import styles from "./FTPFormAutomate.module.css";
 import { ReactComponent as FTPIcon } from "../../../../assets/ftp.svg";
+import { ReactComponent as IconLock } from "../../panelAutomate/assets/icon_lock.svg";
 
 import { ReactComponent as CampanaBordes } from "../../../../assets/CampanaBordes.svg";
 import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
-import { ReactComponent as TelematelIcon } from "../../../../assets/telematel.svg";
 import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
 import TitleFormsComponent from "../../shared/TitleFormsComponent";
 import EditableInput from "../FileInput/Input";
@@ -19,7 +19,8 @@ import FileInputExport from "../FileInput/Export";
 import FileInputImport from "../FileInput/Import";
 import NewCategory from "../../../NewCategory/NewCategory";
 import SaveProcessDocument from "../../../SaveProcessDocument/SaveProcessDocument";
-
+import { ReactComponent as GreenBell } from "../../../../assets/GreenBell.svg";
+import DataToSync from "../DataToSync/DataToSync";
 const FTPFormAutomate = ({
   type,
   configuration,
@@ -28,6 +29,8 @@ const FTPFormAutomate = ({
   setSelectedCurrency,
   selectedCurrency,
   setShowCategory,
+  typeContent,
+  formAutomateContainerRef,
 }) => {
   const [showAddConnection, setShowAddConnection] = useState(false);
   const [showSelectInputLocation, setShowSelectInputLocation] = useState(false);
@@ -109,6 +112,14 @@ const FTPFormAutomate = ({
         setShowSelectOutputLocation={setShowSelectOutputLocation}
       />
 
+      <DataToSync
+        configuration={configuration}
+        handleConfigurationChange={handleConfigurationChange}
+        formAutomateContainerRef={formAutomateContainerRef}
+        typeContent={typeContent}
+        type={type}
+      />
+
       <SaveProcessDocument
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
@@ -132,13 +143,15 @@ const FTPFormAutomate = ({
             })
           }
         >
-          <div style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "10px",
-            justifyContent: "space-between",
-            width: "100%",
-          }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+              justifyContent: "space-between",
+              width: "100%",
+            }}
+          >
             <div
               style={{
                 display: "flex",
@@ -146,13 +159,7 @@ const FTPFormAutomate = ({
                 gap: "10px",
               }}
             >
-              {showContent.info7 && (
-                <CampanaBordes
-                  stroke="#10A37F"
-                  style={{ fill: "#10A37F", backgroundColor: "#10A37F" }}
-                  fill="#10A37F"
-                />
-              )}
+              {showContent.info7 && <GreenBell />}
               <div className={styles.infoContainer}>
                 <div>Configura tus notificaciones personalizadas</div>
                 <span>
@@ -179,6 +186,7 @@ const FTPFormAutomate = ({
           />
         </div>
       </CustomAutomationsWrapper>
+
       {showNewCategory && (
         <NewCategory setShowNewCategory={setShowNewCategory} />
       )}

@@ -34,7 +34,7 @@ automationsRouter
 
 .post("/addAuth", authenticateToken, addAuthController)
 .get("/getAuth/:type", authenticateToken, getAuthController)
-.delete("/deleteAuth", authenticateToken, deleteAuthController) 
+.delete("/deleteAuth/:authId", authenticateToken, deleteAuthController) 
 .post("/getAllUserAutomations", authenticateToken, getAllUserAutomationsByInputSeachController)
 .post("/filtergpt", authenticateToken, filterGptController)
 

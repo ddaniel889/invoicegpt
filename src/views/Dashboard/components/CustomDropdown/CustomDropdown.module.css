@@ -205,3 +205,20 @@
 .disabledOptionAI:hover {
   background-color: transparent;
 }
+
+.deleteEmailFormHeader {
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: #929598;
+  border-radius: 15px;
+  min-width: 20px;
+  min-height: 20px;
+}
+
+.deleteEmailFormHeader:hover {
+  background-color: #cfcfcf;
+  color: white;
+}

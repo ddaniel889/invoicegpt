@@ -645,3 +645,15 @@
   justify-content: space-between;
   gap: "5px",
 }
+
+.deleteButtonContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  /* width: 100%; */
+  position: absolute;
+  top: 8px;
+  right: -25px;
+}
+

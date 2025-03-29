@@ -107,9 +107,15 @@ const addAuthController = async (req, res) => {
 
     await dbAutomations.insert(auth);
 
-    console.log("auth", auth);
+    const automations = await dbAutomations.find({
+      selector: { 
+        type: auth.type
+       },
+    });
 
-    return res.status(200).send(auth);
+    console.log("authInserted", automations);
+
+    return res.status(200).send(automations.docs);
   } catch(err) {
     console.log("err", err);
     return res.status(500).send("Error on addAuthController");
@@ -147,13 +153,38 @@ const getAuthController = async (req, res) => {
 
 const deleteAuthController = async (req, res) => {
   try {
-    const { automationId } = req.params;
-    const { userId } = req.body;
-  } catch(err) {
-    console.log("err", err);
-    return res.status(500).send("Error on deleteAuthController");
+    const { authId } = req.params;
+    const user = req.user;
+    
+    if (!user) {
+      return res.status(401).json({ error: "Usuario no autenticado" });
+    }
+
+    const id = user._id.split('_').pop();
+    const dbAutomations = await connectDB(`db_${id}_auth`);
+
+    // Obtener el documento con CouchDB
+    const auth = await dbAutomations.get(authId).catch(() => null);
+    
+    if (!auth) {
+      return res.status(404).json({ error: "Auth no encontrado" });
+    }
+
+    // Verificar si el auth pertenece al usuario
+    // if (auth.userId !== user._id) {
+    //   return res.status(403).json({ error: "No autorizado para eliminar este auth" });
+    // }
+
+    // Eliminar el documento (se necesita el _rev)
+    await dbAutomations.destroy(authId, auth._rev);
+
+    return res.status(200).json({ message: "Auth eliminado exitosamente" });
+  } catch (err) {
+    console.error("Error en deleteAuthController:", err);
+    return res.status(500).json({ error: "Error al eliminar el auth" });
   }
-}
+};
+
 
 
 

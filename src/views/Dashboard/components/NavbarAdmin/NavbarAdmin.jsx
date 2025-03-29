@@ -144,6 +144,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
     automationData,
     fromSelectedAutomation
   ) => {
+    console.log("automationData 666", automationData);
     setIsModalAutomate(false);
     if (fromSelectedAutomation) {
       setTypeContentAutomate("");

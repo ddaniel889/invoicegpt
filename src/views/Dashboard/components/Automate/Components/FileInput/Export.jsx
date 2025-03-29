@@ -5,6 +5,7 @@ import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAu
 import styles from "./FileInput.module.css";
 
 import { ReactComponent as ArrowSquare } from "../../../../assets/whiteArrowSquareIn.svg";
+import { ReactComponent as ArrowSquareInGreen } from "../../../../assets/ArrowSquareInGreen.svg";
 import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
 import { ReactComponent as WhiteText } from "../../../../assets/whiteText.svg";
 import { ReactComponent as WhiteClock } from "../../../../assets/whiteClock.svg";
@@ -80,7 +81,7 @@ const Export = ({ handleConfigurationChange, configuration }) => {
           }}
         >
           {showContent.info2 && (
-            <ArrowSquare stroke="#10A37F" style={{ color: "#10A37F" }} />
+            <ArrowSquareInGreen stroke="#10A37F" style={{ color: "#10A37F" }} />
           )}
           <div className={styles.infoContainer}>
             <div>Selecciona la información a extraer</div>
@@ -349,9 +350,7 @@ const Export = ({ handleConfigurationChange, configuration }) => {
                   gap: "10px",
                 }}
               >
-                {configuration?.renameFiles && (
                   <ArrowSquare stroke="#10A37F" style={{ color: "#10A37F" }} />
-                )}
                 <div className={styles.infoContainer}>
                   <div>Renombra automáticamente tus archivos</div>
                   <span>

@@ -4,7 +4,6 @@ import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/sheets-ic
 
 import { ReactComponent as CampanaBordes } from "../../../../assets/CampanaBordes.svg";
 import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
-import { ReactComponent as TelematelIcon } from "../../../../assets/telematel.svg";
 import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
 import TitleFormsComponent from "../../shared/TitleFormsComponent";
 import EditableInput from "../FileInput/Input";
@@ -13,9 +12,10 @@ import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAu
 import CustomNotify from "../TelamatelFormAutomate/CustomNotify/CustomNotify";
 import SelectLocation from "../../../SelectLocation/SelectLocation";
 import ModalAddConnectionGoogleSheets from "./ModalAddConnectionGoogleSheets";
-
+import { ReactComponent as GreenBell } from "../../../../assets/GreenBell.svg";
 import NewCategory from "../../../NewCategory/NewCategory";
 import SaveProcessDocument from "../../../SaveProcessDocument/SaveProcessDocument";
+import DataToSync from "../DataToSync/DataToSync";
 
 const GoogleSheetsFormAutomate = ({
   type,
@@ -26,6 +26,7 @@ const GoogleSheetsFormAutomate = ({
   selectedCurrency,
   setShowCategory,
   formAutomateContainerRef,
+  typeContent,
 }) => {
   const [showAddConnection, setShowAddConnection] = useState(false);
   const [showSelectInputLocation, setShowSelectInputLocation] = useState(false);
@@ -106,6 +107,14 @@ const GoogleSheetsFormAutomate = ({
         formAutomateContainerRef={formAutomateContainerRef}
       />
 
+      <DataToSync
+        configuration={configuration}
+        handleConfigurationChange={handleConfigurationChange}
+        formAutomateContainerRef={formAutomateContainerRef}
+        typeContent={typeContent}
+        type={type}
+      />
+
       <SaveProcessDocument
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
@@ -137,13 +146,7 @@ const GoogleSheetsFormAutomate = ({
               gap: "10px",
             }}
           >
-            {showContent.info7 && (
-              <CampanaBordes
-                stroke="#10A37F"
-                style={{ fill: "#10A37F", backgroundColor: "#10A37F" }}
-                fill="#10A37F"
-              />
-            )}
+            {showContent.info7 && <GreenBell />}
             <div className={styles.infoContainer}>
               <div>Configura tus notificaciones personalizadas</div>
               <span>

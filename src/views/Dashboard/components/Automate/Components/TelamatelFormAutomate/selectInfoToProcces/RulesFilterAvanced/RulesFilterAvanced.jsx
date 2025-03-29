@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import styles from "./RulesFilterAvanced.module.css";
 import { ReactComponent as WindMagic } from "../../../../../../assets/WindMagic.svg";
 import { ReactComponent as SelectMultiple } from "../../../../../../assets/SelectMultiple.svg";
-import { ReactComponent as Retry } from "../../../../../../assets/retry.svg";
+import { ReactComponent as GreenClock } from "../../../../../../assets/WachtGreen.svg";
 import { ReactComponent as WhiteClock } from "../../../../../../assets/whiteClock.svg";
 import DeleteButton from "../../../../../DeleteButton/DeleteButton";
 import Button from "../../../../../Button/Button";
@@ -27,8 +27,6 @@ const RulesFilterAvanced = ({ handleConfigurationChange, configuration, formAuto
   });
   const [aplicationOffsetTime, setAplicationOffsetTime] = useState("");
   const [showSelectOutputLocation, setShowSelectOutputLocation] = useState(false);
-
-  console.log("configuration entraaaa", configuration);
 
   useEffect(() => {
     if (
@@ -107,7 +105,7 @@ const RulesFilterAvanced = ({ handleConfigurationChange, configuration, formAuto
             }}
           >
             {showContent.info8 && (
-              <WhiteClock stroke="#10A37F" style={{ color: "#10A37F" }} />
+              <GreenClock />
             )}
             <div className={styles.infoContainer}>
               <div>

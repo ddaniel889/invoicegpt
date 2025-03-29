@@ -7,7 +7,7 @@ const DeleteButton = ({ action, CustonIcon }) => {
       <CustonIcon alt="Icon" style={{ width: "10px", height: "10px" }} />
     </div>
   ) : (
-    <img src={minus} alt="Icon" className={styles.delete} onClick={action} />
+    <img src={minus} alt="Icon" className={styles.delete} onClick={(e) => action(e)} />
   );
 };
 
