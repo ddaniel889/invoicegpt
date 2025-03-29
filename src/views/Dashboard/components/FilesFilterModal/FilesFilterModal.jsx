@@ -159,6 +159,8 @@ const FilesFilterModal = ({
         {/* Content */}
         <div className={styles.contentContainer}>
         <div>  <h2 className={styles.inputTitle}>Buscar por palabra clave</h2>
+        {keyWordsList.length >= 1 &&(
+
           <div className={styles.keyWordContainer}>
             {keyWordsList?.map((keyword) => (
               <div className={styles.keyword}>
@@ -167,12 +169,13 @@ const FilesFilterModal = ({
                   action={() => {
                     setKeyWordsList((prev) =>
                       prev.filter((item) => item !== keyword)
-                    );
-                  }}
+                  );
+                }}
                 />
               </div>
             ))}
           </div>
+          )}
           <InputWithTitle
             bgColor="#F4F4F4"
             titleColor="#18181B"

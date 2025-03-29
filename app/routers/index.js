@@ -21,7 +21,7 @@ mainRouter.use("/stripe", routerStripe);
 mainRouter.use("/scaleway", scalewayRouter);
 
 mainRouter.use("/assets", assetsRouter);
-mainRouter.use("/assets", contactsRouter);
+mainRouter.use("/contacts", contactsRouter);
 mainRouter.use("/docs", docsRouter);
 
 mainRouter.use("/notifications", notificationRouter);

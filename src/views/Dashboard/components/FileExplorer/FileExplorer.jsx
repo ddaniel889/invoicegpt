@@ -722,7 +722,7 @@ console.log(fileUrl)
               <GetPlusButton />
             </div>
           )} */}
-          <div className={styles.fileList}>
+          <div className={styles.fileListt}>
             {getFilesLoading ? (
               <div className={styles.loaderContainer}>
                 <MutatingDots

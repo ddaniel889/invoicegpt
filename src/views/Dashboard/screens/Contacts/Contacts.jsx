@@ -29,12 +29,13 @@ import ContactsHeader from "../../components/ClientsHeader/ClientsHeader";
 import NewContact from "../../components/NewContact/NewContact";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
+import CustomDropdown from "../../components/CustomDropdown/CustomDropdown";
 
 const Contacts = () => {
   const { t } = useTranslation("contacts");
   const location = useLocation();
   const [showSidebar, setShowSidebar] = useState(false);
-  const [search, setSearch] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
   const [contactSelected, setContactSelected] = useState([]);
   const [showNewContact, setShowNewContact] = useState(false);
   const [emailError, setEmailError] = useState("");
@@ -76,20 +77,14 @@ const Contacts = () => {
     paymethod: [],
   });
 
-
-
-// const [contacts, setContacts] = useState([]);
-// const [search, setSearch] = useState('');
-const [page, setPage] = useState(1);
-const [totalPages, setTotalPages] = useState(0);
-
-
+  const [limit, setLimit] = useState(10);
+const [page,setPage] = useState(0)
   useEffect(() => {
-    dispatch(getAllContacts({ userId: user?.id }));
+    dispatch(getAllContacts({ search: searchTerm,limit,skip:page*limit }));
   
     // setContacts(data.contacts);
     // setTotalPages(data.pages);
-  }, [loading, user]);
+  }, [loading, user,limit,page]);
 
   useEffect(() => {
     if (contact?.contactData) {
@@ -659,14 +654,54 @@ const [totalPages, setTotalPages] = useState(0);
           ]}
           searchProps={{
             ref: searchInputRef,
-            // searchTerm: searchTerm,
-            // setSearchTerm: setSearchTerm,
+            searchTerm: searchTerm,
+            setSearchTerm: setSearchTerm,
             // iconRight: pencilSquareIcon,
             // classNameIconRight: styles.searchContainerL,
             // onClickIconRight: () => setIsFilterOpen(true)
           }}
           searchChildren={
             <>
+       <div className={styles.paginationContainer}>
+        <button 
+          onClick={() => setPage(page - 1)} 
+          disabled={page == 0} 
+          className={styles.paginationButton}
+        >
+          Anterior
+        </button>
+
+        <span className={styles.paginationInfo}>
+          Página {page+1} 
+        </span>
+
+        <button 
+          onClick={() => setPage(page + 1)} 
+          // disabled={page >= totalPages} 
+          className={styles.paginationButton}
+        >
+          Siguiente
+        </button>
+      </div>
+        {/* <select value={limit} onChange={(e) => setLimit(Number(e.target.value))}>
+          <option value="5">5 por página</option>
+          <option value="10">10 por página</option>
+          <option value="20">20 por página</option>
+        </select> */}
+        <CustomDropdown
+        height="25px"
+                // editable={editingCurrency}
+                // editing={editingCurrency}
+                options={['5','10','20','30','40']}
+                selectedOption={limit}
+                // setSelectedOption={(option) =>
+                //   handleChange({ name: "currency", newValue: option })
+                // }
+                setSelectedOption={(option) => {
+                  console.log(option)
+                  setLimit(Number(option))
+                }}
+              />
               <div
                 style={{ marginLeft: "5px" }}
                 className={styles.searchIconsWrappers}
@@ -687,12 +722,12 @@ const [totalPages, setTotalPages] = useState(0);
             text="contactos"
             state={handleCloseNewContact}
             isAnimating={isAnimating}
-            quantity={contacts.length}
-            data={contacts}
+            quantity={contacts?.length}
+            data={contacts ||[]}
             selectedOption={selectedOption}
           />
         )}
-        {contacts.length == 0 ? (
+        {contacts?.length == 0 ? (
           // {false ? (
           <SkeletonScreen
             labelText="No se han encontrado contactos"
@@ -703,7 +738,7 @@ const [totalPages, setTotalPages] = useState(0);
         ) : (
           <DynamicTable
             columns={tableHeaders}
-            data={contacts}
+            data={contacts ||[]}
             // data={tableData}
             renderRow={renderRow}
             selectedIds={contactSelected}
