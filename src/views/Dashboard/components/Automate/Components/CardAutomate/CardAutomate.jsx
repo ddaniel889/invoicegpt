@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import styles from "./cardAutomate.module.css";
 import CircleDeleteSVG from "../../svgs/CircleDeleteSVG";
 import ConfirmationPopup from "../../../ConfirmationPopup/ConfirmationPopup";
@@ -24,10 +24,13 @@ const CardAutomate = ({
   id,
   prueba,
   labelsNames,
-  actionSetLabels,
+  actionsVariables,
+  customStyles,
+  action,
 }) => {
   const dispatch = useDispatch();
   const [showDeletePopup, setShowDeletePopup] = useState(false);
+  const [variables, setVariables] = useState([]);
   const handleDelete = async () => {
     console.log("Deleting automation...", automationData);
     const res = await dispatch(
@@ -38,19 +41,89 @@ const CardAutomate = ({
     );
     return res;
   };
-  console.log("prueba 123 ==>", prueba, typeContent);
+
+  const setAutomateData = {
+    fileName: "",
+    filesSource: "/Inicio/",
+    folderLocation: "/Inicio/",
+    formatType: "",
+    notificateAfterExport: true,
+    notificateGmail: false,
+    notificateWhatsApp: false,
+    gmailTo: "",
+    gmailSubject: "",
+    gmailBody: "",
+    whatsAppToNotificate: "",
+    whatsAppMessage: "",
+    notificateAfterError: false,
+    notificateErrorGmail: false,
+    notificateErrorWhatsApp: false,
+    errorGmailTo: "",
+    errorGmailSubject: "",
+    errorGmailBody: "",
+    errorWhatsAppToNotificate: "",
+    errorWhatsAppMessage: "",
+    inputType: false,
+    type: type,
+  };
+
+  useEffect(() => {
+    if (labelsNames) {
+      const filtros = [];
+
+      labelsNames.forEach((filtro) => {
+        filtro.conditions.forEach((variable) => {
+          filtros.push(variable);
+        });
+      });
+      console.log("filtros 123 ==>", filtros);
+      setVariables(filtros);
+    }
+  }, [labelsNames]);
+
+  const carouselRef = useRef(null);
+
+  useEffect(() => {
+    const handleWheelScroll = (event) => {
+      if (carouselRef.current) {
+        event.preventDefault();
+        carouselRef.current.scrollLeft += event.deltaY > 0 ? 50 : -50;
+      }
+    };
+
+    const currentRef = carouselRef.current;
+    if (currentRef) {
+      currentRef.addEventListener("wheel", handleWheelScroll, {
+        passive: false,
+      });
+    }
+    return () => {
+      if (currentRef) {
+        currentRef.removeEventListener("wheel", handleWheelScroll);
+      }
+    };
+  }, []);
+
   return (
     <React.Fragment key={id}>
       <div
         onClick={() => {
-          !labelsNames && available && typeContent(type, automationData);
+          (!labelsNames &&
+            available &&
+            typeContent &&
+            typeContent(type, fromPanel ? setAutomateData : automationData)) ||
+            (action && action());
         }}
         className={`${contentTelematel === "contentTelematel" ? styles.contentTelematel : styles.content} 
         ${fromPanel && styles.content_panel} 
         ${isActive ? styles.content_active : ""}
         ${!available ? styles.content_disabled : ""}
         `}
-        style={{ borderBottom: !last && !fromPanel && "1px solid #e2f4f0", cursor: labelsNames && "default" }}
+        style={{
+          borderBottom: !last && !fromPanel && "1px solid #e2f4f0",
+          cursor: labelsNames && "default",
+          ...customStyles,
+        }}
       >
         <div className={styles.data_contain}>
           <div className={contentTelematel && `${styles.boxShadow}`}>
@@ -63,21 +136,23 @@ const CardAutomate = ({
           </div>
           <div className={styles.title}>
             {nameTitle && (
-              <h3 style={{ fontSize: "14px", margin: "0px" }}>{nameTitle}</h3>
+              <h3 style={{ fontSize: "14px", margin: "0px", ...customStyles }}>
+                {nameTitle}
+              </h3>
             )}
             {labelsNames ? (
-              <div className={styles.labelsContainer}>
-                {labelsNames.map((filtro) => {
-                  console.log("filtro 123 ==>", filtro);
+              <div className={styles.labelsContainer} ref={carouselRef}>
+                {variables.map((variable) => {
+                  console.log("variable 123 ==>", variable);
                   return (
                     <button
                       className={styles.buttonLabel}
                       onClick={(e) => {
                         e.stopPropagation();
-                        actionSetLabels && actionSetLabels(filtro);
+                        actionsVariables && actionsVariables(variable);
                       }}
                     >
-                      <span>{filtro.name}</span>
+                      <span>{variable.title}</span>
                     </button>
                   );
                 })}
@@ -87,6 +162,7 @@ const CardAutomate = ({
                 style={{
                   marginBottom: !fromPanel && "4px",
                   marginTop: nameTitle && "4px",
+                  ...customStyles,
                 }}
                 className={styles.automate_name}
               >

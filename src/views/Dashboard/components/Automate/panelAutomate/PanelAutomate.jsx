@@ -31,6 +31,7 @@ import SelectCurrencyPopup from "../../SelectCurrencyPopup/SelectCurrencyPopup";
 import HeaderCard from "../../HeaderCard/HeaderCard";
 import Button from "../../Button/Button";
 import { ReactComponent as Plus } from "../../../assets/plus.svg";
+import { ReactComponent as IconLock } from "../panelAutomate/assets/icon_lock.svg";
 import SelectCategori from "./SelectCategori";
 
 const PanelAutomate = ({
@@ -43,10 +44,10 @@ const PanelAutomate = ({
 }) => {
   const { user } = useSelector((state) => state.user);
   const navigate = useNavigate();
-  const { userAutomations } = useSelector((state) => state.automate); // Aca tenemos el array de automates del user (con toda la info dentro, no solo ids)
+  const { selectedEmailConnection } = useSelector((state) => state.automate); // Aca tenemos el array de automates del user (con toda la info dentro, no solo ids)
   const dispatch = useDispatch();
   const [dataFilter, setDataFilter] = useState(data || newData);
-  const [filterType, setfilterType] = useState("Todas");
+  const [filterType, setfilterType] = useState("Salida / Output");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
@@ -59,7 +60,9 @@ const PanelAutomate = ({
     setDataFilter(filteredData);
   };
 
-  console.log("automationData 123", automationData);
+  const globalState = useSelector((state) => state); // Aca tenemos el array de automates del user (con toda la info dentro, no solo ids)
+
+  console.log("globalState 123 ==>", globalState);
 
   //   ================================ INPUT CONFIGS =====================================
 
@@ -427,6 +430,7 @@ const PanelAutomate = ({
   });
 
   //   =====================================================================================
+  console.log("automationData ==>", automationData);
 
   useEffect(() => {
     if (automationData) {
@@ -615,8 +619,6 @@ const PanelAutomate = ({
     }
   };
 
-  console.log("typeContent desde PanelAutomate", typeContent);
-
   return (
     <ModalBlackBgTemplate
       close={close}
@@ -660,6 +662,19 @@ const PanelAutomate = ({
           </div> */}
           <HeaderCard title={"Añadir Automatización"} setState={close}>
             {/* <Button type="white">Atrás</Button> */}
+            {selectedEmailConnection && (
+              <Button
+                action={async () => {
+                  // await handleAddAutomation();
+                  // close();
+                  // setTimeout(() => {
+                  //   setIsModalAutomate(true);
+                  // }, 300);
+                }}
+              >
+                Probar Conexion
+              </Button>
+            )}
             <Button
               action={async () => {
                 await handleAddAutomation();
@@ -681,7 +696,7 @@ const PanelAutomate = ({
                 setSearchTerm={setSearchTerm}
               />
               <div className={styles.buttons_header}>
-                <button
+                {/* <button
                   onClick={() => setfilterType("Todas")}
                   className={`${styles.button_header} ${filterType === "Todas" && styles.button_header_active}`}
                 >
@@ -692,13 +707,13 @@ const PanelAutomate = ({
                   className={`${styles.button_header} ${filterType === "Entrada / Input" && styles.button_header_active}`}
                 >
                   Entrada
-                </button>
-                <button
+                </button> */}
+                {/* <button
                   onClick={() => setfilterType("Salida / Output")}
                   className={`${styles.button_header} ${filterType === "Salida / Output" && styles.button_header_active}`}
                 >
                   Salida
-                </button>
+                </button> */}
               </div>
               {filterType === "Todas" ? (
                 <>
@@ -721,12 +736,12 @@ const PanelAutomate = ({
                               typeContent={typeContent}
                               isActive={activeCard === card.id}
                               onCardClick={() => handleCardClick(card.id)}
-                              id={index}
+                              id={card.id}
                             />
                           ))}
                   </div>
 
-                  <p style={{ fontWeight: "bold" }}>Salida</p>
+                  {/* <p style={{ fontWeight: "bold" }}>Salida</p> */}
                   <div className={styles.cardsContainer}>
                     {dataFilter.filter((card) => card.role === "output")
                       .length == 0
@@ -736,49 +751,55 @@ const PanelAutomate = ({
                           .map((card, index) => (
                             <CardAutomate
                               key={card.id}
+                              fromPanel={true}
                               type={card.type}
                               name={card.automateName}
                               image={card.image}
                               available={card.available}
                               contactType={card.contactType}
                               typeContent={typeContent}
-                              fromPanel={true}
                               isActive={activeCard === card.id}
                               onCardClick={() => handleCardClick(card.id)}
-                              id={index}
+                              id={card.id}
                             />
                           ))}
                   </div>
                 </>
               ) : (
                 <>
-                  <p style={{ fontWeight: "bold" }}>
+                  {/* <p style={{ fontWeight: "bold" }}>
                     {filterType === "Entrada / Input" ? "Entrada" : "Salida"}
-                  </p>
+                  </p> */}
                   <div className={styles.cardsContainer}>
-                    {dataFilter
-                      .filter((card) => card.role === typeFilterButton)
-                      .map((card, index) => (
-                        <CardAutomate
-                          key={card.id}
-                          fromPanel={true}
-                          type={card.type}
-                          name={card.automateName}
-                          image={card.image}
-                          available={card.available}
-                          contactType={card.contactType}
-                          typeContent={typeContent}
-                          isActive={activeCard === card.id}
-                          onCardClick={() => handleCardClick(card.id)}
-                          id={index}
-                        />
-                      ))}
+                    {dataFilter.length <= 0
+                      ? `No hay automatizaciones disponibles de tipo ${filterType === "Entrada / Input" ? "Entrada" : "Salida"}`
+                      : dataFilter
+                          .filter((card) => card.role === typeFilterButton)
+                          .map((card, index) => (
+                            <CardAutomate
+                              key={card.id}
+                              fromPanel={true}
+                              type={card.type}
+                              name={card.automateName}
+                              image={card.image}
+                              available={card.available}
+                              contactType={card.contactType}
+                              typeContent={typeContent}
+                              isActive={activeCard === card.id}
+                              onCardClick={() => handleCardClick(card.id)}
+                              id={card.id}
+                              automationData={automationData}
+                            />
+                          ))}
                   </div>
                 </>
               )}
             </div>
 
-            <div className={styles.formAutomateContainer} ref={formAutomateContainerRef}>
+            <div
+              className={styles.formAutomateContainer}
+              ref={formAutomateContainerRef}
+            >
               {(() => {
                 switch (type) {
                   case "Gmail":
@@ -950,6 +971,12 @@ const PanelAutomate = ({
                     return <div>Falta figma</div>;
                 }
               })()}
+              <div className={styles.footer}>
+                <IconLock />
+                <span>
+                  Automaticamente FacturaGPT analizará los datos de forma segura
+                </span>
+              </div>
             </div>
             {(() => {
               switch (type) {

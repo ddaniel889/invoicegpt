@@ -7,9 +7,13 @@ const CustomAutomationsWrapper = ({
   children,
   showContent,
   minWidth,
+  customCss,
 }) => {
   return (
-    <div className={`${styles.wrapper} ${showContent ? styles.open : ""}`}>
+    <div
+      className={`${styles.wrapper} ${showContent ? styles.open : ""}`}
+      style={customCss}
+    >
       <div
         style={{
           backgroundColor: color,
@@ -19,7 +23,9 @@ const CustomAutomationsWrapper = ({
       >
         {!showContent && Icon}
       </div>
-      <div className={styles.rightContainer}>{children}</div>
+      <div className={styles.rightContainer} style={customCss}>
+        {children}
+      </div>
     </div>
   );
 };

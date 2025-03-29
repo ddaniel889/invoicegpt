@@ -27,7 +27,7 @@ export const data = [
     image: mail,
     contactType: "example@gmail.com",
     type: "Gmail",
-    role: "input",
+    role: "output",
     available: true,
   },
   {
@@ -36,7 +36,7 @@ export const data = [
     image: outlook,
     contactType: "example@gmail.com",
     type: "Outlook",
-    role: "input",
+    role: "output",
     available: true,
   },
   {

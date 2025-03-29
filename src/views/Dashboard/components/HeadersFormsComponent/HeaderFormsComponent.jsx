@@ -10,6 +10,8 @@ const HeaderFormsComponent = ({
   setSelectedEmailConnection = () => {},
   placeholder = "Añade una cuenta de correo",
   headerStyle = {},
+  emailConnectionsId = [],
+  handleConfigurationChange
 }) => {
   return (
     <div className={styles.header} style={headerStyle}>
@@ -24,7 +26,9 @@ const HeaderFormsComponent = ({
           selectedOption={selectedEmailConnection}
           setSelectedOption={setSelectedEmailConnection}
           emailsDropdown={true}
-          
+          emailConnectionsId={emailConnectionsId}
+          fromHeader={true}
+          handleConfigurationChange={handleConfigurationChange}
         />
       </div>
       <p className={styles.addConnection} onClick={action}>

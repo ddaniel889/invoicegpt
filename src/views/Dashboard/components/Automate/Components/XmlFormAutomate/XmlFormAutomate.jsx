@@ -3,6 +3,7 @@ import styles from "./XmlFormAutomate.module.css";
 import { ReactComponent as XmlIcon } from "../../../../assets/xmlIconNew.svg";
 
 import { ReactComponent as CampanaBordes } from "../../../../assets/CampanaBordes.svg";
+import { ReactComponent as GreenBell } from "../../../../assets/GreenBell.svg";
 import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
 import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
 import TitleFormsComponent from "../../shared/TitleFormsComponent";
@@ -18,7 +19,7 @@ import FileInputImport from "../FileInput/Import";
 import NewCategory from "../../../NewCategory/NewCategory";
 import ModalAddConnectionFTP from "../FTPFormAutomate/ModalAddConnectionFTP";
 import SaveProcessDocument from "../../../SaveProcessDocument/SaveProcessDocument";
-
+import DataToSync from "../DataToSync/DataToSync";
 const XmlFormAutomate = ({
   type,
   configuration,
@@ -28,6 +29,7 @@ const XmlFormAutomate = ({
   selectedCurrency,
   typeContent,
   setShowCategory,
+  formAutomateContainerRef,
 }) => {
   const [showAddConnection, setShowAddConnection] = useState(false);
   const [showSelectInputLocation, setShowSelectInputLocation] = useState(false);
@@ -108,6 +110,13 @@ const XmlFormAutomate = ({
         typeContent={typeContent}
         type={type}
       />
+      <DataToSync
+        configuration={configuration}
+        handleConfigurationChange={handleConfigurationChange}
+        formAutomateContainerRef={formAutomateContainerRef}
+        typeContent={typeContent}
+        type={type}
+      />
 
       <SaveProcessDocument
         configuration={configuration}
@@ -139,13 +148,7 @@ const XmlFormAutomate = ({
               gap: "10px",
             }}
           >
-            {showContent.info7 && (
-              <CampanaBordes
-                stroke="#10A37F"
-                style={{ fill: "#10A37F", backgroundColor: "#10A37F" }}
-                fill="#10A37F"
-              />
-            )}
+            {showContent.info7 && <GreenBell />}
             <div className={styles.infoContainer}>
               <div>Configura tus notificaciones personalizadas</div>
               <span>

@@ -18,6 +18,7 @@
   height: 74px;
   user-select: none;
   cursor: pointer;
+  max-width: 380px;
   width: 100%;
 }
 
@@ -121,11 +122,25 @@
 
 
 .labelsContainer {
-  display: flex;
+  /* display: flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  margin-top: 5px;
+  margin-top: 5px; */
+
+  display: flex;
+  overflow-x: auto;
+  /* scroll-behavior: smooth; */
+  gap: 5px;
+  padding: 10px 0px;
+  white-space: nowrap;
+  width: 335px;
+  max-width: 600px;
+  /* border: 1px solid #ccc; */
+}
+
+.labelsContainer::-webkit-scrollbar {
+  display: none; /* Oculta la barra de desplazamiento en Chrome/Safari */
 }
 
 .buttonLabel {
@@ -138,4 +153,13 @@
   border-radius: 8px;
   gap: 5px;
   cursor: pointer;
+
+  flex: 0 0 auto;
+  /* width: 150px; */
+  /* height: 100px; */
+  /* background: lightgray; */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* border-radius: 8px; */
 }

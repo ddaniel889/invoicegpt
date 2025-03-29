@@ -7,7 +7,7 @@ import CustomDropdown from "../../../../CustomDropdown/CustomDropdown";
 import CustomAutomationsWrapper from "../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import { ReactComponent as ArrowSquare } from "../../../../../assets/whiteArrowSquareIn.svg";
 import { ReactComponent as GrayChevron } from "../../../../../assets/grayChevron.svg";
-import { ReactComponent as WhiteFolder } from "../../../../../assets/whiteFolder.svg";
+import { ReactComponent as ArrowSquareInGreen } from "../../../../../assets/ArrowSquareInGreen.svg";
 import { ReactComponent as WhiteClock } from "../../../../../assets/whiteClock.svg";
 import { ReactComponent as GreenClock } from "../../../../../assets/WachtGreen.svg";
 import { ReactComponent as GrayArrow } from "../../../../../assets/arrowDownBold.svg";
@@ -81,8 +81,6 @@ const SelectInfoToProcess = ({
   const { tokenGPT } = useSelector((state) => state.user.user);
   const automate = useSelector((state) => state.automate);
 
-  console.log("automate ==>", automate);
-
   useEffect(() => {
     if (
       configuration?.showContentSelectInfoToProcess &&
@@ -92,6 +90,24 @@ const SelectInfoToProcess = ({
       setShowContent(configuration?.showContentSelectInfoToProcess);
     }
   }, [configuration?.showContentSelectInfoToProcess]);
+
+  useEffect(() => {
+    if (automate.variables?.title) {
+      const updatedLabels = labels?.map((filtro, i) => {
+        const findVariable = filtro.conditions.find((variable) => {
+          return variable.title === automate.variables.title;
+        });
+        if (!findVariable) {
+          return {
+            ...filtro,
+            conditions: [...filtro.conditions, automate.variables],
+          };
+        }
+        return filtro;
+      });
+      setLabels(updatedLabels);
+    }
+  }, [automate.variables]);
 
   // const addCondition = (index) => {
   //   if (labels[index].newCondition.title) {
@@ -107,7 +123,6 @@ const SelectInfoToProcess = ({
   // };
 
   const addFilter = (index, type) => {
-    console.log("entro en addFilter ==>", labels, index, type);
     setLabels((prev) => {
       // Realiza una copia profunda del array y sus objetos
       const newLabels = prev.map((label, idx) => {
@@ -168,8 +183,6 @@ const SelectInfoToProcess = ({
         ],
       },
     ];
-    console.log("createNewFilter", updatedLabels);
-
     setLabels(updatedLabels);
   };
 
@@ -181,14 +194,12 @@ const SelectInfoToProcess = ({
   };
 
   const editLabel = (index) => {
-    console.log("entro en editLabel ==>", index);
     setEditIndex(index);
   };
 
   useEffect(() => {
     if (titleDescription.title) {
       const updatedLabels = [...labels];
-      console.log("indexLabelToTitleDescription", indexLabelToTitleDescription);
 
       // Add the new condition
       updatedLabels[indexLabelToTitleDescription].conditions = [
@@ -235,7 +246,6 @@ const SelectInfoToProcess = ({
       configuration?.labels &&
       JSON.stringify(configuration?.labels) !== JSON.stringify(labels)
     ) {
-      console.log("entro en useEffect ==>", configuration?.labels);
       setLabels(configuration?.labels);
     }
   }, [configuration?.labels]);
@@ -287,8 +297,6 @@ const SelectInfoToProcess = ({
       [infoNumber]: !showContent[infoNumber],
     });
   };
-
-  console.log("esto es labels anotado", labels);
 
   const updateFilterProperty = (
     labelIndex,
@@ -357,7 +365,6 @@ const SelectInfoToProcess = ({
     "is not null",
   ];
 
-  console.log("editIndex ==>", editIndex);
   const [draggedItem, setDraggedItem] = useState(null);
 
   const handleDragStart = (e, index) => {
@@ -608,7 +615,6 @@ const SelectInfoToProcess = ({
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
                         if (buttonValue === "Detectar variables") {
-                          console.log("entro en onKeyDown ==>", labels);
                           const updatedLabels = labels?.map((label, i) => {
                             if (i === index) {
                               return {
@@ -644,7 +650,6 @@ const SelectInfoToProcess = ({
                     <Button
                       action={async () => {
                         if (buttonValue === "Detectar variables") {
-                          console.log("entro en onKeyDown ==>", labels);
                           const updatedLabels = labels?.map((label, i) => {
                             if (i === index) {
                               return {
@@ -859,7 +864,7 @@ const SelectInfoToProcess = ({
               width: "100%",
             }}
           >
-            {showContent.info1 && <ArrowSquare stroke="#10A37F" />}
+            {showContent.info1 && <ArrowSquareInGreen />}
             <div className={styles.infoContainer}>
               <div>Selecciona la información a procesar</div>
               <span>
@@ -931,10 +936,8 @@ const SelectInfoToProcess = ({
                       // hay que verificar si el valor es un email
                       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                       const keywords = e.target.value;
-                      console.log("newKeywords 123 ==>", keywords);
                       if (emailRegex.test(keywords)) {
                         setFileArrayEmails((prevKeywords) => {
-                          console.log("prevKeywords 123 ==>", prevKeywords);
                           const newKeywords = [...prevKeywords, keywords];
                           handleConfigurationChange(
                             "filesArrayEmails",
@@ -1238,7 +1241,6 @@ const SelectInfoToProcess = ({
                         id="startDate"
                         type="date"
                         onChange={(e) => {
-                          console.log("startDate", e.target.value);
                           setStartDate(e.target.value);
                           handleConfigurationChange(
                             "startDate",
@@ -1290,7 +1292,6 @@ const SelectInfoToProcess = ({
                       id="endDate"
                       type="date"
                       onChange={(e) => {
-                        console.log("endDate", e.target.value);
                         setEndDate(e.target.value);
                         handleConfigurationChange("endDate", e.target.value);
                       }}

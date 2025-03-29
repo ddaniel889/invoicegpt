@@ -6,6 +6,7 @@ import { ReactComponent as TtGreen } from "../../assets/TtGreen.svg";
 import { ReactComponent as TtWhite } from "../../assets/TtWhite.svg";
 import { ReactComponent as SettingsGreen } from "../../assets/SettingsGreen.svg";
 import { ReactComponent as SettingsWhite } from "../../assets/SettingsWhite.svg";
+import { ReactComponent as GreenFileDir } from "../../assets/GreenFileDesk.svg";
 import { ReactComponent as Plus } from "../../assets/plus.svg";
 import styles from "./SaveProcessDocument.module.css";
 import React, { useEffect, useState } from "react";
@@ -84,15 +85,7 @@ const SaveProcessDocument = ({
             gap: "10px",
           }}
         >
-          {showContent.info1 && (
-            <FileDir
-              style={{
-                color: "#1E0045",
-                backgroundColor: "#10a37f",
-                borderRadius: "5px",
-              }}
-            />
-          )}
+          {showContent.info1 && <GreenFileDir />}
           <div className={styles.infoContainer}>
             <div>Decide dónde guardar los documentos procesados</div>
             <span>
@@ -300,7 +293,7 @@ const SaveProcessDocument = ({
                       <p className={styles.formLabel}>{categoryConcept.name}</p>
                     </div>
                     <CustomDropdown
-                      options={["XML", "FacturaE", "UBL", "PEPPOL", "Otros"]}
+                      options={["XML", "FacturaE", "UBL", "PEPPOL"]}
                       selectedOption={categoryConcept?.firstSelected || ""}
                       height="31px"
                       textStyles={{

@@ -45,7 +45,6 @@ const EmailConfiguration = ({
   // ontener el userId
   const userId = useSelector((state) => state.user.user.id);
   const whatsappQr = useSelector((state) => state.automate.whatsappQr);
-  console.log("whatsappQr ==>", whatsappQr);
 
   useEffect(() => {
     if (whatsappQr) {

@@ -6,10 +6,11 @@ import ModalAddConnectionGmail from "./ModalAddConnectionGmail";
 import SelectLocation from "../../../SelectLocation/SelectLocation";
 // import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 import { ReactComponent as GmailIcon } from "../../../../assets/gmailwithoutbg.svg";
 import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
+import { ReactComponent as IconLock } from "../../panelAutomate/assets/icon_lock.svg";
 
 import EditableInput from "../FileInput/Input";
 import FileInputNotification from "../FileInput/Notification";
@@ -19,6 +20,7 @@ import FileInputImport from "../FileInput/Import";
 import SelectInfoToProcess from "../FileInput/selectInfoToProcces/SelectInfoToProcess";
 
 import { getAuth } from "@src/actions/automate";
+import { setSelectedEmailConnection } from "../../../../../../slices/automateSlices";
 
 const Gmail = ({
   type,
@@ -46,6 +48,9 @@ const Gmail = ({
     info7: false,
   });
 
+  const { automate } = useSelector((state) => state);
+  console.log("automate", automate);
+
   const handleConfigurationChange = (key, value) => {
     setConfiguration((prev) => ({
       ...prev,
@@ -64,19 +69,27 @@ const Gmail = ({
   //   }
   // };
 
+  useEffect(() => {
+    if (configuration.selectedEmailConnection) {
+      dispatch(
+        setSelectedEmailConnection(configuration.selectedEmailConnection || "")
+      );
+    }
+    return () => {
+      dispatch(setSelectedEmailConnection(""));
+    };
+  }, [configuration.selectedEmailConnection]);
+
   const [authData, setAuthData] = useState([]);
   useEffect(() => {
-    const getAuthData = async () => {
-      const resp = await dispatch(getAuth("gmail"));
-      console.log("resp data form auth", resp);
-
-      if (resp.payload?.length > 0) {
-        setAuthData(resp.payload);
-      }
-    };
-
-    getAuthData();
+    dispatch(getAuth("gmail"));
   }, []);
+
+  useEffect(() => {
+    if (automate.authData) {
+      setAuthData(automate.authData);
+    }
+  }, [automate.authData]);
 
   return (
     <div>
@@ -85,14 +98,13 @@ const Gmail = ({
         setSelectedEmailConnection={(value) =>
           handleConfigurationChange("selectedEmailConnection", value)
         }
-        emailConnections={(authData || []).map(
-          (connection) => connection.email
-        )}
+        emailConnections={authData || []}
         // emailConnections={(configuration?.emailConnectionData || []).map(
         //   (connection) => connection.email
         // )}
         action={() => setShowAddConnection(true)}
         icon={type === "Outlook" ? <OutlookIcon /> : <GmailIcon />}
+        handleConfigurationChange={handleConfigurationChange}
       />
       <TitleFormsComponent type={type} title="Sube tus facturas de" />
       <div className={styles.gmailoutlookContainer}>

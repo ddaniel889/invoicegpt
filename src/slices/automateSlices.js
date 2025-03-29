@@ -9,6 +9,7 @@ import {
   addAuth,
   getWhatssapQr,
   createLabelTitleDescription,
+  getAuth,
 } from "../actions/automate";
 
 const automationsSlices = createSlice({
@@ -24,6 +25,10 @@ const automationsSlices = createSlice({
     },
     loading: false,
     automateSelectedFromDropdown: [],
+    variables: {},
+    authData: [],
+    selectedEmailConnection: "",
+    configurationData: {},
   },
   reducers: {
     setUserAutomations: (state, action) => {
@@ -41,6 +46,30 @@ const automationsSlices = createSlice({
     },
     setAutomateSelectedFromDropdown: (state, action) => {
       state.automateSelectedFromDropdown = action.payload;
+    },
+    setVariables: (state, action) => {
+      state.variables = action.payload;
+    },
+    setDeleteAuthData: (state, action) => {
+      console.log("action.payload from setDeleteAuthData", action.payload);
+      const newAuthData = state.authData.filter(
+        (auth) => auth._id !== action.payload
+      );
+      state.authData = [...newAuthData];
+    },
+    setSelectedEmailConnection: (state, action) => {
+      state.selectedEmailConnection = action.payload;
+    },
+    setConfigurationData: (state, action) => {
+      // recorre el objeto y volvera en string vacio todos las propiedades
+      function clearObject(obj) {
+        // Si es un objeto, recorremos sus propiedades
+        return Object.fromEntries(
+          Object.entries(obj).map(([key, value]) => [key, clearObject(value)])
+        );
+      }
+      const newConfigurationData = clearObject(action.payload);
+      state.userAutomations = [newConfigurationData];
     },
   },
   extraReducers: (builder) => {
@@ -121,7 +150,9 @@ const automationsSlices = createSlice({
       .addCase(addAuth.fulfilled, (state, action) => {
         console.log("action.payload from deleteAutomation", action.payload);
         state.loading = false;
-        state.addConnectionAutomationsByGmail = action.payload;
+        state.addConnectionAutomationsByGmail = action.payload[0];
+        const stateAuthData = [...state.authData, action.payload[0]];
+        state.authData = stateAuthData;
       })
       .addCase(addAuth.rejected, (state, action) => {
         state.error = action.payload;
@@ -157,6 +188,19 @@ const automationsSlices = createSlice({
       .addCase(createLabelTitleDescription.rejected, (state, action) => {
         state.error = action.payload;
         state.loading = false;
+      })
+
+      // GET AUTH DATA
+      .addCase(getAuth.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(getAuth.fulfilled, (state, action) => {
+        state.loading = false;
+        state.authData = action.payload;
+      })
+      .addCase(getAuth.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loading = false;
       });
   },
 });
@@ -166,6 +210,10 @@ export const {
   setAddConnectionAutomationsByGmail,
   setLabelTitleDescription,
   setAutomateSelectedFromDropdown,
+  setVariables,
+  setDeleteAuthData,
+  setSelectedEmailConnection,
+  setConfigurationData,
 } = automationsSlices.actions;
 
 export default automationsSlices.reducer;

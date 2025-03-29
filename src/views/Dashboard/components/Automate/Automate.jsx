@@ -218,12 +218,9 @@ const Automate = ({
                 )}
                 {userAutomations?.length > 0 &&
                   filteredData?.map((card, i) => {
-                    console.log("automationData", card);
                     const filteredAutomation = data.find(
                       (automation) => automation?.type === card?.type
                     );
-                    console.log("typeContent ==>", typeContent);
-                    console.log("filteredAutomation ==>", filteredAutomation);
                     return (
                       <CardAutomate
                         fullContent={true}

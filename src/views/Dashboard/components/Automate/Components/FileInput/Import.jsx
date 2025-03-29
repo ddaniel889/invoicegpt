@@ -5,6 +5,7 @@ import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAu
 import { ReactComponent as WhiteFolder } from "../../../../assets/whiteFolder.svg";
 import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
 import { ReactComponent as ArrowSquare } from "../../../../assets/whiteArrowSquareIn.svg";
+import { ReactComponent as ArrowSquareInGreen } from "../../../../assets/ArrowSquareInGreen.svg";
 import { ReactComponent as GreenFileDesk } from "../../../../assets/GreenFileDesk.svg";
 import { ReactComponent as TorkWhiteIcon } from "../../../../assets/TorkWhiteIcon.svg";
 import { ReactComponent as TorkGreenIcon } from "../../../../assets/TorkGreenIcon.svg";
@@ -123,7 +124,7 @@ const Import = ({
           </p>
 
           <CustomDropdown
-            options={["XML", "FacturaE", "UBL", "PEPPOL", "Otros"]}
+            options={["XML", "FacturaE", "UBL", "PEPPOL"]}
             selectedOption={configuration?.fileFormat || []}
             height="31px"
             textStyles={{
@@ -196,7 +197,7 @@ const Import = ({
               }}
             >
               {configuration?.selectStandardExport && (
-                <ArrowSquare stroke="#10A37F" style={{ color: "#10A37F" }} />
+                <ArrowSquareInGreen height="65px" width="65px" />
               )}
               <div className={styles.infoContainer}>
                 <div>Renombra automáticamente tus archivos</div>
@@ -341,7 +342,7 @@ const Import = ({
                     <p className={styles.formLabel}>{categoryConcept.name}</p>
                   </div>
                   <CustomDropdown
-                    options={["XML", "FacturaE", "UBL", "PEPPOL", "Otros"]}
+                    options={["XML", "FacturaE", "UBL", "PEPPOL"]}
                     selectedOption={categoryConcept?.firstSelected || ""}
                     height="31px"
                     textStyles={{

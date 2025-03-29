@@ -11,8 +11,6 @@
   -ms-border-radius: 6px;
   -o-border-radius: 6px;
   cursor: pointer;
-  border: 1px solid transparent;
-  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -22,6 +20,11 @@
     padding: 6px 10px;
     
   }
+}
+
+.buttonTemplate:hover {
+  background-color: #119977;
+  color: white;
 }
 
 .buttonTemplateGreen {
