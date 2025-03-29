@@ -901,3 +901,29 @@ input[type="checkbox"] {
     }
   }
 }
+
+.paginationContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.paginationButton {
+  background-color: #10A37F;
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  border-radius: 5px;
+  margin: 0 10px;
+}
+
+.paginationButton:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
+}
+
+.paginationInfo {
+  font-size: 16px;
+  color: #333;
+}

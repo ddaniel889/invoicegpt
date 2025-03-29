@@ -74,6 +74,8 @@ export const getAllContacts = createAsyncThunk(
   "contacts/getAllContacts",
   async ({ search = "", limit = 20, skip = 0 }) => {
     // console.log("Fetching contacts for userId (REDUX):", userId);
+    console.log(limit)
+    console.log(skip)
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);

@@ -13,6 +13,9 @@ import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
 import { ReactComponent as ArrowLeft } from "../../assets/ArrowLeftWhite.svg";
 
 import { ReactComponent as GrayDiagonalArrow } from "../../assets/GrayDiagonalArrow.svg";
+import { ReactComponent as ImageIcon } from "../../assets/imageIcon.svg";
+import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
+
 import { ReactComponent as Pinned } from "../../assets/PinnedIcon.svg";
 import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
 import ImageEmpty from "../../assets/ImageEmpty.svg";
@@ -390,6 +393,9 @@ const ChatMenu = ({
                               onClick={() => navigate(`/admin/chat/${chat.id}`)}
                             >
                               {/* <div onClick={() => handleTogglePinnedChat(chat.id,chat.pinned)}>{chat.pinned ? <Pinned /> : <NotPinned />}</div> */}
+                              <div className={styles.pinnedIcon}>
+                                {chat.pinned ? <Pinned /> : <NotPinned />}
+                              </div>
                               {/* Aquí puedes agregar el componente o lógica que necesites para cada chat */}
                               {selectedChat != chat?.id ? (
                                 <span>
@@ -474,6 +480,9 @@ const ChatMenu = ({
                         >
                           {agent.pinned ? <Pinned /> : <NotPinned />}
                         </div> */}
+                        <div className={styles.pinnedIcon}>
+                          {agent.pinned ? <Pinned /> : <NotPinned />}
+                        </div>
                         <div className={styles.chatMenuSettings}>
                           <button
                             onClick={(e) => {
@@ -852,6 +861,8 @@ export const ChatBody = ({
     "¿Qué tendencias puedo identificar en mi facturación?",
     "¿Puedo visualizar gráficos de evolución de mis facturas?",
   ];
+
+  const imageExtensions = ["png", "jpg", "jpeg", "gif", "bmp", "svg", "webp"];
   return (
     <div className={styles.chatContainerPage}>
       <div className={styles.chatContainer}>
@@ -959,8 +970,19 @@ export const ChatBody = ({
                 >
                   X
                 </div>
-                <p> {fileInfo.name}</p>
-                <span> {fileInfo.name.split(".").pop()}</span>
+                <div className={styles.iconFileContainer}>
+                  {imageExtensions.includes(
+                    fileInfo.name.split(".").pop().toLowerCase()
+                  ) ? (
+                    <ImageIcon />
+                  ) : (
+                    <FileIcon />
+                  )}
+                </div>
+                <div>
+                  <p>{fileInfo.name}</p>
+                  <span>{fileInfo.name.split(".").pop()}</span>
+                </div>
               </div>
             )}
             <div className={styles.optionsChat}>
@@ -1012,7 +1034,7 @@ export const ChatBody = ({
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".pdf, .jpg, .jpeg, .xlsx"
+                accept=".pdf, .jpg, .jpeg, .xlsx,.png, .jpg, j.peg, .gif, .bmp, .svg, .webp"
                 style={{ display: "none" }} // Lo hace invisible
                 onChange={handleFileChange}
               />

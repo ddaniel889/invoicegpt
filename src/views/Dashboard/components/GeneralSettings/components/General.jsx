@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import styles from "./General.module.css";
 import Button from "../../Button/Button";
 import ColorPicker from "../../ColorPicker/ColorPicker";
@@ -13,10 +13,18 @@ import HeaderCard from "../../HeaderCard/HeaderCard";
 import SeeHistory from "../../SeeHistory/SeeHistory";
 import { updateAccount } from "../../../../../actions/user";
 
-const General = ({setDeleteChats,setShowColorPicker,colors,selectedCurrency, setSelectedCurrency,userData,setUserData}) => {
+const General = ({
+  setDeleteChats,
+  setShowColorPicker,
+  colors,
+  selectedCurrency,
+  setSelectedCurrency,
+  userData,
+  setUserData,
+}) => {
   // Guarda cuál color picker está abierto
   const [showSelectCurrency, setShowSelectCurrency] = useState(false);
-  
+
   const [seeHistory, setSeeHistory] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
 
@@ -45,14 +53,20 @@ const General = ({setDeleteChats,setShowColorPicker,colors,selectedCurrency, set
     { name: "Turkish New Lira", code: "TRY", symbol: "TRY" },
     { name: "United Arab Emirates Dirham", code: "AED", symbol: "AED" },
   ];
-  const [selectedCountry, setSelectedCountry] = useState(null);
-const changeCountry = (country) => {
-  setUserData({
-    ...userData,
-    selectedCountry: country,
+
+  const changeCountry = useCallback((country) => {
+    setUserData((prevUserData) => ({
+      ...prevUserData,
+      selectedCountry: country,
+    }));
+  }, [setUserData]);
+  
+  console.log(userData);
+  const [editingLabel, setEditingLabel] = useState({
+    color: false,
+    language: false,
+    currency: false,
   });
-}
-console.log(userData)
   return (
     <div className={styles.generalContainer}>
       <div className={styles.labelGeneral}>
@@ -76,40 +90,82 @@ console.log(userData)
       </div>
 
       <div className={styles.labelGeneral}>
+        <div className={`${styles.row} ${styles.editButton}`}>
+          <Button
+            type="button"
+            action={() =>
+              setEditingLabel((prev) => ({ ...prev, color: !prev.color }))
+            }
+          >
+            {editingLabel.color ? "Guardar" : "Editar"}
+          </Button>
+        </div>
         <div className={styles.row}>
           <p>Color</p>
           <div className={styles.colors}>
             <div
               className={styles.color}
-              onClick={() => setShowColorPicker("color1")}
-              style={{ background: userData?.colorPrimary }}
+              onClick={() => {
+                if (editingLabel.color) {
+                  setShowColorPicker("color1");
+                }
+              }}
+              style={{ background: userData?.colorPrimary ,cursor:editingLabel.color&&"pointer"}}
             ></div>
             <div
               className={styles.color}
-              onClick={() => setShowColorPicker("color2")}
-              style={{ background: userData?.colorSecundary}}
+              onClick={() => {
+                if (editingLabel.color) {
+                  setShowColorPicker("color2");
+                }
+              }}
+              style={{ background: userData?.colorSecundary , cursor:editingLabel.color&&"pointer"}}
             ></div>
           </div>
         </div>
-    
       </div>
 
       <div className={styles.labelGeneral}>
+        <div className={`${styles.row} ${styles.editButton}`}>
+          <Button
+            type="button"
+            action={() =>
+              setEditingLabel((prev) => ({ ...prev, language: !prev.language }))
+            }
+          >
+            {editingLabel.language ? "Guardar" : "Editar"}
+          </Button>
+        </div>
         <div className={styles.row}>
           <p>Language</p>
           <DropdownFlags
             selectedCountry={userData?.selectedCountry}
             setSelectedCountry={changeCountry}
-            editing={true}
+            editing={editingLabel.language}
+            type="language"
           />
         </div>
       </div>
       <div className={styles.labelGeneral}>
+        <div className={`${styles.row} ${styles.editButton}`}>
+          <Button
+            type="button"
+            action={() =>
+              setEditingLabel((prev) => ({ ...prev, currency: !prev.currency }))
+            }
+          >
+            {editingLabel.currency ? "Guardar" : "Editar"}
+          </Button>
+        </div>
         <div className={styles.row}>
           <p>Divisa</p>
           <div
-            className={styles.currencyDropdown}
-            onClick={() => setShowSelectCurrency(true)}
+            className={`${editingLabel.currency && styles.currencyDropdown}`}
+            onClick={() => {
+              if(editingLabel.currency) {
+                setShowSelectCurrency(true)
+              }
+            }}
           >
             {selectedCurrency}
           </div>

@@ -267,8 +267,8 @@ export const updateAccountPassword = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const res = await apiBackend.put(
-        `/user/updateUserPassword`,
+      const res = await apiBackend.post(
+        `/user/updateAccountPassword`,
         { email, newPassword },
         {
           headers: {

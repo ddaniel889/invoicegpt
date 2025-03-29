@@ -558,7 +558,7 @@ const Assets = () => {
           <ImportContactsAndAssets
             state={handleCloseNewClient}
             isAnimating={isAnimating}
-            text="assetos"
+            text="assets"
             data={tableData}
             quantity={tableData.length}
             selectedOption={selectedOption}

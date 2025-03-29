@@ -40,7 +40,7 @@
   }
   p {
     margin: 0;
-    color: #391c77;
+    color: #10a37f;
     font-weight: bold;
   }
   header {
@@ -63,6 +63,7 @@
     font-size: 14px;
     text-align: center;
     cursor: pointer;
+    color: #71717a;
   }
 }
 .dropZoneContainer {
@@ -139,4 +140,54 @@
 
 .fadeOut {
   opacity: 0;
+}
+.tableDataFiles {
+  width: 100%;
+  overflow: auto;
+  max-height: 200px;
+  
+  /* Ocultar scroll en navegadores basados en WebKit */
+  &::-webkit-scrollbar {
+    width: 0px;
+    height: 0px;
+  }
+
+  /* Ocultar scroll en Firefox */
+  scrollbar-width: none;
+  
+  th {
+    font-size: 13px;
+  }
+}
+
+.infoFile {
+  border-left: 10px solid #10a37f;
+  padding-left: 12px;
+  border-radius: 5px 0 0 5px;
+  -webkit-border-radius: 5px 0 0 5px;
+  -moz-border-radius: 5px 0 0 5px;
+  -ms-border-radius: 5px 0 0 5px;
+  -o-border-radius: 5px 0 0 5px;
+
+  .fileInfoName{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+    box-sizing: border-box;
+    >div{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #666666;
+      font-size: 13px;
+    }
+  }
+  span {
+    color: #71717a;
+    font-size: 13px;
+  }
+  p {
+    color: #292a2b;
+  }
 }

@@ -10,11 +10,15 @@
   gap: 10px;
   align-self: stretch;
   border-bottom: 1px solid #ebebeb;
+
   .row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     width: 100%;
+
+
+
     p {
       margin: 0;
     }
@@ -28,6 +32,24 @@
         flex-shrink: 0;
         border-radius: 9999px;
       }
+    }
+    >div{
+      cursor: default;
+    }
+    .currencyDropdown{
+      cursor: pointer;
+    }
+  }
+
+  .editButton{
+    opacity: 0;
+    display: flex;
+    justify-content: end;
+  }
+
+  &:hover{
+    .editButton{
+      opacity: 1;
     }
   }
 }

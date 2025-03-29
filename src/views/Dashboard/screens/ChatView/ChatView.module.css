@@ -107,8 +107,8 @@
     display: grid;
     flex-direction: column;
     gap: 10px;
-    justify-content: center;
-
+    /* justify-content: center; */
+display: flex;
     .messageSettings {
       text-align: center;
       margin-top: 40px;
@@ -201,7 +201,6 @@
 
   @media (width<=768px) {
     width: 80%;
-
   }
 
   .optionsChat {
@@ -211,7 +210,7 @@
     gap: 10px;
 
     /* align-items: center; */
-    >button:nth-of-type(2) {
+    > button:nth-of-type(2) {
       gap: 5px;
       border-radius: 30px;
       -webkit-border-radius: 30px;
@@ -220,7 +219,7 @@
       -o-border-radius: 30px;
     }
 
-    >button {
+    > button {
       cursor: pointer;
       border-radius: 50%;
       display: inline-flex;
@@ -432,13 +431,12 @@
       background: #fff;
     }
   }
-
 }
 
 .userMessage {
   text-align: right;
   justify-content: flex-end;
-
+height: fit-content;
   /* Mensajes del usuario a la derecha */
   > p {
     font-size: 12px;
@@ -474,7 +472,6 @@
   min-width: 200px;
 
   z-index: 1;
-
 
   .chatsContainer {
     height: 100%;
@@ -514,7 +511,10 @@
         gap: 5px;
 
         &:hover {
-          background-color: #ECECF1;
+          background-color: #ececf1;
+          .pinnedIcon {
+            display: none;
+          }
         }
 
         input {
@@ -550,6 +550,7 @@
       }
 
       .pinnedIcon {
+        display: block;
         svg {
           height: 15px;
           width: 15px;
@@ -765,7 +766,6 @@
 }
 
 .recomendQuestions {
-
   display: flex;
   /* width: 843px; */
   flex-direction: column;
@@ -779,7 +779,7 @@
 
   overflow: hidden;
 
-  >div {
+  > div {
     display: flex;
     padding: 11px 9px;
     align-items: center;
@@ -821,7 +821,7 @@
   display: flex;
   align-items: center;
 
-  >button {
+  > button {
     background-color: transparent;
     outline: none;
     border: 1px solid transparent;
@@ -871,7 +871,7 @@
   width: 70%;
   margin: 80px auto;
 
-  >div {
+  > div {
     display: grid;
     align-items: center;
     grid-template-columns: repeat(3, 1fr);
@@ -911,13 +911,13 @@
   }
 
   @media (max-width: 768px) {
-    >div {
+    > div {
       grid-template-columns: repeat(2, 1fr);
     }
   }
 
   @media (max-width: 480px) {
-    >div {
+    > div {
       grid-template-columns: repeat(1, 1fr);
     }
   }
@@ -937,7 +937,7 @@
   align-items: center;
   justify-content: space-between;
 
-  >div {
+  > div {
     display: flex;
     align-items: center;
     gap: 5px;
@@ -983,8 +983,7 @@
   padding: 12px;
   box-sizing: border-box;
   display: flex;
-  flex-direction: column;
-  gap: 5px;
+  gap: 10px;
   margin: 10px 0;
   border: 1px solid #c1c1c1;
   border-radius: 8px;
@@ -995,21 +994,38 @@
   min-width: 200px;
   max-width: 380px;
   position: relative;
-
-  p {
-    margin: 0;
-    white-space: nowrap;
-    /* Evita saltos de línea */
+  align-items: center;
+  .iconFileContainer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #10A37F;
+    padding: 8px;
+    border-radius: 8px;
+    -webkit-border-radius: 8px;
+    -moz-border-radius: 8px;
+    -ms-border-radius: 8px;
+    -o-border-radius: 8px;
+}
+  svg {
+    height: 20px;
+    min-width: 20px;
+  }
+  > div {
     overflow: hidden;
-    /* Oculta el texto que no cabe */
-    text-overflow: ellipsis;
-    /* Agrega "..." si el texto es muy largo */
-  }
+    p {
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
-  span {
-    text-transform: uppercase;
+    span {
+      text-transform: uppercase;
+      font-size: 13px;
+      color: #717171;
+    }
   }
-
   .deleteFileButton {
     position: absolute;
     display: flex;
