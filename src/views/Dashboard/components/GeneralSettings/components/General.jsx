@@ -12,6 +12,8 @@ import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplat
 import HeaderCard from "../../HeaderCard/HeaderCard";
 import SeeHistory from "../../SeeHistory/SeeHistory";
 import { updateAccount } from "../../../../../actions/user";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
 const General = ({
   setDeleteChats,
@@ -24,7 +26,8 @@ const General = ({
 }) => {
   // Guarda cuál color picker está abierto
   const [showSelectCurrency, setShowSelectCurrency] = useState(false);
-
+  const { t } = useTranslation("accountSetting");
+const navigate = useNavigate()
   const [seeHistory, setSeeHistory] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
 
@@ -67,6 +70,17 @@ const General = ({
     language: false,
     currency: false,
   });
+  const logout = () => {
+    localStorage.clear();
+    navigate("/login");
+  };
+  const handleLogOut = () => {
+    const isConfirm = confirm(t("confirmLogout"));
+    if (isConfirm) {
+      // localStorage.removeItem("user");
+      logout();
+    }
+  };
   return (
     <div className={styles.generalContainer}>
       <div className={styles.labelGeneral}>
@@ -194,6 +208,7 @@ const General = ({
             headerStyle={{
               borderRadius: " 9999px",
             }}
+            action={handleLogOut}
           >
             Log out
           </Button>

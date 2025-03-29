@@ -111,9 +111,7 @@ const Security = () => {
         console.log("hola");
         console.log("Email:", newUser.email);
         console.log("Password:", newUser.password);
-        alert('HOLA')
         if (newUser.newPassword === newUser.newPasswordRepited) {
-          alert('IGUALES')
           const resp = await dispatch(
             updateAccountPassword({
               email: newUser.email,
@@ -123,7 +121,7 @@ const Security = () => {
 
           setPasswordChanged(true);
         }else{
-          alert('son diferentes')
+          alert('son diferentes las contraseñas')
         }
         setIsLoading(false);
         // dispatch(updateUserPassword({ email, newPassword: password }))
