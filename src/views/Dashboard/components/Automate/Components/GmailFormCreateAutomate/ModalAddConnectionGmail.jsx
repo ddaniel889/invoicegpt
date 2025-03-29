@@ -28,16 +28,14 @@ const ModalAddConnectionGmail = ({ close }) => {
   const globalState = useSelector((state) => state.automate);
   const [connectionSuccefull, setConnectionSuccefull] = useState(false);
 
-  console.log("globalState ==>", globalState);
+  console.log("globalState ==>", globalState.addConnectionAutomationsByGmail);
 
   useEffect(() => {
     if (globalState.loading) {
       setConnectionSuccefull(true);
     } else if (!globalState.loading && connectionSuccefull) {
       setTimeout(() => {
-        if (
-          globalState.addConnectionAutomationsByGmail.email
-        ) {
+        if (globalState.addConnectionAutomationsByGmail.email) {
           close();
         }
       }, 1000);
@@ -139,11 +137,19 @@ const ModalAddConnectionGmail = ({ close }) => {
             />
           )}
           {globalState.addConnectionAutomationsByGmail ===
-            "Error on addAuthController" && (
+          "Error on addAuthController" ? (
             <Advertency
               text={"Datos incorrectes, verifica tu contraseña"}
               addConnection="https://myaccount.google.com/apppasswords"
             />
+          ) : globalState.addConnectionAutomationsByGmail ===
+            "Auth with this email already exists" ? (
+            <Advertency
+              text={"Ya existe una conexión con este correo"}
+              // addConnection="https://myaccount.google.com/apppasswords"
+            />
+          ) : (
+            ""
           )}
         </div>
 
