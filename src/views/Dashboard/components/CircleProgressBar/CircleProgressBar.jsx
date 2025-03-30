@@ -1,13 +1,17 @@
 import React from "react";
 import styles from "./CircleProgressBar.module.css";
+import { useTranslation } from "react-i18next";
 
 const CircleProgressBar = () => {
+  const { t } = useTranslation("reviews");
+
   const skills = [
-    { id: 2, percentage: "+90%", label: "Mejora la productividad" },
-    { id: 2, percentage: "-70%", label: "Errores humanos" },
-    { id: 1, percentage: "+90%", label: "De ahorro en tiempo" },
-    { id: 2, percentage: "+80%", label: "Optimización del trabajo" },
+    { id: 2, percentage: "+90%", label: t("productivityImprovement") },
+    { id: 2, percentage: "-70%", label: t("humanErrors") },
+    { id: 1, percentage: "+90%", label: t("timeSaving") },
+    { id: 2, percentage: "+80%", label: t("workOptimization") },
   ];
+  
   const progressClasses = [styles.pg0, styles.pg1, styles.pg2, styles.pg3];
 
   return (

@@ -60,6 +60,9 @@
     -moz-border-radius: 99px;
     -ms-border-radius: 99px;
     -o-border-radius: 99px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
 }
 }
 
@@ -72,6 +75,7 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   color: #222;
+  margin: 20px 0;
 }
 
 .navHeaderSubtitle {

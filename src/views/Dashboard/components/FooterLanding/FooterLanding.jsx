@@ -6,12 +6,15 @@ import { ReactComponent as BlackLinkedinIcon } from "../../assets/BlackLinkedinI
 import { ReactComponent as English_flag } from "../../assets/english_flag.svg";
 import { ReactComponent as Spain_flag } from "../../assets/spain_flag.svg";
 import i18n from "../../../../i18";
+import { useTranslation } from "react-i18next";
+
 const FooterLanding = () => {
   const currentYear = new Date().getFullYear(); // Obtiene el año actual dinámicamente
   const handleLanguage = (lng) => {
     localStorage.setItem("language", lng);
     i18n.changeLanguage(lng);
   };
+  const { t } = useTranslation("footer");
 
   return (
     <footer className={styles.footer}>
@@ -26,19 +29,19 @@ const FooterLanding = () => {
       </div>
       <div className={styles.rightSection}>
         <a href="/login" className={styles.link}>
-          Iniciar Sesión
+          {t("login")}
         </a>
         <a href="/register" className={styles.link}>
-          Registrarse
+          {t("register")}
         </a>
         <a href="/pricing" className={styles.link}>
-          Pricing
+          {t("pricing")}
         </a>
         <a href="/terms" className={styles.link}>
-          Terms
+          {t("terms")}
         </a>
         <a href="/help" className={styles.link}>
-          Ayuda
+          {t("help")}
         </a>
         <div className={styles.flags}>
           {" "}

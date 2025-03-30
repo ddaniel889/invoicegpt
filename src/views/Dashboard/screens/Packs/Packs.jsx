@@ -94,18 +94,18 @@ const Packs = () => {
   const steps = [
     {
       step: t("step1"),
-      title: t("title1"),
-      description: t("description1"),
+      title: t("step1Title"),
+      description: t("step1Description"),
     },
     {
       step: t("step2"),
-      title: t("title2"),
-      description: t("description2"),
+      title: t("step2Title"),
+      description: t("step2Description"),
     },
     {
       step: t("step3"),
-      title: t("title3"),
-      description: t("description3"),
+      title: t("step3Title"),
+      description: t("step3Description"),
     },
   ];
   console.log(sliderValueFormatted);
@@ -142,8 +142,8 @@ const Packs = () => {
         <section className={styles.wrapper}>
           <div className={styles.stepContainer}>
             <div>
-              <h2>¿Recibes documentos de distintos canales? </h2>
-              <h3>Te ayudamos.</h3>
+              <h2>{t("packsTitle")}</h2>
+              <h3>{t("helpYou")}</h3>
             </div>
             <div className={styles.stepsContent}>
               {steps.map((step, index) => (
@@ -160,51 +160,7 @@ const Packs = () => {
         <LinesLandingSection />
       </div>
 
-      {/* <section className={styles.sliderWrapperSection}>
-        <BillingSlider
-          setSliderValue={setSliderValue}
-          sliderValue={sliderValue}
-        />
-        <span className={styles.packsDescription}>
-          <p>{t("resume")} </p>
-          <p>
-            {t("resume_strong")} <span> {sliderValueFormatted} </span>
-            {t("resume_strong2")} <span> {totalFacturasFormatted} </span>{" "}
-            {t("resume_strong3")}
-          </p>
-          <p>
-            {" "}
-            {t("resume_cont")}
-            <span>
-              {" "}
-              {horasTotalesFormatted} {t("resume_hours")}{" "}
-            </span>{" "}
-            {t("resume_end")}
-            <span> {valorEnDolaresFormatted} €</span>.
-          </p>
-        </span>
-      </section> */}
-      {/* <PricingCards
-        facturasTotales={facturasTotales}
-        setSliderValue={setSliderValue}
-        sliderValue={sliderValue}
-        setFacturasTotales={setFacturasTotales}
-      /> */}
-      {/* 
-      <section className={styles.extensionsContainer}>
-        <div className={styles.extensionsTitle}>
-          <h2>{t("formatsTitle")}</h2>
-        </div>
-        <SubtitleTemplate text={t("formatsDescription1")} />
-        <SubtitleTemplate text={t("formatsDescription2")} />
-        <div className={styles.dashedContainer}>
-          {cardsData.map((card, index) => (
-            <div className={styles.innerCard} key={index}>
-              <img className={styles.pdfIcon} src={card} alt="card" />
-            </div>
-          ))}
-        </div>
-      </section> */}
+    
 
       <section>
         <div
@@ -222,7 +178,7 @@ const Packs = () => {
           </div>
           <div>
             <SubtitleTemplate
-              text={t("programsDescription1")}
+              text={t("programsDescription")}
               stylesProp={{ padding: "0 20px" }}
             />
             {/* <p className={styles.regular08}>{t("programsDescription1")}</p> */}

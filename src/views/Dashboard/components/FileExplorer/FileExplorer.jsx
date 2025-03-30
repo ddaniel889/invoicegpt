@@ -464,7 +464,6 @@ export default function FileExplorer({
   }, [userFiles, currentPath, searchTerm, userFilters]);
   const handleDropFiles = async (event) => {
     event.preventDefault();
-    console.log('hola')
     if (!draggedItem) {
       const files = Array.from(event.dataTransfer.files);
       const uploadResponse = await dispatch(

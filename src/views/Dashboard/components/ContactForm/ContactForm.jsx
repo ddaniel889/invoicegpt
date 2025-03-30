@@ -16,6 +16,7 @@ import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 
 import { sendEmail } from "@src/actions/user";
+import FooterLanding from "../FooterLanding/FooterLanding";
 
 const ContactForm = () => {
   const { t } = useTranslation("contactForm");
@@ -90,12 +91,12 @@ const ContactForm = () => {
           phone: "",
           keepInformed: false,
         });
-        showMessage("Mensaje enviado exitosamente.", true);
+        showMessage(t('sendMessage'), true);
       }
     } catch (error) {
       console.error("Error al enviar el mensaje:", error);
       showMessage(
-        "Error al enviar el mensaje. Por favor, inténtelo de nuevo.",
+        t('errorMessage'),
         false
       );
     }
@@ -224,21 +225,11 @@ const ContactForm = () => {
                     onChange={handleCheckboxChange}
                   />{" "}
                   <p>
-                    Quiero mantenerme informado sobre novedades y ofertas de
-                    FacturaGPT
+                  {t("keepInformed")}
                   </p>
                 </div>
                 <p className={styles.infoText}>
-                  Responsable del tratamiento: FacturaGPT. Finalidad: a)
-                  Gestionar tu solicitud y responder tus consultas. b) Mantener
-                  relaciones comerciales con la entidad a la que representas. c)
-                  En caso de que aceptes, enviarte información sobre productos,
-                  servicios y actividades de FacturaGPT, incluso por medios
-                  electrónicos. Derechos: Puedes ejercer tus derechos de acceso,
-                  rectificación, cancelación y oposición enviando un correo a
-                  <a href=""> info@facturagpt.com</a> o por correo postal. Para
-                  más detalles, consulta nuestra{" "}
-                  <a href="/terms">Política de Privacidad</a>.
+                {t("infoTextPart1")} <a href=""> info@facturagpt.com</a> {t("infoTextPart2")} <a href="/terms">{t("privacyPolicy")}</a>.
                 </p>
               </div>
             </form>
@@ -249,13 +240,10 @@ const ContactForm = () => {
           (statusMessage.includes("exitosamente") ? (
             <div className={`${styles.statusMessage} ${styles.success}`}>
               <HeaderCard title={"¡Gracias por contactarnos!"}>
-                <Button>Aceptar</Button>
+              <Button>{t("accept")}</Button>
               </HeaderCard>
               <div>
-                <p>
-                  Hemos recibido tu mensaje y nos pondremos en contacto contigo
-                  lo antes posible.
-                </p>
+              <p>{t("weWillContactYou")}</p>
               </div>
             </div>
           ) : (
@@ -265,15 +253,16 @@ const ContactForm = () => {
           ))}
 
         <section className={styles.startNowSection}>
-          <h2 className={styles.reviewsTitle}>¡Únase a nosotros hoy!</h2>
+          <h2 className={styles.reviewsTitle}>{t("joinUsToday")}</h2>
           <SubtitleTemplate
-            text={"¡Estás un paso más cerca de obtener el mejor servicio!"}
+            text={t("oneStepCloser")}
           />
           <span className={styles.reviewsDescriptionLast}></span>
           <FreeTrialButton />
         </section>
       </div>
       <CookiePopup />
+      <FooterLanding/>
     </>
   );
 };

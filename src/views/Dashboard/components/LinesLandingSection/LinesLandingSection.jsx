@@ -4,17 +4,19 @@ import { ReactComponent as LinesLandingSectionImg } from "../../assets/linesLand
 import { ReactComponent as ArrowDiagonal } from "../../assets/arrowDiagonalWhite.svg";
 import Button from "../Button/Button";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const LinesLandingSection = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation("packs");
+
   return (
     <section className={styles.linesContainer}>
       {/* {icons.map(({ Component, uniqueClass }, index) => (
         <Component key={index} className={`${styles.logo} ${uniqueClass}`} />
       ))} */}
       <h3>
-        Una suite completa con funciones avanzadas de análisis, alertas y
-        automatización.
+     {t('completeSuite')}
       </h3>
       <div className={styles.imgContainerLines}>
         {" "}
@@ -27,7 +29,7 @@ const LinesLandingSection = () => {
         </div>
         <Lines className={styles.linesR} />
       </div> */}
-      <p>¿No encuentras tu conexión?</p>
+      <p>{t("findYourConnection")}</p>
       <Button
         headerStyle={{
           borderRadius: "999px",
@@ -38,7 +40,7 @@ const LinesLandingSection = () => {
         }}
         action={() => navigate("/contact")}
       >
-        Contacta con ventas <ArrowDiagonal style={{ height: "8px" }} />
+        {t("contactSales")} <ArrowDiagonal style={{ height: "8px" }} />
       </Button>
     </section>
   );

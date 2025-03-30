@@ -3,5 +3,7 @@
   "name1": "Factura",
   "name2": "GPT",
   "description": "Automatiza la facturación de tu empresa, optimiza la gestión y escala tu negocio con análisis generativo.",
-  "invitation": "¡Empieza ahora!"
+  "invitation": "¡Empieza ahora!",
+  "seeVideo":"Ver vídeo",
+  "tryFree":"Probar gratis"
 }

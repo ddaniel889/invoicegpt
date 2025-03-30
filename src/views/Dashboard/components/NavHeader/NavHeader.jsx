@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import starIcon from "../../assets/starGroup.svg";
 import logo from "../../assets/FacturaLogoIconGreen.svg";
+import {ReactComponent as SeeVideoIcon} from "../../assets/SeeVideoIcon.svg";
 import styles from "./NavHeader.module.css";
 import { useTranslation } from "react-i18next";
 import FreeTrialButton from "../FreeTrialButton/FreeTrialButton";
@@ -59,7 +60,6 @@ const NavHeader = () => {
         }}
       >
         <img src={logo} alt="FacturaGPT Logo" className={styles.logo} />
-        <div className={styles.navHeaderTitle}>{t("publicity")}</div>
         <div className={styles.navHeaderSubtitle}>
           <span className={styles.factura}>Factura</span>
           <span className={styles.gpt}>GPT</span>
@@ -89,9 +89,10 @@ const NavHeader = () => {
             onClick={() => setIsVideoOpen(true)}
             className={styles.button}
           >
-            Ver vídeo
+            {t("seeVideo")} <SeeVideoIcon/>
           </button>
         </div>
+        <div className={styles.navHeaderTitle}>{t("publicity")}</div>
       </div>
 
       {isVideoOpen && (

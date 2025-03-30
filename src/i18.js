@@ -33,6 +33,8 @@ import navbarAdmin_es from "./translation/navbarAdmin/es/navbarAdmin.json";
 import navbarAdmin_en from "./translation/navbarAdmin/en/navbarAdmin.json";
 import termsAndCondition_es from "./translation/termsAndConditions/es/termsAndConditions.json";
 import termsAndCondition_en from "./translation/termsAndConditions/en/termsAndConditions.json";
+import footer_en from "./translation/footer/en/footer.json";
+import footer_es from "./translation/footer/es/footer.json";
 
 const language = localStorage.getItem("language") || "es";
 
@@ -58,6 +60,7 @@ i18n.init({
       clients: clients_es,
       navbarAdmin: navbarAdmin_es,
       termsAndCondition: termsAndCondition_es,
+      footer:footer_es
     },
     en: {
       navBar: navbar_en,
@@ -77,6 +80,7 @@ i18n.init({
       clients: clients_en,
       navbarAdmin: navbarAdmin_en,
       termsAndCondition: termsAndCondition_en,
+      footer:footer_en
     },
   },
 });

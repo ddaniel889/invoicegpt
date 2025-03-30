@@ -1199,6 +1199,9 @@ const ChatView = () => {
   const [isLoadBot, setIsLoadBot] = useState(false);
 
   const handleSendMessage = async (text = false, agent) => {
+    if(agent =='' || agent == undefined) {
+      return alert('selecciona algun agente antes de mandar un mensaje')
+    }
     try {
       setIsLoadBot(true);
 
@@ -1215,10 +1218,13 @@ const ChatView = () => {
       console.log("ttt", token);
 
       // action agent
-
-      await fetch(`https://facturagpt.com/api/chat/${id}/messages`, {
+console.log(agent)
+      await fetch(`http://localhost:3006/api/chat/${id}/messages`, {
         method: "POST",
-        body: text,
+        body: JSON.stringify({
+          text: text,  // Manteniendo la variable text
+          agent: agent // Agregando la variable agent
+        }),
         headers: {
           "Content-Type": "application/octet-stream",
           Authorization: `Bearer ${token}`,

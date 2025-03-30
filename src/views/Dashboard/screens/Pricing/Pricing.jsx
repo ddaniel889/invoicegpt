@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import styles from "./Pricing.module.css";
 import Navbar from "../../components/Navbar/Navbar";
-import { plansData } from "./plans";
+// import { plansData } from "./plans";
 import PricingPlanCard from "../../components/PricingPlanCard/PricingPlanCard";
 import { PricingCard } from "../../components/PricingCard/PricingCard";
 import star from "../../assets/star.svg";
@@ -14,7 +14,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import CookiePopup from "../../components/CookiePopup/CookiePopup";
 import SubtitleTemplate from "../../components/SubtitleTemplate/SubtitleTemplate";
-import { benefits } from "./BenefitsPlans";
+// import { benefits } from "./BenefitsPlans";
 import DynamicTable from "../../components/DynamicTable/DynamicTable";
 import { ReactComponent as Included } from "../../assets/includedIcon.svg";
 import { ReactComponent as NotIncluded } from "../../assets/notIncludedIcon.svg";
@@ -22,6 +22,7 @@ import { ReactComponent as CheckCircleFeatures } from "../../assets/checkCircleF
 import { ReactComponent as ArrowDiagonalGreen } from "../../assets/diagonalArrowGreen.svg";
 import { ReactComponent as ArrowDiagonalWhite } from "../../assets/diagonalArrowWhite.svg";
 import BillingSlider from "../../components/BillingSlider/BillingSlider";
+import FooterLanding from "../../components/FooterLanding/FooterLanding";
 const Pricing = () => {
   const navigate = useNavigate();
   const [sliderValue, setSliderValue] = useState(10);
@@ -31,21 +32,292 @@ const Pricing = () => {
     price: "0,05",
   });
 
-  // const cardsData = [
-  //   { title: "Hasta 20 Documentos", price: "GRATIS" },
-  //   { title: "+20 Documentos", price: "0,20" },
-  //   { title: "+200 Documentos", price: "0,19" },
-  //   { title: "+500 Documentos", price: "0,18" },
-  //   { title: "+1000 Documentos", price: "0,16" },
-  //   { title: "+2.000 Documentos", price: "0,15" },
-  //   { title: "+5.000 Documentos", price: "0,13" },
-  //   { title: "+10.000 Documentos", price: "0,12" },
-  //   { title: "+20.000 Documentos", price: "0,11" },
-  //   { title: "+50.000 Documentos", price: "0,09" },
-  //   { title: "+100.000 Documentos", price: "0,05" },
-  // ];
+
   const { t } = useTranslation("pricingCard");
 
+  const plansData = [
+    {
+      title: "Free",
+      features: [
+        t('features_free1'),
+        t('features_free2'),
+        t('features_free3'),
+        t('features_free4'),
+
+      ],
+      pricing: t('features_free_Pricing'),
+    },
+    {
+      title: "Plus",
+      features: [
+        t('features_plus1'),
+        t('features_plus2'),
+        t('features_plus3'),
+        t('features_plus4'),
+      ],
+      pricing: t('features_plus_Pricing'),
+    },
+    {
+      title: "Pro",
+      features: [
+        t('features_pro1'),
+        t('features_pro2'),
+        t('features_pro3'),
+        t('features_pro4'),
+      ],
+      pricing: t('features_pro_Pricing'),
+    },
+    {
+      title: "Enterprise",
+      features: [
+        t('features_enterprise1'),
+        t('features_enterprise2'),
+        t('features_enterprise3'),
+        t('features_enterprise4'),
+      ],
+      pricing: t('features_enterprise_Pricing'),
+    },
+    {
+      title: "Custom",
+      features: [
+        t('features_custom1'),
+        t('features_custom2'),
+        t('features_custom3'),
+        t('features_custom4'),
+      ],
+      pricing: t('features_custom_Pricing'),
+      buttonType: true,
+    },
+  ];
+  
+  const benefits = [
+    {
+      name: t("documents"),
+      basic: t("basic_documents"),
+      standard: t("standard_documents"),
+      pro: t("pro_documents"),
+      enterprise: t("enterprise_documents"),
+    },
+    {
+      name: t("contact_creation"),
+      basic: t("basic_contacts"),
+      standard: t("standard_contacts"),
+      pro: t("pro_contacts"),
+      enterprise: t("enterprise_contacts"),
+    },
+    {
+      name: t("asset_management"),
+      basic: t("basic_assets"),
+      standard: t("standard_assets"),
+      pro: t("pro_assets"),
+      enterprise: t("enterprise_assets"),
+    },
+    {
+      name: t("chat_responses"),
+      basic: t("basic_chat_responses"),
+      standard: t("standard_chat_responses"),
+      pro: t("pro_chat_responses"),
+      enterprise: t("enterprise_chat_responses"),
+    },
+    {
+      name: t("currencies"),
+      basic: t("basic_currencies"),
+      standard: t("standard_currencies"),
+      pro: t("pro_currencies"),
+      enterprise: t("enterprise_currencies"),
+    },
+    {
+      name: t("invoice_access"),
+      basic: t("basic_invoice_access"),
+      standard: t("standard_invoice_access"),
+      pro: t("pro_invoice_access"),
+      enterprise: t("enterprise_invoice_access"),
+    },
+    {
+      name: t("daily_backups"),
+      basic: t("basic_daily_backups"),
+      standard: t("standard_daily_backups"),
+      pro: t("pro_daily_backups"),
+      enterprise: t("enterprise_daily_backups"),
+    },
+    {
+      name: t("unlimited_storage"),
+      basic: t("basic_unlimited_storage"),
+      standard: t("standard_unlimited_storage"),
+      pro: t("pro_unlimited_storage"),
+      enterprise: t("enterprise_unlimited_storage"),
+    },
+    {
+      name: t("real_time_access"),
+      basic: t("basic_real_time_access"),
+      standard: t("standard_real_time_access"),
+      pro: t("pro_real_time_access"),
+      enterprise: t("enterprise_real_time_access"),
+    },
+    {
+      name: t("advanced_document_search"),
+      basic: t("basic_advanced_document_search"),
+      standard: t("standard_advanced_document_search"),
+      pro: t("pro_advanced_document_search"),
+      enterprise: t("enterprise_advanced_document_search"),
+    },
+    {
+      name: t("quote_to_invoice_conversion"),
+      basic: t("basic_quote_to_invoice_conversion"),
+      standard: t("standard_quote_to_invoice_conversion"),
+      pro: t("pro_quote_to_invoice_conversion"),
+      enterprise: t("enterprise_quote_to_invoice_conversion"),
+    },
+    {
+      name: t("bank_integration"),
+      basic: t("basic_bank_integration"),
+      standard: t("standard_bank_integration"),
+      pro: t("pro_bank_integration"),
+      enterprise: t("enterprise_bank_integration"),
+    },
+    {
+      name: t("pdf_invoice_signing"),
+      basic: t("basic_pdf_invoice_signing"),
+      standard: t("standard_pdf_invoice_signing"),
+      pro: t("pro_pdf_invoice_signing"),
+      enterprise: t("enterprise_pdf_invoice_signing"),
+    },
+    {
+      name: t("qr_code"),
+      basic: t("basic_qr_code"),
+      standard: t("standard_qr_code"),
+      pro: t("pro_qr_code"),
+      enterprise: t("enterprise_qr_code"),
+    },
+    {
+      name: t("invoice_status_control"),
+      basic: t("basic_invoice_status_control"),
+      standard: t("standard_invoice_status_control"),
+      pro: t("pro_invoice_status_control"),
+      enterprise: t("enterprise_invoice_status_control"),
+    },
+    {
+      name: t("unlimited_invoice_sending"),
+      basic: t("basic_unlimited_invoice_sending"),
+      standard: t("standard_unlimited_invoice_sending"),
+      pro: t("pro_unlimited_invoice_sending"),
+      enterprise: t("enterprise_unlimited_invoice_sending"),
+    },
+    {
+      name: t("invoice_import"),
+      basic: t("basic_invoice_import"),
+      standard: t("standard_invoice_import"),
+      pro: t("pro_invoice_import"),
+      enterprise: t("enterprise_invoice_import"),
+    },
+    {
+      name: t("data_export"),
+      basic: t("basic_data_export"),
+      standard: t("standard_data_export"),
+      pro: t("pro_data_export"),
+      enterprise: t("enterprise_data_export"),
+    },
+    {
+      name: t("invoice_print_and_email"),
+      basic: t("basic_invoice_print_and_email"),
+      standard: t("standard_invoice_print_and_email"),
+      pro: t("pro_invoice_print_and_email"),
+      enterprise: t("enterprise_invoice_print_and_email"),
+    },
+    {
+      name: t("invoice_attachments"),
+      basic: t("basic_invoice_attachments"),
+      standard: t("standard_invoice_attachments"),
+      pro: t("pro_invoice_attachments"),
+      enterprise: t("enterprise_invoice_attachments"),
+    },
+    {
+      name: t("sepa_receipts"),
+      basic: t("basic_sepa_receipts"),
+      standard: t("standard_sepa_receipts"),
+      pro: t("pro_sepa_receipts"),
+      enterprise: t("enterprise_sepa_receipts"),
+    },
+    {
+      name: t("income_and_costs"),
+      basic: t("basic_income_and_costs"),
+      standard: t("standard_income_and_costs"),
+      pro: t("pro_income_and_costs"),
+      enterprise: t("enterprise_income_and_costs"),
+    },
+    {
+      name: t("vat_management"),
+      basic: t("basic_vat_management"),
+      standard: t("standard_vat_management"),
+      pro: t("pro_vat_management"),
+      enterprise: t("enterprise_vat_management"),
+    },
+    {
+      name: t("automatic_invoice_submission"),
+      basic: t("basic_automatic_invoice_submission"),
+      standard: t("standard_automatic_invoice_submission"),
+      pro: t("pro_automatic_invoice_submission"),
+      enterprise: t("enterprise_automatic_invoice_submission"),
+    },
+    {
+      name: t("discount_management"),
+      basic: t("basic_discount_management"),
+      standard: t("standard_discount_management"),
+      pro: t("pro_discount_management"),
+      enterprise: t("enterprise_discount_management"),
+    },
+    {
+      name: t("bulk_upload"),
+      basic: t("basic_bulk_upload"),
+      standard: t("standard_bulk_upload"),
+      pro: t("pro_bulk_upload"),
+      enterprise: t("enterprise_bulk_upload"),
+    },
+    {
+      name: t("multiple_addresses"),
+      basic: t("basic_multiple_addresses"),
+      standard: t("standard_multiple_addresses"),
+      pro: t("pro_multiple_addresses"),
+      enterprise: t("enterprise_multiple_addresses"),
+    },
+    {
+      name: t("alerts_and_notifications"),
+      basic: t("basic_alerts_and_notifications"),
+      standard: t("standard_alerts_and_notifications"),
+      pro: t("pro_alerts_and_notifications"),
+      enterprise: t("enterprise_alerts_and_notifications"),
+    },
+    {
+      name: t("comparative_analysis"),
+      basic: t("basic_comparative_analysis"),
+      standard: t("standard_comparative_analysis"),
+      pro: t("pro_comparative_analysis"),
+      enterprise: t("enterprise_comparative_analysis"),
+    },
+    {
+      name: t("cash_flow_analysis"),
+      basic: t("basic_cash_flow_analysis"),
+      standard: t("standard_cash_flow_analysis"),
+      pro: t("pro_cash_flow_analysis"),
+      enterprise: t("enterprise_cash_flow_analysis"),
+    },
+    {
+      name: t("billing_analysis"),
+      basic: t("basic_billing_analysis"),
+      standard: t("standard_billing_analysis"),
+      pro: t("pro_billing_analysis"),
+      enterprise: t("enterprise_billing_analysis"),
+    },
+    {
+      name: t("warehouse_management"),
+      basic: t("basic_warehouse_management"),
+      standard: t("standard_warehouse_management"),
+      pro: t("pro_warehouse_management"),
+      enterprise: t("enterprise_warehouse_management"),
+    },
+  ];
+  
+  
   const cardsData = [
     {
       title: t("title1"),
@@ -221,15 +493,15 @@ const Pricing = () => {
       <div className={styles.containerP}>
         <div className={styles.plansHeader}>
           <h1 className={styles.plansTitle}>
-            Planes de precios flexibles y escalables
+            {t('plansTitle')}
+            
           </h1>
           <SubtitleTemplate
             text={
               <>
-                <p>Elige el plan que mejor se adapte a tu negocio. </p>
+                <p>{t('subtitle1')}</p>
                 <p>
-                  Comienza con Plus y crece a medida que evolucionan tus
-                  necesidades.
+                {t('subtitle2')}
                 </p>
               </>
             }
@@ -269,9 +541,9 @@ const Pricing = () => {
               <SubtitleTemplate
                 text={
                   <>
-                    <p>Impuestos indirectos no incluidos.</p>
+                    <p>{t("taxesNotIncluded")}</p>
                     <p>
-                      Sin gastos de instalación. Cancela en cualquier momento.
+                    {t("cancelAnyTime")}
                     </p>
                   </>
                 }
@@ -308,21 +580,11 @@ const Pricing = () => {
             </div>
           </div>
 
-          {/* <span className={styles.microText}>
-          Impuestos indirectos no incluidos. Sin gastos de instalación. Cancela
-          en cualquier momento.
-        </span> */}
+     
         </div>
-        {/* <SubtitleTemplate
-          stylesProp={{ marginTop: "80px" }}
-          text={
-            "Las empresas tardan entre 2 y 5 minutos en gestionar una factura. Con FacturaGPT, lo haces en segundos..."
-          }
-        /> */}
-
+    
         <div className={styles.parent}>
           {cardsData.map((card, index) => (
-            // <div className={styles[`div${index + 1}`]}>
             <div className={styles.pricingCardContainer}>
               <PricingCard
                 key={index}
@@ -340,17 +602,7 @@ const Pricing = () => {
             </div>
           ))}
         </div>
-        {/* <input
-          type="range"
-          min="0"
-          max="100000"
-          value={sliderValue}
-          onChange={handleSliderChange}
-          className={styles.slider}
-          style={{
-            background: `linear-gradient(to right, #16c098 ${calculateProgress()}%, rgba(91, 123, 253, 0.15) ${calculateProgress()}%)`,
-          }}
-        /> */}
+    
         <BillingSlider
           setSliderValue={setSliderValue}
           sliderValue={sliderValue}
@@ -359,17 +611,16 @@ const Pricing = () => {
 
       <div className={styles.tableBenefitsContainer}>
         <h2 className={styles.plansTitle}>
-          Comparación de las características de los planes
+          {t('comparisonOfPlans')}
         </h2>
         <SubtitleTemplate
           stylesProp={{ maxWidth: "800px" }}
           text={
             <>
               <p>
-                Las empresas tardan entre 2 y 5 minutos en gestionar una
-                factura.
+               {t('processAnInvoice')}
               </p>
-              <p>Con FacturaGPT, lo haces en segundos...</p>
+              <p>{t('doItInSeconds')}</p>
             </>
           }
         />
@@ -447,19 +698,21 @@ const Pricing = () => {
       </div>
       <SubtitleTemplate
         stylesProp={{ maxWidth: "800px" }}
-        text={"No te olvides, si ha sido útil, escribe una reseña."}
+        text={t('writeAReview')}
       />
 
-      <h1 className={styles.reviewsTitle}>¡Únase a nosotros hoy!</h1>
+      <h1 className={styles.reviewsTitle}>{t('JoinUsToday')}</h1>
       <SubtitleTemplate
         stylesProp={{ maxWidth: "800px" }}
-        text={"Estás un paso más cerca de obtener el mejor servicio..."}
+        text={t('oneStepCloser')}
       />
 
       <a href="/freetrial" className={styles.startButton}>
-        Probar Gratis <img src={diagonalArrow} />
+        {t('freeTrial')} <img src={diagonalArrow} />
       </a>
       <CookiePopup />
+      <FooterLanding/>
+
     </div>
   );
 };

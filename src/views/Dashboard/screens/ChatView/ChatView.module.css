@@ -108,7 +108,7 @@
     flex-direction: column;
     gap: 10px;
     /* justify-content: center; */
-display: flex;
+    display: flex;
     .messageSettings {
       text-align: center;
       margin-top: 40px;
@@ -436,7 +436,7 @@ display: flex;
 .userMessage {
   text-align: right;
   justify-content: flex-end;
-height: fit-content;
+  height: fit-content;
   /* Mensajes del usuario a la derecha */
   > p {
     font-size: 12px;
@@ -514,6 +514,9 @@ height: fit-content;
           background-color: #ececf1;
           .pinnedIcon {
             display: none;
+          }
+          .chatMenuSettings{
+            display: block;
           }
         }
 
@@ -624,7 +627,7 @@ height: fit-content;
 
 .chatMenuSettings {
   /* position: relative; */
-
+  display: none;
   button {
     background-color: transparent;
     outline: none;
@@ -999,14 +1002,14 @@ height: fit-content;
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #10A37F;
+    background-color: #10a37f;
     padding: 8px;
     border-radius: 8px;
     -webkit-border-radius: 8px;
     -moz-border-radius: 8px;
     -ms-border-radius: 8px;
     -o-border-radius: 8px;
-}
+  }
   svg {
     height: 20px;
     min-width: 20px;
