@@ -174,9 +174,13 @@ export const addAuth = createAsyncThunk("automate/addAuth", async (data) => {
     return res.data;
   } catch (error) {
     console.log("Error creating automation:", error);
+    console.log("Error creating automation:", error?.response);
 
+    if (error.response.data) {
+      return [error.response.data];
+    }
     if (error.response.status === 501) logout();
-    return "Error on addAuthController";
+    return ["Error on addAuthController"];
   }
 });
 

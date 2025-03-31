@@ -111,7 +111,7 @@ const CardAutomate = ({
           (!labelsNames &&
             available &&
             typeContent &&
-            typeContent(type, fromPanel ? setAutomateData : automationData)) ||
+            typeContent(type, automationData)) ||
             (action && action());
         }}
         className={`${contentTelematel === "contentTelematel" ? styles.contentTelematel : styles.content} 

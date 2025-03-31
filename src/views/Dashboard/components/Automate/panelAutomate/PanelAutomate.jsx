@@ -47,7 +47,7 @@ const PanelAutomate = ({
   const { selectedEmailConnection } = useSelector((state) => state.automate); // Aca tenemos el array de automates del user (con toda la info dentro, no solo ids)
   const dispatch = useDispatch();
   const [dataFilter, setDataFilter] = useState(data || newData);
-  const [filterType, setfilterType] = useState("Salida / Output");
+  const [filterType, setfilterType] = useState("Todas");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
@@ -696,7 +696,7 @@ const PanelAutomate = ({
                 setSearchTerm={setSearchTerm}
               />
               <div className={styles.buttons_header}>
-                {/* <button
+                <button
                   onClick={() => setfilterType("Todas")}
                   className={`${styles.button_header} ${filterType === "Todas" && styles.button_header_active}`}
                 >
@@ -707,13 +707,13 @@ const PanelAutomate = ({
                   className={`${styles.button_header} ${filterType === "Entrada / Input" && styles.button_header_active}`}
                 >
                   Entrada
-                </button> */}
-                {/* <button
+                </button>
+                <button
                   onClick={() => setfilterType("Salida / Output")}
                   className={`${styles.button_header} ${filterType === "Salida / Output" && styles.button_header_active}`}
                 >
                   Salida
-                </button> */}
+                </button>
               </div>
               {filterType === "Todas" ? (
                 <>
@@ -736,18 +736,18 @@ const PanelAutomate = ({
                               typeContent={typeContent}
                               isActive={activeCard === card.id}
                               onCardClick={() => handleCardClick(card.id)}
-                              id={card.id}
+                              id={index}
                             />
                           ))}
                   </div>
 
-                  {/* <p style={{ fontWeight: "bold" }}>Salida</p> */}
+                  <p style={{ fontWeight: "bold" }}>Salida</p>
                   <div className={styles.cardsContainer}>
                     {dataFilter.filter((card) => card.role === "output")
                       .length == 0
                       ? "No hay automatizaciones disponibles de tipo salida"
                       : dataFilter
-                          .filter((card) => card.role === "output")
+                          .filter((card) => card.role === typeFilterButton)
                           .map((card, index) => (
                             <CardAutomate
                               key={card.id}
@@ -760,16 +760,16 @@ const PanelAutomate = ({
                               typeContent={typeContent}
                               isActive={activeCard === card.id}
                               onCardClick={() => handleCardClick(card.id)}
-                              id={card.id}
+                              id={index}
                             />
                           ))}
                   </div>
                 </>
               ) : (
                 <>
-                  {/* <p style={{ fontWeight: "bold" }}>
+                  <p style={{ fontWeight: "bold" }}>
                     {filterType === "Entrada / Input" ? "Entrada" : "Salida"}
-                  </p> */}
+                  </p>
                   <div className={styles.cardsContainer}>
                     {dataFilter.length <= 0
                       ? `No hay automatizaciones disponibles de tipo ${filterType === "Entrada / Input" ? "Entrada" : "Salida"}`
@@ -787,8 +787,7 @@ const PanelAutomate = ({
                               typeContent={typeContent}
                               isActive={activeCard === card.id}
                               onCardClick={() => handleCardClick(card.id)}
-                              id={card.id}
-                              automationData={automationData}
+                              id={index}
                             />
                           ))}
                   </div>
