@@ -156,6 +156,10 @@ const NewAgentComponent = ({
 
   const handleCreateAgent = async () => {
     // Actualiza userData con los valores temporales de las capacidades
+    console.log(userData.name)
+    if(userData.name == '' || userData.name == undefined){
+      return alert('El agente debe tener nombre') 
+    }
     const updatedUserData = {
       ...userData,
       Capabilities: [tempCapabilities],

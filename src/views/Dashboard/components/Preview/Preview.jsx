@@ -56,7 +56,7 @@ import WantCancelDocument from "../WantCancelDocument/WantCancelDocument.jsx";
 import CancelDocument from "../CancelDocument/CancelDocument.jsx";
 import QRCodeGenerator from "../QRCodeGenerator/QRCodeGenerator.jsx";
 import { useParams } from "react-router-dom";
-import { fetchFiles, fetchPDF } from "../../../../utils/pdfUtils.js";
+import { fetchFiles, fetchPDF, handleFileUpload } from "../../../../utils/pdfUtils.js";
 let documentoPDF;
 
 try {
@@ -682,34 +682,71 @@ const DocumentPreview = ({
   const [pdfUrl, setPdfUrl] = useState(null);
   const [loadingPdf, setLoadingPdf] = useState(false);
   const [errorLoadingPdf, setErrorLoadingPdf] = useState(false);
+  const fileInputRef = useRef(null);
+
+  const handleClick = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
   useEffect(() => {
     // Si el `id` cambia, actualiza el estado de `currentId`.
     console.log(id);
     setCurrentId(id);
   }, [id]);
 
-  useEffect(() => {
-    const fetchPdfAndSetId = async () => {
-      setLoadingPdf(false);
-      setErrorLoadingPdf(false);
-      setPdfUrl(null)
-      console.log(currentId);
-      if (currentId) {
-        const cleanId = currentId.replace(/^"|"$/g, ""); // Elimina comillas al inicio y al final
-        const url = await fetchPDF(cleanId); // Cargar el PDF con el id limpio
-        if (!url) {
-          setErrorLoadingPdf(true);
-        }
-        setLoadingPdf(true);
-        setTimeout(() => {
-          setPdfUrl(url);
-          setLoadingPdf(false);
-        }, 3000);
+  const fetchPdfAndSetId = async () => {
+    setLoadingPdf(false);
+    setErrorLoadingPdf(false);
+    setPdfUrl(null)
+    console.log(currentId);
+    if (currentId) {
+      const cleanId = currentId.replace(/^"|"$/g, ""); // Elimina comillas al inicio y al final
+      const url = await fetchPDF(cleanId); // Cargar el PDF con el id limpio
+      if (!url) {
+        setErrorLoadingPdf(true);
       }
-    };
+      setLoadingPdf(true);
+      setTimeout(() => {
+        setPdfUrl(url);
+        setLoadingPdf(false);
+      }, 3000);
+    }
+  };
+  useEffect(() => {
 
     fetchPdfAndSetId();
   }, [currentId]);
+
+  const handleDropFiles = async (event,ETag) => {
+    event.preventDefault();
+    const files = event.dataTransfer ? Array.from(event.dataTransfer.files) : Array.from(event.target.files);
+   console.log(files)
+
+      const pdfFiles = files.filter((file) => file.type === "application/pdf");
+
+      if (pdfFiles.length > 0) {
+        try {
+          for (const file of pdfFiles) {
+            await handleFileUpload(file,  ETag); 
+          }
+          fetchPdfAndSetId()
+        } catch (error) {
+          console.error("Error al subir archivo(s):", error);
+        }
+      } else {
+        console.warn("No se ha soltado un archivo PDF");
+      }
+  };
+  
+  const handleDragOver = (event) => {
+    event.preventDefault(); // Necesario para permitir el "drop"
+  };
+
+  const handleDrop = (event) => {
+    event.preventDefault();
+    handleDropFiles(event, currentId); // Llama a la función de subida
+  };
   return (
     <div className={styles.container} style={customStyles}>
       {isMobile && (
@@ -1003,9 +1040,21 @@ const DocumentPreview = ({
           <div className={styles.centedText}>Cargando...</div>
         ) : (
           errorLoadingPdf && (
-            <div className={styles.centedText}>
-              Esta factura no contiene archivo
-            </div>
+            <div
+      className={styles.centedText}
+      onClick={handleClick}
+      onDragOver={handleDragOver}
+      onDrop={handleDrop}
+      style={{ cursor: "pointer", padding: "20px", border: "2px dashed #ccc" }}
+    >
+      Esta factura no contiene archivo, haz click o arrastra una para agregar
+      <input
+        type="file"
+        ref={fileInputRef}
+        style={{ display: "none" }}
+        onChange={(event) => handleDropFiles(event, currentId)}
+      />
+    </div>
           )
         )}
       </div>

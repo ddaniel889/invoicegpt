@@ -120,50 +120,50 @@ export default function InvoiceForm({
                 options={[
                   {
                     value: "factura ordinaria",
-                    label: (
-                      <div className={styles.facturaContainer}>
-                        <p>Factura Ordinaria</p>
-                        <span>
-                          La más común, refleja una operación de venta o
-                          servicio.
-                        </span>
-                      </div>
-                    ),
+                    // label: (
+                    //   <div className={styles.facturaContainer}>
+                    //     <p>Factura Ordinaria</p>
+                    //     <span>
+                    //       La más común, refleja una operación de venta o
+                    //       servicio.
+                    //     </span>
+                    //   </div>
+                    // ),
                   },
                   {
                     value: "factura simplificada",
-                    label: (
-                      <div className={styles.facturaContainer}>
-                        <p>Factura Simplificada</p>
-                        <span>
-                          Usada en operaciones de bajo importe (tickets de caja)
-                        </span>
-                      </div>
-                    ),
+                    // label: (
+                    //   <div className={styles.facturaContainer}>
+                    //     <p>Factura Simplificada</p>
+                    //     <span>
+                    //       Usada en operaciones de bajo importe (tickets de caja)
+                    //     </span>
+                    //   </div>
+                    // ),
                   },
                   {
                     value: "factura rectificativa",
-                    label: (
-                      <div className={styles.facturaContainer}>
-                        <p>Factura Rectificativa</p>
-                        <span>
-                          Corrige errores o realiza devoluciones sobre facturas
-                          previas.
-                        </span>
-                      </div>
-                    ),
+                    // label: (
+                    //   <div className={styles.facturaContainer}>
+                    //     <p>Factura Rectificativa</p>
+                    //     <span>
+                    //       Corrige errores o realiza devoluciones sobre facturas
+                    //       previas.
+                    //     </span>
+                    //   </div>
+                    // ),
                   },
                   {
                     value: "factura recapitulativa",
-                    label: (
-                      <div className={styles.facturaContainer}>
-                        <p>Factura Recapitulativa </p>
-                        <span>
-                          Agrupa varias operaciones de un mismo cliente en un
-                          período.
-                        </span>
-                      </div>
-                    ),
+                    // label: (
+                    //   <div className={styles.facturaContainer}>
+                    //     <p>Factura Recapitulativa </p>
+                    //     <span>
+                    //       Agrupa varias operaciones de un mismo cliente en un
+                    //       período.
+                    //     </span>
+                    //   </div>
+                    // ),
                   },
                 ]}
               />

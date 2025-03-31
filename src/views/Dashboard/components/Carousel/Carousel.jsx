@@ -2,13 +2,80 @@ import React, { useState, useRef, useEffect } from "react";
 import styles from "./Carousel.module.css";
 import { FaStar } from "react-icons/fa";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
-import { reviews } from "./reviews";
+// import { reviews } from "./reviews";
 import rightTicks from "../../assets/rightTicks.svg";
+import icon1 from "../../assets/reviewIcon1.svg";
+import icon2 from "../../assets/reviewIcon2.svg";
+import icon3 from "../../assets/reviewIcon3.svg";
+import icon4 from "../../assets/reviewIcon4.svg";
+import { useTranslation } from "react-i18next";
+// import icon4 from "../../assets/reviewIcon1.svg";
 const Carousel = () => {
   const [currentIndex, setCurrentIndex] = useState(1);
   const [isAnimating, setIsAnimating] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 900);
   const cardsRef = useRef();
+  const { t } = useTranslation("reviews");
+
+
+ const reviews = [
+  {
+    id: 1,
+    name: t("reviewDeclare"),
+    stars: 5,
+    text: t("reviewText1"),
+    img: icon1,
+  },
+  {
+    id: 2,
+    name: t("reviewWinPaying"),
+    stars: 5,
+    text: t("reviewText2"),
+    img: icon2,
+  },
+  {
+    id: 3,
+    name: t("reviewDbasenet"),
+    stars: 5,
+    text: t("reviewText3"),
+    img: icon3,
+  },
+  {
+    id: 4,
+    name: t("reviewTurnKey"),
+    stars: 5,
+    text: t("reviewText4"),
+    img: icon4,
+  },
+  {
+    id: 5,
+    name: t("reviewDeclare"),
+    stars: 5,
+    text: t("reviewText1"),
+    img: icon1,
+  },
+  {
+    id: 6,
+    name: t("reviewWinPaying"),
+    stars: 5,
+    text: t("reviewText2"),
+    img: icon2,
+  },
+  {
+    id: 7,
+    name: t("reviewDbasenet"),
+    stars: 5,
+    text: t("reviewText3"),
+    img: icon3,
+  },
+  {
+    id: 8,
+    name: t("reviewTurnKey"),
+    stars: 5,
+    text: t("reviewText4"),
+    img: icon4,
+  },
+];
 
   const updateIsMobile = () => {
     setIsMobile(window.innerWidth < 900);
