@@ -372,7 +372,8 @@ const Assets = () => {
             height="50"
           />
           <div>
-            {row.assetDescription?.map((desc, index) => (
+            {row.name}
+            {row.description?.map((desc, index) => (
               <div key={index} className={index == 0 && styles.titleInfoTd}>
                 {desc}
               </div>
@@ -380,14 +381,16 @@ const Assets = () => {
           </div>
         </div>
       </td>
-
+      <td>{row.code}</td>
       {/* Proveedor */}
       <td>
-        {row.supplier?.map((info, index) => (
+        {/* {row.supplier?.map((info, index) => (
           <div key={index} className={index == 0 && styles.titleInfoTd}>
             {info}
           </div>
-        ))}
+        ))} */}
+        {row.supplier_name}
+        {row.supplier_supplier_address}
       </td>
 
       {/* Categoría */}

@@ -3,8 +3,11 @@ import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
 import styles from "./Team.module.css";
 import { ReactComponent as SettingGreenIcon } from "../../../assets/TeamWithHearthGreenIcon.svg";
 import { ReactComponent as ArrowDownBold } from "../../../assets/arrowDownBold.svg";
+import { useTranslation } from "react-i18next";
 
 const Team = ({setSelectedCategory}) => {
+  const { t } = useTranslation("helpPage");
+
   // Inicializa todos los artículos como visibles (true)
   const [activeArticles, setActiveArticles] = useState({
     1: true,
@@ -26,8 +29,8 @@ const Team = ({setSelectedCategory}) => {
   return (
     <div>
       <TemplateArticleHelp
-        title={"Equipo"}
-        description="Asigna y controla los permisos para una colaboración eficiente y segura. Define niveles de acceso según el rol de cada usuario, asegurando la trazabilidad y una gestión optimizada de documentos y transacciones."
+        title={t("team")}
+        description={t('teamDescription')}
         Icon={SettingGreenIcon}
         setSelectedCategory={setSelectedCategory}
       >
@@ -37,7 +40,7 @@ const Team = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(1)} // Establecer el índice correspondiente
             >
-              Acceso y permisos <ArrowDownBold />
+              {t('accessPermissions')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -46,38 +49,28 @@ const Team = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-              Gestiona tu equipo en  Ajustes&gt; Equipo. Cada miembro del equipo tiene una ubicación asignada dentro de
-              FacturaGPT por el administrador general. Los usuarios con permisos
-              en dicha ubicación pueden acceder a los archivos y funciones según
-              su rol.
+            {t('teamInfoDescription')}
               <br />
               <br />
-              Tipos de roles y permisos disponibles
+              {t('typesRoles')}
               <ul>
                 <li>
-                  <strong>Editor:</strong> Permite la aprobación/anulación de
-                  documentos y modificación de estados.
+                  <strong>{t('editorTitle')}</strong> {t('editorDescription')}
                 </li>
                 <li>
-                  <strong>Colaborador:</strong> Solicita acceso para la
-                  aprobación/anulación de documentos y modificación de estados.
+                  <strong>{t('collaboratorTitle')}</strong> {t('collaboratorDesc')}
                 </li>
               </ul>
               <br />
-              Niveles de acceso
+              {t('AccessLevel')}
               <br />
-              Tanto editores como colaboradores pueden tener diferentes niveles
-              de acceso:
+              {t('bothEditorsAndContributors')}
               <ul>
                 <li>
-                  <strong>Acceso completo:</strong> Sincronización total con el
-                  equipo. Acceso a documentos, automatizaciones, contactos,
-                  activos, descuentos e impuestos.
+                  <strong>{t("fullAccess")}</strong> {t('completeSynchronization')}
                 </li>
                 <li>
-                  <strong>Acceso restringido:</strong> Sincronización limitada
-                  solo a documentos y funciones específicas según permisos
-                  asignados.
+                  <strong>{t("restrictedAccess")}</strong> {t('limitedAccess')}
                 </li>
               </ul>
             </div>
@@ -88,7 +81,7 @@ const Team = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(2)} // Establecer el índice correspondiente
             >
-              Configuracion sistema de fichaje y firma digital <ArrowDownBold />
+              {t('configurationDigital')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -97,25 +90,25 @@ const Team = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-            FacturaGPT ofrece herramientas avanzadas para la trazabilidad de Recursos Humanos, permitiendo el registro de jornada laboral y la validación digital de documentos.
+            {t('facturagptTools')}
 
             <br />
             <br />
             <strong>
-            Sistema de fichaje
+          {t('signingSystem')}
             </strong>
             <ul>
-                <li>Registra la jornada laboral de los empleados con control de horarios.</li>
-                <li>Automatiza reportes de asistencia y sincroniza con nóminas.</li>
-                <li>Gestiona permisos y vacaciones dentro del sistema.</li>
+                <li>{t('signingSystem1')}</li>
+                <li>{t("signingSystem2")}</li>
+                <li>{t('signingSystem3')}</li>
             </ul>
 
             <br />
-            <strong>Firma digital</strong>
+            <strong>{t('digitalSignature')}</strong>
             <ul>
-                <li>Permite la firma electrónica de documentos de RRHH, contratos y facturas.</li>
-                <li>Garantiza autenticidad y trazabilidad.</li>
-                <li>Compatible con normativas de firma digital segura.</li>
+                <li>{t('digitalSignature1')}</li>
+                <li>{t('digitalSignature2')}</li>
+                <li>{t('digitalSignature3')}</li>
             </ul>
             </div>
           </div>
@@ -125,7 +118,7 @@ const Team = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(3)} // Establecer el índice correspondiente
             >
-              Fusionar Plan <ArrowDownBold />
+              {t('mergePlan')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -134,16 +127,16 @@ const Team = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-            Puedes fusionar tu plan con otra cuenta para consolidar la facturación y recibir una única factura a final de mes.
+            {t('mergePlanDesc')}
             <ol>
-                <li>Accede a Configuración &gt; Equipo y Accesos.</li>
-                <li>Elige la cuenta con la que deseas unificar la facturación.</li>
-                <li>Selecciona Fusionar Plan.</li>
-                <li>Confirma la fusión y revisa los cambios en el área de facturación.</li>
+                <li>{t('mergePlan1')}</li>
+                <li>{t('mergePlan2')}</li>
+                <li>{t('mergePlan3')}</li>
+                <li>{t('mergePlan4')}</li>
             </ol>
             <br />
             <br />
-            Ideal para empresas que usan el reconocimiento de documentos desde diferentes cuentas.
+            {t('idealForCompanies')}
             </div>
           </div>
 

@@ -13,8 +13,11 @@ import { ReactComponent as TransactionsGreenIcon } from "../../../assets/Transac
 
 import { ReactComponent as ContactsGreenIcon } from "../../../assets/ContactsGreenIcon.svg";
 import { ReactComponent as DownloadButtonIcon } from "../../../assets/DownloadButtonIcon.svg";
+import { useTranslation } from "react-i18next";
 
 const Transactions = ({setSelectedCategory}) => {
+  const { t } = useTranslation("helpPage");
+
   // Inicializa todos los artículos como visibles (true)
   const [activeArticles, setActiveArticles] = useState({
     1: true,
@@ -36,8 +39,8 @@ const Transactions = ({setSelectedCategory}) => {
   return (
     <div>
       <TemplateArticleHelp
-        title={"Transacciones"}
-        description="Optimiza la gestión financiera mediante conciliación automatizada y reportes en tiempo real con Stripe. Facilita la generación de facturas, aprobación de documentos y automatización de pagos y cobros."
+        title={t('transactions')}
+        description={t('transactionsDesc')}
         Icon={TransactionsGreenIcon}
         setSelectedCategory={setSelectedCategory}
       >
@@ -47,7 +50,7 @@ const Transactions = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(1)} // Establecer el índice correspondiente
             >
-              Emisión y gestión de facturas <ArrowDownBold />
+              {t('invoiceManagement')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -56,12 +59,12 @@ const Transactions = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-       Crea una factura desde "+" &gt; Nueva Factura o directamente desde la ficha de un contacto.
+       {t('createATransaction')}
           <div style={{ margin: "20px auto", width: "fit-content" }}>
                 <PenIconOutline />
               </div>
             </div>
-            Configura ubicación y recurrencia de facturas, con opción de renombrar documentos generados.
+            {t('configureinvoiceLocation')}
           </div>
 
           <div className={styles.article}>
@@ -69,7 +72,7 @@ const Transactions = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(2)} // Establecer el índice correspondiente
             >
-              Consultas en transacciones <ArrowDownBold />
+              {t('queriesTransaction')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -78,7 +81,7 @@ const Transactions = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-             Analiza transacciones desde el chat de FacturaGPT con análisis generativo o consulta “Ingresos y Gastos” en el panel de control.
+             {t('analyzeTransactions')}
              
             </div>
           </div>
@@ -88,7 +91,7 @@ const Transactions = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(3)} // Establecer el índice correspondiente
             >
-              Aprobación de Documentos <ArrowDownBold />
+              {t('documentApproval')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -97,11 +100,11 @@ const Transactions = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-                Solo el administrador y editores pueden aprobar documentos. Los colaboradores requieren permisos específicos para gestionar documentos facturables.
+                {t('documentAprovalDesc')}
                 <ul>
-                    <li>Revisión y autorización de facturas, órdenes de pago y transacciones.</li>
-                    <li>Flujo de aprobación configurable según roles dentro de la empresa.</li>
-                    <li>Notificaciones automáticas sobre documentos pendientes de aprobación.</li>
+                    <li>{t('documentAprovalList1')}</li>
+                    <li>{t('documentAprovalList2')}</li>
+                    <li>{t('documentAprovalList3')}</li>
                 </ul>
 
             </div>
@@ -111,7 +114,7 @@ const Transactions = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(3)} // Establecer el índice correspondiente
             >
-              Estados en una transacción <ArrowDownBold />
+              {t('transactionStatuses')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -120,14 +123,14 @@ const Transactions = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-        Cada documento impacta en la contabilidad según su estado financiero:
+        {t('documentsImpacts')}
              <ul>
-                <li>Borrador → En edición, sin efectos fiscales.</li>
-                <li>Pendiente → A la espera de pago.</li>
-                <li>Incumplido → No pagado en el plazo acordado.</li>
-                <li>Vencido → Superó la fecha límite sin recibir el importe.</li>
-                <li>Anulado → Documento cancelado, sin impacto contable.</li>
-                <li>Pagado → Pago recibido y registrado.</li>
+                <li>{t("documentsImpactsList1")}</li>
+                <li>{t("documentsImpactsList2")}</li>
+                <li>{t("documentsImpactsList3")}</li>
+                <li>{t("documentsImpactsList4")}</li>
+                <li>{t("documentsImpactsList5")}</li>
+                <li>{t("documentsImpactsList6")}</li>
              </ul>
             </div>
           </div>
@@ -136,7 +139,7 @@ const Transactions = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(4)} // Establecer el índice correspondiente
             >
-              Automatización de Pagos y Domiciliaciones <ArrowDownBold />
+              {t('paymentAutomation')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -145,25 +148,25 @@ const Transactions = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-                Registra y categoriza automáticamente los pagos en ingresos y gastos. Permite automatizar pagos a proveedores y gestionar domiciliaciones de forma eficiente, evitando retrasos y optimizando la conciliación financiera.
+                {t('paymentAutomationDesc')}
               <ol>
-                <li>Accede a “+” &gt; Automatiza.</li>
+                <li>{t('paymentAutomationDescList1')}</li>
                 <div style={{ margin: "20px auto", width: "fit-content" }}>
                 <ConectionsGrayIcon />
               </div>
-                <li>Selecciona “Stripe” y define las condiciones del pago.</li>
-                <li>Configura la recurrencia del pago:
+                <li>{t('paymentAutomationDescList2')}</li>
+                <li>{t('paymentAutomationDescList3')}
                     <ul>
-                        <li>Pagos únicos o recurrentes (mensual, semanal, anual).</li>
-                        <li>Métodos de pago disponibles: SEPA, tarjetas, transferencias bancarias.</li>
+                        <li>{t('paymentAutomationDescList4')}</li>
+                        <li>{t('paymentAutomationDescList5')}</li>
                     </ul>
                 </li>
-                <li>Habilita alertas de vencimiento para recibir recordatorios antes del pago.</li>
-                <li>Guarda y activa la automatización para que FacturaGPT gestione los pagos de forma automática.</li>
+                <li>{t('paymentAutomationDescList6')}</li>
+                <li>{t('paymentAutomationDescList7')}</li>
               </ol>
               <br />
               <br />
-              Automatiza tus pagos con FacturaGPT y mantén un control financiero sin esfuerzo.
+              {t('paymentAutomationDescList8')}
              
             </div>
           </div>
@@ -172,7 +175,7 @@ const Transactions = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(4)} // Establecer el índice correspondiente
             >
-              Reembolsos Stripe (en progreso) <ArrowDownBold />
+              {t('stripeRefunds')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -181,7 +184,7 @@ const Transactions = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-             Próximamente, FacturaGPT permitirá gestionar reembolsos automatizados de facturas y activos a través de Stripe.
+             {t('facturagptWillAllowAutomatedInvoice')}
             </div>
           </div>
         </div>

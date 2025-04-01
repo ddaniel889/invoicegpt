@@ -36,7 +36,7 @@ const BillingSlider = ({ sliderValue, setSliderValue }) => {
   };
 
   const marks = [
-    { value: 1000, label: "Hasta 20", position: "5%" }, // Inicial
+    { value: 1000, label: `${t("until")} 20`, position: "5%" }, // Inicial
     { value: 500000, label: "+20", position: "14%" }, // +9%
     { value: 1000000, label: "+200", position: "23%" }, // +9%
     { value: 1500000, label: "+500", position: "32%" }, // +9%
@@ -51,8 +51,13 @@ const BillingSlider = ({ sliderValue, setSliderValue }) => {
 
   // Estados adicionales
   const [displayValue, setDisplayValue] = useState("0’00€");
-  const [additionalInfo, setAdditionalInfo] = useState("FREE");
-
+  const [additionalInfo, setAdditionalInfo] = useState('');
+  
+  
+  useEffect(() => {
+    setAdditionalInfo(t("free"));
+  }, [t]); // Se ejecuta cada vez que `t` cambia
+  
   const getDisplayValues = (value) => {
     let newDisplayValue = "";
     let newAdditionalInfo = "";
@@ -60,7 +65,7 @@ const BillingSlider = ({ sliderValue, setSliderValue }) => {
     switch (true) {
       case value <= 2500:
         newDisplayValue = "0’00€";
-        newAdditionalInfo = "FREE";
+        newAdditionalInfo = t('free');
         break;
       case value <= 12799:
         newDisplayValue = "4€";
@@ -108,7 +113,7 @@ const BillingSlider = ({ sliderValue, setSliderValue }) => {
         break;
       default:
         newDisplayValue = "0,00€";
-        newAdditionalInfo = "FREE";
+        newAdditionalInfo = t('free');
     }
     // Solo actualiza el estado si el valor ha cambiado
     if (
@@ -142,7 +147,7 @@ const BillingSlider = ({ sliderValue, setSliderValue }) => {
       </h2> */}
       <div className={styles.infoContainer}>
         <h3>
-          {displayValue} {displayValue !== "¿Aún más?" && <span>/ MES</span>}
+          {displayValue} {displayValue !== "¿Aún más?" && <span>/ {t('month')}</span>}
         </h3>
         <p>{additionalInfo}</p>
       </div>

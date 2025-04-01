@@ -396,12 +396,12 @@ const [page,setPage] = useState(0)
       id: "1", // ID único
       img: "",
       contactName: "TechCorp",
-      companyName: "Tech Solutions",
+      type: "empresa",
       email: ["contact@techcorp.com", "support@techcorp.com"],
-      number: "+34123456789",
+      companyPhoneNumber: "+34123456789",
       companyAddress: "Calle Tech, Madrid",
       taxNumber: "ES987654321",
-      cardNumber: "MasterCard ****5678",
+      paymethod: ["MasterCard ****5678"],
       preferredCurrency: "GBP", // Moneda preferida
       state: ["Aprobados"], // Estado basado en las opciones
     },
@@ -409,12 +409,12 @@ const [page,setPage] = useState(0)
       id: "2", // ID único
       img: "",
       contactName: "GlobalInvest",
-      companyName: "Global Investments",
+      type: "Global Investments",
       email: ["contact@globalinvest.com"],
-      number: "+34987654321",
+      companyPhoneNumber: "+34987654321",
       companyAddress: "Avenida Global, Barcelona",
       taxNumber: "ES112233445",
-      cardNumber: "Visa ****1234",
+      paymethod: ["Visa ****1234"],
       preferredCurrency: "USD", // Moneda preferida
       state: ["Pagados"], // Estado basado en las opciones
     },
@@ -422,12 +422,12 @@ const [page,setPage] = useState(0)
       id: "3", // ID único
       img: "",
       contactName: "RetailHub",
-      companyName: "Retail Ventures",
+      type: "Retail Ventures",
       email: ["info@retailhub.com"],
-      number: "+34876543210",
+      companyPhoneNumber: "+34876543210",
       companyAddress: "Calle Retail, Valencia",
       taxNumber: "ES223344556",
-      cardNumber: "Amex ****7890",
+      paymethod: ["Amex ****7890"],
       preferredCurrency: "GBP", // Moneda preferida
       state: ["Pendiente"], // Estado basado en las opciones
     },
@@ -435,12 +435,12 @@ const [page,setPage] = useState(0)
       id: "4", // ID único
       img: "",
       contactName: "Foodies",
-      companyName: "Food Enterprises",
+      type: "Food Enterprises",
       email: ["support@foodies.com"],
-      number: "+34987654322",
+      companyPhoneNumber: "+34987654322",
       companyAddress: "Calle Food, Sevilla",
       taxNumber: "ES334455667",
-      cardNumber: "Visa ****8901",
+      paymethod: ["Visa ****8901"],
       preferredCurrency: "MXN", // Moneda preferida
       state: ["Aprobados"], // Estado basado en las opciones
     },
@@ -448,12 +448,12 @@ const [page,setPage] = useState(0)
       id: "5", // ID único
       img: "",
       contactName: "AutoParts",
-      companyName: "Auto Supplies",
+      type: "Auto Supplies",
       email: ["info@autoparts.com"],
-      number: "+34987654323",
+      companyPhoneNumber: "+34987654323",
       companyAddress: "Calle Automóvil, Madrid",
       taxNumber: "ES445566778",
-      cardNumber: "MasterCard ****2345",
+      paymethod: ["MasterCard ****2345"],
       preferredCurrency: "USD", // Moneda preferida
       state: ["Anulados"], // Estado basado en las opciones
     },
@@ -521,7 +521,7 @@ const [page,setPage] = useState(0)
         <img src={row?.img || emptyImage} alt="" />
         <div>
           <span>{row?.contactName}</span>
-          <span>{row?.companyName}</span>
+          <span>{row?.type}</span>
         </div>
       </td>
       <td>{row?.companyEmail || row?.email}</td>
@@ -533,12 +533,21 @@ const [page,setPage] = useState(0)
       ))
     : row.email}
 </td> */}
-      <td>{row?.number}</td>
+      <td>{row?.companyPhoneNumber}</td>
       <td>
-        {row?.companyAddress} {row?.contactProvice}
+        {row?.companyAddress}
       </td>
       <td>{row?.taxNumber}</td>
-      <td>{row?.cardNumber}</td>
+      <td>
+  {row?.paymethod?.length > 0 
+    ? row?.paymethod.map((method, index) => (
+        <span key={index}>
+          {method}
+        </span>
+      ))
+    : "N/A"}
+</td>
+
       {/* <td>
   {Array.isArray(row.metodosPago)
     ? row.metodosPago.map((item, itemIndex) => (
@@ -602,7 +611,7 @@ const [page,setPage] = useState(0)
       ],
     },
   ];
-
+console.log(contacts)
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
       <div className={styles.container} onClick={() => setShowSidebar(false)}>
@@ -727,8 +736,8 @@ const [page,setPage] = useState(0)
             selectedOption={selectedOption}
           />
         )}
-        {contacts?.length == 0 ? (
-          // {false ? (
+          {/* {false ? ( */} 
+        {contacts?.length == 0 || contacts == undefined ? (
           <SkeletonScreen
             labelText="No se han encontrado contactos"
             helperText="Todos los contactes y proveedores estarán listados aquí."

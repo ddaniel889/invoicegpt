@@ -12,8 +12,11 @@ import { ReactComponent as AssetsGreenIcon } from "../../../assets/AssetsGreenIc
 
 import { ReactComponent as ContactsGreenIcon } from "../../../assets/ContactsGreenIcon.svg";
 import { ReactComponent as DownloadButtonIcon } from "../../../assets/DownloadButtonIcon.svg";
+import { useTranslation } from "react-i18next";
 
 const AssetManagement = ({setSelectedCategory}) => {
+  const { t } = useTranslation("helpPage");
+
   // Inicializa todos los artículos como visibles (true)
   const [activeArticles, setActiveArticles] = useState({
     1: true,
@@ -35,8 +38,8 @@ const AssetManagement = ({setSelectedCategory}) => {
   return (
     <div>
       <TemplateArticleHelp
-        title={"Gestión de Activos"}
-        description="Gestión avanzada de productos y servicios, asegurando el control total de activos mediante asignación de parámetros, trazabilidad y automatización."
+        title={t('assetManagement')}
+        description={t('assetManagementDesc')}
         Icon={AssetsGreenIcon}
         setSelectedCategory={setSelectedCategory}
       >
@@ -46,7 +49,7 @@ const AssetManagement = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(1)} // Establecer el índice correspondiente
             >
-              Registro y control de activos <ArrowDownBold />
+              {t('assetRegistrationControl')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -55,15 +58,15 @@ const AssetManagement = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-          Añade activos de forma manual o al escanear documentos relacionados con inventarios o compras.
+          {t('assetManagementList1')}
           <br />
-          Registra especificaciones técnicas, proveedor, costo, ubicación y estado de cada activo.
+          {t('assetManagementList2')}
           <br />
-          Edita información en tiempo real desde Gestión de Activos, seleccionando el activo para actualizar datos o eliminarlo.
+          {t('assetManagementList3')}
           <br />
-          FacturaGPT detecta activos duplicados y te permite gestionarlos para mantener tu inventario organizado.
+          {t('assetManagementList4')}
           <br />
-          Automatiza el control de inventario con reglas programadas desde " + " &gt; Automatiza (en progreso).
+          {t('assetManagementList5')}
           <div style={{ margin: "20px auto", width: "fit-content" }}>
                 <ConectionsGrayIcon />
               </div>
@@ -75,7 +78,7 @@ const AssetManagement = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(2)} // Establecer el índice correspondiente
             >
-              Descuentos y Impuestos <ArrowDownBold />
+              {t('discountsTaxes')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -84,7 +87,7 @@ const AssetManagement = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-             Gestiona descuentos e impuestos aplicados a productos y servicios registrados como activos.
+             {t('discountsTaxesDesc')}
              
             </div>
           </div>
@@ -94,7 +97,7 @@ const AssetManagement = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(3)} // Establecer el índice correspondiente
             >
-              Configuración personalizada <ArrowDownBold />
+              {t('customSettings')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -104,10 +107,10 @@ const AssetManagement = ({setSelectedCategory}) => {
               }}
             >
                 <ul>
-                    <li>Asigna múltiples parámetros personalizados a cada activo para una gestión detallada.</li>
-                    <li>Define artículos similares (suplentes) y complementarios (insumos).</li>
-                    <li>Gestiona activos por ubicación en diferentes almacenes o puntos de venta.</li>
-                    <li>Añade archivos adjuntos a cada activo (PDFs, fichas técnicas, manuales)</li>
+                    <li>{t('customSettingsList1')}</li>
+                    <li>{t('customSettingsList2')}</li>
+                    <li>{t('customSettingsList3')}</li>
+                    <li>{t('customSettingsList4')}</li>
                 </ul>
 
             </div>
@@ -117,7 +120,7 @@ const AssetManagement = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(3)} // Establecer el índice correspondiente
             >
-              Exportar Activos <ArrowDownBold />
+              {t('exportAssets')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -126,10 +129,9 @@ const AssetManagement = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-              Exporta tu lista de contactos de forma estructurada para
-              integrarlos en otros sistemas empresariales.
+              {t('exportAssetsDesc')}
               <ul>
-                <li>Exportación en hoja de cálculo.</li>
+                <li>{t('exportAssetslist')}</li>
               </ul>
               <div
                 style={{
@@ -140,7 +142,7 @@ const AssetManagement = ({setSelectedCategory}) => {
                   gap: "10px",
                 }}
               >
-                Gestión de Contactos &gt; <DownloadButtonIcon /> &gt; Exportar
+                {t('contactManagement')} &gt; <DownloadButtonIcon /> &gt; {t('export')}
               </div>
               <div
                 style={{
@@ -152,12 +154,11 @@ const AssetManagement = ({setSelectedCategory}) => {
                 o desde
               </div>
               <div style={{ margin: "20px auto", width: "fit-content" }}>
-                Ajustes &gt; Control de datos
+                {t('settingDataControl')}
               </div>
               <ul>
                 <li>
-                  Automatiza tu lista de contactos “ + ” &gt; Automatiza para
-                  añadir la conexión con herramientas contables y CRM.
+                  {t('automateYourContactList')}
                 </li>
               </ul>
               <div style={{ margin: "20px auto", width: "fit-content" }}>
@@ -165,8 +166,7 @@ const AssetManagement = ({setSelectedCategory}) => {
               </div>
               <ul>
                 <li>
-                  Filtrado avanzado de contactos para seleccionar y extraer solo
-                  la información relevante.
+                  {t('advancedContact')}
                 </li>
               </ul>
               <div style={{ margin: "20px auto", width: "fit-content" }}>
@@ -179,7 +179,7 @@ const AssetManagement = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(4)} // Establecer el índice correspondiente
             >
-              Historial y trazabilidad <ArrowDownBold />
+              {t('historyTraceability')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -188,16 +188,16 @@ const AssetManagement = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-          Analiza el desempeño de los activos a través de métricas clave y registros de transacciones.
+          {t('historyTraceabilityDesc2')}
               <ul>
-                <li>Consulta métricas clave desde el chat principal para un análisis rápido o desde el panel de control para una visión más detallada.</li>
-                <li>Visualiza la evolución de los activos y patrones de uso asociados a cada uno.</li>
-                <li>Consulta transacciones en formato tabla utilizando el botón "Ver transacciones" en la tabla de Gestión de Activos.</li>
-                <li>Compara activos y detecta tendencias en compras o mantenimiento para optimizar decisiones.</li>
+                <li>{t('historyTraceabilityDesc2List1')}</li>
+                <li>{t('historyTraceabilityDesc2List2')}</li>
+                <li>{t('historyTraceabilityDesc2List3')}</li>
+                <li>{t('historyTraceabilityDesc2List4')}</li>
               </ul>
               <br />
               <br />
-              Accede a los datos desde el chat para consultas rápidas o desde el panel para un análisis detallado. 
+              {t('historyTraceabilityDesc2List5')}
              
             </div>
           </div>

@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useGoogleLogin } from '@react-oauth/google';
 import styles from './LoginButton.module.css'
 import { ReactComponent as GoogleLogo } from "../../../assets/googleLogo.svg";
+import { useTranslation } from 'react-i18next';
 const LoginButton = ({ setNombre, nombre, setStoredEmail,setEmail, storedEmail, handleSignup,handleSignin,mode, setStoredPassword,setPassword }) => {
   const [user, setUser] = useState(null);
   const [readyToSignup, setReadyToSignup] = useState(false);
+  const { t } = useTranslation("dahsboardLogin");
 
   const login = useGoogleLogin({
     onSuccess: async (tokenResponse) => {
@@ -63,7 +65,7 @@ const LoginButton = ({ setNombre, nombre, setStoredEmail,setEmail, storedEmail, 
       }}
       className={styles.buttonGoogle}>
           <GoogleLogo width="20" />
-          <span>Iniciar sesión con Google</span>
+          <span>{t("loginGoogle")}</span>
       </button>
 
       {/* {user && (

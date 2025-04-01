@@ -3,8 +3,11 @@ import styles from "./CookiePopup.module.css";
 import { ReactComponent as Arrow } from "../../assets/arrowDiagonalWhite.svg";
 import { ReactComponent as Close } from "../../assets/closeGray.svg";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const HelpComponent = ({ setShowHelp }) => {
+  
+  const {t} = useTranslation('cookiePopup')
   const navigate = useNavigate();
 
   const handleClose = () => {
@@ -15,7 +18,7 @@ const HelpComponent = ({ setShowHelp }) => {
   return (
     <div className={styles.HelpComponent}>
       <div className={styles.helpText}>
-        <p>¿Cómo podemos ayudarle a mejorar su proceso de facturación? 🚀</p>
+        <p>{t("helpText")} 🚀</p>
         <Close className={styles.icon} onClick={handleClose} />
       </div>
       <div
@@ -29,6 +32,7 @@ const HelpComponent = ({ setShowHelp }) => {
 };
 
 const CookiePopup = () => {
+  const {t} = useTranslation('cookiePopup')
   const location = useLocation();
   const [visible, setVisible] = useState(false);
   const [showHelp, setShowHelp] = useState(() => {
@@ -75,17 +79,11 @@ const CookiePopup = () => {
       {visible ? (
         <div className={styles.cookiePopup}>
           <p>
-            Utilizamos cookies y tecnologías similares para ofrecer, mantener y
-            mejorar nuestros servicios y con fines de seguridad. Consulte
-            nuestra <a href="/terms">Política de Cookies</a> para obtener más
-            información. Haga clic en "Aceptar todo" para permitir que
-            FacturaGPT y sus socios utilicen cookies para estos fines. Haga clic
-            en "Rechazar todo" para rechazar las cookies, excepto las que sean
-            estrictamente necesarias. {showHelp ? "true" : "false"}
+            {t('cookiePopupText1')} <a href="/terms">{t('linkText')}</a> {t('cookiePopupText2')} {showHelp ? "true" : "false"}
           </p>
           <div className={styles.buttons}>
-            <button onClick={() => handleResponse(false)}>Rechazar todo</button>
-            <button onClick={() => handleResponse(true)}>Aceptar todo</button>
+            <button onClick={() => handleResponse(false)}>{t('declineText')}</button>
+            <button onClick={() => handleResponse(true)}>{t('acceptText')}</button>
           </div>
         </div>
       ) : (

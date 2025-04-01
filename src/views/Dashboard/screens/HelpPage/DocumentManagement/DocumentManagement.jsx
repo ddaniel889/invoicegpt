@@ -9,8 +9,11 @@ import { ReactComponent as HouseIcon } from "../../../assets/HouseIcon.svg";
 import { ReactComponent as RocketIcon } from "../../../assets/rocketIcon.svg";
 import { ReactComponent as ArrowRightText } from "../../../assets/arrowRightText.svg";
 import { ReactComponent as FilterIconBars } from "../../../assets/S3/filterIconBars.svg";
+import { useTranslation } from "react-i18next";
 
-const DocumentManagement = ({setSelectedCategory}) => {
+const DocumentManagement = ({ setSelectedCategory }) => {
+  const { t } = useTranslation("helpPage");
+
   // Inicializa todos los artículos como visibles (true)
   const [activeArticles, setActiveArticles] = useState({
     1: true,
@@ -32,8 +35,8 @@ const DocumentManagement = ({setSelectedCategory}) => {
   return (
     <div>
       <TemplateArticleHelp
-        title={"Gestión Documental"}
-        description="Las carpetas inteligentes permiten la gestión eficiente y automatizada de documentos, optimizando la operativa de tu negocio. "
+        title={t("documentManagement")}
+        description={t("documentManagementDesc")}
         Icon={GreenDotsAppIcon}
         setSelectedCategory={setSelectedCategory}
       >
@@ -43,7 +46,7 @@ const DocumentManagement = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(1)} // Establecer el índice correspondiente
             >
-              Subida de archivos <ArrowDownBold />
+              {t("fileUpload")} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -52,20 +55,16 @@ const DocumentManagement = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-              Para gestionar documentos en FacturaGPT, puedes:
+              {t("toManageDocuments")}
               <ul>
-                <li>
-                  Subir archivos manualmente desde el botón “ + ” &gt; Subir
-                  Documento
-                </li>
+                <li>{t("uploadFilesManually")}</li>
                 <br />
                 <br />
-                <li>Arrastrar y soltar archivos para cargarlos rápidamente.</li>
+                <li>{t("dragAndDropFiles")}</li>
               </ul>
               <br />
               <br />
-              Automatiza la sincronización con fuentes de datos para actualizar
-              la información en tiempo real. <ConectionsGrayIcon />
+              {t("automateSynchronization")} <ConectionsGrayIcon />
             </div>
           </div>
 
@@ -74,7 +73,7 @@ const DocumentManagement = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(2)} // Establecer el índice correspondiente
             >
-              Moverse entre carpetas <ArrowDownBold />
+              {t("navigateFolders")} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -83,15 +82,16 @@ const DocumentManagement = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-              En la parte inferior de la pantalla puedes visualizar la carpeta
-              en la que te encuentras
+              {t("atBottomScreen")}
               <br />
               <div className={styles.bottomMenu}>
                 <div
                   className={styles.houseContainer}
                   onClick={() => dispatch(setCurrentPath(user.id + "/"))}
                 >
-                  <HouseIcon className={`${styles.icon} ${styles.house}`} />{" "}
+                  <HouseIcon
+                    className={`${styles.icon} ${styles.house}`}
+                  />{" "}
                 </div>
                 <ArrowRightText /> 2025 <ArrowRightText /> {""}
                 <strong>Q1</strong>
@@ -104,7 +104,7 @@ const DocumentManagement = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(3)} // Establecer el índice correspondiente
             >
-              Clasificación y conceptos <ArrowDownBold />
+              {t("classificationConcepts")} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -113,33 +113,17 @@ const DocumentManagement = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-              Personaliza los conceptos a los documentos para mejorar la
-              organización y trazabilidad:
+              {t("customizeConcepts")}
               <ul>
-                <li>Viajes: Registro y cálculo de gastos de desplazamiento.</li>
-                <li>
-                  Nóminas: Cálculo automático de impuestos y deducciones
-                  salariales.
-                </li>
-                <li>
-                  Acuerdos y Contratos: Extracción y gestión del ciclo de vida
-                  del contrato.
-                </li>
-                <li>
-                  Inscripciones y Matrículas: Aplicable en educación, automoción
-                  y otros sectores.
-                </li>
-                <li>
-                  Documentos Aduaneros: Automatización y validación de
-                  cumplimiento normativo.
-                </li>
-                <li>
-                  Otros conceptos: Adaptación flexible según necesidades
-                  específicas.
-                </li>
+                <li> {t("customizeConeptsList1")} </li>
+                <li>{t("customizeConeptsList2")}</li>
+                <li>{t("customizeConeptsList3")}</li>
+                <li>{t("customizeConeptsList4")}</li>
+                <li>{t("customizeConeptsList5")}</li>
+                <li>{t("customizeConeptsList6")}</li>
               </ul>
               <br />
-              <span>Filtros avanzados con:</span>{" "}
+              <span>{t('advancedFilters')}</span>{" "}
               <FilterIconBars
                 style={{
                   transform: "translateY(6px)",
@@ -153,7 +137,7 @@ const DocumentManagement = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(3)} // Establecer el índice correspondiente
             >
-              Acciones rápidas <ArrowDownBold />
+              {t('quickActions')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -164,31 +148,25 @@ const DocumentManagement = ({setSelectedCategory}) => {
             >
               <ul>
                 <li>
-                  Comparte y envía por correo documentos directamente desde
-                  FacturaGPT.
+                  {t('quickActionsList1')}
                 </li>
                 <li>
-                  Duplica archivos para generar copias sin perder información
-                  clave.
+                {t('quickActionsList2')}
                 </li>
                 <li>
-                  Descarga archivos en múltiples formatos según tus necesidades.
+                {t('quickActionsList3')}
                 </li>
                 <li>
-                  Añade notas y comentarios para un mejor seguimiento y
-                  colaboración.
+                {t('quickActionsList4')}
                 </li>
                 <li>
-                  Cambia la ubicación de los documentos dentro del sistema de
-                  manera flexible.
+                {t('quickActionsList5')}
                 </li>
                 <li>
-                  Imprime documentos directamente desde FacturaGPT sin necesidad
-                  de descargas previas.
+                {t('quickActionsList6')}
                 </li>
                 <li>
-                  Automatiza una o varias tareas con interoperabilidad entre
-                  plataformas para reducir la carga manual.
+                {t('quickActionsList7')}
                 </li>
               </ul>
             </div>

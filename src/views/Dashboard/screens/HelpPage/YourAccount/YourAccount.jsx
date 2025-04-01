@@ -6,8 +6,11 @@ import { ReactComponent as SettingGrayIcon } from "../../../assets/SettingGrayIc
 import { ReactComponent as GrayDotsAppIcon } from "../../../assets/GrayDotsAppIcon.svg";
 import { ReactComponent as ConectionsGrayIcon } from "../../../assets/ConectionsGrayIcon.svg";
 import { ReactComponent as ArrowDownBold } from "../../../assets/arrowDownBold.svg";
+import { useTranslation } from "react-i18next";
 
 const YourAccount = ({setSelectedCategory}) => {
+  const { t } = useTranslation("helpPage");
+
   // Inicializa todos los artículos como visibles (true)
   const [activeArticles, setActiveArticles] = useState({
     1: true,
@@ -29,8 +32,8 @@ const YourAccount = ({setSelectedCategory}) => {
   return (
     <div>
       <TemplateArticleHelp
-        title={"Tu Cuenta"}
-        description="En Ajustes puedes administrar la configuración de tu cuenta, asegurando que se adapte a tus necesidades y preferencias."
+           title={t("yourAccount")}
+           description={t("yourAccountDescription")}
         Icon={SettingGreenIcon}
         setSelectedCategory={setSelectedCategory}
       >
@@ -40,7 +43,7 @@ const YourAccount = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(1)} // Establecer el índice correspondiente
             >
-              Plan actual y historial <ArrowDownBold />
+              {t('currentPlanHistory')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -49,19 +52,11 @@ const YourAccount = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-              Consulta y gestiona tu plan en Ajustes &gt; General:
+                {t("currentPlanHistoryDescription")}
               <ul>
-                <li>
-                  Revisa tu historial de pagos y administra tu suscripción.
-                </li>
-                <li>
-                  Realiza cambios en tu plan según las necesidades de tu
-                  negocio.
-                </li>
-                <li>
-                  Reconocimientos: si superas el límite contratado en el mes, el
-                  sistema te notificará automáticamente.
-                </li>
+                <li>{t("reviewPaymentHistory")}</li>
+                <li>{t("changePlan")}</li>
+                <li>{t("overlimitNotification")}</li>
               </ul>
             </div>
           </div>
@@ -71,7 +66,7 @@ const YourAccount = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(2)} // Establecer el índice correspondiente
             >
-              Idioma <ArrowDownBold />
+               {t("language")}  <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -80,8 +75,7 @@ const YourAccount = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-              FacturaGPT está disponible en inglés y español. Puedes cambiar el
-              idioma en Ajustes &gt; General.
+         {t("languageDescription")}
             </div>
           </div>
 
@@ -90,7 +84,7 @@ const YourAccount = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(3)} // Establecer el índice correspondiente
             >
-              Divisa <ArrowDownBold />
+               {t("currency")}  <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -99,8 +93,7 @@ const YourAccount = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-              Selecciona la moneda de visualización de facturación desde Ajustes
-              &gt; General.
+               {t("currencyDescription")}
             </div>
           </div>
 
@@ -109,7 +102,7 @@ const YourAccount = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(4)} // Establecer el índice correspondiente
             >
-              Chats <ArrowDownBold />
+               {t("chats")}  <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -118,8 +111,7 @@ const YourAccount = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-              Puedes eliminar conversaciones antiguas para mantener tu espacio
-              organizado. Una vez eliminados, los chats no pueden recuperarse.
+          {t("chatsDescription")}
             </div>
           </div>
 
@@ -128,7 +120,7 @@ const YourAccount = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(5)} // Establecer el índice correspondiente
             >
-              Conexiones <ArrowDownBold />
+               {t("connections")} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -137,23 +129,13 @@ const YourAccount = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-              Optimiza la integración de tus sistemas empresariales conectando
-              FacturaGPT con otras herramientas.
-              <ol>
-                <li>
-                  Ve a Ajustes &gt; Conexiones &gt; Nueva automatización para
-                  configurar una integración personalizada.
-                </li>
-                <li>
-                  También puedes acceder desde el botón “+” &gt; Automatiza para
-                  la orquestración de flujos de trabajo.
-                </li>
+             {t("connectionsDescription")}
+             <ol>
+                <li>{t("setupAutomation")}</li>
+                <li>{t("workflowOrchestration")}</li>
               </ol>
               <ConectionsGrayIcon />
-              <p>
-                Gestiona y supervisa todas las conexiones activas desde Ajustes
-                &gt; Conexiones.
-              </p>
+              <p>{t("manageConnections")}</p>
               <div className={styles.YourAccountConfigIcons}>
                 <SettingGrayIcon /> &gt; <GrayDotsAppIcon />
               </div>

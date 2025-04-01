@@ -1,4 +1,7 @@
 {
   "title": "¿Cuántos Documentos Facturables Gestionas?",
-  "subTitle": "Facturas"
+  "subTitle": "Facturas",
+  "month":"MES",
+  "free":"GRATIS",
+  "until":"Hasta"
 }
