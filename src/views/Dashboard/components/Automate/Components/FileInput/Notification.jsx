@@ -14,8 +14,8 @@ import { data } from "../../utils/automatesJson";
 
 import { ReactComponent as WhiteBolt } from "../../../../assets/whiteBolt.svg";
 import { ReactComponent as WhiteBell } from "../../../../assets/whiteBell.svg";
-import { ReactComponent as WhiteCheck } from "../../../../assets/whiteCheck.svg";
-import NotificationsConfirmComponent from "../../shared/NotificationsConfirmComponent";
+import { ReactComponent as GreenBell } from "../../../../assets/GreenBell.svg";
+import { ReactComponent as CampanaBordes } from "../../../../assets/CampanaBordes.svg";
 
 import { ReactComponent as GmailIcon } from "../../../../assets/gmailwithoutbg.svg";
 import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
@@ -137,7 +137,7 @@ const Notification = ({
 
   return (
     <CustomAutomationsWrapper
-      Icon={<WhiteBell />}
+      Icon={<CampanaBordes />}
       showContent={showContent.info4}
     >
       <div className={styles.infoContainerWrapper}>
@@ -149,7 +149,7 @@ const Notification = ({
           }}
         >
           {showContent.info4 && (
-            <WhiteBell stroke="#10A37F" style={{ color: "#10A37F" }} />
+            <GreenBell />
           )}
           <div className={styles.infoContainer}>
             <div>Configura tus notificaciones personalizadas</div>
@@ -220,7 +220,7 @@ const Notification = ({
         {showContent.info4 && (
           <div style={{ marginTop: "20px" }}>
             <CustomAutomationsWrapper
-              Icon={<WhiteBell />}
+              Icon={<CampanaBordes />}
               showContent={configuration.notificateErrors}
             >
               <div
@@ -231,7 +231,7 @@ const Notification = ({
                 }}
               >
                 {configuration?.notificateErrors && (
-                  <WhiteBell stroke="#10A37F" style={{ color: "#10A37F" }} />
+                  <GreenBell />
                 )}
                 <div className={styles.infoContainer}>
                   <div>

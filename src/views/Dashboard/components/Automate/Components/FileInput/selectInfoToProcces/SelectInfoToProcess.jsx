@@ -22,12 +22,7 @@ import { ReactComponent as DragDrop } from "../../../../../assets/DragAndDrop3.s
 import Button from "../../../../Button/Button";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
 import FiltersLabelOptionsTemplate from "../../FiltersLabelOptionsTemplate/FiltersLabelOptionsTemplate";
-import { filter } from "jszip";
 import SelectCurrencyPopup from "../../../../SelectCurrencyPopup/SelectCurrencyPopup";
-import { ifft, log } from "@tensorflow/tfjs";
-
-import { Currency } from "lucide-react";
-import CarouselSelector from "./CarouselSelector";
 import { useDispatch, useSelector } from "react-redux";
 import { createLabelTitleDescription } from "../../../../../../../actions/automate";
 import { setLabelTitleDescription } from "../../../../../../../slices/automateSlices";
@@ -109,19 +104,6 @@ const SelectInfoToProcess = ({
     }
   }, [automate.variables]);
 
-  // const addCondition = (index) => {
-  //   if (labels[index].newCondition.title) {
-  //     const updatedLabels = [...labels];
-  //     updatedLabels[index].conditions.push(updatedLabels[index].newCondition);
-  //     updatedLabels[index].newCondition = {
-  //       title: "",
-  //       description: "",
-  //     };
-  //     updatedLabels[index].conditionCurrency = labels[index].conditions[0];
-  //     setLabels(updatedLabels);
-  //   }
-  // };
-
   const addFilter = (index, type) => {
     setLabels((prev) => {
       // Realiza una copia profunda del array y sus objetos
@@ -170,8 +152,6 @@ const SelectInfoToProcess = ({
         filters: [
           {
             id: Date.now(),
-            // conditionCurrency: type === "AND" ? "provider" : "title",
-            // conditionOperator: type === "AND" ? "=" : "CONTAINS",
             conditionCurrency: {
               title: "",
               description: "",
@@ -339,31 +319,6 @@ const SelectInfoToProcess = ({
       ? label.conditions
       : ["No hay opciones disponibles"];
   };
-
-  const operatorOptions = [
-    "=",
-    "!=",
-    ">",
-    "<",
-    ">=",
-    "<=",
-    "between",
-    "not between",
-    "in",
-    "not in",
-    "contains",
-    "not contains",
-    "starts with",
-    "ends with",
-    "matches regex",
-    "before",
-    "after",
-    "on",
-    "between dates",
-    "day of week",
-    "is null",
-    "is not null",
-  ];
 
   const [draggedItem, setDraggedItem] = useState(null);
 
@@ -543,7 +498,6 @@ const SelectInfoToProcess = ({
                                   const updatedLabels = prevLabels.map(
                                     (label, idx) => {
                                       if (idx === index) {
-                                        // Copia el objeto y modifica la propiedad deseada
                                         return {
                                           ...label,
                                           conditions: label.conditions.map(

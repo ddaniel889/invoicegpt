@@ -8,6 +8,7 @@ const Button = ({
   headerStyle = {},
   disabledOption = false,
   actionCategory,
+  fromWhere
 }) => {
   const typeClasses = {
     green: styles.buttonTemplateGreen,
@@ -22,7 +23,7 @@ const Button = ({
       onClick={actionCategory ? () => actionCategory(true) : action}
       type="button"
       className={`${styles.buttonTemplate} ${typeClasses[type] || ""}`}
-      style={headerStyle}
+      style={fromWhere ?  {background: "white", color: "gray", border: "1px solid gray"} : headerStyle}
       disabled={disabledOption}
     >
       {children}

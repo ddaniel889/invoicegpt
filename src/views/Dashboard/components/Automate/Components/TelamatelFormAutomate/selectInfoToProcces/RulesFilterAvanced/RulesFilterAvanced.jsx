@@ -1,16 +1,10 @@
 import React, { useState, useEffect } from "react";
 import styles from "./RulesFilterAvanced.module.css";
-import { ReactComponent as WindMagic } from "../../../../../../assets/WindMagic.svg";
-import { ReactComponent as SelectMultiple } from "../../../../../../assets/SelectMultiple.svg";
 import { ReactComponent as GreenClock } from "../../../../../../assets/WachtGreen.svg";
 import { ReactComponent as WhiteClock } from "../../../../../../assets/whiteClock.svg";
-import DeleteButton from "../../../../../DeleteButton/DeleteButton";
-import Button from "../../../../../Button/Button";
 import CustomAutomationsWrapper from "../../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
-import SelectDataToExport from "../SelectDataToExport/SelectDataToExport";
 import CustomDropdown from "../../../../../CustomDropdown/CustomDropdown";
-import FiltersLabelOptionsTemplate from "../../../FiltersLabelOptionsTemplate/FiltersLabelOptionsTemplate";
-import SelectInfoToProcess from "../../../FileInput/selectInfoToProcces/SelectInfoToProcess";
+import FiltersAndVariablesOut from "../../../FiltersAndVariablesOut/FiltersAndVariablesOut";
 
 const RulesFilterAvanced = ({ handleConfigurationChange, configuration, formAutomateContainerRef }) => {
 
@@ -59,35 +53,13 @@ const RulesFilterAvanced = ({ handleConfigurationChange, configuration, formAuto
   return (
     <>
       {/* Filter name input */}
-      <SelectInfoToProcess
+      <FiltersAndVariablesOut
         handleConfigurationChange={handleConfigurationChange}
         configuration={configuration}
         from="RulesFilterAvanced"
         setShowSelectOutputLocation={setShowSelectOutputLocation}
         formAutomateContainerRef={formAutomateContainerRef}
       />
-      {/* <CustomAutomationsWrapper
-        Icon={<SelectMultiple />}
-        showContent={showContent.info9}
-        minWidth={39}
-      >
-        <div
-          className={styles.infoContainerWrapper}
-          onClick={() => handleSetShowContent("info9")}
-        >
-          <div className={styles.infoContainer}>
-            <div>Selección de datos a exportar</div>
-            <span>Selecciona las variables identificadas</span>
-          </div>
-        </div>
-        <div
-          className={`${styles.contentContainer} ${
-            showContent.info9 ? styles.active : styles.disabled
-          }`}
-        >
-          <SelectDataToExport />
-        </div>
-      </CustomAutomationsWrapper> */}
 
       <CustomAutomationsWrapper
         Icon={<WhiteClock />}

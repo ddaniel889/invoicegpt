@@ -10,7 +10,10 @@ import { data } from "../../../Dashboard/components/Automate/utils/automatesJson
 import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
 import { useDispatch, useSelector } from "react-redux";
 import { deleteAuth, deleteAutomation } from "../../../../actions/automate";
-import { setDeleteAuthData, setSelectedEmailConnection } from "../../../../slices/automateSlices";
+import {
+  setDeleteAuthData,
+  setSelectedEmailConnection,
+} from "../../../../slices/automateSlices";
 
 const CustomDropdown = ({
   editing = true,
@@ -51,7 +54,9 @@ const CustomDropdown = ({
   fromHeader,
 }) => {
   const { t } = useTranslation("dashboard");
-  // const dropdownRef = useRef(null);
+  const dropdownRef = useRef(null);
+  const selectorRef = useRef(null);
+  const popupRef = useRef(null);
   const [isOpen, setIsOpen] = useState(false);
   const [markRender, setMarkRender] = useState(false);
   const [selectedAutomations, setSelectedAutomations] = useState([]);
@@ -85,16 +90,16 @@ const CustomDropdown = ({
     }
   }, []);
 
-  // useEffect(() => {
-  //   function handleClickOutside(e) {
-  //     if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-  //       setIsOpen(false);
-  //     }
-  //   }
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setIsOpen(false);
+      }
+    }
 
-  //   document.addEventListener("mousedown", handleClickOutside);
-  //   return () => document.removeEventListener("mousedown", handleClickOutside);
-  // }, []);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
   const colorMap = {
     Pagado: "#009F7A",
     Pendiente: "#FF9D00",
@@ -147,8 +152,7 @@ const CustomDropdown = ({
 
   /* Referencia a la automatización */
   const [popupPosition, setPopupPosition] = useState("bottom");
-  const selectorRef = useRef(null);
-  const popupRef = useRef(null);
+
   const updatePopupPosition = () => {
     if (
       isOpen &&
@@ -215,9 +219,10 @@ const CustomDropdown = ({
 
   return (
     <div
+      
       onClick={(e) => e.stopPropagation()}
       className={styles.dropdownContainer}
-      // ref={dropdownRef}
+      ref={dropdownRef}
     >
       <div
         id="selectorRef"
@@ -233,6 +238,7 @@ const CustomDropdown = ({
           handleToggle(e);
         }}
         ref={selectorRef}
+        onBlur={() => setIsOpen(false)}
       >
         <div
           style={{
@@ -348,7 +354,9 @@ const CustomDropdown = ({
                 </div>
               ))
             : JSON.stringify(options) ===
-                JSON.stringify(["XML", "FacturaE", "UBL", "PEPPOL"])
+                  JSON.stringify(["XML", "FacturaE", "UBL", "PEPPOL"]) ||
+                JSON.stringify(options) ===
+                  JSON.stringify(["PDF", "PNG", "JPG", "XML", "JSON", "HTML"])
               ? options.map((option, index) => (
                   <div
                     key={index}
@@ -589,7 +597,10 @@ const CustomDropdown = ({
                               dispatch(deleteAuth(option._id));
                               dispatch(setDeleteAuthData(option._id));
                               dispatch(setSelectedEmailConnection(""));
-                              handleConfigurationChange("selectedEmailConnection", null);
+                              handleConfigurationChange(
+                                "selectedEmailConnection",
+                                null
+                              );
                               setIsOpen(false);
                               console.log("option 123", option["_id"]);
                             }}

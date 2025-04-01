@@ -44,8 +44,6 @@ const Automate = ({
     setDataFilter(filteredData);
   };
 
-  console.log("user user", user);
-
   useEffect(() => {
     if (searchTerm === "") {
       setDataFilter(data || newData);
@@ -230,24 +228,11 @@ const Automate = ({
                         name={filteredAutomation?.automateName}
                         nameTitle={card.inputValue}
                         image={filteredAutomation?.image}
-                        contactType={
-                          card?.type === "Gmail"
-                            ? card?.selectedEmailConnection
-                            : card?.type === "WhatsApp"
-                              ? card?.selectedWhatsAppConnection
-                              : card?.email
-                        }
-                        // contactType={
-                        //   card?.automationData?.type === "Gmail"
-                        //     ? card?.automationData?.selectedEmailConnection
-                        //     : card?.automationData?.type === "WhatsApp"
-                        //       ? card?.automationData?.selectedWhatsAppConnection
-                        //       : card?.email
-                        // }
                         automationData={card}
                         isBorders={true}
                         last={i === dataFilter.length - 1}
                         id={card.id}
+                        fromWhere={"selectedAutomate"}
                       />
                     );
                   })}

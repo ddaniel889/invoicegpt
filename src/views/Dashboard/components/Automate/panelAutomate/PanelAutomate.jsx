@@ -44,7 +44,12 @@ const PanelAutomate = ({
 }) => {
   const { user } = useSelector((state) => state.user);
   const navigate = useNavigate();
-  const { selectedEmailConnection } = useSelector((state) => state.automate); // Aca tenemos el array de automates del user (con toda la info dentro, no solo ids)
+  const { selectedEmailConnection, automateSelected } = useSelector(
+    (state) => state.automate
+  ); // Aca tenemos el array de automates del user (con toda la info dentro, no solo ids)
+  console.log("automateSelected 999==>", automateSelected);
+  const gloabalstate = useSelector((state) => state.automate);
+  console.log("gloabalstate en PanelAutomate 52", gloabalstate);
   const dispatch = useDispatch();
   const [dataFilter, setDataFilter] = useState(data || newData);
   const [filterType, setfilterType] = useState("Todas");
@@ -59,10 +64,6 @@ const PanelAutomate = ({
     );
     setDataFilter(filteredData);
   };
-
-  const globalState = useSelector((state) => state); // Aca tenemos el array de automates del user (con toda la info dentro, no solo ids)
-
-  console.log("globalState 123 ==>", globalState);
 
   //   ================================ INPUT CONFIGS =====================================
 
@@ -671,6 +672,7 @@ const PanelAutomate = ({
                   //   setIsModalAutomate(true);
                   // }, 300);
                 }}
+                fromWhere="testConection"
               >
                 Probar Conexion
               </Button>
@@ -737,6 +739,7 @@ const PanelAutomate = ({
                               isActive={activeCard === card.id}
                               onCardClick={() => handleCardClick(card.id)}
                               id={index}
+                              automationData={automateSelected}
                             />
                           ))}
                   </div>
@@ -761,6 +764,7 @@ const PanelAutomate = ({
                               isActive={activeCard === card.id}
                               onCardClick={() => handleCardClick(card.id)}
                               id={index}
+                              automationData={automateSelected}
                             />
                           ))}
                   </div>
@@ -788,6 +792,7 @@ const PanelAutomate = ({
                               isActive={activeCard === card.id}
                               onCardClick={() => handleCardClick(card.id)}
                               id={index}
+                              automationData={automateSelected}
                             />
                           ))}
                   </div>
@@ -876,27 +881,37 @@ const PanelAutomate = ({
                         typeContent={typeContent}
                         setShowCategory={setShowCategory}
                         formAutomateContainerRef={formAutomateContainerRef}
+                        setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+                        setSelectedCurrency={setSelectedCurrency}
+                        selectedCurrency={selectedCurrency}
                       />
                     );
                   case "XML":
                     return (
                       <XmlFormAutomate
-                        type={type}
-                        typeContent={typeContent}
                         configuration={XMLConfiguration}
                         setConfiguration={setXMLConfiguration}
+                        type={type}
+                        typeContent={typeContent}
                         setShowCategory={setShowCategory}
                         formAutomateContainerRef={formAutomateContainerRef}
+                        setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+                        setSelectedCurrency={setSelectedCurrency}
+                        selectedCurrency={selectedCurrency}
                       />
                     );
                   case "Odoo":
                     return (
                       <OdooFormAutomate
-                        type={type}
                         configuration={odooConfiguration}
                         setConfiguration={setOdooConfiguration}
+                        type={type}
+                        typeContent={typeContent}
                         setShowCategory={setShowCategory}
                         formAutomateContainerRef={formAutomateContainerRef}
+                        setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+                        setSelectedCurrency={setSelectedCurrency}
+                        selectedCurrency={selectedCurrency}
                       />
                     );
                   case "Wolters":
@@ -941,29 +956,29 @@ const PanelAutomate = ({
                   case "FTP":
                     return (
                       <FTPFormAutomate
-                        type={type}
                         configuration={ftpConfiguration}
                         setConfiguration={setFtpConfiguration}
-                        setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                        setSelectedCurrency={setSelectedCurrency}
-                        selectedCurrency={selectedCurrency}
+                        type={type}
                         typeContent={typeContent}
                         setShowCategory={setShowCategory}
                         formAutomateContainerRef={formAutomateContainerRef}
+                        setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+                        setSelectedCurrency={setSelectedCurrency}
+                        selectedCurrency={selectedCurrency}
                       />
                     );
                   case "Telematel":
                     return (
                       <TelematelFormAutomate
-                        type={type}
                         configuration={telematelConfiguration}
                         setConfiguration={setTelematelConfiguration}
-                        setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                        setSelectedCurrency={setSelectedCurrency}
-                        selectedCurrency={selectedCurrency}
+                        type={type}
                         typeContent={typeContent}
                         setShowCategory={setShowCategory}
                         formAutomateContainerRef={formAutomateContainerRef}
+                        setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+                        setSelectedCurrency={setSelectedCurrency}
+                        selectedCurrency={selectedCurrency}
                       />
                     );
                   default:
