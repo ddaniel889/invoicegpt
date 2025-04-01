@@ -14,8 +14,11 @@ import { ReactComponent as BlackWarningIcon } from "../../../assets/BlackWarning
 
 import { ReactComponent as ContactsGreenIcon } from "../../../assets/ContactsGreenIcon.svg";
 import { ReactComponent as DownloadButtonIcon } from "../../../assets/DownloadButtonIcon.svg";
+import { useTranslation } from "react-i18next";
 
-const Security = ({setSelectedCategory}) => {
+const Security = ({ setSelectedCategory }) => {
+  const { t } = useTranslation("helpPage");
+
   // Inicializa todos los artículos como visibles (true)
   const [activeArticles, setActiveArticles] = useState({
     1: true,
@@ -37,8 +40,8 @@ const Security = ({setSelectedCategory}) => {
   return (
     <div>
       <TemplateArticleHelp
-        title={"Seguridad"}
-        description="En Ajustes puedes administrar la configuración de tu cuenta en FacturaGPT, asegurando que se adapte a tus necesidades y preferencias. Para más información visita la página de Términos y Política de Privacidad"
+        title={t("security")}
+        description={t("securityDesc")}
         Icon={SecurityGreenIcon}
         setSelectedCategory={setSelectedCategory}
       >
@@ -48,7 +51,7 @@ const Security = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(1)} // Establecer el índice correspondiente
             >
-              Cústodia de documentos <ArrowDownBold />
+              {t("documentCustody")} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -57,7 +60,7 @@ const Security = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-              Periodo legal estándar: 4 años. Aunque algunas industrias requieren hasta 7 años de custodia documental.
+              {t("documentCustodyDesc")}
             </div>
           </div>
 
@@ -66,7 +69,7 @@ const Security = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(2)} // Establecer el índice correspondiente
             >
-              Eliminar cuenta <ArrowDownBold />
+              {t("deleteAccount")} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -75,13 +78,12 @@ const Security = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-          <BlackWarningIcon/>  Importante: El borrado de cuenta es permanente e irreversible. Se eliminarán todos tus documentos, configuraciones y datos almacenados.
-          Cómo eliminar tu cuenta en FacturaGPT:
-          <ol>
-            <li>Accede a Ajustes &gt; Data Controls.</li>
-            <li>Haz clic en Eliminar cuenta.</li>
-            <li>Ingresa tu contraseña para confirmar.</li>
-          </ol>
+              <BlackWarningIcon /> {t("deleteAccountWarning")}
+              <ol>
+                <li>{t("deleteAccountList1")}</li>
+                <li>{t("deleteAccountList2")}</li>
+                <li>{t("deleteAccountList3")}</li>
+              </ol>
             </div>
           </div>
 
@@ -90,7 +92,7 @@ const Security = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(3)} // Establecer el índice correspondiente
             >
-              Recuperación de acceso y contraseña olvidada <ArrowDownBold />
+              {t("passwordRecovery")} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -99,23 +101,22 @@ const Security = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-            Si olvidaste tu contraseña o no puedes acceder, sigue estos pasos para restablecerla:
-         <br />
-         <br />
-         <ol>
-            <li>En la pantalla de inicio de sesión, selecciona "¿Olvidaste tu contraseña?".</li>
-            <li>Introduce el correo electrónico asociado a tu cuenta.</li>
-            <li>Recibirás un código de validación por correo.</li>
-            <li>Introduce el código en FacturaGPT.</li>
-            <li>Crea una nueva contraseña y confírmala.</li>
-            <li>Inicia sesión nuevamente con tu nueva contraseña.</li>
-         </ol>
-<br />
-<br />
-Si no recibes el código, revisa la carpeta de spam o espera unos minutos antes de intentarlo nuevamente.
+              {t("stepsToRecoveryPassword")}
+              <br />
+              <br />
+              <ol>
+                <li>{t("stepsToRecoveryPasswordList1")}</li>
+                <li>{t("stepsToRecoveryPasswordList2")}</li>
+                <li>{t("stepsToRecoveryPasswordList3")}</li>
+                <li>{t("stepsToRecoveryPasswordList4")}</li>
+                <li>{t("stepsToRecoveryPasswordList5")}</li>
+                <li>{t("stepsToRecoveryPasswordList6")}</li>
+              </ol>
+              <br />
+              <br />
+              {t("codeRecoveryPassword")}
             </div>
           </div>
-        
         </div>
       </TemplateArticleHelp>
     </div>

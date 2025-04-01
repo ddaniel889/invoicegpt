@@ -23,7 +23,10 @@ import { ReactComponent as WhatsappCircleWhite } from "../../../assets/WhatsappC
 import { ReactComponent as StripeCircleWhite } from "../../../assets/StripeCircleWhite.svg";
 import { ReactComponent as HoldedCircleWhite } from "../../../assets/HoldedCircleWhite.svg";
 import { ReactComponent as RocketIcon} from "../../../assets/rocketIcon.svg";
+import { useTranslation } from "react-i18next";
 const App = ({setSelectedCategory}) => {
+  const { t } = useTranslation("helpPage");
+
   // Inicializa todos los artículos como visibles (true)
   const [activeArticles, setActiveArticles] = useState({
     1: true,
@@ -63,8 +66,8 @@ const App = ({setSelectedCategory}) => {
   return (
     <div>
       <TemplateArticleHelp
-        title={"App"}
-        description="Optimiza tu flujo de trabajo con agentes inteligentes, automatización de procesos y notificaciones en tiempo real."
+        title={t("Apps")}
+        description={t('AppsDescription')}
         Icon={GreenDotsAppIcon}
         setSelectedCategory={setSelectedCategory}
       >
@@ -74,7 +77,7 @@ const App = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(1)} // Establecer el índice correspondiente
             >
-              Crea tus GPTs <ArrowDownBold />
+              {t('createYourGPTs')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -83,15 +86,10 @@ const App = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-              Si dispones de un plan de pago en FacturaGPT, puedes personalizar
-              tus agentes ajustando su conocimiento, tono de respuesta y
-              contexto desde el panel de creación de agentes en la pestaña
-              "Agentes".
+             {t('AppsInfoDesc')}
               <br />
               <br />
-              <BlackWarningIcon /> Importante: Antes de implementarlo, realiza
-              pruebas para asegurarte de su correcto funcionamiento, ya que
-              puede cometer errores.
+              <BlackWarningIcon /> {t('AppsImportant')}
             </div>
           </div>
 
@@ -100,7 +98,7 @@ const App = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(2)} // Establecer el índice correspondiente
             >
-              Automatiza <ArrowDownBold />
+              {t('automate')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -109,8 +107,7 @@ const App = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-              FacturaGPT permite conectar con diversas herramientas y
-              plataformas empresariales para automatizar flujos de trabajo.
+              {t('facturagptConnectBusiness')}
               <br />
               <br />
               <div className={styles.ConectionsGrayIcon}>
@@ -124,7 +121,7 @@ const App = ({setSelectedCategory}) => {
                 ))}
               </div>
                 <br />
-                Próximamente más detalles sobre integraciones disponibles. <RocketIcon height={15} width={15}/>
+                {t('detailsAvailableSoon')} <RocketIcon height={15} width={15}/>
             </div>
           </div>
 
@@ -133,7 +130,7 @@ const App = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(3)} // Establecer el índice correspondiente
             >
-              Notificaciones <ArrowDownBold />
+              {t('notifications')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -142,16 +139,16 @@ const App = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-          Monitorizora la automatización y configura variables inteligentes para anticipar estrategias.
+         {t('monitorAutomation')}
               <ul>
-                <li>Recibe alertas en “ : : ” sobre cualquier cambio o proceso automatizado.</li>
+                <li>{t('receiveAlerts')}</li>
                 <br />
                 <br />
-              <li>Monitorea la actividad de tu equipo y registra sus interacciones dentro de la plataforma.</li>
+              <li>{t('monitorYourTeams')}</li>
               </ul>
               <br />
               <br />
-              Mantente informado en tiempo real sobre eventos clave en tu sistema.
+              {t('stayInformed')}
             </div>
           </div>
         </div>

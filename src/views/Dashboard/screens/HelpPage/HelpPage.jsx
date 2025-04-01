@@ -26,7 +26,11 @@ import AssetManagement from "./AssetManagement/AssetManagement";
 import Transactions from "./Transactions/Transactions";
 import ControlPanel from "./ControlPanel/ControlPanel";
 import Security from "./Security/Security";
+import { useTranslation } from "react-i18next";
+
+
 const HelpPage = () => {
+  const { t } = useTranslation("helpPage");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState(null);
   const searchInputRef = useRef();
@@ -39,7 +43,7 @@ const HelpPage = () => {
           <SettingGreenIcon />
         </>
       ),
-      title: "Tu Cuenta",
+      title: t('yourAccount'),
       quantity: 5,
     },
     {
@@ -48,7 +52,7 @@ const HelpPage = () => {
           <TeamWithHearthGreenIcon />
         </>
       ),
-      title: "Equipo",
+      title: t('team'),
       quantity: 3,
     },
     {
@@ -57,7 +61,7 @@ const HelpPage = () => {
           <GreenDotsAppIcon />
         </>
       ),
-      title: "Apps",
+      title: t('Apps'),
       quantity: 3,
     },
     {
@@ -66,7 +70,7 @@ const HelpPage = () => {
           <GreenFolderIcon />
         </>
       ),
-      title: "Gestión Documental",
+      title: t('documentManagement'),
       quantity: 3,
     },
     {
@@ -75,7 +79,7 @@ const HelpPage = () => {
           <ContactsGreenIcon />
         </>
       ),
-      title: "Gestión de Contactos",
+      title: t('contactManagement'),
       quantity: 5,
     },
     {
@@ -84,7 +88,7 @@ const HelpPage = () => {
           <AssetsGreenIcon />
         </>
       ),
-      title: "Gestión de Activos",
+      title: t("assetManagement"),
       quantity: 5,
     },
     {
@@ -93,7 +97,7 @@ const HelpPage = () => {
           <TransactionsGreenIcon />
         </>
       ),
-      title: "Transacciones",
+      title: t("transactions"),
       quantity: 6,
     },
     {
@@ -102,7 +106,7 @@ const HelpPage = () => {
           <ControlPanelGreenIcon />
         </>
       ),
-      title: "Panel de Control",
+      title: t("controlPanel"),
       quantity: 3,
     },
     {
@@ -111,7 +115,7 @@ const HelpPage = () => {
           <SecurityGreenIcon />
         </>
       ),
-      title: "Seguridad",
+      title:   t("security"),
       quantity: 3,
     },
   ];
@@ -119,159 +123,85 @@ const HelpPage = () => {
   // Datos de categorías y artículos
   const categories = [
     {
-      name: "Tu Cuenta",
+      name: t("yourAccount"),
       articles: [
-        {
-          title: "Plan actual y historial",
-        },
-        {
-          title: "Idioma",
-        },
-        {
-          title: "Divisa",
-        },
-        {
-          title: "Chats",
-        },
-        {
-          title: "Conexiones",
-        },
+        { title: t("currentPlanHistory") },
+        { title: t("language") },
+        { title: t("currency") },
+        { title: t("chats") },
+        { title: t("connections") },
       ],
     },
     {
-      name: "Equipo",
+      name: t("team"),
       articles: [
-        {
-          title: "Acceso y permisos",
-        },
-        {
-          title: "Configuracion sistema de fichaje y firma digital",
-        },
-        {
-          title: "Fusionar Plan",
-        },
+        { title: t("accessPermissions") },
+        { title: t("timeTrackingDigitalSignConfig") },
+        { title: t("mergePlan") },
       ],
     },
     {
-      name: "Apps",
+      name: t("Apps"),
       articles: [
-        {
-          title: "Crea tus GPTs",
-        },
-        {
-          title: "Automatiza",
-        },
-        {
-          title: "Notificaciones",
-        },
+        { title: t("createYourGPTs") },
+        { title: t("automate") },
+        { title: t("notifications") },
       ],
     },
     {
-      name: "Gestión Documental",
+      name: t("documentManagement"),
       articles: [
-        {
-          title: "Subida de archivos",
-        },
-        {
-          title: "Moverse entre carpetas",
-        },
-        {
-          title: "Clasificación y conceptos",
-        },
-        {
-          title: "Acciones rápidas",
-        },
+        { title: t("fileUpload") },
+        { title: t("navigateFolders") },
+        { title: t("classificationConcepts") },
+        { title: t("quickActions") },
       ],
     },
     {
-      name: "Gestión de Contactos",
+      name: t("contactManagement"),
       articles: [
-        {
-          title: "Registro y control de contactos",
-        },
-        {
-          title: "Importa contactos",
-        },
-        {
-          title: "Configuración y parámetros",
-        },
-        {
-          title: "Exportar contactos",
-        },
-        {
-          title: "Historial y trazabilidad",
-        },
+        { title: t("contactRegistrationControl") },
+        { title: t("importContacts") },
+        { title: t("settingsParameters") },
+        { title: t("exportContacts") },
+        { title: t("historyTraceability") },
       ],
     },
     {
-      name: "Gestión de Activos",
+      name: t("assetManagement"),
       articles: [
-        {
-          title: "Registro y control de activos",
-        },
-        {
-          title: "Descuentos y Impuestos",
-        },
-        {
-          title: "Configuración personalizada",
-        },
-        {
-          title: "Exportar Activos",
-        },
-        {
-          title: "Historial y  trazabilidad",
-        },
+        { title: t("assetRegistrationControl") },
+        { title: t("discountsTaxes") },
+        { title: t("customSettings") },
+        { title: t("exportAssets") },
+        { title: t("historyTraceability") },
       ],
     },
     {
-      name: "Transacciones",
+      name: t("transactions"),
       articles: [
-        {
-          title: "Emisión y gestión de facturas",
-        },
-        {
-          title: "Consultas en transacciones",
-        },
-        {
-          title: "Aprobación de Documentos",
-        },
-        {
-          title: "Estados en una transacción",
-        },
-        {
-          title: "Automatización de Pagos y Domiciliaciones",
-        },
-        {
-          title: "Reembolsos Stripe (en progreso)",
-        },
+        { title: t("invoiceManagement") },
+        { title: t("transactionQueries") },
+        { title: t("documentApproval") },
+        { title: t("transactionStatuses") },
+        { title: t("paymentAutomation") },
+        { title: t("stripeRefundsInProgress") },
       ],
     },
     {
-      name: "Panel de Control",
+      name: t("controlPanel"),
       articles: [
-        {
-          title: "Monitoreo de KPIs",
-        },
-        {
-          title: "Ingresos y gastos",
-        },
-        {
-          title: "Gestión del sistema de fichaje",
-        },
+        { title: t("kpiMonitoring") },
+        { title: t("incomeExpenses") },
+        { title: t("timeTrackingManagement") },
       ],
     },
     {
-      name: "Seguridad",
+      name: t("security"),
       articles: [
-        {
-          title: "Cústodia de documentos",
-        },
-        {
-          title: "Eliminar cuenta",
-        },
-        {
-          title: "Recuperación de acceso y contraseña olvidada",
-        },
+        { title: t("documentCustody") },
+        { title: t("deleteAccount") },
+        { title: t("passwordRecovery") },
       ],
     },
   ];
@@ -303,38 +233,33 @@ const HelpPage = () => {
   );
 
   const categoryComponents = {
-    "Tu Cuenta": <YourAccount setSelectedCategory={setSelectedCategory}/>,
-    Equipo: <Team setSelectedCategory={setSelectedCategory}/>,
-    Apps: <App setSelectedCategory={setSelectedCategory}/>,
-    "Gestión Documental": <DocumentManagement setSelectedCategory={setSelectedCategory}/>,
-    "Gestión de Contactos": <ContactManagement setSelectedCategory={setSelectedCategory}/>,
-    "Gestión de Activos": <AssetManagement setSelectedCategory={setSelectedCategory}/>,
-    Transacciones: <Transactions setSelectedCategory={setSelectedCategory}/>,
-    "Panel de Control": <ControlPanel setSelectedCategory={setSelectedCategory}/>,
-    Seguridad: <Security setSelectedCategory={setSelectedCategory}/>,
+    [t("yourAccount")]: <YourAccount setSelectedCategory={setSelectedCategory} />,
+    [t("team")]: <Team setSelectedCategory={setSelectedCategory} />,
+    [t("Apps")]: <App setSelectedCategory={setSelectedCategory} />,
+    [t("documentManagement")]: <DocumentManagement setSelectedCategory={setSelectedCategory} />,
+    [t("contactManagement")]: <ContactManagement setSelectedCategory={setSelectedCategory} />,
+    [t("assetManagement")]: <AssetManagement setSelectedCategory={setSelectedCategory} />,
+    [t("transactions")]: <Transactions setSelectedCategory={setSelectedCategory} />,
+    [t("controlPanel")]: <ControlPanel setSelectedCategory={setSelectedCategory} />,
+    [t("security")]: <Security setSelectedCategory={setSelectedCategory} />,
   };
-
   return (
     <div className={styles.HelpPage}>
       <Navbar />
       <div className={styles.HelpPageContent}>
         <h2>
-          <HelpIcon /> Centro de Ayuda
+          <HelpIcon />  {t("helpCenter")}
         </h2>
-
         <div className={styles.searchArticleContainer}>
-          <h3>¿Cómo podemos ayudar?</h3>
-          <p>
-            Aquí encontrarás información detallada para la adopción de
-            FacturaGPT.
-          </p>
+        <h3>{t("howCanWeHelp")}</h3>
+        <p>{t("detailedInfo")}</p>
           <div className={styles.inputContainer}>
             <SearchIconWithIcon
               ref={searchInputRef}
               searchTerm={searchTerm}
               setSearchTerm={setSearchTerm}
               classNameIconRight={styles.searchContainerL}
-              placeholder="Buscar artículos..."
+              placeholder={t("searchPlaceholder")}
               onFocusP={() => setIsFocused(true)}
               onBlurP={() => setIsFocused(false)}
             >
@@ -375,12 +300,12 @@ const HelpPage = () => {
               <div key={index} className={styles.articleCard} onMouseDown={() => setSelectedCategory(article.title)} >
                 <div className={styles.articleIcon}>{article.icon}</div>
                 <h4>{article.title}</h4>
-                <p>{article.quantity} artículos</p>
+                <p>{article.quantity}  {t("articles")}</p>
               </div>
             ))}
           </div>
         ) : (
-          categoryComponents[selectedCategory] || <p>Categoría no encontrada</p>
+          categoryComponents[selectedCategory] || <p>{t("categoryNotFound")}</p>
         )}
       </div>
       <FooterLanding />

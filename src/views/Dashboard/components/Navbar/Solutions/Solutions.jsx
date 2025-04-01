@@ -13,106 +13,108 @@ import { ReactComponent as CloudSecurityGreenIcon } from "../../../assets/CloudS
 import { ReactComponent as CustomerSuccessGreenIcon } from "../../../assets/CustomerSuccessGreenIcon.svg";
 import { ReactComponent as TecnichalSupport } from "../../../assets/TecnichalSupport.svg";
 import { ReactComponent as HelpCenter } from "../../../assets/HelpCenter.svg";
+import { useTranslation } from "react-i18next";
 const Solutions = () => {
+  const [t] = useTranslation("navBar");
   const sections = [
     {
-      title: "Core Product – Centro del ecosistema",
+      title: t('coreProductTitle'),
       description:
-        "FacturaGPT automatiza, analiza y traduce datos financieros en decisiones accionables en tiempo real. Es el corazón del sistema, su diferenciador competitivo y el principal generador de margen y retención.",
+      t('coreProductDesc'),
       cards: [
         {
           icon: <AutomateGreenIcon />,
-          title: "Automatización",
+          title: t('automateTitle'),
           description:
-            "Configura flujos de datos automáticos con monitoreo en tiempo real. Ejecuta acciones sin intervención humana mediante reglas condicionales.",
+            t('automateDesc'),
         },
         {
           icon: <ChatGreenIcon />,
-          title: "Análisis Generativo con IA (LLMs)",
+          title: t('generativeAnalysis'),
           description:
-            "Incluye una interfaz conversacional que permite consultar, analizar y decidir usando lenguaje natural (voz o texto).",
+          t('generativeDesc'),
         },
         {
           icon: <AssistantGreenIcon />,
-          title: "Asistentes GPTs",
+          title: t('gptAssistant'),
           description:
-            "Configurables por tono, contexto y conexión con sistemas. Se adapta al conocimiento interno y ejecuta tareas con autonomía.",
+           t('gptAssistantDesc')
         },
         {
           icon: <ConectionsWithAppsGreenIcon />,
-          title: "Conexión con Apps",
+          title: t('connectionsWithApps'),
           description:
-            "Integración nativa con ERPs, CRMs, bancos, plataformas fiscales y de pagos. Permite flujos en tiempo real y sincronización bidireccional segura.",
+          t('connectionsWithAppsDesc')
         },
       ],
     },
     {
-      title: "Colaboración Operativa – Entrada estructurada al motor de IA",
+      title: t('operationalCollaboration'),
       description:
-        "Invita a tu equipo con accesos específicos y ejecuta los procesos diarios para generar los datos que alimentan al Core Product.",
+        t('operationalCollaborationDesc1'),
       secondDescription:
-        "Cada acción se convierte en input estructurado que activa la automatización y el análisis.",
+      t('operationalCollaborationDesc2'),
       cards: [
         {
           icon: <TransactionsGreenIcon />,
-          title: "Transacciones",
+          title: t('transactionsTitle'),
           description:
-            "Facturación y pagos automatizados. Conciliaciones, flujos de aprobación, alertas y domiciliaciones.",
+            t('transactionsDesc'),
         },
         {
           icon: <DocumentManagementGreenIcon />,
-          title: "Gestión Documental",
+          title: t('documentManagementTitle'),
           description:
-            "Carpetas inteligentes, OCR, firma digital y workflows. Soporta flujos documentales contables, fiscales, legales y laborales.",
+            t('documentManagementDesc'),
         },
         {
           icon: <AssetsManagementGreenIcon />,
-          title: " Gestión de Activos",
+          title: t('assetsManagement'),
           description:
-            "Registro de inventario, amortizaciones, parámetros técnicos, descuentos y automatización de seguimiento.",
+            t('assetsManagementDesc'),
         },
         {
           icon: <ContactsManagement />,
-          title: "Gestión de Contactos",
+          title: t('contactManagement'),
           description:
-            "CRM financiero. Condiciones de pago, segmentación avanzada y trazabilidad proveedor-cliente. Compatible con importaciones masivas y CRMs externos.",
+            t('financialCRMTitle'),
         },
       ],
     },
     {
-      title: "Plataforma & Soporte - Capa Habilitadora",
+      title: t('platformAndSupport'),
       description:
-        "Sostiene la experiencia SaaS: seguridad, escalabilidad y continuidad operativa. Permite el despliegue por fases, verticalización por sector y soporte integral.",
+        t("platformAndSupportDesc"),
       cards: [
         {
           icon: <ConsultingGreenIcon />,
-          title: "Consultoría y Desarrollo de Soluciones",
+          title: t('consultingAndSolutions'),
           description:
-            "Adaptación a medida de procesos, flujos e integraciones. Personalización sin perder el modelo SaaS. Ideal para grandes cuentas y sectores complejos.",
+            t('consultingAndSolutionsDesc'),
         },
         {
           icon: <CloudSecurityGreenIcon />,
-          title: "Infraestructura & Seguridad Cloud",
+          title: t('cloudInfrastructure'),
           description:
-            "Hosting en la UE, backups automáticos, cumplimiento RGPD, control de accesos (SSO, MFA), auditoría completa y borrado seguro.",
+            t('cloudInfrastructureDesc'),
         },
         {
           icon: <CustomerSuccessGreenIcon />,
-          title: "Soporte Comercial / Customer Success",
+          title: t('commercialSupport'),
           description:
-            "Acompañamiento postventa, onboarding estratégico, retención y upselling.",
+            t('commercialSupportDesc'),
         },
         {
           icon: <TecnichalSupport />,
-          title: "Soporte Técnico",
+          title: t('technicalSupport'),
           description:
-            "Mantenimiento, resolución de incidencias, despliegues personalizados y escalabilidad cloud garantizada.",
+            t('technicalSupportDesc'),
         },
         {
           icon: <HelpCenter />,
-          title: "Centro de Ayuda / Documentación",
+          title: t('helpCenter'),
           description:
-            "Recursos y artículos, soporte interactivo, centro de ayuda, contenido formativo, FAQs...",
+            t('helpCenterDesc'),
         },
       ],
     },

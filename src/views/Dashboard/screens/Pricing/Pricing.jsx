@@ -64,6 +64,7 @@ const Pricing = () => {
         t('features_pro2'),
         t('features_pro3'),
         t('features_pro4'),
+        t('features_pro5'),
       ],
       pricing: t('features_pro_Pricing'),
     },
@@ -74,6 +75,7 @@ const Pricing = () => {
         t('features_enterprise2'),
         t('features_enterprise3'),
         t('features_enterprise4'),
+        t('features_enterprise5'),
       ],
       pricing: t('features_enterprise_Pricing'),
     },
@@ -83,7 +85,6 @@ const Pricing = () => {
         t('features_custom1'),
         t('features_custom2'),
         t('features_custom3'),
-        t('features_custom4'),
       ],
       pricing: t('features_custom_Pricing'),
       buttonType: true,
@@ -327,7 +328,7 @@ const Pricing = () => {
       sliding: 0,
     },
     {
-      title: "20 Documentos",
+      title: t("title2"),
       price: t("price2"),
       min: 12800,
       max: 22099,
@@ -444,7 +445,7 @@ const Pricing = () => {
 
   const renderRow = (row, index, onSelect) => (
     <tr key={row.name}>
-      <td>{row.name}</td>
+      <td style={{minWidth:"300px"}}>{row.name}</td>
       <td>
         {row.basic == "include" ? (
           <Included />

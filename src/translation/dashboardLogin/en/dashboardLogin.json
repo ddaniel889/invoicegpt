@@ -23,5 +23,6 @@
   "copyright": "2024 ALL RIGHTS RESERVED",
   "buttonContinue1": "Continue",
   "buttonContinue2": "Processing",
-  "security": "Your safety matters to us"
+  "security": "Your safety matters to us",
+  "loginGoogle":"Sign in with Google"
 }

@@ -13,8 +13,11 @@ import { ReactComponent as ControlPanelGreenIcon } from "../../../assets/Control
 
 import { ReactComponent as ContactsGreenIcon } from "../../../assets/ContactsGreenIcon.svg";
 import { ReactComponent as DownloadButtonIcon } from "../../../assets/DownloadButtonIcon.svg";
+import { useTranslation } from "react-i18next";
 
 const ControlPanel = ({setSelectedCategory}) => {
+  const { t } = useTranslation("helpPage");
+
   // Inicializa todos los artículos como visibles (true)
   const [activeArticles, setActiveArticles] = useState({
     1: true,
@@ -36,8 +39,8 @@ const ControlPanel = ({setSelectedCategory}) => {
   return (
     <div>
       <TemplateArticleHelp
-        title={"Panel de Control"}
-        description="Supervisa indicadores clave, ingresos, gastos y la gestión operativa, proporcionando una visión en tiempo real del rendimiento financiero"
+        title={t('controlPanel')}
+        description={t('controlPanelDesc')}
         Icon={ControlPanelGreenIcon}
         setSelectedCategory={setSelectedCategory}
       >
@@ -47,7 +50,7 @@ const ControlPanel = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(1)} // Establecer el índice correspondiente
             >
-              Monitoreo de KPIs <ArrowDownBold />
+              {t('kpiMonitoring')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -58,10 +61,9 @@ const ControlPanel = ({setSelectedCategory}) => {
             >
               <ul>
                 <li>
-                  Consulta métricas clave como almacenamiento, ingresos y gastos
-                  en tiempo real desde el panel de control
+                  {t('kpiMonitoringList1')}
                 </li>
-                <li>Visualiza los reconocimientos utilizados en el mes en Apps “ : : ” o en el Historial de tu plan en Ajustes &gt; General.</li>
+                <li>{t('kpiMonitoringList2')}</li>
               </ul>
               <div style={{ margin: "20px auto", width: "fit-content" }}>
                   <DotsNotification />
@@ -74,7 +76,7 @@ const ControlPanel = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(2)} // Establecer el índice correspondiente
             >
-              Ingresos y gastos <ArrowDownBold />
+              {t('incomeExpenses')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -83,7 +85,7 @@ const ControlPanel = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-            Consulta el balance financiero de ingresos y gastos desde el panel o usa el chat para el análisis generativo.
+            {t('incomeExpensesDec')}
             </div>
           </div>
 
@@ -92,7 +94,7 @@ const ControlPanel = ({setSelectedCategory}) => {
               className={styles.articleTitle}
               onClick={() => handleClick(3)} // Establecer el índice correspondiente
             >
-              Gestión del sistema de fichaje <ArrowDownBold />
+              {t('timeTrackingManagement')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
@@ -101,7 +103,7 @@ const ControlPanel = ({setSelectedCategory}) => {
                 overflow: "hidden", // Evitar que el contenido desborde
               }}
             >
-            Visualiza días, horas trabajadas y estimadas por cada empleado y usa “ + ” &gt; Automatiza para gestionar y optimizar la gestión de RRHH.
+            {t('timeTrackingManagementDesc')}
             <div style={{ margin: "20px auto", width: "fit-content" }}>
                   <ConectionsGrayIcon />
                 </div>

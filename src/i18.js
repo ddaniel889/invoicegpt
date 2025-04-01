@@ -35,6 +35,10 @@ import termsAndCondition_es from "./translation/termsAndConditions/es/termsAndCo
 import termsAndCondition_en from "./translation/termsAndConditions/en/termsAndConditions.json";
 import footer_en from "./translation/footer/en/footer.json";
 import footer_es from "./translation/footer/es/footer.json";
+import helpPage_en from "./translation/helpPage/en/helpPage.json";
+import helpPage_es from "./translation/helpPage/es/helpPage.json";
+import cookiePopup_en from "./translation/cookiePopup/en/cookiePopup.json";
+import cookiePopup_es from "./translation/cookiePopup/es/cookiePopup.json";
 
 const language = localStorage.getItem("language") || "es";
 
@@ -60,7 +64,9 @@ i18n.init({
       clients: clients_es,
       navbarAdmin: navbarAdmin_es,
       termsAndCondition: termsAndCondition_es,
-      footer:footer_es
+      footer:footer_es,
+      helpPage:helpPage_es,
+      cookiePopup:cookiePopup_es
     },
     en: {
       navBar: navbar_en,
@@ -80,7 +86,9 @@ i18n.init({
       clients: clients_en,
       navbarAdmin: navbarAdmin_en,
       termsAndCondition: termsAndCondition_en,
-      footer:footer_en
+      footer:footer_en,
+      helpPage:helpPage_en,
+      cookiePopup:cookiePopup_en
     },
   },
 });
