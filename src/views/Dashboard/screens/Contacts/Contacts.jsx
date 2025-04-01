@@ -737,7 +737,7 @@ console.log(contacts)
           />
         )}
           {/* {false ? ( */} 
-        {contacts?.length == 0 || contacts == undefinded ? (
+        {contacts?.length == 0 || contacts == undefined ? (
           <SkeletonScreen
             labelText="No se han encontrado contactos"
             helperText="Todos los contactes y proveedores estarán listados aquí."
