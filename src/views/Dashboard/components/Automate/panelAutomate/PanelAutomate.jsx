@@ -47,9 +47,9 @@ const PanelAutomate = ({
   const { selectedEmailConnection, automateSelected } = useSelector(
     (state) => state.automate
   ); // Aca tenemos el array de automates del user (con toda la info dentro, no solo ids)
-  console.log("automateSelected 999==>", automateSelected)
-  const gloabalstate = useSelector(state => state.automate)
-  console.log("gloabalstate en PanelAutomate 52",gloabalstate)
+  console.log("automateSelected 999==>", automateSelected);
+  const gloabalstate = useSelector((state) => state.automate);
+  console.log("gloabalstate en PanelAutomate 52", gloabalstate);
   const dispatch = useDispatch();
   const [dataFilter, setDataFilter] = useState(data || newData);
   const [filterType, setfilterType] = useState("Todas");
@@ -672,6 +672,7 @@ const PanelAutomate = ({
                   //   setIsModalAutomate(true);
                   // }, 300);
                 }}
+                fromWhere="testConection"
               >
                 Probar Conexion
               </Button>
