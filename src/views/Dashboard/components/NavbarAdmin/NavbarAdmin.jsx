@@ -154,7 +154,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
         setSelectedAutomationData(automationData);
       }, 300);
     } else {
-      console.log("type 123 ==> fromSelectedAutomation...", type, fromSelectedAutomation);
+      console.log("type 123 ==> fromSelectedAutomation...", type, automationData);
       setTypeContentAutomate(type);
       setSelectedAutomationData(automationData);
     }

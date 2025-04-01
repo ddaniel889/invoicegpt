@@ -17,6 +17,7 @@ import Advertency from "../Automate/Components/Advertency/Advertency";
 import Button from "../Button/Button";
 import SelectLocation from "../SelectLocation/SelectLocation";
 import HeaderCard from "../HeaderCard/HeaderCard";
+import { useSelector } from "react-redux";
 
 const SaveProcessDocument = ({
   configuration,
@@ -38,6 +39,9 @@ const SaveProcessDocument = ({
     info8: false,
     info9: false,
   });
+
+  const automate = useSelector((state) => state.automate);
+  console.log("automate en Alerta", automate);
 
   const handleSetShowContent = (infoNumber) => {
     console.log("infoNumber", infoNumber);
@@ -200,9 +204,23 @@ const SaveProcessDocument = ({
                 typeInput="text"
               />
               <Advertency
-                text={
-                  "Escribe [id], [title], [date], [totalamount], [contactid], [category] para personalizar los documentos subidos"
-                }
+                text={`Escribe ${
+                  automate.variablesSelectedToRenameFiles.length > 3
+                    ? automate.variablesSelectedToRenameFiles.map(
+                        (variable, index) => {
+                          if (index >= 6) {
+                            return ""
+                          }
+                          return ` [${variable.title}]`;
+                        }
+                      )
+                    : automate.variablesSelectedToRenameFiles.length > 0
+                      ? automate.variablesSelectedToRenameFiles.map(
+                          (variable) =>
+                            `[${variable.title}], [id], [title], [date], [totalamount], [contactid]`
+                        )
+                      : "[id], [title], [date], [totalamount], [contactid], [category]"
+                } para personalizar los documentos subidos`}
               />
             </div>
           </div>

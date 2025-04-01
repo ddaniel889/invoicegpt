@@ -315,6 +315,7 @@ const DocumentPreview = ({
 
         {dataFilter
           .sort((a, b) => b.available - a.available) // Ordena primero los disponibles (true) y luego los no disponibles (false)
+          .filter((card) => card.role === "output")
           .map((card) => (
             <CardAutomate
               fromPanel={true}

@@ -18,7 +18,7 @@ import FileInputExport from "../FileInput/Export";
 import FileInputImport from "../FileInput/Import";
 
 import NewCategory from "../../../NewCategory/NewCategory";
-import SelectInfoToProcess from "./selectInfoToProcces/SelectInfoToProcess";
+import ConfigDataKey from "./selectInfoToProcces/ConfigDataKey";
 import CustomNotify from "./CustomNotify/CustomNotify";
 import SaveProcessDocument from "../../../SaveProcessDocument/SaveProcessDocument";
 import DataToSync from "../DataToSync/DataToSync";
@@ -111,7 +111,7 @@ const TelematelFormAutomate = ({
         handleConfigurationChange={handleConfigurationChange}
       />
 
-      <SelectInfoToProcess
+      <ConfigDataKey
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
         setShowSelectOutputLocation={setShowSelectOutputLocation}

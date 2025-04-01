@@ -29,6 +29,8 @@ const automationsSlices = createSlice({
     authData: [],
     selectedEmailConnection: "",
     configurationData: {},
+    automateSelected: {},
+    variablesSelectedToRenameFiles: []
   },
   reducers: {
     setUserAutomations: (state, action) => {
@@ -71,6 +73,37 @@ const automationsSlices = createSlice({
       const newConfigurationData = clearObject(action.payload);
       state.userAutomations = [newConfigurationData];
     },
+    setAutomateSelected: (state, action) => {
+      const type = action.payload.type
+      function clearObject(obj) {
+        // Si el valor es un objeto, lo procesamos recursivamente
+        if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+          return Object.fromEntries(
+            Object.entries(obj).map(([key, value]) => [key, clearObject(value)])
+          );
+        }
+        // Si el valor no es un objeto, lo convertimos en string vacío
+        return "";
+      }
+      const newConfigurationData = clearObject(action.payload);
+      newConfigurationData.type = type
+      newConfigurationData.automateSelected = []
+      newConfigurationData.labels = []
+      state.automateSelected = newConfigurationData;
+    },
+    setVariablesSelectedToRenameFiles: (state, action) => {
+      const newVariables = state.variablesSelectedToRenameFiles.find((variable) => {
+        return variable.title === action.payload.title
+      })
+      if (newVariables) {
+        const filterVariables = state.variablesSelectedToRenameFiles.filter((variable) => {
+          return variable.title !== action.payload.title
+        })
+        state.variablesSelectedToRenameFiles = filterVariables
+      } else {
+        state.variablesSelectedToRenameFiles = [...state.variablesSelectedToRenameFiles, action.payload]
+      }
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -151,8 +184,10 @@ const automationsSlices = createSlice({
         console.log("action.payload from deleteAutomation", action.payload);
         state.loading = false;
         state.addConnectionAutomationsByGmail = action.payload[0];
-        const stateAuthData = [...state.authData, action.payload[0]];
-        state.authData = stateAuthData;
+        if (typeof action.payload[0] !== "string") {
+          const stateAuthData = [...state.authData, action.payload[0]];
+          state.authData = stateAuthData;
+        }
       })
       .addCase(addAuth.rejected, (state, action) => {
         state.error = action.payload;
@@ -214,6 +249,8 @@ export const {
   setDeleteAuthData,
   setSelectedEmailConnection,
   setConfigurationData,
+  setAutomateSelected,
+  setVariablesSelectedToRenameFiles
 } = automationsSlices.actions;
 
 export default automationsSlices.reducer;

@@ -4,7 +4,8 @@ import CircleDeleteSVG from "../../svgs/CircleDeleteSVG";
 import ConfirmationPopup from "../../../ConfirmationPopup/ConfirmationPopup";
 import { deleteAutomation } from "../../../../../../actions/automate";
 import { ReactComponent as PencilEdit } from "../../../../assets/pencilEdit.svg";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { setAutomateSelected } from "../../../../../../slices/automateSlices";
 
 const CardAutomate = ({
   name,
@@ -27,10 +28,12 @@ const CardAutomate = ({
   actionsVariables,
   customStyles,
   action,
+  fromWhere,
 }) => {
   const dispatch = useDispatch();
   const [showDeletePopup, setShowDeletePopup] = useState(false);
   const [variables, setVariables] = useState([]);
+  const { automateSelected } = useSelector((state) => state.automate);
   const handleDelete = async () => {
     console.log("Deleting automation...", automationData);
     const res = await dispatch(
@@ -40,31 +43,6 @@ const CardAutomate = ({
       })
     );
     return res;
-  };
-
-  const setAutomateData = {
-    fileName: "",
-    filesSource: "/Inicio/",
-    folderLocation: "/Inicio/",
-    formatType: "",
-    notificateAfterExport: true,
-    notificateGmail: false,
-    notificateWhatsApp: false,
-    gmailTo: "",
-    gmailSubject: "",
-    gmailBody: "",
-    whatsAppToNotificate: "",
-    whatsAppMessage: "",
-    notificateAfterError: false,
-    notificateErrorGmail: false,
-    notificateErrorWhatsApp: false,
-    errorGmailTo: "",
-    errorGmailSubject: "",
-    errorGmailBody: "",
-    errorWhatsAppToNotificate: "",
-    errorWhatsAppMessage: "",
-    inputType: false,
-    type: type,
   };
 
   useEffect(() => {
@@ -104,15 +82,39 @@ const CardAutomate = ({
     };
   }, []);
 
+  console.log("automationData 123 ==>", automationData);
+
   return (
     <React.Fragment key={id}>
       <div
-        onClick={() => {
-          (!labelsNames &&
-            available &&
-            typeContent &&
-            typeContent(type, automationData)) ||
-            (action && action());
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          console.log("log de rastreo 123");
+          if (fromPanel) {
+            console.log("entro en if");
+            typeContent(type, automateSelected);
+          } else {
+            console.log(
+              "entro en else",
+              automationData,
+              !labelsNames,
+              available,
+              typeContent
+            );
+            if (!labelsNames && available && typeContent) {
+              typeContent(type, automationData);
+            } else {
+              action && action();
+            }
+
+            if (fromWhere === "selectedAutomate") {
+              console.log("entro en fromwhere");
+              dispatch(setAutomateSelected(automationData));
+            }
+          }
+
+          console.log("automationData onCLick ==>", automationData);
         }}
         className={`${contentTelematel === "contentTelematel" ? styles.contentTelematel : styles.content} 
         ${fromPanel && styles.content_panel} 

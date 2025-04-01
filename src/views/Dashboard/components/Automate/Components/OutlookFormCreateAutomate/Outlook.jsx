@@ -52,19 +52,9 @@ const Outlook = ({
   setShowCategory,
   formAutomateContainerRef,
 }) => {
-  const [showSelectLocation, setShowSelectLocation] = useState(false);
   const [showAddConnection, setShowAddConnection] = useState(false);
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
-  const [showContent, setShowContent] = useState({
-    info1: false,
-    info2: false,
-    info3: false,
-    info4: false,
-    info5: false,
-    info6: false,
-    info7: false,
-  });
 
   const handleConfigurationChange = (key, value) => {
     setConfiguration((prev) => ({

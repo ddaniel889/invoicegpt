@@ -1,151 +1,27 @@
 import React, { useEffect, useRef, useState } from "react";
-import styles from "./selectInfoToProcces.module.css";
-import OptionsSwitchComponent from "../../../../OptionsSwichComponent/OptionsSwitchComponent";
+import styles from "./ConfigDataKey.module.css";
 import InputComponent from "../../../../InputComponent/InputComponent";
-import CheckboxWithText from "../../../../CheckboxWithText/CheckboxWithText";
 import CustomDropdown from "../../../../CustomDropdown/CustomDropdown";
 import CustomAutomationsWrapper from "../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
-import { ReactComponent as ArrowSquare } from "../../../../../assets/whiteArrowSquareIn.svg";
 import { ReactComponent as GrayChevron } from "../../../../../assets/grayChevron.svg";
-import { ReactComponent as ArrowSquareInGreen } from "../../../../../assets/ArrowSquareInGreen.svg";
-import { ReactComponent as WhiteClock } from "../../../../../assets/whiteClock.svg";
 import { ReactComponent as ConectarTablas } from "../../../../../assets/ConectarTablas.svg";
 import { ReactComponent as SearchWhite } from "../../../../../assets/searchWhite.svg";
 import { ReactComponent as CircuitryIcon } from "../../../../../assets/CircuitryIcon.svg";
 import { ReactComponent as SearchGreen } from "../../../../../assets/SearchIconGreen.svg";
-import { ReactComponent as Imagen } from "../../../../../assets/telematelImage.svg";
-import { ReactComponent as Texto } from "../../../../../assets/telematelText.svg";
-import { ReactComponent as Fecha } from "../../../../../assets/telematelCalendar.svg";
-import { ReactComponent as Archivo } from "../../../../../assets/telematelFile.svg";
-import { ReactComponent as Codigo } from "../../../../../assets/telematelCode.svg";
 import { ReactComponent as CircuitryGreen } from "../../../../../assets/CircuitryGreen.svg";
-import { ReactComponent as Retry } from "../../../../../assets/retry.svg";
 import SearchSVG from "../../../svgs/SearchSVG";
-import Button from "../../../../Button/Button";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
-import FiltersLabelOptionsTemplate from "../../FiltersLabelOptionsTemplate/FiltersLabelOptionsTemplate";
-import { filter } from "jszip";
 import SelectCurrencyPopup from "../../../../SelectCurrencyPopup/SelectCurrencyPopup";
-import { ifft, log } from "@tensorflow/tfjs";
 import { data } from "../../../utils/automatesJson";
 
-import { Currency, Dice1 } from "lucide-react";
 import CardAutomate from "../../CardAutomate/CardAutomate";
 import RulesFilterAvanced from "./RulesFilterAvanced/RulesFilterAvanced";
 import { useDispatch, useSelector } from "react-redux";
-import { setVariables } from "../../../../../../../slices/automateSlices";
+import { setVariables, setVariablesSelectedToRenameFiles } from "../../../../../../../slices/automateSlices";
 import { deleteAutomation } from "../../../../../../../actions/automate";
 import ConfirmationPopup from "../../../../ConfirmationPopup/ConfirmationPopup";
 
-const mockDataCarrucel = [
-  {
-    image:
-      "https://st.depositphotos.com/1016440/2534/i/450/depositphotos_25344733-stock-photo-sunrise-at-the-beach.jpg",
-    name: "Nombre",
-    range: "Tú",
-    id: 1,
-  },
-  {
-    image:
-      "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
-    name: "Nombre",
-    range: "Admin",
-    id: 2,
-  },
-  {
-    image:
-      "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
-    name: "Nombre",
-    range: "Colaborador",
-    id: 3,
-  },
-  {
-    image:
-      "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
-    name: "Nombre",
-    range: "Colaborador",
-    id: 4,
-  },
-  {
-    image:
-      "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
-    name: "Nombre",
-    range: "Colaborador",
-    id: 5,
-  },
-  {
-    image:
-      "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
-    name: "Nombre",
-    range: "Colaborador",
-    id: 6,
-  },
-  {
-    image:
-      "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
-    name: "Nombre",
-    range: "Colaborador",
-    id: 7,
-  },
-  {
-    image:
-      "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
-    name: "Nombre",
-    range: "Colaborador",
-    id: 8,
-  },
-  {
-    image:
-      "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
-    name: "Nombre",
-    range: "Colaborador",
-    id: 9,
-  },
-  {
-    image:
-      "https://r-charts.com/es/miscelanea/procesamiento-imagenes-magick_files/figure-html/importar-imagen-r.png",
-    name: "Nombre",
-    range: "Colaborador",
-    id: 10,
-  },
-  {
-    image:
-      "https://st.depositphotos.com/1016440/2534/i/450/depositphotos_25344733-stock-photo-sunrise-at-the-beach.jpg",
-    name: "Nombre",
-    range: "Colaborador",
-    id: 11,
-  },
-];
-
-const mockDataAutomatesKson = data.map((ele, index) => {
-  return (
-    <CardAutomate
-      fullContent={true}
-      type={ele.type}
-      typeContent={() => console.log("text")}
-      key={ele.id}
-      name={ele?.automateName}
-      nameTitle={ele.inputValue || "Nombre de la automatización"}
-      image={ele.image}
-      contactType={ele.contactType}
-      automationData={""}
-      isBorders={true}
-      last={index === data.length - 1}
-      contentTelematel="contentTelematel"
-      id={index}
-    />
-  );
-});
-
-const mockBoxes = [
-  { name: "Imagen", icon: <Imagen />, id: "image" },
-  { name: "Texto", icon: <Texto />, id: "text" },
-  { name: "Fecha", icon: <Fecha />, id: "date" },
-  { name: "Archivo", icon: <Archivo />, id: "file" },
-  { name: "Código", icon: <Codigo />, id: "code" },
-];
-
-const SelectInfoToProcess = ({
+const ConfigDataKey = ({
   configuration,
   handleConfigurationChange,
   setShowSelectOutputLocation,
@@ -153,9 +29,7 @@ const SelectInfoToProcess = ({
   type,
   formAutomateContainerRef,
 }) => {
-  const [count, setCount] = useState(0);
   const [labels, setLabels] = useState([]); // Ahora labels contiene toda la información necesaria
-  const [editIndex, setEditIndex] = useState(null);
   const [teamCheckboxes, setTeamCheckboxes] = useState({
     team1: false,
     team2: false,
@@ -185,7 +59,6 @@ const SelectInfoToProcess = ({
   const dispatch = useDispatch();
 
   /* imagenes de los colaboradores desde la base de datos */
-  const [images, setImages] = useState(mockDataCarrucel);
   const [selectedImages, setSelectedImages] = useState([]);
   const [automateSelected, setAutomateSelected] = useState([]);
   const [checkBoxFromOutput, setCheckBoxFromOutput] = useState({
@@ -211,31 +84,8 @@ const SelectInfoToProcess = ({
     },
   });
 
-  const carouselRef = useRef(null);
   const isScrollingRef = useRef(false);
   const { userAutomations } = useSelector((state) => state.automate);
-
-  const handleSelect = (img) => {
-    setSelectedImages((prev) => {
-      const newSelectedImages = prev.includes(img)
-        ? prev.filter((i) => i !== img)
-        : [...prev, img];
-
-      handleConfigurationChange("selectedImages", newSelectedImages);
-
-      return newSelectedImages;
-    });
-  };
-
-  const handleScroll = (event) => {
-    if (carouselRef.current) {
-      // event.preventDefault();
-      carouselRef.current.scrollTo({
-        left: carouselRef.current.scrollLeft + event.deltaY,
-        behavior: "smooth",
-      });
-    }
-  };
 
   useEffect(() => {
     if (userAutomations.length > 0) {
@@ -549,17 +399,6 @@ const SelectInfoToProcess = ({
               typeContent={typeContent}
               configuration={configuration}
               handleConfigurationChange={handleConfigurationChange}
-              // selectedOption={false}
-              /* setSelectedOption={(selected) =>
-                    handleConfigurationChange(
-                      "facturaConcepto",
-                      configuration?.teamProcces?.includes(selected)
-                        ? configuration?.teamProcces?.filter(
-                            (option) => option !== selected
-                          )
-                        : [...(configuration?.teamProcces || []), selected]
-                    )
-                  } */
               formAutomateContainerRef={formAutomateContainerRef}
             />
           </div>
@@ -568,7 +407,7 @@ const SelectInfoToProcess = ({
           <div className={styles.outputContainer}>
             <label className={styles.formLabel}>Output</label>
             <div className={styles.outputContent}>
-              {configuration.automateSelected?.map((automate, index) => {
+              {configuration && configuration?.automateSelected?.map((automate, index) => {
                 const filteredAutomates = data.filter(
                   (ele) => automate.type === ele.type
                 );
@@ -620,6 +459,7 @@ const SelectInfoToProcess = ({
                       labelsNames={automate.labels}
                       actionsVariables={(variable) => {
                         dispatch(setVariables(variable));
+                        dispatch(setVariablesSelectedToRenameFiles(variable))
                       }}
                     />
                     <div className={styles.deleteButtonContainer}>
@@ -729,4 +569,4 @@ const SelectInfoToProcess = ({
   );
 };
 
-export default SelectInfoToProcess;
+export default ConfigDataKey;

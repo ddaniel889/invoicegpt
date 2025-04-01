@@ -8,7 +8,7 @@ import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.sv
 import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
 import TitleFormsComponent from "../../shared/TitleFormsComponent";
 import EditableInput from "../FileInput/Input";
-import SelectInfoToProcess from "../TelamatelFormAutomate/selectInfoToProcces/SelectInfoToProcess";
+import ConfigDataKey from "../TelamatelFormAutomate/selectInfoToProcces/ConfigDataKey";
 import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import CustomNotify from "../TelamatelFormAutomate/CustomNotify/CustomNotify";
 import SelectLocation from "../../../SelectLocation/SelectLocation";
@@ -106,7 +106,7 @@ const FTPFormAutomate = ({
         handleConfigurationChange={handleConfigurationChange}
       />
 
-      <SelectInfoToProcess
+      <ConfigDataKey
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
         setShowSelectOutputLocation={setShowSelectOutputLocation}
