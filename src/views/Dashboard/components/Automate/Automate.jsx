@@ -81,7 +81,7 @@ const Automate = ({
 
   // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "k");
-  const filteredData = userAutomations.filter((item) => {
+  const filteredData = userAutomations?.filter((item) => {
     if (selectedType === "all") return true;
     if (selectedType === "input") return item.inputType;
     if (selectedType === "output") return !item.inputType;
@@ -138,11 +138,8 @@ const Automate = ({
             lineHeight: "130%",
           }}
         >
-          {!userAutomations.length <= 0 && (
+          {!userAutomations?.length <= 0 && (
             <>
-              {/* <Button type="white" action={handleCloseNewClient}>
-                Atrás
-              </Button> */}
               <Button action={() => typeContent("Gmail")}>
                 {" "}
                 <img src={automation} alt="automation" />
@@ -170,12 +167,6 @@ const Automate = ({
                   value={searchTerm}
                   onChange={(e) => inputFilterAutomate(e)}
                 />
-                {/* <div
-                onClick={() => setShowLocationModal(true)}
-                className={styles.searchIconsWrappers}
-              >
-                <img src={cmd} alt="cmdIcon" />
-              </div> */}
                 <div
                   style={{ marginLeft: "7px" }}
                   className={styles.searchIconsWrappers}
@@ -233,6 +224,7 @@ const Automate = ({
                         last={i === dataFilter.length - 1}
                         id={card.id}
                         fromWhere={"selectedAutomate"}
+                        searchTerm={searchTerm}
                       />
                     );
                   })}
@@ -249,20 +241,6 @@ const Automate = ({
             </span>
           </div>
         )}
-        {/* <div className={styles.container_buttons_footer}>
-          <button
-            onClick={handleCloseNewClient}
-            className={`${styles.buttons_footer} ${styles.button_back}`}
-          >
-            Atrás
-          </button>
-          <button
-            onClick={() => typeContent("Gmail")}
-            className={`${styles.buttons_footer} ${styles.button_add}`}
-          >
-            <img src={automation} alt="automation" /> Nueva Automatización
-          </button>
-        </div> */}
       </div>
     </>
   );

@@ -29,6 +29,7 @@ const CardAutomate = ({
   customStyles,
   action,
   fromWhere,
+  searchTerm,
 }) => {
   const dispatch = useDispatch();
   const [showDeletePopup, setShowDeletePopup] = useState(false);
@@ -138,7 +139,23 @@ const CardAutomate = ({
           </div>
           <div className={styles.title}>
             {nameTitle && (
-              <h3 style={{ fontSize: "14px", margin: "0px", ...customStyles }}>
+              <h3
+                style={{
+                  fontSize: "14px",
+                  margin: "0px",
+                  ...customStyles,
+                  fontWeight: searchTerm
+                    ? nameTitle.toLowerCase().includes(searchTerm.toLowerCase())
+                      ? "800"
+                      : "500"
+                    : "600",
+                  color: searchTerm
+                    ? nameTitle.toLowerCase().includes(searchTerm.toLowerCase())
+                      ? "black"
+                      : "gray"
+                    : "#1e1e20",
+                }}
+              >
                 {nameTitle}
               </h3>
             )}
@@ -165,6 +182,22 @@ const CardAutomate = ({
                   marginBottom: !fromPanel && "4px",
                   marginTop: nameTitle && "4px",
                   ...customStyles,
+                  fontWeight:
+                    searchTerm && fromPanel
+                      ? name
+                          .toLowerCase()
+                          .includes(searchTerm.toLowerCase())
+                        ? "600"
+                        : "500"
+                      : "400",
+                  color:
+                    searchTerm && fromPanel
+                      ? name
+                          .toLowerCase()
+                          .includes(searchTerm.toLowerCase())
+                        ? "black"
+                        : "gray"
+                      : "#1e1e20",
                 }}
                 className={styles.automate_name}
               >

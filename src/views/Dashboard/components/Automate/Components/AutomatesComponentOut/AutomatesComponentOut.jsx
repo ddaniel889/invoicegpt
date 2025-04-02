@@ -1,60 +1,36 @@
-import React, { useEffect, useRef, useState } from "react";
-import styles from "./panelAutomate.module.css";
-import { data } from "../utils/automatesJson";
-import EsPublicoGestionaFormAutomate from "../Components/EsPublicoGestionaFormAutomate/EsPublicoGestionaFormAutomate";
-import GoogleSheetsFormAutomate from "../Components/GoogleSheetsFormAutomate/GoogleSheetsFormAutomate";
-import XmlFormAutomate from "../Components/XmlFormAutomate/XmlFormAutomate";
-import OdooFormAutomate from "../Components/OdooFormAutomate/OdooFormAutomate";
-import WoltersKluwerA3FormAutomate from "../Components/WoltersKluwerA3/WoltersKluwerA3FormAutomate";
-import AgencyTributFormAutomate from "../Components/AgencyTributFormAutomate/AgencyTributFormAutomate";
-import WhatsAppSendNotificationsFormAutomate from "../Components/WhatsAppSendNotificationsFormAutomate/WhatsAppSendNotificationsFormAutomate";
+import React, { useEffect, useState } from "react";
+import EsPublicoGestionaFormAutomate from "../EsPublicoGestionaFormAutomate/EsPublicoGestionaFormAutomate";
+import GoogleSheetsFormAutomate from "../GoogleSheetsFormAutomate/GoogleSheetsFormAutomate";
+import XmlFormAutomate from "../XmlFormAutomate/XmlFormAutomate";
+import OdooFormAutomate from "../OdooFormAutomate/OdooFormAutomate";
+import WoltersKluwerA3FormAutomate from "../WoltersKluwerA3/WoltersKluwerA3FormAutomate";
+import AgencyTributFormAutomate from "../AgencyTributFormAutomate/AgencyTributFormAutomate";
+import WhatsAppSendNotificationsFormAutomate from "../WhatsAppSendNotificationsFormAutomate/WhatsAppSendNotificationsFormAutomate";
 import { useDispatch, useSelector } from "react-redux";
 import {
   createAutomation,
   updateAutomation,
-} from "../../../../../actions/automate";
-import { useNavigate } from "react-router-dom";
-import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import automation from "../../../assets/automation.svg";
-import HoldedFormAutomate from "../Components/HoldedFormAutomate/HoldedFormAutomate";
-import FTPFormAutomate from "../Components/FTPFormAutomate/FTPFormAutomate";
-import TelematelFormAutomate from "../Components/TelamatelFormAutomate/TelematelFormAutomate";
-import SelectCurrencyPopup from "../../SelectCurrencyPopup/SelectCurrencyPopup";
-import HeaderCard from "../../HeaderCard/HeaderCard";
-import Button from "../../Button/Button";
-import { ReactComponent as IconLock } from "../../panelAutomate/assets/icon_lock.svg";
-import SelectCategori from "./SelectCategori";
+} from "../../../../../../actions/automate";
+import HoldedFormAutomate from "../HoldedFormAutomate/HoldedFormAutomate";
+import FTPFormAutomate from "../FTPFormAutomate/FTPFormAutomate";
+import TelematelFormAutomate from "../TelamatelFormAutomate/TelematelFormAutomate";
+import SelectCategori from "../../panelAutomate/SelectCategori";
 
 const AutomatesComponentOut = ({
   type,
-  close,
   typeContent,
-  isAnimating,
   automationData,
-  setIsModalAutomate,
+  formAutomateContainerRef,
+  saveConfiguration,
+  setSelectedCurrency,
+  selectedCurrency,
+  setShowSelectCurrencyPopup,
 }) => {
   const { user } = useSelector((state) => state.user);
-  const navigate = useNavigate();
-  const { selectedEmailConnection, automateSelected } = useSelector(
-    (state) => state.automate
-  ); // Aca tenemos el array de automates del user (con toda la info dentro, no solo ids)
-  console.log("automateSelected 999==>", automateSelected);
   const gloabalstate = useSelector((state) => state.automate);
   console.log("gloabalstate en PanelAutomate 52", gloabalstate);
-  const dispatch = useDispatch();
-  const [dataFilter, setDataFilter] = useState(data || newData);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCurrency, setSelectedCurrency] = useState("USD");
-  const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
   const [showCategory, setShowCategory] = useState(false);
-  const formAutomateContainerRef = useRef(null);
-  const handleDataFilter = (searchTerm) => {
-    const filteredData = data.filter((card) =>
-      card.automateName.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-    setDataFilter(filteredData);
-  };
-
+  const dispatch = useDispatch();
   const [esPublicoGestionaConfiguration, setEsPublicoGestionaConfiguration] =
     useState({
       type: "esPúblico Gestiona",
@@ -79,7 +55,6 @@ const AutomatesComponentOut = ({
       errorWhatsAppMessage: "",
       inputType: true,
     });
-
 
   const [googleSheetsConfiguration, setGoogleSheetsConfiguration] = useState({
     type: "Google Sheets",
@@ -276,7 +251,6 @@ const AutomatesComponentOut = ({
     inputType: false,
   });
 
-  //   =====================================================================================
   console.log("automationData ==>", automationData);
 
   useEffect(() => {
@@ -319,274 +293,258 @@ const AutomatesComponentOut = ({
   }, [automationData]);
 
   useEffect(() => {
-    if (searchTerm === "") {
-      setDataFilter(data || newData);
-    } else {
-      handleDataFilter(searchTerm);
+    if (saveConfiguration) {
+      const handleAddAutomation = async () => {
+        console.log("Adding automation...", type);
+
+        let selectedAutomationData;
+
+        if (type === "Telematel") {
+          selectedAutomationData = {
+            ...telematelConfiguration,
+            type: type,
+          };
+        } else if (type === "esPúblico Gestiona") {
+          selectedAutomationData = {
+            ...esPublicoGestionaConfiguration,
+            type: type,
+          };
+        } else if (type === "Google Sheets") {
+          selectedAutomationData = {
+            ...googleSheetsConfiguration,
+            type: type,
+          };
+        } else if (type === "XML") {
+          selectedAutomationData = {
+            ...XMLConfiguration,
+            type: "XML",
+          };
+        } else if (type === "Odoo") {
+          selectedAutomationData = {
+            ...odooConfiguration,
+            type: "Odoo",
+          };
+        } else if (type === "Wolters") {
+          selectedAutomationData = {
+            ...woltersConfiguration,
+            type: "Wolters",
+          };
+        } else if (type === "Agencia Tributaria") {
+          selectedAutomationData = {
+            ...agenciaConfiguration,
+            type: "Agencia Tributaria",
+          };
+        } else if (type === "whatsApp notifications") {
+          selectedAutomationData = {
+            ...whatsAppNotificationsConfiguration,
+            type: "whatsApp notifications",
+          };
+        } else if (type === "Holded") {
+          selectedAutomationData = {
+            ...holdedConfiguration,
+            type: "Holded",
+          };
+        } else if (type === "FTP") {
+          selectedAutomationData = {
+            ...ftpConfiguration,
+            type: "FTP",
+          };
+        } else if (type === "Acrobat") {
+          selectedAutomationData = {
+            ...acrobatConfiguration,
+            type: "Acrobat",
+          };
+        }
+
+        if (
+          type === "Telematel" ||
+          type === "esPúblico Gestiona" ||
+          type === "Google Sheets" ||
+          type === "XML" ||
+          type === "Odoo" ||
+          type === "Wolters" ||
+          type === "Agencia Tributaria" ||
+          type === "whatsApp notifications" ||
+          type === "Holded" ||
+          type === "FTP" ||
+          type === "Acrobat"
+        ) {
+          console.log("CREATIING AUTOMATION", selectedAutomationData);
+          if (user && selectedAutomationData?.id) {
+            console.log("UPDATING AUTOMATION", selectedAutomationData?.id);
+            dispatch(
+              updateAutomation({
+                automationId: selectedAutomationData?.id,
+                // toUpdate: { automationData: selectedAutomationData },
+                toUpdate: selectedAutomationData,
+                userId: user?.id,
+              })
+            );
+          } else if (user) {
+            console.log("CREATING AUTOMATION");
+            dispatch(
+              createAutomation({
+                userId: user?.id,
+                email: user?.email,
+                automationData: selectedAutomationData,
+              })
+            );
+          }
+        }
+      };
+      handleAddAutomation();
     }
-  }, [searchTerm]);
-
-  const handleAddAutomation = async () => {
-    console.log("Adding automation...", type);
-
-    let selectedAutomationData;
-
-    if (type === "Telematel") {
-      selectedAutomationData = {
-        ...telematelConfiguration,
-        type: type,
-      };
-    } else if (type === "esPúblico Gestiona") {
-      selectedAutomationData = {
-        ...esPublicoGestionaConfiguration,
-        type: type,
-      };
-    } else if (type === "Google Sheets") {
-      selectedAutomationData = {
-        ...googleSheetsConfiguration,
-        type: type,
-      };
-    } else if (type === "XML") {
-      selectedAutomationData = {
-        ...XMLConfiguration,
-        type: "XML",
-      };
-    } else if (type === "Odoo") {
-      selectedAutomationData = {
-        ...odooConfiguration,
-        type: "Odoo",
-      };
-    } else if (type === "Wolters") {
-      selectedAutomationData = {
-        ...woltersConfiguration,
-        type: "Wolters",
-      };
-    } else if (type === "Agencia Tributaria") {
-      selectedAutomationData = {
-        ...agenciaConfiguration,
-        type: "Agencia Tributaria",
-      };
-    } else if (type === "whatsApp notifications") {
-      selectedAutomationData = {
-        ...whatsAppNotificationsConfiguration,
-        type: "whatsApp notifications",
-      };
-    } else if (type === "Holded") {
-      selectedAutomationData = {
-        ...holdedConfiguration,
-        type: "Holded",
-      };
-    } else if (type === "FTP") {
-      selectedAutomationData = {
-        ...ftpConfiguration,
-        type: "FTP",
-      };
-    } else if (type === "Acrobat") {
-      selectedAutomationData = {
-        ...acrobatConfiguration,
-        type: "Acrobat",
-      };
-    }
-    // Por el momento testeamos con gmail y outlook
-
-    console.log("CREATIING AUTOMATION", selectedAutomationData);
-    if (user && selectedAutomationData?.id) {
-      console.log("UPDATING AUTOMATION", selectedAutomationData?.id);
-      dispatch(
-        updateAutomation({
-          automationId: selectedAutomationData?.id,
-          // toUpdate: { automationData: selectedAutomationData },
-          toUpdate: selectedAutomationData,
-          userId: user?.id,
-        })
-      );
-    } else if (user) {
-      console.log("CREATING AUTOMATION");
-      dispatch(
-        createAutomation({
-          userId: user?.id,
-          email: user?.email,
-          automationData: selectedAutomationData,
-        })
-      );
-    }
-  };
+  }, [saveConfiguration]);
 
   return (
-    <ModalBlackBgTemplate
-      close={close}
-      isAnimating={isAnimating}
-      cssToPanelAutomate="cssToPanelAutomate"
-    >
-      <div className={styles.container}>
-        <div className={styles.content}>
-          <HeaderCard title={"Añadir Automatización"} setState={close}>
-            {/* <Button type="white">Atrás</Button> */}
-            {selectedEmailConnection && (
-              <Button
-                action={async () => {
-                  // await handleAddAutomation();
-                  // close();
-                  // setTimeout(() => {
-                  //   setIsModalAutomate(true);
-                  // }, 300);
-                }}
-              >
-                Probar Conexion
-              </Button>
-            )}
-            <Button
-              action={async () => {
-                await handleAddAutomation();
-                close();
-                setTimeout(() => {
-                  setIsModalAutomate(true);
-                }, 300);
-              }}
-            >
-              {" "}
-              <img src={automation} alt="automation" />
-              Guardar
-            </Button>
-          </HeaderCard>
-          <div className={styles.body}>
-            <div
-              className={styles.formAutomateContainer}
-              ref={formAutomateContainerRef}
-            >
-              {(() => {
-                switch (type) {
-                  case "esPúblico Gestiona":
-                    return (
-                      <EsPublicoGestionaFormAutomate
-                        configuration={esPublicoGestionaConfiguration}
-                        setConfiguration={setEsPublicoGestionaConfiguration}
-                        type={type}
-                        setShowCategory={setShowCategory}
-                        formAutomateContainerRef={formAutomateContainerRef}
-                      />
-                    );
-                  case "Google Sheets":
-                    return (
-                      <GoogleSheetsFormAutomate
-                        configuration={googleSheetsConfiguration}
-                        setConfiguration={setGoogleSheetsConfiguration}
-                        type={type}
-                        typeContent={typeContent}
-                        setShowCategory={setShowCategory}
-                        formAutomateContainerRef={formAutomateContainerRef}
-                        setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                        setSelectedCurrency={setSelectedCurrency}
-                        selectedCurrency={selectedCurrency}
-                      />
-                    );
-                  case "XML":
-                    return (
-                      <XmlFormAutomate
-                        configuration={XMLConfiguration}
-                        setConfiguration={setXMLConfiguration}
-                        type={type}
-                        typeContent={typeContent}
-                        setShowCategory={setShowCategory}
-                        formAutomateContainerRef={formAutomateContainerRef}
-                        setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                        setSelectedCurrency={setSelectedCurrency}
-                        selectedCurrency={selectedCurrency}
-                      />
-                    );
-                  case "Odoo":
-                    return (
-                      <OdooFormAutomate
-                        configuration={odooConfiguration}
-                        setConfiguration={setOdooConfiguration}
-                        type={type}
-                        typeContent={typeContent}
-                        setShowCategory={setShowCategory}
-                        formAutomateContainerRef={formAutomateContainerRef}
-                        setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                        setSelectedCurrency={setSelectedCurrency}
-                        selectedCurrency={selectedCurrency}
-                      />
-                    );
-                  case "Wolters":
-                    return (
-                      <WoltersKluwerA3FormAutomate
-                        type={type}
-                        configuration={woltersConfiguration}
-                        setConfiguration={setWoltersConfiguration}
-                        formAutomateContainerRef={formAutomateContainerRef}
-                      />
-                    );
-                  case "Agencia Tributaria":
-                    return (
-                      <AgencyTributFormAutomate
-                        type={type}
-                        configuration={agenciaConfiguration}
-                        setConfiguration={setAgenciaConfiguration}
-                        setShowCategory={setShowCategory}
-                        formAutomateContainerRef={formAutomateContainerRef}
-                      />
-                    );
-                  case "whatsApp notifications":
-                    return (
-                      <WhatsAppSendNotificationsFormAutomate
-                        type={type}
-                        configuration={whatsAppNotificationsConfiguration}
-                        setConfiguration={setWhatsAppNotificationsConfiguration}
-                        setShowCategory={setShowCategory}
-                        formAutomateContainerRef={formAutomateContainerRef}
-                      />
-                    );
-                  case "Holded":
-                    return (
-                      <HoldedFormAutomate
-                        type={type}
-                        configuration={holdedConfiguration}
-                        setConfiguration={setHoldedConfiguration}
-                        setShowCategory={setShowCategory}
-                        formAutomateContainerRef={formAutomateContainerRef}
-                      />
-                    );
-                  case "FTP":
-                    return (
-                      <FTPFormAutomate
-                        configuration={ftpConfiguration}
-                        setConfiguration={setFtpConfiguration}
-                        type={type}
-                        typeContent={typeContent}
-                        setShowCategory={setShowCategory}
-                        formAutomateContainerRef={formAutomateContainerRef}
-                        setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                        setSelectedCurrency={setSelectedCurrency}
-                        selectedCurrency={selectedCurrency}
-                      />
-                    );
-                  case "Telematel":
-                    return (
-                      <TelematelFormAutomate
-                        configuration={telematelConfiguration}
-                        setConfiguration={setTelematelConfiguration}
-                        type={type}
-                        typeContent={typeContent}
-                        setShowCategory={setShowCategory}
-                        formAutomateContainerRef={formAutomateContainerRef}
-                        setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                        setSelectedCurrency={setSelectedCurrency}
-                        selectedCurrency={selectedCurrency}
-                      />
-                    );
-                  default:
-                    return <div>Falta figma</div>;
-                }
-              })()}
-              <div className={styles.footer}>
-                <IconLock />
-                <span>
-                  Automaticamente FacturaGPT analizará los datos de forma segura
-                </span>
-              </div>
-            </div>
-            {(() => {
+    <>
+      {(() => {
+        switch (type) {
+          case "esPúblico Gestiona":
+            return (
+              <EsPublicoGestionaFormAutomate
+                configuration={esPublicoGestionaConfiguration}
+                setConfiguration={setEsPublicoGestionaConfiguration}
+                type={type}
+                typeContent={typeContent}
+                setShowCategory={setShowCategory}
+                formAutomateContainerRef={formAutomateContainerRef}
+                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+                setSelectedCurrency={setSelectedCurrency}
+                selectedCurrency={selectedCurrency}
+              />
+            );
+          case "Google Sheets":
+            return (
+              <GoogleSheetsFormAutomate
+                configuration={googleSheetsConfiguration}
+                setConfiguration={setGoogleSheetsConfiguration}
+                type={type}
+                typeContent={typeContent}
+                setShowCategory={setShowCategory}
+                formAutomateContainerRef={formAutomateContainerRef}
+                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+                setSelectedCurrency={setSelectedCurrency}
+                selectedCurrency={selectedCurrency}
+              />
+            );
+          case "XML":
+            return (
+              <XmlFormAutomate
+                configuration={XMLConfiguration}
+                setConfiguration={setXMLConfiguration}
+                type={type}
+                typeContent={typeContent}
+                setShowCategory={setShowCategory}
+                formAutomateContainerRef={formAutomateContainerRef}
+                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+                setSelectedCurrency={setSelectedCurrency}
+                selectedCurrency={selectedCurrency}
+              />
+            );
+          case "Odoo":
+            return (
+              <OdooFormAutomate
+                configuration={odooConfiguration}
+                setConfiguration={setOdooConfiguration}
+                type={type}
+                typeContent={typeContent}
+                setShowCategory={setShowCategory}
+                formAutomateContainerRef={formAutomateContainerRef}
+                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+                setSelectedCurrency={setSelectedCurrency}
+                selectedCurrency={selectedCurrency}
+              />
+            );
+          case "Wolters":
+            return (
+              <WoltersKluwerA3FormAutomate
+                configuration={woltersConfiguration}
+                setConfiguration={setWoltersConfiguration}
+                type={type}
+                typeContent={typeContent}
+                setShowCategory={setShowCategory}
+                formAutomateContainerRef={formAutomateContainerRef}
+                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+                setSelectedCurrency={setSelectedCurrency}
+                selectedCurrency={selectedCurrency}
+              />
+            );
+          case "Agencia Tributaria":
+            return (
+              <AgencyTributFormAutomate
+                configuration={agenciaConfiguration}
+                setConfiguration={setAgenciaConfiguration}
+                type={type}
+                typeContent={typeContent}
+                setShowCategory={setShowCategory}
+                formAutomateContainerRef={formAutomateContainerRef}
+                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+                setSelectedCurrency={setSelectedCurrency}
+                selectedCurrency={selectedCurrency}
+              />
+            );
+          case "whatsApp notifications":
+            return (
+              <WhatsAppSendNotificationsFormAutomate
+                configuration={whatsAppNotificationsConfiguration}
+                setConfiguration={setWhatsAppNotificationsConfiguration}
+                type={type}
+                typeContent={typeContent}
+                setShowCategory={setShowCategory}
+                formAutomateContainerRef={formAutomateContainerRef}
+                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+                setSelectedCurrency={setSelectedCurrency}
+                selectedCurrency={selectedCurrency}
+              />
+            );
+          case "Holded":
+            return (
+              <HoldedFormAutomate
+                configuration={holdedConfiguration}
+                setConfiguration={setHoldedConfiguration}
+                type={type}
+                typeContent={typeContent}
+                setShowCategory={setShowCategory}
+                formAutomateContainerRef={formAutomateContainerRef}
+                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+                setSelectedCurrency={setSelectedCurrency}
+                selectedCurrency={selectedCurrency}
+              />
+            );
+          case "FTP":
+            return (
+              <FTPFormAutomate
+                configuration={ftpConfiguration}
+                setConfiguration={setFtpConfiguration}
+                type={type}
+                typeContent={typeContent}
+                setShowCategory={setShowCategory}
+                formAutomateContainerRef={formAutomateContainerRef}
+                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+                setSelectedCurrency={setSelectedCurrency}
+                selectedCurrency={selectedCurrency}
+              />
+            );
+          case "Telematel":
+            return (
+              <TelematelFormAutomate
+                configuration={telematelConfiguration}
+                setConfiguration={setTelematelConfiguration}
+                type={type}
+                typeContent={typeContent}
+                setShowCategory={setShowCategory}
+                formAutomateContainerRef={formAutomateContainerRef}
+                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+                setSelectedCurrency={setSelectedCurrency}
+                selectedCurrency={selectedCurrency}
+              />
+            );
+          default:
+            return <></>;
+        }
+      })()}
+      {(() => {
               switch (type) {
                 case "esPúblico Gestiona":
                   return (
@@ -682,17 +640,7 @@ const AutomatesComponentOut = ({
                   return null;
               }
             })()}
-          </div>
-          {showSelectCurrencyPopup && (
-            <SelectCurrencyPopup
-              setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-              setSelectedCurrency={setSelectedCurrency}
-              selectedCurrency={selectedCurrency}
-            />
-          )}
-        </div>
-      </div>
-    </ModalBlackBgTemplate>
+    </>
   );
 };
 

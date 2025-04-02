@@ -219,7 +219,6 @@ const CustomDropdown = ({
 
   return (
     <div
-      
       onClick={(e) => e.stopPropagation()}
       className={styles.dropdownContainer}
       ref={dropdownRef}
@@ -354,9 +353,7 @@ const CustomDropdown = ({
                 </div>
               ))
             : JSON.stringify(options) ===
-                  JSON.stringify(["XML", "FacturaE", "UBL", "PEPPOL"]) ||
-                JSON.stringify(options) ===
-                  JSON.stringify(["PDF", "PNG", "JPG", "XML", "JSON", "HTML"])
+                JSON.stringify(["XML", "FacturaE", "UBL", "PEPPOL"])
               ? options.map((option, index) => (
                   <div
                     key={index}

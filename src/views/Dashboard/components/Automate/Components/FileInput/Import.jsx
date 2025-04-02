@@ -330,7 +330,14 @@ const Import = ({
             </div>
             {dataCategoryConcept &&
               dataCategoryConcept.map((categoryConcept, index) => (
-                <div key={index} style={{ display: "flex", gap: "10px", flexDirection: "column" }}>
+                <div
+                  key={index}
+                  style={{
+                    display: "flex",
+                    gap: "10px",
+                    flexDirection: "column",
+                  }}
+                >
                   <div
                     style={{
                       display: "flex",
@@ -342,7 +349,12 @@ const Import = ({
                     <p className={styles.formLabel}>{categoryConcept.name}</p>
                   </div>
                   <CustomDropdown
-                    options={["XML", "FacturaE", "UBL", "PEPPOL"]}
+                    options={[
+                      "Factura",
+                      "Ordinaria",
+                      "Gasto-Otros",
+                      "Pendiente",
+                    ]}
                     selectedOption={categoryConcept?.firstSelected || ""}
                     height="31px"
                     textStyles={{
@@ -353,9 +365,12 @@ const Import = ({
                       userSelect: "none",
                     }}
                     setSelectedOption={(selected) => {
-                      const newCategoryConcept = [
-                        ...configuration?.categoryConcept,
-                      ];
+                      const newCategoryConcept = dataCategoryConcept.map(
+                        (ele) => {
+                          // se hara una copia profunda del objeto
+                          return { ...ele };
+                        }
+                      );
                       newCategoryConcept[index].firstSelected = selected;
                       setDataCategoryConcept(newCategoryConcept);
                       handleConfigurationChange(
@@ -372,11 +387,10 @@ const Import = ({
                       <div style={{ display: "flex", gap: "10px" }}>
                         <CustomDropdown
                           options={[
-                            "XML",
-                            "FacturaE",
-                            "UBL",
-                            "PEPPOL",
-                            "Otros",
+                            "Factura",
+                            "Ordinaria",
+                            "Gasto-Otros",
+                            "Pendiente",
                           ]}
                           selectedOption={categoryConcept?.secondSelected || ""}
                           height="31px"
@@ -388,7 +402,12 @@ const Import = ({
                             userSelect: "none",
                           }}
                           setSelectedOption={(selected) => {
-                            const newCategoryConcept = [...dataCategoryConcept];
+                            const newCategoryConcept = dataCategoryConcept.map(
+                              (ele) => {
+                                // se hara una copia profunda del objeto
+                                return { ...ele };
+                              }
+                            );
                             newCategoryConcept[index].secondSelected = selected;
                             setDataCategoryConcept(newCategoryConcept);
                             handleConfigurationChange(
@@ -402,11 +421,10 @@ const Import = ({
                         />
                         <CustomDropdown
                           options={[
-                            "XML",
-                            "FacturaE",
-                            "UBL",
-                            "PEPPOL",
-                            "Otros",
+                            "Factura",
+                            "Ordinaria",
+                            "Gasto-Otros",
+                            "Pendiente",
                           ]}
                           selectedOption={categoryConcept?.thirdSelected || ""}
                           height="31px"
@@ -418,7 +436,12 @@ const Import = ({
                             userSelect: "none",
                           }}
                           setSelectedOption={(selected) => {
-                            const newCategoryConcept = [...dataCategoryConcept];
+                            const newCategoryConcept = dataCategoryConcept.map(
+                              (ele) => {
+                                // se hara una copia profunda del objeto
+                                return { ...ele };
+                              }
+                            );
                             newCategoryConcept[index].thirdSelected = selected;
                             setDataCategoryConcept(newCategoryConcept);
                             handleConfigurationChange(
@@ -444,11 +467,10 @@ const Import = ({
                         </label>
                         <CustomDropdown
                           options={[
-                            "XML",
-                            "FacturaE",
-                            "UBL",
-                            "PEPPOL",
-                            "Otros",
+                            "Factura",
+                            "Ordinaria",
+                            "Gasto-Otros",
+                            "Pendiente",
                           ]}
                           selectedOption={categoryConcept?.fourthSelected || ""}
                           height="31px"
@@ -460,7 +482,12 @@ const Import = ({
                             userSelect: "none",
                           }}
                           setSelectedOption={(selected) => {
-                            const newCategoryConcept = [...dataCategoryConcept];
+                            const newCategoryConcept = dataCategoryConcept.map(
+                              (ele) => {
+                                // se hara una copia profunda del objeto
+                                return { ...ele };
+                              }
+                            );
                             newCategoryConcept[index].fourthSelected = selected;
                             setDataCategoryConcept(newCategoryConcept);
                             handleConfigurationChange(
