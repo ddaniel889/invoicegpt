@@ -373,11 +373,15 @@ const Assets = () => {
           />
           <div>
             {row.name}
-            {row.description?.map((desc, index) => (
-              <div key={index} className={index == 0 && styles.titleInfoTd}>
-                {desc}
-              </div>
-            ))}
+            {false && (
+              <>
+                {row.description?.map((desc, index) => (
+                  <div key={index} className={index == 0 && styles.titleInfoTd}>
+                    {desc}
+                  </div>
+                ))}
+              </>
+            )}
           </div>
         </div>
       </td>
@@ -397,7 +401,7 @@ const Assets = () => {
       <td>
         {row.category ? (
           <>
-          cc
+            cc
             {/* {row.category?.map((cat, index) => (
 
               <div key={index}>{cat}</div>

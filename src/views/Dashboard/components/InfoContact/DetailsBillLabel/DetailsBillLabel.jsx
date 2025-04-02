@@ -9,17 +9,17 @@ import Button from "../../Button/Button";
 const DetailsBillLabel = ({ billingDetails, setBillingDetails }) => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.user);
-  const { client } = useSelector((state) => state.clients);
+  const { contact } = useSelector((state) => state.contacts);
 
   // Nuevo estado para manejar solo los detalles de facturación
 
   useEffect(() => {
-    if (client?.clientData?.infoBill) {
-      setBillingDetails(client.clientData.infoBill);
+    if (contact?.clientData?.infoBill) {
+      setBillingDetails(contact.clientData.infoBill);
     } else {
       setBillingDetails([]);
     }
-  }, [client]);
+  }, [contact]);
 
   const handleAddBillingDetail = () => {
     setBillingDetails((prev) => [
