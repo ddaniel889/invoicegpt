@@ -60,7 +60,7 @@ const NewContact = ({
   }, [showNewContact]);
 
   const { contacts, loading, contact } = useSelector((state) => state.contacts);
-
+console.log('contactcontactcontact',contact)
   const [contactData, setContactData] = useState({
     contactName: "",
     companyEmail: "",
@@ -83,29 +83,33 @@ const NewContact = ({
   });
 
   useEffect(() => {
-    if (contact?.contactData) {
+    if (contact) {
       setContactData({
-        contactName: contact.contactData.contactName || "",
-        companyEmail: contact.contactData.companyEmail || "",
-        companyPhoneNumber: contact.contactData.companyPhoneNumber || "",
-        codeCountry: contact.contactData.codeCountry || "",
-        type: contact.contactData.type || "",
-        webSite: contact.contactData.webSite || "",
-        billingEmail: contact.contactData.billingEmail || "",
-        contactZip: contact.contactData.contactZip || "",
-        country: contact.contactData.country || "",
-        contactCif: contact.contactData.contactCif || "",
-        preferredCurrency: contact.contactData.preferredCurrency || "",
-        cardNumber: contact.contactData.cardNumber || "",
-        companyAddress: contact.contactData.companyAddress || "",
-        companyCity: contact.contactData.companyCity || "",
-        companyProvince: contact.contactData.companyProvince || "",
-        companyCountry: contact.contactData.companyCountry || "",
-        infoBill: contact.contactData.infoBill || [],
-        paymethod: contact.contactData.paymethod || [],
-        parameters: contact.contactData.parameters || [],
+        contactName: contact.contactName || "",
+        companyEmail: contact.companyEmail || "",
+        companyPhoneNumber: contact.companyPhoneNumber || "",
+        codeCountry: contact.codeCountry || "",
+        type: contact.type || "company",
+        webSite: contact.webSite || "",
+        billingEmail: contact.billingEmail || "",
+        contactZip: contact.contactZip || "",
+        country: contact.country || "",
+        contactCif: contact.contactCif || "",
+        preferredCurrency: contact.preferredCurrency || "",
+        cardNumber: contact.cardNumber || "",
+        dni: contact.dni || "",
+        taxNumber: contact.taxNumber || "",
+        companyAddress: contact.companyAddress || "",
+        companyCity: contact.companyCity || "",
+        companyProvince: contact.companyProvince || "",
+        companyCountry: contact.companyCountry || "",
+        infoBill: contact.infoBill || [],
+        paymethod: contact.paymethod || [],
+        parameters: contact.parameters || [],
       });
+      console.log('si hay')
     } else {
+      console.log('no hay')
       setContactData({
         contactName: "",
         companyEmail: "",
@@ -149,13 +153,13 @@ const NewContact = ({
     // const email = user?.email;
 
     console.log("CLIENTESSSSSSSSSS", contactData);
-    if (contact && contact.contactData) {
+    if (contact && contact) {
+      console.log('actualizando')
       dispatch(
         updateContact({
-          // userId: userId,
-          // id: contact?.id,
+          id: contact?._id,
           contactData: contactData,
-          // toUpdate: contactData,
+          
         })
       )
         .then((result) => {
@@ -169,6 +173,7 @@ const NewContact = ({
           console.error("Unexpected error:", error);
         });
     } else {
+      console.log('creando')
       dispatch(
         createContact({
           // userId,
@@ -441,6 +446,7 @@ const NewContact = ({
   useFocusShortcut(searchInputRef, "k");
 
   const [selectedCountry, setSelectedCountry] = useState(null);
+  console.log('contact desde popup', contactData)
   return (
     <div>
       <div className={styles.bg} onClick={() => handleCloseNewContact()}></div>
@@ -578,7 +584,7 @@ const NewContact = ({
                           disabled={!inputsEditing.phone}
                           placeholder="Número de teléfono"
                           className={styles.inputEdit}
-                          value={phone.number}
+                          value={phone}
                           onChange={(e) =>
                             handleChangePhoneNumbers(
                               index,
@@ -699,10 +705,26 @@ const NewContact = ({
               </label>
 
               <label>
+              {/* <EditableInput
+                label={"Nombre completo"}
+                nameInput={"nombre"}
+                placeholderInput={contactData.contactName || "yeremi"}
+                isEditing={inputsEditing.name}
+                value={contactData.contactName}
+                onChange={(e) => {
+                  handleContactData("contactName", e.target.value);
+                }}
+                onClick={() =>
+                  setInputsEditing((prev) => ({
+                    ...prev,
+                    name: !prev.name,
+                  }))
+                }
+              ></EditableInput> */}
                 <EditableInput
                   label={"Documento de Identidad"}
                   nameInput={"DNI"}
-                  placeholderInput={"Número de identidad (DNI, NIE, Otros)"}
+                  placeholderInput={contactData.dni ||"Número de identidad (DNI, NIE, Otros)"}
                   isEditing={inputsEditing.dni}
                   value={contactData.dni}
                   onChange={(e) => {
@@ -721,7 +743,7 @@ const NewContact = ({
                 <EditableInput
                   label={"Número Fiscal"}
                   nameInput={"taxNumber"}
-                  placeholderInput={"CIF, Otros"}
+                  placeholderInput={contactData.taxNumber ||"CIF, Otros"}
                   isEditing={inputsEditing.taxNumber}
                   value={contactData.taxNumber}
                   onChange={(e) => {

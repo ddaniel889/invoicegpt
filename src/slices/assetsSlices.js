@@ -6,9 +6,13 @@ import {
 const assetsSlices = createSlice({
     name: "assets",
     initialState: {
-        assets: []
+        assets: [],
+        asset: null,
     },
     reducers: {
+        setAsset: (state, action) => {
+            state.asset = action.payload;
+          },
     },
     extraReducers: (builder) => {
         builder
@@ -18,13 +22,15 @@ const assetsSlices = createSlice({
 
             // DELETE PRODUCT FROM DOCUMENT
             .addCase(getAllAssets.fulfilled, (state, action) => {
+                console.log('action.payloadaction.payloadaction.payload',action)
                 state.assets = action.payload;
+                state.totalAssets = action.payload.total;
             })
        
 
     },
 });
 
-export const { setDoc, clearDoc } = assetsSlices.actions;
+export const { setDoc, clearDoc,setAsset } = assetsSlices.actions;
 
 export default assetsSlices.reducer;

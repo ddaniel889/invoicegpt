@@ -36,7 +36,7 @@ const Docs = () => {
   const dispatch = useDispatch();
   const { docsByContact, loading } = useSelector((state) => state.docs);
   const navigate = useNavigate();
-
+ console.log('docsByContactdocsByContactdocsByContact',docsByContact)
  
 
   const selectContact = (rowIndex) => {
@@ -334,7 +334,7 @@ const Docs = () => {
         <p>
           {" "}
           <img src={pdf} className={styles.pdfIcon} />
-          {row.id}
+          {row._id}
         </p>
       </td>
       {/* <td>
@@ -388,9 +388,9 @@ const Docs = () => {
         </div>
       </td>
       <td>
-        {row?.totalAmount} {""} {user?.currency || "EUR"}
+        {row?.total} {""} {user?.currency || "EUR"}
       </td>
-      <td>{row?.invoiceIssueDate}</td>
+      <td>{row?.date}</td>
       <td>{row?.expirationDate}</td>
       <td>
         {row?.payMethod

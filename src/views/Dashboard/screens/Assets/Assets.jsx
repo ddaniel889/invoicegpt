@@ -36,7 +36,8 @@ import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import NewContact from "../../components/NewContact/NewContact";
 import { useLocation } from "react-router-dom";
-
+import PaginationTables from "../../components/PaginationTables/PaginationTables";
+import {  setAsset } from "@src/slices/assetsSlices";
 const Assets = () => {
   const { t } = useTranslation("clients");
   const dispatch = useDispatch();
@@ -55,6 +56,7 @@ const Assets = () => {
   const [selectedIds, setSelectedIds] = useState([]);
 
   const { docByClient, loading } = useSelector((state) => state.docs);
+  const { asset } = useSelector((state) => state.assets);
   const { user } = useSelector((state) => state.user);
   console.log(user?.currency);
   const [newAssetModal, setNewAssetModal] = useState(false);
@@ -68,22 +70,26 @@ const Assets = () => {
   const [tags, setTags] = useState([]);
 
   // console.log("TRANSAAAAAAAA----------", docByClient);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const [assets, setAssets] = useState([]);
+  const [limit, setLimit] = useState(10);
+  const [page,setPage] = useState(0)
+  const [totalAssets,setTotalAssets] = useState(null)
+  const fn = async () => {
+    const response = await dispatch(getAllAssets({search: searchTerm,limit,skip:page*limit }));
 
+    if (response.payload) {
+      console.log("resp asset", response);
+
+      setAssets(response.payload.assets);
+      setTotalAssets(response.payload.total)
+    }
+  };
   useEffect(() => {
-    const fn = async () => {
-      const response = await dispatch(getAllAssets());
-
-      if (response.payload) {
-        console.log("resp asset", response);
-
-        setAssets(response.payload);
-      }
-    };
 
     fn();
-  }, []);
+  }, [ user,limit,page,searchTerm]);
 
   const selectClient = (rowIndex) => {
     setClientSelected((prevItem) => {
@@ -291,9 +297,14 @@ const Assets = () => {
       state: ["aprobado"],
     },
   ];
-
+console.log("aaaaaaaaaaaaaaaaaaaaaaa",asset)
   const renderRow = (row, index, onSelect) => (
-    <tr key={index} className={styles.optionsTr}>
+    <tr key={index} className={styles.optionsTr} onClick={() => {
+      setCreatingBill(false);
+      setShowNewClient(true);
+      setNewContact(true);
+      dispatch(setAsset(row));
+    }}>
       {/* Checkbox */}
       <td>
         <div className={styles.optionsTd}>
@@ -323,6 +334,11 @@ const Assets = () => {
                   options={[
                     {
                       label: "Ver Parámetros  (1828)",
+                      onClick:() => {
+                        setCreatingBill(false);
+                        setShowNewClient(true);
+                        setNewContact(true);
+                      }
                     },
                     {
                       label: "Ver Transacciones (1828)",
@@ -373,11 +389,8 @@ const Assets = () => {
           />
           <div>
             {row.name}
-            {row.description?.map((desc, index) => (
-              <div key={index} className={index == 0 && styles.titleInfoTd}>
-                {desc}
-              </div>
-            ))}
+            {row.description}
+            
           </div>
         </div>
       </td>
@@ -496,6 +509,7 @@ const Assets = () => {
                 setCreatingBill(false);
                 setShowNewClient(true);
                 setNewContact(true);
+                dispatch(setAsset(null));
               },
             },
             {
@@ -533,8 +547,9 @@ const Assets = () => {
           ]}
           searchProps={
             {
-              // searchTerm={searchTerm}
-              // setSearchTerm={setSearchTerm}
+              ref: searchInputRef,
+              searchTerm: searchTerm,
+              setSearchTerm: setSearchTerm,
               // iconRight={pencilSquareIcon}
               // classNameIconRight={styles.searchContainerL}
               // onClickIconRight={() => setIsFilterOpen(true)}
@@ -542,6 +557,13 @@ const Assets = () => {
           }
           searchChildren={
             <>
+                 <PaginationTables 
+        totalContacts={totalAssets} 
+        limit={limit} 
+        page={page} 
+        setPage={setPage} 
+        setLimit={setLimit} 
+      />
               <div
                 style={{ marginLeft: "5px" }}
                 className={styles.searchIconsWrappers}
@@ -569,7 +591,7 @@ const Assets = () => {
         )}
         {newClient && (
           <NewAsset
-            setShowNewAsset={setShowNewClient}
+          setShowNewClient={setShowNewClient}
             setShowAddTags={setShowAddTags}
             setSelectedTags={setSelectedTags}
             selectedTags={selectedTags}
@@ -580,6 +602,10 @@ const Assets = () => {
             setShowNewContact={setShowNewContact}
             showNewContact={showNewContact}
             showAddTags={showAddTags}
+            limit={limit}
+            page={page}
+            searchTerm={searchTerm}
+            fn={fn}
           />
         )}
         {/* {showAddTags && (

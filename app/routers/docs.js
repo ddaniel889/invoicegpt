@@ -19,7 +19,7 @@ const docsByClientRouter = Router();
 
 docsByClientRouter
   .get("/active", authenticateToken, automateDocsController)
-  .post("/alldocsByClient", authenticateToken, getAllDocsByContactController)
+  .post("/alldocsByContact", authenticateToken, getAllDocsByContactController)
   .post("/deleteDocs", authenticateToken, deleteDocsController)
   .post("/deleteAssetFromDocs", authenticateToken, deleteAssetFromDocsController)
   .get("/getOneDocs/:docId", authenticateToken, getDocByIdController)
