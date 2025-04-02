@@ -18,6 +18,7 @@ import Button from "../Button/Button";
 import SelectLocation from "../SelectLocation/SelectLocation";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import { useSelector } from "react-redux";
+import { data } from "jquery";
 
 const SaveProcessDocument = ({
   configuration,
@@ -209,7 +210,7 @@ const SaveProcessDocument = ({
                     ? automate.variablesSelectedToRenameFiles.map(
                         (variable, index) => {
                           if (index >= 6) {
-                            return ""
+                            return "";
                           }
                           return ` [${variable.title}]`;
                         }
@@ -311,7 +312,12 @@ const SaveProcessDocument = ({
                       <p className={styles.formLabel}>{categoryConcept.name}</p>
                     </div>
                     <CustomDropdown
-                      options={["XML", "FacturaE", "UBL", "PEPPOL"]}
+                      options={[
+                        "Factura",
+                        "Ordinaria",
+                        "Gasto-Otros",
+                        "Pendiente",
+                      ]}
                       selectedOption={categoryConcept?.firstSelected || ""}
                       height="31px"
                       textStyles={{
@@ -322,9 +328,17 @@ const SaveProcessDocument = ({
                         userSelect: "none",
                       }}
                       setSelectedOption={(selected) => {
-                        const newCategoryConcept = [
-                          ...configuration?.categoryConcept,
-                        ];
+                        const newCategoryConcept = dataCategoryConcept.map(
+                          (ele) => {
+                            // se hara una copia profunda del objeto
+                            return { ...ele };
+                          }
+                        );
+                        console.log(
+                          "selected and newCategoryConcept",
+                          selected,
+                          newCategoryConcept
+                        );
                         newCategoryConcept[index].firstSelected = selected;
                         setDataCategoryConcept(newCategoryConcept);
                         handleConfigurationChange(
@@ -341,11 +355,10 @@ const SaveProcessDocument = ({
                         <div style={{ display: "flex", gap: "10px" }}>
                           <CustomDropdown
                             options={[
-                              "XML",
-                              "FacturaE",
-                              "UBL",
-                              "PEPPOL",
-                              "Otros",
+                              "Factura",
+                              "Ordinaria",
+                              "Gasto-Otros",
+                              "Pendiente",
                             ]}
                             selectedOption={
                               categoryConcept?.secondSelected || ""
@@ -359,9 +372,11 @@ const SaveProcessDocument = ({
                               userSelect: "none",
                             }}
                             setSelectedOption={(selected) => {
-                              const newCategoryConcept = [
-                                ...dataCategoryConcept,
-                              ];
+                              const newCategoryConcept =
+                                dataCategoryConcept.map((ele) => {
+                                  // se hara una copia profunda del objeto
+                                  return { ...ele };
+                                });
                               newCategoryConcept[index].secondSelected =
                                 selected;
                               setDataCategoryConcept(newCategoryConcept);
@@ -375,11 +390,10 @@ const SaveProcessDocument = ({
                           />
                           <CustomDropdown
                             options={[
-                              "XML",
-                              "FacturaE",
-                              "UBL",
-                              "PEPPOL",
-                              "Otros",
+                              "Factura",
+                              "Ordinaria",
+                              "Gasto-Otros",
+                              "Pendiente",
                             ]}
                             selectedOption={
                               categoryConcept?.thirdSelected || ""
@@ -393,9 +407,11 @@ const SaveProcessDocument = ({
                               userSelect: "none",
                             }}
                             setSelectedOption={(selected) => {
-                              const newCategoryConcept = [
-                                ...dataCategoryConcept,
-                              ];
+                              const newCategoryConcept =
+                                dataCategoryConcept.map((ele) => {
+                                  // se hara una copia profunda del objeto
+                                  return { ...ele };
+                                });
                               newCategoryConcept[index].thirdSelected =
                                 selected;
                               setDataCategoryConcept(newCategoryConcept);
@@ -421,11 +437,10 @@ const SaveProcessDocument = ({
                           </label>
                           <CustomDropdown
                             options={[
-                              "XML",
-                              "FacturaE",
-                              "UBL",
-                              "PEPPOL",
-                              "Otros",
+                              "Factura",
+                              "Ordinaria",
+                              "Gasto-Otros",
+                              "Pendiente",
                             ]}
                             selectedOption={
                               categoryConcept?.fourthSelected || ""
@@ -439,9 +454,11 @@ const SaveProcessDocument = ({
                               userSelect: "none",
                             }}
                             setSelectedOption={(selected) => {
-                              const newCategoryConcept = [
-                                ...dataCategoryConcept,
-                              ];
+                              const newCategoryConcept =
+                                dataCategoryConcept.map((ele) => {
+                                  // se hara una copia profunda del objeto
+                                  return { ...ele };
+                                });
                               newCategoryConcept[index].fourthSelected =
                                 selected;
                               setDataCategoryConcept(newCategoryConcept);

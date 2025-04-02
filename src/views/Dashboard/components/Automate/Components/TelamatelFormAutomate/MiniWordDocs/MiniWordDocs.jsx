@@ -50,7 +50,10 @@ function MiniWordDocs({
     updateFormatState(command, value);
   };
 
+  console.log("formatState 222", formatState);
+
   const updateFormatState = (command, value) => {
+    console.log("tipo de fontFamily", command, value);
     switch (command) {
       case "bold":
         setFormatState((prev) => ({ ...prev, bold: !prev.bold }));
@@ -219,7 +222,7 @@ function MiniWordDocs({
   }, [configuration?.gmailBody, configuration?.whatsAppMessage]);
 
   return (
-    <div className={styles.wordApp}>
+    <div className={styles.wordApp} style={{ position: "relative" }}>
       <div className={styles.toolbar}>
         <div className={styles.toolGroup}>
           <input
@@ -239,6 +242,7 @@ function MiniWordDocs({
               height={10}
               width={10}
               style={{ padding: "0px 10px" }}
+              stroke="#1e1e20"
             />
           </label>
         </div>
@@ -257,7 +261,10 @@ function MiniWordDocs({
           </select>
 
           <select
-            onChange={(e) => formatText("fontName", e.target.value)}
+            onChange={(e) => {
+              console.log("fontName e.value", e.target.value);
+              formatText("fontName", e.target.value);
+            }}
             className={styles.fontSelect}
             value={formatState.fontName}
           >
@@ -402,20 +409,20 @@ function MiniWordDocs({
           >
             <EmojiSimbol />
           </button>
-          {showEmojiPicker && (
-            <div className={styles.emojiPickerPopup}>
-              {emojis.map((emoji, index) => (
-                <button
-                  key={index}
-                  onClick={() => insertEmoji(emoji)}
-                  className={styles.emojiButton}
-                >
-                  {emoji}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
+        {showEmojiPicker && (
+          <div className={styles.emojiPickerPopup}>
+            {emojis.map((emoji, index) => (
+              <button
+                key={index}
+                onClick={() => insertEmoji(emoji)}
+                className={styles.emojiButton}
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
+        )}
         <button
           onClick={saveDocument}
           className={styles.toolButton}
