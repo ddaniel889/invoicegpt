@@ -12,19 +12,39 @@
 
 .toolbar {
   display: flex;
-  /* flex-wrap: wrap; */
   padding: 4px;
   background-color: transparent;
   border-bottom: 1px solid #ddd;
   gap: 0px;
-  /* justify-content: center; */
   max-width: 450px;
-  /* width: 100%; */
   padding-left: 30px;
-  /* flex-wrap: wrap; */
   justify-content: center;
   overflow-x: scroll;
+  /* scrollbar-width: thin; */
+  /* scrollbar-color: #ddd transparent; */
 }
+
+.toolbar::-webkit-scrollbar {
+  height: 4px;
+  /* width: 8px; */
+  /* background-color: transparent; */
+}
+
+.toolbar::-webkit-scrollbar-track {
+  background-color: transparent;
+  border-radius: 12px;
+}
+
+.toolbar::-webkit-scrollbar-thumb {
+  background-color: #d4d4d4;
+  border-radius: 12px;
+}
+
+/* .toolbar::-webkit-scrollbar-button {
+  width: 0;
+  height: 0;
+  display: none;
+} */
 
 .toolGroup {
   display: flex;
@@ -112,8 +132,8 @@
 
 .emojiPickerPopup {
   position: absolute;
-  top: 100%;
-  left: 0;
+  top: 30px;
+  right: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 3px;

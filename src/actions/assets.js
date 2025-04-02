@@ -4,14 +4,14 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 
 export const getAllAssets = createAsyncThunk(
     "docs/getAllAssets",
-    async (_, { rejectWithValue }) => {
+    async ({ search = "", limit = 20, skip = 0 }, { rejectWithValue }) => {
       try {
         const user = localStorage.getItem("user");
         const userJson = JSON.parse(user);
         const token = userJson.accessToken;
   
         const res = await apiBackend.post(
-          "/assets/getAllAssets",
+          `/assets/getAllAssets?search=${search}&limit=${limit}&skip=${skip}`,
           { },
           {
             headers: { Authorization: `Bearer ${token}` },
@@ -20,7 +20,7 @@ export const getAllAssets = createAsyncThunk(
   
         console.log('reees product', res)
   
-        return res.data.assets; // Retornar datos de la respuesta del servidor
+        return res.data; // Retornar datos de la respuesta del servidor
       } catch (error) {
         console.error("Error deleting docs:", error);
   
@@ -34,3 +34,58 @@ export const getAllAssets = createAsyncThunk(
   );
   
   
+
+ export const updateAsset = createAsyncThunk(
+    "contacts/updateAsset",
+    async ({ id, assetData }) => {
+      console.log("Updating client with ID:", id, "with data:", assetData);
+      try {
+        const user = localStorage.getItem("user");
+        const userJson = JSON.parse(user);
+        const token = userJson.accessToken;
+
+        const res = await apiBackend.put(
+          `/assets/updateAsset/${id}`,
+          { assetData },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+        return res.data;
+      } catch (error) {
+        console.log("Error updating client:", error);
+
+        if (error.response.status === 501) logout();
+        throw error;
+      }
+    }
+  );
+  export const createAsset = createAsyncThunk(
+    "contacts/createAsset",
+    async ({ assetData }) => {
+      console.log("Updating client with ID:", "with data:", assetData);
+      try {
+        const user = localStorage.getItem("user");
+        const userJson = JSON.parse(user);
+        const token = userJson.accessToken;
+
+        const res = await apiBackend.post(
+          `/assets/createAsset`,
+          { assetData },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+        return res.data;
+      } catch (error) {
+        console.log("Error updating client:", error);
+
+        if (error.response.status === 501) logout();
+        throw error;
+      }
+    }
+  );

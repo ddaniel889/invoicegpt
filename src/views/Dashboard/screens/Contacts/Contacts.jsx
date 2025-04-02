@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./Contacts.module.css";
+
 import plusIcon from "../../assets/Plus Icon.svg";
 import optionDots from "../../assets/optionDots.svg";
 import { useTranslation } from "react-i18next";
@@ -30,6 +31,7 @@ import NewContact from "../../components/NewContact/NewContact";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import CustomDropdown from "../../components/CustomDropdown/CustomDropdown";
+import PaginationTables from "../../components/PaginationTables/PaginationTables";
 
 const Contacts = () => {
   const { t } = useTranslation("contacts");
@@ -55,8 +57,9 @@ const Contacts = () => {
   // const { allContacts, allUsers } = useSelector((state) => state.user);
   const { allContacts } = useSelector((state) => state.user);
 
-  const { contacts, loading, contact } = useSelector((state) => state.contacts);
-  console.log(contacts);
+  const { contacts, loading, contact ,totalContacts} = useSelector((state) => state.contacts);
+
+  
   const [contactData, setContactData] = useState({
     contactName: "",
     companyEmail: "",
@@ -84,7 +87,7 @@ const [page,setPage] = useState(0)
   
     // setContacts(data.contacts);
     // setTotalPages(data.pages);
-  }, [loading, user,limit,page]);
+  }, [loading, user,limit,page,searchTerm]);
 
   useEffect(() => {
     if (contact?.contactData) {
@@ -101,6 +104,8 @@ const [page,setPage] = useState(0)
         preferredCurrency: contact.contactData.preferredCurrency || "",
         cardNumber: contact.contactData.cardNumber || "",
         companyAddress: contact.contactData.companyAddress || "",
+        dni: contact.contactData.dni || "",
+        taxNumber: contact.contactData.taxNumber || "",
         companyCity: contact.contactData.companyCity || "",
         companyProvince: contact.contactData.companyProvince || "",
         companyCountry: contact.contactData.companyCountry || "",
@@ -145,10 +150,10 @@ const [page,setPage] = useState(0)
   const selectContact = (rowIndex, contact) => {
     setContactId(contact?.id);
     setContactSelected((prevItem) => {
-      if (prevItem.includes(rowIndex)) {
-        return prevItem.filter((i) => i !== rowIndex);
+      if (prevItem.includes(contact._id)) {
+        return prevItem.filter((i) => i !== contact._id);
       } else {
-        return [...prevItem, rowIndex];
+        return [...prevItem, contact._id];
       }
     });
   };
@@ -182,11 +187,9 @@ const [page,setPage] = useState(0)
 
   const handleDeleteContact = (e, contactID) => {
     e.preventDefault();
-
     dispatch(
       deleteContacts({
-        contactIds: contactID ? [contactID] : selectedContactIds,
-        userId: user?.id,
+        contactIds: contactID,
       })
     )
       .then((result) => {
@@ -212,12 +215,12 @@ const [page,setPage] = useState(0)
     handleEditAll(false);
   };
 
-  const handleGetOneContact = async (contactId) => {
-    console.log("CLIENTIDDD", contactId);
+  const handleGetOneContact = async (row) => {
+    console.log("CLIENTIDDD", row);
 
     try {
      
-      navigate(`/admin/contacts/${contactId}`);
+      navigate(`/admin/contacts/${row._id}`);
     } catch (error) {
       console.error("Error al obtener el contacte:", error);
     }
@@ -280,94 +283,7 @@ const [page,setPage] = useState(0)
     });
   };
 
-  const handleChangePhoneNumbers = (index, field, value) => {
-    const updatedNumbers = [...contactData.companyPhoneNumber];
-    updatedNumbers[index][field] = value;
-    handleContactData("companyPhoneNumber", updatedNumbers);
-  };
 
-  const addPhoneNumber = () => {
-    handleContactData("companyPhoneNumber", [
-      ...contactData.companyPhoneNumber,
-      { countryCode: "+34", number: "" }, // Por defecto con España, ajusta según tus necesidades
-    ]);
-  };
-
-  const removePhoneNumber = (index) => {
-    const updatedNumbers = contactData.companyPhoneNumber.filter(
-      (_, i) => i !== index
-    );
-    handleContactData("companyPhoneNumber", updatedNumbers);
-  };
-  const [currentPayMethod, setCurrentPayMethod] = useState({
-    bank: "",
-    accountNumber: "",
-    swift: "",
-    routingNumber: "",
-    currency: "",
-    default: false,
-  });
-  const [editingIndexPayMethod, setEditingIndexPayMethod] = useState(null);
-
-  // Añadir un nuevo método de pago vacío
-  const addPayMethod = () => {
-    setContactData((prevData) => ({
-      ...prevData,
-      paymethod: [...prevData.paymethod, { ...currentPayMethod }],
-    }));
-    setCurrentPayMethod({
-      bank: "",
-      accountNumber: "",
-      swift: "",
-      routingNumber: "",
-      currency: "",
-      default: false,
-    });
-    {
-      console.log(editingIndexPayMethod);
-    }
-  };
-  // Manejar cambios en el método de pago que se está editando
-  const handlePayMethodChange = (field, value) => {
-    setCurrentPayMethod((prev) => {
-      const updatedPayMethod = { ...prev, [field]: value };
-
-      // Si estamos marcando un banco como predeterminado, desmarcamos los demás
-      if (field === "default" && value) {
-        // Desmarcar todos los métodos de pago, excepto el actual
-        setContactData((prevData) => ({
-          ...prevData,
-          paymethod: prevData.paymethod.map((method) =>
-            method === updatedPayMethod
-              ? { ...method, default: true }
-              : { ...method, default: false }
-          ),
-        }));
-      }
-
-      return updatedPayMethod;
-    });
-  };
-
-  // Guardar el método de pago actualizado
-  const savePayMethod = (index) => {
-    setContactData((prevData) => {
-      const updatedMethods = [...prevData.paymethod];
-      updatedMethods[index] = currentPayMethod;
-      return {
-        ...prevData,
-        paymethod: updatedMethods,
-      };
-    });
-    setCurrentPayMethod({
-      bank: "",
-      accountNumber: "",
-      swift: "",
-      routingNumber: "",
-      currency: "",
-      default: false,
-    });
-  };
 
   const searchInputRef = useRef(null);
 
@@ -459,8 +375,10 @@ const [page,setPage] = useState(0)
     },
   ];
 
-  const handleClick = () => {
+  const handleClick = (row) => {
     // alert(1)
+    console.log('holaaaaaaaaaaaaaa',row)
+    dispatch(setContact(row));
     setShowNewContact(true)
   }
 
@@ -477,8 +395,11 @@ const [page,setPage] = useState(0)
             type="checkbox"
             name="contactSelected"
             onChange={() => toggleContactSelection(row?.id)}
-            onClick={() => selectContact(index, row)}
-            checked={contactSelected.includes(index) ? true : false}
+            onClick={(e) => {
+              e.stopPropagation(); // Detener la propagación del clic al tr
+              selectContact(index, row);
+            }}
+            checked={contactSelected.includes(row._id) ? true : false}
           />
           <div className={styles.inputContainer}></div>
         </div>
@@ -539,13 +460,14 @@ const [page,setPage] = useState(0)
       </td>
       <td>{row?.taxNumber}</td>
       <td>
-  {row?.paymethod?.length > 0 
-    ? row?.paymethod.map((method, index) => (
-        <span key={index}>
-          {method}
-        </span>
-      ))
-    : "N/A"}
+      {row?.paymethod?.length > 0 &&
+  row.paymethod.map((method, index) => (
+    <span key={index}>
+      {method.bank} - {method.accountNumber} ({method.currency})
+    </span>
+  ))
+}
+
 </td>
 
       {/* <td>
@@ -561,7 +483,7 @@ const [page,setPage] = useState(0)
           <a
             onClick={() => {
               dispatch(clearDoc());
-              handleGetOneContact(row?.id);
+              handleGetOneContact(row);
             }}
             // href="#"
           >
@@ -611,7 +533,7 @@ const [page,setPage] = useState(0)
       ],
     },
   ];
-console.log(contacts)
+console.log(contactSelected)
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
       <div className={styles.container} onClick={() => setShowSidebar(false)}>
@@ -640,14 +562,18 @@ console.log(contacts)
                 setShowImportContacts(true);
               },
             },
-            ...(selectedContactIds.length >= 1
+            ...(contactSelected.length >= 1
               ? [
                 {
                   label: <>Eliminar</>,
                   headerStyle: { padding: "6px 10px" },
                   type: "white",
-                  onClick: () => {
-                    setShowImportContacts(true);
+                  onClick: (e) => {
+                    // setShowImportContacts(true);
+                    contactSelected.forEach((contact)=> {
+console.log(contact)
+                      handleDeleteContact(e,contact)
+                    })
                   },
                 },
                 {
@@ -671,46 +597,19 @@ console.log(contacts)
           }}
           searchChildren={
             <>
-       <div className={styles.paginationContainer}>
-        <button 
-          onClick={() => setPage(page - 1)} 
-          disabled={page == 0} 
-          className={styles.paginationButton}
-        >
-          Anterior
-        </button>
-
-        <span className={styles.paginationInfo}>
-          Página {page+1} 
-        </span>
-
-        <button 
-          onClick={() => setPage(page + 1)} 
-          // disabled={page >= totalPages} 
-          className={styles.paginationButton}
-        >
-          Siguiente
-        </button>
-      </div>
+          <PaginationTables 
+        totalContacts={totalContacts} 
+        limit={limit} 
+        page={page} 
+        setPage={setPage} 
+        setLimit={setLimit} 
+      />
         {/* <select value={limit} onChange={(e) => setLimit(Number(e.target.value))}>
           <option value="5">5 por página</option>
           <option value="10">10 por página</option>
           <option value="20">20 por página</option>
         </select> */}
-        <CustomDropdown
-        height="25px"
-                // editable={editingCurrency}
-                // editing={editingCurrency}
-                options={['5','10','20','30','40']}
-                selectedOption={limit}
-                // setSelectedOption={(option) =>
-                //   handleChange({ name: "currency", newValue: option })
-                // }
-                setSelectedOption={(option) => {
-                  console.log(option)
-                  setLimit(Number(option))
-                }}
-              />
+      
               <div
                 style={{ marginLeft: "5px" }}
                 className={styles.searchIconsWrappers}

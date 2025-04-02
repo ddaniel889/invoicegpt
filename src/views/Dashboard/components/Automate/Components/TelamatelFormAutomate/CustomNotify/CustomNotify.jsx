@@ -10,11 +10,7 @@ import { ReactComponent as CodeSimbol } from "../../../../../assets/CodeSimbol.s
 import { ReactComponent as ImageIcon } from "../../../../../assets/imageIcon.svg";
 import SelectCurrencyPopup from "../../../../SelectCurrencyPopup/SelectCurrencyPopup";
 import OptionsSwitchComponent from "../../../../OptionsSwichComponent/OptionsSwitchComponent";
-import InputComponent from "../../../../InputComponent/InputComponent";
-import CheckboxWithText from "../../../../CheckboxWithText/CheckboxWithText";
-import CustomDropdown from "../../../../CustomDropdown/CustomDropdown";
 import { data } from "../../../utils/automatesJson";
-import MiniWordDocs from "../MiniWordDocs/MiniWordDocs";
 import EmailConfiguration from "../EmailConfiguration/EmailConfiguration";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
 

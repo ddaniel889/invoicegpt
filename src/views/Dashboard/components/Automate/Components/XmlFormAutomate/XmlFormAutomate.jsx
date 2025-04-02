@@ -109,6 +109,7 @@ const XmlFormAutomate = ({
         setShowSelectOutputLocation={setShowSelectOutputLocation}
         typeContent={typeContent}
         type={type}
+        formAutomateContainerRef={formAutomateContainerRef}
       />
       <DataToSync
         configuration={configuration}
@@ -122,6 +123,7 @@ const XmlFormAutomate = ({
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
         setShowCategory={setShowCategory}
+        formAutomateContainerRef={formAutomateContainerRef}
       />
 
       <CustomAutomationsWrapper
@@ -191,15 +193,17 @@ const XmlFormAutomate = ({
             handleConfigurationChange={handleConfigurationChange}
             configuration={configuration}
             setShowCategory={setShowCategory}
+            formAutomateContainerRef={formAutomateContainerRef}
           />
           <FileInputExport
             configuration={configuration}
-            handleConfigurationChange={handleConfigurationChange}
+            formAutomateContainerRef={formAutomateContainerRef}
           />
           <FileInputNotification
             type="Gmail"
             handleConfigurationChange={handleConfigurationChange}
             configuration={configuration}
+            formAutomateContainerRef={formAutomateContainerRef}
           />
         </>
       )}

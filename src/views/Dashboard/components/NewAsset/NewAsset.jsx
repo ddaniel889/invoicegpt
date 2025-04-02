@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
+import apiBackend from "@src/apiBackend.js";
+
 import styles from "./NewAsset.module.css";
 import PayMethod from "../PayMethod/PayMethod";
 import ModalTemplate from "../ModalTemplate/ModalTemplate";
@@ -11,10 +13,12 @@ import SelectTag from "./SelectTag/SelectTag";
 import NewTag from "../NewTag/NewTag";
 import AddTemplate from "./AddTemplate/AddTemplate";
 import { getOneContact } from "../../../../actions/contacts";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import ContactsPopup from "../ContactsPopup/ContactsPopup";
 import AddTax from "../AddTax/AddTax";
 import AddDiscount from "../AddDiscount/AddDiscount";
+import { createAsyncThunk } from "@reduxjs/toolkit";
+import { createAsset, getAllAssets, updateAsset } from "../../../../actions/assets";
 
 const ButtonLabelCommponentWithButton = ({
   textHeader,
@@ -23,7 +27,7 @@ const ButtonLabelCommponentWithButton = ({
   setInputValue,
   typeInput = "text",
   stylesButton,
-  fieldName
+  fieldName,
 }) => {
   const [addedLabel, setAddedLabel] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -45,7 +49,7 @@ const ButtonLabelCommponentWithButton = ({
                 onChange={(e) => {
                   const newValue = Number(e.target.value);
                   if (newValue >= 0 && newValue <= 100) {
-                    setInputValue(fieldName,newValue);
+                    setInputValue(fieldName, newValue);
                   }
                 }}
                 min={0}
@@ -57,7 +61,7 @@ const ButtonLabelCommponentWithButton = ({
                 disabled={!editing}
                 value={inputValue}
                 onChange={(e) => {
-                  setInputValue(fieldName,e.target.value);
+                  setInputValue(fieldName, e.target.value);
                 }}
               />
             )}
@@ -133,7 +137,7 @@ const CheckedInput = ({
   showNewContact,
   setValueState,
   fieldName,
-  value
+  value,
 }) => {
   const [isChecked, setIsChecked] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -144,7 +148,7 @@ const CheckedInput = ({
   console.log(showNewContact);
   const handleContactClick = (contact) => {
     setSelectedContact(contact);
-    setValueState(fieldName,contact.name)
+    setValueState(fieldName, contact.name);
     // setInputValue(contact.name);
     setIsFocused(false); // Cierra el dropdown después de seleccionar
   };
@@ -197,7 +201,7 @@ const CheckedInput = ({
 
 const NewProduct = ({
   showNewProduct,
-  setShowNewProduct,
+  setShowNewClient,
   setShowAddTags,
   setShowNewTagModal,
   setSelectedTags,
@@ -208,10 +212,13 @@ const NewProduct = ({
   newContactProp,
   setShowNewContact,
   showNewContact,
-  showAddTags
+  showAddTags,
+  limit,page,searchTerm,fn
+
 }) => {
   const [isAnimating, setIsAnimating] = useState(false);
   const [isAnimatingModal, setIsAnimatingModal] = useState(false);
+  const { asset } = useSelector((state) => state.assets);
   const [userData, setUserData] = useState({
     category: "Selecciona una opción",
     parameters: [],
@@ -219,10 +226,13 @@ const NewProduct = ({
     suppliesData: [],
     alternateData: [],
   });
-
+  useEffect(() => {
+    if (asset && Object.keys(asset).length > 0) {
+      setUserData(asset);
+    }
+  }, [asset]); // Se ejecuta cuando `asset` cambia
   const [suppliesData, setSuppliesData] = useState([]);
   const [alternateData, setAlternateData] = useState([]);
-
 
   const [editingIndices, setEditingIndices] = useState([]);
   const [clientDataInputs, setClientDataInputs] = useState({
@@ -264,10 +274,11 @@ const NewProduct = ({
 
   const [selectTypeClient, setSelectTypeClient] = useState("producto");
 
+  console.log("editando asset", asset);
   const handleCloseNewClient = () => {
     setIsAnimating(true);
     setTimeout(() => {
-      setShowNewProduct(false);
+      setShowNewClient(false);
       setIsAnimating(false);
     }, 300);
   };
@@ -277,7 +288,7 @@ const NewProduct = ({
       if (event.key === "Escape" && showNewProduct) {
         setIsAnimating(true);
         setTimeout(() => {
-          setShowNewProduct(false);
+          setShowNewClient(false);
           setIsAnimating(false);
         }, 300);
       }
@@ -305,11 +316,9 @@ const NewProduct = ({
     }
   };
   const [taxState, setTaxState] = useState(false);
-  const [shopState, setShopState] = useState("Almacén");
   const [discountState, setDiscountState] = useState(false);
   const [category, setCategory] = useState("Selecciona una opcion");
-  const [taxQuantity, setTaxQuantity] = useState(21);
-  const [DiscountQuantity, setDiscoundQuantity] = useState(21);
+
   const [editingTax, setEditingTax] = useState(false);
   const [editingDiscount, setEditingDiscount] = useState(false);
 
@@ -323,6 +332,29 @@ const NewProduct = ({
     setUserData((prev) => ({ ...prev, [field]: value }));
   };
 
+
+  const handleCreateAsset = () => {
+    console.log(userData);
+    if (asset && Object.keys(asset).length > 0) {
+      console.log("editando");
+      dispatch(
+        updateAsset({
+          id: userData?._id,
+          assetData: userData,
+        })
+      );
+    } else {
+      dispatch(
+        createAsset({
+          assetData: userData,
+        })
+      );
+
+      console.log("crean");
+    }
+    dispatch(getAllAssets({search: searchTerm,limit,skip:page*limit }));
+    handleCloseNewClient()
+  };
   return (
     <div className={styles.overlay}>
       <div className={styles.bg} onClick={() => handleCloseNewClient()}></div>
@@ -339,7 +371,7 @@ const NewProduct = ({
           isAnimating={isAnimating}
           newContact={newContactProp}
           handleGetOneClient={handleGetOneClient}
-          actionSave={console.log(userData)}
+          actionSave={handleCreateAsset}
         >
           <div
             className={`${styles.newClientContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
@@ -352,9 +384,9 @@ const NewProduct = ({
                       `}
               >
                 <button
-                  className={userData.type == "otros" && styles.selected}
+                  className={userData.type == "other" && styles.selected}
                   onClick={() => {
-                    setUserData((prev) => ({ ...prev, type: "otros" }));
+                    setUserData((prev) => ({ ...prev, type: "other" }));
                   }}
                   type="button"
                 >
@@ -385,7 +417,6 @@ const NewProduct = ({
               <div className={styles.label}>
                 {" "}
                 <div>
-                 
                   <EditableInput
                     label={"Nombre "}
                     nameInput={"name"}
@@ -452,8 +483,6 @@ const NewProduct = ({
                 </div>
               </div>
               <div className={styles.label}>
-            
-
                 <EditableInput
                   label={"Descripcion"}
                   nameInput={"descripcion"}
@@ -478,7 +507,6 @@ const NewProduct = ({
                 />
               </div>
               <div className={styles.label}>
-              
                 <div className={styles.baseImportContainer}>
                   <EditableInput
                     label={"Base Importe"}
@@ -568,7 +596,7 @@ const NewProduct = ({
                       }
                       setValueState={handleCheckedInputs}
                       fieldName="cost_production"
-                    value={userData.cost_production}
+                      value={userData.cost_production}
                     />
                   </div>
                 </div>
@@ -598,8 +626,6 @@ const NewProduct = ({
                 <div className={styles.label}>
                   {" "}
                   <div className={styles.row}>
-                  
-
                     <EditableInput
                       label={"# Código"}
                       nameInput={"code"}
@@ -627,7 +653,6 @@ const NewProduct = ({
                       inputValue={userData.name_store}
                       setInputValue={handleCheckedInputs}
                       fieldName="name_store"
-                      
                     />
                   </div>
                 </div>
@@ -645,7 +670,6 @@ const NewProduct = ({
                 <div className={styles.label}>
                   {" "}
                   <div className={styles.productsCategory}>
-                   
                     <div className={styles.customLabel}>
                       <p>Descuento</p>
                       <Button
@@ -731,15 +755,15 @@ const NewProduct = ({
         />
       )}
 
- {showAddTags && (
-          <NewTag
-            setShowNewTagModal={setShowAddTags}
-            setSelectedTags={setSelectedTags}
-            selectedTags={selectedTags}
-            setTags={setUserData}
-            tags={userData.tags}
-          />
-        )}
+      {showAddTags && (
+        <NewTag
+          setShowNewTagModal={setShowAddTags}
+          setSelectedTags={setSelectedTags}
+          selectedTags={selectedTags}
+          setTags={setUserData}
+          tags={userData.tags}
+        />
+      )}
       {discountState && (
         <AddDiscount
           setShowDiscountModal={setDiscountState}

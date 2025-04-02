@@ -14,6 +14,7 @@ const contactsSlices = createSlice({
     contact: null,
     loading: false,
     error: false,
+    totalContacts:0
   },
   reducers: {
     setContact: (state, action) => {
@@ -47,6 +48,7 @@ const contactsSlices = createSlice({
         // state.loading = false;
         state.error = false;
         state.contacts = action.payload.contacts;
+        state.totalContacts = action.payload.total;
       })
       .addCase(getAllContacts.rejected, (state, action) => {
         state.error = true;

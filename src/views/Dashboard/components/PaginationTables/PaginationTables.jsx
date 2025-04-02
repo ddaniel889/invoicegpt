@@ -1,0 +1,90 @@
+import styles from "./PaginationTables.module.css"; // Importa los estilos
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
+
+const PaginationTables = ({ totalContacts, limit, page, setPage, setLimit }) => {
+  const totalPages = Math.ceil(totalContacts / limit);
+
+  // Función para generar los números de página a mostrar
+  const getPageNumbers = () => {
+    const pages = [];
+    const maxPagesToShow = 5; // Número de páginas visibles en la paginación
+    let startPage = Math.max(0, page - Math.floor(maxPagesToShow / 2));
+    let endPage = Math.min(totalPages - 1, startPage + maxPagesToShow - 1);
+
+    // Asegurar que siempre se muestren 5 páginas si hay suficientes
+    if (endPage - startPage < maxPagesToShow - 1) {
+      startPage = Math.max(0, endPage - maxPagesToShow + 1);
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+      pages.push(i);
+    }
+
+    return pages;
+  };
+
+  return (
+    <div className={styles.paginationContainer}>
+      {/* Botón para ir a la primera página (solo aparece si NO estamos en la página 0) */}
+  
+      
+      {/* Botón anterior */}
+      <button 
+        onClick={() => setPage(prev => Math.max(prev - 1, 0))} 
+        disabled={page === 0} 
+        className={styles.paginationButton}
+      >
+         Anterior
+      </button>
+      {page > 2 && (
+        <button 
+          onClick={() => setPage(0)} 
+          className={styles.paginationButton}
+        >
+          1
+        </button>
+      )}
+      {/* Números de página */}
+      <div className={styles.paginationNumbers}>
+        {getPageNumbers().map((pageNum) => (
+          <button 
+            key={pageNum} 
+            onClick={() => setPage(pageNum)} 
+            className={`${styles.paginationButton} ${pageNum === page ? styles.active : ""}`}
+          >
+            {pageNum + 1}
+          </button>
+        ))}
+      </div>
+      {page < totalPages - 3 && totalPages > 3  && (
+        <button 
+          onClick={() => setPage(totalPages - 1)} 
+          className={styles.paginationButton}
+        >
+          {totalPages}
+        </button>
+      )}
+
+      {/* Botón siguiente */}
+      <button 
+        onClick={() => setPage(prev => Math.min(prev + 1, totalPages - 1))} 
+        disabled={page >= totalPages - 1} 
+        className={styles.paginationButton}
+      >
+        Siguiente 
+      </button>
+
+      {/* Botón para ir a la última página (solo aparece si NO estamos en la última página) */}
+   
+      {/* Selector de cantidad de elementos por página */}
+      <CustomDropdown
+        height="25px"
+        options={['5', '10', '20', '30', '40']}
+        selectedOption={limit}
+        setSelectedOption={(option) => setLimit(Number(option))}
+      />
+    </div>
+  );
+};
+
+export default PaginationTables;

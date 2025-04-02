@@ -220,6 +220,7 @@ const documentGPT = async ({
   try {
     const body = {
       model: "gpt-4o-mini",
+      // model: "gpt-4",
       temperature: 0.7,
       max_tokens: 12096,
       messages: conversation,
