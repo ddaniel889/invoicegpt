@@ -1,25 +1,23 @@
 import React, { useEffect, useState } from "react";
-import GmailCreateAutomate from "../GmailFormCreateAutomate/Gmail";
-import OutlookCreateAutomate from "../OutlookFormCreateAutomate/Outlook";
-import GoogleDriveFormCreateAutomate from "../GoogleDriveFormCreateAutomate/GoogleDriveFormCreateAutomate";
-import WhatsAppFormCreateAutomate from "../WhatsAppFormCreateAutomate/WhatsAppFormCreateAutomate";
 import { useDispatch, useSelector } from "react-redux";
-import DropboxFormCreateAutomate from "../DropboxFormCreateAutomate/DropboxFormCreateAutomate";
 import {
   createAutomation,
   updateAutomation,
 } from "../../../../../../actions/automate";
 import SelectCategori from "../../panelAutomate/SelectCategori";
+import AutomateCreateIn from "../AutomateCreateIn/AutomateCreateIn";
+import { ReactComponent as GmailIcon } from "../../../../assets/gmailwithoutbg.svg";
+import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
+import { ReactComponent as DriveIcon } from "../../../../assets/driveCircle.svg";
+import { ReactComponent as DropboxIcon } from "../../../../assets/dropbox-icon.svg";
+import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappCircle.svg";
 
 const AutomatesComponentIn = ({
   type,
-  typeContent,
   automationData,
   formAutomateContainerRef,
   saveConfiguration,
-  setShowSelectCurrencyPopup,
-  setSelectedCurrency,
-  selectedCurrency,
+  typeContent,
 }) => {
   const [showCategory, setShowCategory] = useState(false);
   const { user } = useSelector((state) => state.user);
@@ -28,6 +26,7 @@ const AutomatesComponentIn = ({
   const dispatch = useDispatch();
 
   const [gmailConfiguration, setGmailConfiguration] = useState({
+    type: "Gmail",
     folderLocation: "/Inicio/",
     includeAllRemitents: true,
     subjectExactMatch: true,
@@ -68,6 +67,7 @@ const AutomatesComponentIn = ({
   });
 
   const [outlookConfiguration, setOutlookConfiguration] = useState({
+    type: "Outlook",
     folderLocation: "/Inicio/",
     includeAllRemitents: true,
     subjectExactMatch: true,
@@ -242,7 +242,7 @@ const AutomatesComponentIn = ({
               })
             );
           } else if (user) {
-            console.log("CREATING AUTOMATION");
+            console.log("CREATING AUTOMATION", selectedAutomationData, user);
             dispatch(
               createAutomation({
                 userId: user?.id,
@@ -263,72 +263,57 @@ const AutomatesComponentIn = ({
         switch (type) {
           case "Gmail":
             return (
-              <GmailCreateAutomate
+              <AutomateCreateIn
+                type={type}
                 configuration={gmailConfiguration}
                 setConfiguration={setGmailConfiguration}
-                type={type}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
                 setShowCategory={setShowCategory}
                 formAutomateContainerRef={formAutomateContainerRef}
-                typeContent={typeContent}
+                iconType={<GmailIcon height={"25px"} width={"25px"} />}
               />
             );
           case "Outlook":
             return (
-              <OutlookCreateAutomate
+              <AutomateCreateIn
+                type={type}
                 configuration={outlookConfiguration}
                 setConfiguration={setOutlookConfiguration}
-                type={type}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
                 setShowCategory={setShowCategory}
                 formAutomateContainerRef={formAutomateContainerRef}
-                typeContent={typeContent}
+                iconType={<OutlookIcon height={"25px"} width={"25px"} />}
               />
             );
           case "Google Drive":
             return (
-              <GoogleDriveFormCreateAutomate
+              <AutomateCreateIn
+                type={type}
                 configuration={googleDriveConfiguration}
                 setConfiguration={setGoogleDriveConfiguration}
-                type={type}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
                 setShowCategory={setShowCategory}
                 formAutomateContainerRef={formAutomateContainerRef}
-                typeContent={typeContent}
+                iconType={<DriveIcon height={"25px"} width={"25px"} />}
               />
             );
           case "Dropbox":
             return (
-              <DropboxFormCreateAutomate
+              <AutomateCreateIn
+                type={type}
                 configuration={dropBoxConfiguration}
                 setConfiguration={setDropBoxConfiguration}
-                type={type}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
                 setShowCategory={setShowCategory}
                 formAutomateContainerRef={formAutomateContainerRef}
-                typeContent={typeContent}
+                iconType={<DropboxIcon height={"25px"} width={"25px"} />}
               />
             );
           case "WhatsApp":
             return (
-              <WhatsAppFormCreateAutomate
+              <AutomateCreateIn
+                type={type}
                 configuration={whatsAppConfiguration}
                 setConfiguration={setWhatsAppConfiguration}
-                type={type}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
                 setShowCategory={setShowCategory}
                 formAutomateContainerRef={formAutomateContainerRef}
-                typeContent={typeContent}
+                iconType={<WhatsAppIcon height={"25px"} width={"25px"} />}
               />
             );
           default:

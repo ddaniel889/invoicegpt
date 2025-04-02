@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import styles from "./SelectCategori.module.css";
 import Button from "../../Button/Button";
 import HeaderCard from "../../HeaderCard/HeaderCard";
-import CustomDropdown from "../../CustomDropdown/CustomDropdown";
+import { ReactComponent as IconDelete } from "../../../assets/RedDeleteTrash.svg";
 
 const SelectCategori = ({
   configuration,
@@ -17,44 +17,68 @@ const SelectCategori = ({
   }
 
   return (
-    <div className={styles.modalCategory}>
-      <div className={styles.modalCategoryContent}>
-      <HeaderCard title={"Seleccionar Catergoría"} setState={() => setShowCategory(false)}>
-          <div className={styles.buttonContainer}>
-            <button
-              className={styles.cancelButton}
-              onClick={() => {
-                setInputCategory("");
-                setShowCategory(false);
-              }}
-            >
-              Cancel
-            </button>
-            <button
-              className={styles.saveButton}
-              onClick={() => {
-                setConfiguration((prev) => {
-                  if (prev?.categoryConcept) {
-                    const newCategoryConcept = [
-                      ...prev.categoryConcept,
-                      {name: inputCategory},
-                    ];
-                    return { ...prev, categoryConcept: newCategoryConcept };
-                  } else {
-                    return { ...prev, categoryConcept: [{name: inputCategory}] };
-                  }
-                });
-                setShowCategory(false);
-                setInputCategory("");
-              }}
-            >
-              Guardar
-            </button>
-          </div>
+    <div
+      className={styles.modalCategory}
+      onClick={() => {
+        setInputCategory("");
+        setShowCategory(false);
+      }}
+    >
+      <div
+        className={styles.modalCategoryContent}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <HeaderCard
+          title={""}
+          setState={() => setShowCategory(false)}
+          headerStyle={{ justifyContent: "space-between", width: "100%" }}
+        >
+          <button
+            style={{
+              background: "white",
+              borderRadius: "7px",
+              border: "1px solid #d6d6d6",
+              height: "39px",
+              padding: "0px 18px",
+              color: "#232222",
+              fontWeight: "400",
+            }}
+            onClick={() => {
+              setInputCategory("");
+              setShowCategory(false);
+            }}
+          >
+            Cancel
+          </button>
+          <Button
+            action={() => {
+              setConfiguration((prev) => {
+                if (prev?.categoryConcept) {
+                  const newCategoryConcept = [
+                    ...prev.categoryConcept,
+                    { name: inputCategory },
+                  ];
+                  return { ...prev, categoryConcept: newCategoryConcept };
+                } else {
+                  return {
+                    ...prev,
+                    categoryConcept: [{ name: inputCategory }],
+                  };
+                }
+              });
+              setShowCategory(false);
+              setInputCategory("");
+            }}
+          >
+            Guardar
+          </Button>
         </HeaderCard>
         <div className={styles.modalCategoryInput}>
-          <label style={{ color: "#1e1e20" }} htmlFor="category">
-            Concepto del documento
+          <label
+            style={{ color: "#1e1e20", fontWeight: "600" }}
+            htmlFor="category"
+          >
+            Nueva catergoría
           </label>
           <input
             type="text"
@@ -68,26 +92,56 @@ const SelectCategori = ({
                   if (prev?.categoryConcept) {
                     const newCategoryConcept = [
                       ...prev.categoryConcept,
-                      {name: inputCategory},
+                      { name: inputCategory },
                     ];
                     return { ...prev, categoryConcept: newCategoryConcept };
                   } else {
-                    return { ...prev, categoryConcept: [{name: inputCategory}] };
+                    return {
+                      ...prev,
+                      categoryConcept: [{ name: inputCategory }],
+                    };
                   }
                 });
                 setShowCategory(false);
                 setInputCategory("");
               }
             }}
-            className={styles.inputCategory}
           />
-          {/* <CustomDropdown
-            options={["Acuerdos", "Contratos", "Facturas", "Imágenes de .."]}
-            selectedOption={inputCategory}
-            setSelectedOption={(value) => setInputCategory(value)}
-            optionsSecond={true}
-          /> */}
         </div>
+        <Button
+          action={() => {
+            setConfiguration((prev) => {
+              if (prev?.categoryConcept) {
+                const newCategoryConcept = [
+                  ...prev.categoryConcept,
+                  { name: inputCategory },
+                ];
+                return { ...prev, categoryConcept: newCategoryConcept };
+              } else {
+                return {
+                  ...prev,
+                  categoryConcept: [{ name: inputCategory }],
+                };
+              }
+            });
+            setShowCategory(false);
+            setInputCategory("");
+          }}
+          headerStyle={{
+            display: "flex",
+            justifyContent: "end",
+            gap: "10px",
+            width: "100%",
+            backgroundColor: "transparent",
+            color: "#DC3545",
+            fontWeight: "600",
+            margin: "5px 0px",
+            fontSize: "12px",
+            padding: "20px 0px 5px 0px",
+          }}
+        >
+          <IconDelete /> Eliminar Concepto
+        </Button>
       </div>
     </div>
   );

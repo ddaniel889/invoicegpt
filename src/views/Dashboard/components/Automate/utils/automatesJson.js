@@ -46,7 +46,7 @@ export const data = [
     contactType: "example@gmail.com",
     type: "Google Drive",
     role: "input",
-    available: false,
+    available: true,
   },
   {
     id: 4,
@@ -55,7 +55,7 @@ export const data = [
     contactType: "example@gmail.com",
     type: "Dropbox",
     role: "input",
-    available: false,
+    available: true,
   },
   {
     id: 5,
@@ -64,7 +64,7 @@ export const data = [
     contactType: "+00000000",
     type: "WhatsApp",
     role: "input",
-    available: false,
+    available: true,
   },
   {
     id: 18,
@@ -110,7 +110,7 @@ export const data = [
     contactType: "example@gmail.com",
     type: "esPúblico Gestiona",
     role: "output",
-    available: false,
+    available: true,
   },
   {
     id: 11,
@@ -119,7 +119,7 @@ export const data = [
     contactType: "example@gmail.com ",
     type: "Agencia Tributaria",
     role: "output",
-    available: false,
+    available: true,
   },
   {
     id: 9,
@@ -128,7 +128,7 @@ export const data = [
     contactType: "example@gmail.com ",
     type: "Odoo",
     role: "output",
-    available: false,
+    available: true,
   },
   {
     id: 10,
@@ -137,7 +137,7 @@ export const data = [
     contactType: "example@gmail.com ",
     type: "Wolters",
     role: "output",
-    available: false,
+    available: true,
   },
 
   {
@@ -147,6 +147,24 @@ export const data = [
     contactType: "+00000000",
     type: "whatsApp notifications",
     role: "output",
+    available: true,
+  },
+  {
+    id: 14,
+    automateName: "Conecta Facturas con Holded",
+    image: holded,
+    contactType: "+00000000",
+    type: "Holded",
+    role: "output",
+    available: true,
+  },
+  {
+    id: 17,
+    automateName: "Genera y Envía Informes PDF",
+    image: onedrive,
+    contactType: "+00000000",
+    type: "One Drive",
+    role: "input",
     available: false,
   },
   {
@@ -155,15 +173,6 @@ export const data = [
     image: stripe,
     contactType: "+00000000",
     type: "Stripe",
-    role: "output",
-    available: false,
-  },
-  {
-    id: 14,
-    automateName: "Conecta Facturas con Holded",
-    image: holded,
-    contactType: "+00000000",
-    type: "Holded",
     role: "output",
     available: false,
   },
@@ -185,15 +194,7 @@ export const data = [
     role: "input",
     available: false,
   },
-  {
-    id: 17,
-    automateName: "Genera y Envía Informes PDF",
-    image: onedrive,
-    contactType: "+00000000",
-    type: "One Drive",
-    role: "input",
-    available: false,
-  },
+
   {
     id: 15,
     automateName: "Exporta a HubSpot",

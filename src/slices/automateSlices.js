@@ -71,6 +71,11 @@ const automationsSlices = createSlice({
         );
       }
       const newConfigurationData = clearObject(action.payload);
+      delete newConfigurationData._rev
+      delete newConfigurationData._id
+      delete newConfigurationData.id
+      delete newConfigurationData.userId
+      delete newConfigurationData.email
       state.userAutomations = [newConfigurationData];
     },
     setAutomateSelected: (state, action) => {
@@ -89,6 +94,11 @@ const automationsSlices = createSlice({
       newConfigurationData.type = type
       newConfigurationData.automateSelected = []
       newConfigurationData.labels = []
+      delete newConfigurationData._rev
+      delete newConfigurationData._id
+      delete newConfigurationData.id
+      delete newConfigurationData.userId
+      delete newConfigurationData.email
       state.automateSelected = newConfigurationData;
     },
     setVariablesSelectedToRenameFiles: (state, action) => {

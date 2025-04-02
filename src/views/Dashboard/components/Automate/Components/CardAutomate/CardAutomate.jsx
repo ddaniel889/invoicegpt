@@ -94,7 +94,7 @@ const CardAutomate = ({
           console.log("log de rastreo 123");
           if (fromPanel) {
             console.log("entro en if");
-            typeContent(type, automateSelected);
+            available && typeContent(type, automateSelected);
           } else {
             console.log(
               "entro en else",

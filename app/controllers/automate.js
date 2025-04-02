@@ -194,7 +194,7 @@ const createAutomationController = async (req, res) => {
   try {
     const { userId, email, automationData } = req.body;
 
-    console.log('userId', userId)
+    console.log('userId, email, automationData ==>', userId, email, automationData)
     // const resp = await createAutomation({ userId, email, automationData });
     // return res.status(200).send(resp);
     // try {
@@ -210,12 +210,9 @@ const createAutomationController = async (req, res) => {
         ...automationData
         // automationData: { ...automationData, id: automationId },
       };
-  
-      
-      
-      console.log("automationDoc", automationDoc);
+
       await dbAutomations.insert(automationDoc);
-  
+
       const userDoc = await dbAccounts.get(userId);
       if (!userDoc.automations) {
         userDoc.automations = [];

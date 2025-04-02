@@ -1,0 +1,124 @@
+.gridContainer {
+  display: grid;
+  gap: 12px;
+}
+
+.signInOption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  background-color: #f2f2f2;
+  width: 100%;
+  border-radius: 6px;
+  height: 30px;
+}
+
+.serverConfigContainer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  column-gap: 24px;
+}
+
+.dropdownContainer {
+  display: flex;
+  flex-direction: column;
+}
+
+.dropdownContainer label {
+  font-weight: 700;
+}
+
+.addConnectionButton {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  background: #f2f2f2;
+  border-radius: 6px;
+  border: none;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+  height: 33px;
+  color: #000;
+  span {
+    height: 33px;
+    border-left: 1px solid #fff;
+    display: flex;
+    padding-left: 22px;
+    align-items: center;
+  }
+}
+
+.eye {
+  width: 20px;
+  height: 20px;
+}
+.errorPopup {
+  color: red;
+}
+
+.scaleInCenter {
+	animation: scaleInCenter 0.3s cubic-bezier(0.250, 0.460, 0.450, 0.940) both;
+  bottom: 37%;
+  right: 38%;
+  background-color: #fff;
+  height: 200px;
+  width: 200px;
+  -webkit-box-shadow: 0px 0px 10px 0px rgba(0,0,0,0.25);
+  -moz-box-shadow: 0px 0px 10px 0px rgba(0,0,0,0.25);
+  box-shadow: 0px 0px 10px 0px rgba(0,0,0,0.25);
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+@keyframes scaleInCenter {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.checkOk {
+  font-size: 15px;
+  color: white;
+  animation: checkOk 0.3s cubic-bezier(0.250, 0.460, 0.450, 0.940) both;
+}
+
+@keyframes checkOk {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.loader {
+  width: 20px;
+  height: 20px;
+  border: 2px solid white;
+  border-bottom-color: #10a37f;
+  border-radius: 50%;
+  display: inline-block;
+  box-sizing: border-box;
+  animation: rotation 1s linear infinite;
+  }
+
+  @keyframes rotation {
+  0% {
+      transform: rotate(0deg);
+  }
+  100% {
+      transform: rotate(360deg);
+  }
+  } 
