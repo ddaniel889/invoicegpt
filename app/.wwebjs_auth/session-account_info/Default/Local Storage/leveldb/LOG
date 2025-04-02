@@ -1,2 +1,3 @@
-2025/03/22-15:00:52.799 22ebde Creating DB /var/www/facturagpt/app/.wwebjs_auth/session-account_info/Default/Local Storage/leveldb since it was missing.
-2025/03/22-15:00:52.835 22ebde Reusing MANIFEST /var/www/facturagpt/app/.wwebjs_auth/session-account_info/Default/Local Storage/leveldb/MANIFEST-000001
+2025/04/01-12:43:01.238 27441b Reusing MANIFEST /var/www/facturagpt/app/.wwebjs_auth/session-account_info/Default/Local Storage/leveldb/MANIFEST-000001
+2025/04/01-12:43:01.238 27441b Recovering log #3
+2025/04/01-12:43:01.239 27441b Reusing old log /var/www/facturagpt/app/.wwebjs_auth/session-account_info/Default/Local Storage/leveldb/000003.log 

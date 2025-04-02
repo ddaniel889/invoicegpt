@@ -389,8 +389,16 @@ console.log("aaaaaaaaaaaaaaaaaaaaaaa",asset)
           />
           <div>
             {row.name}
-            {row.description}
-            
+            {false && (
+              <>
+                {row.description?.map((desc, index) => (
+                  <div key={index} className={index == 0 && styles.titleInfoTd}>
+                    {desc}
+                  </div>
+                ))}
+              </>
+            )}
+
           </div>
         </div>
       </td>
@@ -410,7 +418,7 @@ console.log("aaaaaaaaaaaaaaaaaaaaaaa",asset)
       <td>
         {row.category ? (
           <>
-          cc
+            cc
             {/* {row.category?.map((cat, index) => (
 
               <div key={index}>{cat}</div>
