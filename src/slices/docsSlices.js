@@ -33,8 +33,9 @@ const docsSlices = createSlice({
       })
       .addCase(getAllDocsByContact.fulfilled, (state, action) => {
         // state.loading = false;
+        console.log(action.payload?.docs)
         state.docsByContact =
-          action.payload?.databases?.matchingDocuments;
+          action.payload?.docs;
       })
       .addCase(getAllDocsByContact.rejected, (state, action) => {
         state.error = action.payload;

@@ -96,60 +96,34 @@ const createContactController = async (req, res) => {
   }
 };
 
-
 const getAllContactsController = async (req, res) => {
   try {
-    const { user } = req
-    // const { userId } = req.params;
+    const { user } = req;
+    const { limit , skip  } = req.query;
 
-    const {
-      search = '',
-      limit = 20,
-      skip = 0,
-    } = req.params
-
-    console.log("Fetching clients for userId (CONTROLLER):", search);
-
-    // const resp = await getAllUserClients({ userId });
-    // return res.status(200).send(resp);
+    console.log("Fetching all contacts",limit);
+    console.log("Fetching all contacts",skip);
 
     const extractedId = user._id.split("_").pop();
-    const dbClients = await connectDB(`db_${extractedId}_clients`);
+    console.log(`db_${extractedId}_contacts`);
 
-    const selector = {
-      // userId,
-      $or: [
-        { name: { $regex: `(?i)${search}` } },
-        { phone: { $regex: `(?i)${search}` } },
-        { cif: { $regex: `(?i)${search}` } }
-      ]
-    };
+    const dbClients = await connectDB(`db_${extractedId}_contacts`);
 
-    // Si no hay término de búsqueda, eliminar el $or
-    if (!search) {
-      delete selector.$or;
-    }
-
-
+    // Obtener los clientes paginados
     const clients = await dbClients.find({
-      // selector: { userId },
-      // selector: {},
-      selector,
+      selector: {},
       limit: parseInt(limit),
       skip: parseInt(skip)
     });
 
     // Obtener el total de registros para la paginación
     const total = await dbClients.find({
-      selector,
+      selector: {},
       fields: ['_id']
     });
 
-    // const data = clients.docs.length > 0 ? clients.docs : [];
-
-    // return res.status(200).send(data);
     return res.status(200).send({
-      clients: clients.docs,
+      contacts: clients.docs,
       total: total.docs.length,
       limit: parseInt(limit),
       skip: parseInt(skip),
@@ -157,41 +131,66 @@ const getAllContactsController = async (req, res) => {
     });
   } catch (err) {
     console.log("err", err);
-    return res.status(500).send("Error on getAllUserClientsController");
+    return res.status(500).send("Error on getAllContactsController");
   }
 };
 
 const updateContactController = async (req, res) => {
   try {
-    const { clientId } = req.params;
-    const { userId, ...clientData } = req.body;
+    const { contactId } = req.params;
+    const clientData = req.body; // Datos enviados en la petición
+    const user = req.user;
 
-    const extractedId = userId.split("_").pop();
-    const dbClients = await connectDB(`db_${extractedId}_clients`);
+    console.log('contactId:', contactId);
+    console.log(clientData.contactData);
 
-    const clientDoc = await dbClients.get(clientId);
+    const id = user._id.split("_").pop();
+    console.log('id:', id);
 
+    const dbClients = await connectDB(`db_${id}_contacts`);
+
+    // Obtener el documento actual
+    const clientDoc = await dbClients.get(contactId);
+    console.log('Documento actual:', clientDoc);
+
+    // Crear el documento actualizado
     const updatedDoc = {
-      ...clientDoc,
-      clientData: {
-        ...clientDoc.clientData,
-        ...clientData,
-      },
+      ...clientDoc, // Mantiene los datos actuales
+
+      contactName: clientData.contactData.contactName,
+      companyEmail: clientData.contactData.companyEmail, // ← Corregido
+      type: clientData.contactData.type, // ← Corregido
+      companyPhoneNumber: clientData.contactData.companyPhoneNumber,
+      codeCountry: clientData.contactData.codeCountry,
+      webSite: clientData.contactData.webSite,
+      billingEmail: clientData.contactData.billingEmail,
+      contactZip: clientData.contactData.contactZip,
+      country: clientData.contactData.country,
+      dni: clientData.contactData.dni,
+      taxNumber: clientData.contactData.taxNumber,
+      contactCif: clientData.contactData.contactCif,
+      preferredCurrency: clientData.contactData.preferredCurrency,
+      cardNumber: clientData.contactData.cardNumber,
+      companyAddress: clientData.contactData.companyAddress,
+      companyCity: clientData.contactData.companyCity,
+      companyProvince: clientData.contactData.companyProvince,
+      companyCountry: clientData.contactData.companyCountry,
+      infoBill: clientData.contactData.infoBill,
+      paymethod: clientData.contactData.paymethod,
     };
 
-    await dbClients.insert(updatedDoc);
+    // Guardar los cambios en la base de datos
+    const response = await dbClients.insert(updatedDoc);
+    console.log('Respuesta de CouchDB:', response);
 
-    const clients = await dbClients.find({
-      selector: { userId },
-    });
-
-    // return clients.docs;
-    return res.status(200).send(clients.docs);
+    return res.status(200).json({ message: 'Contacto actualizado', data: response });
   } catch (err) {
-    console.log("err", err);
-    return res.status(500).send("Error on updateClientController");
+    console.error("Error en updateContactController:", err);
+    return res.status(500).send("Error on updateContactController");
   }
 };
+
+
 
 const getOneContactController = async (req, res) => {
   try {
@@ -216,35 +215,55 @@ const getOneContactController = async (req, res) => {
 
 const deleteContactController = async (req, res) => {
   try {
-    const { clientIds } = req.body;
-    const { userId } = req.body;
+    const { contactIds } = req.body;
+    const user = req.user;
+    const id = user._id.split("_").pop(); // Asegúrate de que este ID es válido
 
-    const extractedId = userId.split("_").pop();
-    const dbClients = await connectDB(`db_${extractedId}_clients`);
+    console.log('ContactIds:', contactIds);
+    console.log('User ID:', id);
+
+    const dbClients = await connectDB(`db_${id}_clients`);
     const dbAccounts = await connectDB("db_accounts");
 
-    const userDoc = await dbAccounts.get(userId);
+    try {
+      const userDoc = await dbAccounts.get(id);  // Intentamos obtener el documento del usuario
 
-    for (const clientId of clientIds) {
-      const clientDoc = await dbClients.get(clientId);
+      // Si no se encuentra el documento, devolvemos un error 404
+      if (!userDoc) {
+        return res.status(404).send("User document not found");
+      }
 
-      await dbClients.destroy(clientDoc._id, clientDoc._rev);
+      for (const clientId of contactIds) {
+        const clientDoc = await dbClients.get(clientId);  // Intentamos obtener el documento del cliente
+        if (!clientDoc) {
+          return res.status(404).send(`Client with ID ${clientId} not found`);
+        }
 
-      userDoc.clients = userDoc.clients.filter((id) => id !== clientId);
+        await dbClients.destroy(clientDoc._id, clientDoc._rev);
+
+        // Eliminar del listado de clientes del documento del usuario
+        userDoc.clients = userDoc.clients.filter(client => client !== clientId);
+      }
+
+      // Guardar los cambios en el documento del usuario
+      await dbAccounts.insert(userDoc);
+
+      const clients = await dbClients.find({
+        selector: { id },
+      });
+
+      return res.status(200).send(clients.docs);
+    } catch (err) {
+      console.error("Error getting user document:", err);
+      return res.status(404).send("User document not found");
     }
 
-    await dbAccounts.insert(userDoc);
-
-    const clients = await dbClients.find({
-      selector: { userId },
-    });
-
-    return res.status(200).send(clients.docs);
   } catch (err) {
     console.error("Error on deleteClientsController:", err);
     return res.status(500).send("Error on deleteClientsController");
   }
 };
+
 
 module.exports = {
   createContactController: catchedAsync(createContactController),
