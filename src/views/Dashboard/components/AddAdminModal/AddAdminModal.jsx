@@ -140,11 +140,23 @@ const AddAdminModal = ({
           </label>
           <label className={styles.label}>
             {"PIN"}
-            <input
-              value={password}
+            {/* <input
+              value={PIN}
               onChange={handlePINChange}
               placeholder={"Introducir PIN"}
               className={styles.input}
+            /> */}
+            <input
+              value={PIN}
+              onChange={handlePINChange}
+              maxLength={4}
+              pattern="[0-9]*"
+              inputMode="numeric"
+              placeholder="Introducir PIN (4 dígitos)"
+              className={`${styles.input} ${PIN.length === 4 ? styles.valid : ''}`}
+              style={{
+                borderColor: PIN.length === 4 ? '#4CAF50' : PIN.length > 0 ? '#ff9800' : ''
+              }}
             />
             <span className={styles.passwordRequirements}>
               {"4 Carácteres"}

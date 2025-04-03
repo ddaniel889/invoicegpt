@@ -335,6 +335,7 @@ const [existCreateFolder,setExistCreateFolder]= useState(false)
               <GptsBlackIcon  /> GPTs
             </li>
             <li
+              className={styles.upgradePlan}
               onClick={() => {
                 setShowOptions(false);
                 setShowPlusModal(true);

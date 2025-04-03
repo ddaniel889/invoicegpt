@@ -974,6 +974,8 @@ const getResumeAccount = async (req, res) => {
     const user = req.user;
     const id = user._id.split("_").pop();
 
+    console.log('id', id)
+
     const dbNotifications = await connectDB(`db_${id}_notifications`);
     const operationDate = getTruncatedTime();
 
@@ -996,40 +998,35 @@ const getResumeAccount = async (req, res) => {
       let previousMonths = getPreviousMonths(currentMonth);
       console.log('Meses previos:', previousMonths);
 
-      // previousMonths
-      // {
-      //   [month]: encontrar un resume hacerlo con wait y poderlo poner,
-      //   primero encontrar de este mes si existe ya coges ese pero si no existe coges el del mes anterior
-      // }
-
       const dbMonth = await dbNotifications.find({
         selector: {
           type: "resume",
           month: currentMonth,
-          // date: operationDate,
         },
         limit: 1
       });
 
-      // let previousMonths
 
+      console.log('dbMonth', dbMonth.docs)
       if (dbMonth.docs && dbMonth.docs.length > 0) {
-        // console.log('edwjnrfrufrnurfjruu', dbMonth.docs)
 
-        if (dbMonth.docs[0].previous_month) {
-          previousMonths = dbMonth.docs[0].previous_month
-        } else {
-          previousMonths = Object.fromEntries(
-            previousMonths.map(key => [
-              key,
-              {
-                // text: 'hello world',
-                value: 200
-              }
-            ])
-          );
-        }
+        previousMonths = dbMonth.docs[0].previous_month
+        // if (dbMonth.docs[0].previous_month) {
+        //   previousMonths = dbMonth.docs[0].previous_month
+        // } 
+      }else {
+        previousMonths = Object.fromEntries(
+          previousMonths.map(key => [
+            key,
+            {
+              // text: 'hello world',
+              value: 200
+            }
+          ])
+        );
       }
+
+      console.log('previousMonths', previousMonths)
 
       resume = {
         type: "resume",
@@ -1049,25 +1046,8 @@ const getResumeAccount = async (req, res) => {
         service_income: 0,
         bank_interest: 0,
         previous_month: previousMonths
-
-        // expenses: 0,
-        // benefits: 0,
-        // exceptional: 0,
-        // current_lost: 0,
-        // social_security: 0,
-        // compensations: 0,
-        // salary: 0,
-        // services: 0,
-        // supplies: 0,
-        // publicity: 0,
-        // banking: 0,
       };
 
-      // const notifications = await dbNotifications.find({
-      //   selector: {
-      //     // type: 'resume'
-      //   }
-      // })
 
       const notifications = await dbNotifications.find({
         selector: {
@@ -1140,13 +1120,16 @@ const deleteResumeAccount = async (req, res) => {
     const user = req.user;
     const id = user._id.split("_").pop();
 
+    console.log('id', id)
     const dbNotifications = await connectDB(`db_${id}_notifications`);
 
     const result = await dbNotifications.find({
       selector: {
-        type: 'resume'
+        // type: 'resume'
       }
     });
+
+    console.log('resule', result)
 
 
     // console.log('result', result)

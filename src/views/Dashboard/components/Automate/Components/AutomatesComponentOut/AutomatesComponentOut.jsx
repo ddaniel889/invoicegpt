@@ -7,14 +7,16 @@ import WoltersKluwerA3FormAutomate from "../WoltersKluwerA3/WoltersKluwerA3FormA
 import AgencyTributFormAutomate from "../AgencyTributFormAutomate/AgencyTributFormAutomate";
 import WhatsAppSendNotificationsFormAutomate from "../WhatsAppSendNotificationsFormAutomate/WhatsAppSendNotificationsFormAutomate";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  createAutomation,
-  updateAutomation,
-} from "../../../../../../actions/automate";
 import HoldedFormAutomate from "../HoldedFormAutomate/HoldedFormAutomate";
 import FTPFormAutomate from "../FTPFormAutomate/FTPFormAutomate";
 import TelematelFormAutomate from "../TelamatelFormAutomate/TelematelFormAutomate";
 import SelectCategori from "../../panelAutomate/SelectCategori";
+
+import {
+  createAutomation,
+  updateAutomation,
+} from "../../../../../../actions/automate";
+
 
 const AutomatesComponentOut = ({
   type,
