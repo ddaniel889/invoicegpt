@@ -52,6 +52,7 @@ export const goAutomate = createAsyncThunk(
 export const createAutomation = createAsyncThunk(
   "automate/createAutomation",
   async ({ userId, email, automationData }) => {
+    console.log("Creating automation with data:", { userId, email, automationData });
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);

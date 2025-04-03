@@ -1,16 +1,27 @@
 import React, { useEffect, useState } from "react";
-import EsPublicoGestionaFormAutomate from "../EsPublicoGestionaFormAutomate/EsPublicoGestionaFormAutomate";
-import GoogleSheetsFormAutomate from "../GoogleSheetsFormAutomate/GoogleSheetsFormAutomate";
-import XmlFormAutomate from "../XmlFormAutomate/XmlFormAutomate";
-import OdooFormAutomate from "../OdooFormAutomate/OdooFormAutomate";
-import WoltersKluwerA3FormAutomate from "../WoltersKluwerA3/WoltersKluwerA3FormAutomate";
-import AgencyTributFormAutomate from "../AgencyTributFormAutomate/AgencyTributFormAutomate";
-import WhatsAppSendNotificationsFormAutomate from "../WhatsAppSendNotificationsFormAutomate/WhatsAppSendNotificationsFormAutomate";
 import { useDispatch, useSelector } from "react-redux";
+
 import HoldedFormAutomate from "../HoldedFormAutomate/HoldedFormAutomate";
 import FTPFormAutomate from "../FTPFormAutomate/FTPFormAutomate";
 import TelematelFormAutomate from "../TelamatelFormAutomate/TelematelFormAutomate";
+
+import {
+  createAutomation,
+  updateAutomation,
+} from "../../../../../../actions/automate";
+import { ReactComponent as TelematelIcon } from "../../../../assets/telematel.svg";
+import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/sheets-icon.svg";
+import { ReactComponent as XMLIcon } from "../../../../assets/XmlsCircle.svg";
+import { ReactComponent as OdooIcon } from "../../../../assets/OdooCircleNew.svg";
+import { ReactComponent as WoltersIcon } from "../../../../assets/wolters-icon.svg";
+import { ReactComponent as AgencyIcon } from "../../../../assets/agenciaTributariaCircle.svg";
+import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappCircle.svg";
+import { ReactComponent as FTPIcon } from "../../../../assets/ftp.svg";
+import { ReactComponent as HoldedIcon } from "../../../../assets/holded-icon.svg";
+import { ReactComponent as EsPublico } from "../../../../assets/gestionaEsPubliconNewLogoCircle.svg";
+
 import SelectCategori from "../../panelAutomate/SelectCategori";
+import AutomateCreateOut from "../AutomateCreateOut/AutomateCreateOut";
 
 import {
   createAutomation,
@@ -24,15 +35,13 @@ const AutomatesComponentOut = ({
   automationData,
   formAutomateContainerRef,
   saveConfiguration,
-  setSelectedCurrency,
-  selectedCurrency,
-  setShowSelectCurrencyPopup,
 }) => {
   const { user } = useSelector((state) => state.user);
   const gloabalstate = useSelector((state) => state.automate);
   console.log("gloabalstate en PanelAutomate 52", gloabalstate);
   const [showCategory, setShowCategory] = useState(false);
   const dispatch = useDispatch();
+  
   const [esPublicoGestionaConfiguration, setEsPublicoGestionaConfiguration] =
     useState({
       type: "esPúblico Gestiona",
@@ -404,142 +413,122 @@ const AutomatesComponentOut = ({
         switch (type) {
           case "esPúblico Gestiona":
             return (
-              <EsPublicoGestionaFormAutomate
+              <AutomateCreateOut
+                type={type}
                 configuration={esPublicoGestionaConfiguration}
                 setConfiguration={setEsPublicoGestionaConfiguration}
-                type={type}
                 typeContent={typeContent}
                 setShowCategory={setShowCategory}
                 formAutomateContainerRef={formAutomateContainerRef}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
+                iconType={<EsPublico height={25} width={25} />}
               />
             );
           case "Google Sheets":
             return (
-              <GoogleSheetsFormAutomate
+              <AutomateCreateOut
+                type={type}
                 configuration={googleSheetsConfiguration}
                 setConfiguration={setGoogleSheetsConfiguration}
-                type={type}
                 typeContent={typeContent}
                 setShowCategory={setShowCategory}
                 formAutomateContainerRef={formAutomateContainerRef}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
+                iconType={<GoogleSheetsIcon height={25} width={25} />}
               />
             );
           case "XML":
             return (
-              <XmlFormAutomate
+              <AutomateCreateOut
+                type={type}
                 configuration={XMLConfiguration}
                 setConfiguration={setXMLConfiguration}
-                type={type}
                 typeContent={typeContent}
                 setShowCategory={setShowCategory}
                 formAutomateContainerRef={formAutomateContainerRef}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
+                iconType={<XMLIcon height={25} width={25} />}
               />
             );
           case "Odoo":
             return (
-              <OdooFormAutomate
+              <AutomateCreateOut
+                type={type}
                 configuration={odooConfiguration}
                 setConfiguration={setOdooConfiguration}
-                type={type}
                 typeContent={typeContent}
                 setShowCategory={setShowCategory}
                 formAutomateContainerRef={formAutomateContainerRef}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
+                iconType={<OdooIcon height={25} width={25} />}
               />
             );
           case "Wolters":
             return (
-              <WoltersKluwerA3FormAutomate
+              <AutomateCreateOut
+                type={type}
                 configuration={woltersConfiguration}
                 setConfiguration={setWoltersConfiguration}
-                type={type}
                 typeContent={typeContent}
                 setShowCategory={setShowCategory}
                 formAutomateContainerRef={formAutomateContainerRef}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
+                iconType={<WoltersIcon height={25} width={25} />}
               />
             );
           case "Agencia Tributaria":
             return (
-              <AgencyTributFormAutomate
+              <AutomateCreateOut
+                type={type}
                 configuration={agenciaConfiguration}
                 setConfiguration={setAgenciaConfiguration}
-                type={type}
                 typeContent={typeContent}
                 setShowCategory={setShowCategory}
                 formAutomateContainerRef={formAutomateContainerRef}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
+                iconType={<AgencyIcon height={25} width={25} />}
               />
             );
           case "whatsApp notifications":
             return (
-              <WhatsAppSendNotificationsFormAutomate
+              <AutomateCreateOut
+                type={type}
                 configuration={whatsAppNotificationsConfiguration}
                 setConfiguration={setWhatsAppNotificationsConfiguration}
-                type={type}
                 typeContent={typeContent}
                 setShowCategory={setShowCategory}
                 formAutomateContainerRef={formAutomateContainerRef}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
+                iconType={<WhatsAppIcon height={25} width={25} />}
               />
             );
           case "Holded":
             return (
-              <HoldedFormAutomate
+              <AutomateCreateOut
+                type={type}
                 configuration={holdedConfiguration}
                 setConfiguration={setHoldedConfiguration}
-                type={type}
                 typeContent={typeContent}
                 setShowCategory={setShowCategory}
                 formAutomateContainerRef={formAutomateContainerRef}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
+                iconType={<HoldedIcon height={25} width={25} />}
               />
             );
           case "FTP":
             return (
-              <FTPFormAutomate
+              <AutomateCreateOut
+                type={type}
                 configuration={ftpConfiguration}
                 setConfiguration={setFtpConfiguration}
-                type={type}
                 typeContent={typeContent}
                 setShowCategory={setShowCategory}
                 formAutomateContainerRef={formAutomateContainerRef}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
+                iconType={<FTPIcon height={25} width={25} />}
               />
             );
           case "Telematel":
             return (
-              <TelematelFormAutomate
+              <AutomateCreateOut
+                type={type}
                 configuration={telematelConfiguration}
                 setConfiguration={setTelematelConfiguration}
-                type={type}
                 typeContent={typeContent}
                 setShowCategory={setShowCategory}
                 formAutomateContainerRef={formAutomateContainerRef}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
+                iconType={<TelematelIcon height={25} width={25} />}
               />
             );
           default:
@@ -547,101 +536,101 @@ const AutomatesComponentOut = ({
         }
       })()}
       {(() => {
-              switch (type) {
-                case "esPúblico Gestiona":
-                  return (
-                    <SelectCategori
-                      configuration={esPublicoGestionaConfiguration}
-                      setConfiguration={setEsPublicoGestionaConfiguration}
-                      showCategory={showCategory}
-                      setShowCategory={setShowCategory}
-                    />
-                  );
-                case "Google Sheets":
-                  return (
-                    <SelectCategori
-                      configuration={googleSheetsConfiguration}
-                      setConfiguration={setGoogleSheetsConfiguration}
-                      showCategory={showCategory}
-                      setShowCategory={setShowCategory}
-                    />
-                  );
-                case "XML":
-                  return (
-                    <SelectCategori
-                      configuration={XMLConfiguration}
-                      setConfiguration={setXMLConfiguration}
-                      showCategory={showCategory}
-                      setShowCategory={setShowCategory}
-                    />
-                  );
-                case "Odoo":
-                  return (
-                    <SelectCategori
-                      configuration={odooConfiguration}
-                      setConfiguration={setOdooConfiguration}
-                      showCategory={showCategory}
-                      setShowCategory={setShowCategory}
-                    />
-                  );
-                case "Wolters":
-                  return (
-                    <SelectCategori
-                      configuration={woltersConfiguration}
-                      setConfiguration={setWoltersConfiguration}
-                      showCategory={showCategory}
-                      setShowCategory={setShowCategory}
-                    />
-                  );
-                case "Agencia Tributaria":
-                  return (
-                    <SelectCategori
-                      configuration={agenciaConfiguration}
-                      setConfiguration={setAgenciaConfiguration}
-                      showCategory={showCategory}
-                      setShowCategory={setShowCategory}
-                    />
-                  );
-                case "whatsApp notifications":
-                  return (
-                    <SelectCategori
-                      configuration={whatsAppNotificationsConfiguration}
-                      setConfiguration={setWhatsAppNotificationsConfiguration}
-                      showCategory={showCategory}
-                      setShowCategory={setShowCategory}
-                    />
-                  );
-                case "Holded":
-                  return (
-                    <SelectCategori
-                      configuration={holdedConfiguration}
-                      setConfiguration={setHoldedConfiguration}
-                      showCategory={showCategory}
-                      setShowCategory={setShowCategory}
-                    />
-                  );
-                case "FTP":
-                  return (
-                    <SelectCategori
-                      configuration={ftpConfiguration}
-                      setConfiguration={setFtpConfiguration}
-                      showCategory={showCategory}
-                      setShowCategory={setShowCategory}
-                    />
-                  );
-                case "Telematel":
-                  return (
-                    <SelectCategori
-                      configuration={telematelConfiguration}
-                      setConfiguration={setTelematelConfiguration}
-                      showCategory={showCategory}
-                      setShowCategory={setShowCategory}
-                    />
-                  );
-                default:
-                  return null;
-              }
-            })()}
+        switch (type) {
+          case "esPúblico Gestiona":
+            return (
+              <SelectCategori
+                configuration={esPublicoGestionaConfiguration}
+                setConfiguration={setEsPublicoGestionaConfiguration}
+                showCategory={showCategory}
+                setShowCategory={setShowCategory}
+              />
+            );
+          case "Google Sheets":
+            return (
+              <SelectCategori
+                configuration={googleSheetsConfiguration}
+                setConfiguration={setGoogleSheetsConfiguration}
+                showCategory={showCategory}
+                setShowCategory={setShowCategory}
+              />
+            );
+          case "XML":
+            return (
+              <SelectCategori
+                configuration={XMLConfiguration}
+                setConfiguration={setXMLConfiguration}
+                showCategory={showCategory}
+                setShowCategory={setShowCategory}
+              />
+            );
+          case "Odoo":
+            return (
+              <SelectCategori
+                configuration={odooConfiguration}
+                setConfiguration={setOdooConfiguration}
+                showCategory={showCategory}
+                setShowCategory={setShowCategory}
+              />
+            );
+          case "Wolters":
+            return (
+              <SelectCategori
+                configuration={woltersConfiguration}
+                setConfiguration={setWoltersConfiguration}
+                showCategory={showCategory}
+                setShowCategory={setShowCategory}
+              />
+            );
+          case "Agencia Tributaria":
+            return (
+              <SelectCategori
+                configuration={agenciaConfiguration}
+                setConfiguration={setAgenciaConfiguration}
+                showCategory={showCategory}
+                setShowCategory={setShowCategory}
+              />
+            );
+          case "whatsApp notifications":
+            return (
+              <SelectCategori
+                configuration={whatsAppNotificationsConfiguration}
+                setConfiguration={setWhatsAppNotificationsConfiguration}
+                showCategory={showCategory}
+                setShowCategory={setShowCategory}
+              />
+            );
+          case "Holded":
+            return (
+              <SelectCategori
+                configuration={holdedConfiguration}
+                setConfiguration={setHoldedConfiguration}
+                showCategory={showCategory}
+                setShowCategory={setShowCategory}
+              />
+            );
+          case "FTP":
+            return (
+              <SelectCategori
+                configuration={ftpConfiguration}
+                setConfiguration={setFtpConfiguration}
+                showCategory={showCategory}
+                setShowCategory={setShowCategory}
+              />
+            );
+          case "Telematel":
+            return (
+              <SelectCategori
+                configuration={telematelConfiguration}
+                setConfiguration={setTelematelConfiguration}
+                showCategory={showCategory}
+                setShowCategory={setShowCategory}
+              />
+            );
+          default:
+            return null;
+        }
+      })()}
     </>
   );
 };

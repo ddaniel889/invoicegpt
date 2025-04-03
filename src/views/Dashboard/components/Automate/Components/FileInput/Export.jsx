@@ -20,7 +20,7 @@ import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 import Advertency from "../Advertency/Advertency";
 import DeleteButton from "../../../DeleteButton/DeleteButton";
 
-const Export = ({ handleConfigurationChange, configuration }) => {
+const FileInputExport = ({ handleConfigurationChange, configuration }) => {
   const [showContent, setShowContent] = useState({
     info2: false,
   });
@@ -464,4 +464,4 @@ const Export = ({ handleConfigurationChange, configuration }) => {
   );
 };
 
-export default Export;
+export default FileInputExport;

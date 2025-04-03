@@ -1,33 +1,28 @@
 import React, { useEffect, useState } from "react";
 import styles from "./FTPFormAutomate.module.css";
-import { ReactComponent as FTPIcon } from "../../../../assets/ftp.svg";
-import { ReactComponent as IconLock } from "../../panelAutomate/assets/icon_lock.svg";
-
+import { ReactComponent as GreenBell } from "../../../../assets/GreenBell.svg";
 import { ReactComponent as CampanaBordes } from "../../../../assets/CampanaBordes.svg";
 import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
+import { ReactComponent as FTPIcon } from "../../../../assets/ftp.svg";
+import EditableInput from "../FileInput/Input";
 import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
 import TitleFormsComponent from "../../shared/TitleFormsComponent";
-import EditableInput from "../FileInput/Input";
 import ConfigDataKey from "../TelamatelFormAutomate/selectInfoToProcces/ConfigDataKey";
+import DataToSync from "../DataToSync/DataToSync";
+import SaveProcessDocument from "../../../SaveProcessDocument/SaveProcessDocument";
 import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import CustomNotify from "../TelamatelFormAutomate/CustomNotify/CustomNotify";
+import NewCategory from "../../../NewCategory/NewCategory";
 import SelectLocation from "../../../SelectLocation/SelectLocation";
+import FileInputImport from "../FileInput/Import";
+import FileInputExport from "../FileInput/Export";
+import FileInputNotification from "../FileInput/Notification";
 import ModalAddConnectionFTP from "./ModalAddConnectionFTP";
 
-import FileInputNotification from "../FileInput/Notification";
-import FileInputExport from "../FileInput/Export";
-import FileInputImport from "../FileInput/Import";
-import NewCategory from "../../../NewCategory/NewCategory";
-import SaveProcessDocument from "../../../SaveProcessDocument/SaveProcessDocument";
-import { ReactComponent as GreenBell } from "../../../../assets/GreenBell.svg";
-import DataToSync from "../DataToSync/DataToSync";
 const FTPFormAutomate = ({
   type,
   configuration,
   setConfiguration,
-  setShowSelectCurrencyPopup,
-  setSelectedCurrency,
-  selectedCurrency,
   setShowCategory,
   typeContent,
   formAutomateContainerRef,

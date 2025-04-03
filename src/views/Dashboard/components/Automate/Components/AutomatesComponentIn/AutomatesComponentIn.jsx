@@ -1,25 +1,25 @@
 import React, { useEffect, useState } from "react";
-import GmailCreateAutomate from "../GmailFormCreateAutomate/Gmail";
-import OutlookCreateAutomate from "../OutlookFormCreateAutomate/Outlook";
-import GoogleDriveFormCreateAutomate from "../GoogleDriveFormCreateAutomate/GoogleDriveFormCreateAutomate";
-import WhatsAppFormCreateAutomate from "../WhatsAppFormCreateAutomate/WhatsAppFormCreateAutomate";
 import { useDispatch, useSelector } from "react-redux";
-import DropboxFormCreateAutomate from "../DropboxFormCreateAutomate/DropboxFormCreateAutomate";
 import {
   createAutomation,
   updateAutomation,
 } from "../../../../../../actions/automate";
 import SelectCategori from "../../panelAutomate/SelectCategori";
+import AutomateCreateIn from "../AutomateCreateIn/AutomateCreateIn";
+import { ReactComponent as GmailIcon } from "../../../../assets/gmailwithoutbg.svg";
+import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
+import { ReactComponent as DriveIcon } from "../../../../assets/driveCircle.svg";
+import { ReactComponent as DropboxIcon } from "../../../../assets/dropbox-icon.svg";
+import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappCircle.svg";
+import { ReactComponent as SharepointIcon } from "../../../../assets/sharePointCircle.svg";
+import { ReactComponent as OneDriveIcon } from "../../../../assets/oneDriveCircle.svg";
 
 const AutomatesComponentIn = ({
   type,
-  typeContent,
   automationData,
   formAutomateContainerRef,
   saveConfiguration,
-  setShowSelectCurrencyPopup,
-  setSelectedCurrency,
-  selectedCurrency,
+  typeContent,
 }) => {
   const [showCategory, setShowCategory] = useState(false);
   const { user } = useSelector((state) => state.user);
@@ -28,6 +28,7 @@ const AutomatesComponentIn = ({
   const dispatch = useDispatch();
 
   const [gmailConfiguration, setGmailConfiguration] = useState({
+    type: "Gmail",
     folderLocation: "/Inicio/",
     includeAllRemitents: true,
     subjectExactMatch: true,
@@ -68,6 +69,7 @@ const AutomatesComponentIn = ({
   });
 
   const [outlookConfiguration, setOutlookConfiguration] = useState({
+    type: "Outlook",
     folderLocation: "/Inicio/",
     includeAllRemitents: true,
     subjectExactMatch: true,
@@ -168,6 +170,88 @@ const AutomatesComponentIn = ({
     inputType: true,
   });
 
+  const [oneDriveConfiguration, setOneDriveConfiguration] = useState({
+    type: "One Drive",
+    folderLocation: "/Inicio/",
+    includeAllRemitents: true,
+    subjectExactMatch: true,
+    bodyExactMatch: true,
+    attachmentExactMatch: true,
+    selectedTypes: [],
+    addedRemitents: [],
+    subjectKeyWords: [],
+    bodyKeyWords: [],
+    emailConnectionData: [],
+    selectedEmailConnection: "",
+    fileName: "",
+    tags: "",
+    notificateAfterExport: false,
+    notificateGmail: false,
+    notificateWhatsApp: false,
+    gmailTo: "",
+    gmailSubject: "",
+    gmailBody: "",
+    whatsAppToNotificate: "",
+    whatsAppMessage: "",
+    totalAmount: {
+      currency: "USD",
+      min: 0,
+      max: 0,
+    },
+
+    inputType: true,
+
+    labels: null,
+    filesExactMatch: false,
+    phoneListNotificate: [],
+    showContentSelectInfoToProcess: null,
+    showContentImport: null,
+    showContentExport: null,
+    shotContentNotification: null,
+    emailListColab: [],
+  });
+
+  const [sharepointConfiguration, setSharepointConfiguration] = useState({
+    type: "Sharepoint",
+    folderLocation: "/Inicio/",
+    includeAllRemitents: true,
+    subjectExactMatch: true,
+    bodyExactMatch: true,
+    attachmentExactMatch: true,
+    selectedTypes: [],
+    addedRemitents: [],
+    subjectKeyWords: [],
+    bodyKeyWords: [],
+    emailConnectionData: [],
+    selectedEmailConnection: "",
+    fileName: "",
+    tags: "",
+    notificateAfterExport: false,
+    notificateGmail: false,
+    notificateWhatsApp: false,
+    gmailTo: "",
+    gmailSubject: "",
+    gmailBody: "",
+    whatsAppToNotificate: "",
+    whatsAppMessage: "",
+    totalAmount: {
+      currency: "USD",
+      min: 0,
+      max: 0,
+    },
+
+    inputType: true,
+
+    labels: null,
+    filesExactMatch: false,
+    phoneListNotificate: [],
+    showContentSelectInfoToProcess: null,
+    showContentImport: null,
+    showContentExport: null,
+    shotContentNotification: null,
+    emailListColab: [],
+  });
+
   useEffect(() => {
     if (automationData) {
       console.log("AUTOMATIONDATA LOADED", automationData);
@@ -187,6 +271,12 @@ const AutomatesComponentIn = ({
       } else if (automationData.type === "Dropbox") {
         console.log("Setting dropBoxConfiguration", automationData);
         setDropBoxConfiguration(automationData);
+      } else if (automationData.type === "One Drive") {
+        console.log("Setting oneDriveConfiguration", automationData);
+        setOneDriveConfiguration(automationData);
+      } else if (automationData.type === "Sharepoint") {
+        console.log("Setting sharepointConfiguration", automationData);
+        setSharepointConfiguration(automationData);
       }
     }
   }, [automationData]);
@@ -223,13 +313,25 @@ const AutomatesComponentIn = ({
             ...dropBoxConfiguration,
             type: type,
           };
+        } else if (type === "One Drive") {
+          selectedAutomationData = {
+            ...oneDriveConfiguration,
+            type: type,
+          };
+        } else if (type === "Sharepoint") {
+          selectedAutomationData = {
+            ...sharepointConfiguration,
+            type: type,
+          };
         }
         if (
           type === "Gmail" ||
           type === "Outlook" ||
           type === "WhatsApp" ||
           type === "Google Drive" ||
-          type === "Dropbox"
+          type === "Dropbox" ||
+          type === "One Drive" ||
+          type === "Sharepoint"
         ) {
           console.log("CREATIING AUTOMATION", selectedAutomationData);
           if (user && selectedAutomationData?.id) {
@@ -242,7 +344,7 @@ const AutomatesComponentIn = ({
               })
             );
           } else if (user) {
-            console.log("CREATING AUTOMATION");
+            console.log("CREATING AUTOMATION", selectedAutomationData, user);
             dispatch(
               createAutomation({
                 userId: user?.id,
@@ -263,72 +365,79 @@ const AutomatesComponentIn = ({
         switch (type) {
           case "Gmail":
             return (
-              <GmailCreateAutomate
+              <AutomateCreateIn
+                type={type}
                 configuration={gmailConfiguration}
                 setConfiguration={setGmailConfiguration}
-                type={type}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
                 setShowCategory={setShowCategory}
                 formAutomateContainerRef={formAutomateContainerRef}
-                typeContent={typeContent}
+                iconType={<GmailIcon height={"25px"} width={"25px"} />}
               />
             );
           case "Outlook":
             return (
-              <OutlookCreateAutomate
+              <AutomateCreateIn
+                type={type}
                 configuration={outlookConfiguration}
                 setConfiguration={setOutlookConfiguration}
-                type={type}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
                 setShowCategory={setShowCategory}
                 formAutomateContainerRef={formAutomateContainerRef}
-                typeContent={typeContent}
+                iconType={<OutlookIcon height={"25px"} width={"25px"} />}
               />
             );
           case "Google Drive":
             return (
-              <GoogleDriveFormCreateAutomate
+              <AutomateCreateIn
+                type={type}
                 configuration={googleDriveConfiguration}
                 setConfiguration={setGoogleDriveConfiguration}
-                type={type}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
                 setShowCategory={setShowCategory}
                 formAutomateContainerRef={formAutomateContainerRef}
-                typeContent={typeContent}
+                iconType={<DriveIcon height={"25px"} width={"25px"} />}
               />
             );
           case "Dropbox":
             return (
-              <DropboxFormCreateAutomate
+              <AutomateCreateIn
+                type={type}
                 configuration={dropBoxConfiguration}
                 setConfiguration={setDropBoxConfiguration}
-                type={type}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
                 setShowCategory={setShowCategory}
                 formAutomateContainerRef={formAutomateContainerRef}
-                typeContent={typeContent}
+                iconType={<DropboxIcon height={"25px"} width={"25px"} />}
               />
             );
           case "WhatsApp":
             return (
-              <WhatsAppFormCreateAutomate
+              <AutomateCreateIn
+                type={type}
                 configuration={whatsAppConfiguration}
                 setConfiguration={setWhatsAppConfiguration}
-                type={type}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
                 setShowCategory={setShowCategory}
                 formAutomateContainerRef={formAutomateContainerRef}
-                typeContent={typeContent}
+                iconType={<WhatsAppIcon height={"25px"} width={"25px"} />}
+              />
+            );
+          case "One Drive":
+            return (
+              <AutomateCreateIn
+                type={type}
+                configuration={oneDriveConfiguration}
+                setConfiguration={setOneDriveConfiguration}
+                setShowCategory={setShowCategory}
+                formAutomateContainerRef={formAutomateContainerRef}
+                iconType={<OneDriveIcon height={"25px"} width={"25px"} />}
+              />
+            );
+          case "Sharepoint":
+            return (
+              <AutomateCreateIn
+                type={type}
+                configuration={sharepointConfiguration}
+                setConfiguration={setSharepointConfiguration}
+                setShowCategory={setShowCategory}
+                formAutomateContainerRef={formAutomateContainerRef}
+                iconType={<SharepointIcon height={"25px"} width={"25px"} />}
               />
             );
           default:
@@ -378,6 +487,24 @@ const AutomatesComponentIn = ({
               <SelectCategori
                 configuration={whatsAppConfiguration}
                 setConfiguration={setWhatsAppConfiguration}
+                showCategory={showCategory}
+                setShowCategory={setShowCategory}
+              />
+            );
+          case "One Drive":
+            return (
+              <SelectCategori
+                configuration={oneDriveConfiguration}
+                setConfiguration={setOneDriveConfiguration}
+                showCategory={showCategory}
+                setShowCategory={setShowCategory}
+              />
+            );
+          case "Sharepoint":
+            return (
+              <SelectCategori
+                configuration={sharepointConfiguration}
+                setConfiguration={setSharepointConfiguration}
                 showCategory={showCategory}
                 setShowCategory={setShowCategory}
               />

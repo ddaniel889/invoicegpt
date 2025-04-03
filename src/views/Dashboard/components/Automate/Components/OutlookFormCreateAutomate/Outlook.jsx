@@ -56,35 +56,25 @@ const Outlook = ({
       <TitleFormsComponent type={type} title="Sube tus facturas de" />
       <div className={styles.gmailoutlookContainer}>
         <EditableInput
-          label={"Nombre de la Automatización"}
-          name="automatization"
-          placeholder="Automatización 1"
-          options={true}
-          readOnly={false}
           configuration={configuration}
           handleConfigurationChange={handleConfigurationChange}
           formAutomateContainerRef={formAutomateContainerRef}
         />
         <SelectInfoToProcess
-          setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-          setSelectedCurrency={setSelectedCurrency}
-          selectedCurrency={selectedCurrency}
           configuration={configuration}
-          setConfiguration={setConfiguration}
           handleConfigurationChange={handleConfigurationChange}
           formAutomateContainerRef={formAutomateContainerRef}
         />
         <FileInputImport
-          handleConfigurationChange={handleConfigurationChange}
           configuration={configuration}
+          handleConfigurationChange={handleConfigurationChange}
           setShowSelectOutputLocation={setShowSelectOutputLocation}
           setShowCategory={setShowCategory}
           formAutomateContainerRef={formAutomateContainerRef}
         />
         <FileInputNotification
-          type="Gmail"
-          handleConfigurationChange={handleConfigurationChange}
           configuration={configuration}
+          handleConfigurationChange={handleConfigurationChange}
           formAutomateContainerRef={formAutomateContainerRef}
         />
       </div>

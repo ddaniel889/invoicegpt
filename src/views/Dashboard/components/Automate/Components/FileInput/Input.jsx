@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 const EditableInput = ({ configuration, handleConfigurationChange }) => {
   const { t } = useTranslation("accountSetting");
   const [sectionSelected, setSectionSelected] = useState(0);
-  const [nameEditing, setNameEditing] = useState(false);
 
   const [editable, setEditable] = useState(false);
   const [newValue, setNewValue] = useState(configuration?.inputValue || "");

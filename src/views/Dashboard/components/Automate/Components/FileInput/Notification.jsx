@@ -23,10 +23,9 @@ import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
 import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
 import EmailConfiguration from "../TelamatelFormAutomate/EmailConfiguration/EmailConfiguration";
 
-const Notification = ({
+const FileInputNotification = ({
   handleConfigurationChange,
   configuration,
-  type,
   emailConnections = [],
   selectedEmailConnection,
   setSelectedEmailConnection,
@@ -260,4 +259,4 @@ const Notification = ({
   );
 };
 
-export default Notification;
+export default FileInputNotification;

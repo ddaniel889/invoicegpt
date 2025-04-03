@@ -32,7 +32,7 @@ const Automate = ({
 }) => {
   const { userAutomations } = useSelector((state) => state.automate);
   const { user } = useSelector((state) => state.user);
-  const [selectedType, setSelectedType] = useState(0);
+  const [selectedType, setSelectedType] = useState("all");
   const [dataFilter, setDataFilter] = useState(data || newData);
   const dispach = useDispatch();
   const [searchTerm, setSearchTerm] = useState("");
@@ -109,18 +109,6 @@ const Automate = ({
           ${userAutomations?.length <= 0 && searchTerm.length === 0 ? styles.iniAutomateContainer : styles.automateContainer}
           `}
       >
-        {/* <div className={styles.headerContainer}>
-          <div className={styles.headerLeft}>
-            <div onClick={handleCloseNewClient} className={styles.backButton}>
-              <img src={chevronLeft} alt="chevronLeft" />
-            </div>
-            <h2>
-              {userAutomations.length <= 0
-                ? "Selecciona dónde tienes tus documentos"
-                : "Automatiza"}
-            </h2>
-          </div>
-        </div> */}
         <HeaderCard
           title={
             userAutomations?.length <= 0

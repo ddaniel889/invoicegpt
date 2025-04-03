@@ -26,9 +26,6 @@ const Gmail = ({
   type,
   configuration,
   setConfiguration,
-  setShowSelectCurrencyPopup,
-  setSelectedCurrency,
-  selectedCurrency,
   setShowCategory,
   formAutomateContainerRef,
 }) => {
