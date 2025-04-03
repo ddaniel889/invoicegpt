@@ -5,10 +5,10 @@ import HoldedFormAutomate from "../HoldedFormAutomate/HoldedFormAutomate";
 import FTPFormAutomate from "../FTPFormAutomate/FTPFormAutomate";
 import TelematelFormAutomate from "../TelamatelFormAutomate/TelematelFormAutomate";
 
-import {
-  createAutomation,
-  updateAutomation,
-} from "../../../../../../actions/automate";
+// import {
+//   createAutomation,
+//   updateAutomation,
+// } from "../../../../../../actions/automate";
 import { ReactComponent as TelematelIcon } from "../../../../assets/telematel.svg";
 import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/sheets-icon.svg";
 import { ReactComponent as XMLIcon } from "../../../../assets/XmlsCircle.svg";
