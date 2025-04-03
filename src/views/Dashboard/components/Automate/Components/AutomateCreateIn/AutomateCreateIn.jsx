@@ -10,7 +10,10 @@ import FileInputNotification from "../FileInput/Notification";
 import FileInputImport from "../FileInput/Import";
 import SelectInfoToProcess from "../FileInput/selectInfoToProcces/SelectInfoToProcess";
 import { getAuth } from "@src/actions/automate";
-import { setSelectedEmailConnection } from "../../../../../../slices/automateSlices";
+import {
+  setAutomateNameTitleIn,
+  setSelectedEmailConnection,
+} from "../../../../../../slices/automateSlices";
 import GmailModalAddConnection from "../ModalsAddConnection/GmailModalAddConnection";
 import OutlookModalAddConnection from "../ModalsAddConnection/OutlookModalAddConnection";
 import GoogleDriveModalAddConnection from "../ModalsAddConnection/GoogleDriveModalAddConnection";
@@ -23,7 +26,7 @@ const AutomateCreateIn = ({
   setConfiguration,
   setShowCategory,
   formAutomateContainerRef,
-  iconType
+  iconType,
 }) => {
   const dispatch = useDispatch();
 
@@ -94,6 +97,14 @@ const AutomateCreateIn = ({
     }
   }, [automate.authData, type]);
 
+  useEffect(() => {
+    if (configuration.id) {
+      dispatch(setAutomateNameTitleIn(`Modifica tus facturas de ${type}`));
+    } else {
+      dispatch(setAutomateNameTitleIn(`Añade tus facturas de ${type}`));
+    }
+  }, [type, configuration.id]);
+
   return (
     <div>
       <HeaderFormsComponent
@@ -105,9 +116,13 @@ const AutomateCreateIn = ({
         action={() => setShowAddConnection(true)}
         icon={iconType}
         handleConfigurationChange={handleConfigurationChange}
-        placeholder={authData.length > 0 ? "Selecciona una cuenta" : "Todavia no se ha añadido"}
+        placeholder={
+          authData.length > 0
+            ? "Selecciona una cuenta"
+            : "Todavia no se ha añadido"
+        }
       />
-      <TitleFormsComponent type={type} title="Sube tus facturas de" />
+      {/* <TitleFormsComponent type={type} title="Sube tus facturas de" /> */}
       <div className={styles.automateContainer}>
         <EditableInput
           configuration={configuration}
@@ -181,12 +196,14 @@ const AutomateCreateIn = ({
                 />
               );
             default:
-              return <OutDefaultModalAddConnection
-                close={() => setShowAddConnection(false)}
-                addConnection={defaultAddConnection}
-                iconType={iconType}
-                type={type}
-              />;
+              return (
+                <OutDefaultModalAddConnection
+                  close={() => setShowAddConnection(false)}
+                  addConnection={defaultAddConnection}
+                  iconType={iconType}
+                  type={type}
+                />
+              );
           }
         })()}
     </div>

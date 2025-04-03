@@ -165,7 +165,7 @@ export const data = [
     contactType: "+00000000",
     type: "One Drive",
     role: "input",
-    available: false,
+    available: true,
   },
   {
     id: 13,
@@ -192,7 +192,7 @@ export const data = [
     contactType: "+00000000",
     type: "Sharepoint",
     role: "input",
-    available: false,
+    available: true,
   },
 
   {

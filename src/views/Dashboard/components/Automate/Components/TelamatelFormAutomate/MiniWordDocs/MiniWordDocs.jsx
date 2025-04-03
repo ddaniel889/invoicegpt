@@ -11,7 +11,7 @@ import { ReactComponent as ViñetaSimple } from "../../../../../assets/ViñetaSi
 import { ReactComponent as CodeSimbol } from "../../../../../assets/CodeSimbol.svg";
 import { ReactComponent as EmojiSimbol } from "../../../../../assets/EmojiSimbol.svg";
 import { ReactComponent as StarMagic } from "../../../../../assets/StarMagic.svg";
-import { ReactComponent as TextColor } from "../../../../../assets/TextColor.svg";
+import { ReactComponent as A } from "../../../../../assets/A.svg";
 import { ReactComponent as ArrowDownGray } from "../../../../../assets/arrowDownGray.svg";
 import styles from "./MiniWordDocs.module.css";
 
@@ -242,41 +242,76 @@ function MiniWordDocs({
     }
   }, [configuration?.gmailBody, configuration?.whatsAppMessage]);
 
+  const [turnSize, setTurnSize] = useState(false);
+  const [turnFont, setTurnFont] = useState(false);
+  const [turnColor, setTurnColor] = useState(false);
+
   return (
     <div className={styles.wordApp} style={{ position: "relative" }}>
       <div className={styles.toolbar}>
-        <div className={styles.toolGroup}>
+        <div
+          className={styles.toolGroup}
+          id="idColorContainer"
+          style={{
+            height: "25px",
+            padding: "0px 5px",
+            position: "relative",
+            alignItems: "end",
+          }}
+          onClick={() => {
+            document.getElementById("idColor").click();
+          }}
+        >
+          <A
+            height={10}
+            width={10}
+            style={{
+              position: "absolute",
+              top: "3px",
+              left: "12px",
+              pointerEvents: "none",
+            }}
+          />
           <input
             id="idColor"
             type="color"
-            onChange={(e) => formatText("foreColor", e.target.value)}
+            onChange={(e) => {
+              formatText("foreColor", e.target.value);
+              setTurnColor(true);
+            }}
             className={styles.colorPicker}
             title="Color de texto"
+            onBlur={() => setTurnColor(false)}
+            style={{
+              border: "0px solid #ddd",
+              padding: "0px",
+              margin: "0px",
+              height: "14px",
+              outline: "0px solid #ddd",
+            }}
           />
-          <label
-            htmlFor="idColor"
-            className={styles.colorLabel}
-            style={{ margin: "0px" }}
-          >
-            <TextColor />
-            <ArrowDownGray
-              height={10}
-              width={10}
-              style={{
-                padding: "0px 10px",
-                transform: true ? "rotate(180deg)" : "",
-                transition: "transform 0.3s ease-in-out",
-              }}
-              stroke="#1e1e20"
-            />
-          </label>
         </div>
 
-        <div className={styles.sizeSelect} style={{ display: "flex", position: "relative" }}>
+        <div
+          className={styles.fontSelect}
+          style={{
+            position: "relative",
+          }}
+          onClick={() => {
+            // quiero abrir el selector con id "fontSizeSelect" al hacer click en este div
+            document.getElementById("fontSizeSelect").click();
+            setTurnSize(!turnSize);
+          }}
+        >
           <select
-            onChange={(e) => formatText("fontSize", e.target.value)}
+            onChange={(e) => {
+              formatText("fontSize", e.target.value);
+              setTurnSize(false);
+            }}
             className={styles.sizeSelect}
             value={formatState.fontSize}
+            id="fontSizeSelect"
+            onBlur={() => setTurnSize(!turnSize)}
           >
             {[1, 2, 3, 4, 5, 6, 7].map((size) => (
               <option key={size} value={size}>
@@ -288,41 +323,72 @@ function MiniWordDocs({
             height={10}
             width={10}
             style={{
-              padding: "0px 10px",
-              transform: true ? "rotate(180deg)" : "",
+              transform: !turnSize ? "rotate(180deg)" : "",
               transition: "transform 0.3s ease-in-out",
+              position: "absolute",
+              right: "5px",
+              top: "8px",
+              pointerEvents: "none",
             }}
             stroke="#1e1e20"
           />
         </div>
 
-        <select
-          onChange={(e) => {
-            console.log("fontName e.value", e.target.value);
-            formatText("fontName", e.target.value);
-          }}
+        <div
           className={styles.fontSelect}
-          value={formatState.fontName}
+          style={{
+            position: "relative",
+          }}
+          onClick={() => {
+            // quiero abrir el selector con id "fontSizeSelect" al hacer click en este div
+            document.getElementById("fontSelect").click();
+            setTurnFont(!turnFont);
+          }}
         >
-          <option value="Arial" style={{ fontFamily: "Arial" }}>
-            Arial
-          </option>
-          <option
-            value="Times New Roman"
-            style={{ fontFamily: "Times New Roman" }}
+          <select
+            onChange={(e) => {
+              console.log("fontName e.value", e.target.value);
+              formatText("fontName", e.target.value);
+              setTurnFont(false);
+            }}
+            className={styles.fontSelect}
+            value={formatState.fontName}
+            id="fontSelect"
+            onBlur={() => setTurnFont(!turnFont)}
           >
-            Times New Roman
-          </option>
-          <option value="Courier New" style={{ fontFamily: "Courier New" }}>
-            Courier New
-          </option>
-          <option value="Georgia" style={{ fontFamily: "Georgia" }}>
-            Georgia
-          </option>
-          <option value="Verdana" style={{ fontFamily: "Verdana" }}>
-            Verdana
-          </option>
-        </select>
+            <option value="Arial" style={{ fontFamily: "Arial" }}>
+              Arial
+            </option>
+            <option
+              value="Times New Roman"
+              style={{ fontFamily: "Times New Roman" }}
+            >
+              T. New Roman
+            </option>
+            <option value="Courier New" style={{ fontFamily: "Courier New" }}>
+              Courier New
+            </option>
+            <option value="Georgia" style={{ fontFamily: "Georgia" }}>
+              Georgia
+            </option>
+            <option value="Verdana" style={{ fontFamily: "Verdana" }}>
+              Verdana
+            </option>
+          </select>
+          <ArrowDownGray
+            height={10}
+            width={10}
+            style={{
+              transform: !turnFont ? "rotate(180deg)" : "",
+              transition: "transform 0.3s ease-in-out",
+              position: "absolute",
+              right: "5px",
+              top: "8px",
+              pointerEvents: "none",
+            }}
+            stroke="#1e1e20"
+          />
+        </div>
 
         <button
           onClick={() => formatText("bold")}

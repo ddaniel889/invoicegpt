@@ -18,6 +18,8 @@ import FileInputExport from "../FileInput/Export";
 import FileInputNotification from "../FileInput/Notification";
 import GoogleSheetsModalAddConnection from "../ModalsAddConnection/GoogleSheetsModalAddConnection";
 import OutDefaultModalAddConnection from "../ModalsAddConnection/OutDefaultModalAddConnection";
+import { setAutomateNameTitleOut } from "../../../../../../slices/automateSlices";
+import { useDispatch } from "react-redux";
 
 const AutomateCreateOut = ({
   type,
@@ -26,7 +28,7 @@ const AutomateCreateOut = ({
   typeContent,
   setShowCategory,
   formAutomateContainerRef,
-  iconType
+  iconType,
 }) => {
   const [showAddConnection, setShowAddConnection] = useState(false);
   const [showSelectInputLocation, setShowSelectInputLocation] = useState(false);
@@ -34,7 +36,6 @@ const AutomateCreateOut = ({
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
   const [dataAddConnection, setDataAddConnection] = useState(null);
-
   const [showContent, setShowContent] = useState({
     info1: false,
     info2: false,
@@ -46,6 +47,8 @@ const AutomateCreateOut = ({
     info8: false,
     info9: false,
   });
+  
+  const dispatch = useDispatch();
 
   const handleConfigurationChange = (key, value) => {
     setConfiguration((prev) => ({
@@ -73,6 +76,14 @@ const AutomateCreateOut = ({
     }
   }, [configuration]);
 
+  useEffect(() => {
+    if (configuration.id) {
+      dispatch(setAutomateNameTitleOut(`Modifica tu ${type}`));
+    } else {
+      dispatch(setAutomateNameTitleOut(`Añade tu ${type}`));
+    }
+  }, [type, configuration.id]);
+
   return (
     <div>
       <HeaderFormsComponent
@@ -86,7 +97,6 @@ const AutomateCreateOut = ({
         action={() => setShowAddConnection(true)}
         icon={iconType}
       />
-      <TitleFormsComponent title="Automatiza tu Telematel" />
       <EditableInput
         label={"Nombre de la Automatización"}
         // value={userData?.nombre}

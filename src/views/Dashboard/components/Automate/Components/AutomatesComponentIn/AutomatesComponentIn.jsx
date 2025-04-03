@@ -11,6 +11,8 @@ import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
 import { ReactComponent as DriveIcon } from "../../../../assets/driveCircle.svg";
 import { ReactComponent as DropboxIcon } from "../../../../assets/dropbox-icon.svg";
 import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappCircle.svg";
+import { ReactComponent as SharepointIcon } from "../../../../assets/sharePointCircle.svg";
+import { ReactComponent as OneDriveIcon } from "../../../../assets/oneDriveCircle.svg";
 
 const AutomatesComponentIn = ({
   type,
@@ -168,6 +170,88 @@ const AutomatesComponentIn = ({
     inputType: true,
   });
 
+  const [oneDriveConfiguration, setOneDriveConfiguration] = useState({
+    type: "One Drive",
+    folderLocation: "/Inicio/",
+    includeAllRemitents: true,
+    subjectExactMatch: true,
+    bodyExactMatch: true,
+    attachmentExactMatch: true,
+    selectedTypes: [],
+    addedRemitents: [],
+    subjectKeyWords: [],
+    bodyKeyWords: [],
+    emailConnectionData: [],
+    selectedEmailConnection: "",
+    fileName: "",
+    tags: "",
+    notificateAfterExport: false,
+    notificateGmail: false,
+    notificateWhatsApp: false,
+    gmailTo: "",
+    gmailSubject: "",
+    gmailBody: "",
+    whatsAppToNotificate: "",
+    whatsAppMessage: "",
+    totalAmount: {
+      currency: "USD",
+      min: 0,
+      max: 0,
+    },
+
+    inputType: true,
+
+    labels: null,
+    filesExactMatch: false,
+    phoneListNotificate: [],
+    showContentSelectInfoToProcess: null,
+    showContentImport: null,
+    showContentExport: null,
+    shotContentNotification: null,
+    emailListColab: [],
+  });
+
+  const [sharepointConfiguration, setSharepointConfiguration] = useState({
+    type: "Sharepoint",
+    folderLocation: "/Inicio/",
+    includeAllRemitents: true,
+    subjectExactMatch: true,
+    bodyExactMatch: true,
+    attachmentExactMatch: true,
+    selectedTypes: [],
+    addedRemitents: [],
+    subjectKeyWords: [],
+    bodyKeyWords: [],
+    emailConnectionData: [],
+    selectedEmailConnection: "",
+    fileName: "",
+    tags: "",
+    notificateAfterExport: false,
+    notificateGmail: false,
+    notificateWhatsApp: false,
+    gmailTo: "",
+    gmailSubject: "",
+    gmailBody: "",
+    whatsAppToNotificate: "",
+    whatsAppMessage: "",
+    totalAmount: {
+      currency: "USD",
+      min: 0,
+      max: 0,
+    },
+
+    inputType: true,
+
+    labels: null,
+    filesExactMatch: false,
+    phoneListNotificate: [],
+    showContentSelectInfoToProcess: null,
+    showContentImport: null,
+    showContentExport: null,
+    shotContentNotification: null,
+    emailListColab: [],
+  });
+
   useEffect(() => {
     if (automationData) {
       console.log("AUTOMATIONDATA LOADED", automationData);
@@ -187,6 +271,12 @@ const AutomatesComponentIn = ({
       } else if (automationData.type === "Dropbox") {
         console.log("Setting dropBoxConfiguration", automationData);
         setDropBoxConfiguration(automationData);
+      } else if (automationData.type === "One Drive") {
+        console.log("Setting oneDriveConfiguration", automationData);
+        setOneDriveConfiguration(automationData);
+      } else if (automationData.type === "Sharepoint") {
+        console.log("Setting sharepointConfiguration", automationData);
+        setSharepointConfiguration(automationData);
       }
     }
   }, [automationData]);
@@ -223,13 +313,25 @@ const AutomatesComponentIn = ({
             ...dropBoxConfiguration,
             type: type,
           };
+        } else if (type === "One Drive") {
+          selectedAutomationData = {
+            ...oneDriveConfiguration,
+            type: type,
+          };
+        } else if (type === "Sharepoint") {
+          selectedAutomationData = {
+            ...sharepointConfiguration,
+            type: type,
+          };
         }
         if (
           type === "Gmail" ||
           type === "Outlook" ||
           type === "WhatsApp" ||
           type === "Google Drive" ||
-          type === "Dropbox"
+          type === "Dropbox" ||
+          type === "One Drive" ||
+          type === "Sharepoint"
         ) {
           console.log("CREATIING AUTOMATION", selectedAutomationData);
           if (user && selectedAutomationData?.id) {
@@ -316,6 +418,28 @@ const AutomatesComponentIn = ({
                 iconType={<WhatsAppIcon height={"25px"} width={"25px"} />}
               />
             );
+          case "One Drive":
+            return (
+              <AutomateCreateIn
+                type={type}
+                configuration={oneDriveConfiguration}
+                setConfiguration={setOneDriveConfiguration}
+                setShowCategory={setShowCategory}
+                formAutomateContainerRef={formAutomateContainerRef}
+                iconType={<OneDriveIcon height={"25px"} width={"25px"} />}
+              />
+            );
+          case "Sharepoint":
+            return (
+              <AutomateCreateIn
+                type={type}
+                configuration={sharepointConfiguration}
+                setConfiguration={setSharepointConfiguration}
+                setShowCategory={setShowCategory}
+                formAutomateContainerRef={formAutomateContainerRef}
+                iconType={<SharepointIcon height={"25px"} width={"25px"} />}
+              />
+            );
           default:
             return <></>;
         }
@@ -363,6 +487,24 @@ const AutomatesComponentIn = ({
               <SelectCategori
                 configuration={whatsAppConfiguration}
                 setConfiguration={setWhatsAppConfiguration}
+                showCategory={showCategory}
+                setShowCategory={setShowCategory}
+              />
+            );
+          case "One Drive":
+            return (
+              <SelectCategori
+                configuration={oneDriveConfiguration}
+                setConfiguration={setOneDriveConfiguration}
+                showCategory={showCategory}
+                setShowCategory={setShowCategory}
+              />
+            );
+          case "Sharepoint":
+            return (
+              <SelectCategori
+                configuration={sharepointConfiguration}
+                setConfiguration={setSharepointConfiguration}
                 showCategory={showCategory}
                 setShowCategory={setShowCategory}
               />

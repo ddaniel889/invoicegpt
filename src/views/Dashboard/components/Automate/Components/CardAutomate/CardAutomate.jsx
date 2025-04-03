@@ -83,7 +83,29 @@ const CardAutomate = ({
     };
   }, []);
 
-  console.log("automationData 123 ==>", automationData);
+  const findTerm = (text, highlight) => {
+    if (!highlight.trim()) return <span>{text}</span>;
+
+    // Usamos una expresión regular para encontrar todas las coincidencias (incluyendo subcadenas)
+    const regex = new RegExp(`(${highlight})`, "gi");
+    const parts = text.split(regex);
+
+    return (
+      <span>
+        {parts.map((part, i) => {
+          // Comparamos en minúsculas para hacerlo case-insensitive
+          if (part.toLowerCase() === highlight.toLowerCase()) {
+            return (
+              <strong style={{ color: "black" }} key={i}>
+                {part}
+              </strong>
+            );
+          }
+          return <span key={i}>{part}</span>;
+        })}
+      </span>
+    );
+  };
 
   return (
     <React.Fragment key={id}>
@@ -139,25 +161,17 @@ const CardAutomate = ({
           </div>
           <div className={styles.title}>
             {nameTitle && (
-              <h3
+              <div
                 style={{
                   fontSize: "14px",
                   margin: "0px",
                   ...customStyles,
-                  fontWeight: searchTerm
-                    ? nameTitle.toLowerCase().includes(searchTerm.toLowerCase())
-                      ? "800"
-                      : "500"
-                    : "600",
-                  color: searchTerm
-                    ? nameTitle.toLowerCase().includes(searchTerm.toLowerCase())
-                      ? "black"
-                      : "gray"
-                    : "#1e1e20",
+                  fontWeight: searchTerm ? "400" : "550",
+                  color: searchTerm ? "gray" : "#1e1e20",
                 }}
               >
-                {nameTitle}
-              </h3>
+                {searchTerm ? findTerm(nameTitle, searchTerm) : nameTitle}
+              </div>
             )}
             {labelsNames ? (
               <div className={styles.labelsContainer} ref={carouselRef}>
@@ -182,26 +196,11 @@ const CardAutomate = ({
                   marginBottom: !fromPanel && "4px",
                   marginTop: nameTitle && "4px",
                   ...customStyles,
-                  fontWeight:
-                    searchTerm && fromPanel
-                      ? name
-                          .toLowerCase()
-                          .includes(searchTerm.toLowerCase())
-                        ? "600"
-                        : "500"
-                      : "400",
-                  color:
-                    searchTerm && fromPanel
-                      ? name
-                          .toLowerCase()
-                          .includes(searchTerm.toLowerCase())
-                        ? "black"
-                        : "gray"
-                      : "#1e1e20",
+                  fontWeight: searchTerm ? "300" : "500",
                 }}
                 className={styles.automate_name}
               >
-                {name}
+                {searchTerm ? findTerm(name, searchTerm) : name}
               </p>
             )}
 
