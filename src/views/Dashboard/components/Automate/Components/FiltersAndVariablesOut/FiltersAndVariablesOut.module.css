@@ -43,7 +43,7 @@
 }
 
 .contentInput {
-  margin-top: 5px;
+  margin-top: 0px;
   display: flex;
   flex-direction: column;
 }
@@ -56,15 +56,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 0px solid #E8E8E8;
-  border-top: 0px solid #E8E8E8;
-  margin-top: 12px;
+  border-bottom: 0px solid #e8e8e8;
+  border-top: 0px solid #e8e8e8;
+  margin-top: 0px;
   margin-bottom: 0px;
   .optionsContentInput {
     display: flex;
     align-items: center;
     gap: 10px;
-    
   }
 }
 
@@ -84,7 +83,6 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    
   }
 }
 
@@ -449,7 +447,7 @@
 }
 .buttonsTypeConditionAbsolute {
   display: flex;
-  width: 120px;
+  width: 70px;
   height: 28px;
   /* min-height: fit-content; */
   box-sizing: border-box;
@@ -571,7 +569,7 @@
 .descriptionInput {
   width: 535px;
   height: 100%;
-  border: 1px solid #E0E0E0;
+  border: 1px solid #e0e0e0;
   border-radius: 4px;
   padding: 10px;
   margin-bottom: 5px;
@@ -623,7 +621,7 @@
   height: 30px;
   border-radius: 50%;
   position: relative;
-  animation: rotate 1s linear infinite
+  animation: rotate 1s linear infinite;
 }
 .loaderGenerar::before {
   content: "";
@@ -631,18 +629,30 @@
   position: absolute;
   inset: 0px;
   border-radius: 50%;
-  border: 5px solid #FFF;
-  animation: prixClipFix 2s linear infinite ;
+  border: 5px solid #fff;
+  animation: prixClipFix 2s linear infinite;
 }
 
 @keyframes rotate {
-  100%   {transform: rotate(360deg)}
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes prixClipFix {
-    0%   {clip-path:polygon(50% 50%,0 0,0 0,0 0,0 0,0 0)}
-    25%  {clip-path:polygon(50% 50%,0 0,100% 0,100% 0,100% 0,100% 0)}
-    50%  {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,100% 100%,100% 100%)}
-    75%  {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%,0 100%)}
-    100% {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%,0 0)}
+  0% {
+    clip-path: polygon(50% 50%, 0 0, 0 0, 0 0, 0 0, 0 0);
+  }
+  25% {
+    clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 0, 100% 0, 100% 0);
+  }
+  50% {
+    clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 100% 100%, 100% 100%);
+  }
+  75% {
+    clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 100%);
+  }
+  100% {
+    clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 0);
+  }
 }

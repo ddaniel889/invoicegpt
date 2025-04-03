@@ -13,7 +13,8 @@ const FiltersLabelOptionsTemplate = ({
   text,
   optionsFirst,
   optionsSecond,
-  formAutomateContainerRef
+  formAutomateContainerRef,
+  placeholder1,
 }) => {
   const customDropdownStyles = {
     colorHeader: "#FFFFFF",
@@ -26,6 +27,10 @@ const FiltersLabelOptionsTemplate = ({
   };
 
   const [conditionCurrencyArray, setConditionCurrencyArray] = useState([]);
+  const [showCarousel, setShowCarousel] = useState(false);
+  const [optionSelectedFromCarrusel, setOptionSelectedFromCarrusel] = useState(
+    "Selecciona un operador"
+  );
 
   useEffect(() => {
     if (optionsFirst[0].title) {
@@ -49,14 +54,28 @@ const FiltersLabelOptionsTemplate = ({
         customStyles={styles.transparentBG}
         optionsSecond={optionsSecond}
         formAutomateContainerRef={formAutomateContainerRef}
+        placeholder={placeholder1}
       />
       {optionsSecond === "carrusel" ? (
-        <CarouselSelector
-          operatorOptions={optionsSecond}
-          selectedOperator={conditionOperator}
-          setSelectedOperator={setConditionOperator}
-          formAutomateContainerRef={formAutomateContainerRef}
-        />
+        <div className={styles.carouselContainer}>
+          <div>
+            <button
+              onClick={() =>
+                setShowCarousel(!showCarousel)
+              }
+            >
+              {optionSelectedFromCarrusel}
+            </button>
+          </div>
+          {showCarousel && <div className={styles.carousel}>
+            <CarouselSelector
+              operatorOptions={optionsSecond}
+              selectedOperator={conditionOperator}
+              setSelectedOperator={setConditionOperator}
+              formAutomateContainerRef={formAutomateContainerRef}
+            />
+          </div>}
+        </div>
       ) : (
         <CustomDropdown
           editable={true}

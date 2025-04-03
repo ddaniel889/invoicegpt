@@ -30,8 +30,8 @@ const FileInputNotification = ({
   selectedEmailConnection,
   setSelectedEmailConnection,
   placeholder = "Añade una cuenta de correo",
+  setShowCategory,
 }) => {
-  const [selectFileFromGmail, setSelectFileFromGmail] = useState("");
   const [inputFor, setInputFor] = useState("");
   const [subjectUpdated, setSubjectUpdated] = useState(true);
   const [forToMessage, setForToMessage] = useState({
@@ -130,10 +130,6 @@ const FileInputNotification = ({
     }
   }, [configuration?.mailBoxWhatsapp]);
 
-  const handleSelectFileFromGmail = (e) => {
-    setSelectFileFromGmail(e.target.files[0]);
-  };
-
   return (
     <CustomAutomationsWrapper
       Icon={<CampanaBordes />}
@@ -214,6 +210,8 @@ const FileInputNotification = ({
             whatsappConfiguration={"whatsapp"}
             icon={"WhatsApp"}
             fromWhatsApp={true}
+            setShowCategory={setShowCategory}
+            keyWordToSetShowCategory={"qr"}
           />
         </div>
         {showContent.info4 && (

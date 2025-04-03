@@ -8,17 +8,7 @@ const AplicateOffsetTime = () => {
   const [selectedOption, setSelectedOption] = useState("");
   return (
     <CustomDropdown
-      options={[
-        "Inmediatamente",
-        "5 Minutos",
-        "10 Minutos",
-        "30 Minutos",
-        "1 Hora",
-        "3 Horas",
-        "6  Horas",
-        "12 Horas",
-        "1 Día",
-      ]}
+      options={["Por defecto", "30 Minutos", "1 Hora", "6  Horas", "12 Horas"]}
       selectedOption={selectedOption}
       height="31px"
       textStyles={{

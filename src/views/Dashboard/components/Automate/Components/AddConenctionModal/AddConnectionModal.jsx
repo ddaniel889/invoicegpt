@@ -9,10 +9,13 @@ const AddConnectionModal = ({
   close,
   headerColor,
   IconHeader,
-  customCss
+  customCss,
 }) => {
   return (
-    <div onClick={close} className={customCss ? styles.containerCustom : styles.container}>
+    <div
+      onClick={close}
+      className={customCss ? styles.containerCustom : styles.container}
+    >
       <div onClick={(e) => e.stopPropagation()} className={styles.content}>
         {/* <Header
           headerColor={headerColor}
@@ -22,12 +25,13 @@ const AddConnectionModal = ({
         /> */}
         <HeaderCard
           title={
-            <div className={styles.title}>
+            <div
+              className={styles.title}
+              style={customCss && { fontSize: "16px" }}
+            >
               Añadir conexión con {type}
               {IconHeader && (
-                <div className={styles.iconTitle}>
-                  {IconHeader}
-                </div>
+                <div className={styles.iconTitle}>{IconHeader}</div>
               )}
             </div>
           }

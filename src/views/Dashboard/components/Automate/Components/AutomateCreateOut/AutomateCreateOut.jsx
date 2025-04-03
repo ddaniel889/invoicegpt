@@ -5,17 +5,12 @@ import { ReactComponent as CampanaBordes } from "../../../../assets/CampanaBorde
 import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
 import EditableInput from "../FileInput/Input";
 import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
-import TitleFormsComponent from "../../shared/TitleFormsComponent";
 import ConfigDataKey from "../TelamatelFormAutomate/selectInfoToProcces/ConfigDataKey";
 import DataToSync from "../DataToSync/DataToSync";
 import SaveProcessDocument from "../../../SaveProcessDocument/SaveProcessDocument";
 import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import CustomNotify from "../TelamatelFormAutomate/CustomNotify/CustomNotify";
-import NewCategory from "../../../NewCategory/NewCategory";
 import SelectLocation from "../../../SelectLocation/SelectLocation";
-import FileInputImport from "../FileInput/Import";
-import FileInputExport from "../FileInput/Export";
-import FileInputNotification from "../FileInput/Notification";
 import GoogleSheetsModalAddConnection from "../ModalsAddConnection/GoogleSheetsModalAddConnection";
 import OutDefaultModalAddConnection from "../ModalsAddConnection/OutDefaultModalAddConnection";
 import { setAutomateNameTitleOut } from "../../../../../../slices/automateSlices";
@@ -31,8 +26,6 @@ const AutomateCreateOut = ({
   iconType,
 }) => {
   const [showAddConnection, setShowAddConnection] = useState(false);
-  const [showSelectInputLocation, setShowSelectInputLocation] = useState(false);
-  const [showNewCategory, setShowNewCategory] = useState(false);
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
   const [dataAddConnection, setDataAddConnection] = useState(null);
@@ -179,39 +172,10 @@ const AutomateCreateOut = ({
             handleConfigurationChange={handleConfigurationChange}
             configuration={configuration}
             formAutomateContainerRef={formAutomateContainerRef}
+            setShowCategory={setShowCategory}
           />
         </div>
       </CustomAutomationsWrapper>
-
-      {showNewCategory && (
-        <NewCategory setShowNewCategory={setShowNewCategory} />
-      )}
-      {showSelectInputLocation && (
-        <>
-          {" "}
-          <SelectLocation
-            onClose={() => setShowSelectInputLocation(false)}
-            pickLocation={(location) => {
-              console.log("location", location);
-              handleConfigurationChange("filesSource", location);
-            }}
-          />
-          <FileInputImport
-            handleConfigurationChange={handleConfigurationChange}
-            configuration={configuration}
-            setShowCategory={setShowCategory}
-          />
-          <FileInputExport
-            configuration={configuration}
-            handleConfigurationChange={handleConfigurationChange}
-          />
-          <FileInputNotification
-            type={type}
-            handleConfigurationChange={handleConfigurationChange}
-            configuration={configuration}
-          />
-        </>
-      )}
 
       {showSelectOutputLocation && (
         <SelectLocation

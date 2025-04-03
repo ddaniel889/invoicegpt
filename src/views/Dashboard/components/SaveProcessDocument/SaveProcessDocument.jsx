@@ -387,6 +387,7 @@ const SaveProcessDocument = ({
                             }}
                             placeholder="Ordinaria"
                             optionsSecond={true}
+                            formAutomateContainerRef={formAutomateContainerRef}
                           />
                           <CustomDropdown
                             options={[
@@ -422,6 +423,7 @@ const SaveProcessDocument = ({
                             }}
                             placeholder="Gastos-Otros"
                             optionsSecond={true}
+                            formAutomateContainerRef={formAutomateContainerRef}
                           />
                         </div>
                         <div style={{ display: "flex", gap: "10px" }}>
@@ -469,6 +471,7 @@ const SaveProcessDocument = ({
                             }}
                             placeholder="Pendiente"
                             optionsSecond={true}
+                            formAutomateContainerRef={formAutomateContainerRef}
                           />
                         </div>
                       </>

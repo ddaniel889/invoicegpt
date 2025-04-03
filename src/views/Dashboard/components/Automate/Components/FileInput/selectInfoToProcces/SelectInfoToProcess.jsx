@@ -600,74 +600,79 @@ const SelectInfoToProcess = ({
                     }}
                     value={inputPrompt}
                   />
-                  <div className={styles.buttonsAddFilter}>
-                    <Button
-                      action={async () => {
-                        if (buttonValue === "Detectar variables") {
-                          const updatedLabels = labels?.map((label, i) => {
-                            if (i === index) {
-                              return {
-                                ...label,
-                                conditions: [
-                                  ...label.conditions,
-                                  {
-                                    description: "",
-                                    title: inputPrompt,
-                                  },
-                                ],
-                              };
-                            }
-                            return label;
-                          });
+                  {inputPrompt.split(" ").length >= 3 &&
+                  inputPrompt.split(" ")[2] !== "" ? (
+                    <div className={styles.buttonsAddFilter}>
+                      <Button
+                        action={async () => {
+                          if (buttonValue === "Detectar variables") {
+                            const updatedLabels = labels?.map((label, i) => {
+                              if (i === index) {
+                                return {
+                                  ...label,
+                                  conditions: [
+                                    ...label.conditions,
+                                    {
+                                      description: "",
+                                      title: inputPrompt,
+                                    },
+                                  ],
+                                };
+                              }
+                              return label;
+                            });
+                            setLabels(updatedLabels);
+                            setEditConditionIndex(null);
+                            setInputPrompt("");
+                          } else {
+                            setIndexLabelToTitleDescription(index);
+                            dispatch(
+                              createLabelTitleDescription({
+                                prompt: inputPrompt,
+                                token: tokenGPT,
+                              })
+                            );
+                          }
+                        }}
+                        headerStyle={{
+                          height: "40px",
+                          padding: "13px 11px",
+                          width: "110px",
+                        }}
+                      >
+                        {editConditionIndex == null ? (
+                          <>
+                            {automate.loading ? (
+                              <>
+                                <span className={styles.loaderGenerar}></span>
+                              </>
+                            ) : (
+                              <>
+                                {buttonValue} <WindMagic />
+                              </>
+                            )}
+                          </>
+                        ) : (
+                          "Guardar"
+                        )}
+                      </Button>
+                      <button
+                        className={styles.buttonRetry}
+                        onClick={() => {
+                          const updatedLabels = [...labels];
+                          updatedLabels[index].newCondition = {
+                            title: "",
+                            description: "",
+                          };
                           setLabels(updatedLabels);
-                          setEditConditionIndex(null);
-                          setInputPrompt("");
-                        } else {
-                          setIndexLabelToTitleDescription(index);
-                          dispatch(
-                            createLabelTitleDescription({
-                              prompt: inputPrompt,
-                              token: tokenGPT,
-                            })
-                          );
-                        }
-                      }}
-                      headerStyle={{
-                        height: "40px",
-                        padding: "13px 11px",
-                        width: "110px",
-                      }}
-                    >
-                      {editConditionIndex == null ? (
-                        <>
-                          {automate.loading ? (
-                            <>
-                              <span className={styles.loaderGenerar}></span>
-                            </>
-                          ) : (
-                            <>
-                              {buttonValue} <WindMagic />
-                            </>
-                          )}
-                        </>
-                      ) : (
-                        "Guardar"
-                      )}
-                    </Button>
-                    <button
-                      className={styles.buttonRetry}
-                      onClick={() => {
-                        const updatedLabels = [...labels];
-                        updatedLabels[index].newCondition = {
-                          title: "",
-                          description: "",
-                        };
-                        setLabels(updatedLabels);
-                      }}
-                    >
-                      <Retry /> Retry
-                    </button>
-                  </div>
+                        }}
+                      >
+                        <Retry /> Retry
+                      </button>
+                    </div>
+                  ) : (
+                    <p></p>
+                  )}
                 </div>
 
                 <div className={styles.filtersLabelOptions}>
@@ -752,6 +757,12 @@ const SelectInfoToProcess = ({
                         optionsFirst={getFilterOptions(label)}
                         optionsSecond={"carrusel"}
                         formAutomateContainerRef={formAutomateContainerRef}
+                        placeholder1={
+                          getFilterOptions(label)[0] !==
+                          "No hay opciones disponibles"
+                            ? "Selecciona una opcion"
+                            : "Faltan Añadir Filtros"
+                        }
                       />
                     </React.Fragment>
                   ))}
@@ -790,7 +801,7 @@ const SelectInfoToProcess = ({
         }}
         className={styles.buttonsTypeConditionAbsolute}
       >
-        Añadir variable
+        Añadir
       </button>
     </>
   );
@@ -1302,42 +1313,7 @@ const SelectInfoToProcess = ({
                 showContent.info9 ? styles.active : styles.disabled
               }`}
             >
-              {/* Labels y filtros */}
               {toTelematelAndOthers("Generar")}
-              {/* {!from ? (
-                <div className={styles.buttonsTypeCondition}>
-                  <Button
-                    headerStyle={{
-                      height: "40px",
-                      padding: "13px 11px",
-                    }}
-                    action={() => {
-                      if (editIndex != null) {
-                        handleConfigurationChange("labels", labels);
-                        editLabel(null);
-                      } else {
-                        createNewFilter();
-                      }
-                    }}
-                  >
-                    {editIndex != null ? "Guardar Filtro" : "Crear Filtro"}
-                  </Button>
-                </div>
-              ) : (
-                <button
-                  onClick={() => {
-                    // if (editIndex != null) {
-                    // handleConfigurationChange("labels", labels);
-                    // editLabel(null);
-                    // } else {
-                    createNewFilter();
-                    // }
-                  }}
-                  className={styles.buttonsTypeConditionAbsolute}
-                >
-                  Añadir variable
-                </button>
-              )} */}
             </div>
           </CustomAutomationsWrapper>
 
@@ -1382,15 +1358,11 @@ const SelectInfoToProcess = ({
             >
               <CustomDropdown
                 options={[
-                  "Inmediatamente",
-                  "5 Minutos",
-                  "10 Minutos",
+                  "Por defecto",
                   "30 Minutos",
                   "1 Hora",
-                  "3 Horas",
                   "6  Horas",
                   "12 Horas",
-                  "1 Día",
                 ]}
                 selectedOption={configuration?.selectedActionFrequency || []}
                 height="31px"
