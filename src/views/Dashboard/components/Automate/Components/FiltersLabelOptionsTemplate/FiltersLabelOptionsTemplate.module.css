@@ -31,4 +31,14 @@
     background-color: transparent;
     border: 1px solid #d9d9d9;
   }
+  .carouselContainer {
+    position: relative;
+    width: 100%;
+  }
+  .carousel {
+    position: absolute;
+    /* top: 100%; */
+    left: 0;
+    /* z-index: 1000; */
+  }
 }

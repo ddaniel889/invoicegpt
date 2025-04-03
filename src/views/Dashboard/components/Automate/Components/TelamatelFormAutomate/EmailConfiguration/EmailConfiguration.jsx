@@ -12,12 +12,9 @@ import InputComponent from "../../../../InputComponent/InputComponent";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
 import { useDispatch, useSelector } from "react-redux";
 import { getWhatssapQr } from "../../../../../../../actions/automate";
-import AddConnectionModal from "../../AddConenctionModal/AddConnectionModal";
 
 const EmailConfiguration = ({
   showContent,
-  mailBox,
-  setMailBox,
   handleConfigurationChange,
   data,
   emailConnections,
@@ -34,23 +31,16 @@ const EmailConfiguration = ({
   icon,
   cssGmail,
   fromWhatsApp,
+  setShowCategory,
+  keyWordToSetShowCategory,
 }) => {
-  const [showAddConnectionWhatsapp, setShowAddConnectionWhatsapp] =
-    useState(false);
-  const [qr, setQr] = useState("");
   const [showMailBox, setShowMailBox] = useState(false);
 
   const dispatch = useDispatch();
 
   // ontener el userId
   const userId = useSelector((state) => state.user.user.id);
-  const whatsappQr = useSelector((state) => state.automate.whatsappQr);
 
-  useEffect(() => {
-    if (whatsappQr) {
-      setQr(whatsappQr);
-    }
-  }, [whatsappQr]);
   const handleDeletePhoneNumber = (index) => {
     setForToMessage((prev) => {
       const pre = prev.filter((_, i) => i !== index);
@@ -71,8 +61,7 @@ const EmailConfiguration = ({
     } else {
       if (
         configuration?.mailBox &&
-        JSON.stringify(configuration?.mailBox) !==
-          JSON.stringify(showMailBox)
+        JSON.stringify(configuration?.mailBox) !== JSON.stringify(showMailBox)
       ) {
         setShowMailBox(configuration?.mailBox);
       }
@@ -96,28 +85,6 @@ const EmailConfiguration = ({
             });
           }}
         />
-
-        {/* qr whatsapp */}
-        {showAddConnectionWhatsapp && (
-          <AddConnectionModal
-            close={() => setShowAddConnectionWhatsapp(false)}
-            type="WhatsApp"
-            icon={<Whatsaap />}
-            iconHeader={Whatsaap}
-            custonHeight="auto"
-            customCss={"customCss"}
-          >
-            {qr ? (
-              <div className={styles.qrContainer}>
-                <img src={qr} alt="whatsapp" />
-              </div>
-            ) : (
-              <div className={styles.qrContainer}>
-                <span className={styles.loader}></span>
-              </div>
-            )}
-          </AddConnectionModal>
-        )}
 
         <div
           style={{
@@ -159,8 +126,14 @@ const EmailConfiguration = ({
                     console.log("userId 000", userId);
                     dispatch(getWhatssapQr(userId));
                   }
-                  setShowAddConnectionWhatsapp(true);
                 }
+                console.log(
+                  "keyWordToSetShowCategory",
+                  setShowCategory,
+                  keyWordToSetShowCategory
+                );
+                keyWordToSetShowCategory &&
+                  setShowCategory(keyWordToSetShowCategory);
               }}
             >
               Nueva Conexión

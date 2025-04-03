@@ -149,6 +149,7 @@ const AutomateCreateIn = ({
           configuration={configuration}
           handleConfigurationChange={handleConfigurationChange}
           formAutomateContainerRef={formAutomateContainerRef}
+          setShowCategory={setShowCategory}
         />
       </div>
 

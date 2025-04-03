@@ -6,8 +6,11 @@ import CustomAutomationsWrapper from "../../../../../CustomAutomationsWrapper/Cu
 import CustomDropdown from "../../../../../CustomDropdown/CustomDropdown";
 import FiltersAndVariablesOut from "../../../FiltersAndVariablesOut/FiltersAndVariablesOut";
 
-const RulesFilterAvanced = ({ handleConfigurationChange, configuration, formAutomateContainerRef }) => {
-
+const RulesFilterAvanced = ({
+  handleConfigurationChange,
+  configuration,
+  formAutomateContainerRef,
+}) => {
   const [showContent, setShowContent] = useState({
     info1: false,
     info2: false,
@@ -20,7 +23,8 @@ const RulesFilterAvanced = ({ handleConfigurationChange, configuration, formAuto
     info9: false,
   });
   const [aplicationOffsetTime, setAplicationOffsetTime] = useState("");
-  const [showSelectOutputLocation, setShowSelectOutputLocation] = useState(false);
+  const [showSelectOutputLocation, setShowSelectOutputLocation] =
+    useState(false);
 
   useEffect(() => {
     if (
@@ -76,9 +80,7 @@ const RulesFilterAvanced = ({ handleConfigurationChange, configuration, formAuto
               gap: "10px",
             }}
           >
-            {showContent.info8 && (
-              <GreenClock />
-            )}
+            {showContent.info8 && <GreenClock />}
             <div className={styles.infoContainer}>
               <div>
                 Selecciona el offset de tiempo que se aplicará a la acción
@@ -95,15 +97,11 @@ const RulesFilterAvanced = ({ handleConfigurationChange, configuration, formAuto
         >
           <CustomDropdown
             options={[
-              "Inmediatamente",
-              "5 Minutos",
-              "10 Minutos",
+              "Por defecto",
               "30 Minutos",
               "1 Hora",
-              "3 Horas",
               "6  Horas",
               "12 Horas",
-              "1 Día",
             ]}
             selectedOption={aplicationOffsetTime}
             height="31px"

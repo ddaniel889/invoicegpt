@@ -8,6 +8,7 @@ const HeaderCard = ({
   setState,
   headerStyle = {},
   titleStyle = {},
+  setIsModalAutomate,
 }) => {
   return (
     <header className={styles.newTagHeader} style={headerStyle}>
@@ -18,6 +19,9 @@ const HeaderCard = ({
           onClick={(e) => {
             e.stopPropagation();
             setState(false);
+            setTimeout(() => {
+              setIsModalAutomate && setIsModalAutomate(true);
+            }, 300);
           }}
         >
           <Arrow />
