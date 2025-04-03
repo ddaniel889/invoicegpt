@@ -23,7 +23,7 @@ const assetsSlices = createSlice({
             // DELETE PRODUCT FROM DOCUMENT
             .addCase(getAllAssets.fulfilled, (state, action) => {
                 console.log('action.payloadaction.payloadaction.payload',action)
-                state.assets = action.payload;
+                state.assets = action.payload.assets;
                 state.totalAssets = action.payload.total;
             })
        

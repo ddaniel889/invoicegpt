@@ -264,6 +264,13 @@
       align-items: center;
       gap: 10px;
       cursor: pointer;
+      &.upgradePlan{
+        /* border-top: 1px solid #ccc; */
+        /* border-bottom: 1px solid #ccc; */
+        background: #e4fff9;
+        border-radius: 5px;
+        padding: 8px 6px;
+      }
     }
   }
 }

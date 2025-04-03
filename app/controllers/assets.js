@@ -23,6 +23,7 @@ const getAllAssets = async (req, res) => {
       skip: parseInt(skip)     // Usar el valor de skip para paginar
     });
 
+
     // Obtener el total de registros para la paginación
     const total = await dbAssets.find({
       selector: {},

@@ -16,7 +16,13 @@ const BeforeApprovingPopup = ({
   const [stateStripe, setStateStripe] = useState("Pagado");
   return (
     <div>
-      <ModalBlackBgTemplate close={close} customStyle={{maxHeight:"fit-content",minHeight:"fit-content",width:"70vw"}}>
+      <ModalBlackBgTemplate
+        close={close}
+        customStyle={{
+          maxHeight: "fit-content",
+          minHeight: "fit-content",
+          width: "600px"
+        }}>
         <HeaderCard
           title={"Información importante antes de aprobar"}
           setState={setBeforeApproveDocument}
@@ -54,10 +60,10 @@ const BeforeApprovingPopup = ({
               }}
             />
           </div>
-          <p>
+          {/* <p>
             Una vez aprobado, solo se podrá modificar el estado del documento.
             En caso de error, tendrás que crear un documento rectificativo.
-          </p>
+          </p> */}
         </div>
       </ModalBlackBgTemplate>
     </div>

@@ -1,5 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+
+import HoldedFormAutomate from "../HoldedFormAutomate/HoldedFormAutomate";
+import FTPFormAutomate from "../FTPFormAutomate/FTPFormAutomate";
+import TelematelFormAutomate from "../TelamatelFormAutomate/TelematelFormAutomate";
+
 import {
   createAutomation,
   updateAutomation,
@@ -14,8 +19,15 @@ import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappCircl
 import { ReactComponent as FTPIcon } from "../../../../assets/ftp.svg";
 import { ReactComponent as HoldedIcon } from "../../../../assets/holded-icon.svg";
 import { ReactComponent as EsPublico } from "../../../../assets/gestionaEsPubliconNewLogoCircle.svg";
+
 import SelectCategori from "../../panelAutomate/SelectCategori";
 import AutomateCreateOut from "../AutomateCreateOut/AutomateCreateOut";
+
+import {
+  createAutomation,
+  updateAutomation,
+} from "../../../../../../actions/automate";
+
 
 const AutomatesComponentOut = ({
   type,
