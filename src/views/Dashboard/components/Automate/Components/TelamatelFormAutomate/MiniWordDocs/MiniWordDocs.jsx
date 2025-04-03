@@ -11,7 +11,7 @@ import { ReactComponent as ViñetaSimple } from "../../../../../assets/ViñetaSi
 import { ReactComponent as CodeSimbol } from "../../../../../assets/CodeSimbol.svg";
 import { ReactComponent as EmojiSimbol } from "../../../../../assets/EmojiSimbol.svg";
 import { ReactComponent as StarMagic } from "../../../../../assets/StarMagic.svg";
-import { ReactComponent as TextColor } from "../../../../../assets/TextColor.svg";
+import { ReactComponent as A } from "../../../../../assets/A.svg";
 import { ReactComponent as ArrowDownGray } from "../../../../../assets/arrowDownGray.svg";
 import styles from "./MiniWordDocs.module.css";
 
@@ -110,6 +110,27 @@ function MiniWordDocs({
 
   // Check current formatting state
   const checkFormatState = () => {
+    // Obtén el valor actual de fontName
+    const currentFontName = document.queryCommandValue("fontName");
+
+    // Normaliza el nombre de la fuente (elimina comillas y normaliza mayúsculas/minúsculas)
+    let normalizedFontName = currentFontName.replace(/["']/g, "").toLowerCase();
+    // Asigna el valor correcto basado en la normalización
+    let fontNameValue = "Arial"; // valor por defecto
+    if (
+      normalizedFontName.includes("times") ||
+      normalizedFontName.includes("roman")
+    ) {
+      fontNameValue = "Times New Roman";
+    } else if (normalizedFontName.includes("courier")) {
+      fontNameValue = "Courier New";
+    } else if (normalizedFontName.includes("georgia")) {
+      fontNameValue = "Georgia";
+    } else if (normalizedFontName.includes("verdana")) {
+      fontNameValue = "Verdana";
+    } else if (normalizedFontName.includes("arial")) {
+      fontNameValue = "Arial";
+    }
     setFormatState({
       bold: document.queryCommandState("bold"),
       italic: document.queryCommandState("italic"),
@@ -118,7 +139,7 @@ function MiniWordDocs({
       justifyLeft: document.queryCommandState("justifyLeft"),
       justifyCenter: document.queryCommandState("justifyCenter"),
       justifyRight: document.queryCommandState("justifyRight"),
-      fontName: document.queryCommandValue("fontName"),
+      fontName: fontNameValue,
       fontSize: document.queryCommandValue("fontSize") || "3",
     });
 
@@ -221,37 +242,76 @@ function MiniWordDocs({
     }
   }, [configuration?.gmailBody, configuration?.whatsAppMessage]);
 
+  const [turnSize, setTurnSize] = useState(false);
+  const [turnFont, setTurnFont] = useState(false);
+  const [turnColor, setTurnColor] = useState(false);
+
   return (
     <div className={styles.wordApp} style={{ position: "relative" }}>
       <div className={styles.toolbar}>
-        <div className={styles.toolGroup}>
+        <div
+          className={styles.toolGroup}
+          id="idColorContainer"
+          style={{
+            height: "25px",
+            padding: "0px 5px",
+            position: "relative",
+            alignItems: "end",
+          }}
+          onClick={() => {
+            document.getElementById("idColor").click();
+          }}
+        >
+          <A
+            height={10}
+            width={10}
+            style={{
+              position: "absolute",
+              top: "3px",
+              left: "12px",
+              pointerEvents: "none",
+            }}
+          />
           <input
             id="idColor"
             type="color"
-            onChange={(e) => formatText("foreColor", e.target.value)}
+            onChange={(e) => {
+              formatText("foreColor", e.target.value);
+              setTurnColor(true);
+            }}
             className={styles.colorPicker}
             title="Color de texto"
+            onBlur={() => setTurnColor(false)}
+            style={{
+              border: "0px solid #ddd",
+              padding: "0px",
+              margin: "0px",
+              height: "14px",
+              outline: "0px solid #ddd",
+            }}
           />
-          <label
-            htmlFor="idColor"
-            className={styles.colorLabel}
-            style={{ margin: "0px" }}
-          >
-            <TextColor />
-            <ArrowDownGray
-              height={10}
-              width={10}
-              style={{ padding: "0px 10px" }}
-              stroke="#1e1e20"
-            />
-          </label>
         </div>
 
-        <div className={styles.toolGroup}>
+        <div
+          className={styles.fontSelect}
+          style={{
+            position: "relative",
+          }}
+          onClick={() => {
+            // quiero abrir el selector con id "fontSizeSelect" al hacer click en este div
+            document.getElementById("fontSizeSelect").click();
+            setTurnSize(!turnSize);
+          }}
+        >
           <select
-            onChange={(e) => formatText("fontSize", e.target.value)}
+            onChange={(e) => {
+              formatText("fontSize", e.target.value);
+              setTurnSize(false);
+            }}
             className={styles.sizeSelect}
             value={formatState.fontSize}
+            id="fontSizeSelect"
+            onBlur={() => setTurnSize(!turnSize)}
           >
             {[1, 2, 3, 4, 5, 6, 7].map((size) => (
               <option key={size} value={size}>
@@ -259,14 +319,42 @@ function MiniWordDocs({
               </option>
             ))}
           </select>
+          <ArrowDownGray
+            height={10}
+            width={10}
+            style={{
+              transform: !turnSize ? "rotate(180deg)" : "",
+              transition: "transform 0.3s ease-in-out",
+              position: "absolute",
+              right: "5px",
+              top: "8px",
+              pointerEvents: "none",
+            }}
+            stroke="#1e1e20"
+          />
+        </div>
 
+        <div
+          className={styles.fontSelect}
+          style={{
+            position: "relative",
+          }}
+          onClick={() => {
+            // quiero abrir el selector con id "fontSizeSelect" al hacer click en este div
+            document.getElementById("fontSelect").click();
+            setTurnFont(!turnFont);
+          }}
+        >
           <select
             onChange={(e) => {
               console.log("fontName e.value", e.target.value);
               formatText("fontName", e.target.value);
+              setTurnFont(false);
             }}
             className={styles.fontSelect}
             value={formatState.fontName}
+            id="fontSelect"
+            onBlur={() => setTurnFont(!turnFont)}
           >
             <option value="Arial" style={{ fontFamily: "Arial" }}>
               Arial
@@ -275,7 +363,7 @@ function MiniWordDocs({
               value="Times New Roman"
               style={{ fontFamily: "Times New Roman" }}
             >
-              Times New Roman
+              T. New Roman
             </option>
             <option value="Courier New" style={{ fontFamily: "Courier New" }}>
               Courier New
@@ -287,129 +375,132 @@ function MiniWordDocs({
               Verdana
             </option>
           </select>
-        </div>
-
-        <div className={styles.toolGroup}>
-          <button
-            onClick={() => formatText("bold")}
-            className={`${styles.toolButton} ${
-              formatState.bold ? styles.active : ""
-            }`}
-            title="Negrita"
-          >
-            <Negrita />
-          </button>
-          <button
-            onClick={() => formatText("italic")}
-            className={`${styles.toolButton} ${
-              formatState.italic ? styles.active : ""
-            }`}
-            title="Cursiva"
-          >
-            <Cursive />
-          </button>
-          <button
-            onClick={() => formatText("underline")}
-            className={`${styles.toolButton} ${
-              formatState.underline ? styles.active : ""
-            }`}
-            title="Subrayado"
-          >
-            <Subrayado />
-          </button>
-          <button
-            onClick={() => formatText("strikeThrough")}
-            className={`${styles.toolButton} ${
-              formatState.strikeThrough ? styles.active : ""
-            }`}
-            title="Tachado"
-          >
-            <MiddleLine />
-          </button>
-        </div>
-
-        <div className={styles.toolGroup}>
-          <button
-            onClick={() => formatText("justifyLeft")}
-            className={`${styles.toolButton} ${
-              formatState.justifyLeft ? styles.active : ""
-            }`}
-            title="Alinear a la izquierda"
-          >
-            <LeftSentence />
-          </button>
-          <button
-            onClick={() => formatText("justifyCenter")}
-            className={`${styles.toolButton} ${
-              formatState.justifyCenter ? styles.active : ""
-            }`}
-            title="Centrar"
-          >
-            <CenterSentence />
-          </button>
-          <button
-            onClick={() => formatText("justifyRight")}
-            className={`${styles.toolButton} ${
-              formatState.justifyRight ? styles.active : ""
-            }`}
-            title="Alinear a la derecha"
-          >
-            <RightSentence />
-          </button>
-        </div>
-
-        <div className={styles.toolGroup}>
-          <button
-            onClick={() => formatText("insertOrderedList")}
-            className={styles.toolButton}
-            title="Viñeta numérica"
-          >
-            <ViñetaNumerica />
-          </button>
-
-          <button
-            onClick={() => formatText("insertUnorderedList")}
-            className={styles.toolButton}
-            title="Viñeta simple"
-          >
-            <ViñetaNumerica />
-          </button>
-        </div>
-
-        <div className={styles.toolGroup}>
-          <button
-            onClick={() => {
-              // Check if current block is already <pre>
-              const isCodeBlock =
-                document.queryCommandValue("formatBlock") === "pre";
-
-              // Toggle between code format and normal paragraph
-              if (isCodeBlock) {
-                formatText("formatBlock", "<p>");
-              } else {
-                formatText("formatBlock", "<pre>");
-              }
+          <ArrowDownGray
+            height={10}
+            width={10}
+            style={{
+              transform: !turnFont ? "rotate(180deg)" : "",
+              transition: "transform 0.3s ease-in-out",
+              position: "absolute",
+              right: "5px",
+              top: "8px",
+              pointerEvents: "none",
             }}
-            className={`${styles.toolButton} ${
-              document.queryCommandValue("formatBlock") === "pre"
-                ? styles.active
-                : ""
-            }`}
-            title="Formato código"
-          >
-            <CodeSimbol />
-          </button>
+            stroke="#1e1e20"
+          />
         </div>
 
-        <div className={styles.toolGroup} ref={emojiButtonRef}>
-          <button
-            onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-            className={styles.toolButton}
-            title="Insertar emoji"
-          >
-            <EmojiSimbol />
-          </button>
-        </div>
+        <button
+          onClick={() => formatText("bold")}
+          className={`${styles.toolButton} ${
+            formatState.bold ? styles.active : ""
+          }`}
+          title="Negrita"
+        >
+          <Negrita />
+        </button>
+        <button
+          onClick={() => formatText("italic")}
+          className={`${styles.toolButton} ${
+            formatState.italic ? styles.active : ""
+          }`}
+          title="Cursiva"
+        >
+          <Cursive />
+        </button>
+        <button
+          onClick={() => formatText("underline")}
+          className={`${styles.toolButton} ${
+            formatState.underline ? styles.active : ""
+          }`}
+          title="Subrayado"
+        >
+          <Subrayado />
+        </button>
+        <button
+          onClick={() => formatText("strikeThrough")}
+          className={`${styles.toolButton} ${
+            formatState.strikeThrough ? styles.active : ""
+          }`}
+          title="Tachado"
+        >
+          <MiddleLine />
+        </button>
+
+        <button
+          onClick={() => formatText("justifyLeft")}
+          className={`${styles.toolButton} ${
+            formatState.justifyLeft ? styles.active : ""
+          }`}
+          title="Alinear a la izquierda"
+        >
+          <LeftSentence />
+        </button>
+        <button
+          onClick={() => formatText("justifyCenter")}
+          className={`${styles.toolButton} ${
+            formatState.justifyCenter ? styles.active : ""
+          }`}
+          title="Centrar"
+        >
+          <CenterSentence />
+        </button>
+        <button
+          onClick={() => formatText("justifyRight")}
+          className={`${styles.toolButton} ${
+            formatState.justifyRight ? styles.active : ""
+          }`}
+          title="Alinear a la derecha"
+        >
+          <RightSentence />
+        </button>
+
+        <button
+          onClick={() => formatText("insertOrderedList")}
+          className={styles.toolButton}
+          title="Viñeta numérica"
+        >
+          <ViñetaNumerica />
+        </button>
+
+        <button
+          onClick={() => formatText("insertUnorderedList")}
+          className={styles.toolButton}
+          title="Viñeta simple"
+        >
+          <ViñetaNumerica />
+        </button>
+
+        <button
+          onClick={() => {
+            // Check if current block is already <pre>
+            const isCodeBlock =
+              document.queryCommandValue("formatBlock") === "pre";
+
+            // Toggle between code format and normal paragraph
+            if (isCodeBlock) {
+              formatText("formatBlock", "<p>");
+            } else {
+              formatText("formatBlock", "<pre>");
+            }
+          }}
+          className={`${styles.toolButton} ${
+            document.queryCommandValue("formatBlock") === "pre"
+              ? styles.active
+              : ""
+          }`}
+          title="Formato código"
+        >
+          <CodeSimbol />
+        </button>
+
+        <button
+          onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+          className={styles.toolButton}
+          title="Insertar emoji"
+        >
+          <EmojiSimbol />
+        </button>
         {showEmojiPicker && (
           <div className={styles.emojiPickerPopup}>
             {emojis.map((emoji, index) => (

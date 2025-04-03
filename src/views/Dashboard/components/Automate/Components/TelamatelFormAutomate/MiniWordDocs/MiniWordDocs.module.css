@@ -12,16 +12,12 @@
 
 .toolbar {
   display: flex;
-  padding: 4px;
+  padding: 4px 0px;
   background-color: transparent;
   border-bottom: 1px solid #ddd;
-  gap: 0px;
-  max-width: 450px;
-  padding-left: 30px;
-  justify-content: center;
+  gap: 2px;
+  padding-left: 2px;
   overflow-x: scroll;
-  /* scrollbar-width: thin; */
-  /* scrollbar-color: #ddd transparent; */
 }
 
 .toolbar::-webkit-scrollbar {
@@ -54,7 +50,8 @@
   padding-right: 0px;
   position: relative;
   margin: 0px;
-  /* background: #f4f4f4; */
+  background: #f4f4f4;
+  border-radius: 4px;
 }
 
 .colorLabel {
@@ -72,7 +69,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: white;
+  background-color: #f4f4f4;
   border: 0px solid #ddd;
   border-radius: 4px;
   cursor: pointer;
@@ -93,23 +90,32 @@
 .fontSelect,
 .sizeSelect {
   height: 25px;
+  width: 34px;
   border: 0px solid #ddd;
   border-radius: 4px;
   padding: 0 3px;
   font-size: 12px;
   max-width: 100px;
   background-color: #f4f4f4;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  /* Opcionalmente puedes agregar un padding para mejorar la apariencia */
+  /* padding-right: 12px; */
+}
+
+.sizeSelect:focus {
+  outline: 1px solid #ddd;
 }
 
 .colorPicker {
-  width: 0px;
-  height: 25px;
+  height: 20px;
   border: none;
   border-radius: 4px;
   cursor: pointer;
   padding: 0;
   vertical-align: middle;
-  opacity: 0;
+  width: 25px;
 }
 
 .editor {
@@ -157,6 +163,17 @@
   border-radius: 4px;
   cursor: pointer;
   font-size: 14px;
+}
+
+.fontSelect {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: 100px;
+}
+
+.fontSelect:focus {
+  outline: 1px solid #ddd;
 }
 
 .emojiButton:hover {

@@ -30,7 +30,9 @@ const automationsSlices = createSlice({
     selectedEmailConnection: "",
     configurationData: {},
     automateSelected: {},
-    variablesSelectedToRenameFiles: []
+    variablesSelectedToRenameFiles: [],
+    automateNameTitleIn: "Añade tus facturas de",
+    automateNameTitleOut: "Añadir tu",
   },
   reducers: {
     setUserAutomations: (state, action) => {
@@ -71,6 +73,11 @@ const automationsSlices = createSlice({
         );
       }
       const newConfigurationData = clearObject(action.payload);
+      delete newConfigurationData._rev
+      delete newConfigurationData._id
+      delete newConfigurationData.id
+      delete newConfigurationData.userId
+      delete newConfigurationData.email
       state.userAutomations = [newConfigurationData];
     },
     setAutomateSelected: (state, action) => {
@@ -89,6 +96,11 @@ const automationsSlices = createSlice({
       newConfigurationData.type = type
       newConfigurationData.automateSelected = []
       newConfigurationData.labels = []
+      delete newConfigurationData._rev
+      delete newConfigurationData._id
+      delete newConfigurationData.id
+      delete newConfigurationData.userId
+      delete newConfigurationData.email
       state.automateSelected = newConfigurationData;
     },
     setVariablesSelectedToRenameFiles: (state, action) => {
@@ -103,11 +115,16 @@ const automationsSlices = createSlice({
       } else {
         state.variablesSelectedToRenameFiles = [...state.variablesSelectedToRenameFiles, action.payload]
       }
+    },
+    setAutomateNameTitleIn: (state, action) => {
+      state.automateNameTitleIn = action.payload
+    },
+    setAutomateNameTitleOut: (state, action) => {
+      state.automateNameTitleOut = action.payload
     }
   },
   extraReducers: (builder) => {
     builder
-
       // CREATE AUTOMATION
       .addCase(createAutomation.pending, (state) => {
         state.loading = true;
@@ -250,7 +267,9 @@ export const {
   setSelectedEmailConnection,
   setConfigurationData,
   setAutomateSelected,
-  setVariablesSelectedToRenameFiles
+  setVariablesSelectedToRenameFiles,
+  setAutomateNameTitleIn,
+  setAutomateNameTitleOut,
 } = automationsSlices.actions;
 
 export default automationsSlices.reducer;
