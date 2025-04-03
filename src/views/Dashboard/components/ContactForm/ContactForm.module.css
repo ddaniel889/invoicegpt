@@ -250,6 +250,7 @@ label {
 @media (max-width: 360px) {
   .wsBtn {
     /* display: block; */
+    width: 100%;
   }
 }
 .header {
