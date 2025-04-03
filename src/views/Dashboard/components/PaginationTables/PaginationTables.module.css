@@ -3,6 +3,7 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
+    height: fit-content;
   }
   .paginationNumbers{
     display: flex;

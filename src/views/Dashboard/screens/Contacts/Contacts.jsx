@@ -16,7 +16,6 @@ import {
 
 import { clearContact, setContact } from "@src/slices/contactsSlices";
 
-
 import { useLocation, useNavigate } from "react-router-dom";
 import { clearDoc } from "@src/slices/docsSlices";
 import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
@@ -57,9 +56,10 @@ const Contacts = () => {
   // const { allContacts, allUsers } = useSelector((state) => state.user);
   const { allContacts } = useSelector((state) => state.user);
 
-  const { contacts, loading, contact ,totalContacts} = useSelector((state) => state.contacts);
+  const { contacts, loading, contact, totalContacts } = useSelector(
+    (state) => state.contacts
+  );
 
-  
   const [contactData, setContactData] = useState({
     contactName: "",
     companyEmail: "",
@@ -81,13 +81,13 @@ const Contacts = () => {
   });
 
   const [limit, setLimit] = useState(10);
-const [page,setPage] = useState(0)
+  const [page, setPage] = useState(0);
   useEffect(() => {
-    dispatch(getAllContacts({ search: searchTerm,limit,skip:page*limit }));
-  
+    dispatch(getAllContacts({ search: searchTerm, limit, skip: page * limit }));
+
     // setContacts(data.contacts);
     // setTotalPages(data.pages);
-  }, [loading, user,limit,page,searchTerm]);
+  }, [loading, user, limit, page, searchTerm]);
 
   useEffect(() => {
     if (contact?.contactData) {
@@ -172,7 +172,6 @@ const [page,setPage] = useState(0)
     }
   };
 
-
   const formatCardNumber = (value) => {
     return value.replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
   };
@@ -219,7 +218,6 @@ const [page,setPage] = useState(0)
     console.log("CLIENTIDDD", row);
 
     try {
-     
       navigate(`/admin/contacts/${row._id}`);
     } catch (error) {
       console.error("Error al obtener el contacte:", error);
@@ -282,8 +280,6 @@ const [page,setPage] = useState(0)
       return updatedState;
     });
   };
-
-
 
   const searchInputRef = useRef(null);
 
@@ -377,66 +373,66 @@ const [page,setPage] = useState(0)
 
   const handleClick = (row) => {
     // alert(1)
-    console.log('holaaaaaaaaaaaaaa',row)
+    console.log("holaaaaaaaaaaaaaa", row);
     dispatch(setContact(row));
-    setShowNewContact(true)
-  }
+    setShowNewContact(true);
+  };
 
   const renderRow = (row, index, onSelect) => (
-    <tr 
-    key={index} 
-    className={styles.optionsTr}
-    onClick={() => handleClick(row)}
+    <tr
+      key={index}
+      className={styles.optionsTr}
+      onClick={() => handleClick(row)}
     >
       <td>
-       <div className={styles.optionsTd}>
-       <div className={styles.inputWrapperHover}>
-          <input
-            type="checkbox"
-            name="contactSelected"
-            onChange={() => toggleContactSelection(row?.id)}
-            onClick={(e) => {
-              e.stopPropagation(); // Detener la propagación del clic al tr
-              selectContact(index, row);
-            }}
-            checked={contactSelected.includes(row._id) ? true : false}
-          />
-          <div className={styles.inputContainer}></div>
-        </div>
-        <div className={styles.edit}>
-          <div
-            onClick={() => handleActions(index, row)}
-            className={styles.dotsOptions}
-          >
-            <img src={optionDots} />
+        <div className={styles.optionsTd}>
+          <div className={styles.inputWrapperHover}>
+            <input
+              type="checkbox"
+              name="contactSelected"
+              onChange={() => toggleContactSelection(row?.id)}
+              onClick={(e) => {
+                e.stopPropagation(); // Detener la propagación del clic al tr
+                selectContact(index, row);
+              }}
+              checked={contactSelected.includes(row._id) ? true : false}
+            />
+            <div className={styles.inputContainer}></div>
           </div>
-          {selectedRowIndex === index && (
-            <div className={styles.optionsPopupContainer}>
-              <OptionsPopup
-                close={() => setSelectedRowIndex(null)}
-                options={[
-                  {
-                    label: "Editar",
-                    onClick: () => {
-                      handleEditContact();
-                      setSelectedRowIndex(null);
-                      setSelectedContact(row?.id);
-                      setNewContact(false);
-                    },
-                  },
-                  {
-                    label: "Eliminar",
-                    onClick: (e) => {
-                      handleDeleteContact(e, row?.id);
-                      setSelectedRowIndex(null);
-                    },
-                  },
-                ]}
-              />
+          <div className={styles.edit}>
+            <div
+              onClick={() => handleActions(index, row)}
+              className={styles.dotsOptions}
+            >
+              <img src={optionDots} />
             </div>
-          )}
+            {selectedRowIndex === index && (
+              <div className={styles.optionsPopupContainer}>
+                <OptionsPopup
+                  close={() => setSelectedRowIndex(null)}
+                  options={[
+                    {
+                      label: "Editar",
+                      onClick: () => {
+                        handleEditContact();
+                        setSelectedRowIndex(null);
+                        setSelectedContact(row?.id);
+                        setNewContact(false);
+                      },
+                    },
+                    {
+                      label: "Eliminar",
+                      onClick: (e) => {
+                        handleDeleteContact(e, row?.id);
+                        setSelectedRowIndex(null);
+                      },
+                    },
+                  ]}
+                />
+              </div>
+            )}
+          </div>
         </div>
-       </div>
       </td>
       <td className={styles.name}>
         <img src={row?.img || emptyImage} alt="" />
@@ -455,20 +451,16 @@ const [page,setPage] = useState(0)
     : row.email}
 </td> */}
       <td>{row?.companyPhoneNumber}</td>
-      <td>
-        {row?.companyAddress}
-      </td>
+      <td>{row?.companyAddress}</td>
       <td>{row?.taxNumber}</td>
       <td>
-      {row?.paymethod?.length > 0 &&
-  row.paymethod.map((method, index) => (
-    <span key={index}>
-      {method.bank} - {method.accountNumber} ({method.currency})
-    </span>
-  ))
-}
-
-</td>
+        {row?.paymethod?.length > 0 &&
+          row.paymethod.map((method, index) => (
+            <span key={index}>
+              {method.bank} - {method.accountNumber} ({method.currency})
+            </span>
+          ))}
+      </td>
 
       {/* <td>
   {Array.isArray(row.metodosPago)
@@ -533,13 +525,30 @@ const [page,setPage] = useState(0)
       ],
     },
   ];
-console.log(contactSelected)
+  console.log(contactSelected);
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
       <div className={styles.container} onClick={() => setShowSidebar(false)}>
         <ContactsHeader
           title={`Gestión de Contactos `}
           ref={searchInputRef}
+          additionalInfo={
+            <>
+              {" "}
+              <PaginationTables
+                totalContacts={totalContacts}
+                limit={limit}
+                page={page}
+                setPage={setPage}
+                setLimit={setLimit}
+              />
+            </>
+          }
+          additionalInfoStyles={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
           buttons={[
             {
               label: (
@@ -564,27 +573,27 @@ console.log(contactSelected)
             },
             ...(contactSelected.length >= 1
               ? [
-                {
-                  label: <>Eliminar</>,
-                  headerStyle: { padding: "6px 10px" },
-                  type: "white",
-                  onClick: (e) => {
-                    // setShowImportContacts(true);
-                    contactSelected.forEach((contact)=> {
-console.log(contact)
-                      handleDeleteContact(e,contact)
-                    })
+                  {
+                    label: <>Eliminar</>,
+                    headerStyle: { padding: "6px 10px" },
+                    type: "white",
+                    onClick: (e) => {
+                      // setShowImportContacts(true);
+                      contactSelected.forEach((contact) => {
+                        console.log(contact);
+                        handleDeleteContact(e, contact);
+                      });
+                    },
                   },
-                },
-                {
-                  label: <>Exportar</>,
-                  headerStyle: { padding: "6px 10px" },
-                  type: "white",
-                  onClick: () => {
-                    setShowImportContacts(true);
+                  {
+                    label: <>Exportar</>,
+                    headerStyle: { padding: "6px 10px" },
+                    type: "white",
+                    onClick: () => {
+                      setShowImportContacts(true);
+                    },
                   },
-                },
-              ]
+                ]
               : []),
           ]}
           searchProps={{
@@ -597,26 +606,19 @@ console.log(contact)
           }}
           searchChildren={
             <>
-          <PaginationTables 
-        totalContacts={totalContacts} 
-        limit={limit} 
-        page={page} 
-        setPage={setPage} 
-        setLimit={setLimit} 
-      />
-        {/* <select value={limit} onChange={(e) => setLimit(Number(e.target.value))}>
+              {/* <select value={limit} onChange={(e) => setLimit(Number(e.target.value))}>
           <option value="5">5 por página</option>
           <option value="10">10 por página</option>
           <option value="20">20 por página</option>
         </select> */}
-      
+
               <div
                 style={{ marginLeft: "5px" }}
                 className={styles.searchIconsWrappers}
               >
                 <img src={KIcon} alt="kIcon" />
               </div>
-            
+
               <FiltersDropdownContainer
                 setSelectedFilters={setSelectedOption}
                 selectedFilters={selectedOption}
@@ -631,11 +633,11 @@ console.log(contact)
             state={handleCloseNewContact}
             isAnimating={isAnimating}
             quantity={contacts?.length}
-            data={contacts ||[]}
+            data={contacts || []}
             selectedOption={selectedOption}
           />
         )}
-          {/* {false ? ( */} 
+        {/* {false ? ( */}
         {contacts?.length == 0 || contacts == undefined ? (
           <SkeletonScreen
             labelText="No se han encontrado contactos"
@@ -646,7 +648,7 @@ console.log(contact)
         ) : (
           <DynamicTable
             columns={tableHeaders}
-            data={contacts ||[]}
+            data={contacts || []}
             // data={tableData}
             renderRow={renderRow}
             selectedIds={contactSelected}

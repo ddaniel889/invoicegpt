@@ -9,6 +9,7 @@ import EditableInput from "../AccountSettings/EditableInput/EditableInput";
 import DropdownFlags from "../GeneralSettings/components/DropdownFlags/DropdownFlags";
 import { data } from "../Automate/utils/automatesJson";
 
+
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { ReactComponent as MoreCasualGreenIcon } from "../../assets/MoreCasualGreenIcon.svg";
 import { ReactComponent as MoreFormalGreenIcon } from "../../assets/MoreFormalGreenIcon.svg";
@@ -34,6 +35,8 @@ const NewAgentComponent = ({
   userData,
   setUserData,
 }) => {
+
+  console.log('userData',userData)
   const [instructionText, setInstructionText] = useState("");
   const [tempInstruction, setTempInstruction] = useState("");
   const [language, setlanguage] = useState("");
@@ -86,10 +89,10 @@ const NewAgentComponent = ({
   };
   const handleSelectLanguage = (selectedLanguage) => {
     console.log(selectedLanguage);
-    setlanguage(selectedLanguage.text);
+    setlanguage(selectedLanguage);
     setUserData((prevUserData) => ({
       ...prevUserData,
-      selectedLanguage: selectedLanguage.text, // Solo actualiza el valor de 'text'
+      selectedLanguage: selectedLanguage, // Solo actualiza el valor de 'text'
     }));
   };
   console.log(userData);
@@ -174,14 +177,9 @@ const NewAgentComponent = ({
       await dispatch(createAgent({ userData: updatedUserData }));
     }
 
-    // Luego de que el primer dispatch termine, ejecutamos el siguiente
-    const user = localStorage.getItem("user");
-    const userJson = JSON.parse(user);
-    const token = userJson.accessToken;
 
-    if (token) {
-      dispatch(getAgents({ token }));
-    }
+    dispatch(getAgents({ }));
+ 
     setShowNewAgent(false);
   };
 
@@ -398,6 +396,7 @@ const NewAgentComponent = ({
                   <button
                     onClick={(e) => {
                       console.log(userData.tone); // Verifica qué tipo de dato es
+                      console.log(userData); // Verifica qué tipo de dato es
 
                       const toneNumber = Number(userData.tone); // Asegura que sea un número
 

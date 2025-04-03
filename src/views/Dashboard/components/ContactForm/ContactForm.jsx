@@ -111,16 +111,16 @@ const ContactForm = () => {
   };
 
   const handleWhatsAppClick = () => {
-    const phoneNumber = "34629571058"; // Replace with your WhatsApp number
+    const phoneNumber = "34684720900"; // Replace with your WhatsApp number
     const message = `Hola, mi nombre es ${formData.name}. ${formData.message}`;
     const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
     window.open(url, "_blank");
   };
 
   return (
-    <>
+    <div className={styles.container} >
       <Navbar />
-      <div className={styles.container} id="contact">
+      <div className={styles.containerInner}  id="contact">
         <div className={styles.header}>
           {/* <img src={handPointer} alt="" className={styles.leftImage} /> */}
           <div className={styles.textContainer}>
@@ -263,7 +263,7 @@ const ContactForm = () => {
       </div>
       <CookiePopup />
       <FooterLanding/>
-    </>
+    </div>
   );
 };
 

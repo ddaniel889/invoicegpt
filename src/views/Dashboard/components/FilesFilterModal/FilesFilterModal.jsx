@@ -12,6 +12,7 @@ import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import DeleteButton from "../DeleteButton/DeleteButton";
+import useCloseOnEsc from "../../../../utils/useClose";
 
 const FilesFilterModal = ({
   onClose,
@@ -109,6 +110,8 @@ const FilesFilterModal = ({
   }, [allFiles]);
 
   const [keyWordsList, setKeyWordsList] = useState([]);
+
+  useCloseOnEsc(onClose)
   return (
     <div
       onClick={(e) => {
@@ -180,9 +183,12 @@ const FilesFilterModal = ({
             bgColor="#F4F4F4"
             titleColor="#18181B"
             textStyles={{
-              fontWeight: 300,
-              color: "#1E0045",
-              fontSize: "13px",
+              display: "flex",
+              // align: "center",
+
+              gap: "5px",
+              fontWeight: 500,
+              color: "#3d3c42",
               marginLeft: "6px",
               userSelect: "none",
             }}
@@ -217,9 +223,12 @@ const FilesFilterModal = ({
             <CustomDropdown
               height="31px"
               textStyles={{
-                fontWeight: 300,
-                color: "#1E0045",
-                fontSize: "13px",
+                display: "flex",
+                // align: "center",
+
+                gap: "5px",
+                fontWeight: 500,
+                color: "#3d3c42",
                 marginLeft: "6px",
                 userSelect: "none",
               }}
@@ -261,9 +270,12 @@ const FilesFilterModal = ({
                   selectedOption={selectedTypes}
                   height="31px"
                   textStyles={{
-                    fontWeight: 300,
-                    color: "#1E0045",
-                    fontSize: "13px",
+                    display: "flex",
+                    // align: "center",
+  
+                    gap: "5px",
+                    fontWeight: 500,
+                    color: "#3d3c42",
                     marginLeft: "6px",
                     userSelect: "none",
                   }}

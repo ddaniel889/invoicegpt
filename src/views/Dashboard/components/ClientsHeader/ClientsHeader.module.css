@@ -8,10 +8,10 @@
   box-sizing: border-box;
   margin-bottom: 20px;
 
-  >div {
+  /* >div {
     width: 90%;
-  }
-  h2{
+  } */
+  h2 {
     font-size: 22px;
     margin: 10px 0px;
   }
@@ -89,8 +89,8 @@
 .searchContainer {
   display: flex;
   align-items: center;
+  height: fit-content;
   gap: 20px;
-
   .button {
     text-decoration: underline;
     cursor: pointer;

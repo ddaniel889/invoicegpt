@@ -3,8 +3,11 @@ import apiBackend from "@src/apiBackend.js";
 
 export const getAgents = createAsyncThunk(
     "/chat/getAgents",
-    async ({ token}, { rejectWithValue }) => {
-  
+    async ( { rejectWithValue }) => {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
   console.log('tokentokentokentokentokentokentoken11',token)
       try {
         // Realizar solicitud GET para obtener los agentes según searchTerm

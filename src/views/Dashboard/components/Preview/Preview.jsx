@@ -55,7 +55,7 @@ import ApproveDocument from "../ApproveDocument/ApproveDocument.jsx";
 import WantCancelDocument from "../WantCancelDocument/WantCancelDocument.jsx";
 import CancelDocument from "../CancelDocument/CancelDocument.jsx";
 import QRCodeGenerator from "../QRCodeGenerator/QRCodeGenerator.jsx";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { fetchFiles, fetchPDF, handleFileUpload } from "../../../../utils/pdfUtils.js";
 let documentoPDF;
 
@@ -335,6 +335,8 @@ const DocumentPreview = ({
   const Details = () => {
     const [showTaxModal, setShowTaxModal] = useState(false);
     const [showDiscountModal, setShowDiscountModal] = useState(false);
+    const navigate = useNavigate()
+
 
     const dispatch = useDispatch();
     const corporativeFileInputRef = useRef(null);
@@ -507,21 +509,7 @@ const DocumentPreview = ({
               percentShow={true}
             />
             <EditableRow label="Total" percentShow={true} />
-            <div className={styles.accountingEntryContainer}>
-              {/* <Button type="white" headerStyle={{ width: "100%" }}>
-                Añade el Asiento Contable
-              </Button> */}
-              <div className={styles.accountingEntryText}>
-                <div className={styles.entries}>
-                  <p>Debe: 600 Compras de mercancías</p>
-                  <p>Debe: 472 IVA soportado</p>
-                  <p>Haber: 400 Proveedores</p>
-                </div>
-                <div className={styles.btnContainer}>
-                  <Button type="button">Editar</Button>
-                </div>
-              </div>
-            </div>
+          
           </div>
 
           <div className={styles.containerEditableInput}>
@@ -581,6 +569,7 @@ const DocumentPreview = ({
             <QRCodeGenerator url={`https://facturagpt.com/admin/panel/${id}`} />
           </div>
           <div className={styles.btnTemplateContainer}>
+         
             <Button
               type="white"
               headerStyle={{
@@ -592,22 +581,7 @@ const DocumentPreview = ({
                 gap: "10px",
                 padding: "8px",
               }}
-              disabledOption={true}
-            >
-              <SeleccionarPlantilla /> Seleccionar Plantilla
-            </Button>
-            <Button
-              type="white"
-              headerStyle={{
-                fontWeight: "500",
-                width: "100%",
-                alignItem: "center",
-                display: "flex",
-                justifyContent: "center",
-                gap: "10px",
-                padding: "8px",
-              }}
-              disabledOption={true}
+              action={() => navigate('/contact')}
             >
               <EditCode /> Editar Código HTML <EditCodeRays />
             </Button>

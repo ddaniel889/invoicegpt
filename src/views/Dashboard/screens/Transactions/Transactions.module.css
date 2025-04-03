@@ -12,7 +12,7 @@
   } */
 }
 
-.clientsHeader {
+.contactsHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -21,12 +21,12 @@
   padding: 10px 10px 0px;
   width: 95%;
 }
-.infoClient {
+.infoContact {
   display: flex;
-  /* flex-direction: column; */
   color: #666666;
-  /* align-items: center; */
   gap: 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
   h3,
   p {
     margin: 0;
@@ -40,8 +40,23 @@
     font-weight: bold;
   }
 }
-.arrowContainer {
-  height: 100%;
+.leftSideTransactions{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  .arrowContainer{
+    height: 100%;
+  }
+}
+.contactInfo{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  >div{
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
 }
 .iconContainer {
   border: none;
@@ -64,18 +79,11 @@
   height: 25px;
   width: 25px;
 }
-.clientInfo {
+.rightSideTransactions{
   display: flex;
+  width: 100%;
+  align-items: end;
   flex-direction: column;
-}
-.contactInfo,
-.info {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-.contactInfo {
-  flex-wrap: wrap;
 }
 
 .tags {
@@ -287,7 +295,7 @@
   font-size: 18px; /* Ícono fuera del input */
 }
 
-.clientsTable {
+.contactsTable {
   width: 83vw;
 
   overflow-x: auto;
@@ -302,7 +310,7 @@
   scrollbar-width: none;
 }
 
-.clientsTable::-webkit-scrollbar {
+.contactsTable::-webkit-scrollbar {
   display: none;
 }
 

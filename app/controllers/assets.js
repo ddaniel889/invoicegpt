@@ -112,10 +112,54 @@ const createAsset = async (req, res) => {
     return res.status(500).send("Error al crear activo");
   }
 };
+const deleteAsset = async (req, res) => {
+  try {
+    let { clientSelected } = req.body;
+    const user = req.user;
+
+    if (!clientSelected) {
+      return res.status(400).json({ message: "clientSelected es requerido" });
+    }
+
+    // Si es un string, lo convertimos en un array
+    if (typeof clientSelected === "string") {
+      clientSelected = [clientSelected];
+    }
+
+    if (!Array.isArray(clientSelected)) {
+      return res.status(400).json({ message: "clientSelected debe ser un array o un string" });
+    }
+
+    const id = user._id.split("_").pop();
+    console.log("ID del usuario:", id);
+
+    const dbAssets = await connectDB(`db_${id}_assets`);
+
+    // Obtener los documentos a eliminar
+    const assetsToDelete = await Promise.all(
+      clientSelected.map(async (assetId) => {
+        console.log('assetId',assetId)
+        const assetDoc = await dbAssets.get(assetId);
+        return { _id: assetDoc._id, _rev: assetDoc._rev, _deleted: true };
+      })
+    );
+
+    // Eliminar todos los documentos en una sola operación
+    const response = await dbAssets.bulk({ docs: assetsToDelete });
+    console.log("Respuesta de CouchDB:", response);
+
+    return res.status(200).json({ message: "Assets eliminados correctamente", data: response });
+  } catch (err) {
+    console.error("Error en deleteAsset:", err);
+    return res.status(500).send("Error al eliminar los assets");
+  }
+};
+
 
   module.exports = {
     getAllAssets: catchedAsync(getAllAssets),
     updateAsset: catchedAsync(updateAsset),
     createAsset: catchedAsync(createAsset),
+    deleteAsset: catchedAsync(deleteAsset),
  
   };

@@ -533,7 +533,7 @@ const [existCreateFolder,setExistCreateFolder]= useState(false)
       )}
       {showNewProduct && (
         <NewAsset
-          setShowNewProduct={setShowNewProduct}
+        setShowNewClient={setShowNewProduct}
           showNewProduct={showNewProduct}
           setShowNewContact={setShowNewContact}
           showNewContact={showNewContact}

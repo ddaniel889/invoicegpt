@@ -10,6 +10,7 @@ import PaymentSingleOption from "../../components/PaymentSingleOption/PaymentSin
 // import SelectPlanModal from "./SelectPlanModal/SelectPlanModal";
 import PlanUpdatedModal from "../../components/PlanUpdatedModal/PlanUpdatedModal";
 import HeaderCard from "../../components/HeaderCard/HeaderCard";
+import useCloseOnEsc from "../../../../utils/useClose";
 
 import {
   // currentPaymentMethods, 
@@ -58,7 +59,8 @@ const UpgradePlan = ({
   const [selectedCurrentPaymentMethond, setSelectedCurrentPaymentMethod] = useState(user?.paymentMethod?.details?.method || "gPay");
   const [isClosing, setIsClosing] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
-
+  
+  useCloseOnEsc(onClose)
 const rates = {
     "EUR": 1,
     "AED": 3.95,

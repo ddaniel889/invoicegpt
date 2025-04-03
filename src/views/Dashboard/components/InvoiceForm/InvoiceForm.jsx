@@ -9,6 +9,7 @@ import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { ReactComponent as OptionDots } from "../../assets/optionDots.svg";
 import { ReactComponent as ArrowLeftTextBlack } from "../../assets/ArrowLeftTextBlack.svg";
 import AiIcon2 from "../../assets/AIcon.svg";
+import CurrencyDropdownBtn from "../CurrencyDropdownBtn/CurrencyDropdownBtn";
 const documentTypes = [
   "Factura",
   "Factura de impuestos",
@@ -108,9 +109,21 @@ export default function InvoiceForm({
                 className={styles.title}
               />
             </div>
+            <div className={styles.headerBillMobile}>
+            <div className={styles.notesHeaderBillMobile}>
+              <button
+                onClick={() => {
+                  handleAddNote();
+                  setEditingNote(false);
+                }}
+              >
+                Añadir Nota
+              </button>
+            </div>
+          </div>
           </div>
           <div className={styles.dropdownContainer}>
-            <div className={styles.dropdown}>
+            {/* <div className={styles.dropdown}>
               <CustomDropdown
                 customStyles={styles.transparent}
                 hasObject={true}
@@ -167,7 +180,7 @@ export default function InvoiceForm({
                   },
                 ]}
               />
-            </div>
+            </div> */}
             <div className={styles.dropdown}>
               <CustomDropdown
                 customStyles={styles.transparent}
@@ -244,6 +257,13 @@ export default function InvoiceForm({
                     ],
                   },
                 ]}
+              />
+            </div>
+            <div className={styles.dropdown}>
+            <CurrencyDropdownBtn
+                selectedCurrency={'USD'}
+                // setSelectedCurrency={setSelectedCurrency}
+                // setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
               />
             </div>
           </div>

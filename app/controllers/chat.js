@@ -328,11 +328,8 @@ console.log('searchTermsearchTerm11',searchTerm)
 
 
     // Si no se encuentran agentes, enviar un mensaje de no encontrado
-    if (result.docs.length === 0) {
-      return res.status(404).json({
-        success: false,
-        message: "No se encontraron agentes que coincidan con la búsqueda",
-      });
+    if (!result.docs.length) {
+      return res.status(200).json([]); // Devuelve un array vacío en lugar de error
     }
 
     // Devolver los agentes encontrados
@@ -601,6 +598,45 @@ const updateChatNameController = async (req, res) => {
   }
 };
 
+
+
+
+const deleteAgentController = async (req, res) => {
+  const user = req.user;
+  const id = user._id.split("_").pop();
+  const { agentId } = req.params; // Extraemos el ID del agente de los parámetros de la URL
+console.log('eliminando' ,agentId)
+  try {
+    // Conexión a la base de datos específica del usuario
+    const dbAgent = await connectDB(`db_${id}_agents`);
+
+    // Obtener el documento del agente para obtener la `_rev`
+    const agent = await dbAgent.get(agentId);
+
+    if (!agent) {
+      return res.status(404).json({
+        success: false,
+        message: "Agente no encontrado",
+      });
+    }
+
+    // Eliminar el agente usando `_id` y `_rev`
+    await dbAgent.destroy(agent._id, agent._rev);
+
+    res.status(200).json({
+      success: true,
+      message: "Agente eliminado exitosamente",
+    });
+  } catch (error) {
+    console.error("Error en deleteAgentController:", error);
+
+    res.status(500).json({
+      success: false,
+      error: "Error al eliminar el agente",
+    });
+  }
+};
+
 module.exports = {
   getChatListController,
   getChatMessagesController,
@@ -613,5 +649,6 @@ module.exports = {
   getAgentByIdController,
   updateAgentController,
   updateChatPinnedController,
-  updateChatNameController
+  updateChatNameController,
+  deleteAgentController
 };

@@ -231,6 +231,7 @@ export const getAgentById = createAsyncThunk(
           headers: { Authorization: `Bearer ${token}` },
         }
       );
+      console.log('obteniendo agente')
       setUserData(res.data.agent);
       console.log(res.data.agent.language)
       setlanguage(res.data.agent.selectedLanguage)
@@ -241,6 +242,44 @@ export const getAgentById = createAsyncThunk(
       if (error.response.status === 501) logout();
 
       throw error;
+    }
+  }
+);
+
+
+
+export const deleteAgent = createAsyncThunk(
+  "/chat/deleteAgent", // Acción única
+  async ({ agentId  }, { rejectWithValue }) => {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+
+    if (!token) {
+      console.error("Token no disponible, evitando la petición");
+      return rejectWithValue("Token no disponible");
+    }
+
+    try {
+      console.log("Agent ID:", agentId);
+      console.log("Token:", token);
+
+      const res = await apiBackend.delete(
+        `/chat/delete-agent/${agentId}`,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      // Si la actualización es exitosa, retorna la respuesta
+      return res.data;
+    } catch (error) {
+      console.error("Error en la petición PUT:", error.response?.data || error);
+      // Devuelve el error para manejarlo en los reducers
+      return rejectWithValue(error.response?.data || "Failed to update agent");
     }
   }
 );

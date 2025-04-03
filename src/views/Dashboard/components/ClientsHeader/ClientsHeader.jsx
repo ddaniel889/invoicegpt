@@ -6,6 +6,7 @@ import Button from "../Button/Button";
 const ClientsHeader = ({
   title,
   additionalInfo,
+  additionalInfoStyles,
   buttons = [],
   searchProps,
   searchChildren,
@@ -14,7 +15,7 @@ const ClientsHeader = ({
   return (
     <div className={styles.clientsHeader}>
       {/* Sección del título e información adicional */}
-      <div className={styles.headerInfo}>
+      <div className={styles.headerInfo} style={additionalInfoStyles}>
         <h2>{title}</h2>
         {additionalInfo && (
           <div className={styles.additionalInfo}>{additionalInfo}</div>
