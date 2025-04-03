@@ -157,12 +157,12 @@ const NotificationsView = () => {
             //     setNewContact(true);
             //   },
             // },
-            {
-              label: <DownloadIcon />,
-              headerStyle: { padding: "6px 10px" },
-              type: "white",
-              onClick: () => setShowImportAssets(true),
-            },
+            // {
+            //   label: <DownloadIcon />,
+            //   headerStyle: { padding: "6px 10px" },
+            //   type: "white",
+            //   onClick: () => setShowImportAssets(true),
+            // },
             // {
             //   label: <DownloadIcon />,
             //   headerStyle: { padding: "6px 10px" },

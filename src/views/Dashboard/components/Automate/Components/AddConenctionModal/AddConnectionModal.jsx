@@ -26,7 +26,7 @@ const AddConnectionModal = ({
               Añadir conexión con {type}
               {IconHeader && (
                 <div className={styles.iconTitle}>
-                  <IconHeader style={{ height: "30px", width: "30px" }} />
+                  {IconHeader}
                 </div>
               )}
             </div>

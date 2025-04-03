@@ -9,8 +9,11 @@ import {
   verifyRecoveryCode,
 } from "../../../../../../actions/user";
 import i18n from "../../../../../../i18";
+import { useTranslation } from "react-i18next";
 
 const Security = () => {
+  const { t } = useTranslation("accountSetting");
+  
   const { user } = useSelector((state) => state.user);
   const [forgotPasswordStep, setForgotPasswordStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
@@ -120,7 +123,7 @@ const Security = () => {
           );
 
           setPasswordChanged(true);
-        }else{
+        } else {
           alert('son diferentes las contraseñas')
         }
         setIsLoading(false);
@@ -137,6 +140,20 @@ const Security = () => {
         //     setIsLoading(false);
         //   });
       }
+    }
+  };
+
+
+
+  const logout = () => {
+    localStorage.clear();
+    navigate("/login");
+  };
+  const handleLogOut = () => {
+    const isConfirm = confirm(t("confirmLogout"));
+    if (isConfirm) {
+      // localStorage.removeItem("user");
+      logout();
     }
   };
 
@@ -206,12 +223,12 @@ const Security = () => {
                 // toggleInput("password")
               }}
             >
-                {forgotPasswordStep == 3
-                    ? "Guardar Nueva Contraseña"
-                    : "Cambiar"}
+              {forgotPasswordStep == 3
+                ? "Guardar Nueva Contraseña"
+                : "Cambiar"}
             </Button>
           </div>
-          {codeSent && !verifiedPassword&& (
+          {codeSent && !verifiedPassword && (
             <div
               className={`${styles.inputWrapper} ${!enabledInputs.passwordCode ? styles.disabled : ""}`}
             >
@@ -345,29 +362,29 @@ const Security = () => {
       )}
       <div className={styles.securityLabel}>
         <div className={styles.info}>
-          <p>Multi-factor authentication</p>
+          <p>Autenticación multifactor</p>
           <span>
-            Require an extra security challenge when logging in. If you are
-            unable to pass this challenge, you will have the option to recover
-            your account via email.
+            Se requiere una verificación de seguridad adicional al iniciar sesión. Si no puede superar esta verificación, podrá recuperar su cuenta por correo electrónico.
           </span>
         </div>
         <Button headerStyle={{ borderRadius: "999px" }} type="white">
-          Enable
+          Activar
         </Button>
       </div>
 
       <div className={styles.securityLabel}>
         <div className={styles.info}>
-          <p>Log out of all devices</p>
+          <p>Cerrar sesión en todos los dispositivos</p>
           <span>
-            Log out of all active sessions across all devices, including your
-            current session. It may take up to 30 minutes for other devices to
-            be logged out.
+            Cerrar sesión en todos los dispositivos, incluida la sesión actual. El cierre de sesión en otros dispositivos puede tardar hasta 30 minutos.
           </span>
         </div>
-        <Button headerStyle={{ borderRadius: "999px" }} type="white">
-          Log out all
+        <Button 
+        headerStyle={{ borderRadius: "999px" }} 
+        type="white"
+        action={handleLogOut}
+        >
+          Cerrar sesión
         </Button>
       </div>
     </div>

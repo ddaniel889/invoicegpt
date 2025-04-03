@@ -6,7 +6,7 @@ const HeaderFormsComponent = ({
   icon,
   action,
   emailConnections = [],
-  selectedEmailConnection = "ejemplo@email.com",
+  selectedEmailConnection,
   setSelectedEmailConnection = () => {},
   placeholder = "Añade una cuenta de correo",
   headerStyle = {},

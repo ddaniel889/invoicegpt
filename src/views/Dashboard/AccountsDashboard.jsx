@@ -72,40 +72,60 @@ const AccountsDashboard = () => {
       title: "# Clientes",
       value: allAccounts?.length,
       change: "16%",
-
       isPositive: true,
       toUserPermission: true,
     },
+    // {
+    //   icon: profilePlus,
+    //   multiple: [
+    //     {
+    //       title: "# Clientes Plus",
+    //       value: 0,
+    //       change: "1%",
+    //       isPositive: false,
+    //     },
+    //     {
+    //       title: "# Clientes Pro",
+    //       value: 0,
+    //       change: "1%",
+    //       isPositive: false,
+    //     },
+    //     {
+    //       title: "# Clientes Enterprise",
+    //       value: 0,
+    //       change: "1%",
+    //       isPositive: false,
+    //     },
+    //   ],
+    // },
     {
       icon: profilePlus,
-      multiple: [
-        {
-          title: "# Clientes Plus",
-          value: 0,
-          change: "1%",
-          isPositive: false,
-        },
-        {
-          title: "# Clientes Pro",
-          value: 0,
-          change: "1%",
-          isPositive: false,
-        },
-        {
-          title: "# Clientes Enterprise",
-          value: 0,
-          change: "1%",
-          isPositive: false,
-        },
-      ],
-    },
-    {
-      icon: monitorIcon,
-      title: "# Reconocimientos",
+      title: "# Clientes Plus",
       value: 0,
       change: "16%",
       isPositive: false,
     },
+    {
+      icon: profilePlus,
+      title: "# Clientes Pro",
+      value: 0,
+      change: "16%",
+      isPositive: false,
+    },
+    {
+      icon: profilePlus,
+      title: "# Clientes Enterprise",
+      value: 0,
+      change: "16%",
+      isPositive: false,
+    },
+    // {
+    //   icon: monitorIcon,
+    //   title: "# Reconocimientos",
+    //   value: 0,
+    //   change: "16%",
+    //   isPositive: false,
+    // },
     {
       icon: analyticsIcon,
       title: "EUR Generado",
@@ -164,9 +184,22 @@ const AccountsDashboard = () => {
   useEffect(() => {
     const checkUserPayments = async () => {
       let totalValue = 0
+      let totalClient = 0
+      let clientPlus = 0
+      let clientPro = 0
+      let clientEnterprise = 0
       for (const account of allAccounts) {
         totalValue += account.tokenMonth || 0
+        totalClient++
 
+        console.log('account.tokenMonth', account.tokenMonth)
+        if(account.tokenMonth > 100){
+          clientEnterprise++
+        } else if(account.tokenMonth > 50){
+          clientPro++
+        } else if(account.tokenMonth > 20){
+          clientPlus++
+        } 
         // const hasToPay = hasDatePassed(account.nextPaymentDate);
         // console.log(
         //   `Checking payment for ${client.tokenEmail}, has to pay?`,
@@ -196,10 +229,22 @@ const AccountsDashboard = () => {
         // }
       }
 
+
+
+
+
+      const valueMap = {
+        0: totalClient,
+        1: clientPlus,
+        2: clientPro,
+        3: clientEnterprise, 
+        4: totalValue,
+      };
+
       setStats(prevStats => 
         prevStats.map((stat, index) => 
-          index === 3
-            ? { ...stat, value: totalValue }
+          valueMap.hasOwnProperty(index)
+            ? { ...stat, value: valueMap[index] }
             : stat
         )
       );

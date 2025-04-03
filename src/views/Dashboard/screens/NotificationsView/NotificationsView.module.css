@@ -4,6 +4,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 0px 10px;
+  overflow-y: scroll;
 }
 
 .notificationCoontainer {

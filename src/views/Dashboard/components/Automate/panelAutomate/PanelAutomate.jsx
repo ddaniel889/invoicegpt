@@ -21,9 +21,12 @@ const PanelAutomate = ({
   automationData,
   setIsModalAutomate,
 }) => {
-  const { selectedEmailConnection, automateSelected } = useSelector(
-    (state) => state.automate
-  ); // Aca tenemos el array de automates del user (con toda la info dentro, no solo ids)
+  const {
+    selectedEmailConnection,
+    automateSelected,
+    automateNameTitleIn,
+    automateNameTitleOut,
+  } = useSelector((state) => state.automate); // Aca tenemos el array de automates del user (con toda la info dentro, no solo ids)
   console.log("automateSelected 999==>", automateSelected);
   const gloabalstate = useSelector((state) => state.automate);
   console.log("gloabalstate en PanelAutomate 52", gloabalstate);
@@ -63,6 +66,25 @@ const PanelAutomate = ({
     setTimeout(() => setSaveConfiguration(false), 500);
   };
 
+  let title;
+  if (type === "Gmail") {
+    title = automateNameTitleIn;
+  } else if (type === "Outlook") {
+    title = automateNameTitleIn;
+  } else if (type === "Google Drive") {
+    title = automateNameTitleIn;
+  } else if (type === "Dropbox") {
+    title = automateNameTitleIn;
+  } else if (type === "WhatsApp") {
+    title = automateNameTitleIn;
+  } else if (type === "One Drive") {
+    title = automateNameTitleIn;
+  } else if (type === "Sharepoint") {
+    title = automateNameTitleIn;
+  } else {
+    title = automateNameTitleOut;
+  }
+
   return (
     <ModalBlackBgTemplate
       close={close}
@@ -71,7 +93,7 @@ const PanelAutomate = ({
     >
       <div className={styles.container}>
         <div className={styles.content}>
-          <HeaderCard title={"Añadir Automatización"} setState={close}>
+          <HeaderCard title={title || "Añadir Automatización"} setState={close}>
             {selectedEmailConnection && (
               <Button
                 action={async () => {

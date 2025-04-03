@@ -25,10 +25,10 @@ import DeleteButton from "../../../DeleteButton/DeleteButton";
 import Advertency from "../Advertency/Advertency";
 import Button from "../../../Button/Button";
 
-const Import = ({
-  setShowSelectOutputLocation,
-  handleConfigurationChange,
+const FileInputImport = ({
   configuration,
+  handleConfigurationChange,
+  setShowSelectOutputLocation,
   setShowCategory,
   formAutomateContainerRef,
 }) => {
@@ -541,4 +541,4 @@ const Import = ({
   );
 };
 
-export default Import;
+export default FileInputImport;

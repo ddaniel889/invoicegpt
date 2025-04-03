@@ -365,7 +365,7 @@ const Dashboard = () => {
 
   useEffect(() => {
     dispatch(getAllContacts({ userId: user?.id }));
-    dispatch(getAllAssets());
+    dispatch(getAllAssets({}));
 
   }, [user]);
 
@@ -414,9 +414,9 @@ const Dashboard = () => {
         return <TeamListSimple teams={contacts} type="contact" />;
 
       case "Activos":
-        return <TeamListSimple teams={assets} type="bill" />;
-      case "Equipo":
-        return <TeamSheet />;
+        return <TeamListSimple teams={assets} type="asset" />;
+      // case "Equipo":
+      //   return <TeamSheet />;
       default:
         return null;
     }

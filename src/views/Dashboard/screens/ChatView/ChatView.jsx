@@ -64,7 +64,11 @@ import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
 import NewAgentComponent from "../../components/NewAgentComponent/NewAgentComponent.jsx";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { getAgents } from "../../../../actions/agents.js";
+
 import { deleteAgent, updateAgent } from "../../../../actions/chat.js";
+
+import { apiUrl } from "../../../../apiBackend.js";
+
 // import user from "../../../../../app/services/user.js";
 
 const ChatMenu = ({
@@ -785,6 +789,77 @@ export const ChatBody = ({
     // Ejecuta el click en el input invisible
     fileInputRef.current.click();
   };
+
+
+
+  const [isListening, setIsListening] = useState(false);
+  const [transcript, setTranscript] = useState('');
+
+  const handleButtonMicrophone = async () => {
+    try {
+      // Verificar soporte del navegador
+      if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        alert('Tu navegador no soporta reconocimiento de voz.');
+        return;
+      }
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const recognition = new SpeechRecognition();
+
+      // Configurar el reconocimiento
+      recognition.lang = 'es-ES'; // O el idioma que prefieras
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+
+      recognition.onstart = () => {
+        setIsListening(true);
+        // Opcional: mostrar feedback visual
+        console.log('Escuchando...');
+      };
+
+      recognition.onresult = (event) => {
+        const current = event.resultIndex;
+        const transcription = event.results[current][0].transcript;
+        setTranscript(transcription);
+
+        // Si quieres actualizar directamente el input del chat
+        if (event.results[current].isFinal) {
+          // Asumiendo que tienes un estado para el mensaje del chat
+          // setMessage(prev => prev + transcription);
+          setInputValue(prev => prev + transcription);
+        }
+      };
+
+      recognition.onerror = (event) => {
+        console.error('Error en reconocimiento:', event.error);
+        setIsListening(false);
+      };
+
+      recognition.onend = () => {
+        setIsListening(false);
+        // Opcional: mostrar feedback visual
+        console.log('Reconocimiento finalizado');
+      };
+
+      // Iniciar/Detener reconocimiento
+      if (!isListening) {
+        recognition.start();
+      } else {
+        recognition.stop();
+      }
+
+    } catch (error) {
+      console.error('Error al iniciar el reconocimiento de voz:', error);
+      alert('Error al iniciar el reconocimiento de voz');
+    }
+  };
+
+  const microphoneStyle = {
+    opacity: !isListening ? 1 : 0.6,
+    // otros estilos...
+  };
+
   // const [hasToken, setHasToken] = useState(false);
   // const [isTokenValid, setIsTokenValid] = useState(null);
 
@@ -1061,8 +1136,16 @@ export const ChatBody = ({
               >
                 <BlackClip />
               </button>
-              <button data-tooltip="Hablar por voz">
+              <button
+                data-tooltip={!isListening ? "Hablar por voz" : "Detener voz" }
+                onClick={handleButtonMicrophone}
+                style={microphoneStyle}
+              >
                 <BlackMicrophone />
+                {/* {!isListening ? (
+                ) : (
+                  <p>grabajando</p>
+                )} */}
               </button>
               <button
                 className={`${styles.sendMessageBtn} `}
@@ -1215,7 +1298,7 @@ const ChatView = () => {
   const [isLoadBot, setIsLoadBot] = useState(false);
 
   const handleSendMessage = async (text = false, agent) => {
-    if(agent =='' || agent == undefined) {
+    if (agent == '' || agent == undefined) {
       return alert('selecciona algun agente antes de mandar un mensaje')
     }
     try {
@@ -1234,8 +1317,8 @@ const ChatView = () => {
       console.log("ttt", token);
 
       // action agent
-console.log(agent)
-      await fetch(`http://localhost:3006/api/chat/${id}/messages`, {
+      console.log(agent)
+      await fetch(`${apiUrl}/api/chat/${id}/messages`, {
         method: "POST",
         body: JSON.stringify({
           text: text,  // Manteniendo la variable text
@@ -1309,11 +1392,11 @@ console.log(agent)
                       const mermaidCode = `pie
                       title ${text.title || "Distribución"}
                   ${text.slices
-                    .map(
-                      (slice) =>
-                        `    "${slice.name || slice.label}" : ${slice.value || slice.count}`
-                    )
-                    .join("\n")}`;
+                          .map(
+                            (slice) =>
+                              `    "${slice.name || slice.label}" : ${slice.value || slice.count}`
+                          )
+                          .join("\n")}`;
 
                       console.log("Mermaid code generado:", mermaidCode); // Para depurar
 
@@ -1354,7 +1437,7 @@ console.log(agent)
             }
           };
           processStream()
-            .then(() => {})
+            .then(() => { })
             .catch(console.error);
         }
       });
