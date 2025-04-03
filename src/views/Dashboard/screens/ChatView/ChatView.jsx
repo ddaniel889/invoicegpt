@@ -7,6 +7,8 @@ import { v4 as uuidv4 } from "uuid"; // Add this import at the top with other im
 import { ReactComponent as BlackClip } from "../../assets/paperClipBlack.svg";
 import { ReactComponent as BlackMicrophone } from "../../assets/paperMicrophone.svg";
 import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
+import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.svg";
+
 import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
@@ -62,7 +64,11 @@ import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
 import NewAgentComponent from "../../components/NewAgentComponent/NewAgentComponent.jsx";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { getAgents } from "../../../../actions/agents.js";
+
+import { deleteAgent, updateAgent } from "../../../../actions/chat.js";
+
 import { apiUrl } from "../../../../apiBackend.js";
+
 // import user from "../../../../../app/services/user.js";
 
 const ChatMenu = ({
@@ -502,7 +508,11 @@ const ChatMenu = ({
                     ))}
                 </ul>
               ) : (
-                <p>No agents found</p>
+                <div
+                className={styles.noFilesContainer}
+              >
+                <h3>No se encontraron agentes</h3>
+              </div>
               )}
             </div>
           )}
@@ -523,6 +533,7 @@ const ChatMenu = ({
 
                     setIdSelectedAgent(selectedOption.agent._id);
                     setShowNewAgent(true);
+                    setSelectedOption(null)
                   }}
                 >
                   Editar Agente
@@ -533,16 +544,32 @@ const ChatMenu = ({
                       selectedOption.agent._id,
                       selectedOption.agent?.pinned
                     );
+                    setSelectedOption(null)
                   }}
                 >
                   Fijar Agente
                 </li>
                 <li
-                  onClick={() => {
-                    console.log("Opción especial para typesChatsBtn 0");
-                  }}
+           onClick={async () => {
+            console.log('antes de eliminar');
+          
+            if (selectedOption) {
+              try {
+                await dispatch(deleteAgent({ agentId: selectedOption.agent._id })).unwrap(); 
+                console.log('Agente eliminado correctamente');
+              } catch (error) {
+                console.error('Error eliminando el agente:', error);
+                return; // Detener la ejecución si hay un error
+              }
+            }
+          
+            setSelectedOption(null)
+            dispatch(getAgents({})); // Ahora se ejecuta solo si la eliminación fue exitosa
+          }}
+          
+            
                 >
-                  Opción modelo
+                  Eliminar Agente
                 </li>
               </>
             ) : (
@@ -592,12 +619,8 @@ export const ChatBody = ({
   setSelectedAgent,
   selectedAgent,
 }) => {
-  // const { id } = useParams()
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  // const { currentChat, loading } = useSelector((state) => state.chat);
-  // const { id } = useParams();
-  const { user } = useSelector((state) => state.user);
   const [isFocused, setIsFocused] = useState(false);
   const messageContainerRef = useRef(null);
 
@@ -609,11 +632,7 @@ export const ChatBody = ({
     }
   }, [messages]);
 
-  const handleClick = (text) => {
-    setTimeout(() => {
-      handleChat({ text });
-    }, 0); // Espera un instante antes de ocultar el div
-  };
+
 
   const actions = [
     {
@@ -1440,6 +1459,8 @@ const ChatView = () => {
           },
         ],
         pinned: false,
+        tone:3,
+        answer:3
       });
       setIdSelectedAgent(null);
       // navigate(`/admin/panel`);
@@ -1522,6 +1543,8 @@ const ChatView = () => {
   const [userData, setUserData] = useState({
     Capabilities: [],
     pinned: false,
+    tone:3,
+    answer:3
   });
   return (
     <PanelTemplate

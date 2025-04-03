@@ -654,3 +654,65 @@ export const getResumeAccount = createAsyncThunk(
     }
   }
 );
+
+
+
+
+
+export const createVariable = createAsyncThunk(
+  "variables/createVariable", // Cambia "Variables" a "variables" (minúscula)
+  async ({ variableData }) => { 
+    console.log("Updating client with ID:", "with data:", variableData);
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        `/user/create-variable`,
+        { variableData },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.log("Error updating client:", error);
+      if (error.response.status === 501) logout();
+      throw error;
+    }
+  }
+);
+
+
+
+
+export const getVariable = createAsyncThunk(
+  "variables/getVariable",
+  async ({ type }) => {
+    console.log("Updating client with ID:", "with data:", type);
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.get(
+        `/user/get-variable/${type}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.log("Error updating client:", error);
+
+      if (error.response.status === 501) logout();
+      throw error;
+    }
+  }
+);
+

@@ -3,7 +3,7 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 
 
 export const getAllAssets = createAsyncThunk(
-    "docs/getAllAssets",
+    "assets/getAllAssets",
     async ({ search = "", limit = 20, skip = 0 }, { rejectWithValue }) => {
       try {
         const user = localStorage.getItem("user");
@@ -36,7 +36,7 @@ export const getAllAssets = createAsyncThunk(
   
 
  export const updateAsset = createAsyncThunk(
-    "contacts/updateAsset",
+    "assets/updateAsset",
     async ({ id, assetData }) => {
       console.log("Updating client with ID:", id, "with data:", assetData);
       try {
@@ -63,7 +63,7 @@ export const getAllAssets = createAsyncThunk(
     }
   );
   export const createAsset = createAsyncThunk(
-    "contacts/createAsset",
+    "assets/createAsset",
     async ({ assetData }) => {
       console.log("Updating client with ID:", "with data:", assetData);
       try {
@@ -89,3 +89,35 @@ export const getAllAssets = createAsyncThunk(
       }
     }
   );
+
+
+
+
+  
+ export const deleteAssets = createAsyncThunk(
+  "assets/deleteAsset",
+  async ({ clientSelected }) => {
+    console.log("clientSelected",clientSelected);
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.delete(
+        `/assets/deleteAsset`,
+        {  
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          data:{clientSelected}
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.log("Error updating client:", error);
+
+      if (error.response.status === 501) logout();
+      throw error;
+    }
+  }
+);

@@ -13,7 +13,8 @@ const ModalTemplate = ({
   newContact,
   selectedContact,
   typeTextHeader = "Nuevo",
-  reverseMobile
+  reverseMobile,
+  handleDelete
 }) => {
   const navigate = useNavigate();
   return (
@@ -53,7 +54,7 @@ const ModalTemplate = ({
         <div className={`${styles.contentContainer } ${reverseMobile && styles.reverseMobile}`}>{children}</div>
         <div>
           {!newContact && (
-            <div className={styles.deleteContact}>
+            <div className={styles.deleteContact} onClick={handleDelete}>
               <RedTrash className={styles.icon} /> Eliminar {text}
             </div>
           )}

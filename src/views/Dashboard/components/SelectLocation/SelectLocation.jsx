@@ -17,6 +17,7 @@ import Button from "../Button/Button";
 import { goAutomate } from "@src/actions/automate";
 import { setNotification } from "@src/actions/user";
 import { getUserFiles } from "../../../../actions/scaleway";
+import useCloseOnEsc from "../../../../utils/useClose";
 
 const SelectLocation = ({
   onClose,
@@ -85,6 +86,7 @@ const SelectLocation = ({
     });
   };
   // Verifica si la ruta está vacía o si es la ruta seleccionada para expandir
+  useCloseOnEsc(onClose)
 
   const renderFolders = (folders, path = "", depth = 0) => {
     if (!folderStructure || Object.keys(folderStructure).length === 0 && !showNewFolder) {

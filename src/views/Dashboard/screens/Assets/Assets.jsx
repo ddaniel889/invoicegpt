@@ -38,6 +38,7 @@ import NewContact from "../../components/NewContact/NewContact";
 import { useLocation } from "react-router-dom";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import {  setAsset } from "@src/slices/assetsSlices";
+import { deleteAssets } from "../../../../actions/assets";
 const Assets = () => {
   const { t } = useTranslation("clients");
   const dispatch = useDispatch();
@@ -102,7 +103,7 @@ const Assets = () => {
   };
 
   const selectAllClients = () => {
-    if (clientSelected.length === tableData.length) {
+    if (clientSelected.length === assets.length) {
       // Si todos los clientes están seleccionados, limpiar la selección
       setClientSelected([]);
       setSelectedIds(false);
@@ -110,34 +111,16 @@ const Assets = () => {
     } else {
       // Si no todos los clientes están seleccionados, agregar todos los índices
       setSelectedIds(true);
-      const allClientIndexes = tableData.map((_, index) => index); // Crear un arreglo con los índices
+      const allClientIndexes = assets.map(asset => asset._id);
+
       console.log(allClientIndexes);
       setClientSelected(allClientIndexes);
     }
   };
 
-  // const selectAllClients = () => {
-  //   if (clientSelected.length === clients.length) {
-  //     // Si ya hay clientes seleccionados, limpiar la selección
-  //     setClientSelected([]);
-  //   } else {
-  //     // Si no hay clientes seleccionados, agregar todos los índices
-  //     const allClientIndexes = tableData.map((_, index) => index); // Crear un arreglo con los índices
-  //     setClientSelected(allClientIndexes);
-  //   }
-  // };
 
-  const handleSearchChange = (e) => {
-    setSearch(e.target.value);
-  };
 
-  const formatCardNumber = (value) => {
-    return value.replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
-  };
 
-  const formatPhoneNumber = (phoneNumber) => {
-    return phoneNumber.replace(/(\+\d{2})(\d{3})(\d{3})(\d{3})/, "$1 $2 $3 $4");
-  };
   const [editingIndices, setEditingIndices] = useState([]);
 
   const [clientDataInputs, setClientDataInputs] = useState({
@@ -220,25 +203,6 @@ const Assets = () => {
     );
 
     console.log("toggling clientId", clientId);
-    // console.log("allClients", allClients);
-    // let singleUser = allClients[0];
-    // const response = await dispatch(
-    //   getEmailsByQuery({
-    //     userId: singleUser?.id || 'randomId',
-    //     email: singleUser.tokenEmail,
-    //     password: singleUser.tokenPassword,
-    //     query: singleUser.emailQueries,
-    //     tokenGpt: singleUser.tokenGPT,
-    //     logs: [],
-    //     ftpData: {
-    //       host: singleUser.host,
-    //       port: singleUser.port,
-    //       user: singleUser.tokenUser,
-    //       password: singleUser.tokenUserPassword,
-    //     },
-    //   })
-    // );
-    // console.log('RESPONSE==', response);
   };
 
   const tableHeaders = [
@@ -297,6 +261,9 @@ const Assets = () => {
       state: ["aprobado"],
     },
   ];
+
+  console.log(clientSelected)
+
 console.log("aaaaaaaaaaaaaaaaaaaaaaa",asset)
   const renderRow = (row, index, onSelect) => (
     <tr key={index} className={styles.optionsTr} onClick={() => {
@@ -313,8 +280,12 @@ console.log("aaaaaaaaaaaaaaaaaaaaaaa",asset)
               type="checkbox"
               name="clientSelected"
               onChange={() => toggleClientSelection(row?.id)}
-              onClick={() => selectClient(index)}
-              checked={clientSelected.includes(index)}
+              onClick={(e) =>{
+                e.stopPropagation(
+                  selectClient(row._id)
+                )
+              }}
+              checked={clientSelected.includes(row._id)}
             />
             <div className={styles.inputContainer}></div>
           </div>
@@ -505,6 +476,23 @@ console.log("aaaaaaaaaaaaaaaaaaaaaaa",asset)
         <ClientsHeader
           title={"Gestión de Activos (X)"}
           ref={searchInputRef}
+          additionalInfo={
+            <>
+              {" "}
+              <PaginationTables
+                totalContacts={totalAssets}
+                limit={limit}
+                page={page}
+                setPage={setPage}
+                setLimit={setLimit}
+              />
+            </>
+          }
+          additionalInfoStyles={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
           buttons={[
             {
               label: (
@@ -526,15 +514,22 @@ console.log("aaaaaaaaaaaaaaaaaaaaaaa",asset)
               type: "white",
               onClick: () => setShowImportAssets(true),
             },
-            ...(selectedClientIds.length >= 1
+            ...(clientSelected.length >= 1
               ? [
                 {
                   label: <>Eliminar</>,
                   headerStyle: { padding: "6px 10px" },
                   type: "white",
-                  onClick: () => {
-                    setShowImportContacts(true);
+                  onClick: async () => {
+                    try {
+                      await dispatch(deleteAssets({ clientSelected })).unwrap(); // Espera a que la acción se complete
+                      fn(); // Se ejecuta solo después de que deleteAssets termine correctamente
+                      setClientSelected([])
+                    } catch (error) {
+                      console.error("Error eliminando assets:", error);
+                    }
                   },
+                  
                 },
                 {
                   label: <>Exportar</>,
@@ -565,13 +560,13 @@ console.log("aaaaaaaaaaaaaaaaaaaaaaa",asset)
           }
           searchChildren={
             <>
-                 <PaginationTables 
+                 {/* <PaginationTables 
         totalContacts={totalAssets} 
         limit={limit} 
         page={page} 
         setPage={setPage} 
         setLimit={setLimit} 
-      />
+      /> */}
               <div
                 style={{ marginLeft: "5px" }}
                 className={styles.searchIconsWrappers}
@@ -592,8 +587,8 @@ console.log("aaaaaaaaaaaaaaaaaaaaaaa",asset)
             state={handleCloseNewClient}
             isAnimating={isAnimating}
             text="assets"
-            data={tableData}
-            quantity={tableData.length}
+            data={assets}
+            quantity={assets.length}
             selectedOption={selectedOption}
           />
         )}

@@ -4,6 +4,7 @@ import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import wolters from "../../assets/wolters-icon.svg";
+import useCloseOnEsc from "../../../../utils/useClose";
 
 const CancelDocument = ({ setCancelDocument }) => {
   const close = () => {
@@ -13,11 +14,13 @@ const CancelDocument = ({ setCancelDocument }) => {
     { img: wolters, state: "Anulado" },
     { img: wolters, state: "Anulado" },
   ];
+  useCloseOnEsc(setCancelDocument)
+
   return (
     <div>
       {" "}
       <div>
-        <ModalBlackBgTemplate close={close}>
+        <ModalBlackBgTemplate close={close} customStyle={{maxHeight:"fit-content",minHeight:"fit-content",width:"70vw"}}>
           <HeaderCard title={"Documento Anulado"} setState={setCancelDocument}>
             <Button action={() => setCancelDocument(false)}>Aceptar</Button>
           </HeaderCard>

@@ -6,8 +6,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 const HelpComponent = ({ setShowHelp }) => {
-  
-  const {t} = useTranslation('cookiePopup')
+  const { t } = useTranslation("cookiePopup");
   const navigate = useNavigate();
 
   const handleClose = () => {
@@ -21,10 +20,7 @@ const HelpComponent = ({ setShowHelp }) => {
         <p>{t("helpText")} 🚀</p>
         <Close className={styles.icon} onClick={handleClose} />
       </div>
-      <div
-        className={styles.helpContentArrow}
-        onClick={() => navigate("/contact")}
-      >
+      <div className={styles.helpContentArrow} onClick={() => navigate("/contact")}>
         <Arrow />
       </div>
     </div>
@@ -32,15 +28,15 @@ const HelpComponent = ({ setShowHelp }) => {
 };
 
 const CookiePopup = () => {
-  const {t} = useTranslation('cookiePopup')
+  const { t } = useTranslation("cookiePopup");
   const location = useLocation();
   const [visible, setVisible] = useState(false);
   const [showHelp, setShowHelp] = useState(() => {
-    return sessionStorage.getItem("showHelp") !== "false"; // Si es "false", mantenerlo oculto
+    return sessionStorage.getItem("showHelp") !== "false"; // Se mantiene oculto si fue cerrado antes
   });
 
   useEffect(() => {
-    // Comprobar si la cookie de aceptación ya existe
+    // Verificar si las cookies han sido aceptadas
     const cookiesAccepted = document.cookie
       .split("; ")
       .find((row) => row.startsWith("cookiesAccepted="));
@@ -52,15 +48,15 @@ const CookiePopup = () => {
     // Verificar la última página visitada
     const prevPage = sessionStorage.getItem("prevPage");
 
-    if (prevPage !== location.pathname) {
-      // Si la página cambió, restablecer showHelp a true
+    if (prevPage !== location.pathname && sessionStorage.getItem("showHelp") !== "false") {
+      // Si la página cambió y no se ha cerrado antes, mostrar el help
       setShowHelp(true);
       sessionStorage.setItem("showHelp", "true");
     }
 
     // Guardar la página actual en sessionStorage
     sessionStorage.setItem("prevPage", location.pathname);
-  }, [location.pathname]); // Se ejecuta cada vez que cambia la ruta
+  }, [location.pathname]);
 
   const handleResponse = (accepted) => {
     if (accepted) {
@@ -69,8 +65,10 @@ const CookiePopup = () => {
     setVisible(false);
 
     setTimeout(() => {
-      setShowHelp(true);
-      sessionStorage.setItem("showHelp", "true"); // Guardar como "true" por si se refresca la página
+      if (sessionStorage.getItem("showHelp") !== "false") {
+        setShowHelp(true);
+        sessionStorage.setItem("showHelp", "true");
+      }
     }, 5000);
   };
 
@@ -79,11 +77,11 @@ const CookiePopup = () => {
       {visible ? (
         <div className={styles.cookiePopup}>
           <p>
-            {t('cookiePopupText1')} <a href="/terms">{t('linkText')}</a> {t('cookiePopupText2')} {showHelp ? "true" : "false"}
+            {t("cookiePopupText1")} <a href="/terms">{t("linkText")}</a> {t("cookiePopupText2")}
           </p>
           <div className={styles.buttons}>
-            <button onClick={() => handleResponse(false)}>{t('declineText')}</button>
-            <button onClick={() => handleResponse(true)}>{t('acceptText')}</button>
+            <button onClick={() => handleResponse(false)}>{t("declineText")}</button>
+            <button onClick={() => handleResponse(true)}>{t("acceptText")}</button>
           </div>
         </div>
       ) : (

@@ -40,6 +40,8 @@ const {
   getUniqueFileController,
   deleteFileController,
   sendEmailUser,
+  createVariable,
+  getVariablesByType,
   // upload,
   // deleteAllDB,
   // getDB
@@ -92,6 +94,11 @@ userManagerRouter
   .post("/upload",authenticateToken, upload.single("pdf"), uploadFileController) // Controlador para subir archivo
   .get("/get-file-pdf/:etag",authenticateToken, getUniqueFileController)
   .delete("/delete-file-pdf/:etag",authenticateToken, deleteFileController)
+
+
+  .post("/create-variable",authenticateToken, createVariable)
+  .get("/get-variable/:type",authenticateToken, getVariablesByType)
+  
 
   .post("/send-emailUser", upload.single("file"),sendEmailUser)
 

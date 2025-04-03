@@ -10,6 +10,10 @@ import { ReactComponent as Flag_of_Guyana } from "../views/Dashboard/assets/Flag
 import { ReactComponent as Flag_of_Peru } from "../views/Dashboard/assets/Flag_of_Peru.svg";
 import { ReactComponent as Flag_of_Suriname } from "../views/Dashboard/assets/Flag_of_Suriname.svg";
 import { ReactComponent as Flag_of_Uruguay } from "../views/Dashboard/assets/Flag_of_Uruguay.svg";
+import { ReactComponent as Flag_of_Portugal } from "../views/Dashboard/assets/Flag_of_Portugal.svg";
+import { ReactComponent as Flag_of_Italy } from "../views/Dashboard/assets/Flag_of_Italy.svg";
+import { ReactComponent as Flag_of_French } from "../views/Dashboard/assets/Flag_of_French.svg";
+import { ReactComponent as Flag_of_German } from "../views/Dashboard/assets/Flag_of_German.svg";
 
 export const countryFlags = [
   {
@@ -119,15 +123,34 @@ export const languageFlags = [
   },
   {
     code: "en",
-    text:"Inglés",
-    label: "Inglés",
+    text:"English",
+    label: "English",
     flag:<Flag_of_UnitedStates/>
+  },
+  {
+    code: "pt",
+    text:"Português",
+    label: "Português",
+    flag:<Flag_of_Portugal/>
+  },
+  {
+    code: "it",
+    text:"Italiano",
+    label: "Italiano",
+    flag:<Flag_of_Italy/>
   },
 
   {
-    code: "pt",
-    text:"Portugués",
-    label: "Portugués",
-    flag:<Flag_of_Brasil/>
+    code: "fr",
+    text:"Français",
+    label: "Français",
+    flag:<Flag_of_French/>
+  },
+ 
+  {
+    code: "de",
+    text:"Deutsch",
+    label: "Deutsch",
+    flag:<Flag_of_German/>
   },
 ];

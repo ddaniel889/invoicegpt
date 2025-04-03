@@ -4,6 +4,9 @@ import styles from "./AddDiscount.module.css";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import Button from "../Button/Button";
 import DiscardChange from "../DiscardChange/DiscardChange";
+import useCloseOnEsc from "../../../../utils/useClose";
+import { useDispatch, useSelector } from "react-redux";
+import { createVariable, getVariable } from "../../../../actions/user";
 
 const AddDiscount = ({
   showDiscountModal,
@@ -17,27 +20,41 @@ const AddDiscount = ({
   const [discountName, setDiscountName] = useState("");
   const [discountRate, setDiscountRate] = useState("");
   const [selectedDiscount, setSelectedDiscount] = useState(0);
+  const variables = useSelector((state) => state.variables.variables);
+  const dispatch = useDispatch()
   const handleRowClick = (index) => {
     setSelectedRow(index === selectedRow ? null : index);
   };
 
-  const handleAddDiscount = () => {
+  const handleAddDiscount = async () => {
     if (discountName.trim() === "" || discountRate.trim() === "") return;
-
+  
     const newDiscount = {
-      name: discountName,
-      rate: `${discountRate}`,
+      title: discountName,
+      quantity: `${discountRate}`,
+      type: "discount",
     };
-
-    setDiscounts([...discounts, newDiscount]);
-    setDiscountName("");
+  
+    // Esperar a que la creación de la variable termine
+    await dispatch(createVariable({ variableData: newDiscount }));
+  
+    // Una vez que createVariable haya terminado, despachar getVariable
+    dispatch(getVariable({ type: "discount" }));
+       setDiscountName("");
     setDiscountRate("");
   };
+  
+  useEffect(() => {
+    dispatch(getVariable({ type: "discount" }));
+  }, [dispatch]);
 
-  const handleDeleteDiscount = (index) => {
-    setDiscounts(discounts.filter((_, i) => i !== index));
-    setSelectedRow(null);
-  };
+  useEffect(() => {
+    console.log('hola', variables)
+    setDiscounts(Array.isArray(variables.data) ? variables.data : []);
+    console.log('variables', variables);
+  }, [variables]);
+  
+
   const [showDiscardChange, setShowDiscardChange] = useState(false);
 
   const handleCloseNewClient = () => {
@@ -48,23 +65,8 @@ const AddDiscount = ({
     }, 300);
   };
 
-  useEffect(() => {
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape" && showDiscountModal) {
-        setIsAnimating(true);
-        setTimeout(() => {
-          setShowDiscountModal(false);
-          setIsAnimating(false);
-        }, 300);
-      }
-    };
+  useCloseOnEsc(setShowDiscountModal)
 
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [showDiscountModal]);
   return (
     <div className={styles.overlay}>
       <div className={styles.bg} onClick={() => handleCloseNewClient()}></div>
@@ -153,8 +155,8 @@ const AddDiscount = ({
                         readOnly
                       />
                     </td>
-                    <td>{discount.name}</td>
-                    <td>{discount.rate}%</td>
+                    <td>{discount.title}</td>
+                    <td>{discount.quantity}%</td>
                     <td className={styles.small}>
                       <DeleteButton
                         action={(e) => {

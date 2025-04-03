@@ -18,6 +18,7 @@ import {
 } from "../../../../actions/contacts";
 import DetailsBillInputs from "../InfoContact/DetailsBillInputs/DetailsBillInputs";
 import FlagPhoneDropdown from "../FlagPhoneDropdown/FlagPhoneDropdown";
+import useCloseOnEsc from "../../../../utils/useClose";
 
 const NewContact = ({
   setShowNewContact,
@@ -447,6 +448,9 @@ console.log('contactcontactcontact',contact)
 
   const [selectedCountry, setSelectedCountry] = useState(null);
   console.log('contact desde popup', contactData)
+
+  useCloseOnEsc(handleCloseNewContact)
+
   return (
     <div>
       <div className={styles.bg} onClick={() => handleCloseNewContact()}></div>

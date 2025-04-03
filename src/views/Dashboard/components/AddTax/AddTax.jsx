@@ -4,6 +4,9 @@ import styles from "./AddTax.module.css";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import Button from "../Button/Button";
 import DiscardChange from "../DiscardChange/DiscardChange";
+import useCloseOnEsc from "../../../../utils/useClose";
+import { createVariable, getVariable } from "../../../../actions/user";
+import { useDispatch, useSelector } from "react-redux";
 const AddTax = ({
   showTaxModal,
   setShowTaxModal,
@@ -17,24 +20,44 @@ const AddTax = ({
   const [taxRate, setTaxRate] = useState("");
   const [isCompound, setIsCompound] = useState(false);
   const [selectedTax, setSelectedTax] = useState(0);
+  const dispatch = useDispatch()
+  const variables = useSelector((state) => state.variables.variables);
+
   const handleRowClick = (index) => {
     setSelectedRow(index === selectedRow ? null : index);
   };
 
-  const handleAddTax = () => {
+  const handleAddTax = async() => {
     if (taxName.trim() === "" || taxRate.trim() === "") return;
 
     const newTax = {
-      name: taxName,
-      rate: `${taxRate}`,
+      title: taxName,
+      quantity: `${taxRate}`,
       compound: isCompound ? "Si" : "No",
+      type: "taxes",
     };
 
-    setTaxes([...taxes, newTax]);
+    
+    // Esperar a que la creación de la variable termine
+    await dispatch(createVariable({ variableData: newTax }));
+  
+    // Una vez que createVariable haya terminado, despachar getVariable
+    dispatch(getVariable({ type: "taxes" }));
     setTaxName("");
     setTaxRate("");
     setIsCompound(false);
   };
+ 
+  useEffect(() => {
+    dispatch(getVariable({ type: "taxes" }));
+  }, [dispatch]);
+
+  useEffect(() => {
+    console.log('hola', variables)
+    setTaxes(Array.isArray(variables.data) ? variables.data : []);
+    console.log('variables', variables);
+  }, [variables]);
+  
 
   const handleDeleteTax = (index) => {
     setTaxes(taxes.filter((_, i) => i !== index));
@@ -49,23 +72,26 @@ const AddTax = ({
     }, 300);
   };
 
-  useEffect(() => {
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape" && showTaxModal) {
-        setIsAnimating(true);
-        setTimeout(() => {
-          setShowTaxModal(false);
-          setIsAnimating(false);
-        }, 300);
-      }
-    };
+  // useEffect(() => {
+  //   const handleKeyDown = (event) => {
+  //     if (event.key === "Escape" && showTaxModal) {
+  //       setIsAnimating(true);
+  //       setTimeout(() => {
+  //         setShowTaxModal(false);
+  //         setIsAnimating(false);
+  //       }, 300);
+  //     }
+  //   };
 
-    window.addEventListener("keydown", handleKeyDown);
+  //   window.addEventListener("keydown", handleKeyDown);
 
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [showTaxModal]);
+  //   return () => {
+  //     window.removeEventListener("keydown", handleKeyDown);
+  //   };
+  // }, [showTaxModal]);
+
+
+  useCloseOnEsc(setShowTaxModal)
 
   return (
     <div className={styles.overlay}>
@@ -161,8 +187,8 @@ const AddTax = ({
                         readOnly
                       />
                     </td>
-                    <td>{tax.name}</td>
-                    <td>{tax.rate}%</td>
+                    <td>{tax.title}</td>
+                    <td>{tax.quantity}%</td>
                     <td>{tax.compound}</td>
                     <td className={styles.small}>
                       <DeleteButton

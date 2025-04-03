@@ -24,6 +24,7 @@ import AddEmailsInput from "../Automate/Components/AddEmailsInput/AddEmailsInput
 import CheckboxWithText from "../CheckboxWithText/CheckboxWithText";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
+import useCloseOnEsc from "../../../../utils/useClose";
 const company = {
   email: "coolmail@mail.com",
   phone: "341-59-15",
@@ -127,6 +128,8 @@ const NewBIll = ({ setShowNewBill }) => {
   const [noteColor, setNoteColor] = useState("tagGreen");
   const [fileUploaded, setFileUploaded] = useState(false);
   const [approveDocument, setApproveDocument] = useState(false);
+
+  useCloseOnEsc(setShowNewBill)
   return (
     <div>
       <div className={styles.bg} onClick={() => setShowNewBill(false)}></div>

@@ -5,6 +5,7 @@ import styles from "./BeforeApprovingPopup.module.css";
 import Button from "../Button/Button";
 import { ReactComponent as CheckedGreenLockBlackIcon } from "../../assets/checkedGreenLockBlackIcon.svg";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
+import useCloseOnEsc from "../../../../utils/useClose";
 const BeforeApprovingPopup = ({
   setBeforeApproveDocument,
   setApproveDocument,
@@ -12,6 +13,8 @@ const BeforeApprovingPopup = ({
   const close = () => {
     setBeforeApproveDocument(false);
   };
+
+  useCloseOnEsc(setBeforeApproveDocument)
 
   const [stateStripe, setStateStripe] = useState("Pagado");
   return (

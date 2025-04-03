@@ -10,6 +10,7 @@ import CustomAutomationsWrapper from "../CustomAutomationsWrapper/CustomAutomati
 import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import { ReactComponent as TwoPeople } from "../../assets/twoPeopleWhite.svg";
+import useCloseOnEsc from "../../../../utils/useClose";
 const CreateFolderModal = ({
   onClose,
   location,
@@ -43,6 +44,7 @@ const CreateFolderModal = ({
     setFolderError("");
     return true;
   };
+  
 
   useEffect(() => {
     setEmailList(configuration?.emailListColab);
@@ -101,7 +103,7 @@ const CreateFolderModal = ({
     setEmailList(updatedList);
     emailListColab(updatedList);
   };
-
+  useCloseOnEsc(onClose)
   return (
     <div
       onClick={(e) => {

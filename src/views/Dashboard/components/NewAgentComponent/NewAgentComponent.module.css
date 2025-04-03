@@ -89,7 +89,7 @@
 .rowQuantity{
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 10px;
     >button{
       cursor: pointer;
         border: 1px solid #B8B8B8;
@@ -101,7 +101,8 @@
         -moz-border-radius: 4px;
         -ms-border-radius: 4px;
         -o-border-radius: 4px;
-        min-width: 130px;
+        width: 100%;
+        /* max-width: 130px; */
 }
     input{
         outline: none;
@@ -113,6 +114,7 @@
         -moz-border-radius: 12px;
         -ms-border-radius: 12px;
         -o-border-radius: 12px;
+        text-align: center;
 }
 }
 .comingSoon{

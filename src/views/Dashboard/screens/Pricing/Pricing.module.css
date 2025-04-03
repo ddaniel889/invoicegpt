@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: flex-start;
   width: 100%;
-  background: #fff;
+  background: linear-gradient(180deg, #ffffff 21%, #f5f5f5 100%);
   overflow-x: hidden;
   font-family: "Inter", sans-serif;
   padding-top: 50px;

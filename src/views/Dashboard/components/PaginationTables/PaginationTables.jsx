@@ -27,52 +27,69 @@ const PaginationTables = ({ totalContacts, limit, page, setPage, setLimit }) => 
     <div className={styles.paginationContainer}>
       {/* Botón para ir a la primera página (solo aparece si NO estamos en la página 0) */}
   
-      
-      {/* Botón anterior */}
-      <button 
-        onClick={() => setPage(prev => Math.max(prev - 1, 0))} 
-        disabled={page === 0} 
-        className={styles.paginationButton}
-      >
-         Anterior
-      </button>
-      {page > 2 && (
+      {totalContacts > limit && (
+  <div className={styles.paginationContainer}>
+    
+    {/* Botón Anterior */}
+    <button 
+      onClick={() => setPage(prev => Math.max(prev - 1, 0))} 
+      disabled={page === 0} 
+      className={styles.paginationButton}
+    >
+      Anterior
+    </button>
+
+    {/* Botón para ir a la primera página si estamos en una página mayor a 2 */}
+    {page > 2 && (
+      <>
         <button 
           onClick={() => setPage(0)} 
           className={styles.paginationButton}
         >
           1
         </button>
-      )}
-      {/* Números de página */}
-      <div className={styles.paginationNumbers}>
-        {getPageNumbers().map((pageNum) => (
-          <button 
-            key={pageNum} 
-            onClick={() => setPage(pageNum)} 
-            className={`${styles.paginationButton} ${pageNum === page ? styles.active : ""}`}
-          >
-            {pageNum + 1}
-          </button>
-        ))}
-      </div>
-      {page < totalPages - 3 && totalPages > 3  && (
+        {page > 3 && <span className={styles.paginationEllipsis}>...</span>}
+      </>
+    )}
+
+    {/* Números de página dinámicos */}
+    <div className={styles.paginationNumbers}>
+      {getPageNumbers().map((pageNum) => (
+        <button 
+          key={pageNum} 
+          onClick={() => setPage(pageNum)} 
+          className={`${styles.paginationButton} ${pageNum === page ? styles.active : ""}`}
+        >
+          {pageNum + 1}
+        </button>
+      ))}
+    </div>
+
+    {/* Botón para ir a la última página si estamos lejos del final */}
+    {page < totalPages - 3 && totalPages > 3 && (
+      <>
+        {page < totalPages - 4 && <span className={styles.paginationEllipsis}>...</span>}
         <button 
           onClick={() => setPage(totalPages - 1)} 
           className={styles.paginationButton}
         >
           {totalPages}
         </button>
-      )}
+      </>
+    )}
 
-      {/* Botón siguiente */}
-      <button 
-        onClick={() => setPage(prev => Math.min(prev + 1, totalPages - 1))} 
-        disabled={page >= totalPages - 1} 
-        className={styles.paginationButton}
-      >
-        Siguiente 
-      </button>
+    {/* Botón Siguiente */}
+    <button 
+      onClick={() => setPage(prev => Math.min(prev + 1, totalPages - 1))} 
+      disabled={page >= totalPages - 1} 
+      className={styles.paginationButton}
+    >
+      Siguiente
+    </button>
+
+  </div>
+)}
+
 
       {/* Botón para ir a la última página (solo aparece si NO estamos en la última página) */}
    

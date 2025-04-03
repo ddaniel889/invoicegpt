@@ -1371,6 +1371,70 @@ console.log('filefile',file)
 
 
 
+const createVariable = async (req, res) => {
+  try {
+    const { variableData} = req.body;
+    const { title, description, quantity, type,compound } = variableData;
+    const user = req.user;
+console.log('variableDatavariableData',quantity)
+    if (!title || !type) {
+      return res.status(400).json({ error: "El título y el tipo son obligatorios." });
+    }
+
+    console.log("Datos recibidos para la nueva variable:", quantity);
+
+    const id = user._id.split("_").pop();
+    const dbVariables = await connectDB(`db_${id}_variables`);
+
+    // Crear nueva variable
+    const newVariable = {
+      _id: uuidv4(),  // ID único
+      title,
+      type,
+      ...(description && { description }), // Solo agrega si existe
+      ...(quantity !== undefined && { quantity }), // Solo agrega si existe
+      ...(compound !== undefined && { compound }), // Solo agrega si existe
+      userId: user._id, // Relacionado con el usuario
+    };
+
+    // Guardar en la base de datos
+    const response = await dbVariables.insert(newVariable);
+    console.log("Variable creada en CouchDB:", response);
+
+    return res.status(201).json({ message: "Variable creada exitosamente", data: response });
+  } catch (error) {
+    console.error("Error en createVariable:", error);
+    return res.status(500).json({ error: "Error al crear la variable" });
+  }
+};
+
+
+const getVariablesByType = async (req, res) => {
+  try {
+    const { type } = req.params; // Se obtiene el tipo desde la URL
+    const user = req.user;
+
+    if (!type) {
+      return res.status(400).json({ error: "El tipo es obligatorio." });
+    }
+
+    console.log("Buscando variables del tipo:", type);
+
+    const id = user._id.split("_").pop();
+    const dbVariables = await connectDB(`db_${id}_variables`);
+
+    // Consulta a CouchDB para obtener las variables con el type especificado
+    const response = await dbVariables.find({
+      selector: { type },
+    });
+
+    return res.status(200).json({ message: "Variables obtenidas exitosamente", data: response.docs });
+  } catch (error) {
+    console.error("Error en getVariablesByType:", error);
+    return res.status(500).json({ error: "Error al obtener variables" });
+  }
+};
+
 module.exports = {
   // getDB: catchedAsync(getDB),
   getDB: catchedAsync(getDB),
@@ -1403,4 +1467,6 @@ module.exports = {
   getUniqueFileController: catchedAsync(getUniqueFileController),
   deleteFileController: catchedAsync(deleteFileController),
   sendEmailUser: catchedAsync(sendEmailUser),
+  createVariable: catchedAsync(createVariable),
+  getVariablesByType: catchedAsync(getVariablesByType),
 };

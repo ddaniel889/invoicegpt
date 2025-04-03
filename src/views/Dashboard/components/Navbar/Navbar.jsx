@@ -16,7 +16,7 @@ import { ReactComponent as WhiteCheck } from "../../assets/whiteCheck.svg";
 import { ReactComponent as Automation } from "../../assets/automation.svg";
 import { ReactComponent as ChatIconWhite } from "../../assets/chatIconWhite.svg";
 import { ReactComponent as ImageIconWhite } from "../../assets/imageIconWhite.svg";
-
+import { languageFlags } from "../../../../utils/flags";
 import { useTranslation } from "react-i18next";
 import i18n from "../../../../i18";
 import { useDispatch, useSelector } from "react-redux";
@@ -24,7 +24,7 @@ import HeaderCard from "../HeaderCard/HeaderCard";
 import Solutions from "./Solutions/Solutions";
 const Navbar = () => {
   const [t] = useTranslation("navBar");
-  
+
   const [imageError, setImageError] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false); // Estado para el menú
   const [showSolutions, setShowSolutions] = useState(false);
@@ -67,7 +67,7 @@ const Navbar = () => {
     navigate("/admin/chat");
   };
 
-  
+  const [showLanguageOptions, setShowLanguageOptions] = useState(false);
 
   return (
     <nav className={styles.navbar}>
@@ -113,65 +113,84 @@ const Navbar = () => {
       >
         <div className={styles.navFlex}>
           <div className={styles.nav}>
-            {["home", "soluciones", "contact", "pricing"].map((link, index) => (
-              <div
-                key={index}
-                {...(link !== "soluciones"
-                  ? { onClick: () => navigate(`/${link}`) }
-                  : {})}
-                className={`${
-                  location.pathname.slice(1) !== link ? styles.disabledBtn : ""
-                }`}
-              >
-                {link === "soluciones" ? (
-                  <div
-                    className={styles.solucionesWrapper}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      isMobile && setShowSolutions(true);
-                      setMenuOpen(false);
-                    }}
-                  >
-                    <span className={styles.solucionesHover}>
-                      {t(`item${index + 1}`)}
-                      <ArrowGray className={styles.icon} />
-                    </span>
+            {["home", "soluciones", "contact", "pricing", "language"].map(
+              (link, index) => (
+                <div
+                  key={index}
+                  {...(link !== "soluciones"
+                    ? { onClick: () => navigate(`/${link}`) }
+                    : {})}
+                  className={`${
+                    location.pathname.slice(1) !== link
+                      ? styles.disabledBtn
+                      : ""
+                  }`}
+                >
+                  {link === "soluciones" ? (
                     <div
-                      className={`${styles.solutionsContainer} ${
-                        showSolutions
-                          ? styles.display
-                          : isMobile
-                            ? styles.none
-                            : ""
-                      }`}
+                      className={styles.solucionesWrapper}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        isMobile && setShowSolutions(true);
+                        setMenuOpen(false);
+                      }}
                     >
-                      {/* {isMobile && (
-                        <div
-                          className={styles.buttonContainer}
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <HeaderCard
-                            title={"Soluciones"}
-                            setState={setShowSolutions}
-                            headerStyle={{
-                              width: "100%",
-                              background: "transparent",
-                              padding: "0",
-                            }}
-                          ></HeaderCard>
-                        
+                      <span className={styles.solucionesHover}>
+                        {t(`item${index + 1}`)}
+                        <ArrowGray className={styles.icon} />
+                      </span>
+                      <div
+                        className={`${styles.solutionsContainer} ${
+                          showSolutions
+                            ? styles.display
+                            : isMobile
+                              ? styles.none
+                              : ""
+                        }`}
+                      >
+                        <div className={styles.showGrid}>
+                          <Solutions />
                         </div>
-                      )} */}
-                      <div className={styles.showGrid}>
-                       <Solutions/>
                       </div>
                     </div>
-                  </div>
-                ) : (
-                  <div className={styles.test}>{t(`item${index + 1}`)}</div>
-                )}
-              </div>
-            ))}
+                  ) : link === "language" ? (
+                    /* Si es "language" */
+                    <div
+                      className={`${styles.test} ${styles.languagecontainer}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShowLanguageOptions((prev) => !prev); // Cambia el estado al hacer clic
+                      }}
+                    >
+                      <span className={styles.languageHover}>
+                        {t(`item${index + 1}`)}
+                        <ArrowGray className={styles.icon} />
+                      </span>
+                      <div
+                        className={`${styles.languageDropdown} ${showLanguageOptions && styles.showLanguageOptions}`}
+                      >
+                        {/* Aquí puedes agregar opciones de idioma */}
+                        {languageFlags.map((item) => (
+                          <div
+                            key={item.code || item.value} // Usa "code" para idiomas y "value" para países
+                            className={styles.dropdownItem}
+                            onClick={() => {
+                              handleLanguage(item.code)
+                            }}
+                          >
+                            {item.flag}
+                            {item.value}
+                            {item.label}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className={styles.test}>{t(`item${index + 1}`)}</div>
+                  )}
+                </div>
+              )
+            )}
           </div>
 
           {/* <div className={styles.flagContainer}>
@@ -222,17 +241,17 @@ const Navbar = () => {
               <span>{user?.role}</span>
             </div>
             {user?.profileImage && !imageError ? (
-      <img
-        className={styles.profileImage}
-        src={user.profileImage}
-        alt="Imagen de perfil del usuario"
-        onError={() => setImageError(true)}
-      />
-    ) : (
-      <div className={styles.initials}>
-        {user?.nombre?.split(" ").map((word) => word[0] || "U")}
-      </div>
-    )}
+              <img
+                className={styles.profileImage}
+                src={user.profileImage}
+                alt="Imagen de perfil del usuario"
+                onError={() => setImageError(true)}
+              />
+            ) : (
+              <div className={styles.initials}>
+                {user?.nombre?.split(" ").map((word) => word[0] || "U")}
+              </div>
+            )}
           </div>
         )}
       </div>

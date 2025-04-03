@@ -21,6 +21,7 @@ import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import ImportContactsAndProducts from "../../components/ImportContactsAndProducts/ImportContactsAndProducts";
+import PaginationTables from "../../components/PaginationTables/PaginationTables";
 
 const Docs = () => {
   const [contactSelected, setContactSelected] = useState([]);
@@ -29,15 +30,14 @@ const Docs = () => {
   const [selectedTransactionIds, setSelectedTransactionIds] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
 
-  const { id } = useParams()
+  const { id } = useParams();
   const { user } = useSelector((state) => state.user);
   const { contact } = useSelector((state) => state.contacts);
-  
+
   const dispatch = useDispatch();
   const { docsByContact, loading } = useSelector((state) => state.docs);
   const navigate = useNavigate();
- console.log('docsByContactdocsByContactdocsByContact',docsByContact)
- 
+  console.log("docsByContactdocsByContactdocsByContact", docsByContact);
 
   const selectContact = (rowIndex) => {
     setContactSelected((prevItem) => {
@@ -234,23 +234,20 @@ const Docs = () => {
   //   },
   // ]);
 
-  const [mockDocs, setMockDocs] = useState([])
-
+  const [mockDocs, setMockDocs] = useState([]);
 
   useEffect(() => {
     const fn = async () => {
-
       const response = await dispatch(getAllDocsByContact({ contactId: id }));
-      console.log('Resposnse', response)
+      console.log("Resposnse", response);
 
-      if(response.payload && response.payload.success){
-        setMockDocs(response.payload.docs)
+      if (response.payload && response.payload.success) {
+        setMockDocs(response.payload.docs);
       }
-    }
+    };
 
-    fn()
+    fn();
   }, [loading]);
-
 
   const toggleSelection = (id) => {
     setSelectedIds((prev) =>
@@ -261,74 +258,74 @@ const Docs = () => {
   const renderRow = (row, index, onSelect) => (
     <tr key={index} className={styles.optionsTr}>
       <td>
-     <div className={styles.optionsTd}>
-     <div className={styles.inputWrapperHover}>
-          <input
-            type="checkbox"
-            name="contactSelected"
-            onChange={() => toggleTransactionSelection(row.id)}
-            onClick={() => selectContact(index)}
-            checked={contactSelected.includes(index) ? true : false}
-          />
-          <div className={styles.inputContainer}></div>
-        </div>
-
-        <div className={styles.edit}>
-          <div
-            onClick={() => {
-              toggleTransactionSelection(row.id);
-              handleActions(index, row);
-            }}
-            className={styles.dotsOptions}
-          >
-            <img src={optionDots} />
+        <div className={styles.optionsTd}>
+          <div className={styles.inputWrapperHover}>
+            <input
+              type="checkbox"
+              name="contactSelected"
+              onChange={() => toggleTransactionSelection(row.id)}
+              onClick={() => selectContact(index)}
+              checked={contactSelected.includes(index) ? true : false}
+            />
+            <div className={styles.inputContainer}></div>
           </div>
-          {selectedRowIndex === index && (
-            // <ul className={styles.content_menu_actions}>
-            //   <li
-            //     onClick={() => {
-            //       setShowNewContact(true);
-            //       setSelectedRowIndex(null);
-            //     }}
-            //     className={styles.item_menu_actions}
-            //   >
-            //     Editar
-            //   </li>
-            //   <li
-            //     onClick={(e) => {
-            //       handleDeleteDocs(e);
-            //       setSelectedRowIndex(null);
-            //     }}
-            //     className={styles.item_menu_actions}
-            //   >
-            //     Eliminar
-            //   </li>
-            // </ul>
 
-            <div className={styles.optionsPopupContainer}>
-              <OptionsPopup
-                close={() => setSelectedRowIndex(null)}
-                options={[
-                  {
-                    label: "Editar",
-                    onClick: () => {
-                      setShowNewContact(true);
-                      setSelectedRowIndex(null);
-                    },
-                  },
-                  {
-                    label: "Eliminar",
-                    onClick: (e) => {
-                      handleDeleteDocs(e);
-                      setSelectedRowIndex(null);
-                    },
-                  },
-                ]}
-              />
+          <div className={styles.edit}>
+            <div
+              onClick={() => {
+                toggleTransactionSelection(row.id);
+                handleActions(index, row);
+              }}
+              className={styles.dotsOptions}
+            >
+              <img src={optionDots} />
             </div>
-          )}
+            {selectedRowIndex === index && (
+              // <ul className={styles.content_menu_actions}>
+              //   <li
+              //     onClick={() => {
+              //       setShowNewContact(true);
+              //       setSelectedRowIndex(null);
+              //     }}
+              //     className={styles.item_menu_actions}
+              //   >
+              //     Editar
+              //   </li>
+              //   <li
+              //     onClick={(e) => {
+              //       handleDeleteDocs(e);
+              //       setSelectedRowIndex(null);
+              //     }}
+              //     className={styles.item_menu_actions}
+              //   >
+              //     Eliminar
+              //   </li>
+              // </ul>
+
+              <div className={styles.optionsPopupContainer}>
+                <OptionsPopup
+                  close={() => setSelectedRowIndex(null)}
+                  options={[
+                    {
+                      label: "Editar",
+                      onClick: () => {
+                        setShowNewContact(true);
+                        setSelectedRowIndex(null);
+                      },
+                    },
+                    {
+                      label: "Eliminar",
+                      onClick: (e) => {
+                        handleDeleteDocs(e);
+                        setSelectedRowIndex(null);
+                      },
+                    },
+                  ]}
+                />
+              </div>
+            )}
+          </div>
         </div>
-     </div>
       </td>
       <td className={styles.idContainer}>
         <p>
@@ -361,9 +358,7 @@ const Docs = () => {
       </td>
       <td>
         <div className={styles.tags}>
-          <span
-            className={`${styles.tag} ${styles[row?.tag]}`}
-          ></span>
+          <span className={`${styles.tag} ${styles[row?.tag]}`}></span>
           {/* <span
           className={`${styles.tag} ${styles.tagRed}`}
         ></span>
@@ -392,11 +387,7 @@ const Docs = () => {
       </td>
       <td>{row?.date}</td>
       <td>{row?.expirationDate}</td>
-      <td>
-        {row?.payMethod
-          ? row?.payMethod
-          : "Sin especificar"}
-      </td>
+      <td>{row?.payMethod ? row?.payMethod : "Sin especificar"}</td>
       <td>
         <div
           style={{
@@ -405,7 +396,9 @@ const Docs = () => {
             gap: "5px",
           }}
         >
-          <span className={getStateClass(row.state?.[0]  || 'default')}>&bull;</span>
+          <span className={getStateClass(row.state?.[0] || "default")}>
+            &bull;
+          </span>
 
           <div
             style={{
@@ -537,7 +530,10 @@ const Docs = () => {
       setIsAnimating(false);
     }, 300);
   };
-
+  const [assets, setAssets] = useState([]);
+  const [limit, setLimit] = useState(10);
+  const [page, setPage] = useState(0);
+  const [totalAssets, setTotalTransactions] = useState(null);
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
       <div className={styles.container}>
@@ -546,37 +542,46 @@ const Docs = () => {
           additionalInfo={
             <>
               <div className={styles.infoContact}>
-                <div className={styles.arrowContainer}>
-                  <div
-                    className={styles.iconContainer}
-                    onClick={() => navigate("/admin/contacts")}
-                  >
-                    <Arrow />
+                <div className={styles.leftSideTransactions}>
+                  <div className={styles.arrowContainer}>
+                    <div
+                      className={styles.iconContainer}
+                      onClick={() => navigate("/admin/contacts")}
+                    >
+                      <Arrow />
+                    </div>
                   </div>
-                </div>
-                <img src={emptyimage} alt="" />
-                <div className={styles.contactInfo}>
+                  <img src={emptyimage} alt="" />
                   <div className={styles.contactInfo}>
-                    <h3>{contact?.contactData?.contactName || "Aythen"}</h3>
-                    <span>{contact?.email || "info@aythen.com"}</span>
-                    <span>
-                      {contact?.contactData?.codeCountry || "+34"}{" "}
-                      {contact?.contactData?.numberPhone || "600 798 012"}
-                    </span>
-                  </div>
-                  <div className={styles.info}>
-                    <p>Número Fiscal</p>
-                    <span>
-                      {contact?.contactData?.taxNumber || "Desconocido"}
-                    </span>
-                  </div>
-                  <div className={styles.info}>
-                    <p># Transacciones</p>
-                    <span>0</span>
-                    <p>Total</p>
-                    <span>0,0 EUR en los últimos 30 días</span>
+                    <div>
+                      <h3>{contact?.contactData?.contactName || "Aythen"}</h3>
+                      <span>{contact?.email || "info@aythen.com"}</span>
+                      <span>
+                        {contact?.contactData?.codeCountry || "+34"}{" "}
+                        {contact?.contactData?.numberPhone || "600 798 012"}
+                      </span>
+                    </div>
+                    <div className={styles.info}>
+                      <p>Número Fiscal</p>
+                      <span>
+                        {contact?.contactData?.taxNumber || "Desconocido"}
+                      </span>
+                    </div>
+                    <div className={styles.info}>
+                      <p># Transacciones</p>
+                      <span>0</span>
+                      <p>Total</p>
+                      <span>0,0 EUR en los últimos 30 días</span>
+                    </div>
                   </div>
                 </div>
+                <PaginationTables
+                  totalContacts={setTotalTransactions}
+                  limit={limit}
+                  page={page}
+                  setPage={setPage}
+                  setLimit={setLimit}
+                />
               </div>
             </>
           }
@@ -605,23 +610,23 @@ const Docs = () => {
             },
             ...(selectedTransactionIds.length >= 1
               ? [
-                {
-                  label: <>Eliminar</>,
-                  headerStyle: { padding: "6px 10px" },
-                  type: "white",
-                  onClick: () => {
-                    setShowImportContacts(true);
+                  {
+                    label: <>Eliminar</>,
+                    headerStyle: { padding: "6px 10px" },
+                    type: "white",
+                    onClick: () => {
+                      setShowImportContacts(true);
+                    },
                   },
-                },
-                {
-                  label: <>Exportar</>,
-                  headerStyle: { padding: "6px 10px" },
-                  type: "white",
-                  onClick: () => {
-                    setShowImportContacts(true);
+                  {
+                    label: <>Exportar</>,
+                    headerStyle: { padding: "6px 10px" },
+                    type: "white",
+                    onClick: () => {
+                      setShowImportContacts(true);
+                    },
                   },
-                },
-              ]
+                ]
               : []),
             // {
             //   label: <DownloadIcon />,

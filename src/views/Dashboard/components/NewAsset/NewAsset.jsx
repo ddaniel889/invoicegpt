@@ -18,7 +18,13 @@ import ContactsPopup from "../ContactsPopup/ContactsPopup";
 import AddTax from "../AddTax/AddTax";
 import AddDiscount from "../AddDiscount/AddDiscount";
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { createAsset, getAllAssets, updateAsset } from "../../../../actions/assets";
+import {
+  createAsset,
+  deleteAssets,
+  getAllAssets,
+  updateAsset,
+} from "../../../../actions/assets";
+import useCloseOnEsc from "../../../../utils/useClose";
 
 const ButtonLabelCommponentWithButton = ({
   textHeader,
@@ -213,8 +219,10 @@ const NewProduct = ({
   setShowNewContact,
   showNewContact,
   showAddTags,
-  limit,page,searchTerm,fn
-
+  limit,
+  page,
+  searchTerm,
+  fn,
 }) => {
   const [isAnimating, setIsAnimating] = useState(false);
   const [isAnimatingModal, setIsAnimatingModal] = useState(false);
@@ -332,29 +340,43 @@ const NewProduct = ({
     setUserData((prev) => ({ ...prev, [field]: value }));
   };
 
-
-  const handleCreateAsset = () => {
+  const handleCreateAsset = async () => {
     console.log(userData);
+
+    let action;
     if (asset && Object.keys(asset).length > 0) {
       console.log("editando");
-      dispatch(
-        updateAsset({
-          id: userData?._id,
-          assetData: userData,
-        })
-      );
+      action = updateAsset({
+        id: userData?._id,
+        assetData: userData,
+      });
     } else {
-      dispatch(
-        createAsset({
-          assetData: userData,
-        })
-      );
-
       console.log("crean");
+      action = createAsset({
+        assetData: userData,
+      });
     }
-    dispatch(getAllAssets({search: searchTerm,limit,skip:page*limit }));
-    handleCloseNewClient()
+
+    try {
+      await dispatch(action).unwrap(); // Esperamos que la acción se complete
+      fn(); // Se ejecuta solo después de que se complete updateAsset o createAsset
+    } catch (error) {
+      console.error("Error en la operación del asset:", error);
+    }
+
+    handleCloseNewClient();
   };
+  const handleDelete=async() => {
+    try {
+      await dispatch(deleteAssets({ clientSelected: userData._id })).unwrap(); // Espera a que la acción se complete
+      fn(); // Se ejecuta solo después de que deleteAssets termine correctamente
+      handleCloseNewClient();
+    } catch (error) {
+      console.error("Error eliminando assets:", error);
+    }
+  }
+  useCloseOnEsc(handleCloseNewClient)
+
   return (
     <div className={styles.overlay}>
       <div className={styles.bg} onClick={() => handleCloseNewClient()}></div>
@@ -362,16 +384,20 @@ const NewProduct = ({
         <ModalTemplate
           text={selectTypeClient}
           typeTextHeader={
-            selectTypeClient == "servicio" || selectTypeClient == "producto"
-              ? "Nuevo"
-              : "Nuevo"
+            asset && Object.keys(asset).length > 0
+              ? "Editar"
+              : selectTypeClient === "servicio" ||
+                  selectTypeClient === "producto"
+                ? "Nuevo"
+                : "Nuevo"
           }
           reverseMobile={true}
           onClick={() => handleCloseNewClient()}
           isAnimating={isAnimating}
-          newContact={newContactProp}
+          newContact={!asset }
           handleGetOneClient={handleGetOneClient}
           actionSave={handleCreateAsset}
+          handleDelete={handleDelete}
         >
           <div
             className={`${styles.newClientContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}

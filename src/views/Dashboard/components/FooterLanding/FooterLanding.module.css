@@ -3,12 +3,12 @@
   justify-content: space-between;
   align-items: center;
   padding: 20px;
-
+background-color: #ffffff;
   color: #000000;
   border-top: 1px solid #e5e5e5;
   width: 100%;
   box-sizing: border-box;
-  margin-top: 20px;
+  /* margin-top: 20px; */
 
   @media (width <=800px) {
     align-items: center;

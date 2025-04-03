@@ -150,6 +150,7 @@ const InfoBill = ({ isEditing, setIsEditing }) => {
             Parámetros ({parameters.length})
           </p>
         </div>
+{parameters.length >=  1 && (
 
         <DndContext
           collisionDetection={closestCenter}
@@ -175,6 +176,7 @@ const InfoBill = ({ isEditing, setIsEditing }) => {
             </div>
           </SortableContext>
         </DndContext>
+)}
 
         {/* <div
           className={styles.parametersInfo}
@@ -185,6 +187,13 @@ const InfoBill = ({ isEditing, setIsEditing }) => {
           }}
         ></div> */}
 
+<InfoClientBill
+          name="Nombre de la cuenta"
+          address="Email adress, Dirección, Población, Provincia, Código Postal, País"
+          textareaPlaceHolder="Dirección de facturación del receptor"
+          urlImg={profileImage}
+          setShowNewContact={setShowNewContactPopup}
+        />
         <div className={styles.addParameters}>
           <button onClick={handleAddActivo}>Añadir Línea de Activos</button>
         </div>
@@ -201,6 +210,7 @@ const InfoBill = ({ isEditing, setIsEditing }) => {
             Línea de Activos ({articles.length})
           </p>
         </div>
+{articles.length >= 1 &&(
 
         <DndContext
           collisionDetection={closestCenter}
@@ -234,6 +244,8 @@ const InfoBill = ({ isEditing, setIsEditing }) => {
             </div>
           </SortableContext>
         </DndContext>
+)}
+
         {showDiscountModal && (
           <AddDiscount
             setShowDiscountModal={setShowDiscountModal}
