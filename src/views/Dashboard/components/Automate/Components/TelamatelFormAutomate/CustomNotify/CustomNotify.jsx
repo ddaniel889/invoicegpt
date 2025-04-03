@@ -47,11 +47,9 @@ const CustomNotify = ({
   setSelectedEmailConnection,
   placeholder = "Añade una cuenta de correo",
   headerStyle = {},
+  setShowCategory,
 }) => {
   const [selectFileFromGmail, setSelectFileFromGmail] = useState("");
-  const [selectedCurrency, setSelectedCurrency] = useState("USD");
-  const [symbolSelected, setSymbolSelected] = useState("$");
-  const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
   const [inputFor, setInputFor] = useState("");
   const [subjectUpdated, setSubjectUpdated] = useState(true);
   const [forToMessage, setForToMessage] = useState({
@@ -314,19 +312,10 @@ const CustomNotify = ({
           whatsappConfiguration={"whatsapp"}
           icon={"WhatsApp"}
           fromWhatsApp={true}
+          setShowCategory={setShowCategory}
+          keyWordToSetShowCategory="qr"
         />}
       </CustomAutomationsWrapper>
-      {showSelectCurrencyPopup && (
-        <SelectCurrencyPopup
-          setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-          setSelectedCurrency={setSelectedCurrency}
-          selectedCurrency={selectedCurrency}
-          symbolSelected={symbolSelected}
-          setSymbolSelected={setSymbolSelected}
-          // configuration={configuration}
-          // handleConfigurationChange={handleConfigurationChange}
-        />
-      )}
     </div>
   );
 };

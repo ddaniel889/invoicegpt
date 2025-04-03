@@ -26,7 +26,12 @@ import NotificationsConfirmComponent from "../../shared/NotificationsConfirmComp
 import { ReactComponent as FrecuencyIcon } from "../../../../assets/frecuencyIcon.svg";
 import EditableInput from "../../../AccountSettings/EditableInput/EditableInput";
 
-const FTPFormAutomate = ({ type, configuration, setConfiguration, formAutomateContainerRef }) => {
+const FTPFormAutomate = ({
+  type,
+  configuration,
+  setConfiguration,
+  formAutomateContainerRef,
+}) => {
   const [showAddConnection, setShowAddConnection] = useState(false);
   const [showSelectInputLocation, setShowSelectInputLocation] = useState(false);
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
@@ -314,15 +319,11 @@ const FTPFormAutomate = ({ type, configuration, setConfiguration, formAutomateCo
         >
           <CustomDropdown
             options={[
-              "Inmediatamente",
-              "5 Minutos",
-              "10 Minutos",
+              "Por defecto",
               "30 Minutos",
               "1 Hora",
-              "3 Horas",
               "6  Horas",
               "12 Horas",
-              "1 Día",
             ]}
             selectedOption={configuration?.selectedActionFrequency || []}
             height="31px"

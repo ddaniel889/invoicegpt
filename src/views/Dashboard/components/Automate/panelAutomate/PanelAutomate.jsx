@@ -90,10 +90,15 @@ const PanelAutomate = ({
       close={close}
       isAnimating={isAnimating}
       cssToPanelAutomate="cssToPanelAutomate"
+      setIsModalAutomate={setIsModalAutomate}
     >
       <div className={styles.container}>
         <div className={styles.content}>
-          <HeaderCard title={title || "Añadir Automatización"} setState={close}>
+          <HeaderCard
+            title={title || "Añadir Automatización"}
+            setState={close}
+            setIsModalAutomate={setIsModalAutomate}
+          >
             {selectedEmailConnection && (
               <Button
                 action={async () => {
@@ -150,7 +155,10 @@ const PanelAutomate = ({
               </div>
               {filterType === "Todas" ? (
                 <>
-                  <p style={{ fontWeight: "bold" }}>Entrada</p>
+                  <p style={{ fontWeight: "bold", fontSize: "14px" }}>
+                    {`(${dataFilter.filter((card) => card.role === "input").length})`}{" "}
+                    Automatizaciones de Entrada
+                  </p>
                   <div className={styles.cardsContainer}>
                     {dataFilter.filter((card) => card.role === "input")
                       .length == 0
@@ -172,11 +180,15 @@ const PanelAutomate = ({
                               id={index}
                               automationData={automateSelected}
                               searchTerm={searchTerm}
+                              description={card.description}
                             />
                           ))}
                   </div>
 
-                  <p style={{ fontWeight: "bold" }}>Salida</p>
+                  <p style={{ fontWeight: "bold", fontSize: "14px" }}>
+                    {`(${dataFilter.filter((card) => card.role === "output").length})`}{" "}
+                    Automatizaciones de Salida
+                  </p>
                   <div className={styles.cardsContainer}>
                     {dataFilter.filter((card) => card.role === "output")
                       .length == 0
@@ -198,6 +210,7 @@ const PanelAutomate = ({
                               id={index}
                               automationData={automateSelected}
                               searchTerm={searchTerm}
+                              description={card.description}
                             />
                           ))}
                   </div>
@@ -227,6 +240,7 @@ const PanelAutomate = ({
                               id={index}
                               automationData={automateSelected}
                               searchTerm={searchTerm}
+                              description={card.description}
                             />
                           ))}
                   </div>

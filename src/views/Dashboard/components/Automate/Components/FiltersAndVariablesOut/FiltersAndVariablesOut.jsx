@@ -536,64 +536,69 @@ const FiltersAndVariablesOut = ({
                     }}
                     value={inputPrompt}
                   />
-                  <div className={styles.buttonsAddFilter}>
-                    <Button
-                      action={async () => {
-                        const updatedLabels = labels?.map((label, i) => {
-                          if (i === index) {
-                            return {
-                              ...label,
-                              conditions: [
-                                ...label.conditions,
-                                {
-                                  description: "",
-                                  title: inputPrompt,
-                                },
-                              ],
-                            };
-                          }
-                          return label;
-                        });
-                        setLabels(updatedLabels);
-                        setEditConditionIndex(null);
-                        setInputPrompt("");
-                      }}
-                      headerStyle={{
-                        height: "40px",
-                        padding: "13px 11px",
-                        width: "110px",
-                      }}
-                    >
-                      {editConditionIndex == null ? (
-                        <>
-                          {automate.loading ? (
-                            <>
-                              <span className={styles.loaderGenerar}></span>
-                            </>
-                          ) : (
-                            <>
-                              Detectar variables <WindMagic />
-                            </>
-                          )}
-                        </>
-                      ) : (
-                        "Guardar"
-                      )}
-                    </Button>
-                    <button
-                      className={styles.buttonRetry}
-                      onClick={() => {
-                        const updatedLabels = [...labels];
-                        updatedLabels[index].newCondition = {
-                          title: "",
-                          description: "",
-                        };
-                        setLabels(updatedLabels);
-                      }}
-                    >
-                      <Retry /> Retry
-                    </button>
-                  </div>
+                  {inputPrompt.split(" ").length >= 3 &&
+                  inputPrompt.split(" ")[2] !== "" ? (
+                    <div className={styles.buttonsAddFilter}>
+                      <Button
+                        action={async () => {
+                          const updatedLabels = labels?.map((label, i) => {
+                            if (i === index) {
+                              return {
+                                ...label,
+                                conditions: [
+                                  ...label.conditions,
+                                  {
+                                    description: "",
+                                    title: inputPrompt,
+                                  },
+                                ],
+                              };
+                            }
+                            return label;
+                          });
+                          setLabels(updatedLabels);
+                          setEditConditionIndex(null);
+                          setInputPrompt("");
+                        }}
+                        headerStyle={{
+                          height: "40px",
+                          padding: "13px 11px",
+                          width: "110px",
+                        }}
+                      >
+                        {editConditionIndex == null ? (
+                          <>
+                            {automate.loading ? (
+                              <>
+                                <span className={styles.loaderGenerar}></span>
+                              </>
+                            ) : (
+                              <>
+                                Detectar variables <WindMagic />
+                              </>
+                            )}
+                          </>
+                        ) : (
+                          "Guardar"
+                        )}
+                      </Button>
+                      <button
+                        className={styles.buttonRetry}
+                        onClick={() => {
+                          const updatedLabels = [...labels];
+                          updatedLabels[index].newCondition = {
+                            title: "",
+                            description: "",
+                          };
+                          setLabels(updatedLabels);
+                        }}
+                      >
+                        <Retry /> Retry
+                      </button>
+                    </div>
+                  ) : (
+                    <p></p>
+                  )}
                 </div>
 
                 <div className={styles.filtersLabelOptions}>
@@ -678,6 +683,12 @@ const FiltersAndVariablesOut = ({
                         optionsFirst={getFilterOptions(label)}
                         optionsSecond={"carrusel"}
                         formAutomateContainerRef={formAutomateContainerRef}
+                        placeholder1={
+                          getFilterOptions(label)[0] !==
+                          "No hay opciones disponibles"
+                            ? "Selecciona una opcion"
+                            : "Faltan Añadir Filtros"
+                        }
                       />
                     </React.Fragment>
                   ))}
@@ -716,7 +727,7 @@ const FiltersAndVariablesOut = ({
         }}
         className={styles.buttonsTypeConditionAbsolute}
       >
-        Añadir variable
+        Añadir
       </button>
     </>
   );
