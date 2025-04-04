@@ -164,7 +164,7 @@ const CardAutomate = ({
             {nameTitle && (
               <div
                 style={{
-                  fontSize: "14px",
+                  fontSize: description && "14px",
                   margin: "0px",
                   ...customStyles,
                   fontWeight: searchTerm ? "400" : "550",
@@ -198,19 +198,17 @@ const CardAutomate = ({
                   marginTop: nameTitle && "4px",
                   ...customStyles,
                   fontWeight: searchTerm ? "300" : "500",
-                  margin: description && "0px",
-                  fontSize: "12px",
+                  margin: "4px 0px",
+                  fontSize: description ? "12px" : "13px",
                 }}
                 className={styles.automate_name}
               >
                 {searchTerm ? findTerm(name, searchTerm) : name}
               </p>
             )}
-            
+
             {description && (
-              <div style={{ fontSize: "10px" }}>
-                {description}
-              </div>
+              <div style={{ fontSize: "10px" }}>{description}</div>
             )}
           </div>
         </div>

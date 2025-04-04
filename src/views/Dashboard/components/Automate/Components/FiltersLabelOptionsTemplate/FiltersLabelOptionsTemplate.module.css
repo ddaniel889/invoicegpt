@@ -37,8 +37,35 @@
   }
   .carousel {
     position: absolute;
-    /* top: 100%; */
+    top: 116%;
     left: 0;
-    /* z-index: 1000; */
+    z-index: 1;
+  }
+  .carouselSelector {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    background-color: #f4f4f4;
+  }
+  .carouselButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 30px;
+    border: 0px solid #d9d9d9;
+    border-radius: 4px;
+    background-color: transparent;
+    color: #787878;
+    cursor: pointer;
+    padding: 0px 10px;
+  }
+  .chevronIcon {
+    color: #71717A;
+    padding: 0px 6px;
   }
 }
