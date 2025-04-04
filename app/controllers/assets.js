@@ -3,47 +3,116 @@ const { catchedAsync } = require("../utils/err");
 const { connectDB } = require("./utils");
 
 const { v4: uuidv4 } = require("uuid");
+
+
 const getAllAssets = async (req, res) => {
   try {
-    const { user } = req;  // Obtener el usuario desde la sesión
-    const { limit, skip } = req.query;  // Obtener los parámetros de límite y salto (skip) desde la consulta
+    const { user } = req;
+    const { limit, skip, search } = req.query;
+    const { sortAlpha, statusFilter, sortQuantity } = req.body;
 
-    console.log("Fetching all assets", limit);
-    console.log("Fetching all assets", skip);
+    console.log("Fetching all assets controllers", { limit, skip, search, sortAlpha, statusFilter, sortQuantity });
 
-    const extractedId = user._id.split('_').pop();  // Obtener el id del usuario
+    const extractedId = user._id.split('_').pop();
     console.log(`db_${extractedId}_assets`);
 
-    const dbAssets = await connectDB(`db_${extractedId}_assets`);  // Conectar con la base de datos específica
+    const dbAssets = await connectDB(`db_${extractedId}_assets`);
 
-    // Obtener los activos paginados
-    const assets = await dbAssets.find({
-      selector: {},
-      limit: parseInt(limit),  // Usar el límite de la consulta
-      skip: parseInt(skip)     // Usar el valor de skip para paginar
+    // Construir el selector
+    let selector = {};
+
+    // Filtro de búsqueda por nombre o descripción (búsqueda por prefijo)
+
+    // Filtro de estado
+    if (statusFilter && statusFilter !== "todos") {
+      selector.status = statusFilter;
+    }
+
+    // Obtener los assets con los filtros aplicados
+    let assets = await dbAssets.find({
+      selector: {}, 
+      limit: parseInt(limit),
+      skip: parseInt(skip),
     });
+    
+    if (search && search.trim()) {
+      const searchLower = search.toLowerCase();
+      assets.docs = assets.docs.filter(asset =>
+        asset.name?.toLowerCase().includes(searchLower) || 
+        asset.description?.toLowerCase().includes(searchLower)
+      );
+    }
+    
+
+    console.log("Assets from DB:", assets.docs); 
+    let filteredAssets = assets.docs;
+
+    // Ordenar alfabéticamente por nombre
+    if (sortAlpha) {
+      filteredAssets.sort((a, b) => {
+        const fieldA = a.name?.toLowerCase() || "";
+        const fieldB = b.name?.toLowerCase() || "";
+
+        if (sortAlpha === "A-Z") {
+          return fieldA.localeCompare(fieldB); // Ascendente
+        } else if (sortAlpha === "Z-A") {
+          return fieldB.localeCompare(fieldA); // Descendente
+        }
+        return 0; // Sin orden si no coincide
+      });
+    }
+
+ // Ordenar por cantidad (quantity)
+// Ordenar por cantidad (quantity)
+if (sortQuantity) {
+  filteredAssets.sort((a, b) => {
+    const valueA = a.quantity || 0;
+    const valueB = b.quantity || 0;
+
+    if (sortQuantity === "Menor a Mayor") {
+      return valueA - valueB; // Ascendente
+    } else if (sortQuantity === "Mayor a Menos") {
+      return valueB - valueA; // Descendente
+    }
+    return 0; // Sin orden si no coincide
+  });
+}
 
 
-    // Obtener el total de registros para la paginación
-    const total = await dbAssets.find({
+
+    // Obtener el total de registros que cumplen con el filtro
+       const total = await dbAssets.find({
       selector: {},
       fields: ['_id']  // Solo necesitamos los ids para contar el total
     });
 
     // Enviar la respuesta con los activos paginados
+    // return res.status(200).send({
+    //   success: true,
+    //   assets: assets.docs,
+    //   total: total.docs.length,  // El total de activos en la base de datos
+    //   limit: parseInt(limit),  // El límite de la consulta
+    //   skip: parseInt(skip),    // El valor de salto (skip)
+    //   pages: Math.ceil(total.docs.length / limit)  // El número de páginas basado en el total de activos y el límite
+    // });
+
+    // Aplicar paginación manual después de ordenar
+
     return res.status(200).send({
       success: true,
-      assets: assets.docs,
-      total: total.docs.length,  // El total de activos en la base de datos
-      limit: parseInt(limit),  // El límite de la consulta
-      skip: parseInt(skip),    // El valor de salto (skip)
-      pages: Math.ceil(total.docs.length / limit)  // El número de páginas basado en el total de activos y el límite
+      assets: filteredAssets,
+      total: total.docs.length,
+      limit: parseInt(limit),
+      skip: parseInt(skip),
+      pages: Math.ceil(total / limit),
     });
+
   } catch (err) {
     console.log("Error:", err);
     return res.status(500).send("Error on getAllAssets");
   }
 };
+
 
 const updateAsset = async (req, res) => {
   try {

@@ -33,14 +33,14 @@ export const addDoc = createAsyncThunk(
 
 export const getAllDocsByContact = createAsyncThunk(
   "docs/allDocsByContact",
-  async ({ contactId }, { rejectWithValue }) => {
+  async ({ contactId ,search = "", limit = 20, skip = 0,}, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const res = await apiBackend.post(
-        "/docs/alldocsByContact",
+        `/docs/alldocsByContact?search=${search}&limit=${limit}&skip=${skip}`,
         { contactId },
         {
           headers: { Authorization: `Bearer ${token}` },

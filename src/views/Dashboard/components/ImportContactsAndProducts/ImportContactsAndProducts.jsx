@@ -18,7 +18,7 @@ const formatFileSize = (size) => {
 
 const ImportContactsAndProducts = ({
   state,
-  text, // 'contactos', 'productos' o 'transacciones'
+  text, // 'contactos', 'assets' o 'transacciones'
   isAnimating,
   quantity,
   data,
@@ -228,7 +228,7 @@ const ImportContactsAndProducts = ({
     return data.filter((item) => {
       console.log("Evaluando item:", item);
 
-      // Filtro por Estado (solo para clientes o productos, ajustado según 'text')
+      // Filtro por Estado (solo para clientes o assets, ajustado según 'text')
       if (selectedOption.Estado !== "Todos") {
         if (!item.state || !item.state.includes(selectedOption.Estado)) {
           console.log("eliminado");
@@ -237,32 +237,26 @@ const ImportContactsAndProducts = ({
       }
 
       // Filtro por Generado (si el valor es distinto de "2")
-      if (
-        selectedOption.Generado !== "Todos" &&
-        item.generated?.toString() !== selectedOption.Generado
-      ) {
-        console.log("eliminado");
-        return false;
-      }
+
       console.log(item);
-      // Filtro por Moneda Preferida (solo para clientes y productos)
+      // Filtro por Moneda Preferida (solo para clientes y assets)
       if (
-        selectedOption["Moneda Preferida"] &&
-        // item.doc?.totalData?.preferredCurrency !==
+        selectedOption["Moneda Preferida"] && 
+        item.preferredCurrency && // Verificar que preferredCurrency no esté vacío
         item.preferredCurrency !== selectedOption["Moneda Preferida"]
       ) {
-        console.log("eliminado");
+        console.log("eliminado moneda");
         console.log(item.preferredCurrency);
         console.log(selectedOption["Moneda Preferida"]);
         return false;
       }
-
+      
       // Filtro por Categoría (solo para transacciones)
       if (
         selectedOption.Categoria !== "Todos" &&
         item.doc?.totalData?.description[1] !== selectedOption.Categoria
       ) {
-        console.log("eliminado");
+        console.log("eliminado categoria");
         return false;
       }
 
@@ -271,7 +265,7 @@ const ImportContactsAndProducts = ({
         selectedOption.Fecha !== "Todos" &&
         item.doc?.totalData?.invoiceIssueDate !== selectedOption.Fecha
       ) {
-        console.log("eliminado");
+        console.log("eliminado fecha");
         return false;
       }
 
@@ -281,7 +275,7 @@ const ImportContactsAndProducts = ({
         item.doc?.totalData?.expirationDate !==
           selectedOption["Fecha de Vencimiento"]
       ) {
-        console.log("eliminado");
+        console.log("eliminado fecha vencimiento");
         return false;
       }
 
@@ -301,7 +295,7 @@ const ImportContactsAndProducts = ({
         aValue = a.clientName;
         bValue = b.clientName;
       }
-      // Para productos, usa `productDescription[0]`
+      // Para assets, usa `productDescription[0]`
       else if (a.productDescription) {
         aValue = a.productDescription[0];
         bValue = b.productDescription[0];
@@ -314,9 +308,9 @@ const ImportContactsAndProducts = ({
 
       // Realiza la comparación alfabética
       if (selectedOption["Orden Alfabético"] === "A-Z") {
-        return aValue.localeCompare(bValue);
+        return aValue?.localeCompare(bValue);
       } else if (selectedOption["Orden Alfabético"] === "Z-A") {
-        return bValue.localeCompare(aValue);
+        return bValue?.localeCompare(aValue);
       }
 
       return 0; // Si no hay opción de ordenamiento, no se cambia el orden
@@ -330,7 +324,8 @@ const ImportContactsAndProducts = ({
     const dataNew = selectedData?.length >= 1 ? selectedData : data;
     console.log(dataNew);
     // Filtramos los datos según los filtros seleccionados
-    let filteredData = applyFilters(dataNew);
+    // let filteredData = applyFilters(dataNew);
+    let filteredData = dataNew;
     console.log(filteredData);
 
     // Aplicamos el orden alfabético
@@ -338,28 +333,29 @@ const ImportContactsAndProducts = ({
     console.log(filteredData);
     // Transformar `filteredData` a un formato adecuado para Excel (array de objetos)
     const formattedData = filteredData.map((item) => {
+      console.log('itemitemitem',item)
       if (text === "contactos") {
         // Clientes
         return {
-          ID: item.id,
-          "Client Name": item.clientName,
-          "Company Name": item.companyName,
+          ID: item._id,
+          "Client Name": item.name,
+          "Company Name": item.contactName,
           Email: Array.isArray(item.email) ? item.email.join(", ") : item.email,
           "Phone Number": item.number,
           "Company Address": item.companyAddress,
-          "Tax Number": item.taxNumber,
+          "Tax Number": item.contactCif,
           "Card Number": item.cardNumber,
           "Preferred Currency": item.preferredCurrency,
-          State: item.state.join(", "),
+          State: item.state,
         };
-      } else if (text === "productos") {
+      } else if (text === "assets") {
         // Productos
         return {
-          ID: item.id,
-          "Product Code": item.code,
-          "Product Description": item.productDescription.join(", "),
-          Supplier: item.supplier.join(", "),
-          Category: item.category.join(", "),
+          ID: item._id,
+          "Product Name": item.name,
+          "Product Description": item.description,
+          Supplier: item?.supplier,
+          Category: item?.category,
           Quantity: item.quantity,
           Generated: item.generated,
           "Max Price": item.maxPrice,
@@ -369,14 +365,21 @@ const ImportContactsAndProducts = ({
       } else if (text === "transacciones") {
         // Transacciones
         return {
-          ID: item.id,
-          Description: item.doc.totalData.description.join(", "),
-          "Total Amount": item.doc.totalData.totalAmount,
-          "Invoice Issue Date": item.doc.totalData.invoiceIssueDate,
-          "Expiration Date": item.doc.totalData.expirationDate,
-          "Payment Method": item.doc.totalData.payMethod,
-          Status: item.doc.totalData.status,
-          Tag: item.doc.totalData.tag,
+          ID: item._id,
+          date: item.date,
+          year: item.year,
+          month: item.month,
+          day: item.day,
+          number: item.number,
+          total: item.total,
+          discount: item.discount,
+          partial: item.partial,
+          // "Total Amount": item.doc.totalData.totalAmount,
+          // "Invoice Issue Date": item.doc.totalData.invoiceIssueDate,
+          // "Expiration Date": item.doc.totalData.expirationDate,
+          // "Payment Method": item.doc.totalData.payMethod,
+          // Status: item.doc.totalData.status,
+          // Tag: item.doc.totalData.tag,
         };
       }
       return {}; // Fallback

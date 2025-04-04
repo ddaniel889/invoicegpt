@@ -381,7 +381,20 @@
     cursor: pointer;
   }
 }
-
+.idContainer{
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  p {
+    white-space: nowrap;           /* Evita que el texto se divida en varias líneas */
+    overflow: hidden;              /* Oculta el texto que se desborda */
+    text-overflow: ellipsis;       /* Muestra los puntos suspensivos al final */
+    max-width: 100px;              /* Limita el ancho máximo del párrafo */
+    display: inline-block;         /* Hace que el párrafo se comporte como un bloque en línea */
+  }
+  
+  
+}
 .transacciones {
   display: flex;
   flex-direction: column;

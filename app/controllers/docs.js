@@ -32,6 +32,7 @@ const addDoc = async (req, res) => {
 const getAllDocsByContactController = async (req, res) => {
   try {
     const user = req.user
+    const { limit, skip, search } = req.query;
     const id = user._id.split('_').pop()
 
     const { contactId } = req.body;
@@ -47,22 +48,40 @@ const getAllDocsByContactController = async (req, res) => {
 
     const db = await connectDB(`db_${id}_docs`)
 
-    const doc = await db.find({
+    let doc = await db.find({
       selector: {
         contactId: contactId
-      }
+      },
+      limit: parseInt(limit),
+      skip: parseInt(skip),
     })
 
-    if(doc.docs.length == 0) {
+    if (search && search.trim()) {
+      const searchLower = search.toLowerCase();
+      doc.docs = doc.docs.filter(doc =>
+        doc._id?.toLowerCase().includes(searchLower) || 
+        doc.description?.toLowerCase().includes(searchLower)
+      );
+    }
+    let filteredDocs = doc.docs;
+    if(filteredDocs.length == 0) {
       return res.status(200).json({
         success: false,
         docs: []
       });
     }
+        
+
+    const total = await db.find({
+      selector: {},
+      fields: ['_id']  // Solo necesitamos los ids para contar el total
+    });
+
 
     return res.status(200).json({
       success: true,
-      docs: doc.docs
+      docs: filteredDocs,
+      total: total.docs.length,
     });
 
 
@@ -241,69 +260,29 @@ const getDocByIdController = async (req, res) => {
 
 const deleteDocsController = async (req, res) => {
   try {
-    const { docsIds } = req.body;
-
-    console.log("MIS IDSSSSS-------------", docsIds);
-
-    if (
-      !docsIds ||
-      !Array.isArray(docsIds) ||
-      docsIds.length === 0
-    ) {
-      return res
-        .status(400)
-        .send("docsIds es requerido y debe ser un array no vacío.");
-    }
-
-    console.log("Eliminando documentos con IDs:", docsIds);
-
-    // Llamar a la función para eliminar las transacciones
-    // const response = await deleteTransactions({ docsIds });
-
-    // return res.status(200).json({
-    //   message: "Transacciones eliminadas exitosamente.",
-    //   data: response,
-    // });
-
+    let { docsIds } = req.body;
     const user = req.user
     const id = user._id.split('_').pop()
 
-    const db = await connectDB(`db_${id}_docs`)
-
+    if (typeof docsIds === "string") {
+      docsIds = [docsIds];
+    }
+    
     try {
+      
+      const db = await connectDB(`db_${id}_docs`)
 
+      const docsToDelete = await Promise.all(
+        docsIds.map(async (docId) => {
+          console.log('docId',docId)
+          const docDocument = await db.get(docId);
+          return { _id: docDocument._id, _rev: docDocument._rev, _deleted: true };
+        })
+      );
+      const response = await db.bulk({ docs: docsToDelete });
+      console.log("Respuesta de CouchDB:", response);
 
-      for (const docId of docsIds) {
-        try {
-          const query = { selector: { _id: docId } };
-          const result = await db.find(query);
-
-          if (result.docs.length > 0) {
-            for (const doc of result.docs) {
-              await db.destroy(doc._id, doc._rev);
-
-            }
-          } else {
-          }
-        } catch (error) {
-          console.error(
-            `Error al buscar o eliminar documentos en la base de datos ${dbName}:`,
-            error
-          );
-        }
-      }
-
-      // return 
-
-      return res.status(200).json({
-        message: "Transacciones eliminadas exitosamente.",
-        data: {
-          success: true,
-          message:
-            "Transacciones eliminadas correctamente de las bases de datos procesadas.",
-        }
-      });
-
+      return res.status(200).json({ message: "Assets eliminados correctamente", data: response });
     } catch (error) {
       console.error("Error al procesar las transacciones:", error);
       throw new Error("Falló la eliminación de transacciones.");

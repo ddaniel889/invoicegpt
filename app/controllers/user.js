@@ -1374,7 +1374,7 @@ console.log('filefile',file)
 const createVariable = async (req, res) => {
   try {
     const { variableData} = req.body;
-    const { title, description, quantity, type,compound } = variableData;
+    const { title, description, quantity, type,compound,selected } = variableData;
     const user = req.user;
 console.log('variableDatavariableData',quantity)
     if (!title || !type) {
@@ -1393,6 +1393,7 @@ console.log('variableDatavariableData',quantity)
       type,
       ...(description && { description }), // Solo agrega si existe
       ...(quantity !== undefined && { quantity }), // Solo agrega si existe
+      ...(selected !== undefined && { selected }), // Solo agrega si existe
       ...(compound !== undefined && { compound }), // Solo agrega si existe
       userId: user._id, // Relacionado con el usuario
     };
@@ -1435,6 +1436,63 @@ const getVariablesByType = async (req, res) => {
   }
 };
 
+const updateVariableSelected = async (req, res) => {
+  try {
+    const { variableId } = req.params; 
+    const { selected } = req.body;
+    const user = req.user;
+
+    if (typeof selected !== "boolean") {
+      return res.status(400).json({ error: "El campo 'selected' debe ser un booleano." });
+    }
+
+    const id = user._id.split("_").pop();
+    const dbVariables = await connectDB(`db_${id}_variables`);
+
+    // Obtener la variable existente
+    const existingVariable = await dbVariables.get(variableId);
+    if (!existingVariable) {
+      return res.status(404).json({ error: "Variable no encontrada." });
+    }
+
+    // Actualizar el campo `selected`
+    existingVariable.selected = selected;
+
+    // Guardar los cambios en la base de datos
+    const response = await dbVariables.insert(existingVariable);
+
+    return res.status(200).json({ message: "Variable actualizada exitosamente", data: response });
+  } catch (error) {
+    console.error("Error en updateVariableSelected:", error);
+    return res.status(500).json({ error: "Error al actualizar la variable" });
+  }
+};
+
+
+const deleteVariable = async (req, res) => {
+  try {
+    const { variableId } = req.params;
+    const user = req.user;
+
+    const id = user._id.split("_").pop();
+    const dbVariables = await connectDB(`db_${id}_variables`);
+
+    // Obtener la variable existente para obtener su `_rev`
+    const existingVariable = await dbVariables.get(variableId);
+    if (!existingVariable) {
+      return res.status(404).json({ error: "Variable no encontrada." });
+    }
+
+    // Eliminar la variable con `destroy`
+    await dbVariables.destroy(variableId, existingVariable._rev);
+
+    return res.status(200).json({ message: "Variable eliminada exitosamente." });
+  } catch (error) {
+    console.error("Error en deleteVariable:", error);
+    return res.status(500).json({ error: "Error al eliminar la variable." });
+  }
+};
+
 module.exports = {
   // getDB: catchedAsync(getDB),
   getDB: catchedAsync(getDB),
@@ -1469,4 +1527,6 @@ module.exports = {
   sendEmailUser: catchedAsync(sendEmailUser),
   createVariable: catchedAsync(createVariable),
   getVariablesByType: catchedAsync(getVariablesByType),
+  updateVariableSelected: catchedAsync(updateVariableSelected),
+  deleteVariable: catchedAsync(deleteVariable),
 };

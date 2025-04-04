@@ -82,12 +82,57 @@ const Contacts = () => {
 
   const [limit, setLimit] = useState(10);
   const [page, setPage] = useState(0);
+
+  const [selectedOption, setSelectedOption] = useState({
+    "Orden Alfabético": "A-Z", // Subopción predeterminada
+    Estado: "Todos", // Subopción predeterminada
+    "Moneda Preferida": "USD", // Subopción predeterminada (puedes cambiarla si es necesario)
+    "# Transacciones": "Mayor a menos", // Subopción predeterminada
+    "Ingresos/Costes": "Ingresos de mayor a menor", // Subopción predeterminada
+  });
+
+  const options = [
+    { name: "Orden Alfabético", subOptions: ["A-Z", "Z-A"] },
+    {
+      name: "Estado",
+      subOptions: [
+        "Todos",
+        "Aprobados",
+        "No aprobados",
+        "Pagados",
+        "Pendiente",
+        "Incumplidos",
+        "Vencido",
+        "Anulados",
+      ],
+    },
+    { name: "Moneda Preferida", subOptions: "currencies" },
+    { name: "# Transacciones", subOptions: ["Mayor a menos", "Menor a mayor"] },
+    {
+      name: "Ingresos/Costes",
+      subOptions: [
+        "Ingresos de mayor a menor",
+        "Ingresos de menor a mayor",
+        "Costes de mayor a menor",
+        "Costes de menor a mayor",
+      ],
+    },
+  ];
   useEffect(() => {
-    dispatch(getAllContacts({ search: searchTerm, limit, skip: page * limit }));
+    // dispatch(getAllContacts({ search: searchTerm, limit, skip: page * limit }));
+    dispatch(getAllContacts({
+      search: searchTerm,
+      limit,
+      skip: page * limit,
+      sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+      statusFilter: selectedOption.Estado,
+      sortQuantity: selectedOption.Generado
+    }));
+    
 
     // setContacts(data.contacts);
     // setTotalPages(data.pages);
-  }, [loading, user, limit, page, searchTerm]);
+  }, [loading, user, limit, page, searchTerm,selectedOption]);
 
   useEffect(() => {
     if (contact?.contactData) {
@@ -157,16 +202,20 @@ const Contacts = () => {
       }
     });
   };
+
+  const [allAssetsInfo ,setAllAssetsInfo] = useState([])
   const selectAllContacts = () => {
     if (contactSelected.length === contacts.length) {
       // Si todos los contactes están seleccionados, limpiar la selección
       setContactSelected([]);
       setSelectedIds(false);
+      setAllAssetsInfo([])
       console.log("a");
     } else {
       // Si no todos los contactes están seleccionados, agregar todos los índices
       setSelectedIds(true);
-      const allContactIndexes = contacts.map((_, index) => index); // Crear un arreglo con los índices
+      const allContactIndexes = contacts.map(contact => contact._id); // Crear un arreglo con los índices
+      setAllAssetsInfo(contacts)
       console.log(allContactIndexes);
       setContactSelected(allContactIndexes);
     }
@@ -372,11 +421,11 @@ const Contacts = () => {
   ];
 
   const handleClick = (row) => {
-    // alert(1)
-    console.log("holaaaaaaaaaaaaaa", row);
     dispatch(setContact(row));
     setShowNewContact(true);
+    setNewContact(false);
   };
+  console.log(allAssetsInfo)
 
   const renderRow = (row, index, onSelect) => (
     <tr
@@ -394,6 +443,17 @@ const Contacts = () => {
               onClick={(e) => {
                 e.stopPropagation(); // Detener la propagación del clic al tr
                 selectContact(index, row);
+                setAllAssetsInfo((prevState) => {
+                  const exists = prevState.some(asset => asset._id === row._id);
+                  
+                  if (exists) {
+                    // Si existe, eliminarlo
+                    return prevState.filter(asset => asset._id !== row._id);
+                  } else {
+                    // Si no existe, agregarlo
+                    return [...prevState, row];
+                  }
+                });
               }}
               checked={contactSelected.includes(row._id) ? true : false}
             />
@@ -488,43 +548,9 @@ const Contacts = () => {
   );
 
   // const [selectedOption, setSelectedOption] = useState({});
-  const [selectedOption, setSelectedOption] = useState({
-    "Orden Alfabético": "A-Z", // Subopción predeterminada
-    Estado: "Todos", // Subopción predeterminada
-    "Moneda Preferida": "USD", // Subopción predeterminada (puedes cambiarla si es necesario)
-    "# Transacciones": "Mayor a menos", // Subopción predeterminada
-    "Ingresos/Costes": "Ingresos de mayor a menor", // Subopción predeterminada
-  });
 
   const [swiped, setSwiped] = useState(false);
-
-  const options = [
-    { name: "Orden Alfabético", subOptions: ["A-Z", "Z-A"] },
-    {
-      name: "Estado",
-      subOptions: [
-        "Todos",
-        "Aprobados",
-        "No aprobados",
-        "Pagados",
-        "Pendiente",
-        "Incumplidos",
-        "Vencido",
-        "Anulados",
-      ],
-    },
-    { name: "Moneda Preferida", subOptions: "currencies" },
-    { name: "# Transacciones", subOptions: ["Mayor a menos", "Menor a mayor"] },
-    {
-      name: "Ingresos/Costes",
-      subOptions: [
-        "Ingresos de mayor a menor",
-        "Ingresos de menor a mayor",
-        "Costes de mayor a menor",
-        "Costes de menor a mayor",
-      ],
-    },
-  ];
+ 
   console.log(contactSelected);
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
@@ -563,30 +589,32 @@ const Contacts = () => {
                 setNewContact(true);
               },
             },
-            {
-              label: <DownloadIcon />,
-              headerStyle: { padding: "6px 10px" },
-              type: "white",
-              onClick: () => {
-                setShowImportContacts(true);
-              },
-            },
+            // {
+            //   label: <DownloadIcon />,
+            //   headerStyle: { padding: "6px 10px" },
+            //   type: "white",
+            //   onClick: () => {
+            //     setShowImportContacts(true);
+            //   },
+            // },
             ...(contactSelected.length >= 1
               ? [
                   {
                     label: <>Eliminar</>,
                     headerStyle: { padding: "6px 10px" },
                     type: "white",
-                    onClick: (e) => {
-                      // setShowImportContacts(true);
-                      contactSelected.forEach((contact) => {
-                        console.log(contact);
-                        handleDeleteContact(e, contact);
-                      });
+                    onClick: async () => {
+                      try {
+                        await dispatch(deleteContacts({ contactsSelected:contactSelected })).unwrap(); // Espera a que la acción se complete
+                         // Se ejecuta solo después de que deleteAssets termine correctamente
+                        setContactSelected([])
+                      } catch (error) {
+                        console.error("Error eliminando assets:", error);
+                      }
                     },
                   },
                   {
-                    label: <>Exportar</>,
+                    label:<DownloadIcon />,
                     headerStyle: { padding: "6px 10px" },
                     type: "white",
                     onClick: () => {
@@ -627,13 +655,14 @@ const Contacts = () => {
             </>
           }
         />
+        {/* contactSelected */}
         {showImportContacts && (
           <ImportContactsAndProducts
             text="contactos"
             state={handleCloseNewContact}
             isAnimating={isAnimating}
-            quantity={contacts?.length}
-            data={contacts || []}
+            quantity={contactSelected.length >=1 ? allAssetsInfo.length: contacts?.length }
+            data={contactSelected.length >=1 ? allAssetsInfo :contacts || []}
             selectedOption={selectedOption}
           />
         )}

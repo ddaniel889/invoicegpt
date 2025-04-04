@@ -13,6 +13,7 @@ import { clearContact } from "../../../../slices/contactsSlices";
 import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
 import {
   createContact,
+  deleteContacts,
   getOneContact,
   updateContact,
 } from "../../../../actions/contacts";
@@ -450,7 +451,11 @@ console.log('contactcontactcontact',contact)
   console.log('contact desde popup', contactData)
 
   useCloseOnEsc(handleCloseNewContact)
-
+  const handleDelete= async() => {
+    
+    await dispatch(deleteContacts({ contactsSelected:contact._id })).unwrap(); 
+    handleCloseNewContact()
+  }
   return (
     <div>
       <div className={styles.bg} onClick={() => handleCloseNewContact()}></div>
@@ -465,6 +470,7 @@ console.log('contactcontactcontact',contact)
           newContact={newContactProp}
           selectedContact={selectedContact}
           reverseMobile={true}
+          handleDelete={handleDelete}
         >
           <div className={styles.containerNewContactForm}>
             {/* <div className={styles.containerHeader}>
@@ -507,7 +513,7 @@ console.log('contactcontactcontact',contact)
               <EditableInput
                 label={"Nombre completo"}
                 nameInput={"nombre"}
-                placeholderInput={contactData.contactName || "yeremi"}
+                placeholderInput={contactData.contactName || "John Doe"}
                 isEditing={inputsEditing.name}
                 value={contactData.contactName}
                 onChange={(e) => {

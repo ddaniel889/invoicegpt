@@ -42,6 +42,8 @@ const {
   sendEmailUser,
   createVariable,
   getVariablesByType,
+  updateVariableSelected,
+  deleteVariable,
   // upload,
   // deleteAllDB,
   // getDB
@@ -98,6 +100,8 @@ userManagerRouter
 
   .post("/create-variable",authenticateToken, createVariable)
   .get("/get-variable/:type",authenticateToken, getVariablesByType)
+  .put("/update-selectedVariable/:variableId",authenticateToken, updateVariableSelected)
+  .delete("/delete-variable/:variableId",authenticateToken, deleteVariable)
   
 
   .post("/send-emailUser", upload.single("file"),sendEmailUser)

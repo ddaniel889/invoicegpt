@@ -6,10 +6,15 @@ import InfoContact from "../InfoContact/InfoContact";
 import InfoBill from "../InfoBill/InfoBill";
 import InfoActivity from "../InfoActivity/InfoActivity";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
+import { FaChevronDown } from "react-icons/fa";
+
 import { ReactComponent as OptionDots } from "../../assets/optionDots.svg";
 import { ReactComponent as ArrowLeftTextBlack } from "../../assets/ArrowLeftTextBlack.svg";
+import { ReactComponent as AddnoteGray } from "../../assets/addNoteGray.svg";
 import AiIcon2 from "../../assets/AIcon.svg";
 import CurrencyDropdownBtn from "../CurrencyDropdownBtn/CurrencyDropdownBtn";
+import VariableModal from "../VariableModal/VariableModal";
+import VariableListModal from "../VariableListModal/VariableListModal";
 const documentTypes = [
   "Factura",
   "Factura de impuestos",
@@ -71,8 +76,10 @@ export default function InvoiceForm({
   }, []);
 
   const isMobile = windowWidth <= 768;
-  const [typeExpense, setTypeExpense] = useState();
-  const [typeBill, setTypeBill] = useState();
+
+  const [showVariableModal,setShowVariableModal] = useState(false)
+  const [typeVariableModal,setTypeVariableModal]= useState('category')
+  const [showVariableListModal,setShowVariableListModal] = useState(false)
   return (
     <div
       className={`${styles.container} ${showInfoMobileBill && styles.showInfoMobileBill}`}
@@ -110,163 +117,52 @@ export default function InvoiceForm({
               />
             </div>
             <div className={styles.headerBillMobile}>
-            <div className={styles.notesHeaderBillMobile}>
-              <button
-                onClick={() => {
-                  handleAddNote();
-                  setEditingNote(false);
-                }}
-              >
-                Añadir Nota
-              </button>
+              <div className={styles.notesHeaderBillMobile}>
+                <button
+                  onClick={() => {
+                    handleAddNote();
+                    setEditingNote(false);
+                  }}
+                >
+                  <AddnoteGray /> Añadir Nota
+                </button>
+              </div>
             </div>
-          </div>
           </div>
           <div className={styles.dropdownContainer}>
-            {/* <div className={styles.dropdown}>
-              <CustomDropdown
-                customStyles={styles.transparent}
-                hasObject={true}
-                biggerWidth={true}
-                selectedOption={typeBill}
-                setSelectedOption={(option) => setTypeBill(option)}
-                options={[
-                  {
-                    value: "factura ordinaria",
-                    // label: (
-                    //   <div className={styles.facturaContainer}>
-                    //     <p>Factura Ordinaria</p>
-                    //     <span>
-                    //       La más común, refleja una operación de venta o
-                    //       servicio.
-                    //     </span>
-                    //   </div>
-                    // ),
-                  },
-                  {
-                    value: "factura simplificada",
-                    // label: (
-                    //   <div className={styles.facturaContainer}>
-                    //     <p>Factura Simplificada</p>
-                    //     <span>
-                    //       Usada en operaciones de bajo importe (tickets de caja)
-                    //     </span>
-                    //   </div>
-                    // ),
-                  },
-                  {
-                    value: "factura rectificativa",
-                    // label: (
-                    //   <div className={styles.facturaContainer}>
-                    //     <p>Factura Rectificativa</p>
-                    //     <span>
-                    //       Corrige errores o realiza devoluciones sobre facturas
-                    //       previas.
-                    //     </span>
-                    //   </div>
-                    // ),
-                  },
-                  {
-                    value: "factura recapitulativa",
-                    // label: (
-                    //   <div className={styles.facturaContainer}>
-                    //     <p>Factura Recapitulativa </p>
-                    //     <span>
-                    //       Agrupa varias operaciones de un mismo cliente en un
-                    //       período.
-                    //     </span>
-                    //   </div>
-                    // ),
-                  },
-                ]}
-              />
-            </div> */}
-            <div className={styles.dropdown}>
-              <CustomDropdown
-                customStyles={styles.transparent}
-                hasObject={true}
-                selectedOption={typeExpense}
-                setSelectedOption={(option) => setTypeExpense(option)}
-                textStyles={{
-                  display: "flex",
-                  // align: "center",
-
-                  gap: "5px",
-                  fontWeight: 500,
-                  color: "#3d3c42",
-                  marginLeft: "6px",
-                  userSelect: "none",
-                }}
-                placeholder={
-                  <>
-                    Seleccionar Categoria{" "}
-                    <img src={AiIcon2} alt="Icono" height={"15px"} />
-                  </>
-                }
-                multioption={true}
-                options={[
-                  {
-                    title: "Ingreso",
-                    items: [
-                      {
-                        value: "Ventas de Productos",
-                        label: "Ventas de Productos",
-                      },
-                      {
-                        value: "Servicios",
-                        label: "Servicios",
-                      },
-                      {
-                        value: "Ingresos Recurrentes",
-                        label: "Ingresos Recurrentes",
-                      },
-                      { value: "Otros Ingresos", label: "Otros Ingresos" },
-                    ],
-                  },
-                  {
-                    title: "Gasto",
-                    items: [
-                      {
-                        value: "Operativos",
-                        label: "Operativos",
-                      },
-                      {
-                        value: "Administrativos",
-                        label: "Administrativos",
-                      },
-                      {
-                        value: "Comerciales",
-                        label: "Comerciales",
-                      },
-                      {
-                        value: "Financieros",
-                        label: "Financieros",
-                      },
-                      {
-                        value: "Personales",
-                        label: "Personales",
-                      },
-                      {
-                        value: "Infraestructura",
-                        label: "Infraestructura",
-                      },
-                      {
-                        value: "Otro Gastos",
-                        label: "Otro Gastos",
-                      },
-                    ],
-                  },
-                ]}
-              />
+            <div className={styles.dropdownsLeft}>
+              <div className={styles.dropdown} onClick={() => {
+                setTypeVariableModal('category')
+                setShowVariableListModal(true)
+              }}>
+                Seleccionar Categoria{" "}
+                <img src={AiIcon2} alt="Icono" height={"15px"} />{" "}
+                <FaChevronDown   className={styles.chevronIcon}/>
+           
+              </div>
+              <div className={styles.dropdown}  onClick={() => {
+                setTypeVariableModal('concept')
+                setShowVariableListModal(true)
+              }}>
+                Concepto
+                <FaChevronDown   className={styles.chevronIcon}/>
+              </div>
             </div>
             <div className={styles.dropdown}>
-            <CurrencyDropdownBtn
-                selectedCurrency={'USD'}
+              <CurrencyDropdownBtn
+                selectedCurrency={"USD"}
                 // setSelectedCurrency={setSelectedCurrency}
                 // setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
               />
             </div>
           </div>
+          {showVariableListModal&& (
+            <VariableListModal type={typeVariableModal} setShowVariableListModal={setShowVariableListModal} setShowVariableModal={setShowVariableModal}/>
+          )}
+          {showVariableModal && (
+
+            <VariableModal setShowVariableModal={setShowVariableModal} type={typeVariableModal}/>
+          )}
           <div className={styles.addNote}>
             {createdNote && (
               <div className={`${styles.note} ${styles[noteColor]}`}>
