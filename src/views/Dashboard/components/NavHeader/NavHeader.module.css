@@ -66,6 +66,12 @@
 }
 }
 
+@media (max-width: 315px) {
+  .navButtons {
+    flex-direction: column;
+  }
+}
+
 .navHeaderTitle {
   /* font-size: 66px; */
   font-size: clamp(20px, 3vw, 11vw); /* Tamaño escalable */

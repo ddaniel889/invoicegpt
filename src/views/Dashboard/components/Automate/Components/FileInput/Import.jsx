@@ -504,36 +504,6 @@ const FileInputImport = ({
                   )}
                 </div>
               ))}
-            {/* <CustomDropdown
-              options={[
-                "Inmediatamente",
-                "5 Minutos",
-                "10 Minutos",
-                "30 Minutos",
-                "1 Hora",
-                "3 Horas",
-                "6  Horas",
-                "12 Horas",
-                "1 Día",
-              ]}
-              selectedOption={
-                configuration?.selectedActionExtractionFrequency || []
-              }
-              height="31px"
-              textStyles={{
-                fontWeight: 300,
-                color: "#1E0045",
-                fontSize: "13px",
-                marginLeft: "6px",
-                userSelect: "none",
-              }}
-              setSelectedOption={(selected) =>
-                handleConfigurationChange(
-                  "selectedActionExtractionFrequency",
-                  selected
-                )
-              }
-            /> */}
           </div>
         </CustomAutomationsWrapper>
       </div>

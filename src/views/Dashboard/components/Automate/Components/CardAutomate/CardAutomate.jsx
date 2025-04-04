@@ -30,6 +30,7 @@ const CardAutomate = ({
   action,
   fromWhere,
   searchTerm,
+  description,
 }) => {
   const dispatch = useDispatch();
   const [showDeletePopup, setShowDeletePopup] = useState(false);
@@ -197,18 +198,20 @@ const CardAutomate = ({
                   marginTop: nameTitle && "4px",
                   ...customStyles,
                   fontWeight: searchTerm ? "300" : "500",
+                  margin: description && "0px",
+                  fontSize: "12px",
                 }}
                 className={styles.automate_name}
               >
                 {searchTerm ? findTerm(name, searchTerm) : name}
               </p>
             )}
-
-            {/* {!fromPanel && fullContent && (
-              <p className={styles.contact}>
-                {contactType || "Nombre de la automatización"}
-              </p>
-            )} */}
+            
+            {description && (
+              <div style={{ fontSize: "10px" }}>
+                {description}
+              </div>
+            )}
           </div>
         </div>
         {fullContent && (

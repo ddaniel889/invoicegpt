@@ -55,6 +55,10 @@
   span {
     color: #222222;
     font-weight: 300;
+    img{
+      width: 20px;
+      height: 20px;
+    }
   }
 }
 

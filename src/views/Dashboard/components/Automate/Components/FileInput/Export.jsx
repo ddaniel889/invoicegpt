@@ -20,7 +20,7 @@ import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 import Advertency from "../Advertency/Advertency";
 import DeleteButton from "../../../DeleteButton/DeleteButton";
 
-const FileInputExport = ({ handleConfigurationChange, configuration }) => {
+const FileInputExport = ({ handleConfigurationChange, configuration, formAutomateContainerRef }) => {
   const [showContent, setShowContent] = useState({
     info2: false,
   });
@@ -165,28 +165,7 @@ const FileInputExport = ({ handleConfigurationChange, configuration }) => {
               />
             </>
           )}
-          {/* <InputComponent
-                  value={configuration?.filesKeyWords}
-                  setValue={(value) =>
-                    handleConfigurationChange("filesKeyWords", value)
-                  }
-                  placeholder="Palabras clave separadas por coma"
-                  typeInput="text"
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      const keywords = e.target.value
-                        .split(",")
-                        .map((keyword) => keyword.trim())
-                        .filter((keyword) => keyword !== "");
-                      console.log(keywords);
-                      setFileKeywords((prevKeywords) => [
-                        ...prevKeywords,
-                        ...keywords,
-                      ]);
-                      handleConfigurationChange("filesKeyWords", "");
-                    }
-                  }}
-                /> */}
+
           <CheckboxWithText
             marginTop="10px"
             color="#10A37F"
@@ -321,6 +300,7 @@ const FileInputExport = ({ handleConfigurationChange, configuration }) => {
                       : [...(configuration?.selectedTypes || []), selected]
                   )
                 }
+                formAutomateContainerRef={formAutomateContainerRef}
               />
             </>
           )}
@@ -350,7 +330,7 @@ const FileInputExport = ({ handleConfigurationChange, configuration }) => {
                   gap: "10px",
                 }}
               >
-                  <ArrowSquare stroke="#10A37F" style={{ color: "#10A37F" }} />
+                <ArrowSquare stroke="#10A37F" style={{ color: "#10A37F" }} />
                 <div className={styles.infoContainer}>
                   <div>Renombra automáticamente tus archivos</div>
                   <span>
@@ -429,15 +409,11 @@ const FileInputExport = ({ handleConfigurationChange, configuration }) => {
           >
             <CustomDropdown
               options={[
-                "Inmediatamente",
-                "5 Minutos",
-                "10 Minutos",
+                "Por defecto",
                 "30 Minutos",
                 "1 Hora",
-                "3 Horas",
                 "6  Horas",
                 "12 Horas",
-                "1 Día",
               ]}
               selectedOption={
                 configuration?.selectedActionExtractionFrequency || []
@@ -456,6 +432,7 @@ const FileInputExport = ({ handleConfigurationChange, configuration }) => {
                   selected
                 )
               }
+              formAutomateContainerRef={formAutomateContainerRef}
             />
           </div>
         </CustomAutomationsWrapper>

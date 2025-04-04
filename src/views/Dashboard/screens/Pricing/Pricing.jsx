@@ -711,6 +711,7 @@ const Pricing = () => {
       <a href="/freetrial" className={styles.startButton}>
         {t('freeTrial')} <img src={diagonalArrow} />
       </a>
+      
       <CookiePopup />
       <FooterLanding/>
 

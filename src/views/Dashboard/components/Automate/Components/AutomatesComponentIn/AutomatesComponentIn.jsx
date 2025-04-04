@@ -13,19 +13,31 @@ import { ReactComponent as DropboxIcon } from "../../../../assets/dropbox-icon.s
 import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappCircle.svg";
 import { ReactComponent as SharepointIcon } from "../../../../assets/sharePointCircle.svg";
 import { ReactComponent as OneDriveIcon } from "../../../../assets/oneDriveCircle.svg";
+import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
+import styles from "./AutomatesComponentIn.module.css";
 
 const AutomatesComponentIn = ({
   type,
   automationData,
   formAutomateContainerRef,
   saveConfiguration,
-  typeContent,
 }) => {
   const [showCategory, setShowCategory] = useState(false);
   const { user } = useSelector((state) => state.user);
   const gloabalstate = useSelector((state) => state.automate);
   console.log("gloabalstate en PanelAutomate 52", gloabalstate);
   const dispatch = useDispatch();
+
+  /* Aqui obtenemos el qr de whatsapp */
+  const [showQrWhatsApp, setShowQrWhatsApp] = useState(false);
+  const [qr, setQr] = useState("");
+  const whatsappQr = useSelector((state) => state.automate.whatsappQr);
+  useEffect(() => {
+    if (whatsappQr) {
+      setQr(whatsappQr);
+    }
+  }, [whatsappQr]);
+  /* Fin obtenemos el qr de whatsapp */
 
   const [gmailConfiguration, setGmailConfiguration] = useState({
     type: "Gmail",
@@ -359,6 +371,18 @@ const AutomatesComponentIn = ({
     }
   }, [saveConfiguration]);
 
+  const handlePopUps = (fromWhat) => {
+    console.log("fromWhat ==>", fromWhat);
+    if (fromWhat === "qr") {
+      setShowQrWhatsApp((prev) => !prev);
+    } else {
+      // esto mostrara "Nueva Categoria"
+      setShowCategory((prev) => !prev);
+    }
+  };
+
+  console.log("showQrWhatsApp ==S", showQrWhatsApp);
+
   return (
     <>
       {(() => {
@@ -369,7 +393,7 @@ const AutomatesComponentIn = ({
                 type={type}
                 configuration={gmailConfiguration}
                 setConfiguration={setGmailConfiguration}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<GmailIcon height={"25px"} width={"25px"} />}
               />
@@ -380,7 +404,7 @@ const AutomatesComponentIn = ({
                 type={type}
                 configuration={outlookConfiguration}
                 setConfiguration={setOutlookConfiguration}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<OutlookIcon height={"25px"} width={"25px"} />}
               />
@@ -391,7 +415,7 @@ const AutomatesComponentIn = ({
                 type={type}
                 configuration={googleDriveConfiguration}
                 setConfiguration={setGoogleDriveConfiguration}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<DriveIcon height={"25px"} width={"25px"} />}
               />
@@ -402,7 +426,7 @@ const AutomatesComponentIn = ({
                 type={type}
                 configuration={dropBoxConfiguration}
                 setConfiguration={setDropBoxConfiguration}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<DropboxIcon height={"25px"} width={"25px"} />}
               />
@@ -413,7 +437,7 @@ const AutomatesComponentIn = ({
                 type={type}
                 configuration={whatsAppConfiguration}
                 setConfiguration={setWhatsAppConfiguration}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<WhatsAppIcon height={"25px"} width={"25px"} />}
               />
@@ -424,7 +448,7 @@ const AutomatesComponentIn = ({
                 type={type}
                 configuration={oneDriveConfiguration}
                 setConfiguration={setOneDriveConfiguration}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<OneDriveIcon height={"25px"} width={"25px"} />}
               />
@@ -435,7 +459,7 @@ const AutomatesComponentIn = ({
                 type={type}
                 configuration={sharepointConfiguration}
                 setConfiguration={setSharepointConfiguration}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<SharepointIcon height={"25px"} width={"25px"} />}
               />
@@ -513,6 +537,27 @@ const AutomatesComponentIn = ({
             return null;
         }
       })()}
+
+      {showQrWhatsApp && (
+        <AddConnectionModal
+          close={() => handlePopUps("qr")}
+          type="WhatsApp"
+          icon={<WhatsAppIcon />}
+          IconHeader={<WhatsAppIcon height={"30px"} width={"30px"} />}
+          custonHeight="auto"
+          customCss={"customCss"}
+        >
+          {qr ? (
+            <div className={styles.qrContainer}>
+              <img src={qr} alt="whatsapp" />
+            </div>
+          ) : (
+            <div className={styles.qrContainer}>
+              <span className={styles.loader}></span>
+            </div>
+          )}
+        </AddConnectionModal>
+      )}
     </>
   );
 };

@@ -1,9 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
-import HoldedFormAutomate from "../HoldedFormAutomate/HoldedFormAutomate";
-import FTPFormAutomate from "../FTPFormAutomate/FTPFormAutomate";
-import TelematelFormAutomate from "../TelamatelFormAutomate/TelematelFormAutomate";
+
+import {
+  createAutomation,
+  updateAutomation,
+} from "../../../../../../actions/automate";
+import SelectCategori from "../../panelAutomate/SelectCategori";
+import AutomateCreateOut from "../AutomateCreateOut/AutomateCreateOut";
+
 
 
 import { ReactComponent as TelematelIcon } from "../../../../assets/telematel.svg";
@@ -16,15 +21,8 @@ import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappCircl
 import { ReactComponent as FTPIcon } from "../../../../assets/ftp.svg";
 import { ReactComponent as HoldedIcon } from "../../../../assets/holded-icon.svg";
 import { ReactComponent as EsPublico } from "../../../../assets/gestionaEsPubliconNewLogoCircle.svg";
-
-import SelectCategori from "../../panelAutomate/SelectCategori";
-import AutomateCreateOut from "../AutomateCreateOut/AutomateCreateOut";
-
-import {
-  createAutomation,
-  updateAutomation,
-} from "../../../../../../actions/automate";
-
+import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
+import styles from "./AutomatesComponentOut.module.css";
 
 const AutomatesComponentOut = ({
   type,
@@ -38,7 +36,19 @@ const AutomatesComponentOut = ({
   console.log("gloabalstate en PanelAutomate 52", gloabalstate);
   const [showCategory, setShowCategory] = useState(false);
   const dispatch = useDispatch();
-  
+
+  /* Aqui obtenemos el qr de whatsapp */
+  const [showQrWhatsApp, setShowQrWhatsApp] = useState(false);
+  const [qr, setQr] = useState("");
+  const whatsappQr = useSelector((state) => state.automate.whatsappQr);
+
+  useEffect(() => {
+    if (whatsappQr) {
+      setQr(whatsappQr);
+    }
+  }, [whatsappQr]);
+  /* Fin obtenemos el qr de whatsapp */
+
   const [esPublicoGestionaConfiguration, setEsPublicoGestionaConfiguration] =
     useState({
       type: "esPúblico Gestiona",
@@ -404,6 +414,18 @@ const AutomatesComponentOut = ({
     }
   }, [saveConfiguration]);
 
+  const handlePopUps = (fromWhat) => {
+    console.log("fromWhat ==>", fromWhat);
+    if (fromWhat === "qr") {
+      setShowQrWhatsApp((prev) => !prev);
+    } else {
+      // esto mostrara "Nueva Categoria"
+      setShowCategory((prev) => !prev);
+    }
+  };
+
+  console.log("showQrWhatsApp ==S", showQrWhatsApp);
+
   return (
     <>
       {(() => {
@@ -415,7 +437,7 @@ const AutomatesComponentOut = ({
                 configuration={esPublicoGestionaConfiguration}
                 setConfiguration={setEsPublicoGestionaConfiguration}
                 typeContent={typeContent}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<EsPublico height={25} width={25} />}
               />
@@ -427,7 +449,7 @@ const AutomatesComponentOut = ({
                 configuration={googleSheetsConfiguration}
                 setConfiguration={setGoogleSheetsConfiguration}
                 typeContent={typeContent}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<GoogleSheetsIcon height={25} width={25} />}
               />
@@ -439,7 +461,7 @@ const AutomatesComponentOut = ({
                 configuration={XMLConfiguration}
                 setConfiguration={setXMLConfiguration}
                 typeContent={typeContent}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<XMLIcon height={25} width={25} />}
               />
@@ -451,7 +473,7 @@ const AutomatesComponentOut = ({
                 configuration={odooConfiguration}
                 setConfiguration={setOdooConfiguration}
                 typeContent={typeContent}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<OdooIcon height={25} width={25} />}
               />
@@ -463,7 +485,7 @@ const AutomatesComponentOut = ({
                 configuration={woltersConfiguration}
                 setConfiguration={setWoltersConfiguration}
                 typeContent={typeContent}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<WoltersIcon height={25} width={25} />}
               />
@@ -475,7 +497,7 @@ const AutomatesComponentOut = ({
                 configuration={agenciaConfiguration}
                 setConfiguration={setAgenciaConfiguration}
                 typeContent={typeContent}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<AgencyIcon height={25} width={25} />}
               />
@@ -487,7 +509,7 @@ const AutomatesComponentOut = ({
                 configuration={whatsAppNotificationsConfiguration}
                 setConfiguration={setWhatsAppNotificationsConfiguration}
                 typeContent={typeContent}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<WhatsAppIcon height={25} width={25} />}
               />
@@ -499,7 +521,7 @@ const AutomatesComponentOut = ({
                 configuration={holdedConfiguration}
                 setConfiguration={setHoldedConfiguration}
                 typeContent={typeContent}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<HoldedIcon height={25} width={25} />}
               />
@@ -511,7 +533,7 @@ const AutomatesComponentOut = ({
                 configuration={ftpConfiguration}
                 setConfiguration={setFtpConfiguration}
                 typeContent={typeContent}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<FTPIcon height={25} width={25} />}
               />
@@ -523,7 +545,7 @@ const AutomatesComponentOut = ({
                 configuration={telematelConfiguration}
                 setConfiguration={setTelematelConfiguration}
                 typeContent={typeContent}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<TelematelIcon height={25} width={25} />}
               />
@@ -540,7 +562,7 @@ const AutomatesComponentOut = ({
                 configuration={esPublicoGestionaConfiguration}
                 setConfiguration={setEsPublicoGestionaConfiguration}
                 showCategory={showCategory}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
               />
             );
           case "Google Sheets":
@@ -549,7 +571,7 @@ const AutomatesComponentOut = ({
                 configuration={googleSheetsConfiguration}
                 setConfiguration={setGoogleSheetsConfiguration}
                 showCategory={showCategory}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
               />
             );
           case "XML":
@@ -558,7 +580,7 @@ const AutomatesComponentOut = ({
                 configuration={XMLConfiguration}
                 setConfiguration={setXMLConfiguration}
                 showCategory={showCategory}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
               />
             );
           case "Odoo":
@@ -567,7 +589,7 @@ const AutomatesComponentOut = ({
                 configuration={odooConfiguration}
                 setConfiguration={setOdooConfiguration}
                 showCategory={showCategory}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
               />
             );
           case "Wolters":
@@ -576,7 +598,7 @@ const AutomatesComponentOut = ({
                 configuration={woltersConfiguration}
                 setConfiguration={setWoltersConfiguration}
                 showCategory={showCategory}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
               />
             );
           case "Agencia Tributaria":
@@ -585,7 +607,7 @@ const AutomatesComponentOut = ({
                 configuration={agenciaConfiguration}
                 setConfiguration={setAgenciaConfiguration}
                 showCategory={showCategory}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
               />
             );
           case "whatsApp notifications":
@@ -594,7 +616,7 @@ const AutomatesComponentOut = ({
                 configuration={whatsAppNotificationsConfiguration}
                 setConfiguration={setWhatsAppNotificationsConfiguration}
                 showCategory={showCategory}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
               />
             );
           case "Holded":
@@ -603,7 +625,7 @@ const AutomatesComponentOut = ({
                 configuration={holdedConfiguration}
                 setConfiguration={setHoldedConfiguration}
                 showCategory={showCategory}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
               />
             );
           case "FTP":
@@ -612,7 +634,7 @@ const AutomatesComponentOut = ({
                 configuration={ftpConfiguration}
                 setConfiguration={setFtpConfiguration}
                 showCategory={showCategory}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
               />
             );
           case "Telematel":
@@ -621,13 +643,34 @@ const AutomatesComponentOut = ({
                 configuration={telematelConfiguration}
                 setConfiguration={setTelematelConfiguration}
                 showCategory={showCategory}
-                setShowCategory={setShowCategory}
+                setShowCategory={handlePopUps}
               />
             );
           default:
             return null;
         }
       })()}
+
+      {showQrWhatsApp && (
+        <AddConnectionModal
+          close={() => handlePopUps("qr")}
+          type="WhatsApp"
+          icon={<WhatsAppIcon />}
+          IconHeader={<WhatsAppIcon height={"30px"} width={"30px"} />}
+          custonHeight="auto"
+          customCss={"customCss"}
+        >
+          {qr ? (
+            <div className={styles.qrContainer}>
+              <img src={qr} alt="whatsapp" />
+            </div>
+          ) : (
+            <div className={styles.qrContainer}>
+              <span className={styles.loader}></span>
+            </div>
+          )}
+        </AddConnectionModal>
+      )}
     </>
   );
 };

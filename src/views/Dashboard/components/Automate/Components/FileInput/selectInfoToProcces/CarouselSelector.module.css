@@ -7,7 +7,7 @@
     background-color: #f3f4f6;
     border-radius: 8px;
     scrollbar-width: none; /* Oculta la barra de desplazamiento en Firefox */
-    max-width: 400px;
+    max-width: 385px;
   }
   
   .carouselContainer::-webkit-scrollbar {
