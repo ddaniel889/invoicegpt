@@ -1,36 +1,66 @@
 .carouselContainer {
-    display: flex;
-    gap: 10px;
-    padding: 10px;
-    overflow-x: auto;
-    white-space: nowrap;
-    background-color: #f3f4f6;
-    border-radius: 8px;
-    scrollbar-width: none; /* Oculta la barra de desplazamiento en Firefox */
-    max-width: 385px;
-  }
-  
-  .carouselContainer::-webkit-scrollbar {
-    display: none; /* Oculta la barra de desplazamiento en Chrome, Safari y Edge */
-  }
-  
-  .optionButton {
-    padding: 8px 16px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    background-color: white;
-    color: black;
-    cursor: pointer;
-    transition: all 0.3s ease;
-  }
-  
-  .optionButton:hover {
-    background-color: #e5e7eb;
-  }
-  
-  .selected {
-    background-color: #3b82f6;
-    color: white;
-    border-color: #3b82f6;
-  }
-  
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  overflow-x: auto;
+  white-space: nowrap;
+  background-color: white;
+  border: 1px solid #ebebeb;
+  border-radius: 8px;
+  scrollbar-width: none; /* Oculta la barra de desplazamiento en Firefox */
+  max-width: 385px;
+}
+
+.carouselContainer::-webkit-scrollbar {
+  display: none; /* Oculta la barra de desplazamiento en Chrome, Safari y Edge */
+}
+
+.optionButton {
+  padding: 8px 16px;
+  border: 0px solid #ccc;
+  border-radius: 50%;
+  background-color: 666666;
+  min-width: 70px;
+  min-height: 70px;
+  color: #666666;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 600;
+  word-wrap: break-word;
+  white-space: normal;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  font-size: 13px;
+}
+
+.optionButton:hover {
+  background-color: #1cffc644;
+  /* color: white; */
+}
+
+.optionButton.selected {
+  background-color: #13b88e;
+  color: white;
+  /* border-color: #3b82f6; */
+}
+
+.optionContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.description {
+  margin: 0;
+  color: #6a6a6a;
+  font-family: Inter;
+  font-size: 14px;
+  font-weight: 400;
+  width: 70px;
+  margin-top: 10px;
+  text-align: center;
+  word-wrap: break-word;
+  white-space: normal;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
