@@ -4,7 +4,7 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 
 export const getAllAssets = createAsyncThunk(
     "assets/getAllAssets",
-    async ({ search = "", limit = 20, skip = 0 }, { rejectWithValue }) => {
+    async ({ search = "", limit = 20, skip = 0,sortAlpha, statusFilter, sortQuantity }, { rejectWithValue }) => {
       try {
         const user = localStorage.getItem("user");
         const userJson = JSON.parse(user);
@@ -12,7 +12,7 @@ export const getAllAssets = createAsyncThunk(
   
         const res = await apiBackend.post(
           `/assets/getAllAssets?search=${search}&limit=${limit}&skip=${skip}`,
-          { },
+          { sortAlpha,statusFilter,sortQuantity},
           {
             headers: { Authorization: `Bearer ${token}` },
           }

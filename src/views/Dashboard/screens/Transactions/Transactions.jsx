@@ -24,7 +24,7 @@ import ImportContactsAndProducts from "../../components/ImportContactsAndProduct
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 
 const Docs = () => {
-  const [contactSelected, setContactSelected] = useState([]);
+  const [transactionSelected, setTransactionSelected] = useState([]);
   const [showNewContact, setShowNewContact] = useState(false);
   const [showEditContact, setShowEditContact] = useState(false);
   const [selectedTransactionIds, setSelectedTransactionIds] = useState([]);
@@ -40,7 +40,7 @@ const Docs = () => {
   console.log("docsByContactdocsByContactdocsByContact", docsByContact);
 
   const selectContact = (rowIndex) => {
-    setContactSelected((prevItem) => {
+    setTransactionSelected((prevItem) => {
       if (prevItem.includes(rowIndex)) {
         return prevItem.filter((i) => i !== rowIndex);
       } else {
@@ -48,21 +48,25 @@ const Docs = () => {
       }
     });
   };
-  const [mockTransactions, setMockTransactions] = useState([]);
 
+  const [allTransactionsInfo, setAllTransactionsInfo] = useState([]);
   const selectAllContacts = () => {
-    console.log(contactSelected.length);
+    console.log(transactionSelected.length);
     console.log(docsByContact);
-    if (contactSelected.length === mockDocs.length) {
+    if (transactionSelected.length === mockDocs.length) {
       // Si todos los contactes están seleccionados, limpiar la selección
-      setContactSelected([]);
+      setTransactionSelected([]);
       setSelectedIds(false);
+      setAllTransactionsInfo([]);
     } else {
       setSelectedIds(true);
-      const allContactIndexes = mockDocs.map((_, index) => index); // Crear un arreglo con los índices
-      setContactSelected(allContactIndexes);
+      const allContactIndexes = mockDocs.map((transaction) => transaction._id); // Crear un arreglo con los índices
+      setAllTransactionsInfo(mockDocs);
+
+      setTransactionSelected(allContactIndexes);
     }
   };
+  console.log(allTransactionsInfo);
 
   const getStateClass = (state) => {
     switch (state.toLowerCase()) {
@@ -80,54 +84,6 @@ const Docs = () => {
         return "";
     }
   };
-
-  // const tableData = [
-  //   {
-  //     id: "T001",
-  //     desc: ["Gasto 1", "Gastos Operativos"],
-  //     total: "00,00",
-  //     date: "25 Dec 2025",
-  //     expire: "25 Dec 2025",
-  //     PayMethod: "Mastercard ****5678",
-  //     state: ["Pagada", "stripe"],
-  //   },
-  //   {
-  //     id: "T001",
-  //     desc: ["Gasto2", "Gastos Operativos"],
-  //     total: "00,00",
-  //     date: "25 Dec 2025",
-  //     expire: "25 Dec 2025",
-  //     PayMethod: "Mastercard ****5678",
-  //     state: ["Pendiente"],
-  //   },
-  //   {
-  //     id: "T001",
-  //     desc: ["Gasto3", "Gastos Operativos"],
-  //     total: "00,00",
-  //     date: "25 Dec 2025",
-  //     expire: "25 Dec 2025",
-  //     PayMethod: "Mastercard ****5678",
-  //     state: ["Incumplida"],
-  //   },
-  //   {
-  //     id: "T001",
-  //     desc: ["Gasto", "Gastos Operativos"],
-  //     total: "00,00",
-  //     date: "25 Dec 2025",
-  //     expire: "25 Dec 2025",
-  //     PayMethod: "Mastercard ****5678",
-  //     state: ["Vencida"],
-  //   },
-  //   {
-  //     id: "T001",
-  //     desc: ["Gasto", "Gastos Operativos"],
-  //     total: "00,00",
-  //     date: "25 Dec 2025",
-  //     expire: "25 Dec 2025",
-  //     PayMethod: "Mastercard ****5678",
-  //     state: ["Anulada"],
-  //   },
-  // ];
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -149,20 +105,16 @@ const Docs = () => {
 
   const [selectedRowIndex, setSelectedRowIndex] = useState(null);
 
-  const handleActions = (rowIndex) => {
+  const handleActions = (rowIndex,row) => {
     // dispatch(setContact(contact));
-    setSelectedRowIndex(selectedRowIndex === rowIndex ? null : rowIndex);
+    console.log('handleactions',row._id)
+    setSelectedRowIndex(selectedRowIndex === row._id ? null : row._id);
   };
 
-  const handleDeleteDocs = (e) => {
+  const handleDeleteDocs = async (e) => {
     e.preventDefault();
     console.log("IDSSSSSS EN ACTION", selectedTransactionIds);
-
-    dispatch(
-      deleteDocs({
-        docsIds: selectedTransactionIds,
-      })
-    )
+    await dispatch(deleteDocs({docsIds:selectedRowIndex || transactionSelected }))
       .then((result) => {
         if (result.meta.requestStatus === "fulfilled") {
           console.log("Transaction deleted successfully");
@@ -170,6 +122,7 @@ const Docs = () => {
         } else {
           console.error("Error deleting transaction:", result.error);
         }
+        fn();
       })
       .catch((error) => {
         console.error("Unexpected error:", error);
@@ -184,70 +137,31 @@ const Docs = () => {
     );
   };
 
-  // console.log("TRANSACTIONS SELECTED IDS----", selectedTransactionIds);
-
-  // const [mockDocs, setMockDocs] = useState([
-  //   {
-  //     id: "A001",
-  //     doc: {
-  //       totalData: {
-  //         description: ["Gasto1", "Gastos Operativos"],
-  //         totalAmount: 150,
-  //         invoiceIssueDate: "2025-01-15",
-  //         expirationDate: "2025-01-15",
-  //         payMethod: "Visa ****1234",
-  //         preferredCurrency: "USD",
-  //         tag: "tagRed",
-  //       },
-  //     },
-  //     state: ["Pendiente", "stripe"],
-  //   },
-  //   {
-  //     id: "J007",
-  //     doc: {
-  //       totalData: {
-  //         description: ["Aasto2", "Gastos Operativos"],
-  //         totalAmount: 1.2,
-  //         invoiceIssueDate: "2025-01-10",
-  //         expirationDate: "2025-01-10",
-  //         payMethod: "Transferencia bancaria",
-  //         preferredCurrency: "EUR",
-  //         tag: "tagYellow",
-  //       },
-  //     },
-  //     state: ["Pagada"],
-  //   },
-  //   {
-  //     id: "C003",
-  //     doc: {
-  //       totalData: {
-  //         description: ["Masto3", "Gastos Operativos"],
-  //         totalAmount: 3.5,
-  //         invoiceIssueDate: "2024-12-01",
-  //         expirationDate: "2024-12-01",
-  //         payMethod: "Mastercard ****5678",
-  //         preferredCurrency: "USD",
-  //         tag: "tagWhite",
-  //       },
-  //     },
-  //     state: ["Vencida"],
-  //   },
-  // ]);
-
   const [mockDocs, setMockDocs] = useState([]);
+  const [limit, setLimit] = useState(10);
+  const [page, setPage] = useState(0);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [totalAssets, setTotalTransactions] = useState(null);
+  const fn = async () => {
+    const response = await dispatch(
+      getAllDocsByContact({
+        contactId: id,
+        search: searchTerm,
+        limit,
+        skip: page * limit,
+      })
+    );
+    console.log("Resposnse", response);
 
+    if (response.payload ) {
+      setMockDocs(response.payload.docs);
+      setTotalTransactions(response.payload.total)
+    }
+  };
   useEffect(() => {
-    const fn = async () => {
-      const response = await dispatch(getAllDocsByContact({ contactId: id }));
-      console.log("Resposnse", response);
-
-      if (response.payload && response.payload.success) {
-        setMockDocs(response.payload.docs);
-      }
-    };
 
     fn();
-  }, [loading]);
+  }, [loading,searchTerm,page,limit]);
 
   const toggleSelection = (id) => {
     setSelectedIds((prev) =>
@@ -262,10 +176,26 @@ const Docs = () => {
           <div className={styles.inputWrapperHover}>
             <input
               type="checkbox"
-              name="contactSelected"
+              name="transactionSelected"
               onChange={() => toggleTransactionSelection(row.id)}
-              onClick={() => selectContact(index)}
-              checked={contactSelected.includes(index) ? true : false}
+              onClick={(e) => {
+                e.stopPropagation();
+                selectContact(row._id);
+                setAllTransactionsInfo((prevState) => {
+                  const exists = prevState.some(
+                    (asset) => asset._id === row._id
+                  );
+
+                  if (exists) {
+                    // Si existe, eliminarlo
+                    return prevState.filter((asset) => asset._id !== row._id);
+                  } else {
+                    // Si no existe, agregarlo
+                    return [...prevState, row];
+                  }
+                });
+              }}
+              checked={transactionSelected.includes(row._id)}
             />
             <div className={styles.inputContainer}></div>
           </div>
@@ -273,6 +203,7 @@ const Docs = () => {
           <div className={styles.edit}>
             <div
               onClick={() => {
+                
                 toggleTransactionSelection(row.id);
                 handleActions(index, row);
               }}
@@ -280,27 +211,8 @@ const Docs = () => {
             >
               <img src={optionDots} />
             </div>
-            {selectedRowIndex === index && (
-              // <ul className={styles.content_menu_actions}>
-              //   <li
-              //     onClick={() => {
-              //       setShowNewContact(true);
-              //       setSelectedRowIndex(null);
-              //     }}
-              //     className={styles.item_menu_actions}
-              //   >
-              //     Editar
-              //   </li>
-              //   <li
-              //     onClick={(e) => {
-              //       handleDeleteDocs(e);
-              //       setSelectedRowIndex(null);
-              //     }}
-              //     className={styles.item_menu_actions}
-              //   >
-              //     Eliminar
-              //   </li>
-              // </ul>
+            {selectedRowIndex === row._id && (
+        
 
               <div className={styles.optionsPopupContainer}>
                 <OptionsPopup
@@ -316,6 +228,7 @@ const Docs = () => {
                     {
                       label: "Eliminar",
                       onClick: (e) => {
+                        
                         handleDeleteDocs(e);
                         setSelectedRowIndex(null);
                       },
@@ -328,11 +241,8 @@ const Docs = () => {
         </div>
       </td>
       <td className={styles.idContainer}>
-        <p>
-          {" "}
-          <img src={pdf} className={styles.pdfIcon} />
-          {row._id}
-        </p>
+        <img src={pdf} className={styles.pdfIcon} />
+        <p> {row._id}</p>
       </td>
       {/* <td>
 {Array.isArray(row.desc)
@@ -531,9 +441,8 @@ const Docs = () => {
     }, 300);
   };
   const [assets, setAssets] = useState([]);
-  const [limit, setLimit] = useState(10);
-  const [page, setPage] = useState(0);
-  const [totalAssets, setTotalTransactions] = useState(null);
+
+  
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
       <div className={styles.container}>
@@ -576,7 +485,7 @@ const Docs = () => {
                   </div>
                 </div>
                 <PaginationTables
-                  totalContacts={setTotalTransactions}
+                  totalContacts={totalAssets}
                   limit={limit}
                   page={page}
                   setPage={setPage}
@@ -600,26 +509,19 @@ const Docs = () => {
               ),
               onClick: () => setShowNewContact(true),
             },
-            {
-              label: <DownloadIcon />,
-              headerStyle: { padding: "6px 10px" },
-              type: "white",
-              onClick: () => {
-                setShowImportContacts(true);
-              },
-            },
-            ...(selectedTransactionIds.length >= 1
+
+            ...(transactionSelected.length >= 1
               ? [
                   {
                     label: <>Eliminar</>,
                     headerStyle: { padding: "6px 10px" },
                     type: "white",
-                    onClick: () => {
-                      setShowImportContacts(true);
+                    onClick: (e) => {
+                      handleDeleteDocs(e)
                     },
                   },
                   {
-                    label: <>Exportar</>,
+                    label: <DownloadIcon />,
                     headerStyle: { padding: "6px 10px" },
                     type: "white",
                     onClick: () => {
@@ -628,23 +530,7 @@ const Docs = () => {
                   },
                 ]
               : []),
-            // {
-            //   label: <DownloadIcon />,
-            //   headerStyle: { padding: "6px 10px" },
-            //   type: "white",
-            //   onClick: () => console.log("Importar datos"),
-            // },
           ]}
-          searchProps={
-            {
-              // ref={searchInputRef}
-              // searchTerm={searchTerm}
-              // setSearchTerm={setSearchTerm}
-              // iconRight={pencilSquareIcon}
-              // classNameIconRight={styles.searchContainerL}
-              // onClickIconRight={() => setIsFilterOpen(true)}
-            }
-          }
           searchChildren={
             <>
               <div
@@ -660,68 +546,12 @@ const Docs = () => {
               />
             </>
           }
+          searchProps={{
+            ref: searchInputRef,
+            searchTerm: searchTerm,
+            setSearchTerm: setSearchTerm,
+          }}
         />
-
-        {/* <div className={styles.contactsHeader}>
-          <div className={styles.infoContact}>
-            <div className={styles.arrowContainer}>
-              <div
-                className={styles.iconContainer}
-                onClick={() => navigate("/admin/contacts")}
-              >
-                <Arrow />
-              </div>
-            </div>
-            <img src={emptyimage} alt="" />
-            <div className={styles.contactInfo}>
-              <div className={styles.contactInfo}>
-                <h3>{contact?.contactData?.contactName || "Aythen"}</h3>
-                <span>{contact?.email || "info@aythen.com"}</span>
-                <span>
-                  {contact?.contactData?.codeCountry || "+34"}{" "}
-                  {contact?.contactData?.numberPhone || "600 798 012"}
-                </span>
-              </div>
-              <div className={styles.info}>
-                <p>Número Fiscal</p>
-                <span>{contact?.contactData?.taxNumber || "Desconocido"}</span>
-              </div>
-              <div className={styles.info}>
-                <p># Transacciones</p>
-                <span>0</span>
-                <p>Total</p>
-                <span>0,0 EUR en los últimos 30 días</span>
-              </div>
-            </div>
-          </div>
-          <div className={styles.searchContainer}>
-            <div className={styles.button}>Editar Contacto</div>
-            <Button action={() => setShowNewContact(true)}>
-              <img src={plusIcon} alt="" />
-              Nueva transacción
-            </Button>
-
-            <SearchIconWithIcon
-      
-            >
-              <>
-                <div
-                  style={{ marginLeft: "5px" }}
-                  className={styles.searchIconsWrappers}
-                >
-                  <img src={winIcon} alt="kIcon" />
-                </div>
-                <div
-                  style={{ marginLeft: "5px" }}
-                  className={styles.searchIconsWrappers}
-                >
-                  <img src={KIcon} alt="kIcon" />
-                </div>
-              </>
-            </SearchIconWithIcon>
-     
-          </div>
-        </div> */}
 
         {mockDocs.length == 0 ? (
           <SkeletonScreen
@@ -735,7 +565,7 @@ const Docs = () => {
             columns={tableHeaders}
             data={mockDocs}
             renderRow={renderRow}
-            selectedIds={contactSelected}
+            selectedIds={transactionSelected}
             onSelectAll={selectAllContacts}
             onSelect={toggleSelection}
             path="doc.totalData."
@@ -748,8 +578,14 @@ const Docs = () => {
             text="transacciones"
             state={handleCloseNewContact}
             isAnimating={isAnimating}
-            quantity={mockDocs.length}
-            data={mockDocs}
+            quantity={
+              allTransactionsInfo.length >= 1
+                ? allTransactionsInfo.length
+                : mockDocs.length
+            }
+            data={
+              allTransactionsInfo.length >= 1 ? allTransactionsInfo : mockDocs
+            }
             selectedOption={selectedOption}
           />
         )}

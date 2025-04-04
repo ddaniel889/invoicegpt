@@ -15,7 +15,7 @@ const {
 clientsRouter
 // .post("/createContacts", authenticateToken, createContactsController)
   .post("/createContact", authenticateToken, createContactController)
-  .get("/getAllContacts", authenticateToken, getAllContactsController)
+  .post("/getAllContacts", authenticateToken, getAllContactsController)
   .put("/updateContact/:contactId", authenticateToken, updateContactController)
   .delete("/deleteContacts", authenticateToken, deleteContactController)
   .get("/getContact/:clientId/:userId", authenticateToken, getOneContactController);

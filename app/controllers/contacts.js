@@ -22,7 +22,7 @@ const createContactController = async (req, res) => {
     // return res.status(200).send(resp);
 
     const extractedId = user._id.split("_").pop();
-    const dbClients = await connectDB(`db_${extractedId}_clients`);
+    const dbClients = await connectDB(`db_${extractedId}_contacts`);
 
     try {
       const clientDocs = [];
@@ -99,36 +99,83 @@ const createContactController = async (req, res) => {
 const getAllContactsController = async (req, res) => {
   try {
     const { user } = req;
-    const { limit , skip  } = req.query;
+    const { limit, skip, search } = req.query; // Usamos 'search' como en el primer ejemplo
+    const { sortAlpha, statusFilter } = req.body; // Aquí también puedes agregar otros filtros si los necesitas
 
-    console.log("Fetching all contacts",limit);
-    console.log("Fetching all contacts",skip);
+    console.log("Fetching all contacts", { limit, skip, search, sortAlpha, statusFilter });
 
     const extractedId = user._id.split("_").pop();
     console.log(`db_${extractedId}_contacts`);
 
     const dbClients = await connectDB(`db_${extractedId}_contacts`);
 
-    // Obtener los clientes paginados
-    const clients = await dbClients.find({
-      selector: {},
+    // Construir el selector de búsqueda
+    let selector = {};
+
+    // Filtro de búsqueda por nombre (similar a la búsqueda de activos)
+    // if (search && search.trim()) {
+    //   const searchLower = search.toLowerCase();
+    //   selector.$or = [
+    //     { contactName: { $gte: searchLower, $lte: searchLower + "\ufff0" } },
+    //     // { description: { $gte: searchLower, $lte: searchLower + "\ufff0" } }
+    //   ];
+    // }
+
+    // Filtro de estado
+    if (statusFilter && statusFilter !== "todos") {
+      selector.status = statusFilter;
+    }
+
+    // Obtener los contactos con los filtros aplicados
+    let clients = await dbClients.find({
+      selector:{},
       limit: parseInt(limit),
       skip: parseInt(skip)
     });
 
+
+    if (search && search.trim()) {
+      const searchLower = search.toLowerCase();
+      clients.docs = clients.docs.filter(client =>
+        client.contactName?.toLowerCase().includes(searchLower) || 
+        client.description?.toLowerCase().includes(searchLower)
+      );
+    }
+    let filteredClients = clients.docs;
+    console.log("clients from DB:", clients.docs); 
+    // Ordenar alfabéticamente por nombre
+    if (sortAlpha) {
+      filteredClients.sort((a, b) => {
+        const fieldA = a.contactName?.toLowerCase() || "";
+        const fieldB = b.contactName?.toLowerCase() || "";
+
+        if (sortAlpha === "A-Z") {
+          return fieldA.localeCompare(fieldB); // Ascendente
+        } else if (sortAlpha === "Z-A") {
+          return fieldB.localeCompare(fieldA); // Descendente
+        }
+        return 0; // Sin orden si no coincide
+      });
+    }
+
     // Obtener el total de registros para la paginación
     const total = await dbClients.find({
       selector: {},
-      fields: ['_id']
+      fields: ['_id']  // Solo necesitamos los ids para contar el total
     });
 
+    // Aplicar paginación manual después de ordenar
+    const paginatedClients = filteredClients.slice(parseInt(skip), parseInt(skip) + parseInt(limit));
+
     return res.status(200).send({
-      contacts: clients.docs,
+      success: true,
+      contacts: filteredClients,
       total: total.docs.length,
       limit: parseInt(limit),
       skip: parseInt(skip),
       pages: Math.ceil(total.docs.length / limit)
     });
+
   } catch (err) {
     console.log("err", err);
     return res.status(500).send("Error on getAllContactsController");
@@ -199,7 +246,7 @@ const getOneContactController = async (req, res) => {
     // const client = await getOneClient({ userId, clientId });
     // return res.status(200).send(client);
     const extractedId = userId.split("_").pop();
-    const dbClients = await connectDB(`db_${extractedId}_clients`);
+    const dbClients = await connectDB(`db_${extractedId}_contacts`);
 
     // dbClients = nano.use(dbClientsName);
 
@@ -215,44 +262,29 @@ const getOneContactController = async (req, res) => {
 
 const deleteContactController = async (req, res) => {
   try {
-    const { contactIds } = req.body;
+    let { contactsSelected } = req.body;
     const user = req.user;
     const id = user._id.split("_").pop(); // Asegúrate de que este ID es válido
 
-    console.log('ContactIds:', contactIds);
-    console.log('User ID:', id);
+    // Si es un string, lo convertimos en un array
+    if (typeof contactsSelected === "string") {
+      contactsSelected = [contactsSelected];
+    }
 
-    const dbClients = await connectDB(`db_${id}_clients`);
-    const dbAccounts = await connectDB("db_accounts");
+
+    const dbClients = await connectDB(`db_${id}_contacts`);
 
     try {
-      const userDoc = await dbAccounts.get(id);  // Intentamos obtener el documento del usuario
-
-      // Si no se encuentra el documento, devolvemos un error 404
-      if (!userDoc) {
-        return res.status(404).send("User document not found");
-      }
-
-      for (const clientId of contactIds) {
-        const clientDoc = await dbClients.get(clientId);  // Intentamos obtener el documento del cliente
-        if (!clientDoc) {
-          return res.status(404).send(`Client with ID ${clientId} not found`);
-        }
-
-        await dbClients.destroy(clientDoc._id, clientDoc._rev);
-
-        // Eliminar del listado de clientes del documento del usuario
-        userDoc.clients = userDoc.clients.filter(client => client !== clientId);
-      }
-
-      // Guardar los cambios en el documento del usuario
-      await dbAccounts.insert(userDoc);
-
-      const clients = await dbClients.find({
-        selector: { id },
-      });
-
-      return res.status(200).send(clients.docs);
+     
+      const contactsToDelete = await Promise.all(
+        contactsSelected.map(async (contactId) => {
+          console.log('contactId',contactId)
+          const contactDoc = await dbClients.get(contactId);
+          return { _id: contactDoc._id, _rev: contactDoc._rev, _deleted: true };
+        })
+      );
+      const response = await dbClients.bulk({ docs: contactsToDelete });
+      return res.status(200).json({ message: "Contacto eliminados correctamente", data: response });
     } catch (err) {
       console.error("Error getting user document:", err);
       return res.status(404).send("User document not found");

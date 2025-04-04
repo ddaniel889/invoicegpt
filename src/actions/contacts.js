@@ -69,7 +69,7 @@ export const createContacts = createAsyncThunk(
 
 export const getAllContacts = createAsyncThunk(
   "contacts/getAllContacts",
-  async ({ search = "", limit = 20, skip = 0 }) => {
+  async ({ search = "", limit = 20, skip = 0,sortAlpha, statusFilter, sortQuantity  }) => {
     // console.log("Fetching contacts for userId (REDUX):", userId);
     console.log(limit);
     console.log(skip);
@@ -78,8 +78,9 @@ export const getAllContacts = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const res = await apiBackend.get(
+      const res = await apiBackend.post(
         `/contacts/getAllContacts?search=${search}&limit=${limit}&skip=${skip}`,
+        { sortAlpha,statusFilter,sortQuantity},
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -126,7 +127,7 @@ export const updateContact = createAsyncThunk(
 );
 
 export const getOneContact = createAsyncThunk(
-  "/getContact/client",
+  "/getContact/contacts",
   async ({ userId, clientId }) => {
     try {
       const user = localStorage.getItem("user");
@@ -151,25 +152,27 @@ export const getOneContact = createAsyncThunk(
     }
   }
 );
-
 export const deleteContacts = createAsyncThunk(
-  "contacts/delete_Contacts",
-  async ({ contactIds }) => {
+  "contacts/deleteContacts",
+  async ({ contactsSelected }) => {
+    console.log("contactSelected",contactsSelected);
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
-      console.log(token);
-      console.log('desde actions',contactIds)
-      const res = await apiBackend.delete(`/contacts/deleteContacts`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        data: { contactIds },
-      });
+
+      const res = await apiBackend.delete(
+        `/contacts/deleteContacts`,
+        {  
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          data:{contactsSelected}
+        }
+      );
       return res.data;
     } catch (error) {
-      console.error("Error deleting contacts:", error);
+      console.log("Error updating client:", error);
 
       if (error.response.status === 501) logout();
       throw error;

@@ -43,14 +43,11 @@ const Assets = () => {
   const { t } = useTranslation("clients");
   const dispatch = useDispatch();
   const location = useLocation();
-  const [showSidebar, setShowSidebar] = useState(false);
-  const [search, setSearch] = useState("");
   const [clientSelected, setClientSelected] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [showImportAssets, setShowImportAssets] = useState(
     location.state?.showImport || false
   );
-  // const [showImportAssets, setShowImportAssets] = useState(false);
   const [newClient, setShowNewClient] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
   const [selectedClientIds, setSelectedClientIds] = useState([]);
@@ -73,12 +70,45 @@ const Assets = () => {
   // console.log("TRANSAAAAAAAA----------", docByClient);
   const [searchTerm, setSearchTerm] = useState("");
 
+  const [selectedOption, setSelectedOption] = useState({
+    "Orden Alfabético": "A-Z", // Valor predeterminado para "OrdenAlfabetico"
+    Estado: "Todos", // Valor predeterminado para "Estado"
+    Generado: "A-Z", // Valor predeterminado para "Generado"
+    Contacto: "Contacto 1", // Valor predeterminado para "Contacto"
+  });
+
+  const options = [
+    { name: "Orden Alfabético", subOptions: ["A-Z", "Z-A"] },
+    {
+      name: "Estado",
+      subOptions: [
+        "Todos",
+        "Aprobados",
+        "No aprobados",
+        "Pagados",
+        "Pendiente",
+        "Incumplidos",
+        "Vencido",
+        "Anulados",
+      ],
+    },
+    { name: "Generado", subOptions: ["Mayor a Menos","Menor a Mayor"] },
+    { name: "Contacto", subOptions: ["Contacto 1", "Contacto 2"] },
+  ];
   const [assets, setAssets] = useState([]);
   const [limit, setLimit] = useState(10);
   const [page,setPage] = useState(0)
   const [totalAssets,setTotalAssets] = useState(null)
   const fn = async () => {
-    const response = await dispatch(getAllAssets({search: searchTerm,limit,skip:page*limit }));
+    const response = await dispatch(getAllAssets({
+      search: searchTerm,
+      limit,
+      skip: page * limit,
+      sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+      statusFilter: selectedOption.Estado,
+      sortQuantity: selectedOption.Generado
+    }));
+    
 
     if (response.payload) {
       console.log("resp asset", response);
@@ -90,7 +120,7 @@ const Assets = () => {
   useEffect(() => {
 
     fn();
-  }, [ user,limit,page,searchTerm]);
+  }, [ user,limit,page,searchTerm,selectedOption]);
 
   const selectClient = (rowIndex) => {
     setClientSelected((prevItem) => {
@@ -101,23 +131,24 @@ const Assets = () => {
       }
     });
   };
+  const [allAssetsInfo ,setAllAssetsInfo] = useState([])
 
   const selectAllClients = () => {
     if (clientSelected.length === assets.length) {
       // Si todos los clientes están seleccionados, limpiar la selección
       setClientSelected([]);
       setSelectedIds(false);
+      setAllAssetsInfo([])
       console.log("a");
     } else {
       // Si no todos los clientes están seleccionados, agregar todos los índices
       setSelectedIds(true);
       const allClientIndexes = assets.map(asset => asset._id);
-
+setAllAssetsInfo(assets)
       console.log(allClientIndexes);
       setClientSelected(allClientIndexes);
     }
   };
-
 
 
 
@@ -217,54 +248,8 @@ const Assets = () => {
     { label: "Precio medio", key: "averagePrice" },
   ];
 
-  const tableData = [
-    {
-      id: "1", // Añadido ID único para cada fila
-      imageUrl: "", // URL de imagen del asseto
-      code: "9172389", // Código del asseto
-      assetDescription: ["Articulo 1", "Descripción"], // Descripción del asseto (puede ser un array)
-      supplier: ["Aythen", "Email address, Phone number, Zip code"], // Proveedor
-      category: ["Gasto", "Gastos Operativos"], // Categoría
-      quantity: 1, // Cantidad
-      generated: 2, // Generado
-      maxPrice: 8, // Precio máximo
-      minPrice: 0, // Precio mínimo
-      averagePrice: 0, // Precio promedio
-      state: ["aprobado"],
-    },
-    {
-      id: "2", // Añadido ID único para cada fila
-      imageUrl: "", // URL de imagen del asseto
-      code: "9172389", // Código del asseto
-      assetDescription: ["Brticulo 2", "Descripción"], // Descripción del asseto
-      supplier: ["Aythen", "Email address, Phone number, Zip code"], // Proveedor
-      category: ["Gasto", "Gastos Operativos"], // Categoría
-      quantity: 2, // Cantidad
-      generated: 3, // Generado
-      maxPrice: 2, // Precio máximo
-      minPrice: 0, // Precio mínimo
-      averagePrice: 0, // Precio promedio
-      state: ["no aprobado"],
-    },
-    {
-      id: "3", // Añadido ID único para cada fila
-      imageUrl: "", // URL de imagen del asseto
-      code: "9172389", // Código del asseto
-      assetDescription: ["Crticulo 3", "Descripción"], // Descripción del asseto
-      supplier: ["Aythen", "Email address, Phone number, Zip code"], // Proveedor
-      category: ["Gasto", "Gastos Operativos"], // Categoría
-      quantity: 3, // Cantidad
-      generated: 4, // Generado
-      maxPrice: 0, // Precio máximo
-      minPrice: 0, // Precio mínimo
-      averagePrice: 0, // Precio promedio
-      state: ["aprobado"],
-    },
-  ];
+console.log(allAssetsInfo)
 
-  console.log(clientSelected)
-
-console.log("aaaaaaaaaaaaaaaaaaaaaaa",asset)
   const renderRow = (row, index, onSelect) => (
     <tr key={index} className={styles.optionsTr} onClick={() => {
       setCreatingBill(false);
@@ -283,7 +268,19 @@ console.log("aaaaaaaaaaaaaaaaaaaaaaa",asset)
               onClick={(e) =>{
                 e.stopPropagation(
                   selectClient(row._id)
+                  
                 )
+                setAllAssetsInfo((prevState) => {
+                  const exists = prevState.some(asset => asset._id === row._id);
+                  
+                  if (exists) {
+                    // Si existe, eliminarlo
+                    return prevState.filter(asset => asset._id !== row._id);
+                  } else {
+                    // Si no existe, agregarlo
+                    return [...prevState, row];
+                  }
+                });
               }}
               checked={clientSelected.includes(row._id)}
             />
@@ -430,51 +427,20 @@ console.log("aaaaaaaaaaaaaaaaaaaaaaa",asset)
     );
   };
 
-  const selectAll = () => {
-    setSelectedIds(
-      selectedIds.length === tableData.length
-        ? []
-        : tableData.map((_, index) => index)
-    );
-  };
 
   const [newContactProp, setNewContact] = useState(false);
   // const [selectedOption, setSelectedOption] = useState({});
-  const [selectedOption, setSelectedOption] = useState({
-    "Orden Alfabético": "A-Z", // Valor predeterminado para "Orden Alfabético"
-    Estado: "Todos", // Valor predeterminado para "Estado"
-    Generado: "Todos", // Valor predeterminado para "Generado"
-    Contacto: "Contacto 1", // Valor predeterminado para "Contacto"
-  });
 
 
   const [swiped, setSwiped] = useState(false);
   const [showNewContact, setShowNewContact] = useState(false);
 
-  const options = [
-    { name: "Orden Alfabético", subOptions: ["A-Z", "Z-A"] },
-    {
-      name: "Estado",
-      subOptions: [
-        "Todos",
-        "Aprobados",
-        "No aprobados",
-        "Pagados",
-        "Pendiente",
-        "Incumplidos",
-        "Vencido",
-        "Anulados",
-      ],
-    },
-    { name: "Generado", subOptions: ["0", "1", "2"] },
-    { name: "Contacto", subOptions: ["Contacto 1", "Contacto 2"] },
-  ];
-
+console.log(clientSelected)
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
       <div className={styles.container}>
         <ClientsHeader
-          title={"Gestión de Activos (X)"}
+          title={`Gestión de Activos (${assets?.length})`}
           ref={searchInputRef}
           additionalInfo={
             <>
@@ -536,7 +502,7 @@ console.log("aaaaaaaaaaaaaaaaaaaaaaa",asset)
                   headerStyle: { padding: "6px 10px" },
                   type: "white",
                   onClick: () => {
-                    setShowImportContacts(true);
+                    setShowImportAssets(true);
                   },
                 },
               ]
@@ -587,8 +553,8 @@ console.log("aaaaaaaaaaaaaaaaaaaaaaa",asset)
             state={handleCloseNewClient}
             isAnimating={isAnimating}
             text="assets"
-            data={assets}
-            quantity={assets.length}
+            data={clientSelected.length >=1 ? allAssetsInfo : assets}
+            quantity={clientSelected.length >=1 ? allAssetsInfo.length : assets.length}
             selectedOption={selectedOption}
           />
         )}

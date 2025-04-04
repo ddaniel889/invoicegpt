@@ -147,12 +147,23 @@
   gap: 20px;
   justify-content: space-between;
 }
+.dropdownsLeft{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chevronIcon {
+ height: 10px;
+ width: 10px;
+}
 
 .dropdown {
   display: flex;
   align-items: center;
   gap: 10px;
   cursor: pointer;
+
 }
 
 .documentIcon {
@@ -228,6 +239,7 @@
 .headerBillMobile {
   display: flex;
   justify-content: space-between;
+  width: 100px;
   button {
     background-color: transparent;
     outline: none;
@@ -239,6 +251,9 @@
     font-weight: 500;
     line-height: 24px; /* 184.615% */
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
 
   .notesHeaderBillMobile {

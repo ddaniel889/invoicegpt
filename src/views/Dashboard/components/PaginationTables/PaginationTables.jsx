@@ -1,6 +1,6 @@
 import styles from "./PaginationTables.module.css"; // Importa los estilos
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
-
+import { ReactComponent as Arrow } from "../../assets/ArrowLeftWhite.svg";
 const PaginationTables = ({ totalContacts, limit, page, setPage, setLimit }) => {
   const totalPages = Math.ceil(totalContacts / limit);
 
@@ -36,7 +36,7 @@ const PaginationTables = ({ totalContacts, limit, page, setPage, setLimit }) => 
       disabled={page === 0} 
       className={styles.paginationButton}
     >
-      Anterior
+      <Arrow/>
     </button>
 
     {/* Botón para ir a la primera página si estamos en una página mayor a 2 */}
@@ -84,7 +84,7 @@ const PaginationTables = ({ totalContacts, limit, page, setPage, setLimit }) => 
       disabled={page >= totalPages - 1} 
       className={styles.paginationButton}
     >
-      Siguiente
+      <Arrow style={{transform:"rotate(180deg)"}}/>
     </button>
 
   </div>

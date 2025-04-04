@@ -716,3 +716,64 @@ export const getVariable = createAsyncThunk(
   }
 );
 
+
+
+
+export const updateSelectedVariable = createAsyncThunk(
+  "variables/update-selectedVariable",
+  async ({ variableId,selected }) => {
+    console.log("Updating client with ID:", "with data:", variableId);
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.put(
+        `/user/update-selectedVariable/${variableId}`,
+        { selected },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.log("Error updating client:", error);
+
+      if (error.response.status === 501) logout();
+      throw error;
+    }
+  }
+);
+
+
+
+
+
+export const deleteVariable = createAsyncThunk(
+  "variables/delete-variable",
+  async ({ variableId, }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.delete(
+        `/user/delete-variable/${variableId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.log("Error updating client:", error);
+
+      if (error.response.status === 501) logout();
+      throw error;
+    }
+  }
+);
+
