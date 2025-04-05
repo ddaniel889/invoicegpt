@@ -56,7 +56,12 @@ import WantCancelDocument from "../WantCancelDocument/WantCancelDocument.jsx";
 import CancelDocument from "../CancelDocument/CancelDocument.jsx";
 import QRCodeGenerator from "../QRCodeGenerator/QRCodeGenerator.jsx";
 import { useNavigate, useParams } from "react-router-dom";
-import { fetchFiles, fetchPDF, handleFileUpload } from "../../../../utils/pdfUtils.js";
+import {
+  fetchFiles,
+  fetchMetadataPDF,
+  fetchPDF,
+  handleFileUpload,
+} from "../../../../utils/pdfUtils.js";
 let documentoPDF;
 
 try {
@@ -107,6 +112,8 @@ const DocumentPreview = ({
   const [selectedAutomationData, setSelectedAutomationData] = useState(null);
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [file, setFile] = useState(null);
+
   const [showSelectLocation, setShowSelectLocation] = useState(false);
   const [discountQuantity, setDiscountQuantity] = useState(10);
   const [taxQuantity, setTaxQuantity] = useState(10);
@@ -137,7 +144,7 @@ const DocumentPreview = ({
   const handleShare = (item) => {
     console.log(`${window.location.origin}/${id}`);
 
-    const fileUrl = `${window.location.origin}/admin/panel/${id}`;
+    const fileUrl = `${window.location.origin}/view/${id}`;
 
     if (navigator.share) {
       navigator
@@ -335,8 +342,7 @@ const DocumentPreview = ({
   const Details = () => {
     const [showTaxModal, setShowTaxModal] = useState(false);
     const [showDiscountModal, setShowDiscountModal] = useState(false);
-    const navigate = useNavigate()
-
+    const navigate = useNavigate();
 
     const dispatch = useDispatch();
     const corporativeFileInputRef = useRef(null);
@@ -509,7 +515,6 @@ const DocumentPreview = ({
               percentShow={true}
             />
             <EditableRow label="Total" percentShow={true} />
-          
           </div>
 
           <div className={styles.containerEditableInput}>
@@ -569,7 +574,6 @@ const DocumentPreview = ({
             <QRCodeGenerator url={`https://facturagpt.com/admin/panel/${id}`} />
           </div>
           <div className={styles.btnTemplateContainer}>
-         
             <Button
               type="white"
               headerStyle={{
@@ -581,7 +585,7 @@ const DocumentPreview = ({
                 gap: "10px",
                 padding: "8px",
               }}
-              action={() => navigate('/contact')}
+              action={() => navigate("/contact")}
             >
               <EditCode /> Editar Código HTML <EditCodeRays />
             </Button>
@@ -655,6 +659,8 @@ const DocumentPreview = ({
 
   const [currentId, setCurrentId] = useState(id?.replace(/^"|"$/g, "")); // Limpia las comillas al inicializar
   const [pdfUrl, setPdfUrl] = useState(null);
+  const [pdfName, setPdfName] = useState(null);
+  const [pdfType, setPdfType] = useState(null);
   const [loadingPdf, setLoadingPdf] = useState(false);
   const [errorLoadingPdf, setErrorLoadingPdf] = useState(false);
   const fileInputRef = useRef(null);
@@ -673,47 +679,58 @@ const DocumentPreview = ({
   const fetchPdfAndSetId = async () => {
     setLoadingPdf(false);
     setErrorLoadingPdf(false);
-    setPdfUrl(null)
+    setPdfUrl(null);
+    setPdfName(null);
+    setPdfType(null);
     console.log(currentId);
     if (currentId) {
       const cleanId = currentId.replace(/^"|"$/g, ""); // Elimina comillas al inicio y al final
+      console.log("cleanid", cleanId);
       const url = await fetchPDF(cleanId); // Cargar el PDF con el id limpio
+      const metadataFiles = await fetchMetadataPDF(cleanId); // Cargar el PDF con el id limpio
+      const originalFilename = metadataFiles?.filename;
+      const parts = originalFilename?.split("-");
+      const realFilename = parts?.slice(1).join("-");
+      console.log("metadataFiles", metadataFiles);
       if (!url) {
         setErrorLoadingPdf(true);
       }
       setLoadingPdf(true);
       setTimeout(() => {
         setPdfUrl(url);
+        setPdfName(realFilename);
+        setPdfType(metadataFiles?.type);
         setLoadingPdf(false);
       }, 3000);
     }
   };
   useEffect(() => {
-
     fetchPdfAndSetId();
   }, [currentId]);
 
-  const handleDropFiles = async (event,ETag) => {
+  const handleDropFiles = async (event, ETag) => {
     event.preventDefault();
-    const files = event.dataTransfer ? Array.from(event.dataTransfer.files) : Array.from(event.target.files);
-   console.log(files)
+    const files = event.dataTransfer
+      ? Array.from(event.dataTransfer.files)
+      : Array.from(event.target.files);
+    console.log(files);
 
-      const pdfFiles = files.filter((file) => file.type === "application/pdf");
+    const pdfFiles = files.filter((file) => file.type === "application/pdf");
 
-      if (pdfFiles.length > 0) {
-        try {
-          for (const file of pdfFiles) {
-            await handleFileUpload(file,  ETag); 
-          }
-          fetchPdfAndSetId()
-        } catch (error) {
-          console.error("Error al subir archivo(s):", error);
+    if (pdfFiles.length > 0) {
+      try {
+        for (const file of pdfFiles) {
+          await handleFileUpload(file, ETag);
         }
-      } else {
-        console.warn("No se ha soltado un archivo PDF");
+        fetchPdfAndSetId();
+      } catch (error) {
+        console.error("Error al subir archivo(s):", error);
       }
+    } else {
+      console.warn("No se ha soltado un archivo PDF");
+    }
   };
-  
+
   const handleDragOver = (event) => {
     event.preventDefault(); // Necesario para permitir el "drop"
   };
@@ -1006,30 +1023,50 @@ const DocumentPreview = ({
           </Button>
         </>
       )}
-
       <div>
         {" "}
         {pdfUrl ? (
-          <embed src={pdfUrl} type="application/pdf" height="400px" />
+          <div className={styles.seeBillContainer}>
+            <embed
+              src={`${pdfUrl}#toolbar=0`}
+              type="application/pdf"
+              height="300px"
+              width="100%"
+            />
+            <div
+              className={styles.seeBillContent}
+              onClick={() => {
+                setFile(null);
+                setSeeBill(true);
+              }}
+            >
+              Vizualizar Preview
+            </div>
+          </div>
         ) : loadingPdf ? (
           <div className={styles.centedText}>Cargando...</div>
         ) : (
           errorLoadingPdf && (
             <div
-      className={styles.centedText}
-      onClick={handleClick}
-      onDragOver={handleDragOver}
-      onDrop={handleDrop}
-      style={{ cursor: "pointer", padding: "20px", border: "2px dashed #ccc" }}
-    >
-      Esta factura no contiene archivo, haz click o arrastra una para agregar
-      <input
-        type="file"
-        ref={fileInputRef}
-        style={{ display: "none" }}
-        onChange={(event) => handleDropFiles(event, currentId)}
-      />
-    </div>
+              className={styles.centedText}
+              onClick={handleClick}
+              onDragOver={handleDragOver}
+              onDrop={handleDrop}
+              style={{
+                cursor: "pointer",
+                padding: "20px",
+                border: "2px dashed #ccc",
+              }}
+            >
+              Esta factura no contiene archivo, haz click o arrastra una para
+              agregar
+              <input
+                type="file"
+                ref={fileInputRef}
+                style={{ display: "none" }}
+                onChange={(event) => handleDropFiles(event, currentId)}
+              />
+            </div>
           )
         )}
       </div>
@@ -1083,9 +1120,16 @@ const DocumentPreview = ({
           setIsAnimating={setIsAnimating}
           currentId={currentId}
           pdfUrl={pdfUrl}
+          setSeeBill={setSeeBill}
+          file={file}
+          setFile={setFile}
+          pdfName={pdfName}
+          pdfType={pdfType}
         />
       )}
-
+      {seeBill && (
+        <SeeBill pdfUrl={pdfUrl} file={file} setSeeBill={setSeeBill} />
+      )}
       {showSelectCurrencyPopup && (
         <SelectCurrencyPopup
           setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}

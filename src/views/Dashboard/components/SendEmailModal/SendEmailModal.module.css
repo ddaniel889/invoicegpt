@@ -222,3 +222,25 @@
     -o-transform: translate(-50%, -50%) scale(0);
   }
 }
+
+.seeBillContainer{
+  position: relative;
+
+  &:hover{
+    .seeBillContent{
+      display: flex;
+    }
+  }
+  .seeBillContent{
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    padding: 10px 0;
+    display: none;
+    background-color: gray;
+    color: white;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+}

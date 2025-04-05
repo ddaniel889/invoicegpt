@@ -15,18 +15,6 @@ import AiIcon2 from "../../assets/AIcon.svg";
 import CurrencyDropdownBtn from "../CurrencyDropdownBtn/CurrencyDropdownBtn";
 import VariableModal from "../VariableModal/VariableModal";
 import VariableListModal from "../VariableListModal/VariableListModal";
-const documentTypes = [
-  "Factura",
-  "Factura de impuestos",
-  "Recibo",
-  "Recibo de la venta",
-  "Recibo de efectivo",
-  "Oferta",
-  "Cotización",
-  "Abono",
-  "Pedido",
-  "Nota de Entrega",
-];
 
 export default function InvoiceForm({
   hasNote,

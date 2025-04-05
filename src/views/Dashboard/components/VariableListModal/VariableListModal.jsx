@@ -27,12 +27,12 @@ const VariableListModal = ({
   }, [variables]);
 
   return (
-    <div>
+    <>
       <div
         className={styles.overlay}
         onClick={() => setShowVariableListModal(false)}
       ></div>
-      <div className={styles.variableListModal}>
+      <div className={styles.variableListModal} style={{left:type =='category' ?'245px':'460px'}}>
         {showVariables.length > 0 ? (
           <div className={styles.variablesList}>
             {showVariables.map((variable) => (
@@ -51,10 +51,10 @@ const VariableListModal = ({
             setShowVariableModal(true);
           }}
         >
-        <PlusIconGray/>  Nuevo Concepto
+        <PlusIconGray/>  Nuevo {type}
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

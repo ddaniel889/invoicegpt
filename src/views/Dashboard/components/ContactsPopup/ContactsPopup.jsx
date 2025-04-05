@@ -1,56 +1,65 @@
-import React, { useState, forwardRef } from "react";
+import React, { useState, forwardRef, useEffect } from "react";
 import styles from "./ContactsPopup.module.css";
-import profile1 from "../../assets/profile1.png";
-import profile2 from "../../assets/profile2.png";
-import profile3 from "../../assets/profile3.png";
 import emptyImage from "../../assets/ImageEmpty.svg";
 import { ReactComponent as PlusIconGray } from "../../assets/plusIconGray.svg";
+import { useDispatch, useSelector } from "react-redux";
+import { getAllContacts, getContactImage } from "../../../../actions/contacts";
 
-// Usar forwardRef para poder pasar la referencia correctamente
 const ContactsPopup = forwardRef(
-  ({ handleContactClick, setShowNewContact }, ref) => {
-    const [contacts, setContacts] = useState([
-      {
-        name: "Nombre de la Cuenta 1",
-        email: "email1@example.com",
-        address:
-          "Email adress, Dirección, Población, Provincia, Código Postal, País 1",
-        imgUrl: profile1,
-      },
-      {
-        name: "Nombre de la Cuenta 2",
-        email: "email2@example.com",
-        address:
-          "Email adress, Dirección, Población, Provincia, Código Postal, País 2",
-        imgUrl: profile2,
-      },
-      {
-        name: "Nombre de la Cuenta 3",
-        email: "email3@example.com",
-        address:
-          "Email adress, Dirección, Población, Provincia, Código Postal, País 3",
-        imgUrl: profile3,
-      },
-    ]);
+  ({ handleContactClick, setShowNewContact, type, inputValue }, ref) => {
+    const dispatch = useDispatch();
+
+    const { contacts, loading } = useSelector((state) => state.contacts);
+    const [contactImages, setContactImages] = useState({});
+
+    useEffect(() => {
+      dispatch(
+        getAllContacts({
+          search: inputValue,
+          limit: 3,
+        })
+      );
+    }, [dispatch, inputValue]);
+
+    useEffect(() => {
+      const fetchImages = async () => {
+        const imageMap = {};
+        for (const contact of contacts) {
+          try {
+            const response = await dispatch(getContactImage({ contactId: contact._id }));
+            imageMap[contact._id] = response.payload.image; // Ya es usable directamente en <img>
+            console.log('responseresponseresponseresponse',response)
+            console.log('imageMapimageMap',imageMap)
+          } catch (err) {
+            console.error(`Error al cargar imagen del contacto ${contact._id}:`, err);
+          }
+        }
+        setContactImages(imageMap);
+      };
+
+      if (contacts.length > 0) {
+        fetchImages();
+      }
+    }, [contacts]);
 
     return (
       <div className={styles.contacts} ref={ref}>
-        {contacts.map((contact, index) => (
+        {contacts.map((contact) => (
           <div
-            key={index}
+            key={contact._id}
             className={styles.contact}
             onMouseDown={() => handleContactClick(contact)}
           >
             <img
-              src={contact.imgUrl || emptyImage}
+              src={contactImages[contact._id] || emptyImage}
               width={30}
               height={30}
               alt=""
             />
             <div>
-              <p>{contact.name}</p>
+              <p>{contact.contactName}</p>
               <span>
-                {contact.email}, {contact.address}
+                {contact.email}, {contact.companyAddress}
               </span>
             </div>
           </div>

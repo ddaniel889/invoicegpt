@@ -14,33 +14,16 @@ const InfoClientBill = ({
   setShowNewContact,
   textareaPlaceHolder,
   textHeader = "De",
+  placeholderInput = "Buscar contacto...",
+  showSearch = true,
+  type
 }) => {
   const [editing, setEditing] = useState(true);
   const [isFocused, setIsFocused] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const [toggleInputs, setToggleInput] = useState(true);
   const [contacts, setContacts] = useState([
-    {
-      name: "Nombre de la Cuenta 1",
-      email: "email1@example.com",
-      address:
-        "Email adress, Dirección, Población, Provincia, Código Postal, País 1",
-      imgUrl: profile1,
-    },
-    {
-      name: "Nombre de la Cuenta 2",
-      email: "email2@example.com",
-      address:
-        "Email adress, Dirección, Población, Provincia, Código Postal, País 2",
-      imgUrl: profile2,
-    },
-    {
-      name: "Nombre de la Cuenta 3",
-      email: "email3@example.com",
-      address:
-        "Email adress, Dirección, Población, Provincia, Código Postal, País 3",
-      imgUrl: profile3,
-    },
+  
   ]);
   const [selectedContact, setSelectedContact] = useState(null);
 
@@ -48,7 +31,7 @@ const InfoClientBill = ({
 
   const handleContactClick = (contact) => {
     setSelectedContact(contact);
-    setInputValue(contact.name);
+    setInputValue(contact.contactName);
     setIsFocused(false); // Cierra el dropdown después de seleccionar
   };
 
@@ -66,26 +49,28 @@ const InfoClientBill = ({
 
   return (
     <div className={styles.columnInfoBill}>
-      <div className={styles.headerInfoBill}>
-        <p>{textHeader}</p>
-        <div className={styles.search}>
-          {!selectedContact ? (
-            <div className={styles.searchContactContainer}>
-              <Lupa
-                className={styles.icon}
-                onClick={() => setToggleInput((prev) => !prev)}
-              />
-            </div>
-          ) : (
-            <div
-              className={styles.button}
-              onClick={() => setEditing((prev) => !prev)}
-            >
-              {editing ? "Guardar" : "Editar"}
-            </div>
-          )}
+      {showSearch && (
+        <div className={styles.headerInfoBill}>
+          <p>{textHeader}</p>
+          <div className={styles.search}>
+            {!selectedContact ? (
+              <div className={styles.searchContactContainer}>
+                <Lupa
+                  className={styles.icon}
+                  onClick={() => setToggleInput((prev) => !prev)}
+                />
+              </div>
+            ) : (
+              <div
+                className={styles.button}
+                onClick={() => setEditing((prev) => !prev)}
+              >
+                {editing ? "Guardar" : "Editar"}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      )}
       {selectedContact ? (
         <div className={styles.info}>
           <img
@@ -95,9 +80,9 @@ const InfoClientBill = ({
           <div className={styles.profile}>
             <input
               disabled={!editing}
-              value={selectedContact?.name}
+              value={selectedContact?.contactName}
               onChange={(e) =>
-                setSelectedContact({ ...selectedContact, name: e.target.value })
+                setSelectedContact({ ...selectedContact, contactName: e.target.value })
               }
             />
             <textarea
@@ -120,7 +105,7 @@ const InfoClientBill = ({
           <Lupa />
           <input
             type="text"
-            placeholder="Buscar contacto..."
+            placeholder={placeholderInput}
             disabled={!editing}
             onFocus={() => setIsFocused(true)}
             onBlur={handleBlur}
@@ -163,6 +148,8 @@ const InfoClientBill = ({
               ref={contactsRef}
               handleContactClick={handleContactClick}
               setShowNewContact={setShowNewContact}
+              type={type}
+              inputValue={inputValue}
             />
           )}
         </div>

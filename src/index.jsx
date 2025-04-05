@@ -37,6 +37,7 @@ import NotificationsView from "./views/Dashboard/screens/NotificationsView/Notif
 import Loading from "./views/Dashboard/components/Loading/Loading.jsx";
 
 import HelpPage from "./views/Dashboard/screens/HelpPage/HelpPage.jsx";
+import SharePDF from "./views/Dashboard/screens/SharePDF/SharePDF.jsx";
 
 
 
@@ -144,6 +145,9 @@ const Layout = () => {
                     <Route path="/otp" element={<DashboardLogin />} />
 
                     <Route path="/share/:id" element={<ContactForm />} />
+
+
+                    <Route path="/view/:id" element={<SharePDF />} />
 
                     <Route path="/admin/*" element={<ComponentPrivate />} />
 

@@ -37,7 +37,7 @@ const settingsOptions = [
 // Objeto con los componentes asociados a cada opción
 
 
-const GeneralSettings = ({ showSidebar,setShowSidebar,setDeleteChats,setShowColorPicker,colors,openModalAutomate }) => {
+const GeneralSettings = ({ showSidebar,setShowSidebar,setDeleteChats,setShowColorPicker,colors,openModalAutomate,setSeeBill }) => {
   const dispatch = useDispatch()
   const [selectedOption, setSelectedOption] = useState("general");
   const { user, updatingUserLoading } = useSelector((state) => state.user);
@@ -102,7 +102,7 @@ const GeneralSettings = ({ showSidebar,setShowSidebar,setDeleteChats,setShowColo
   }, [colors]);  // Dependiendo de los cambios en colors
   
   const settingsComponents = {
-    general: () => <General setDeleteChats={setDeleteChats} setShowColorPicker={setShowColorPicker} colors={colors} userData={userData}  setUserData={setUserData} setSelectedCurrency={setSelectedCurrency} selectedCurrency={selectedCurrency}/>,
+    general: () => <General setDeleteChats={setDeleteChats} setShowColorPicker={setShowColorPicker} colors={colors} userData={userData}  setUserData={setUserData} setSelectedCurrency={setSelectedCurrency} selectedCurrency={selectedCurrency} setSeeBill={setSeeBill}/>,
     account: () => <AccountSettings setUserData={setUserData} userData={userData} initialUserData={initialUserData} />,
     team: () => <Team />,
     "data-controls": () => <DataControls />,

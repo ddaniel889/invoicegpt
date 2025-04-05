@@ -9,15 +9,18 @@
   background-color: #fff;
   z-index: 2;
   min-width: 400px;
-  border-radius: 12px;
-  -webkit-border-radius: 12px;
-  -moz-border-radius: 12px;
-  -ms-border-radius: 12px;
-  -o-border-radius: 12px;
+  border-radius: 8px;
+  -webkit-border-radius: 8px;
+  -moz-border-radius: 8px;
+  -ms-border-radius: 8px;
+  -o-border-radius: 8px;
   overflow: hidden;
-  .variablesList {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  .variablesList
+{
     display: flex;
     flex-direction: column;
+
     p {
       font-weight: 500;
       padding: 10px 5px;
@@ -33,12 +36,13 @@
   }
   .newConcept {
     background-color: #f5f5f5;
-    padding: 10px 5px;
+    padding: 10px 30px;
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 10px;
     color: #666666;
+
     svg {
       width: 10px;
       height: 10px;

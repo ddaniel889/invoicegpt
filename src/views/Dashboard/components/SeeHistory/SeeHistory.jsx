@@ -76,6 +76,7 @@ const SeeHistory = ({
   seeHistory,
   isAnimating,
   setIsAnimating,
+  setSeeBill
 }) => {
   const handleCloseNewClient = () => {
     setIsAnimating(true);
@@ -128,7 +129,7 @@ const SeeHistory = ({
                   Plan <strong>{item.planType}</strong>
                 </p>
                 <div className={styles.btns}>
-                  <button>
+                  <button onClick={() => setSeeBill(true)}>
                     <img src={pdfIcon} alt="" />
                     Ver PDF
                   </button>
