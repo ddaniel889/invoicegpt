@@ -14,7 +14,8 @@ const LabelInputComponent = ({
   maxLength,
   onKeyDown,
   showPassword,
-  setShowPassword
+  setShowPassword,
+  customCssInput
 }) => {
   return (
     <div className={styles.labelInputContainer}>
@@ -41,6 +42,7 @@ const LabelInputComponent = ({
             type={inputType}
             placeholder={placeholder}
             onKeyDown={onKeyDown && onKeyDown}
+            style={customCssInput}
           />
            {label === "Contraseña" && <button
             onClick={() => setShowPassword(!showPassword)}

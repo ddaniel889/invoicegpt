@@ -26,6 +26,7 @@ import SelectCurrencyPopup from "../../../../SelectCurrencyPopup/SelectCurrencyP
 import { useDispatch, useSelector } from "react-redux";
 import { createLabelTitleDescription } from "../../../../../../../actions/automate";
 import { setLabelTitleDescription } from "../../../../../../../slices/automateSlices";
+import WrongAlert from "../../WrongAlert/WrongAlert";
 
 const SelectInfoToProcess = ({
   configuration,
@@ -33,7 +34,6 @@ const SelectInfoToProcess = ({
   from,
   formAutomateContainerRef,
 }) => {
-  const [count, setCount] = useState(0);
   const [fileKeywords, setFileKeywords] = useState([]);
   const [labels, setLabels] = useState([]); // Ahora labels contiene toda la información necesaria
   const [editIndex, setEditIndex] = useState(null);
@@ -45,6 +45,7 @@ const SelectInfoToProcess = ({
   const [showDescription, setShowDescription] = useState(false);
   const [inputFileKeywords, setInputFileKeywords] = useState("");
   const [inputFileEmails, setInputFileEmails] = useState("");
+  const [errorInputFileEmails, setErrorInputFileEmails] = useState("");
   const [fileArrayEmails, setFileArrayEmails] = useState([]);
   const [bodyArrayKeywords, setBodyArrayKeywords] = useState([]);
   const [inputBodyKeywords, setInputBodyKeywords] = useState("");
@@ -891,6 +892,20 @@ const SelectInfoToProcess = ({
                 >
                   Remitentes
                 </p>
+                <div className={styles.keywordContainer}>
+                  {fileArrayEmails.map((keyword, index) => (
+                    <div className={styles.keyword} key={index}>
+                      {keyword}
+                      <DeleteButton
+                        action={() => {
+                          setFileArrayEmails((prevKeywords) =>
+                            prevKeywords.filter((_, i) => i !== index)
+                          );
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
                 <InputComponent
                   value={inputFileEmails}
                   setValue={(value) => setInputFileEmails(value)}
@@ -898,7 +913,6 @@ const SelectInfoToProcess = ({
                   typeInput="text"
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
-                      // hay que verificar si el valor es un email
                       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                       const keywords = e.target.value;
                       if (emailRegex.test(keywords)) {
@@ -911,17 +925,25 @@ const SelectInfoToProcess = ({
                           return newKeywords;
                         });
                         setInputFileEmails("");
+                        setErrorInputFileEmails("");
+                      } else if (keywords === "") {
+                        setErrorInputFileEmails(
+                          "Por favor, ingresa un correo electrónico."
+                        );
+                      } else {
+                        setErrorInputFileEmails(
+                          "Por favor, ingresa un correo electrónico válido."
+                        );
                       }
                     }
                   }}
-                  options={fileArrayEmails}
-                  fromRemitentes="remitentes"
-                  action={(index) => {
-                    setFileArrayEmails((prevKeywords) =>
-                      prevKeywords.filter((_, i) => i !== index)
-                    );
-                  }}
                 />
+                {errorInputFileEmails && (
+                  <WrongAlert
+                    message={errorInputFileEmails}
+                    customCss={{ marginTop: "4px" }}
+                  />
+                )}
                 <CheckboxWithText
                   marginTop="10px"
                   color="#10A37F"

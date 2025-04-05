@@ -28,7 +28,7 @@ const CustomSearchbar = ({
         </div>
         <input
           type="text"
-          placeholder="Buscar"
+          placeholder="Buscar automatización"
           className={styles.searchInput}
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}

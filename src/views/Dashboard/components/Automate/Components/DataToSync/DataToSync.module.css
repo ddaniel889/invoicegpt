@@ -1,70 +1,177 @@
-  .infoContainerWrapper {
-    display: flex;
-    align-items: center;
-    gap: 22px;
-    padding: 0;
-    /* height: 45px; */
-    justify-content: space-between;
+.infoContainerWrapper {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 0;
+  /* height: 45px; */
+  justify-content: space-between;
+}
+.infoContainer {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  div {
+    color: #1f184b;
+    font-size: 12px;
+    font-weight: 500;
   }
-  .infoContainer {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0;
-    padding: 0;
-    div {
-      color: #1f184b;
-      font-size: 12px;
-      font-weight: 500;
-    }
-    span {
-      max-width: 360px;
-      color: #1f184b;
-      font-size: 12px;
-      font-weight: 300;
-    }
+  span {
+    max-width: 360px;
+    color: #1f184b;
+    font-size: 12px;
+    font-weight: 300;
   }
-  
-  .contentContainer {
-    &.active {
-      display: block;
-    }
-    &.disabled {
-      display: none;
-    }
+}
+
+.contentContainer {
+  &.active {
+    display: block;
   }
-  
-  .contentContainerWrapper {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
+  &.disabled {
+    display: none;
   }
-  
+}
+
+.contentContainerWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 .variablesContainer label {
-    margin: 0;
-    background-color: #656b74;
-    border-radius: 8px;
-    color: white;
-    padding: 3px 10px;
-    font-size: 10px;
-}  
+  margin: 0;
+  background-color: #656b74;
+  border-radius: 8px;
+  color: white;
+  padding: 3px 10px;
+  font-size: 10px;
+}
 
 .variableItem {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    border-bottom: 1px solid #E0E0E0;
-    height: 40px;
-    border-left: 1px solid #E0E0E0;
-    border-right: 1px solid #E0E0E0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #e0e0e0;
+  height: 40px;
+  border-left: 1px solid #e0e0e0;
+  border-right: 1px solid #e0e0e0;
 }
 
 .addManualMapping {
-    border: 1px solid #656b74;
-    border-radius: 15px;
-    color: #656b74;
-    padding: 3px 10px;
-    font-size: 10px;
-    background-color: white;
-    height: 25px;
+  border: 1px solid #656b74;
+  border-radius: 15px;
+  color: #656b74;
+  padding: 3px 10px;
+  font-size: 10px;
+  background-color: white;
+  height: 25px;
+}
+
+.cardContainer {
+  border: 1px solid #e0e0e0;
+  border-bottom: none;
+  border-top-right-radius: 8px;
+  border-top-left-radius: 8px;
+}
+
+.labelInput {
+  color: #292a2b;
+  font-family: Inter;
+  font-weight: 500;
+}
+
+.inputContainer {
+  display: flex;
+  gap: 8px;
+  padding: 5px 16px;
+  background: #f2f2f2;
+  border-radius: 6px;
+  align-items: center;
+}
+
+.inputSearchEnpoints {
+  padding: 0px;
+  margin: 0px;
+  height: 20px;
+  border: none;
+  outline: none;
+  background-color: transparent;
+  color: #000;
+  font-size: 14px;
+}
+
+.buttonInputSearchEndPoints {
+  padding: 0px;
+  margin: 0px;
+  height: 20px;
+  width: 110px;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+  background-color: #4f5660;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.methodPOST {
+  background-color: #2b00ff;
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 8px;
+  padding: 3px 10px;
+  cursor: pointer;
+  border: none;
+  margin-left: 10px;
+}
+
+.methodGET {
+  background-color: #10a37f;
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 8px;
+  padding: 3px 10px;
+  cursor: pointer;
+  border: none;
+  margin-left: 10px;
+}
+
+.methodPUT {
+  background-color: #007ac0;
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 8px;
+  padding: 3px 10px;
+  cursor: pointer;
+  border: none;
+  margin-left: 10px;
+}
+
+.methodDELETE {
+  background-color: #ff0000;
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 8px;
+  padding: 3px 10px;
+  cursor: pointer;
+  border: none;
+  margin-left: 10px;
+}
+
+.methodPATCH {
+  background-color: #bd9100;
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 8px;
+  padding: 3px 10px;
+  cursor: pointer;
+  border: none;
+  margin-left: 10px;
 }
