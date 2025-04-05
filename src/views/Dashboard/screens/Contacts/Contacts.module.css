@@ -160,6 +160,8 @@
   gap: 5px;
   img {
     width: 30px;
+    height: 30px;
+    object-fit: cover;
   }
   > div {
     display: flex;

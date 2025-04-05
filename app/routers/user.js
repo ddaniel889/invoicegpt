@@ -44,6 +44,7 @@ const {
   getVariablesByType,
   updateVariableSelected,
   deleteVariable,
+  getFileMetadataController,
   // upload,
   // deleteAllDB,
   // getDB
@@ -95,6 +96,7 @@ userManagerRouter
   // Rutas para manejar archivos PDF
   .post("/upload",authenticateToken, upload.single("pdf"), uploadFileController) // Controlador para subir archivo
   .get("/get-file-pdf/:etag",authenticateToken, getUniqueFileController)
+  .get("/get-metadata-file-pdf/:etag",authenticateToken, getFileMetadataController)
   .delete("/delete-file-pdf/:etag",authenticateToken, deleteFileController)
 
 

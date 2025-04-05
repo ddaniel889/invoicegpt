@@ -10,8 +10,7 @@ import {
   createContact,
   deleteContacts,
   getAllContacts,
-  getOneContact,
-  updateContact,
+
 } from "@src/actions/contacts";
 
 import { clearContact, setContact } from "@src/slices/contactsSlices";
@@ -31,6 +30,7 @@ import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import CustomDropdown from "../../components/CustomDropdown/CustomDropdown";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
+import { getContactImage } from "../../../../actions/contacts";
 
 const Contacts = () => {
   const { t } = useTranslation("contacts");
@@ -424,9 +424,32 @@ const Contacts = () => {
     dispatch(setContact(row));
     setShowNewContact(true);
     setNewContact(false);
+    console.log('contacto info2',row)
   };
   console.log(allAssetsInfo)
+console.log(contact)
 
+const [contactImages, setContactImages] = useState({});
+
+  // UseEffect para obtener las imágenes de contacto
+  useEffect(() => {
+    const fetchImages = async () => {
+      const imageMap = {};
+      for (const row of contacts) {
+        try {
+          const response = await dispatch(getContactImage({ contactId: row._id }));
+          imageMap[row._id] = response.payload.image; // Guardar la imagen en el map
+        } catch (err) {
+          console.error(`Error al cargar imagen del contacto ${row._id}:`, err);
+        }
+      }
+      setContactImages(imageMap); // Establecer las imágenes
+    };
+
+    if (contacts.length > 0) {
+      fetchImages(); // Solo se ejecuta si hay filas (contactos) para procesar
+    }
+  }, [dispatch]);
   const renderRow = (row, index, onSelect) => (
     <tr
       key={index}
@@ -494,11 +517,14 @@ const Contacts = () => {
           </div>
         </div>
       </td>
-      <td className={styles.name}>
-        <img src={row?.img || emptyImage} alt="" />
+      <td>
+        <div className={styles.name}>
+
+        <img   src={contactImages[row._id] || emptyImage}  alt="" />
         <div>
           <span>{row?.contactName}</span>
           <span>{row?.type}</span>
+        </div>
         </div>
       </td>
       <td>{row?.companyEmail || row?.email}</td>
@@ -587,6 +613,7 @@ const Contacts = () => {
                 handleEditAll(true);
                 setShowNewContact(true);
                 setNewContact(true);
+                dispatch(setContact(null));
               },
             },
             // {

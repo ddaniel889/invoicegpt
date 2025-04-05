@@ -9,11 +9,12 @@ import { useDispatch, useSelector } from "react-redux";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import PayMethod from "../PayMethod/PayMethod";
-import { clearContact } from "../../../../slices/contactsSlices";
+import { clearContact, setContact } from "../../../../slices/contactsSlices";
 import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
 import {
   createContact,
   deleteContacts,
+  getContactImage,
   getOneContact,
   updateContact,
 } from "../../../../actions/contacts";
@@ -33,6 +34,8 @@ const NewContact = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const [showImportContacts, setShowImportContacts] = useState(false);
   // const [selectedContact, setSelectedContact] = useState(null);
+  const [selectedImage, setSelectedImage] = useState(null);
+
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.user);
@@ -62,7 +65,6 @@ const NewContact = ({
   }, [showNewContact]);
 
   const { contacts, loading, contact } = useSelector((state) => state.contacts);
-console.log('contactcontactcontact',contact)
   const [contactData, setContactData] = useState({
     contactName: "",
     companyEmail: "",
@@ -82,10 +84,42 @@ console.log('contactcontactcontact',contact)
     infoBill: [],
     paymethod: [],
     parameters: [],
+    image:""
   });
+  const handleContactData = (field, value) => {
+    const formattedValue =
+      field === "cardNumber" ? formatCardNumber(value) : value;
 
+    setContactData((prev) => ({
+      ...prev,
+      [field]: formattedValue,
+    }));
+  };
+
+  const [contactImage, setContactImage] = useState(null);
+  useEffect(() => {
+    if (contact && contact._id) {
+      const fetchImage = async () => {
+        try {
+          const response = await dispatch(getContactImage({ contactId: contact._id }));
+          const image = response.payload.image;
+          setContactData((prev) => ({
+            ...prev,
+            image: image,
+          }));
+          
+        } catch (err) {
+          console.error(`Error al cargar imagen del contacto ${contact._id}:`, err);
+        }
+      };
+  
+      // Llamar a la función solo si contact._id está presente
+      fetchImage();
+    }
+  }, [contact]); 
   useEffect(() => {
     if (contact) {
+      // Primero actualizamos los datos del contacto (sin la imagen)
       setContactData({
         contactName: contact.contactName || "",
         companyEmail: contact.companyEmail || "",
@@ -108,10 +142,12 @@ console.log('contactcontactcontact',contact)
         infoBill: contact.infoBill || [],
         paymethod: contact.paymethod || [],
         parameters: contact.parameters || [],
+        image: "", // Inicializamos la imagen como un valor vacío
       });
-      console.log('si hay')
+      
+  console.log('contactDatacontactDatacontactData',contactData)
+  console.log('contactcontactcontactcontact',contact)
     } else {
-      console.log('no hay')
       setContactData({
         contactName: "",
         companyEmail: "",
@@ -131,19 +167,30 @@ console.log('contactcontactcontact',contact)
         infoBill: [],
         paymethod: [],
         parameters: [],
+        image: "", // Asegúrate de resetear la imagen a un valor vacío
       });
     }
-  }, [contact]);
-  console.log(contactData);
-  const handleContactData = (field, value) => {
-    const formattedValue =
-      field === "cardNumber" ? formatCardNumber(value) : value;
+  
+  }, [contact]); // Dependencia sobre "contact"
+  
 
-    setContactData((prev) => ({
-      ...prev,
-      [field]: formattedValue,
-    }));
-  };
+
+  useEffect(() => {
+    // const fetchImages = async () => {
+    //     try {
+    //       const response = await dispatch(getContactImage({ contactId: contact._id }));
+    //       const image = response.payload.image; // Ya es usable directamente en <img>
+    //       handleContactData('image', image);
+    //     } catch (err) {
+    //       console.error(`Error al cargar imagen del contacto ${contact._id}:`, err);
+    //     }
+    // };
+  
+    // if (contacts.length > 0) {
+    //   fetchImages();
+    // }
+  }, []); 
+  
 
   const formatCardNumber = (value) => {
     return value.replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
@@ -154,9 +201,7 @@ console.log('contactcontactcontact',contact)
     // const userId = user?.id;
     // const email = user?.email;
 
-    console.log("CLIENTESSSSSSSSSS", contactData);
     if (contact && contact) {
-      console.log('actualizando')
       dispatch(
         updateContact({
           id: contact?._id,
@@ -175,7 +220,6 @@ console.log('contactcontactcontact',contact)
           console.error("Unexpected error:", error);
         });
     } else {
-      console.log('creando')
       dispatch(
         createContact({
           // userId,
@@ -186,6 +230,7 @@ console.log('contactcontactcontact',contact)
         .then((result) => {
           if (result.meta.requestStatus === "fulfilled") {
             setShowNewContact(false);
+            dispatch(setContact(null));
           } else {
             console.error("Error creating contact:", result.error);
           }
@@ -229,7 +274,6 @@ console.log('contactcontactcontact',contact)
     };
   }, [showNewContact]);
 
-  console.log("CLIENTSSSS", contacts);
 
   const [contactDataInputs, setContactDataInputs] = useState({
     name: "",
@@ -368,7 +412,6 @@ console.log('contactcontactcontact',contact)
           updatedState[key] = value;
         }
       });
-      console.log("Nuevo estado:", updatedState); // Verifica el nuevo estado aquí
       return updatedState;
     });
   };
@@ -416,9 +459,7 @@ console.log('contactcontactcontact',contact)
       currency: "",
       default: false,
     });
-    {
-      console.log(editingIndexPayMethod);
-    }
+  
   };
   // Manejar cambios en el método de pago que se está editando
   const handlePayMethodChange = (field, value) => {
@@ -448,7 +489,6 @@ console.log('contactcontactcontact',contact)
   useFocusShortcut(searchInputRef, "k");
 
   const [selectedCountry, setSelectedCountry] = useState(null);
-  console.log('contact desde popup', contactData)
 
   useCloseOnEsc(handleCloseNewContact)
   const handleDelete= async() => {
@@ -881,7 +921,7 @@ console.log('contactcontactcontact',contact)
               />
             </form>
           </div>
-          <ProfileModalTemplate />
+          <ProfileModalTemplate image={contactData.image} handleContactData={handleContactData} id={contactData._id}/>
         </ModalTemplate>
       </div>
     </div>

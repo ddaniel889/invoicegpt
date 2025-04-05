@@ -150,49 +150,44 @@ const InfoBill = ({ isEditing, setIsEditing }) => {
             Parámetros ({parameters.length})
           </p>
         </div>
-{parameters.length >=  1 && (
+        {parameters.length >= 1 && (
+          <DndContext
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEndParameters}
+          >
+            <SortableContext items={parameters.map((item) => item.id)}>
+              <div
+                className={styles.parametersInfo}
+                style={{
+                  height: seeParameters ? "auto" : "0px",
+                  padding: seeParameters ? "20px 0" : "0px",
+                  borderBottom: !seeParameters && "1px solid transparent",
+                }}
+              >
+                {parameters.map((param) => (
+                  <ParameterGrab
+                    article={param}
+                    parametersEditing={parametersEditing}
+                    toggleEditing={toggleEditing}
+                    handleDeleteParameter={handleDeleteParameter}
+                  />
+                ))}
+              </div>
+            </SortableContext>
+          </DndContext>
+        )}
 
-        <DndContext
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEndParameters}
-        >
-          <SortableContext items={parameters.map((item) => item.id)}>
-            <div
-              className={styles.parametersInfo}
-              style={{
-                height: seeParameters ? "auto" : "0px",
-                padding: seeParameters ? "20px 0" : "0px",
-                borderBottom: !seeParameters && "1px solid transparent",
-              }}
-            >
-              {parameters.map((param) => (
-                <ParameterGrab
-                  article={param}
-                  parametersEditing={parametersEditing}
-                  toggleEditing={toggleEditing}
-                  handleDeleteParameter={handleDeleteParameter}
-                />
-              ))}
-            </div>
-          </SortableContext>
-        </DndContext>
-)}
+  
 
-        {/* <div
-          className={styles.parametersInfo}
-          style={{
-            height: seeParameters ? "auto" : "0px",
-            padding: seeParameters ? "20px 0" : "0px",
-            borderBottom: !seeParameters && "1px solid transparent",
-          }}
-        ></div> */}
-
-<InfoClientBill
+        <InfoClientBill
           name="Nombre de la cuenta"
           address="Email adress, Dirección, Población, Provincia, Código Postal, País"
           textareaPlaceHolder="Dirección de facturación del receptor"
           urlImg={profileImage}
           setShowNewContact={setShowNewContactPopup}
+          placeholderInput={"Buscar activos en la factura..."}
+          showSearch={false}
+          type="contact"
         />
         <div className={styles.addParameters}>
           <button onClick={handleAddActivo}>Añadir Línea de Activos</button>
@@ -210,41 +205,40 @@ const InfoBill = ({ isEditing, setIsEditing }) => {
             Línea de Activos ({articles.length})
           </p>
         </div>
-{articles.length >= 1 &&(
-
-        <DndContext
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
-        >
-          <SortableContext items={articles.map((item) => item.id)}>
-            <div
-              className={styles.parametersInfo}
-              style={{
-                height: seeArticles ? "auto" : "0px",
-                padding: seeArticles ? "20px 0" : "0px",
-                borderBottom: !seeArticles && "1px solid transparent",
-              }}
-            >
-              <div className={styles.articleBill}>
-                {articles.map((item) => (
-                  <AssetLine
-                    key={item.id}
-                    article={item}
-                    articlesEditing={articlesEditing}
-                    editBaseImport={editBaseImport}
-                    toggleArticleEditing={toggleArticleEditing}
-                    handleDeleteActivo={handleDeleteActivo}
-                    setShowTaxModal={setShowTaxModal}
-                    setShowDiscountModal={setShowDiscountModal}
-                    handleEditBaseImport={handleEditBaseImport}
-                    handleInputChange={handleInputChange}
-                  />
-                ))}
+        {articles.length >= 1 && (
+          <DndContext
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext items={articles.map((item) => item.id)}>
+              <div
+                className={styles.parametersInfo}
+                style={{
+                  height: seeArticles ? "auto" : "0px",
+                  padding: seeArticles ? "20px 0" : "0px",
+                  borderBottom: !seeArticles && "1px solid transparent",
+                }}
+              >
+                <div className={styles.articleBill}>
+                  {articles.map((item) => (
+                    <AssetLine
+                      key={item.id}
+                      article={item}
+                      articlesEditing={articlesEditing}
+                      editBaseImport={editBaseImport}
+                      toggleArticleEditing={toggleArticleEditing}
+                      handleDeleteActivo={handleDeleteActivo}
+                      setShowTaxModal={setShowTaxModal}
+                      setShowDiscountModal={setShowDiscountModal}
+                      handleEditBaseImport={handleEditBaseImport}
+                      handleInputChange={handleInputChange}
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
-          </SortableContext>
-        </DndContext>
-)}
+            </SortableContext>
+          </DndContext>
+        )}
 
         {showDiscountModal && (
           <AddDiscount

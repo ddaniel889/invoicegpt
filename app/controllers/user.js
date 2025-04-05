@@ -1260,6 +1260,36 @@ const getUniqueFileController = async (req, res) => {
     res.status(500).json({ message: "Error al obtener el archivo" });
   }
 };
+
+
+// Backend:
+const getFileMetadataController = async (req, res) => {
+  try {
+    const { etag } = req.params;
+    const { user } = req;
+    const id = user._id.split("_").pop();
+    const db = await connectDB(`db_${id}_pdfs`);
+
+    const doc = await db.find({
+      selector: {
+        ETag: etag,
+        type: "pdf",
+      },
+    });
+
+    if (doc.docs.length === 0) {
+      return res.status(404).json({ message: "Archivo no encontrado" });
+    }
+
+    const fileDoc = doc.docs[0];
+    res.json(fileDoc);
+  } catch (err) {
+    console.error("Error al obtener metadatos:", err);
+    res.status(500).json({ message: "Error al obtener metadatos" });
+  }
+};
+
+
 const deleteFileController = async (req, res) => {
   console.log("ELIMINANDO");
   try {
@@ -1523,6 +1553,7 @@ module.exports = {
   // Controladores para manejo de archivos PDF
   uploadFileController: catchedAsync(uploadFileController),
   getUniqueFileController: catchedAsync(getUniqueFileController),
+  getFileMetadataController: catchedAsync(getFileMetadataController),
   deleteFileController: catchedAsync(deleteFileController),
   sendEmailUser: catchedAsync(sendEmailUser),
   createVariable: catchedAsync(createVariable),

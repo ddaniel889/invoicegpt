@@ -41,6 +41,7 @@ import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import ColorPicker from "../ColorPicker/ColorPicker";
+import SeeBill from "../Preview/SeeBill/SeeBill";
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const dispatch = useDispatch();
@@ -62,6 +63,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [showNewBill, setShowNewBill] = useState(false);
   const [showUploadFile, setShowUplaodFile] = useState(false);
   const [selectedAutomationData, setSelectedAutomationData] = useState(null);
+  const [seeBill, setSeeBill] = useState(false);
+
   // const [showNotifications, setShowNotifications] = useState(true);
 
   const [showPlusModal, setShowPlusModal] = useState(false);
@@ -69,7 +72,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [isAnimating, setIsAnimating] = useState(false);
   const [numNotification, setNumNotification] = useState(0);
   const [showChangeCurrencyPopup, setShowChangeCurrencyPopup] = useState(false);
-  const [selectedCurrency, setSelectedCurrency] = useState(user?.currency || 'EUR');
+  const [selectedCurrency, setSelectedCurrency] = useState(
+    user?.currency || "EUR"
+  );
   const [deleteChats, setDeleteChats] = useState(false);
   const [showColorPicker, setShowColorPicker] = useState(null);
   const [showOptions, setShowOptions] = useState(false);
@@ -154,7 +159,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
         setSelectedAutomationData(automationData);
       }, 300);
     } else {
-      console.log("type 123 ==> fromSelectedAutomation...", type, automationData);
+      console.log(
+        "type 123 ==> fromSelectedAutomation...",
+        type,
+        automationData
+      );
       setTypeContentAutomate(type);
       setSelectedAutomationData(automationData);
     }
@@ -162,7 +171,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
 
   // ========================
 
-  const [selectedLocationNew, setSelectedLocationNew] = useState(user?.id + "/");
+  const [selectedLocationNew, setSelectedLocationNew] = useState(
+    user?.id + "/"
+  );
   const [menuOpen, setMenuOpen] = useState(false);
 
   const [isLoading, setIsLoading] = useState(false);
@@ -172,8 +183,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   };
 
   const [colors, setColors] = useState({
-    color1: user?.colorPrimary ||"#000000", // Color para el primer div
-    color2:user?.colorSecundary|| "#10A37F", // Color para el segundo div
+    color1: user?.colorPrimary || "#000000", // Color para el primer div
+    color2: user?.colorSecundary || "#10A37F", // Color para el segundo div
   });
 
   const [presetColors, setPresetColors] = useState([]);
@@ -199,7 +210,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
     }
   };
 
-
   useEffect(() => {
     if (showNotification.id) {
       setTimeout(function () {
@@ -207,7 +217,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
       }, 5000);
     }
   }, [showNotification]);
-const [existCreateFolder,setExistCreateFolder]= useState(false)
+  const [existCreateFolder, setExistCreateFolder] = useState(false);
   return (
     <>
       {/* <Elements stripe={stripePromise}> */}
@@ -289,19 +299,19 @@ const [existCreateFolder,setExistCreateFolder]= useState(false)
                 </span>
               </div>
               <div>
-    {user?.profileImage && !imageError ? (
-      <img
-        className={styles.profileImage}
-        src={user.profileImage}
-        alt="Imagen de perfil del usuario"
-        onError={() => setImageError(true)}
-      />
-    ) : (
-      <div className={styles.initials}>
-        {user?.nombre?.split(" ").map((word) => word[0] || "U")}
-      </div>
-    )}
-  </div>
+                {user?.profileImage && !imageError ? (
+                  <img
+                    className={styles.profileImage}
+                    src={user.profileImage}
+                    alt="Imagen de perfil del usuario"
+                    onError={() => setImageError(true)}
+                  />
+                ) : (
+                  <div className={styles.initials}>
+                    {user?.nombre?.split(" ").map((word) => word[0] || "U")}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
           <div
@@ -322,17 +332,17 @@ const [existCreateFolder,setExistCreateFolder]= useState(false)
                 setShowSidebar(true);
               }}
             >
-              <SettingBlackIcon  /> Ajustes
+              <SettingBlackIcon /> Ajustes
             </li>
             <li onClick={() => navigate("/admin/home")}>
-              <DashboardBlackIcon  /> Dashboard
+              <DashboardBlackIcon /> Dashboard
             </li>
             <li
               onClick={() =>
                 navigate("/admin/chat", { state: { showAgent: true } })
               }
             >
-              <GptsBlackIcon  /> GPTs
+              <GptsBlackIcon /> GPTs
             </li>
             <li
               className={styles.upgradePlan}
@@ -341,34 +351,38 @@ const [existCreateFolder,setExistCreateFolder]= useState(false)
                 setShowPlusModal(true);
               }}
             >
-              <StarPlus  /> Upgrade plan
+              <StarPlus /> Upgrade plan
             </li>
             <li onClick={handleLogOut}>
-              <LogoutBlackIcon  /> Log out
+              <LogoutBlackIcon /> Log out
             </li>
           </ul>
         </div>
       )}
 
       {showSidebar && (
-      
-      <ModalBlackBgTemplate close={()=> setShowSidebar(false)} customStyle={{ maxWidth: "700px",width:"100vw",height:"80vh",minHeight:"80vh" }}>
-   
-     
-      <div
-          className={`${styles.sidebar}`}
-          >
-          {/* <AccountSettings /> */}
-          <GeneralSettings
-            showSidebar={showSidebar}
-            setShowSidebar={setShowSidebar}
-            setDeleteChats={setDeleteChats}
-            setShowColorPicker={setShowColorPicker}
-            colors={colors}
-            openModalAutomate={openModalAutomate}
+        <ModalBlackBgTemplate
+          close={() => setShowSidebar(false)}
+          customStyle={{
+            maxWidth: "700px",
+            width: "100vw",
+            height: "80vh",
+            minHeight: "80vh",
+          }}
+        >
+          <div className={`${styles.sidebar}`}>
+            {/* <AccountSettings /> */}
+            <GeneralSettings
+              showSidebar={showSidebar}
+              setShowSidebar={setShowSidebar}
+              setDeleteChats={setDeleteChats}
+              setShowColorPicker={setShowColorPicker}
+              colors={colors}
+              openModalAutomate={openModalAutomate}
+              setSeeBill={setSeeBill}
             />
-        </div>
-            </ModalBlackBgTemplate>
+          </div>
+        </ModalBlackBgTemplate>
       )}
 
       <MobileAsidebarNavigation
@@ -394,9 +408,8 @@ const [existCreateFolder,setExistCreateFolder]= useState(false)
       {deleteChats && (
         <ModalBlackBgTemplate
           close={close}
-          customStyle={{ minHeight: "10vh", width: "50vw",maxHeight:"700px" }}
+          customStyle={{ minHeight: "10vh", width: "50vw", maxHeight: "700px" }}
         >
-
           <HeaderCard
             title={"Borrar Cuenta"}
             setState={setDeleteChats}
@@ -411,9 +424,7 @@ const [existCreateFolder,setExistCreateFolder]= useState(false)
           </HeaderCard>
           <div className={styles.deleteChatContent}>
             <div className={styles.deleteChatsContainer}>
-              <b>
-              ¿Quieres borrar todos tus chats?
-              </b>
+              <b>¿Quieres borrar todos tus chats?</b>
               <p>
                 Si eliminas tus chats se perderán todos los conversaciones
                 guardadas
@@ -526,6 +537,7 @@ const [existCreateFolder,setExistCreateFolder]= useState(false)
           isAnimating={isAnimating}
         />
       )}
+      {seeBill && <SeeBill setSeeBill={setSeeBill} />}
       {showNewContact && (
         <NewContact
           setShowNewContact={setShowNewContact}
@@ -534,7 +546,7 @@ const [existCreateFolder,setExistCreateFolder]= useState(false)
       )}
       {showNewProduct && (
         <NewAsset
-        setShowNewClient={setShowNewProduct}
+          setShowNewClient={setShowNewProduct}
           showNewProduct={showNewProduct}
           setShowNewContact={setShowNewContact}
           showNewContact={showNewContact}

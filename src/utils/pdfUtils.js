@@ -53,6 +53,31 @@ export const fetchPDF = async (currentId) => {
   }
 };
 
+export const fetchMetadataPDF = async (currentId) => {
+  if (!currentId) return null;
+
+  try {
+    const user = localStorage.getItem("user");
+    if (!user) return null;
+
+    const userJson = JSON.parse(user);
+    const token = userJson?.accessToken;
+    if (!token) return null;
+
+    const response = await apiBackend.get(`/user/get-metadata-file-pdf/${currentId}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/pdf",
+      },
+    });
+console.log(response)
+    return response.data
+  } catch (error) {
+    console.error("Error al obtener el PDF:", error);
+    return null;
+  }
+};
+
 export const deletePDF = async (ETag) => {
   if (!ETag) return false;
 

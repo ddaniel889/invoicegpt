@@ -179,3 +179,32 @@ export const deleteContacts = createAsyncThunk(
     }
   }
 );
+
+
+export const getContactImage = createAsyncThunk(
+  "/getContact/contacts",
+  async ({  contactId }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+      console.log('contactId image action',contactId)
+      const response = await apiBackend.get(
+        `/contacts/getContactImage/${contactId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+  
+      console.log("errr", response);
+      return response.data
+    } catch (error) {
+      console.log("Error get client:", error);
+
+      if (error.response.status === 501) logout();
+      throw error;
+    }
+  }
+);

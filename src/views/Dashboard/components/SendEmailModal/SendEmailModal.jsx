@@ -42,6 +42,8 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 //   documentoPDF = null; // Valor por defecto si no existe el archivo
 // }
 
+      {/* const [pdfName,setPdfName] = useState(null)
+      const [pdfType,setPdfType] = useState(null) */}
 const SendEmailModal = ({
   mailModal,
   setMailModal,
@@ -49,13 +51,16 @@ const SendEmailModal = ({
   setIsAnimating,
   emailSubject = "",
   currentId,
-  pdfUrl
+  pdfUrl,
+  setSeeBill,
+  file,
+  setFile,pdfName,pdfType
 }) => {
   const [recipient, setRecipient] = useState("");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [documentoPDF, setDocumentoPDF] = useState(null);
-const dispatch = useDispatch()
+  const dispatch = useDispatch();
   useEffect(() => {
     try {
       const pdfFile = require("../../assets/pdfs/document.pdf");
@@ -133,7 +138,6 @@ const dispatch = useDispatch()
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [mailModal]);
-  const [file, setFile] = useState(null);
   const [fileName, setFileName] = useState("");
   const fileInputRef = useRef(null); // Referencia al input de tipo file
 
@@ -176,9 +180,7 @@ const dispatch = useDispatch()
     }
   };
   const [configuration, setConfiguration] = useState({
-
     selectedEmailConnection: "",
-  
   });
 
   const handleConfigurationChange = (key, value) => {
@@ -187,7 +189,6 @@ const dispatch = useDispatch()
       [key]: value,
     }));
   };
-
 
   const [showAddConnection, setShowAddConnection] = useState(false);
 
@@ -214,44 +215,47 @@ const dispatch = useDispatch()
         (auth) => auth.email === configuration.selectedEmailConnection
       );
       setSelectedAuthData(foundAuth || null);
-      handleConfigurationChange('authData', foundAuth ||null)
+      handleConfigurationChange("authData", foundAuth || null);
     }
   }, [configuration.selectedEmailConnection, authData]);
-  
-  
-  console.log(pdfUrl)
-console.log(file)
-const sendEmail = createAsyncThunk(
-  "user/send-emailUser",
-  async (formData, { rejectWithValue }) => {
-    console.log("Enviando correo con FormData...");
 
-    try {
-      // Realizar la petición con FormData, asegurando que los datos sean correctamente enviados
-      const res = await apiBackend.post("/user/send-emailUser", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data", // Especificamos que estamos enviando un FormData
-        },
-      });
+  console.log(pdfUrl);
+  console.log(file);
+  const sendEmail = createAsyncThunk(
+    "user/send-emailUser",
+    async (formData, { rejectWithValue }) => {
+      console.log("Enviando correo con FormData...");
 
-      return res.data;
-    } catch (error) {
-      console.error("Error enviando correo:", error.response?.data || error.message);
-      return rejectWithValue(error.response?.data || "Error al enviar el correo");
+      try {
+        // Realizar la petición con FormData, asegurando que los datos sean correctamente enviados
+        const res = await apiBackend.post("/user/send-emailUser", formData, {
+          headers: {
+            "Content-Type": "multipart/form-data", // Especificamos que estamos enviando un FormData
+          },
+        });
+
+        return res.data;
+      } catch (error) {
+        console.error(
+          "Error enviando correo:",
+          error.response?.data || error.message
+        );
+        return rejectWithValue(
+          error.response?.data || "Error al enviar el correo"
+        );
+      }
     }
-  }
-);
-
-
-
-
+  );
 
   const handleSendEmail = async () => {
-    if (!configuration.selectedEmailConnection || !configuration.authData.email) {
+    if (
+      !configuration.selectedEmailConnection ||
+      !configuration.authData.email
+    ) {
       console.error("Faltan datos para enviar el correo");
       return;
     }
-  
+
     // Crear un objeto FormData para enviar datos y el archivo
     const formData = new FormData();
     formData.append("senderEmail", configuration.authData.email);
@@ -259,43 +263,44 @@ const sendEmail = createAsyncThunk(
     formData.append("recipientEmail", configuration.recipient);
     formData.append("subject", configuration.subject);
     formData.append("htmlContent", configuration.gmailBody);
-  
+
     if (file) {
       let fileData = file;
       const response = await fetch(file);
-      
+
       // Obtener el blob de la respuesta
       const blob = await response.blob();
-      
+
       // Intentar obtener el tipo del blob, si no, establecer uno por defecto
       const mimeType = blob.type || "application/octet-stream"; // Valor por defecto
-      
+
       // Crear el archivo con el nombre y tipo correctos
       fileData = new File([blob], "archivo", { type: mimeType });
-      
+
       // Agregar al FormData
       formData.append("file", fileData);
-      console.log('archivo', fileData);
-      
+      console.log("archivo", fileData);
     } else if (pdfUrl) {
-      console.log('pdf')
+      console.log("pdf");
       // Si `file` no tiene valor, y existe `pdfUrl`, descargamos y agregamos el archivo del PDF
       const response = await fetch(pdfUrl);
       const blob = await response.blob();
-      const fileData = new File([blob], "documento.pdf", { type: "application/pdf" });
+      const fileData = new File([blob], "documento.pdf", {
+        type: "application/pdf",
+      });
       formData.append("file", fileData);
     }
-  
+
     // Enviar los datos al backend
     try {
-      console.log('hola')
+      console.log("hola");
       const res = await dispatch(sendEmail(formData)).unwrap();
       console.log("Correo enviado con éxito:", res);
     } catch (error) {
       console.error("Error al enviar el correo:", error);
     }
   };
-  
+
   return (
     <>
       <div className={styles.bg} onClick={handleCloseNewClient}></div>
@@ -321,39 +326,43 @@ const sendEmail = createAsyncThunk(
         </HeaderCard>
 
         <div className={styles.sendEmailContent}>
-        <HeaderFormsComponent
-        selectedEmailConnection={configuration?.selectedEmailConnection}
-        setSelectedEmailConnection={(value) =>
-          handleConfigurationChange("selectedEmailConnection", value)
-        }
-        emailConnections={(authData || []).map(
-          (connection) => connection.email
-        )}
-        // emailConnections={(configuration?.emailConnectionData || []).map(
-        //   (connection) => connection.email
-        // )}
-        action={() => setShowAddConnection(true)}
-        // icon={type === "Outlook" ? <OutlookIcon /> : <GmailIcon />}
-        icon={false ? <OutlookIcon /> : <GmailIcon />}
-      />
-              {showAddConnection && (
-        <ModalAddConnectionGmail
-        close={() => setShowAddConnection(false)}
-        // addConnection={addConnection}
-      />
-      )}
+          <HeaderFormsComponent
+            selectedEmailConnection={configuration?.selectedEmailConnection}
+            setSelectedEmailConnection={(value) =>
+              handleConfigurationChange("selectedEmailConnection", value)
+            }
+            emailConnections={(authData || []).map(
+              (connection) => connection.email
+            )}
+            // emailConnections={(configuration?.emailConnectionData || []).map(
+            //   (connection) => connection.email
+            // )}
+            action={() => setShowAddConnection(true)}
+            // icon={type === "Outlook" ? <OutlookIcon /> : <GmailIcon />}
+            icon={false ? <OutlookIcon /> : <GmailIcon />}
+          />
+          {showAddConnection && (
+            <ModalAddConnectionGmail
+              close={() => setShowAddConnection(false)}
+              // addConnection={addConnection}
+            />
+          )}
           <div className={styles.infOptions}>
             <input
               type="text"
               placeholder="Para: [email], ..."
               value={configuration.recipient}
-              onChange={(e) => handleConfigurationChange('recipient',e.target.value)}
+              onChange={(e) =>
+                handleConfigurationChange("recipient", e.target.value)
+              }
             />
             <input
               type="text"
               placeholder="Asunto: [document_title]"
               value={configuration.subject}
-              onChange={(e) => handleConfigurationChange('subject',e.target.value)}
+              onChange={(e) =>
+                handleConfigurationChange("subject", e.target.value)
+              }
             />
             {/* <textarea
         placeholder="Cuerpo"
@@ -382,14 +391,12 @@ const sendEmail = createAsyncThunk(
             </div>
             <div>
               <div className={styles.fileIcon}>
-                {file && (
                   <img
-                    src={getFileIcon(fileName)}
+                    src={getFileIcon(fileName ||pdfName)}
                     alt="Icon"
                     className={styles.icon}
                   />
-                )}
-                <p className={styles.titleFile}>{fileName}</p>
+                <p className={styles.titleFile}>{fileName || pdfName}</p>
               </div>
               <input
                 type="file"
@@ -397,13 +404,23 @@ const sendEmail = createAsyncThunk(
                 style={{ display: "none" }} // Ocultamos el input
                 onChange={handleFileChange}
               />
-              {currentId  && (
-                <div>
+              {currentId && (
+                <div className={styles.seeBillContainer}>
                   <embed
-                    src={file|| pdfUrl}
+                    src={`${file || pdfUrl}#toolbar=0`}
                     type="application/pdf"
-                    height="400px"
+                    height="300px"
+                    width={"100%"}
                   />
+                  <div
+                    className={styles.seeBillContent}
+                    onClick={() => {
+                      setMailModal(false);
+                      setSeeBill(true);
+                    }}
+                  >
+                    Vizualizar Preview
+                  </div>
                 </div>
               )}
             </div>

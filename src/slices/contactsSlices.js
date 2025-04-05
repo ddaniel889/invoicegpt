@@ -85,7 +85,7 @@ const contactsSlices = createSlice({
       })
       .addCase(getOneContact.fulfilled, (state, action) => {
         state.loading = false;
-        state.contact = action.payload;
+        // state.contact = action.payload;
       })
       .addCase(getOneContact.rejected, (state, action) => {
         state.error = action.payload;

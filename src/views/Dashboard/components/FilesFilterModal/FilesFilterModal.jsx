@@ -13,6 +13,8 @@ import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import useCloseOnEsc from "../../../../utils/useClose";
+import { useDispatch, useSelector } from "react-redux";
+import { getVariable } from "../../../../actions/user";
 
 const FilesFilterModal = ({
   onClose,
@@ -41,7 +43,10 @@ const FilesFilterModal = ({
   const [selectedTypes, setSelectedTypes] = useState([]);
   const [minValue, setMinValue] = useState("");
   const [maxValue, setMaxValue] = useState("");
-
+  const [showVariables, setShowVariables] = useState([]);
+  const variables = useSelector((state) => state.variables.variables);
+  const [selectedCategories, setSelectedCategories] = useState([]);
+  console.log("selectedCategories", selectedCategories);
   const [selectedTags, setSelectedTags] = useState([]);
   const [tag, setTag] = useState("");
   const handleClose = () => {
@@ -50,6 +55,18 @@ const FilesFilterModal = ({
       onClose();
     }, 300);
   };
+
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    dispatch(getVariable({ type: "category" }));
+  }, [dispatch]);
+  useEffect(() => {
+    if (Array.isArray(variables.data)) {
+      const titlesOnly = variables.data.map((v) => v.title);
+      setShowVariables(titlesOnly);
+    }
+  }, [variables]);
 
   const handleCancel = () => {
     // Reiniciar estados
@@ -111,7 +128,7 @@ const FilesFilterModal = ({
 
   const [keyWordsList, setKeyWordsList] = useState([]);
 
-  useCloseOnEsc(onClose)
+  useCloseOnEsc(onClose);
   return (
     <div
       onClick={(e) => {
@@ -161,65 +178,82 @@ const FilesFilterModal = ({
         </HeaderCard>
         {/* Content */}
         <div className={styles.contentContainer}>
-        <div>  <h2 className={styles.inputTitle}>Buscar por palabra clave</h2>
-        {keyWordsList.length >= 1 &&(
-
-          <div className={styles.keyWordContainer}>
-            {keyWordsList?.map((keyword) => (
-              <div className={styles.keyword}>
-                {keyword}{" "}
-                <DeleteButton
-                  action={() => {
-                    setKeyWordsList((prev) =>
-                      prev.filter((item) => item !== keyword)
-                  );
-                }}
-                />
+          <div>
+            {" "}
+            <h2 className={styles.inputTitle}>Buscar por palabra clave</h2>
+            {keyWordsList.length >= 1 && (
+              <div className={styles.keyWordContainer}>
+                {keyWordsList?.map((keyword) => (
+                  <div className={styles.keyword}>
+                    {keyword}{" "}
+                    <DeleteButton
+                      action={() => {
+                        setKeyWordsList((prev) =>
+                          prev.filter((item) => item !== keyword)
+                        );
+                      }}
+                    />
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-          )}
-          <InputWithTitle
-            bgColor="#F4F4F4"
-            titleColor="#18181B"
-            textStyles={{
-              display: "flex",
-              // align: "center",
+            )}
+            <InputWithTitle
+              bgColor="#F4F4F4"
+              titleColor="#18181B"
+              textStyles={{
+                display: "flex",
+                // align: "center",
 
-              gap: "5px",
-              fontWeight: 500,
-              color: "#3d3c42",
-              marginLeft: "6px",
-              userSelect: "none",
-            }}
-            inputHeight="31px"
-            title=""
-            placeholder="Título contiene, email o dirección"
-            value={keyWord}
-            onChange={(e) => setKeyWord(e.target.value)}
-            onKeyDownProp={(e) => {
-              if (e.key === "Enter" && keyWord.trim().length > 0) {
-                e.preventDefault(); // Evita el comportamiento predeterminado de la tecla Enter
+                gap: "5px",
+                fontWeight: 500,
+                color: "#3d3c42",
+                marginLeft: "6px",
+                userSelect: "none",
+              }}
+              inputHeight="31px"
+              title=""
+              placeholder="Título contiene, email o dirección"
+              value={keyWord}
+              onChange={(e) => setKeyWord(e.target.value)}
+              onKeyDownProp={(e) => {
+                if (e.key === "Enter" && keyWord.trim().length > 0) {
+                  e.preventDefault(); // Evita el comportamiento predeterminado de la tecla Enter
 
-                // Separar el texto por comas, limpiar espacios y filtrar duplicados
-                const newWords = keyWord
-                  .split(",")
-                  .map((word) => word.trim())
-                  .filter(
-                    (word) => word.length > 0 && !keyWordsList.includes(word)
-                  );
-                  
-                if (newWords.length > 0) {
-                  setKeyWordsList((prev) => [...prev, ...newWords]);
+                  // Separar el texto por comas, limpiar espacios y filtrar duplicados
+                  const newWords = keyWord
+                    .split(",")
+                    .map((word) => word.trim())
+                    .filter(
+                      (word) => word.length > 0 && !keyWordsList.includes(word)
+                    );
+
+                  if (newWords.length > 0) {
+                    setKeyWordsList((prev) => [...prev, ...newWords]);
+                  }
+
+                  setKeyWord(""); // Limpiar el input después de presionar Enter
                 }
-                
-                setKeyWord(""); // Limpiar el input después de presionar Enter
-              }
-            }}
+              }}
             />
-            </div>
+          </div>
           <div>
             <h2 className={styles.inputTitle}>Buscar por categoría</h2>
+            {selectedCategories.length >= 1 && (
+              <div className={styles.keyWordContainer}>
+                {selectedCategories?.map((keyword) => (
+                  <div className={styles.keyword}>
+                    {keyword}{" "}
+                    <DeleteButton
+                      action={() => {
+                        setSelectedCategories((prev) =>
+                          prev.filter((item) => item !== keyword)
+                        );
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
             <CustomDropdown
               height="31px"
               textStyles={{
@@ -232,9 +266,18 @@ const FilesFilterModal = ({
                 marginLeft: "6px",
                 userSelect: "none",
               }}
-              options={["Documentos", "Imagenes", "Videos"]}
+              options={showVariables}
               selectedOption={selectedCategory}
-              setSelectedOption={setSelectedCategory}
+              setSelectedOption={(clickedItem) => {
+                setSelectedCategories((prevSelected) => {
+                  // Si ya está seleccionado, lo quitamos
+                  if (prevSelected.includes(clickedItem)) {
+                    return prevSelected.filter((item) => item !== clickedItem);
+                  }
+                  // Si no está seleccionado, lo agregamos
+                  return [...prevSelected, clickedItem];
+                });
+              }}
             />
           </div>
           <div>
@@ -272,7 +315,7 @@ const FilesFilterModal = ({
                   textStyles={{
                     display: "flex",
                     // align: "center",
-  
+
                     gap: "5px",
                     fontWeight: 500,
                     color: "#3d3c42",

@@ -23,6 +23,7 @@ const General = ({
   setSelectedCurrency,
   userData,
   setUserData,
+  setSeeBill
 }) => {
   // Guarda cuál color picker está abierto
   const [showSelectCurrency, setShowSelectCurrency] = useState(false);
@@ -272,6 +273,7 @@ const navigate = useNavigate()
           seeHistory={seeHistory}
           isAnimating={isAnimating}
           setIsAnimating={setIsAnimating}
+          setSeeBill={setSeeBill}
         />
       )}
     </div>
