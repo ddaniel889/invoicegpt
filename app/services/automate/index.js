@@ -2,10 +2,8 @@ const { catchedAsync, response } = require("../../utils/err");
 const { connectDB } = require("../../controllers/utils");
 const { v4: uuidv4 } = require("uuid");
 const Imap = require('imap');
-const { simpleParser } = require('mailparser');
-const nodemailer = require('nodemailer');
 
-const { mergeResults } = require("./utils");
+const nodemailer = require('nodemailer');
 
 const AWS = require("aws-sdk");
 
@@ -16,13 +14,6 @@ const s3 = new AWS.S3({
   s3ForcePathStyle: true,
 });
 
-const fs = require("fs");
-const path = require("path");
-const { fromPath } = require("pdf2pic");
-const sharp = require("sharp");
-const { PDFDocument } = require("pdf-lib");
-
-// const { simpleParser } = require("mailparser");
 
 const { ftpFilter } = require("./api/ftp");
 const { gmailFilter } = require("./api/gmail");
@@ -33,7 +24,6 @@ const { telematelFilter } = require("./api/telematel");
 const {
   getGPTData,
 } = require("./gpt");
-
 
 
 const saveNotificationData = async ({userId}) => {
@@ -259,7 +249,8 @@ const saveAttachmentData = async ({ userId, docId, data }) => {
 
     const doc_resp = await dbDocs.insert(doc);
     console.log('eeee db doc insert', doc_resp)
-    await dbContacts.insert(contact);
+    const contact_resp = await dbContacts.insert(contact);
+    console.log('eeee db contact insert', contact_resp)
   } catch (err) {
     console.log("err", err);
   }

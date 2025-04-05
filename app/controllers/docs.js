@@ -160,17 +160,21 @@ const getDocByIdController = async (req, res) => {
           })
         }
 
-        const dbContacts = await db_contact.find({
-          selector: {}
+        const clientId = dbDoc.docs[0].clientId
+
+        const dbContact = await db_contact.find({
+          selector: {
+            _id: clientId
+          }
         })
 
-        console.log('dbContacts', dbContacts)
+        console.log('dbContacts', dbContact)
 
-        const dbContact = await dbContacts.find({
-          selector: {
-            _id: dbDoc.docs[0].contactId
-          }
-        });
+        // const dbContact = await dbContacts.find({
+        //   selector: {
+        //     _id: dbDoc.docs[0].contactId
+        //   }
+        // });
 
         let contact = {}
         if(dbContact.docs.length !== 0){
@@ -191,6 +195,8 @@ const getDocByIdController = async (req, res) => {
         //     doc, // Incluye el documento completo
         //   });
         // }
+
+        console.log('seenenenene')
         return res.status(200).send({
           success: true,
           doc: dbDoc.docs[0],
