@@ -19,6 +19,14 @@ import OutlookModalAddConnection from "../ModalsAddConnection/OutlookModalAddCon
 import GoogleDriveModalAddConnection from "../ModalsAddConnection/GoogleDriveModalAddConnection";
 import DropBoxModalAddConnection from "../ModalsAddConnection/DropBoxModalAddConnection";
 import OutDefaultModalAddConnection from "../ModalsAddConnection/OutDefaultModalAddConnection";
+import ModalAddConnection from "../ModalsAddConnection/ModalAddConnection";
+import { ReactComponent as Gmail } from "../../../../assets/gmailCircle.svg";
+import { ReactComponent as GmailEnG } from "../../../../assets/GmailEnG.svg";
+import { ReactComponent as MicrosoftLogo } from "../../../../assets/MicrosoftLogo.svg";
+import { ReactComponent as CircleOutlook } from "../../../../assets/outlookCircle.svg";
+import { ReactComponent as EmailGray } from "../../../../assets/EmailGray.svg";
+import { ReactComponent as GoogleDrive } from "../../../../assets/driveCircle.svg";
+import { ReactComponent as DropBox } from "../../../../assets/dropboxCircle.svg";
 
 const AutomateCreateIn = ({
   type,
@@ -27,6 +35,7 @@ const AutomateCreateIn = ({
   setShowCategory,
   formAutomateContainerRef,
   iconType,
+  IconHeaderModAddConnection
 }) => {
   const dispatch = useDispatch();
 
@@ -37,7 +46,6 @@ const AutomateCreateIn = ({
     useState(false);
 
   const { automate } = useSelector((state) => state);
-  console.log("automate ==>", automate);
 
   const handleConfigurationChange = (key, value) => {
     setConfiguration((prev) => ({
@@ -122,7 +130,6 @@ const AutomateCreateIn = ({
             : "Todavia no se ha añadido"
         }
       />
-      {/* <TitleFormsComponent type={type} title="Sube tus facturas de" /> */}
       <div className={styles.automateContainer}>
         <EditableInput
           configuration={configuration}
@@ -171,38 +178,55 @@ const AutomateCreateIn = ({
           switch (type) {
             case "Gmail":
               return (
-                <GmailModalAddConnection
+                <ModalAddConnection
+                  type={type}
+                  IconHeader={Gmail}
+                  IconLogin={GmailEnG}
+                  textLogin="Iniciar sesión con Google"
                   close={() => setShowAddConnection(false)}
                 />
               );
             case "Outlook":
               return (
-                <OutlookModalAddConnection
+                <ModalAddConnection
+                  type={type}
+                  IconHeader={CircleOutlook}
+                  IconLogin={MicrosoftLogo}
+                  textLogin="Iniciar sesión con Microsoft"
+                  IconLogin2={EmailGray}
+                  TextLogin2="Conexión de Email (IMAP/SMTP)"
                   close={() => setShowAddConnection(false)}
-                  addConnection={OutlookAddConnection}
+                  addType={"IMAP/SMTP"}
                 />
               );
             case "Google Drive":
               return (
-                <GoogleDriveModalAddConnection
+                <ModalAddConnection
+                  type={type}
+                  IconHeader={GoogleDrive}
+                  IconLogin={GoogleDrive}
+                  textLogin="Iniciar sesión con Google Drive"
                   close={() => setShowAddConnection(false)}
-                  addConnection={defaultAddConnection}
                 />
               );
             case "Dropbox":
               return (
-                <DropBoxModalAddConnection
+                <ModalAddConnection
+                  type={type}
+                  IconHeader={DropBox}
+                  // IconLogin={DropBox}
+                  textLogin="Iniciar sesión con Dropbox"
                   close={() => setShowAddConnection(false)}
-                  addConnection={defaultAddConnection}
                 />
               );
             default:
               return (
-                <OutDefaultModalAddConnection
-                  close={() => setShowAddConnection(false)}
-                  addConnection={defaultAddConnection}
-                  iconType={iconType}
+                <ModalAddConnection
                   type={type}
+                  IconHeader={IconHeaderModAddConnection}
+                  // IconLogin={DropBox}
+                  textLogin="Iniciar sesión con Dropbox"
+                  close={() => setShowAddConnection(false)}
                 />
               );
           }

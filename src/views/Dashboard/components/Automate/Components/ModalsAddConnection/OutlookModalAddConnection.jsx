@@ -64,7 +64,7 @@ const OutlookModalAddConnection = ({ close, addConnection }) => {
     }
 
     console.log("Adding connection with values:", connection);
-    addConnection(connection);
+    // addConnection(connection);
     close();
   };
 

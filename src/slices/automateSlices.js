@@ -33,6 +33,8 @@ const automationsSlices = createSlice({
     variablesSelectedToRenameFiles: [],
     automateNameTitleIn: "Añade tus facturas de",
     automateNameTitleOut: "Añadir tu",
+    showEndPointVariables: false,
+    variableSelectedToEnpoint: ""
   },
   reducers: {
     setUserAutomations: (state, action) => {
@@ -73,15 +75,15 @@ const automationsSlices = createSlice({
         );
       }
       const newConfigurationData = clearObject(action.payload);
-      delete newConfigurationData._rev
-      delete newConfigurationData._id
-      delete newConfigurationData.id
-      delete newConfigurationData.userId
-      delete newConfigurationData.email
+      delete newConfigurationData._rev;
+      delete newConfigurationData._id;
+      delete newConfigurationData.id;
+      delete newConfigurationData.userId;
+      delete newConfigurationData.email;
       state.userAutomations = [newConfigurationData];
     },
     setAutomateSelected: (state, action) => {
-      const type = action.payload.type
+      const type = action.payload.type;
       function clearObject(obj) {
         // Si el valor es un objeto, lo procesamos recursivamente
         if (obj && typeof obj === "object" && !Array.isArray(obj)) {
@@ -93,35 +95,48 @@ const automationsSlices = createSlice({
         return "";
       }
       const newConfigurationData = clearObject(action.payload);
-      newConfigurationData.type = type
-      newConfigurationData.automateSelected = []
-      newConfigurationData.labels = []
-      delete newConfigurationData._rev
-      delete newConfigurationData._id
-      delete newConfigurationData.id
-      delete newConfigurationData.userId
-      delete newConfigurationData.email
+      newConfigurationData.type = type;
+      newConfigurationData.automateSelected = [];
+      newConfigurationData.labels = [];
+      delete newConfigurationData._rev;
+      delete newConfigurationData._id;
+      delete newConfigurationData.id;
+      delete newConfigurationData.userId;
+      delete newConfigurationData.email;
       state.automateSelected = newConfigurationData;
     },
     setVariablesSelectedToRenameFiles: (state, action) => {
-      const newVariables = state.variablesSelectedToRenameFiles.find((variable) => {
-        return variable.title === action.payload.title
-      })
+      const newVariables = state.variablesSelectedToRenameFiles.find(
+        (variable) => {
+          return variable.title === action.payload.title;
+        }
+      );
       if (newVariables) {
-        const filterVariables = state.variablesSelectedToRenameFiles.filter((variable) => {
-          return variable.title !== action.payload.title
-        })
-        state.variablesSelectedToRenameFiles = filterVariables
+        const filterVariables = state.variablesSelectedToRenameFiles.filter(
+          (variable) => {
+            return variable.title !== action.payload.title;
+          }
+        );
+        state.variablesSelectedToRenameFiles = filterVariables;
       } else {
-        state.variablesSelectedToRenameFiles = [...state.variablesSelectedToRenameFiles, action.payload]
+        state.variablesSelectedToRenameFiles = [
+          ...state.variablesSelectedToRenameFiles,
+          action.payload,
+        ];
       }
     },
     setAutomateNameTitleIn: (state, action) => {
-      state.automateNameTitleIn = action.payload
+      state.automateNameTitleIn = action.payload;
     },
     setAutomateNameTitleOut: (state, action) => {
-      state.automateNameTitleOut = action.payload
-    }
+      state.automateNameTitleOut = action.payload;
+    },
+    setShowEndPointVariables: (state, action) => {
+      state.showEndPointVariables = action.payload;
+    },
+    setVariableSelectedToEnpoint: (state, action) => {
+      state.variableSelectedToEnpoint = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -270,6 +285,8 @@ export const {
   setVariablesSelectedToRenameFiles,
   setAutomateNameTitleIn,
   setAutomateNameTitleOut,
+  setShowEndPointVariables,
+  setVariableSelectedToEnpoint
 } = automationsSlices.actions;
 
 export default automationsSlices.reducer;

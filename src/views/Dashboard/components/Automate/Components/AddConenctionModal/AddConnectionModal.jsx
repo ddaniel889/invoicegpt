@@ -10,6 +10,8 @@ const AddConnectionModal = ({
   headerColor,
   IconHeader,
   customCss,
+  customCssChildernContent,
+  showTitle = true,
 }) => {
   return (
     <div
@@ -23,21 +25,23 @@ const AddConnectionModal = ({
           icon={icon}
           close={close}
         /> */}
-        <HeaderCard
-          title={
-            <div
-              className={styles.title}
-              style={customCss && { fontSize: "16px" }}
-            >
-              Añadir conexión con {type}
-              {IconHeader && (
-                <div className={styles.iconTitle}>{IconHeader}</div>
-              )}
-            </div>
-          }
-          setState={close}
-        />
-        <div className={styles.children_content}>{children}</div>
+        {showTitle && (
+          <HeaderCard
+            title={
+              <div
+                className={styles.title}
+                style={customCss && { fontSize: "16px" }}
+              >
+                Añadir conexión con {type}
+                {IconHeader && (
+                  <div className={styles.iconTitle}>{IconHeader}</div>
+                )}
+              </div>
+            }
+            setState={close}
+          />
+        )}
+        <div className={styles.children_content} style={customCssChildernContent}>{children}</div>
       </div>
     </div>
   );

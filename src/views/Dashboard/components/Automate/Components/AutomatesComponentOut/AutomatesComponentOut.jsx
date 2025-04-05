@@ -548,6 +548,7 @@ const AutomatesComponentOut = ({
                 setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<TelematelIcon height={25} width={25} />}
+                IconHeaderModAddConnection={TelematelIcon}
               />
             );
           default:

@@ -396,6 +396,7 @@ const AutomatesComponentIn = ({
                 setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<GmailIcon height={"25px"} width={"25px"} />}
+                IconHeaderModAddConnection={GmailIcon}
               />
             );
           case "Outlook":
@@ -407,6 +408,7 @@ const AutomatesComponentIn = ({
                 setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<OutlookIcon height={"25px"} width={"25px"} />}
+                IconHeaderModAddConnection={OutlookIcon}
               />
             );
           case "Google Drive":
@@ -418,6 +420,7 @@ const AutomatesComponentIn = ({
                 setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<DriveIcon height={"25px"} width={"25px"} />}
+                IconHeaderModAddConnection={DriveIcon}
               />
             );
           case "Dropbox":
@@ -429,6 +432,7 @@ const AutomatesComponentIn = ({
                 setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<DropboxIcon height={"25px"} width={"25px"} />}
+                IconHeaderModAddConnection={DropboxIcon}
               />
             );
           case "WhatsApp":
@@ -440,6 +444,7 @@ const AutomatesComponentIn = ({
                 setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<WhatsAppIcon height={"25px"} width={"25px"} />}
+                IconHeaderModAddConnection={WhatsAppIcon}
               />
             );
           case "One Drive":
@@ -451,6 +456,7 @@ const AutomatesComponentIn = ({
                 setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<OneDriveIcon height={"25px"} width={"25px"} />}
+                IconHeaderModAddConnection={OneDriveIcon}
               />
             );
           case "Sharepoint":
@@ -462,6 +468,7 @@ const AutomatesComponentIn = ({
                 setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<SharepointIcon height={"25px"} width={"25px"} />}
+                IconHeaderModAddConnection={SharepointIcon}
               />
             );
           default:
@@ -477,6 +484,7 @@ const AutomatesComponentIn = ({
                 setConfiguration={setGmailConfiguration}
                 showCategory={showCategory}
                 setShowCategory={setShowCategory}
+                IconHeaderModAddConnection={GmailIcon}
               />
             );
           case "Outlook":
@@ -486,6 +494,7 @@ const AutomatesComponentIn = ({
                 setConfiguration={setOutlookConfiguration}
                 showCategory={showCategory}
                 setShowCategory={setShowCategory}
+                IconHeaderModAddConnection={OutlookIcon}
               />
             );
           case "Google Drive":
@@ -495,6 +504,7 @@ const AutomatesComponentIn = ({
                 setConfiguration={setGoogleDriveConfiguration}
                 showCategory={showCategory}
                 setShowCategory={setShowCategory}
+                IconHeaderModAddConnection={DriveIcon}
               />
             );
           case "Dropbox":
@@ -504,6 +514,7 @@ const AutomatesComponentIn = ({
                 setConfiguration={setDropBoxConfiguration}
                 showCategory={showCategory}
                 setShowCategory={setShowCategory}
+                IconHeaderModAddConnection={DropboxIcon}
               />
             );
           case "WhatsApp":
@@ -513,6 +524,7 @@ const AutomatesComponentIn = ({
                 setConfiguration={setWhatsAppConfiguration}
                 showCategory={showCategory}
                 setShowCategory={setShowCategory}
+                IconHeaderModAddConnection={WhatsAppIcon}
               />
             );
           case "One Drive":
@@ -522,6 +534,7 @@ const AutomatesComponentIn = ({
                 setConfiguration={setOneDriveConfiguration}
                 showCategory={showCategory}
                 setShowCategory={setShowCategory}
+                IconHeaderModAddConnection={OneDriveIcon}
               />
             );
           case "Sharepoint":
@@ -531,6 +544,7 @@ const AutomatesComponentIn = ({
                 setConfiguration={setSharepointConfiguration}
                 showCategory={showCategory}
                 setShowCategory={setShowCategory}
+                IconHeaderModAddConnection={SharepointIcon}
               />
             );
           default:

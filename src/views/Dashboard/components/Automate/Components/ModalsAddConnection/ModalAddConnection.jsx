@@ -1,0 +1,246 @@
+import React, { useEffect, useState } from "react";
+import styles from "./ModalAddConnection.module.css";
+import { ReactComponent as GrayIconLock } from "../../../../assets/GrayIconLock.svg";
+import { ReactComponent as EyePassword } from "../../../../assets/eyePassword.svg";
+import { ReactComponent as EyePasswordSlash } from "../../../../assets/eyePasswordSlash.svg";
+import Button from "../../../Button/Button";
+import { useDispatch, useSelector } from "react-redux";
+
+import { addAuth } from "@src/actions/automate";
+import { setAddConnectionAutomationsByGmail } from "../../../../../../slices/automateSlices";
+import HeaderCard from "../../../HeaderCard/HeaderCard";
+import WrongAlert from "../WrongAlert/WrongAlert";
+import OutlookModalAddConnection from "./OutlookModalAddConnection";
+
+const ModalAddConnection = ({
+  close,
+  IconHeader,
+  type,
+  IconLogin,
+  textLogin,
+  IconLogin2,
+  TextLogin2,
+  customCss,
+  addType,
+}) => {
+  const dispatch = useDispatch();
+
+  const [email, setEmail] = useState("");
+  const [appPassword, setAppPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [errorPopup, setErrorPopup] = useState(""); // New state for error messages
+  const globalState = useSelector((state) => state.automate);
+  const [connectionSuccefull, setConnectionSuccefull] = useState(false);
+  const [showOutlookModal, setShowOutlookModal] = useState(false);
+
+  useEffect(() => {
+    if (globalState.loading) {
+      setConnectionSuccefull(true);
+    } else if (!globalState.loading && connectionSuccefull) {
+      setTimeout(() => {
+        if (globalState.addConnectionAutomationsByGmail.email) {
+          close();
+        }
+      }, 1000);
+    }
+  }, [globalState.loading]);
+
+  useEffect(() => {
+    return () => {
+      dispatch(setAddConnectionAutomationsByGmail());
+    };
+  }, []);
+
+  const handleAddConnection = async () => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const testEmail = (email) => emailRegex.test(email);
+    const isEmailValid = testEmail(email);
+    const isAppPasswordProvided = appPassword.trim() !== "";
+    if (type === "gmail") {
+      if (!isEmailValid) {
+        setErrorPopup("Direccion de correo electrónico no válida.");
+        dispatch(setAddConnectionAutomationsByGmail());
+        return;
+      }
+
+      if (!isAppPasswordProvided) {
+        setErrorPopup("Contraseña de aplicación es requerida.");
+        dispatch(setAddConnectionAutomationsByGmail());
+        return;
+      }
+
+      const connection = {
+        type: "gmail",
+        email,
+        appPassword,
+      };
+
+      console.log("Adding connection with values:", connection);
+      // dispatch(addConnectionAutomationsByGmail(connection));
+      dispatch(setAddConnectionAutomationsByGmail(connection));
+      const resp = await dispatch(addAuth(connection));
+      console.log("resp add connection", resp);
+    } else {
+      if (!isEmailValid) {
+        setErrorPopup("Direccion de correo electrónico no válida.");
+        return;
+      }
+
+      if (!isAppPasswordProvided) {
+        setErrorPopup("Contraseña de aplicación es requerida.");
+        return;
+      }
+    }
+    // close();
+  };
+
+  return (
+    <div className={styles.container}>
+      {!showOutlookModal && (
+        <div className={styles.subContainer}>
+          <div onClick={(e) => e.stopPropagation()} className={styles.content}>
+            <HeaderCard
+              title={
+                <>
+                  <IconHeader height="32px" width="32px" /> {type}
+                </>
+              }
+              setState={close}
+              headerStyle={{ padding: "20px 0px" }}
+            >
+              <button
+                className={styles.cancelButton}
+                onClick={() => close(false)}
+              >
+                Cancelar
+              </button>
+            </HeaderCard>
+            <div className={styles.children_content}>
+              <div className={styles.gridContainer}>
+                <div>
+                  <label htmlFor="contraseña" className={styles.labelInput}>
+                    Usuario
+                  </label>
+                  <div className={styles.inputContainer}>
+                    <input
+                      type={"email"}
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Tu dirección de email"
+                      className={styles.input}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          handleAddConnection();
+                        }
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div
+                  style={{ position: "relative" }}
+                  onClick={() => setErrorPopup("")}
+                >
+                  <div>
+                    <label htmlFor="contraseña" className={styles.labelInput}>
+                      Contraseña
+                    </label>
+                    <div className={styles.inputContainer}>
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        value={appPassword}
+                        onChange={(e) => setAppPassword(e.target.value)}
+                        placeholder="Contraseña de tu cuenta"
+                        className={styles.input}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            handleAddConnection();
+                          }
+                        }}
+                      />
+                      {showPassword ? (
+                        <EyePassword
+                          className={styles.eye}
+                          onClick={() => setShowPassword(!showPassword)}
+                        />
+                      ) : (
+                        <EyePasswordSlash
+                          className={styles.eye}
+                          onClick={() => setShowPassword(!showPassword)}
+                        />
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {IconLogin && (
+                  <div className={styles.signInOption}>
+                    <IconLogin width={22} height={22} />
+                    <label className={styles.label}>{textLogin}</label>
+                  </div>
+                )}
+
+                {IconLogin2 && (
+                  <div
+                    className={styles.signInOption}
+                    onClick={() => {
+                      if (addType === "IMAP/SMTP") {
+                        setShowOutlookModal(true);
+                      }
+                    }}
+                  >
+                    <IconLogin2 width={22} height={22} />
+                    <label className={styles.label}>{TextLogin2}</label>
+                  </div>
+                )}
+
+                {errorPopup && (
+                  <WrongAlert
+                    message={errorPopup}
+                    // addConnection="https://myaccount.google.com/apppasswords"
+                  />
+                )}
+                {globalState.addConnectionAutomationsByGmail ===
+                "Error on addAuthController" ? (
+                  <WrongAlert
+                    message={"Datos incorrectes, verifica tu contraseña"}
+                    addConnection="https://myaccount.google.com/apppasswords"
+                  />
+                ) : globalState.addConnectionAutomationsByGmail ===
+                  "Auth with this email already exists" ? (
+                  <WrongAlert
+                    message={"Ya existe una conexión con este correo"}
+                    // addConnection="https://myaccount.google.com/apppasswords"
+                  />
+                ) : (
+                  ""
+                )}
+
+                <Button
+                  action={handleAddConnection}
+                  headerStyle={{ marginTop: "20px" }}
+                >
+                  {!globalState.loading &&
+                  !globalState.addConnectionAutomationsByGmail?.email ? (
+                    <div>Conectar</div>
+                  ) : globalState.addConnectionAutomationsByGmail?.email ? (
+                    <span className={styles.checkOk}>✓</span>
+                  ) : (
+                    <span className={styles.loader}></span>
+                  )}
+                </Button>
+              </div>
+            </div>
+            <div className={styles.footer}>
+              <GrayIconLock />
+              <span>FacturaGPT se conecta de forma segura</span>
+            </div>
+          </div>
+        </div>
+      )}
+      {showOutlookModal && <OutlookModalAddConnection close={() => setShowOutlookModal(false)} />}
+    </div>
+  );
+};
+
+export default ModalAddConnection;

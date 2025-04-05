@@ -13,8 +13,14 @@ import CustomNotify from "../TelamatelFormAutomate/CustomNotify/CustomNotify";
 import SelectLocation from "../../../SelectLocation/SelectLocation";
 import GoogleSheetsModalAddConnection from "../ModalsAddConnection/GoogleSheetsModalAddConnection";
 import OutDefaultModalAddConnection from "../ModalsAddConnection/OutDefaultModalAddConnection";
-import { setAutomateNameTitleOut } from "../../../../../../slices/automateSlices";
-import { useDispatch } from "react-redux";
+import {
+  setAutomateNameTitleOut,
+  setShowEndPointVariables,
+  setVariableSelectedToEnpoint,
+} from "../../../../../../slices/automateSlices";
+import { useDispatch, useSelector } from "react-redux";
+import ModalAddConnection from "../ModalsAddConnection/ModalAddConnection";
+import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 
 const AutomateCreateOut = ({
   type,
@@ -24,6 +30,8 @@ const AutomateCreateOut = ({
   setShowCategory,
   formAutomateContainerRef,
   iconType,
+  IconHeaderModAddConnection,
+  close,
 }) => {
   const [showAddConnection, setShowAddConnection] = useState(false);
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
@@ -40,7 +48,12 @@ const AutomateCreateOut = ({
     info8: false,
     info9: false,
   });
-  
+
+  const [allVariablesFromEnPoint, setAllVariablesFromEnPoint] = useState([]);
+  const { showEndPointVariables } = useSelector((state) => state.automate);
+  const { automate } = useSelector((state) => state);
+  console.log("automate", automate);
+
   const dispatch = useDispatch();
 
   const handleConfigurationChange = (key, value) => {
@@ -76,6 +89,25 @@ const AutomateCreateOut = ({
       dispatch(setAutomateNameTitleOut(`Añade tu ${type}`));
     }
   }, [type, configuration.id]);
+
+  useEffect(() => {
+    if (
+      configuration.automateSelected &&
+      configuration.automateSelected.length > 0
+    ) {
+      const variables = [];
+      configuration.automateSelected.forEach((automate) => {
+        automate.labels.forEach((label) => {
+          label.conditions.forEach((condition) => {
+            console.log("condition 333", condition);
+            variables.push(condition);
+          });
+        });
+      });
+
+      setAllVariablesFromEnPoint(variables);
+    }
+  }, [configuration.automateSelected]);
 
   return (
     <div>
@@ -272,17 +304,45 @@ const AutomateCreateOut = ({
               );
             case "Telematel":
               return (
-                <OutDefaultModalAddConnection
-                  close={() => setShowAddConnection(false)}
-                  addConnection={addConnection}
+                <ModalAddConnection
                   type={type}
-                  iconType={iconType}
+                  IconHeader={IconHeaderModAddConnection}
+                  close={() => setShowAddConnection(false)}
                 />
               );
             default:
               return null;
           }
         })()}
+      {showEndPointVariables && (
+        <AddConnectionModal
+          close={() => dispatch(setShowEndPointVariables(false))}
+          type="Endpoint"
+          // icon={<WhatsAppIcon />}
+          // IconHeader={<WhatsAppIcon height={"30px"} width={"30px"} />}
+          custonHeight="auto"
+          customCss={"customCss"}
+          showTitle={false}
+          customCssChildernContent={{ padding: "20px 12px" }}
+        >
+          <div
+            style={{ display: "flex", flexDirection: "column", gap: "25px" }}
+          >
+            {allVariablesFromEnPoint.map((variable) => (
+              <div key={variable.id} className={styles.variableContainer}>
+                <div>{variable.title}</div>
+                <input
+                  type="checkbox"
+                  onChange={() => {
+                    dispatch(setVariableSelectedToEnpoint(variable.title));
+                    dispatch(setShowEndPointVariables(false));
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+        </AddConnectionModal>
+      )}
     </div>
   );
 };
