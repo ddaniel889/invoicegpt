@@ -114,8 +114,17 @@ const appendDataToGoogleSheet = async (spreadsheetId, data) => {
 };
 
 
+const processDataAndAppend = async (spreadsheetId, items) => {
+    for (const item of items) {
+      if (item?.processedData) {
+        const data = prepareValuesForGoogleSheet(item?.processedData);
+        await appendDataToGoogleSheet(spreadsheetId, data);
+      }
+    }
+  };
 
 module.exports = {
+    processDataAndAppend,
     prepareValuesForGoogleSheet,
     appendDataToGoogleSheet
 }
