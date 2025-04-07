@@ -106,7 +106,6 @@ export const getOneDocsById = createAsyncThunk(
       // Realizar la solicitud POST al servidor con los datos de la transacción
       const res = await apiBackend.get(
         `/docs/getOneDocs/${docId}`, // Endpoint
-
         {
           headers: { Authorization: `Bearer ${token}` }, // Enviar el token como parte de los encabezados
         }
@@ -116,7 +115,7 @@ export const getOneDocsById = createAsyncThunk(
       // Retornar los datos de la respuesta si la solicitud es exitosa
       return res.data;
     } catch (error) {
-
+      console.log('error dbd', error)
       if (error.response.status === 501) logout()
 
       return rejectWithValue(

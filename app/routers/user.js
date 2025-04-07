@@ -35,6 +35,9 @@ const {
   getResumeAccount,
   deleteResumeAccount,
 
+  createRandomUser,
+  deleteRandomUser,
+
   uploadFileController,
   getUploadedFilesController,
   getUniqueFileController,
@@ -67,6 +70,9 @@ userManagerRouter
   .get("/db/:type", getDB)
   // .get("/deleteAllDB", deleteAllDB)
 
+  .get("/random/add/:count", createRandomUser)
+  .get("/random/delete", deleteRandomUser)
+  
   .post("/resume", authenticateToken, getResumeAccount)
   .post("/deleteResume", authenticateToken, deleteResumeAccount)
 
@@ -74,7 +80,7 @@ userManagerRouter
   .get("/getAllNotifications", authenticateToken, getAllNotificationsController)
   .post("/deleteNotification", authenticateToken, deleteNotificationController)
 
-  .get("/getAllAccounts", authenticateToken, getAllAccountsController)
+  .post("/getAllAccounts", authenticateToken, getAllAccountsController)
   .put("/updateAccount", authenticateToken, updateAccountController)
   .post("/deleteAccount", authenticateToken, deleteAccountController)
 
@@ -94,18 +100,18 @@ userManagerRouter
   .get("/get-file/:name", getFile)
 
   // Rutas para manejar archivos PDF
-  .post("/upload",authenticateToken, upload.single("pdf"), uploadFileController) // Controlador para subir archivo
-  .get("/get-file-pdf/:etag",authenticateToken, getUniqueFileController)
-  .get("/get-metadata-file-pdf/:etag",authenticateToken, getFileMetadataController)
-  .delete("/delete-file-pdf/:etag",authenticateToken, deleteFileController)
+  .post("/upload", authenticateToken, upload.single("pdf"), uploadFileController) // Controlador para subir archivo
+  .get("/get-file-pdf/:etag", authenticateToken, getUniqueFileController)
+  .get("/get-metadata-file-pdf/:etag", authenticateToken, getFileMetadataController)
+  .delete("/delete-file-pdf/:etag", authenticateToken, deleteFileController)
 
 
-  .post("/create-variable",authenticateToken, createVariable)
-  .get("/get-variable/:type",authenticateToken, getVariablesByType)
-  .put("/update-selectedVariable/:variableId",authenticateToken, updateVariableSelected)
-  .delete("/delete-variable/:variableId",authenticateToken, deleteVariable)
-  
+  .post("/create-variable", authenticateToken, createVariable)
+  .get("/get-variable/:type", authenticateToken, getVariablesByType)
+  .put("/update-selectedVariable/:variableId", authenticateToken, updateVariableSelected)
+  .delete("/delete-variable/:variableId", authenticateToken, deleteVariable)
 
-  .post("/send-emailUser", upload.single("file"),sendEmailUser)
+
+  .post("/send-emailUser", upload.single("file"), sendEmailUser)
 
 module.exports = userManagerRouter;

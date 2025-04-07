@@ -244,13 +244,7 @@ const Docs = () => {
         <img src={pdf} className={styles.pdfIcon} />
         <p> {row._id}</p>
       </td>
-      {/* <td>
-{Array.isArray(row.desc)
- ? row.desc.map((item, itemIndex) => (
-     <p key={itemIndex}>{item}</p>
-   ))
- : row.desc}
-</td> */}
+
       <td>
         <p
           style={{
@@ -269,27 +263,7 @@ const Docs = () => {
       <td>
         <div className={styles.tags}>
           <span className={`${styles.tag} ${styles[row?.tag]}`}></span>
-          {/* <span
-          className={`${styles.tag} ${styles.tagRed}`}
-        ></span>
-        <span
-          className={`${styles.tag} ${styles.tagOrange}`}
-        ></span>
-        <span
-          className={`${styles.tag} ${styles.tagYellow}`}
-        ></span>
-        <span
-          className={`${styles.tag} ${styles.tagGreen}`}
-        ></span>
-        <span
-          className={`${styles.tag} ${styles.tagBlue}`}
-        ></span>
-        <span
-          className={`${styles.tag} ${styles.tagViolet}`}
-        ></span>
-        <span
-          className={`${styles.tag} ${styles.tagPink}`}
-        ></span> */}
+ 
         </div>
       </td>
       <td>

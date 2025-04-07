@@ -112,12 +112,6 @@ const Chat = () => {
         )}
         {messages.map((message, index) => (
           <>
-            {/* <p
-              key={index}
-              className={`${styles.message} ${message.sender === "bot" ? styles.botMessage : styles.userMessage}`}
-            >
-              {message.text}
-            </p> */}
             {message.sender !== "bot" ? (
               <div className={`${styles.message} ${styles.userMessage}`}>
                 <p>{message.text}</p>

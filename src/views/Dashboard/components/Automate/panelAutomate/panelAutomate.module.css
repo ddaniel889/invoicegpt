@@ -62,7 +62,7 @@
 
 .body {
   display: grid;
-  grid-template-columns: 240px 2fr;
+  grid-template-columns: 260px 2fr;
   background: #f5f5f5;
 }
 

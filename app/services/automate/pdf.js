@@ -390,14 +390,7 @@ No incluyas explicación ni texto adicional afuera del array.
   }
 };
 
-const processDataAndAppend = async (spreadsheetId, items) => {
-    for (const item of items) {
-      if (item?.processedData) {
-        const data = prepareValuesForGoogleSheet(item?.processedData);
-        await appendDataToGoogleSheet(spreadsheetId, data);
-      }
-    }
-  };
+
   
   
   const processImageSections = async (
@@ -610,7 +603,7 @@ const processDataAndAppend = async (spreadsheetId, items) => {
 
 
   module.exports = {
-    processDataAndAppend,
+    // processDataAndAppend,
     processImageSections,
     processProductsSection
   }

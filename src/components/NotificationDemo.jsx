@@ -238,11 +238,6 @@ function urlBase64ToUint8Array(base64String) {
         </div>
       )}
 
-      {/* <div>
-        <button onClick={sendTestNotification}>
-          Enviar Notificación de Prueba
-        </button>
-      </div> */}
     </div>
   );
 } 

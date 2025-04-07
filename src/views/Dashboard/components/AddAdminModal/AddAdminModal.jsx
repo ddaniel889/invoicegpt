@@ -2,11 +2,15 @@ import React, { useEffect, useState } from "react";
 import styles from "./AddAdminModal.module.css";
 import { MdClose } from "react-icons/md";
 import { useTranslation } from "react-i18next";
-import { createAccount } from "../../../../actions/user";
 import { useDispatch } from "react-redux";
 
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
+
+import { 
+  updateAccount,
+  createAccount 
+} from "../../../../actions/user";
 
 
 const AddAdminModal = ({
@@ -21,6 +25,8 @@ const AddAdminModal = ({
   const dispatch = useDispatch();
   const { t } = useTranslation("dahsboardLogin");
 
+  const [isNew, setIsNew] = useState(true);
+
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,10 +36,12 @@ const AddAdminModal = ({
 
   useEffect(() => {
     if (account) {
+      console.log('rf4f', account)
+      setIsNew(false)
       setNombre(account.nombre)
       setEmail(account.email)
       setPassword(account.password)
-      setPIN(account.pin)
+      setPIN(account.PIN)
     }
   }, [account])
 
@@ -60,12 +68,24 @@ const AddAdminModal = ({
       return;
     }
     try {
-      await dispatch(createAccount({
-        nombre,
-        email,
-        password,
-        role: "admin"
-      }));
+
+      if(isNew) {
+        await dispatch(createAccount({
+          nombre,
+          email,
+          password,
+          PIN,
+          role: "admin"
+        }));
+      } else{
+        await dispatch(updateAccount({
+          nombre,
+          email,
+          password,
+          PIN,
+          // role: "admin"
+        }));
+      }
     } catch (error) {
       console.log("error", error);
     } finally {
@@ -98,12 +118,7 @@ const AddAdminModal = ({
             Cancelar
           </Button>
         </HeaderCard>
-        {/* <div className={styles.header}>
-          <h2>Agregar Administrador</h2>
-          <div className={styles.closeButton} onClick={handleClose}>
-            <MdClose size={20} />
-          </div>
-        </div> */}
+   
         <div className={styles.upgradeContainer}>
           <label className={styles.label}>
             Nombre Completo*
@@ -140,12 +155,7 @@ const AddAdminModal = ({
           </label>
           <label className={styles.label}>
             {"PIN"}
-            {/* <input
-              value={PIN}
-              onChange={handlePINChange}
-              placeholder={"Introducir PIN"}
-              className={styles.input}
-            /> */}
+    
             <input
               value={PIN}
               onChange={handlePINChange}
@@ -153,9 +163,9 @@ const AddAdminModal = ({
               pattern="[0-9]*"
               inputMode="numeric"
               placeholder="Introducir PIN (4 dígitos)"
-              className={`${styles.input} ${PIN.length === 4 ? styles.valid : ''}`}
+              className={`${styles.input} ${PIN?.length === 4 ? styles.valid : ''}`}
               style={{
-                borderColor: PIN.length === 4 ? '#4CAF50' : PIN.length > 0 ? '#ff9800' : ''
+                borderColor: PIN?.length === 4 ? '#4CAF50' : PIN?.length > 0 ? '#ff9800' : ''
               }}
             />
             <span className={styles.passwordRequirements}>
@@ -166,7 +176,9 @@ const AddAdminModal = ({
             onClick={handleAddAdmin}
             className={`${styles.signInButton} ${isLoading ? styles.loading : ""}`}
           >
-            {isLoading ? "Creando Admin..." : "Crear Admin"}
+            {/* {isLoading ? "Creando Admin..." : "Crear Admin"} */}
+            {isLoading ? "Guardando..." : isNew ? "Crear Admin" : "Guardar"}
+
           </div>
         </div>
       </div>

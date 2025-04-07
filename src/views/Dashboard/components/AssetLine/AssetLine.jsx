@@ -96,11 +96,7 @@ const AssetLine = ({
                 }
                 placeholder="Descripción"
               ></textarea>
-              {/* <Tags onTagClick={(tag) => handleAddTag(article.id, tag)} />
-              <button className={styles.addTag}>
-                <img src={tagIcon} alt="Icon" />
-                Añadir Etiqueta
-              </button> */}
+       
             </div>
             <div className={styles.rightInfo}>
               <div>

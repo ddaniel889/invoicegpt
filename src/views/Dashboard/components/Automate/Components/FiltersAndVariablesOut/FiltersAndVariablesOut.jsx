@@ -370,11 +370,7 @@ const FiltersAndVariablesOut = ({
                     {editIndex === index ? "Guardar" : <Editor />}
                   </Button>
                   <DeleteButton action={() => deleteLabel(index)} />
-                  {/* {from && (
-                    <button className={styles.saveFilterButton}>
-                      Save Filter
-                    </button>
-                  )} */}
+         
                 </div>
               )}
             </div>

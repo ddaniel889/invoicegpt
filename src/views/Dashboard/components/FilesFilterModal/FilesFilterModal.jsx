@@ -143,20 +143,7 @@ const FilesFilterModal = ({
         }}
         className={`${styles.modalContent} ${!isClosing ? styles.scaleDown : ""}`}
       >
-        {/* Header */}
-        {/* <div className={styles.headerContainer}>
-          <div className={styles.headerLeft}>
-            <div onClick={handleClose} className={styles.backButton}>
-              <img src={chevronLeft} alt="chevronLeft" />
-            </div>
-            <h2>Filtrar</h2>
-          </div>
-          <div onClick={handleClose} className={styles.closeIcon}>
-            <div onClick={handleClose}>
-              <img src={closeGray} alt="closeGray" onClick={handleClose} />
-            </div>
-          </div>
-        </div> */}
+    
 
         <HeaderCard title={"Filtrar"} setState={handleClose}>
           <Button
@@ -350,35 +337,9 @@ const FilesFilterModal = ({
                     className={styles.chevronIcon}
                     color="#71717A"
                     size={12}
-                    // style={{
-                    //   transform: showCurrencyDropdown ? "rotate(180deg)" : "",
-                    //   transition: "transform 0.3s ease-in-out",
-                    // }}
                   />
                 </div>
-                {/* {showCurrencyDropdown && (
-                  <div className={styles.currencyDropdown}>
-                    <span
-                      onClick={() => {
-                        setSelectedCurrency("USD");
-                        setShowCurrencyDropdown(false);
-                      }}
-                    >
-                      USD
-                    </span>
-                    <span
-                      onClick={() => {
-                        setSelectedCurrency("EUR");
-                        setShowCurrencyDropdown(false);
-                      }}
-                    >
-                      EUR
-                    </span>
-                  </div>
-                )} */}
-                {/* <div className={styles.currencyDropdown}>
-                  {selectedCurrency}
-                </div> */}
+              
               </div>
             </div>
             <div className={styles.amountContainer}>
@@ -456,30 +417,11 @@ const FilesFilterModal = ({
                       )
                     }
                   />
-                  {/* <div
-                    onClick={() =>
-                      setSelectedTags(
-                        selectedTags.filter((option) => option !== tag)
-                      )
-                    }
-                    className={`${styles.minusBlackIcon} ${styles.minusIcon}`}
-                  >
-                    <img src={minusIcon} alt="minusIcon" />
-                  </div> */}
                 </div>
               ))}
             </div>
           </div>
         </div>
-        {/* Buttons */}
-        {/* <div className={styles.footerContainer}>
-          <div onClick={handleCancel} className={styles.newFolderButton}>
-            Cancelar
-          </div>
-          <div onClick={handleApplyFiltering} className={styles.selectButton}>
-            Buscar
-          </div>
-        </div> */}
       </div>
     </div>
   );

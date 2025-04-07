@@ -198,71 +198,7 @@ const ArticlesTransactions = () => {
           }
         />
 
-        {/* <div className={styles.clientsHeader}>
-          <div className={styles.infoClient}>
-            <div className={styles.arrowContainer}>
-              <div
-                className={styles.iconContainer}
-                onClick={() => navigate("/admin/clients")}
-              >
-                <Arrow />
-              </div>
-            </div>
-            <img src={emptyimage} alt="" />
-            <div className={styles.clientInfo}>
-              <div className={styles.contactInfo}>
-                <h3>{client?.clientData?.clientName || "Aythen"}</h3>
-                <span>{client?.email || "info@aythen.com"}</span>
-                <span>
-                  {client?.clientData?.codeCountry || "+34"}{" "}
-                  {client?.clientData?.numberPhone || "600 798 012"}
-                </span>
-              </div>
-              <div className={styles.info}>
-                <p>Número Fiscal</p>
-                <span>{client?.clientData?.taxNumber || "Desconocido"}</span>
-              </div>
-              <div className={styles.info}>
-                <p># Transacciones</p>
-                <span>0</span>
-                <p>Total</p>
-                <span>0,0 EUR en los últimos 30 días</span>
-              </div>
-            </div>
-          </div>
-          <div className={styles.searchContainer}>
-            <div className={styles.button}>Editar Contacto</div>
-            <Button action={() => setShowNewClient(true)}>
-              <img src={plusIcon} alt="" />
-              Nueva transacción
-            </Button>
-
-            <SearchIconWithIcon
-            // ref={searchInputRef}
-            // searchTerm={searchTerm}
-            // setSearchTerm={setSearchTerm}
-            // iconRight={pencilSquareIcon}
-            // classNameIconRight={styles.searchContainerL}
-            // onClickIconRight={() => setIsFilterOpen(true)}
-            >
-              <>
-                <div
-                  style={{ marginLeft: "5px" }}
-                  className={styles.searchIconsWrappers}
-                >
-                  <img src={winIcon} alt="kIcon" />
-                </div>
-                <div
-                  style={{ marginLeft: "5px" }}
-                  className={styles.searchIconsWrappers}
-                >
-                  <img src={KIcon} alt="kIcon" />
-                </div>
-              </>
-            </SearchIconWithIcon>
         
-          </div>
-        </div> */}
         {tableData.length == 0 ? (
           <SkeletonScreen
             labelText="No se han encontrado documentos con este contacto"

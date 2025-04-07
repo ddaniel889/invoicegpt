@@ -426,11 +426,7 @@ const SelectInfoToProcess = ({
                     {editIndex === index ? "Guardar" : <Editor />}
                   </Button>
                   <DeleteButton action={() => deleteLabel(index)} />
-                  {/* {from && (
-                    <button className={styles.saveFilterButton}>
-                      Save Filter
-                    </button>
-                  )} */}
+            
                 </div>
               )}
             </div>
@@ -1214,14 +1210,7 @@ const SelectInfoToProcess = ({
                         }}
                       >
                         {startDate ? startDate : "Desde"}
-                        {/* <GrayChevron
-                          style={{
-                            transform: showStartDate
-                              ? "rotate(180deg)"
-                              : "",
-                            transition: "transform 0.3s ease-in-out",
-                          }}
-                        /> */}
+                   
                       </label>
                       <input
                         ref={startDateInputRef}
@@ -1267,12 +1256,7 @@ const SelectInfoToProcess = ({
                       }}
                     >
                       {endDate ? endDate : "Hasta"}
-                      {/* <GrayChevron
-                        style={{
-                          transform: showEndDate ? "rotate(180deg)" : "",
-                          transition: "transform 0.3s ease-in-out",
-                        }}
-                      /> */}
+                
                     </label>
                     <input
                       ref={endDateInputRef}

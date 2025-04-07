@@ -14,13 +14,9 @@ const DatePicker = () => {
 
   return (
     <div className={styles.datePicker}>
-      {/* Span siempre visible */}
-      {/* <span onClick={() => setIsEditing(true)} className={styles.dateText}>
-        {selectedDate}
-      </span> */}
+
 
       {/* El input solo se muestra cuando isEditing es true */}
-      {/* {isEditing && ( */}
       <input
         type="date"
         value={selectedDate}
@@ -28,7 +24,6 @@ const DatePicker = () => {
         autoFocus
         className={styles.input}
       />
-      {/* )} */}
     </div>
   );
 };

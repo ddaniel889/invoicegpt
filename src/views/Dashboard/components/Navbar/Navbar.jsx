@@ -85,15 +85,6 @@ const Navbar = () => {
               padding: "0",
             }}
           ></HeaderCard>
-          {/* <button
-          className={styles.toggleButton}
-          onClick={(e) => {
-            e.stopPropagation();
-            setShowSolutions(false);
-          }}
-        >
-          <ChevDown className={styles.icon} />
-        </button> */}
         </div>
       ) : (
         <img
@@ -193,30 +184,7 @@ const Navbar = () => {
             )}
           </div>
 
-          {/* <div className={styles.flagContainer}>
-            <img
-              onClick={() => handleLanguage("en")}
-              src={english_flag}
-              alt="img"
-              style={{
-                width: 30,
-                height: 30,
-                cursor: "pointer",
-                borderRadius: "8px",
-              }}
-            />
-            <img
-              onClick={() => handleLanguage("es")}
-              src={spain_flag}
-              alt="img"
-              style={{
-                width: 30,
-                height: 30,
-                cursor: "pointer",
-                borderRadius: "8px",
-              }}
-            />
-          </div> */}
+         
         </div>
 
         {!user ? (

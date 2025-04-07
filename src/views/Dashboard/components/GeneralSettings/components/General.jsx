@@ -239,34 +239,7 @@ const navigate = useNavigate()
         </>
       )}
 
-      {/* {deleteChats && (
-        <ModalBlackBgTemplate close={close}>
-          <HeaderCard
-            title={"¿Quieres borrar todos tus chats?"}
-            setState={setDeleteChats}
-          >
-            <Button type="white" action={() => setDeleteChats(false)}>
-              Descartar
-            </Button>
-            <Button type="discard">
-              Eliminar chats <WhiteLock />
-            </Button>
-          </HeaderCard>
-          <div className={styles.deleteChatsContainer}>
-            <p>
-              Si eliminas tus chats se perderán todos los conversaciones
-              guardadas
-            </p>
-            <div className={styles.password}>
-              <span>Introduce tu contraseña</span>
-              <div>
-                <input type="password" placeholder="****" />
-                <span>Debes introducir tu contraseña</span>
-              </div>
-            </div>
-          </div>
-        </ModalBlackBgTemplate>
-      )} */}
+    
       {seeHistory && (
         <SeeHistory
           setSeeHistory={setSeeHistory}

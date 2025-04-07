@@ -36,6 +36,8 @@ const ContactForm = () => {
         }
       }))
 
+      localStorage.setItem('reffer', id)
+
       navigate('/contact')
     }
   }, [id])
@@ -122,11 +124,9 @@ const ContactForm = () => {
       <Navbar />
       <div className={styles.containerInner}  id="contact">
         <div className={styles.header}>
-          {/* <img src={handPointer} alt="" className={styles.leftImage} /> */}
           <div className={styles.textContainer}>
             <h2 className={styles.title}>{t("title")}</h2>
             <SubtitleTemplate text={t("subTitle")} />
-            {/* <p className={styles.subtitle}>{t("subTitle")} </p> */}
             <button
               type="button"
               className={`${styles.button} ${styles.wsBtn}`}
@@ -136,7 +136,6 @@ const ContactForm = () => {
               <span> {t("buttonWhatsApp")}</span>
             </button>
           </div>
-          {/* <img src={handPointer} alt="" className={styles.rightImage} /> */}
         </div>
         {/* Separador con líneas y círculo */}
         <div className={styles.separator}>

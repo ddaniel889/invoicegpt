@@ -93,17 +93,21 @@ export const loginToManager = createAsyncThunk(
 
 export const getAllAccounts = createAsyncThunk(
   "user/getAllAccounts",
-  async () => {
+  async ({ search = "", limit = 20, skip = 0,sortAlpha, statusFilter, sortQuantity  }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const res = await apiBackend.get(`/user/getAllAccounts`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const res = await apiBackend.post(
+        `/user/getAllAccounts?search=${search}&limit=${limit}&skip=${skip}`, 
+        { sortAlpha,statusFilter,sortQuantity},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          }
+        }
+      );
 
       console.log("res.data from getAllAccounts", res.data);
       return res.data;

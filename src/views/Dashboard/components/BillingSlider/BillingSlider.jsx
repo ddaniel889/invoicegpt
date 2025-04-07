@@ -142,9 +142,7 @@ const BillingSlider = ({ sliderValue, setSliderValue }) => {
 
   return (
     <div className={styles.container}>
-      {/* <h2 className={styles.title}>
-        {t("title")}
-      </h2> */}
+
       <div className={styles.infoContainer}>
         <h3>
           {displayValue} {displayValue !== "¿Aún más?" && <span>/ {t('month')}</span>}
@@ -152,18 +150,7 @@ const BillingSlider = ({ sliderValue, setSliderValue }) => {
         <p>{additionalInfo}</p>
       </div>
       <div className={styles.sliderWrapper}>
-        {/* Slider Input */}
-        {/* <input
-          type="range"
-          min="0"
-          max="100000"
-          value={sliderValue} // El valor del slider se toma de sliderValue
-          onChange={handleSliderChange}
-          className={styles.slider}
-          style={{
-            background: `linear-gradient(to right, #16c098 ${calculateProgress()}%, rgba(91, 123, 253, 0.15) ${calculateProgress()}%)`,
-          }}
-        /> */}
+ 
         <input
           type="range"
           min="0"
@@ -183,17 +170,11 @@ const BillingSlider = ({ sliderValue, setSliderValue }) => {
               className={styles.mark}
               style={{ left: mark.position }}
             >
-              {/* <div className={styles.connector}></div> */}
               <span className={styles.label}>{mark.label}</span>
             </div>
           ))}
         </div>
 
-        {/* Output Value */}
-        {/* <p className={styles.subtitle}>
-          {totalFacturasFormatted}{" "}
-          {t("subTitle")}
-        </p> */}
       </div>
     </div>
   );

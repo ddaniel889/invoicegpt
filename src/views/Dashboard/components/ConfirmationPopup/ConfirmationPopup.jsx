@@ -47,15 +47,7 @@ const ConfirmationPopup = ({
         className={`${styles.modalContent} ${isClosing ? styles.scaleDown : ""}`}
         style={customStyles}
       >
-        {/* Header */}
-        {/* <div className={styles.headerContainer}>
-          <div className={styles.headerLeft}>
-            <h2>{title}</h2>
-          </div>
-          <div onClick={handleClose} className={styles.closeIcon}>
-            <img src={closeGray} alt="closeGray" />
-          </div>
-        </div> */}
+     
         <HeaderCard title={title} setState={handleClose}>
           <div className={styles.footerContainer}>
             <div onClick={handleClose} className={styles.newFolderButton}>
@@ -66,7 +58,6 @@ const ConfirmationPopup = ({
             </div>
           </div>
         </HeaderCard>
-        {/* Content */}
         <div className={styles.contentContainer}>
           {titleMessage && (
             <h1 className={styles.titleMessage}>{titleMessage}</h1>

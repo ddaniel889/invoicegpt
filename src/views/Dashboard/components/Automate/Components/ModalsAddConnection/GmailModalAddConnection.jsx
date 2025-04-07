@@ -100,13 +100,6 @@ const GmailModalAddConnection = ({ close }) => {
           />
         </div>
 
-        {/* <a
-          href="https://myaccount.google.com/apppasswords"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Link
-        </a> */}
 
         <div style={{ position: "relative" }} onClick={() => setErrorPopup("")}>
           <LabelInputComponent
@@ -147,22 +140,7 @@ const GmailModalAddConnection = ({ close }) => {
         </div>
 
         <Button action={handleAddConnection}>
-          {/*   <div>Add Connection</div>
-          {connectionSuccefull && (
-            <div className={styles.scaleInCenter}>
-              {globalState.addConnectionAutomationsByGmail ===
-                "Conexión a Gmail establecida con éxito" &&
-              !globalState.loading ? (
-                <span className={styles.checkOk}>✓</span>
-              ) : globalState.addConnectionAutomationsByGmail ===
-                  "Error al establecer conexión con Gmail" &&
-                !globalState.loading ? (
-                <span>❌</span>
-              ) : (
-                <span className={styles.loader}></span>
-              )}
-            </div>
-          )} */}
+
           {!globalState.loading &&
           !globalState.addConnectionAutomationsByGmail?.email ? (
             <div>Add Connection</div>
@@ -173,11 +151,7 @@ const GmailModalAddConnection = ({ close }) => {
           )}
         </Button>
 
-        {/* {errorPopup && (
-          <div className={styles.errorPopup}>
-            <p>{errorPopup}</p>
-          </div>
-        )} */}
+     
       </div>
     </AddConnectionModal>
   );

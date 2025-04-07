@@ -93,17 +93,10 @@ const TelematelFormAutomate = ({
         icon={<TelematelIcon />}
       />
       <TitleFormsComponent title="Automatiza tu Telematel" />
-      {/* {showAddConnection && (
-        <ModalAddConnectionFTP
-          close={() => setShowAddConnection(false)}
-          addConnection={addConnection}
-        />
-      )} */}
+     
       <EditableInput
         label={"Nombre de la Automatización"}
-        // value={userData?.nombre}
         name="automatization"
-        // onSave={handleChange}
         placeholder="Automatización 1"
         options={true}
         readOnly={false}

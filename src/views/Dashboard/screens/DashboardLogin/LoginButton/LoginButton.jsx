@@ -68,17 +68,6 @@ const LoginButton = ({ setNombre, nombre, setStoredEmail,setEmail, storedEmail, 
           <span>{t("loginGoogle")}</span>
       </button>
 
-      {/* {user && (
-        <div>
-          <h3>Bienvenido, {nombre}</h3>
-          <p>Email: {storedEmail}</p>
-          <img
-            src={user.picture}
-            alt="User profile"
-            style={{ borderRadius: '50%', width: '50px', height: '50px' }}
-          />
-        </div>
-      )} */}
     </div>
   );
 };

@@ -210,6 +210,7 @@ const createAccountController = async (req, res) => {
         nombre: clientData.nombre,
         email: clientData.email,
         password: hashedPassword,
+        PIN: clientData.PIN,
         role,
         bucketCreated: false,
       };
@@ -317,11 +318,13 @@ const updateAccountController = async (req, res) => {
         selector: { email: data.email },
         limit: 1,
       });
+      // console.log('existingDocByEmail', existingDocByEmail)
 
       if (existingDocByEmail.docs.length > 0) {
         // Si ya existe, actualizamos ese documento en lugar de crear uno nuevo
         const existingDoc = existingDocByEmail.docs[0];
 
+        console.log('dataa', data)
         updatedDoc = {
           ...existingDoc,
           ...data,
@@ -342,8 +345,11 @@ const updateAccountController = async (req, res) => {
       }
     }
 
+    console.log('updatedDoc', updatedDoc)
     // Insertar o actualizar el documento en CouchDB
-    await db.insert(updatedDoc);
+    const resp = await db.insert(updatedDoc);
+
+    console.log('errr', resp)
 
     const { _id, _rev, ...sanitizedDoc } = updatedDoc;
     return res.status(200).send(sanitizedDoc);
@@ -554,11 +560,22 @@ const getAllAccountsController = async (req, res) => {
   try {
     // const accounts = await getAllAccounts();
     // return res.status(200).send(accounts);
-    const { search } = req.body;
+    // const { search } = req.body;
+
+    const { limit, skip, search } = req.query; // Usamos 'search' como en el primer ejemplo
+    const { sortAlpha, statusFilter } = req.body; // Aquí también puedes agregar otros filtros si los necesitas
+
+
 
     try {
-      const db = await connectDB("db_accounts");
+      const dbAccounts = await connectDB("db_accounts");
       let selector = {};
+
+
+      // Filtro de estado
+      // if (statusFilter && statusFilter !== "todos") {
+      //   selector.status = statusFilter;
+      // }
 
       if (search) {
         selector = {
@@ -568,19 +585,33 @@ const getAllAccountsController = async (req, res) => {
         };
       }
 
-      const result = await db.find({
+      const accounts = await dbAccounts.find({
         selector: selector,
       });
 
-      const accounts = result.docs.map((doc) => {
-        const { _id, _rev, ...rest } = doc;
-        console.log('docdocdoc', doc)
-        return rest;
+      const total = await dbAccounts.find({
+        selector: {},
+        fields: ["_id", "tokenMonth"], // Solo necesitamos los ids para contar el total
+        limit: 10000
       });
 
-      // return users;
 
-      return res.status(200).send(accounts);
+      console.log('total.docs.length', total.docs.length)
+
+      let value = 0; // Inicializar en 0
+      // Sumar el totalMonth de todos los documentos
+      value = total.docs.reduce((acc, doc) => acc + (doc.tokenMonth || 0), 0);
+     
+     
+      return res.status(200).send({
+        success: true,
+        accounts: accounts.docs,
+        total: total.docs.length,
+        value: value,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+        pages: Math.ceil(total.docs.length / limit),
+      });
     } catch (error) {
       console.error("Error fetching users:", error);
       throw new Error("Failed to fetch users");
@@ -804,7 +835,7 @@ const addNotificationController = async (req, res) => {
     const period = hours >= 12 ? "PM" : "AM";
 
     const dataNotification = notification.data || []
-    
+
     // {
     //   title: "Titulo de la factura",
     //   email: "johndoe@email.com",
@@ -814,7 +845,7 @@ const addNotificationController = async (req, res) => {
 
 
     const category = notification.category || []
-    
+
     // [
     //   "excepcional",
     //   "current_lost",
@@ -828,7 +859,7 @@ const addNotificationController = async (req, res) => {
     // ]
 
     const type = notification.type || "other"
-    
+
     const options = notification.options || []
     // ["Compartir"]
 
@@ -1014,7 +1045,7 @@ const getResumeAccount = async (req, res) => {
         // if (dbMonth.docs[0].previous_month) {
         //   previousMonths = dbMonth.docs[0].previous_month
         // } 
-      }else {
+      } else {
         previousMonths = Object.fromEntries(
           previousMonths.map(key => [
             key,
@@ -1052,7 +1083,7 @@ const getResumeAccount = async (req, res) => {
       const notifications = await dbNotifications.find({
         selector: {
           type: {
-            $nin: ["resume", "pay", "other"] 
+            $nin: ["resume", "pay", "other"]
           },
           createdAt: { $exists: true },
           value: { $exists: true },
@@ -1080,7 +1111,7 @@ const getResumeAccount = async (req, res) => {
 
       // console.log('doc', doc)
       notifications.docs.map((doc, index) => {
-        if(doc.type && typeof resume[doc.type]){
+        if (doc.type && typeof resume[doc.type]) {
           resume[doc.type] += doc.value
         }
       })
@@ -1356,7 +1387,7 @@ const sendEmailUser = async (req, res) => {
   try {
     const { senderEmail, appPassword, recipientEmail, subject, htmlContent } = req.body;
     const file = req.file; // Archivo adjunto
-console.log('filefile',file)
+    console.log('filefile', file)
     if (!senderEmail || !appPassword || !recipientEmail || !subject || !htmlContent) {
       return res.status(400).json({ error: "Faltan datos obligatorios" });
     }
@@ -1403,10 +1434,10 @@ console.log('filefile',file)
 
 const createVariable = async (req, res) => {
   try {
-    const { variableData} = req.body;
-    const { title, description, quantity, type,compound,selected } = variableData;
+    const { variableData } = req.body;
+    const { title, description, quantity, type, compound, selected } = variableData;
     const user = req.user;
-console.log('variableDatavariableData',quantity)
+    console.log('variableDatavariableData', quantity)
     if (!title || !type) {
       return res.status(400).json({ error: "El título y el tipo son obligatorios." });
     }
@@ -1468,7 +1499,7 @@ const getVariablesByType = async (req, res) => {
 
 const updateVariableSelected = async (req, res) => {
   try {
-    const { variableId } = req.params; 
+    const { variableId } = req.params;
     const { selected } = req.body;
     const user = req.user;
 
@@ -1523,23 +1554,153 @@ const deleteVariable = async (req, res) => {
   }
 };
 
+
+
+
+
+const createRandomUser = async (req, res) => {
+  try {
+
+    const dbAccounts = await connectDB("db_accounts");
+
+
+    const { count: _count } = req.params
+
+    const TOTAL_USERS = 10; // Número de usuarios a crear
+    const count = _count * 10
+    // Definir franjas de distribución
+    const distributions = {
+      high: { percentage: 0.2, multiplier: 1.5 }, // 20% usuarios con valores altos
+      medium: { percentage: 0.5, multiplier: 1.0 }, // 50% usuarios con valores medios
+      low: { percentage: 0.3, multiplier: 0.5 } // 30% usuarios con valores bajos
+    };
+
+
+    // Calcular media base por usuario
+    const baseAverage = count / TOTAL_USERS;
+
+
+    // Crear array de usuarios con sus monedas
+    let users = Array.from({ length: TOTAL_USERS }, (_, index) => {
+      console.log('3333')
+      // Determinar franja basada en el índice
+      let franja;
+      if (index < TOTAL_USERS * distributions.high.percentage) franja = 'high';
+      else if (index < TOTAL_USERS * (distributions.high.percentage + distributions.medium.percentage)) franja = 'medium';
+      else franja = 'low';
+
+
+      // Calcular valor base con variación aleatoria (±20%)
+      const variation = 0.8 + Math.random() * 0.4; // Entre 0.8 y 1.2
+      const value = Math.round(baseAverage * distributions[franja].multiplier * variation);
+
+      const id = uuidv4()
+      const email =  `user${index + 1}@example.com`
+      const docId = `account_${email}_${id}`;
+
+      const hashedPassword = Buffer.from('1234').toString("base64");
+
+
+      return {
+        _id: docId,
+        email: email,
+        nombre: `User ${index + 1}`,
+        password: hashedPassword,
+        role: 'random',
+        tokenTotal: value,
+        tokenMonth: value, // 10% del total como ejemplo
+        // createdAt: new Date(),
+        // type: ['basic', 'premium', 'enterprise'][Math.floor(Math.random() * 3)]
+      };
+    });
+
+
+    // Ajustar para que la suma sea exactamente count
+    const currentSum = users.reduce((sum, user) => sum + user.tokenTotal, 0);
+    const adjustment = count - currentSum;
+    const adjustmentPerUser = Math.round(adjustment / users.length);
+    users = users.map(user => ({
+      ...user,
+      tokenTotal: user.tokenTotal + adjustmentPerUser,
+      tokenMonth: Math.round((user.tokenTotal + adjustmentPerUser) * 0.1)
+    }));
+
+
+    const results = await Promise.all(
+      users.map(user => dbAccounts.insert(user))
+    );
+
+    res.json({
+      success: true,
+      message: `Created ${TOTAL_USERS} users with total tokens: ${count}`,
+      distribution: users.map(u => ({ id: u._id, tokens: u.tokenTotal })),
+      totalSum: users.reduce((sum, user) => sum + user.tokenTotal, 0)
+    });
+
+  } catch (err) {
+    console.error('Error creating random users:', err);
+    res.status(500).json({
+      success: false,
+      message: 'Error creating random users',
+      error: err.message
+    });
+  }
+}
+
+const deleteRandomUser = async (req, res) => {
+  try {
+    const dbAccounts = await connectDB("db_accounts");
+
+    const accounts = await dbAccounts.find({
+      selector: {
+        role: 'random'
+      },
+      limit: 100000
+    });
+
+    // console.log('accounts', accounts)
+
+    const contactsToDelete = accounts.docs.map(acc => {
+      return { _id: acc._id, _rev: acc._rev, _deleted: true };
+    })
+
+    const response = await dbAccounts.bulk({ docs: contactsToDelete });
+    return res
+      .status(200)
+      .json({ message: "Cuentas eliminadass correctamente", data: response });
+
+  } catch (err) {
+    console.error("Error getting user document:", err);
+    return res.status(404).send("User document not found");
+  }
+}
+
+
+
+
+
+
 module.exports = {
   // getDB: catchedAsync(getDB),
   getDB: catchedAsync(getDB),
 
   getFile: catchedAsync(getFile),
-  sendEmail: catchedAsync(senderEmail),
   getEmail: catchedAsync(getEmail),
+  sendEmail: catchedAsync(senderEmail),
+  sendEmailUser: catchedAsync(sendEmailUser),
+  sendNewsletter: catchedAsync(sendNewsletter),
+
+  createRandomUser: catchedAsync(createRandomUser),
+  deleteRandomUser: catchedAsync(deleteRandomUser),
 
   generateAndSendOtpController: catchedAsync(generateAndSendOtpController),
   verifyOTPController: catchedAsync(verifyOTPController),
-  sendNewsletter: catchedAsync(sendNewsletter),
 
   createAccountController: catchedAsync(createAccountController),
   updateAccountController: catchedAsync(updateAccountController),
   getAllAccountsController: catchedAsync(getAllAccountsController),
   deleteAccountController: catchedAsync(deleteAccountController),
-  updateAccountPasswordController: catchedAsync( updateAccountPasswordController ),
+  updateAccountPasswordController: catchedAsync(updateAccountPasswordController),
 
   addNotificationController: catchedAsync(addNotificationController),
   getAllNotificationsController: catchedAsync(getAllNotificationsController),
@@ -1555,7 +1716,7 @@ module.exports = {
   getUniqueFileController: catchedAsync(getUniqueFileController),
   getFileMetadataController: catchedAsync(getFileMetadataController),
   deleteFileController: catchedAsync(deleteFileController),
-  sendEmailUser: catchedAsync(sendEmailUser),
+
   createVariable: catchedAsync(createVariable),
   getVariablesByType: catchedAsync(getVariablesByType),
   updateVariableSelected: catchedAsync(updateVariableSelected),

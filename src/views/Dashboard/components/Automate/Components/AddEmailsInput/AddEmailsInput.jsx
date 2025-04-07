@@ -20,12 +20,7 @@ const AddEmailsInput = ({ addedEmails, setAddedEmails, placeholder }) => {
                 setAddedEmails(addedEmails.filter((e) => e !== email))
               }
             />
-            {/* <img
-              src={miniClose}
-              alt="close"
-              className={styles.closeIcon}
-            
-            /> */}
+    
           </div>
         ))}
       </div>
@@ -55,12 +50,9 @@ const AddEmailsInput = ({ addedEmails, setAddedEmails, placeholder }) => {
             }
           }}
         />
-        {/* <button onClick={handleButton} className={styles.button}>
-          +
-        </button> */}
+    
       </div>
       {error && <Advertency text={error} type="error" />}
-      {/* {error && <div className={styles.errorMessage}>{error}</div>} */}
     </div>
   );
 };

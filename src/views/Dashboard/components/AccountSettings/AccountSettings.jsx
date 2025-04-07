@@ -370,80 +370,19 @@ console.log(userData)
       {userData && (
         <div className={styles.profile}>
           <div className={styles.profileImageContainer}>
-            {/* {userData?.profileImage ? (
-              <img
-                className={styles.profileImage}
-                src={userData?.profileImage}
-                alt=""
-              />
-            ) : (
-              <div className={styles.initials}>
-                {userData?.nombre.split(" ").map((letter) => letter[0])}
-              </div>
-            )}
-            <input
-              ref={profileFileInputRef}
-              type="file"
-              style={{ display: "none" }}
-              accept="image/*"
-              onChange={(e) => handleFileChange(e, "profileImage")}
-            />
-            <div
-              onClick={() => handleAddImageClick("profileImage")}
-              className={styles.editProfile}
-            >
-              <img src={editProfile} alt="" />
-            </div> */}
+          
             <ProfileImage
               initials={true}
               letters={userData?.nombre.split(" ").map((letter) => letter[0])}
             />
           </div>
-          {/* <div className={styles.profileInfo}>
-            <p>{user?.nombre}</p>
-            <span>{user?.email}</span>
-            <button
-              style={{ cursor: "pointer", color: "red" }}
-              onClick={handleLogOut}
-            >
-              {t("logout")}
-            </button>
-          </div> */}
+   
         </div>
       )}
 
       {userData && (
         <div>
           <div className={styles.form}>
-            {/* <label>
-              <div className={styles.row}>
-                <p>{t("currentPlan")}</p>
-                <span className={styles.taxes}>{t("taxes")}</span>
-              </div>
-              <div className={`${styles.row} ${styles.plan}`}>
-                <p>
-                  Plan <strong>{user?.plan || "Free"}</strong>
-                </p>
-                <span>322,20 € {t("day")} 1 Septiembre 2025</span>
-              </div>
-            </label> */}
-
-            {/* <label>
-              <div className={styles.row}>
-                <p>{t("lastBilling")}</p>
-                <button onClick={() => setSeeHistory(true)}>
-                  {t("record")}
-                </button>
-              </div>
-
-              <div className={styles.row}>
-                <p>
-                  Plan <strong>{user?.plan || "Free"}</strong>
-                </p>
-                <p>1 Agosto 2025</p>
-              </div>
-            </label> */}
-
             <label>
               <EditableInput
                 label={t("fullName")}
@@ -454,29 +393,7 @@ console.log(userData)
               />
             </label>
 
-            {/* <label>
-              <EditableInput
-                label={t("email")}
-                value={userData?.email}
-                type="email"
-                name="email"
-                onSave={handleChange}
-                placeholder="Email"
-              />
-            </label> */}
-{/* 
-            <label>
-              <EditableInput
-                label={t("password")}
-                value={userData?.password}
-                type="password"
-                name="password"
-                verify={true}
-                onSave={handleChange}
-                placeholder="Contraseña"
-              />
-            </label> */}
-
+        
             <label className={styles.label}>
               <div className={styles.row}>
                 <p>{t("phone")}</p>
@@ -851,43 +768,7 @@ console.log(userData)
                       ))}
                 </div>
               </div>
-              {/* <div className={styles.label}>
-                <div className={styles.headerLabel}>
-                  <span>info@gmail.com</span>
-                  <div className={styles.button} onClick={handleToggleReadOnly}>
-                    {!isReadOnly ? "Editar" : "Guardar"}
-                  </div>
-                </div>
-                <EditableInput
-                  label={"info@gmail.com"}
-                  value={userData?.facturationEmail}
-                  name="facturationEmail"
-                  onSave={handleChange}
-                  options={true}
-                  labelOptions={true}
-                  placeholder={"Email address"}
-                  readOnly={!isReadOnly}
-                />
-                <EditableInput
-                  value={userData?.zipCode}
-                  name="zipCode"
-                  onSave={handleChange}
-                  options={true}
-                  labelOptions={true}
-                  placeholder={"Zip code / Postcode"}
-                  readOnly={!isReadOnly}
-                />
-                <EditableInput
-                  value={userData?.country}
-                  name="country"
-                  onSave={handleChange}
-                  labelOptions={false}
-                  options={true}
-                  label={"Country of residence"}
-                  placeholder={"Desconocido"}
-                  readOnly={!isReadOnly}
-                />
-              </div> */}
+             
             </label>
 
             <label>
@@ -1000,26 +881,7 @@ console.log(userData)
                   handleChange({ name: "language", newValue: option })
                 }
               />
-              {/* <div>
-                <div className={styles.flagContainers}>
-                  <img
-                    onClick={() => {
-                      editingLanguage &&
-                        handleChange({ name: "language", newValue: "ES" });
-                    }}
-                    className={styles.flagItem}
-                    src={spanish_flag}
-                  />
-                  <img
-                    onClick={() => {
-                      editingLanguage &&
-                        handleChange({ name: "language", newValue: "EN" });
-                    }}
-                    className={styles.flagItem}
-                    src={english_flag}
-                  />
-                </div>
-              </div> */}
+             
             </label>
 
             <EditableInput

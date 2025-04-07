@@ -64,7 +64,6 @@ const ProfileImage = ({
       className={styles.profileImage}
       style={{ overflow: "hidden", ...customStyles }}
     >
-      {/* <img src={image || ImageEmpty} alt="Profile" /> */}
       {image ? (
         <img src={image} alt="Profile" />
       ) : initials ? (

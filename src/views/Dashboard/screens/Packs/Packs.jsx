@@ -151,7 +151,6 @@ const Packs = () => {
                   <p className={styles.step}>{step.step}</p>
                   <h4 className={styles.title}>{step.title}</h4>
                   <SubtitleTemplate text={step.description} />
-                  {/* <p className={styles.subtitle}>{step.description}</p> */}
                 </div>
               ))}
             </div>
@@ -173,7 +172,6 @@ const Packs = () => {
           }}
         >
           <div className={styles.extensionsTitle}>
-            {/* <img className={styles.heart} src={heart} alt="heart" /> */}
             <h2>{t("programsTitle")}</h2>
           </div>
           <div>
@@ -181,20 +179,10 @@ const Packs = () => {
               text={t("programsDescription")}
               stylesProp={{ padding: "0 20px" }}
             />
-            {/* <p className={styles.regular08}>{t("programsDescription1")}</p> */}
-
-            {/* <p className={styles.regular08}>{t("programsDescription2")}</p> */}
-          </div>
+        </div>
           <FlowSection />
-          {/* <CompatibleProgramsSection /> */}
         </div>
       </section>
-
-      {/* <section className={styles.banner}>
-        <h3 className={styles.bannerTitle}>{t("reduces1")}</h3>
-        <h3 className={styles.bannerTitle}>{t("reduces2")}</h3>
-        <h3 className={styles.bannerTitle}>{t("reduces3")}</h3>
-      </section> */}
       <Reviews />
     </div>
   );

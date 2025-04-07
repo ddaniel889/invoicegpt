@@ -118,11 +118,7 @@ const Gmail = ({
           formAutomateContainerRef={formAutomateContainerRef}
         />
 
-        {/* <FileInputGPT
-          configuration={configuration}
-          handleConfigurationChange={handleConfigurationChange}
-        /> */}
-
+ 
         <FileInputImport
           handleConfigurationChange={handleConfigurationChange}
           configuration={configuration}
@@ -131,10 +127,6 @@ const Gmail = ({
           formAutomateContainerRef={formAutomateContainerRef}
         />
 
-        {/* <FileInputExport
-          configuration={configuration}
-          handleConfigurationChange={handleConfigurationChange}
-        /> */}
         <FileInputNotification
           type="Gmail"
           handleConfigurationChange={handleConfigurationChange}

@@ -769,19 +769,9 @@ const DocumentPreview = ({
                     <span
                       dangerouslySetInnerHTML={{ __html: editorContentFinal }}
                     >
-                      {/* {editorContentFinal || "Nueva nota"} */}
                     </span>
                   </div>
-                  {/* <div
-                    className={styles.button}
-                    onClick={() => {
-                      handleAddNote();
-                      setHasNote,
-                      setEditingNote(true);
-                    }}
-                  >
-                    Editar Nota
-                  </div> */}
+                 
                 </div>
               )}
               <button

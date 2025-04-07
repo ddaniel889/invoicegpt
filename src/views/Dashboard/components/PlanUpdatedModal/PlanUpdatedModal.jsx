@@ -28,12 +28,7 @@ const PlanUpdatedModal = ({ onClose, setSeeHistory, seeHistory }) => {
         }}
         className={`${styles.modalContent} ${isClosing ? styles.scaleDown : ""}`}
       >
-        {/* <div className={styles.headerLeft}>
-            <h2>¡Plan actualizado con éxito!</h2>
-          </div>
-          <div onClick={handleClose} className={styles.closeIcon}>
-            <img src={closeGray} alt="closeGray" />
-          </div> */}
+     
         <HeaderCard title="¡Plan actualizado con éxito!" setState={handleClose}>
           <Button
             type="white"
@@ -59,14 +54,7 @@ const PlanUpdatedModal = ({ onClose, setSeeHistory, seeHistory }) => {
             autorización antes de realizar cualquier cargo adicional.
           </span>
         </div>
-        {/* <div className={styles.upgradePlanFooter}>
-          <button onClick={handleClose} className={styles.seeHistoryButton}>
-            Ver historial
-          </button>
-          <button onClick={handleClose} className={styles.acceptButton}>
-            Aceptar
-          </button>
-        </div> */}
+     
       </div>
     </div>
   );

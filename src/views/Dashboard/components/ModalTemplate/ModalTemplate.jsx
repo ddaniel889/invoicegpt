@@ -33,7 +33,6 @@ const ModalTemplate = ({
             </h3>
           </div>
           <div className={styles.buttonContainer}>
-            {/* {!newContact && ( */}
             {!(newContact || text === "Activo") && (
               <>
                 <Button

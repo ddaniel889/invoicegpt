@@ -220,7 +220,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [existCreateFolder, setExistCreateFolder] = useState(false);
   return (
     <>
-      {/* <Elements stripe={stripePromise}> */}
       <div className={`${styles.navbarAdmin}`}>
         <div
           className={`${styles.loading} ${isLoading ? styles.active : ""}`}
@@ -371,7 +370,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
           }}
         >
           <div className={`${styles.sidebar}`}>
-            {/* <AccountSettings /> */}
             <GeneralSettings
               showSidebar={showSidebar}
               setShowSidebar={setShowSidebar}
@@ -554,8 +552,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
       )}
       {showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}
       {showUploadFile && <UploadFIle setShowUplaodFile={setShowUplaodFile} />}
-      {/* </Elements> */}
-
       {showNotification.id && <Notification />}
     </>
   );

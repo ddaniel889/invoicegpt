@@ -42,8 +42,7 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 //   documentoPDF = null; // Valor por defecto si no existe el archivo
 // }
 
-      {/* const [pdfName,setPdfName] = useState(null)
-      const [pdfType,setPdfType] = useState(null) */}
+
 const SendEmailModal = ({
   mailModal,
   setMailModal,
@@ -322,7 +321,6 @@ const SendEmailModal = ({
             Cancelar
           </Button>
           <Button action={handleSendEmail}>Enviar</Button>
-          {/* <Button>Aceptar</Button> */}
         </HeaderCard>
 
         <div className={styles.sendEmailContent}>
@@ -364,18 +362,13 @@ const SendEmailModal = ({
                 handleConfigurationChange("subject", e.target.value)
               }
             />
-            {/* <textarea
-        placeholder="Cuerpo"
-        value={body}
-        onChange={(e) => setBody(e.target.value)}
-      /> */}
+         
             <MiniWordDocs
               configuration={configuration}
               handleConfigurationChange={handleConfigurationChange}
               // message={forToMessage.message}
               // setMessage={setForToMessage}
             />
-            {/* <Toolbar /> */}
           </div>
         </div>
         <div className={styles.addFileEmail}>
@@ -424,30 +417,7 @@ const SendEmailModal = ({
                 </div>
               )}
             </div>
-            {/* {documentoPDF && (
-              <>
-                <div className={styles.addFileRow}>
-                  <div className={styles.fileIcon}>
-                    <FolderIcon className={styles.icon} />
-                    <FileIcon className={styles.icon} />
-                    <CodeIcon className={styles.icon} />
-                    <ImageIcon className={styles.icon} />
-                    <p className={styles.titleFile}>Titulo del archivo</p>
-                  </div>
-                  <span className={styles.weight}>
-                    557 KB
-                    <DeleteButton action={handleDeletePDF} />
-                  </span>
-                </div>
-                <div>
-                  <embed
-                    src={`${documentoPDF}#zoom=35`}
-                    type=""
-                    height={"400px"}
-                  />
-                </div>
-              </>
-            )} */}
+           
           </div>
         </div>
       </div>

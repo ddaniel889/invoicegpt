@@ -127,18 +127,6 @@ const Security = () => {
           alert('son diferentes las contraseñas')
         }
         setIsLoading(false);
-        // dispatch(updateUserPassword({ email, newPassword: password }))
-        //   .unwrap()
-        //   .then(() => {
-        //     navigate("/login");
-        //   })
-        //   .catch((error) => {
-        //     setError(error.message || "Error al actualizar la contraseña");
-        //   })
-        //   .finally(() => {
-        //     clearStates();
-        //     setIsLoading(false);
-        //   });
       }
     }
   };
@@ -189,12 +177,6 @@ const Security = () => {
               Cambiar
             </Button>
           </div>
-          {/* <div className={`${styles.inputWrapper} ${!enabledInputs.code ? styles.disabled : ""}`}>
-            <input type="text" name="code" placeholder="Código" onChange={handleChange} disabled={!enabledInputs.code} />
-            <Button headerStyle={{ background: "#4F5660", fontSize: "10px" }} action={() => toggleInput("code")}>
-              Cambiar
-            </Button>
-          </div> */}
         </div>
       </div>
 
@@ -220,7 +202,6 @@ const Security = () => {
                   ? !isLoading && handleResetPassword()
                   : !isLoading && handleForgotPassword();
                 setCodeSent(true);
-                // toggleInput("password")
               }}
             >
               {forgotPasswordStep == 3
@@ -268,43 +249,9 @@ const Security = () => {
                   onChange={handleChange}
                   disabled={forgotPasswordStep !== 3}
                 />
-                {/* <Button
-                  headerStyle={{ background: "#4F5660", fontSize: "10px" }}
-                  action={() => {
-                    console.log("chao");
-                    forgotPasswordStep == 3
-                      ? !isLoading && handleResetPassword()
-                      : !isLoading && handleForgotPassword();
-                    setCodeSent(true);
-                  }}
-                >
-                  {forgotPasswordStep == 3
-                    ? "Guardar Nueva Contraseña"
-                    : "Cambiar"}
-                </Button> */}
+             
               </div>
-              {/* {codeSent && (
-                <div
-                  className={`${styles.inputWrapper} ${!enabledInputs.passwordCode ? styles.disabled : ""}`}
-                >
-                  <input
-                    type="text"
-                    name="passwordCode"
-                    placeholder="Código"
-                    onChange={handleChange}
-                  />
-                  <Button
-                    headerStyle={{ background: "#4F5660", fontSize: "10px" }}
-                    action={() => {
-                      toggleInput("passwordCode");
-                      !isLoading &&
-                        handleVerifyRecoveryCode(newUser.passwordCode);
-                    }}
-                  >
-                    Verificar
-                  </Button>
-                </div>
-              )} */}
+           
             </div>
           </div>
           <div className={styles.securityLabel}>
@@ -321,41 +268,9 @@ const Security = () => {
                   onChange={handleChange}
                   disabled={forgotPasswordStep !== 3}
                 />
-                {/* <Button
-                  headerStyle={{ background: "#4F5660", fontSize: "10px" }}
-                  action={() => {
-                    console.log("chao");
-                    forgotPasswordStep == 3
-                      ? !isLoading && handleResetPassword()
-                      : !isLoading && handleForgotPassword();
-                    setCodeSent(true);
-                  }}
-                >
-                  Cambiar
-                </Button> */}
+           
               </div>
-              {/* {codeSent && (
-                <div
-                  className={`${styles.inputWrapper} ${!enabledInputs.passwordCode ? styles.disabled : ""}`}
-                >
-                  <input
-                    type="text"
-                    name="passwordCode"
-                    placeholder="Código"
-                    onChange={handleChange}
-                  />
-                  <Button
-                    headerStyle={{ background: "#4F5660", fontSize: "10px" }}
-                    action={() => {
-                      toggleInput("passwordCode");
-                      !isLoading &&
-                        handleVerifyRecoveryCode(newUser.passwordCode);
-                    }}
-                  >
-                    Verificar
-                  </Button>
-                </div>
-              )} */}
+             
             </div>
           </div>
         </>

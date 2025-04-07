@@ -7,9 +7,7 @@ const DocumentHeader = ({ title, date, time, icon }) => (
     <div className={styles.headerLeft}>
       <img src={icon} alt="" /> <p>{title}</p>
     </div>
-    {/* <div className={styles.dateTime}>
-      <span>{date}</span> <span>{time}</span>
-    </div> */}
+
   </div>
 );
 
@@ -117,9 +115,6 @@ const NotificationComponent = ({ data, handleHeaderClick, isActive, type }) => {
               <p>{data.value || '0,00'} {'EUR'}</p>
             </div>
 
-            {/* <button onClick={toggleOptions}>
-            {expandedOptions ? "Ocultar opciones" : "Ver opciones"}
-          </button> */}
           </>
         ) : (
           <>
@@ -139,14 +134,7 @@ const NotificationComponent = ({ data, handleHeaderClick, isActive, type }) => {
               >
                 Reenviar
               </span>
-              {/* <p
-              className={styles.green}
-              onClick={(e) => {
-                e.stopPropagation(alert("Opcion seleccionada Responder"));
-              }}
-            >
-              Responder
-            </p> */}
+            
               <p
                 className={styles.green}
                 onClick={(e) => {
@@ -155,14 +143,7 @@ const NotificationComponent = ({ data, handleHeaderClick, isActive, type }) => {
               >
                 Compartir
               </p>
-              {/* <p
-              className={styles.seeMail}
-              onClick={(e) => {
-                e.stopPropagation(alert("Opcion seleccionada Ver Email"));
-              }}
-            >
-              Ver Email
-            </p> */}
+          
               <p
                 className={styles.delete}
                 onClick={(e) => {

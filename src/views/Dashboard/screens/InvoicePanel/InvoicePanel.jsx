@@ -171,10 +171,7 @@ export default function InvoicePanel() {
       swiped={swiped}
       setSelectedPdf={setSelectedPdf}
     >
-      {/* <NavbarAdmin setIsOpen={setIsOpen} isOpen={isOpen} /> */}
-      {/* <div className={styles.container}> */}
-      {/* <FileExplorer isOpen={isOpen} setIsOpen={setIsOpen} /> */}
-
+ 
       {!fileUploaded ? (
         <SkeletonScreen
           handleDragOver={handleDragOver}
