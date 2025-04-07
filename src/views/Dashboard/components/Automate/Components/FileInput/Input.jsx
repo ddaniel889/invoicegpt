@@ -65,10 +65,7 @@ const EditableInput = ({ configuration, handleConfigurationChange }) => {
   return (
     <div className={styles.editableInputContainer}>
       <div className={styles.editableInputHeader}>
-        <p>
-          {/* {!labelOptions && <span>{label}</span>}{" "} */}
-          {/* {info && <span className={styles.info}>{info}</span>} */}
-        </p>
+   
         {!options && (
           <div
             onClick={handleEditClick}
@@ -80,7 +77,6 @@ const EditableInput = ({ configuration, handleConfigurationChange }) => {
       </div>
 
       <div className={styles.editableInput}>
-        {/* {initialValue !== "" && <span>{initialValue}</span>} */}
         {isTextarea ? (
           <textarea
             ref={inputRef}

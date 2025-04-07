@@ -10,11 +10,15 @@ const userSlices = createSlice({
   name: "user",
   initialState: {
     user: null,
-    allAccounts: [],
+    accounts: [],
+    account: {},
     updatingAccountLoading: false,
     loginLoading: false,
     error: false,
-    showNotification: {}
+    showNotification: {},
+    loading: false,
+    totalAccounts: 0,
+    totalValue: 0
   },
   reducers: {
     setuser: (state, action) => {
@@ -47,8 +51,12 @@ const userSlices = createSlice({
         state.loading = true;
       })
       .addCase(getAllAccounts.fulfilled, (state, action) => {
+        
+        console.log('ee1234', action.payload)
         state.loading = false;
-        state.allAccounts = action.payload;
+        state.accounts = action.payload.accounts;
+        state.totalAccounts = action.payload.total;
+        state.totalValue = action.payload.value;
       })
       .addCase(getAllAccounts.rejected, (state, action) => {
         state.error = action.payload;

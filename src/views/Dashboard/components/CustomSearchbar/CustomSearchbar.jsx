@@ -34,12 +34,6 @@ const CustomSearchbar = ({
           onChange={(e) => setSearchTerm(e.target.value)}
           ref={searchInputRef}
         />
-        {/* <div
-          onClick={() => setShowLocationModal(true)}
-          className={styles.searchIconsWrappers}
-        >
-          <img src={cmd} alt="cmdIcon" />
-        </div> */}
         <div
           style={{ marginLeft: "5px" }}
           className={styles.searchIconsWrappers}
@@ -55,7 +49,6 @@ const CustomSearchbar = ({
           alt="filterIcon"
         />
       )}
-      {/* <Filter isOpen={isFilterOpen} onClose={() => setIsFilterOpen(false)} /> */}
       {isFilterOpen && (
         <FilesFilterModal
           onClose={() => setIsFilterOpen(false)}

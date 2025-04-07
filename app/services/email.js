@@ -1,4 +1,6 @@
-const fs = require("fs");
+// const fs = require("fs");
+const fs = require('fs/promises');  // Importar fs/promises al inicio del archivo
+
 const path = require("path");
 const nodemailer = require("nodemailer");
 const {
@@ -22,6 +24,8 @@ const getTemplate = async (name) => {
       "../middlewares/emails/templates/",
       name + ".html"
     );
+
+    console.log('filePath', filePath)
 
     const html = await fs.readFile(filePath, "utf8");
 
@@ -55,7 +59,7 @@ const insertData = (htmlTemplate, data) => {
 
 const setEmail = async (template, item) => {
   const resp = await getTemplate(template);
-  // console.log('$$$',resp)
+  console.log('$$$',resp)
   if (resp.status == 404) {
     return false;
   }
@@ -79,6 +83,7 @@ async function sendEmail(email, template, data) {
     },
   });
 
+  console.log('SELECT TEMPLATE', template)
   let mailOptions = {
     from: data.from || `info@aythen.com`,
     to: email,

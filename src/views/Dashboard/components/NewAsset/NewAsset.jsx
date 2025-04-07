@@ -121,12 +121,7 @@ const LabelCommponent = ({
       <div>
         {" "}
         <p>{textHeader}</p>{" "}
-        {/* <div
-          className={styles.button}
-          onClick={() => setEditing((prev) => !prev)}
-        >
-          {editing ? "Guardar" : "Editar"}
-        </div> */}
+   
       </div>
 
       {children}

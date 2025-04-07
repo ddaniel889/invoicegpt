@@ -71,14 +71,12 @@ const ProfileModalTemplate = ({id,image,handleContactData}) => {
   return (
     <div className={styles.profileModalContainer}>
       <div className={styles.profileModalTemplate}>
-        {/* Mostrar la imagen subida o la imagen por defecto */}
         <img src={image || emptyImage} alt="Profile" />
 
         <div className={styles.camContainer} onClick={triggerFileInput}>
           <CameraIcon className={styles.icon} />
         </div>
 
-        {/* Input oculto para subir la imagen */}
         <input
           type="file"
           accept="image/*"

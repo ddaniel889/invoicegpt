@@ -245,15 +245,6 @@ export default function FileExplorer({
 
     const breadcrumbs = [
       <span key="inicio" className={styles.breadcrumb}>
-        {/* <div
-          onClick={() => {
-            setUserFilters();
-            handleBreadcrumbClick(`${user.id}/`);
-          }}
-          className={styles.breadcrumbButton}
-        >
-          Inicio
-        </div> */}
         {pathSegments.length > 0 && (
           <span className={styles.breadcrumbSeparator}>
             {" "}
@@ -473,7 +464,6 @@ export default function FileExplorer({
       const ETag = uploadResponse.payload[0].ETag;
 
       console.log("ETag: ", ETag); 
-
       const pdfFiles = files.filter((file) => file.type === "application/pdf");
 
       if (pdfFiles.length > 0) {
@@ -578,19 +568,6 @@ console.log(fileUrl)
 
   const searchInputRef = useRef(null);
 
-  // Add this useEffect to handle the keyboard shortcut
-  // useEffect(() => {
-  //   const handleKeyDown = (e) => {
-  //     if (e.shiftKey && e.key === "/") {
-  //       e.preventDefault();
-  //       searchInputRef.current?.focus();
-  //     }
-  //   };
-
-  //   document.addEventListener("keydown", handleKeyDown);
-  //   return () => document.removeEventListener("keydown", handleKeyDown);
-  // }, []);
-
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
   // Actualizar el ancho de la ventana cuando se cambie el tamaño de la pantalla
@@ -626,7 +603,6 @@ console.log(fileUrl)
       (userFilters.selectedTags && userFilters.selectedTags.length > 0) ||
       (userFilters.selectedTypes && userFilters.selectedTypes.length > 0));
 
-  // const [swiped, setSwiped] = useState(false);
   useSwipe(setSwiped);
 
   const [renameFolder, setRenameFolder] = useState("");
@@ -634,26 +610,19 @@ console.log(fileUrl)
   return (
     <>
       <div
-        // className={`${styles.container} ${styles.asideBar} ${isMobile ? styles.mobileMenu : ""} ${swiped ? "" : styles.offAsideBar}`}
         className={`
           ${styles.container} 
           ${styles.asideBar} 
           ${isMobile ? styles.mobileMenu : ""} 
           ${swiped ? "" : styles.offAsideBar}
           `}
-        // clase para que en panel no haya swipe y en otros si ${pagePath === "panel" ? styles.panel : swiped ? "" : styles.offAsideBar}
         ref={fileExplorerRef}
         onDrop={handleDropFiles}
         onDragOver={handleContainerDragOver}
         onDragLeave={() => setDragingOverContainer(false)}
       >
         <div className={styles.searchContainer}>
-          {/* {isMobile && (
-            <div className={styles.showMobile}>
-              <img src={ImageEmpty} alt="" onClick={toggleMenu} />
-            </div>
-          )} */}
-          {/* <div className={styles.searchContainer}> */}
+          
           <SearchIconWithIcon
             ref={searchInputRef}
             searchTerm={searchTerm}
@@ -683,44 +652,11 @@ console.log(fileUrl)
                 className={styles.searchContainerIcon}
               />
             )}
-            {/* <Filter isOpen={isFilterOpen} onClose={() => setIsFilterOpen(false)} /> */}
-            {/* </div> */}
-            {/* <div className={styles.fileList}>
-     {getFilesLoading ? (
-       <div className={styles.loaderContainer}>
-         <MutatingDots
-           visible={true}
-           height="100"
-           width="100"
-           color="#000"
-           secondaryColor="#3f3f3f"
-           radius="10"
-           ariaLabel="mutating-dots-loading"
-         />
-         a
-       </div>
-     ) : (
-       filteredFiles.length === 0 && (
-         <div
-           style={{ marginLeft: "5px" }}
-           className={styles.searchIconsWrappers}
-         >
-           <img src={l} alt="kIcon" />
-         </div>
-       )
-     )}
-   </div> */}
+      
           </SearchIconWithIcon>
         </div>
         <div className={styles.filesContainer}>
-          {/* {isMobile && (
-            <div className={styles.fileExplorerGetPlusContainer}>
-              <div className={styles.moreGreen}>
-                <Plusgreen />
-              </div>
-              <GetPlusButton />
-            </div>
-          )} */}
+      
           <div className={styles.fileListt}>
             {getFilesLoading ? (
               <div className={styles.loaderContainer}>

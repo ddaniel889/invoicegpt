@@ -68,14 +68,6 @@ const PanelIniAutomate = ({ typeContent }) => {
 
   return (
     <div className={styles.container}>
-      {/* <div className={styles.description}>
-        <b>
-          Selecciona dónde tienes tus documentos
-        </b>
-        <p>
-          Asegúrate de que FacturaGPT tenga acceso a los documentos que necesitas procesar.
-        </p>
-      </div> */}
       <ul className={styles.automates}>
         {automates.map((automate, index) => (
           <li
@@ -86,9 +78,6 @@ const PanelIniAutomate = ({ typeContent }) => {
               <div className={styles.header}>
                 <div className={styles.icon}>
                   {automate.icon}
-                  {/* <div className={styles.icon_path}>
-                    <IconStar />
-                  </div> */}
                 </div>
                 <div className={styles.info}>
                   <b>{automate.name}</b>
@@ -110,10 +99,7 @@ const PanelIniAutomate = ({ typeContent }) => {
                 >
                   Añadido <GrayCheck />
                 </button>
-                {/* <button className={styles.button_added}>
-                  Añadido
-                  <IconSuccess />
-                </button> */}
+         
               </div>
             </div>
           </li>

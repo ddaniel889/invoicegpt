@@ -529,13 +529,6 @@ const [contactImages, setContactImages] = useState({});
       </td>
       <td>{row?.companyEmail || row?.email}</td>
 
-      {/* <td>
-  {Array.isArray(row.email)
-    ? row.email.map((item, itemIndex) => (
-        <p key={itemIndex}>{item}</p>
-      ))
-    : row.email}
-</td> */}
       <td>{row?.companyPhoneNumber}</td>
       <td>{row?.companyAddress}</td>
       <td>{row?.taxNumber}</td>
@@ -547,14 +540,6 @@ const [contactImages, setContactImages] = useState({});
             </span>
           ))}
       </td>
-
-      {/* <td>
-  {Array.isArray(row.metodosPago)
-    ? row.metodosPago.map((item, itemIndex) => (
-        <p key={itemIndex}>{item}</p>
-      ))
-    : row.metodosPago}
-</td> */}
       <td>{user?.currency}</td>
       <td className={styles.actions}>
         <div className={styles.transacciones}>
@@ -586,7 +571,6 @@ const [contactImages, setContactImages] = useState({});
           ref={searchInputRef}
           additionalInfo={
             <>
-              {" "}
               <PaginationTables
                 totalContacts={totalContacts}
                 limit={limit}
@@ -655,18 +639,9 @@ const [contactImages, setContactImages] = useState({});
             ref: searchInputRef,
             searchTerm: searchTerm,
             setSearchTerm: setSearchTerm,
-            // iconRight: pencilSquareIcon,
-            // classNameIconRight: styles.searchContainerL,
-            // onClickIconRight: () => setIsFilterOpen(true)
           }}
           searchChildren={
             <>
-              {/* <select value={limit} onChange={(e) => setLimit(Number(e.target.value))}>
-          <option value="5">5 por página</option>
-          <option value="10">10 por página</option>
-          <option value="20">20 por página</option>
-        </select> */}
-
               <div
                 style={{ marginLeft: "5px" }}
                 className={styles.searchIconsWrappers}
@@ -682,7 +657,6 @@ const [contactImages, setContactImages] = useState({});
             </>
           }
         />
-        {/* contactSelected */}
         {showImportContacts && (
           <ImportContactsAndProducts
             text="contactos"
@@ -693,7 +667,6 @@ const [contactImages, setContactImages] = useState({});
             selectedOption={selectedOption}
           />
         )}
-        {/* {false ? ( */}
         {contacts?.length == 0 || contacts == undefined ? (
           <SkeletonScreen
             labelText="No se han encontrado contactos"

@@ -507,11 +507,6 @@ const Toolbar = ({ onContentChange, editorContent }) => {
           </div>
         </div>
 
-        {/* <div className={styles.buttonGroup}>
-          <button className={`${styles.formatBtn}`}>
-            <img src={aiIcon} />
-          </button>
-        </div> */}
       </div>
 
       <div

@@ -13,7 +13,6 @@ import HeaderCard from "../../components/HeaderCard/HeaderCard";
 import useCloseOnEsc from "../../../../utils/useClose";
 
 import {
-  // currentPaymentMethods, 
   paymentMethods,
   plansPricing
 } from "./consts";
@@ -388,15 +387,7 @@ const rates = {
         onClick={(e) => e.stopPropagation()}
         className={`${styles.upgradePlanContainer} ${isClosing ? styles.scaleDown : ""}`}
       >
-        {/* <div className={styles.upgradePlanHeader}>
-          <div className={styles.headerLeft}>
-            <img src={greenStar} alt="greenStar" />
-            <h2>Mejorar Plan</h2>
-          </div>
-          <div onClick={handleClose} className={styles.closeIcon}>
-            Editar
-          </div>
-        </div> */}
+
         <HeaderCard
           title={
             <div className={styles.titleWithIcon}>
@@ -406,16 +397,10 @@ const rates = {
           }
           setState={handleClose}
         >
-          {/* <div className={styles.upgradePlanHeader}>
-            <div className={styles.headerLeft}></div>
-            <div onClick={handleClose} className={styles.closeIcon}>
-              Editar
-            </div>
-          </div> */}
+  
         </HeaderCard>
         {/* ================ CONTENT ================ */}
         <div className={styles.content}>
-          {/* ================ LEFT ================ */}
           {/* ================ RIGHT ================ */}
           <div
             className={styles.leftContainer}
@@ -466,15 +451,6 @@ const rates = {
         onClick={(e) => e.stopPropagation()}
         className={`${styles.upgradePlanContainer} ${isClosing ? styles.scaleDown : ""}`}
       >
-        {/* <div className={styles.upgradePlanHeader}>
-          <div className={styles.headerLeft}>
-            <img src={greenStar} alt="greenStar" />
-            <h2>Mejorar Plan</h2>
-          </div>
-          <div onClick={handleClose} className={styles.closeIcon}>
-            
-          </div>
-        </div> */}
         <HeaderCard
           title={
             <div className={styles.titleWithIcon}>
@@ -484,12 +460,6 @@ const rates = {
           }
           setState={handleClose}
         >
-          {/* <div className={styles.upgradePlanHeader}>
-            <div className={styles.headerLeft}></div>
-            <div onClick={handleClose} className={styles.closeIcon}>
-              Cambiar Plan
-            </div>
-          </div> */}
         </HeaderCard>
         {/* ================ CONTENT ================ */}
         <div className={styles.content}>
@@ -499,24 +469,9 @@ const rates = {
               La facturación se realiza el primer día de cada mes, según los
               documentos reconocidos durante el mes anterior
             </span>
-            {/* <span className={styles.lightText}>
-              Si superas tu plan actual, te pediremos autorización para
-              actualizarlo antes de aplicar cualquier cargo adicional.
-            </span> */}
             <h2 className={styles.upgradePlanTitle}>
               Forma de pago{" "}
-              {/* <strong
-                onClick={() => setSelectedModal("paymentMethods")}
-                style={{
-                  textDecoration: "underline",
-                  cursor: "pointer",
-                  fontSize: "12px",
-                  fontWeight: 400,
-                  marginLeft: "5px",
-                }}
-              >
-                Ver metodos de pago configurados
-              </strong> */}
+
             </h2>
             <div
               className={`${styles.paymentMethodsContainer} ${styles.paymentMethodsContainerGrid}`}
@@ -530,14 +485,7 @@ const rates = {
                 />
               ))}
             </div>
-            {/* <span className={styles.planPlusTitle}>
-              Plan {selectedPlan}{" "}
-             
-            </span>
-            <div className={styles.spacedBetween}>
-              <span>{plansPricing[selectedPlan].docs}</span>
-              <span>{plansPricing[selectedPlan].pricing}</span>
-            </div> */}
+
             <div className={styles.separator} />
             <span className={styles.lightTextRight}>
               Impuestos locales no incluidos
@@ -671,16 +619,6 @@ const rates = {
               setBillingDetails={setBillingDetails}
             />
 
-            {/* <button
-              onClick={() => {
-                console.log("Saving card data..");
-                handleSaveCardData();
-                // setShowUpdatedSuccessfully(true);
-              }}
-              className={styles.upgradePlanButton}
-            >
-              <span>Guardar datos de facturación</span>
-            </button> */}
           </div>
         </div>
       </div>
@@ -692,16 +630,10 @@ const rates = {
       onClick={handleClose}
       className={`${styles.modalContainer} ${isClosing ? styles.fadeOut : ""}`}
     >
-      {/* {false ? upgradePlanModal() : showPaymentMethodsModal()} */}
       {selectedModal === "upgradePlan"
         ? upgradePlanModal()
         : showPaymentMethodsModal()}
-      {/* {showPlansModal && (
-        <SelectPlanModal
-          setSelectedPlan={setSelectedPlan}
-          onClose={() => setShowPlansModal(false)}
-        />
-      )} */}
+
       {showUpdatedSuccessfully && (
         <PlanUpdatedModal
           setSeeHistory={setSeeHistory}

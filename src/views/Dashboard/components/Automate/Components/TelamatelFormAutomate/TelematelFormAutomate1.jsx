@@ -264,29 +264,7 @@ const FTPFormAutomate = ({
           </div>
         </div>
       </CustomAutomationsWrapper>
-      {/* <CustomAutomationsWrapper Icon={<FrecuencyIcon />}>
-        <div style={{ display: "grid", gap: "10px" }}>
-          <OptionsSwitchComponent
-            isChecked={configuration?.frequency || false}
-            setIsChecked={(value) =>
-              handleConfigurationChange("frequency", value)
-            }
-            // icon={<TextSVG />}
-            text="Selecciona la frecuencia del tiempo que se ejecutará la acción"
-            subtitle="Si no se marca esta opción se ejecutara siempre y de forma inmediata"
-          />
-          <InputComponent
-            typeInput="select"
-            value={configuration?.fileName || ""}
-            setValue={(value) => handleConfigurationChange("fileName", value)}
-            options={[
-              { value: "Inmediatamente", label: "Inmediatamente" },
-              { value: "1hr", label: "Cada 1hr" },
-              { value: "5hr", label: "Cada 5hr" },
-            ]}
-          />
-        </div>
-      </CustomAutomationsWrapper> */}
+     
 
       <CustomAutomationsWrapper Icon={<WhiteClock />}>
         <div className={styles.infoContainerWrapper}>

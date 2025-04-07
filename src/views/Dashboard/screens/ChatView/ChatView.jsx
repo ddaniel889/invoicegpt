@@ -310,11 +310,6 @@ const ChatMenu = ({
       <div
         className={`${styles.asideBar} ${isMobile ? styles.mobileMenu : ""} ${swiped ? "" : styles.offAsideBar}`}
       >
-        {/* {isMobile && (
-          <div className={styles.showMobile}>
-            <img src={ImageEmpty} alt="" onClick={toggleMenu} />
-          </div>
-        )} */}
         <SearchIconWithIcon
           ref={searchInputRef}
           searchTerm={searchTerm}
@@ -332,22 +327,7 @@ const ChatMenu = ({
         </SearchIconWithIcon>
 
         <div className={styles.chatsContainer}>
-          {/* <div className={styles.typesChatsBtn}>
-            <button
-              onClick={() => setTypesChatsBtn(0)}
-              className={typesChatsBtn === 0 ? styles.selectedTypeChat : ""}
-            >
-              Agentes
-            </button>
-            <button
-              onClick={() => setTypesChatsBtn(1)}
-              className={typesChatsBtn === 1 ? styles.selectedTypeChat : ""}
-            >
-              Chats
-            </button>
-          </div> */}
 
-          {/* Condición para mostrar "Agentes" o "Chats" */}
           {selectedAgent && (
             <>
               <div className={styles.goToAgents}>
@@ -399,11 +379,9 @@ const ChatMenu = ({
                               className={`${id === chat.id ? styles.active : ""}`}
                               onClick={() => navigate(`/admin/chat/${chat.id}`)}
                             >
-                              {/* <div onClick={() => handleTogglePinnedChat(chat.id,chat.pinned)}>{chat.pinned ? <Pinned /> : <NotPinned />}</div> */}
                               <div className={styles.pinnedIcon}>
                                 {chat.pinned ? <Pinned /> : <NotPinned />}
                               </div>
-                              {/* Aquí puedes agregar el componente o lógica que necesites para cada chat */}
                               {selectedChat != chat?.id ? (
                                 <span>
                                   {tempChatNames[chat.id] || chat.name}
@@ -456,7 +434,6 @@ const ChatMenu = ({
             </>
           )}
 
-          {/* Puedes agregar la vista de "Agentes" aquí si es necesario */}
           {!selectedAgent && (
             <div className={styles.agentsContainer}>
               {filteredAgents?.length > 0 ? (
@@ -477,16 +454,7 @@ const ChatMenu = ({
                           <img src={agent.img || ImageEmpty} alt="" />
                           {agent.name}
                         </div>
-                        {/* <div
-                          className={styles.pinnedIcon}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleTogglePinned(agent._id, agent?.pinned);
-                          }}
-                          style={{ cursor: "pointer" }} 
-                        >
-                          {agent.pinned ? <Pinned /> : <NotPinned />}
-                        </div> */}
+           
                         <div className={styles.pinnedIcon}>
                           {agent.pinned ? <Pinned /> : <NotPinned />}
                         </div>
@@ -998,7 +966,6 @@ export const ChatBody = ({
             <>
               {message.type == "me" ? (
                 <div className={`${styles.message} ${styles.userMessage}`}>
-                  {/* <div dangerouslySetInnerHTML={{ __html: message.content }} /> */}
                   <p>{message.text}</p>
                   <div className={styles.avatar}>{"A"}</div>
                 </div>
@@ -1142,10 +1109,7 @@ export const ChatBody = ({
                 style={microphoneStyle}
               >
                 <BlackMicrophone />
-                {/* {!isListening ? (
-                ) : (
-                  <p>grabajando</p>
-                )} */}
+          
               </button>
               <button
                 className={`${styles.sendMessageBtn} `}
@@ -1205,17 +1169,14 @@ export const ChatBody = ({
                           onMouseDown={() => handleChat({ text })}
                         >
                           <p>
-                            {/* Texto antes de la coincidencia */}
                             <span style={{ color: "black" }}>
                               {text.slice(0, matchIndex)}
                             </span>
 
-                            {/* Texto coincidente */}
                             <span style={{ color: "black" }}>
                               {text.slice(matchIndex, matchIndex + matchLength)}
                             </span>
 
-                            {/* Texto después de la coincidencia */}
                             {text.slice(matchIndex + matchLength)}
                           </p>
                           <Arrow />

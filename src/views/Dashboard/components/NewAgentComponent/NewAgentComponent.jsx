@@ -217,7 +217,6 @@ const NewAgentComponent = ({
         <Button action={handleCreateAgent}>
           {idSelectedAgent ? "Actualizar" : "Guardar"}
         </Button>
-        {/* <Button action={() => console.log(userData)}>Guardar</Button> */}
       </HeaderCard>
       <div className={styles.NewAgentContainer}>
         <div className={styles.ProfileImageContainer}>

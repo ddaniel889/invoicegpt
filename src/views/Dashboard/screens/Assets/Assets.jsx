@@ -288,7 +288,6 @@ console.log(allAssetsInfo)
           </div>
 
           <div className={styles.edit}>
-            {/* <a href="#">Editar</a> */}
             <div
               onClick={() => handleActions(index, row)}
               className={styles.dotsOptions}
@@ -371,18 +370,11 @@ console.log(allAssetsInfo)
         </div>
       </td>
       <td>{row.code}</td>
-      {/* Proveedor */}
       <td>
-        {/* {row.supplier?.map((info, index) => (
-          <div key={index} className={index == 0 && styles.titleInfoTd}>
-            {info}
-          </div>
-        ))} */}
         {row.supplier_name}
         {row.supplier_supplier_address}
       </td>
 
-      {/* Categoría */}
       <td>
         {row.category ? (
           <>
@@ -395,10 +387,8 @@ console.log(allAssetsInfo)
         ) : null}
       </td>
 
-      {/* Cantidad */}
       <td>{row.quantity}</td>
 
-      {/* Precios */}
       <td>
         {row.generated}
         {""} {user?.currency}
@@ -413,11 +403,6 @@ console.log(allAssetsInfo)
         {row.averagePrice} {""} {user?.currency || "EUR"}
       </td>
 
-      {/* <td className={styles.actions}>
-        <div className={styles.transacciones}>
-          <a href="#">Ver</a>
-        </div>
-      </td> */}
     </tr>
   );
 
@@ -526,13 +511,6 @@ console.log(clientSelected)
           }
           searchChildren={
             <>
-                 {/* <PaginationTables 
-        totalContacts={totalAssets} 
-        limit={limit} 
-        page={page} 
-        setPage={setPage} 
-        setLimit={setLimit} 
-      /> */}
               <div
                 style={{ marginLeft: "5px" }}
                 className={styles.searchIconsWrappers}
@@ -577,16 +555,7 @@ console.log(clientSelected)
             fn={fn}
           />
         )}
-        {/* {showAddTags && (
-          <NewTag
-            setShowNewTagModal={setShowAddTags}
-            setSelectedTags={setSelectedTags}
-            selectedTags={selectedTags}
-            setTags={setTags}
-            tags={tags}
-          />
-        )} */}
-        {/* {docByClient?.doc?.totalData?.assetList.length == 0 ? ( */}
+
         {assets?.length == 0 ? (
           <SkeletonScreen
             labelText="No se han encontrado assetos ni servicios"

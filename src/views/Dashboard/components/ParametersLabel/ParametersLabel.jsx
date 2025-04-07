@@ -118,31 +118,7 @@ export const ParametersLabel = ({
           overflow: "hidden",
         }}
       >
-        {/* <DndContext collisionDetection={closestCenter}>
-          <SortableContext
-            items={parameters.map((param) => param.id)}
-            strategy={verticalListSortingStrategy}
-          >
-            <div>
-              {parameters.map((param, index) => {
-                return (
-                  <Parameter
-                    editingIndices={editingIndices}
-                    index={index}
-                    key={param.id}
-                    param={param}
-                    addUnit={addUnit}
-                    isCategory={isCategory}
-                    deleteParameter={deleteParameter}
-                    setClientDataInputs={setClientDataInputs}
-                    setEditingIndices={setEditingIndices}
-                    parameters={parameters}
-                  />
-                );
-              })}
-            </div>
-          </SortableContext>
-        </DndContext> */}
+       
         <DndContext
           collisionDetection={closestCenter}
           onDragEnd={handleDragEnd}

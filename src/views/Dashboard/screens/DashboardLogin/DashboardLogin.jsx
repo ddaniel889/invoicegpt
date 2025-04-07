@@ -284,12 +284,11 @@ const DashboardLogin = () => {
           nombre,
           email: storedEmail,
           password: storedPassword,
+          PIN: localStorage.getItem('PIN') || undefined
         })
       );
 
-      console.log("respOtp", respOTP);
-      console.log("respAccount", respAccount);
-
+   
       if (respAccount.payload && respAccount.payload.success) {
         navigate("/login");
       }
@@ -457,7 +456,6 @@ const DashboardLogin = () => {
             ? t("buttonRegister1")
             : t("buttonRegister2")}
       </div>
-      {/* dispatch(sendOTP({ nombre, email: storedEmail, language })) */}
       <GoogleOAuthProvider clientId="670878577763-49c9jt57nidq06ik86k7kaso7u217gpd.apps.googleusercontent.com">
         <LoginButton
           setNombre={setNombre}

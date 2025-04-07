@@ -25,23 +25,13 @@ const Notification = () => {
                         // className={styles.closeMenu}
                     />
                 </Button>
-                {/* <Button
-                    action={() => {
-                    
-                        handleClose();
-                    }}
-                >
-                    Seleccionar
-                </Button> */}
+             
             </HeaderCard>
 
 
-            {/* <CloseMenu
-                className={styles.closeMenu}
-            /> */}
+         
             <div className={styles.content}>
-                {/* <FolderIcon className={styles.folderIcon} /> */}
-                {/* <span>1 Emails no Leídos</span> */}
+              
                 <p>
                     Envía facturas y presupuestos por email y podrás saber si han sido
                     leídos.

@@ -79,26 +79,12 @@ const NotificationsConfirmComponent = ({
     );
   };
 
-  // useEffect(() => {
-  //   if (configuration.phoneListNotificate.length) {
-  //     setPhoneListNotificate(configuration.phoneListNotificate)
-  //   }
-  // }, [configuration.phoneListNotificate])
 
   console.log("configuration ==>", configuration);
 
   return (
     <div className={styles.container}>
-      {/* {!disableSwitch && (
-        <div className={styles.marginTop}>
-          <OptionsSwitchComponent
-            isChecked={mainState}
-            setIsChecked={setMainState}
-            icon={<NotificationsSVG />}
-            text={title}
-          />
-        </div>
-      )} */}
+
       <div className={styles.row}>
         <div className={styles.checkboxRow}>
           <CheckboxComponent
@@ -110,12 +96,7 @@ const NotificationsConfirmComponent = ({
           <p>{type1}</p>
         </div>
 
-        {/* <InputComponent
-          placeholder={placeholder1}
-          typeInput="text"
-          value={state1Value}
-          setValue={setState1Value}
-        /> */}
+ 
       </div>{" "}
       {state1 && (
         <>
@@ -172,7 +153,6 @@ const NotificationsConfirmComponent = ({
           <p>{type2}</p>
         </div>
       </div>
-      {/* qr whatsapp */}
       {showAddConnectionWhatsapp && (
         <AddConnectionModal
           close={() => setShowAddConnectionWhatsapp(false)}

@@ -513,12 +513,7 @@ const NewContact = ({
           handleDelete={handleDelete}
         >
           <div className={styles.containerNewContactForm}>
-            {/* <div className={styles.containerHeader}>
-                <h3>John Doe</h3>
-                <span onClick={handleCloseNewContact}>
-                  <img src={closeIcon} />
-                </span>
-              </div> */}
+        
 
             <form
               className={styles.newContactForm}
@@ -755,22 +750,7 @@ const NewContact = ({
               </label>
 
               <label>
-              {/* <EditableInput
-                label={"Nombre completo"}
-                nameInput={"nombre"}
-                placeholderInput={contactData.contactName || "yeremi"}
-                isEditing={inputsEditing.name}
-                value={contactData.contactName}
-                onChange={(e) => {
-                  handleContactData("contactName", e.target.value);
-                }}
-                onClick={() =>
-                  setInputsEditing((prev) => ({
-                    ...prev,
-                    name: !prev.name,
-                  }))
-                }
-              ></EditableInput> */}
+             
                 <EditableInput
                   label={"Documento de Identidad"}
                   nameInput={"DNI"}

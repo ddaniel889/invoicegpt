@@ -63,10 +63,7 @@ const BeforeApprovingPopup = ({
               }}
             />
           </div>
-          {/* <p>
-            Una vez aprobado, solo se podrá modificar el estado del documento.
-            En caso de error, tendrás que crear un documento rectificativo.
-          </p> */}
+     
         </div>
       </ModalBlackBgTemplate>
     </div>

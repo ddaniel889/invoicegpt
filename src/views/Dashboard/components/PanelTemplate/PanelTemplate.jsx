@@ -145,10 +145,6 @@ const PanelTemplate = ({
             // className={`${styles.mobileMenu}`}
           >
             <ul>
-              {/* <li onClick={() => setIsOpen((prev) => !prev)}>
-                <AddPlus />
-                Automatizar
-              </li> */}
               <li>
                 <a
                   href="/admin/chat"
@@ -238,9 +234,7 @@ const PanelTemplate = ({
           </div>
         </>
 
-        {/* {!isMobile || (isMobile && mobileSelectedDocument) ? (
-          <div className={styles.contentTemplate}>{children}</div>
-        ) : null} */}
+   
         <div className={styles.contentTemplate}>{children}</div>
       </div>
     </div>

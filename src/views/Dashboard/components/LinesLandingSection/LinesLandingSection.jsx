@@ -12,9 +12,7 @@ const LinesLandingSection = () => {
 
   return (
     <section className={styles.linesContainer}>
-      {/* {icons.map(({ Component, uniqueClass }, index) => (
-        <Component key={index} className={`${styles.logo} ${uniqueClass}`} />
-      ))} */}
+   
       <h3>
      {t('completeSuite')}
       </h3>
@@ -22,13 +20,7 @@ const LinesLandingSection = () => {
         {" "}
         <LinesLandingSectionImg />
       </div>
-      {/* <div className={styles.linesContent}>
-        <Lines className={styles.lines} />
-        <div className={styles.LinesLogoContainer}>
-          <LogoGPT className={styles.logo} />
-        </div>
-        <Lines className={styles.linesR} />
-      </div> */}
+
       <p>{t("findYourConnection")}</p>
       <Button
         headerStyle={{

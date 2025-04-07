@@ -81,8 +81,6 @@ const NavHeader = () => {
           text={t("description")}
           stylesProp={{ padding: "0 20px" }}
         />
-        {/* <span className={styles.navHeaderDescription}>{t("description")}</span> */}
-        {/* <FreeTrialButton /> */}
         <div className={styles.navButtons}>
           <FreeTrialButton />
           <button
@@ -110,7 +108,6 @@ const NavHeader = () => {
                 autoPlay
                 className={styles.video}
               >
-                {/* <source src={videoSource} /> */}
                 Tu navegador no soporta el elemento de video.
               </video>
             </div>

@@ -69,8 +69,6 @@ const CreateNotePopup = ({
           <Button type="white" action={() => handleCloseNewClient()}>
             Cancel
           </Button>
-          {/* {editorContentFinal}
-          {editorContent} */}
           <Button
             action={() => {
               console.log("Contenido del editor:", editorContent);

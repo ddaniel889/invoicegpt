@@ -106,10 +106,8 @@ const SeeHistory = ({
 
   return (
     <>
-      {/* <div className={styles.bg} onClick={handleCloseNewClient}></div> */}
 
       <div
-        // className={`${styles.historyContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
         className={`${styles.historyContainer} `}
       >
         <header className={styles.headerHistory}>
@@ -118,9 +116,6 @@ const SeeHistory = ({
             Historial Guardado en /<strong>NombredelaCuenta</strong>
           </p>
         </header>
-        {/* <HeaderCard setState={handleCloseNewClient}>
-          Historial Guardado en /<strong>NombredelaCuenta</strong>
-        </HeaderCard> */}
         <div className={styles.contentHistory}>
           {historyData.map((item, index) => (
             <div key={index} className={styles.content}>
@@ -133,7 +128,6 @@ const SeeHistory = ({
                     <img src={pdfIcon} alt="" />
                     Ver PDF
                   </button>
-                  {/* <img src={optionDots} alt="" /> */}
                 </div>
               </div>
 

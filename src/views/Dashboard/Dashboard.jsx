@@ -435,11 +435,7 @@ const Dashboard = () => {
 
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
-      {/* </Elements>  */}
-
-      {/* notification
-      <NotificationDemo />
-      notification */}
+ 
       <div className={styles.homeContainer}>
         <div>
           <button onClick={() => handleDeleteResume()} >
@@ -465,25 +461,7 @@ const Dashboard = () => {
               <GrayClock />
               <DatePicker />-
               <DatePicker />
-              {/* <CustomDropdown
-                options={["25 Dec 2024", "25 Dec 2025", "25 Dec 2026"]}
-                selectedOption={firtsTimer}
-                height="31px"
-                textStyles={{
-                  minWidth: "140px",
-                }}
-                setSelectedOption={(selected) => setFirtsTimer(selected)}
-              />{" "}
-              -
-              <CustomDropdown
-                options={["25 Dec 2024", "25 Dec 2025", "25 Dec 2026"]}
-                selectedOption={secondTimer}
-                height="31px"
-                textStyles={{
-                  minWidth: "140px",
-                }}
-                setSelectedOption={(selected) => setSecondTimer(selected)}
-              /> */}
+            
             </div>
           </div>
         </div>
@@ -494,14 +472,12 @@ const Dashboard = () => {
                 <div className={styles.statisticCard}>
                   <div className={styles.title}>
                     <p>{statistic.title}</p>
-                    {/* <Dots className={styles.icon} /> */}
                   </div>
                   <span>{statistic.year}</span>
                   <p className={styles.statisticTotal}>{statistic.total}€</p>
                 </div>
               ))}
             </div>
-            {/* <div className={styles.divider}></div> */}
           </div>
         </div>
         <div className={styles.homeContent}>
@@ -525,13 +501,10 @@ const Dashboard = () => {
                       </div>
                     )}
                   </div>
-                  {/* <span>últimos 12 meses</span> */}
                 </div>
                 <div className={styles.salesSummaryTotal}>
                   <p>{summary.total}</p>
-                  {/* <span>{summary.month}</span> */}
                 </div>
-                {/* {JSON.stringify(summary)} */}
                 <div className={styles.monthsContainer}>
                   {summary.value.map((item, index) => (
                     <p
@@ -549,7 +522,6 @@ const Dashboard = () => {
           </div>
           <div className={styles.expenseAccounts}>
             <div className={styles.expenseAccountsHeader}>
-              {/* {["Ingresos y Gastos", "Contactos", "Activos", "Equipo"].map( */}
               {["Ingresos y Gastos", "Contactos", "Activos"].map(
                 (tab) => (
                   <button

@@ -16,20 +16,7 @@ const PaymentSingleOption = ({
   const [cvcNumber, setCvcNumber] = useState("");
   return (
     <div key={name} className={`${styles.paymentSingleOptionContainer} ${disabledInput && styles.paymentSingleOptionContainerDisabled}`} >
-      {/* {paymentMethod === name ? (
-        <img
-          style={{ cursor: "pointer" }}
-          src={checkedCircle}
-          alt="checkedCircle"
-        />
-      ) : (
-        <img
-          style={{ cursor: "pointer" }}
-          onClick={() => setPaymentMethod(name)}
-          src={uncheckedCircle}
-          alt="uncheckedCircle"
-        />
-      )} */}
+     
          <input
         type="radio"
         id={name}

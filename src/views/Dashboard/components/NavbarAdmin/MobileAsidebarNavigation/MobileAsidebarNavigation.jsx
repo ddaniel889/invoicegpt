@@ -63,10 +63,6 @@ const MobileAsidebarNavigation = ({
         className={`${styles.mobileMenu} ${(menuOpen && styles.activeMobileMenu) || (menuOpenChat && styles.activeMobileMenu)}`}
       >
         <ul>
-          {/* <li onClick={() => setIsOpen((prev) => !prev)}>
-          <AddPlus />
-          Automatizar
-        </li> */}
           <li>
             <a
               href="/admin/chat"

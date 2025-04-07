@@ -19,12 +19,7 @@ const AddConnectionModal = ({
       className={customCss ? styles.containerCustom : styles.container}
     >
       <div onClick={(e) => e.stopPropagation()} className={styles.content}>
-        {/* <Header
-          headerColor={headerColor}
-          type={type}
-          icon={icon}
-          close={close}
-        /> */}
+      
         {showTitle && (
           <HeaderCard
             title={

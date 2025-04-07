@@ -26,6 +26,10 @@ import redArrow from "./assets/redArrow.svg";
 
 import PanelTemplate from "./components/PanelTemplate/PanelTemplate";
 
+import PaginationTables from "./components/PaginationTables/PaginationTables";
+
+
+
 import { useNavigate } from "react-router-dom";
 import {
   // getAllClients,
@@ -34,8 +38,7 @@ import {
   // goAutomate,
   // updateAccount,
 } from "../../actions/user";
-import { useDispatch } from "react-redux";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 import { MdOutlineMarkEmailRead } from "react-icons/md";
 import Payment from "./screens/AccountSettings/StripeComponents/Payment";
@@ -56,7 +59,7 @@ const UsersDashboard = () => {
   const navigate = useNavigate();
   const [showAccountSettings, setShowAccountSettings] = useState(false);
 
-  const { user: userData, allAccounts } = useSelector((state) => state.user);
+  const { user: userData, accounts, loading, totalAccounts } = useSelector((state) => state.user);
   // const { user: userData } = useSelector((state) => state.user);
   const { userAutomations } = useSelector((state) => state.automate);
   const [filteredAccounts, setFilteredAccounts] = useState([]); // Store filtered and sorted clients
@@ -76,7 +79,7 @@ const UsersDashboard = () => {
       key: "users",
       icon: profiles,
       title: "# Usuarios",
-      value: allAccounts?.length,
+      value: totalAccounts,
       change: "16%",
 
       isPositive: true,
@@ -148,20 +151,31 @@ const UsersDashboard = () => {
   //   console.log("userAutomations", userAutomations);
   // }, [userAutomations]);
 
+  const [limit, setLimit] = useState(10);
+  const [page, setPage] = useState(0);
+
+
+
+
   useEffect(() => {
-    dispatch(getAllAccounts());
+    dispatch(getAllAccounts({
+      search: searchQuery,
+      limit,
+      skip: page * limit,
+    }));
     // dispatch(getAllUsers());
-  }, [dispatch]);
+  }, [limit, page, searchQuery, selectedOption]);
+
 
 
   useEffect(() => {
-    let updatedAccounts = [...allAccounts];
+    let updatedAccounts = [...accounts];
 
-    if (searchQuery) {
-      updatedAccounts = updatedAccounts.filter((account) =>
-        account.email?.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
+    // if (searchQuery) {
+    //   updatedAccounts = updatedAccounts.filter((account) =>
+    //     account.email?.toLowerCase().includes(searchQuery.toLowerCase())
+    //   );
+    // }
 
     switch (selectedOption) {
       case "Empresa A-Z":
@@ -184,28 +198,30 @@ const UsersDashboard = () => {
     }
 
     setFilteredAccounts(updatedAccounts);
-  }, [allAccounts, searchQuery, selectedOption]);
+  }, [accounts, searchQuery, selectedOption]);
 
-  useEffect(() => {
-    // Función para obtener los datos filtrados y ordenados del backend
-    const fetchFilteredAccounts = async () => {
-      try {
-        const queryParams = new URLSearchParams({
-          search: searchQuery || "",
-          sortBy: selectedOption || "",
-        });
 
-        const response = await fetch(`/api/accounts/filter?${queryParams}`);
-        const data = await response.json();
 
-        setAllAccounts(data);
-      } catch (error) {
-        console.error("Error fetching filtered accounts:", error);
-      }
-    };
+  // useEffect(() => {
+  //   // Función para obtener los datos filtrados y ordenados del backend
+  //   const fetchFilteredAccounts = async () => {
+  //     try {
+  //       const queryParams = new URLSearchParams({
+  //         search: searchQuery || "",
+  //         sortBy: selectedOption || "",
+  //       });
 
-    // fetchFilteredAccounts();
-  }, [searchQuery, selectedOption]);
+  //       const response = await fetch(`/api/accounts/filter?${queryParams}`);
+  //       const data = await response.json();
+
+  //       setAllAccounts(data);
+  //     } catch (error) {
+  //       console.error("Error fetching filtered accounts:", error);
+  //     }
+  //   };
+
+  //   // fetchFilteredAccounts();
+  // }, [searchQuery, selectedOption]);
 
   const handleDropdownToggle = () => {
     setIsOpen(!isOpen);
@@ -228,14 +244,6 @@ const UsersDashboard = () => {
       })
     );
     if (!user.active) {
-      // console.log("dispatching emails by query", {
-      //   userId: user?.id || "randomId",
-      //   email: user.tokenEmail,
-      //   password: user.tokenPassword,
-      //   query: user.emailQueries,
-      //   tokenGpt: user.tokenGPT,
-      //   logs: [],
-      // });
       dispatch(
         goAutomate({
           userId: user?.id || "randomId",
@@ -354,18 +362,18 @@ const UsersDashboard = () => {
   const roleOptions = ["user", "admin", "superadmin"];
 
   // Fetch all users on mount
-  useEffect(() => {
-    dispatch(getAllAccounts());
-  }, [dispatch]);
+  // useEffect(() => {
+  //   dispatch(getAllAccounts());
+  // }, [dispatch]);
 
   // Initialize userOptions with user roles
-  useEffect(() => {
-    const initialOptions = {};
-    allAccounts.forEach((account) => {
-      initialOptions[account.id] = account.role || "user"; // Default to 'user' if role is not defined
-    });
-    setUserOptions(initialOptions);
-  }, [allAccounts]);
+  // useEffect(() => {
+  //   const initialOptions = {};
+  //   allAccounts.forEach((account) => {
+  //     initialOptions[account.id] = account.role || "user"; // Default to 'user' if role is not defined
+  //   });
+  //   setUserOptions(initialOptions);
+  // }, [allAccounts]);
 
 
   useEffect(() => {
@@ -406,6 +414,7 @@ const UsersDashboard = () => {
   const [account, setAccount] = useState(null)
 
   const handleOpenAccount = (account) => {
+    console.log('account', account)
     setAccount(account)
     setShowAddAdminModal(true)
   }
@@ -427,6 +436,15 @@ const UsersDashboard = () => {
             clientId={clientIdForPaymentSetup}
           />
         )}
+
+<PaginationTables
+          totalContacts={totalAccounts}
+          limit={limit}
+          page={page}
+          setPage={setPage}
+          setLimit={setLimit}
+        />
+
         <div className={styles.statsContainer}>
           {stats.map((stat) => (
             <div key={stat.key} className={styles.statCard}>

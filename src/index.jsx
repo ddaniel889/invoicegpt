@@ -124,8 +124,6 @@ const Layout = () => {
 
   return (
     <>
-
-      {/* <Elements stripe={stripePromise}> */}
         <I18nextProvider i18n={i18n}>
           <DndProvider backend={HTML5Backend}>
             <Provider store={store}>
@@ -151,7 +149,6 @@ const Layout = () => {
 
                     <Route path="/admin/*" element={<ComponentPrivate />} />
 
-                    {/* <Route path="*" element={<LandingPage />} /> */}
                     <Route path="*" element={<ComponentPrivate />} />
                   </Routes>
                 </BrowserRouter>
@@ -159,7 +156,6 @@ const Layout = () => {
             </Provider>
           </DndProvider>
         </I18nextProvider>
-      {/* </Elements> */}
     </>
   );
 };

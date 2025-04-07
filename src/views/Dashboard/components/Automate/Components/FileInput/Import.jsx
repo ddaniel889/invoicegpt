@@ -163,20 +163,7 @@ const FileInputImport = ({
               </div>
             ))}
           </div>
-          {/* <CheckboxWithText
-            marginTop="10px"
-            color="#10A37F"
-            state={configuration?.allowAllFileTypes || false}
-            setState={(value) => {
-              handleConfigurationChange("allowAllFileTypes", value);
-              handleConfigurationChange(
-                "selectedFileTypes",
-
-                value ? ["PDF", "PNG", "JPG", "XML", "JSON", "HTML"] : []
-              );
-            }}
-            text="Permitir todos los tipos adjuntos"
-          /> */}
+     
         </div>
 
         <CustomAutomationsWrapper
@@ -220,27 +207,8 @@ const FileInputImport = ({
           <div
             className={`${styles.contentContainer} ${configuration?.selectStandardExport ? styles.active : styles.disabled}`}
           >
-            {/* <p
-              style={{ marginBottom: "10px" }}
-              className={styles.titleContentInput}
-            >
-              Formato del Archivo
-            </p> */}
-            {/* <CustomDropdown
-              options={["XML", "FacturaE", "UBL", "PEPPOL"]}
-              selectedOption={configuration?.selectedStandardExport || []}
-              height="31px"
-              textStyles={{
-                fontWeight: 300,
-                color: "#1E0045",
-                fontSize: "13px",
-                marginLeft: "6px",
-                userSelect: "none",
-              }}
-              setSelectedOption={(selected) =>
-                handleConfigurationChange("selectedStandardExport", selected)
-              }
-            /> */}
+          
+           
             <InputComponent
               value={configuration?.renameFile}
               setValue={(value) =>
