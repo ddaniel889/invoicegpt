@@ -10,7 +10,7 @@ import { ReactComponent as SearchIcon } from "../../../../assets/searchGray.svg"
 import Button from "../../../Button/Button";
 import CardAutomate from "../CardAutomate/CardAutomate";
 import { data } from "../../utils/automatesJson";
-import { json as Gmail } from "../../utils/endPoints/gmail";
+import { json as Gmail } from "../../utils/endPoints/Gmail";
 import { json as Outlook } from "../../utils/endPoints/Outlook";
 import { json as GoogleDrive } from "../../utils/endPoints/GoogleDrive";
 import { json as Dropbox } from "../../utils/endPoints/Dropbox";

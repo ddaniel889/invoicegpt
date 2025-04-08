@@ -448,7 +448,7 @@ const DocumentPreview = ({
         return updatedValues;
       });
     };
-    const [initialTotal, setInitialTotal] = useState(stateDoc.total);
+    const [initialTotal, setInitialTotal] = useState(stateDoc?.total || 0);
 
     // Función para manejar el cambio de porcentaje (descuento o impuesto)
     const handlePercentageChange = (percentValue, field) => {
@@ -553,33 +553,33 @@ const DocumentPreview = ({
             </div>
             <EditableRow
               name="Subtotal"
-              value={stateDoc.total}
+              value={stateDoc?.total}
               onValueChange={handleValueChange}
               isReadOnly={true}
             />
             <EditableRow
               name="Descuento"
-              value={stateDoc.discount}
+              value={stateDoc?.discount}
               onValueChange={handleValueChange}
               isReadOnly={false}
               isPercentage={true}
-              percentValue={stateDoc.discountPercentage}
+              percentValue={stateDoc?.discountPercentage}
               onPercentageChange={handlePercentageChange}
               action={() => setShowDiscountModal(true)}
             />
             <EditableRow
               name="Impuesto (%)"
-              value={stateDoc.tax}
+              value={stateDoc?.tax}
               onValueChange={handleValueChange}
               isReadOnly={false}
               isPercentage={true}
-              percentValue={stateDoc.taxPercentage}
+              percentValue={stateDoc?.taxPercentage}
               onPercentageChange={handlePercentageChange}
               action={() => setShowTaxModal(true)}
             />
             <EditableRow
               name="Total"
-              value={stateDoc.total}
+              value={stateDoc?.total}
               onValueChange={handleValueChange}
               isReadOnly={true}
             />

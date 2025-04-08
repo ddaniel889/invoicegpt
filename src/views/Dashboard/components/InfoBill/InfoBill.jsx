@@ -205,10 +205,10 @@ console.log('activos', stateAsset)
               alt="Icon"
               className={seeArticles && styles.arrowDown}
             />
-            Línea de Activos ({stateAsset.length})
+            Línea de Activos ({stateAsset?.length})
           </p>
         </div>
-        {stateAsset.length >= 1 && (
+        {stateAsset?.length >= 1 && (
           <DndContext
             collisionDetection={closestCenter}
             onDragEnd={handleDragEnd}

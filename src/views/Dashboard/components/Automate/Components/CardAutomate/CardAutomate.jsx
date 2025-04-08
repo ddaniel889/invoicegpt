@@ -161,7 +161,7 @@ const CardAutomate = ({
             />
           </div>
           <div className={styles.title}>
-            {nameTitle && (
+            {nameTitle ? (
               <div
                 style={{
                   fontSize: description && "14px",
@@ -171,9 +171,13 @@ const CardAutomate = ({
                   color: searchTerm ? "gray" : "#1e1e20",
                 }}
               >
-                {searchTerm ? findTerm(nameTitle, searchTerm) : nameTitle}
+                {searchTerm ? findTerm(nameTitle, searchTerm) : nameTitle }
               </div>
-            )}
+            ): fullContent ? (
+              <div>
+                Sin título en {automationData?.type}
+              </div>
+            ): null}
             {labelsNames ? (
               <div className={styles.labelsContainer} ref={carouselRef}>
                 {variables.map((variable) => {
@@ -243,7 +247,6 @@ const CardAutomate = ({
           handleAccept={handleDelete}
           customStyles={{
             minHeight: "300px",
-            padding: "20px 0px",
           }}
           customStylesMessage={{
             textAlign: "center",

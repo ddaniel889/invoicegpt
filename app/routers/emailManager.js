@@ -18,7 +18,7 @@ const {
   sendEmail,
 } = require("../controllers/emailManager");
 
-const { goAutomate, addConnectionByGmail } = require("../services/automate/index");
+// const { goAutomate, addConnectionByGmail } = require("../services/automate/index");
 const { authenticateToken } = require("../middlewares/auth/auth");
 
 // -------------------------------
@@ -35,8 +35,8 @@ emailManagerRouter
   .post("/create-setup-intent", createSetupIntentController)
   .post("/send-otp", generateAndSendOtpController)
   .post("/verify-otp", verifyOTPController)
-  .post("/addConnectionByGmail", addConnectionByGmail)
-  .post("/getEmailsByQuery",authenticateToken, goAutomate)
+  // .post("/addConnectionByGmail", addConnectionByGmail)
+  // .post("/getEmailsByQuery",authenticateToken, goAutomate)
   .post("/send-recovery-code", generateAndSendRecoveryCodeController)
   .post("/verify-recovery-code", verifyRecoveryCodeController)
 

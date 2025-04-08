@@ -89,7 +89,7 @@
   align-items: center;
   justify-content: flex-end;
   height: 64px;
-  border-top: 1px solid #e3e3e3;
+  /* border-top: 1px solid #e3e3e3; */
   gap: 16px;
 }
 
