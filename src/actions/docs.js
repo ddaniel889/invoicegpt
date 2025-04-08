@@ -31,6 +31,36 @@ export const addDoc = createAsyncThunk(
   }
 );
 
+export const updateContactId = createAsyncThunk(
+  "docs/updateContactId",
+  async ({ docId,contactId }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.put(
+        "/docs/updateContactId",
+        { docId,contactId },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      return res.data;
+    } catch (error) {
+      console.error("Error saving docs:", error);
+
+      if (error.response.status === 501) logout()
+
+
+      return rejectWithValue(
+        error.response ? error.response.data : error.message
+      );
+    }
+  }
+);
+
 export const getAllDocsByContact = createAsyncThunk(
   "docs/allDocsByContact",
   async ({ contactId ,search = "", limit = 20, skip = 0,}, { rejectWithValue }) => {

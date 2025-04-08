@@ -19,197 +19,182 @@ import { ReactComponent as Flag_of_Guyana } from "../../assets/Flag_of_Guyana.sv
 import { ReactComponent as Flag_of_Peru } from "../../assets/Flag_of_Peru.svg";
 import { ReactComponent as Flag_of_Suriname } from "../../assets/Flag_of_Suriname.svg";
 import { ReactComponent as Flag_of_Uruguay } from "../../assets/Flag_of_Uruguay.svg";
-const InfoContact = ({ idFile }) => {
+import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
+import FlagPhoneDropdown from "../FlagPhoneDropdown/FlagPhoneDropdown";
+const InfoContact = ({ idFile, stateContact, setStateContact }) => {
   const navigate = useNavigate();
   const inputRefs = useRef({});
   const [sectionSelected, setSectionSelected] = useState(0);
-  const [editingDetailIndex, setEditingDetailIndex] = useState(null);
-  const [editingPaymentIndex, setEditingPaymentIndex] = useState(null);
-  const [fieldValues, setFieldValues] = useState({
-    companyName: "",
-    email: "",
-    phoneNumber: [],
-    web: "",
-    details: [],
-    paymentMethods: [],
+  const [selectedBillIndex, setSelectedBillIndex] = useState(null); // Índice del detalle que se está editando
+  const [editingIndexPayMethod, setEditingIndexPayMethod] = useState(null);
+
+  const [currentBill, setCurrentBill] = useState({
+    direccion: "",
+    poblacion: "",
+    provincia: "",
+    codigoPostal: "",
+    pais: "",
+    default: false,
+    dni: "",
+    taxNumber: "",
+  });
+  const [currentPayMethod, setCurrentPayMethod] = useState({
+    bank: "",
+    accountNumber: "",
+    swift: "",
+    routingNumber: "",
+    currency: "",
+    default: false,
   });
 
-  const [editFields, setEditFields] = useState({
-    companyName: false,
-    email: false,
-    phoneNumber: false,
-    web: false,
-    details: false,
-    paymentMethods: false,
-  });
-  const toggleEdit = (field) => {
-    setEditFields((prev) => ({
-      ...prev,
-      [field]: !prev[field],
-    }));
-    if (field === "details") {
-      setEditingDetailIndex(null);
-    }
-    if (field === "paymentMethods") {
-      setEditingPaymentIndex(null);
-    }
-  };
-
-  const handleChange = (index, key, value) => {
-    setFieldValues((prev) => {
-      if (key === "number" || key === "countryCode") {
-        const updatedPhoneNumbers = [...prev.phoneNumber];
-        updatedPhoneNumbers[index] = {
-          ...updatedPhoneNumbers[index],
-          [key]: value,
-        };
-        return { ...prev, phoneNumber: updatedPhoneNumbers };
-      } else {
-        const updatedDetails = [...prev.details];
-        updatedDetails[index] = {
-          ...updatedDetails[index],
-          [key]: value,
-        };
-        return { ...prev, details: updatedDetails };
-      }
-    });
-  };
-  const handlePaymentMethodChange = (index, key, value) => {
-    setFieldValues((prev) => {
-      const updatedPaymentMethods = prev.paymentMethods.map((method, i) => {
-        if (i === index) {
-          return {
-            ...method,
-            [key]: value,
-            default: key === "default" ? true : method.default,
-          };
-        }
-        return key === "default" && value
-          ? { ...method, default: false }
-          : method;
-      });
-      return { ...prev, paymentMethods: updatedPaymentMethods };
-    });
-  };
-
-  const handleDetailChange = (index, key, value) => {
-    setFieldValues((prev) => {
-      const updatedDetails = [...prev.details];
-      updatedDetails[index] = {
-        ...updatedDetails[index],
-        [key]: value,
-      };
-      return { ...prev, details: updatedDetails };
-    });
-  };
+  console.log("stateContactstateContact", stateContact);
 
   const addPhoneNumber = () => {
-    setFieldValues((prev) => ({
-      ...prev,
-      phoneNumber: [
-        ...prev.phoneNumber,
-        {
-          countryCode: (
-            <>
-              <Flag_of_Spain /> Spain (+34)
-            </>
-          ),
-          number: "",
-        },
-      ],
-    }));
+    handleContactData("companyPhoneNumber", [
+      ...stateContact.companyPhoneNumber,
+      { number: "" }, // Por defecto con España, ajusta según tus necesidades
+    ]);
   };
 
   const removePhoneNumber = (index) => {
-    setFieldValues((prev) => ({
-      ...prev,
-      phoneNumber: prev.phoneNumber.filter((_, i) => i !== index),
-    }));
+    const updatedNumbers = contactData.companyPhoneNumber.filter(
+      (_, i) => i !== index
+    );
+    handleContactData("companyPhoneNumber", updatedNumbers);
   };
 
-  const addInvoice = () => {
-    setFieldValues((prev) => ({
-      ...prev,
-      details: [
-        ...prev.details,
+  const handlePayMethodChange = (field, value) => {
+    setCurrentPayMethod((prev) => {
+      const updatedPayMethod = { ...prev, [field]: value };
+
+      // Si estamos marcando un banco como predeterminado, desmarcamos los demás
+      if (field === "default" && value) {
+        // Desmarcar todos los métodos de pago, excepto el actual
+        setContactData((prevData) => ({
+          ...prevData,
+          paymethod: prevData.paymethod.map((method) =>
+            method === updatedPayMethod
+              ? { ...method, default: true }
+              : { ...method, default: false }
+          ),
+        }));
+      }
+
+      return updatedPayMethod;
+    });
+  };
+
+  const handleDeleteBillingDetail = (index) => {
+    setStateContact((prev) => {
+      const updatedInfoBill = prev.infoBill.filter((_, i) => i !== index); // Elimina el índice seleccionado
+      return { ...prev, infoBill: updatedInfoBill };
+    });
+
+    // Si se está editando el mismo detalle que se eliminó, restablece la edición
+    if (selectedBillIndex === index) {
+      setSelectedBillIndex(null);
+      setInputsEditing((prev) => ({ ...prev, info: false }));
+    }
+  };
+
+  const handleEditBillingDetail = (index) => {
+    setSelectedBillIndex(index); // Establece el índice del detalle seleccionado
+    setCurrentBill({ ...stateContact.infoBill[index] }); // Carga los datos en los inputs
+    setInputsEditing((prev) => ({ ...prev, info: true })); // Habilita la edición
+  };
+  const handleBillingDetailChange = (field, value, index) => {
+    setCurrentBill((prev) => {
+      const updatedBill = { ...prev, [field]: value };
+
+      // Si estamos marcando este objeto como predeterminado, desmarcamos los demás
+      if (field === "default" && value) {
+        setStateContact((prevData) => ({
+          ...prevData,
+          infoBill: prevData.infoBill.map((bill, i) =>
+            i === index
+              ? { ...bill, default: true }
+              : { ...bill, default: false }
+          ),
+        }));
+      }
+
+      return updatedBill;
+    });
+  };
+
+  const handleSaveBillingDetail = () => {
+    if (selectedBillIndex !== null) {
+      setStateContact((prev) => {
+        const updatedInfoBill = [...prev.infoBill];
+        updatedInfoBill[selectedBillIndex] = { ...currentBill }; // Guarda cambios en el detalle seleccionado
+
+        return { ...prev, infoBill: updatedInfoBill };
+      });
+
+      setInputsEditing((prev) => ({ ...prev, info: false })); // Deshabilita edición
+      setSelectedBillIndex(null); // Reinicia selección
+    }
+  };
+
+  const [inputsEditing, setInputsEditing] = useState({
+    name: false,
+    email: false,
+    phone: false,
+    web: false,
+    info: false,
+    dni: false,
+    taxNumber: false,
+    billingDetails: [],
+  });
+  const handleAddBillingDetail = () => {
+    setStateContact((prevData) => ({
+      ...prevData,
+      infoBill: [
+        ...prevData.infoBill,
         {
           direccion: "",
           poblacion: "",
           provincia: "",
           codigoPostal: "",
           pais: "",
+          default: false,
+          dni: "",
+          taxNumber: "",
         },
       ],
     }));
   };
 
-  const addPaymentMethod = () => {
-    setFieldValues((prev) => ({
+  const addPayMethod = () => {
+    setStateContact((prevData) => ({
+      ...prevData,
+      paymethod: [...prevData.paymethod, { ...currentPayMethod }],
+    }));
+    setCurrentPayMethod({
+      bank: "",
+      accountNumber: "",
+      swift: "",
+      routingNumber: "",
+      currency: "",
+      default: false,
+    });
+  };
+
+  const handleContactData = (field, value) => {
+    const formattedValue =
+      field === "cardNumber" ? formatCardNumber(value) : value;
+
+    setStateContact((prev) => ({
       ...prev,
-      paymentMethods: [
-        ...prev.paymentMethods,
-        {
-          id: Date.now(),
-          banco: "",
-          numeroCuenta: "",
-          swiftBic: "",
-          routingNumber: "",
-          moneda: "",
-          default: prev.paymentMethods.length === 0 ? true : false,
-        },
-      ],
+      [field]: formattedValue,
     }));
   };
-
-  const removePaymentMethod = (id) => {
-    setFieldValues((prev) => ({
-      ...prev,
-      paymentMethods: prev.paymentMethods.filter((method) => method.id !== id),
-    }));
+  const handleChangePhoneNumbers = (index, field, value) => {
+    const updatedNumbers = [...stateContact.companyPhoneNumber];
+    updatedNumbers[index][field] = value;
+    handleContactData("companyPhoneNumber", updatedNumbers);
   };
 
-  const removeInvoice = (index) => {
-    setFieldValues((prev) => ({
-      ...prev,
-      details: prev.details.filter((_, i) => i !== index),
-    }));
-  };
-
-  const categoriesTitles = {
-    companyName: "Nombre Completo",
-    email: "Email",
-    phoneNumber: "Teléfono",
-    web: "Web o dominio corporativo",
-    details: "Detalles de Facturación",
-    paymentMethods: "Métodos de Pago",
-  };
-  const countryData = [
-    { code: "+34", name: "Spain", flag: Flag_of_Spain },
-    { code: "+58", name: "Venezuela", flag: Flag_of_Venezuela },
-    { code: "+54", name: "Argentina", flag: Flag_of_Argentina },
-    { code: "+1", name: "United States", flag: Flag_of_UnitedStates },
-    { code: "+591", name: "Bolivia", flag: Flag_of_Bolivia },
-    { code: "+55", name: "Brasil", flag: Flag_of_Brasil },
-    { code: "+56", name: "Chile", flag: Flag_of_Chile },
-    { code: "+593", name: "Ecuador", flag: Flag_of_Ecuador },
-    { code: "+592", name: "Guyana", flag: Flag_of_Guyana },
-    { code: "+51", name: "Peru", flag: Flag_of_Peru },
-    { code: "+597", name: "Suriname", flag: Flag_of_Suriname },
-    { code: "+598", name: "Uruguay", flag: Flag_of_Uruguay },
-  ];
-
-  const countryFlags = countryData.map(({ code, name, flag: Flag }) => ({
-    value: (
-      <>
-        <Flag /> {name} ({code})
-      </>
-    ),
-    label: (
-      <>
-        <Flag /> {name} ({code})
-      </>
-    ),
-  }));
   return (
     <div>
       <div className={styles.saveContact}>
@@ -231,265 +216,359 @@ const InfoContact = ({ idFile }) => {
         <ProfileImage />
         <div className={styles.btnSectionsSelector}>
           <button
-            className={`${sectionSelected === 0 ? styles.sectionSelect : ""}`}
-            onClick={() => setSectionSelected(0)}
+            className={`${stateContact.type === "worker" ? styles.sectionSelect : ""}`}
+            onClick={() =>
+              setStateContact((prev) => ({ ...prev, type: "worker" }))
+            }
           >
             Trabajador
           </button>
           <button
-            className={`${sectionSelected === 1 ? styles.sectionSelect : ""}`}
-            onClick={() => setSectionSelected(1)}
+            className={`${stateContact.type === "cliente" ? styles.sectionSelect : ""}`}
+            onClick={() =>
+              setStateContact((prev) => ({ ...prev, type: "cliente" }))
+            }
           >
             Cliente
           </button>
           <button
-            className={`${sectionSelected === 2 ? styles.sectionSelect : ""}`}
-            onClick={() => setSectionSelected(2)}
+            className={`${stateContact.type === "supplier" ? styles.sectionSelect : ""}`}
+            onClick={() =>
+              setStateContact((prev) => ({ ...prev, type: "supplier" }))
+            }
           >
             Proveedor
           </button>
         </div>
       </div>
       <div className={styles.detailsContainer}>
-        {Object.keys(fieldValues).map((field) => (
-          <div key={field} className={styles.detailItem}>
-            <div className={styles.rowSpaced}>
-              <span className={styles.detailTitle}>
-                {categoriesTitles[field]}
-              </span>
-              <div className={styles.optionsContainer}>
-                <span
-                  className={styles.detailEdit}
-                  onClick={() => toggleEdit(field)}
-                >
-                  {editFields[field] ? "Guardar" : "Editar"}
-                </span>
-                {field === "details" && (
-                  <span className={styles.detailEdit} onClick={addInvoice}>
-                    Añadir Factura
-                  </span>
-                )}
-                {field === "phoneNumber" && (
-                  <span className={styles.detailEdit} onClick={addPhoneNumber}>
-                    Añadir {categoriesTitles[field]}
-                  </span>
-                )}
-                {field === "paymentMethods" && (
-                  <span
-                    className={styles.detailEdit}
-                    onClick={addPaymentMethod}
-                  >
-                    Añadir {categoriesTitles[field]}
-                  </span>
-                )}
+        <EditableInput
+          label={"Nombre completo"}
+          nameInput={"nombre"}
+          placeholderInput={stateContact.contactName || "John Doe"}
+          isEditing={inputsEditing.name}
+          value={stateContact.contactName}
+          onChange={(e) => {
+            handleContactData("contactName", e.target.value);
+          }}
+          onClick={() =>
+            setInputsEditing((prev) => ({
+              ...prev,
+              name: !prev.name,
+            }))
+          }
+        ></EditableInput>
+        <EditableInput
+          label={"Email"}
+          nameInput={"email"}
+          placeholderInput={"johndoe@gmail.com"}
+          isEditing={inputsEditing.email}
+          value={stateContact.companyEmail}
+          onChange={(e) => {
+            handleContactData("companyEmail", e.target.value);
+          }}
+          onClick={() =>
+            setInputsEditing((prev) => ({
+              ...prev,
+              email: !prev.email,
+            }))
+          }
+        />
+
+        <label className={styles.phoneNumber}>
+          <div className={styles.headerPhoneNumer}>
+            {" "}
+            <p>Teléfono</p>
+            <div className={styles.buttonPhoneContainer}>
+              <div
+                className={styles.button}
+                onClick={() =>
+                  setInputsEditing((prev) => ({
+                    ...prev,
+                    phone: !prev.phone,
+                  }))
+                }
+              >
+                {inputsEditing.phone ? "Guardar" : "Editar"}
+              </div>
+              <div className={styles.button} onClick={addPhoneNumber}>
+                Añadir número
               </div>
             </div>
-            <div
-              className={`${styles.detailContent} ${
-                field === "phoneNumber" && styles.detailContentColumn
-              }`}
-            >
-              {field === "paymentMethods" ? (
-                <div className={styles.paymentMethodsContainer}>
-                  <div className={styles.paymethodContent}>
-                    {fieldValues.paymentMethods
-                      .sort((a, b) =>
-                        a.default === b.default ? 0 : a.default ? -1 : 1
-                      )
-                      .map((method, index) => (
-                        <div key={index} className={styles.paymentMethodRow}>
-                          <div className={styles.deleteRow}>
-                            <span className={styles.fieldSpan}>
-                              {method.bank || "Banco"},
-                              {method.accountNumber || "Número de Cuenta"},
-                              {method.swift || "SWIFT/BIC"},
-                              {method.routingNumber || "Routing Number"},{" "}
-                              {method.currency || "Moneda"}
-                            </span>
-                            {editFields.paymentMethods && (
-                              <DeleteButton
-                                action={() => removePaymentMethod(method.id)}
-                              />
-                            )}
-                          </div>
-                          {editFields.paymentMethods && (
-                            <>
-                              <div
-                                className={styles.detailEdit}
-                                onClick={() => {
-                                  if (editingPaymentIndex === method.id) {
-                                    setEditingPaymentIndex(null);
-                                  } else {
-                                    setEditingPaymentIndex(method.id);
-                                  }
-                                }}
-                              >
-                                {editingPaymentIndex === method.id
-                                  ? "Guardar"
-                                  : "Editar"}
-                              </div>
-                            </>
-                          )}
-                          {editingPaymentIndex === method.id && (
-                            <PayMethod
-                              method={method}
-                              onChange={(key, value) => {
-                                handlePaymentMethodChange(index, key, value);
-                              }}
-                            />
-                          )}
-                        </div>
-                      ))}
-                  </div>
+          </div>
+          <div
+            className={
+              stateContact.companyPhoneNumber.length >= 1
+                ? styles.phoneContainer
+                : styles.phoneContainerUnknown
+            }
+          >
+            {stateContact.companyPhoneNumber.length >= 1 ? (
+              stateContact.companyPhoneNumber.map((phone, index) => (
+                <div key={index} className={styles.phoneRow}>
+                  <FlagPhoneDropdown
+                    options={
+                      stateContact?.companyPhoneNumber[index]
+                        ?.companyPhoneNumber
+                    }
+                    setSelectedOptionProp={(option) => {
+                      handleChangePhoneNumbers(
+                        index,
+                        "companyPhoneNumber",
+                        option
+                      );
+                    }}
+                    editing={inputsEditing.phone}
+                  />
+
+                  <input
+                    type="text"
+                    disabled={!inputsEditing.phone}
+                    placeholder="Número de teléfono"
+                    className={styles.inputEdit}
+                    value={phone}
+                    onChange={(e) =>
+                      handleChangePhoneNumbers(index, "number", e.target.value)
+                    }
+                  />
+                  <DeleteButton action={() => removePhoneNumber(index)} />
                 </div>
-              ) : field === "phoneNumber" ? (
-                editFields[field] ? (
-                  <div className={styles.phoneContainer}>
-                    {fieldValues.phoneNumber.map((phone, index) => (
-                      <div key={index} className={styles.phoneRow}>
-                        <CustomDropdown
-                          editable={true}
-                          setSelectedOption={(value) =>
-                            handleChange(index, "countryCode", value)
-                          }
-                          editing={true}
-                          hasObject={true}
-                          options={countryFlags}
-                          selectedOption={phone.countryCode}
-                        />
+              ))
+            ) : (
+              <div className={styles.unknown}>Desconocido</div>
+            )}
+          </div>
+        </label>
 
-                        <input
-                          type="text"
-                          placeholder="Número de teléfono"
-                          className={styles.inputEdit}
-                          value={phone.number}
-                          onChange={(e) =>
-                            handleChange(index, "number", e.target.value)
-                          }
-                        />
-                        <DeleteButton action={() => removePhoneNumber(index)} />
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className={styles.phoneDisplayContainer}>
-                    {fieldValues.phoneNumber.length > 0 ? (
-                      fieldValues.phoneNumber.map((phone, index) => (
-                        <span key={index} className={styles.fieldSpan}>
-                          {phone.countryCode} {phone.number}
-                        </span>
-                      ))
-                    ) : (
-                      <span className={styles.fieldSpan}>Desconocido</span>
-                    )}
-                  </div>
-                )
-              ) : field === "details" ? (
-                editFields[field] ? (
-                  <div className={styles.invoiceContainer}>
-                    <div>
-                      {fieldValues.details.map((invoice, index) => (
-                        <div key={index} className={styles.invoiceRow}>
-                          <div className={styles.invoiceDeleteRow}>
-                            <span key={index} className={styles.fieldSpan}>
-                              {invoice.direccion || "Dirección"},{" "}
-                              {invoice.poblacion || "Población"},{" "}
-                              {invoice.provincia || "Provincia"},{" "}
-                              {invoice.codigoPostal || "Codigo Postal"},{" "}
-                              {invoice.pais || "Pais"}
-                            </span>
+        <EditableInput
+          label={"Web o dominio corporativo"}
+          nameInput={"web"}
+          placeholderInput={"www.web.com"}
+          isEditing={inputsEditing.web}
+          value={stateContact.webSite}
+          onChange={(e) => {
+            handleContactData("webSite", e.target.value);
+          }}
+          onClick={() =>
+            setInputsEditing((prev) => ({ ...prev, web: !prev.web }))
+          }
+        />
+        <label>
+          <div>
+            <div className={styles.detailsBill}>
+              <p>Detalles de Facturación</p>
+              <div className={styles.optionsDetailsBill}>
+                <div className={styles.button} onClick={handleAddBillingDetail}>
+                  Añadir Detalles de Facturación
+                </div>
 
-                            <DeleteButton action={() => removeInvoice(index)} />
-                          </div>
-                          <div
-                            className={styles.detailEdit}
+                <div
+                  className={styles.button}
+                  onClick={handleSaveBillingDetail}
+                >
+                  Guardar Detalles de Facturación
+                </div>
+              </div>
+            </div>
+            <div className={styles.infoBill}>
+              {stateContact.infoBill?.length > 0 ? (
+                stateContact.infoBill
+                  .sort((a, b) => (b.default === true) - (a.default === true))
+                  .map((bill, index) => (
+                    <div style={{ width: "100%" }}>
+                      {" "}
+                      <div
+                        key={index}
+                        className={styles.infoBillContainer}
+                        style={{ flexDirection: "row" }}
+                      >
+                        <div className={styles.info}>
+                          <p>
+                            {" "}
+                            <span> {bill.direccion || "Dirección"},</span>
+                            <span> {bill.poblacion || "Población"},</span>
+                            <span> {bill.provincia || "Provincia"},</span>
+                            <span>{bill.codigoPostal || "Código Postal"},</span>
+                            <span> {bill.pais || "País"}</span>
+                          </p>
+
+                          <button
+                            type="button"
                             onClick={() => {
-                              if (editingDetailIndex === index) {
-                                setEditingDetailIndex(null);
-                              } else {
-                                setEditingDetailIndex(index);
-                              }
+                              selectedBillIndex === index
+                                ? handleSaveBillingDetail()
+                                : handleEditBillingDetail(index);
                             }}
+                            className={styles.button}
                           >
-                            {editingDetailIndex === index
-                              ? "Guardar"
-                              : "Editar"}
-                          </div>
-                          {editingDetailIndex === index && (
-                            <DetailsBillInputs
-                              direccion={
-                                fieldValues.details[editingDetailIndex]
-                                  .direccion || ""
-                              }
-                              poblacion={
-                                fieldValues.details[editingDetailIndex]
-                                  .poblacion || ""
-                              }
-                              provincia={
-                                fieldValues.details[editingDetailIndex]
-                                  .provincia || ""
-                              }
-                              codigoPostal={
-                                fieldValues.details[editingDetailIndex]
-                                  .codigoPostal || ""
-                              }
-                              pais={
-                                fieldValues.details[editingDetailIndex].pais ||
-                                ""
-                              }
-                              handleChange={(key, value) =>
-                                handleDetailChange(
-                                  editingDetailIndex,
-                                  key,
-                                  value
-                                )
-                              }
-                            />
-                          )}
+                            {selectedBillIndex === index ? "Guardar" : "Editar"}
+                          </button>
                         </div>
-                      ))}
+                        <DeleteButton
+                          action={() => handleDeleteBillingDetail(index)}
+                        />
+                      </div>
+                      {selectedBillIndex === index && (
+                        <>
+                          <DetailsBillInputs
+                            direccion={currentBill.direccion || ""}
+                            poblacion={currentBill.poblacion || ""}
+                            provincia={currentBill.provincia || ""}
+                            codigoPostal={currentBill.codigoPostal || ""}
+                            pais={currentBill.pais || ""}
+                            defaultInput={currentBill.default}
+                            handleChange={(key, value) =>
+                              handleBillingDetailChange(key, value)
+                            }
+                            showCheckbox={true}
+                          />
+                        </>
+                      )}
                     </div>
-                  </div>
-                ) : (
-                  <div className={styles.invoiceDisplayContainer}>
-                    {fieldValues.details.length > 0 ? (
-                      fieldValues.details.map((invoice, index) => (
-                        <div key={index} className={styles.invoiceRow}>
-                          <span key={index} className={styles.fieldSpan}>
-                            {invoice.direccion || "direccion"},{" "}
-                            {invoice.poblacion || "Poblacion"},{" "}
-                            {invoice.provincia || "provincia"},{" "}
-                            {invoice.codigoPostal || "Codigo Postal"},{" "}
-                            {invoice.pais || "Pais"}
-                          </span>
-                        </div>
-                      ))
-                    ) : (
-                      <span className={styles.fieldSpan}>Desconocido</span>
-                    )}
-                  </div>
-                )
-              ) : editFields[field] ? (
-                <input
-                  type="text"
-                  placeholder="Ingrese un valor"
-                  className={styles.inputEdit}
-                  value={fieldValues[field]}
-                  onChange={(e) =>
-                    setFieldValues({ ...fieldValues, [field]: e.target.value })
-                  }
-                  ref={(el) => (inputRefs.current[field] = el)}
-                />
+                  ))
               ) : (
-                <span className={styles.fieldSpan}>
-                  {fieldValues[field]?.length
-                    ? fieldValues[field]
-                    : "Desconocido"}
-                </span>
+                <span>No hay detalles de facturación disponibles.</span>
               )}
             </div>
           </div>
-        ))}
+        </label>
+
+        <EditableInput
+          label={"Documento de Identidad"}
+          nameInput={"DNI"}
+          placeholderInput={
+            stateContact.dni || "Número de identidad (DNI, NIE, Otros)"
+          }
+          isEditing={inputsEditing.dni}
+          value={stateContact.dni}
+          onChange={(e) => {
+            handleContactData("dni", e.target.value);
+          }}
+          onClick={() =>
+            setInputsEditing((prev) => ({
+              ...prev,
+              dni: !prev.dni,
+            }))
+          }
+        />
+
+        <EditableInput
+          label={"Número Fiscal"}
+          nameInput={"taxNumber"}
+          placeholderInput={stateContact.taxNumber || "CIF, Otros"}
+          isEditing={inputsEditing.taxNumber}
+          value={stateContact.taxNumber}
+          onChange={(e) => {
+            handleContactData("taxNumber", e.target.value);
+          }}
+          onClick={() =>
+            setInputsEditing((prev) => ({
+              ...prev,
+              taxNumber: !prev.taxNumber,
+            }))
+          }
+        />
+        <label>
+          <div style={{ marginBottom: "30px" }}>
+            <div className={styles.detailsBill}>
+              <p>Métodos de Pago</p>
+              <div className={styles.optionsDetailsBill}>
+                <div className={styles.button} onClick={addPayMethod}>
+                  Añadir Método de Pago
+                </div>
+                <div
+                  onClick={() => {
+                    setStateContact((prev) => {
+                      const updatedPayMethods = [...prev.paymethod];
+                      if (editingIndexPayMethod !== null) {
+                        // Actualiza el método de pago en el índice correspondiente
+                        updatedPayMethods[editingIndexPayMethod] =
+                          currentPayMethod;
+                      }
+                      return {
+                        ...prev,
+                        paymethod: updatedPayMethods,
+                      };
+                    });
+                    setEditingIndexPayMethod(null); // Reset al índice después de guardar
+                    setCurrentPayMethod({
+                      bank: "",
+                      accountNumber: "",
+                      swift: "",
+                      routingNumber: "",
+                      currency: "",
+                      default: false,
+                    });
+                  }}
+                  className={styles.button}
+                >
+                  Guardar Método de Pago
+                </div>
+              </div>
+            </div>
+
+            {Array.isArray(stateContact.paymethod) &&
+              stateContact.paymethod
+                .sort((a, b) => (b.default === true) - (a.default === true))
+                .map((method, index) => (
+                  <div key={index} className={styles.infoBillContainer}>
+                    <div className={styles.info}>
+                      <p>
+                        <span>{method.bank || "Banco"}, </span>
+                        <span>
+                          {method.accountNumber || "Número de Cuenta"},{" "}
+                        </span>
+                        <span> {method.swift || "SWIFT/BIC"}, </span>
+                        <span>
+                          {method.routingNumber || "Routing Number"},{" "}
+                        </span>
+                        <span> {method.currency || "Moneda"}</span>
+                      </p>
+                      <DeleteButton />
+                    </div>
+                    <div
+                      className={styles.button}
+                      onClick={() => {
+                        if (editingIndexPayMethod === index) {
+                          // Si ya estamos editando este índice, guarda los cambios
+                          setStateContact((prev) => {
+                            const updatedPayMethods = [...prev.paymethod];
+                            updatedPayMethods[editingIndexPayMethod] =
+                              currentPayMethod;
+                            return {
+                              ...prev,
+                              paymethod: updatedPayMethods,
+                            };
+                          });
+
+                          setEditingIndexPayMethod(null); // Reset al índice después de guardar
+                          setCurrentPayMethod({
+                            bank: "",
+                            accountNumber: "",
+                            swift: "",
+                            routingNumber: "",
+                            currency: "",
+                            default: false,
+                          });
+                        } else {
+                          // Si no estamos editando este índice, entonces pasamos a modo edición
+                          setCurrentPayMethod(method);
+                          setEditingIndexPayMethod(index);
+                        }
+                      }}
+                    >
+                      {editingIndexPayMethod == index ? "Guardar" : "Editar"}
+                    </div>
+                    {editingIndexPayMethod == index && (
+                      <PayMethod
+                        method={currentPayMethod}
+                        onChange={handlePayMethodChange}
+                      />
+                    )}
+                  </div>
+                ))}
+          </div>
+        </label>
       </div>
     </div>
   );

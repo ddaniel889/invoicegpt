@@ -7,6 +7,8 @@ import profile3 from "../../../assets/profile3.png";
 import { ReactComponent as Lupa } from "../../../assets/searchGray.svg";
 import { ReactComponent as PlusIconGray } from "../../../assets/plusIconGray.svg";
 import ContactsPopup from "../../ContactsPopup/ContactsPopup";
+import { useDispatch } from "react-redux";
+import { updateContactId } from "../../../../../actions/docs";
 
 const InfoClientBill = ({
   name,
@@ -16,21 +18,27 @@ const InfoClientBill = ({
   textHeader = "De",
   placeholderInput = "Buscar contacto...",
   showSearch = true,
-  type
+  type,
+  contact,
+  setStateContact,
+  stateDoc,
 }) => {
-  const [editing, setEditing] = useState(true);
+  const dispatch = useDispatch();
+  const [editing, setEditing] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const [toggleInputs, setToggleInput] = useState(true);
-  const [contacts, setContacts] = useState([
-  
-  ]);
-  const [selectedContact, setSelectedContact] = useState(null);
+  const [contacts, setContacts] = useState([]);
+  const [showContact, setShowContact] = useState(true);
 
   const contactsRef = useRef(null);
 
   const handleContactClick = (contact) => {
-    setSelectedContact(contact);
+    setShowContact(true);
+    setStateContact(contact);
+    setEditing(true);
+    console.log("seleccionando contacto", contact);
+    // setSelectedContact(contact);
     setInputValue(contact.contactName);
     setIsFocused(false); // Cierra el dropdown después de seleccionar
   };
@@ -53,7 +61,7 @@ const InfoClientBill = ({
         <div className={styles.headerInfoBill}>
           <p>{textHeader}</p>
           <div className={styles.search}>
-            {!selectedContact ? (
+            {!contact || !showContact ? (
               <div className={styles.searchContactContainer}>
                 <Lupa
                   className={styles.icon}
@@ -61,36 +69,54 @@ const InfoClientBill = ({
                 />
               </div>
             ) : (
-              <div
-                className={styles.button}
-                onClick={() => setEditing((prev) => !prev)}
-              >
-                {editing ? "Guardar" : "Editar"}
-              </div>
+              <>
+                <div
+                  className={styles.button}
+                  onClick={() => {
+                    setEditing(true);
+                    setShowContact(false);
+                  }}
+                >
+                  Eliminar Contacto
+                </div>
+                <div
+                  className={styles.button}
+                  onClick={() => {
+                    setEditing((prev) => !prev);
+                    if (editing) {
+                      dispatch(
+                        updateContactId({
+                          docId: stateDoc._id,
+                          contactId: contact._id,
+                        })
+                      );
+                    }
+                  }}
+                >
+                  {editing ? "Guardar" : "Editar"}
+                </div>
+              </>
             )}
           </div>
         </div>
       )}
-      {selectedContact ? (
+      {contact && showContact ? (
         <div className={styles.info}>
-          <img
-            src={selectedContact.imgUrl || emptyImage}
-            alt="Profile picture"
-          />
+          <img src={contact?.image || emptyImage} alt="Profile picture" />
           <div className={styles.profile}>
             <input
               disabled={!editing}
-              value={selectedContact?.contactName}
+              value={contact?.contactName}
               onChange={(e) =>
-                setSelectedContact({ ...selectedContact, contactName: e.target.value })
+                setStateContact({ ...contact, contactName: e.target.value })
               }
             />
             <textarea
               disabled={!editing}
-              value={selectedContact?.address}
+              value={contact?.address}
               onChange={(e) =>
-                setSelectedContact({
-                  ...selectedContact,
+                setStateContact({
+                  ...contact,
                   address: e.target.value,
                 })
               }

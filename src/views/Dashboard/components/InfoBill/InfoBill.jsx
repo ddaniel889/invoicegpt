@@ -11,7 +11,7 @@ import { DndContext, closestCenter } from "@dnd-kit/core";
 import { SortableContext, useSortable, arrayMove } from "@dnd-kit/sortable";
 import AssetLine from "../AssetLine/AssetLine";
 import ParameterGrab from "../ParameterGrab/ParameterGrab";
-const InfoBill = ({ isEditing, setIsEditing }) => {
+const InfoBill = ({ stateAsset, setStateAsset,stateContact, setStateContact, stateDoc }) => {
   const [parametersEditing, setParametersEditing] = useState({});
   const [articlesEditing, setArticlesEditing] = useState({});
   const [editBaseImport, setEditBaseImport] = useState({});
@@ -81,25 +81,25 @@ const InfoBill = ({ isEditing, setIsEditing }) => {
       name: ``,
       description: ``,
     };
-    setArticles((prev) => [...prev, newActivo]);
+    setStateAsset((prev) => [...prev, newActivo]);
   };
 
   const handleDeleteParameter = (id) => {
     setParameters((prev) => prev.filter((param) => param.id !== id));
   };
   const handleDeleteActivo = (id) => {
-    setArticles((prev) => prev.filter((param) => param.id !== id));
+    setStateAsset((prev) => prev.filter((param) => param.id !== id));
   };
 
   const handleDragEnd = (event) => {
     const { active, over } = event;
     if (active.id !== over.id) {
-      setArticles((prev) => {
-        const oldIndex = prev.findIndex((item) => item.id === active.id);
-        const newIndex = prev.findIndex((item) => item.id === over.id);
+      setStateAsset((prev) => {
+        const oldIndex = prev.findIndex((item) => item._id === active.id);
+        const newIndex = prev.findIndex((item) => item._id === over.id);
         return arrayMove(prev, oldIndex, newIndex);
       });
-      console.log(active.id);
+      console.log('activo',active.id);
     }
   };
   const handleDragEndParameters = (event) => {
@@ -115,13 +115,13 @@ const InfoBill = ({ isEditing, setIsEditing }) => {
   };
 
   const handleInputChange = (id, field, value) => {
-    setArticles((prev) =>
+    setStateAsset((prev) =>
       prev.map((article) =>
-        article.id === id ? { ...article, [field]: value } : article
+        article._id === id ? { ...article, [field]: value } : article
       )
     );
   };
-
+console.log('activos', stateAsset)
   return (
     <div className={styles.infoBillContainer}>
       <div className={styles.infoBill}>
@@ -131,6 +131,9 @@ const InfoBill = ({ isEditing, setIsEditing }) => {
           textareaPlaceHolder="Dirección de facturación del receptor"
           urlImg={profileImage}
           setShowNewContact={setShowNewContactPopup}
+          contact={stateContact}
+          setStateContact={setStateContact}
+          stateDoc={stateDoc}
         />
       </div>
       <div className={styles.parameters}>
@@ -202,15 +205,15 @@ const InfoBill = ({ isEditing, setIsEditing }) => {
               alt="Icon"
               className={seeArticles && styles.arrowDown}
             />
-            Línea de Activos ({articles.length})
+            Línea de Activos ({stateAsset.length})
           </p>
         </div>
-        {articles.length >= 1 && (
+        {stateAsset.length >= 1 && (
           <DndContext
             collisionDetection={closestCenter}
             onDragEnd={handleDragEnd}
           >
-            <SortableContext items={articles.map((item) => item.id)}>
+            <SortableContext items={stateAsset.map((item) => item._id)}>
               <div
                 className={styles.parametersInfo}
                 style={{
@@ -220,10 +223,11 @@ const InfoBill = ({ isEditing, setIsEditing }) => {
                 }}
               >
                 <div className={styles.articleBill}>
-                  {articles.map((item) => (
+                  {stateAsset.map((item) => (
                     <AssetLine
-                      key={item.id}
+                      key={item._id}
                       article={item}
+                      id={item._id}
                       articlesEditing={articlesEditing}
                       editBaseImport={editBaseImport}
                       toggleArticleEditing={toggleArticleEditing}

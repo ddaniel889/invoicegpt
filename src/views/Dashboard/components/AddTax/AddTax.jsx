@@ -13,6 +13,7 @@ const AddTax = ({
   isAnimating,
   setTaxQuantity,
   setIsAnimating,
+  handlePercentageChange
 }) => {
   const [selectedRow, setSelectedRow] = useState(null);
   const [taxes, setTaxes] = useState([]);
@@ -114,8 +115,12 @@ const AddTax = ({
           </Button>
           <Button
             action={() => {
-              setTaxQuantity(selectedTax);
+              setTaxQuantity((prevState) => ({
+                ...prevState,
+                taxPercentage: selectedTax,
+              }));
               handleCloseNewClient();
+              handlePercentageChange(selectedTax, 'tax')
             }}
           >
             Seleccionar
@@ -174,7 +179,7 @@ const AddTax = ({
                     className={selectedRow === index ? styles.selectedRow : ""}
                     onClick={() => {
                       selectedRow !== index
-                        ? setSelectedTax(tax.rate)
+                        ? setSelectedTax(tax.quantity)
                         : setSelectedTax(0);
                       handleRowClick(index);
                     }}
