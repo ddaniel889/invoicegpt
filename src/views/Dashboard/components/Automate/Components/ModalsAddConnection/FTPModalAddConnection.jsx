@@ -4,7 +4,7 @@ import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import { ReactComponent as FTPIcon } from "../../../../assets/ftpWhite.svg";
 import styles from "./FTPModalAddConnection.module.css";
 
-const FTPModalAddConnection = ({ close, addConnection, title, Icon }) => {
+const FTPModalAddConnection = ({ close, addConnection, title, Icon, IconType }) => {
   const [host, setHost] = useState("");
   const [port, setPort] = useState("");
   const [clientId, setClientId] = useState("");
@@ -16,7 +16,7 @@ const FTPModalAddConnection = ({ close, addConnection, title, Icon }) => {
       close={close}
       type={title ? title : "FTP"}
       icon={Icon ? Icon : <FTPIcon />}
-      IconHeader={Icon ? Icon : FTPIcon}
+      IconHeader={Icon ? Icon : <FTPIcon />}
     >
       <div className={styles.formContainer}>
         <LabelInputComponent
