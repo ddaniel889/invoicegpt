@@ -123,69 +123,55 @@ const createContactController = async (req, res) => {
 const getAllContactsController = async (req, res) => {
   try {
     const { user } = req;
-    const { limit, skip, search } = req.query; // Usamos 'search' como en el primer ejemplo
-    const { sortAlpha, statusFilter } = req.body; // Aquí también puedes agregar otros filtros si los necesitas
+    const { limit = 99999, skip, search } = req.query;
+    const { sortAlpha, statusFilter } = req.body;
 
     const extractedId = user._id.split("_").pop();
-
     const dbClients = await connectDB(`db_${extractedId}_contacts`);
-
-    // Construir el selector de búsqueda
+console.log('estado',statusFilter)
     let selector = {};
 
-  
-
     // Filtro de estado
-    if (statusFilter && statusFilter !== "todos") {
+ 
+
+    // Filtro de búsqueda con regex (insensible a mayúsculas)
+    if (search) {
+      selector = {
+        contactName: {
+          $regex: `(?i)${search}`,
+        },
+      };
+    }
+    if (statusFilter && statusFilter !== "Todos") {
       selector.status = statusFilter;
     }
-
-    // Obtener los contactos con los filtros aplicados
-    let clients = await dbClients.find({
-      selector: {},
+    const clients = await dbClients.find({
+      selector,
       limit: parseInt(limit),
       skip: parseInt(skip),
     });
+    console.log("clientes", clients);
+    const total = await dbClients.find({
+      selector: {},
+      fields: ["_id"],
+      limit: 10000,
+    });
 
-    if (search && search.trim()) {
-      const searchLower = search.toLowerCase();
-      clients.docs = clients.docs.filter(
-        (client) =>
-          client.contactName?.toLowerCase().includes(searchLower) ||
-          client.description?.toLowerCase().includes(searchLower)
-      );
-    }
-    let filteredClients = clients.docs;
-    // Ordenar alfabéticamente por nombre
+    let contacts = clients.docs;
+
+    // Ordenamiento alfabético si aplica
     if (sortAlpha) {
-      filteredClients.sort((a, b) => {
-        const fieldA = a.contactName?.toLowerCase() || "";
-        const fieldB = b.contactName?.toLowerCase() || "";
-
-        if (sortAlpha === "A-Z") {
-          return fieldA.localeCompare(fieldB); // Ascendente
-        } else if (sortAlpha === "Z-A") {
-          return fieldB.localeCompare(fieldA); // Descendente
-        }
-        return 0; // Sin orden si no coincide
+      contacts.sort((a, b) => {
+        const aName = a.contactName?.toLowerCase() || "";
+        const bName = b.contactName?.toLowerCase() || "";
+        return sortAlpha === "A-Z"
+          ? aName.localeCompare(bName)
+          : bName.localeCompare(aName);
       });
     }
 
-    // Obtener el total de registros para la paginación
-    const total = await dbClients.find({
-      selector: {},
-      fields: ["_id"], // Solo necesitamos los ids para contar el total
-    });
-
-    // Aplicar paginación manual después de ordenar
-    const paginatedClients = filteredClients.slice(
-      parseInt(skip),
-      parseInt(skip) + parseInt(limit)
-    );
-
     // Eliminar solo el campo 'image' de cada contacto
-const cleanedContacts = filteredClients.map(({ image, ...rest }) => rest);
-
+    const cleanedContacts = contacts.map(({ image, ...rest }) => rest);
 
     return res.status(200).send({
       success: true,
@@ -200,6 +186,7 @@ const cleanedContacts = filteredClients.map(({ image, ...rest }) => rest);
     return res.status(500).send("Error on getAllContactsController");
   }
 };
+
 const updateContactController = async (req, res) => {
   try {
     const { contactId } = req.params;
@@ -254,7 +241,9 @@ const updateContactController = async (req, res) => {
       clientData.contactData.image &&
       clientData.contactData.image.startsWith("data:image")
     ) {
-      const matches = clientData.contactData.image.match(/^data:(.+);base64,(.+)$/);
+      const matches = clientData.contactData.image.match(
+        /^data:(.+);base64,(.+)$/
+      );
       if (matches) {
         const contentType = matches[1];
         const base64Data = matches[2];
@@ -286,8 +275,6 @@ const updateContactController = async (req, res) => {
       .send("Error en el controlador al actualizar el contacto");
   }
 };
-
-
 
 const getOneContactController = async (req, res) => {
   try {

@@ -103,6 +103,8 @@ const DocumentPreview = ({
   swiped,
   isNewBill = false,
   selectedPdf,
+  stateDoc,
+  setStateDoc,
 }) => {
   const [options, setOptions] = useState(0);
   const [showMovetoFolder, setShowMovetoFolder] = useState(false);
@@ -432,6 +434,59 @@ const DocumentPreview = ({
     const togglePopup = (index) => {
       setOpenPopupIndex(openPopupIndex === index ? null : index);
     };
+    const handleValueChange = (newValue, field) => {
+      setStateDoc((prevValues) => {
+        const updatedValues = { ...prevValues, [field]: newValue };
+
+        // Si cambia el descuento o el impuesto, recalculamos el subtotal y el total
+        if (field === "discount" || field === "tax") {
+          updatedValues.partial = updatedValues.total - updatedValues.discount;
+          updatedValues.tax = (updatedValues.partial * updatedValues.tax) / 100;
+          updatedValues.total = updatedValues.partial + updatedValues.tax;
+        }
+
+        return updatedValues;
+      });
+    };
+    const [initialTotal, setInitialTotal] = useState(stateDoc.total);
+
+    // Función para manejar el cambio de porcentaje (descuento o impuesto)
+    const handlePercentageChange = (percentValue, field) => {
+      const newPercentage = percentValue;
+    
+      // Verifica que el porcentaje no sea mayor al 100%
+      if (newPercentage > 100) {
+        console.warn("El porcentaje no debe ser mayor al 100%");
+        return; // Salir si el porcentaje es inválido
+      }
+    
+      setStateDoc((prevValues) => {
+        const updatedValues = { ...prevValues };
+    
+        if (field === 'discount') {
+          // Aplicar descuento sobre el total original
+          updatedValues.discount = (initialTotal * newPercentage) / 100;
+          updatedValues.discountPercentage = newPercentage;
+    
+          // Asegurarse de que el descuento no exceda el total
+          if (updatedValues.discount > initialTotal) {
+            updatedValues.discount = initialTotal; // Limitar al total máximo
+          }
+        } else if (field === 'tax') {
+          // Aplicar impuesto sobre el subtotal después de descuento
+          updatedValues.tax = (updatedValues.partial * newPercentage) / 100;
+          updatedValues.taxPercentage = newPercentage;
+        }
+    
+        // Recalcular subtotal y total
+        updatedValues.partial = initialTotal - updatedValues.discount;
+        updatedValues.total = updatedValues.partial + updatedValues.tax;
+        console.log('este es el descuento', updatedValues.discount)
+        return updatedValues;
+      });
+    };
+    
+
 
     return (
       <div className={styles.detailsContainer}>
@@ -496,25 +551,38 @@ const DocumentPreview = ({
             >
               Documento Anulado
             </div>
-
-            <EditableRow label="Subtotal" oneRow={true} />
             <EditableRow
-              label="Descuento"
-              buttonLabel="Añadir Descuento"
+              name="Subtotal"
+              value={stateDoc.total}
+              onValueChange={handleValueChange}
+              isReadOnly={true}
+            />
+            <EditableRow
+              name="Descuento"
+              value={stateDoc.discount}
+              onValueChange={handleValueChange}
+              isReadOnly={false}
+              isPercentage={true}
+              percentValue={stateDoc.discountPercentage}
+              onPercentageChange={handlePercentageChange}
               action={() => setShowDiscountModal(true)}
-              hasButton
-              hasPercentage={discountQuantity}
-              percentShow={true}
             />
             <EditableRow
-              label="Impuesto"
-              buttonLabel="Añadir Impuesto"
+              name="Impuesto (%)"
+              value={stateDoc.tax}
+              onValueChange={handleValueChange}
+              isReadOnly={false}
+              isPercentage={true}
+              percentValue={stateDoc.taxPercentage}
+              onPercentageChange={handlePercentageChange}
               action={() => setShowTaxModal(true)}
-              hasButton
-              hasPercentage={taxQuantity}
-              percentShow={true}
             />
-            <EditableRow label="Total" percentShow={true} />
+            <EditableRow
+              name="Total"
+              value={stateDoc.total}
+              onValueChange={handleValueChange}
+              isReadOnly={true}
+            />
           </div>
 
           <div className={styles.containerEditableInput}>
@@ -595,7 +663,8 @@ const DocumentPreview = ({
                 setShowDiscountModal={setShowDiscountModal}
                 isAnimating={isAnimating}
                 setIsAnimating={setIsAnimating}
-                setDiscountQuantity={setDiscountQuantity}
+                setDiscountQuantity={setStateDoc}
+                handlePercentageChange={handlePercentageChange}
               />
             )}
             {showTaxModal && (
@@ -604,7 +673,8 @@ const DocumentPreview = ({
                 showTaxModal={showTaxModal}
                 isAnimating={isAnimating}
                 setIsAnimating={setIsAnimating}
-                setTaxQuantity={setTaxQuantity}
+                setTaxQuantity={setStateDoc}
+                handlePercentageChange={handlePercentageChange}
               />
             )}
 
@@ -768,10 +838,8 @@ const DocumentPreview = ({
                   >
                     <span
                       dangerouslySetInnerHTML={{ __html: editorContentFinal }}
-                    >
-                    </span>
+                    ></span>
                   </div>
-                 
                 </div>
               )}
               <button

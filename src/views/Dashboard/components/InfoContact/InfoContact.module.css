@@ -241,3 +241,253 @@
     border: 1px solid #0000002b;
   }
 }
+label {
+  display: flex;
+  flex-direction: column;
+  color: #717171;
+  gap: 8px;
+  margin-bottom: 30px;
+  padding: 10px 0;
+  border-bottom: 1px solid #ebebeb;
+  input,
+  select,
+  option {
+    padding: 10px;
+    border: none;
+    outline: none;
+    background-color: #f5f5f5;
+    border-radius: 4px;
+    -webkit-border-radius: 4px;
+    -moz-border-radius: 4px;
+    -ms-border-radius: 4px;
+    -o-border-radius: 4px;
+  }
+
+  select,
+  option {
+    color: #757575;
+  }
+}
+
+.headerPhoneNumer {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: space-between;
+}
+.unknown {
+  font-size: 14px;
+  font-weight: 400;
+  color: #717171;
+}
+.phoneNumber {
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  gap: 10px;
+}
+.buttonPhoneContainer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  .button {
+    cursor: pointer;
+    background-color: transparent;
+    text-decoration: underline;
+    font-weight: 600;
+    color: #18181b;
+    /* color: red; */
+    font-size: 14px;
+  }
+
+}
+.phoneContainerUnknown {
+  display: flex;
+  width: 100%;
+}
+.phoneContainer {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-direction: column;
+  .phoneRow {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    button[disabled],
+    input[disabled],
+    select[disabled],
+    option[disabled],
+    textarea[disabled] {
+      background-color: transparent;
+    }
+    input,
+    select,
+    option {
+      padding: 10px;
+      border: none;
+      outline: none;
+      background-color: #f5f5f5;
+      border-radius: 4px;
+      -webkit-border-radius: 4px;
+      -moz-border-radius: 4px;
+      -ms-border-radius: 4px;
+      -o-border-radius: 4px;
+    }
+  
+  }
+  .delete {
+    background-color: #dc3545;
+    height: 20px;
+    min-width: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    -webkit-border-radius: 50%;
+    -moz-border-radius: 50%;
+    -ms-border-radius: 50%;
+    -o-border-radius: 50%;
+    cursor: pointer;
+    .icon {
+      height: 13px;
+      width: 13px;
+    }
+  }
+}
+
+.searchIconsWrappers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: #ececf1;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 3px;
+}
+.FlagsDropdown {
+  min-width: 150px;
+}
+
+
+.detailsBill {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  button {
+    background-color: transparent;
+    border: none;
+    outline: none;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .optionsDetailsBill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: end;
+    .button{
+      cursor: pointer;
+      background-color: transparent;
+      text-decoration: underline;
+      font-weight: 600;
+      color: #18181b;
+      /* color: red; */
+      font-size: 14px;
+  }
+  }
+}
+.billInfoInputs {
+  display: flex;
+  flex-direction: column;
+  > div {
+    display: flex;
+    flex: 1;
+    gap: 10px;
+    box-sizing: border-box;
+    .info {
+      width: 100%;
+    }
+  }
+}
+.infoBillContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.infoBill {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 5px;
+  span {
+    color: #717171;
+  }
+  .defaultAddress {
+    display: flex;
+    width: 100%;
+    justify-content: end;
+    align-items: center;
+    span {
+      color: #2ebc89;
+    }
+  }
+  .infoBillContainer {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    .info {
+      flex-direction: column;
+      align-items: start;
+    }
+  }
+  .info {
+    display: flex;
+    width: 100%;
+    span {
+      width: fit-content;
+      color: #717171;
+    }
+  }
+  .button {
+    width: fit-content;
+    background-color: transparent;
+    outline: none;
+    border: none;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0;
+  }
+}
+
+.info1 {
+  margin-top: 20px;
+}
+.info {
+  display: flex;
+  margin-top: 20px;
+  align-items: center;
+  justify-content: space-between;
+
+  span {
+    color: #717171;
+    font-weight: bold;
+  }
+}
+.billInfoInputs .info {
+  flex-direction: column;
+  align-items: start;
+  flex-wrap: wrap;
+}
+.row {
+  display: flex;
+  gap: 10px;
+  .info {
+    flex: 1;
+  }
+}

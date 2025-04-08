@@ -13,6 +13,7 @@ import CreateNotePopup from "../../components/CreateNotePopup/CreateNotePopup.js
 
 // import { dispatch } from "d3";
 import { getOneDocsById } from "@src/actions/docs";
+import { updateContactId } from "../../../../actions/docs.js";
 
 const company = {
   email: "coolmail@mail.com",
@@ -100,6 +101,8 @@ export default function InvoicePanel() {
   };
 
   const [stateDoc, setStateDoc] = useState({})
+  const [stateAsset, setStateAsset] = useState({})
+  const [stateContact, setStateContact] = useState({})
 
   useEffect(() => {
     // console.log("id", id);
@@ -126,6 +129,8 @@ export default function InvoicePanel() {
       console.log("db", response);
       if (response.payload) {
         setStateDoc(response.payload.doc)
+        setStateAsset(response.payload.assets)
+        setStateContact(response.payload.contact)
       }
     };
 
@@ -133,6 +138,18 @@ export default function InvoicePanel() {
       fn();
     }
   }, [id]);
+
+  // useEffect(() => {
+  //   console.log('acaba de cambiar el contacto')
+  //   console.log('id del doc', stateDoc._id)
+  //   console.log('contactid', stateContact._id)
+  //   dispatch(updateContactId({
+  //     docId: stateDoc._id,
+  //     contactId:stateContact._id
+
+  //   }))
+  // }, [stateContact])
+  
 
   const [mobileSelectedDocument, setMobileSelectedDocument] = useState(false);
   const [showInfoMobileBill, setShowInfoMobileBill] = useState(false);
@@ -206,27 +223,21 @@ export default function InvoicePanel() {
         <>
 
           <InvoiceForm
-            hasNote={hasNote}
-            setHasNote={setHasNote}
             handleAddNote={handleAddNote}
-            noteText={noteText}
-            handleNoteChange={handleNoteChange}
-            handleNoteBlur={handleNoteBlur}
-            isEditingNote={isEditingNote}
-            handleEditNote={handleEditNote}
             noteColor={noteColor}
-            setNoteColor={setNoteColor}
             setEditingNote={setEditingNote}
-            editingNote={editingNote}
             idFile={id}
             showInfoMobileBill={showInfoMobileBill}
             setShowInfoMobileBill={setShowInfoMobileBill}
-            setCreatedNote={setCreatedNote}
             createdNote={createdNote}
             editorContentFinal={editorContentFinal}
-            setEditorContentFinal={setEditorContentFinal}
             isEditing={isEditing}
             setIsEditing={setIsEditing}
+            stateContact={stateContact}
+            setStateContact={setStateContact}
+            stateAsset={stateAsset}
+            setStateAsset={setStateAsset}
+            stateDoc={stateDoc}
           />
           <div style={{ width: '50px', height: '50px' }}>
             {JSON.stringify(stateDoc)}
@@ -257,6 +268,8 @@ export default function InvoicePanel() {
             setSelectedPdf={setSelectedPdf}
             selectedPdf={selectedPdf}
             pdfUrl={pdfUrl}
+            stateDoc={stateDoc}
+            setStateDoc={setStateDoc}
           />
           {hasNote && (
             <>

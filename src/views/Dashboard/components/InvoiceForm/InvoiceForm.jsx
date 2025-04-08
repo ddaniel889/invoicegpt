@@ -17,28 +17,21 @@ import VariableModal from "../VariableModal/VariableModal";
 import VariableListModal from "../VariableListModal/VariableListModal";
 
 export default function InvoiceForm({
-  hasNote,
-  setHasNote,
   handleAddNote,
-  noteText,
-  handleNoteChange,
-  handleNoteBlur,
-  isEditingNote,
-  handleEditNote,
   customStyles = {},
-  setNoteColor,
   noteColor,
   setEditingNote,
-  editingNote,
   idFile,
   showInfoMobileBill,
   setShowInfoMobileBill,
-  setCreatedNote,
   createdNote,
-  setEditorContentFinal,
   editorContentFinal,
   isEditing,
   setIsEditing,
+  stateContact,
+  setStateContact,
+  stateAsset,
+  setStateAsset,stateDoc
 }) {
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [selectedType, setSelectedType] = useState("Factura");
@@ -194,9 +187,9 @@ export default function InvoiceForm({
         </button>
       </div>
       {sectionSelected == 0 ? (
-        <InfoBill isEditing={isEditing} setIsEditing={setIsEditing} />
+        <InfoBill stateAsset={stateAsset} setStateAsset={setStateAsset} stateContact={stateContact} setStateContact={setStateContact} stateDoc={stateDoc}/>
       ) : sectionSelected == 1 ? (
-        <InfoContact idFile={idFile} />
+        <InfoContact idFile={idFile} stateContact={stateContact} setStateContact={setStateContact}/>
       ) : sectionSelected == 2 ? (
         <InfoActivity />
       ) : (
