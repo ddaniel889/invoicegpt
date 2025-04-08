@@ -22,7 +22,7 @@ const EditableRow = ({ name, value, onValueChange, isReadOnly, isPercentage, onP
       {isPercentage && !isReadOnly && (
         <>
           <label>%:</label>
-          <span>{percentValue || 'hola'}</span>
+          <span>{percentValue || 'sin porcentaje'}</span>
           {/* <input
             type="number"
             placeholder="0%"
