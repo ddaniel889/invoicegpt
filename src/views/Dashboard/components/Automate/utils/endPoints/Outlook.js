@@ -4,7 +4,8 @@ export const json = [
   {
     endpoint: "url1/url2",
     method: "POST",
-    name: "Outlook",
+    name: "OutlookPost",
+    type: "Outlook",
     description: "4free",
     image: Outlook,
     data: [
@@ -37,7 +38,8 @@ export const json = [
   {
     endpoint: "url1/url2",
     method: "GET",
-    name: "Outlook",
+    name: "OutlookGet",
+    type: "Outlook",
     description: "4free",
     image: Outlook,
     data: [
@@ -70,7 +72,8 @@ export const json = [
   {
     endpoint: "url1/url2",
     method: "PUT",
-    name: "Outlook",
+    name: "OutlookPut",
+    type: "Outlook",
     description: "4free",
     image: Outlook,
     data: [
@@ -103,7 +106,8 @@ export const json = [
   {
     endpoint: "url1/url2",
     method: "PATCH",
-    name: "Outlook",
+    name: "OutlookPatch",
+    type: "Outlook",
     description: "4free",
     image: Outlook,
     data: [
@@ -136,7 +140,8 @@ export const json = [
   {
     endpoint: "url1/url2",
     method: "DELETE",
-    name: "Outlook",
+    name: "OutlookDelete",
+    type: "Outlook",
     description: "4free",
     image: Outlook,
     data: [
