@@ -213,129 +213,213 @@ const gmailFilter = async ({
     logs,
     // ftpData
     tokenGPT
-  }) => {
+}) => {
     try {
-      ///
-      //
-      ///
-      const imapConfig = getImapConfig(email, password);
-      const imap = await connectToImap(imapConfig);
-      await openInbox(imap);
-  
-      const emails = await searchEmails(imap, query, userId);
-  
-      const filteredEmails = [];
-      const processedAttachments = [];
-  
-      for (const email of emails) {
-        if (email.attachments && email.attachments.length > 0) {
-          filteredEmails.push(email);
-  
-          for (const attachment of email.attachments) {
-            let processedData = await getGPTData({
-              attach: attachment,
-              token: tokenGPT
-            });
-            let newProcessedData = await calculateTaxesAndDiscounts(processedData.productList);
-  
-            processedData.partialAmount = convertToNumber(processedData.partialAmount);
-            processedData.productList = newProcessedData;
-  
-            processedData.taxesFromPartialAmount = processedData.partialAmount * 0.21;
-  
-            processedData = replaceNotFoundWithEmptyString(processedData);
-            processedData.clientCif = extractCIF(processedData.clientCif);
-            processedData.clientNif = extractNIF(processedData.clientNif);
-  
-            console.log("EMAIL", email);
-            processedAttachments.push({
-              email: {
-                subject: email.subject,
-                fromEmail: email.fromEmail,
-                toEmail: email.toEmail,
-                date: email.attrs.date,
-                subject: attachment.subject,
-              },
-              attachment: {
-                filename: attachment.filename,
-                mimeType: attachment.mimeType,
-                size: attachment.size,
-                emailId: attachment.emailId,
-              },
-              processedData,
-              xmlContent: obj,
-            });
-          }
+        ///
+        //
+        ///
+        const imapConfig = getImapConfig(email, password);
+        const imap = await connectToImap(imapConfig);
+        await openInbox(imap);
+
+        const emails = await searchEmails(imap, query, userId);
+
+        const filteredEmails = [];
+        const processedAttachments = [];
+
+        for (const email of emails) {
+            if (email.attachments && email.attachments.length > 0) {
+                filteredEmails.push(email);
+
+                for (const attachment of email.attachments) {
+                    let processedData = await getGPTData({
+                        attach: attachment,
+                        token: tokenGPT
+                    });
+                    let newProcessedData = await calculateTaxesAndDiscounts(processedData.productList);
+
+                    processedData.partialAmount = convertToNumber(processedData.partialAmount);
+                    processedData.productList = newProcessedData;
+
+                    processedData.taxesFromPartialAmount = processedData.partialAmount * 0.21;
+
+                    processedData = replaceNotFoundWithEmptyString(processedData);
+                    processedData.clientCif = extractCIF(processedData.clientCif);
+                    processedData.clientNif = extractNIF(processedData.clientNif);
+
+                    console.log("EMAIL", email);
+                    processedAttachments.push({
+                        email: {
+                            subject: email.subject,
+                            fromEmail: email.fromEmail,
+                            toEmail: email.toEmail,
+                            date: email.attrs.date,
+                            subject: attachment.subject,
+                        },
+                        attachment: {
+                            filename: attachment.filename,
+                            mimeType: attachment.mimeType,
+                            size: attachment.size,
+                            emailId: attachment.emailId,
+                        },
+                        processedData,
+                        xmlContent: obj,
+                    });
+                }
+            }
         }
-      }
-  
-      imap.end();
-  
-      ///
-      //
-      ///
-  
-      let dataByEmails = processEmailsDetailedData(processedAttachments);
-      console.log('66666666666666666666666666666666666666666')
-      console.log("dataByEmails:", dataByEmails);
-      // updateClientService({
-      //   clientId: userId,
-      //   toUpdate: { detailedTokenConsumption: dataByEmails },
-      // });
-  
-  
-  
-      let totalTokensConsumed = 0
-      let totalTokensPrice = 0
-  
-      processedAttachments.forEach((attach) => {
-        totalTokensConsumed += attach?.processedData?.totalTokens || 0
-        totalTokensPrice += attach?.processedData?.totalPrice || 0
-      });
-  
-  
-  
-      console.log('update account!!!')
-  
-      // processedAttachments.forEach((attach) => {
-      //   updateClientService({
-      //     clientId: userId,
-      //     toUpdate: {
-      //       tokensConsumed: attach?.processedData?.totalTokens || 0,
-      //       totalTokensPrice: attach?.processedData?.totalPrice || 0,
-      //     },
-      //   });
-      // });
-  
-  
-      // AUTOMATES
-  
-      // const filteredEmailsProcessed = await processDataAndAppend(
-      //   "1Qq_YHkphBhmLzZt4Nyyi4FvIOeEYq75zujj2DIMDg9I",
-      //   processedAttachments
-      // );
-  
-      return {
-        filteredEmails,
-        processedAttachments,
-      };
+
+        imap.end();
+
+        ///
+        //
+        ///
+
+        let dataByEmails = processEmailsDetailedData(processedAttachments);
+        console.log('66666666666666666666666666666666666666666')
+        console.log("dataByEmails:", dataByEmails);
+        // updateClientService({
+        //   clientId: userId,
+        //   toUpdate: { detailedTokenConsumption: dataByEmails },
+        // });
+
+
+
+        let totalTokensConsumed = 0
+        let totalTokensPrice = 0
+
+        processedAttachments.forEach((attach) => {
+            totalTokensConsumed += attach?.processedData?.totalTokens || 0
+            totalTokensPrice += attach?.processedData?.totalPrice || 0
+        });
+
+
+
+        console.log('update account!!!')
+
+        // processedAttachments.forEach((attach) => {
+        //   updateClientService({
+        //     clientId: userId,
+        //     toUpdate: {
+        //       tokensConsumed: attach?.processedData?.totalTokens || 0,
+        //       totalTokensPrice: attach?.processedData?.totalPrice || 0,
+        //     },
+        //   });
+        // });
+
+
+        // AUTOMATES
+
+        // const filteredEmailsProcessed = await processDataAndAppend(
+        //   "1Qq_YHkphBhmLzZt4Nyyi4FvIOeEYq75zujj2DIMDg9I",
+        //   processedAttachments
+        // );
+
+        return {
+            filteredEmails,
+            processedAttachments,
+        };
     } catch (err) {
-      console.error("Error fetching emails:", err);
-      return {
-        message: "Failed to fetch emails",
-        error: err.message
-      };
+        console.error("Error fetching emails:", err);
+        return {
+            message: "Failed to fetch emails",
+            error: err.message
+        };
     }
-  }
-
-  
+}
 
 
-  
+
+
+const addConnectionByGmail = async (req, res) => {
+    try {
+        const { email, password } = req.body;
+
+        // Configuración IMAP
+        const imapConfig = {
+            user: email,
+            password: password,
+            host: 'imap.gmail.com',
+            port: 993,
+            tls: true,
+            tlsOptions: { rejectUnauthorized: false }
+        };
+
+        // Crear una promesa para manejar la conexión IMAP
+        const imapConnectionPromise = new Promise((resolve, reject) => {
+            const imap = new Imap(imapConfig);
+
+            imap.once('ready', () => {
+                console.log('Conexión IMAP a Gmail establecida con éxito');
+                imap.end();
+                resolve(true);
+            });
+
+            imap.once('error', (err) => {
+                console.error('Error en la conexión IMAP:', err);
+                reject(err);
+            });
+
+            imap.once('end', () => {
+                console.log('Conexión IMAP terminada');
+            });
+
+            console.log('Intentando conectar a Gmail mediante IMAP...');
+            imap.connect();
+        });
+
+        // Crear una promesa para verificar Nodemailer
+        const nodemailerPromise = new Promise((resolve, reject) => {
+            const transporter = nodemailer.createTransport({
+                host: 'smtp.gmail.com',
+                port: 465,
+                secure: true,
+                auth: {
+                    user: email,
+                    pass: password
+                }
+            });
+
+            transporter.verify((error, success) => {
+                if (error) {
+                    console.error('Error en la verificación de Nodemailer:', error);
+                    reject(error);
+                } else {
+                    console.log('Servidor Nodemailer está listo para enviar mensajes');
+                    resolve(true);
+                }
+            });
+        });
+
+        // Esperar a que ambas conexiones se verifiquen
+        await Promise.all([imapConnectionPromise, nodemailerPromise]);
+
+        // Si llegamos aquí, ambas conexiones tuvieron éxito
+        return res.status(200).json({
+            success: true,
+            message: 'Conexión a Gmail establecida con éxito',
+            data: { email }
+        });
+
+    } catch (error) {
+        console.error('Error al conectar con Gmail:', error);
+        return res.status(400).json({
+            success: false,
+            message: 'Error al establecer conexión con Gmail',
+            error: error.message
+        });
+    }
+};
+
+
+
+
+
 module.exports = {
     gmailFilter,
     connectToImap,
     openInbox,
     getImapConfig,
-    searchEmails
+    searchEmails,
+    addConnectionByGmail
 }

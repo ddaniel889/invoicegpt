@@ -20,7 +20,6 @@ const { gmailFilter } = require("./api/gmail");
 const { xmlFilter } = require("./api/xml");
 const { telematelFilter } = require("./api/telematel");
 
-
 const {
   getGPTData,
 } = require("./gpt");
@@ -248,9 +247,7 @@ const saveAttachmentData = async ({ userId, docId, data }) => {
     });
 
     const doc_resp = await dbDocs.insert(doc);
-    console.log('eeee db doc insert', doc_resp)
     const contact_resp = await dbContacts.insert(contact);
-    console.log('eeee db contact insert', contact_resp)
   } catch (err) {
     console.log("err", err);
   }
@@ -263,9 +260,7 @@ const goAutomate = async (req, res) => {
 
 
     const { pathKey } = req.body;
-    console.log('pathKeypathKeyNew', pathKey);
     const user = req.user;
-    console.log("user ==>", user);
     const id = user._id.split("_").pop();
     
     const docId = uuidv4()
@@ -363,9 +358,7 @@ const goAutomate = async (req, res) => {
     console.log("automations", automations);
 
     for (const automation of automations) {
-      console.log("automation", automation);
       const automationData = await dbAutomations.get(automation);
-      console.log("automation / data", automationData);
 
       if (automationData.type === "Gmail") {
         console.log("FILTER GMAIL");
@@ -428,87 +421,8 @@ const goAutomate = async (req, res) => {
   }
 };
 
-const addConnectionByGmail = async (req, res) => {
-  try {
-    const { email, password } = req.body;
 
-    // Configuración IMAP
-    const imapConfig = {
-      user: email,
-      password: password,
-      host: 'imap.gmail.com',
-      port: 993,
-      tls: true,
-      tlsOptions: { rejectUnauthorized: false }
-    };
-
-    // Crear una promesa para manejar la conexión IMAP
-    const imapConnectionPromise = new Promise((resolve, reject) => {
-      const imap = new Imap(imapConfig);
-
-      imap.once('ready', () => {
-        console.log('Conexión IMAP a Gmail establecida con éxito');
-        imap.end();
-        resolve(true);
-      });
-
-      imap.once('error', (err) => {
-        console.error('Error en la conexión IMAP:', err);
-        reject(err);
-      });
-
-      imap.once('end', () => {
-        console.log('Conexión IMAP terminada');
-      });
-
-      console.log('Intentando conectar a Gmail mediante IMAP...');
-      imap.connect();
-    });
-
-    // Crear una promesa para verificar Nodemailer
-    const nodemailerPromise = new Promise((resolve, reject) => {
-      const transporter = nodemailer.createTransport({
-        host: 'smtp.gmail.com',
-        port: 465,
-        secure: true,
-        auth: {
-          user: email,
-          pass: password
-        }
-      });
-
-      transporter.verify((error, success) => {
-        if (error) {
-          console.error('Error en la verificación de Nodemailer:', error);
-          reject(error);
-        } else {
-          console.log('Servidor Nodemailer está listo para enviar mensajes');
-          resolve(true);
-        }
-      });
-    });
-
-    // Esperar a que ambas conexiones se verifiquen
-    await Promise.all([imapConnectionPromise, nodemailerPromise]);
-
-    // Si llegamos aquí, ambas conexiones tuvieron éxito
-    return res.status(200).json({
-      success: true,
-      message: 'Conexión a Gmail establecida con éxito',
-      data: { email }
-    });
-
-  } catch (error) {
-    console.error('Error al conectar con Gmail:', error);
-    return res.status(400).json({
-      success: false,
-      message: 'Error al establecer conexión con Gmail',
-      error: error.message
-    });
-  }
-};
 
 module.exports = {
   goAutomate: catchedAsync(goAutomate),
-  addConnectionByGmail: catchedAsync(addConnectionByGmail),
 };
