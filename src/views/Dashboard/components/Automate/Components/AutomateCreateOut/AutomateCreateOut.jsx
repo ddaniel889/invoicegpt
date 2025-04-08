@@ -21,6 +21,7 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import ModalAddConnection from "../ModalsAddConnection/ModalAddConnection";
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
+import FTPModalAddConnection from "../ModalsAddConnection/FTPModalAddConnection";
 
 const AutomateCreateOut = ({
   type,
@@ -64,7 +65,7 @@ const AutomateCreateOut = ({
   };
 
   const addConnection = (connection) => {
-    handleConfigurationChange("telematelConnectionData", connection);
+    handleConfigurationChange(`connectionData${type}`, connection);
     setDataAddConnection(connection);
   };
 
@@ -99,11 +100,12 @@ const AutomateCreateOut = ({
       configuration.automateSelected.forEach((automate) => {
         automate.labels.forEach((label) => {
           label.conditions.forEach((condition) => {
-            console.log("condition 333", condition);
             variables.push(condition);
           });
         });
       });
+
+      console.log("variables 888", variables);
 
       setAllVariablesFromEnPoint(variables);
     }
@@ -295,11 +297,11 @@ const AutomateCreateOut = ({
               );
             case "FTP":
               return (
-                <OutDefaultModalAddConnection
+                <FTPModalAddConnection
                   close={() => setShowAddConnection(false)}
                   addConnection={addConnection}
                   type={type}
-                  iconType={iconType}
+                  IconType={iconType}
                 />
               );
             case "Telematel":
@@ -314,6 +316,8 @@ const AutomateCreateOut = ({
               return null;
           }
         })()}
+
+      {/* Endpoint */}
       {showEndPointVariables && (
         <AddConnectionModal
           close={() => dispatch(setShowEndPointVariables(false))}
@@ -329,15 +333,24 @@ const AutomateCreateOut = ({
             style={{ display: "flex", flexDirection: "column", gap: "25px" }}
           >
             {allVariablesFromEnPoint.map((variable) => (
-              <div key={variable.id} className={styles.variableContainer}>
+              <div
+                key={variable.id}
+                className={styles.variableContainer}
+                onClick={() => {
+                  dispatch(setVariableSelectedToEnpoint(variable.title));
+                  dispatch(setShowEndPointVariables(false));
+                  setAllVariablesFromEnPoint((prev) => {
+                    return prev.map((v) => {
+                      if (v.title === variable.title) {
+                        return { ...v, selected: !v.selected };
+                      }
+                      return v;
+                    });
+                  });
+                }}
+              >
                 <div>{variable.title}</div>
-                <input
-                  type="checkbox"
-                  onChange={() => {
-                    dispatch(setVariableSelectedToEnpoint(variable.title));
-                    dispatch(setShowEndPointVariables(false));
-                  }}
-                />
+                <input type="checkbox" checked={variable.selected} onChange={() => {}} />
               </div>
             ))}
           </div>

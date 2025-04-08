@@ -4,7 +4,7 @@ export const json = [
   {
     endpoint: "url1/url2",
     method: "POST",
-    name: "Dropbox",
+    name: "DropboxPost",
     description: "4free",
     image: Dropbox,
     data: [
@@ -37,7 +37,7 @@ export const json = [
   {
     endpoint: "url1/url2",
     method: "GET",
-    name: "Dropbox",
+    name: "DropboxGet",
     description: "4free",
     image: Dropbox,
     data: [
@@ -70,7 +70,7 @@ export const json = [
   {
     endpoint: "url1/url2",
     method: "PUT",
-    name: "Dropbox",
+    name: "DropboxPut",
     description: "4free",
     image: Dropbox,
     data: [
@@ -103,7 +103,7 @@ export const json = [
   {
     endpoint: "url1/url2",
     method: "PATCH",
-    name: "Dropbox",
+    name: "DropboxPatch",
     description: "4free",
     image: Dropbox,
     data: [
@@ -136,7 +136,7 @@ export const json = [
   {
     endpoint: "url1/url2",
     method: "DELETE",
-    name: "Dropbox",
+    name: "DropboxDelete",
     description: "4free",
     image: Dropbox,
     data: [
