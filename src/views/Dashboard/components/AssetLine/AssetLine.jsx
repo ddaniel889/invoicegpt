@@ -9,8 +9,12 @@ import { CSS } from "@dnd-kit/utilities";
 import Button from "../Button/Button";
 import { resizeImage } from "../../../../utils/resizeImage";
 import ChangeImage from "../ChangeImage/ChangeImage";
+
+import { updateAsset } from "../../../../actions/assets";
+import { useDispatch } from "react-redux";
 const AssetLine = ({
   article,
+  id,
   articlesEditing,
   editBaseImport,
   toggleArticleEditing,
@@ -22,9 +26,9 @@ const AssetLine = ({
 }) => {
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({
-      id: article.id,
+      id,
     });
-
+  const dispatch = useDispatch();
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -46,6 +50,7 @@ const AssetLine = ({
       console.error("Error al procesar la imagen:", error);
     }
   };
+  console.log("asset desde el panel", article);
 
   return (
     <div ref={setNodeRef} style={style} className={styles.AssetLine}>
@@ -58,14 +63,29 @@ const AssetLine = ({
             gap: "10px",
           }}
         >
-          <Button type="button" action={() => toggleArticleEditing(article.id)}>
-            {articlesEditing[article.id] ? "Editar" : "Guardar"}
+          <Button
+            type="button"
+            action={() => {
+              if(articlesEditing[id]) {
+
+                console.log('guardando')
+                dispatch(
+                  updateAsset({
+                    id: id,
+                    assetData: article,
+                  })
+                );
+              }
+              toggleArticleEditing(id);
+            }}
+          >
+            {!articlesEditing[id] ? "Editar" : "Guardar"}
           </Button>
           <img
             src={minus}
             alt="Icon"
             className={styles.delete}
-            onClick={() => handleDeleteActivo(article.id)}
+            onClick={() => handleDeleteActivo(id)}
           />
         </div>
       </div>
@@ -81,22 +101,19 @@ const AssetLine = ({
             <div className={styles.leftInfo}>
               <input
                 value={article.name}
-                disabled={articlesEditing[article.id]}
-                onChange={(e) =>
-                  handleInputChange(article.id, "name", e.target.value)
-                }
+                disabled={!articlesEditing[id]}
+                onChange={(e) => handleInputChange(id, "name", e.target.value)}
                 placeholder="Artículo"
               ></input>
               <textarea
                 className={styles.light}
                 value={article.description}
-                disabled={articlesEditing[article.id]}
+                disabled={!articlesEditing[id]}
                 onChange={(e) =>
-                  handleInputChange(article.id, "description", e.target.value)
+                  handleInputChange(id, "description", e.target.value)
                 }
                 placeholder="Descripción"
               ></textarea>
-       
             </div>
             <div className={styles.rightInfo}>
               <div>
@@ -117,7 +134,7 @@ const AssetLine = ({
           <input
             type="text"
             placeholder={article.quantity}
-            disabled={articlesEditing[article.id]}
+            disabled={!articlesEditing[id]}
           />
         </div>
         <div className={styles.column}>
@@ -133,26 +150,22 @@ const AssetLine = ({
               <input
                 type="text"
                 placeholder={article.baseImport}
-                disabled={!editBaseImport[article.id]}
+                disabled={!editBaseImport[id]}
               />
-              {!articlesEditing[article.id] && (
-                <Button
-                  type="button"
-                  action={() => handleEditBaseImport(article.id)}
-                >
-                  {editBaseImport[article.id] ? "Guardar" : "Editar"}
+              {articlesEditing[id] && (
+                <Button type="button" action={() => handleEditBaseImport(id)}>
+                  {editBaseImport[id] ? "Guardar" : "Editar"}
                 </Button>
               )}
             </div>
           </div>
         </div>
 
-       
         <div className={styles.column}>
           <p>Impuesto</p>
           <button
             className={styles.addTax}
-            disabled={articlesEditing[article.id]}
+            disabled={!articlesEditing[id]}
             onClick={() => setShowTaxModal(true)}
           >
             Añadir Impuesto
@@ -162,7 +175,7 @@ const AssetLine = ({
           <p>Descuento</p>
           <button
             className={styles.addTax}
-            disabled={articlesEditing[article.id]}
+            disabled={!articlesEditing[id]}
             onClick={() => setShowDiscountModal(true)}
           >
             Añadir Descuento
@@ -182,14 +195,11 @@ const AssetLine = ({
               <input
                 type="text"
                 placeholder={article.baseImport}
-                disabled={!editBaseImport[article.id]}
+                disabled={!editBaseImport[id]}
               />
-              {!articlesEditing[article.id] && (
-                <Button
-                  type="button"
-                  action={() => handleEditBaseImport(article.id)}
-                >
-                  {editBaseImport[article.id] ? "Guardar" : "Editar"}
+              {articlesEditing[id] && (
+                <Button type="button" action={() => handleEditBaseImport(id)}>
+                  {editBaseImport[id] ? "Guardar" : "Editar"}
                 </Button>
               )}
             </div>

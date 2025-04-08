@@ -72,7 +72,7 @@ const NewContact = ({
     codeCountry: "",
     webSite: "",
     billingEmail: "",
-    contactZip: "",
+    contactZ: "",
     country: "",
     contactCif: "",
     preferredCurrency: "",
@@ -749,8 +749,6 @@ const NewContact = ({
                 </div>
               </label>
 
-              <label>
-             
                 <EditableInput
                   label={"Documento de Identidad"}
                   nameInput={"DNI"}
@@ -767,9 +765,7 @@ const NewContact = ({
                     }))
                   }
                 />
-              </label>
 
-              <label>
                 <EditableInput
                   label={"Número Fiscal"}
                   nameInput={"taxNumber"}
@@ -786,7 +782,6 @@ const NewContact = ({
                     }))
                   }
                 />
-              </label>
               <label>
                 <div style={{ marginBottom: "30px" }}>
                   <div className={styles.detailsBill}>

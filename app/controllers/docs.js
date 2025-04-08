@@ -32,7 +32,7 @@ const addDoc = async (req, res) => {
 const getAllDocsByContactController = async (req, res) => {
   try {
     const user = req.user
-    const { limit, skip, search } = req.query;
+    const { limit = 99999, skip, search } = req.query;
     const id = user._id.split('_').pop()
 
     const { contactId } = req.body;
@@ -47,22 +47,29 @@ const getAllDocsByContactController = async (req, res) => {
 
 
     const db = await connectDB(`db_${id}_docs`)
-
+    let selector = {};
+    if (contactId) {
+      selector.contactId = contactId;
+    }
+    
+    if (search) {
+      selector._id = {
+        $regex: `(?i)${search}`
+      };
+    }
     let doc = await db.find({
-      selector: {
-        contactId: contactId
-      },
+      selector,
       limit: parseInt(limit),
       skip: parseInt(skip),
     })
 
-    if (search && search.trim()) {
-      const searchLower = search.toLowerCase();
-      doc.docs = doc.docs.filter(doc =>
-        doc._id?.toLowerCase().includes(searchLower) || 
-        doc.description?.toLowerCase().includes(searchLower)
-      );
-    }
+    // if (search && search.trim()) {
+    //   const searchLower = search.toLowerCase();
+    //   doc.docs = doc.docs.filter(doc =>
+    //     doc._id?.toLowerCase().includes(searchLower) || 
+    //     doc.description?.toLowerCase().includes(searchLower)
+    //   );
+    // }
     let filteredDocs = doc.docs;
     if(filteredDocs.length == 0) {
       return res.status(200).json({
@@ -160,7 +167,7 @@ const getDocByIdController = async (req, res) => {
           })
         }
 
-        const clientId = dbDoc.docs[0].clientId
+        const clientId = dbDoc.docs[0].contactId
 
         const dbContact = await db_contact.find({
           selector: {
@@ -456,11 +463,52 @@ const automateDocsController = async (req, res) => {
 
 
 
+const updateContactId = async (req, res) => {
+  try {
+    const { docId, contactId } = req.body;
+    const user = req.user;
+    const id = user._id.split("_").pop();
+console.log('actualizando doc')
+    if (!docId || !contactId) {
+      return res.status(400).json({
+        success: false,
+        message: "Faltan datos necesarios: docId o contactId",
+      });
+    }
+
+    const db = await connectDB(`db_${id}_docs`);
+    const doc = await db.get(docId); // Obtener documento actual
+
+    const updatedDoc = {
+      ...doc,
+      contactId,
+    };
+
+    const response = await db.insert(updatedDoc); // Actualiza el documento con el nuevo contactId
+
+    return res.status(200).json({
+      success: true,
+      message: "contactId actualizado correctamente",
+      data: response,
+    });
+  } catch (error) {
+    console.error("Error al actualizar el contactId:", error);
+    return res.status(500).json({
+      success: false,
+      message: "No se pudo actualizar el contactId",
+      error: error.message,
+    });
+  }
+};
+
+
+
 module.exports = {
   addDoc: catchedAsync(addDoc),
   getDocByIdController: catchedAsync(getDocByIdController),
   getAllDocsByContactController: catchedAsync(getAllDocsByContactController),
   deleteDocsController: catchedAsync(deleteDocsController),
+  updateContactId: catchedAsync(updateContactId),
   
   deleteAssetFromDocsController: catchedAsync(deleteAssetFromDocsController),
   // getAllProducts: catchedAsync(getAllProducts),

@@ -14,6 +14,7 @@ const AddDiscount = ({
   isAnimating,
   setIsAnimating,
   setDiscountQuantity,
+  handlePercentageChange
 }) => {
   const [selectedRow, setSelectedRow] = useState(null);
   const [discounts, setDiscounts] = useState([]);
@@ -92,7 +93,13 @@ const AddDiscount = ({
           <Button
             action={() => {
               handleCloseNewClient();
-              setDiscountQuantity(selectedDiscount);
+              setDiscountQuantity((prevState) => ({
+                ...prevState,
+                discountPercentage: selectedDiscount,
+              }));
+              handlePercentageChange(selectedDiscount,'discount')
+              // setDiscountQuantity(selectedDiscount);
+              console.log('actualizando el descuento:',selectedDiscount)
             }}
           >
             Seleccionar
@@ -142,9 +149,10 @@ const AddDiscount = ({
                     className={selectedRow === index ? styles.selectedRow : ""}
                     onClick={() => {
                       selectedRow !== index
-                        ? setSelectedDiscount(discount.rate)
+                        ? setSelectedDiscount(Number(discount.quantity))
                         : setSelectedDiscount(0);
                       handleRowClick(index);
+                      console.log('seleccionando descuento:', discount)
                     }}
                     style={{ cursor: "pointer" }}
                   >

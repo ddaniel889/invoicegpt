@@ -8,7 +8,7 @@ const { v4: uuidv4 } = require("uuid");
 const getAllAssets = async (req, res) => {
   try {
     const { user } = req;
-    const { limit, skip, search } = req.query;
+    const { limit = 99999, skip, search } = req.query;
     const { sortAlpha, statusFilter, sortQuantity } = req.body;
 
     console.log("Fetching all assets controllers", { limit, skip, search, sortAlpha, statusFilter, sortQuantity });
@@ -24,24 +24,29 @@ const getAllAssets = async (req, res) => {
     // Filtro de búsqueda por nombre o descripción (búsqueda por prefijo)
 
     // Filtro de estado
-    if (statusFilter && statusFilter !== "todos") {
+    if (statusFilter && statusFilter !== "Todos") {
       selector.status = statusFilter;
     }
-
+    if (search) {
+      selector.$or = [
+        { name: { $regex: `(?i)${search}` } },
+        { description: { $regex: `(?i)${search}` } }
+      ];
+    }
     // Obtener los assets con los filtros aplicados
     let assets = await dbAssets.find({
-      selector: {}, 
+      selector, 
       limit: parseInt(limit),
       skip: parseInt(skip),
     });
     
-    if (search && search.trim()) {
-      const searchLower = search.toLowerCase();
-      assets.docs = assets.docs.filter(asset =>
-        asset.name?.toLowerCase().includes(searchLower) || 
-        asset.description?.toLowerCase().includes(searchLower)
-      );
-    }
+    // if (search && search.trim()) {
+    //   const searchLower = search.toLowerCase();
+    //   assets.docs = assets.docs.filter(asset =>
+    //     asset.name?.toLowerCase().includes(searchLower) || 
+    //     asset.description?.toLowerCase().includes(searchLower)
+    //   );
+    // }
     
 
     console.log("Assets from DB:", assets.docs); 

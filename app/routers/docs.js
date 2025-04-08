@@ -11,6 +11,7 @@ const {
 
   automateDocsController,
   addDoc,
+  updateContactId,
 } = require("../controllers/docs");
 
 
@@ -24,5 +25,6 @@ docsByClientRouter
   .post("/deleteAssetFromDocs", authenticateToken, deleteAssetFromDocsController)
   .get("/getOneDocs/:docId", authenticateToken, getDocByIdController)
   .post("/addDocs", authenticateToken, addDoc)
+  .put("/updateContactId", authenticateToken, updateContactId)
 
 module.exports = docsByClientRouter;
