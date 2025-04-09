@@ -426,7 +426,6 @@ const SelectInfoToProcess = ({
                     {editIndex === index ? "Guardar" : <Editor />}
                   </Button>
                   <DeleteButton action={() => deleteLabel(index)} />
-            
                 </div>
               )}
             </div>
@@ -884,7 +883,7 @@ const SelectInfoToProcess = ({
               <div className={styles.contentInput}>
                 <p
                   className={styles.titleContentInput}
-                  style={{ marginBottom: "6px" }}
+                  style={{ marginBottom: "0px" }}
                 >
                   Remitentes
                 </p>
@@ -1054,50 +1053,52 @@ const SelectInfoToProcess = ({
               </div>
 
               {/* Filtro de Importe Total */}
-              <p
-                className={styles.titleContentInput}
-                style={{ marginBottom: "6px" }}
-              >
-                Filtrar por Cantidad Total
-                <div className={styles.currencyContainer}>
-                  <div
-                    className={styles.currencyDropdownButton}
-                    onClick={() => setShowSelectCurrencyPopup(true)}
-                  >
-                    <span style={{ textTransform: "uppercase" }}>
-                      {selectedCurrency}
-                    </span>
-                    <GrayArrow
-                      className={styles.chevronIcon}
-                      color="#71717A"
-                      size={12}
-                    />
+              <div className={styles.contentInput}>
+                <p
+                  className={styles.titleContentInput}
+                  style={{ marginBottom: "6px" }}
+                >
+                  Filtrar por Cantidad Total
+                  <div className={styles.currencyContainer}>
+                    <div
+                      className={styles.currencyDropdownButton}
+                      onClick={() => setShowSelectCurrencyPopup(true)}
+                    >
+                      <span style={{ textTransform: "uppercase" }}>
+                        {selectedCurrency}
+                      </span>
+                      <GrayArrow
+                        className={styles.chevronIcon}
+                        color="#71717A"
+                        size={12}
+                      />
+                    </div>
                   </div>
-                </div>
-              </p>
-              <span className={styles.quantityContainer}>
-                <div className={styles.quantityContent}>
-                  <span>Min</span>
-                  <input
-                    type="number"
-                    placeholder="-"
-                    onChange={(e) => handleTotalAmountFilter(e, "min")}
-                    value={configuration?.totalAmount?.min}
-                  />
-                  {symbolSelected}
-                </div>
-                <p>-</p>
-                <div className={styles.quantityContent}>
-                  <span>Max</span>
-                  <input
-                    type="number"
-                    placeholder="-"
-                    onChange={(e) => handleTotalAmountFilter(e, "max")}
-                    value={configuration?.totalAmount?.max}
-                  />
-                  {symbolSelected}
-                </div>
-              </span>
+                </p>
+                <span className={styles.quantityContainer}>
+                  <div className={styles.quantityContent}>
+                    <span>Min</span>
+                    <input
+                      type="number"
+                      placeholder="-"
+                      onChange={(e) => handleTotalAmountFilter(e, "min")}
+                      value={configuration?.totalAmount?.min}
+                    />
+                    {symbolSelected}
+                  </div>
+                  <p>-</p>
+                  <div className={styles.quantityContent}>
+                    <span>Max</span>
+                    <input
+                      type="number"
+                      placeholder="-"
+                      onChange={(e) => handleTotalAmountFilter(e, "max")}
+                      value={configuration?.totalAmount?.max}
+                    />
+                    {symbolSelected}
+                  </div>
+                </span>
+              </div>
 
               {/* Tipos de Archivos */}
               <div className={styles.contentInput}>
@@ -1136,23 +1137,28 @@ const SelectInfoToProcess = ({
                       }
                       formAutomateContainerRef={formAutomateContainerRef}
                     />
-                    <div className={styles.cardTypesContainer}>
-                      {(configuration?.selectedFileTypes || []).map((type) => (
-                        <div className={styles.singleTypeCard} key={type}>
-                          <span>{type}</span>
-                          <DeleteButton
-                            action={() =>
-                              handleConfigurationChange(
-                                "selectedFileTypes",
-                                (configuration?.selectedFileTypes || []).filter(
-                                  (option) => option !== type
-                                )
-                              )
-                            }
-                          ></DeleteButton>
+                    {configuration?.selectedFileTypes &&
+                      configuration?.selectedFileTypes.length > 0 && (
+                        <div className={styles.cardTypesContainer}>
+                          {(configuration?.selectedFileTypes || []).map(
+                            (type) => (
+                              <div className={styles.singleTypeCard} key={type}>
+                                <span>{type}</span>
+                                <DeleteButton
+                                  action={() =>
+                                    handleConfigurationChange(
+                                      "selectedFileTypes",
+                                      (
+                                        configuration?.selectedFileTypes || []
+                                      ).filter((option) => option !== type)
+                                    )
+                                  }
+                                ></DeleteButton>
+                              </div>
+                            )
+                          )}
                         </div>
-                      ))}
-                    </div>
+                      )}
                   </>
                 )}
                 <CheckboxWithText
@@ -1207,10 +1213,10 @@ const SelectInfoToProcess = ({
                           alignItems: "center",
                           justifyContent: "space-between",
                           padding: "0 10px",
+                          margin: 0
                         }}
                       >
                         {startDate ? startDate : "Desde"}
-                   
                       </label>
                       <input
                         ref={startDateInputRef}
@@ -1253,10 +1259,10 @@ const SelectInfoToProcess = ({
                         alignItems: "center",
                         justifyContent: "space-between",
                         padding: "0 10px",
+                        margin: 0,
                       }}
                     >
                       {endDate ? endDate : "Hasta"}
-                
                     </label>
                     <input
                       ref={endDateInputRef}

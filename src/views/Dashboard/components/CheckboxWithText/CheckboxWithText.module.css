@@ -6,6 +6,7 @@
   justify-content: flex-start;
   gap: 20px;
   font-family: "Inter", sans-serif;
+  margin-top: 2px;
 }
 
 .text {

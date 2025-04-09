@@ -11,7 +11,7 @@ const CheckboxWithText = ({
   from,
 }) => {
   return (
-    <div style={{ marginTop }} className={styles.checkboxWithTextContainer}>
+    <div className={styles.checkboxWithTextContainer}>
       <input
         type="checkbox"
         onChange={(e) => setState(e.target.checked)}
