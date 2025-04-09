@@ -501,6 +501,55 @@ console.log('actualizando doc')
   }
 };
 
+const updateDoc = async (req, res) => {
+  try {
+    const { docId, updates } = req.body;  // Recibe un objeto con múltiples campos
+    const user = req.user;
+    const id = user._id.split("_").pop();
+    console.log(docId)
+    console.log(updates)
+    console.log('actualizando campos dinámicos');
+    
+    // Validación de los datos necesarios
+    if (!docId || !updates || typeof updates !== 'object' || Object.keys(updates).length === 0) {
+      console.log('no hay algo');
+      return res.status(400).json({
+        success: false,
+        message: "Faltan datos necesarios: docId o updates (objeto con campos a actualizar)",
+      });
+    }
+    
+    // Conectar a la base de datos correspondiente
+    const db = await connectDB(`db_${id}_docs`);
+    const doc = await db.get(docId); // Obtener documento actual
+
+    // Iterar sobre las claves del objeto `updates` para verificar si cada campo existe
+  
+
+    // Actualizar los campos dinámicamente
+    const updatedDoc = {
+      ...doc,
+      ...updates,  // Extendemos el documento con los campos que se deben actualizar
+    };
+    // Insertar el documento actualizado
+    const response = await db.insert(updatedDoc);
+    
+    console.log('campos actualizados');
+    return res.status(200).json({
+      success: true,
+      message: "Campos actualizados correctamente",
+      data: response,
+    });
+  } catch (error) {
+    console.error("Error al actualizar los campos:", error);
+    return res.status(500).json({
+      success: false,
+      message: "No se pudo actualizar los campos",
+      error: error.message,
+    });
+  }
+};
+
 
 
 module.exports = {
@@ -509,6 +558,7 @@ module.exports = {
   getAllDocsByContactController: catchedAsync(getAllDocsByContactController),
   deleteDocsController: catchedAsync(deleteDocsController),
   updateContactId: catchedAsync(updateContactId),
+  updateDoc: catchedAsync(updateDoc),
   
   deleteAssetFromDocsController: catchedAsync(deleteAssetFromDocsController),
   // getAllProducts: catchedAsync(getAllProducts),

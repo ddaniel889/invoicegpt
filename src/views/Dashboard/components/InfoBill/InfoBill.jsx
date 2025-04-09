@@ -11,7 +11,17 @@ import { DndContext, closestCenter } from "@dnd-kit/core";
 import { SortableContext, useSortable, arrayMove } from "@dnd-kit/sortable";
 import AssetLine from "../AssetLine/AssetLine";
 import ParameterGrab from "../ParameterGrab/ParameterGrab";
-const InfoBill = ({ stateAsset, setStateAsset,stateContact, setStateContact, stateDoc }) => {
+import { deleteAssets } from "../../../../actions/assets";
+import { useDispatch } from "react-redux";
+import { getOneDocsById } from "../../../../actions/docs";
+const InfoBill = ({
+  stateAsset,
+  setStateAsset,
+  stateContact,
+  setStateContact,
+  stateDoc,
+}) => {
+  const dispatch = useDispatch();
   const [parametersEditing, setParametersEditing] = useState({});
   const [articlesEditing, setArticlesEditing] = useState({});
   const [editBaseImport, setEditBaseImport] = useState({});
@@ -99,7 +109,7 @@ const InfoBill = ({ stateAsset, setStateAsset,stateContact, setStateContact, sta
         const newIndex = prev.findIndex((item) => item._id === over.id);
         return arrayMove(prev, oldIndex, newIndex);
       });
-      console.log('activo',active.id);
+      console.log("activo", active.id);
     }
   };
   const handleDragEndParameters = (event) => {
@@ -121,7 +131,20 @@ const InfoBill = ({ stateAsset, setStateAsset,stateContact, setStateContact, sta
       )
     );
   };
-console.log('activos', stateAsset)
+
+  const handleDeleteAsset = async (id) => {
+    console.log("id del asset a eliminar", id);
+    await dispatch(deleteAssets({ clientSelected: id }));
+    const response = await dispatch(
+      getOneDocsById({
+        docId: stateDoc._id,
+      })
+    );
+    if (response.payload) {
+      setStateAsset(response.payload.assets);
+    }
+  };
+
   return (
     <div className={styles.infoBillContainer}>
       <div className={styles.infoBill}>
@@ -134,6 +157,7 @@ console.log('activos', stateAsset)
           contact={stateContact}
           setStateContact={setStateContact}
           stateDoc={stateDoc}
+          type="contact"
         />
       </div>
       <div className={styles.parameters}>
@@ -180,8 +204,6 @@ console.log('activos', stateAsset)
           </DndContext>
         )}
 
-  
-
         <InfoClientBill
           name="Nombre de la cuenta"
           address="Email adress, Dirección, Población, Provincia, Código Postal, País"
@@ -190,7 +212,9 @@ console.log('activos', stateAsset)
           setShowNewContact={setShowNewContactPopup}
           placeholderInput={"Buscar activos en la factura..."}
           showSearch={false}
-          type="contact"
+          stateDoc={stateDoc}
+          type="asset"
+          setStateAsset={setStateAsset}
         />
         <div className={styles.addParameters}>
           <button onClick={handleAddActivo}>Añadir Línea de Activos</button>
@@ -236,6 +260,7 @@ console.log('activos', stateAsset)
                       setShowDiscountModal={setShowDiscountModal}
                       handleEditBaseImport={handleEditBaseImport}
                       handleInputChange={handleInputChange}
+                      handleDeleteAsset={handleDeleteAsset}
                     />
                   ))}
                 </div>

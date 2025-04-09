@@ -31,7 +31,8 @@ export default function InvoiceForm({
   stateContact,
   setStateContact,
   stateAsset,
-  setStateAsset,stateDoc
+  setStateAsset,
+  stateDoc,
 }) {
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [selectedType, setSelectedType] = useState("Factura");
@@ -58,9 +59,9 @@ export default function InvoiceForm({
 
   const isMobile = windowWidth <= 768;
 
-  const [showVariableModal,setShowVariableModal] = useState(false)
-  const [typeVariableModal,setTypeVariableModal]= useState('category')
-  const [showVariableListModal,setShowVariableListModal] = useState(false)
+  const [showVariableModal, setShowVariableModal] = useState(false);
+  const [typeVariableModal, setTypeVariableModal] = useState("category");
+  const [showVariableListModal, setShowVariableListModal] = useState(false);
   return (
     <div
       className={`${styles.container} ${showInfoMobileBill && styles.showInfoMobileBill}`}
@@ -112,21 +113,26 @@ export default function InvoiceForm({
           </div>
           <div className={styles.dropdownContainer}>
             <div className={styles.dropdownsLeft}>
-              <div className={styles.dropdown} onClick={() => {
-                setTypeVariableModal('category')
-                setShowVariableListModal(true)
-              }}>
+              <div
+                className={styles.dropdown}
+                onClick={() => {
+                  setTypeVariableModal("category");
+                  setShowVariableListModal(true);
+                }}
+              >
                 Seleccionar Categoria{" "}
                 <img src={AiIcon2} alt="Icono" height={"15px"} />{" "}
-                <FaChevronDown   className={styles.chevronIcon}/>
-           
+                <FaChevronDown className={styles.chevronIcon} />
               </div>
-              <div className={styles.dropdown}  onClick={() => {
-                setTypeVariableModal('concept')
-                setShowVariableListModal(true)
-              }}>
+              <div
+                className={styles.dropdown}
+                onClick={() => {
+                  setTypeVariableModal("concept");
+                  setShowVariableListModal(true);
+                }}
+              >
                 Concepto
-                <FaChevronDown   className={styles.chevronIcon}/>
+                <FaChevronDown className={styles.chevronIcon} />
               </div>
             </div>
             <div className={styles.dropdown}>
@@ -137,12 +143,18 @@ export default function InvoiceForm({
               />
             </div>
           </div>
-          {showVariableListModal&& (
-            <VariableListModal type={typeVariableModal} setShowVariableListModal={setShowVariableListModal} setShowVariableModal={setShowVariableModal}/>
+          {showVariableListModal && (
+            <VariableListModal
+              type={typeVariableModal}
+              setShowVariableListModal={setShowVariableListModal}
+              setShowVariableModal={setShowVariableModal}
+            />
           )}
           {showVariableModal && (
-
-            <VariableModal setShowVariableModal={setShowVariableModal} type={typeVariableModal}/>
+            <VariableModal
+              setShowVariableModal={setShowVariableModal}
+              type={typeVariableModal}
+            />
           )}
           <div className={styles.addNote}>
             {createdNote && (
@@ -187,9 +199,19 @@ export default function InvoiceForm({
         </button>
       </div>
       {sectionSelected == 0 ? (
-        <InfoBill stateAsset={stateAsset} setStateAsset={setStateAsset} stateContact={stateContact} setStateContact={setStateContact} stateDoc={stateDoc}/>
+        <InfoBill
+          stateAsset={stateAsset}
+          setStateAsset={setStateAsset}
+          stateContact={stateContact}
+          setStateContact={setStateContact}
+          stateDoc={stateDoc}
+        />
       ) : sectionSelected == 1 ? (
-        <InfoContact idFile={idFile} stateContact={stateContact} setStateContact={setStateContact}/>
+        <InfoContact
+          idFile={idFile}
+          stateContact={stateContact}
+          setStateContact={setStateContact}
+        />
       ) : sectionSelected == 2 ? (
         <InfoActivity />
       ) : (

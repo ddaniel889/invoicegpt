@@ -23,6 +23,7 @@ const AssetLine = ({
   setShowDiscountModal,
   handleEditBaseImport,
   handleInputChange,
+  handleDeleteAsset
 }) => {
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({
@@ -50,7 +51,6 @@ const AssetLine = ({
       console.error("Error al procesar la imagen:", error);
     }
   };
-  console.log("asset desde el panel", article);
 
   return (
     <div ref={setNodeRef} style={style} className={styles.AssetLine}>
@@ -85,7 +85,10 @@ const AssetLine = ({
             src={minus}
             alt="Icon"
             className={styles.delete}
-            onClick={() => handleDeleteActivo(id)}
+            onClick={() => {
+              handleDeleteAsset(id)
+              handleDeleteActivo(id)
+            }}
           />
         </div>
       </div>

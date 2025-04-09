@@ -4,15 +4,24 @@ import emptyImage from "../../assets/ImageEmpty.svg";
 import { ReactComponent as PlusIconGray } from "../../assets/plusIconGray.svg";
 import { useDispatch, useSelector } from "react-redux";
 import { getAllContacts, getContactImage } from "../../../../actions/contacts";
+import { getAllAssets } from "../../../../actions/assets";
 
 const ContactsPopup = forwardRef(
-  ({ handleContactClick, setShowNewContact, type, inputValue }, ref) => {
+  ({ handleContactClick,handleAssetClick, setShowNewContact, type, inputValue }, ref) => {
     const dispatch = useDispatch();
 
     const { contacts, loading } = useSelector((state) => state.contacts);
+    const { assets } = useSelector((state) => state.assets);
+
+    console.log('los assets:', assets);
     const [contactImages, setContactImages] = useState({});
 
     useEffect(() => {
+      dispatch(getAllAssets({
+        search: inputValue,
+        limit: 3,
+      }));
+
       dispatch(
         getAllContacts({
           search: inputValue,
@@ -28,8 +37,8 @@ const ContactsPopup = forwardRef(
           try {
             const response = await dispatch(getContactImage({ contactId: contact._id }));
             imageMap[contact._id] = response.payload.image; // Ya es usable directamente en <img>
-            console.log('responseresponseresponseresponse',response)
-            console.log('imageMapimageMap',imageMap)
+            console.log('responseresponseresponseresponse', response);
+            console.log('imageMapimageMap', imageMap);
           } catch (err) {
             console.error(`Error al cargar imagen del contacto ${contact._id}:`, err);
           }
@@ -44,26 +53,49 @@ const ContactsPopup = forwardRef(
 
     return (
       <div className={styles.contacts} ref={ref}>
-        {contacts.map((contact) => (
-          <div
-            key={contact._id}
-            className={styles.contact}
-            onMouseDown={() => handleContactClick(contact)}
-          >
-            <img
-              src={contactImages[contact._id] || emptyImage}
-              width={30}
-              height={30}
-              alt=""
-            />
-            <div>
-              <p>{contact.contactName}</p>
-              <span>
-                {contact.email}, {contact.companyAddress}
-              </span>
+        {/* Condicional para mostrar contactos o activos */}
+        {type === "contact" ? (
+          contacts.map((contact) => (
+            <div
+              key={contact._id}
+              className={styles.contact}
+              onMouseDown={() => handleContactClick(contact)}
+            >
+              <img
+                src={contactImages[contact._id] || emptyImage}
+                width={30}
+                height={30}
+                alt=""
+              />
+              <div>
+                <p>{contact.contactName}</p>
+                <span>
+                  {contact.email}, {contact.companyAddress}
+                </span>
+              </div>
             </div>
-          </div>
-        ))}
+          ))
+        ) : type === "asset" ? (
+          assets.map((asset) => (
+            <div
+              key={asset._id}
+              className={styles.asset}
+              onMouseDown={() => handleAssetClick(asset)}
+            >
+              <img
+                src={asset.image || emptyImage}
+                width={30}
+                height={30}
+                alt=""
+              />
+              <div>
+                <p>{asset.name}</p>
+                <span>{asset.description}</span>
+              </div>
+            </div>
+          ))
+        ) : null}
+
         <div
           className={styles.newContactInfoClient}
           onClick={() => {

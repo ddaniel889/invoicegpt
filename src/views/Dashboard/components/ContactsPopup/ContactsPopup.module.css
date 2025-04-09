@@ -15,7 +15,7 @@
   -ms-border-radius: 10px;
   -o-border-radius: 10px;
   z-index: 99;
-  .contact {
+  .contact,.asset {
     display: flex;
     align-items: center;
     display: flex;

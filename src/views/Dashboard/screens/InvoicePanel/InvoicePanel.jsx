@@ -157,16 +157,20 @@ export default function InvoicePanel() {
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [isAnimating, setIsAnimating] = useState(false);
   const [swiped, setSwiped] = useState(false);
-  console.log(
-    mobileSelectedDocument,
-    "mobileSelectedDocumentmobileSelectedDocumentmobileSelectedDocumentmobileSelectedDocumentmobileSelectedDocumentmobileSelectedDocumentmobileSelectedDocument"
+  const [initialTotal, setInitialTotal] = useState(
+    isNaN(Number(stateDoc.total)) ? 0 : Number(stateDoc.total)
   );
+  useEffect(() => {
+    setInitialTotal(isNaN(Number(stateDoc.total)) ? 0 : Number(stateDoc.total));
+  }, [stateDoc.total]); // Dependencia de stateDoc.total
+
+  console.log('initialTotalinitialTotalinitialTotal',Number(initialTotal))
+
   const [approveDocument, setApproveDocument] = useState(false);
   const [pdfUrl, setPdfUrl] = useState(null);
 
   const [files, setFiles] = useState([]);
   const [selectedPdf, setSelectedPdf] = useState(null);
-  console.log(id);
   useEffect(() => {
     if (selectedPdf) {
       // Asegúrate de que selectedPdf contenga solo el nombre del archivo
@@ -239,9 +243,9 @@ export default function InvoicePanel() {
             setStateAsset={setStateAsset}
             stateDoc={stateDoc}
           />
-          <div style={{ width: '50px', height: '50px' }}>
+          {/* <div style={{ width: '50px', height: '50px' }}>
             {JSON.stringify(stateDoc)}
-          </div>
+          </div> */}
           {showSelectLocation && (
             <SelectLocation onClose={() => setShowSelectLocation(false)} />
           )}
@@ -270,6 +274,7 @@ export default function InvoicePanel() {
             pdfUrl={pdfUrl}
             stateDoc={stateDoc}
             setStateDoc={setStateDoc}
+            initialTotal={initialTotal}
           />
           {hasNote && (
             <>

@@ -1,108 +1,54 @@
-.editableRow {
+.EditableRowContainer {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  .topRow {
+  label {
     display: flex;
-    align-items: center;
+    border: none;
+    flex-direction: row;
+    width: 100%;
     justify-content: space-between;
-    p {
-      margin: 0;
-    }
-    > div {
-      align-items: center;
-      gap: 10px;
-      display: none;
-      svg {
-        min-width: 20px;
-        height: 20px;
-        cursor: pointer;
+    margin: 0;
+    &:hover {
+      button {
+        opacity: 1;
       }
     }
-  }
-  &:hover .topRow > div {
-    display: flex;
-  }
-  .infoEditableRow {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    justify-content: end;
-    width: 30%;
-    p {
-      margin: 0;
-      min-width: fit-content;
-      display: flex;
+    button {
+      opacity: 0;
     }
   }
-  .inputBottom {
-    width: 100%;
-    box-sizing: border-box;
-    display: flex;
-    padding: 5px 9px;
-    justify-content: space-between;
-    align-items: center;
-    border-radius: 5px;
-    /* background: #f4f4f4; */
-    input {
-      width: 100%;
-    }
-
-    .disabledInputContainer {
-      background-color: transparent;
-      /* width: fit-content; */
-    }
-    input[disabled] {
-      /* width: 40px; */
-    }
+  p {
+    margin: 0;
+    color: #18181b;
   }
 
-  .inputContainer {
+  .addPercent {
     width: 100%;
-    box-sizing: border-box;
-    display: flex;
-    padding: 5px 9px;
-    justify-content: space-between;
-    align-items: center;
-    border-radius: 5px;
-    background: #f4f4f4;
-  }
-}
-.editableRow,
-.editableRowFlex {
-  > div {
-    display: flex;
-    justify-content: start;
-    align-items: center;
-    gap: 5px;
-    /* width: 100%; */
-    box-sizing: border-box;
-    overflow: hidden;
-  }
-  input {
-    width: 50px;
-    border-radius: 4px;
-    -webkit-border-radius: 4px;
-    -moz-border-radius: 4px;
-    -ms-border-radius: 4px;
-    -o-border-radius: 4px;
-    background-color: #f4f4f4;
     border: none;
     outline: none;
-    padding: 6px 10px;
-    color: #71717a;
+    padding: 8px;
+    cursor: pointer;
   }
-
-  input[disabled] {
-    background-color: transparent;
-  }
-}
-.editableRowFlex {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  justify-content: space-between;
-  > div {
-    justify-content: end;
+  .infoTotal {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    input {
+      outline: none;
+      border: none;
+      background-color: #f4f4f4;
+      padding: 12px;
+      box-sizing: border-box;
+      font-family: "Inter", sans-serif;
+      border-radius: 4px;
+      -webkit-border-radius: 4px;
+      -moz-border-radius: 4px;
+      -ms-border-radius: 4px;
+      -o-border-radius: 4px;
+      &:disabled {
+        background-color: transparent;
+      }
+    }
   }
 }
