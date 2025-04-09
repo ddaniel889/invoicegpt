@@ -164,9 +164,7 @@ label {
 .infoText.infoText a {
   color: #71717a;
 }
-.infoText {
-  /* color: #222; */
-}
+
 .keepInformed {
   display: flex;
   align-items: center;

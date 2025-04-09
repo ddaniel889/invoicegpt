@@ -52,16 +52,6 @@ export const data = [
     description: "Filtra e importa desde la nube",
   },
   {
-    id: 4,
-    automateName: "Sube tus documentos de Dropbox",
-    image: dropbox,
-    contactType: "example@gmail.com",
-    type: "Dropbox",
-    role: "input",
-    available: true,
-    description: "Filtra e importa desde la nube",
-  },
-  {
     id: 5,
     automateName: "Recibe archivos de WhatsApp",
     image: whatsApp,
@@ -184,6 +174,16 @@ export const data = [
     description: "Filtra e importa desde la nube",
   },
   {
+    id: 4,
+    automateName: "Sube tus documentos de Dropbox",
+    image: dropbox,
+    contactType: "example@gmail.com",
+    type: "Dropbox",
+    role: "input",
+    available: false,
+    description: "Filtra e importa desde la nube",
+  },
+  {
     id: 13,
     automateName: "Procesa Pagos con Stripe",
     image: stripe,
@@ -210,7 +210,7 @@ export const data = [
     contactType: "+00000000",
     type: "Sharepoint",
     role: "input",
-    available: true,
+    available: false,
     description: "Importa y organiza archivos con herramientas avanzadas",
   },
 

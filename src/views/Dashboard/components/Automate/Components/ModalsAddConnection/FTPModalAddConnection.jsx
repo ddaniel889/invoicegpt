@@ -16,7 +16,7 @@ const FTPModalAddConnection = ({ close, addConnection, title, Icon, IconType }) 
       close={close}
       type={title ? title : "FTP"}
       icon={Icon ? Icon : <FTPIcon />}
-      IconHeader={Icon ? Icon : <FTPIcon />}
+      IconHeader={IconType ? IconType : <FTPIcon />}
     >
       <div className={styles.formContainer}>
         <LabelInputComponent
