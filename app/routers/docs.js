@@ -8,10 +8,10 @@ const {
   deleteDocsController,
   deleteAssetFromDocsController,
   getDocByIdController,
-
   automateDocsController,
   addDoc,
   updateContactId,
+  updateDoc,
 } = require("../controllers/docs");
 
 
@@ -26,5 +26,6 @@ docsByClientRouter
   .get("/getOneDocs/:docId", authenticateToken, getDocByIdController)
   .post("/addDocs", authenticateToken, addDoc)
   .put("/updateContactId", authenticateToken, updateContactId)
+  .put("/updateDoc", authenticateToken, updateDoc)
 
 module.exports = docsByClientRouter;

@@ -8,7 +8,8 @@ import { ReactComponent as Lupa } from "../../../assets/searchGray.svg";
 import { ReactComponent as PlusIconGray } from "../../../assets/plusIconGray.svg";
 import ContactsPopup from "../../ContactsPopup/ContactsPopup";
 import { useDispatch } from "react-redux";
-import { updateContactId } from "../../../../../actions/docs";
+import { getOneDocsById, updateContactId } from "../../../../../actions/docs";
+import { createAsset, getAllAssets } from "../../../../../actions/assets";
 
 const InfoClientBill = ({
   name,
@@ -22,9 +23,10 @@ const InfoClientBill = ({
   contact,
   setStateContact,
   stateDoc,
+  setStateAsset
 }) => {
   const dispatch = useDispatch();
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(true);
   const [isFocused, setIsFocused] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const [toggleInputs, setToggleInput] = useState(true);
@@ -43,6 +45,37 @@ const InfoClientBill = ({
     setIsFocused(false); // Cierra el dropdown después de seleccionar
   };
 
+  const handleAssetClick = async(asset) => {
+    console.log("asset antes de modificar:", asset);
+    console.log("id del doc:", stateDoc);
+  
+    // Cambiar el docId (por ejemplo, asignar un nuevo docId)
+    const modifiedAsset = {
+      ...asset,
+      _rev: undefined,
+      _id: undefined,
+      docId: stateDoc._id, // Aquí asignas el nuevo docId que necesitas
+    };
+  
+    console.log("asset después de modificar:", modifiedAsset);
+  
+    // Ahora despachas el asset con el nuevo docId
+   await dispatch(
+      createAsset({
+        assetData: modifiedAsset,
+      })
+    );
+
+    const response = await dispatch(
+      getOneDocsById({
+        docId: stateDoc._id,
+      })
+    );
+    if (response.payload) {
+      setStateAsset(response.payload.assets)
+    }
+  };
+  
   // Manejar clics fuera del contenedor de contactos
   const handleBlur = (event) => {
     setTimeout(() => {
@@ -173,6 +206,7 @@ const InfoClientBill = ({
             <ContactsPopup
               ref={contactsRef}
               handleContactClick={handleContactClick}
+              handleAssetClick={handleAssetClick}
               setShowNewContact={setShowNewContact}
               type={type}
               inputValue={inputValue}
