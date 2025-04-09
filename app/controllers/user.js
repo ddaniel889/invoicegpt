@@ -571,12 +571,6 @@ const getAllAccountsController = async (req, res) => {
       const dbAccounts = await connectDB("db_accounts");
       let selector = {};
 
-
-      // Filtro de estado
-      // if (statusFilter && statusFilter !== "todos") {
-      //   selector.status = statusFilter;
-      // }
-
       if (search) {
         selector = {
           email: {
@@ -587,6 +581,8 @@ const getAllAccountsController = async (req, res) => {
 
       const accounts = await dbAccounts.find({
         selector: selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
       });
 
       const total = await dbAccounts.find({
@@ -612,6 +608,8 @@ const getAllAccountsController = async (req, res) => {
         skip: parseInt(skip),
         pages: Math.ceil(total.docs.length / limit),
       });
+
+
     } catch (error) {
       console.error("Error fetching users:", error);
       throw new Error("Failed to fetch users");

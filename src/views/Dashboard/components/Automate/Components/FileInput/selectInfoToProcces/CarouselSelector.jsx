@@ -46,7 +46,7 @@ const operatorOptions = [
   },
   { icon: Antes, description: "Antes", title: "before" },
   { icon: Despues, description: "Después", title: "after" },
-  { icon: EnFechaEspecifica, description: "En fecha específica", title: "on" },
+  { icon: EnFechaEspecifica, description: "En (fecha específica)", title: "on" },
   { icon: EntreFechas, description: "Entre fechas", title: "between dates" },
   {
     icon: DiaDeLaSemana,

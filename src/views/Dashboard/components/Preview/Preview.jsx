@@ -450,13 +450,14 @@ const DocumentPreview = ({
         return updatedValues;
       });
     };
+
     const handlePercentageChange =async (value, field, isPercentage = true) => {
       let discount = 0;
       let tax = 0;
       const newAmountOrPercentage = Number(value);
       console.log('newAmountOrPercentagenewAmountOrPercentagenewAmountOrPercentage', newAmountOrPercentage);
       console.log(isPercentage ? "porcentaje:" : "cantidad:", newAmountOrPercentage);
-    
+
       // Validación del porcentaje (solo si es un porcentaje)
       if (isPercentage && newAmountOrPercentage > 100) {
         console.warn("El porcentaje no debe ser mayor al 100%");
@@ -597,35 +598,39 @@ const DocumentPreview = ({
             </div>
             <EditableRow
               name="Subtotal"
-              value={stateDoc.total}
+              value={stateDoc?.total}
               onValueChange={handleValueChange}
               isReadOnly={true}
             />
             <EditableRow
               name="Descuento"
+
               type="discount"
               value={stateDoc.discount}
               onValueChange={handlePercentageChange}
+
               isReadOnly={false}
               isPercentage={true}
-              percentValue={stateDoc.discountPercentage}
+              percentValue={stateDoc?.discountPercentage}
               onPercentageChange={handlePercentageChange}
               action={() => setShowDiscountModal(true)}
             />
             <EditableRow
+
               name="Impuesto"
               type="tax"
               value={stateDoc.tax}
               onValueChange={handlePercentageChange}
+
               isReadOnly={false}
               isPercentage={true}
-              percentValue={stateDoc.taxPercentage}
+              percentValue={stateDoc?.taxPercentage}
               onPercentageChange={handlePercentageChange}
               action={() => setShowTaxModal(true)}
             />
             <EditableRow
               name="Total"
-              value={stateDoc.total}
+              value={stateDoc?.total}
               onValueChange={handleValueChange}
               isReadOnly={true}
             />
