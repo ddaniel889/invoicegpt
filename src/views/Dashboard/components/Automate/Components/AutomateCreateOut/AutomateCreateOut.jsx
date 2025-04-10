@@ -51,9 +51,9 @@ const AutomateCreateOut = ({
   });
 
   const [allVariablesFromEnPoint, setAllVariablesFromEnPoint] = useState([]);
-  const { showEndPointVariables } = useSelector((state) => state.automate);
-  const { automate } = useSelector((state) => state);
-  console.log("automate", automate);
+  const { showEndPointVariables, allVariablesFromEnPointUse } = useSelector(
+    (state) => state.automate
+  );
 
   const dispatch = useDispatch();
 
@@ -80,6 +80,22 @@ const AutomateCreateOut = ({
         JSON.stringify(showContent)
     ) {
       setShowContent(configuration?.showContentCustomNotify);
+    } else if (
+      configuration?.showContentCustomNotify === null ||
+      configuration?.showContentCustomNotify === "" ||
+      configuration?.showContentCustomNotify === undefined
+    ) {
+      setShowContent({
+        info1: false,
+        info2: false,
+        info3: false,
+        info4: false,
+        info5: false,
+        info6: false,
+        info7: false,
+        info8: false,
+        info9: false,
+      });
     }
   }, [configuration]);
 
@@ -92,24 +108,8 @@ const AutomateCreateOut = ({
   }, [type, configuration.id]);
 
   useEffect(() => {
-    if (
-      configuration.automateSelected &&
-      configuration.automateSelected.length > 0
-    ) {
-      const variables = [];
-      configuration.automateSelected.forEach((automate) => {
-        automate.labels.forEach((label) => {
-          label.conditions.forEach((condition) => {
-            variables.push(condition);
-          });
-        });
-      });
-
-      console.log("variables 888", variables);
-
-      setAllVariablesFromEnPoint(variables);
-    }
-  }, [configuration.automateSelected]);
+    setAllVariablesFromEnPoint(allVariablesFromEnPointUse);
+  }, [allVariablesFromEnPointUse]);
 
   return (
     <div>
@@ -332,27 +332,37 @@ const AutomateCreateOut = ({
           <div
             style={{ display: "flex", flexDirection: "column", gap: "25px" }}
           >
-            {allVariablesFromEnPoint.map((variable) => (
-              <div
-                key={variable.id}
-                className={styles.variableContainer}
-                onClick={() => {
-                  dispatch(setVariableSelectedToEnpoint(variable.title));
-                  dispatch(setShowEndPointVariables(false));
-                  setAllVariablesFromEnPoint((prev) => {
-                    return prev.map((v) => {
-                      if (v.title === variable.title) {
-                        return { ...v, selected: !v.selected };
-                      }
-                      return v;
-                    });
-                  });
-                }}
-              >
-                <div>{variable.title}</div>
-                <input type="checkbox" checked={variable.selected} onChange={() => {}} />
+            {allVariablesFromEnPoint.length === 0 ? (
+              <div className={styles.variableContainer}>
+                No hay variables disponibles
               </div>
-            ))}
+            ) : (
+              allVariablesFromEnPoint.map((variable) => (
+                <div
+                  key={variable.id}
+                  className={styles.variableContainer}
+                  onClick={() => {
+                    dispatch(setVariableSelectedToEnpoint(variable.title));
+                    dispatch(setShowEndPointVariables(false));
+                    // setAllVariablesFromEnPoint((prev) => {
+                    //   return prev.map((v) => {
+                    //     if (v.title === variable.title) {
+                    //       return { ...v, selected: !v.selected };
+                    //     }
+                    //     return v;
+                    //   });
+                    // });
+                  }}
+                >
+                  <div>{variable.title}</div>
+                  <input
+                    type="checkbox"
+                    checked={variable.selected}
+                    onChange={() => {}}
+                  />
+                </div>
+              ))
+            )}
           </div>
         </AddConnectionModal>
       )}

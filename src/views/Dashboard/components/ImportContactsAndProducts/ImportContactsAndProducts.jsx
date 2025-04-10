@@ -49,11 +49,18 @@ const ImportContactsAndProducts = ({
     }
   };
   const validateFirstRow = (firstRow, text) => {
+    console.log("campos de contacto:", firstRow);
     if (text === "contactos") {
-      const requiredContactFields = ["Nombre", "ID", "Teléfono"];
-      const hasRequiredFields = requiredContactFields.every((field) =>
-        firstRow.includes(field)
-      );
+      const requiredContactFields = [
+        "ID",
+        "contact Name",
+        "company Phone Number",
+      ];
+      const hasRequiredFields = requiredContactFields.every((field) => {
+        console.log(field);
+        return firstRow.includes(field);
+      });
+
       if (!hasRequiredFields) {
         alert("El archivo debe contener las columnas: Nombre, ID y Teléfono.");
         return false;
@@ -64,9 +71,9 @@ const ImportContactsAndProducts = ({
         "Nombre o Descripción",
         "Cantidad",
       ];
-      const hasRequiredFields = requiredAssetFields.every((field) =>
-        firstRow.includes(field)
-      );
+      const hasRequiredFields = requiredAssetFields.every((field) => {
+        return firstRow.includes(field);
+      });
       if (!hasRequiredFields) {
         alert(
           "El archivo debe contener las columnas: Código, Nombre o Descripción y Cantidad."
@@ -75,16 +82,17 @@ const ImportContactsAndProducts = ({
       }
     } else if (text === "transacciones") {
       const requiredTransactionFields = [
-        "ID Transacción",
-        "Fecha",
-        "Vencimiento",
+        "ID",
+        "date",
       ];
       const hasRequiredFields = requiredTransactionFields.every((field) =>
-        firstRow.includes(field)
+      {
+        return firstRow.includes(field)
+      }
       );
       if (!hasRequiredFields) {
         alert(
-          "El archivo debe contener las columnas: ID Transacción, Fecha y Vencimiento."
+          "El archivo debe contener las columnas: ID, Fecha y Vencimiento."
         );
         return false;
       }
@@ -241,7 +249,7 @@ const ImportContactsAndProducts = ({
       console.log(item);
       // Filtro por Moneda Preferida (solo para clientes y assets)
       if (
-        selectedOption["Moneda Preferida"] && 
+        selectedOption["Moneda Preferida"] &&
         item.preferredCurrency && // Verificar que preferredCurrency no esté vacío
         item.preferredCurrency !== selectedOption["Moneda Preferida"]
       ) {
@@ -250,7 +258,7 @@ const ImportContactsAndProducts = ({
         console.log(selectedOption["Moneda Preferida"]);
         return false;
       }
-      
+
       // Filtro por Categoría (solo para transacciones)
       if (
         selectedOption.Categoria !== "Todos" &&
@@ -333,15 +341,14 @@ const ImportContactsAndProducts = ({
     console.log(filteredData);
     // Transformar `filteredData` a un formato adecuado para Excel (array de objetos)
     const formattedData = filteredData.map((item) => {
-      console.log('itemitemitem',item)
+      console.log("itemitemitem", item);
       if (text === "contactos") {
         // Clientes
         return {
           ID: item._id,
-          "Client Name": item.name,
-          "Company Name": item.contactName,
+          "contact Name": item.contactName,
           Email: Array.isArray(item.email) ? item.email.join(", ") : item.email,
-          "Phone Number": item.number,
+          "company Phone Number": item.companyPhoneNumber,
           "Company Address": item.companyAddress,
           "Tax Number": item.contactCif,
           "Card Number": item.cardNumber,
@@ -352,11 +359,12 @@ const ImportContactsAndProducts = ({
         // Productos
         return {
           ID: item._id,
-          "Product Name": item.name,
+          "Nombre o Descripción": item.name,
           "Product Description": item.description,
-          Supplier: item?.supplier,
+          Supplier: item?.supplier_name,
+          Código: item?.code,
           Category: item?.category,
-          Quantity: item.quantity,
+          Cantidad: item.quantity,
           Generated: item.generated,
           "Max Price": item.maxPrice,
           "Min Price": item.minPrice,
@@ -374,6 +382,8 @@ const ImportContactsAndProducts = ({
           total: item.total,
           discount: item.discount,
           partial: item.partial,
+          discount: item.discount,
+          tax: item.tax,
           // "Total Amount": item.doc.totalData.totalAmount,
           // "Invoice Issue Date": item.doc.totalData.invoiceIssueDate,
           // "Expiration Date": item.doc.totalData.expirationDate,
@@ -468,7 +478,7 @@ const ImportContactsAndProducts = ({
                 <div className={styles.fileInfoName}>
                   <p>{uploadedFile.name} </p>
                   <div>
-                  {formatFileSize(uploadedFile.size)}
+                    {formatFileSize(uploadedFile.size)}
                     <DeleteButton
                       action={(e) => {
                         e.stopPropagation();

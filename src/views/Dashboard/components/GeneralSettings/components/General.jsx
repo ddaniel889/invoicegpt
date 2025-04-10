@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import styles from "./General.module.css";
 import Button from "../../Button/Button";
 import ColorPicker from "../../ColorPicker/ColorPicker";
@@ -13,7 +13,10 @@ import HeaderCard from "../../HeaderCard/HeaderCard";
 import SeeHistory from "../../SeeHistory/SeeHistory";
 import { updateAccount } from "../../../../../actions/user";
 import { useTranslation } from "react-i18next";
+import i18n from "../../../../../i18";
+
 import { useNavigate } from "react-router-dom";
+import CorporativeModalText from "../../CorporativeModalText/CorporativeModalText";
 
 const General = ({
   setDeleteChats,
@@ -23,12 +26,12 @@ const General = ({
   setSelectedCurrency,
   userData,
   setUserData,
-  setSeeBill
+  setSeeBill,
 }) => {
   // Guarda cuál color picker está abierto
   const [showSelectCurrency, setShowSelectCurrency] = useState(false);
   const { t } = useTranslation("accountSetting");
-const navigate = useNavigate()
+  const navigate = useNavigate();
   const [seeHistory, setSeeHistory] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
 
@@ -58,29 +61,54 @@ const navigate = useNavigate()
     { name: "United Arab Emirates Dirham", code: "AED", symbol: "AED" },
   ];
 
-  const changeCountry = useCallback((country) => {
-    setUserData((prevUserData) => ({
-      ...prevUserData,
-      selectedCountry: country,
-    }));
-  }, [setUserData]);
-  
+ 
+  const changeCountry = useCallback(
+    (country) => {
+      setUserData((prevUserData) => ({
+        ...prevUserData,
+        selectedCountry: country,
+      }));
+
+    },
+    [setUserData]
+  );
+
   console.log(userData);
   const [editingLabel, setEditingLabel] = useState({
     color: false,
     language: false,
     currency: false,
   });
-  const logout = () => {
+  // const logout = () => {
+  
+  // };
+
+  const [showCorporativeModal, setShowCorporativeModal] = useState(false);
+  const [corporativeTitle, setCorporativeTitle] = useState("");
+  const [corporativeMessage, setCorporativeMessage] = useState("");
+  const [logout, setLogout] = useState(false)
+
+  useEffect(() => {
+    
+  if(logout){
+    
     localStorage.clear();
     navigate("/login");
-  };
+  }
+    
+  }, [logout])
+  
   const handleLogOut = () => {
-    const isConfirm = confirm(t("confirmLogout"));
-    if (isConfirm) {
-      // localStorage.removeItem("user");
-      logout();
-    }
+    // const isConfirm = confirm(t("confirmLogout"));
+    setShowCorporativeModal(true);
+    setCorporativeTitle("Cerrar Sesion");
+    setCorporativeMessage("Estas seguro que quieres cerrar sesion?");
+
+
+    // if (isConfirm) {
+    //   // localStorage.removeItem("user");
+    //   logout();
+    // }
   };
   return (
     <div className={styles.generalContainer}>
@@ -125,7 +153,10 @@ const navigate = useNavigate()
                   setShowColorPicker("color1");
                 }
               }}
-              style={{ background: userData?.colorPrimary ,cursor:editingLabel.color&&"pointer"}}
+              style={{
+                background: userData?.colorPrimary,
+                cursor: editingLabel.color && "pointer",
+              }}
             ></div>
             <div
               className={styles.color}
@@ -134,7 +165,10 @@ const navigate = useNavigate()
                   setShowColorPicker("color2");
                 }
               }}
-              style={{ background: userData?.colorSecundary , cursor:editingLabel.color&&"pointer"}}
+              style={{
+                background: userData?.colorSecundary,
+                cursor: editingLabel.color && "pointer",
+              }}
             ></div>
           </div>
         </div>
@@ -177,8 +211,8 @@ const navigate = useNavigate()
           <div
             className={`${editingLabel.currency && styles.currencyDropdown}`}
             onClick={() => {
-              if(editingLabel.currency) {
-                setShowSelectCurrency(true)
+              if (editingLabel.currency) {
+                setShowSelectCurrency(true);
               }
             }}
           >
@@ -239,7 +273,15 @@ const navigate = useNavigate()
         </>
       )}
 
-    
+      {showCorporativeModal && (
+        <CorporativeModalText
+          title={corporativeTitle}
+          message={corporativeMessage}
+          setState={setShowCorporativeModal}
+          action={true}
+          setAction={setLogout}
+        />
+      )}
       {seeHistory && (
         <SeeHistory
           setSeeHistory={setSeeHistory}

@@ -4,6 +4,7 @@
     justify-content: center;
     gap: 10px;
     height: fit-content;
+    max-width: fit-content;
   }
   .paginationNumbers{
     display: flex;

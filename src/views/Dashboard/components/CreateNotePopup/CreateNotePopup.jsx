@@ -4,6 +4,7 @@ import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import Toolbar from "../Toolbar/Toolbar";
 import CircleTagsComponent from "../CircleTagsComponent/CircleTagsComponent";
+import MiniWordDocs from "../Automate/Components/TelamatelFormAutomate/MiniWordDocs/MiniWordDocs";
 const CreateNotePopup = ({
   hasNote,
   setHasNote,
@@ -58,6 +59,14 @@ const CreateNotePopup = ({
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [hasNote]);
+  const [configuration, setConfiguration] = useState({
+    selectedEmailConnection: "",
+  });
+
+  const handleConfigurationChange = (key, value) => {
+    console.log('escribiendo',value)
+    setEditorContent(value)
+  };
 
   return (
     <div style={{ position: "absolute" }}>
@@ -87,9 +96,12 @@ const CreateNotePopup = ({
         </HeaderCard>
         <div className={styles.containerCreateNotepopup}>
           <div className={styles.contentCreateNotePopup}>
-            <Toolbar
-              onContentChange={setEditorContent}
-              editorContent={editorContent}
+           
+          <MiniWordDocs
+              configuration={configuration}
+              handleConfigurationChange={handleConfigurationChange}
+              // message={forToMessage.message}
+              // setMessage={setForToMessage}
             />
             <CircleTagsComponent
               renderAllTags={true}

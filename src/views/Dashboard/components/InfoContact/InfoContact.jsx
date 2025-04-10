@@ -278,7 +278,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
         <label className={styles.phoneNumber}>
           <div className={styles.headerPhoneNumer}>
             {" "}
-            <p>Teléfono</p>
+            <p><strong>Teléfono</strong></p>
             <div className={styles.buttonPhoneContainer}>
               <div
                 className={styles.button}
@@ -356,7 +356,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
         <label>
           <div>
             <div className={styles.detailsBill}>
-              <p>Detalles de Facturación</p>
+              <p><strong>Detalles de Facturación</strong></p>
               <div className={styles.optionsDetailsBill}>
                 <div className={styles.button} onClick={handleAddBillingDetail}>
                   Añadir Detalles de Facturación
@@ -385,11 +385,13 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
                         <div className={styles.info}>
                           <p>
                             {" "}
-                            <span> {bill.direccion || "Dirección"},</span>
-                            <span> {bill.poblacion || "Población"},</span>
-                            <span> {bill.provincia || "Provincia"},</span>
-                            <span>{bill.codigoPostal || "Código Postal"},</span>
-                            <span> {bill.pais || "País"}</span>
+                            <span> {bill?.direccion || "Dirección"},</span>
+                            <span> {bill?.poblacion || "Población"},</span>
+                            <span> {bill?.provincia || "Provincia"},</span>
+                            <span>
+                              {bill?.codigoPostal || "Código Postal"},
+                            </span>
+                            <span> {bill?.pais || "País"}</span>
                           </p>
 
                           <button

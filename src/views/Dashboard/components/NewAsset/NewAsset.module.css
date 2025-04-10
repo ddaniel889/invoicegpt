@@ -315,3 +315,9 @@
     display: block;
   }
 }
+
+.docsContainer{
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}

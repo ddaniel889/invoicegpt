@@ -8,6 +8,24 @@
   box-sizing: border-box;
   margin-bottom: 20px;
 
+  .headerInfo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    @media (width<=768px) {
+      justify-content: center;
+      margin: 20px 0;
+    }
+    .additionalInfo{
+      padding: 10px 0;
+      box-sizing: border-box;
+      width: 100%;
+      flex: 1;
+      max-width: fit-content;
+    }
+  }
   /* >div {
     width: 90%;
   } */
@@ -91,6 +109,10 @@
   align-items: center;
   height: fit-content;
   gap: 20px;
+  flex-wrap: wrap;
+  @media (width<=768px) {
+    justify-content: center;
+  }
   .button {
     text-decoration: underline;
     cursor: pointer;

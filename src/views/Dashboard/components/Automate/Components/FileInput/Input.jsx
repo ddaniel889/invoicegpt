@@ -7,7 +7,7 @@ const EditableInput = ({ configuration, handleConfigurationChange }) => {
   const [sectionSelected, setSectionSelected] = useState(0);
 
   const [editable, setEditable] = useState(false);
-  const [newValue, setNewValue] = useState(configuration?.inputValue || "");
+  const [newValue, setNewValue] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [emailError, setEmailError] = useState("");
 
@@ -31,6 +31,17 @@ const EditableInput = ({ configuration, handleConfigurationChange }) => {
       );
     }
   }, [newValue]);
+
+  useEffect(() => {
+    if (
+      configuration.inputValue &&
+      JSON.stringify(configuration.inputValue) !== newValue
+    ) {
+      setNewValue(configuration?.inputValue);
+    } else if (!configuration.inputValue) {
+      setNewValue("");
+    }
+  }, [configuration.inputValue]);
 
   const handlePasswordVerify = () => {
     const passwordRegex =
@@ -65,7 +76,6 @@ const EditableInput = ({ configuration, handleConfigurationChange }) => {
   return (
     <div className={styles.editableInputContainer}>
       <div className={styles.editableInputHeader}>
-   
         {!options && (
           <div
             onClick={handleEditClick}
@@ -98,7 +108,7 @@ const EditableInput = ({ configuration, handleConfigurationChange }) => {
               type={type}
               placeholder={placeholder}
               name={name}
-              value={configuration?.inputValue || newValue}
+              value={newValue}
               onChange={(e) => {
                 setNewValue(e.target.value);
                 handleConfigurationChange("inputValue", e.target.value);

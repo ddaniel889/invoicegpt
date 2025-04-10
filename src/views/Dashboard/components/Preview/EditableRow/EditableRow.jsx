@@ -56,7 +56,6 @@ const EditableRow = ({
           type="number"
           value={inputValue} // El valor ahora viene del estado local
           onChange={handleChange}
-          readOnly={isReadOnly}
           disabled={!editing}
         />
         {isPercentage && !isReadOnly && (

@@ -33,9 +33,10 @@ const SelectInfoToProcess = ({
   handleConfigurationChange,
   from,
   formAutomateContainerRef,
+  type,
 }) => {
   const [fileKeywords, setFileKeywords] = useState([]);
-  const [labels, setLabels] = useState([]); // Ahora labels contiene toda la información necesaria
+  const [labels, setLabels] = useState([]);
   const [editIndex, setEditIndex] = useState(null);
   const [editConditionIndex, setEditConditionIndex] = useState(null);
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
@@ -68,10 +69,44 @@ const SelectInfoToProcess = ({
     info8: false,
     info9: false,
   });
-  // const [totalAmount, setTotalAmount] = useState({
-  //   min: 0,
-  //   max: 0,
-  // });
+
+  console.log("showContent 555", showContent);
+
+  // useEffect(() => {
+  //   setFileKeywords([]);
+  //   setLabels([]);
+  //   setEditIndex(null);
+  //   setEditConditionIndex(null);
+  //   setSelectedCurrency("USD");
+  //   setSymbolSelected("$");
+  //   setShowSelectCurrencyPopup(false);
+  //   setDescription("");
+  //   setShowDescription(false);
+  //   setInputFileKeywords("");
+  //   setInputFileEmails("");
+  //   setErrorInputFileEmails("");
+  //   setFileArrayEmails([]);
+  //   setBodyArrayKeywords([]);
+  //   setInputBodyKeywords("");
+  //   setInputPrompt("");
+  //   setIndexLabelToTitleDescription(null);
+  //   setTitleDescription({
+  //     title: "",
+  //     description: "",
+  //     value: "",
+  //   });
+  //   setShowContent({
+  //     info1: false,
+  //     info2: false,
+  //     info3: false,
+  //     info4: false,
+  //     info5: false,
+  //     info6: false,
+  //     info7: false,
+  //     info8: false,
+  //     info9: false,
+  //   });
+  // }, [type]);
 
   const dispatch = useDispatch();
   const { tokenGPT } = useSelector((state) => state.user.user);
@@ -84,6 +119,22 @@ const SelectInfoToProcess = ({
         JSON.stringify(showContent)
     ) {
       setShowContent(configuration?.showContentSelectInfoToProcess);
+    } else if (
+      configuration?.showContentSelectInfoToProcess === null ||
+      configuration?.showContentSelectInfoToProcess === "" ||
+      configuration?.showContentSelectInfoToProcess === undefined
+    ) {
+      setShowContent({
+        info1: false,
+        info2: false,
+        info3: false,
+        info4: false,
+        info5: false,
+        info6: false,
+        info7: false,
+        info8: false,
+        info9: false,
+      });
     }
   }, [configuration?.showContentSelectInfoToProcess]);
 
@@ -901,38 +952,40 @@ const SelectInfoToProcess = ({
                     </div>
                   ))}
                 </div>
-                <InputComponent
-                  value={inputFileEmails}
-                  setValue={(value) => setInputFileEmails(value)}
-                  placeholder="example@email.com"
-                  typeInput="text"
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                      const keywords = e.target.value;
-                      if (emailRegex.test(keywords)) {
-                        setFileArrayEmails((prevKeywords) => {
-                          const newKeywords = [...prevKeywords, keywords];
-                          handleConfigurationChange(
-                            "filesArrayEmails",
-                            newKeywords
+                {!configuration?.allRemitentes && (
+                  <InputComponent
+                    value={inputFileEmails}
+                    setValue={(value) => setInputFileEmails(value)}
+                    placeholder="example@email.com"
+                    typeInput="text"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                        const keywords = e.target.value;
+                        if (emailRegex.test(keywords)) {
+                          setFileArrayEmails((prevKeywords) => {
+                            const newKeywords = [...prevKeywords, keywords];
+                            handleConfigurationChange(
+                              "filesArrayEmails",
+                              newKeywords
+                            );
+                            return newKeywords;
+                          });
+                          setInputFileEmails("");
+                          setErrorInputFileEmails("");
+                        } else if (keywords === "") {
+                          setErrorInputFileEmails(
+                            "Por favor, ingresa un correo electrónico."
                           );
-                          return newKeywords;
-                        });
-                        setInputFileEmails("");
-                        setErrorInputFileEmails("");
-                      } else if (keywords === "") {
-                        setErrorInputFileEmails(
-                          "Por favor, ingresa un correo electrónico."
-                        );
-                      } else {
-                        setErrorInputFileEmails(
-                          "Por favor, ingresa un correo electrónico válido."
-                        );
+                        } else {
+                          setErrorInputFileEmails(
+                            "Por favor, ingresa un correo electrónico válido."
+                          );
+                        }
                       }
-                    }
-                  }}
-                />
+                    }}
+                  />
+                )}
                 {errorInputFileEmails && (
                   <WrongAlert
                     message={errorInputFileEmails}
@@ -943,9 +996,10 @@ const SelectInfoToProcess = ({
                   marginTop="10px"
                   color="#10A37F"
                   state={configuration?.allRemitentes || false}
-                  setState={(value) =>
-                    handleConfigurationChange("allRemitentes", value)
-                  }
+                  setState={(value) => {
+                    console.log("value checked", value);
+                    handleConfigurationChange("allRemitentes", value);
+                  }}
                   text="Incluir todos los remitentes"
                 />
               </div>
@@ -1213,7 +1267,7 @@ const SelectInfoToProcess = ({
                           alignItems: "center",
                           justifyContent: "space-between",
                           padding: "0 10px",
-                          margin: 0
+                          margin: 0,
                         }}
                       >
                         {startDate ? startDate : "Desde"}

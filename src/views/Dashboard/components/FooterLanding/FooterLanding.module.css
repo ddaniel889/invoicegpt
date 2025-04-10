@@ -2,11 +2,12 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px;
-background-color: #ffffff;
+  padding: 0 20px;
+  background-color: #ffffff;
   color: #000000;
   border-top: 1px solid #e5e5e5;
   width: 100%;
+  height: 50px;
   box-sizing: border-box;
   /* margin-top: 20px; */
 
@@ -20,40 +21,78 @@ background-color: #ffffff;
     text-decoration: none;
   }
 
-  .flags {
+  .flags{
+    height: 100%;
+  }
+
+  .languageHover{
     display: flex;
-    gap: 15px;
+    gap: 10px;
+    align-items: center;
+    height: 100%;
+    .icon {
+      /* transform: rotate(180deg);
+      -webkit-transform: rotate(180deg);
+      -moz-transform: rotate(180deg);
+      -ms-transform: rotate(180deg);
+      -o-transform: rotate(180deg); */
+      height: 15px;
+      width: 15px;
+    }
+  }
+  .language {
+    display: flex;
+    height: 100%;
     align-items: center;
   }
 
-  .flagContainer {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #00000012;
-    padding: 6px 12px;
-    border-radius: 99px;
-    -webkit-border-radius: 99px;
-    -moz-border-radius: 99px;
-    -ms-border-radius: 99px;
-    -o-border-radius: 99px;
-    cursor: pointer;
-  }
+  .languagecontainer {
+    position: relative;
+    &:hover {
+      .languageDropdown {
+        display: flex;
+      }
+    }
 
-  .flag {
-    border-radius: 2px;
-    -webkit-border-radius: 2px;
-    -moz-border-radius: 2px;
-    -ms-border-radius: 2px;
-    -o-border-radius: 2px;
+    .languageDropdown {
+      position: absolute;
+      display: none;
+      bottom: calc(100% );
+      right: 10px;
+      flex-direction: column;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(10px);
+      box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+      gap: 10px;
+      padding: 12px 24px;
+      border-radius: 8px;
+      -webkit-border-radius: 8px;
+      -moz-border-radius: 8px;
+      -ms-border-radius: 8px;
+      -o-border-radius: 8px;
+      .dropdownItem {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+        svg {
+          width: 20px;
+          height: 20px;
+          border-radius: 6px;
+          -webkit-border-radius: 6px;
+          -moz-border-radius: 6px;
+          -ms-border-radius: 6px;
+          -o-border-radius: 6px;
+        }
+      }
+    }
   }
-
   .leftSection,
   .rightSection {
     display: flex;
     align-items: center;
     gap: 15px;
-
+    height: 100%;
   }
 
   @media (width <=768px) {

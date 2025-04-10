@@ -13,7 +13,7 @@ import { useTranslation } from "react-i18next";
 
 const Security = () => {
   const { t } = useTranslation("accountSetting");
-  
+
   const { user } = useSelector((state) => state.user);
   const [forgotPasswordStep, setForgotPasswordStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
@@ -124,14 +124,12 @@ const Security = () => {
 
           setPasswordChanged(true);
         } else {
-          alert('son diferentes las contraseñas')
+          alert("son diferentes las contraseñas");
         }
         setIsLoading(false);
       }
     }
   };
-
-
 
   const logout = () => {
     localStorage.clear();
@@ -204,9 +202,7 @@ const Security = () => {
                 setCodeSent(true);
               }}
             >
-              {forgotPasswordStep == 3
-                ? "Guardar Nueva Contraseña"
-                : "Cambiar"}
+              {forgotPasswordStep == 3 ? "Guardar Nueva Contraseña" : "Cambiar"}
             </Button>
           </div>
           {codeSent && !verifiedPassword && (
@@ -249,9 +245,7 @@ const Security = () => {
                   onChange={handleChange}
                   disabled={forgotPasswordStep !== 3}
                 />
-             
               </div>
-           
             </div>
           </div>
           <div className={styles.securityLabel}>
@@ -268,39 +262,46 @@ const Security = () => {
                   onChange={handleChange}
                   disabled={forgotPasswordStep !== 3}
                 />
-           
               </div>
-             
             </div>
           </div>
         </>
       )}
-      <div className={styles.securityLabel}>
+      <div className={`${styles.securityLabel} ${styles.infolabel}`}>
+          <div className={styles.title}>
+            <p>Autenticación multifactor</p>
+            <span className={styles.soon}>Cooming Soon</span>
+          </div>
         <div className={styles.info}>
-          <p>Autenticación multifactor</p>
           <span>
-            Se requiere una verificación de seguridad adicional al iniciar sesión. Si no puede superar esta verificación, podrá recuperar su cuenta por correo electrónico.
+            Se requiere una verificación de seguridad adicional al iniciar
+            sesión. Si no puede superar esta verificación, podrá recuperar su
+            cuenta por correo electrónico.
           </span>
-        </div>
         <Button headerStyle={{ borderRadius: "999px" }} type="white">
           Activar
         </Button>
+        </div>
       </div>
 
-      <div className={styles.securityLabel}>
+      <div className={`${styles.securityLabel} ${styles.infolabel}`}>
+          <div className={styles.title}>
+            <p>Cerrar sesión en todos los dispositivos</p>
+          </div>
         <div className={styles.info}>
-          <p>Cerrar sesión en todos los dispositivos</p>
           <span>
-            Cerrar sesión en todos los dispositivos, incluida la sesión actual. El cierre de sesión en otros dispositivos puede tardar hasta 30 minutos.
+            Cerrar sesión en todos los dispositivos, incluida la sesión actual.
+            El cierre de sesión en otros dispositivos puede tardar hasta 30
+            minutos.
           </span>
-        </div>
-        <Button 
-        headerStyle={{ borderRadius: "999px" }} 
-        type="white"
-        action={handleLogOut}
+        <Button
+          headerStyle={{ borderRadius: "999px" }}
+          type="white"
+          action={handleLogOut}
         >
           Cerrar sesión
         </Button>
+        </div>
       </div>
     </div>
   );

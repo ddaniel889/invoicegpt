@@ -80,8 +80,12 @@
       width: 100%;
     }
     .active {
+      .svgContainer{
+
+        background-color: #0c5141;
+      }
       svg {
-        fill: #053026;
+        /* fill: #053026; */
       }
     }
   }

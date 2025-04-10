@@ -15,10 +15,12 @@ const ClientsHeader = ({
   return (
     <div className={styles.clientsHeader}>
       {/* Sección del título e información adicional */}
-      <div className={styles.headerInfo} style={additionalInfoStyles}>
-        <h2>{title}</h2>
+      <div className={styles.headerInfo}>
+        {title && (
+          <h2>{title}</h2>
+        )}
         {additionalInfo && (
-          <div className={styles.additionalInfo}>{additionalInfo}</div>
+          <div className={styles.additionalInfo} style={additionalInfoStyles}>{additionalInfo}</div>
         )}
       </div>
       {/* Sección de botones y barra de búsqueda */}
