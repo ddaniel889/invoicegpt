@@ -22,7 +22,9 @@ import {
   getResumeAccount,
 
   addNotification,
-  deleteResume
+  deleteResume,
+  addRandom,
+  deleteRandom
 } from "@src/actions/user";
 
 
@@ -249,11 +251,9 @@ const Dashboard = () => {
     fn();
   }, []);
 
-  const handleAddNotification = async () => {
-  
+  const handleAddNotification = async () => {  
     const type = spentData[Math.floor(Math.random() * spentData.length)].type;
    
-    console.log('Add notification', type)
     const response = await dispatch(
       addNotification({
         title: 'hello world',
@@ -281,6 +281,25 @@ const Dashboard = () => {
     )
 
     console.log('resume delete', response)
+  }
+  
+  
+  const handleAddRandom= async () => {
+    const response  = await dispatch(
+      addRandom({
+        count: 10000
+      })
+    )
+  
+    console.log('add random', response)
+  }
+  
+  const handleDeleteRandom= async () => {
+    const response  = await dispatch(
+      deleteRandom()
+    )
+  
+    console.log('delete random', response)
   }
 
   const handlePayStripe = async () => {
@@ -443,6 +462,15 @@ const Dashboard = () => {
           </button>
           <button onClick={() => handleAddNotification()}>
             Añadir Beneficio
+          </button>
+          <div>
+          <input type="text" />
+          <button onClick={() => handleAddRandom()}>
+            Añadir Random
+          </button>
+          </div>
+          <button onClick={() => handleDeleteRandom()}>
+            Delete Random
           </button>
         </div>
         <div className={styles.analitycsHeader}>

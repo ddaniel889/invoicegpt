@@ -158,11 +158,11 @@ export default function InvoicePanel() {
   const [isAnimating, setIsAnimating] = useState(false);
   const [swiped, setSwiped] = useState(false);
   const [initialTotal, setInitialTotal] = useState(
-    isNaN(Number(stateDoc.total)) ? 0 : Number(stateDoc.total)
+    isNaN(Number(stateDoc?.total)) ? 0 : Number(stateDoc?.total)
   );
   useEffect(() => {
-    setInitialTotal(isNaN(Number(stateDoc.total)) ? 0 : Number(stateDoc.total));
-  }, [stateDoc.total]); // Dependencia de stateDoc.total
+    setInitialTotal(isNaN(Number(stateDoc?.total)) ? 0 : Number(stateDoc?.total));
+  }, [stateDoc?.total]); // Dependencia de stateDoc.total
 
   console.log('initialTotalinitialTotalinitialTotal',Number(initialTotal))
 
