@@ -78,6 +78,18 @@ const AutomatesComponentIn = ({
     showContentExport: null,
     shotContentNotification: null,
     emailListColab: [],
+    showContent: {
+      info1: false,
+      info2: false,
+      info3: false,
+      info4: false,
+      info5: false,
+      info6: false,
+      info7: false,
+      info8: false,
+      info9: false,
+    },
+    actionFrequency: null,
   });
 
   const [outlookConfiguration, setOutlookConfiguration] = useState({
@@ -119,6 +131,18 @@ const AutomatesComponentIn = ({
     showContentExport: null,
     shotContentNotification: null,
     emailListColab: [],
+    showContent: {
+      info1: false,
+      info2: false,
+      info3: false,
+      info4: false,
+      info5: false,
+      info6: false,
+      info7: false,
+      info8: false,
+      info9: false,
+    },
+    actionFrequency: null,
   });
 
   const [whatsAppConfiguration, setWhatsAppConfiguration] = useState({
@@ -136,6 +160,18 @@ const AutomatesComponentIn = ({
     gmailBody: "",
     whatsAppMessage: "",
     inputType: true,
+    showContent: {
+      info1: false,
+      info2: false,
+      info3: false,
+      info4: false,
+      info5: false,
+      info6: false,
+      info7: false,
+      info8: false,
+      info9: false,
+    },
+    actionFrequency: null,
   });
 
   const [googleDriveConfiguration, setGoogleDriveConfiguration] = useState({
@@ -158,6 +194,18 @@ const AutomatesComponentIn = ({
     whatsAppToNotificate: "",
     whatsAppMessage: "",
     inputType: true,
+    showContent: {
+      info1: false,
+      info2: false,
+      info3: false,
+      info4: false,
+      info5: false,
+      info6: false,
+      info7: false,
+      info8: false,
+      info9: false,
+    },
+    actionFrequency: null,
   });
 
   const [dropBoxConfiguration, setDropBoxConfiguration] = useState({
@@ -180,6 +228,18 @@ const AutomatesComponentIn = ({
     whatsAppToNotificate: "",
     whatsAppMessage: "",
     inputType: true,
+    showContent: {
+      info1: false,
+      info2: false,
+      info3: false,
+      info4: false,
+      info5: false,
+      info6: false,
+      info7: false,
+      info8: false,
+      info9: false,
+    },
+    actionFrequency: null,
   });
 
   const [oneDriveConfiguration, setOneDriveConfiguration] = useState({
@@ -221,6 +281,18 @@ const AutomatesComponentIn = ({
     showContentExport: null,
     shotContentNotification: null,
     emailListColab: [],
+    showContent: {
+      info1: false,
+      info2: false,
+      info3: false,
+      info4: false,
+      info5: false,
+      info6: false,
+      info7: false,
+      info8: false,
+      info9: false,
+    },
+    actionFrequency: null,
   });
 
   const [sharepointConfiguration, setSharepointConfiguration] = useState({
@@ -251,9 +323,8 @@ const AutomatesComponentIn = ({
       min: 0,
       max: 0,
     },
-
+    actionFrequency: null,
     inputType: true,
-
     labels: null,
     filesExactMatch: false,
     phoneListNotificate: [],
@@ -262,7 +333,62 @@ const AutomatesComponentIn = ({
     showContentExport: null,
     shotContentNotification: null,
     emailListColab: [],
+    showContent: {
+      info1: false,
+      info2: false,
+      info3: false,
+      info4: false,
+      info5: false,
+      info6: false,
+      info7: false,
+      info8: false,
+      info9: false,
+    },
   });
+
+  useEffect(() => {
+    function clearObject(obj) {
+      // Si el valor es un objeto, lo procesamos recursivamente
+      if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+        return Object.fromEntries(
+          Object.entries(obj).map(([key, value]) => [key, clearObject(value)])
+        );
+      }
+      // Si el valor no es un objeto, lo convertimos en string vacío
+      return "";
+    }
+
+    // if (!automationData) {
+      setSharepointConfiguration((prev) => {
+        const newConfigurationData = clearObject(prev);
+        return newConfigurationData;
+      });
+      setDropBoxConfiguration((prev) => {
+        const newConfigurationData = clearObject(prev);
+        return newConfigurationData;
+      });
+      setOneDriveConfiguration((prev) => {
+        const newConfigurationData = clearObject(prev);
+        return newConfigurationData;
+      });
+      setGoogleDriveConfiguration((prev) => {
+        const newConfigurationData = clearObject(prev);
+        return newConfigurationData;
+      });
+      setGmailConfiguration((prev) => {
+        const newConfigurationData = clearObject(prev);
+        return newConfigurationData;
+      });
+      setOutlookConfiguration((prev) => {
+        const newConfigurationData = clearObject(prev);
+        return newConfigurationData;
+      });
+      setWhatsAppConfiguration((prev) => {
+        const newConfigurationData = clearObject(prev);
+        return newConfigurationData;
+      });
+    // }
+  }, [type]);
 
   useEffect(() => {
     if (automationData) {

@@ -159,6 +159,22 @@ const ConfigDataKey = ({
         JSON.stringify(showContent)
     ) {
       setShowContent(configuration?.showContentSelectInfoToProcess);
+    } else if (
+      configuration?.showContentSelectInfoToProcess === null ||
+      configuration?.showContentSelectInfoToProcess === "" ||
+      configuration?.showContentSelectInfoToProcess === undefined
+    ) {
+      setShowContent({
+        info1: false,
+        info2: false,
+        info3: false,
+        info4: false,
+        info5: false,
+        info6: false,
+        info7: false,
+        info8: false,
+        info9: false,
+      });
     }
   }, [configuration?.showContentSelectInfoToProcess]);
 
@@ -407,7 +423,7 @@ const ConfigDataKey = ({
           <div className={styles.outputContainer}>
             <label className={styles.formLabel}>Output</label>
             <div className={styles.outputContent}>
-              {configuration && configuration?.automateSelected?.map((automate, index) => {
+              {configuration?.automateSelected?.length > 0 && configuration?.automateSelected?.map((automate, index) => {
                 const filteredAutomates = data.filter(
                   (ele) => automate.type === ele.type
                 );

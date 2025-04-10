@@ -61,6 +61,22 @@ const SaveProcessDocument = ({
         JSON.stringify(showContent)
     ) {
       setShowContent(configuration?.docsProcessedShowContent);
+    } else if (
+      configuration?.docsProcessedShowContent === null ||
+      configuration?.docsProcessedShowContent === "" ||
+      configuration?.docsProcessedShowContent === undefined
+    ) {
+      setShowContent({
+        info1: false,
+        info2: false,
+        info3: false,
+        info4: false,
+        info5: false,
+        info6: false,
+        info7: false,
+        info8: false,
+        info9: false,
+      });
     }
   }, [configuration?.docsProcessedShowContent]);
 
@@ -206,8 +222,8 @@ const SaveProcessDocument = ({
               />
               <Advertency
                 text={`Escribe ${
-                  automate.variablesSelectedToRenameFiles.length > 3
-                    ? automate.variablesSelectedToRenameFiles.map(
+                  automate.allVariablesFromEnPointUse.length > 3
+                    ? automate.allVariablesFromEnPointUse.map(
                         (variable, index) => {
                           if (index >= 6) {
                             return "";
@@ -215,8 +231,8 @@ const SaveProcessDocument = ({
                           return ` [${variable.title}]`;
                         }
                       )
-                    : automate.variablesSelectedToRenameFiles.length > 0
-                      ? automate.variablesSelectedToRenameFiles.map(
+                    : automate.allVariablesFromEnPointUse.length > 0
+                      ? automate.allVariablesFromEnPointUse.map(
                           (variable) =>
                             `[${variable.title}], [id], [title], [date], [totalamount], [contactid]`
                         )

@@ -77,6 +77,22 @@ const FileInputNotification = ({
         JSON.stringify(showContent)
     ) {
       setShowContent(configuration?.showContentCustomNotify);
+    } else if (
+      configuration?.showContentCustomNotify === null ||
+      configuration?.showContentCustomNotify === "" ||
+      configuration?.showContentCustomNotify === undefined
+    ) {
+      setShowContent({
+        info1: false,
+        info2: false,
+        info3: false,
+        info4: false,
+        info5: false,
+        info6: false,
+        info7: false,
+        info8: false,
+        info9: false,
+      });
     }
   }, [configuration?.showContentCustomNotify]);
 

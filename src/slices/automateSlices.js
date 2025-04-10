@@ -34,7 +34,8 @@ const automationsSlices = createSlice({
     automateNameTitleIn: "Añade tus facturas de",
     automateNameTitleOut: "Añadir tu",
     showEndPointVariables: false,
-    variableSelectedToEnpoint: ""
+    variableSelectedToEnpoint: "",
+    allVariablesFromEnPointUse: [],
   },
   reducers: {
     setUserAutomations: (state, action) => {
@@ -137,6 +138,12 @@ const automationsSlices = createSlice({
     setVariableSelectedToEnpoint: (state, action) => {
       state.variableSelectedToEnpoint = action.payload;
     },
+    setAllVariablesFromEnPointUse: (state, action) => {
+      state.allVariablesFromEnPointUse = [
+        ...state.allVariablesFromEnPointUse,
+        ...action.payload,
+      ];
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -160,6 +167,19 @@ const automationsSlices = createSlice({
       })
       .addCase(getAllUserAutomations.fulfilled, (state, action) => {
         state.loading = false;
+        console.log(
+          "action.payload from getAllUserAutomations",
+          action.payload
+        );
+        const variables = [];
+        action.payload.forEach((automate) => {
+          automate.labels.forEach((label) => {
+            label.conditions.forEach((condition) => {
+              variables.push(condition);
+            });
+          });
+        });
+        state.allVariablesFromEnPointUse = variables;
         state.userAutomations = action.payload;
       })
       .addCase(getAllUserAutomations.rejected, (state, action) => {
@@ -286,7 +306,8 @@ export const {
   setAutomateNameTitleIn,
   setAutomateNameTitleOut,
   setShowEndPointVariables,
-  setVariableSelectedToEnpoint
+  setVariableSelectedToEnpoint,
+  setAllVariablesFromEnPointUse
 } = automationsSlices.actions;
 
 export default automationsSlices.reducer;
