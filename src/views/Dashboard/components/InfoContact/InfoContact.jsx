@@ -298,12 +298,12 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
           </div>
           <div
             className={
-              stateContact?.companyPhoneNumber.length >= 1
+              stateContact?.companyPhoneNumber?.length >= 1
                 ? styles.phoneContainer
                 : styles.phoneContainerUnknown
             }
           >
-            {stateContact?.companyPhoneNumber.length >= 1 ? (
+            {stateContact?.companyPhoneNumber?.length >= 1 ? (
               stateContact?.companyPhoneNumber.map((phone, index) => (
                 <div key={index} className={styles.phoneRow}>
                   <FlagPhoneDropdown

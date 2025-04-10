@@ -781,3 +781,67 @@ export const deleteVariable = createAsyncThunk(
   }
 );
 
+
+
+
+
+
+
+/* */
+
+export const addRandom = createAsyncThunk(
+  "user/addRandom",
+  async ({count}, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        `/user/addRandom`,
+        { count },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return res.data;
+    } catch (error) {
+      console.log("Error adding notification:", error);
+      return rejectWithValue(
+        error.response?.data || "Failed to add notification"
+      );
+    }
+  }
+);
+
+
+export const deleteRandom = createAsyncThunk(
+  "user/deleteRandom",
+  async (_, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        `/user/addRandom`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return res.data;
+    } catch (error) {
+      console.log("Error adding notification:", error);
+      return rejectWithValue(
+        error.response?.data || "Failed to add notification"
+      );
+    }
+  }
+);

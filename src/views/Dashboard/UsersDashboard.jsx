@@ -437,13 +437,7 @@ const UsersDashboard = () => {
           />
         )}
 
-<PaginationTables
-          totalContacts={totalAccounts}
-          limit={limit}
-          page={page}
-          setPage={setPage}
-          setLimit={setLimit}
-        />
+
 
         <div className={styles.statsContainer}>
           {stats.map((stat) => (
@@ -526,14 +520,16 @@ const UsersDashboard = () => {
             <div className={styles.tableHeaderContainer}>
               <h1 className={styles.tableTitle}>
                 Usuarios y permisos{" "}
-                <span
-                  onClick={() => navigate("/admin/accounts")}
-                  className={styles.changeTabButton}
-                >
-                  Ir a clientes
-                </span>
+
               </h1>
-              <span className={styles.tableSpan}>Todos los usuarios</span>
+              {/* <span className={styles.tableSpan}>Todos los usuarios</span> */}
+              <PaginationTables
+                totalContacts={totalAccounts}
+                limit={limit}
+                page={page}
+                setPage={setPage}
+                setLimit={setLimit}
+              />
             </div>
             <div className={styles.filters}>
               {userData?.role === "superadmin" && (
@@ -548,6 +544,12 @@ const UsersDashboard = () => {
                   {/* Nuevo Admin */}
                 </button>
               )}
+              <button
+                onClick={() => navigate("/admin/accounts")}
+                className={styles.changeTabButton}
+              >
+                Ir a clientes
+              </button>
 
               <div className={styles.filterSearch}>
                 <img src={magnify} alt="search" />
@@ -558,7 +560,7 @@ const UsersDashboard = () => {
                   onChange={handleSearchChange}
                 />
               </div>
-              <div className={styles.dropdownContainer}>
+              {/* <div className={styles.dropdownContainer}>
                 <div
                   className={styles.filterSort}
                   onClick={handleDropdownToggle}
@@ -580,7 +582,7 @@ const UsersDashboard = () => {
                     ))}
                   </div>
                 )}
-              </div>
+              </div> */}
             </div>
           </div>
           <div className={style.tableContainer}>
@@ -599,10 +601,10 @@ const UsersDashboard = () => {
               filteredAccounts
                 .filter((account) => account.role !== "user")
                 .map((account) => (
-                  <div 
-                  key={account.id} 
-                  className={style.tableRow}
-                  onClick={() => handleOpenAccount(account)}
+                  <div
+                    key={account.id}
+                    className={style.tableRow}
+                    onClick={() => handleOpenAccount(account)}
                   >
                     <span className={style.columnName}>
                       {account.email || "-"}

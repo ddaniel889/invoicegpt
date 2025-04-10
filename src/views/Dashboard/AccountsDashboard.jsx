@@ -259,7 +259,7 @@ const AccountsDashboard = () => {
 
 
 
-  
+
   useEffect(() => {
     dispatch(getAllAccounts({
       search: searchQuery,
@@ -292,13 +292,6 @@ const AccountsDashboard = () => {
         )}
 
 
-        <PaginationTables
-          totalContacts={totalAccounts}
-          limit={limit}
-          page={page}
-          setPage={setPage}
-          setLimit={setLimit}
-        />
 
 
         <div
@@ -385,21 +378,36 @@ const AccountsDashboard = () => {
             <div className={styles.tableHeaderContainer}>
               <h1 className={styles.tableTitle}>
                 Seguimiento y estados{" "}
-                {userRedux?.role !== "user" && (
-                  <span
-                    onClick={() => navigate("/admin/users")}
-                    className={styles.changeTabButton}
-                  >
-                    Ir a usuarios
-                  </span>
-                )}
+
               </h1>
-              <span className={styles.tableSpan}>Asocidos y sus cuentas</span>
+              {/* <span className={styles.tableSpan}>Asocidos y sus cuentas</span> */}
+              <PaginationTables
+                totalContacts={totalAccounts}
+                limit={limit}
+                page={page}
+                setPage={setPage}
+                setLimit={setLimit}
+              />
+
             </div>
             <div>
 
             </div>
             <div className={styles.filters}>
+                <button
+                  onClick={() => navigate("/admin/users")}
+                  className={styles.changeTabButton}
+                >
+                  Cobrar
+                </button>
+              {userRedux?.role !== "user" && (
+                <button
+                  onClick={() => navigate("/admin/users")}
+                  className={styles.changeTabButton}
+                >
+                  Ir a usuarios
+                </button>
+              )}
               <button
                 onClick={() => setShowAccountSettings(true)}
                 className={styles.addClientButton}
@@ -416,7 +424,7 @@ const AccountsDashboard = () => {
                   onChange={handleSearchChange}
                 />
               </div>
-              <div className={styles.dropdownContainer}>
+              {/* <div className={styles.dropdownContainer}>
                 <div
                   className={styles.filterSort}
                   onClick={handleDropdownToggle}
@@ -424,7 +432,6 @@ const AccountsDashboard = () => {
                 >
                   {t("sortBy")}
                    <b>*selectedOption*</b>
-                   {/* <b>{selectedOption}</b> */}
                   <FaChevronDown className={styles.chevronIcon} />
                 </div>
                 {isOpen && (
@@ -440,7 +447,7 @@ const AccountsDashboard = () => {
                     ))}
                   </div>
                 )}
-              </div>
+              </div> */}
             </div>
           </div>
           <div className={styles.tableContainer}>

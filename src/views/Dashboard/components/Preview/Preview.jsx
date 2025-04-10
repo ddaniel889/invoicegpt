@@ -442,7 +442,7 @@ const DocumentPreview = ({
 
         // Si cambia el descuento o el impuesto, recalculamos el subtotal y el total
         if (field === "discount" || field === "tax") {
-          updatedValues.partial = updatedValues.total - updatedValues.discount;
+          updatedValues.partial = updatedValues.total - updatedValues?.discount;
           updatedValues.tax = (updatedValues.partial * updatedValues.tax) / 100;
           updatedValues.total = updatedValues.partial + updatedValues.tax;
         }

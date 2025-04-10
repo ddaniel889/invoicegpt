@@ -1561,8 +1561,7 @@ const createRandomUser = async (req, res) => {
 
     const dbAccounts = await connectDB("db_accounts");
 
-
-    const { count: _count } = req.params
+    const { count: _count } = req.body
 
     const TOTAL_USERS = 10; // Número de usuarios a crear
     const count = _count * 10

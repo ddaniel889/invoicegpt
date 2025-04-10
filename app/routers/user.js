@@ -70,8 +70,8 @@ userManagerRouter
   .get("/db/:type", getDB)
   // .get("/deleteAllDB", deleteAllDB)
 
-  .get("/random/add/:count", createRandomUser)
-  .get("/random/delete", deleteRandomUser)
+  .post("/user/addRandom", createRandomUser)
+  .post("/user/deleteRandom", deleteRandomUser)
   
   .post("/resume", authenticateToken, getResumeAccount)
   .post("/deleteResume", authenticateToken, deleteResumeAccount)

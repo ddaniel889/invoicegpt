@@ -847,7 +847,13 @@ export const ChatBody = ({
         if (event.results[current].isFinal) {
           // Asumiendo que tienes un estado para el mensaje del chat
           // setMessage(prev => prev + transcription);
-          setInputValue((prev) => prev + transcription);
+          // setInputValue(prev => prev + transcription);
+          setIsListening(false);
+          handleChat({
+            text: transcription,
+            agent: selectedAgent?.name
+          })
+
         }
       };
 
@@ -874,10 +880,7 @@ export const ChatBody = ({
     }
   };
 
-  const microphoneStyle = {
-    opacity: !isListening ? 1 : 0.6,
-    // otros estilos...
-  };
+
 
   // const [hasToken, setHasToken] = useState(false);
   // const [isTokenValid, setIsTokenValid] = useState(null);
@@ -1183,7 +1186,7 @@ export const ChatBody = ({
               <button
                 data-tooltip={!isListening ? "Hablar por voz" : "Detener voz"}
                 onClick={handleButtonMicrophone}
-                style={microphoneStyle}
+                style={{ opacity: !isListening ? 1 : 0.6}}
               >
                 <BlackMicrophone />
               </button>
