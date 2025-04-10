@@ -272,6 +272,62 @@ const AutomatesComponentOut = ({
   console.log("automationData ==>", automationData);
 
   useEffect(() => {
+    function clearObject(obj) {
+      // Si el valor es un objeto, lo procesamos recursivamente
+      if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+        return Object.fromEntries(
+          Object.entries(obj).map(([key, value]) => [key, clearObject(value)])
+        );
+      }
+      // Si el valor no es un objeto, lo convertimos en string vacío
+      return "";
+    }
+
+    // if (!automationData) {
+      setAgenciaConfiguration((prev) => {
+        const newConfigurationData = clearObject(prev);
+        return newConfigurationData;
+      });
+      setEsPublicoGestionaConfiguration((prev) => {
+        const newConfigurationData = clearObject(prev);
+        return newConfigurationData;
+      });
+      setFtpConfiguration((prev) => {
+        const newConfigurationData = clearObject(prev);
+        return newConfigurationData;
+      });
+      setGoogleSheetsConfiguration((prev) => {
+        const newConfigurationData = clearObject(prev);
+        return newConfigurationData;
+      });
+      setHoldedConfiguration((prev) => {
+        const newConfigurationData = clearObject(prev);
+        return newConfigurationData;
+      });
+      setOdooConfiguration((prev) => {
+        const newConfigurationData = clearObject(prev);
+        return newConfigurationData;
+      });
+      setTelematelConfiguration((prev) => {
+        const newConfigurationData = clearObject(prev);
+        return newConfigurationData;
+      });
+      setWhatsAppNotificationsConfiguration((prev) => {
+        const newConfigurationData = clearObject(prev);
+        return newConfigurationData;
+      });
+      setWoltersConfiguration((prev) => {
+        const newConfigurationData = clearObject(prev);
+        return newConfigurationData;
+      });
+      setXMLConfiguration((prev) => {
+        const newConfigurationData = clearObject(prev);
+        return newConfigurationData;
+      });
+    // }
+  }, [type]);
+
+  useEffect(() => {
     if (automationData) {
       console.log("AUTOMATIONDATA LOADED", automationData);
       if (automationData.type === "esPúblico Gestiona") {

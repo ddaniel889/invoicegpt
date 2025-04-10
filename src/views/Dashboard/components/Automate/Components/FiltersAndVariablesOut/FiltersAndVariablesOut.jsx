@@ -10,6 +10,7 @@ import Button from "../../../Button/Button";
 import DeleteButton from "../../../DeleteButton/DeleteButton";
 import FiltersLabelOptionsTemplate from "../FiltersLabelOptionsTemplate/FiltersLabelOptionsTemplate";
 import { createLabelTitleDescription } from "../../../../../../actions/automate";
+import { setAllVariablesFromEnPointUse } from "../../../../../../slices/automateSlices";
 
 const FiltersAndVariablesOut = ({
   configuration,
@@ -50,7 +51,6 @@ const FiltersAndVariablesOut = ({
   // });
 
   const dispatch = useDispatch();
-  const { tokenGPT } = useSelector((state) => state.user.user);
   const automate = useSelector((state) => state.automate);
 
   useEffect(() => {
@@ -698,6 +698,13 @@ const FiltersAndVariablesOut = ({
                     <button
                       onClick={() => {
                         handleConfigurationChange("labels", labels);
+                        const variablesFromLabels = []
+                        labels.forEach((label) => {
+                          label.conditions.forEach((condition) => {
+                            variablesFromLabels.push(condition);
+                          });
+                        });
+                        dispatch(setAllVariablesFromEnPointUse(variablesFromLabels));
                         editLabel(null);
                       }}
                       className={styles.buttonAplyFilter}

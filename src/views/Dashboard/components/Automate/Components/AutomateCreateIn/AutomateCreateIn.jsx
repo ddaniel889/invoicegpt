@@ -142,6 +142,7 @@ const AutomateCreateIn = ({
           handleConfigurationChange={handleConfigurationChange}
           setShowSelectOutputLocation={setShowSelectOutputLocation}
           formAutomateContainerRef={formAutomateContainerRef}
+          type={type}
         />
 
         <FileInputImport

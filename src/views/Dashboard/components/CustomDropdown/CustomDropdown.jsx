@@ -274,7 +274,7 @@ const CustomDropdown = ({
                       border: "1px solid rgb(196, 196, 196)",
                     }}
                   >
-                    {ele.inputValue}
+                    {ele.inputValue || "Sin Nombre"}
                   </div>
                 );
               })) ||

@@ -24,6 +24,7 @@ import SearchSVG from "../../svgs/SearchSVG";
 import DeleteButton from "../../../DeleteButton/DeleteButton";
 import Advertency from "../Advertency/Advertency";
 import Button from "../../../Button/Button";
+import { useSelector } from "react-redux";
 
 const FileInputImport = ({
   configuration,
@@ -39,12 +40,25 @@ const FileInputImport = ({
     info3: false,
   });
 
+  const automate = useSelector((state) => state.automate);
+  console.log("automate en Alerta", automate);
+
   useEffect(() => {
     const compareValues =
       JSON.stringify(configuration.showContentImport) !==
       JSON.stringify(showContent);
     if (configuration.showContentImport && compareValues) {
       setShowContent(configuration.showContentImport);
+    } else if (
+      configuration?.showContentImport === null ||
+      configuration?.showContentImport === "" ||
+      configuration?.showContentImport === undefined
+    ) {
+      setShowContent({
+        info1: false,
+        info2: false,
+        info3: false,
+      });
     }
   }, [configuration.showContentImport]);
 
@@ -163,7 +177,6 @@ const FileInputImport = ({
               </div>
             ))}
           </div>
-     
         </div>
 
         <CustomAutomationsWrapper
@@ -207,8 +220,6 @@ const FileInputImport = ({
           <div
             className={`${styles.contentContainer} ${configuration?.selectStandardExport ? styles.active : styles.disabled}`}
           >
-          
-           
             <InputComponent
               value={configuration?.renameFile}
               setValue={(value) =>
@@ -217,8 +228,23 @@ const FileInputImport = ({
               placeholder="Nombre del archivo [-]"
             />
             <Advertency
-              text="Escribe [id], [title], [date], [totalamount], [contactid], [category] para personalizar los documentos subidos"
-              marginTop="10px"
+              text={`Escribe ${
+                automate.allVariablesFromEnPointUse.length > 3
+                  ? automate.allVariablesFromEnPointUse.map(
+                      (variable, index) => {
+                        if (index >= 6) {
+                          return "";
+                        }
+                        return ` [${variable.title}]`;
+                      }
+                    )
+                  : automate.allVariablesFromEnPointUse.length > 0
+                    ? automate.allVariablesFromEnPointUse.map(
+                        (variable) =>
+                          `[${variable.title}], [id], [title], [date], [totalamount], [contactid]`
+                      )
+                    : "[id], [title], [date], [totalamount], [contactid], [category]"
+              } para personalizar los documentos subidos`}
             />
           </div>
         </CustomAutomationsWrapper>

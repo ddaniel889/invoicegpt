@@ -2,17 +2,27 @@
   display: flex;
   gap: 10px;
   padding: 10px 0px;
-  overflow-x: auto;
+  overflow-x: scroll;
   white-space: nowrap;
   background-color: white;
   border: 1px solid #ebebeb;
   border-radius: 8px;
-  scrollbar-width: none; /* Oculta la barra de desplazamiento en Firefox */
+  /* scrollbar-width: none; */
   max-width: 385px;
 }
 
 .carouselContainer::-webkit-scrollbar {
-  display: none; /* Oculta la barra de desplazamiento en Chrome, Safari y Edge */
+  height: 6px;
+}
+
+.carouselContainer::-webkit-scrollbar-track {
+  background-color: transparent;
+  border-radius: 12px;
+}
+
+.carouselContainer::-webkit-scrollbar-thumb {
+  background-color: #d4d4d4;
+  border-radius: 12px;
 }
 
 .optionButton {
