@@ -172,12 +172,16 @@ const automationsSlices = createSlice({
           action.payload
         );
         const variables = [];
+        console.log('automate.labels', action.payload)
         action.payload.forEach((automate) => {
-          automate.labels.forEach((label) => {
-            label.conditions.forEach((condition) => {
-              variables.push(condition);
+          console.log('automate.labels!!', automate)
+          if(automate.labels){
+            automate?.labels.forEach((label) => {
+              label.conditions.forEach((condition) => {
+                variables.push(condition);
+              });
             });
-          });
+          }
         });
         state.allVariablesFromEnPointUse = variables;
         state.userAutomations = action.payload;
