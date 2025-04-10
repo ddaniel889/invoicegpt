@@ -239,10 +239,9 @@ const FileInputImport = ({
                       }
                     )
                   : automate.allVariablesFromEnPointUse.length > 0
-                    ? automate.allVariablesFromEnPointUse.map(
-                        (variable) =>
-                          `[${variable.title}], [id], [title], [date], [totalamount], [contactid]`
-                      )
+                    ? `${automate.allVariablesFromEnPointUse.map(
+                        (variable) => ` [${variable.title}]`
+                      )} [id], [title], [date], [totalamount]`
                     : "[id], [title], [date], [totalamount], [contactid], [category]"
               } para personalizar los documentos subidos`}
             />

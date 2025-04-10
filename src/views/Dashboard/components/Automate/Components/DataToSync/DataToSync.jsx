@@ -87,7 +87,7 @@ const DataToSync = ({
       console.log("fintEndPoint 123", fintEndPoint, type);
       setVariablesEnpoints([fintEndPoint]);
     }
-  }, [type]);
+  }, [type, configuration.variablesEnpoints]);
 
   useEffect(() => {
     console.log("variableSelectedToEnpoint", variableSelectedToEnpoint);
@@ -399,6 +399,10 @@ const DataToSync = ({
                                               updated[automateIndex][
                                                 internoIndex
                                               ].data[varIndex].show = false;
+                                              updated[automateIndex][
+                                                internoIndex
+                                              ].data[varIndex].nameVariable =
+                                                "";
                                               handleConfigurationChange(
                                                 "variablesEnpoints",
                                                 updated
