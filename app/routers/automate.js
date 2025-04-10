@@ -16,7 +16,10 @@ const {
   getAuthController,
   deleteAuthController,
   getAllUserAutomationsByInputSeachController,
-  filterGptController
+  filterGptController,
+
+  tryConnectionAutomateController,
+  importConnectionAttachmentController
 } = require("../controllers/automate");
 
 
@@ -26,6 +29,8 @@ const { goAutomate } = require("../services/automate/index");
 automationsRouter
 .post("/go", authenticateToken, upload.single("file"), goAutomate)
 
+.post("/tryConnectionAutomate", authenticateToken, tryConnectionAutomateController)
+.post("/importConnectionAttachment", authenticateToken, importConnectionAttachmentController)
 
 .post("/createAutomation", authenticateToken, createAutomationController)
 .get("/getAllUserAutomations/:userId", authenticateToken, getAllUserAutomationsController)

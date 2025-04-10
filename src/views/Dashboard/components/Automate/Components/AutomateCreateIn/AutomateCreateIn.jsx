@@ -28,6 +28,8 @@ import { ReactComponent as EmailGray } from "../../../../assets/EmailGray.svg";
 import { ReactComponent as GoogleDrive } from "../../../../assets/driveCircle.svg";
 import { ReactComponent as DropBox } from "../../../../assets/dropboxCircle.svg";
 
+import AttachmentNotification from "../AttachmentNotification/AttachmentNotification";
+
 const AutomateCreateIn = ({
   type,
   configuration,
@@ -115,6 +117,8 @@ const AutomateCreateIn = ({
 
   return (
     <div>
+      --- aqui
+      <AttachmentNotification />
       <HeaderFormsComponent
         selectedEmailConnection={configuration?.selectedEmailConnection}
         setSelectedEmailConnection={(value) =>

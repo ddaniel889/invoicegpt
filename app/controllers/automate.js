@@ -3,9 +3,12 @@ const { connectDB } = require("./utils");
 const { v4: uuidv4 } = require('uuid');
 const Imap = require('imap');
 const nodemailer = require('nodemailer');
+
+
 const { filterGpt } = require("../services/automate/gpt");
 
 
+const { searchGmail } = require("../services/api/gmail");
 
 
 const addAuthController = async (req, res) => {
@@ -397,11 +400,83 @@ const filterGptController = async (req, res) => {
     return res.status(200).send(reponseGPT);
 }
 
+
+
+
+const tryConnectionAutomateController = async (req, res) => {
+  try {
+
+    const { id: automationId } = req.body;
+
+    const user = req.user;
+    const id = user._id.split('_').pop(); 
+
+    const dbAutomations = await connectDB(`db_automations`);
+   
+    const automation = await dbAutomations.find({
+      selector: { _id: automationId }
+    });
+
+    if(!automation.docs.length) {
+      return res.status(404).send({
+        success: false,
+        message: "Automation not found"
+      });
+    }
+
+
+    // if(type == 'gmail')
+    if(true) {
+      const search = await searchGmail({
+        clientId: automation.docs[0].clientId,
+        automation: automation.docs[0].email
+      // console.log("search", search);
+    })
+
+  
+    
+      
+    const attachments = [
+      {
+        type: "xls",
+        name: "nombre del archvio.zcl",
+        date: new Date().toISOString()
+      }
+    ]
+
+    return res.status(200).send({
+      success: true,
+      message: "Connection successful",
+      data: attachments
+    });
+  } catch (err) {
+    console.log("err", err);
+    return res.status(500).send("Error on tryConnectionAutomateController");
+  }
+}
+
+const importConnectionAttachmentController = async (req, res) => {
+  try {
+    const { userId } = req.body;
+    const { email, password } = req.body;
+  } catch (err) {
+    console.log("err", err);
+    return res.status(500).send("Error on importConnectionAttachmentController");
+  }
+}
+
+
+
+
+
 module.exports = {
   addAuthController: catchedAsync(addAuthController),
   getAuthController: catchedAsync(getAuthController),
   deleteAuthController: catchedAsync(deleteAuthController),
   
+  tryConnectionAutomateController: catchedAsync(tryConnectionAutomateController),
+  importConnectionAttachmentController: catchedAsync(importConnectionAttachmentController),
+
   deleteAutomationController: catchedAsync(deleteAutomationController),
   createAutomationController: catchedAsync(createAutomationController),
   getAllUserAutomationsController: catchedAsync( getAllUserAutomationsController ),

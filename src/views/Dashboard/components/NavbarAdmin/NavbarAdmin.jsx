@@ -47,6 +47,18 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
+  useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search);
+    const automationId = searchParams.get('automation');
+    
+    if (automationId) {
+      setIsModalAutomate(true);
+      setSelectedAutomationData({
+        id: automationId
+      });
+    }
+  }, []);
+
   const [seeHistory, setSeeHistory] = useState(false);
 
   const { user, showNotification } = useSelector((state) => state.user);
