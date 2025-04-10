@@ -339,7 +339,7 @@ input[type="checkbox"] {
     flex-direction: column;
     color: #717171;
     gap: 8px;
-    margin-bottom: 30px;
+    margin-bottom: 14px;
     padding: 10px 0;
     border-bottom: 1px solid #ebebeb;
     input,
