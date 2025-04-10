@@ -8,14 +8,14 @@ const nodemailer = require('nodemailer');
 const { filterGpt } = require("../services/automate/gpt");
 
 
-const { searchGmail } = require("../services/api/gmail");
+const { searchGmail } = require("../services/automate/api/gmail");
 
 
 const addAuthController = async (req, res) => {
   try {
     console.log("addAuthController");
     const user = req.user;
-    const id = user._id.split('_').pop(); 
+    const id = user._id.split('_').pop();
 
     const dbAutomations = await connectDB(`db_${id}_auth`);
 
@@ -23,12 +23,12 @@ const addAuthController = async (req, res) => {
 
     console.log("auth", auth);
 
-    if(!auth.type) {
+    if (!auth.type) {
       return res.status(400).send("Type is required");
     }
-    
+
     /* Verificacion Imao */
-    
+
     const imapConfig = {
       user: auth.email,
       password: auth.appPassword,
@@ -37,17 +37,17 @@ const addAuthController = async (req, res) => {
       tls: true,
       tlsOptions: { rejectUnauthorized: false }
     };
-    
+
     // Crear una promesa para manejar la conexión IMAP
     const imapConnectionPromise = new Promise((resolve, reject) => {
       const imap = new Imap(imapConfig);
-      
+
       imap.once('ready', () => {
         console.log('Conexión IMAP a Gmail establecida con éxito');
         imap.end();
         resolve(true);
       });
-      
+
       imap.once('error', (err) => {
         console.error('Error en la conexión IMAP:', err);
         // Personaliza el error antes de rechazar la promesa
@@ -55,15 +55,15 @@ const addAuthController = async (req, res) => {
         customError.originalError = err;
         reject(customError);
       });
-      
+
       imap.once('end', () => {
         console.log('Conexión IMAP terminada');
       });
-      
+
       console.log('Intentando conectar a Gmail mediante IMAP...');
       imap.connect();
     });
-    
+
     // Crear una promesa para verificar Nodemailer
     const nodemailerPromise = new Promise((resolve, reject) => {
       const transporter = nodemailer.createTransport({
@@ -75,7 +75,7 @@ const addAuthController = async (req, res) => {
           pass: auth.appPassword
         }
       });
-      
+
       transporter.verify((error, success) => {
         if (error) {
           console.error('Error en la verificación de Nodemailer:', error);
@@ -86,7 +86,7 @@ const addAuthController = async (req, res) => {
         }
       });
     });
-    
+
     // Esperar a que ambas conexiones se verifiquen
     await Promise.all([imapConnectionPromise, nodemailerPromise]);
 
@@ -101,7 +101,7 @@ const addAuthController = async (req, res) => {
         type: auth.type
       }
     });
-    
+
     if (existingAuth.docs.length > 0) {
       return res.status(400).send("Auth with this email already exists");
     }
@@ -111,15 +111,15 @@ const addAuthController = async (req, res) => {
     await dbAutomations.insert(auth);
 
     const automations = await dbAutomations.find({
-      selector: { 
+      selector: {
         type: auth.type
-       },
+      },
     });
 
     console.log("authInserted", automations);
 
     return res.status(200).send(automations.docs);
-  } catch(err) {
+  } catch (err) {
     console.log("err", err);
     return res.status(500).send("Error on addAuthController");
   }
@@ -132,22 +132,22 @@ const getAuthController = async (req, res) => {
     const { type } = req.params;
 
     // console.log("user!!", user);
-    const id = user._id.split('_').pop(); 
+    const id = user._id.split('_').pop();
 
     console.log("type automate auth getAuthController", type);
 
     const dbAutomations = await connectDB(`db_${id}_auth`);
 
     const automations = await dbAutomations.find({
-      selector: { 
+      selector: {
         type: type
-       },
+      },
     });
 
     console.log("automations", automations);
 
     return res.status(200).send(automations.docs);
-  } catch(err) {
+  } catch (err) {
     console.log("err", err);
     return res.status(500).send("Error on getAuthController");
   }
@@ -158,7 +158,7 @@ const deleteAuthController = async (req, res) => {
   try {
     const { authId } = req.params;
     const user = req.user;
-    
+
     if (!user) {
       return res.status(401).json({ error: "Usuario no autenticado" });
     }
@@ -168,7 +168,7 @@ const deleteAuthController = async (req, res) => {
 
     // Obtener el documento con CouchDB
     const auth = await dbAutomations.get(authId).catch(() => null);
-    
+
     if (!auth) {
       return res.status(404).json({ error: "Auth no encontrado" });
     }
@@ -201,36 +201,36 @@ const createAutomationController = async (req, res) => {
     // const resp = await createAutomation({ userId, email, automationData });
     // return res.status(200).send(resp);
     // try {
-      const dbAutomations = await connectDB("db_automations");
-      const dbAccounts = await connectDB("db_accounts");
-  
-      const automationId = uuidv4();
-      const automationDoc = {
-        _id: automationId,
-        id: automationId,
-        userId,
-        email,
-        ...automationData
-        // automationData: { ...automationData, id: automationId },
-      };
+    const dbAutomations = await connectDB("db_automations");
+    const dbAccounts = await connectDB("db_accounts");
 
-      await dbAutomations.insert(automationDoc);
+    const automationId = uuidv4();
+    const automationDoc = {
+      _id: automationId,
+      id: automationId,
+      userId,
+      email,
+      ...automationData
+      // automationData: { ...automationData, id: automationId },
+    };
 
-      const userDoc = await dbAccounts.get(userId);
-      if (!userDoc.automations) {
-        userDoc.automations = [];
-      }
-      userDoc.automations.push(automationId);
-  
-      await dbAccounts.insert(userDoc);
-  
-      const automations = await dbAutomations.find({
-        selector: { userId },
-      });
-  
-      // return automations.docs;
+    await dbAutomations.insert(automationDoc);
 
-      return res.status(200).send(automations.docs);
+    const userDoc = await dbAccounts.get(userId);
+    if (!userDoc.automations) {
+      userDoc.automations = [];
+    }
+    userDoc.automations.push(automationId);
+
+    await dbAccounts.insert(userDoc);
+
+    const automations = await dbAutomations.find({
+      selector: { userId },
+    });
+
+    // return automations.docs;
+
+    return res.status(200).send(automations.docs);
     // } catch (error) {
     //   // throw new Error("Failed to create automation");
     // }
@@ -249,16 +249,16 @@ const getAllUserAutomationsController = async (req, res) => {
 
     try {
       const dbAutomations = await connectDB("db_automations");
-  
+
       const automations = await dbAutomations.find({
         selector: { userId },
       });
-  
+
       console.log(
         `Found ${automations.docs.length} automations for userId ${userId}`
       );
-  
-      const  data = automations.docs.length > 0 ? automations.docs : [];
+
+      const data = automations.docs.length > 0 ? automations.docs : [];
       return res.status(200).send(data);
     } catch (error) {
       throw new Error("Failed to fetch automations");
@@ -281,23 +281,23 @@ const updateAutomationController = async (req, res) => {
 
     try {
       const dbAutomations = await connectDB("db_automations");
-  
+
       const automationDoc = await dbAutomations.get(automationId);
-  
-  
+
+
       console.log("toUpdatetoUpdatetoUpdate", toUpdate);
       const updatedDoc = {
         ...automationDoc,
         ...toUpdate,
       };
-  
+
       await dbAutomations.insert(updatedDoc);
       console.log(`Automation ${automationId} updated successfully`);
-  
+
       const automations = await dbAutomations.find({
         selector: { userId },
       });
-  
+
       // return automations.docs;
 
       return res.status(200).send(automations.docs);
@@ -324,22 +324,22 @@ const deleteAutomationController = async (req, res) => {
     try {
       const dbAutomations = await connectDB("db_automations");
       const dbAccounts = await connectDB("db_accounts");
-  
+
       const automationDoc = await dbAutomations.get(automationId);
-  
+
       await dbAutomations.destroy(automationDoc._id, automationDoc._rev);
-  
+
       let userDoc = await dbAccounts.get(automationDoc.userId);
       userDoc.automations = userDoc.automations.filter(
         (id) => id !== automationId
       );
-  
+
       await dbAccounts.insert(userDoc);
-  
+
       const automations = await dbAutomations.find({
         selector: { userId },
       });
-  
+
       // return automations.docs;
 
       return res.status(200).send(automations.docs);
@@ -392,12 +392,12 @@ const getAllUserAutomationsByInputSeachController = async (req, res) => {
 };
 
 const filterGptController = async (req, res) => {
-    const {prompt, token} = req.body;
-    console.log("prompt", prompt);
-    console.log("token", token);
-    const reponseGPT = await filterGpt(prompt, token);
-    // const reponseGPT = await filterGpt(body.prompt, body.token);
-    return res.status(200).send(reponseGPT);
+  const { prompt, token } = req.body;
+  console.log("prompt", prompt);
+  console.log("token", token);
+  const reponseGPT = await filterGpt(prompt, token);
+  // const reponseGPT = await filterGpt(body.prompt, body.token);
+  return res.status(200).send(reponseGPT);
 }
 
 
@@ -409,15 +409,15 @@ const tryConnectionAutomateController = async (req, res) => {
     const { id: automationId } = req.body;
 
     const user = req.user;
-    const id = user._id.split('_').pop(); 
+    const id = user._id.split('_').pop();
 
     const dbAutomations = await connectDB(`db_automations`);
-   
+
     const automation = await dbAutomations.find({
       selector: { _id: automationId }
     });
 
-    if(!automation.docs.length) {
+    if (!automation.docs.length) {
       return res.status(404).send({
         success: false,
         message: "Automation not found"
@@ -426,16 +426,17 @@ const tryConnectionAutomateController = async (req, res) => {
 
 
     // if(type == 'gmail')
-    if(true) {
+    if (true) {
       const search = await searchGmail({
         clientId: automation.docs[0].clientId,
         automation: automation.docs[0].email
-      // console.log("search", search);
-    })
+        // console.log("search", search);
+      })
+    }
 
-  
-    
-      
+
+
+
     const attachments = [
       {
         type: "xls",
@@ -473,13 +474,13 @@ module.exports = {
   addAuthController: catchedAsync(addAuthController),
   getAuthController: catchedAsync(getAuthController),
   deleteAuthController: catchedAsync(deleteAuthController),
-  
+
   tryConnectionAutomateController: catchedAsync(tryConnectionAutomateController),
   importConnectionAttachmentController: catchedAsync(importConnectionAttachmentController),
 
   deleteAutomationController: catchedAsync(deleteAutomationController),
   createAutomationController: catchedAsync(createAutomationController),
-  getAllUserAutomationsController: catchedAsync( getAllUserAutomationsController ),
+  getAllUserAutomationsController: catchedAsync(getAllUserAutomationsController),
   updateAutomationController: catchedAsync(updateAutomationController),
   deleteAutomationController: catchedAsync(deleteAutomationController),
   getAllUserAutomationsByInputSeachController: catchedAsync(
