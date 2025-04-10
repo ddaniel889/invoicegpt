@@ -422,6 +422,9 @@ const Docs = () => {
       <div className={styles.container}>
         <ClientsHeader
           ref={searchInputRef}
+          additionalInfoStyles={{
+            maxWidth:"100%"
+          }}
           additionalInfo={
             <>
               <div className={styles.infoContact}>

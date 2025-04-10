@@ -9,7 +9,6 @@ import EditableInput from "../AccountSettings/EditableInput/EditableInput";
 import DropdownFlags from "../GeneralSettings/components/DropdownFlags/DropdownFlags";
 import { data } from "../Automate/utils/automatesJson";
 
-
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { ReactComponent as MoreCasualGreenIcon } from "../../assets/MoreCasualGreenIcon.svg";
 import { ReactComponent as MoreFormalGreenIcon } from "../../assets/MoreFormalGreenIcon.svg";
@@ -28,6 +27,7 @@ import {
   getAgentById,
   updateAgent,
 } from "../../../../actions/chat";
+import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
 
 const NewAgentComponent = ({
   setShowNewAgent,
@@ -35,8 +35,7 @@ const NewAgentComponent = ({
   userData,
   setUserData,
 }) => {
-
-  console.log('userData',userData)
+  console.log("userData", userData);
   const [instructionText, setInstructionText] = useState("");
   const [tempInstruction, setTempInstruction] = useState("");
   const [language, setlanguage] = useState("");
@@ -157,11 +156,20 @@ const NewAgentComponent = ({
     }));
   };
 
+  const [showCorporativeModal, setShowCorporativeModal] = useState(false);
+  const [corporativeTitle, setCorporativeTitle] = useState("");
+  const [corporativeMessage, setCorporativeMessage] = useState("");
   const handleCreateAgent = async () => {
     // Actualiza userData con los valores temporales de las capacidades
-    console.log(userData.name)
-    if(userData.name == '' || userData.name == undefined){
-      return alert('El agente debe tener nombre') 
+    console.log(userData.name);
+    if (userData.name == "" || userData.name == undefined) {
+      setShowCorporativeModal(true);
+      setCorporativeTitle("Se requiere un nombre para el agente");
+      setCorporativeMessage(
+        "Por favor, ingresa un nombre válido para continuar."
+      );
+
+      return;
     }
     const updatedUserData = {
       ...userData,
@@ -177,9 +185,8 @@ const NewAgentComponent = ({
       await dispatch(createAgent({ userData: updatedUserData }));
     }
 
+    dispatch(getAgents({}));
 
-    dispatch(getAgents({ }));
- 
     setShowNewAgent(false);
   };
 
@@ -473,121 +480,123 @@ const NewAgentComponent = ({
             </div>
           </div>
           <div className={styles.newAgentSection}>
-              <div className={styles.rowHeaderCapacities}>
+            <div className={styles.rowHeaderCapacities}>
               <p>Capacidades</p>
               <span>Coming Soon</span>
-              </div>
-            <div className={styles.comingSoon} >
-            <div className={styles.capacitiesContainer}>
-              <div className={styles.row}>
-                <input
-                  type="checkbox"
-                  checked={tempCapabilities.webSearch}
-                  onChange={(e) =>
-                    handleCheckboxChange("webSearch", e.target.checked)
-                  }
-                  disabled
-                />
-                <span>Web Search</span>
-              </div>
-              <div className={styles.row}>
-                <input
-                  type="checkbox"
-                  checked={tempCapabilities.dallEImageGeneration}
-                  onChange={(e) =>
-                    handleCheckboxChange(
-                      "dallEImageGeneration",
-                      e.target.checked
-                    )
-                  }disabled
-                />
-                <span>DALL·E Image Generation</span>
-              </div>
-              <div className={styles.row}>
-                <input
-                  type="checkbox"
-                  checked={tempCapabilities.facturaGPTCodeInterpretor}
-                  onChange={(e) =>
-                    handleCheckboxChange(
-                      "facturaGPTCodeInterpretor",
-                      e.target.checked
-                    )
-                  }disabled
-                />
-                <span>FacturaGPT Code Interpreter & Data Analysis</span>
-              </div>
             </div>
+            <div className={styles.comingSoon}>
+              <div className={styles.capacitiesContainer}>
+                <div className={styles.row}>
+                  <input
+                    type="checkbox"
+                    checked={tempCapabilities.webSearch}
+                    onChange={(e) =>
+                      handleCheckboxChange("webSearch", e.target.checked)
+                    }
+                    disabled
+                  />
+                  <span>Web Search</span>
+                </div>
+                <div className={styles.row}>
+                  <input
+                    type="checkbox"
+                    checked={tempCapabilities.dallEImageGeneration}
+                    onChange={(e) =>
+                      handleCheckboxChange(
+                        "dallEImageGeneration",
+                        e.target.checked
+                      )
+                    }
+                    disabled
+                  />
+                  <span>DALL·E Image Generation</span>
+                </div>
+                <div className={styles.row}>
+                  <input
+                    type="checkbox"
+                    checked={tempCapabilities.facturaGPTCodeInterpretor}
+                    onChange={(e) =>
+                      handleCheckboxChange(
+                        "facturaGPTCodeInterpretor",
+                        e.target.checked
+                      )
+                    }
+                    disabled
+                  />
+                  <span>FacturaGPT Code Interpreter & Data Analysis</span>
+                </div>
+              </div>
 
-            <Button
-              type="white"
-              headerStyle={{ borderRadius: "999px", width: "fit-content" }}
-              disabledOption={true}
-            >
-              <ConnectedAppsSettingIcon />
-              Connected Apps
-            </Button>
-            <div className={styles.automates}>
-              {filteredData.map((card) => {
-                const filteredAutomation = data.find(
-                  (automation) => automation?.type === card?.type
-                );
+              <Button
+                type="white"
+                headerStyle={{ borderRadius: "999px", width: "fit-content" }}
+                disabledOption={true}
+              >
+                <ConnectedAppsSettingIcon />
+                Connected Apps
+              </Button>
+              <div className={styles.automates}>
+                {filteredData.map((card) => {
+                  const filteredAutomation = data.find(
+                    (automation) => automation?.type === card?.type
+                  );
 
-                const isConnected = userData.connectedApps?.some(
-                  (connectedApp) =>
-                    connectedApp.type === filteredAutomation?.type
-                );
+                  const isConnected = userData.connectedApps?.some(
+                    (connectedApp) =>
+                      connectedApp.type === filteredAutomation?.type
+                  );
 
-                return (
-                  <div className={styles.automateConnectedApps} key={card.id}>
-                    <div className={styles.container}>
-                      <img src={filteredAutomation?.image} alt="" />
-                      <div className={styles.automateConnectedAppsInfo}>
-                        <div>
-                          <p>{filteredAutomation?.type}</p>
+                  return (
+                    <div className={styles.automateConnectedApps} key={card.id}>
+                      <div className={styles.container}>
+                        <img src={filteredAutomation?.image} alt="" />
+                        <div className={styles.automateConnectedAppsInfo}>
+                          <div>
+                            <p>{filteredAutomation?.type}</p>
+                          </div>
+                          <p>tokenId</p>{" "}
                         </div>
-                        <p>tokenId</p>{" "}
                       </div>
+                      {!isConnected ? (
+                        <Button
+                          headerStyle={{ fontSize: "9px", padding: "4px 2px" }}
+                          action={() => handleConnectApp(filteredAutomation)}
+                          disabledOption={true}
+                        >
+                          Conectar
+                        </Button>
+                      ) : (
+                        <Button
+                          type="white"
+                          headerStyle={{
+                            borderRadius: "999px",
+                            fontSize: "9px",
+                            padding: "7px",
+                          }}
+                        >
+                          Añadido
+                        </Button>
+                      )}
                     </div>
-                    {!isConnected ? (
-                      <Button
-                        headerStyle={{ fontSize: "9px", padding: "4px 2px" }}
-                        action={() => handleConnectApp(filteredAutomation)}
-                        disabledOption={true}
-                      >
-                        Conectar
-                      </Button>
-                    ) : (
-                      <Button
-                        type="white"
-                        headerStyle={{
-                          borderRadius: "999px",
-                          fontSize: "9px",
-                          padding: "7px",
-                        }}
-                      >
-                        Añadido
-                      </Button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
 
-            <div className={styles.Knowledge}>
-              <p>Knowledge</p>
-              <span>
-                If you upload files under Knowledge, conversations with your GPT
-                may include file contents. Files can be downloaded when Code
-                Interpreter is enabled
-              </span>
-            </div>
-            <Button
-              type="white"
-              headerStyle={{ borderRadius: "999px", width: "fit-content" }}
-              disabledOption={true}
-            >
-              Upload files
-            </Button>
+              <div className={styles.Knowledge}>
+                <p>Knowledge</p>
+                <span>
+                  If you upload files under Knowledge, conversations with your
+                  GPT may include file contents. Files can be downloaded when
+                  Code Interpreter is enabled
+                </span>
+              </div>
+              <Button
+                type="white"
+                headerStyle={{ borderRadius: "999px", width: "fit-content" }}
+                disabledOption={true}
+              >
+                Upload files
+              </Button>
             </div>
           </div>
         </div>
@@ -602,6 +611,14 @@ const NewAgentComponent = ({
           />
         </div>
       </div>
+
+      {showCorporativeModal && (
+        <CorporativeModalText
+          title={corporativeTitle}
+          message={corporativeMessage}
+          setState={setShowCorporativeModal}
+        />
+      )}
     </ModalBlackBgTemplate>
   );
 };

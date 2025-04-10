@@ -104,7 +104,7 @@ const Navbar = () => {
       >
         <div className={styles.navFlex}>
           <div className={styles.nav}>
-            {["home", "soluciones", "contact", "pricing", "language"].map(
+            {["home",  "contact", "pricing", "soluciones","language"].map(
               (link, index) => (
                 <div
                   key={index}
@@ -147,7 +147,7 @@ const Navbar = () => {
                   ) : link === "language" ? (
                     /* Si es "language" */
                     <div
-                      className={`${styles.test} ${styles.languagecontainer}`}
+                      className={`${styles.language} ${styles.languagecontainer}`}
                       onClick={(e) => {
                         e.stopPropagation();
                         setShowLanguageOptions((prev) => !prev); // Cambia el estado al hacer clic
@@ -166,7 +166,7 @@ const Navbar = () => {
                             key={item.code || item.value} // Usa "code" para idiomas y "value" para países
                             className={styles.dropdownItem}
                             onClick={() => {
-                              handleLanguage(item.code)
+                              handleLanguage(item.text)
                             }}
                           >
                             {item.flag}

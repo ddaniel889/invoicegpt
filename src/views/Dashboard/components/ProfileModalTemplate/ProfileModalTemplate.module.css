@@ -18,10 +18,15 @@
   -ms-border-radius: 50%;
   -o-border-radius: 50%;
   position: relative;
+  &:hover{
+    .camContainer{
+      display: flex;
+    }
+  }
   .camContainer {
     position: absolute;
+    display: none;
     width: 100%;
-    display: flex;
     justify-content: center;
     height: 60px;
     left: 50%;

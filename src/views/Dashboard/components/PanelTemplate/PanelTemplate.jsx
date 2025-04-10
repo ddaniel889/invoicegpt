@@ -4,7 +4,7 @@ import InvoiceForm from "../../components/InvoiceForm/InvoiceForm.jsx";
 import Preview from "../../components/Preview/Preview.jsx";
 import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
 import NavbarAdmin from "../../components/NavbarAdmin/NavbarAdmin.jsx";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
 import { ReactComponent as ChatIcon } from "../../assets/chatIcon.svg";
@@ -20,6 +20,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import GetPlusButton from "../GetPlusButton/GetPlusButton.jsx";
+import { getUserFiles } from "../../../../actions/scaleway.js";
 const PanelTemplate = ({
   menuOpenChat,
   setMenuOpenChat,
@@ -31,6 +32,7 @@ const PanelTemplate = ({
   setSelectedPdf,
 }) => {
   const navigate = useNavigate();
+  const dispatch = useDispatch()
   const [isOpen, setIsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { t } = useTranslation("navbarAdmin");
@@ -95,7 +97,6 @@ const PanelTemplate = ({
     navigate("/admin/" + fromPath);
   }, [fromPath]);
 
-  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
   // Actualizar el ancho de la ventana cuando se cambie el tamaño de la pantalla
   useEffect(() => {
@@ -111,7 +112,68 @@ const PanelTemplate = ({
     };
   }, []);
 
+  const [leftWidth, setLeftWidth] = useState(200); // Establecer el ancho inicial al 50%
+  const isResizing = useRef(false); // Para detectar cuando el usuario está arrastrando
+  const startX = useRef(0); // Almacenar la posición inicial del ratón
+
+  // Lógica de redimensionamiento
+  const handleMouseDown = (e) => {
+    isResizing.current = true;
+    startX.current = e.clientX;
+    // Cambiar el cursor a 'ew-resize' durante el redimensionamiento
+    document.body.style.cursor = "ew-resize";
+    // Deshabilitar la selección de texto mientras se está redimensionando
+    document.body.style.userSelect = "none";
+    document.addEventListener("mousemove", handleMouseMove);
+    document.addEventListener("mouseup", handleMouseUp);
+  };
+
+
+  const handleMouseMove = (e) => {
+    if (!isResizing.current) return;
+
+    const offset = e.clientX - startX.current; // Calculamos el desplazamiento
+    const newWidth = leftWidth + (offset / window.innerWidth) * 2000; // Ajustamos el ancho en porcentaje
+
+    if (newWidth > 200 && newWidth < 700) {
+      setLeftWidth(newWidth); // Actualizamos el ancho solo si está dentro de los límites
+    }
+  };
+
+  
+  const handleMouseUp = () => {
+    isResizing.current = false;
+    // Restaurar el cursor y la selección de texto
+    document.body.style.cursor = "auto";
+    document.body.style.userSelect = "auto";
+    document.removeEventListener("mousemove", handleMouseMove);
+    document.removeEventListener("mouseup", handleMouseUp);
+  };
+  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+
+  useEffect(() => {
+    // Función para actualizar el ancho de la ventana
+    const handleResize = () => {
+      setWindowWidth(window.innerWidth);
+    };
+
+    // Añadir el event listener para resize
+    window.addEventListener("resize", handleResize);
+
+    // Limpiar el event listener cuando el componente se desmonte
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []); // El efecto se ejecuta solo una vez cuando el componente se monta
+
   const isMobile = windowWidth <= 768;
+
+  useEffect(() => {
+    
+  console.log('cambiando de pagina')
+  dispatch(getUserFiles({ userId: user.id }));
+  }, [])
+  
   return (
     <div style={{ display: "flex", flexDirection: "column", width: "100%" }}>
       <NavbarAdmin fromPath={fromPath} setFromPath={setFromPath} />
@@ -130,9 +192,21 @@ const PanelTemplate = ({
               setSwiped={setSwiped}
               swiped={swiped}
               setSelectedPdf={setSelectedPdf}
+              leftWidth={leftWidth}
             />
           )}
         <>
+        {!isMobile && (
+          <div
+            style={{
+              height: "100%",
+              width: "8px",
+              cursor: "ew-resize",
+              // background: "white",
+            }}
+            onMouseDown={handleMouseDown}
+          ></div>
+        )}
           <div
             className={`${styles.mobileMenuOverlay} ${(menuOpen && styles.activeMenuOverlay) || (menuOpenChat && styles.activeMenuOverlay)} `}
             onClick={() => {

@@ -1,10 +1,13 @@
-import React from "react";
+import React, { useState } from "react";
 import styles from "./FooterLanding.module.css";
 import { FaFacebook, FaTwitter, FaInstagram, FaLinkedin } from "react-icons/fa";
 import { ReactComponent as BlackInstagramIcon } from "../../assets/BlackInstagramIcon.svg";
 import { ReactComponent as BlackLinkedinIcon } from "../../assets/BlackLinkedinIcon.svg";
 import { ReactComponent as English_flag } from "../../assets/english_flag.svg";
 import { ReactComponent as Spain_flag } from "../../assets/spain_flag.svg";
+import { ReactComponent as ArrowGray } from "../../assets/arrowDownGray.svg";
+import { languageFlags } from "../../../../utils/flags";
+
 import i18n from "../../../../i18";
 import { useTranslation } from "react-i18next";
 
@@ -15,6 +18,7 @@ const FooterLanding = () => {
     i18n.changeLanguage(lng);
   };
   const { t } = useTranslation("footer");
+  const [showLanguageOptions, setShowLanguageOptions] = useState(false);
 
   return (
     <footer className={styles.footer}>
@@ -46,6 +50,36 @@ const FooterLanding = () => {
         <div className={styles.flags}>
           {" "}
           <div
+            className={`${styles.language} ${styles.languagecontainer}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowLanguageOptions((prev) => !prev); // Cambia el estado al hacer clic
+            }}
+          >
+            <span className={styles.languageHover}>
+            {t("language")}
+              <ArrowGray className={styles.icon} />
+            </span>
+            <div
+              className={`${styles.languageDropdown} ${showLanguageOptions && styles.showLanguageOptions}`}
+            >
+              {/* Aquí puedes agregar opciones de idioma */}
+              {languageFlags.map((item) => (
+                <div
+                  key={item.code || item.value} // Usa "code" para idiomas y "value" para países
+                  className={styles.dropdownItem}
+                  onClick={() => {
+                    handleLanguage(item.text);
+                  }}
+                >
+                  {item.flag}
+                  {item.value}
+                  {item.label}
+                </div>
+              ))}
+            </div>
+          </div>
+          {/* <div
             className={styles.flagContainer}
             onClick={() => handleLanguage("en")}
           >
@@ -56,7 +90,7 @@ const FooterLanding = () => {
             onClick={() => handleLanguage("es")}
           >
             <Spain_flag className={styles.flag} />
-          </div>{" "}
+          </div>{" "} */}
         </div>
       </div>
     </footer>

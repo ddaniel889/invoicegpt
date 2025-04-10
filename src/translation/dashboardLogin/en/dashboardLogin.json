@@ -14,6 +14,7 @@
   "forgot": "Forgot your password?",
   "buttonRegister1": "Sign in",
   "buttonRegister2": "Sign up",
+  "registerIAButton": "Sign up with Google",
   "loginIAButton": "Login with Google",
   "notAccount1": "Don't you",
   "notAccount2": "have an account? ",

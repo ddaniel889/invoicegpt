@@ -65,7 +65,7 @@ const LoginButton = ({ setNombre, nombre, setStoredEmail,setEmail, storedEmail, 
       }}
       className={styles.buttonGoogle}>
           <GoogleLogo width="20" />
-          <span>{t("loginGoogle")}</span>
+          <span>{ mode === "signin" ?  t("loginGoogle") : t('registerIAButton')}</span>
       </button>
 
     </div>

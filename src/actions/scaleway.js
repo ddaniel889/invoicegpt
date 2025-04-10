@@ -31,6 +31,7 @@ export const getUserFiles = createAsyncThunk(
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
+      console.log('userJsonuserJson',userJson)
       const token = userJson.accessToken;
 
       const res = await apiBackend.get(`/scaleway/get-user-files/${userId}`, {

@@ -46,7 +46,7 @@ i18n.init({
   interpolation: { escapeValue: false },
   lng: language,
   resources: {
-    es: {
+    Español: {
       navBar: navbar_es,
       navBarHeader: navbarHeader_es,
       packs: packs_es,
@@ -68,7 +68,7 @@ i18n.init({
       helpPage:helpPage_es,
       cookiePopup:cookiePopup_es
     },
-    en: {
+    English: {
       navBar: navbar_en,
       navBarHeader: navbarHeader_en,
       packs: packs_en,

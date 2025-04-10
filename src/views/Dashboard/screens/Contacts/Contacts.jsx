@@ -580,11 +580,11 @@ const [contactImages, setContactImages] = useState({});
               />
             </>
           }
-          additionalInfoStyles={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
+          // additionalInfoStyles={{
+          //   display: "flex",
+          //   alignItems: "center",
+          //   justifyContent: "space-between",
+          // }}
           buttons={[
             {
               label: (

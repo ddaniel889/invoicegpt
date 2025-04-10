@@ -29,6 +29,15 @@
 
 .buttonTemplateGreen {
   background-color: #10a37f;
+  transition: all 100ms;
+  -webkit-transition: all 100ms;
+  -moz-transition: all 100ms;
+  -ms-transition: all 100ms;
+  -o-transition: all 100ms;
+  &:hover
+{
+    background-color: #0b745a;
+  }
   color: white;
 }
 

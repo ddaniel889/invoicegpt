@@ -15,6 +15,7 @@ import AiIcon2 from "../../assets/AIcon.svg";
 import CurrencyDropdownBtn from "../CurrencyDropdownBtn/CurrencyDropdownBtn";
 import VariableModal from "../VariableModal/VariableModal";
 import VariableListModal from "../VariableListModal/VariableListModal";
+import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 
 export default function InvoiceForm({
   handleAddNote,
@@ -33,6 +34,12 @@ export default function InvoiceForm({
   stateAsset,
   setStateAsset,
   stateDoc,
+  setStateDoc,
+  setSelectedCurrency,
+  selectedCurrency,
+  setShowSelectCurrencyPopup,
+  showSelectCurrencyPopup,
+  setSymbolSelected
 }) {
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [selectedType, setSelectedType] = useState("Factura");
@@ -62,6 +69,15 @@ export default function InvoiceForm({
   const [showVariableModal, setShowVariableModal] = useState(false);
   const [typeVariableModal, setTypeVariableModal] = useState("category");
   const [showVariableListModal, setShowVariableListModal] = useState(false);
+  
+
+  const handleConfigurationChange = (key, value) => {
+    setStateDoc((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
+
   return (
     <div
       className={`${styles.container} ${showInfoMobileBill && styles.showInfoMobileBill}`}
@@ -137,9 +153,9 @@ export default function InvoiceForm({
             </div>
             <div className={styles.dropdown}>
               <CurrencyDropdownBtn
-                selectedCurrency={"USD"}
-                // setSelectedCurrency={setSelectedCurrency}
-                // setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+                selectedCurrency={selectedCurrency}
+                setSelectedCurrency={setSelectedCurrency}
+                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
               />
             </div>
           </div>
@@ -197,7 +213,18 @@ export default function InvoiceForm({
         >
           Info Actividad
         </button>
+
       </div>
+      {showSelectCurrencyPopup && (
+     <SelectCurrencyPopup
+     setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+     setSelectedCurrency={setSelectedCurrency}
+     selectedCurrency={selectedCurrency}
+     setSymbolSelected={setSymbolSelected}
+     configuration={stateDoc}
+     handleConfigurationChange={handleConfigurationChange}
+   />
+      )}
       {sectionSelected == 0 ? (
         <InfoBill
           stateAsset={stateAsset}

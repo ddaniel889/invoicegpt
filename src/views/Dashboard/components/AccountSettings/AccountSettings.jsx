@@ -35,7 +35,7 @@ import DetailsBillInputs from "../InfoContact/DetailsBillInputs/DetailsBillInput
 import { resizeImage } from "../../../../utils/resizeImage";
 import ProfileImage from "../ProfileImage/ProfileImage";
 
-const AccountSettings = ({userData, setUserData,initialUserData,token}) => {
+const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
   const dispatch = useDispatch();
   const { t } = useTranslation("accountSetting");
   const { user, updatingUserLoading } = useSelector((state) => state.user);
@@ -69,7 +69,7 @@ const AccountSettings = ({userData, setUserData,initialUserData,token}) => {
   };
 
   const handleFileChange = async (e, type) => {
-    console.log('hola')
+    console.log("hola");
     const file = e.target.files[0];
     if (!file) return;
     if (file) setIsSaveButtonVisible(true);
@@ -354,7 +354,7 @@ const AccountSettings = ({userData, setUserData,initialUserData,token}) => {
   const handleToggleReadOnly = () => {
     setIsReadOnly((prev) => !prev);
   };
-console.log(userData)
+  console.log(userData);
   return (
     <div className={styles.settingsProfile}>
       {seeHistory && user && (
@@ -370,13 +370,11 @@ console.log(userData)
       {userData && (
         <div className={styles.profile}>
           <div className={styles.profileImageContainer}>
-          
             <ProfileImage
               initials={true}
               letters={userData?.nombre.split(" ").map((letter) => letter[0])}
             />
           </div>
-   
         </div>
       )}
 
@@ -390,10 +388,10 @@ console.log(userData)
                 name="nombre"
                 onSave={handleChange}
                 placeholder="Nombre"
+                oneRow={true}
               />
             </label>
 
-        
             <label className={styles.label}>
               <div className={styles.row}>
                 <p>{t("phone")}</p>
@@ -768,7 +766,6 @@ console.log(userData)
                       ))}
                 </div>
               </div>
-             
             </label>
 
             <label>
@@ -779,6 +776,7 @@ console.log(userData)
                 value={userData?.fiscalNumber}
                 name="fiscalNumber"
                 onSave={handleChange}
+                oneRow={true}
               />
             </label>
 
@@ -790,6 +788,7 @@ console.log(userData)
                 value={userData?.userDomain}
                 name="userDomain"
                 onSave={handleChange}
+                oneRow={true}
               />
             </label>
             <LogoSelector
@@ -881,16 +880,16 @@ console.log(userData)
                   handleChange({ name: "language", newValue: option })
                 }
               />
-             
             </label>
 
             <EditableInput
-                label={'TokenGPT'}
-                value={userData?.tokenGPT}
-                name="tokenGPT"
-                onSave={handleChange}
-                placeholder="TokenGPT"
-              />
+              label={"TokenGPT"}
+              value={userData?.tokenGPT}
+              name="tokenGPT"
+              onSave={handleChange}
+              placeholder="TokenGPT"
+              oneRow={true}
+            />
             {isSaveButtonVisible && (
               <div className={styles.saveButtonContainer}>
                 <button

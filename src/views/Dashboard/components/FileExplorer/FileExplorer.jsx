@@ -52,6 +52,7 @@ export default function FileExplorer({
   setSwiped,
   swiped,
   setSelectedPdf,
+  leftWidth
 }) {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.user);
@@ -610,6 +611,9 @@ console.log(fileUrl)
   return (
     <>
       <div
+      style={{
+        maxWidth: `${leftWidth}px`,
+      }}
         className={`
           ${styles.container} 
           ${styles.asideBar} 

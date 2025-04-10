@@ -25,6 +25,7 @@ import {
   updateAsset,
 } from "../../../../actions/assets";
 import useCloseOnEsc from "../../../../utils/useClose";
+import { getAllDocsByContact } from "../../../../actions/docs";
 
 const ButtonLabelCommponentWithButton = ({
   textHeader,
@@ -121,7 +122,6 @@ const LabelCommponent = ({
       <div>
         {" "}
         <p>{textHeader}</p>{" "}
-   
       </div>
 
       {children}
@@ -361,7 +361,7 @@ const NewProduct = ({
 
     handleCloseNewClient();
   };
-  const handleDelete=async() => {
+  const handleDelete = async () => {
     try {
       await dispatch(deleteAssets({ clientSelected: userData._id })).unwrap(); // Espera a que la acción se complete
       fn(); // Se ejecuta solo después de que deleteAssets termine correctamente
@@ -369,9 +369,29 @@ const NewProduct = ({
     } catch (error) {
       console.error("Error eliminando assets:", error);
     }
-  }
-  useCloseOnEsc(handleCloseNewClient)
+  };
+  const [mockDocs, setMockDocs] = useState([]);
 
+  useCloseOnEsc(handleCloseNewClient);
+  const searchDocsByAsset = async () => {
+    const response = await dispatch(
+      getAllDocsByContact({
+        contactId: asset.contactId,
+        search: "",
+        limit,
+        skip: 0,
+      })
+    );
+    console.log("Resposnse", response);
+
+    if (response.payload) {
+      setMockDocs(response.payload.docs);
+    }
+  };
+  useEffect(() => {
+    searchDocsByAsset();
+  }, [asset]);
+  console.log("docs de un asset:", mockDocs);
   return (
     <div className={styles.overlay}>
       <div className={styles.bg} onClick={() => handleCloseNewClient()}></div>
@@ -389,7 +409,7 @@ const NewProduct = ({
           reverseMobile={true}
           onClick={() => handleCloseNewClient()}
           isAnimating={isAnimating}
-          newContact={!asset }
+          newContact={!asset}
           handleGetOneClient={handleGetOneClient}
           actionSave={handleCreateAsset}
           handleDelete={handleDelete}
@@ -441,7 +461,7 @@ const NewProduct = ({
                   <EditableInput
                     label={"Nombre "}
                     nameInput={"name"}
-                    placeholderInput={userData?.name || "John Doe"}
+                    placeholderInput={userData?.name || "Introduce un Nombre"}
                     isEditing={inputsEditing.name}
                     value={userData?.name}
                     onChange={(e) => {
@@ -745,20 +765,33 @@ const NewProduct = ({
                     setShowAddTags={setShowAddTags}
                   />
                 </div>
-                <div className={styles.label}>
-                  <AddTemplate
-                    state={userData.suppliesData}
-                    setState={setUserData}
-                    textButton="Insumo"
-                  />
-                </div>
-                <div className={styles.label}>
-                  {" "}
-                  <AddTemplate
-                    state={userData.alternateData}
-                    setState={setUserData}
-                    textButton="Suplente"
-                  />
+                <div className={`${styles.label} ${styles.docsContainer}`}>
+                  {mockDocs.length === 0 ? (
+                    <h3>No contiene docs</h3>
+                  ) : (
+                    <>
+                      <h3>Docs que Contiene este Producto:</h3>
+                      {mockDocs.map((doc) => (
+                        <div key={doc._id}>
+                          <p>
+                            <strong>Date:</strong> {doc.date}
+                          </p>
+                          <p>
+                            <strong>Discount:</strong> {doc.discount}
+                          </p>
+                          <p>
+                            <strong>Number:</strong> {doc.number}
+                          </p>
+                          <p>
+                            <strong>Total:</strong> {doc.total}
+                          </p>
+                          <p>
+                            <strong>ID:</strong> {doc._id}
+                          </p>
+                        </div>
+                      ))}
+                    </>
+                  )}
                 </div>
               </div>
             </form>

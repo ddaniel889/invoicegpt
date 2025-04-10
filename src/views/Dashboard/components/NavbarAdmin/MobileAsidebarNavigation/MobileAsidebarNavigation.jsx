@@ -85,7 +85,7 @@ const MobileAsidebarNavigation = ({
               Panel
             </a>
           </li>
-          <li>
+          {/* <li>
             <a
               href="/admin/documents"
               className={fromPath == "documents" ? styles.active : ""}
@@ -95,7 +95,7 @@ const MobileAsidebarNavigation = ({
               </div>
               Documentos
             </a>
-          </li>
+          </li> */}
           <li>
             <a
               href="/admin/contacts"
@@ -109,8 +109,8 @@ const MobileAsidebarNavigation = ({
           </li>{" "}
           <li>
             <a
-              href="/admin/products"
-              className={`${fromPath == "products" ? styles.active : ""} ${styles.bigger}`}
+              href="/admin/assets"
+              className={`${fromPath == "assets" ? styles.active : ""} ${styles.bigger}`}
             >
               <div className={styles.svgContainer}>
                 <BoxIcon />
@@ -138,17 +138,17 @@ const MobileAsidebarNavigation = ({
               className={styles.profileContainer}
             >
               {user?.profileImage && !imageError ? (
-      <img
-        className={styles.profileImage}
-        src={user.profileImage}
-        alt="Imagen de perfil del usuario"
-        onError={() => setImageError(true)}
-      />
-    ) : (
-      <div className={styles.initials}>
-        {user?.nombre?.split(" ").map((word) => word[0] || "U")}
-      </div>
-    )}
+                <img
+                  className={styles.profileImage}
+                  src={user.profileImage}
+                  alt="Imagen de perfil del usuario"
+                  onError={() => setImageError(true)}
+                />
+              ) : (
+                <div className={styles.initials}>
+                  {user?.nombre?.split(" ").map((word) => word[0] || "U")}
+                </div>
+              )}
               <div className={styles.profileText}>
                 <p>{user?.nombre || "Not found"}</p>
                 <span>{user?.role || "Not found"}</span>

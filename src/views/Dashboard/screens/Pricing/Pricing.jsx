@@ -445,7 +445,7 @@ const Pricing = () => {
 
   const renderRow = (row, index, onSelect) => (
     <tr key={row.name}>
-      <td style={{minWidth:"300px"}}>{row.name}</td>
+      <td style={{minWidth:"300px",position:"initial"}}>{row.name}</td>
       <td>
         {row.basic == "include" ? (
           <Included />

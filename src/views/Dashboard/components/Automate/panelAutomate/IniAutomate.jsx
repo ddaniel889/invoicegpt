@@ -12,6 +12,7 @@ import { ReactComponent as IconSharePoint } from "./assets/icon_sharepoint.svg";
 import { ReactComponent as IconSuccess } from "./assets/success.svg";
 
 import styles from "./IniAutomate.module.css";
+import Button from "../../Button/Button";
 
 const PanelIniAutomate = ({ typeContent }) => {
   const automates = [
@@ -76,9 +77,7 @@ const PanelIniAutomate = ({ typeContent }) => {
           >
             <div className={styles.top}>
               <div className={styles.header}>
-                <div className={styles.icon}>
-                  {automate.icon}
-                </div>
+                <div className={styles.icon}>{automate.icon}</div>
                 <div className={styles.info}>
                   <b>{automate.name}</b>
                   <p>{automate.description}</p>
@@ -87,19 +86,32 @@ const PanelIniAutomate = ({ typeContent }) => {
             </div>
             <div className={styles.bottom}>
               <div className={styles.buttons}>
-                <button
+                <Button
+                  action={() => {
+                    typeContent("Gmail");
+                  }}
+                  headerStyle={{borderRadius:"999px"}}
+                >
+                  Conectar
+                  <IconArrowConnect />
+                </Button>
+                {/* <button
                   className={styles.button_connect}
                   onClick={() => typeContent("Gmail")}
                 >
                   Conectar
                   <IconArrowConnect />
-                </button>
-                <button
+                </button> */}
+                <Button type="white"
+                  headerStyle={{borderRadius:"999px"}}
+                  >
+                   Añadido <GrayCheck />
+                </Button>
+                {/* <button
                   className={`${styles.button_connect} ${styles.button_added}`}
                 >
                   Añadido <GrayCheck />
-                </button>
-         
+                </button> */}
               </div>
             </div>
           </li>

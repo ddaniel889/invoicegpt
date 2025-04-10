@@ -17,7 +17,8 @@ const EditableInput = ({
   isTextarea = false, // Nueva prop para determinar si es textarea
   typeclient = false,
   info,
-  onEnter
+  onEnter,
+  oneRow=false
 }) => {
   const { t } = useTranslation("accountSetting");
   const [sectionSelected, setSectionSelected] = useState(0);
@@ -76,14 +77,17 @@ console.log(newValue)
     }
   };
   return (
-    <div className={styles.editableInputContainer}>
+    <div className={styles.editableInputContainer} style={{
+      flexDirection:oneRow ? '':'column'
+    }}>
       <div className={styles.editableInputHeader}>
         <p>
           {!labelOptions && <span>{label}</span>}{" "}
           {info && <span className={styles.info}>{info}</span>}
         </p>
-        {!options && (
+        {!oneRow && (
           <div
+          className={styles.button}
             onClick={handleEditClick}
             style={{ cursor: readOnly ? "not-allowed" : "pointer" }}
           >
@@ -93,6 +97,15 @@ console.log(newValue)
       </div>
 
       <div className={styles.editableInput}>
+      {!options && oneRow && (
+          <div
+          className={styles.button}
+            onClick={handleEditClick}
+            style={{ cursor: readOnly ? "not-allowed" : "pointer" }}
+          >
+            {editable ? "Guardar" : "Editar"}
+          </div>
+        )}
         {initialValue !== "" && <span>{initialValue}</span>}
         {isTextarea ? (
           <textarea

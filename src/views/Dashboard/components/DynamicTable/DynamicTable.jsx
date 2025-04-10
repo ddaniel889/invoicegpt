@@ -94,6 +94,7 @@ const DynamicTable = ({
                       label !== "Transacciones" &&
                       key != undefined &&
                       "pointer",
+                      position:label =='' && 'initial'
                   }}
                 >
                   {label}{" "}
