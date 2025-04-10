@@ -154,6 +154,19 @@ const automationsSlices = createSlice({
       .addCase(createAutomation.fulfilled, (state, action) => {
         console.log("action.payload from createAutomation", action.payload);
         state.loading = false;
+        const variables = [];
+        console.log('automate.labels', action.payload)
+        action.payload.forEach((automate) => {
+          console.log('automate.labels!!', automate)
+          if(automate.labels){
+            automate?.labels.forEach((label) => {
+              label.conditions.forEach((condition) => {
+                variables.push(condition);
+              });
+            });
+          }
+        });
+        state.allVariablesFromEnPointUse = variables;
         state.userAutomations = action.payload;
       })
       .addCase(createAutomation.rejected, (state, action) => {
@@ -211,6 +224,19 @@ const automationsSlices = createSlice({
       .addCase(updateAutomation.fulfilled, (state, action) => {
         console.log("action.payload from updateAutomation", action.payload);
         state.loading = false;
+        const variables = [];
+        console.log('automate.labels', action.payload)
+        action.payload.forEach((automate) => {
+          console.log('automate.labels!!', automate)
+          if(automate.labels){
+            automate?.labels.forEach((label) => {
+              label.conditions.forEach((condition) => {
+                variables.push(condition);
+              });
+            });
+          }
+        });
+        state.allVariablesFromEnPointUse = variables;
         state.userAutomations = action.payload;
       })
       .addCase(updateAutomation.rejected, (state, action) => {
@@ -225,6 +251,19 @@ const automationsSlices = createSlice({
       .addCase(deleteAutomation.fulfilled, (state, action) => {
         console.log("action.payload from deleteAutomation", action.payload);
         state.loading = false;
+        const variables = [];
+        console.log('automate.labels', action.payload)
+        action.payload.forEach((automate) => {
+          console.log('automate.labels!!', automate)
+          if(automate.labels){
+            automate?.labels.forEach((label) => {
+              label.conditions.forEach((condition) => {
+                variables.push(condition);
+              });
+            });
+          }
+        });
+        state.allVariablesFromEnPointUse = variables;
         state.userAutomations = action.payload;
       })
       .addCase(deleteAutomation.rejected, (state, action) => {

@@ -56,7 +56,8 @@ const ModalAddConnection = ({
     const testEmail = (email) => emailRegex.test(email);
     const isEmailValid = testEmail(email);
     const isAppPasswordProvided = appPassword.trim() !== "";
-    if (type === "gmail") {
+    console.log("type en handleAddConnection 123",type)
+    if (type === "Gmail") {
       if (!isEmailValid) {
         setErrorPopup("Direccion de correo electrónico no válida.");
         dispatch(setAddConnectionAutomationsByGmail());
