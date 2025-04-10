@@ -677,6 +677,7 @@ const AutomatesComponentIn = ({
             return null;
         }
       })()}
+      eorroofo
 
       {showQrWhatsApp && (
         <AddConnectionModal

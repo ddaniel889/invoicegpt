@@ -368,3 +368,67 @@ export const createLabelTitleDescription = createAsyncThunk(
     }
   }
 );
+
+
+
+// --------------------------------
+
+export const tryConnectionAutomate = createAsyncThunk(
+  "automate/tryConnectionAutomate",
+  async ({id}) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        "/automate/tryConnectionAutomate",
+        {id},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      console.log("tryConnectionAutomate", res.data);
+
+      return res.data;
+    } catch (error) {
+      console.log("Error tryConnectionAutomate:", error);
+
+      if (error.response.status === 501) logout();
+      throw error;
+    }
+  }
+);
+
+export const importConnectionAttachment = createAsyncThunk(
+  "automate/importConnectionAttachment",
+  async (_) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        "/automate/importConnectionAttachment",
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      console.log("importConnectionAttachment", res.data);
+
+      return res.data;
+    } catch (error) {
+      console.log("Error importConnectionAttachment:", error);
+
+      if (error.response.status === 501) logout();
+      throw error;
+    }
+  }
+);

@@ -135,6 +135,7 @@ const CardAutomate = ({
             if (fromWhere === "selectedAutomate") {
               console.log("entro en fromwhere");
               dispatch(setAutomateSelected(automationData));
+              window.history.pushState({}, '', `${window.location.pathname}?automation=${automationData.id}`);
             }
           }
 

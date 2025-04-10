@@ -1,0 +1,51 @@
+.attachment {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px;
+  border-bottom: 1px solid #e2f4f0;
+  cursor: pointer;
+  &:hover{
+    background-color: #f0f0f0;
+  }
+  .icon{
+    width: 50px;
+    height: 50px; 
+    min-width: 50px;
+    background: #e2f4f0;  
+    border-radius: 50%;
+  }
+  .content{
+    display: flex;
+    /* align-items: center; */
+    flex-direction: column;
+    /* justify-content: space-between; */
+    width: 100%;
+    >div{
+        display: flex;
+        align-items: center;
+        width: 100%;
+        b {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+        }
+    }
+    span {
+        font-size: 12px;
+        color: #666;
+    }
+    .delete{
+        width: 20px;
+        height: 20px;
+        background: red;
+        border-radius: 50%;
+    }
+  }
+}
