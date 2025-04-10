@@ -48,18 +48,15 @@ const Layout = () => {
   const languageFromPath = pathname.split("/")[1];
 
   const supportedLanguages = [
-    "en",
-    "es",
-    "fr",
-    "de",
-    "it",
-    "ru",
-    "pt",
-    "nl",
-    "sv",
+    "Español",
+    "English",
+    "Português",
+    "Italiano",
+    "Français",
+    "Deutsch"
   ];
 
-  const defaultLanguage = "es";
+  const defaultLanguage = "Español";
   const currentLanguage =
     languageFromPath && supportedLanguages.includes(languageFromPath)
       ? languageFromPath

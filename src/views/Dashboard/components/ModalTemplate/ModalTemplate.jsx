@@ -14,7 +14,7 @@ const ModalTemplate = ({
   selectedContact,
   typeTextHeader = "Nuevo",
   reverseMobile,
-  handleDelete
+  handleDelete,
 }) => {
   const navigate = useNavigate();
   return (
@@ -25,9 +25,17 @@ const ModalTemplate = ({
       >
         <div className={styles.modalTemplateHeader}>
           <div className={styles.modalTemplateInfo}>
-            <div className={styles.iconContainer} onClick={() => onClick()}>
+            <Button
+              action={() => {
+                onClick();
+              }}
+              headerStyle={{ padding: "8px 12px" }}
+            >
+              <ArrowDown />
+            </Button>
+            {/* <div className={styles.iconContainer} onClick={() => onClick()}>
               <ArrowDown className={styles.icon} />
-            </div>
+            </div> */}
             <h3>
               {typeTextHeader} {text}
             </h3>
@@ -50,7 +58,11 @@ const ModalTemplate = ({
             </Button>
           </div>
         </div>
-        <div className={`${styles.contentContainer } ${reverseMobile && styles.reverseMobile}`}>{children}</div>
+        <div
+          className={`${styles.contentContainer} ${reverseMobile && styles.reverseMobile}`}
+        >
+          {children}
+        </div>
         <div>
           {!newContact && (
             <div className={styles.deleteContact} onClick={handleDelete}>

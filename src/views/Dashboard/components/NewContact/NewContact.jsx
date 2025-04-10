@@ -544,11 +544,36 @@ const NewContact = ({
                 >
                   Empresa
                 </button>
+
+                <button
+                  className={contactData.type == "client" && styles.selected}
+                  onClick={() => setContactData((prev) => ({ ...prev, type: "client" }))}
+                  type="button"
+                  // disabled={!inputsEditing.name}
+                >
+                  Cliente
+                </button>
+                <button
+                  className={contactData.type == "supplier" && styles.selected}
+                  onClick={() => setContactData((prev) => ({ ...prev, type: "supplier" }))}
+                  type="button"
+                  // disabled={!inputsEditing.name}
+                >
+                  Proveedor
+                </button>
+                <button
+                  className={contactData.type == "worker" && styles.selected}
+                  onClick={() => setContactData((prev) => ({ ...prev, type: "worker" }))}
+                  type="button"
+                  // disabled={!inputsEditing.name}
+                >
+                  Trabajador
+                </button>
               </div>
               <EditableInput
                 label={"Nombre completo"}
                 nameInput={"nombre"}
-                placeholderInput={contactData.contactName || "John Doe"}
+                placeholderInput={contactData.contactName || "Introduce un Nombre"}
                 isEditing={inputsEditing.name}
                 value={contactData.contactName}
                 onChange={(e) => {
@@ -564,7 +589,7 @@ const NewContact = ({
               <EditableInput
                 label={"Email"}
                 nameInput={"email"}
-                placeholderInput={"johndoe@gmail.com"}
+                placeholderInput={contactData.companyEmail|| "Introduce un Email"}
                 isEditing={inputsEditing.email}
                 value={contactData.companyEmail}
                 onChange={(e) => {
@@ -581,7 +606,7 @@ const NewContact = ({
               <label className={styles.phoneNumber}>
                 <div className={styles.headerPhoneNumer}>
                   {" "}
-                  <p>Teléfono</p>
+                  <p><strong>Teléfono</strong></p>
                   <div className={styles.buttonPhoneContainer}>
                     <div
                       className={styles.button}
@@ -650,7 +675,7 @@ const NewContact = ({
               <EditableInput
                 label={"Web o dominio corporativo"}
                 nameInput={"web"}
-                placeholderInput={"www.web.com"}
+                placeholderInput={contactData.webSite || "Introduce un Dominio corporativo"}
                 isEditing={inputsEditing.web}
                 value={contactData.webSite}
                 onChange={(e) => {
@@ -663,7 +688,7 @@ const NewContact = ({
               <label>
                 <div>
                   <div className={styles.detailsBill}>
-                    <p>Detalles de Facturación</p>
+                    <p><strong>Detalles de Facturación</strong></p>
                     <div className={styles.optionsDetailsBill}>
                       <div
                         className={styles.button}
@@ -752,7 +777,7 @@ const NewContact = ({
                 <EditableInput
                   label={"Documento de Identidad"}
                   nameInput={"DNI"}
-                  placeholderInput={contactData.dni ||"Número de identidad (DNI, NIE, Otros)"}
+                  placeholderInput={contactData.dni ||"Introduce un Número de identidad (DNI, NIE, Otros)"}
                   isEditing={inputsEditing.dni}
                   value={contactData.dni}
                   onChange={(e) => {
@@ -769,7 +794,7 @@ const NewContact = ({
                 <EditableInput
                   label={"Número Fiscal"}
                   nameInput={"taxNumber"}
-                  placeholderInput={contactData.taxNumber ||"CIF, Otros"}
+                  placeholderInput={contactData.taxNumber ||"Introduce un CIF, Otros"}
                   isEditing={inputsEditing.taxNumber}
                   value={contactData.taxNumber}
                   onChange={(e) => {

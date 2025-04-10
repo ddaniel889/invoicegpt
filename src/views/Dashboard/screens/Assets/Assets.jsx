@@ -439,11 +439,12 @@ console.log(clientSelected)
               />
             </>
           }
-          additionalInfoStyles={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
+          // additionalInfoStyles={{
+          //   display: "flex",
+          //   alignItems: "center",
+          //   justifyContent: "space-between",
+          //   flexWrap:"wrap"
+          // }}
           buttons={[
             {
               label: (

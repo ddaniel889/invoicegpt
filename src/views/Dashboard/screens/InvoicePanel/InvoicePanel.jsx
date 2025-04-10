@@ -155,6 +155,9 @@ export default function InvoicePanel() {
   const [showInfoMobileBill, setShowInfoMobileBill] = useState(false);
   const [createdNote, setCreatedNote] = useState(false);
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
+  const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
+  const [symbolSelected, setSymbolSelected] = useState("$");
+
   const [isAnimating, setIsAnimating] = useState(false);
   const [swiped, setSwiped] = useState(false);
   const [initialTotal, setInitialTotal] = useState(
@@ -242,6 +245,12 @@ export default function InvoicePanel() {
             stateAsset={stateAsset}
             setStateAsset={setStateAsset}
             stateDoc={stateDoc}
+            setStateDoc={setStateDoc}
+            setSelectedCurrency={setSelectedCurrency}
+            selectedCurrency={selectedCurrency}
+            setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+            showSelectCurrencyPopup={showSelectCurrencyPopup}
+            setSymbolSelected={setSymbolSelected}
           />
           {/* <div style={{ width: '50px', height: '50px' }}>
             {JSON.stringify(stateDoc)}

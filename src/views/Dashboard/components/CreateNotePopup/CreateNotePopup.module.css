@@ -15,7 +15,7 @@
   border-radius: 8px;
   background-color: #f5f5f5;
   z-index: 99;
-  width: 70%;
+  width: fit-content;
   transform: translate(-50%, -50%) scale(1);
   -webkit-transform: translate(-50%, -50%) scale(1);
   -moz-transform: translate(-50%, -50%) scale(1);

@@ -216,7 +216,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
         <ProfileImage />
         <div className={styles.btnSectionsSelector}>
           <button
-            className={`${stateContact.type === "worker" ? styles.sectionSelect : ""}`}
+            className={`${stateContact?.type === "worker" ? styles.sectionSelect : ""}`}
             onClick={() =>
               setStateContact((prev) => ({ ...prev, type: "worker" }))
             }
@@ -224,7 +224,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
             Trabajador
           </button>
           <button
-            className={`${stateContact.type === "cliente" ? styles.sectionSelect : ""}`}
+            className={`${stateContact?.type === "cliente" ? styles.sectionSelect : ""}`}
             onClick={() =>
               setStateContact((prev) => ({ ...prev, type: "cliente" }))
             }
@@ -232,7 +232,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
             Cliente
           </button>
           <button
-            className={`${stateContact.type === "supplier" ? styles.sectionSelect : ""}`}
+            className={`${stateContact?.type === "supplier" ? styles.sectionSelect : ""}`}
             onClick={() =>
               setStateContact((prev) => ({ ...prev, type: "supplier" }))
             }
@@ -245,9 +245,9 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
         <EditableInput
           label={"Nombre completo"}
           nameInput={"nombre"}
-          placeholderInput={stateContact.contactName || "John Doe"}
+          placeholderInput={stateContact?.contactName || "John Doe"}
           isEditing={inputsEditing.name}
-          value={stateContact.contactName}
+          value={stateContact?.contactName}
           onChange={(e) => {
             handleContactData("contactName", e.target.value);
           }}
@@ -263,7 +263,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
           nameInput={"email"}
           placeholderInput={"johndoe@gmail.com"}
           isEditing={inputsEditing.email}
-          value={stateContact.companyEmail}
+          value={stateContact?.companyEmail}
           onChange={(e) => {
             handleContactData("companyEmail", e.target.value);
           }}
@@ -278,7 +278,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
         <label className={styles.phoneNumber}>
           <div className={styles.headerPhoneNumer}>
             {" "}
-            <p>Teléfono</p>
+            <p><strong>Teléfono</strong></p>
             <div className={styles.buttonPhoneContainer}>
               <div
                 className={styles.button}
@@ -298,13 +298,13 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
           </div>
           <div
             className={
-              stateContact.companyPhoneNumber.length >= 1
+              stateContact?.companyPhoneNumber.length >= 1
                 ? styles.phoneContainer
                 : styles.phoneContainerUnknown
             }
           >
-            {stateContact.companyPhoneNumber.length >= 1 ? (
-              stateContact.companyPhoneNumber.map((phone, index) => (
+            {stateContact?.companyPhoneNumber.length >= 1 ? (
+              stateContact?.companyPhoneNumber.map((phone, index) => (
                 <div key={index} className={styles.phoneRow}>
                   <FlagPhoneDropdown
                     options={
@@ -345,7 +345,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
           nameInput={"web"}
           placeholderInput={"www.web.com"}
           isEditing={inputsEditing.web}
-          value={stateContact.webSite}
+          value={stateContact?.webSite}
           onChange={(e) => {
             handleContactData("webSite", e.target.value);
           }}
@@ -356,7 +356,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
         <label>
           <div>
             <div className={styles.detailsBill}>
-              <p>Detalles de Facturación</p>
+              <p><strong>Detalles de Facturación</strong></p>
               <div className={styles.optionsDetailsBill}>
                 <div className={styles.button} onClick={handleAddBillingDetail}>
                   Añadir Detalles de Facturación
@@ -371,8 +371,8 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
               </div>
             </div>
             <div className={styles.infoBill}>
-              {stateContact.infoBill?.length > 0 ? (
-                stateContact.infoBill
+              {stateContact?.infoBill?.length > 0 ? (
+                stateContact?.infoBill
                   .sort((a, b) => (b.default === true) - (a.default === true))
                   .map((bill, index) => (
                     <div style={{ width: "100%" }}>
@@ -385,11 +385,13 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
                         <div className={styles.info}>
                           <p>
                             {" "}
-                            <span> {bill.direccion || "Dirección"},</span>
-                            <span> {bill.poblacion || "Población"},</span>
-                            <span> {bill.provincia || "Provincia"},</span>
-                            <span>{bill.codigoPostal || "Código Postal"},</span>
-                            <span> {bill.pais || "País"}</span>
+                            <span> {bill?.direccion || "Dirección"},</span>
+                            <span> {bill?.poblacion || "Población"},</span>
+                            <span> {bill?.provincia || "Provincia"},</span>
+                            <span>
+                              {bill?.codigoPostal || "Código Postal"},
+                            </span>
+                            <span> {bill?.pais || "País"}</span>
                           </p>
 
                           <button
@@ -437,10 +439,10 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
           label={"Documento de Identidad"}
           nameInput={"DNI"}
           placeholderInput={
-            stateContact.dni || "Número de identidad (DNI, NIE, Otros)"
+            stateContact?.dni || "Número de identidad (DNI, NIE, Otros)"
           }
           isEditing={inputsEditing.dni}
-          value={stateContact.dni}
+          value={stateContact?.dni}
           onChange={(e) => {
             handleContactData("dni", e.target.value);
           }}
@@ -455,9 +457,9 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
         <EditableInput
           label={"Número Fiscal"}
           nameInput={"taxNumber"}
-          placeholderInput={stateContact.taxNumber || "CIF, Otros"}
+          placeholderInput={stateContact?.taxNumber || "CIF, Otros"}
           isEditing={inputsEditing.taxNumber}
-          value={stateContact.taxNumber}
+          value={stateContact?.taxNumber}
           onChange={(e) => {
             handleContactData("taxNumber", e.target.value);
           }}
@@ -507,8 +509,8 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
               </div>
             </div>
 
-            {Array.isArray(stateContact.paymethod) &&
-              stateContact.paymethod
+            {Array.isArray(stateContact?.paymethod) &&
+              stateContact?.paymethod
                 .sort((a, b) => (b.default === true) - (a.default === true))
                 .map((method, index) => (
                   <div key={index} className={styles.infoBillContainer}>

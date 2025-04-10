@@ -606,7 +606,7 @@ const DocumentPreview = ({
               name="Descuento"
 
               type="discount"
-              value={stateDoc.discount}
+              value={stateDoc?.discount}
               onValueChange={handlePercentageChange}
 
               isReadOnly={false}
@@ -619,7 +619,7 @@ const DocumentPreview = ({
 
               name="Impuesto"
               type="tax"
-              value={stateDoc.tax}
+              value={stateDoc?.tax}
               onValueChange={handlePercentageChange}
 
               isReadOnly={false}
