@@ -103,6 +103,7 @@ const PanelAutomate = ({
   console.log("filterType 234", dataFilter);
 
   const handleTestConnection = async () => {
+    alert(1)
     if (automationData.selectedEmailConnection.email) {
       dispatch(tryConnectionAutomate({ id: automationData.id }));
     }
