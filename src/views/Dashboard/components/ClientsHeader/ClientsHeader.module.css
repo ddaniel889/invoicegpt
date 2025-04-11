@@ -16,7 +16,10 @@
     gap: 20px;
     @media (width<=768px) {
       justify-content: center;
-      margin: 20px 0;
+      /* margin: 20px 0; */
+      margin-bottom: 10px;
+      gap: 0px;
+      flex-direction: column;
     }
     .additionalInfo{
       padding: 10px 0;

@@ -376,7 +376,7 @@ const NewProduct = ({
   const searchDocsByAsset = async () => {
     const response = await dispatch(
       getAllDocsByContact({
-        contactId: asset.contactId,
+        contactId: asset?.contactId,
         search: "",
         limit,
         skip: 0,
@@ -766,12 +766,12 @@ const NewProduct = ({
                   />
                 </div>
                 <div className={`${styles.label} ${styles.docsContainer}`}>
-                  {mockDocs.length === 0 ? (
+                  {mockDocs?.length === 0 || !mockDocs? (
                     <h3>No contiene docs</h3>
                   ) : (
                     <>
                       <h3>Docs que Contiene este Producto:</h3>
-                      {mockDocs.map((doc) => (
+                      {mockDocs?.map((doc) => (
                         <div key={doc._id}>
                           <p>
                             <strong>Date:</strong> {doc.date}

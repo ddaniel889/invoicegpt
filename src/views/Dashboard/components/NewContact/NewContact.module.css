@@ -345,7 +345,7 @@ input[type="checkbox"] {
     input,
     select,
     option {
-      padding: 10px;
+      padding: 10px 0;
       border: none;
       outline: none;
       background-color: #f5f5f5;
@@ -647,7 +647,7 @@ input[type="checkbox"] {
     -moz-border-radius: 8px;
     -ms-border-radius: 8px;
     -o-border-radius: 8px;
-    border: 1px transparent !important;
+    border: 1px solid transparent !important;
     flex: 1;
     background-color: transparent;
     max-height: 40px;
