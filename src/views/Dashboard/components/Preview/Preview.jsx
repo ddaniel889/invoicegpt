@@ -106,7 +106,8 @@ const DocumentPreview = ({
   selectedPdf,
   stateDoc,
   setStateDoc,
-  initialTotal,
+  initialSubTotal,
+  setInitialSubTotal,
 }) => {
   const [options, setOptions] = useState(0);
   const [showMovetoFolder, setShowMovetoFolder] = useState(false);
@@ -436,103 +437,53 @@ const DocumentPreview = ({
     const togglePopup = (index) => {
       setOpenPopupIndex(openPopupIndex === index ? null : index);
     };
-    const handleValueChange = (newValue, field) => {
-      setStateDoc((prevValues) => {
-        const updatedValues = { ...prevValues, [field]: newValue };
 
-        // Si cambia el descuento o el impuesto, recalculamos el subtotal y el total
-        if (field === "discount" || field === "tax") {
-          updatedValues.partial = updatedValues.total - updatedValues?.discount;
-          updatedValues.tax = (updatedValues.partial * updatedValues.tax) / 100;
-          updatedValues.total = updatedValues.partial + updatedValues.tax;
-        }
+console.log('statedocs:',stateDoc)
+const handlePercentageChange = async (value, field, isPercentage = true) => {
+  const parsedValue = isPercentage ? parseFloat(value) : value;
 
-        return updatedValues;
-      });
+  setStateDoc(prev => {
+    const updatedDoc = {
+      ...prev,
+      [field]: parsedValue,
     };
 
-    const handlePercentageChange =async (value, field, isPercentage = true) => {
-      let discount = 0;
-      let tax = 0;
-      const newAmountOrPercentage = Number(value);
-      console.log('newAmountOrPercentagenewAmountOrPercentagenewAmountOrPercentage', newAmountOrPercentage);
-      console.log(isPercentage ? "porcentaje:" : "cantidad:", newAmountOrPercentage);
+    const discount = field === "discount" ? parsedValue : prev.discount || 0;
+    const tax = field === "tax" ? parsedValue : prev.tax || 0;
+    const subtotal = field === "subtotal" ? parsedValue : prev.subtotal || 0;
+    const total = field === "total" ? parsedValue : prev.total || 0;
 
-      // Validación del porcentaje (solo si es un porcentaje)
-      if (isPercentage && newAmountOrPercentage > 100) {
-        console.warn("El porcentaje no debe ser mayor al 100%");
-        return;
-      }
-    
-      // Si es descuento
-      if (field === "discount") {
-        if (isPercentage) {
-          // Calcula el descuento en base al porcentaje
-          discount = (initialTotal * newAmountOrPercentage) / 100;
-        } else {
-          // Si no es porcentaje, calcula el porcentaje basado en la cantidad
-          discount = newAmountOrPercentage;
-        }
-      }
-    
-      // Si es impuesto
-      if (field === "tax") {
-        if (isPercentage) {
-          // Calcula el impuesto en base al porcentaje
-          tax = (initialTotal * newAmountOrPercentage) / 100;
-        } else {
-          // Si no es porcentaje, calcula el porcentaje basado en la cantidad
-          tax = newAmountOrPercentage;
-        }
-      }
-    
-      const priceAfterDiscount = initialTotal - discount; // Precio con descuento aplicado
-    
-      // Si el campo es "tax", calculamos el impuesto sobre el precio con descuento
-      const total = priceAfterDiscount + tax;
-    
-      // Calcular el porcentaje a partir de la cantidad
-      const discountPercentage = (discount / initialTotal) * 100;
-      const taxPercentage = (tax / initialTotal) * 100;
-    
-      // Estado parcial a actualizar
-      let updatedValues = {};
-    
-      if (field === "discount") {
-        updatedValues = {
-          discountPercentage:Number( discountPercentage.toFixed(2)), // Actualiza el porcentaje
-          discount: Number(discount.toFixed(2)), // Actualiza la cantidad
-        };
-      } else if (field === "tax") {
-        updatedValues = {
-          taxPercentage: Number(taxPercentage.toFixed(2)), // Actualiza el porcentaje
-          tax: Number(tax.toFixed(2)), // Actualiza la cantidad
-        };
-      }
-    
-      // Añadir 'total' a los valores actualizados
-      updatedValues.total = parseFloat(total.toFixed(2));
-    
-      console.log("total final luego de impuestos y descuento:", total);
-    
-      // Enviar la actualización al backend
-      await  dispatch(updateDoc({
-        docId: stateDoc._id,
-        updates: updatedValues,
-      }));
+    if (field === "total") {
+      updatedDoc.subtotal = total + discount - tax;
+    } else if (["discount", "tax", "subtotal"].includes(field)) {
+      updatedDoc.total = subtotal - discount + tax;
+    }
 
-      const response = await dispatch(
-        getOneDocsById({
-          docId: id,
-        })
-      );
+    // Llamamos a guardar al backend después de aplicar los cambios
+    saveToBackend(updatedDoc);
 
-      if (response.payload) {
-        setStateDoc(response.payload.doc)
-      }
+    return updatedDoc;
+  });
+};
 
-    };
-    
+// Función auxiliar para guardar en el backend
+const saveToBackend = async (updatedDoc) => {
+  try {
+    await dispatch(updateDoc({
+      docId: updatedDoc._id,
+      updates: updatedDoc,
+    }));
+
+    // Refrescar desde backend
+    const response = await dispatch(getOneDocsById({ docId: updatedDoc._id }));
+    if (response.payload) {
+      setStateDoc(response.payload.doc);
+    }
+  } catch (err) {
+    console.error("Error actualizando el documento:", err);
+  }
+};
+
     return (
       <div className={styles.detailsContainer}>
         <div className={styles.detailsContent}>
@@ -598,40 +549,36 @@ const DocumentPreview = ({
             </div>
             <EditableRow
               name="Subtotal"
-              value={stateDoc?.total}
-              onValueChange={handleValueChange}
+              type="subtotal"
+              value={stateDoc?.subtotal}
+              onValueChange={handlePercentageChange}
               isReadOnly={true}
             />
             <EditableRow
               name="Descuento"
-
               type="discount"
               value={stateDoc?.discount}
               onValueChange={handlePercentageChange}
-
               isReadOnly={false}
               isPercentage={true}
               percentValue={stateDoc?.discountPercentage}
-              onPercentageChange={handlePercentageChange}
               action={() => setShowDiscountModal(true)}
             />
             <EditableRow
-
               name="Impuesto"
               type="tax"
               value={stateDoc?.tax}
               onValueChange={handlePercentageChange}
-
               isReadOnly={false}
               isPercentage={true}
               percentValue={stateDoc?.taxPercentage}
-              onPercentageChange={handlePercentageChange}
               action={() => setShowTaxModal(true)}
             />
             <EditableRow
               name="Total"
+              type="total"
               value={stateDoc?.total}
-              onValueChange={handleValueChange}
+              onValueChange={handlePercentageChange}
               isReadOnly={true}
             />
           </div>

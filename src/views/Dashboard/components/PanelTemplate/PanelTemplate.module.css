@@ -19,7 +19,7 @@
 .contentTemplate {
   box-sizing: border-box;
   display: flex;
-  width: 100%;
+  width: calc(100% - 200px);
   height: 100%;
   border-radius: 20px;
   -webkit-border-radius: 20px;
@@ -33,6 +33,7 @@
 @media (width<=768px) {
   .contentTemplate {
     position: absolute;
+    width: 100vw;
     /* z-index: 999; */
   }
 }

@@ -42,6 +42,7 @@ import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import ColorPicker from "../ColorPicker/ColorPicker";
 import SeeBill from "../Preview/SeeBill/SeeBill";
+import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const dispatch = useDispatch();
@@ -196,20 +197,33 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
       [key]: newColor,
     }));
   };
+  const [showCorporativeModal, setShowCorporativeModal] = useState(false);
+  const [corporativeTitle, setCorporativeTitle] = useState("");
+  const [corporativeMessage, setCorporativeMessage] = useState("");
+  const [logout, setLogout] = useState(false)
 
-  const logout = () => {
+  useEffect(() => {
+    
+  if(logout){
+    
     localStorage.clear();
     navigate("/login");
-    // window.href = "/login";
-  };
+  }
+    
+  }, [logout])
+  
   const handleLogOut = () => {
-    const isConfirm = confirm("Deseas Cerrar Sesion?");
-    if (isConfirm) {
-      // localStorage.removeItem("user");
-      logout();
-    }
-  };
+    // const isConfirm = confirm(t("confirmLogout"));
+    setShowCorporativeModal(true);
+    setCorporativeTitle("Cerrar Sesion");
+    setCorporativeMessage("Estas seguro que quieres cerrar sesion?");
 
+
+    // if (isConfirm) {
+    //   // localStorage.removeItem("user");
+    //   logout();
+    // }
+  };
   useEffect(() => {
     if (showNotification.id) {
       setTimeout(function () {
@@ -401,6 +415,16 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
           seeHistory={seeHistory}
           isAnimating={isAnimating}
           setIsAnimating={setIsAnimating}
+        />
+      )}
+
+{showCorporativeModal && (
+        <CorporativeModalText
+          title={corporativeTitle}
+          message={corporativeMessage}
+          setState={setShowCorporativeModal}
+          action={true}
+          setAction={setLogout}
         />
       )}
       {deleteChats && (

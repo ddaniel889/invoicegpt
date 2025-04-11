@@ -657,7 +657,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
             </label>
 
             <label>
-              <div className={styles.label} style={{ marginBottom: "10px" }}>
+              <div className={styles.label}>
                 <div className={styles.row}>
                   <p>Detalles de facturación</p>
                   <div className={styles.btnContainer}>
@@ -845,6 +845,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                 editable={editingCurrency}
                 editing={editingCurrency}
                 options={["EUR", "USD"]}
+                customStyles={styles.noPadding}
                 selectedOption={userData?.currency}
                 setSelectedOption={(option) =>
                   handleChange({ name: "currency", newValue: option })
@@ -875,6 +876,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                 editable={editingLanguage}
                 editing={editingLanguage}
                 options={["es", "en"]}
+                customStyles={styles.noPadding}
                 selectedOption={userData?.language}
                 setSelectedOption={(option) =>
                   handleChange({ name: "language", newValue: option })

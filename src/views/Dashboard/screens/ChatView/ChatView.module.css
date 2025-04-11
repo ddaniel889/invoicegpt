@@ -362,21 +362,27 @@
     -moz-border-radius: 20px;
     -ms-border-radius: 20px;
     -o-border-radius: 20px;
+    height: 40px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     cursor: pointer;
+  
   }
 }
 
 @media (max-width: 768px) {
   .buttonContainer {
-    display: grid;
-    grid-template-columns: repeat(1, 1fr);
-    /* 2 columnas */
-    gap: 10px;
-    /* Espaciado entre los elementos */
+    button {
+      flex: 1;
+      font-size: 10px;
+      padding: 1px 6px;
+      svg{
+        height: 10px;
+        min-width: 10px;
+      }
+    }
   }
 }
 
@@ -458,7 +464,7 @@
       text-align: end;
       /* width: 100%; */
     }
-    .messageText{
+    .messageText {
       /* width: 100%; */
     }
   }
@@ -505,7 +511,14 @@
       font-size: 10px;
       color: #000000;
     }
-
+    span {
+      font-weight: 600;
+      margin: 0;
+      font-size: 10px;
+      color: #8a8a8a;
+      padding: 5px 0;
+      text-align: center;
+    }
     .noFilesContainer {
       h3,
       h4 {
@@ -688,6 +701,9 @@
     font-size: 14px;
     color: #333;
     border-radius: 4px;
+    &:hover{
+      background-color: #f5f5f5;
+    }
     .chatMenuSettingsIcon {
       position: relative;
 
