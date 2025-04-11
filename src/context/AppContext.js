@@ -14,7 +14,6 @@ export const AppProvider = ({ children }) => {
   useEffect(() => {
     const checkUser = async () => {
       let user = await localStorage.getItem("user");
-
       if (user) {
         const userData = JSON.parse(user);
 

@@ -160,14 +160,14 @@ export default function InvoicePanel() {
 
   const [isAnimating, setIsAnimating] = useState(false);
   const [swiped, setSwiped] = useState(false);
-  const [initialTotal, setInitialTotal] = useState(
+
+  const [initialSubTotal, setInitialSubTotal] = useState(
     isNaN(Number(stateDoc?.total)) ? 0 : Number(stateDoc?.total)
   );
   useEffect(() => {
-    setInitialTotal(isNaN(Number(stateDoc?.total)) ? 0 : Number(stateDoc?.total));
+    setInitialSubTotal(isNaN(Number(stateDoc?.total)) ? 0 : Number(stateDoc?.total));
   }, [stateDoc?.total]); // Dependencia de stateDoc.total
 
-  console.log('initialTotalinitialTotalinitialTotal',Number(initialTotal))
 
   const [approveDocument, setApproveDocument] = useState(false);
   const [pdfUrl, setPdfUrl] = useState(null);
@@ -283,7 +283,8 @@ export default function InvoicePanel() {
             pdfUrl={pdfUrl}
             stateDoc={stateDoc}
             setStateDoc={setStateDoc}
-            initialTotal={initialTotal}
+            initialSubTotal={initialSubTotal}
+            setInitialSubTotal={setInitialSubTotal}
           />
           {hasNote && (
             <>

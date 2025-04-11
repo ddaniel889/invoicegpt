@@ -120,7 +120,7 @@ const AddTax = ({
                 taxPercentage: selectedTax,
               }));
               handleCloseNewClient();
-              handlePercentageChange(Number(selectedTax), 'tax')
+              handlePercentageChange(Number(selectedTax), 'tax',true)
             }}
           >
             Seleccionar

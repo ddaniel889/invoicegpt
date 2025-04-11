@@ -1,31 +1,22 @@
 import React from "react";
 
-import styles from './AttachmentNotification.module.css'
+import styles from "./AttachmentNotification.module.css";
 
 import fileIcon from "../../../../assets/fileIcon.svg";
 
+const parseDateToMonth = (date) => {
+  const now = new Date(date);
+  const month = now.getMonth() + 1;
+  const day = now.getDate();
+  const year = now.getFullYear();
+  return `${month}/${day}/${year}`;
+}
 
-const AttachmentNotification = () => {
-
-  const attachments = [
-    {
-      name: "nombre del archvio.zcl",
-      time: "hace 15 minutos",
-      imported: false
-    },
-    {
-      name: "nombre del archvio.zcl",
-      time: "hace 15 minutos",
-      imported: false
-    },
-    
-    
-  ] 
-
+const AttachmentNotification = ({ attachments }) => {
 
   return (
     <>
-      {attachments.map(() => {
+      {attachments.map((attachment) => {
         return (
           <div className={styles.attachment}>
             <div className={styles.icon}>
@@ -33,31 +24,17 @@ const AttachmentNotification = () => {
             </div>
             <div className={styles.content}>
               <div>
-                <b>
-                  nombre del archvio.zcl
-                </b>
-                {true ? (
-                <button>
-                  Importar
-                </button>
-                ) : (
-                  <span>
-                    Ya importado
-                  </span>
-                )}
+                <b> {attachment.name}</b>
+                {true ? <button>Importar</button> : <span>Ya importado</span>}
               </div>
-              <span>
-                hace 15 minutos
-              </span>
+              <span>{parseDateToMonth(attachment.date)}</span>
             </div>
-            <button className={styles.delete}>
-              -
-            </button>
+            <button className={styles.delete}>-</button>
           </div>
-        )
+        );
       })}
     </>
-  )
-}
+  );
+};
 
 export default AttachmentNotification;

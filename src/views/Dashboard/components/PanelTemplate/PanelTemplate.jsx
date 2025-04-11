@@ -30,6 +30,7 @@ const PanelTemplate = ({
   setSwiped,
   swiped,
   setSelectedPdf,
+  customContentTemplate ={}
 }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch()
@@ -168,11 +169,11 @@ const PanelTemplate = ({
 
   const isMobile = windowWidth <= 768;
 
-  useEffect(() => {
+  // useEffect(() => {
     
-  console.log('cambiando de pagina')
-  dispatch(getUserFiles({ userId: user.id }));
-  }, [])
+  // console.log('cambiando de pagina')
+  // dispatch(getUserFiles({ userId: user.id }));
+  // }, [])
   
   return (
     <div style={{ display: "flex", flexDirection: "column", width: "100%" }}>
@@ -200,9 +201,9 @@ const PanelTemplate = ({
           <div
             style={{
               height: "100%",
-              width: "8px",
+              minWidth: "8px",
               cursor: "ew-resize",
-              // background: "white",
+              // background: "red",
             }}
             onMouseDown={handleMouseDown}
           ></div>
@@ -309,7 +310,7 @@ const PanelTemplate = ({
         </>
 
    
-        <div className={styles.contentTemplate}>{children}</div>
+        <div className={styles.contentTemplate} style={ customContentTemplate}>{children}</div>
       </div>
     </div>
   );
