@@ -99,17 +99,10 @@
   gap: 10px;
   width: 100%;
   box-sizing: border-box;
+
+
   button {
-    border-radius: 6px;
-    -webkit-border-radius: 6px;
-    -moz-border-radius: 6px;
-    -ms-border-radius: 6px;
-    -o-border-radius: 6px;
-    flex: 1;
     background-color: transparent;
-    outline: none;
-    border: none;
-    padding: 12px;
     cursor: pointer;
     color: #999999;
     font-family: Inter;
@@ -117,11 +110,29 @@
     font-style: normal;
     font-weight: 500;
     line-height: 24px;
-  }
+    border-radius: 8px;
+    -webkit-border-radius: 8px;
+    -moz-border-radius: 8px;
+    -ms-border-radius: 8px;
+    -o-border-radius: 8px;
+    border: 1px solid transparent !important;
+    flex: 1;
+    background-color: transparent;
+    max-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
   .selected {
     background-color: white;
-    box-shadow: 0px 3px 8px rgb(172, 172, 172);
-    color: black;
+    color: #0d0d0d;
+    border-radius: 8px;
+    border: 1px solid #0000002b !important;
+    background: #fff;
+    box-shadow:
+      0px 0px 2px 0px rgba(0, 0, 0, 0.03),
+      0px 0px 0px 0px rgba(0, 0, 0, 0),
+      0px 0px 0px 0px rgba(0, 0, 0, 0);
   }
 }
 

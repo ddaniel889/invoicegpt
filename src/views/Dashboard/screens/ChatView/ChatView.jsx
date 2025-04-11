@@ -273,6 +273,7 @@ const ChatMenu = ({
         }
       );
       dispatch(fetchByMenu({ query: searchTermState }));
+      setSelectedOption(null);
     } catch (error) {
       console.error("Error en la petición PUT:", error.response?.data || error);
     }
@@ -386,13 +387,22 @@ const ChatMenu = ({
                   else if (group >= 14 && group < 30) groupTitle = "Este mes";
                   else if (group >= 30 && group < 60) groupTitle = "Mes pasado";
                   else if (group >= 60) groupTitle = "Hace varios meses";
+                  const filteredChats = chatArray.filter((chat) => chat.agent === selectedAgent.name);
 
+                  // Si no hay chats después de filtrar, mostrar el mensaje de no chats
+                  if (filteredChats.length === 0) {
+                    return (
+                      <div key={group}>
+                        <h3>{groupTitle}</h3>
+                        <span>No hay chats para este grupo.</span>
+                      </div>
+                    );
+                  }
                   return (
                     <div key={group}>
                       <h3>{groupTitle}</h3>
                       <ul>
-                        {chatArray
-                          .filter((chat) => chat.agent === selectedAgent.name)
+                        {filteredChats
                           .sort((a, b) => b.pinned - a.pinned) // Ordenar por 'pinned'
                           .map((chat) => (
                             <li
@@ -608,14 +618,15 @@ const ChatMenu = ({
                     )
                   }
                 >
-                  Fijar chat
+                  {selectedOption.chat.pinned ? "Desfijar ":"Fijar "}
+                   chat
                 </li>
                 <li onClick={() => handleChangeName(selectedOption.chat?.id)}>
                   Cambiar nombre
                 </li>
-                <li onClick={() => handleFixChat(selectedOption.chat?.id)}>
+                {/* <li onClick={() => handleFixChat(selectedOption.chat?.id)}>
                   Fijar chat
-                </li>
+                </li> */}
               </>
             )}
           </ul>
@@ -1601,6 +1612,9 @@ const ChatView = () => {
       setMenuOpenChat={setMenuOpenChat}
       setSwiped={setSwiped}
       swiped={swiped}
+      customContentTemplate={{
+        width:"100vw"
+      }}
     >
       <div className={styles.chatSection}>
         <ChatMenu

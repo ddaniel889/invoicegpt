@@ -204,147 +204,156 @@ const searchEmails = (imap, searchStrings) => {
 };
 
 
-const searchGmail = async ({clientId, automation}) => {
-    console.log('automation', clientId, automation)
-    const dbAuth = await connectDB(`db_${id}_auth`);
+const searchGmail = async (automation) => {
+    console.log('automation', automation)
+    // const dbAuth = await connectDB(`db_${id}_auth`);
+
+    const imapConfig = getImapConfig(automation.selectedEmailConnection.email, automation.selectedEmailConnection.appPassword)
+    const imap = await connectToImap(imapConfig)
+    await openInbox(imap)
+    const searchStrings = [
+        ...automation.inputValue, 
+        ...automation.filesArrayEmails,
+        ...automation.filesArrayKeyWords,
+        ...automation.filesArrayEmails,
+        ...automation.selectedFileTypes
+    ]
+    // const auth = await dbAuth.find({
+    //     selector: { email: automation.docs[0].email, type: automation.docs[0].type }
+    //   });
+
+    const emails = await searchEmails(imap, searchStrings)
+
+    return emails
+
+    // return new Promise((resolve, reject) => {
+    //     const searchQuery = ["ALL"];
+
+    //     if (Array.isArray(searchStrings) && searchStrings.length > 0) {
+    //         let combinedConditions = [];
+    //         searchStrings.forEach((searchString) => {
+    //             combinedConditions.push(["SUBJECT", searchString]);
+    //             combinedConditions.push(["TEXT", searchString]);
+    //         });
+
+    //         let query = combinedConditions.shift();
+    //         while (combinedConditions.length > 0) {
+    //             query = ["OR", query, combinedConditions.shift()];
+    //         }
+
+    //         searchQuery.push(query);
+    //     }
+
+    //     imap.search(searchQuery, (err, results) => {
+    //         if (err) {
+    //             console.error("Error searching emails:", err);
+    //             reject(err);
+    //             return;
+    //         }
+
+    //         if (!results || results.length === 0) {
+    //             resolve([]);
+    //             return;
+    //         }
+
+    //         const fetch = imap.fetch(results, { bodies: "", struct: true });
+    //         const emails = [];
+    //         const fetchPromises = [];
+
+    //         fetch.on("message", (msg, seqno) => {
+    //             const email = {
+    //                 seqno,
+    //                 attrs: null,
+    //                 attachments: [],
+    //                 subject: "",
+    //             };
+
+    //             const parserPromise = new Promise((resolveMessage, rejectMessage) => {
+    //                 let rawMessage = "";
+
+    //                 msg.on("body", (stream) => {
+    //                     stream.on("data", (chunk) => {
+    //                         rawMessage += chunk.toString("utf8");
+    //                     });
+
+    //                     stream.once("end", async () => {
+    //                         try {
+    //                             const parsed = await simpleParser(rawMessage);
+    //                             email.ref = parsed.messageId
+    //                             email.fromEmail = parsed.from.value || "";
+    //                             email.toEmail = parsed.to.value || "";
+    //                             email.subject = parsed.subject || "";
+    //                             email.emailId = parsed.messageId;
+    //                             email.url = `https://mail.google.com/mail/u/0/#search/rfc822msgid%3A${encodeURIComponent(
+    //                                 parsed.messageId
+    //                             )}`;
 
 
-    const auth = await dbAuth.find({
-        selector: { email: automation.docs[0].email, type: automation.docs[0].type }
-      });
+    //                             const response = {
+    //                                 success: true,
+    //                                 message: "Transaction added successfully",
+    //                             }
 
+    //                             // const response = await addTransaction({
+    //                             //   id: clientId,
+    //                             //   transaction: email,
+    //                             // })
 
-
-      return new Promise((resolve, reject) => {
-        const searchQuery = ["ALL"];
-
-        if (Array.isArray(searchStrings) && searchStrings.length > 0) {
-            let combinedConditions = [];
-            searchStrings.forEach((searchString) => {
-                combinedConditions.push(["SUBJECT", searchString]);
-                combinedConditions.push(["TEXT", searchString]);
-            });
-
-            let query = combinedConditions.shift();
-            while (combinedConditions.length > 0) {
-                query = ["OR", query, combinedConditions.shift()];
-            }
-
-            searchQuery.push(query);
-        }
-
-        imap.search(searchQuery, (err, results) => {
-            if (err) {
-                console.error("Error searching emails:", err);
-                reject(err);
-                return;
-            }
-
-            if (!results || results.length === 0) {
-                resolve([]);
-                return;
-            }
-
-            const fetch = imap.fetch(results, { bodies: "", struct: true });
-            const emails = [];
-            const fetchPromises = [];
-
-            fetch.on("message", (msg, seqno) => {
-                const email = {
-                    seqno,
-                    attrs: null,
-                    attachments: [],
-                    subject: "",
-                };
-
-                const parserPromise = new Promise((resolveMessage, rejectMessage) => {
-                    let rawMessage = "";
-
-                    msg.on("body", (stream) => {
-                        stream.on("data", (chunk) => {
-                            rawMessage += chunk.toString("utf8");
-                        });
-
-                        stream.once("end", async () => {
-                            try {
-                                const parsed = await simpleParser(rawMessage);
-                                email.ref = parsed.messageId
-                                email.fromEmail = parsed.from.value || "";
-                                email.toEmail = parsed.to.value || "";
-                                email.subject = parsed.subject || "";
-                                email.emailId = parsed.messageId;
-                                email.url = `https://mail.google.com/mail/u/0/#search/rfc822msgid%3A${encodeURIComponent(
-                                    parsed.messageId
-                                )}`;
-
-
-                                const response = {
-                                    success: true,
-                                    message: "Transaction added successfully",
-                                }
-
-                                // const response = await addTransaction({
-                                //   id: clientId,
-                                //   transaction: email,
-                                // })
-
-                                console.log('response 1234567', response)
-
-
-
-                                email.attachments = parsed.attachments
-                                    .filter((att) =>
-                                        allowedExtensions.includes(
-                                            att.filename.split(".").pop().toLowerCase()
-                                        )
-                                    )
-                                    .map((att) => {
-                                        return {
-                                            mimeType: att.contentType,
-                                            filename: att.filename,
-                                            buffer: att.content,
-                                            size: att.size,
-                                            emailId: parsed.messageId,
-                                        };
-                                    });
+    //                             console.log('response 1234567', response)
 
 
 
+    //                             email.attachments = parsed.attachments
+    //                                 .filter((att) =>
+    //                                     allowedExtensions.includes(
+    //                                         att.filename.split(".").pop().toLowerCase()
+    //                                     )
+    //                                 )
+    //                                 .map((att) => {
+    //                                     return {
+    //                                         mimeType: att.contentType,
+    //                                         filename: att.filename,
+    //                                         buffer: att.content,
+    //                                         size: att.size,
+    //                                         emailId: parsed.messageId,
+    //                                     };
+    //                                 });
 
-                                resolveMessage();
-                            } catch (error) {
-                                console.error("Error parsing email:", error);
-                                rejectMessage(error);
-                            }
-                        });
-                    });
 
-                    msg.on("attributes", (attrs) => {
-                        email.attrs = attrs;
-                    });
 
-                    msg.once("end", () => {
-                        emails.push(email);
-                    });
-                });
 
-                fetchPromises.push(parserPromise);
-            });
+    //                             resolveMessage();
+    //                         } catch (error) {
+    //                             console.error("Error parsing email:", error);
+    //                             rejectMessage(error);
+    //                         }
+    //                     });
+    //                 });
 
-            fetch.once("error", (err) => {
-                console.error("Error fetching emails:", err);
-                reject(err);
-            });
+    //                 msg.on("attributes", (attrs) => {
+    //                     email.attrs = attrs;
+    //                 });
 
-            fetch.once("end", () => {
-                Promise.all(fetchPromises)
-                    .then(() => resolve(emails))
-                    .catch(reject);
-            });
-        });
-    });
+    //                 msg.once("end", () => {
+    //                     emails.push(email);
+    //                 });
+    //             });
 
-    return 'ehelelo'
+    //             fetchPromises.push(parserPromise);
+    //         });
+
+    //         fetch.once("error", (err) => {
+    //             console.error("Error fetching emails:", err);
+    //             reject(err);
+    //         });
+
+    //         fetch.once("end", () => {
+    //             Promise.all(fetchPromises)
+    //                 .then(() => resolve(emails))
+    //                 .catch(reject);
+    //         });
+    //     });
+    // });
 }
 
 

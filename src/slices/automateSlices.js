@@ -10,6 +10,7 @@ import {
   getWhatssapQr,
   createLabelTitleDescription,
   getAuth,
+  tryConnectionAutomate,
 } from "../actions/automate";
 
 const automationsSlices = createSlice({
@@ -36,6 +37,7 @@ const automationsSlices = createSlice({
     showEndPointVariables: false,
     variableSelectedToEnpoint: "",
     allVariablesFromEnPointUse: [],
+    tryConnectionAutomate: {},
   },
   reducers: {
     setUserAutomations: (state, action) => {
@@ -155,10 +157,10 @@ const automationsSlices = createSlice({
         console.log("action.payload from createAutomation", action.payload);
         state.loading = false;
         const variables = [];
-        console.log('automate.labels', action.payload)
+        console.log("automate.labels", action.payload);
         action.payload.forEach((automate) => {
-          console.log('automate.labels!!', automate)
-          if(automate.labels){
+          console.log("automate.labels!!", automate);
+          if (automate.labels) {
             automate?.labels.forEach((label) => {
               label.conditions.forEach((condition) => {
                 variables.push(condition);
@@ -185,10 +187,10 @@ const automationsSlices = createSlice({
           action.payload
         );
         const variables = [];
-        console.log('automate.labels', action.payload)
+        console.log("automate.labels", action.payload);
         action.payload.forEach((automate) => {
-          console.log('automate.labels!!', automate)
-          if(automate.labels){
+          console.log("automate.labels!!", automate);
+          if (automate.labels) {
             automate?.labels.forEach((label) => {
               label.conditions.forEach((condition) => {
                 variables.push(condition);
@@ -225,10 +227,10 @@ const automationsSlices = createSlice({
         console.log("action.payload from updateAutomation", action.payload);
         state.loading = false;
         const variables = [];
-        console.log('automate.labels', action.payload)
+        console.log("automate.labels", action.payload);
         action.payload.forEach((automate) => {
-          console.log('automate.labels!!', automate)
-          if(automate.labels){
+          console.log("automate.labels!!", automate);
+          if (automate.labels) {
             automate?.labels.forEach((label) => {
               label.conditions.forEach((condition) => {
                 variables.push(condition);
@@ -252,10 +254,10 @@ const automationsSlices = createSlice({
         console.log("action.payload from deleteAutomation", action.payload);
         state.loading = false;
         const variables = [];
-        console.log('automate.labels', action.payload)
+        console.log("automate.labels", action.payload);
         action.payload.forEach((automate) => {
-          console.log('automate.labels!!', automate)
-          if(automate.labels){
+          console.log("automate.labels!!", automate);
+          if (automate.labels) {
             automate?.labels.forEach((label) => {
               label.conditions.forEach((condition) => {
                 variables.push(condition);
@@ -331,7 +333,20 @@ const automationsSlices = createSlice({
       .addCase(getAuth.rejected, (state, action) => {
         state.error = action.payload;
         state.loading = false;
-      });
+      })
+
+      // TY CONNECTION AUTOMATE
+      .addCase(tryConnectionAutomate.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(tryConnectionAutomate.fulfilled, (state, action) => {
+        state.loading = false;
+        state.tryConnectionAutomate = action.payload;
+      })
+      .addCase(tryConnectionAutomate.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loading = false;
+      })
   },
 });
 
@@ -350,7 +365,7 @@ export const {
   setAutomateNameTitleOut,
   setShowEndPointVariables,
   setVariableSelectedToEnpoint,
-  setAllVariablesFromEnPointUse
+  setAllVariablesFromEnPointUse,
 } = automationsSlices.actions;
 
 export default automationsSlices.reducer;

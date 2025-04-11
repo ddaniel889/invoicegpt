@@ -73,7 +73,7 @@ const CustomDropdown = ({
 
   const handleOptionClick = (option) => {
     if (fromHeader && option.email) {
-      setSelectedOption(option.email);
+      setSelectedOption(option);
       setIsOpen(false);
     } else {
       setSelectedOption(option);

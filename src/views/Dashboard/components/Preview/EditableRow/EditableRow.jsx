@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Button from "../../Button/Button";
 import styles from "./EditableRow.module.css";
 
@@ -10,30 +10,31 @@ const EditableRow = ({
   isReadOnly,
   type,
   isPercentage,
-  onPercentageChange,
+  
   action,
   percentValue,
 }) => {
   const [editing, setEditing] = useState(false);
   const [inputValue, setInputValue] = useState(value); // Estado local para el valor del input
-
+  const inputRef = useRef(null);
   const handleChange = (e) => {
     const newValue = parseFloat(e.target.value);
     setInputValue(newValue); // Actualiza el valor del input localmente
   };
 
-  const handlePercentageChange = (e) => {
-    const newPercentage = e.target.value;
-    onPercentageChange(newPercentage, name);
-  };
+ 
+  useEffect(() => {
+    if (editing && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [editing]); // ✅ se ejecuta SOLO cuando cambia `editing`
 
   const handleSave = () => {
     if (editing) {
-    console.log('guardando',inputValue)
-
-      onValueChange(Number(inputValue), type, false); // Llama a la función para guardar el valor
+      console.log("guardando", inputValue);
+      onValueChange(Number(inputValue), type, false);
     }
-    setEditing(!editing); // Cambia el estado de edición
+    setEditing(!editing);
   };
 
   return (
@@ -46,13 +47,18 @@ const EditableRow = ({
       </label>
 
       {isPercentage && (
-        <button onClick={action} className={styles.addPercent} disabled={!editing}>
+        <button
+          onClick={action}
+          className={styles.addPercent}
+          disabled={!editing}
+        >
           Añadir {name}
         </button>
       )}
 
       <div className={styles.infoTotal}>
         <input
+             ref={inputRef} 
           type="number"
           value={inputValue} // El valor ahora viene del estado local
           onChange={handleChange}

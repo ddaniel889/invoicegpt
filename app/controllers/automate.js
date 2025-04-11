@@ -424,14 +424,12 @@ const tryConnectionAutomateController = async (req, res) => {
       });
     }
 
+    const automationBody = automation.docs[0];
 
-    // if(type == 'gmail')
-    if (true) {
-      const search = await searchGmail({
-        clientId: automation.docs[0].clientId,
-        automation: automation.docs[0].email
-        // console.log("search", search);
-      })
+    console.log("automation", automationBody);
+    if (automationBody.type === "Gmail") {
+      const search = await searchGmail(automationBody)
+      console.log("search 555", search);
     }
 
 
@@ -440,7 +438,7 @@ const tryConnectionAutomateController = async (req, res) => {
     const attachments = [
       {
         type: "xls",
-        name: "nombre del archvio.zcl",
+        name: "fileFromBackEnd.zcl",
         date: new Date().toISOString()
       }
     ]
@@ -452,7 +450,10 @@ const tryConnectionAutomateController = async (req, res) => {
     });
   } catch (err) {
     console.log("err", err);
-    return res.status(500).send("Error on tryConnectionAutomateController");
+    return res.status(500).send({
+      success: false,
+      message: "Error on tryConnectionAutomateController"
+    });
   }
 }
 
