@@ -438,33 +438,55 @@ const DocumentPreview = ({
       setOpenPopupIndex(openPopupIndex === index ? null : index);
     };
 
-console.log('statedocs:',stateDoc)
-const handlePercentageChange = async (value, field, isPercentage = true) => {
-  const parsedValue = isPercentage ? parseFloat(value) : value;
-
+const handlePercentageChange = async (value, field, isPercentage = false) => {
   setStateDoc(prev => {
-    const updatedDoc = {
-      ...prev,
-      [field]: parsedValue,
-    };
+    const subtotal = prev.subtotal || 0;
+    const parsedValue = parseFloat(value);
 
-    const discount = field === "discount" ? parsedValue : prev.discount || 0;
-    const tax = field === "tax" ? parsedValue : prev.tax || 0;
-    const subtotal = field === "subtotal" ? parsedValue : prev.subtotal || 0;
-    const total = field === "total" ? parsedValue : prev.total || 0;
+    // Si el subtotal es 0, evitamos divisiones y simplemente asignamos
+    if (isNaN(parsedValue) || subtotal === 0) return prev;
 
-    if (field === "total") {
-      updatedDoc.subtotal = total + discount - tax;
-    } else if (["discount", "tax", "subtotal"].includes(field)) {
-      updatedDoc.total = subtotal - discount + tax;
+    const updatedDoc = { ...prev };
+
+    let computedValue;
+    let computedPercentage;
+
+    if (isPercentage) {
+      computedValue = Number(((parsedValue / 100) * subtotal).toFixed(2));  // cantidad a partir del %
+      computedPercentage = Number(parsedValue.toFixed(2));                  // el mismo %
+    } else {
+      computedValue = Number(parsedValue.toFixed(2));                       // cantidad fija
+      computedPercentage = Number(((parsedValue / subtotal) * 100).toFixed(2));  // % respecto al subtotal
     }
 
-    // Llamamos a guardar al backend después de aplicar los cambios
+    updatedDoc[field] = computedValue;
+
+    // Guardar también el porcentaje correspondiente
+    if (field === "discount") {
+      updatedDoc.discountPercentage = computedPercentage;
+    } else if (field === "tax") {
+      updatedDoc.taxPercentage = computedPercentage;
+    }
+
+    // Recalcular total
+    const discount = field === "discount" ? computedValue : prev.discount || 0;
+    const tax = field === "tax" ? computedValue : prev.tax || 0;
+    const effectiveSubtotal = field === "subtotal" ? computedValue : subtotal;
+    const total = field === "total" ? computedValue : prev.total || 0;
+
+    if (field === "total") {
+      updatedDoc.subtotal = Number((total + discount - tax).toFixed(2));
+    } else if (["discount", "tax", "subtotal"].includes(field)) {
+      updatedDoc.total = Number((effectiveSubtotal - discount + tax).toFixed(2));
+    }
+
     saveToBackend(updatedDoc);
 
     return updatedDoc;
   });
 };
+
+
 
 // Función auxiliar para guardar en el backend
 const saveToBackend = async (updatedDoc) => {
