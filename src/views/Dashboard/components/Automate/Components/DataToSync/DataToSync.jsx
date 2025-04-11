@@ -654,12 +654,12 @@ const DataToSync = ({
                                                   gap: "5px",
                                                 }}
                                               >
-                                                <label>
+                                                <b>
                                                   {findTerm(
                                                     variable.title,
                                                     inputSearchEnpoints
                                                   )}
-                                                </label>
+                                                </b>
                                                 <div
                                                   style={{
                                                     display: "flex",

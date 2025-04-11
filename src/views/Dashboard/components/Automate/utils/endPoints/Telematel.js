@@ -4,69 +4,139 @@ export const json = [
   {
     endpoint: "url1/url2",
     method: "POST",
-    name: "Subir albaran",
-    description: "4free",
+    name: "Crea una notificación de factura de compra",
+    description: `Este método permitirá que se puedan registrar notificaciones que 
+    provienen de albaranes y notificacaciones de facturas directas que incluyan 
+    líneas de gastos /servicios y textos (estas facturas no proceden de ningún albarán).
+Las líneas de notificaciones que provienen de albaranes se registrarán en la tabla gcnflin 
+asignando el tipo de línea "A".
+Las líneas de notificaciones de facturas directas (servicios/gastos) se registrarán en la tabla 
+gcnflin asignando el tipo de línea "S" (servicios) ó "T" (texto).`,
     type: "Telematel",
     image: Telematel,
     data: [
       {
-        type: "type 1",
+        type: "character",
         required: true,
-        description: "Description Variable 1",
-        title: "Title Variable 1",
+        description: "CIF Proveedor",
+        title: "vat_number",
       },
       {
-        type: "type 2",
+        type: "date",
         required: true,
-        description: "Description Variable 2",
-        title: "Title Variable 2",
+        description: "Fecha Notifiación",
+        title: "date",
       },
       {
-        type: "type 3",
+        type: "character",
         required: true,
-        description: "Description Variable 3",
-        title: "Title Variable 3",
+        description: "Referencia",
+        title: "reference",
       },
       {
-        type: "type 4",
+        type: "json",
         required: true,
-        description: "Description Variable 4",
-        title: "Title Variable 4",
+        description: "Líneas de la notificación",
+        title: "lines",
       },
+      {
+        type: "json",
+        required: true,
+        description: "Vencimientos de Notificaciones",
+        title: "receipts",
+      },
+      {
+        type: "json",
+        required: true,
+        description: "Impuestos de Notificaciones",
+        title: "taxes",
+      },
+      {
+        type: "decimal",
+        required: false,
+        description: "Importe Bruto B2B",
+        title: "gross_amount",
+      },
+      {
+        type: "decimal",
+        required: false,
+        description: "UsrChar1_gcnfcab",
+        title: "user_char1",
+      },
+      {
+        type: "character",
+        required: false,
+        description: "UsrChar2_gcnfcab",
+        title: "user_char2",
+      },
+      {
+        type: "character",
+        required: false,
+        description: "CIF Cliente G2G",
+        title: "customer_vat_id",
+      },
+      {
+        type: "character",
+        required: false,
+        description: "Medio Pago",
+        title: "mean_payment",
+      },
+      {
+        type: "character",
+        required: false,
+        description: "Observaciones",
+        title: "notes",
+      },
+      {
+        type: "character",
+        required: false,
+        description: "Punto Venta",
+        title: "sale_point",
+      },
+      {
+        type: "character",
+        required: false,
+        description: "Situación",
+        title: "status",
+      },
+      {
+        type: "character",
+        required: false,
+        description: "Solicitante",
+        title: "applicant",
+      },
+      {
+        type: "character",
+        required: false,
+        description: "Tipo Factura",
+        title: "invoice_type",
+      },
+      {
+        type: "decimal",
+        required: false,
+        description: "Importe Total B2B",
+        title: "amount",
+      }
     ],
   },
   {
     endpoint: "url1/url2",
     method: "GET",
-    name: "Subir factura",
-    description: "4free",
+    name: "Crea una notificación de factura de compra",
+    description: `Este método permitirá que se puedan registrar notificaciones que provienen de albaranes y notificacaciones de facturas directas que incluyan líneas de gastos /servicios y textos (estas facturas no proceden de ningún albarán).
+
+Las líneas de notificaciones que provienen de albaranes se registrarán en la tabla gcnflin asignando el tipo de línea "A".
+Las líneas de notificaciones de facturas directas (servicios/gastos) se registrarán en la tabla gcnflin asignando el tipo de línea "S" (servicios) ó "T" (texto).
+Crea notificación de factura de compra`,
     type: "Telematel",
     image: Telematel,
     data: [
       {
-        type: "type 1",
+        type: "character",
         required: true,
-        description: "Description Variable 1",
-        title: "Title Variable 1",
-      },
-      {
-        type: "type 2",
-        required: true,
-        description: "Description Variable 2",
-        title: "Title Variable 2",
-      },
-      {
-        type: "type 3",
-        required: true,
-        description: "Description Variable 3",
-        title: "Title Variable 3",
-      },
-      {
-        type: "type 4",
-        required: true,
-        description: "Description Variable 4",
-        title: "Title Variable 4",
-      },
+        description: "CIF Proveedor",
+        title: "vat_number",
+      }
     ],
   },
   
