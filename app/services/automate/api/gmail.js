@@ -92,11 +92,13 @@ const searchEmails = (imap, searchStrings) => {
         }
 
         imap.search(searchQuery, (err, results) => {
+            console.log('results', results)
             if (err) {
                 console.error("Error searching emails:", err);
                 reject(err);
                 return;
             }
+
 
             if (!results || results.length === 0) {
                 resolve([]);
@@ -136,17 +138,21 @@ const searchEmails = (imap, searchStrings) => {
                                 )}`;
 
 
-                                const response = {
-                                    success: true,
-                                    message: "Transaction added successfully",
-                                }
+                                console.log('response 1234567', email)
 
-                                // const response = await addTransaction({
-                                //   id: clientId,
-                                //   transaction: email,
-                                // })
+                                /*
+                                vamos a guardar el id del email que contiene ese attachment
 
-                                console.log('response 1234567', response)
+                                estos attachments son pdfs, xls 
+
+                                aqui no se guardara si no se mostrara en el componente que hizo carlos
+                                en ese componente habrá un importar | ya importado
+
+                                cuando le demos a importar se guardara en db_[userId]_docs, este docs se guardara la referencia del attachemnt
+                                si el attachment existe aparecera como ya importado
+
+                                por eso aqui es importante ver de los attachments cual es nuevo y cual ya ha sido usado
+                                */
 
 
 
@@ -211,12 +217,15 @@ const searchGmail = async (automation) => {
     const imapConfig = getImapConfig(automation.selectedEmailConnection.email, automation.selectedEmailConnection.appPassword)
     const imap = await connectToImap(imapConfig)
     await openInbox(imap)
+
+    // console.log('imap', imap)
+    
     const searchStrings = [
-        ...automation.inputValue, 
-        ...automation.filesArrayEmails,
-        ...automation.filesArrayKeyWords,
-        ...automation.filesArrayEmails,
-        ...automation.selectedFileTypes
+        ...(Array.isArray(automation.inputValue) ? automation.inputValue : []),
+        ...(Array.isArray(automation.filesArrayEmails) ? automation.filesArrayEmails : []),
+        ...(Array.isArray(automation.filesArrayKeyWords) ? automation.filesArrayKeyWords : []),
+        ...(Array.isArray(automation.filesArrayEmails) ? automation.filesArrayEmails : []),
+        ...(Array.isArray(automation.selectedFileTypes) ? automation.selectedFileTypes : [])
     ]
     // const auth = await dbAuth.find({
     //     selector: { email: automation.docs[0].email, type: automation.docs[0].type }

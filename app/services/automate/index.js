@@ -167,6 +167,7 @@ const saveAttachmentData = async ({ userId, docId, data }) => {
 
     let doc = {
       _id: docId,
+      //ref: gmailId de ese attachment
       contactId: contactId,
       date: data.invoiceDate,
       year: data.invoiceDate,
