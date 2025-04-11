@@ -78,22 +78,21 @@ const DataToSync = ({
       JSON.stringify(configuration.variablesEnpoints) !==
         JSON.stringify(variablesEnpoints)
     ) {
+      console.log("if endpoint 123 ==>", configuration.variablesEnpoints);
       setVariablesEnpoints(configuration.variablesEnpoints);
-    } else {
+    } else if (variablesEnpoints.length === 0) {
       const fintEndPoint = endpoints.find((endpoint) => {
-        console.log("endpoint 123 ==>", endpoint);
         return endpoint[0].type === type;
       });
-      console.log("fintEndPoint 123", fintEndPoint, type);
+      console.log("else fintEndPoint 123", fintEndPoint, type);
       setVariablesEnpoints([fintEndPoint]);
     }
   }, [type, configuration.variablesEnpoints]);
 
   useEffect(() => {
-    console.log("variableSelectedToEnpoint", variableSelectedToEnpoint);
     if (variableSelectedToEnpoint) {
       setVariablesEnpoints((prev) => {
-        const newVariablesEnpoints = [...prev];
+        const newVariablesEnpoints = JSON.parse(JSON.stringify(prev));
         newVariablesEnpoints[indexAutomate][indexInterno].data[
           indexSelected
         ].nameVariable = variableSelectedToEnpoint;
@@ -102,11 +101,14 @@ const DataToSync = ({
         ].show = true;
 
         console.log("newVariablesEnpoints", newVariablesEnpoints);
+        handleConfigurationChange("variablesEnpoints", newVariablesEnpoints);
         return newVariablesEnpoints;
       });
       dispatch(setVariableSelectedToEnpoint(""));
     }
   }, [variableSelectedToEnpoint]);
+
+  useEffect(() => {}, []);
 
   useEffect(() => {
     if (
@@ -171,6 +173,8 @@ const DataToSync = ({
       </span>
     );
   };
+
+  console.log("showAllEndPoints 000", showAllEndPoints);
 
   return (
     <CustomAutomationsWrapper
@@ -279,8 +283,11 @@ const DataToSync = ({
                     type={"text"}
                     value={inputSearchEnpoints}
                     onChange={(e) => {
+                      console.log(
+                        "el input se esta reseteando",
+                        e.target.value
+                      );
                       setInputSearchEnpoints(e.target.value);
-                      setShowAllEndPoints(false);
                       handleConfigurationChange(
                         "inputSearchEnpoints",
                         e.target.value
@@ -312,136 +319,136 @@ const DataToSync = ({
 
               {showAllEndPoints ? (
                 <div>
+                  {console.log(
+                    "variablesEnpoints before render:",
+                    variablesEnpoints
+                  )}
                   {variablesEnpoints.map((Endpoint, automateIndex) => {
                     // Asumimos que cada endpoint exporta un array json con la configuración
                     const endpointData = Endpoint.length > 0 && Endpoint;
                     const allEndPoints = endpointData.map(
                       (endpoint, internoIndex) => {
-                        const endpointName =
-                          endpoint?.name || `Automate ${automateIndex + 1}`;
+                        const endpointName = endpoint?.name;
                         const endpointImage = endpoint?.image;
-                        const key = `automate${automateIndex}`;
-                        console.log("key", key);
 
-                        return (
-                          <div key={internoIndex}>
-                            <div className={styles.cardContainer}>
-                              <CardAutomate
-                                name={findTerm(
-                                  endpoint.description,
-                                  inputSearchEnpoints
-                                )}
-                                image={endpointImage}
-                                nameTitle={
-                                  <>
-                                    {findTerm(
-                                      endpointName,
-                                      inputSearchEnpoints
-                                    )}
-                                    <button
-                                      className={
-                                        styles["method" + endpoint.method]
-                                      }
-                                    >
-                                      {endpoint.method}
-                                    </button>
-                                  </>
-                                }
-                                customStyles={{
-                                  fontSize: "12px",
-                                  borderTopRightRadius: "8px",
-                                  borderTopLeftRadius: "8px",
-                                }}
-                                action={() => {
-                                  setVariablesEnpoints((prev) => {
-                                    const updated = JSON.parse(
-                                      JSON.stringify(prev)
-                                    );
-                                    updated[automateIndex][internoIndex].show =
-                                      !updated[automateIndex][internoIndex]
-                                        .show;
-                                    handleConfigurationChange(
-                                      "variablesEnpoints",
-                                      updated
-                                    );
-                                    return updated;
-                                  });
-                                }}
-                              />
-                            </div>
+                        if (
+                          endpointName
+                            .toLowerCase()
+                            .includes(inputSearchEnpoints.toLowerCase()) ||
+                          endpoint.description
+                            .toLowerCase()
+                            .includes(inputSearchEnpoints.toLowerCase())
+                        ) {
+                          return (
+                            <div key={internoIndex}>
+                              <div className={styles.cardContainer}>
+                                <CardAutomate
+                                  name={findTerm(
+                                    endpoint.description,
+                                    inputSearchEnpoints
+                                  )}
+                                  image={endpointImage}
+                                  nameTitle={
+                                    <>
+                                      {findTerm(
+                                        endpointName,
+                                        inputSearchEnpoints
+                                      )}{" "}
+                                      <button
+                                        className={
+                                          styles["method" + endpoint.method]
+                                        }
+                                      >
+                                        {endpoint.method}
+                                      </button>
+                                    </>
+                                  }
+                                  customStyles={{
+                                    fontSize: "12px",
+                                    borderTopRightRadius: "8px",
+                                    borderTopLeftRadius: "8px",
+                                  }}
+                                  action={() => {
+                                    setVariablesEnpoints((prev) => {
+                                      const updated = JSON.parse(
+                                        JSON.stringify(prev)
+                                      );
+                                      updated[automateIndex][
+                                        internoIndex
+                                      ].show =
+                                        !updated[automateIndex][internoIndex]
+                                          .show;
+                                      handleConfigurationChange(
+                                        "variablesEnpoints",
+                                        updated
+                                      );
+                                      return updated;
+                                    });
+                                  }}
+                                />
+                              </div>
 
-                            {variablesEnpoints[automateIndex][internoIndex]
-                              .show && (
-                              <div className={styles.variablesContainer}>
-                                {endpoint?.data?.map((variable, varIndex) => {
-                                  return (
-                                    <div
-                                      key={varIndex}
-                                      className={styles.variableItem}
-                                    >
-                                      <input
-                                        type="checkbox"
-                                        onChange={(e) => {
-                                          console.log(
-                                            "e.target.checked 123",
+                              {variablesEnpoints[automateIndex][internoIndex]
+                                .show && (
+                                <div className={styles.variablesContainer}>
+                                  {endpoint?.data?.map((variable, varIndex) => {
+                                    return (
+                                      <div
+                                        key={varIndex}
+                                        className={styles.variableItem}
+                                      >
+                                        <input
+                                          type="checkbox"
+                                          onChange={(e) => {
+                                            console.log(
+                                              "e.target.checked 123",
+                                              variablesEnpoints[automateIndex][
+                                                internoIndex
+                                              ].data[varIndex]
+                                            );
+                                            if (!e.target.checked) {
+                                              setVariablesEnpoints((prev) => {
+                                                const updated = JSON.parse(
+                                                  JSON.stringify(prev)
+                                                );
+                                                updated[automateIndex][
+                                                  internoIndex
+                                                ].data[varIndex].show = false;
+                                                updated[automateIndex][
+                                                  internoIndex
+                                                ].data[varIndex].nameVariable =
+                                                  "";
+                                                handleConfigurationChange(
+                                                  "variablesEnpoints",
+                                                  updated
+                                                );
+                                                return updated;
+                                              });
+                                            }
+                                            setIndexAutomate(automateIndex);
+                                            setIndexInterno(internoIndex);
+                                            setIndexSelected(varIndex);
+                                            dispatch(
+                                              setShowEndPointVariables(
+                                                e.target.checked
+                                              )
+                                            );
+                                          }}
+                                          checked={
                                             variablesEnpoints[automateIndex][
                                               internoIndex
-                                            ].data[varIndex]
-                                          );
-                                          if (!e.target.checked) {
-                                            setVariablesEnpoints((prev) => {
-                                              const updated = JSON.parse(
-                                                JSON.stringify(prev)
-                                              );
-                                              // updated[automateIndex][
-                                              //   internoIndex
-                                              // ].data[varIndex].title = "";
-                                              updated[automateIndex][
-                                                internoIndex
-                                              ].data[varIndex].show = false;
-                                              updated[automateIndex][
-                                                internoIndex
-                                              ].data[varIndex].nameVariable =
-                                                "";
-                                              handleConfigurationChange(
-                                                "variablesEnpoints",
-                                                updated
-                                              );
-                                              return updated;
-                                            });
+                                            ].data[varIndex].nameVariable
                                           }
-                                          setIndexAutomate(automateIndex);
-                                          setIndexInterno(internoIndex);
-                                          setIndexSelected(varIndex);
-                                          dispatch(
-                                            setShowEndPointVariables(
-                                              e.target.checked
-                                            )
-                                          );
-                                        }}
-                                        checked={
-                                          variablesEnpoints[automateIndex][
-                                            internoIndex
-                                          ].data[varIndex].show
-                                        }
-                                      />
+                                        />
 
-                                      {/* Name Variable */}
-                                      <div
-                                        style={{
-                                          display: "flex",
-                                          gap: "2px",
-                                          flexDirection: "column",
-                                        }}
-                                      >
+                                        {/* Name Variable */}
                                         <div
                                           style={{
                                             display: "flex",
-                                            alignItems: "center",
-                                            gap: "5px",
+                                            gap: "2px",
+                                            flexDirection: "column",
                                           }}
                                         >
-                                          <label>{variable.title}</label>
                                           <div
                                             style={{
                                               display: "flex",
@@ -449,69 +456,90 @@ const DataToSync = ({
                                               gap: "5px",
                                             }}
                                           >
-                                            <label>{variable.type}</label>
-                                            {variable.nameVariable && (
-                                              <span className={styles.title}>
-                                                {variable.nameVariable}
-                                                <DeleteButton
-                                                  action={() => {
-                                                    setVariablesEnpoints(
-                                                      (prev) => {
-                                                        const updated =
-                                                          JSON.parse(
-                                                            JSON.stringify(prev)
+                                            <b className={styles.title}>
+                                              {findTerm(
+                                                variable.title,
+                                                inputSearchEnpoints
+                                              )}
+                                            </b>
+                                            <div
+                                              style={{
+                                                display: "flex",
+                                                alignItems: "center",
+                                                gap: "5px",
+                                              }}
+                                            >
+                                              <label>{variable.type}</label>
+                                              {variable.nameVariable && (
+                                                <span className={styles.title}>
+                                                  {variable.nameVariable}
+                                                  <DeleteButton
+                                                    action={() => {
+                                                      setVariablesEnpoints(
+                                                        (prev) => {
+                                                          const updated =
+                                                            JSON.parse(
+                                                              JSON.stringify(
+                                                                prev
+                                                              )
+                                                            );
+                                                          if (
+                                                            updated[
+                                                              automateIndex
+                                                            ]?.[internoIndex]
+                                                              ?.data?.[varIndex]
+                                                          ) {
+                                                            updated[
+                                                              automateIndex
+                                                            ][
+                                                              internoIndex
+                                                            ].data[
+                                                              varIndex
+                                                            ].nameVariable = "";
+                                                          }
+                                                          handleConfigurationChange(
+                                                            "variablesEnpoints",
+                                                            updated
                                                           );
-                                                        if (
-                                                          updated[
-                                                            automateIndex
-                                                          ]?.[internoIndex]
-                                                            ?.data?.[varIndex]
-                                                        ) {
-                                                          updated[
-                                                            automateIndex
-                                                          ][internoIndex].data[
-                                                            varIndex
-                                                          ].nameVariable = "";
+                                                          return updated;
                                                         }
-                                                        handleConfigurationChange(
-                                                          "variablesEnpoints",
-                                                          updated
-                                                        );
-                                                        return updated;
-                                                      }
-                                                    );
+                                                      );
+                                                    }}
+                                                  />
+                                                </span>
+                                              )}
+                                            </div>
+                                            {variable.required &&
+                                              !variable.nameVariable && (
+                                                <div
+                                                  style={{
+                                                    fontSize: "14px",
+                                                    color: "black",
+                                                    position: "relative",
+                                                    left: "0px",
+                                                    top: "0px",
+                                                    fontWeight: "bold",
                                                   }}
-                                                />
-                                              </span>
+                                                >
+                                                  *
+                                                </div>
+                                              )}
+                                          </div>
+                                          <div style={{ fontSize: "12px" }}>
+                                            {findTerm(
+                                              variable.description,
+                                              inputSearchEnpoints
                                             )}
                                           </div>
-                                          {variable.required &&
-                                            !variable.nameVariable && (
-                                              <div
-                                                style={{
-                                                  fontSize: "14px",
-                                                  color: "black",
-                                                  position: "relative",
-                                                  left: "0px",
-                                                  top: "0px",
-                                                  fontWeight: "bold",
-                                                }}
-                                              >
-                                                *
-                                              </div>
-                                            )}
-                                        </div>
-                                        <div style={{ fontSize: "12px" }}>
-                                          {variable.description}
                                         </div>
                                       </div>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </div>
-                        );
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        }
                       }
                     );
                     return allEndPoints;
@@ -582,6 +610,10 @@ const DataToSync = ({
                                         ].show =
                                           !updated[automateIndex][internoIndex]
                                             .show;
+                                        handleConfigurationChange(
+                                          "variablesEnpoints",
+                                          updated
+                                        );
                                         return updated;
                                       });
                                     }}
@@ -618,6 +650,15 @@ const DataToSync = ({
                                                         internoIndex
                                                       ].data[varIndex].show =
                                                         false;
+                                                      updated[automateIndex][
+                                                        internoIndex
+                                                      ].data[
+                                                        varIndex
+                                                      ].nameVariable = "";
+                                                      handleConfigurationChange(
+                                                        "variablesEnpoints",
+                                                        updated
+                                                      );
                                                       return updated;
                                                     }
                                                   );
@@ -635,7 +676,7 @@ const DataToSync = ({
                                                 variablesEnpoints[
                                                   automateIndex
                                                 ][internoIndex].data[varIndex]
-                                                  .show
+                                                  .nameVariable
                                               }
                                             />
 
@@ -654,7 +695,7 @@ const DataToSync = ({
                                                   gap: "5px",
                                                 }}
                                               >
-                                                <b>
+                                                <b className={styles.title}>
                                                   {findTerm(
                                                     variable.title,
                                                     inputSearchEnpoints
@@ -718,10 +759,6 @@ const DataToSync = ({
                                                     <div
                                                       style={{
                                                         fontSize: "14px",
-                                                        color: "black",
-                                                        position: "relative",
-                                                        left: "0px",
-                                                        top: "0px",
                                                         fontWeight: "bold",
                                                       }}
                                                     >

@@ -231,7 +231,7 @@ const SelectInfoToProcess = ({
 
   useEffect(() => {
     if (titleDescription.title) {
-      const updatedLabels = [...labels];
+      const updatedLabels = JSON.parse(JSON.stringify(labels));
 
       // Add the new condition
       updatedLabels[indexLabelToTitleDescription].conditions = [
