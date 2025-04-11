@@ -677,8 +677,6 @@ const AutomatesComponentIn = ({
             return null;
         }
       })()}
-      eorroofo
-
       {showQrWhatsApp && (
         <AddConnectionModal
           close={() => handlePopUps("qr")}
