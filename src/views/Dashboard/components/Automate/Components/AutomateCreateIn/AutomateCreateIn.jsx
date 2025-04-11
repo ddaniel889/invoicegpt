@@ -37,7 +37,7 @@ const AutomateCreateIn = ({
   setShowCategory,
   formAutomateContainerRef,
   iconType,
-  IconHeaderModAddConnection
+  IconHeaderModAddConnection,
 }) => {
   const dispatch = useDispatch();
 
@@ -107,6 +107,8 @@ const AutomateCreateIn = ({
     }
   }, [automate.authData, type]);
 
+  console.log("automate.authData", automate.authData);
+
   useEffect(() => {
     if (configuration.id) {
       dispatch(setAutomateNameTitleIn(`Modifica tus facturas de ${type}`));
@@ -117,10 +119,13 @@ const AutomateCreateIn = ({
 
   return (
     <div>
-      --- aqui
-      <AttachmentNotification />
+      {automate.tryConnectionAutomate.success && (
+        <AttachmentNotification
+          attachments={automate.tryConnectionAutomate.data}
+        />
+      )}
       <HeaderFormsComponent
-        selectedEmailConnection={configuration?.selectedEmailConnection}
+        selectedEmailConnection={configuration?.selectedEmailConnection.email}
         setSelectedEmailConnection={(value) =>
           handleConfigurationChange("selectedEmailConnection", value)
         }

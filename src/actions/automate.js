@@ -52,7 +52,11 @@ export const goAutomate = createAsyncThunk(
 export const createAutomation = createAsyncThunk(
   "automate/createAutomation",
   async ({ userId, email, automationData }) => {
-    console.log("Creating automation with data:", { userId, email, automationData });
+    console.log("Creating automation with data:", {
+      userId,
+      email,
+      automationData,
+    });
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -369,13 +373,12 @@ export const createLabelTitleDescription = createAsyncThunk(
   }
 );
 
-
-
 // --------------------------------
 
 export const tryConnectionAutomate = createAsyncThunk(
   "automate/tryConnectionAutomate",
-  async ({id}) => {
+  async ({ id }) => {
+    console.log("tryConnectionAutomate id =>", id);
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -383,7 +386,7 @@ export const tryConnectionAutomate = createAsyncThunk(
 
       const res = await apiBackend.post(
         "/automate/tryConnectionAutomate",
-        {id},
+        { id },
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -432,3 +435,5 @@ export const importConnectionAttachment = createAsyncThunk(
     }
   }
 );
+
+// --------------------------------

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import styles from "./panelAutomate.module.css";
 import CardAutomate from "../Components/CardAutomate/CardAutomate";
 import { data } from "../utils/automatesJson";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import automation from "../../../assets/automation.svg";
 import CustomSearchbar from "../../CustomSearchbar/CustomSearchbar";
@@ -12,6 +12,7 @@ import Button from "../../Button/Button";
 import { ReactComponent as IconLock } from "../panelAutomate/assets/icon_lock.svg";
 import AutomatesComponentOut from "../Components/AutomatesComponentOut/AutomatesComponentOut";
 import AutomatesComponentIn from "../Components/AutomatesComponentIn/AutomatesComponentIn";
+import { tryConnectionAutomate } from "../../../../../actions/automate";
 
 const PanelAutomate = ({
   type,
@@ -38,6 +39,8 @@ const PanelAutomate = ({
   const formAutomateContainerRef = useRef(null);
   const [saveConfiguration, setSaveConfiguration] = useState(false);
   const [renderKey, setRenderKey] = useState(0);
+
+  const dispatch = useDispatch();
 
   useEffect(() => {
     if (filterType === "Todas") {
@@ -99,6 +102,12 @@ const PanelAutomate = ({
 
   console.log("filterType 234", dataFilter);
 
+  const handleTestConnection = async () => {
+    if (automationData.selectedEmailConnection.email) {
+      dispatch(tryConnectionAutomate({ id: automationData.id }));
+    }
+  };
+
   return (
     <ModalBlackBgTemplate
       close={close}
@@ -115,12 +124,8 @@ const PanelAutomate = ({
           >
             {selectedEmailConnection && (
               <Button
-                action={async () => {
-                  // await handleAddAutomation();
-                  // close();
-                  // setTimeout(() => {
-                  //   setIsModalAutomate(true);
-                  // }, 300);
+                action={() => {
+                  handleTestConnection();
                 }}
                 fromWhere="testConection"
               >
