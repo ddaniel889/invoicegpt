@@ -1,39 +1,109 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 
 import styles from "./AttachmentNotification.module.css";
 
 import fileIcon from "../../../../assets/fileIcon.svg";
 
+import pdfIcon from "../../../../assets/PdfCircle.svg";
+import xmlIcon from "../../../../assets/XmlsCircle.svg";
+import Image from "../../../../assets/image-icon.svg";
+import PngIcon from "../../../../assets/pngIcon.png";
+import jsonIcon from "../../../../assets/jsonIcon.svg";
+import html from "../../../../assets/htmlIcon.svg";
+import { useDispatch, useSelector } from "react-redux";
+import { importConnectionAttachment } from "../../../../../../actions/automate";
+import { setTryConnectionAutomate } from "../../../../../../slices/automateSlices";
+
 const parseDateToMonth = (date) => {
-  const now = new Date(date);
-  const month = now.getMonth() + 1;
-  const day = now.getDate();
-  const year = now.getFullYear();
-  return `${month}/${day}/${year}`;
-}
+  const now = new Date();
+  const pastDate = new Date(date);
+  const diffMs = now - pastDate;
+
+  const seconds = Math.floor(diffMs / 1000);
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+  const months = Math.floor(days / 30);
+  const years = Math.floor(days / 365);
+
+  if (seconds < 60) return `hace ${seconds} segundos`;
+  if (minutes < 60) return `hace ${minutes} minutos`;
+  if (hours < 24) return `hace ${hours} horas`;
+  if (days < 30) return `hace ${days} días`;
+  if (months < 12) return `hace ${months} meses`;
+  return `hace ${years} años`;
+};
+
+const getIcon = (value) => {
+  if (value === "application/pdf") {
+    return <img src={pdfIcon} alt="pdfIcon" className={styles.iconImages} />;
+  } else if (value === "text/xml") {
+    return <img src={xmlIcon} alt="xmlIcon" className={styles.iconImages} />;
+  } else if (value === "image/png") {
+    return <img src={PngIcon} alt="pngIcon" className={styles.iconImages} />;
+  } else if (value === "image/jpeg") {
+    return <img src={Image} alt="jpegIcon" className={styles.iconImages} />;
+  } else if (value === "text/html") {
+    return <img src={html} alt="jpegIcon" className={styles.iconImages} />;
+  } else if (value === "application/json") {
+    return <img src={jsonIcon} alt="jsonIcon" className={styles.iconImages} />;
+  } else {
+    return <img src={fileIcon} alt="fileIcon" className={styles.iconImages} />;
+  }
+};
 
 const AttachmentNotification = ({ attachments }) => {
+  const [loading, setLoading] = useState(false);
+  const { loadingImportConnectionAttachment } = useSelector(
+    (state) => state.automate
+  );
+  const dispatch = useDispatch();
+  const handleImportAttachments = (emailId) => {
+    setLoading(true);
+    dispatch(setTryConnectionAutomate(emailId));
+    dispatch(importConnectionAttachment(emailId));
+  };
 
+  useEffect(() => {
+    if (!loadingImportConnectionAttachment) {
+      setLoading(false);
+    }
+  }, [loadingImportConnectionAttachment]);
+
+  console.log("attachments 123 =>", attachments);
+  
   return (
-    <>
+    <div className={styles.AttachmentNotification}>
       {attachments.map((attachment) => {
+        console.log("attachment individual", attachment);
         return (
           <div className={styles.attachment}>
             <div className={styles.icon}>
-              <img src={fileIcon} alt="fileIcon" />
+              {getIcon(attachment.attachments[0].mimeType)}
             </div>
             <div className={styles.content}>
               <div>
-                <b> {attachment.name}</b>
-                {true ? <button>Importar</button> : <span>Ya importado</span>}
+                <b> {attachment.attachments[0].filename}</b>
+                {!attachment.wasImported ? (
+                  <button
+                    onClick={() => handleImportAttachments(attachment.emailId)}
+                  >
+                    Importar
+                  </button>
+                ) : (
+                  <span className={styles.wasImported}>Ya importado</span>
+                )}
+                {loading && (
+                  <span className={styles.loaderImportConnectionAttachment}></span>
+                )}
               </div>
-              <span>{parseDateToMonth(attachment.date)}</span>
+              <span>{parseDateToMonth(attachment.attrs.date)}</span>
             </div>
             <button className={styles.delete}>-</button>
           </div>
         );
       })}
-    </>
+    </div>
   );
 };
 
