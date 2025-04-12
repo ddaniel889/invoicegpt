@@ -1,21 +1,18 @@
 const { catchedAsync } = require("../utils/err");
 const { connectDB } = require("./utils");
-const { v4: uuidv4 } = require('uuid');
-const Imap = require('imap');
-const nodemailer = require('nodemailer');
-
+const { v4: uuidv4 } = require("uuid");
+const Imap = require("imap");
+const nodemailer = require("nodemailer");
 
 const { filterGpt } = require("../services/automate/gpt");
 
-
 const { searchGmail } = require("../services/automate/api/gmail");
-
 
 const addAuthController = async (req, res) => {
   try {
     console.log("addAuthController");
     const user = req.user;
-    const id = user._id.split('_').pop();
+    const id = user._id.split("_").pop();
 
     const dbAutomations = await connectDB(`db_${id}_auth`);
 
@@ -32,56 +29,58 @@ const addAuthController = async (req, res) => {
     const imapConfig = {
       user: auth.email,
       password: auth.appPassword,
-      host: 'imap.gmail.com',
+      host: "imap.gmail.com",
       port: 993,
       tls: true,
-      tlsOptions: { rejectUnauthorized: false }
+      tlsOptions: { rejectUnauthorized: false },
     };
 
     // Crear una promesa para manejar la conexión IMAP
     const imapConnectionPromise = new Promise((resolve, reject) => {
       const imap = new Imap(imapConfig);
 
-      imap.once('ready', () => {
-        console.log('Conexión IMAP a Gmail establecida con éxito');
+      imap.once("ready", () => {
+        console.log("Conexión IMAP a Gmail establecida con éxito");
         imap.end();
         resolve(true);
       });
 
-      imap.once('error', (err) => {
-        console.error('Error en la conexión IMAP:', err);
+      imap.once("error", (err) => {
+        console.error("Error en la conexión IMAP:", err);
         // Personaliza el error antes de rechazar la promesa
-        const customError = new Error(`Error de autenticación IMAP: ${err.message}`);
+        const customError = new Error(
+          `Error de autenticación IMAP: ${err.message}`
+        );
         customError.originalError = err;
         reject(customError);
       });
 
-      imap.once('end', () => {
-        console.log('Conexión IMAP terminada');
+      imap.once("end", () => {
+        console.log("Conexión IMAP terminada");
       });
 
-      console.log('Intentando conectar a Gmail mediante IMAP...');
+      console.log("Intentando conectar a Gmail mediante IMAP...");
       imap.connect();
     });
 
     // Crear una promesa para verificar Nodemailer
     const nodemailerPromise = new Promise((resolve, reject) => {
       const transporter = nodemailer.createTransport({
-        host: 'smtp.gmail.com',
+        host: "smtp.gmail.com",
         port: 465,
         secure: true,
         auth: {
           user: auth.email,
-          pass: auth.appPassword
-        }
+          pass: auth.appPassword,
+        },
       });
 
       transporter.verify((error, success) => {
         if (error) {
-          console.error('Error en la verificación de Nodemailer:', error);
+          console.error("Error en la verificación de Nodemailer:", error);
           reject(error);
         } else {
-          console.log('Servidor Nodemailer está listo para enviar mensajes');
+          console.log("Servidor Nodemailer está listo para enviar mensajes");
           resolve(true);
         }
       });
@@ -98,21 +97,19 @@ const addAuthController = async (req, res) => {
     const existingAuth = await dbAutomations.find({
       selector: {
         email: auth.email,
-        type: auth.type
-      }
+        type: auth.type,
+      },
     });
 
     if (existingAuth.docs.length > 0) {
       return res.status(400).send("Auth with this email already exists");
     }
 
-
-
     await dbAutomations.insert(auth);
 
     const automations = await dbAutomations.find({
       selector: {
-        type: auth.type
+        type: auth.type,
       },
     });
 
@@ -123,36 +120,29 @@ const addAuthController = async (req, res) => {
     console.log("err", err);
     return res.status(500).send("Error on addAuthController");
   }
-}
-
+};
 
 const getAuthController = async (req, res) => {
   try {
     const user = req.user;
     const { type } = req.params;
 
-    // console.log("user!!", user);
-    const id = user._id.split('_').pop();
-
-    console.log("type automate auth getAuthController", type);
+    const id = user._id.split("_").pop();
 
     const dbAutomations = await connectDB(`db_${id}_auth`);
 
     const automations = await dbAutomations.find({
       selector: {
-        type: type
+        type: type,
       },
     });
-
-    console.log("automations", automations);
 
     return res.status(200).send(automations.docs);
   } catch (err) {
     console.log("err", err);
     return res.status(500).send("Error on getAuthController");
   }
-}
-
+};
 
 const deleteAuthController = async (req, res) => {
   try {
@@ -163,7 +153,7 @@ const deleteAuthController = async (req, res) => {
       return res.status(401).json({ error: "Usuario no autenticado" });
     }
 
-    const id = user._id.split('_').pop();
+    const id = user._id.split("_").pop();
     const dbAutomations = await connectDB(`db_${id}_auth`);
 
     // Obtener el documento con CouchDB
@@ -188,16 +178,16 @@ const deleteAuthController = async (req, res) => {
   }
 };
 
-
-
-
-
-
 const createAutomationController = async (req, res) => {
   try {
     const { userId, email, automationData } = req.body;
 
-    console.log('userId, email, automationData ==>', userId, email, automationData)
+    console.log(
+      "userId, email, automationData ==>",
+      userId,
+      email,
+      automationData
+    );
     // const resp = await createAutomation({ userId, email, automationData });
     // return res.status(200).send(resp);
     // try {
@@ -210,7 +200,7 @@ const createAutomationController = async (req, res) => {
       id: automationId,
       userId,
       email,
-      ...automationData
+      ...automationData,
       // automationData: { ...automationData, id: automationId },
     };
 
@@ -263,7 +253,6 @@ const getAllUserAutomationsController = async (req, res) => {
     } catch (error) {
       throw new Error("Failed to fetch automations");
     }
-
   } catch (err) {
     console.log("err", err);
     return res.status(500).send("Error on getAllUserAutomationsController");
@@ -275,7 +264,6 @@ const updateAutomationController = async (req, res) => {
     const { automationId } = req.params;
     const { userId, ...toUpdate } = req.body;
 
-
     // const resp = await updateAutomation({ automationId, toUpdate, userId });
     // return res.status(200).send(resp);
 
@@ -283,7 +271,6 @@ const updateAutomationController = async (req, res) => {
       const dbAutomations = await connectDB("db_automations");
 
       const automationDoc = await dbAutomations.get(automationId);
-
 
       console.log("toUpdatetoUpdatetoUpdate", toUpdate);
       const updatedDoc = {
@@ -305,7 +292,6 @@ const updateAutomationController = async (req, res) => {
       console.error("Error updating automation:", error);
       throw new Error("Failed to update automation");
     }
-
   } catch (err) {
     console.log("err", err);
     return res.status(500).send("Error on updateAutomationController");
@@ -316,7 +302,6 @@ const deleteAutomationController = async (req, res) => {
   try {
     const { automationId } = req.params;
     const { userId } = req.body;
-
 
     // const resp = await deleteAutomation({ automationId, userId });
     // return res.status(200).send(resp);
@@ -347,8 +332,6 @@ const deleteAutomationController = async (req, res) => {
       console.error("Error deleting automation:", error);
       throw new Error("Failed to delete automation");
     }
-
-
   } catch (err) {
     console.error("Error on deleteAutomationController:", err);
     return res.status(500).send("Error on deleteAutomationController");
@@ -359,7 +342,10 @@ const getAllUserAutomationsByInputSeachController = async (req, res) => {
   try {
     const { userId, inputValue } = req.body;
 
-    console.log("entro en con userId en getAllUserAutomationsByInputSeachController", { userId, inputValue });
+    console.log(
+      "entro en con userId en getAllUserAutomationsByInputSeachController",
+      { userId, inputValue }
+    );
 
     const dbAutomations = await connectDB("db_automations");
 
@@ -398,90 +384,110 @@ const filterGptController = async (req, res) => {
   const reponseGPT = await filterGpt(prompt, token);
   // const reponseGPT = await filterGpt(body.prompt, body.token);
   return res.status(200).send(reponseGPT);
-}
-
-
-
+};
 
 const tryConnectionAutomateController = async (req, res) => {
   try {
-
     const { id: automationId } = req.body;
 
     const user = req.user;
-    const id = user._id.split('_').pop();
+    const id = user._id.split("_").pop();
 
     const dbAutomations = await connectDB(`db_automations`);
 
     const automation = await dbAutomations.find({
-      selector: { _id: automationId }
+      selector: { _id: automationId },
     });
 
     if (!automation.docs.length) {
       return res.status(404).send({
         success: false,
-        message: "Automation not found"
+        message: "Automation not found",
       });
     }
 
     const automationBody = automation.docs[0];
-
-    console.log("automation", automationBody);
+    let search = [];
     if (automationBody.type === "Gmail") {
-      const search = await searchGmail(automationBody)
-      console.log("search 555", search);
+      const getEmails = await searchGmail(automationBody);
+      const filterByAttachment = getEmails.filter(
+        (item) => item.attachments.length > 0
+      );
+      const checkIfWasInported = filterByAttachment.map(async (mail) => {
+        const dbDocs = await connectDB(`db_${id}_docs`);
+        const doc = await dbDocs.find({
+          selector: { emailId: mail.emailId },
+        });
+        console.log("doc 111 =>", doc);
+        return {
+          ...mail,
+          wasImported: doc.docs.length > 0,
+        };
+      });
+
+      search = await Promise.all(checkIfWasInported);
     }
-
-
-
-
-    const attachments = [
-      {
-        type: "xls",
-        name: "fileFromBackEnd.zcl",
-        date: new Date().toISOString()
-      }
-    ]
 
     return res.status(200).send({
       success: true,
       message: "Connection successful",
-      data: attachments
+      data: search,
     });
   } catch (err) {
     console.log("err", err);
     return res.status(500).send({
       success: false,
-      message: "Error on tryConnectionAutomateController"
+      message: "Error on tryConnectionAutomateController",
     });
   }
-}
+};
 
 const importConnectionAttachmentController = async (req, res) => {
   try {
-    const { userId } = req.body;
-    const { email, password } = req.body;
+    const { emailId } = req.body;
+    const user = req.user;
+    const id = user._id.split("_").pop();
+
+    const importedAttachment = {
+      emailId,
+      userId: id,
+    };
+
+    const dbDocs = await connectDB(`db_${id}_docs`);
+
+    const data = await dbDocs.insert(importedAttachment);
+
+    return res.status(200).send({
+      success: true,
+      message: "Attachment imported successfully",
+      data,
+    });
   } catch (err) {
     console.log("err", err);
-    return res.status(500).send("Error on importConnectionAttachmentController");
+    return res.status(500).send({
+      success: false,
+      message: "Error on importConnectionAttachmentController",
+    });
   }
-}
-
-
-
-
+};
 
 module.exports = {
   addAuthController: catchedAsync(addAuthController),
   getAuthController: catchedAsync(getAuthController),
   deleteAuthController: catchedAsync(deleteAuthController),
 
-  tryConnectionAutomateController: catchedAsync(tryConnectionAutomateController),
-  importConnectionAttachmentController: catchedAsync(importConnectionAttachmentController),
+  tryConnectionAutomateController: catchedAsync(
+    tryConnectionAutomateController
+  ),
+  importConnectionAttachmentController: catchedAsync(
+    importConnectionAttachmentController
+  ),
 
   deleteAutomationController: catchedAsync(deleteAutomationController),
   createAutomationController: catchedAsync(createAutomationController),
-  getAllUserAutomationsController: catchedAsync(getAllUserAutomationsController),
+  getAllUserAutomationsController: catchedAsync(
+    getAllUserAutomationsController
+  ),
   updateAutomationController: catchedAsync(updateAutomationController),
   deleteAutomationController: catchedAsync(deleteAutomationController),
   getAllUserAutomationsByInputSeachController: catchedAsync(

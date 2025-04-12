@@ -8,7 +8,7 @@ const { connectDB } = require("../../../controllers/utils");
 // const { getImapConfig, connectToImap, openInbox, searchEmails } = require('../auth/gmail')
 
 
-const allowedExtensions = ["jpg", "png", "webp", "pdf"];
+const allowedExtensions = ["jpg", "png", "webp", "pdf", "xml", "html", "json"];
 
 const connectToImap = (config) => {
     return new Promise((resolve, reject) => {
@@ -137,9 +137,6 @@ const searchEmails = (imap, searchStrings) => {
                                     parsed.messageId
                                 )}`;
 
-
-                                console.log('response 1234567', email)
-
                                 /*
                                 vamos a guardar el id del email que contiene ese attachment
 
@@ -171,9 +168,6 @@ const searchEmails = (imap, searchStrings) => {
                                             emailId: parsed.messageId,
                                         };
                                     });
-
-
-
 
                                 resolveMessage();
                             } catch (error) {
@@ -211,25 +205,16 @@ const searchEmails = (imap, searchStrings) => {
 
 
 const searchGmail = async (automation) => {
-    console.log('automation', automation)
-    // const dbAuth = await connectDB(`db_${id}_auth`);
 
     const imapConfig = getImapConfig(automation.selectedEmailConnection.email, automation.selectedEmailConnection.appPassword)
     const imap = await connectToImap(imapConfig)
     await openInbox(imap)
 
-    // console.log('imap', imap)
-    
     const searchStrings = [
-        ...(Array.isArray(automation.inputValue) ? automation.inputValue : []),
         ...(Array.isArray(automation.filesArrayEmails) ? automation.filesArrayEmails : []),
         ...(Array.isArray(automation.filesArrayKeyWords) ? automation.filesArrayKeyWords : []),
-        ...(Array.isArray(automation.filesArrayEmails) ? automation.filesArrayEmails : []),
         ...(Array.isArray(automation.selectedFileTypes) ? automation.selectedFileTypes : [])
     ]
-    // const auth = await dbAuth.find({
-    //     selector: { email: automation.docs[0].email, type: automation.docs[0].type }
-    //   });
 
     const emails = await searchEmails(imap, searchStrings)
 

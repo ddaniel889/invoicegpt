@@ -11,6 +11,7 @@ import {
   createLabelTitleDescription,
   getAuth,
   tryConnectionAutomate,
+  importConnectionAttachment,
 } from "../actions/automate";
 
 const automationsSlices = createSlice({
@@ -38,6 +39,9 @@ const automationsSlices = createSlice({
     variableSelectedToEnpoint: "",
     allVariablesFromEnPointUse: [],
     tryConnectionAutomate: {},
+    loadingTryConnectionAutomate: false,
+    importConnectionAttachment: {},
+    loadingImportConnectionAttachment: false,
   },
   reducers: {
     setUserAutomations: (state, action) => {
@@ -145,6 +149,18 @@ const automationsSlices = createSlice({
         ...state.allVariablesFromEnPointUse,
         ...action.payload,
       ];
+    },
+    setTryConnectionAutomate: (state, action) => {
+      if (state.tryConnectionAutomate?.data) {
+        state.tryConnectionAutomate.data = state.tryConnectionAutomate.data.map(
+          (item) => {
+            if (item.emailId === action.payload) {
+              return { ...item, wasImported: true };
+            }
+            return item;
+          }
+        );
+      }
     },
   },
   extraReducers: (builder) => {
@@ -337,16 +353,29 @@ const automationsSlices = createSlice({
 
       // TY CONNECTION AUTOMATE
       .addCase(tryConnectionAutomate.pending, (state) => {
-        state.loading = true;
+        state.loadingTryConnectionAutomate = true;
       })
       .addCase(tryConnectionAutomate.fulfilled, (state, action) => {
-        state.loading = false;
+        state.loadingTryConnectionAutomate = false;
         state.tryConnectionAutomate = action.payload;
       })
       .addCase(tryConnectionAutomate.rejected, (state, action) => {
         state.error = action.payload;
-        state.loading = false;
+        state.loadingTryConnectionAutomate = false;
       })
+
+      // IMPORT CONNECTION ATTACHMENT
+      .addCase(importConnectionAttachment.pending, (state) => {
+        state.loadingImportConnectionAttachment = true;
+      })
+      .addCase(importConnectionAttachment.fulfilled, (state, action) => {
+        state.loadingImportConnectionAttachment = false;
+        state.importConnectionAttachment = action.payload;
+      })
+      .addCase(importConnectionAttachment.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loadingImportConnectionAttachment = false;
+      });
   },
 });
 
@@ -366,6 +395,7 @@ export const {
   setShowEndPointVariables,
   setVariableSelectedToEnpoint,
   setAllVariablesFromEnPointUse,
+  setTryConnectionAutomate,
 } = automationsSlices.actions;
 
 export default automationsSlices.reducer;

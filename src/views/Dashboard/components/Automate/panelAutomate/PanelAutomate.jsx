@@ -28,8 +28,7 @@ const PanelAutomate = ({
     automateNameTitleIn,
     automateNameTitleOut,
   } = useSelector((state) => state.automate); // Aca tenemos el array de automates del user (con toda la info dentro, no solo ids)
-  const gloabalstate = useSelector((state) => state.automate);
-  console.log("gloabalstate en PanelAutomate 52", gloabalstate);
+  const automate = useSelector((state) => state.automate);
   const [dataFilter, setDataFilter] = useState(data);
   const [filterType, setfilterType] = useState("Todas");
   const [searchTerm, setSearchTerm] = useState("");
@@ -103,7 +102,6 @@ const PanelAutomate = ({
   console.log("filterType 234", dataFilter);
 
   const handleTestConnection = async () => {
-    alert(1)
     if (automationData.selectedEmailConnection.email) {
       dispatch(tryConnectionAutomate({ id: automationData.id }));
     }
@@ -128,9 +126,20 @@ const PanelAutomate = ({
                 action={() => {
                   handleTestConnection();
                 }}
-                fromWhere="testConection"
+                // fromWhere="testConection"
+                headerStyle={{
+                  height: "38px",
+                  minWidth: "160px",
+                  border: "1px solid gray",
+                  backgroundColor: "white",
+                  color: "gray"
+                }}
               >
-                Probar Conexion
+                {automate.loadingTryConnectionAutomate ? (
+                  <span className={styles.loaderTestConnection}></span>
+                ) : (
+                  "Probar Conexion"
+                )}
               </Button>
             )}
             <Button
