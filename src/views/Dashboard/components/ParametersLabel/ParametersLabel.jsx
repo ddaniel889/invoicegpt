@@ -16,7 +16,7 @@ import styles from "./ParametersLabel.module.css";
 // Componente principal
 export const ParametersLabel = ({
   parameters,
-  setClientDataInputs,
+  setContactDataInputs,
   editingIndices,
   setEditingIndices,
   addUnit,
@@ -26,7 +26,7 @@ export const ParametersLabel = ({
   const [isUnitChecked, setIsUnitChecked] = useState(false);
 
   const addParameter = () => {
-    setClientDataInputs((prev) => ({
+    setContactDataInputs((prev) => ({
       ...prev,
       parameters: [
         ...prev.parameters,
@@ -36,7 +36,7 @@ export const ParametersLabel = ({
   };
 
   const deleteParameter = (index) => {
-    setClientDataInputs((prev) => ({
+    setContactDataInputs((prev) => ({
       ...prev,
       parameters: prev.parameters.filter((_, i) => i !== index),
     }));
@@ -70,7 +70,7 @@ export const ParametersLabel = ({
 
     // Verificamos si los elementos son diferentes
     if (active.id !== over.id) {
-      setClientDataInputs((prev) => {
+      setContactDataInputs((prev) => {
         // Encuentra los índices de los elementos antes y después del movimiento
         const oldIndex = prev.parameters.findIndex(
           (item) => item.id === active.id
@@ -134,7 +134,7 @@ export const ParametersLabel = ({
                   addUnit={addUnit}
                   isCategory={isCategory}
                   deleteParameter={deleteParameter}
-                  setClientDataInputs={setClientDataInputs}
+                  setContactDataInputs={setContactDataInputs}
                   setEditingIndices={setEditingIndices}
                   parameters={parameters}
                 />
@@ -150,7 +150,7 @@ function SortableItem({
   item,
   editingIndices,
   index,
-  setClientDataInputs,
+  setContactDataInputs,
   parameters,
   deleteParameter,
   isCategory,
@@ -180,7 +180,7 @@ function SortableItem({
             onClick={() => {
               if (isEditing) {
                 setEditingIndices((prev) => prev.filter((i) => i !== index));
-                setClientDataInputs((prev) => ({
+                setContactDataInputs((prev) => ({
                   ...prev,
                   parameters: prev.parameters.map((p, i) =>
                     i === index ? { ...p, title: item.name } : p
@@ -208,7 +208,7 @@ function SortableItem({
               onChange={(e) => {
                 const newParameters = [...parameters];
                 newParameters[index].category = e.target.value;
-                setClientDataInputs((prev) => ({
+                setContactDataInputs((prev) => ({
                   ...prev,
                   parameters: newParameters,
                 }));
@@ -238,7 +238,7 @@ function SortableItem({
             onChange={(e) => {
               const newParameters = [...parameters];
               newParameters[index].name = e.target.value;
-              setClientDataInputs((prev) => ({
+              setContactDataInputs((prev) => ({
                 ...prev,
                 parameters: newParameters,
               }));
@@ -255,7 +255,7 @@ function SortableItem({
             onChange={(e) => {
               const newParameters = [...parameters];
               newParameters[index].value = e.target.value;
-              setClientDataInputs((prev) => ({
+              setContactDataInputs((prev) => ({
                 ...prev,
                 parameters: newParameters,
               }));
@@ -285,7 +285,7 @@ function SortableItem({
               onChange={(e) => {
                 const newParameters = [...parameters];
                 newParameters[index].UnitMeasurement = e.target.value;
-                setClientDataInputs((prev) => ({
+                setContactDataInputs((prev) => ({
                   ...prev,
                   parameters: newParameters,
                 }));

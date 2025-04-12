@@ -368,7 +368,6 @@
     justify-content: space-between;
     gap: 10px;
     cursor: pointer;
-  
   }
 }
 
@@ -378,7 +377,7 @@
       flex: 1;
       font-size: 10px;
       padding: 1px 6px;
-      svg{
+      svg {
         height: 10px;
         min-width: 10px;
       }
@@ -701,7 +700,7 @@
     font-size: 14px;
     color: #333;
     border-radius: 4px;
-    &:hover{
+    &:hover {
       background-color: #f5f5f5;
     }
     .chatMenuSettingsIcon {
@@ -973,6 +972,10 @@
   border-radius: 20px;
   border: 1px solid #ececf1;
   width: 100%;
+  -webkit-border-radius: 20px;
+  -moz-border-radius: 20px;
+  -ms-border-radius: 20px;
+  -o-border-radius: 20px;
 }
 
 .goToAgents {
@@ -1132,4 +1135,28 @@
     width: 70px;
     color: #e6e6e6 !important;
   }
+}
+
+.dateSeparator {
+  position: sticky;
+  top: 0px;
+  padding: 20px 0;
+  background-color: transparent;
+  z-index: 1;
+  font-weight: bold;
+  text-align: center;
+  span {
+    background-color: #f5f5f5;
+    padding: 5px 8px;
+    border-radius: 8px;
+    -webkit-border-radius: 8px;
+    -moz-border-radius: 8px;
+    -ms-border-radius: 8px;
+    -o-border-radius: 8px;
+    font-weight: 400;
+  }
+}
+.dateSeparatorContainer {
+  display: flex;
+  flex-direction: column;
 }

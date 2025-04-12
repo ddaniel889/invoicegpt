@@ -149,8 +149,10 @@
   opacity: 0;
 }
 .deleteContact {
-  width: 75%;
-  margin: 30px 0;
+  width: 100%;
+  /* margin: 30px 20px; */
+  box-sizing: border-box;
+  padding: 30px;
   display: flex;
   align-items: center;
   justify-content: end;
