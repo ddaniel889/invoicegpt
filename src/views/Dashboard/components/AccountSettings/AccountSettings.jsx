@@ -388,7 +388,8 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                 name="nombre"
                 onSave={handleChange}
                 placeholder="Nombre"
-                oneRow={true}
+                // oneRow={true}
+                customStyles={styles.noPadding}
               />
             </label>
 
@@ -776,7 +777,8 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                 value={userData?.fiscalNumber}
                 name="fiscalNumber"
                 onSave={handleChange}
-                oneRow={true}
+                // oneRow={true}
+                customStyles={styles.noPadding}
               />
             </label>
 
@@ -788,7 +790,8 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                 value={userData?.userDomain}
                 name="userDomain"
                 onSave={handleChange}
-                oneRow={true}
+                // oneRow={true}
+                customStyles={styles.noPadding}
               />
             </label>
             <LogoSelector
@@ -890,7 +893,8 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
               name="tokenGPT"
               onSave={handleChange}
               placeholder="TokenGPT"
-              oneRow={true}
+              // oneRow={true}
+              customStyles={styles.noPadding}
             />
             {isSaveButtonVisible && (
               <div className={styles.saveButtonContainer}>

@@ -23,7 +23,7 @@ const getChatListController = async (req, res) => {
 
     const result = await db.find({
       selector: selector,
-      fields: ["_id", "name", "createdAt",'agent','pinned'],
+      fields: ["_id", "name", "createdAt",'agent','pinned','typeChat'],
     });
 
     let chats = result.docs.map((row) => {
@@ -40,6 +40,7 @@ console.log('chatchat',chat)
         createdAt: chat.createdAt,
         agent: chat.agent,
         pinned: chat.pinned,
+        typeChat:chat.typeChat
       };
     });
 
@@ -93,6 +94,43 @@ const getChatMessagesController = async (req, res) => {
     });
   }
 };
+
+
+const getChatAgentsController = async (req, res) => {
+  console.log("getChatAgentsController");
+  const user = req.user;
+  const {  agentName } = req.params;
+  const id = user._id.split("_").pop();
+  console.log('resultados de la busqueda del chat',agentName)
+
+  try {
+    const dbName = `db_${id}_chat`;
+    const db = await connectDB(dbName);
+
+    const result = await db.find({
+      selector: {
+        typeChat: "agentConfiguration",
+        agent: agentName,
+      },
+    });
+
+  
+    const chat = result.docs[0];
+
+    return res.json({
+      success: true,
+      messages: chat.messages || [],
+      chatName: chat.name,
+    });
+  } catch (error) {
+    console.error("Error en getChatMessagesController:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Error al obtener los mensajes del chat",
+    });
+  }
+};
+
 
 const deleteChatController = async (req, res) => {
   const user = req.user;
@@ -162,6 +200,13 @@ console.log('req.bodyreq.body',req.body)
   const { chatId } = req.params;
   const text = req.body.toString().replace("text=", "");
 
+  console.log('text', text)
+  // Extraer text y agent del JSON en newMessage.text
+  const parsedText = JSON.parse(text);
+  console.log('parsedText',parsedText.typeChat)
+  const messageText = parsedText.text; // Extrae el texto
+  const agent = parsedText.agent; // Extrae el agente
+  const typeChat = parsedText.typeChat; // Extrae el agente
 
   const tokenGPT = user.tokenGPT;
 
@@ -187,11 +232,6 @@ console.log('req.bodyreq.body',req.body)
     let chat = result.docs[0];
     let isNewChat = false;
 
-    console.log('text', text)
-    // Extraer text y agent del JSON en newMessage.text
-    const parsedText = JSON.parse(text);
-    const messageText = parsedText.text; // Extrae el texto
-    const agent = parsedText.agent; // Extrae el agente
     if (!result.docs || result.docs.length === 0) {
       isNewChat = true;
       chat = {
@@ -234,12 +274,14 @@ console.log('req.bodyreq.body',req.body)
       await dbChat.insert({
         ...chat,
         messages: chat.messages,
+        typeChat:typeChat,
         updatedAt: new Date().toISOString(),
       });
     } else {
       await dbChat.insert({
         ...chat,
         messages: chat.messages,
+        typeChat:typeChat,
         updatedAt: new Date().toISOString(),
       });
     }
@@ -640,6 +682,7 @@ console.log('eliminando' ,agentId)
 module.exports = {
   getChatListController,
   getChatMessagesController,
+  getChatAgentsController,
   deleteChatController,
   sendMessageController,
   validateTokenGPT,

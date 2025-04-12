@@ -1,5 +1,9 @@
 import React, { useState, useEffect } from "react";
 import apiBackend from "@src/apiBackend.js";
+import { apiUrl } from "../../../../apiBackend";
+import { v4 as uuidv4 } from "uuid"; // Add this import at the top with other imports
+
+
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
@@ -24,7 +28,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { getAgents } from "../../../../actions/agents";
 import {
   createAgent,
+  fetchByChat,
   getAgentById,
+  getChatAgents,
   updateAgent,
 } from "../../../../actions/chat";
 import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
@@ -34,12 +40,20 @@ const NewAgentComponent = ({
   idSelectedAgent,
   userData,
   setUserData,
+  chatAgentId
 }) => {
-  console.log("userData", userData);
+  console.log("userDatauserDatauserDatauserData", userData);
   const [instructionText, setInstructionText] = useState("");
   const [tempInstruction, setTempInstruction] = useState("");
   const [language, setlanguage] = useState("");
   const dispatch = useDispatch();
+  const [isLoadBot, setIsLoadBot] = useState(false);
+  
+  // useEffect(() => {
+
+  //   dispatch(fetchByChat({ chatId: userData._id }));
+  // }, [ dispatch]);
+
   const close = () => {
     setShowNewAgent(false);
   };
@@ -131,6 +145,161 @@ const NewAgentComponent = ({
   //   },
   // ];
 
+  const handleSendMessage = async (text = false, agent) => {
+    if (agent == "" || agent == undefined) {
+      setShowCorporativeModal(true);
+      setCorporativeTitle("Es necesario seleccionar un agente");
+      setCorporativeMessage(
+        "Selecciona un agente para habilitar el envío del mensaje."
+      );
+
+      return;
+    }
+    try {
+      setIsLoadBot(true);
+
+      if (text) {
+        setMessages([...messages, { text: text, type: "me", agent:agent }]);
+        setInputValue("");
+      }
+      console.log("messagesmessagesmessages", messages);
+      console.log("ini");
+      // const chatId = user._id.split('_').pop()
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+      console.log("ttt", token);
+      
+      // action agent
+      console.log(agent);
+      await fetch(`${apiUrl}/api/chat/${chatAgentId}/messages`, {
+        method: "POST",
+        body: JSON.stringify({
+          text: text, // Manteniendo la variable text
+          agent: agent.name , // Agregando la variable agent
+          typeChat:"agentConfiguration"
+        }),
+        headers: {
+          "Content-Type": "application/octet-stream",
+          Authorization: `Bearer ${token}`,
+        },
+      }).then((response) => {
+        setIsLoadBot(false);
+
+        if (response.ok) {
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let accumulatedChunks = "";
+          let accumulatedText = "";
+
+          const insertMessageBot = ({
+            text,
+            isGraph = false,
+            isApi = false,
+          }) => {
+            setMessages((prevMessages) => {
+              const newMessages = [...prevMessages];
+              // console.log('eeee', text)
+              accumulatedText += text;
+
+              if (
+                newMessages.length > 0 &&
+                newMessages[newMessages.length - 1].type === "bot"
+              ) {
+                newMessages[newMessages.length - 1].text = accumulatedText;
+                newMessages[newMessages.length - 1].isGraph = isGraph;
+                newMessages[newMessages.length - 1].isApi = isApi;
+              } else {
+                newMessages.push({
+                  // text: content,
+                  text: accumulatedText,
+                  type: "bot",
+                  isGraph: isGraph,
+                  isApi: isApi,
+                });
+              }
+              return newMessages;
+            });
+          };
+
+          const processStream = async () => {
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+
+              const chunk = decoder.decode(value, { stream: true });
+              accumulatedChunks += chunk;
+
+              let lines = accumulatedChunks.split("\n");
+              accumulatedChunks = lines.pop();
+
+              for (const line of lines) {
+                if (line.trim()) {
+                  try {
+                    const chunk = JSON.parse(line);
+                    // const text = chunk.data.text;
+                    const { text, type } = chunk.data;
+                    console.log("data", chunk);
+
+                    // Verificar si es un gráfico
+                    if (type === "graph") {
+                      console.log("chunk type", text, type);
+                      const mermaidCode = `pie
+                      title ${text.title || "Distribución"}
+                  ${text.slices
+                    .map(
+                      (slice) =>
+                        `    "${slice.name || slice.label}" : ${slice.value || slice.count}`
+                    )
+                    .join("\n")}`;
+
+                      console.log("Mermaid code generado:", mermaidCode); // Para depurar
+
+                      // Crear un ID único para el div del gráfico
+                      const graphId = `mermaid-${Date.now()}`;
+
+                      try {
+                        // Renderizar el gráfico
+                        const { svg } = await mermaid.render(
+                          graphId,
+                          mermaidCode
+                        );
+                        insertMessageBot({
+                          text: `<div class="${styles.mermaidGraph}">${svg}</div>`,
+                          isGraph: true,
+                        });
+                      } catch (mermaidError) {
+                        console.error(
+                          "Error renderizando gráfico:",
+                          mermaidError
+                        );
+                        console.log("Código Mermaid:", mermaidCode);
+                        insertMessageBot({
+                          text: `Error en el gráfico`,
+                        });
+                      }
+                    } else if (type === "api") {
+                      insertMessageBot({ text, isApi: true });
+                    } else {
+                      // Mensaje normal de texto
+                      insertMessageBot({ text });
+                    }
+                  } catch (error) {
+                    console.error("Failed to parse JSON:", error);
+                  }
+                }
+              }
+            }
+          };
+          processStream()
+            .then(() => {})
+            .catch(console.error);
+        }
+      });
+    } catch (error) {
+      console.log("error handleSendMessage", error);
+    }
+  };
   const handleChat = (action) => {
     if (action.id == 0) {
       navigate(`/admin/panel`);
@@ -139,7 +308,7 @@ const NewAgentComponent = ({
     } else if (action.id == 5) {
       navigate(`/contact`);
     } else if (!action.id) {
-      handleSendMessage(action.text);
+      handleSendMessage(action.text,userData);
     }
   };
   const navigate = useNavigate();
@@ -174,6 +343,7 @@ const NewAgentComponent = ({
     const updatedUserData = {
       ...userData,
       Capabilities: [tempCapabilities],
+      chatId:chatAgentId
     };
 
     if (idSelectedAgent) {
@@ -214,6 +384,27 @@ const NewAgentComponent = ({
   const [editLanguage, setEditLanguage] = useState(false);
   const [editInstructions, setEditInstructions] = useState(false);
   const [editAIModel, setEditAIModel] = useState(false);
+  const { currentChat, loading } = useSelector((state) => state.chat);
+useEffect(() => {
+  
+  console.log('buscando chat por el nombre:', userData.name)
+  const search = async () => {
+    const res =await dispatch(getChatAgents({agentName:userData.name}))
+    console.log('resultados de la busqueda del chat',res)
+    setMessages(res.payload.messages || []);
+  }
+  search()
+}, [userData])
+
+  
+  useEffect(() => {
+    console.log("currentChat!1", currentChat);
+    if (currentChat.messages.length > 0) {
+      setMessages(currentChat.messages);
+    } else {
+      setMessages([]);
+    }
+  }, [currentChat]);
   return (
     <ModalBlackBgTemplate close={close}>
       <HeaderCard setState={setShowNewAgent} title={"New Agent"}>
@@ -608,6 +799,7 @@ const NewAgentComponent = ({
             setInputValue={setInputValue}
             isTokenValid={isTokenValid}
             isAgentPopup={true}
+            userData={userData}
           />
         </div>
       </div>

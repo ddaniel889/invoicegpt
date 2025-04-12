@@ -15,6 +15,7 @@ const ModalTemplate = ({
   typeTextHeader = "Nuevo",
   reverseMobile,
   handleDelete,
+  setShowNewBill
 }) => {
   const navigate = useNavigate();
   return (
@@ -45,11 +46,14 @@ const ModalTemplate = ({
               <>
                 <Button
                   type={"white"}
-                  action={() => navigate(`/admin/clients/${selectedContact}`)}
+                  action={() =>{
+                    navigate(`/admin/contacts/${selectedContact._id}`)
+                    // console.log('selectedcontact', selectedContact)
+                  }}
                 >
                   Ver Transacciones
                 </Button>
-                <Button>Nueva Factura</Button>
+                <Button action={() => setShowNewBill(true)}>Nueva Factura</Button>
               </>
             )}
 
@@ -58,11 +62,6 @@ const ModalTemplate = ({
             </Button>
           </div>
         </div>
-        <div
-          className={`${styles.contentContainer} ${reverseMobile && styles.reverseMobile}`}
-        >
-          {children}
-        </div>
         <div>
           {!newContact && (
             <div className={styles.deleteContact} onClick={handleDelete}>
@@ -70,6 +69,12 @@ const ModalTemplate = ({
             </div>
           )}
         </div>
+        <div
+          className={`${styles.contentContainer} ${reverseMobile && styles.reverseMobile}`}
+        >
+          {children}
+        </div>
+    
       </div>
     </>
   );

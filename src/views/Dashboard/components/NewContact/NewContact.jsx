@@ -28,6 +28,7 @@ const NewContact = ({
   typeTextHeader = "Nuevo",
   newContactProp,
   selectedContact,
+  setShowNewBill
 }) => {
   // const [showNewContact, setShowNewContact] = useState(false);
   const [selectTypeContact, setSelectTypeContact] = useState("contact");
@@ -508,9 +509,10 @@ const NewContact = ({
           isAnimating={isAnimating}
           className={`${styles.newContactContainer} `}
           newContact={newContactProp}
-          selectedContact={selectedContact}
+          selectedContact={contact}
           reverseMobile={true}
           handleDelete={handleDelete}
+          setShowNewBill={setShowNewBill}
         >
           <div className={styles.containerNewContactForm}>
         

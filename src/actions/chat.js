@@ -56,6 +56,31 @@ export const fetchByChat = createAsyncThunk(
     }
   }
 );
+export const getChatAgents = createAsyncThunk(
+  "chat/getChatAgents",
+  async ({ agentName }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+      console.log('busqueda del chat ACTION',agentName)
+
+      const res = await apiBackend.get(`/chat/${agentName}/agentChat/messages`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      return res.data;
+    } catch (error) {
+      console.error("Error fetching chat messages:", error);
+
+      if (error.response.status === 501) logout();
+
+      return rejectWithValue(
+        error.response ? error.response.data : error.message
+      );
+    }
+  }
+);
 
 export const deleteChat = createAsyncThunk(
   "chat/deleteChat",

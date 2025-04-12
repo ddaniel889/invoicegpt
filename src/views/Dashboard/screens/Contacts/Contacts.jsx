@@ -31,6 +31,7 @@ import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import CustomDropdown from "../../components/CustomDropdown/CustomDropdown";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import { getContactImage } from "../../../../actions/contacts";
+import NewBIll from "../../components/NewBIll/NewBIll";
 
 const Contacts = () => {
   const { t } = useTranslation("contacts");
@@ -47,6 +48,8 @@ const Contacts = () => {
   const [showImportContacts, setShowImportContacts] = useState(
     location.state?.showImport || false
   );
+  const [showNewBill, setShowNewBill] = useState(false);
+
   const [selectedContact, setSelectedContact] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
 
@@ -692,9 +695,12 @@ const [contactImages, setContactImages] = useState({});
             setShowNewContact={setShowNewContact}
             newContactProp={newContactProp}
             selectedContact={selectedContact}
+            setShowNewBill={setShowNewBill}
           />
         </>
       )}
+
+{showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}
     </PanelTemplate>
   );
 };
