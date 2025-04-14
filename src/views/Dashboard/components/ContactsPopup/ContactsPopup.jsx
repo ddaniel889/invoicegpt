@@ -102,7 +102,7 @@ const ContactsPopup = forwardRef(
             setShowNewContact(true);
           }}
         >
-          <PlusIconGray /> Nuevo contacto
+          <PlusIconGray /> {t('newContact')}
         </div>
       </div>
     );

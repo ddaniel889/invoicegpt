@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import styles from "./EditableInput.module.css";
 import { ReactComponent as Minus } from "../../../assets/minus.svg";
+import { useTranslation } from "react-i18next";
 const PhoneNumberInput = ({ isEditing, onDelete, onChange }) => {
   return (
     <div className={styles.phoneContainer}>
@@ -57,6 +58,8 @@ const EditableInput = ({
   rigthText,
 }) => {
   const [phoneInputs, setPhoneInputs] = useState([]);
+  const [t] = useTranslation("InfoContact");
+  
 
   const toggleEditing = () => {
     onClick();
@@ -91,12 +94,12 @@ const EditableInput = ({
         <div style={{ display: "flex", gap: "10px" }}>
           {options && (
             <div className={styles.button} onClick={toggleEditing}>
-              {isEditing ? "Guardar" : "Editar"}
+              {isEditing ? t('save') : t('edit')}
             </div>
           )}
           {phone && (
             <div className={styles.button} onClick={addPhoneNumberInput}>
-              Añadir Nuevo
+              {t('addNew')}
             </div>
           )}
         </div>

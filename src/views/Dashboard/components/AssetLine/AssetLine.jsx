@@ -12,6 +12,7 @@ import ChangeImage from "../ChangeImage/ChangeImage";
 
 import { updateAsset } from "../../../../actions/assets";
 import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 const AssetLine = ({
   article,
   id,
@@ -30,6 +31,8 @@ const AssetLine = ({
       id,
     });
   const dispatch = useDispatch();
+  const [t] = useTranslation("InfoBill");
+
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -68,7 +71,6 @@ const AssetLine = ({
             action={() => {
               if(articlesEditing[id]) {
 
-                console.log('guardando')
                 dispatch(
                   updateAsset({
                     id: id,
@@ -79,7 +81,7 @@ const AssetLine = ({
               toggleArticleEditing(id);
             }}
           >
-            {!articlesEditing[id] ? "Editar" : "Guardar"}
+            {!articlesEditing[id] ? t('edit') : t('save')}
           </Button>
           <img
             src={minus}
@@ -106,7 +108,7 @@ const AssetLine = ({
                 value={article.name}
                 disabled={!articlesEditing[id]}
                 onChange={(e) => handleInputChange(id, "name", e.target.value)}
-                placeholder="Artículo"
+                placeholder={t('article')}
               ></input>
               <textarea
                 className={styles.light}
@@ -115,16 +117,16 @@ const AssetLine = ({
                 onChange={(e) =>
                   handleInputChange(id, "description", e.target.value)
                 }
-                placeholder="Descripción"
+                placeholder={t('description')}
               ></textarea>
             </div>
             <div className={styles.rightInfo}>
               <div>
-                <p>Recommended retail price (RRP)</p>
+                <p>{t('retailPrice')}</p>
                 <p>90283912,38912 EUR</p>
               </div>
               <div>
-                <p>Floor Price</p>
+                <p>{t('floorPrice')}</p>
                 <p>90283912,38912 EUR</p>
               </div>
             </div>
@@ -133,7 +135,7 @@ const AssetLine = ({
       </div>
       <div className={styles.articleTaxs}>
         <div className={styles.column}>
-          <p>Cant.</p>
+          <p>{t('quantity')}</p>
           <input
             type="text"
             placeholder={article.quantity}
@@ -141,7 +143,7 @@ const AssetLine = ({
           />
         </div>
         <div className={styles.column}>
-          <p>Base importe</p>
+          <p>{t('baseImport')}</p>
           <div className={styles.unitPrice}>
             <div
               style={{
@@ -157,7 +159,7 @@ const AssetLine = ({
               />
               {articlesEditing[id] && (
                 <Button type="button" action={() => handleEditBaseImport(id)}>
-                  {editBaseImport[id] ? "Guardar" : "Editar"}
+                  {editBaseImport[id] ? t('save') : t('edit')}
                 </Button>
               )}
             </div>
@@ -165,28 +167,28 @@ const AssetLine = ({
         </div>
 
         <div className={styles.column}>
-          <p>Impuesto</p>
+          <p>{t('tax')}</p>
           <button
             className={styles.addTax}
             disabled={!articlesEditing[id]}
             onClick={() => setShowTaxModal(true)}
           >
-            Añadir Impuesto
+            {t('addTax')}
           </button>
         </div>
         <div className={styles.column}>
-          <p>Descuento</p>
+          <p>{t('discount')}</p>
           <button
             className={styles.addTax}
             disabled={!articlesEditing[id]}
             onClick={() => setShowDiscountModal(true)}
           >
-            Añadir Descuento
+            {t('addDiscount')}
           </button>
         </div>
 
         <div className={styles.column}>
-          <p>Total (PVP)</p>
+          <p>{t('totalPvp')}</p>
           <div className={styles.unitPrice}>
             <div
               style={{
@@ -202,7 +204,7 @@ const AssetLine = ({
               />
               {articlesEditing[id] && (
                 <Button type="button" action={() => handleEditBaseImport(id)}>
-                  {editBaseImport[id] ? "Guardar" : "Editar"}
+                  {editBaseImport[id] ? t('save'): t('edit')}
                 </Button>
               )}
             </div>

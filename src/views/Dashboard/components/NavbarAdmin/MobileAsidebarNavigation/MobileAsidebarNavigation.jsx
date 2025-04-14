@@ -10,6 +10,7 @@ import { ReactComponent as ClientIcon } from "../../../assets/contactsBlack.svg"
 import { useSelector } from "react-redux";
 import GetPlusButton from "../../GetPlusButton/GetPlusButton.jsx";
 import { ReactComponent as Plusgreen } from "../../../assets/plusIconGreen2.svg";
+import { useTranslation } from "react-i18next";
 
 const MobileAsidebarNavigation = ({
   menuOpen,
@@ -20,6 +21,8 @@ const MobileAsidebarNavigation = ({
   setShowPlusModal,
   setIsOpen,
 }) => {
+  const { t } = useTranslation("navbarAdmin");
+
   const [numNotification, setNumNotification] = useState(0);
 
   const { user } = useSelector((state) => state.user);
@@ -71,7 +74,7 @@ const MobileAsidebarNavigation = ({
               <div className={styles.svgContainer}>
                 <ChatIcon />
               </div>
-              Chat
+              {t('chat')}
             </a>
           </li>
           <li>
@@ -82,7 +85,7 @@ const MobileAsidebarNavigation = ({
               <div className={styles.svgContainer}>
                 <PanelMobileIcon />
               </div>
-              Panel
+              {t('panel')}
             </a>
           </li>
           {/* <li>
@@ -104,7 +107,7 @@ const MobileAsidebarNavigation = ({
               <div className={styles.svgContainer}>
                 <ClientIcon />
               </div>
-              Contactos
+              {t('contacts')}
             </a>
           </li>{" "}
           <li>
@@ -115,7 +118,7 @@ const MobileAsidebarNavigation = ({
               <div className={styles.svgContainer}>
                 <BoxIcon />
               </div>
-              Activos
+              {t('assets ')}
             </a>
           </li>{" "}
           <li>
@@ -127,7 +130,7 @@ const MobileAsidebarNavigation = ({
               <div className={styles.svgContainer}>
                 <DotsNotification />
               </div>
-              Notificaciones
+              {t('notifications')}
               {numNotification !== 0 && <span>{numNotification}</span>}
             </a>
           </li>
@@ -141,7 +144,7 @@ const MobileAsidebarNavigation = ({
                 <img
                   className={styles.profileImage}
                   src={user.profileImage}
-                  alt="Imagen de perfil del usuario"
+                  alt={t('userProfilePicture')}
                   onError={() => setImageError(true)}
                 />
               ) : (

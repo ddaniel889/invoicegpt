@@ -6,6 +6,7 @@ import { deleteAutomation } from "../../../../../../actions/automate";
 import { ReactComponent as PencilEdit } from "../../../../assets/pencilEdit.svg";
 import { useDispatch, useSelector } from "react-redux";
 import { setAutomateSelected } from "../../../../../../slices/automateSlices";
+import { useTranslation } from "react-i18next";
 
 const CardAutomate = ({
   name,
@@ -32,6 +33,7 @@ const CardAutomate = ({
   searchTerm,
   description,
 }) => {
+  const [t] = useTranslation("Preview");
   const dispatch = useDispatch();
   const [showDeletePopup, setShowDeletePopup] = useState(false);
   const [variables, setVariables] = useState([]);
@@ -176,7 +178,7 @@ const CardAutomate = ({
               </div>
             ): fullContent ? (
               <div>
-                Sin título en {automationData?.type}
+               {t('noTitleIn')} {automationData?.type}
               </div>
             ): null}
             {labelsNames ? (
@@ -243,8 +245,8 @@ const CardAutomate = ({
       {showDeletePopup && (
         <ConfirmationPopup
           onClose={() => setShowDeletePopup(false)}
-          message="¿Estás seguro de que deseas eliminar esta automatización?"
-          titleMessage="Eliminar Automatización"
+          message={t('wantToDeleteAutomation')}
+          titleMessage={t('deleteAutomation')}
           handleAccept={handleDelete}
           customStyles={{
             minHeight: "300px",

@@ -14,6 +14,7 @@ import ParameterGrab from "../ParameterGrab/ParameterGrab";
 import { deleteAssets } from "../../../../actions/assets";
 import { useDispatch } from "react-redux";
 import { getOneDocsById } from "../../../../actions/docs";
+import { useTranslation } from "react-i18next";
 const InfoBill = ({
   stateAsset,
   setStateAsset,
@@ -22,6 +23,8 @@ const InfoBill = ({
   stateDoc,
 }) => {
   const dispatch = useDispatch();
+  const [t] = useTranslation("InfoBill");
+
   const [parametersEditing, setParametersEditing] = useState({});
   const [articlesEditing, setArticlesEditing] = useState({});
   const [editBaseImport, setEditBaseImport] = useState({});
@@ -77,8 +80,8 @@ const InfoBill = ({
   const handleAddParameter = () => {
     const newParameter = {
       id: Date.now(),
-      name: `Parámetro ${parameters.length + 1}`,
-      value: `Valor parámetro ${parameters.length + 1}`,
+      name: `${t('parameter')} ${parameters.length + 1}`,
+      value: `${t('parameterValue')} ${parameters.length + 1}`,
     };
     setParameters((prev) => [...prev, newParameter]);
   };
@@ -149,20 +152,20 @@ const InfoBill = ({
     <div className={styles.infoBillContainer}>
       <div className={styles.infoBill}>
         <InfoClientBill
-          name="Nombre de la cuenta"
-          address="Email adress, Dirección, Población, Provincia, Código Postal, País"
-          textareaPlaceHolder="Dirección de facturación del receptor"
+          textareaPlaceHolder={t('textareaPlaceHolderContact')}
           urlImg={profileImage}
+          placeholderInput={t('placeholderInputContact')}
           setShowNewContact={setShowNewContactPopup}
           contact={stateContact}
           setStateContact={setStateContact}
           stateDoc={stateDoc}
+          textHeader={t('textHeader')}
           type="contact"
         />
       </div>
       <div className={styles.parameters}>
         <div className={styles.addParameters}>
-          <button onClick={handleAddParameter}>Añadir parámetro nuevo</button>
+          <button onClick={handleAddParameter}>{t('AddNewParameter')}</button>
         </div>
         <div
           className={styles.seeParameters}
@@ -174,7 +177,7 @@ const InfoBill = ({
               alt="Icon"
               className={seeParameters && styles.arrowDown}
             />
-            Parámetros ({parameters.length})
+            {t('parameters')} ({parameters.length})
           </p>
         </div>
         {parameters.length >= 1 && (
@@ -205,19 +208,18 @@ const InfoBill = ({
         )}
 
         <InfoClientBill
-          name="Nombre de la cuenta"
-          address="Email adress, Dirección, Población, Provincia, Código Postal, País"
-          textareaPlaceHolder="Dirección de facturación del receptor"
+          textareaPlaceHolder={t('textareaPlaceHolderAsset')}
           urlImg={profileImage}
           setShowNewContact={setShowNewContactPopup}
-          placeholderInput={"Buscar activos en la factura..."}
+          placeholderInput={t('placeholderInputAsset')}
           showSearch={false}
           stateDoc={stateDoc}
+          textHeader={t('textHeader')}
           type="asset"
           setStateAsset={setStateAsset}
         />
         <div className={styles.addParameters}>
-          <button onClick={handleAddActivo}>Añadir Línea de Activos</button>
+          <button onClick={handleAddActivo}>{t('addAsset')}</button>
         </div>
         <div
           className={styles.seeParameters}
@@ -229,7 +231,7 @@ const InfoBill = ({
               alt="Icon"
               className={seeArticles && styles.arrowDown}
             />
-            Línea de Activos ({stateAsset?.length})
+            {t('assetLine')} ({stateAsset?.length})
           </p>
         </div>
         {stateAsset?.length >= 1 && (

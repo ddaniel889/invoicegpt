@@ -14,6 +14,7 @@ import CreateNotePopup from "../../components/CreateNotePopup/CreateNotePopup.js
 // import { dispatch } from "d3";
 import { getOneDocsById } from "@src/actions/docs";
 import { updateContactId } from "../../../../actions/docs.js";
+import { useTranslation } from "react-i18next";
 
 const company = {
   email: "coolmail@mail.com",
@@ -26,16 +27,12 @@ const company = {
 
 export default function InvoicePanel() {
   const dispatch = useDispatch();
-
-  const [isModalAutomate, setIsModalAutomate] = useState(false);
-  const [typeContentAutomate, setTypeContentAutomate] = useState("");
+  const [t] = useTranslation("InvoiceForm");
   const [fileUploaded, setFileUploaded] = useState(false);
   const [showSelectLocation, setShowSelectLocation] = useState(false);
-  const { user, updatingUserLoading } = useSelector((state) => state.user);
+  const { user } = useSelector((state) => state.user);
   const [hasNote, setHasNote] = useState(false);
-  const [noteText, setNoteText] = useState("");
   const [noteColor, setNoteColor] = useState("tagGreen");
-  const [isEditingNote, setIsEditingNote] = useState(false);
   const [editingNote, setEditingNote] = useState(false);
   const [editorContentFinal, setEditorContentFinal] = useState("");
   const [isEditing, setIsEditing] = useState(false);
@@ -44,23 +41,6 @@ export default function InvoicePanel() {
 
   const { id } = useParams();
 
-  const openModalAutomate = () => {
-    setIsModalAutomate(true);
-  };
-  const closeModalAutomate = () => {
-    setTypeContentAutomate("");
-    setIsModalAutomate(false);
-  };
-
-  const handleShowContentAutomate = (type) => {
-    setIsModalAutomate(false);
-    setTypeContentAutomate(type);
-  };
-
-  const handleCloseContentAutomate = (type) => {
-    setIsModalAutomate(false);
-    setTypeContentAutomate("");
-  };
 
   const handleFileChangeInvoice = (event) => {
     if (event.target.files.length > 0) {
@@ -84,17 +64,6 @@ export default function InvoicePanel() {
     setHasNote(true);
   };
 
-  const handleEditNote = () => {
-    setIsEditingNote((prev) => !prev);
-  };
-
-  const handleNoteChange = (e) => {
-    setNoteText(e.target.value);
-  };
-
-  const handleNoteBlur = () => {
-    setIsEditingNote(false);
-  };
 
   const handleLabelClick = () => {
     setShowSelectLocation(true);
@@ -105,11 +74,7 @@ export default function InvoicePanel() {
   const [stateContact, setStateContact] = useState({})
 
   useEffect(() => {
-    // console.log("id", id);
-    // if (id) {
-    //   setFileUploaded(true);
-    // }
-
+   
     console.log('$$$$$ id', id)
 
 
@@ -139,16 +104,7 @@ export default function InvoicePanel() {
     }
   }, [id]);
 
-  // useEffect(() => {
-  //   console.log('acaba de cambiar el contacto')
-  //   console.log('id del doc', stateDoc._id)
-  //   console.log('contactid', stateContact._id)
-  //   dispatch(updateContactId({
-  //     docId: stateDoc._id,
-  //     contactId:stateContact._id
 
-  //   }))
-  // }, [stateContact])
   
 
   const [mobileSelectedDocument, setMobileSelectedDocument] = useState(false);
@@ -172,7 +128,6 @@ export default function InvoicePanel() {
   const [approveDocument, setApproveDocument] = useState(false);
   const [pdfUrl, setPdfUrl] = useState(null);
 
-  const [files, setFiles] = useState([]);
   const [selectedPdf, setSelectedPdf] = useState(null);
   useEffect(() => {
     if (selectedPdf) {
@@ -202,8 +157,8 @@ export default function InvoicePanel() {
           handleDrop={handleDrop}
           handleFileChange={handleFileChangeInvoice}
           inputId="InvoiceInput"
-          labelText="Selecciona una factura o arrastra y suelta"
-          helperText="Digitaliza y gestiona todos tus documentos con FacturaGPT."
+          labelText={t('labelText')}
+          helperText={t('helperText')}
           showInput={true}
           enableLabelClick={true}
           onLabelClick={handleLabelClick}

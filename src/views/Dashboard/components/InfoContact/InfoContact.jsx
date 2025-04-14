@@ -4,27 +4,14 @@ import check from "../../assets/checkProgram.svg";
 import PayMethod from "../PayMethod/PayMethod";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import DetailsBillInputs from "./DetailsBillInputs/DetailsBillInputs";
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { useNavigate } from "react-router-dom";
 import ProfileImage from "../ProfileImage/ProfileImage";
-import { ReactComponent as Flag_of_Venezuela } from "../../assets/Flag_of_Venezuela.svg";
-import { ReactComponent as Flag_of_Argentina } from "../../assets/Flag_of_Argentina.svg";
-import { ReactComponent as Flag_of_UnitedStates } from "../../assets/Flag_of_UnitedStates.svg";
-import { ReactComponent as Flag_of_Spain } from "../../assets/Flag_of_Spain.svg";
-import { ReactComponent as Flag_of_Bolivia } from "../../assets/Flag_of_Bolivia.svg";
-import { ReactComponent as Flag_of_Brasil } from "../../assets/Flag_of_Brasil.svg";
-import { ReactComponent as Flag_of_Chile } from "../../assets/Flag_of_Chile.svg";
-import { ReactComponent as Flag_of_Ecuador } from "../../assets/Flag_of_Ecuador.svg";
-import { ReactComponent as Flag_of_Guyana } from "../../assets/Flag_of_Guyana.svg";
-import { ReactComponent as Flag_of_Peru } from "../../assets/Flag_of_Peru.svg";
-import { ReactComponent as Flag_of_Suriname } from "../../assets/Flag_of_Suriname.svg";
-import { ReactComponent as Flag_of_Uruguay } from "../../assets/Flag_of_Uruguay.svg";
 import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
 import FlagPhoneDropdown from "../FlagPhoneDropdown/FlagPhoneDropdown";
+import { useTranslation } from "react-i18next";
 const InfoContact = ({ idFile, stateContact, setStateContact }) => {
+  const [t] = useTranslation("InfoContact");
   const navigate = useNavigate();
-  const inputRefs = useRef({});
-  const [sectionSelected, setSectionSelected] = useState(0);
   const [selectedBillIndex, setSelectedBillIndex] = useState(null); // Índice del detalle que se está editando
   const [editingIndexPayMethod, setEditingIndexPayMethod] = useState(null);
 
@@ -198,18 +185,18 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
   return (
     <div>
       <div className={styles.saveContact}>
-        Guardar Contacto para Futuras Transacciones
+        {t('saveContactFutureTransaction')}
       </div>
       <div className={styles.seeTransactions}>
         <div>
-          Guardado <img src={check} alt="" />
+         {t('saved')} <img src={check} alt="" />
         </div>
         <button
           onClick={() => {
             navigate(`/admin/contacts/${idFile}`);
           }}
         >
-          Ver Transacciones
+          {t('seeTransactions')}
         </button>
       </div>
       <div className={styles.typeClient}>
@@ -221,7 +208,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
               setStateContact((prev) => ({ ...prev, type: "worker" }))
             }
           >
-            Trabajador
+            {t('worker')}
           </button>
           <button
             className={`${stateContact?.type === "cliente" ? styles.sectionSelect : ""}`}
@@ -229,7 +216,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
               setStateContact((prev) => ({ ...prev, type: "cliente" }))
             }
           >
-            Cliente
+            {t('client')}
           </button>
           <button
             className={`${stateContact?.type === "supplier" ? styles.sectionSelect : ""}`}
@@ -237,13 +224,13 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
               setStateContact((prev) => ({ ...prev, type: "supplier" }))
             }
           >
-            Proveedor
+            {t('supplier')}
           </button>
         </div>
       </div>
       <div className={styles.detailsContainer}>
         <EditableInput
-          label={"Nombre completo"}
+          label={t('fullName')}
           nameInput={"nombre"}
           placeholderInput={stateContact?.contactName || "John Doe"}
           isEditing={inputsEditing.name}
@@ -259,7 +246,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
           }
         ></EditableInput>
         <EditableInput
-          label={"Email"}
+          label={t("email")}
           nameInput={"email"}
           placeholderInput={"johndoe@gmail.com"}
           isEditing={inputsEditing.email}
@@ -278,7 +265,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
         <label className={styles.phoneNumber}>
           <div className={styles.headerPhoneNumer}>
             {" "}
-            <p><strong>Teléfono</strong></p>
+            <p><strong>{t('phone')}</strong></p>
             <div className={styles.buttonPhoneContainer}>
               <div
                 className={styles.button}
@@ -289,10 +276,10 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
                   }))
                 }
               >
-                {inputsEditing.phone ? "Guardar" : "Editar"}
+                {inputsEditing.phone ? t('save') : t('edit')}
               </div>
               <div className={styles.button} onClick={addPhoneNumber}>
-                Añadir número
+                {t('addNumberPhone')}
               </div>
             </div>
           </div>
@@ -324,7 +311,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
                   <input
                     type="text"
                     disabled={!inputsEditing.phone}
-                    placeholder="Número de teléfono"
+                    placeholder={t('phoneNumber')}
                     className={styles.inputEdit}
                     value={phone}
                     onChange={(e) =>
@@ -335,13 +322,13 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
                 </div>
               ))
             ) : (
-              <div className={styles.unknown}>Desconocido</div>
+              <div className={styles.unknown}>{t('unknow')}</div>
             )}
           </div>
         </label>
 
         <EditableInput
-          label={"Web o dominio corporativo"}
+          label={t('corporateWebsite')}
           nameInput={"web"}
           placeholderInput={"www.web.com"}
           isEditing={inputsEditing.web}
@@ -356,17 +343,17 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
         <label>
           <div>
             <div className={styles.detailsBill}>
-              <p><strong>Detalles de Facturación</strong></p>
+              <p><strong>{t('billingDetails')}</strong></p>
               <div className={styles.optionsDetailsBill}>
                 <div className={styles.button} onClick={handleAddBillingDetail}>
-                  Añadir Detalles de Facturación
+                  {t('addBillingDetails')}
                 </div>
 
                 <div
                   className={styles.button}
                   onClick={handleSaveBillingDetail}
                 >
-                  Guardar Detalles de Facturación
+                  {t('saveBillingDetails')}
                 </div>
               </div>
             </div>
@@ -385,13 +372,13 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
                         <div className={styles.info}>
                           <p>
                             {" "}
-                            <span> {bill?.direccion || "Dirección"},</span>
-                            <span> {bill?.poblacion || "Población"},</span>
-                            <span> {bill?.provincia || "Provincia"},</span>
+                            <span> {bill?.direccion || t('address')},</span>
+                            <span> {bill?.poblacion || t('population')},</span>
+                            <span> {bill?.provincia || t('province')},</span>
                             <span>
-                              {bill?.codigoPostal || "Código Postal"},
+                              {bill?.codigoPostal || t('zipCode')},
                             </span>
-                            <span> {bill?.pais || "País"}</span>
+                            <span> {bill?.pais || t("country")}</span>
                           </p>
 
                           <button
@@ -403,7 +390,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
                             }}
                             className={styles.button}
                           >
-                            {selectedBillIndex === index ? "Guardar" : "Editar"}
+                            {selectedBillIndex === index ? t('save') : t('edit')}
                           </button>
                         </div>
                         <DeleteButton
@@ -429,17 +416,17 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
                     </div>
                   ))
               ) : (
-                <span>No hay detalles de facturación disponibles.</span>
+                <span>{t('noBillingDetails')}</span>
               )}
             </div>
           </div>
         </label>
 
         <EditableInput
-          label={"Documento de Identidad"}
+          label={t('identityDocument')}
           nameInput={"DNI"}
           placeholderInput={
-            stateContact?.dni || "Número de identidad (DNI, NIE, Otros)"
+            stateContact?.dni || t('identityNumber')
           }
           isEditing={inputsEditing.dni}
           value={stateContact?.dni}
@@ -455,9 +442,9 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
         />
 
         <EditableInput
-          label={"Número Fiscal"}
+          label={t('taxNumber')}
           nameInput={"taxNumber"}
-          placeholderInput={stateContact?.taxNumber || "CIF, Otros"}
+          placeholderInput={stateContact?.taxNumber || t('cifOther')}
           isEditing={inputsEditing.taxNumber}
           value={stateContact?.taxNumber}
           onChange={(e) => {
@@ -473,10 +460,10 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
         <label>
           <div style={{ marginBottom: "30px" }}>
             <div className={styles.detailsBill}>
-              <p>Métodos de Pago</p>
+              <p>{t('paymentMethods')}</p>
               <div className={styles.optionsDetailsBill}>
                 <div className={styles.button} onClick={addPayMethod}>
-                  Añadir Método de Pago
+                 {t('addPaymentMethod')}
                 </div>
                 <div
                   onClick={() => {
@@ -504,7 +491,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
                   }}
                   className={styles.button}
                 >
-                  Guardar Método de Pago
+                  {t('savePaymentMethod')}
                 </div>
               </div>
             </div>
@@ -516,15 +503,15 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
                   <div key={index} className={styles.infoBillContainer}>
                     <div className={styles.info}>
                       <p>
-                        <span>{method.bank || "Banco"}, </span>
+                        <span>{method.bank || t('bank')}, </span>
                         <span>
-                          {method.accountNumber || "Número de Cuenta"},{" "}
+                          {method.accountNumber || t('accountNumber')},{" "}
                         </span>
-                        <span> {method.swift || "SWIFT/BIC"}, </span>
+                        <span> {method.swift || t('swiftBic')}, </span>
                         <span>
-                          {method.routingNumber || "Routing Number"},{" "}
+                          {method.routingNumber || t('routingNumber')},{" "}
                         </span>
-                        <span> {method.currency || "Moneda"}</span>
+                        <span> {method.currency || t('currency')}</span>
                       </p>
                       <DeleteButton />
                     </div>
@@ -559,7 +546,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
                         }
                       }}
                     >
-                      {editingIndexPayMethod == index ? "Guardar" : "Editar"}
+                      {editingIndexPayMethod == index ? t('save') : t('edit')}
                     </div>
                     {editingIndexPayMethod == index && (
                       <PayMethod

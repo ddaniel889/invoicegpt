@@ -1,23 +1,19 @@
 import React, { useState, useRef } from "react";
 import styles from "./InfoClientBill.module.css";
 import emptyImage from "../../../assets/ImageEmpty.svg";
-import profile1 from "../../../assets/profile1.png";
-import profile2 from "../../../assets/profile2.png";
-import profile3 from "../../../assets/profile3.png";
 import { ReactComponent as Lupa } from "../../../assets/searchGray.svg";
-import { ReactComponent as PlusIconGray } from "../../../assets/plusIconGray.svg";
 import ContactsPopup from "../../ContactsPopup/ContactsPopup";
 import { useDispatch } from "react-redux";
 import { getOneDocsById, updateContactId } from "../../../../../actions/docs";
-import { createAsset, getAllAssets } from "../../../../../actions/assets";
+import { createAsset } from "../../../../../actions/assets";
+import { useTranslation } from "react-i18next";
 
 const InfoClientBill = ({
-  name,
-  address,
+
   setShowNewContact,
   textareaPlaceHolder,
-  textHeader = "De",
-  placeholderInput = "Buscar contacto...",
+  textHeader ,
+  placeholderInput ,
   showSearch = true,
   type,
   contact,
@@ -26,6 +22,8 @@ const InfoClientBill = ({
   setStateAsset
 }) => {
   const dispatch = useDispatch();
+  const [t] = useTranslation("InfoBill");
+
   const [editing, setEditing] = useState(true);
   const [isFocused, setIsFocused] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -110,7 +108,7 @@ const InfoClientBill = ({
                     setShowContact(false);
                   }}
                 >
-                  Eliminar Contacto
+                  {t('deleteContact')}
                 </div>
                 <div
                   className={styles.button}
@@ -126,7 +124,7 @@ const InfoClientBill = ({
                     }
                   }}
                 >
-                  {editing ? "Guardar" : "Editar"}
+                  {editing ? t('save') : t('edit')}
                 </div>
               </>
             )}

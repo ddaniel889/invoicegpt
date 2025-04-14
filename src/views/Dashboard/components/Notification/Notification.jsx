@@ -6,9 +6,11 @@ import { ReactComponent as FolderIcon } from "../../assets/S3/folderMail.svg";
 import { ReactComponent as CloseMenu } from "../../assets/closeMenu.svg";
 
 import styles from './Notification.module.css'
+import { useTranslation } from 'react-i18next';
 
 
 const Notification = () => {
+    const { t } = useTranslation("navbarAdmin");
 
     const handleClose = () => {
 
@@ -18,7 +20,7 @@ const Notification = () => {
     return (
         <div className={styles.popUpNotifications}>
 
-            <HeaderCard title={"(1) No leída"} setState={handleClose}>
+            <HeaderCard title={`(1) ${t('unread')}`} setState={handleClose}>
                 <FolderIcon className={styles.folderIcon} />
                 <Button type="white" action={handleClose}>
                     <CloseMenu
@@ -33,8 +35,7 @@ const Notification = () => {
             <div className={styles.content}>
               
                 <p>
-                    Envía facturas y presupuestos por email y podrás saber si han sido
-                    leídos.
+                   {t('sendInvoices')}
                 </p>
             </div>
         </div>

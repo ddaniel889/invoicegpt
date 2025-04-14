@@ -5,6 +5,7 @@ import Button from "../Button/Button";
 import Toolbar from "../Toolbar/Toolbar";
 import CircleTagsComponent from "../CircleTagsComponent/CircleTagsComponent";
 import MiniWordDocs from "../Automate/Components/TelamatelFormAutomate/MiniWordDocs/MiniWordDocs";
+import { useTranslation } from "react-i18next";
 const CreateNotePopup = ({
   hasNote,
   setHasNote,
@@ -20,7 +21,9 @@ const CreateNotePopup = ({
   setIsAnimating,
   editingNote,
 }) => {
+  const [t] = useTranslation("InvoiceForm");
   const [selectedTag, setSelectedTag] = useState(noteColor);
+
   const [editorContent, setEditorContent] = useState(
     editingNote
       ? editorContentFinal == "Nueva nota"
@@ -76,7 +79,7 @@ const CreateNotePopup = ({
       >
         <HeaderCard title={"Nueva Nota"}>
           <Button type="white" action={() => handleCloseNewClient()}>
-            Cancel
+            {t('cancel')}
           </Button>
           <Button
             action={() => {
@@ -86,12 +89,12 @@ const CreateNotePopup = ({
               handleCloseNewClient();
               setEditorContentFinal(
                 editorContent == "" || editorContent == "<br>"
-                  ? "Nueva nota"
+                  ? t('newNote')
                   : editorContent
               );
             }}
           >
-            Guardar
+            {t('save')}
           </Button>
         </HeaderCard>
         <div className={styles.containerCreateNotepopup}>
@@ -121,7 +124,7 @@ const CreateNotePopup = ({
               setEditorContentFinal("");
             }}
           >
-            Eliminar Nota
+            {t('deleteNote')}
           </div>
         )}
       </div>

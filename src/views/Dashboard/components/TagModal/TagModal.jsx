@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { useState } from "react";
 import styles from "./TagModal.module.css";
+import { useTranslation } from "react-i18next";
 
 export default function TagModal({
   isOpen,
@@ -9,6 +10,7 @@ export default function TagModal({
   isEditing = false,
 }) {
   const [selectedColor, setSelectedColor] = useState("#000000");
+  const { t } = useTranslation("navbarAdmin");
 
   if (!isOpen) return null;
 
@@ -29,7 +31,7 @@ export default function TagModal({
     <div className={styles.overlay}>
       <div className={styles.modal}>
         <div className={styles.header}>
-          <h2>Nueva Etiqueta</h2>
+          <h2>{t("newLabel")}</h2>
           <button onClick={onClose} className={styles.closeButton}>
             <X size={20} />
           </button>
@@ -37,7 +39,7 @@ export default function TagModal({
 
         <div className={styles.inputWrapper}>
           <label htmlFor="tagName" className={styles.inputLabel}>
-            Nombre de la Etiqueta
+            {t("labelName")}
           </label>
           <input
             id="tagName"
@@ -63,19 +65,19 @@ export default function TagModal({
 
         <div className={styles.actions}>
           <button onClick={onClose} className={styles.cancelButton}>
-            Cancel
+            {t("cancel")}
           </button>
           <button
             onClick={() => onSave(selectedColor)}
             className={styles.createButton}
           >
-            Create
+            {t("create")}
           </button>
           <button
             onClick={() => onSave(selectedColor)}
             className={styles.saveButton}
           >
-            Save
+            {t("save")}
           </button>
         </div>
       </div>

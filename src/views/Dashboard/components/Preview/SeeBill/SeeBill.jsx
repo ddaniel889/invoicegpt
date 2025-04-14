@@ -1,10 +1,12 @@
 import React from "react";
 import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import HeaderCard from "../../HeaderCard/HeaderCard";
-import Button from "../../Button/Button";
 import styles from './SeeBill.module.css';
+import { useTranslation } from "react-i18next";
 
 const SeeBill = ({ pdfUrl, file, setSeeBill }) => {
+  const { t } = useTranslation("navbarAdmin");
+
   const close = () => {
     setSeeBill(false);
   };
@@ -26,7 +28,7 @@ const SeeBill = ({ pdfUrl, file, setSeeBill }) => {
         width: "70vw",
       }}
     >
-      <HeaderCard title={"Preview"} />
+      <HeaderCard title={t('preview')} />
 
       <div className={styles.BeforeApproving}>
         {pdfSrc ? (
@@ -38,7 +40,7 @@ const SeeBill = ({ pdfUrl, file, setSeeBill }) => {
           />
         ) : (
           <div style={{ textAlign: "center", padding: "20px" }}>
-            No hay archivo para visualizar.
+            {t('noFileToView')}
           </div>
         )}
       </div>

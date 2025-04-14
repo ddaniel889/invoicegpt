@@ -173,7 +173,7 @@ const GeneralSettings = ({
       currency: selectedCurrency,
     };
       i18n.changeLanguage(userData?.selectedCountry);
-  
+      localStorage.setItem('language', userData?.selectedCountry);
     console.log("saving user data", userDataToSave);
     // dispatch(updateUser({ userId: user.id, toUpdate: userDataToSave }));
     dispatch(updateAccount({ ...userDataToSave }));

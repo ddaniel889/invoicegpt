@@ -4,6 +4,7 @@ import arrow from "../../assets/arrow.svg";
 import pdfIcon from "../../assets/pdfmask.svg";
 import optionDots from "../../assets/optionDots.svg";
 import HeaderCard from "../HeaderCard/HeaderCard";
+import { useTranslation } from "react-i18next";
 
 const historyData = [
   {
@@ -78,6 +79,8 @@ const SeeHistory = ({
   setIsAnimating,
   setSeeBill
 }) => {
+  const { t } = useTranslation("navbarAdmin");
+
   const handleCloseNewClient = () => {
     setIsAnimating(true);
     setTimeout(() => {
@@ -113,7 +116,7 @@ const SeeHistory = ({
         <header className={styles.headerHistory}>
           <img src={arrow} onClick={handleCloseNewClient} />
           <p>
-            Historial Guardado en /<strong>NombredelaCuenta</strong>
+            {t('historySavedIn')} /<strong>{t('accountName')}</strong>
           </p>
         </header>
         <div className={styles.contentHistory}>
@@ -121,12 +124,12 @@ const SeeHistory = ({
             <div key={index} className={styles.content}>
               <div className={styles.plan}>
                 <p className={styles.planType}>
-                  Plan <strong>{item.planType}</strong>
+                  {t('plan')} <strong>{item.planType}</strong>
                 </p>
                 <div className={styles.btns}>
                   <button onClick={() => setSeeBill(true)}>
                     <img src={pdfIcon} alt="" />
-                    Ver PDF
+                    {t('seePdf')}
                   </button>
                 </div>
               </div>
@@ -134,14 +137,14 @@ const SeeHistory = ({
               <div className={styles.section}>
                 <div className={styles.row}>
                   <p className={styles.docs}>
-                    {item.invoice.number} documentos
+                    {item.invoice.number} {t('documents')}
                   </p>
                   <p className={styles.payAt}>
-                    Pagado el {item.invoice.paymentDate}
+                    {t('paidOn')} {item.invoice.paymentDate}
                   </p>
                 </div>
                 <div className={`${styles.row} ${styles.title}`}>
-                  Forma de pago
+                  {t('payMethod')}
                 </div>
                 <div className={styles.row}>{item.invoice.paymentMethod}</div>
               </div>
@@ -149,13 +152,13 @@ const SeeHistory = ({
               <div className={styles.section}>
                 <div className={styles.row}>
                   <p className={styles.title}>
-                    Plan {item.planType} (IVA excl.)
+                  {t('plan')} {item.planType} {t('vatExcluded')}
                   </p>
                   <p className={styles.price}>{item.breakdown.basePlan} $</p>
                 </div>
                 <div className={styles.row}>
                   <p>
-                    Descuento{" "}
+                    {t('discount')}{" "}
                     <span className={styles.txtTransparent}>
                       {item.breakdown.discount.percentage} %
                     </span>
@@ -168,12 +171,12 @@ const SeeHistory = ({
 
               <div className={styles.section}>
                 <div className={styles.row}>
-                  <p className={styles.title}>Subtotal</p>
+                  <p className={styles.title}>{t('subtotal')}</p>
                   <p className={styles.price}>{item.breakdown.subtotal}$</p>
                 </div>
                 <div className={styles.row}>
                   <p>
-                    IVA<sup>*</sup>
+                    {t('vat')}<sup>*</sup>
                     <span className={styles.txtTransparent}>
                       {item.breakdown.vat.percentage} %
                     </span>
@@ -184,7 +187,7 @@ const SeeHistory = ({
 
               <div className={styles.section}>
                 <div className={styles.row}>
-                  <p className={styles.totalIVA}>Total (IVA incl.)</p>
+                  <p className={styles.totalIVA}>{t('total')} {t('vatExcluded')}</p>
                   <p className={styles.priceTotal}>{item.breakdown.total}$</p>
                 </div>
               </div>

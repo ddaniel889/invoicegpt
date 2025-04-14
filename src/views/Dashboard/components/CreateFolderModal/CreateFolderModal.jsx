@@ -11,6 +11,7 @@ import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchCompon
 import DeleteButton from "../DeleteButton/DeleteButton";
 import { ReactComponent as TwoPeople } from "../../assets/twoPeopleWhite.svg";
 import useCloseOnEsc from "../../../../utils/useClose";
+import { useTranslation } from "react-i18next";
 const CreateFolderModal = ({
   onClose,
   location,
@@ -22,14 +23,13 @@ const CreateFolderModal = ({
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.user);
   const { createFolderLoading } = useSelector((state) => state.scaleway);
+  const { t } = useTranslation("navbarAdmin");
 
   const [isClosing, setIsClosing] = useState(false);
   const [folderName, setFolderName] = useState("");
   const [folderError, setFolderError] = useState("");
 
   const [addColab, setAddColab] = useState(false);
-  const [showSelectOutputLocation, setShowSelectOutputLocation] =
-    useState(false);
 
   const [emailInput, setEmailInput] = useState(""); // Estado para el input de correo
   const [emailList, setEmailList] = useState([]); // Estado para la lista de correos
@@ -37,14 +37,13 @@ const CreateFolderModal = ({
 
   const validateFolderName = (name) => {
     if (!name) {
-      setFolderError("El nombre de la carpeta es requerido");
+      setFolderError(t("folderNameRequired"));
       return false;
     }
     // Add any additional folder name validation rules here
     setFolderError("");
     return true;
   };
-  
 
   useEffect(() => {
     setEmailList(configuration?.emailListColab);
@@ -63,7 +62,7 @@ const CreateFolderModal = ({
       handleClose();
     } catch (error) {
       console.error("Error creating folder:", error);
-      setFolderError("Error al crear la carpeta");
+      setFolderError(t("errorCreatingFolder"));
     }
   };
 
@@ -81,13 +80,13 @@ const CreateFolderModal = ({
     // Validar si el email es válido
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailPattern.test(emailInput)) {
-      setEmailError("Por favor, introduce un correo electrónico válido.");
+      setEmailError(t("enterValidEmailAddress"));
       return;
     }
 
     // Validar si el email ya existe en la lista
     if (emailList.includes(emailInput)) {
-      setEmailError("Este correo ya está en la lista.");
+      setEmailError(t("emailAlreadyOnTheList"));
       return;
     }
 
@@ -103,7 +102,7 @@ const CreateFolderModal = ({
     setEmailList(updatedList);
     emailListColab(updatedList);
   };
-  useCloseOnEsc(onClose)
+  useCloseOnEsc(onClose);
   return (
     <div
       onClick={(e) => {
@@ -118,9 +117,9 @@ const CreateFolderModal = ({
         }}
         className={`${styles.modalContent} ${isClosing ? styles.scaleDown : ""}`}
       >
-        <HeaderCard title={"Nueva Carpeta"} setState={handleClose}>
+        <HeaderCard title={t("newFolder")} setState={handleClose}>
           <Button type="white" action={handleClose}>
-            Cancelar
+            {t("cancel")}
           </Button>
           <Button
             action={() => {
@@ -128,18 +127,18 @@ const CreateFolderModal = ({
               !createFolderLoading && handleClose();
             }}
           >
-            {createFolderLoading ? "Creando..." : "Guardar"}
+            {createFolderLoading ? t("creating") : t("save")}
           </Button>
         </HeaderCard>
         <div className={styles.contentContainer}>
           <div className={styles.content}>
             <div className={styles.contentInnerContainer}>
-              <span>Nombre de la carpeta</span>
+              <span>{t("folderName")}</span>
               <input
                 value={folderName}
                 onChange={(e) => setFolderName(e.target.value)}
                 type="text"
-                placeholder="Nombre"
+                placeholder={t("name")}
                 className={styles.input}
               />
               {folderError && (
@@ -148,74 +147,73 @@ const CreateFolderModal = ({
             </div>
 
             <div className={styles.contentInnerContainer}>
-              <span className={styles.titleContentInput}>Ubicación</span>
+              <span className={styles.titleContentInput}>{t("ubication")}</span>
               <InputComponent
                 readOnly={true}
                 value={location.replace(user.id, "Inicio")}
                 textButton={
-                  createFile === "dont show" ? "" : "Seleccionar Ubicación"
+                  createFile === "dont show" ? "" : t("selectUbication")
                 }
                 placeholder="/Inicio"
                 icon={<SearchSVG />}
                 action={() => setShowLocationModal(true)}
               />
             </div>
-{false && (
-  
-  <CustomAutomationsWrapper
-  Icon={<TwoPeople />}
-  showContent={addColab}
->
-  <div className={styles.infoContainerWrapper}>
-    <div className={styles.infoContainer}>
-      <div>Añadir Colaboradores</div>
-    </div>
+            {false && (
+              <CustomAutomationsWrapper
+                Icon={<TwoPeople />}
+                showContent={addColab}
+              >
+                <div className={styles.infoContainerWrapper}>
+                  <div className={styles.infoContainer}>
+                    <div>{t('addColaborators')}</div>
+                  </div>
 
-    <OptionsSwitchComponent
-      border={"none"}
-      marginLeft={"auto"}
-      isChecked={addColab || false}
-      setIsChecked={setAddColab}
-    />
-  </div>
-  <div
-    className={`${styles.contentContainerWrapp} ${
-      addColab ? styles.active : styles.disabled
-    }`}
-  >
-    <input
-      type="text"
-      placeholder="example@gmail.com"
-      value={emailInput}
-      onChange={(e) => setEmailInput(e.target.value)}
-    />
-    <div className={styles.inviteButton} onClick={handleAddEmail}>
-      Invitar
-    </div>
-  </div>
-  {emailError && (
-    <div className={styles.errorMessage}>{emailError}</div>
-  )}
-  {/* Renderiza la lista de correos */}
-  <div className={styles.emailList}>
-    {emailList?.map((email, index) => (
-      <div key={index} className={styles.emailItem}>
-        <div className={styles.nameEmail}>
-          <div className={styles.logo}>{email.slice(0, 1)}</div>
-          <span>{email}</span>
-        </div>
+                  <OptionsSwitchComponent
+                    border={"none"}
+                    marginLeft={"auto"}
+                    isChecked={addColab || false}
+                    setIsChecked={setAddColab}
+                  />
+                </div>
+                <div
+                  className={`${styles.contentContainerWrapp} ${
+                    addColab ? styles.active : styles.disabled
+                  }`}
+                >
+                  <input
+                    type="text"
+                    placeholder="johnDoe@gmail.com"
+                    value={emailInput}
+                    onChange={(e) => setEmailInput(e.target.value)}
+                  />
+                  <div className={styles.inviteButton} onClick={handleAddEmail}>
+                    {t('invite')}
+                  </div>
+                </div>
+                {emailError && (
+                  <div className={styles.errorMessage}>{emailError}</div>
+                )}
+                {/* Renderiza la lista de correos */}
+                <div className={styles.emailList}>
+                  {emailList?.map((email, index) => (
+                    <div key={index} className={styles.emailItem}>
+                      <div className={styles.nameEmail}>
+                        <div className={styles.logo}>{email.slice(0, 1)}</div>
+                        <span>{email}</span>
+                      </div>
 
-        <DeleteButton
-          action={(e) => {
-            e.stopPropagation();
-            handleDeleteEmail(index);
-          }}
-        />
-      </div>
-    ))}
-  </div>
-</CustomAutomationsWrapper>
-)}
+                      <DeleteButton
+                        action={(e) => {
+                          e.stopPropagation();
+                          handleDeleteEmail(index);
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </CustomAutomationsWrapper>
+            )}
           </div>
         </div>
       </div>

@@ -4,6 +4,7 @@ import minus from "../../assets/minus.svg";
 import { ReactComponent as GrabIcon } from "../../assets/grabIcon.svg";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { useTranslation } from "react-i18next";
 
 const ParameterGrab = ({
   article,
@@ -11,6 +12,8 @@ const ParameterGrab = ({
   toggleEditing,
   handleDeleteParameter,
 }) => {
+  const [t] = useTranslation("InfoBill");
+
   console.log(article.id);
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({
@@ -43,7 +46,7 @@ const ParameterGrab = ({
           }}
         >
           <p onClick={() => toggleEditing(article.id)}>
-            {!parametersEditing[article.id] ? "Guardar" : "Editar"}
+            {!parametersEditing[article.id] ? t('save') : t('edit')}
           </p>
           {!parametersEditing[article.id] && (
             <img
@@ -57,7 +60,7 @@ const ParameterGrab = ({
       </div>
       <div className={styles.parametersInfoContainer}>
         <div className={styles.column}>
-          {!parametersEditing[article.id] && <p>Nombre del Parámetro</p>}
+          {!parametersEditing[article.id] && <p>{t('parameterName')}</p>}
           <input
             type="text"
             placeholder={article.name}
@@ -65,7 +68,7 @@ const ParameterGrab = ({
           />
         </div>
         <div className={styles.column}>
-          {!parametersEditing[article.id] && <p>Valor del Parámetro</p>}
+          {!parametersEditing[article.id] && <p>{t('parameterValue')}</p>}
           <input
             type="text"
             placeholder={article.value}

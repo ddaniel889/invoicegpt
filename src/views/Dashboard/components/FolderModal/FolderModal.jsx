@@ -9,6 +9,7 @@ import { ReactComponent as OutlookIcon } from "../../assets/outlook-icon.svg";
 import { ReactComponent as DriveIcon } from "../../assets/drive-icon.svg";
 import { ReactComponent as DropboxIcon } from "../../assets/dropbox-icon.svg";
 import { ReactComponent as OnedriveIcon } from "../../assets/onedrive-icon.svg";
+import { useTranslation } from "react-i18next";
 
 const services = [
   { name: "Gmail", email: "example@email.com", icon: <GmailIcon /> },
@@ -19,6 +20,8 @@ const services = [
 ];
 
 export default function FolderModal({ onClose, isOpen }) {
+  const { t } = useTranslation("navbarAdmin");
+
   const [selectedColor, setSelectedColor] = useState("#4FD1C5");
   const [showAutomation, setShowAutomation] = useState(false);
 
@@ -51,7 +54,7 @@ export default function FolderModal({ onClose, isOpen }) {
           </div>
 
           <div className={styles.locationSection}>
-            <label className={styles.label}>Location</label>
+            <label className={styles.label}>{t('location')}</label>
             <input type="text" className={styles.input} defaultValue="/home" />
           </div>
 
@@ -62,7 +65,7 @@ export default function FolderModal({ onClose, isOpen }) {
             <div className={styles.plusIcon}>
               <Plus size={20} fill="#FFF" color="#FFF" />
             </div>
-            Añadir Automatización
+            {t('addAutomate')}
           </button>
 
           <div className={styles.serviceList}>
@@ -86,9 +89,9 @@ export default function FolderModal({ onClose, isOpen }) {
           </div>
 
           <div className={styles.footer}>
-            <button className={styles.cancelButton}>Cancel</button>
-            <button className={styles.primaryButton}>Create</button>
-            <button className={styles.primaryButton}>Save</button>
+            <button className={styles.cancelButton}>{t('cancel')}</button>
+            <button className={styles.primaryButton}>{t('create')}</button>
+            <button className={styles.primaryButton}>{t('save')}</button>
           </div>
         </div>
       </div>

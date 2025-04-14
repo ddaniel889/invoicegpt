@@ -5,10 +5,10 @@ import DeleteButton from "../../DeleteButton/DeleteButton";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import Button from "../../Button/Button";
+import { useTranslation } from "react-i18next";
 
 const DetailsBillLabel = ({ billingDetails, setBillingDetails }) => {
-  const dispatch = useDispatch();
-  const { user } = useSelector((state) => state.user);
+  const { t } = useTranslation("navbarAdmin");
   const { contact } = useSelector((state) => state.contacts);
 
   // Nuevo estado para manejar solo los detalles de facturación
@@ -92,13 +92,13 @@ const DetailsBillLabel = ({ billingDetails, setBillingDetails }) => {
     <label>
       <div>
         <div className={styles.detailsBill}>
-          <p>Detalles de Facturación</p>
+          <p>{t("billingDetails")}</p>
           <div className={styles.optionsDetailsBill}>
             <div className={styles.button} onClick={handleAddBillingDetail}>
-              Añadir Detalles de Facturación
+              {t("addBillingDetails")}
             </div>
             <div className={styles.button} onClick={handleSaveBillingDetail}>
-              Guardar Detalles de Facturación
+              {t("saveBillingDetails")}
             </div>
           </div>
         </div>
@@ -114,11 +114,11 @@ const DetailsBillLabel = ({ billingDetails, setBillingDetails }) => {
                   >
                     <div className={styles.info}>
                       <p>
-                        <span> {bill.direccion || "Dirección"},</span>
-                        <span> {bill.poblacion || "Población"},</span>
-                        <span> {bill.provincia || "Provincia"},</span>
-                        <span>{bill.codigoPostal || "Código Postal"},</span>
-                        <span> {bill.pais || "País"}</span>
+                        <span> {bill.direccion || t("address")},</span>
+                        <span> {bill.poblacion || t("population")},</span>
+                        <span> {bill.provincia || t("province")},</span>
+                        <span>{bill.codigoPostal || t("zipCode")},</span>
+                        <span> {bill.pais || t("country")}</span>
                       </p>
                       <div
                         className={styles.button}
@@ -129,7 +129,7 @@ const DetailsBillLabel = ({ billingDetails, setBillingDetails }) => {
                             : handleEditBillingDetail(index);
                         }}
                       >
-                        {selectedBillIndex === index ? "Guardar" : "Editar"}
+                        {selectedBillIndex === index ? t("save") : t("edit")}
                       </div>
                     </div>
                     <DeleteButton
@@ -153,7 +153,7 @@ const DetailsBillLabel = ({ billingDetails, setBillingDetails }) => {
                 </div>
               ))
           ) : (
-            <span>No hay detalles de facturación disponibles.</span>
+            <span>{t('noBillingDetails')}</span>
           )}
         </div>
       </div>
