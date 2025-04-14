@@ -12,6 +12,7 @@
   "phone": "Teléfono",
   "edit": "Editar",
   "add": "Añadir",
+  "save": "Guardar",
   "payMethods": "Métodos de Pago",
   "unknown": "Desconocido",
   "cardNumber": "Número de tarjeta",
@@ -22,5 +23,9 @@
   "mexico": "Mexico",
   "india": "India",
   "logout": "Cerrar Sesión",
-  "confirmLogout": "¿Estás seguro de que deseas cerrar sesión?"
+  "confirmLogout": "¿Estás seguro de que deseas cerrar sesión?",
+  "emailAddressNotValid":"El correo electrónico no es válido.",
+  "8CharacterAtLeast":"Al menos 8 caracteres, que contengan una letra y un número.",
+  "service":"Servicio",
+  "product":"Producto"
 }

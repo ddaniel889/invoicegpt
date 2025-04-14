@@ -197,7 +197,7 @@ const PanelTemplate = ({
             />
           )}
         <>
-        {!isMobile && (
+        {!isMobile &&pagePath !== "accounts" && (
           <div
             style={{
               height: "100%",

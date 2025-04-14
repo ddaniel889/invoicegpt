@@ -12,6 +12,7 @@ import { ReactComponent as NewActive } from "../../assets/NewAssetWhiteIcon.svg"
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import HeaderCard from "../HeaderCard/HeaderCard";
+import { useTranslation } from "react-i18next";
 
 export default function FloatingMenu({
   openModalAutomate,
@@ -19,17 +20,13 @@ export default function FloatingMenu({
   setIsOpen,
   setShowLocationModal,
   setShowCreateFolder,
-  showNewTagModal,
-  setShowNewTagModal,
-  showNewContact,
   setShowNewContact,
-  showNewProduct,
   setShowNewProduct,
   setShowNewBill,
-  setShowUplaodFile,
   customPosition = {},
   setExistCreateFolder
 }) {
+  const { t } = useTranslation("navbarAdmin");
   const [activeModal, setActiveModal] = useState(null);
   const dispach = useDispatch();
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
@@ -87,12 +84,12 @@ export default function FloatingMenu({
   const menuItems = [
     {
       icon: <PlusIcon />,
-      text: "Automatiza",
+      text: t('automate'),
       action: openModalAutomate,
     },
     {
       icon: <PaperClipWhite />,
-      text: "Subir Documento",
+      text: t('uploadDocument'),
       action: () => {
         setShowLocationModal(true);
         setIsOpen(false);
@@ -101,7 +98,7 @@ export default function FloatingMenu({
     },
     {
       icon: <FolderIcon />,
-      text: "Nueva Carpeta",
+      text: t('newFolder'),
       action: () => {
         setShowCreateFolder(true);
         setIsOpen(false);
@@ -110,7 +107,7 @@ export default function FloatingMenu({
     },
     {
       icon: <NewBill />,
-      text: "Nueva Factura",
+      text: t('newInvoice'),
       action: () => {
         // navigate("/admin/panel");
         setShowNewBill(true);
@@ -119,7 +116,7 @@ export default function FloatingMenu({
     },
     {
       icon: <NewActive />,
-      text: "Nuevo Activo",
+      text: t('newAsset'),
       action: () => {
         // navigate("/admin/panel");
         setShowNewProduct(true);
@@ -129,7 +126,7 @@ export default function FloatingMenu({
 
     {
       icon: <NewContact />,
-      text: "Nuevo Contacto",
+      text: t('newContact'),
       action: () => {
         setShowNewContact(true);
         setIsOpen(false);
@@ -139,7 +136,7 @@ export default function FloatingMenu({
   if (isMobile) {
     menuItems.splice(2, 0, {
       icon: <CameraIcon />,
-      text: "Hacer una Foto",
+      text: t('takeAPhoto'),
       action: handleCameraAccess,
     });
   }
@@ -184,7 +181,7 @@ export default function FloatingMenu({
             style={{ border: "1px solid #ccc", marginTop: "10px" }}
           ></video>
           <button onClick={handleCapture} style={{ marginTop: "10px" }}>
-            Capturar Foto
+            {t('capturePhoto')}
           </button>
           <canvas
             ref={canvasRef}

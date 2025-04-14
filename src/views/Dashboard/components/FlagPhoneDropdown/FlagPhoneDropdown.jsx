@@ -3,7 +3,10 @@ import { countryFlags } from "../../../../utils/flags";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 // Importa las banderas que necesitas...
 import styles from "./FlagPhoneDropdown.module.css";
-const FlagPhoneDropdown = ({ setSelectedOptionProp, options,editing }) => {
+import { useTranslation } from "react-i18next";
+const FlagPhoneDropdown = ({ setSelectedOptionProp, options, editing }) => {
+  const [t] = useTranslation("InfoContact");
+
   return (
     <CustomDropdown
       editable={editing}
@@ -17,14 +20,15 @@ const FlagPhoneDropdown = ({ setSelectedOptionProp, options,editing }) => {
           <>
             {
               countryFlags.find((country) => options.startsWith(country.value))
-              ?.label
-              
+                ?.label
             }
-            { countryFlags.find((country) => options.startsWith(country.value))
-                  ?.value}
+            {
+              countryFlags.find((country) => options.startsWith(country.value))
+                ?.value
+            }
           </>
         ) : (
-          "Seleccione un país"
+          t("selectCountry")
         )
       }
     />

@@ -4,6 +4,7 @@ import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import ColorPicker from "../ColorPicker/ColorPicker";
+import { useTranslation } from "react-i18next";
 
 const colorOptions = [
   "#222222",
@@ -27,6 +28,7 @@ const NewTag = ({
   tags,
   setShowAddTags,
 }) => {
+  const { t } = useTranslation("navbarAdmin");
   const [selectedColor, setSelectedColor] = useState("");
   const [tagName, setTagName] = useState("");
   const [showColorPicker, setShowColorPicker] = useState(false);
@@ -85,16 +87,16 @@ const NewTag = ({
 
       <div className={styles.newTagContainer}>
         <HeaderCard title="Nueva etiqueta" setState={setShowNewTagModal}>
-          <Button type="white">Cancelar</Button>
-          <Button>Seleccionar</Button>
-          <Button>Guardar</Button>
+          <Button type="white">{t('cancel')}</Button>
+          <Button>{t('select')}</Button>
+          <Button>{t('save')}</Button>
         </HeaderCard>
 
         <div className={styles.newTagBody}>
-          <span>Nombre de la etiqueta</span>
+          <span>{t('labelName')}</span>
           <input
             type="text"
-            placeholder="Marketing, Operaciones, Suministros"
+            placeholder={t('labelPlaceholderInput')}
             value={tagName}
             onChange={(e) => setTagName(e.target.value)}
           />
@@ -132,7 +134,7 @@ const NewTag = ({
           </div>
 
           <div className={styles.button} onClick={handleAddTag}>
-            Nueva Etiqueta
+            {t('newLabel')}
           </div>
 
           {/* Lista de etiquetas */}

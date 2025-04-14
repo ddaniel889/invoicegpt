@@ -12,25 +12,16 @@ import PlanUpdatedModal from "../../components/PlanUpdatedModal/PlanUpdatedModal
 import HeaderCard from "../../components/HeaderCard/HeaderCard";
 import useCloseOnEsc from "../../../../utils/useClose";
 
-import {
-  paymentMethods,
-  plansPricing
-} from "./consts";
+import { paymentMethods, plansPricing } from "./consts";
 
 import visaIcon from "../../assets/visaIcon.svg";
 
 import DetailsBillLabel from "../../components/InfoContact/DetailsBillLabel/DetailsBillLabel";
 
+import { updateAccount } from "@src/actions/user";
 
-import {
-  updateAccount,
-} from "@src/actions/user";
-
-import {
-  attachCustomPaymentMethod
-} from "@src/actions/stripe"
-
-
+import { attachCustomPaymentMethod } from "@src/actions/stripe";
+import { useTranslation } from "react-i18next";
 
 const UpgradePlan = ({
   onClose,
@@ -40,198 +31,210 @@ const UpgradePlan = ({
   isAnimating,
 }) => {
   const dispatch = useDispatch();
+  const { t } = useTranslation("navbarAdmin");
   const { user } = useSelector((state) => state.user);
   const [selectedModal, setSelectedModal] = useState("upgradePlan");
   const [selectedPlan, setSelectedPlan] = useState(user?.userPlan || "Plus");
-  const [cardNumber, setCardNumber] = useState(user?.paymentMethod?.details?.cardNumber || "");
+  const [cardNumber, setCardNumber] = useState(
+    user?.paymentMethod?.details?.cardNumber || ""
+  );
   const [paymentDetailsData, setPaymentDetailsData] = useState(true);
-  const [expirationDate, setExpirationDate] = useState(user?.paymentMethod?.details?.expirationDate || "");
-  const [securityCode, setSecurityCode] = useState(user?.paymentMethod?.details?.securityCode || "");
+  const [expirationDate, setExpirationDate] = useState(
+    user?.paymentMethod?.details?.expirationDate || ""
+  );
+  const [securityCode, setSecurityCode] = useState(
+    user?.paymentMethod?.details?.securityCode || ""
+  );
   const [showPlansModal, setShowPlansModal] = useState(false);
-  const [email, setEmail] = useState(user?.facturationEmail || user?.email || "");
+  const [email, setEmail] = useState(
+    user?.facturationEmail || user?.email || ""
+  );
   const [areaCode, setAreaCode] = useState(user?.areaCode || "");
   const [country, setCountry] = useState(user?.country || "");
   const [savePaymentInfo, setSavePaymentInfo] = useState(true);
   const [afiliatedCode, setAfiliatedCode] = useState(user?.afiliatedCode || "");
   const [showUpdatedSuccessfully, setShowUpdatedSuccessfully] = useState(false);
-  const [selectedPaymentOption, setSelectedPaymentOption] = useState(user?.paymentMethod?.method || "creditCard");
-  const [selectedCurrentPaymentMethond, setSelectedCurrentPaymentMethod] = useState(user?.paymentMethod?.details?.method || "gPay");
+  const [selectedPaymentOption, setSelectedPaymentOption] = useState(
+    user?.paymentMethod?.method || "creditCard"
+  );
+  const [selectedCurrentPaymentMethond, setSelectedCurrentPaymentMethod] =
+    useState(user?.paymentMethod?.details?.method || "gPay");
   const [isClosing, setIsClosing] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
-  
-  useCloseOnEsc(onClose)
-const rates = {
-    "EUR": 1,
-    "AED": 3.95,
-    "AFN": 76.69,
-    "ALL": 98.73,
-    "AMD": 422.76,
-    "ANG": 1.93,
-    "AOA": 1011.31,
-    "ARS": 1153.79,
-    "AUD": 1.71,
-    "AWG": 1.93,
-    "AZN": 1.83,
-    "BAM": 1.96,
-    "BBD": 2.15,
-    "BDT": 130.74,
-    "BGN": 1.96,
-    "BHD": 0.405,
-    "BIF": 3199.06,
-    "BMD": 1.08,
-    "BND": 1.44,
-    "BOB": 7.47,
-    "BRL": 6.16,
-    "BSD": 1.08,
-    "BTN": 92.33,
-    "BWP": 14.83,
-    "BYN": 3.47,
-    "BZD": 2.15,
-    "CAD": 1.54,
-    "CDF": 3080.57,
-    "CHF": 0.952,
-    "CLP": 993.61,
-    "CNY": 7.83,
-    "COP": 4434.23,
-    "CRC": 538.72,
-    "CUP": 25.83,
-    "CVE": 110.27,
-    "CZK": 24.91,
-    "DJF": 191.27,
-    "DKK": 7.46,
-    "DOP": 68.22,
-    "DZD": 144.7,
-    "EGP": 54.54,
-    "ERN": 16.14,
-    "ETB": 141.76,
-    "FJD": 2.48,
-    "FKP": 0.835,
-    "FOK": 7.46,
-    "GBP": 0.835,
-    "GEL": 2.99,
-    "GGP": 0.835,
-    "GHS": 16.76,
-    "GIP": 0.835,
-    "GMD": 78.29,
-    "GNF": 9283.79,
-    "GTQ": 8.32,
-    "GYD": 225.71,
-    "HKD": 8.37,
-    "HNL": 27.63,
-    "HRK": 7.53,
-    "HTG": 141.52,
-    "HUF": 400.43,
-    "IDR": 17870.14,
-    "ILS": 3.97,
-    "IMP": 0.835,
-    "INR": 92.33,
-    "IQD": 1415.75,
-    "IRR": 45935.61,
-    "ISK": 143.67,
-    "JEP": 0.835,
-    "JMD": 168.74,
-    "JOD": 0.763,
-    "JPY": 161.87,
-    "KES": 139.54,
-    "KGS": 93.64,
-    "KHR": 4320.81,
-    "KID": 1.71,
-    "KMF": 491.97,
-    "KRW": 1580.75,
-    "KWD": 0.333,
-    "KYD": 0.897,
-    "KZT": 539.72,
-    "LAK": 23614.81,
-    "LBP": 96321.32,
-    "LKR": 319.32,
-    "LRD": 215.88,
-    "LSL": 19.66,
-    "LYD": 5.21,
-    "MAD": 10.36,
-    "MDL": 19.43,
-    "MGA": 4919.23,
-    "MKD": 61.7,
-    "MMK": 3051.35,
-    "MNT": 3761.41,
-    "MOP": 8.62,
-    "MRU": 43.05,
-    "MUR": 49.25,
-    "MVR": 16.68,
-    "MWK": 1879,
-    "MXN": 21.71,
-    "MYR": 4.77,
-    "MZN": 68.9,
-    "NAD": 19.66,
-    "NGN": 1658.3,
-    "NIO": 39.72,
-    "NOK": 11.35,
-    "NPR": 147.72,
-    "NZD": 1.88,
-    "OMR": 0.414,
-    "PAB": 1.08,
-    "PEN": 3.92,
-    "PGK": 4.44,
-    "PHP": 62.23,
-    "PKR": 301.57,
-    "PLN": 4.18,
-    "PYG": 8693.17,
-    "QAR": 3.92,
-    "RON": 4.98,
-    "RSD": 117.21,
-    "RUB": 90.62,
-    "RWF": 1549.54,
-    "SAR": 4.04,
-    "SBD": 8.85,
-    "SCR": 15.78,
-    "SDG": 482.18,
-    "SEK": 10.82,
-    "SGD": 1.44,
-    "SHP": 0.835,
-    "SLE": 24.54,
-    "SLL": 24541.79,
-    "SOS": 616.11,
-    "SRD": 39.76,
-    "SSP": 4904.86,
-    "STN": 24.5,
-    "SYP": 13945.16,
-    "SZL": 19.66,
-    "THB": 36.59,
-    "TJS": 11.78,
-    "TMT": 3.78,
-    "TND": 3.35,
-    "TOP": 2.57,
-    "TRY": 41,
-    "TTD": 7.89,
-    "TVD": 1.71,
-    "TWD": 35.69,
-    "TZS": 2856,
-    "UAH": 44.88,
-    "UGX": 3957.26,
-    "USD": 1.08,
-    "UYU": 45.48,
-    "UZS": 13910.2,
-    "VES": 74.45,
-    "VND": 27669.65,
-    "VUV": 131.27,
-    "WST": 3,
-    "XAF": 655.96,
-    "XCD": 2.91,
-    "XCG": 1.93,
-    "XDR": 0.814,
-    "XOF": 655.96,
-    "XPF": 119.33,
-    "YER": 265.61,
-    "ZAR": 19.65,
-    "ZMW": 31.19,
-    "ZWL": 28.82
-  }
+
+  useCloseOnEsc(onClose);
+  const rates = {
+    EUR: 1,
+    AED: 3.95,
+    AFN: 76.69,
+    ALL: 98.73,
+    AMD: 422.76,
+    ANG: 1.93,
+    AOA: 1011.31,
+    ARS: 1153.79,
+    AUD: 1.71,
+    AWG: 1.93,
+    AZN: 1.83,
+    BAM: 1.96,
+    BBD: 2.15,
+    BDT: 130.74,
+    BGN: 1.96,
+    BHD: 0.405,
+    BIF: 3199.06,
+    BMD: 1.08,
+    BND: 1.44,
+    BOB: 7.47,
+    BRL: 6.16,
+    BSD: 1.08,
+    BTN: 92.33,
+    BWP: 14.83,
+    BYN: 3.47,
+    BZD: 2.15,
+    CAD: 1.54,
+    CDF: 3080.57,
+    CHF: 0.952,
+    CLP: 993.61,
+    CNY: 7.83,
+    COP: 4434.23,
+    CRC: 538.72,
+    CUP: 25.83,
+    CVE: 110.27,
+    CZK: 24.91,
+    DJF: 191.27,
+    DKK: 7.46,
+    DOP: 68.22,
+    DZD: 144.7,
+    EGP: 54.54,
+    ERN: 16.14,
+    ETB: 141.76,
+    FJD: 2.48,
+    FKP: 0.835,
+    FOK: 7.46,
+    GBP: 0.835,
+    GEL: 2.99,
+    GGP: 0.835,
+    GHS: 16.76,
+    GIP: 0.835,
+    GMD: 78.29,
+    GNF: 9283.79,
+    GTQ: 8.32,
+    GYD: 225.71,
+    HKD: 8.37,
+    HNL: 27.63,
+    HRK: 7.53,
+    HTG: 141.52,
+    HUF: 400.43,
+    IDR: 17870.14,
+    ILS: 3.97,
+    IMP: 0.835,
+    INR: 92.33,
+    IQD: 1415.75,
+    IRR: 45935.61,
+    ISK: 143.67,
+    JEP: 0.835,
+    JMD: 168.74,
+    JOD: 0.763,
+    JPY: 161.87,
+    KES: 139.54,
+    KGS: 93.64,
+    KHR: 4320.81,
+    KID: 1.71,
+    KMF: 491.97,
+    KRW: 1580.75,
+    KWD: 0.333,
+    KYD: 0.897,
+    KZT: 539.72,
+    LAK: 23614.81,
+    LBP: 96321.32,
+    LKR: 319.32,
+    LRD: 215.88,
+    LSL: 19.66,
+    LYD: 5.21,
+    MAD: 10.36,
+    MDL: 19.43,
+    MGA: 4919.23,
+    MKD: 61.7,
+    MMK: 3051.35,
+    MNT: 3761.41,
+    MOP: 8.62,
+    MRU: 43.05,
+    MUR: 49.25,
+    MVR: 16.68,
+    MWK: 1879,
+    MXN: 21.71,
+    MYR: 4.77,
+    MZN: 68.9,
+    NAD: 19.66,
+    NGN: 1658.3,
+    NIO: 39.72,
+    NOK: 11.35,
+    NPR: 147.72,
+    NZD: 1.88,
+    OMR: 0.414,
+    PAB: 1.08,
+    PEN: 3.92,
+    PGK: 4.44,
+    PHP: 62.23,
+    PKR: 301.57,
+    PLN: 4.18,
+    PYG: 8693.17,
+    QAR: 3.92,
+    RON: 4.98,
+    RSD: 117.21,
+    RUB: 90.62,
+    RWF: 1549.54,
+    SAR: 4.04,
+    SBD: 8.85,
+    SCR: 15.78,
+    SDG: 482.18,
+    SEK: 10.82,
+    SGD: 1.44,
+    SHP: 0.835,
+    SLE: 24.54,
+    SLL: 24541.79,
+    SOS: 616.11,
+    SRD: 39.76,
+    SSP: 4904.86,
+    STN: 24.5,
+    SYP: 13945.16,
+    SZL: 19.66,
+    THB: 36.59,
+    TJS: 11.78,
+    TMT: 3.78,
+    TND: 3.35,
+    TOP: 2.57,
+    TRY: 41,
+    TTD: 7.89,
+    TVD: 1.71,
+    TWD: 35.69,
+    TZS: 2856,
+    UAH: 44.88,
+    UGX: 3957.26,
+    USD: 1.08,
+    UYU: 45.48,
+    UZS: 13910.2,
+    VES: 74.45,
+    VND: 27669.65,
+    VUV: 131.27,
+    WST: 3,
+    XAF: 655.96,
+    XCD: 2.91,
+    XCG: 1.93,
+    XDR: 0.814,
+    XOF: 655.96,
+    XPF: 119.33,
+    YER: 265.61,
+    ZAR: 19.65,
+    ZMW: 31.19,
+    ZWL: 28.82,
+  };
 
   useEffect(() => {
-    console.log('%%%%%%%', user)
+    console.log("%%%%%%%", user);
     if (user.paymentMethodId) {
-      setSelectedModal("methodPlan")
+      setSelectedModal("methodPlan");
     }
-  }, [user])
+  }, [user]);
 
   const handleClose = () => {
     setIsClosing(true);
@@ -271,20 +274,19 @@ const rates = {
           expirationDate,
           securityCode,
         })
-      )
+      );
 
-      console.log('response update card', response)
-
+      console.log("response update card", response);
 
       // return false
 
       const _response = await dispatch(
         updateAccount({
-          afiliatedCode
+          afiliatedCode,
         })
-      )
+      );
 
-      console.log('response update account', _response)
+      console.log("response update account", _response);
       // await dispatch(updateUser({ userId: user?.id, toUpdate: data }));
 
       // const amountInCents = getMinPricingInCents(selectedPlan);
@@ -311,42 +313,8 @@ const rates = {
     }
   };
 
-  // const handleSaveCardData = () => {
-  //   const data = {
-  //     userPlan: selectedPlan,
-  //     facturationEmail: email,
-  //     areaCode,
-  //     country,
-  //     paymentMethod: {
-  //       method: selectedPaymentOption,
-  //       details: {
-  //         cardNumber,
-  //         expirationDate,
-  //         securityCode,
-  //       },
-  //     },
-  //   };
-  //   console.log("updating user with", data);
 
-  //   dispatch(attachCustomPaymentMethod(data));
-  //   // dispatch(updateUser({ userId: user?.id, toUpdate: data })).then(() => {
-  //   //   dispatch(attachCustomPaymentMethod({ userId: user?.id }));
-  //   // });
-  // };
 
-  const getMinPricingInCents = (selectedPlan) => {
-    const pricingString = plansPricing[selectedPlan].pricing;
-
-    const [minPriceString] = pricingString.split(" - ");
-
-    const minPriceInEuros = parseFloat(
-      minPriceString.replace("€", "").replace(".", "").replace(",", ".").trim()
-    );
-
-    const minPriceInCents = Math.round(minPriceInEuros * 100);
-
-    return minPriceInCents;
-  };
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -370,15 +338,16 @@ const rates = {
     setExpirationDate(val);
   };
 
-
-  const [currentPaymentMethods, setCurrentPaymentMethods] = useState([{
+  const [currentPaymentMethods, setCurrentPaymentMethods] = useState([
+    {
       icons: [visaIcon],
       name: "visa",
       title: "Visa",
       description: "***** **** ***** 0880",
       cvc: true,
-      default: true
-  }])
+      default: true,
+    },
+  ]);
 
   const showPaymentMethodsModal = () => {
     const [billingDetails, setBillingDetails] = useState([]);
@@ -387,18 +356,15 @@ const rates = {
         onClick={(e) => e.stopPropagation()}
         className={`${styles.upgradePlanContainer} ${isClosing ? styles.scaleDown : ""}`}
       >
-
         <HeaderCard
           title={
             <div className={styles.titleWithIcon}>
-              <h3>Mejorar Plan</h3>
+              <h3>{t('improvePlan')}</h3>
               <img src={greenStar} alt="greenStar" />
             </div>
           }
           setState={handleClose}
-        >
-  
-        </HeaderCard>
+        ></HeaderCard>
         {/* ================ CONTENT ================ */}
         <div className={styles.content}>
           {/* ================ RIGHT ================ */}
@@ -407,15 +373,15 @@ const rates = {
             style={{
               borderRight: "1px solid #E3E3E3",
               paddingBottom: "24px",
-              width: '100%'
+              width: "100%",
             }}
           >
-            <h2 className={styles.upgradePlanTitle}>Forma de pago</h2>
+            <h2 className={styles.upgradePlanTitle}>{t('payMethod')}</h2>
             <div
               style={{ marginTop: "-24px", marginBottom: "12px" }}
               className={styles.spacedBetween}
             >
-              <span>Google Pay, Visa terminada en 2069</span>
+              <span>{t('visaEnded')}</span>
             </div>
             <div className={styles.paymentMethodsContainer}>
               {currentPaymentMethods?.map((method, index) => (
@@ -431,7 +397,7 @@ const rates = {
               onClick={() => setSelectedModal("upgradePlan")}
               className={styles.addPaymentMethod}
             >
-              Añadir metodo de pago
+              {t('addPayMethod')}
             </strong>
             <DetailsBillLabel
               billingDetails={billingDetails}
@@ -454,25 +420,20 @@ const rates = {
         <HeaderCard
           title={
             <div className={styles.titleWithIcon}>
-              <h3>Mejorar Plan</h3>
+              <h3>{t('improvePlan')}</h3>
               <img src={greenStar} alt="greenStar" />
             </div>
           }
           setState={handleClose}
-        >
-        </HeaderCard>
+        ></HeaderCard>
         {/* ================ CONTENT ================ */}
         <div className={styles.content}>
           {/* ================ LEFT ================ */}
           <div className={styles.rightContainer}>
             <span className={styles.lightText}>
-              La facturación se realiza el primer día de cada mes, según los
-              documentos reconocidos durante el mes anterior
+              {t('billingFirstDay')}
             </span>
-            <h2 className={styles.upgradePlanTitle}>
-              Forma de pago{" "}
-
-            </h2>
+            <h2 className={styles.upgradePlanTitle}>{t('payMethod')}</h2>
             <div
               className={`${styles.paymentMethodsContainer} ${styles.paymentMethodsContainerGrid}`}
             >
@@ -488,12 +449,12 @@ const rates = {
 
             <div className={styles.separator} />
             <span className={styles.lightTextRight}>
-              Impuestos locales no incluidos
+              {t('localTaxesNotIncluded')}
             </span>
             <div className={styles.greenTag}>
               <img src={greenTagIcon} alt="greenTagIcon" />
               <span className={styles.greenText}>
-                Añadir código de afiliado
+                {t('addAffiliateCode')}
               </span>
             </div>
             <div className={styles.validateContainer}>
@@ -514,10 +475,10 @@ const rates = {
                   }
                 }}
               />
-              <span className={styles.validateButton}>Validar</span>
+              <span className={styles.validateButton}>{t('validate')}</span>
             </div>
             <div className={styles.spacedBetween}>
-              <span>Descuento</span>
+              <span>{t('discount')}</span>
               <span style={{ color: "#929598" }}>10 %</span>
             </div>
             <div className={styles.separator} />
@@ -529,34 +490,33 @@ const rates = {
               className={styles.upgradePlanButton}
             >
               {isProcessing ? (
-                <span>Procesando...</span>
+                <span>{t('processing')}</span>
               ) : (
                 <span>
-                  Mejorar a plan
+                  {t('improvePlan')}
                   <strong> {selectedPlan}</strong>
                 </span>
               )}
             </button>
             <div className={styles.currencyContainer}>
-              Prices in USD/EUR/ETH/BTC/USDC
+              {t('pricesIn')}
               <span onClick={() => setShowSelectCurrencyPopup(true)}>
-                Change Currency
+                {t('changeCurrency')}
               </span>
             </div>
             <p className={styles.bottomText}>
-              * Obtén{" "}
+              * {t('obtain')}{" "}
               <a href="/terms" className={styles.link}>
-                más información
+                {t('moreInformation')}
               </a>{" "}
-              sobre los impuestos, los aranceles y las tasas adicionales que
-              pueden aplicarse.
+              {t('aboutTaxesDuties')}
             </p>
           </div>
           {/* ================ RIGHT ================ */}
           <div className={styles.leftContainer}>
-            <h2 className={styles.upgradePlanTitle}>Pago</h2>
+            <h2 className={styles.upgradePlanTitle}>{t('pay')}</h2>
             <InputWithTitle
-              title="Número de tarjeta"
+              title={t('cardNumber')}
               value={cardNumber}
               onChange={(e) => {
                 let digits = e.target.value.replace(/\D/g, "");
@@ -583,14 +543,14 @@ const rates = {
 
             <div className={styles.fullWidth}>
               <InputWithTitle
-                title={"Fecha de expiración"}
+                title={t('expirationDate')}
                 value={expirationDate}
                 onChange={handleExpirationChange}
                 maxLength="5"
                 placeholder="MM/AA"
               />
               <InputWithTitle
-                title={"Codigo de seguridad"}
+                title={t('securityCode')}
                 value={securityCode}
                 type="password"
                 maxLength="3"
@@ -603,22 +563,20 @@ const rates = {
                 }}
                 onKeyDown={(e) => {
                   if (e.key === "e" || e.key === "+" || e.key === "-") {
-                    e.preventDefault();
-                  }
+                    e.preventDefault();                  }
                 }}
               />
             </div>
             <CheckboxWithText
               state={savePaymentInfo}
               setState={setSavePaymentInfo}
-              text={"Guardar información de pago"}
+              text={t('savePaymentInformation')}
             />
 
             <DetailsBillLabel
               billingDetails={billingDetails}
               setBillingDetails={setBillingDetails}
             />
-
           </div>
         </div>
       </div>

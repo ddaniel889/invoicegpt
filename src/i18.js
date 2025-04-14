@@ -39,9 +39,17 @@ import helpPage_en from "./translation/helpPage/en/helpPage.json";
 import helpPage_es from "./translation/helpPage/es/helpPage.json";
 import cookiePopup_en from "./translation/cookiePopup/en/cookiePopup.json";
 import cookiePopup_es from "./translation/cookiePopup/es/cookiePopup.json";
+import InvoiceForm_en from "./translation/InvoiceForm/en/InvoiceForm.json";
+import InvoiceForm_es from "./translation/InvoiceForm/es/InvoiceForm.json";
+import InfoBill_en from "./translation/InfoBill/en/InfoBill.json";
+import InfoBill_es from "./translation/InfoBill/es/InfoBill.json";
+import InfoContact_en from "./translation/InfoContact/en/InfoContact.json";
+import InfoContact_es from "./translation/InfoContact/es/InfoContact.json";
+import Preview_en from "./translation/Preview/en/Preview.json";
+import Preview_es from "./translation/Preview/es/Preview.json";
 
-const language = localStorage.getItem("language") || "es";
-
+const language = localStorage.getItem("language") || "Español";
+console.log('lenguaje:', language)
 i18n.init({
   interpolation: { escapeValue: false },
   lng: language,
@@ -66,7 +74,11 @@ i18n.init({
       termsAndCondition: termsAndCondition_es,
       footer:footer_es,
       helpPage:helpPage_es,
-      cookiePopup:cookiePopup_es
+      cookiePopup:cookiePopup_es,
+      InvoiceForm:InvoiceForm_es,
+      InfoBill:InfoBill_es,
+      InfoContact:InfoContact_es,
+      Preview:Preview_es,
     },
     English: {
       navBar: navbar_en,
@@ -88,7 +100,12 @@ i18n.init({
       termsAndCondition: termsAndCondition_en,
       footer:footer_en,
       helpPage:helpPage_en,
-      cookiePopup:cookiePopup_en
+      cookiePopup:cookiePopup_en,
+      InvoiceForm:InvoiceForm_en,
+      InfoBill:InfoBill_en,
+      InfoContact:InfoContact_en,
+      Preview:Preview_en,
+
     },
   },
 });

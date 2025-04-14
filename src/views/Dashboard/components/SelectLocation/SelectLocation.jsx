@@ -18,6 +18,7 @@ import { goAutomate } from "@src/actions/automate";
 import { setNotification } from "@src/actions/user";
 import { getUserFiles } from "../../../../actions/scaleway";
 import useCloseOnEsc from "../../../../utils/useClose";
+import { useTranslation } from "react-i18next";
 
 const SelectLocation = ({
   onClose,
@@ -32,7 +33,7 @@ const SelectLocation = ({
   existCreateFolder
 }) => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+  const [t] = useTranslation("InvoiceForm");
 
   const { user } = useSelector((state) => state.user);
   const { userFiles } = useSelector((state) => state.scaleway);
@@ -41,7 +42,6 @@ const SelectLocation = ({
   const [showCreateFolderModal, setShowCreateFolderModal] = useState(false);
   const [selectedLocation, setSelectedLocation] = useState(user?.id + "/");
 
-  console.log("selectedLocation", selectedLocation);
 
   const buildFolderStructure = (files) => {
     const root = {};
@@ -65,7 +65,6 @@ const SelectLocation = ({
     userFiles?.filter((file) => file.Key.endsWith("/"))
   );
 
-  console.log(folderStructure)
   const handleClose = () => {
     setIsClosing(true);
     setTimeout(() => {
@@ -98,7 +97,7 @@ const SelectLocation = ({
       }}
       className={styles.newFolderButton}
     >
-      Nueva Carpeta
+      {t('newFolder')}
     </div>)
     }
     
@@ -278,7 +277,7 @@ console.log(folderName)
       >
         <HeaderCard title={"Ubicación"} setState={handleClose}>
           <Button type="white" action={handleClose}>
-            Cancelar
+            {t('cancel')}
           </Button>
           <Button
             action={() => {
@@ -288,7 +287,7 @@ console.log(folderName)
               handleClose();
             }}
           >
-            Seleccionar
+            {t('select')}
           </Button>
         </HeaderCard>
         {/* Content */}
@@ -304,7 +303,7 @@ console.log(folderName)
                 }}
                 className={styles.newFolderButton}
               >
-                Nueva Carpeta
+                {t('newFolder')}
               </div>
             )}
           </div>

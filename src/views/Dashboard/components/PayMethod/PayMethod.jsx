@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import styles from "./PayMethod.module.css";
 import { ReactComponent as Minus } from "../../assets/minus.svg";
+import { useTranslation } from "react-i18next";
 
 const PayMethod = ({ method, onChange }) => {
+  const [t] = useTranslation("InfoContact");
   const handleInputChange = (key, value) => {
     onChange(key, value); // Asegúrate de pasar correctamente el key y el value
   };
@@ -11,19 +13,19 @@ const PayMethod = ({ method, onChange }) => {
     <div className={styles.payMethodContainer}>
       <div className={styles.payInfo}>
         <div>
-          <span>Banco</span>
+          <span>{t('bank')}</span>
           <select
             value={method?.bank || ""}
             onChange={(e) => handleInputChange("bank", e.target.value)}
           >
-            <option value="BBVA">BBVA</option>
-            <option value="Santander">Santander</option>
-            <option value="Citibank">Citibank</option>
-            <option value="Chase">Chase</option>
+            <option value="BBVA">{t('BBVA')}</option>
+            <option value="Santander">{t('Santander')}</option>
+            <option value="Citibank">{t('Citibank')}</option>
+            <option value="Chase">{t('Chase')}</option>
           </select>
         </div>
         <div>
-          <span>Número de cuenta</span>
+          <span>{t('accountNumber')}</span>
           <input
             type="text"
             value={method?.accountNumber || ""}
@@ -31,7 +33,7 @@ const PayMethod = ({ method, onChange }) => {
           />
         </div>
         <div>
-          <span>SWIFT-BIC</span>
+          <span>{t('swiftBic')}</span>
           <input
             type="text"
             value={method?.swift || ""}
@@ -39,7 +41,7 @@ const PayMethod = ({ method, onChange }) => {
           />
         </div>
         <div>
-          <span>Routing Number</span>
+          <span>{t('routingNumber')}</span>
           <input
             type="text"
             value={method?.routingNumber || ""}
@@ -47,7 +49,7 @@ const PayMethod = ({ method, onChange }) => {
           />
         </div>
         <div>
-          <span>Moneda</span>
+          <span>{t('currency')}</span>
           <input
             type="text"
             value={method?.currency || ""}
@@ -62,7 +64,7 @@ const PayMethod = ({ method, onChange }) => {
             checked={method?.default || false}
             onChange={(e) => handleInputChange("default", e.target.checked)}
           />
-          <p>Banco predeterminado</p>
+          <p>{t('defaultBank')}</p>
         </div>
         <div className={styles.delete}>
           <Minus className={styles.icon} />

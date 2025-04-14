@@ -11,9 +11,11 @@ import {
   updateSelectedVariable,
 } from "../../../../actions/user";
 import DeleteButton from "../DeleteButton/DeleteButton";
+import { useTranslation } from "react-i18next";
 
 const VariableModal = ({ setShowVariableModal, type }) => {
   const dispatch = useDispatch();
+  const [t] = useTranslation("InvoiceForm");
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -127,25 +129,42 @@ const VariableModal = ({ setShowVariableModal, type }) => {
         onClick={() => setShowVariableModal(false)}
       ></div>
 
-      <div className={styles.variableModal} >
-        <HeaderCard title={`Seleccionar ${type}`} setState={setShowVariableModal}>
-          <Button type="white" action={() => setShowVariableModal(false)}>Cancel</Button>
-          <Button action={handleSave}>Guardar</Button>
+      <div className={styles.variableModal}>
+        <HeaderCard
+          title={
+            type === "concept"
+              ? t("selectConcept")
+              : type === "category"
+                ? t("selectCategory")
+                : t("selectVariable_generic", { type })
+          }
+          setState={setShowVariableModal}
+        >
+          <Button type="white" action={() => setShowVariableModal(false)}>
+            {t('cancel')}
+          </Button>
+          <Button action={handleSave}>{t('save')}</Button>
         </HeaderCard>
 
         <div className={styles.contentVariableModal}>
           <div className={styles.content}>
-            <p>Nueva {type}</p>
+            <p>
+              {type === "concept"
+                ? t("selectConcept")
+                : type === "category"
+                  ? t("selectCategory")
+                  : t("selectVariable_generic", { type })}
+            </p>
             <input
               type="text"
-              placeholder="Facturas, Acuerdos, Contratos, Evento de, Viaje a, Imágenes de .."
+              placeholder={t('placeholderBillInput')}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
             {type === "concept" && (
               <input
                 type="text"
-                placeholder="Descripción"
+                placeholder={t("description")}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
@@ -156,12 +175,16 @@ const VariableModal = ({ setShowVariableModal, type }) => {
               action={handleAddTax}
               headerStyle={{ width: "fit-content", borderRadius: "999px" }}
             >
-              <PlusIcon /> Nuevo Concepto
+              <PlusIcon />  {type === "concept"
+            ? t("newConcept")
+            : type === "category"
+              ? t("newCategory")
+              : t("newVariable_generic", { type })}
             </Button>
 
             {type === "concept" && (
               <p className={styles.multiConcept}>
-                Puedes adjuntar múltiples conceptos de documentos bajo esta categoría:
+                {t('attachMultipleDocument')}
               </p>
             )}
 
@@ -180,7 +203,9 @@ const VariableModal = ({ setShowVariableModal, type }) => {
                         <span>{variable?.description}</span>
                       </div>
                     </div>
-                      <DeleteButton action={() => handleDeleteVariable(variable)} />
+                    <DeleteButton
+                      action={() => handleDeleteVariable(variable)}
+                    />
                   </label>
                 ))}
               </div>

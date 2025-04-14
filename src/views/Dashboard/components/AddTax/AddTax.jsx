@@ -7,6 +7,8 @@ import DiscardChange from "../DiscardChange/DiscardChange";
 import useCloseOnEsc from "../../../../utils/useClose";
 import { createVariable, getVariable } from "../../../../actions/user";
 import { useDispatch, useSelector } from "react-redux";
+import { t } from "i18next";
+import { useTranslation } from "react-i18next";
 const AddTax = ({
   showTaxModal,
   setShowTaxModal,
@@ -15,6 +17,7 @@ const AddTax = ({
   setIsAnimating,
   handlePercentageChange
 }) => {
+  const [t] = useTranslation("InfoBill");
   const [selectedRow, setSelectedRow] = useState(null);
   const [taxes, setTaxes] = useState([]);
   const [taxName, setTaxName] = useState("");
@@ -54,9 +57,7 @@ const AddTax = ({
   }, [dispatch]);
 
   useEffect(() => {
-    console.log('hola', variables)
     setTaxes(Array.isArray(variables.data) ? variables.data : []);
-    console.log('variables', variables);
   }, [variables]);
   
 
@@ -72,24 +73,6 @@ const AddTax = ({
       setIsAnimating(false);
     }, 300);
   };
-
-  // useEffect(() => {
-  //   const handleKeyDown = (event) => {
-  //     if (event.key === "Escape" && showTaxModal) {
-  //       setIsAnimating(true);
-  //       setTimeout(() => {
-  //         setShowTaxModal(false);
-  //         setIsAnimating(false);
-  //       }, 300);
-  //     }
-  //   };
-
-  //   window.addEventListener("keydown", handleKeyDown);
-
-  //   return () => {
-  //     window.removeEventListener("keydown", handleKeyDown);
-  //   };
-  // }, [showTaxModal]);
 
 
   useCloseOnEsc(setShowTaxModal)
@@ -109,9 +92,9 @@ const AddTax = ({
       <div
         className={`${styles.addTaxContainer}  ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
       >
-        <HeaderCard title={"Seleccionar Impuesto"} setState={setShowTaxModal}>
+        <HeaderCard title={t('selectTax')} setState={setShowTaxModal}>
           <Button type="white" action={() => handleCloseNewClient()}>
-            Cancel
+            {t('cancel')}
           </Button>
           <Button
             action={() => {
@@ -123,13 +106,13 @@ const AddTax = ({
               handlePercentageChange(Number(selectedTax), 'tax',true)
             }}
           >
-            Seleccionar
+            {t('select')}
           </Button>
         </HeaderCard>
         <div className={styles.addTaxContent}>
           <div className={styles.taxes}>
             <div className={styles.column}>
-              <p>Nombre del Impuesto</p>
+              <p>{t('taxName')}</p>
               <input
                 type="text"
                 placeholder="[taxname]"
@@ -138,7 +121,7 @@ const AddTax = ({
               />
             </div>
             <div className={styles.column}>
-              <p>Tasa de impuesto</p>
+              <p>{t('taxRate')}</p>
               <input
                 type="number"
                 placeholder="%"
@@ -157,18 +140,18 @@ const AddTax = ({
                 checked={isCompound}
                 onChange={() => setIsCompound(!isCompound)}
               />
-              <span>Impuesto compuesto</span>
+              <span>{t('compositeTax')}</span>
             </div>
           </div>
           <div className={styles.tableTaxes}>
-            <button onClick={handleAddTax}>Añadir Impuesto</button>
+            <button onClick={handleAddTax}>{t('addTax')}</button>
             <table>
               <thead>
                 <tr>
                   <th className={styles.small}></th>
-                  <th>Nombre del Impuesto</th>
-                  <th>Tasa de Impuesto</th>
-                  <th>Impuesto Compuesto</th>
+                  <th>{t('taxName')}</th>
+                  <th>{t('taxRate')}</th>
+                  <th>{t('compositeTax')}</th>
                   <th className={styles.small}></th>
                 </tr>
               </thead>

@@ -4,6 +4,7 @@ import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import styles from "./ColorPicker.module.css";
 import { SketchPicker } from "react-color";
+import { useTranslation } from "react-i18next";
 
 const ColorPicker = ({
   color,
@@ -12,6 +13,8 @@ const ColorPicker = ({
   setPresetColors,
   setShowColorPicker,
 }) => {
+  const { t } = useTranslation("navbarAdmin");
+
   // Estado temporal para el color seleccionado
   const [tempColor, setTempColor] = useState(color);
 
@@ -36,13 +39,13 @@ const ColorPicker = ({
     >
       <div className={styles.NewCategoryContainer}>
         <HeaderCard
-          title="Seleccionar Color"
+          title={t('selectColor')}
           setState={() => {
             setShowColorPicker(false);
           }}
         >
           <Button action={() => setShowColorPicker(false)} type="white">
-            Cancelar
+            {t('cancel')}
           </Button>
           <Button
             action={() => {
@@ -50,9 +53,9 @@ const ColorPicker = ({
               setColor(tempColor);
             }}
           >
-            Seleccionar
+            {t('select')}
           </Button>
-          <Button action={confirmColorSelection}>Aceptar</Button>
+          <Button action={confirmColorSelection}>{t('acept')}</Button>
         </HeaderCard>
 
         {/* Cuadro con el color temporal */}

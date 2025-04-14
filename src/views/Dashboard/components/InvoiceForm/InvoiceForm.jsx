@@ -16,6 +16,7 @@ import CurrencyDropdownBtn from "../CurrencyDropdownBtn/CurrencyDropdownBtn";
 import VariableModal from "../VariableModal/VariableModal";
 import VariableListModal from "../VariableListModal/VariableListModal";
 import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
+import { useTranslation } from "react-i18next";
 
 export default function InvoiceForm({
   handleAddNote,
@@ -44,6 +45,7 @@ export default function InvoiceForm({
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [selectedType, setSelectedType] = useState("Factura");
   const [sectionSelected, setSectionSelected] = useState(0);
+  const [t] = useTranslation("InvoiceForm");
 
   const handleTypeSelect = (type) => {
     setSelectedType(type);
@@ -86,7 +88,7 @@ export default function InvoiceForm({
       {isMobile && (
         <div className={styles.headerBillMobile}>
           <button onClick={() => setShowInfoMobileBill(false)}>
-            <ArrowLeftTextBlack /> Título del Documento
+            <ArrowLeftTextBlack /> {t('titleDocument')}
           </button>
           <div className={styles.headerBillMobile}>
             <div className={styles.notesHeaderBillMobile}>
@@ -96,7 +98,7 @@ export default function InvoiceForm({
                   setEditingNote(false);
                 }}
               >
-                +Añadir Nota
+                +{t('addNote')}
               </button>
               <OptionDots className={styles.verticalOptionDots} />
             </div>
@@ -110,7 +112,7 @@ export default function InvoiceForm({
               <img src={imageIcon} alt="icon" />
               <input
                 type="text"
-                placeholder="Document Title"
+                placeholder={t('titleDocument')}
                 className={styles.title}
               />
             </div>
@@ -122,7 +124,7 @@ export default function InvoiceForm({
                     setEditingNote(false);
                   }}
                 >
-                  <AddnoteGray /> Añadir Nota
+                  <AddnoteGray /> {t('addNote')}
                 </button>
               </div>
             </div>
@@ -136,7 +138,7 @@ export default function InvoiceForm({
                   setShowVariableListModal(true);
                 }}
               >
-                Seleccionar Categoria{" "}
+               {t('selectCategory')}{" "}
                 <img src={AiIcon2} alt="Icono" height={"15px"} />{" "}
                 <FaChevronDown className={styles.chevronIcon} />
               </div>
@@ -147,7 +149,7 @@ export default function InvoiceForm({
                   setShowVariableListModal(true);
                 }}
               >
-                Concepto
+                {t('concept')}
                 <FaChevronDown className={styles.chevronIcon} />
               </div>
             </div>
@@ -187,7 +189,7 @@ export default function InvoiceForm({
                     setEditingNote(true);
                   }}
                 >
-                  Editar Nota
+                 {t('editNote')}
                 </div>
               </div>
             )}
@@ -199,19 +201,19 @@ export default function InvoiceForm({
           className={`${sectionSelected == 0 ? styles.sectionSelect : ""}`}
           onClick={() => setSectionSelected(0)}
         >
-          Info Factura
+          {t('infoBill')}
         </button>
         <button
           className={`${sectionSelected == 1 ? styles.sectionSelect : ""}`}
           onClick={() => setSectionSelected(1)}
         >
-          Info Contacto
+          {t('infoContact')}
         </button>
         <button
           className={`${sectionSelected == 2 ? styles.sectionSelect : ""}`}
           onClick={() => setSectionSelected(2)}
         >
-          Info Actividad
+          {t('infoActivity')}
         </button>
 
       </div>
