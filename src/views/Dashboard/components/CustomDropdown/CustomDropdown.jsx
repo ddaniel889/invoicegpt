@@ -53,7 +53,8 @@ const CustomDropdown = ({
   emailConnectionsId,
   fromHeader,
 }) => {
-  const { t } = useTranslation("dashboard");
+  const [t] = useTranslation("Preview");
+
   const dropdownRef = useRef(null);
   const selectorRef = useRef(null);
   const popupRef = useRef(null);
@@ -101,13 +102,12 @@ const CustomDropdown = ({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
   const colorMap = {
-    Pagado: "#009F7A",
-    Pendiente: "#FF9D00",
-    Incumplido: "#FF5500",
-    Vencido: "#C5221F",
-    Anulado: "#8A0300",
+    [t("Paid")]: "#009F7A",
+    [t("pending")]: "#FF9D00",
+    [t("defaulted")]: "#FF5500",
+    [t("due")]: "#C5221F",
+    [t("voided")]: "#8A0300",
   };
-
   useEffect(() => {
     if (
       configuration?.automateSelected &&
@@ -352,8 +352,7 @@ const CustomDropdown = ({
                   ))}
                 </div>
               ))
-            : JSON.stringify(options) ===
-                JSON.stringify(["XML", "FacturaE", "UBL", "PEPPOL"])
+            : JSON.stringify(options) === JSON.stringify(["XML", "FacturaE", "UBL", "PEPPOL"])
               ? options.map((option, index) => (
                   <div
                     key={index}

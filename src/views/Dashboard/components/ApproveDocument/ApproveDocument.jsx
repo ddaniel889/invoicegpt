@@ -9,8 +9,10 @@ import { ReactComponent as OptionDots } from "../../assets/optionDots.svg";
 import OptionsPopup from "../OptionsPopup/OptionsPopup";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
+import { useTranslation } from "react-i18next";
 
 const ApproveDocument = ({ setApproveDocument, setWantCancelDocument }) => {
+  const [t] = useTranslation("Preview");
   const [openPopupIndex, setOpenPopupIndex] = useState(null); // Estado para manejar el popup abierto
 
   const close = () => {
@@ -19,8 +21,8 @@ const ApproveDocument = ({ setApproveDocument, setWantCancelDocument }) => {
 
   // Documentos con estado para cada tipo de factura
   const [documents, setDocuments] = useState([
-    { img: wolters, state: "Anulado", typeBill: "" },
-    { img: wolters, state: "Anulado", typeBill: "" },
+    { img: wolters, state: t("voided"), typeBill: "" },
+    { img: wolters, state: t("voided"), typeBill: "" },
   ]);
 
   const handleOptionDotsClick = (index) => {
@@ -38,15 +40,22 @@ const ApproveDocument = ({ setApproveDocument, setWantCancelDocument }) => {
   return (
     <div>
       <div>
-        <ModalBlackBgTemplate close={close}>
+        <ModalBlackBgTemplate
+          close={close}
+          customStyle={{
+            maxHeight: "fit-content",
+            minHeight: "fit-content",
+            width: "600px",
+          }}
+        >
           <HeaderCard
-            title={"Documento aprobado"}
+            title={t('approvedDocument')}
             setState={setApproveDocument}
           >
             <Button action={() => setWantCancelDocument(true)} type="white">
-              <BlackLock /> Anular Documento
+              <BlackLock /> {t('cancelDocument')}
             </Button>
-            <Button action={() => setApproveDocument(true)}>Aprobar</Button>
+            <Button action={() => setApproveDocument(true)}>{t('approve')}</Button>
           </HeaderCard>
           <div className={styles.cancelledDocuments}>
             <div className={styles.documents}>
@@ -54,7 +63,7 @@ const ApproveDocument = ({ setApproveDocument, setWantCancelDocument }) => {
                 <div key={index} className={styles.document}>
                   <img src={document.img} alt="" />
                   {document.state}
-                  <div className={styles.dropdown}>
+                  {/* <div className={styles.dropdown}>
                     <CustomDropdown
                       heightScroll={"200px"}
                       scrollDropdown={true}
@@ -116,7 +125,7 @@ const ApproveDocument = ({ setApproveDocument, setWantCancelDocument }) => {
                         },
                       ]}
                     />
-                  </div>
+                  </div> */}
 
                   <OptionDots
                     onClick={() => handleOptionDotsClick(index)}
@@ -132,7 +141,7 @@ const ApproveDocument = ({ setApproveDocument, setWantCancelDocument }) => {
                           {
                             label: (
                               <div className={styles.optionsPopupOption}>
-                                invalidar
+                                {t('invalidate')}
                                 <DeleteButton />
                               </div>
                             ),
@@ -146,8 +155,8 @@ const ApproveDocument = ({ setApproveDocument, setWantCancelDocument }) => {
               ))}
             </div>
             <div className={styles.errors}>
-              <p>Errores: </p>
-              <span>Sin Errores</span>
+              <p>{t('errors')}</p>
+              <span>{t('noErrors')}</span>
             </div>
           </div>
         </ModalBlackBgTemplate>

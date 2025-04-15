@@ -3,6 +3,7 @@ import styles from "./InfoActivity.module.css";
 import fileIcon from "../../assets/fileIcon.svg";
 import codeIcon from "../../assets/codeIcon.svg";
 import NotificationComponent from "../NotificationComponent/NotificationComponent";
+import { useTranslation } from "react-i18next";
 
 const activities = [
   {
@@ -74,6 +75,8 @@ const activities = [
 ];
 
 const InfoActivity = () => {
+  const [t] = useTranslation("InfoContact");
+
   const [expandedNotifications, setExpandedNotifications] = useState({});
 
   const toggleNotification = (index) => {

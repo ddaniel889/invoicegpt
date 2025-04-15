@@ -22,8 +22,10 @@ import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import ImportContactsAndProducts from "../../components/ImportContactsAndProducts/ImportContactsAndProducts";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
+import { useTranslation } from "react-i18next";
 
 const Docs = () => {
+  const [t] = useTranslation('Transctions')
   const [transactionSelected, setTransactionSelected] = useState([]);
   const [showNewContact, setShowNewContact] = useState(false);
   const [showEditContact, setShowEditContact] = useState(false);
@@ -37,7 +39,6 @@ const Docs = () => {
   const dispatch = useDispatch();
   const { docsByContact, loading } = useSelector((state) => state.docs);
   const navigate = useNavigate();
-  console.log("docsByContactdocsByContactdocsByContact", docsByContact);
 
   const selectContact = (rowIndex) => {
     setTransactionSelected((prevItem) => {
@@ -70,15 +71,15 @@ const Docs = () => {
 
   const getStateClass = (state) => {
     switch (state.toLowerCase()) {
-      case "pagada":
+      case t('paid'):
         return styles.pagada;
-      case "pendiente":
+      case t('pending'):
         return styles.pendiente;
-      case "incumplida":
+      case t('unfulfilled'):
         return styles.incumplida;
-      case "vencida":
+      case t('defeated'):
         return styles.vencida;
-      case "anulada":
+      case t('annulled'):
         return styles.anulada;
       default:
         return "";
@@ -219,14 +220,14 @@ const Docs = () => {
                   close={() => setSelectedRowIndex(null)}
                   options={[
                     {
-                      label: "Editar",
+                      label: t('edit'),
                       onClick: () => {
                         setShowNewContact(true);
                         setSelectedRowIndex(null);
                       },
                     },
                     {
-                      label: "Eliminar",
+                      label: t('delete'),
                       onClick: (e) => {
                         
                         handleDeleteDocs(e);
@@ -257,7 +258,7 @@ const Docs = () => {
             ? row?.description.map((item, index) => (
                 <span key={index}>{item}</span>
               ))
-            : "Sin descripción"}
+            : t('noDescription')}
         </p>
       </td>
       <td>
@@ -271,7 +272,7 @@ const Docs = () => {
       </td>
       <td>{row?.date}</td>
       <td>{row?.expirationDate}</td>
-      <td>{row?.payMethod ? row?.payMethod : "Sin especificar"}</td>
+      <td>{row?.payMethod ? row?.payMethod : t('unspecified')}</td>
       <td>
         <div
           style={{
@@ -318,7 +319,7 @@ const Docs = () => {
             }}
             href="#"
           >
-            Ver Articulos
+            {t('seeArticles')}
           </a>
           <span>(2.345)</span>
         </div>
@@ -326,15 +327,15 @@ const Docs = () => {
     </tr>
   );
   const tableHeaders = [
-    { label: "ID Transacción", key: "id" },
-    { label: "Descripción y Categoria", key: "description" },
-    { label: "Notas", key: "tag" },
-    { label: "Total", key: "totalAmount" },
-    { label: "Fecha", key: "invoiceIssueDate" },
-    { label: "Vencimiento", key: "expirationDate" },
-    { label: "Método de Pago", key: "payMethod" },
-    { label: "Estado", key: "state" },
-    { label: "Artículos", key: "items" },
+    { label: t('idTransactions'), key: "id" },
+    { label: t('descriptionAndCategory'), key: "description" },
+    { label: t('notes'), key: "tag" },
+    { label: t('total'), key: "totalAmount" },
+    { label: t('date'), key: "invoiceIssueDate" },
+    { label: t('maturity'), key: "expirationDate" },
+    { label: t('payMethod'), key: "payMethod" },
+    { label: t('state'), key: "state" },
+    { label: t('articles'), key: "items" },
   ];
 
   console.log(mockDocs);
@@ -448,16 +449,16 @@ const Docs = () => {
                       </span>
                     </div>
                     <div className={styles.info}>
-                      <p>Número Fiscal</p>
+                      <p>{t('taxNumber')}</p>
                       <span>
                         {contact?.contactData?.taxNumber || "Desconocido"}
                       </span>
                     </div>
                     <div className={styles.info}>
-                      <p># Transacciones</p>
+                      <p>{t('#Transactions')}</p>
                       <span>0</span>
-                      <p>Total</p>
-                      <span>0,0 EUR en los últimos 30 días</span>
+                      <p>{t('total')}</p>
+                      <span>0,0 EUR {t('inThe')} 30 {t('days')}</span>
                     </div>
                   </div>
                 </div>
@@ -473,7 +474,7 @@ const Docs = () => {
           }
           buttons={[
             {
-              label: <>Editar Contacto</>,
+              label: <>{t('editContact')}</>,
               type: "button",
               onClick: () => setShowEditContact(true),
             },
@@ -481,7 +482,7 @@ const Docs = () => {
               label: (
                 <>
                   <img src={plusIcon} alt="" />
-                  Nueva transacción
+                  {t('newTransaction')}
                 </>
               ),
               onClick: () => setShowNewContact(true),
@@ -490,7 +491,7 @@ const Docs = () => {
             ...(transactionSelected.length >= 1
               ? [
                   {
-                    label: <>Eliminar</>,
+                    label: <>{t('delete')}</>,
                     headerStyle: { padding: "6px 10px" },
                     type: "white",
                     onClick: (e) => {
@@ -532,8 +533,8 @@ const Docs = () => {
 
         {mockDocs.length == 0 ? (
           <SkeletonScreen
-            labelText="No se han encontrado documentos con este contacto"
-            helperText="Todas las transacciones con este contacte o proveedor estarán listadas aquí."
+            labelText={t('noDocumentsFound')}
+            helperText={t('allTransactionsListedHere')}
             showInput={true}
             enableLabelClick={false}
           />
@@ -552,7 +553,7 @@ const Docs = () => {
       <div>
         {showImportContacts && (
           <ImportContactsAndProducts
-            text="transacciones"
+            text={t('transactions')}
             state={handleCloseNewContact}
             isAnimating={isAnimating}
             quantity={
@@ -569,7 +570,7 @@ const Docs = () => {
         {showEditContact && (
           <NewContact
             setShowNewContact={setShowEditContact}
-            typeTextHeader={"Editar"}
+            typeTextHeader={t('edit')}
           />
         )}
         {showNewContact && <NewBIll setShowNewBill={setShowNewContact} />}

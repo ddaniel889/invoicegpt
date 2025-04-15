@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import styles from "./DynamicTable.module.css"; // Archivo de estilos
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
 
 const DynamicTable = ({
   columns,
@@ -12,6 +13,7 @@ const DynamicTable = ({
   hideCheckbox = false,
   path = "",
 }) => {
+  const [t] = useTranslation('Contacts')
   const [sortConfig, setSortConfig] = useState({
     key: null,
     isAscending: true,
@@ -83,24 +85,24 @@ const DynamicTable = ({
                 <th
                   key={index}
                   onClick={() => {
-                    label !== "Artículos" &&
-                      label !== "Transacciones" &&
+                    label !== t('articles') &&
+                      label !== t('transactions') &&
                       key != undefined &&
                       toggleSortOrder(sortKey);
                   }}
                   style={{
                     cursor:
-                      label !== "Artículos" &&
-                      label !== "Transacciones" &&
+                      label !== t('articles') &&
+                      label !== t('transactions') &&
                       key != undefined &&
                       "pointer",
                       position:label =='' && 'initial'
                   }}
                 >
                   {label}{" "}
-                  {/* Verifica si el label es "articulos" o "transacciones" */}
-                  {label !== "Artículos" &&
-                    label !== "Transacciones" &&
+                  {/* Verifica si el label es "articulos" o t('transactions') */}
+                  {label !== t('articles') &&
+                    label !== t('transactions') &&
                     key != undefined &&
                     (sortConfig.key === sortKey ? (
                       sortConfig.isAscending ? (

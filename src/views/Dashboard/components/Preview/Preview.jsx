@@ -848,7 +848,7 @@ const DocumentPreview = ({
                   setSwiped(true);
                 }}
               >
-                <ArrowLeftTextBlack /> Atrás
+                <ArrowLeftTextBlack /> {t('back')}
               </button>
             ) : (
               <span></span>
@@ -875,7 +875,7 @@ const DocumentPreview = ({
                   setEditingNote(false);
                 }}
               >
-                +Añadir Nota
+                +{t('addNote')}
               </button>
               <OptionDots
                 className={styles.verticalOptionDots}
@@ -887,7 +887,7 @@ const DocumentPreview = ({
                     close={setShowNotesOptions}
                     options={[
                       {
-                        label: "Eliminar",
+                        label: t('delete'),
                         onClick: () => {
                           setEditorContentFinal("");
                           setHasNote(false);
@@ -896,13 +896,13 @@ const DocumentPreview = ({
                         },
                       },
                       {
-                        label: "Duplicar",
+                        label: t('duplicate'),
                         onClick: () => {
                           setShowNotesOptions(false);
                         },
                       },
                       {
-                        label: "Imprimir",
+                        label: t('print'),
                         onClick: () => {
                           if (!createdNote) return;
                           setShowNotesOptions(false);
@@ -925,7 +925,7 @@ const DocumentPreview = ({
                         },
                       },
                       {
-                        label: "Acciones rápidas",
+                        label: t('quickActions'),
                         onClick: () => {
                           setShowNotesOptions(false);
                         },
@@ -942,150 +942,14 @@ const DocumentPreview = ({
                 <img src={imageIcon} alt="icon" />
                 <input
                   type="text"
-                  placeholder="Document Title"
+                  placeholder={t('documentTitle')}
                   className={styles.title}
                 />
               </div>
             </div>
             <div className={styles.dropdownCurrencyContainer}>
               <div className={styles.dropdownContainer}>
-                <div className={styles.dropdown}>
-                  <CustomDropdown
-                    customStyles={styles.transparent}
-                    hasObject={true}
-                    biggerWidth={true}
-                    selectedOption={typeBill}
-                    setSelectedOption={(option) => setTypeBill(option)}
-                    options={[
-                      {
-                        value: "factura ordinaria",
-                        label: (
-                          <div className={styles.facturaContainer}>
-                            <p>Factura Ordinaria</p>
-                            <span>
-                              La más común, refleja una operación de venta o
-                              servicio.
-                            </span>
-                          </div>
-                        ),
-                      },
-                      {
-                        value: "factura simplificada",
-                        label: (
-                          <div className={styles.facturaContainer}>
-                            <p>Factura Simplificada</p>
-                            <span>
-                              Usada en operaciones de bajo importe (tickets de
-                              caja)
-                            </span>
-                          </div>
-                        ),
-                      },
-                      {
-                        value: "factura rectificativa",
-                        label: (
-                          <div className={styles.facturaContainer}>
-                            <p>Factura Rectificativa</p>
-                            <span>
-                              Corrige errores o realiza devoluciones sobre
-                              facturas previas.
-                            </span>
-                          </div>
-                        ),
-                      },
-                      {
-                        value: "factura recapitulativa",
-                        label: (
-                          <div className={styles.facturaContainer}>
-                            <p>Factura Recapitulativa </p>
-                            <span>
-                              Agrupa varias operaciones de un mismo cliente en
-                              un período.
-                            </span>
-                          </div>
-                        ),
-                      },
-                    ]}
-                  />
-                </div>
-                <div className={styles.dropdown}>
-                  <CustomDropdown
-                    customStyles={styles.transparent}
-                    hasObject={true}
-                    selectedOption={typeExpense}
-                    setSelectedOption={(option) => setTypeExpense(option)}
-                    textStyles={{
-                      display: "flex",
-                      // align: "center",
-
-                      gap: "5px",
-                      fontWeight: 500,
-                      color: "#3d3c42",
-                      marginLeft: "6px",
-                      userSelect: "none",
-                    }}
-                    placeholder={
-                      <>
-                        Seleccionar Categoria{" "}
-                        <img src={AiIcon2} alt="Icono" height={"15px"} />
-                      </>
-                    }
-                    multioption={true}
-                    options={[
-                      {
-                        title: "Ingreso",
-                        items: [
-                          {
-                            value: "Ventas de Productos",
-                            label: "Ventas de Productos",
-                          },
-                          {
-                            value: "Servicios",
-                            label: "Servicios",
-                          },
-                          {
-                            value: "Ingresos Recurrentes",
-                            label: "Ingresos Recurrentes",
-                          },
-                          { value: "Otros Ingresos", label: "Otros Ingresos" },
-                        ],
-                      },
-                      {
-                        title: "Gasto",
-                        items: [
-                          {
-                            value: "Operativos",
-                            label: "Operativos",
-                          },
-                          {
-                            value: "Administrativos",
-                            label: "Administrativos",
-                          },
-                          {
-                            value: "Comerciales",
-                            label: "Comerciales",
-                          },
-                          {
-                            value: "Financieros",
-                            label: "Financieros",
-                          },
-                          {
-                            value: "Personales",
-                            label: "Personales",
-                          },
-                          {
-                            value: "Infraestructura",
-                            label: "Infraestructura",
-                          },
-                          {
-                            value: "Otro Gastos",
-                            label: "Otro Gastos",
-                          },
-                        ],
-                      },
-                    ]}
-                  />
-                </div>
+               {/* dropdown */}
               </div>
               <CurrencyDropdownBtn
                 selectedCurrency={selectedCurrency}
@@ -1104,7 +968,7 @@ const DocumentPreview = ({
             }}
           >
             <InfoPanelIcon />
-            Info
+            {t('info')}
           </Button>
         </>
       )}
@@ -1125,11 +989,11 @@ const DocumentPreview = ({
                 setSeeBill(true);
               }}
             >
-              Vizualizar Preview
+              {t('viewPreview')}
             </div>
           </div>
         ) : loadingPdf ? (
-          <div className={styles.centedText}>Cargando...</div>
+          <div className={styles.centedText}>{t("loading")}</div>
         ) : (
           errorLoadingPdf && (
             <div
@@ -1143,8 +1007,7 @@ const DocumentPreview = ({
                 border: "2px dashed #ccc",
               }}
             >
-              Esta factura no contiene archivo, haz click o arrastra una para
-              agregar
+              {t('invoiceDoesntContainFile')}
               <input
                 type="file"
                 ref={fileInputRef}
@@ -1176,13 +1039,13 @@ const DocumentPreview = ({
             onClick={() => setOptions(0)}
             className={options === 0 ? styles.btnActionSelected : ""}
           >
-            Detalles
+            {t('details')}
           </button>
           <button
             onClick={() => setOptions(1)}
             className={options === 1 ? styles.btnActionSelected : ""}
           >
-            Acciones
+            {t('actions')}
           </button>
         </div>
         {options === 0 ? <Details /> : <Actions />}

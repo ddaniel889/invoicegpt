@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import styles from "./NotificationComponent.module.css";
 import SendEmailModal from "../SendEmailModal/SendEmailModal";
+import { useTranslation } from "react-i18next";
 
 const DocumentHeader = ({ title, date, time, icon }) => (
   <div className={styles.documentHeader}>
@@ -29,6 +30,8 @@ const NotificationItem = ({ email, title, location, value, icon }) => {
 };
 
 const NotificationComponent = ({ data, handleHeaderClick, isActive, type }) => {
+  const [t] = useTranslation("InfoContact");
+
   const [showSendEmailPopup, setShowSendEmailPopup] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
 

@@ -10,7 +10,6 @@ import {
   createContact,
   deleteContacts,
   getAllContacts,
-
 } from "@src/actions/contacts";
 
 import { clearContact, setContact } from "@src/slices/contactsSlices";
@@ -34,16 +33,14 @@ import { getContactImage } from "../../../../actions/contacts";
 import NewBIll from "../../components/NewBIll/NewBIll";
 
 const Contacts = () => {
-  const { t } = useTranslation("contacts");
+  const { t } = useTranslation("Contacts");
   const location = useLocation();
   const [showSidebar, setShowSidebar] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [contactSelected, setContactSelected] = useState([]);
   const [showNewContact, setShowNewContact] = useState(false);
-  const [emailError, setEmailError] = useState("");
   const [selectedContactIds, setSelectedContactIds] = useState([]);
   const [selectedRowIndex, setSelectedRowIndex] = useState(null);
-  const [selectTypeContact, setSelectTypeContact] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
   const [showImportContacts, setShowImportContacts] = useState(
     location.state?.showImport || false
@@ -123,19 +120,20 @@ const Contacts = () => {
   ];
   useEffect(() => {
     // dispatch(getAllContacts({ search: searchTerm, limit, skip: page * limit }));
-    dispatch(getAllContacts({
-      search: searchTerm,
-      limit,
-      skip: page * limit,
-      sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
-      statusFilter: selectedOption.Estado,
-      sortQuantity: selectedOption.Generado
-    }));
-    
+    dispatch(
+      getAllContacts({
+        search: searchTerm,
+        limit,
+        skip: page * limit,
+        sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+        statusFilter: selectedOption.Estado,
+        sortQuantity: selectedOption.Generado,
+      })
+    );
 
     // setContacts(data.contacts);
     // setTotalPages(data.pages);
-  }, [loading, user, limit, page, searchTerm,selectedOption]);
+  }, [loading, user, limit, page, searchTerm, selectedOption]);
 
   useEffect(() => {
     if (contact?.contactData) {
@@ -183,20 +181,7 @@ const Contacts = () => {
     }
   }, [contact]);
 
-  const handleContactData = (field, value) => {
-    const formattedValue =
-      field === "cardNumber" ? formatCardNumber(value) : value;
-
-    setContactData((prev) => ({
-      ...prev,
-      [field]: formattedValue,
-    }));
-  };
-
-  const [contactId, setContactId] = useState();
-
   const selectContact = (rowIndex, contact) => {
-    setContactId(contact?.id);
     setContactSelected((prevItem) => {
       if (prevItem.includes(contact._id)) {
         return prevItem.filter((i) => i !== contact._id);
@@ -206,19 +191,19 @@ const Contacts = () => {
     });
   };
 
-  const [allAssetsInfo ,setAllAssetsInfo] = useState([])
+  const [allAssetsInfo, setAllAssetsInfo] = useState([]);
   const selectAllContacts = () => {
     if (contactSelected.length === contacts.length) {
       // Si todos los contactes están seleccionados, limpiar la selección
       setContactSelected([]);
       setSelectedIds(false);
-      setAllAssetsInfo([])
+      setAllAssetsInfo([]);
       console.log("a");
     } else {
       // Si no todos los contactes están seleccionados, agregar todos los índices
       setSelectedIds(true);
-      const allContactIndexes = contacts.map(contact => contact._id); // Crear un arreglo con los índices
-      setAllAssetsInfo(contacts)
+      const allContactIndexes = contacts.map((contact) => contact._id); // Crear un arreglo con los índices
+      setAllAssetsInfo(contacts);
       console.log(allContactIndexes);
       setContactSelected(allContactIndexes);
     }
@@ -345,94 +330,25 @@ const Contacts = () => {
   };
 
   const tableHeaders = [
-    { label: "Nombre", key: "contactName" },
-    { label: "Correo", key: "email" },
-    { label: "Teléfono", key: "number" },
-    { label: "Dirección Física", key: "companyAddress" },
-    { label: "Número Fiscal", key: "taxNumber" },
-    { label: "Métodos de Pago", key: "cardNumber" },
-    { label: "Moneda Preferida", key: "preferredCurrency" },
-    { label: "Transacciones", key: "state" },
-  ];
-
-  const tableData = [
-    {
-      id: "1", // ID único
-      img: "",
-      contactName: "TechCorp",
-      type: "empresa",
-      email: ["contact@techcorp.com", "support@techcorp.com"],
-      companyPhoneNumber: "+34123456789",
-      companyAddress: "Calle Tech, Madrid",
-      taxNumber: "ES987654321",
-      paymethod: ["MasterCard ****5678"],
-      preferredCurrency: "GBP", // Moneda preferida
-      state: ["Aprobados"], // Estado basado en las opciones
-    },
-    {
-      id: "2", // ID único
-      img: "",
-      contactName: "GlobalInvest",
-      type: "Global Investments",
-      email: ["contact@globalinvest.com"],
-      companyPhoneNumber: "+34987654321",
-      companyAddress: "Avenida Global, Barcelona",
-      taxNumber: "ES112233445",
-      paymethod: ["Visa ****1234"],
-      preferredCurrency: "USD", // Moneda preferida
-      state: ["Pagados"], // Estado basado en las opciones
-    },
-    {
-      id: "3", // ID único
-      img: "",
-      contactName: "RetailHub",
-      type: "Retail Ventures",
-      email: ["info@retailhub.com"],
-      companyPhoneNumber: "+34876543210",
-      companyAddress: "Calle Retail, Valencia",
-      taxNumber: "ES223344556",
-      paymethod: ["Amex ****7890"],
-      preferredCurrency: "GBP", // Moneda preferida
-      state: ["Pendiente"], // Estado basado en las opciones
-    },
-    {
-      id: "4", // ID único
-      img: "",
-      contactName: "Foodies",
-      type: "Food Enterprises",
-      email: ["support@foodies.com"],
-      companyPhoneNumber: "+34987654322",
-      companyAddress: "Calle Food, Sevilla",
-      taxNumber: "ES334455667",
-      paymethod: ["Visa ****8901"],
-      preferredCurrency: "MXN", // Moneda preferida
-      state: ["Aprobados"], // Estado basado en las opciones
-    },
-    {
-      id: "5", // ID único
-      img: "",
-      contactName: "AutoParts",
-      type: "Auto Supplies",
-      email: ["info@autoparts.com"],
-      companyPhoneNumber: "+34987654323",
-      companyAddress: "Calle Automóvil, Madrid",
-      taxNumber: "ES445566778",
-      paymethod: ["MasterCard ****2345"],
-      preferredCurrency: "USD", // Moneda preferida
-      state: ["Anulados"], // Estado basado en las opciones
-    },
+    { label: t("name"), key: "contactName" },
+    { label: t("mail"), key: "email" },
+    { label: t("phone"), key: "number" },
+    { label: t("physicalAddress"), key: "companyAddress" },
+    { label: t("taxNumber"), key: "taxNumber" },
+    { label: t("payMethod"), key: "cardNumber" },
+    { label: t("preferredCurrency"), key: "preferredCurrency" },
+    { label: t("transactions"), key: "state" },
   ];
 
   const handleClick = (row) => {
     dispatch(setContact(row));
     setShowNewContact(true);
     setNewContact(false);
-    console.log('contacto info2',row)
   };
-  console.log(allAssetsInfo)
-console.log(contact)
+  console.log(allAssetsInfo);
+  console.log(contact);
 
-const [contactImages, setContactImages] = useState({});
+  const [contactImages, setContactImages] = useState({});
 
   // UseEffect para obtener las imágenes de contacto
   useEffect(() => {
@@ -440,7 +356,9 @@ const [contactImages, setContactImages] = useState({});
       const imageMap = {};
       for (const row of contacts) {
         try {
-          const response = await dispatch(getContactImage({ contactId: row._id }));
+          const response = await dispatch(
+            getContactImage({ contactId: row._id })
+          );
           imageMap[row._id] = response.payload.image; // Guardar la imagen en el map
         } catch (err) {
           console.error(`Error al cargar imagen del contacto ${row._id}:`, err);
@@ -470,11 +388,13 @@ const [contactImages, setContactImages] = useState({});
                 e.stopPropagation(); // Detener la propagación del clic al tr
                 selectContact(index, row);
                 setAllAssetsInfo((prevState) => {
-                  const exists = prevState.some(asset => asset._id === row._id);
-                  
+                  const exists = prevState.some(
+                    (asset) => asset._id === row._id
+                  );
+
                   if (exists) {
                     // Si existe, eliminarlo
-                    return prevState.filter(asset => asset._id !== row._id);
+                    return prevState.filter((asset) => asset._id !== row._id);
                   } else {
                     // Si no existe, agregarlo
                     return [...prevState, row];
@@ -498,7 +418,7 @@ const [contactImages, setContactImages] = useState({});
                   close={() => setSelectedRowIndex(null)}
                   options={[
                     {
-                      label: "Editar",
+                      label: t("edit"),
                       onClick: () => {
                         handleEditContact();
                         setSelectedRowIndex(null);
@@ -507,7 +427,7 @@ const [contactImages, setContactImages] = useState({});
                       },
                     },
                     {
-                      label: "Eliminar",
+                      label: t("delete"),
                       onClick: (e) => {
                         handleDeleteContact(e, row?.id);
                         setSelectedRowIndex(null);
@@ -522,12 +442,11 @@ const [contactImages, setContactImages] = useState({});
       </td>
       <td>
         <div className={styles.name}>
-
-        <img   src={contactImages[row._id] || emptyImage}  alt="" />
-        <div>
-          <span>{row?.contactName}</span>
-          <span>{row?.type}</span>
-        </div>
+          <img src={contactImages[row._id] || emptyImage} alt="" />
+          <div>
+            <span>{row?.contactName}</span>
+            <span>{row?.type}</span>
+          </div>
         </div>
       </td>
       <td>{row?.companyEmail || row?.email}</td>
@@ -553,7 +472,7 @@ const [contactImages, setContactImages] = useState({});
             }}
             // href="#"
           >
-            Ver
+            {t("see")}
           </a>
           <span>(2.345)</span>
         </div>
@@ -564,13 +483,13 @@ const [contactImages, setContactImages] = useState({});
   // const [selectedOption, setSelectedOption] = useState({});
 
   const [swiped, setSwiped] = useState(false);
- 
+
   console.log(contactSelected);
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
       <div className={styles.container} onClick={() => setShowSidebar(false)}>
         <ContactsHeader
-          title={`Gestión de Contactos `}
+          title={`${t("contactManagement")} (X)`}
           ref={searchInputRef}
           additionalInfo={
             <>
@@ -592,7 +511,7 @@ const [contactImages, setContactImages] = useState({});
             {
               label: (
                 <>
-                  <img src={plusIcon} alt="Nuevo contacte" />
+                  <img src={plusIcon} alt={t("buttonNewContact")} />
                   {t("buttonNewContact")}
                 </>
               ),
@@ -614,21 +533,23 @@ const [contactImages, setContactImages] = useState({});
             ...(contactSelected.length >= 1
               ? [
                   {
-                    label: <>Eliminar</>,
+                    label: <>{t("delete")}</>,
                     headerStyle: { padding: "6px 10px" },
                     type: "white",
                     onClick: async () => {
                       try {
-                        await dispatch(deleteContacts({ contactsSelected:contactSelected })).unwrap(); // Espera a que la acción se complete
-                         // Se ejecuta solo después de que deleteAssets termine correctamente
-                        setContactSelected([])
+                        await dispatch(
+                          deleteContacts({ contactsSelected: contactSelected })
+                        ).unwrap(); // Espera a que la acción se complete
+                        // Se ejecuta solo después de que deleteAssets termine correctamente
+                        setContactSelected([]);
                       } catch (error) {
                         console.error("Error eliminando assets:", error);
                       }
                     },
                   },
                   {
-                    label:<DownloadIcon />,
+                    label: <DownloadIcon />,
                     headerStyle: { padding: "6px 10px" },
                     type: "white",
                     onClick: () => {
@@ -662,18 +583,22 @@ const [contactImages, setContactImages] = useState({});
         />
         {showImportContacts && (
           <ImportContactsAndProducts
-            text="contactos"
+            text={t("contacts")}
             state={handleCloseNewContact}
             isAnimating={isAnimating}
-            quantity={contactSelected.length >=1 ? allAssetsInfo.length: contacts?.length }
-            data={contactSelected.length >=1 ? allAssetsInfo :contacts || []}
+            quantity={
+              contactSelected.length >= 1
+                ? allAssetsInfo.length
+                : contacts?.length
+            }
+            data={contactSelected.length >= 1 ? allAssetsInfo : contacts || []}
             selectedOption={selectedOption}
           />
         )}
         {contacts?.length == 0 || contacts == undefined ? (
           <SkeletonScreen
-            labelText="No se han encontrado contactos"
-            helperText="Todos los contactes y proveedores estarán listados aquí."
+            labelText={t("contactsNotFound")}
+            helperText={t("contactsListedHere")}
             showInput={true}
             enableLabelClick={false}
           />
@@ -700,7 +625,7 @@ const [contactImages, setContactImages] = useState({});
         </>
       )}
 
-{showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}
+      {showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}
     </PanelTemplate>
   );
 };

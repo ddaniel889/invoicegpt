@@ -4,7 +4,9 @@ import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import styles from "./CancelDocument.module.css";
 import { ReactComponent as WhiteLock } from "../../assets/WhiteLock.svg";
+import { useTranslation } from "react-i18next";
 const WantCancelDocument = ({ setWantCancelDocument }) => {
+  const [t] = useTranslation('Preview')
   const close = () => {
     setWantCancelDocument(false);
   };
@@ -15,17 +17,16 @@ const WantCancelDocument = ({ setWantCancelDocument }) => {
         <div>
           <ModalBlackBgTemplate close={close} customStyle={{ width: "700px" }}>
             <HeaderCard
-              title={"¿Quieres anular el documento?"}
+              title={t('wantCancelDocument')}
               setState={setWantCancelDocument}
             >
-              <Button type="white">Descartar</Button>
+              <Button type="white">{t('discard')}</Button>
               <Button type="discard">
-                Anular <WhiteLock />{" "}
+                {t('annular')} <WhiteLock />{" "}
               </Button>
             </HeaderCard>
             <div className={styles.wantCancellDocument}>
-              Al anular un documento este no se podrá modificar y se eliminará
-              en un plazo de 30 días
+              {t('deletedWithin30Days')}
             </div>
           </ModalBlackBgTemplate>
         </div>

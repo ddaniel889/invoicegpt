@@ -5,6 +5,7 @@ import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import * as XLSX from "xlsx";
 import DeleteButton from "../DeleteButton/DeleteButton";
+import { useTranslation } from "react-i18next";
 
 const formatFileSize = (size) => {
   if (size < 1024) {
@@ -25,13 +26,12 @@ const ImportContactsAndProducts = ({
   selectedOption,
   selectedData,
 }) => {
+  const [t] = useTranslation("Contacts");
   const fileInputRef = useRef(null);
   const [dragging, setDragging] = useState(false);
   const [uploadedFile, setUploadedFile] = useState(null);
   const [dataFile, setDataFile] = useState([]);
-  const [messageInput, setMessageInput] = useState(
-    "Selecciona o arrastra tu archivo"
-  );
+  const [messageInput, setMessageInput] = useState(t("selectOrDragYourFile"));
   const [selectedRows, setSelectedRows] = useState([]);
   const [selectedDataRow, setSelectedDataRow] = useState([]);
   const [fileInfo, setFileInfo] = useState("");
@@ -40,7 +40,7 @@ const ImportContactsAndProducts = ({
     if (uploadedFile) {
       setUploadedFile(null);
       setFileInfo(null);
-      setMessageInput("Selecciona o arrastra tu archivo"); // Cancelar subida
+      setMessageInput(t("selectOrDragYourFile")); // Cancelar subida
       setDataFile([]);
       setSelectedRows([]);
     } else {
@@ -50,11 +50,11 @@ const ImportContactsAndProducts = ({
   };
   const validateFirstRow = (firstRow, text) => {
     console.log("campos de contacto:", firstRow);
-    if (text === "contactos") {
+    if (text === t("contacts")) {
       const requiredContactFields = [
-        "ID",
-        "contact Name",
-        "company Phone Number",
+        t("ID"),
+        t("contactName"),
+        t("compayPhoneNumber"),
       ];
       const hasRequiredFields = requiredContactFields.every((field) => {
         console.log(field);
@@ -62,38 +62,29 @@ const ImportContactsAndProducts = ({
       });
 
       if (!hasRequiredFields) {
-        alert("El archivo debe contener las columnas: Nombre, ID y Teléfono.");
+        alert(t("fileMustContainColumnsContacts"));
         return false;
       }
-    } else if (text === "assets") {
+    } else if (text === t("assets")) {
       const requiredAssetFields = [
-        "Código",
-        "Nombre o Descripción",
-        "Cantidad",
+        t("code"),
+        t("nameOrDescription"),
+        t("quantity"),
       ];
       const hasRequiredFields = requiredAssetFields.every((field) => {
         return firstRow.includes(field);
       });
       if (!hasRequiredFields) {
-        alert(
-          "El archivo debe contener las columnas: Código, Nombre o Descripción y Cantidad."
-        );
+        alert(t("fileMustContainColumnsAssets"));
         return false;
       }
-    } else if (text === "transacciones") {
-      const requiredTransactionFields = [
-        "ID",
-        "date",
-      ];
-      const hasRequiredFields = requiredTransactionFields.every((field) =>
-      {
-        return firstRow.includes(field)
-      }
-      );
+    } else if (text === t("transactions")) {
+      const requiredTransactionFields = [t("ID"), t("date")];
+      const hasRequiredFields = requiredTransactionFields.every((field) => {
+        return firstRow.includes(field);
+      });
       if (!hasRequiredFields) {
-        alert(
-          "El archivo debe contener las columnas: ID, Fecha y Vencimiento."
-        );
+        alert(t("fileMustContainColumnsTransactions"));
         return false;
       }
     }
@@ -101,13 +92,11 @@ const ImportContactsAndProducts = ({
   };
   const handleFileChange = (event) => {
     const file = event.target.files[0];
-    console.log("chao");
     if (file) {
       const validExtension =
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-      console.log("hola");
       if (file.type !== validExtension) {
-        alert("Por favor, selecciona un archivo con extensión .xlsx");
+        alert(t("pleaseSelectXlsxEstension"));
         event.target.value = ""; // Resetea el input para evitar que suba archivos inválidos
         return;
       }
@@ -134,7 +123,7 @@ const ImportContactsAndProducts = ({
         );
         setDataFile(nonEmptyRows);
         if (nonEmptyRows.length === 0) {
-          setFileInfo("El archivo no contiene información.");
+          setFileInfo(t("fileContainsNoInformation"));
           event.target.value = ""; // Resetea el input
           return;
         }
@@ -143,7 +132,7 @@ const ImportContactsAndProducts = ({
         // Actualizar el estado de uploadedFile con el nombre y tamaño del archivo
         setUploadedFile({ name: file.name, size: file.size });
         setFileInfo(
-          `${file.name}, Se han encontrado ${nonEmptyRows.length} ${text}`
+          `${file.name}, ${t("haveBeenFound")} ${nonEmptyRows.length} ${text}`
         );
       };
 
@@ -169,7 +158,7 @@ const ImportContactsAndProducts = ({
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
       if (file.type !== validExtension) {
-        alert("Por favor, arrastra un archivo con extensión .xlsx");
+        alert(t("pleaseDragAndDropXlsxExtension"));
         return;
       }
 
@@ -194,14 +183,14 @@ const ImportContactsAndProducts = ({
         );
 
         if (nonEmptyRows.length === 0) {
-          setFileInfo("El archivo no contiene información.");
+          setFileInfo(t("fileContainsNoInformation"));
           return;
         }
         setDataFile(nonEmptyRows);
         // Actualizar el estado de uploadedFile con el nombre y tamaño del archivo
         setUploadedFile({ name: file.name, size: file.size });
         setFileInfo(
-          `${file.name}, Se han encontrado ${nonEmptyRows.length} ${text}`
+          `${file.name}, ${t("haveBeenFound")} ${nonEmptyRows.length} ${text}`
         );
       };
 
@@ -210,9 +199,9 @@ const ImportContactsAndProducts = ({
   };
   const getFilePath = (text) => {
     switch (text) {
-      case "assets":
+      case t("assets"):
         return require("../../assets/Plantillas/TemplateProductos.xlsx");
-      case "contactos":
+      case t("contacts"):
         return require("../../assets/Plantillas/TemplateContactos.xlsx");
       default:
         return null;
@@ -228,69 +217,10 @@ const ImportContactsAndProducts = ({
       link.download = `muestra-${text}.xlsx`;
       link.click();
     } else {
-      alert("No hay archivo de muestra disponible para esta opción.");
+      alert(t("noSampleFile"));
     }
   };
-  // Función para aplicar los filtros
-  const applyFilters = (data) => {
-    return data.filter((item) => {
-      console.log("Evaluando item:", item);
 
-      // Filtro por Estado (solo para clientes o assets, ajustado según 'text')
-      if (selectedOption.Estado !== "Todos") {
-        if (!item.state || !item.state.includes(selectedOption.Estado)) {
-          console.log("eliminado");
-          return false; // Si no existe el estado o no contiene el valor, se filtra
-        }
-      }
-
-      // Filtro por Generado (si el valor es distinto de "2")
-
-      console.log(item);
-      // Filtro por Moneda Preferida (solo para clientes y assets)
-      if (
-        selectedOption["Moneda Preferida"] &&
-        item.preferredCurrency && // Verificar que preferredCurrency no esté vacío
-        item.preferredCurrency !== selectedOption["Moneda Preferida"]
-      ) {
-        console.log("eliminado moneda");
-        console.log(item.preferredCurrency);
-        console.log(selectedOption["Moneda Preferida"]);
-        return false;
-      }
-
-      // Filtro por Categoría (solo para transacciones)
-      if (
-        selectedOption.Categoria !== "Todos" &&
-        item.doc?.totalData?.description[1] !== selectedOption.Categoria
-      ) {
-        console.log("eliminado categoria");
-        return false;
-      }
-
-      // Filtro por Fecha (compara invoiceIssueDate con la fecha seleccionada en selectedOption)
-      if (
-        selectedOption.Fecha !== "Todos" &&
-        item.doc?.totalData?.invoiceIssueDate !== selectedOption.Fecha
-      ) {
-        console.log("eliminado fecha");
-        return false;
-      }
-
-      // Filtro por Fecha de Vencimiento (compara expirationDate con la fecha de vencimiento seleccionada en selectedOption)
-      if (
-        selectedOption["Fecha de Vencimiento"] !== "Todos" &&
-        item.doc?.totalData?.expirationDate !==
-          selectedOption["Fecha de Vencimiento"]
-      ) {
-        console.log("eliminado fecha vencimiento");
-        return false;
-      }
-
-      return true;
-    });
-  };
-  // Función para aplicar el orden alfabético (generalizado)
   const sortData = (data) => {
     const sortedData = [...data];
 
@@ -330,66 +260,53 @@ const ImportContactsAndProducts = ({
   console.log(selectedOption);
   const handleDownloadExcel = () => {
     const dataNew = selectedData?.length >= 1 ? selectedData : data;
-    console.log(dataNew);
-    // Filtramos los datos según los filtros seleccionados
-    // let filteredData = applyFilters(dataNew);
     let filteredData = dataNew;
-    console.log(filteredData);
 
-    // Aplicamos el orden alfabético
     filteredData = sortData(filteredData);
-    console.log(filteredData);
-    // Transformar `filteredData` a un formato adecuado para Excel (array de objetos)
     const formattedData = filteredData.map((item) => {
-      console.log("itemitemitem", item);
-      if (text === "contactos") {
+      if (text === t("contacts")) {
         // Clientes
         return {
-          ID: item._id,
-          "contact Name": item.contactName,
-          Email: Array.isArray(item.email) ? item.email.join(", ") : item.email,
-          "company Phone Number": item.companyPhoneNumber,
-          "Company Address": item.companyAddress,
-          "Tax Number": item.contactCif,
-          "Card Number": item.cardNumber,
-          "Preferred Currency": item.preferredCurrency,
-          State: item.state,
+          [t("ID")]: item._id,
+          [t("contactName")]: item.contactName,
+          [t("email")]: Array.isArray(item.email)
+            ? item.email.join(", ")
+            : item.email,
+          [t("compayPhoneNumber")]: item.companyPhoneNumber,
+          [t("companyAddres")]: item.companyAddress,
+          [t("taxNumber")]: item.contactCif,
+          [t("cardNumber")]: item.cardNumber,
+          [t("preferredCurrency")]: item.preferredCurrency,
+          [t("state")]: item.state,
         };
-      } else if (text === "assets") {
+      } else if (text === t("assets")) {
         // Productos
         return {
-          ID: item._id,
-          "Nombre o Descripción": item.name,
-          "Product Description": item.description,
-          Supplier: item?.supplier_name,
-          Código: item?.code,
-          Category: item?.category,
-          Cantidad: item.quantity,
-          Generated: item.generated,
-          "Max Price": item.maxPrice,
-          "Min Price": item.minPrice,
-          "Average Price": item.averagePrice,
+          [t("ID")]: item._id,
+          [t("nameOrDescription")]: item.name,
+          [t("productDescription")]: item.description,
+          [t("supplier")]: item?.supplier_name,
+          [t("code")]: item?.code,
+          [t("category")]: item?.category,
+          [t("quantity")]: item.quantity,
+          [t("generated")]: item.generated,
+          [t("maxPrice")]: item.maxPrice,
+          [t("minPrice")]: item.minPrice,
+          [t("averagePrice")]: item.averagePrice,
         };
-      } else if (text === "transacciones") {
+      } else if (text === t("transactions")) {
         // Transacciones
         return {
-          ID: item._id,
-          date: item.date,
-          year: item.year,
-          month: item.month,
-          day: item.day,
-          number: item.number,
-          total: item.total,
-          discount: item.discount,
-          partial: item.partial,
-          discount: item.discount,
-          tax: item.tax,
-          // "Total Amount": item.doc.totalData.totalAmount,
-          // "Invoice Issue Date": item.doc.totalData.invoiceIssueDate,
-          // "Expiration Date": item.doc.totalData.expirationDate,
-          // "Payment Method": item.doc.totalData.payMethod,
-          // Status: item.doc.totalData.status,
-          // Tag: item.doc.totalData.tag,
+          [t("ID")]: item._id,
+          [t("date")]: item.date,
+          [t("year")]: item.year,
+          [t("month")]: item.month,
+          [t("day")]: item.day,
+          [t("number")]: item.number,
+          [t("total")]: item.total,
+          [t("discount")]: item.discount,
+          [t("partial")]: item.partial,
+          [t("tax")]: item.tax,
         };
       }
       return {}; // Fallback
@@ -439,13 +356,13 @@ const ImportContactsAndProducts = ({
       >
         <HeaderCard title={`Importar ${text}`} setState={state}>
           <Button type="white" action={() => setShowDiscardChange(true)}>
-            Cancelar
+            {t("cancel")}
           </Button>
           {uploadedFile ? (
-            <Button>Importar</Button>
+            <Button>{t("import")}</Button>
           ) : (
             <Button action={handleDownloadExcel}>
-              Exportar (
+              {t("export")} (
               {selectedData?.length >= 1 ? selectedData?.length : quantity})
             </Button>
           )}
@@ -461,7 +378,7 @@ const ImportContactsAndProducts = ({
             >
               <DownloadIcon />
               <button type="button" className={styles.uploadButton}>
-                {uploadedFile ? "Cancelar" : "Subir archivo"}
+                {uploadedFile ? t("cancel") : t("uploadFile")}
               </button>
               <p>{messageInput}</p>
               <input
@@ -529,8 +446,7 @@ const ImportContactsAndProducts = ({
             </div>
           </div>
           <p className={styles.descText} onClick={handleDownload}>
-            Descarga una muestra del archivo XLSX para ver el formato de
-            importación
+            {t("downlaodSimpleXlsxFile")}
           </p>
         </div>
       </div>
