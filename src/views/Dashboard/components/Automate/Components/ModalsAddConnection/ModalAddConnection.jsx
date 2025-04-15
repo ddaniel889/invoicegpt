@@ -11,6 +11,7 @@ import { setAddConnectionAutomationsByGmail } from "../../../../../../slices/aut
 import HeaderCard from "../../../HeaderCard/HeaderCard";
 import WrongAlert from "../WrongAlert/WrongAlert";
 import OutlookModalAddConnection from "./OutlookModalAddConnection";
+import { outlookIsAuthenticated } from "../../../../../../actions/automate";
 
 const ModalAddConnection = ({
   close,
@@ -33,6 +34,8 @@ const ModalAddConnection = ({
   const [connectionSuccefull, setConnectionSuccefull] = useState(false);
   const [showOutlookModal, setShowOutlookModal] = useState(false);
 
+  const { authOutlook } = globalState;
+
   useEffect(() => {
     if (globalState.loading) {
       setConnectionSuccefull(true);
@@ -46,18 +49,23 @@ const ModalAddConnection = ({
   }, [globalState.loading]);
 
   useEffect(() => {
+    if (type === "Outlook") {
+      dispatch(outlookIsAuthenticated());
+    }
     return () => {
       dispatch(setAddConnectionAutomationsByGmail());
     };
   }, []);
+
+  console.log("authOutlook 000", authOutlook);
 
   const handleAddConnection = async () => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const testEmail = (email) => emailRegex.test(email);
     const isEmailValid = testEmail(email);
     const isAppPasswordProvided = appPassword.trim() !== "";
-    console.log("type en handleAddConnection 123",type)
-    if (type === "Gmail") {
+    console.log("type en handleAddConnection 123", type);
+    if (type === "Gmail" || type === "Outlook") {
       if (!isEmailValid) {
         setErrorPopup("Direccion de correo electrónico no válida.");
         dispatch(setAddConnectionAutomationsByGmail());
@@ -71,7 +79,7 @@ const ModalAddConnection = ({
       }
 
       const connection = {
-        type: "gmail",
+        type: type,
         email,
         appPassword,
       };
@@ -93,6 +101,13 @@ const ModalAddConnection = ({
       }
     }
     // close();
+  };
+
+  const handleAuth = async () => {
+    if (type === "Outlook") {
+      console.log("entro en window");
+      window.location.href = "http://localhost:3006/api/automate/outlookAuth";
+    }
   };
 
   return (
@@ -117,41 +132,23 @@ const ModalAddConnection = ({
               </button>
             </HeaderCard>
             <div className={styles.children_content}>
-              <div className={styles.gridContainer}>
-                <div>
-                  <label htmlFor="contraseña" className={styles.labelInput}>
-                    Usuario
-                  </label>
-                  <div className={styles.inputContainer}>
-                    <input
-                      type={"email"}
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="Tu dirección de email"
-                      className={styles.input}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          handleAddConnection();
-                        }
-                      }}
-                    />
-                  </div>
+              {authOutlook.success && type === "Outlook" ? (
+                <div className={styles.signInOption}>
+                  <IconLogin width={22} height={22} />
+                  <label className={styles.label}>Autenticado</label>
                 </div>
-
-                <div
-                  style={{ position: "relative" }}
-                  onClick={() => setErrorPopup("")}
-                >
+              ) : (
+                <div className={styles.gridContainer}>
                   <div>
                     <label htmlFor="contraseña" className={styles.labelInput}>
-                      Contraseña
+                      Usuario
                     </label>
                     <div className={styles.inputContainer}>
                       <input
-                        type={showPassword ? "text" : "password"}
-                        value={appPassword}
-                        onChange={(e) => setAppPassword(e.target.value)}
-                        placeholder="Contraseña de tu cuenta"
+                        type={"email"}
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="Tu dirección de email"
                         className={styles.input}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
@@ -159,78 +156,106 @@ const ModalAddConnection = ({
                           }
                         }}
                       />
-                      {showPassword ? (
-                        <EyePassword
-                          className={styles.eye}
-                          onClick={() => setShowPassword(!showPassword)}
-                        />
-                      ) : (
-                        <EyePasswordSlash
-                          className={styles.eye}
-                          onClick={() => setShowPassword(!showPassword)}
-                        />
-                      )}
                     </div>
                   </div>
-                </div>
 
-                {IconLogin && (
-                  <div className={styles.signInOption}>
-                    <IconLogin width={22} height={22} />
-                    <label className={styles.label}>{textLogin}</label>
-                  </div>
-                )}
-
-                {IconLogin2 && (
                   <div
-                    className={styles.signInOption}
-                    onClick={() => {
-                      if (addType === "IMAP/SMTP") {
-                        setShowOutlookModal(true);
-                      }
-                    }}
+                    style={{ position: "relative" }}
+                    onClick={() => setErrorPopup("")}
                   >
-                    <IconLogin2 width={22} height={22} />
-                    <label className={styles.label}>{TextLogin2}</label>
+                    <div>
+                      <label htmlFor="contraseña" className={styles.labelInput}>
+                        Contraseña
+                      </label>
+                      <div className={styles.inputContainer}>
+                        <input
+                          type={showPassword ? "text" : "password"}
+                          value={appPassword}
+                          onChange={(e) => setAppPassword(e.target.value)}
+                          placeholder="Contraseña de tu cuenta"
+                          className={styles.input}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              handleAddConnection();
+                            }
+                          }}
+                        />
+                        {showPassword ? (
+                          <EyePassword
+                            className={styles.eye}
+                            onClick={() => setShowPassword(!showPassword)}
+                          />
+                        ) : (
+                          <EyePasswordSlash
+                            className={styles.eye}
+                            onClick={() => setShowPassword(!showPassword)}
+                          />
+                        )}
+                      </div>
+                    </div>
                   </div>
-                )}
 
-                {errorPopup && (
-                  <WrongAlert
-                    message={errorPopup}
-                    // addConnection="https://myaccount.google.com/apppasswords"
-                  />
-                )}
-                {globalState.addConnectionAutomationsByGmail ===
-                "Error on addAuthController" ? (
-                  <WrongAlert
-                    message={"Datos incorrectes, verifica tu contraseña"}
-                    addConnection="https://myaccount.google.com/apppasswords"
-                  />
-                ) : globalState.addConnectionAutomationsByGmail ===
-                  "Auth with this email already exists" ? (
-                  <WrongAlert
-                    message={"Ya existe una conexión con este correo"}
-                    // addConnection="https://myaccount.google.com/apppasswords"
-                  />
-                ) : (
-                  ""
-                )}
-
-                <Button
-                  action={handleAddConnection}
-                  headerStyle={{ marginTop: "20px" }}
-                >
-                  {!globalState.loading &&
-                  !globalState.addConnectionAutomationsByGmail?.email ? (
-                    <div>Conectar</div>
-                  ) : globalState.addConnectionAutomationsByGmail?.email ? (
-                    <span className={styles.checkOk}>✓</span>
-                  ) : (
-                    <span className={styles.loader}></span>
+                  {IconLogin && (
+                    <button
+                      className={styles.signInOption}
+                      onClick={() => handleAuth()}
+                    >
+                      <IconLogin width={22} height={22} />
+                      <label className={styles.label}>{textLogin}</label>
+                    </button>
                   )}
-                </Button>
-              </div>
+
+                  {IconLogin2 && (
+                    <div
+                      className={styles.signInOption}
+                      onClick={() => {
+                        if (addType === "IMAP/SMTP") {
+                          setShowOutlookModal(true);
+                        }
+                      }}
+                    >
+                      <IconLogin2 width={22} height={22} />
+                      <label className={styles.label}>{TextLogin2}</label>
+                    </div>
+                  )}
+
+                  {errorPopup && (
+                    <WrongAlert
+                      message={errorPopup}
+                      addConnection="https://myaccount.google.com/apppasswords"
+                    />
+                  )}
+                  {globalState.addConnectionAutomationsByGmail ===
+                  "Error on addAuthController" ? (
+                    <WrongAlert
+                      message={"Datos incorrectes, verifica tu contraseña"}
+                      addConnection="https://myaccount.google.com/apppasswords"
+                    />
+                  ) : globalState.addConnectionAutomationsByGmail ===
+                    "Auth with this email already exists" ? (
+                    <WrongAlert
+                      message={"Ya existe una conexión con este correo"}
+                      // addConnection="https://myaccount.google.com/apppasswords"
+                    />
+                  ) : (
+                    ""
+                  )}
+
+                  <Button
+                    action={handleAddConnection}
+                    headerStyle={{ marginTop: "20px" }}
+                  >
+                    {!globalState.loading &&
+                    !globalState.addConnectionAutomationsByGmail?.email ? (
+                      <div>Conectar</div>
+                    ) : globalState.addConnectionAutomationsByGmail?.email ? (
+                      <span className={styles.checkOk}>✓</span>
+                    ) : (
+                      <span className={styles.loader}></span>
+                    )}
+                  </Button>
+                </div>
+              )}
             </div>
             <div className={styles.footer}>
               <GrayIconLock />
@@ -239,7 +264,9 @@ const ModalAddConnection = ({
           </div>
         </div>
       )}
-      {showOutlookModal && <OutlookModalAddConnection close={() => setShowOutlookModal(false)} />}
+      {showOutlookModal && (
+        <OutlookModalAddConnection close={() => setShowOutlookModal(false)} />
+      )}
     </div>
   );
 };

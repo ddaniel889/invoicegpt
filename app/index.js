@@ -1,6 +1,8 @@
 const VERSION = 1;
 const http = require("http");
 const express = require("express");
+const session = require('express-session')
+
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const bodyParser = require("body-parser");
@@ -18,6 +20,17 @@ const fs = require("fs");
 // const { createSecureServer } = require("http2");
 
 require("dotenv").config();
+
+app.use(session({
+  secret: 'super_secret_key_change_in_production',
+  resave: true,
+  saveUninitialized: false,
+  cookie: {
+    secure: false, // Cambiar a true en producción con HTTPS
+    httpOnly: true,
+    maxAge: 24 * 60 * 60 * 1000 // 24 horas
+  }
+}))
 
 app.use(cors());
 app.use((req, res, next) => {
