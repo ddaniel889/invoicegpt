@@ -3,6 +3,10 @@ const { connectDB } = require("./utils");
 const { v4: uuidv4 } = require("uuid");
 const Imap = require("imap");
 const nodemailer = require("nodemailer");
+const msal = require("@azure/msal-node");
+const { Client } = require("@microsoft/microsoft-graph-client");
+require('isomorphic-fetch')
+
 
 const { filterGpt } = require("../services/automate/gpt");
 
@@ -471,6 +475,99 @@ const importConnectionAttachmentController = async (req, res) => {
   }
 };
 
+/* Start outlook auth controllers */
+const msalConfig = {
+  auth: {
+    clientId: "951cc346-b296-4b65-bbd3-642b247d11f1",
+    authority: "https://login.microsoftonline.com/a8a3bd57-266e-497c-845c-304ea8ee1bd2",
+    clientSecret: "lb88Q~qTRnnxVctAmUN9gyBNkOtFWHDqR8osidhj",
+  },
+};
+
+const cca = new msal.ConfidentialClientApplication(msalConfig);
+
+async function getEmails(accessToken) {
+  const client = Client.init({
+    authProvider: (done) => done(null, accessToken),
+  });
+
+  const response = await client.api("/me/messages").top(10).get();
+  return response.value;
+}
+
+const outlookAuthController = async (req, res) => {
+  console.log("outlookAuthController");
+  const authCodeUrlParams = {
+    scopes: ["user.read", "mail.read"],
+    redirectUri: "http://localhost:3006/api/automate/outlookRedirect",
+  };
+
+  cca
+    .getAuthCodeUrl(authCodeUrlParams)
+    .then((url) => res.redirect(url))
+    .catch((err) => res.status(500).send(err.message));
+};
+
+const outlookRedirectController = async (req, res) => {
+  const tokenRequest = {
+    code: req.query.code,
+    scopes: ["user.read", "mail.read"],
+    redirectUri: "http://localhost:3006/api/automate/outlookRedirect",
+  };
+
+  cca
+    .acquireTokenByCode(tokenRequest)
+    .then((response) => {
+      console.log("Token response:", response);
+      req.session.accessToken = response.accessToken;
+      req.session.user = response.account;
+      res.redirect("http://localhost:3005"); // Redirige al frontend
+    })
+    .catch((err) => res.status(500).send(err.message));
+};
+
+const outlookIsAuthenticatedController = async (req, res) => {
+  if (req.session.accessToken) {
+    res.json({
+      success: true,
+      data: req.session,
+      isAuthenticated: true,
+    });
+  } else {
+    res.json({ success: false, isAuthenticated: false });
+  }
+};
+
+const outlookEmails = async (req, res) => {
+  const accessToken = req.session.accessToken;
+
+  console.log("Access token 123:", accessToken);
+
+  if (!accessToken) {
+    return res
+      .status(401)
+      .json({ error: "No autenticado. Visita /auth primero." });
+  }
+
+  try {
+    const emails = await getEmails(accessToken);
+    res.json(emails);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+const outlookLogOutController = async (req, res) => {
+  // Destruye la sesión del usuario
+  req.session.destroy((err) => {
+    if (err) {
+      return res.status(500).send("Error al cerrar sesión");
+    }
+    res.redirect("http://localhost:3005"); // Redirige al frontend
+  });
+};
+/* End outlook auth controllers */
+
 module.exports = {
   addAuthController: catchedAsync(addAuthController),
   getAuthController: catchedAsync(getAuthController),
@@ -488,6 +585,15 @@ module.exports = {
   getAllUserAutomationsController: catchedAsync(
     getAllUserAutomationsController
   ),
+
+  outlookAuthController: catchedAsync(outlookAuthController),
+  outlookRedirectController: catchedAsync(outlookRedirectController),
+  outlookIsAuthenticatedController: catchedAsync(
+    outlookIsAuthenticatedController
+  ),
+  outlookLogOutController: catchedAsync(outlookLogOutController),
+  outlookEmails: catchedAsync(outlookEmails),
+
   updateAutomationController: catchedAsync(updateAutomationController),
   deleteAutomationController: catchedAsync(deleteAutomationController),
   getAllUserAutomationsByInputSeachController: catchedAsync(

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Button from "../../Button/Button";
 import styles from "./EditableRow.module.css";
+import { useTranslation } from "react-i18next";
 
 // Componente funcional envuelto con React.memo
 const EditableRow = ({
@@ -10,10 +11,11 @@ const EditableRow = ({
   isReadOnly,
   type,
   isPercentage,
-  
+
   action,
   percentValue,
 }) => {
+  const [t] = useTranslation("Preview");
   const [editing, setEditing] = useState(false);
   const [inputValue, setInputValue] = useState(value); // Estado local para el valor del input
   const inputRef = useRef(null);
@@ -22,7 +24,6 @@ const EditableRow = ({
     setInputValue(newValue); // Actualiza el valor del input localmente
   };
 
- 
   useEffect(() => {
     if (editing && inputRef.current) {
       inputRef.current.focus();
@@ -42,7 +43,7 @@ const EditableRow = ({
       <label>
         <p>{name}:</p>
         <Button type="button" action={handleSave}>
-          {editing ? "Guardar" : "Editar"}
+          {editing ? t("save") : t("edit")}
         </Button>
       </label>
 
@@ -52,13 +53,13 @@ const EditableRow = ({
           className={styles.addPercent}
           disabled={!editing}
         >
-          Añadir {name}
+          {t("add")} {name}
         </button>
       )}
 
       <div className={styles.infoTotal}>
         <input
-             ref={inputRef} 
+          ref={inputRef}
           type="number"
           value={inputValue} // El valor ahora viene del estado local
           onChange={handleChange}

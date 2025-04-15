@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import styles from "./NavbarAdmin.module.css";
 import star from "../../assets/starPlus.svg";
 import facturaGPT from "../../assets/FacturaGPTBlack.svg";
-import ImageEmpty from "../../assets/ImageEmpty.svg";
 import { useTranslation } from "react-i18next";
 import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
 import { ReactComponent as AddPlusWhite } from "../../assets/addPlusWhite.svg";
@@ -31,7 +30,6 @@ import NewContact from "../NewContact/NewContact";
 import NewAsset from "../NewAsset/NewAsset";
 import NewBIll from "../NewBIll/NewBIll";
 import Notification from "../Notification/Notification";
-import UploadFIle from "../UploadFIle/UploadFIle";
 import CreateFolderModal from "../CreateFolderModal/CreateFolderModal";
 import MobileAsidebarNavigation from "./MobileAsidebarNavigation/MobileAsidebarNavigation";
 import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
@@ -231,10 +229,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
     setCorporativeMessage("Estas seguro que quieres cerrar sesion?");
 
 
-    // if (isConfirm) {
-    //   // localStorage.removeItem("user");
-    //   logout();
-    // }
+  
   };
   useEffect(() => {
     if (showNotification.id) {
@@ -357,17 +352,17 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
                 setShowSidebar(true);
               }}
             >
-              <SettingBlackIcon /> Ajustes
+              <SettingBlackIcon /> {t('setting')}
             </li>
             <li onClick={() => navigate("/admin/home")}>
-              <DashboardBlackIcon /> Dashboard
+              <DashboardBlackIcon /> {t('dashboard')}
             </li>
             <li
               onClick={() =>
                 navigate("/admin/chat", { state: { showAgent: true } })
               }
             >
-              <GptsBlackIcon /> GPTs
+              <GptsBlackIcon /> {t('gpts')}
             </li>
             <li
               className={styles.upgradePlan}
@@ -376,10 +371,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
                 setShowPlusModal(true);
               }}
             >
-              <StarPlus /> Upgrade plan
+              <StarPlus /> {t('upgradePlan')}
             </li>
             <li onClick={handleLogOut}>
-              <LogoutBlackIcon /> Log out
+              <LogoutBlackIcon /> {t('LogOut')}
             </li>
           </ul>
         </div>
@@ -450,24 +445,23 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
             titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
           >
             <Button type="white" action={() => setDeleteChats(false)}>
-              Cancelar
+              {t('cancel')}
             </Button>
             <Button type="discard">
-              Eliminar <WhiteLock />
+              {t('delete')} <WhiteLock />
             </Button>
           </HeaderCard>
           <div className={styles.deleteChatContent}>
             <div className={styles.deleteChatsContainer}>
-              <b>¿Quieres borrar todos tus chats?</b>
+              <b>{t('wantDeleteYourChats')}</b>
               <p>
-                Si eliminas tus chats se perderán todos los conversaciones
-                guardadas
+               {t('ifYouDeleteYourChats')}
               </p>
               <div className={styles.password}>
-                <span>Introduce tu contraseña</span>
+                <span>{t('enterYourPassword')}</span>
                 <div>
                   <input type="password" placeholder="****" />
-                  <span>Debes introducir tu contraseña</span>
+                  <span>{t('youMustEnterYourPassword')}</span>
                 </div>
               </div>
             </div>
@@ -475,15 +469,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
         </ModalBlackBgTemplate>
       )}
 
-      {showColorPicker && (
-        <ColorPicker
-          setShowColorPicker={() => setShowColorPicker(null)}
-          color={colors[showColorPicker]} // Color según el estado activo
-          setColor={(newColor) => handleSetColor(showColorPicker, newColor)} // Actualiza el color correcto
-          presetColors={presetColors}
-          setPresetColors={setPresetColors}
-        />
-      )}
       {showColorPicker && (
         <ColorPicker
           setShowColorPicker={() => setShowColorPicker(null)}
@@ -527,11 +512,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
           showNewProduct={showNewProduct}
           setShowNewProduct={setShowNewProduct}
           setShowNewBill={setShowNewBill}
-          setShowUplaodFile={setShowUplaodFile}
+      
           setShowLocationModal={setShowLocationModal}
           setExistCreateFolder={setExistCreateFolder}
         />
       )}
+      
       {isModalAutomate && (
         <Automate
           typeContent={handleShowContentAutomate}
@@ -587,7 +573,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
         />
       )}
       {showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}
-      {showUploadFile && <UploadFIle setShowUplaodFile={setShowUplaodFile} />}
       {showNotification.id && <Notification />}
     </>
   );

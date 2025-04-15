@@ -12,6 +12,7 @@ import {
   getAuth,
   tryConnectionAutomate,
   importConnectionAttachment,
+  outlookIsAuthenticated,
 } from "../actions/automate";
 
 const automationsSlices = createSlice({
@@ -42,6 +43,7 @@ const automationsSlices = createSlice({
     loadingTryConnectionAutomate: false,
     importConnectionAttachment: {},
     loadingImportConnectionAttachment: false,
+    authOutlook: {},
   },
   reducers: {
     setUserAutomations: (state, action) => {
@@ -375,6 +377,19 @@ const automationsSlices = createSlice({
       .addCase(importConnectionAttachment.rejected, (state, action) => {
         state.error = action.payload;
         state.loadingImportConnectionAttachment = false;
+      })
+
+      // OUTLOOK IS AUTHENTICATED
+      .addCase(outlookIsAuthenticated.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(outlookIsAuthenticated.fulfilled, (state, action) => {
+        state.loading = false;
+        state.authOutlook = action.payload;
+      })
+      .addCase(outlookIsAuthenticated.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loading = false;
       });
   },
 });

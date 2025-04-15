@@ -1,5 +1,6 @@
 import React from "react";
 import styles from "./DetailsBillInputs.module.css";
+import { useTranslation } from "react-i18next";
 
 const DetailsBillInputs = ({
   direccion,
@@ -14,17 +15,19 @@ const DetailsBillInputs = ({
   defaultInput,
   compressed = false,
 }) => {
+  const [t] = useTranslation("InfoContact");
+
   return (
     <div className={styles.DetailsBillInputs}>
       {!compressed && (
         <>
           {direccion !== undefined && (
             <div className={styles.row}>
-              Dirección
+              {t("address")}
               <input
                 type="text"
                 value={direccion}
-                placeholder="Dirección"
+                placeholder={t("address")}
                 onChange={(e) => handleChange("direccion", e.target.value)}
               />
             </div>
@@ -34,11 +37,11 @@ const DetailsBillInputs = ({
             <div>
               {poblacion !== undefined && (
                 <div>
-                  Población
+                  {t("population")}
                   <input
                     type="text"
                     value={poblacion}
-                    placeholder="Población"
+                    placeholder={t("population")}
                     onChange={(e) => handleChange("poblacion", e.target.value)}
                   />
                 </div>
@@ -46,11 +49,11 @@ const DetailsBillInputs = ({
 
               {provincia !== undefined && (
                 <div>
-                  Provincia
+                  {t("province")}
                   <input
                     type="text"
                     value={provincia}
-                    placeholder="Provincia"
+                    placeholder={t("province")}
                     onChange={(e) => handleChange("provincia", e.target.value)}
                   />
                 </div>
@@ -61,11 +64,11 @@ const DetailsBillInputs = ({
               {" "}
               {codigoPostal !== undefined && (
                 <div>
-                  Código Postal
+                  {t("zipCode")}
                   <input
                     type="text"
                     value={codigoPostal}
-                    placeholder="Código Postal"
+                    placeholder={t("zipCode")}
                     onChange={(e) =>
                       handleChange("codigoPostal", e.target.value)
                     }
@@ -74,11 +77,11 @@ const DetailsBillInputs = ({
               )}
               {pais !== undefined && (
                 <div>
-                  País
+                  {t("country")}
                   <input
                     type="text"
                     value={pais}
-                    placeholder="País"
+                    placeholder={t("country")}
                     onChange={(e) => handleChange("pais", e.target.value)}
                   />
                 </div>
@@ -92,7 +95,7 @@ const DetailsBillInputs = ({
               checked={defaultInput}
               onChange={(e) => handleChange("default", e.target.checked)}
             />
-            <span>Dirección Predeterminada</span>
+            <span>{t('defaultAddress')}</span>
           </div>
         </>
       )}
@@ -105,7 +108,7 @@ const DetailsBillInputs = ({
               <input
                 type="text"
                 value={email}
-                placeholder="Email Adress"
+                placeholder={t('emailAddress')}
                 onChange={(e) => handleChange("email", e.target.value)}
               />
             </div>
@@ -117,7 +120,7 @@ const DetailsBillInputs = ({
               <input
                 type="text"
                 value={zipCode}
-                placeholder="ZipCode"
+                placeholder={t('zipCode')}
                 onChange={(e) => handleChange("zipCode", e.target.value)}
               />
             </div>
@@ -125,11 +128,11 @@ const DetailsBillInputs = ({
 
           {country !== undefined && (
             <div className={styles.row}>
-              Country of residence
+              {t('CountryResidence')}
               <input
                 type="text"
                 value={country}
-                placeholder="Country "
+                placeholder={t('country')}
                 onChange={(e) => handleChange("country", e.target.value)}
               />
             </div>

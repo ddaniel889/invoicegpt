@@ -22,7 +22,6 @@ const EditableInput = ({
 }) => {
   const { t } = useTranslation("accountSetting");
   const [sectionSelected, setSectionSelected] = useState(0);
-  const [nameEditing, setNameEditing] = useState(false);
 
   const [editable, setEditable] = useState(false);
   const [newValue, setNewValue] = useState(value);
@@ -49,7 +48,7 @@ const EditableInput = ({
     if (name === "email") {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       setEmailError(
-        emailRegex.test(newValue) ? "" : "El correo electrónico no es válido."
+        emailRegex.test(newValue) ? "" : t('emailAddressNotValid')
       );
     }
   }, [newValue]);
@@ -60,7 +59,7 @@ console.log(newValue)
     setPasswordError(
       passwordRegex.test(newValue)
         ? ""
-        : "At least 8 characters, containing a letter and a number"
+        : t('8CharacterAtLeast')
     );
   };
 
@@ -91,7 +90,7 @@ console.log(newValue)
             onClick={handleEditClick}
             style={{ cursor: readOnly ? "not-allowed" : "pointer" }}
           >
-            {editable ? "Guardar" : "Editar"}
+            {editable ? t('save') : t('edit')}
           </div>
         )}
       </div>
@@ -103,7 +102,7 @@ console.log(newValue)
             onClick={handleEditClick}
             style={{ cursor: readOnly ? "not-allowed" : "pointer" }}
           >
-            {editable ? "Guardar" : "Editar"}
+            {editable ? t('save') : t('edit')}
           </div>
         )}
         {initialValue !== "" && <span>{initialValue}</span>}
@@ -141,7 +140,7 @@ console.log(newValue)
                   type="button"
                   disabled={readOnly}
                 >
-                  servicio
+                  {t('servicio')}
                 </button>
                 <button
                   className={sectionSelected == 1 && styles.selected}
@@ -149,7 +148,7 @@ console.log(newValue)
                   type="button"
                   disabled={readOnly}
                 >
-                  producto
+                  {t('product')}
                 </button>
               </div>
             )}

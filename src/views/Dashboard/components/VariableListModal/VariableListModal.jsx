@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import styles from "./VariableListModal.module.css";
 import { useDispatch, useSelector } from "react-redux";
 import { getVariable } from "../../../../actions/user";
-import {ReactComponent as PlusIconGray} from '../../assets/plusIconGray.svg'
+import { ReactComponent as PlusIconGray } from "../../assets/plusIconGray.svg";
+import { useTranslation } from "react-i18next";
 const VariableListModal = ({
   type,
   setShowVariableListModal,
@@ -11,6 +12,7 @@ const VariableListModal = ({
   const dispatch = useDispatch();
   const [showVariables, setShowVariables] = useState([]);
   const variables = useSelector((state) => state.variables.variables);
+  const [t] = useTranslation("InvoiceForm");
 
   useEffect(() => {
     dispatch(getVariable({ type: type }));
@@ -32,7 +34,10 @@ const VariableListModal = ({
         className={styles.overlay}
         onClick={() => setShowVariableListModal(false)}
       ></div>
-      <div className={styles.variableListModal} style={{left:type =='category' ?'245px':'460px'}}>
+      <div
+        className={styles.variableListModal}
+        style={{ left: type == "category" ? "245px" : "460px" }}
+      >
         {showVariables.length > 0 ? (
           <div className={styles.variablesList}>
             {showVariables.map((variable) => (
@@ -42,7 +47,7 @@ const VariableListModal = ({
             ))}
           </div>
         ) : (
-          <p>No hay variables seleccionadas.</p>
+          <p>{t("noVariablesSelected")}.</p>
         )}
         <div
           className={styles.newConcept}
@@ -51,7 +56,12 @@ const VariableListModal = ({
             setShowVariableModal(true);
           }}
         >
-        <PlusIconGray/>  Nuevo {type}
+          <PlusIconGray />{" "}
+          {type === "concept"
+            ? t("newConcept")
+            : type === "category"
+              ? t("newCategory")
+              : t("newVariable_generic", { type })}
         </div>
       </div>
     </>

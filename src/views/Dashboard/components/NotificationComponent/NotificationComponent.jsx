@@ -7,33 +7,29 @@ const DocumentHeader = ({ title, date, time, icon }) => (
     <div className={styles.headerLeft}>
       <img src={icon} alt="" /> <p>{title}</p>
     </div>
-
   </div>
 );
 
-const NotificationItem = ({ email, title, location, value, icon }) => (
-  <div className={styles.notificationItem}>
-    <img src={icon} alt="" />
-    <p>
-      <strong>{email}</strong> ha creado <strong>{title}</strong> en{" "}
-      <strong>{location}</strong>
-    </p>
-    <span>
-      {value || '0,00'}
-      {'EUR'}
-    </span>
-  </div>
-);
+const NotificationItem = ({ email, title, location, value, icon }) => {
+  const [t] = useTranslation("InfoContact");
+
+  return (
+    <div className={styles.notificationItem}>
+      <img src={icon} alt="" />
+      <p>
+        <strong>{email}</strong> {t('hasCreated')} <strong>{title}</strong> {t('in')}{" "}
+        <strong>{location}</strong>
+      </p>
+      <span>
+        {value || "0,00"}
+        {"EUR"}
+      </span>
+    </div>
+  );
+};
 
 const NotificationComponent = ({ data, handleHeaderClick, isActive, type }) => {
-  const [expandedOptions, setExpandedOptions] = useState(false);
-
-  // Función para manejar el click en las opciones
-  const toggleOptions = () => {
-    setExpandedOptions((prev) => !prev);
-  };
   const [showSendEmailPopup, setShowSendEmailPopup] = useState(false);
-  const [mailModal, setMailModal] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
 
   const handleShare = (item) => {
@@ -112,9 +108,10 @@ const NotificationComponent = ({ data, handleHeaderClick, isActive, type }) => {
             <div className={styles.documentDate}>
               <p>{data.date}</p>
               <p>{data.time}</p>
-              <p>{data.value || '0,00'} {'EUR'}</p>
+              <p>
+                {data.value || "0,00"} {"EUR"}
+              </p>
             </div>
-
           </>
         ) : (
           <>
@@ -132,32 +129,32 @@ const NotificationComponent = ({ data, handleHeaderClick, isActive, type }) => {
                   setShowSendEmailPopup(true);
                 }}
               >
-                Reenviar
+                {t('forward')}
               </span>
-            
+
               <p
                 className={styles.green}
                 onClick={(e) => {
                   handleShare(e);
                 }}
               >
-                Compartir
+                {t('share')}
               </p>
-          
+
               <p
                 className={styles.delete}
                 onClick={(e) => {
                   e.stopPropagation(alert("Opcion seleccionada Eliminar"));
                 }}
               >
-                Eliminar
+                {t('delete')}
               </p>
             </div>
             <div className={styles.info}>
               <img src={data.icon} alt="Icon" />
               <p>
-                <strong>{data.email}</strong> ha creado{" "}
-                <strong>{data.title}</strong> en <strong>{data.folder}</strong>
+                <strong>{data.email}</strong> {t('hasCreated')}{" "}
+                <strong>{data.title}</strong> {t('in')} <strong>{data.folder}</strong>
               </p>
             </div>
             <div className={styles.date}>

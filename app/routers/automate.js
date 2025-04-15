@@ -18,6 +18,11 @@ const {
   getAllUserAutomationsByInputSeachController,
   filterGptController,
 
+  outlookAuthController,
+  outlookRedirectController,
+  outlookIsAuthenticatedController,
+  outlookLogOutController,
+
   tryConnectionAutomateController,
   importConnectionAttachmentController
 } = require("../controllers/automate");
@@ -36,6 +41,11 @@ automationsRouter
 .get("/getAllUserAutomations/:userId", authenticateToken, getAllUserAutomationsController)
 .put("/updateAutomation/:automationId", authenticateToken, updateAutomationController)
 .delete("/deleteAutomation/:automationId", authenticateToken, deleteAutomationController)
+
+.get("/outlookAuth", outlookAuthController)
+.get("/outlookRedirect", outlookRedirectController)
+.get("/outlookIsAuthenticated", outlookIsAuthenticatedController)
+.get("/outlookLogOut", outlookLogOutController)
 
 .post("/addAuth", authenticateToken, addAuthController)
 .get("/getAuth/:type", authenticateToken, getAuthController)

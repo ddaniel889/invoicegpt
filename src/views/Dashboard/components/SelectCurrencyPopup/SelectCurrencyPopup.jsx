@@ -3,6 +3,8 @@ import styles from "./SelectCurrencyPopup.module.css";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import { ReactComponent as Check } from "../../assets/grayCheck.svg";
+import { t } from "i18next";
+import { useTranslation } from "react-i18next";
 
 const SelectCurrencyPopup = ({
   setShowSelectCurrencyPopup,
@@ -13,6 +15,8 @@ const SelectCurrencyPopup = ({
   handleConfigurationChange,
   configuration,
 }) => {
+  
+
   const [selectedCode, setSelectedCode] = useState(selectedCurrency); // Solo para marcar la moneda clickeada temporalmente
   const [tempSelectedSymbol, setTempSelectedSymbol] = useState(symbolSelected);
   const currencies = [
@@ -40,6 +44,7 @@ const SelectCurrencyPopup = ({
     { name: "Turkish New Lira", code: "TRY", symbol: "TRY" },
     { name: "United Arab Emirates Dirham", code: "AED", symbol: "AED" },
   ];
+  const [t] = useTranslation("InvoiceForm");
 
   const handleSelectCurrency = (currency) => {
     setSelectedCode(currency.code); // Solo cambia visualmente cuál está clickeada
@@ -69,14 +74,14 @@ const SelectCurrencyPopup = ({
       ></div>
       <div className={styles.ShowSelectCurrencyPopup}>
         <HeaderCard
-          title={"Seleccionar Divisa"}
+          title={t('selectCurrency')}
           setState={setShowSelectCurrencyPopup}
         >
           <Button type="white" action={() => setShowSelectCurrencyPopup(false)}>
-            Cancelar
+            {t('cancel')}
           </Button>
           <Button action={handleConfirmSelection} disabled={!selectedCode}>
-            Seleccionar
+            {t('select')}
           </Button>
         </HeaderCard>
       <div className={styles.scroll}>

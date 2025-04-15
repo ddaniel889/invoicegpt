@@ -1,6 +1,7 @@
 import React from "react";
 import { ReactComponent as WrongAlertIcon } from "../../../../assets/WrongAlert.svg";
 import styles from "./WrongAlert.module.css";
+import { Link } from "react-router-dom";
 
 const WrongAlert = ({ message, addConnection, customCss }) => {
   return (
@@ -11,7 +12,7 @@ const WrongAlert = ({ message, addConnection, customCss }) => {
       </div>
       <div className={styles.messageContainer}>
         <span className={styles.message}>
-          {message} {addConnection && <Link>{addConnection}</Link>}
+          {message} {addConnection && <Link to={addConnection}>Aqui</Link>}
         </span>
       </div>
     </div>

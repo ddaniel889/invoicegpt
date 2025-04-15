@@ -275,7 +275,9 @@ const AccountsDashboard = () => {
 
 
   return (
-    <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
+    <PanelTemplate setSwiped={setSwiped} swiped={swiped}   customContentTemplate={{
+      width: "100vw",
+    }}>
       <div className={styles.container}>
         {showPaymentModal && amountToPay && (
           <Payment

@@ -63,6 +63,7 @@ import {
   handleFileUpload,
 } from "../../../../utils/pdfUtils.js";
 import { getOneDocsById, updateDoc } from "../../../../actions/docs.js";
+import { useTranslation } from "react-i18next";
 let documentoPDF;
 
 try {
@@ -77,7 +78,6 @@ const ButtonActionsWithText = ({
   classStyle,
   click,
   disabledValue,
-  type,
 }) => {
   return (
     <button className={classStyle} onClick={click} disabled={disabledValue}>
@@ -101,14 +101,11 @@ const DocumentPreview = ({
   selectedCurrency,
   setSelectedCurrency,
   setSwiped,
-  swiped,
   isNewBill = false,
-  selectedPdf,
   stateDoc,
   setStateDoc,
-  initialSubTotal,
-  setInitialSubTotal,
 }) => {
+  const [t] = useTranslation("Preview");
   const [options, setOptions] = useState(0);
   const [showMovetoFolder, setShowMovetoFolder] = useState(false);
   const [mailModal, setMailModal] = useState(false);
@@ -116,13 +113,10 @@ const DocumentPreview = ({
   const [seeBill, setSeeBill] = useState(false);
   const [selectedAutomationData, setSelectedAutomationData] = useState(null);
   const [isModalAutomate, setIsModalAutomate] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [file, setFile] = useState(null);
 
   const [showSelectLocation, setShowSelectLocation] = useState(false);
-  const [discountQuantity, setDiscountQuantity] = useState(10);
-  const [taxQuantity, setTaxQuantity] = useState(10);
-  // =======================
+
   const [typeContentAutomate, setTypeContentAutomate] = useState("");
   const handleCloseNewClient = () => {
     setIsAnimating(true);
@@ -180,28 +174,28 @@ const DocumentPreview = ({
 
   const actions = [
     {
-      text: "Compartir",
+      text: t("share"),
       icon: shareDiagonalIcon,
       click: () => {
         handleShare();
       },
     },
     {
-      text: "Duplicar",
+      text: t("duplicate"),
       icon: doubleIcon,
       click: () => {
         setShowSelectLocation(true);
       },
     },
     {
-      text: "Enviar Correo",
+      text: t("sendMail"),
       icon: sendMail,
       click: () => {
         setMailModal(true);
       },
     },
     {
-      text: "Descargar",
+      text: t("download"),
       icon: downloadIconUpdated,
       click: () => {
         const link = document.createElement("a"); // Crea un elemento <a>
@@ -211,7 +205,7 @@ const DocumentPreview = ({
       },
     },
     {
-      text: "Añadir Nota",
+      text: t("addNote"),
       icon: addNoteGray,
       click: () => {
         handleAddNote();
@@ -219,7 +213,7 @@ const DocumentPreview = ({
       },
     },
     {
-      text: "Mover a carpeta",
+      text: t("moveFolder"),
       icon: moveToFolder,
       type: "default",
       click: () => {
@@ -227,7 +221,8 @@ const DocumentPreview = ({
       },
     },
     {
-      text: "Imprimir",
+      text: t("print"),
+      action: "Descargar",
       icon: printIcon,
       type: "small",
       click: () => {
@@ -265,7 +260,7 @@ const DocumentPreview = ({
             // return action.componente;
 
             return action.componente;
-          } else if (action.text === "Descargar") {
+          } else if (action.action === "Descargar") {
             return (
               <a href={documentoPDF} download="Factura" key={action.text}>
                 <img src={action.icon} alt="icon" />
@@ -312,7 +307,7 @@ const DocumentPreview = ({
           setSearchTerm={setSearchTerm}
           classNameIconRight={styles.searchContainerL}
           onClickIconRight={() => setIsFilterOpen(true)}
-          placeholder="Buscar automatizaciones..."
+          placeholder={t("searchAutomations")}
           stylesComponent={{ padding: "0" }}
         >
           <>
@@ -345,6 +340,7 @@ const DocumentPreview = ({
   };
 
   const Details = () => {
+    const [t] = useTranslation("Preview");
     const [showTaxModal, setShowTaxModal] = useState(false);
     const [showDiscountModal, setShowDiscountModal] = useState(false);
     const navigate = useNavigate();
@@ -438,103 +434,114 @@ const DocumentPreview = ({
       setOpenPopupIndex(openPopupIndex === index ? null : index);
     };
 
-const handlePercentageChange = async (value, field, isPercentage = false) => {
-  setStateDoc(prev => {
-    const subtotal = prev.subtotal || 0;
-    const parsedValue = parseFloat(value);
+    const handlePercentageChange = async (
+      value,
+      field,
+      isPercentage = false
+    ) => {
+      setStateDoc((prev) => {
+        const subtotal = prev.subtotal || 0;
+        const parsedValue = parseFloat(value);
 
-    // Si el subtotal es 0, evitamos divisiones y simplemente asignamos
-    if (isNaN(parsedValue) || subtotal === 0) return prev;
+        // Si el subtotal es 0, evitamos divisiones y simplemente asignamos
+        if (isNaN(parsedValue) || subtotal === 0) return prev;
 
-    const updatedDoc = { ...prev };
+        const updatedDoc = { ...prev };
 
-    let computedValue;
-    let computedPercentage;
+        let computedValue;
+        let computedPercentage;
 
-    if (isPercentage) {
-      computedValue = Number(((parsedValue / 100) * subtotal).toFixed(2));  // cantidad a partir del %
-      computedPercentage = Number(parsedValue.toFixed(2));                  // el mismo %
-    } else {
-      computedValue = Number(parsedValue.toFixed(2));                       // cantidad fija
-      computedPercentage = Number(((parsedValue / subtotal) * 100).toFixed(2));  // % respecto al subtotal
-    }
+        if (isPercentage) {
+          computedValue = Number(((parsedValue / 100) * subtotal).toFixed(2)); // cantidad a partir del %
+          computedPercentage = Number(parsedValue.toFixed(2)); // el mismo %
+        } else {
+          computedValue = Number(parsedValue.toFixed(2)); // cantidad fija
+          computedPercentage = Number(
+            ((parsedValue / subtotal) * 100).toFixed(2)
+          ); // % respecto al subtotal
+        }
 
-    updatedDoc[field] = computedValue;
+        updatedDoc[field] = computedValue;
 
-    // Guardar también el porcentaje correspondiente
-    if (field === "discount") {
-      updatedDoc.discountPercentage = computedPercentage;
-    } else if (field === "tax") {
-      updatedDoc.taxPercentage = computedPercentage;
-    }
+        // Guardar también el porcentaje correspondiente
+        if (field === "discount") {
+          updatedDoc.discountPercentage = computedPercentage;
+        } else if (field === "tax") {
+          updatedDoc.taxPercentage = computedPercentage;
+        }
 
-    // Recalcular total
-    const discount = field === "discount" ? computedValue : prev.discount || 0;
-    const tax = field === "tax" ? computedValue : prev.tax || 0;
-    const effectiveSubtotal = field === "subtotal" ? computedValue : subtotal;
-    const total = field === "total" ? computedValue : prev.total || 0;
+        // Recalcular total
+        const discount =
+          field === "discount" ? computedValue : prev.discount || 0;
+        const tax = field === "tax" ? computedValue : prev.tax || 0;
+        const effectiveSubtotal =
+          field === "subtotal" ? computedValue : subtotal;
+        const total = field === "total" ? computedValue : prev.total || 0;
 
-    if (field === "total") {
-      updatedDoc.subtotal = Number((total + discount - tax).toFixed(2));
-    } else if (["discount", "tax", "subtotal"].includes(field)) {
-      updatedDoc.total = Number((effectiveSubtotal - discount + tax).toFixed(2));
-    }
+        if (field === "total") {
+          updatedDoc.subtotal = Number((total + discount - tax).toFixed(2));
+        } else if (["discount", "tax", "subtotal"].includes(field)) {
+          updatedDoc.total = Number(
+            (effectiveSubtotal - discount + tax).toFixed(2)
+          );
+        }
 
-    saveToBackend(updatedDoc);
+        saveToBackend(updatedDoc);
 
-    return updatedDoc;
-  });
-};
+        return updatedDoc;
+      });
+    };
 
+    // Función auxiliar para guardar en el backend
+    const saveToBackend = async (updatedDoc) => {
+      try {
+        await dispatch(
+          updateDoc({
+            docId: updatedDoc._id,
+            updates: updatedDoc,
+          })
+        );
 
-
-// Función auxiliar para guardar en el backend
-const saveToBackend = async (updatedDoc) => {
-  try {
-    await dispatch(updateDoc({
-      docId: updatedDoc._id,
-      updates: updatedDoc,
-    }));
-
-    // Refrescar desde backend
-    const response = await dispatch(getOneDocsById({ docId: updatedDoc._id }));
-    if (response.payload) {
-      setStateDoc(response.payload.doc);
-    }
-  } catch (err) {
-    console.error("Error actualizando el documento:", err);
-  }
-};
+        // Refrescar desde backend
+        const response = await dispatch(
+          getOneDocsById({ docId: updatedDoc._id })
+        );
+        if (response.payload) {
+          setStateDoc(response.payload.doc);
+        }
+      } catch (err) {
+        console.error("Error actualizando el documento:", err);
+      }
+    };
 
     return (
       <div className={styles.detailsContainer}>
         <div className={styles.detailsContent}>
           <div className={styles.containerEditableInput}>
             <div className={styles.state}>
-              <p>Estado:</p>
+              <p>{t("state")}</p>
               <div className={styles.stateStripeContainer}>
                 <StripeText />
                 <CustomDropdown
                   editable={true}
                   editing={true}
                   options={[
-                    "Pagado",
-                    "Pendiente",
-                    "Incumplido",
-                    "Vencido",
-                    "Anulado",
+                    t("Paid"),
+                    t("pending"),
+                    t("defaulted"),
+                    t("due"),
+                    t("voided"),
                   ]}
                   stateStripe={true}
                   selectedOption={stateStripe}
                   setSelectedOption={(option) => {
-                    console.log("optionooooooooooooooooo", option);
                     setStateStripe(option);
                   }}
                 />
               </div>
             </div>
             <Button action={() => setBeforeApproveDocument(true)}>
-              <LockIcon /> Aprobar Documento
+              <LockIcon /> {t('approveDocument')}
             </Button>
 
             <div className={styles.documentsContainer}>
@@ -553,8 +560,8 @@ const saveToBackend = async (updatedDoc) => {
                       <OptionsPopup
                         close={() => setOpenPopupIndex(null)}
                         options={[
-                          { label: "Editar", onClick: () => {} },
-                          { label: "Eliminar", onClick: (e) => {} },
+                          { label: t('edit'), onClick: () => {} },
+                          { label: t('delete'), onClick: (e) => {} },
                         ]}
                       />
                     </div>
@@ -567,17 +574,17 @@ const saveToBackend = async (updatedDoc) => {
               className={styles.documentCanceledTag}
               onClick={() => setCancelDocument(true)}
             >
-              Documento Anulado
+              {t('canceledDocument')}
             </div>
             <EditableRow
-              name="Subtotal"
+              name={t('subtotal')}
               type="subtotal"
               value={stateDoc?.subtotal}
               onValueChange={handlePercentageChange}
               isReadOnly={true}
             />
             <EditableRow
-              name="Descuento"
+              name={t('discount')}
               type="discount"
               value={stateDoc?.discount}
               onValueChange={handlePercentageChange}
@@ -587,7 +594,7 @@ const saveToBackend = async (updatedDoc) => {
               action={() => setShowDiscountModal(true)}
             />
             <EditableRow
-              name="Impuesto"
+              name={t('tax')}
               type="tax"
               value={stateDoc?.tax}
               onValueChange={handlePercentageChange}
@@ -597,7 +604,7 @@ const saveToBackend = async (updatedDoc) => {
               action={() => setShowTaxModal(true)}
             />
             <EditableRow
-              name="Total"
+              name={t('total')}
               type="total"
               value={stateDoc?.total}
               onValueChange={handlePercentageChange}
@@ -606,24 +613,24 @@ const saveToBackend = async (updatedDoc) => {
           </div>
 
           <div className={styles.containerEditableInput}>
-            <EditableInput label="# Factura" placeholder="0001" />
-            <EditableInput label="# Orden de compra" placeholder="Opcional" />
-            <EditableInput label="Fecha" placeholder="25 Dec 2025" />
+            <EditableInput label={t('#bill')} placeholder="0001" />
+            <EditableInput label={t('purchaseOrder')} placeholder={t('optional')} />
+            <EditableInput label={t('date')} placeholder="25 Dec 2025" />
             <EditableInput
-              label="Fecha vencimiento"
+              label={t('expirationDate')}
               placeholder="25 Dec 2025"
             />
           </div>
           <div className={styles.containerEditableInput}>
             <EditableInput
-              label="Condiciones y formas de pago"
-              placeholder="ex. Payment is due within 15 days"
+              label={t('termsAndMethodsPayment')}
+              placeholder={t('exampleTermsAndMethod')}
               isTextarea={true}
             />
           </div>
           <div className={styles.logoSelectorContainer}>
             <LogoSelector
-              text="Logo Corporativo"
+              text={t('corporateLogo')}
               logos={userData?.corporativeLogos}
               selectedLogo={userData?.selectedCorporativeLogo}
               onAddLogo={() => handleAddImageClick("corporativeLogos")}
@@ -640,7 +647,7 @@ const saveToBackend = async (updatedDoc) => {
             />
 
             <LogoSelector
-              text="Firma"
+              text={t('signature')}
               logos={userData?.signatureImages}
               selectedLogo={userData?.selectedSignatureImage}
               onAddLogo={() => handleAddImageClick("signatureImages")}
@@ -656,8 +663,8 @@ const saveToBackend = async (updatedDoc) => {
 
           <div className={styles.qrContainer}>
             <div className={styles.qrHeader}>
-              <p>Identificación QR</p>
-              <button>Copiar</button>
+              <p>{t('qrIdentification')}</p>
+              <button>{t('copy')}</button>
             </div>
             <QRCodeGenerator url={`https://facturagpt.com/admin/panel/${id}`} />
           </div>
@@ -675,7 +682,7 @@ const saveToBackend = async (updatedDoc) => {
               }}
               action={() => navigate("/contact")}
             >
-              <EditCode /> Editar Código HTML <EditCodeRays />
+              <EditCode /> {t('editHtml')} <EditCodeRays />
             </Button>
             {showDiscountModal && (
               <AddDiscount

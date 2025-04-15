@@ -7,6 +7,7 @@ import DiscardChange from "../DiscardChange/DiscardChange";
 import useCloseOnEsc from "../../../../utils/useClose";
 import { useDispatch, useSelector } from "react-redux";
 import { createVariable, getVariable } from "../../../../actions/user";
+import { useTranslation } from "react-i18next";
 
 const AddDiscount = ({
   showDiscountModal,
@@ -16,6 +17,7 @@ const AddDiscount = ({
   setDiscountQuantity,
   handlePercentageChange
 }) => {
+  const [t] = useTranslation("InfoBill");
   const [selectedRow, setSelectedRow] = useState(null);
   const [discounts, setDiscounts] = useState([]);
   const [discountName, setDiscountName] = useState("");
@@ -50,9 +52,7 @@ const AddDiscount = ({
   }, [dispatch]);
 
   useEffect(() => {
-    console.log('hola', variables)
     setDiscounts(Array.isArray(variables.data) ? variables.data : []);
-    console.log('variables', variables);
   }, [variables]);
   
 
@@ -84,11 +84,11 @@ const AddDiscount = ({
         className={`${styles.addTaxContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
       >
         <HeaderCard
-          title={"Seleccionar Descuento"}
+          title={t('selectDiscount')}
           setState={setShowDiscountModal}
         >
           <Button type="white" action={() => handleCloseNewClient()}>
-            Cancel
+            {t('cancel')}
           </Button>
           <Button
             action={() => {
@@ -102,13 +102,13 @@ const AddDiscount = ({
               console.log('actualizando el descuento:',selectedDiscount)
             }}
           >
-            Seleccionar
+            {t('select')}
           </Button>
         </HeaderCard>
         <div className={styles.addTaxContent}>
           <div className={styles.taxes}>
             <div className={styles.columnLeft}>
-              <p>Nombre o descripción del descuento</p>
+              <p>{t('discountName')}</p>
               <input
                 type="text"
                 placeholder="[discount name]"
@@ -117,7 +117,7 @@ const AddDiscount = ({
               />
             </div>
             <div className={styles.column}>
-              <p>Descuento Aplicado</p>
+              <p>{t('discountApplied')}</p>
               <input
                 type="number"
                 placeholder="%"
@@ -132,13 +132,13 @@ const AddDiscount = ({
             </div>
           </div>
           <div className={styles.tableTaxes}>
-            <button onClick={handleAddDiscount}>Añadir Descuento</button>
+            <button onClick={handleAddDiscount}>{t('addDiscount')}</button>
             <table>
               <thead>
                 <tr>
                   <th className={styles.small}></th>
-                  <th>Nombre del Impuesto</th>
-                  <th>Descuento Aplicado</th>
+                  <th>{t('taxName')}</th>
+                  <th>{t('discountApplied')}</th>
                   <th className={styles.small}></th>
                 </tr>
               </thead>
