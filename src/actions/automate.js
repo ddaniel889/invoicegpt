@@ -437,3 +437,34 @@ export const importConnectionAttachment = createAsyncThunk(
 );
 
 // --------------------------------
+
+/* Auth Outlook Session */
+
+export const outlookIsAuthenticated = createAsyncThunk(
+  "automate/outlookIsAuthenticated",
+  async () => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.get("/automate/outlookIsAuthenticated", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      console.log("res.data outlookIsAuthenticated ==>", res.data);
+
+      return res.data;
+    } catch (error) {
+      console.log("Error creating automation:", error);
+      console.log("Error creating automation:", error?.response);
+
+      if (error.response.data) {
+        return [error.response.data];
+      }
+      if (error.response.status === 501) logout();
+      return ["Error on addAuthOutlookController"];
+    }
+  }
+);
