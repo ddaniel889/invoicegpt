@@ -1,6 +1,7 @@
 import React from "react";
 import styles from "./LogoSelector.module.css";
 import Button from "../Button/Button";
+import { useTranslation } from "react-i18next";
 
 const LogoSelector = ({
   logos = [],
@@ -13,16 +14,17 @@ const LogoSelector = ({
   text,
   buttonDown = false,
 }) => {
+  const [t] = useTranslation("Preview");
   return (
     <label className={styles.labelLogoSelector}>
       <div className={styles.row}>
         <p>{text}</p>
-        {!buttonDown && <div className={styles.editButton}>Añadir</div>}
+        {!buttonDown && <div className={styles.editButton}>{t('add')}</div>}
       </div>
       <div className={styles.logoCorporativo}>
         {logos.length === 0 && (
           <div className={styles.container}>
-            <span>Aún no has añadido ningún logo corporativo.</span>
+            <span>{t('notYetAddedLogo')}</span>
           </div>
         )}
         {logos.map((logo) => (
@@ -33,7 +35,7 @@ const LogoSelector = ({
               type="radio"
               name="corporativeLogo"
             />
-            <img src={logo} alt="Logo corporativo" />
+            <img src={logo} alt={t('corporateLogo')} />
             <div className={styles.delete} onClick={() => onDeleteLogo(logo)}>
               -
             </div>
@@ -49,7 +51,7 @@ const LogoSelector = ({
       />
       {buttonDown && (
         <Button type="white" headerStyle={{ width: "100%" }} action={onAddLogo}>
-          Añadir tu {text}
+          {t('addYour')} {text}
         </Button>
       )}
     </label>

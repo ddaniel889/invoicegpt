@@ -3,7 +3,6 @@ import styles from "./Assets.module.css";
 import plusIcon from "../../assets/Plus Icon.svg";
 import optionDots from "../../assets/optionDots.svg";
 import { useTranslation } from "react-i18next";
-import LastTransactions from "../../components/LastTransactions/LastTransactions";
 import KIcon from "../../assets/KIcon.svg";
 import imageEmpty from "../../assets/ImageEmpty.svg";
 import ModalTemplate from "../../components/ModalTemplate/ModalTemplate";
@@ -27,7 +26,6 @@ import {
 import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
 import ImportContactsAndAssets from "../../components/ImportContactsAndProducts/ImportContactsAndProducts";
 import NewAsset from "../../components/NewAsset/NewAsset";
-import NewTag from "../../components/NewTag/NewTag";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
 import DynamicTable from "../../components/DynamicTable/DynamicTable";
@@ -40,7 +38,7 @@ import PaginationTables from "../../components/PaginationTables/PaginationTables
 import {  setAsset } from "@src/slices/assetsSlices";
 import { deleteAssets } from "../../../../actions/assets";
 const Assets = () => {
-  const { t } = useTranslation("clients");
+  const { t } = useTranslation("Assets");
   const dispatch = useDispatch();
   const location = useLocation();
   const [clientSelected, setClientSelected] = useState([]);
@@ -237,27 +235,26 @@ setAllAssetsInfo(assets)
   };
 
   const tableHeaders = [
-    { label: "Código", key: "code" },
-    { label: "Nombre o Descripción", key: "assetDescription" },
-    { label: "Proveedor", key: "supplier" },
-    { label: "Categoría", key: "category" },
-    { label: ["Cantidad", "(Último mes)"], key: "quantity" },
-    { label: "Generado", key: "generated" },
-    { label: "Precio máximo", key: "maxPrice" },
-    { label: "Precio mínimo", key: "minPrice" },
-    { label: "Precio medio", key: "averagePrice" },
+    { label: t('code'), key: "code" },
+    { label: t('nameOrDescription'), key: "assetDescription" },
+    { label: t('supplier'), key: "supplier" },
+    { label: t('category'), key: "category" },
+    { label: [t("quantity"), t('lastMonth')], key: "quantity" },
+    { label: t("generated"), key: "generated" },
+    { label: t('maxPrice'), key: "maxPrice" },
+    { label: t('minPrice'), key: "minPrice" },
+    { label: t('averagePrice'), key: "averagePrice" },
   ];
 
 console.log(allAssetsInfo)
 
-  const renderRow = (row, index, onSelect) => (
+  const renderRow = (row, index) => (
     <tr key={index} className={styles.optionsTr} onClick={() => {
       setCreatingBill(false);
       setShowNewClient(true);
       setNewContact(true);
       dispatch(setAsset(row));
     }}>
-      {/* Checkbox */}
       <td>
         <div className={styles.optionsTd}>
           <div className={styles.inputWrapperHover}>
@@ -300,7 +297,7 @@ console.log(allAssetsInfo)
                   close={setSelectedRowIndex}
                   options={[
                     {
-                      label: "Ver Parámetros  (1828)",
+                      label: `${t('seeParameters')}  (1828)`,
                       onClick:() => {
                         setCreatingBill(false);
                         setShowNewClient(true);
@@ -308,17 +305,17 @@ console.log(allAssetsInfo)
                       }
                     },
                     {
-                      label: "Ver Transacciones (1828)",
+                      label: `${t('seeTransactions')} (1828)`,
                     },
                     {
-                      label: "Eliminar",
+                      label: t('delete'),
                       onClick: () => {
                         handleDelete(row.assetRef);
                         setSelectedRowIndex(null);
                       },
                     },
                     {
-                      label: "Editar",
+                      label: t('edit'),
                       onClick: () => {
                         setCreatingBill(false);
                         setShowNewClient(true);
@@ -326,7 +323,6 @@ console.log(allAssetsInfo)
                         setSelectedRowIndex(null);
                       },
                     },
-                    // Puedes agregar más opciones aquí
                   ]}
                 />
               </div>
@@ -335,10 +331,8 @@ console.log(allAssetsInfo)
         </div>
       </td>
 
-      {/* Imagen del asseto */}
       <td>{row.code}</td>
 
-      {/* Descripción del asseto */}
       <td>
         <div
           style={{
@@ -425,7 +419,7 @@ console.log(clientSelected)
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
       <div className={styles.container}>
         <ClientsHeader
-          title={`Gestión de Activos (${assets?.length})`}
+          title={`${t('assetManagement')} (${assets?.length})`}
           ref={searchInputRef}
           additionalInfo={
             <>
@@ -449,8 +443,8 @@ console.log(clientSelected)
             {
               label: (
                 <>
-                  <img src={plusIcon} alt="Nuevo cliente" />
-                  Nuevo Activo
+                  <img src={plusIcon} alt={t('newAsset')}/>
+                  {t('newAsset')}
                 </>
               ),
               onClick: () => {
@@ -469,7 +463,7 @@ console.log(clientSelected)
             ...(clientSelected.length >= 1
               ? [
                 {
-                  label: <>Eliminar</>,
+                  label: <>{t('delete')}</>,
                   headerStyle: { padding: "6px 10px" },
                   type: "white",
                   onClick: async () => {
@@ -484,7 +478,7 @@ console.log(clientSelected)
                   
                 },
                 {
-                  label: <>Exportar</>,
+                  label: <>{t('export')}</>,
                   headerStyle: { padding: "6px 10px" },
                   type: "white",
                   onClick: () => {
@@ -531,7 +525,7 @@ console.log(clientSelected)
           <ImportContactsAndAssets
             state={handleCloseNewClient}
             isAnimating={isAnimating}
-            text="assets"
+            text={t('asset')}
             data={clientSelected.length >=1 ? allAssetsInfo : assets}
             quantity={clientSelected.length >=1 ? allAssetsInfo.length : assets.length}
             selectedOption={selectedOption}
@@ -559,8 +553,8 @@ console.log(clientSelected)
 
         {assets?.length == 0 ? (
           <SkeletonScreen
-            labelText="No se han encontrado assetos ni servicios"
-            helperText="Todos tus activos estarán listados aquí."
+            labelText={t('noAssetFound')}
+            helperText={t('yourAssetsListedHere')}
             showInput={true}
             enableLabelClick={false}
           />
@@ -576,10 +570,8 @@ console.log(clientSelected)
           />
         )}
 
-        {showModal && (
-          <LastTransactions setShowModal={setShowModal} showModal={showModal} />
-        )}
-        {newAssetModal && (
+       
+        {/* {newAssetModal && (
           <ModalTemplate
             onClick={closeNewAssetModal}
             isAnimating={isAnimating}
@@ -724,7 +716,7 @@ console.log(clientSelected)
             </div>
             <ProfileModalTemplate />
           </ModalTemplate>
-        )}
+        )} */}
         {showNewContact && (
           <NewContact
             setShowNewContact={setShowNewContact}

@@ -47,6 +47,12 @@ import InfoContact_en from "./translation/InfoContact/en/InfoContact.json";
 import InfoContact_es from "./translation/InfoContact/es/InfoContact.json";
 import Preview_en from "./translation/Preview/en/Preview.json";
 import Preview_es from "./translation/Preview/es/Preview.json";
+import Contacts_en from "./translation/Contacts/en/Contacts.json";
+import Contacts_es from "./translation/Contacts/es/Contacts.json";
+import Assets_en from "./translation/Assets/en/Assets.json";
+import Assets_es from "./translation/Assets/es/Assets.json";
+import Transctions_en from "./translation/Transctions/en/Transctions.json";
+import Transctions_es from "./translation/Transctions/es/Transctions.json";
 
 const language = localStorage.getItem("language") || "Español";
 console.log('lenguaje:', language)
@@ -79,6 +85,9 @@ i18n.init({
       InfoBill:InfoBill_es,
       InfoContact:InfoContact_es,
       Preview:Preview_es,
+      Contacts:Contacts_es,
+      Assets:Assets_es,
+      Transctions:Transctions_es,
     },
     English: {
       navBar: navbar_en,
@@ -105,6 +114,9 @@ i18n.init({
       InfoBill:InfoBill_en,
       InfoContact:InfoContact_en,
       Preview:Preview_en,
+      Contacts:Contacts_en,
+      Assets:Assets_en,
+      Transctions:Transctions_en,
 
     },
   },

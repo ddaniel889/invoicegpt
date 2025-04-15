@@ -3,12 +3,14 @@ import styles from "./FiltersDropdownContainer.module.css";
 import { FaChevronDown } from "react-icons/fa";
 import { ReactComponent as BlackCircleChecked } from "../../assets/blackCircleChecked.svg";
 import { ReactComponent as GrayArrow } from "../../assets/grayArrow2.svg";
+import { useTranslation } from "react-i18next";
 
 const FiltersDropdownContainer = ({
   selectedFilters = {},
   setSelectedFilters,
   options = [], // options now come through props
 }) => {
+  const [t] = useTranslation('Contacts')
   const [isOpen, setIsOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [customDate, setCustomDate] = useState(""); // Estado para gestionar el valor de la fecha personalizada
@@ -100,11 +102,11 @@ const FiltersDropdownContainer = ({
           onClick={handleDropdownToggle}
           ref={dropdownRef}
         >
-          Ordenar por:{" "}
+          {t('sortBy')}:{" "}
           <b>
             {selectedFilters && Object.keys(selectedFilters).length
-              ? "Filtros aplicados"
-              : "Selecciona"}
+              ? t('filtersApplied')
+              : t('select')}
           </b>
           <FaChevronDown className={styles.chevronIcon} />
         </div>
@@ -121,7 +123,7 @@ const FiltersDropdownContainer = ({
                     setSelectedCategory(null);
                   }} // Reiniciar filtros
                 >
-                  Reiniciar filtros
+                  {t('restartFilters')}
                 </div>
                 {options.map((option, index) => (
                   <div
@@ -186,7 +188,7 @@ const FiltersDropdownContainer = ({
                   type="date"
                   value={customDate}
                   onChange={handleCustomDateChange}
-                  placeholder="Selecciona una fecha"
+                  placeholder={t('selectDate')}
                 />
               </div>
             )}

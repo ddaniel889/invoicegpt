@@ -1,63 +1,35 @@
 import apiBackend from "@src/apiBackend.js";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./SendEmailModal.module.css";
-import Toolbar from "../Toolbar/Toolbar";
-import pdf from "../../assets/pdfIcon.svg";
-import jpg from "../../assets/jpgIcon.svg";
-import png from "../../assets/pngIcon.svg";
-import txt from "../../assets/txtIcon.svg";
-import csv from "../../assets/csvIcon.svg";
-import xml from "../../assets/xmlIconNew.svg";
-import html from "../../assets/htmlIcon.svg";
-import json from "../../assets/jsonIcon.svg";
 import adjuntar from "../../assets/share.svg";
-import minus from "../../assets/minus.svg";
-import closeMenu from "../../assets/closeMenu.svg";
-import { ReactComponent as GmailIcon } from "../../assets/gmailwithoutbg.svg";
 import { ReactComponent as OutlookIcon } from "../../assets/outlook.svg";
 import FolderIcon from "../../assets/folderIcon.svg";
 import FileIcon from "../../assets/fileIcon.svg";
 import CodeIcon from "../../assets/codeIcon.svg";
 import ImageIcon from "../../assets/imageIcon.svg";
-import ArrowWhite from "../../assets/ArrowLeftWhite.svg";
-
-import facturaEjemplo from "../../assets/facturaEjemplo.png";
 import Button from "../Button/Button";
 import HeaderFormsComponent from "../HeadersFormsComponent/HeaderFormsComponent";
-import { ReactComponent as DropboxIcon } from "../../assets/dropbox-icon.svg";
 import HeaderCard from "../HeaderCard/HeaderCard";
-import DeleteButton from "../DeleteButton/DeleteButton";
 import MiniWordDocs from "../Automate/Components/TelamatelFormAutomate/MiniWordDocs/MiniWordDocs";
-import ModalAddConnectionFTP from "../Automate/Components/FTPFormAutomate/ModalAddConnectionFTP";
 import ModalAddConnectionGmail from "../Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail";
 import { getAuth } from "../../../../actions/automate";
 import { useDispatch } from "react-redux";
 import { createAsyncThunk } from "@reduxjs/toolkit";
-// let documentoPDF;
-
-// try {
-//   documentoPDF = require("../../assets/pdfs/document.pdf");
-// } catch (error) {
-//   console.warn("El archivo document.pdf no existe:", error.message);
-//   documentoPDF = null; // Valor por defecto si no existe el archivo
-// }
-
+import { useTranslation } from "react-i18next";
 
 const SendEmailModal = ({
   mailModal,
   setMailModal,
   isAnimating,
   setIsAnimating,
-  emailSubject = "",
   currentId,
   pdfUrl,
   setSeeBill,
   file,
-  setFile,pdfName,pdfType
+  setFile,
+  pdfName,
 }) => {
-  const [recipient, setRecipient] = useState("");
-  const [subject, setSubject] = useState("");
-  const [body, setBody] = useState("");
+  const [t] = useTranslation("Preview");
   const [documentoPDF, setDocumentoPDF] = useState(null);
   const dispatch = useDispatch();
   useEffect(() => {
@@ -69,52 +41,6 @@ const SendEmailModal = ({
       setDocumentoPDF(null);
     }
   }, []);
-
-  const handleDeletePDF = () => {
-    setDocumentoPDF(null);
-  };
-  const files = [
-    {
-      img: pdf,
-      title: "Titulo del archivo",
-      size: "557 kb",
-    },
-    {
-      img: jpg,
-      title: "Titulo del archivo",
-      size: "557 kb",
-    },
-    {
-      img: png,
-      title: "Titulo del archivo",
-      size: "557 kb",
-    },
-    {
-      img: txt,
-      title: "Titulo del archivo",
-      size: "557 kb",
-    },
-    {
-      img: csv,
-      title: "Titulo del archivo",
-      size: "557 kb",
-    },
-    {
-      img: xml,
-      title: "Titulo del archivo",
-      size: "557 kb",
-    },
-    {
-      img: html,
-      title: "Titulo del archivo",
-      size: "557 kb",
-    },
-    {
-      img: json,
-      title: "Titulo del archivo",
-      size: "557 kb",
-    },
-  ];
 
   const handleCloseNewClient = () => {
     setIsAnimating(true);
@@ -308,7 +234,7 @@ const SendEmailModal = ({
         className={`${styles.sendEmailModal} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
       >
         <HeaderCard
-          title={"Send Email"}
+          title={t('sendEmail')}
           setState={handleCloseNewClient}
           headerStyle={{
             position: "sticky",
@@ -318,9 +244,9 @@ const SendEmailModal = ({
           }}
         >
           <Button action={handleCloseNewClient} type="white">
-            Cancelar
+            {t('cancel')}
           </Button>
-          <Button action={handleSendEmail}>Enviar</Button>
+          <Button action={handleSendEmail}>{t('send')}</Button>
         </HeaderCard>
 
         <div className={styles.sendEmailContent}>
@@ -336,8 +262,8 @@ const SendEmailModal = ({
             //   (connection) => connection.email
             // )}
             action={() => setShowAddConnection(true)}
-            // icon={type === "Outlook" ? <OutlookIcon /> : <GmailIcon />}
-            icon={false ? <OutlookIcon /> : <GmailIcon />}
+            // icon={false ? <OutlookIcon /> : <GmailIcon />}
+            icon={<OutlookIcon /> }
           />
           {showAddConnection && (
             <ModalAddConnectionGmail
@@ -348,7 +274,7 @@ const SendEmailModal = ({
           <div className={styles.infOptions}>
             <input
               type="text"
-              placeholder="Para: [email], ..."
+              placeholder={t('toEmail')}
               value={configuration.recipient}
               onChange={(e) =>
                 handleConfigurationChange("recipient", e.target.value)
@@ -356,13 +282,13 @@ const SendEmailModal = ({
             />
             <input
               type="text"
-              placeholder="Asunto: [document_title]"
+              placeholder={t('subjectDocumentTitle')}
               value={configuration.subject}
               onChange={(e) =>
                 handleConfigurationChange("subject", e.target.value)
               }
             />
-         
+
             <MiniWordDocs
               configuration={configuration}
               handleConfigurationChange={handleConfigurationChange}
@@ -377,18 +303,18 @@ const SendEmailModal = ({
           </div>
           <div className={styles.file}>
             <div className={styles.addFileRow}>
-              <div style={{ color: "#1F184B" }}>Añadir Adjunto</div>
+              <div style={{ color: "#1F184B" }}>{t('addAttachment')}</div>
               <Button type="white" action={handleButtonClick}>
-                Seleccionar Documento
+                {t('selectDocument')}
               </Button>
             </div>
             <div>
               <div className={styles.fileIcon}>
-                  <img
-                    src={getFileIcon(fileName ||pdfName)}
-                    alt="Icon"
-                    className={styles.icon}
-                  />
+                <img
+                  src={getFileIcon(fileName || pdfName)}
+                  alt="Icon"
+                  className={styles.icon}
+                />
                 <p className={styles.titleFile}>{fileName || pdfName}</p>
               </div>
               <input
@@ -412,12 +338,11 @@ const SendEmailModal = ({
                       setSeeBill(true);
                     }}
                   >
-                    Vizualizar Preview
+                    {t('viewPreview')}
                   </div>
                 </div>
               )}
             </div>
-           
           </div>
         </div>
       </div>

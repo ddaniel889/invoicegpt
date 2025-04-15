@@ -5,6 +5,8 @@
     flex-direction: column;
     gap: 10px;
     min-height: 300px;
+    align-items: center;
+    justify-content: center;
   }
 
   .document {

@@ -7,12 +7,14 @@ import wolters from "../../assets/wolters-icon.svg";
 import useCloseOnEsc from "../../../../utils/useClose";
 
 const CancelDocument = ({ setCancelDocument }) => {
+  const [t] = useTranslation('Preview')
+
   const close = () => {
     setCancelDocument(false);
   };
   const documents = [
-    { img: wolters, state: "Anulado" },
-    { img: wolters, state: "Anulado" },
+    { img: wolters, state: t('voided') },
+    { img: wolters, state: t('voided') },
   ];
   useCloseOnEsc(setCancelDocument)
 
@@ -21,8 +23,8 @@ const CancelDocument = ({ setCancelDocument }) => {
       {" "}
       <div>
         <ModalBlackBgTemplate close={close} customStyle={{maxHeight:"fit-content",minHeight:"fit-content",width:"70vw"}}>
-          <HeaderCard title={"Documento Anulado"} setState={setCancelDocument}>
-            <Button action={() => setCancelDocument(false)}>Aceptar</Button>
+          <HeaderCard title={t('canceledDocument')} setState={setCancelDocument}>
+            <Button action={() => setCancelDocument(false)}>{t('acept')}</Button>
           </HeaderCard>
           <div className={styles.cancelledDocuments}>
             <div className={styles.documents}>
@@ -34,8 +36,8 @@ const CancelDocument = ({ setCancelDocument }) => {
               ))}
             </div>
             <div className={styles.errors}>
-              <p>Errores: </p>
-              <span>Sin Errores</span>
+              <p>{t('errors')}</p>
+              <span>{t('noErrors')}</span>
             </div>
           </div>
         </ModalBlackBgTemplate>

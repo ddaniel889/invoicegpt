@@ -5,6 +5,7 @@ import Button from "../Button/Button";
 import InputComponent from "../InputComponent/InputComponent";
 import SearchSVG from "../Automate/svgs/SearchSVG";
 import SelectLocation from "../SelectLocation/SelectLocation";
+import { useTranslation } from "react-i18next";
 const MoveToFolder = ({
   showMovetoFolder,
   setShowMovetoFolder,
@@ -13,6 +14,7 @@ const MoveToFolder = ({
   isAnimating,
   setIsAnimating,
 }) => {
+  const [t] = useTranslation('Preview')
   const [showSelectInputLocation, setShowSelectInputLocation] = useState(false);
   const handleConfigurationChange = (key, value) => {
     setConfiguration((prev) => ({
@@ -55,17 +57,17 @@ const MoveToFolder = ({
       >
         <div className={`${styles.statusMessage} ${styles.success}`}>
           <HeaderCard
-            title={"Enviar a Carpeta"}
+            title={t('moveToFolder')}
             setState={handleCloseNewClient}
           >
             <Button type="white" action={handleCloseNewClient}>
-              Cancelar
+              {t('cancel')}
             </Button>
-            <Button>Aceptar</Button>
+            <Button>{t('acept')}</Button>
           </HeaderCard>
           <div className={styles.contentInput}>
             <div>
-              <p className={styles.titleContentInput}>Ubicación</p>
+              <p className={styles.titleContentInput}>{t('location')}</p>
 
               <InputComponent
                 readOnly={true}
@@ -73,7 +75,7 @@ const MoveToFolder = ({
                 setValue={(value) =>
                   handleConfigurationChange("folderLocation", value)
                 }
-                textButton="Seleccionar Ubicación"
+                textButton={t('selectLocation')}
                 placeholder="/Inicio"
                 icon={<SearchSVG />}
                 action={() => setShowSelectInputLocation(true)}
