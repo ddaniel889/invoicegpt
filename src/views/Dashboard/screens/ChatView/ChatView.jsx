@@ -413,7 +413,7 @@ useEffect(() => {
                   // Si no hay chats después de filtrar, mostrar el mensaje de no chats
                   if (filteredChats.length === 0) {
                     return (
-                      <div key={group}>
+                      <div key={group} className={styles.noChat}>
                         <h3>{groupTitle}</h3>
                         <span>No hay chats para este grupo.</span>
                       </div>
