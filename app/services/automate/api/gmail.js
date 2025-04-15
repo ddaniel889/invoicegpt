@@ -154,11 +154,11 @@ const searchEmails = (imap, searchStrings) => {
 
 
                                 email.attachments = parsed.attachments
-                                    .filter((att) =>
-                                        allowedExtensions.includes(
-                                            att.filename.split(".").pop().toLowerCase()
-                                        )
-                                    )
+                                    // .filter((att) =>
+                                    //     allowedExtensions.includes(
+                                    //         att.filename.split(".").pop().toLowerCase()
+                                    //     )
+                                    // )
                                     .map((att) => {
                                         return {
                                             mimeType: att.contentType,
