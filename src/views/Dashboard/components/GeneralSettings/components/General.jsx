@@ -1,27 +1,16 @@
 import React, { useCallback, useEffect, useState } from "react";
 import styles from "./General.module.css";
 import Button from "../../Button/Button";
-import ColorPicker from "../../ColorPicker/ColorPicker";
-import CustomDropdown from "../../CustomDropdown/CustomDropdown";
-import { countryFlags } from "../../../../../utils/flags";
 import { ReactComponent as BlackCircleChecked } from "../../../assets/blackCircleChecked.svg";
-import { ReactComponent as WhiteLock } from "../../../assets/WhiteLock.svg";
 import DropdownFlags from "./DropdownFlags/DropdownFlags";
-import SelectCurrencyPopup from "../../SelectCurrencyPopup/SelectCurrencyPopup";
-import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import HeaderCard from "../../HeaderCard/HeaderCard";
 import SeeHistory from "../../SeeHistory/SeeHistory";
-import { updateAccount } from "../../../../../actions/user";
 import { useTranslation } from "react-i18next";
-import i18n from "../../../../../i18";
-
 import { useNavigate } from "react-router-dom";
 import CorporativeModalText from "../../CorporativeModalText/CorporativeModalText";
 
 const General = ({
   setDeleteChats,
   setShowColorPicker,
-  colors,
   selectedCurrency,
   setSelectedCurrency,
   userData,
@@ -61,14 +50,12 @@ const General = ({
     { name: "United Arab Emirates Dirham", code: "AED", symbol: "AED" },
   ];
 
- 
   const changeCountry = useCallback(
     (country) => {
       setUserData((prevUserData) => ({
         ...prevUserData,
         selectedCountry: country,
       }));
-
     },
     [setUserData]
   );
@@ -80,53 +67,44 @@ const General = ({
     currency: false,
   });
   // const logout = () => {
-  
+
   // };
 
   const [showCorporativeModal, setShowCorporativeModal] = useState(false);
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
-  const [logout, setLogout] = useState(false)
+  const [logout, setLogout] = useState(false);
 
   useEffect(() => {
-    
-  if(logout){
-    
-    localStorage.clear();
-    navigate("/login");
-  }
-    
-  }, [logout])
-  
+    if (logout) {
+      localStorage.clear();
+      navigate("/login");
+    }
+  }, [logout]);
+
   const handleLogOut = () => {
     // const isConfirm = confirm(t("confirmLogout"));
     setShowCorporativeModal(true);
     setCorporativeTitle("Cerrar Sesion");
     setCorporativeMessage("Estas seguro que quieres cerrar sesion?");
-
-
-    // if (isConfirm) {
-    //   // localStorage.removeItem("user");
-    //   logout();
-    // }
   };
   return (
     <div className={styles.generalContainer}>
       <div className={styles.labelGeneral}>
         <div className={styles.row}>
-          <p>Última facturación</p>
+          <p>{t("lastBilling")}</p>
           <Button
             type="button"
             action={() => {
               setSeeHistory(true);
             }}
           >
-            Ver Historial
+            {t("viewHistorial")}
           </Button>
         </div>
         <div className={styles.row}>
           <p>
-            Plan <strong>Pro</strong>
+            {t('plan')} <strong>Pro</strong>
           </p>
           <p>1 Agosto 2025</p>
         </div>
@@ -140,11 +118,11 @@ const General = ({
               setEditingLabel((prev) => ({ ...prev, color: !prev.color }))
             }
           >
-            {editingLabel.color ? "Guardar" : "Editar"}
+            {editingLabel.color ? t('save') : t('edit')}
           </Button>
         </div>
         <div className={styles.row}>
-          <p>Color</p>
+          <p>{t('color')}</p>
           <div className={styles.colors}>
             <div
               className={styles.color}
@@ -182,11 +160,11 @@ const General = ({
               setEditingLabel((prev) => ({ ...prev, language: !prev.language }))
             }
           >
-            {editingLabel.language ? "Guardar" : "Editar"}
+            {editingLabel.language ? t('save') : t('edit')}
           </Button>
         </div>
         <div className={styles.row}>
-          <p>Language</p>
+          <p>{t('language')}</p>
           <DropdownFlags
             selectedCountry={userData?.selectedCountry}
             setSelectedCountry={changeCountry}
@@ -203,11 +181,11 @@ const General = ({
               setEditingLabel((prev) => ({ ...prev, currency: !prev.currency }))
             }
           >
-            {editingLabel.currency ? "Guardar" : "Editar"}
+            {editingLabel.currency ? t('save') : t('edit')}
           </Button>
         </div>
         <div className={styles.row}>
-          <p>Divisa</p>
+          <p>{t('badge')}</p>
           <div
             className={`${editingLabel.currency && styles.currencyDropdown}`}
             onClick={() => {
@@ -222,7 +200,7 @@ const General = ({
       </div>
       <div className={styles.labelGeneral}>
         <div className={styles.row}>
-          <p>Delete all chats</p>
+          <p>{t('deleteAllChats')}</p>
           <Button
             action={() => setDeleteChats(true)}
             type="discard"
@@ -231,13 +209,13 @@ const General = ({
               borderRadius: " 9999px",
             }}
           >
-            Delete all
+            {t('deleteAll')}
           </Button>
         </div>
       </div>
       <div className={styles.labelGeneral}>
         <div className={styles.row}>
-          <p>Log out on this device</p>
+          <p>{t('logoutOnThisDevice')}</p>
           <Button
             type="white"
             headerStyle={{
@@ -245,7 +223,7 @@ const General = ({
             }}
             action={handleLogOut}
           >
-            Log out
+            {t('logout')}
           </Button>
         </div>
       </div>

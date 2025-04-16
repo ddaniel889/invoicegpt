@@ -5,7 +5,6 @@ import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
 import KIcon from "../../../../assets/KIcon.svg";
 import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
 import { ReactComponent as RedTrash } from "../../../../assets/redTrash.svg";
-
 import { ReactComponent as TeamGreenIcon } from "../../../../assets/TeamGreenIcon.svg";
 import { ReactComponent as PencilEdit } from "../../../../assets/pencilEdit.svg";
 import ModalBlackBgTemplate from "../../../ModalBlackBgTemplate/ModalBlackBgTemplate";
@@ -15,10 +14,13 @@ import { ReactComponent as GreenStarIcon } from "../../../../assets/GreenStarIco
 import { ReactComponent as SearchGray } from "../../../../assets/searchGray.svg";
 import { ReactComponent as AddGrayIcon } from "../../../../assets/AddGrayIcon.svg";
 import DeleteButton from "../../../DeleteButton/DeleteButton";
+import { useTranslation } from "react-i18next";
 const Team = () => {
+  const [t] = useTranslation("accountSetting");
+
   const [searchTerm, setSearchTerm] = useState("");
   const [showInvitation, setShowInvitation] = useState(false);
-  const [accessType, setAccessType] = useState("Colaborador");
+  const [accessType, setAccessType] = useState(t("collaborator"));
   const [timeZone, setTimeZone] = useState("");
   const [availability, setAvailability] = useState("");
   const searchInputRef = useRef();
@@ -53,11 +55,11 @@ const Team = () => {
 
   const getAccessClass = (access) => {
     switch (access) {
-      case "Acceso Restringido":
+      case t("restrictedAccess"):
         return styles.restricted;
-      case "Acceso Completo":
+      case t("fullAccess"):
         return styles.full;
-      case "Sin Acceso":
+      case t("noAccess"):
         return styles.noAccess;
       default:
         return "";
@@ -81,7 +83,7 @@ const Team = () => {
 
   return (
     <div className={styles.teamContainer}>
-      <p>Equipo</p>
+      <p>{t("team")}</p>
       <div className={styles.colaboratorsContainer}>
         <div className={styles.inputWrapper}>
           <TeamGreenIcon />
@@ -92,7 +94,7 @@ const Team = () => {
           headerStyle={{ borderRadius: "999px" }}
           action={() => setShowInvitation(true)}
         >
-          Invitar
+          {t("invite")}
         </Button>
       </div>
 
@@ -100,10 +102,10 @@ const Team = () => {
         <div className={styles.initial}>A</div>
         <div className={styles.info}>
           <div className={styles.row}>
-            <strong>Tú</strong>
+            <strong>{t("you")}</strong>
           </div>
           <div className={styles.row}>
-            <p>Superadmin</p>
+            <p>{t("superadmin")}</p>
           </div>
         </div>
       </div>
@@ -159,80 +161,66 @@ const Team = () => {
       {showInvitation && (
         <ModalBlackBgTemplate close={close}>
           <HeaderCard
-            title={"example@email.com + 10 more"}
+            title={`example@email.com + 10 ${t("more")}`}
             setState={setShowInvitation}
           >
             <div className={styles.initial}>A</div>
             aythen
             <Button type="white">
-              Fusionar Plan
+              {t("mergePlan")}
               <GreenStarIcon />{" "}
             </Button>
-            <Button>Guardar</Button>
-            <Button>Invitar</Button>
+            <Button>{t("save")}</Button>
+            <Button>{t("invite")}</Button>
           </HeaderCard>
           <div className={styles.teamInvitation}>
             <div className={styles.row}>
-              <p>Acceso</p>
+              <p>{t("access")}</p>
               <div>
                 {" "}
                 <CustomDropdown
-                  options={[
-                    "Colaborador",
-                    "admin",
-                    "superadmin",
-                    "Colaborador",
-                  ]}
-                  placeholder={"lajks"}
+                  options={[t("collaborator"), t("admin"), t("superadmin")]}
+                  placeholder={"Acceso PlaceHolder"}
                   selectedOption={accessType}
                   setSelectedOption={setAccessType}
                 />
               </div>
             </div>
-            <span>
-              Solicita acceso para la aprobación/anulación de documentos y
-              modificación de estados.
-            </span>
-            <span>
-              Permite la aprobación/anulación de documentos y modificación de
-              estados.
-            </span>
-            <p>
-              Elige la carpeta donde se almacenarán los documentos. Todos los
-              usuarios con permisos en esa ubicación podrán acceder a ellos.
-            </p>
+            <span>{t("requestAccess")}</span>
+            <span>{t("allowForDocuments")}</span>
+            <p>{t("chooseTheFolder")}</p>
 
             <div className={styles.inputWrapper}>
               <SearchGray />
               <input type="text" placeholder="/NombredelaCuenta" />
               <Button headerStyle={{ fontSize: "13px", background: "#4F5660" }}>
-                Seleccionar Ubicación
+                {t('selectLocation')}
               </Button>
             </div>
 
             <div className={styles.optionsTeamInvitation}>
               <div className={styles.option}>
                 <input type="checkbox" />
-                <span>Acceso para borrar documentos</span>
+                <span>{t('accessToDeleteDocuments')}</span>
               </div>
               <div className={styles.option}>
                 <input type="checkbox" />
-                <span>Acceso para subir documentos</span>
+                <span>{t('accessToUploadDocuments')}</span>
               </div>
               <div className={styles.option}>
                 <input type="checkbox" />
-                <span>Acceso para editar documentos</span>
+                <span>{t('accessToEditDocuments')}</span>
               </div>
               <div className={styles.option}>
                 <input type="checkbox" />
-                <span>Acceso para crear documentos</span>
+                <span>{t('accessToCreateDocuments')}</span>
               </div>
 
               <div className={styles.access}>
-                <div className={styles.advance}>Acceso Avanzado</div>
-                <div className={styles.full}>Acceso Completo</div>
-                <div className={styles.restricted}>Acceso Restringido</div>
-                <div className={styles.noAccess}>Sin Acceso</div>
+                <div className={styles.advance}>{t('advancedAccess')}</div>
+                <div className={styles.full}>{t('fullAccess')}</div>
+                <div className={styles.restricted}>{t('restrictedAccess')}</div>
+                <div className={styles.noAccess}>{t('noAccess')}</div>
               </div>
 
               <div className={styles.option}>
@@ -240,20 +228,20 @@ const Team = () => {
                   <input type="checkbox" />
                   <span className={styles.slider}></span>
                 </label>
-                <p>Sincronizar Automatizaciones</p>
+                <p>{t('syncAutomations')}</p>
               </div>
 
               <div className={styles.option}>
                 <input type="checkbox" />
-                <span>Acceso para borrar automatizaciones</span>
+                <span>{t('accessToDeleteAutomations')}</span>
               </div>
               <div className={styles.option}>
                 <input type="checkbox" />
-                <span>Acceso para editar automatizaciones</span>
+                <span>{t('accessToEditAutomations')}</span>
               </div>
               <div className={styles.option}>
                 <input type="checkbox" />
-                <span>Acceso para crear automatizaciones</span>
+                <span>{t('accessToCreateAutomations')}</span>
               </div>
 
               <div className={styles.option}>
@@ -261,12 +249,12 @@ const Team = () => {
                   <input type="checkbox" />
                   <span className={styles.slider}></span>
                 </label>
-                <p>Sincronizar Contactos</p>
+                <p>{t('syncContacts')}</p>
               </div>
 
               <div className={styles.option}>
                 <input type="checkbox" />
-                <span>Acceso para borrar/ editar y crear contactos</span>
+                <span>{t('accessToDeleteEditCreateContacts')}</span>
               </div>
 
               <div className={styles.option}>
@@ -274,12 +262,12 @@ const Team = () => {
                   <input type="checkbox" />
                   <span className={styles.slider}></span>
                 </label>
-                <p>Sincronizar Activos</p>
+                <p>{t('synchronizeAssets')}</p>
               </div>
 
               <div className={styles.option}>
                 <input type="checkbox" />
-                <span>Acceso para borrar/ editar y crear activos</span>
+                <span>{t('accessToDeleteEditCreateAssets')}</span>
               </div>
 
               <div className={styles.option}>
@@ -287,12 +275,12 @@ const Team = () => {
                   <input type="checkbox" />
                   <span className={styles.slider}></span>
                 </label>
-                <p>Sincronizar Descuentos</p>
+                <p>{t('syncDiscounts')}</p>
               </div>
 
               <div className={styles.option}>
                 <input type="checkbox" />
-                <span>Acceso para borrar/ editar y crear descuentos</span>
+                <span>{t('accessToDeleteEditCreateDiscounts')}</span>
               </div>
 
               <div className={styles.option}>
@@ -300,13 +288,13 @@ const Team = () => {
                   <input type="checkbox" />
                   <span className={styles.slider}></span>
                 </label>
-                <p>Sincronizar Impuestos</p>
+                <p>{t('syncTax')}</p>
               </div>
 
               <div className={styles.option}>
                 <input type="checkbox" />
                 <span>
-                  Acceso para borrar/ editar y crear tipos de impuestos
+                  {t('accessToDeleteEditCreateTaxTypes')}
                 </span>
               </div>
             </div>
@@ -314,7 +302,7 @@ const Team = () => {
             <div className={styles.timeTeamInvitation}>
               <div>
                 <div className={styles.row}>
-                  <p>Horario de Trabajo</p>
+                  <p>{t('workSchedule')}</p>
 
                   <div className={styles.option}>
                     <label className={styles.toggleSwitch}>
@@ -324,34 +312,33 @@ const Team = () => {
                   </div>
                 </div>
                 <span>
-                  Asegura el cumplimiento de la normativa de registro de jornada
-                  de los empleados.
+                  {t('ensuresComplianceWithEpmployeeTime')}
                 </span>
               </div>
 
               <div>
-                <p>Zona Horaria</p>
+                <p>{t('timeZone')}</p>
                 <CustomDropdown
                   options={[
-                    "(GMT+02:00) Hora de Europa central - Madrid",
-                    "(GMT+02:00) Hora de Europa central - Madrid",
-                    "(GMT+02:00) Hora de Europa central - Madrid",
-                    "(GMT+02:00) Hora de Europa central - Madrid",
-                    "(GMT+02:00) Hora de Europa central - Madrid",
+                    "(GMT+02:00) Central European Time - Madrid",
+                    "(GMT+02:00) Central European Time - Madrid",
+                    "(GMT+02:00) Central European Time - Madrid",
+                    "(GMT+02:00) Central European Time - Madrid",
+                    "(GMT+02:00) Central European Time - Madrid",
                   ]}
                   selectedOption={timeZone}
                   setSelectedOption={setTimeZone}
                 />
               </div>
               <div>
-                <p>Disponibilidada</p>
+                <p>{t('availabilitya')}</p>
                 <CustomDropdown
                   options={[
-                    "Repetir semanalmente",
-                    "Repetir semanalmente",
-                    "Repetir semanalmente",
-                    "Repetir semanalmente",
-                    "Repetir semanalmente",
+                    t('repeatWeekly'),
+                    t('repeatWeekly'),
+                    t('repeatWeekly'),
+                    t('repeatWeekly'),
+                    t('repeatWeekly'),
                   ]}
                   selectedOption={availability}
                   setSelectedOption={setAvailability}
@@ -361,7 +348,7 @@ const Team = () => {
 
             <div className={styles.days}>
               <div className={styles.row}>
-                <span>Lunes</span>
+                <span>{t('Lunes')}</span>
                 <div>
                   <CustomDropdown options={["9:00", "9:00", "9:00", "9:00"]} />
                   <CustomDropdown options={["9:00", "9:00", "9:00", "9:00"]} />
@@ -371,54 +358,54 @@ const Team = () => {
                 </div>
               </div>
               <div className={styles.row}>
-                <span>Martes</span>
+                <span>{t('tuesday')}</span>
                 <div>
-                  <span>No disponible</span>
+                  <span>{t('notAvailable')}</span>
                   <div className={styles.addBtn}>
                     <AddGrayIcon />
                   </div>
                 </div>
               </div>
               <div className={styles.row}>
-                <span>Miércoles</span>
+                <span>{t('wednesday')}</span>
                 <div>
-                  <span>No disponible</span>
+                  <span>{t('notAvailable')}</span>
                   <div className={styles.addBtn}>
                     <AddGrayIcon />
                   </div>
                 </div>
               </div>
               <div className={styles.row}>
-                <span>Jueves</span>
+                <span>{t('thursday')}</span>
                 <div>
-                  <span>No disponible</span>
+                  <span>{t('notAvailable')}</span>
                   <div className={styles.addBtn}>
                     <AddGrayIcon />
                   </div>
                 </div>
               </div>
               <div className={styles.row}>
-                <span>Viernes</span>
+                <span>{t('friday')}</span>
                 <div>
-                  <span>No disponible</span>
+                  <span>{t('notAvailable')}</span>
                   <div className={styles.addBtn}>
                     <AddGrayIcon />
                   </div>
                 </div>
               </div>
               <div className={styles.row}>
-                <span>Sábado</span>
+                <span>{t('saturday')}</span>
                 <div>
-                  <span>No disponible</span>
+                  <span>{t('notAvailable')}</span>
                   <div className={styles.addBtn}>
                     <AddGrayIcon />
                   </div>
                 </div>
               </div>
               <div className={styles.row}>
-                <span>Domingo</span>
+                <span>{t('sunday')}</span>
                 <div>
-                  <span>No disponible</span>
+                  <span>{t('notAvailable')}</span>
                   <div className={styles.addBtn}>
                     <AddGrayIcon />
                   </div>
@@ -429,10 +416,9 @@ const Team = () => {
             <div className={styles.holidays}>
               <div className={styles.holidaysHeader}>
                 <div>
-                  <p>Festivos</p>
+                  <p>{t('holidays')}</p>
                   <span>
-                    Configura y gestiona los días festivos conforme a la
-                    normativa laboral de la empresa.
+                    {t('configureAndManageHolidays')}
                   </span>
                 </div>
                 <div className={styles.selectHolidays}>
@@ -447,14 +433,14 @@ const Team = () => {
                       padding: "7px",
                     }}
                   >
-                    Añadir
+                    {t('add')}
                   </Button>
                   <div className={styles.addBtn}>
                     <AddGrayIcon />
                   </div>
                 </div>
               </div>
-              <p>Usar festivos guardados</p>
+              <p>{t('useSavedHolidays')}</p>
               <div className={styles.tagHolidaysContainer}>
                 <div className={styles.tagHoliday}>
                   25 Dec 2025 - 02 Ene 2026
@@ -469,8 +455,8 @@ const Team = () => {
 
             <div className={styles.signature}>
               <div>
-                <p>Firma Digital</p>
-                <span>Configura la firma digital del invitado</span>
+                <p>{t('digitalSignature')}</p>
+                <span>{t('configureGuestDigitalSignature')}</span>
               </div>
               <input
                 id="fileInput"
@@ -482,27 +468,32 @@ const Team = () => {
               <div>
                 <div className={styles.signatureContainer}>
                   {image ? (
-                  <>
-                    <img
-                      src={image}
-                      alt="Firma Digital"
-                      className={styles.signatureImage}
-                    />
-                    <div className={styles.DeleteButtonContainer}>
-                    <DeleteButton action={() => setImage(null)}/>
-                    </div>
+                    <>
+                      <img
+                        src={image}
+                        alt={t('digitalSignature')}
+                        className={styles.signatureImage}
+                      />
+                      <div className={styles.DeleteButtonContainer}>
+                        <DeleteButton action={() => setImage(null)} />
+                      </div>
                     </>
-
                   ) : (
-                    <Button action={handleButtonClick} type="white" headerStyle={{borderRadius:"999px"}}>Añadir</Button>
+                    <Button
+                      action={handleButtonClick}
+                      type="white"
+                      headerStyle={{ borderRadius: "999px" }}
+                    >
+                      {t('add')}
+                    </Button>
                   )}
                 </div>
               </div>
             </div>
           </div>
           <div className={styles.deleteContact}>
-              <RedTrash className={styles.icon} /> Eliminar Acceso
-            </div>
+            <RedTrash className={styles.icon} /> {t('deleteAccess')}
+          </div>
         </ModalBlackBgTemplate>
       )}
     </div>

@@ -49,6 +49,7 @@
   "province":"Provincia",
   "zipCode":"Código Postal",
   "country":"País",
+  "language":"idioma",
   "noBillingDetails":"No hay detalles de facturación disponibles.",
   "wantDeleteYourChats":"¿Quieres borrar todos tus chats?",
   "ifYouDeleteYourChats":" Si eliminas tus chats se perderán todos los conversaciones guardadas",
@@ -91,5 +92,6 @@
   "noFileToView":"No hay archivo para visualizar.",
   "sendByEmail":"Enviar por correo",
   "unread":"No leída",
-  "sendInvoices":" Envía facturas y presupuestos por email y podrás saber si han sido leídos."
+  "sendInvoices":" Envía facturas y presupuestos por email y podrás saber si han sido leídos.",
+  "selectLanguage":"Selecciona un"
 }

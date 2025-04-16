@@ -8,10 +8,7 @@ import { ReactComponent as GrayClock } from "./assets/GrayClock.svg";
 import { ReactComponent as ChatIcon } from "./assets/chatIconGray.svg";
 import { useNavigate } from "react-router-dom";
 // import { createPaymentRecurrent } from "@src/actions/stripe";
-
 import { useTranslation } from "react-i18next";
-import i18n from "../../i18";
-
 
 import {
   // getAllClients,
@@ -27,7 +24,6 @@ import {
   deleteRandom
 } from "@src/actions/user";
 
-
 import {
   getAllContacts
 } from "@src/actions/contacts"
@@ -36,8 +32,6 @@ import {
   getAllAssets
 } from "@src/actions/assets"
 
-
-import TeamSheet from "./components/DashboardComponents/TeamSheet/TeamSheet";
 import DatePicker from "./components/DashboardComponents/DatePicker/DatePicker";
 import TeamListSimple from "./components/DashboardComponents/TeamListSimple/TeamListSimple";
 
@@ -56,36 +50,36 @@ const Dashboard = () => {
   const statistics = [
     {
       title: "Tokens",
-      year: "mes actual",
+      year: t('currentMonth'),
       total: "0,00",
     },
     {
       title: "Ventas",
-      year: "mes actual",
+      year: t('currentMonth'),
       total: "0,00",
     },
     {
       title: "Gastos",
-      year: "mes actual",
+      year: t('currentMonth'),
       total: "0,00",
     },
     {
       title: "Beneficios",
-      year: "mes actual",
+      year: t('currentMonth'),
       total: "0,00",
     },
   ];
 
   const [salesSummaries, setSalesSummaries] = useState([
     {
-      title: "Resumen ventas",
+      title: t('salesSyummary'),
       total: "0,00€",
       month: "abril 2024",
       options: [], // Sin opciones
       value: []
     },
     {
-      title: "Resumen gastos",
+      title: t('expenseSummary'),
       total: "0,00€",
       month: "abril 2024",
       options: [],
@@ -95,84 +89,84 @@ const Dashboard = () => {
 
   let spentData = [
     {
-      title: "Gastos excepcionales",
+      title: t('exceptionalExpenses'),
       amount: "0,00€",
       percentage: "0%",
       type: "expense",
       category: "expense"
     },
     {
-      title: "Otras pérdidas en gestión corriente",
+      title: t('otherLosses'),
       amount: "0,00€",
       percentage: "0%",
       type: "other_management_losses",
       category: "expense"
     },
     {
-      title: "Seguridad Social a cargo de la empresa",
+      title: t('socialSecurity'),
       amount: "0,00€",
       percentage: "0%",
       type: "company_social_security",
       category: "expense"
     },
     {
-      title: "Indemnizaciones",
+      title: t('compensations'),
       amount: "0,00€",
       percentage: "0%",
       type: "compensations",
       category: "expense"
     },
     {
-      title: "Sueldos y salarios",
+      title: t('salareisAndWages'),
       amount: "0,00€",
       percentage: "0%",
       type: "wages_and_salaries",
       category: "expense"
     },
     {
-      title: "Otros servicios",
+      title: t('otherServices'),
       amount: "0,00€",
       percentage: "0%",
       type: "other_services",
       category: "expense"
     },
     {
-      title: "Suministros",
+      title: t('supplies'),
       amount: "0,00€",
       percentage: "0%",
       type: "utilities",
       category: "expense"
     },
     {
-      title: "Publicidad, propaganda y relaciones públicas",
+      title: t('publicRelations'),
       amount: "0,00€",
       percentage: "0%",
       type: "advertising_and_pr",
       category: "expense"
     },
     {
-      title: "Servicios bancarios y similares",
+      title: t('bankingAndSimilarServices'),
       amount: "0,00€",
       percentage: "0%",
       type: "banking_services",
       category: "expense"
     },
     {
-      title: "Ventas de productos",
+      title: t('productSales'),
       amount: "0,00€",
       percentage: "0%",
       type: "product_sales",
       category: "expense"
     },
     {
-      title: "Ingresos por servicios",
+      title:t('incomeFromServices'),
       amount: "0,00€",
       percentage: "0%",
       type: "service_income",
       category: "expense"
     },
     {
-      title: "Intereses bancarios",
+      title: t('bankInterest'),
       amount: "0,00€",
       percentage: "0%",
       type: "bank_interest",
@@ -182,7 +176,7 @@ const Dashboard = () => {
 
 
 
-  const [selectedType, setSelectedType] = useState("expense");
+  const [selectedType, setSelectedType] = useState(t('expense'));
 
   // let filteredData = spentData.filter((item) => item.category === selectedType);
   const [filteredData, setFilteredData] = useState(spentData)
@@ -302,84 +296,8 @@ const Dashboard = () => {
     console.log('delete random', response)
   }
 
-  const handlePayStripe = async () => {
-    // const response = await dispatch(createPaymentRecurrent());
-    console.log("!", response);
-  };
-  const [firtsTimer, setFirtsTimer] = useState("25 Dec 2024");
-  const [secondTimer, setSecondTimer] = useState("25 Dec 2024");
+  const [selectedTab, setSelectedTab] = useState(t('incomeAndExpenses'));
 
-  const [selectedTab, setSelectedTab] = useState("Ingresos y Gastos");
-
-  const clientsData = [
-    { name: "Cliente A", totalSpent: "500,00€" },
-    { name: "Cliente B", totalSpent: "1.200,00€" },
-    { name: "Cliente C", totalSpent: "300,00€" },
-  ];
-
-  const assetsData = [
-    { asset: "Oficina", value: "50.000,00€" },
-    { asset: "Vehículo", value: "20.000,00€" },
-    { asset: "Equipos", value: "10.000,00€" },
-  ];
-
-  const teamData = [
-    { member: "Juan Pérez", role: "CEO" },
-    { member: "María Gómez", role: "Finanzas" },
-    { member: "Carlos Ruiz", role: "Desarrollador" },
-  ];
-
-  // const [activos, setActivos] = useState([
-  //   {
-  //     id: 1,
-  //     name: "Nombre Activo",
-  //     time: 3600,
-  //     transactions: 5,
-  //     recognitions: 3,
-  //     hourWorkeds: 8,
-  //     pvp: "0,99",
-  //     status: "stop",
-  //   },
-  //   {
-  //     id: 2,
-  //     name: "Nombre Activo",
-  //     time: 1800,
-  //     transactions: 8,
-  //     recognitions: 2,
-  //     hourWorkeds: 7,
-  //     pvp: "0,00",
-  //     status: "pause",
-  //   },
-  //   // Puedes agregar más equipos aquí si lo deseas
-  // ]);
-
-  // const [contacts, setContacts] = useState([
-  //   // {
-  //   //   id: 1,
-  //   //   name: "Nombre Contacto",
-  //   //   time: 3600,
-  //   //   transactions: 5,
-  //   //   recognitions: 3,
-  //   //   hourWorkeds: 8,
-  //   //   status: "stop",
-  //   //   firtsPrice: "0,00",
-  //   //   secondPrice: "0,00",
-  //   //   percent: 0,
-  //   // },
-  //   // {
-  //   //   id: 2,
-  //   //   name: "Nombre Contact",
-  //   //   time: 1800,
-  //   //   transactions: 8,
-  //   //   recognitions: 2,
-  //   //   hourWorkeds: 7,
-  //   //   status: "pause",
-  //   //   firtsPrice: "0,70",
-  //   //   secondPrice: "0,10",
-  //   //   percent: 20,
-  //   // },
-  //   // Puedes agregar más equipos aquí si lo deseas
-  // ]);
 
 
   useEffect(() => {
@@ -394,25 +312,25 @@ const Dashboard = () => {
 
   const renderContent = () => {
     switch (selectedTab) {
-      case "Ingresos y Gastos":
+      case t('incomeAndExpenses'):
         return (
           <>
             <div className={styles.expenseAccountsOptions}>
               <span
                 className={
-                  selectedType == "gasto" && styles.selectedTypeExpense
+                  selectedType == t('expense') && styles.selectedTypeExpense
                 }
-                onClick={() => setSelectedType("expense")}
+                onClick={() => setSelectedType(t('expense'))}
               >
-                Gastos
+                {t('expense')}
               </span>
               <span
                 className={
-                  selectedType == "ingreso" && styles.selectedTypeExpense
+                  selectedType == t('income') && styles.selectedTypeExpense
                 }
-                onClick={() => setSelectedType("income")}
+                onClick={() => setSelectedType(t('income'))}
               >
-                Ingresos
+                {t('income')}
               </span>
             </div>
 
@@ -429,10 +347,10 @@ const Dashboard = () => {
             ))}
           </>
         );
-      case "Contactos":
+      case t('contacts'):
         return <TeamListSimple teams={contacts} type="contact" />;
 
-      case "Activos":
+      case t('assets'):
         return <TeamListSimple teams={assets} type="asset" />;
       // case "Equipo":
       //   return <TeamSheet />;
@@ -458,32 +376,32 @@ const Dashboard = () => {
       <div className={styles.homeContainer}>
         <div>
           <button onClick={() => handleDeleteResume()} >
-            Eliminar resume
+          {t('deleteResume')}
           </button>
           <button onClick={() => handleAddNotification()}>
-            Añadir Beneficio
+          {t('addBenefit')}
           </button>
           <div>
           <input type="text" />
           <button onClick={() => handleAddRandom()}>
-            Añadir Random
+            {t('addRandom')}
           </button>
           </div>
           <button onClick={() => handleDeleteRandom()}>
-            Delete Random
+            {t('deleteRandom')}
           </button>
         </div>
         <div className={styles.analitycsHeader}>
           <span className={styles.data}>
             <ChatIcon />
-            Más Datos y Analíticas en el Chat
+            {t('moreDataAndAnalytics')}
           </span>
           <div className={styles.analitycsHeaderRight}>
             <div
               className={styles.talkWithFacturaGPT}
               onClick={() => navigate("/admin/chat")}
             >
-              <ChatGPTWhiteOutline /> Habla con FacturaGPT
+              <ChatGPTWhiteOutline /> {t('talkToFacturaGpt')}
             </div>
             <div className={styles.timerContainer}>
               <GrayClock />
@@ -550,7 +468,7 @@ const Dashboard = () => {
           </div>
           <div className={styles.expenseAccounts}>
             <div className={styles.expenseAccountsHeader}>
-              {["Ingresos y Gastos", "Contactos", "Activos"].map(
+              {[t('incomeAndExpenses'), t('contacts'), t('assets')].map(
                 (tab) => (
                   <button
                     key={tab}

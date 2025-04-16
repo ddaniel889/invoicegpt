@@ -62,11 +62,11 @@ const Security = () => {
             console.log("Ssetting step to 2");
             setForgotPasswordStep(2);
           } else {
-            setError(res.message || "Error al enviar código de recuperación");
+            setError(res.message || t('errorSendingRecoveryCode'));
           }
         })
         .catch((error) => {
-          setError(error.message || "Error al enviar código de recuperación");
+          setError(error.message || t('errorSendingRecoveryCode'));
         })
         .finally(() => {
           setError("");
@@ -89,14 +89,14 @@ const Security = () => {
         .unwrap()
         .then((res) => {
           if (!res.success) {
-            setError(res.message || "Error al verificar código");
+            setError(res.message || t('errorVerifyingCode'));
             return;
           }
           setVerifiedPassword(true);
           setForgotPasswordStep(3);
         })
         .catch((error) => {
-          setError(error.message || "Error al verificar código");
+          setError(error.message || t('errorVerifyingCode'));
         })
         .finally(() => {
           setTimeout(() => {
@@ -146,16 +146,16 @@ const Security = () => {
   return (
     <div className={styles.SecurityContainer}>
       {passwordChanged && (
-        <Advertency text={"Has cambiado tu contraseña con éxito"} />
+        <Advertency text={t('passwordChangedSuccessfully')} />
       )}
       {codeSent && (
         <Advertency
-          text={"Se ha enviado un email con el código de verificación"}
+          text={t('emailWithCodeBeenSent')}
         />
       )}
 
       <div className={styles.securityLabel}>
-        <p>Email</p>
+        <p>{t("email")}</p>
         <div className={styles.rightSide}>
           <div
             className={`${styles.inputWrapper} ${!enabledInputs.email ? styles.disabled : ""}`}
@@ -172,14 +172,14 @@ const Security = () => {
               headerStyle={{ background: "#4F5660", fontSize: "10px" }}
               action={() => toggleInput("email")}
             >
-              Cambiar
+              {t('change')}
             </Button>
           </div>
         </div>
       </div>
 
       <div className={styles.securityLabel}>
-        <p>Contraseña</p>
+        <p>{t('password')}</p>
         <div className={styles.rightSide}>
           <div
             className={`${styles.inputWrapper} ${forgotPasswordStep !== 3 ? styles.disabled : ""}`}
@@ -187,7 +187,7 @@ const Security = () => {
             <input
               type="text"
               name="password"
-              placeholder="Contraseña"
+              placeholder={t('password')}
               value={newUser.password}
               onChange={handleChange}
               disabled={forgotPasswordStep !== 3}
@@ -195,14 +195,13 @@ const Security = () => {
             <Button
               headerStyle={{ background: "#4F5660", fontSize: "10px" }}
               action={() => {
-                console.log("chao");
                 forgotPasswordStep == 3
                   ? !isLoading && handleResetPassword()
                   : !isLoading && handleForgotPassword();
                 setCodeSent(true);
               }}
             >
-              {forgotPasswordStep == 3 ? "Guardar Nueva Contraseña" : "Cambiar"}
+              {forgotPasswordStep == 3 ? t('saveNewPassword') : t('change')}
             </Button>
           </div>
           {codeSent && !verifiedPassword && (
@@ -212,7 +211,7 @@ const Security = () => {
               <input
                 type="text"
                 name="passwordCode"
-                placeholder="Código"
+                placeholder={t('code')}
                 onChange={handleChange}
               />
               <Button
@@ -222,7 +221,7 @@ const Security = () => {
                   !isLoading && handleVerifyRecoveryCode(newUser.passwordCode);
                 }}
               >
-                Verificar
+                {t('verify')}
               </Button>
             </div>
           )}
@@ -232,7 +231,7 @@ const Security = () => {
       {verifiedPassword && (
         <>
           <div className={styles.securityLabel}>
-            <p>Repetir Nueva contraseña</p>
+            <p>{t('repeatNewPassword')}</p>
             <div className={styles.rightSide}>
               <div
                 className={`${styles.inputWrapper} ${forgotPasswordStep !== 3 ? styles.disabled : ""}`}
@@ -240,7 +239,7 @@ const Security = () => {
                 <input
                   type="text"
                   name="newPassword"
-                  placeholder="Contraseña"
+                  placeholder={t('code')}
                   value={newUser.newPassword}
                   onChange={handleChange}
                   disabled={forgotPasswordStep !== 3}
@@ -249,7 +248,7 @@ const Security = () => {
             </div>
           </div>
           <div className={styles.securityLabel}>
-            <p>Nueva contraseña</p>
+            <p>{t('newPassword')}</p>
             <div className={styles.rightSide}>
               <div
                 className={`${styles.inputWrapper} ${forgotPasswordStep !== 3 ? styles.disabled : ""}`}
@@ -257,7 +256,7 @@ const Security = () => {
                 <input
                   type="text"
                   name="newPasswordRepited"
-                  placeholder="Contraseña"
+                  placeholder={t('code')}
                   value={newUser.newPasswordRepited}
                   onChange={handleChange}
                   disabled={forgotPasswordStep !== 3}
@@ -269,37 +268,33 @@ const Security = () => {
       )}
       <div className={`${styles.securityLabel} ${styles.infolabel}`}>
           <div className={styles.title}>
-            <p>Autenticación multifactor</p>
-            <span className={styles.soon}>Cooming Soon</span>
+            <p>{t('multiFactorAuthentication')}</p>
+            <span className={styles.soon}>{t('comingSoon')}</span>
           </div>
         <div className={styles.info}>
           <span>
-            Se requiere una verificación de seguridad adicional al iniciar
-            sesión. Si no puede superar esta verificación, podrá recuperar su
-            cuenta por correo electrónico.
+           {t('additionalSecurity')}
           </span>
         <Button headerStyle={{ borderRadius: "999px" }} type="white">
-          Activar
+          {t('active')}
         </Button>
         </div>
       </div>
 
       <div className={`${styles.securityLabel} ${styles.infolabel}`}>
           <div className={styles.title}>
-            <p>Cerrar sesión en todos los dispositivos</p>
+            <p>{t('logoutAllDevices')}</p>
           </div>
         <div className={styles.info}>
           <span>
-            Cerrar sesión en todos los dispositivos, incluida la sesión actual.
-            El cierre de sesión en otros dispositivos puede tardar hasta 30
-            minutos.
+           {t('logoutMayTake30Minutes')}
           </span>
         <Button
           headerStyle={{ borderRadius: "999px" }}
           type="white"
           action={handleLogOut}
         >
-          Cerrar sesión
+          {t('logout')}
         </Button>
         </div>
       </div>

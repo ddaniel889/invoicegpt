@@ -25,5 +25,13 @@
   "buttonContinue1": "Continuar",
   "buttonContinue2": "Procesando",
   "security": "Tu seguridad nos importa",
-  "loginGoogle":"Iniciar sesión con Google"
+  "loginGoogle":"Iniciar sesión con Google",
+  "cancel":"Cancelar",
+  "fullName":"Nombre Completo*",
+  "enterPin":"Introducir PIN (4 dígitos)",
+  "pin":"PIN",
+  "4Characters":"4 Carácteres",
+  "saving":"Guardando...",
+  "createAdmin":"Crear Admin",
+  "save":"Guardar"
 }

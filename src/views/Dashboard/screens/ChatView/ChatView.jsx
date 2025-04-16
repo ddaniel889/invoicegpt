@@ -1,25 +1,20 @@
 import styles from "./ChatView.module.css";
 import { useRef, useEffect } from "react";
-import { format, isToday, isYesterday, parseISO } from "date-fns";
-
+import { format, isToday, isYesterday } from "date-fns";
 import { useDispatch, useSelector } from "react-redux";
 import PanelTemplate from "../../components/PanelTemplate/PanelTemplate.jsx";
 import apiBackend from "@src/apiBackend.js";
-import { v4 as uuidv4 } from "uuid"; // Add this import at the top with other imports
+import { v4 as uuidv4 } from "uuid";
 import { ReactComponent as BlackClip } from "../../assets/paperClipBlack.svg";
 import { ReactComponent as BlackMicrophone } from "../../assets/paperMicrophone.svg";
 import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
-import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.svg";
-
 import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
 import { ReactComponent as ArrowLeft } from "../../assets/ArrowLeftWhite.svg";
-
 import { ReactComponent as GrayDiagonalArrow } from "../../assets/GrayDiagonalArrow.svg";
 import { ReactComponent as ImageIcon } from "../../assets/imageIcon.svg";
 import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
-
 import { ReactComponent as Pinned } from "../../assets/PinnedIcon.svg";
 import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
 import ImageEmpty from "../../assets/ImageEmpty.svg";
@@ -27,25 +22,20 @@ import React, { useState } from "react";
 import arrowUp from "../../assets/arrowUp.svg";
 import facturaGPT from "../../assets/FacturaLogoIconGreen.svg";
 import facturaGPTWhite from "../../assets/FacturaGPTW.svg";
-import createBill from "../../assets/createBill.svg";
 import analizeBill from "../../assets/analizeBill.svg";
 import askDocument from "../../assets/askDocument.svg";
 import askClient from "../../assets/askClient.svg";
 import askAssets from "../../assets/askAssets.svg";
 import askHelp from "../../assets/askHelp.svg";
 import { ReactComponent as DotsOptions } from "../../assets/optionDots.svg";
-import pencilSquareIcon from "../../assets/pencilSquareIcon.svg";
 import grayAgentIcon from "../../assets/grayAgentIcon.svg";
 import orangeAgentIcon from "../../assets/orangeAgentIcon.svg";
 import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon.jsx";
 import l from "../../assets/lIcon.svg";
-
 import ModalConnectionGoogle from "../../components/Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail.jsx";
-
 import {
   fetchByMenu,
   fetchByChat,
-  sendMessage,
   deleteChat,
   validateTokenGPT,
 } from "@src/actions/chat";
@@ -64,20 +54,14 @@ mermaid.initialize({
 });
 import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
 import NewAgentComponent from "../../components/NewAgentComponent/NewAgentComponent.jsx";
-import { createAsyncThunk } from "@reduxjs/toolkit";
 import { getAgents } from "../../../../actions/agents.js";
 
-import {
-  deleteAgent,
-  getAgentById,
-  updateAgent,
-} from "../../../../actions/chat.js";
+import { deleteAgent, getAgentById } from "../../../../actions/chat.js";
 
 import { apiUrl } from "../../../../apiBackend.js";
 import CorporativeModalText from "../../components/CorporativeModalText/CorporativeModalText.jsx";
 import Button from "../../components/Button/Button.jsx";
-
-// import user from "../../../../../app/services/user.js";
+import { useTranslation } from "react-i18next";
 
 const ChatMenu = ({
   chatId,
@@ -89,21 +73,18 @@ const ChatMenu = ({
   setIdSelectedAgent,
   setMessages,
 }) => {
+  const [t] = useTranslation("ChatView");
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [typesChatsBtn, setTypesChatsBtn] = useState(0);
-  const {
-    chatList,
-    searchTerm: searchTermState,
-    loading,
-  } = useSelector((state) => state.chat);
+  const { chatList, searchTerm: searchTermState } = useSelector(
+    (state) => state.chat
+  );
 
   useEffect(() => {
     dispatch(fetchByMenu({ query: searchTermState }));
   }, [searchTermState, dispatch]);
 
   const [chats, setChats] = useState([]);
-  const [isOpenMenu, setIsOpenMenu] = useState({});
 
   useEffect(() => {
     if (chatList.length > 0) {
@@ -114,21 +95,20 @@ const ChatMenu = ({
 
   // Asegurarse de que sortChat esté correctamente definido
   const sortChat = chats.reduce((acc, chat) => {
-    console.log('mostrando los chats:',chat)
+    console.log("mostrando los chats:", chat);
     if (chat.typeChat === "agentConfiguration") return acc; // ❌ Excluir estos chats
-  
+
     const olderGroup = chat.older || 0;
     if (!acc[olderGroup]) acc[olderGroup] = [];
     acc[olderGroup].push(chat);
     return acc;
   }, {});
-  
 
   const searchInputRef = useRef(null);
   const [searchTerm, setSearchTerm] = useState("");
-useEffect(() => {
-  dispatch(clearCurrentChat());
-}, [])
+  useEffect(() => {
+    dispatch(clearCurrentChat());
+  }, []);
 
   const addMessage = () => {
     console.log("addMessage");
@@ -155,13 +135,6 @@ useEffect(() => {
     }
   };
 
-  const handleFixChat = async (chatId) => {
-    console.log("handleFixChat", chatId);
-    // dispatch(deleteChat({ chatId }));
-    await dispatch(deleteChat({ chatId }));
-    setSelectedOption(false);
-  };
-
   // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "/");
 
@@ -181,11 +154,7 @@ useEffect(() => {
     };
   }, []);
 
-  const isMobile = windowWidth <= 768; // Usar el ancho de la ventana actualizado
-  // Manejador para ocultar el menú
-  const handleMenuClose = () => {
-    setLeft(-100);
-  };
+  const isMobile = windowWidth <= 768;
 
   const [swiped, setSwiped] = useState(false);
 
@@ -386,26 +355,27 @@ useEffect(() => {
               </div>
               {searchTerm !== "" && Object.keys(sortChat).length === 0 ? (
                 <div className={styles.noChats}>
-                  <p>Ningún chat coincide con esta búsqueda.</p>
+                  <p>{t("noChatsMatchThisSearch")}</p>
                 </div>
               ) : Object.keys(sortChat).length === 0 ? (
                 <div className={styles.noChats}>
-                  <p>Actualmente no tienes chats.</p>
-                  <p>Envía un mensaje para iniciar un chat nuevo.</p>
+                  <p>{t("currentlyHaveNoChats")}</p>
+                  <p>{t("sendMessageStartChat")}</p>
                 </div>
               ) : (
                 Object.entries(sortChat).map(([group, chatArray]) => {
-                  let groupTitle = "Antiguo";
+                  let groupTitle = t("ancient");
 
                   // Definir el título de los grupos por fecha
-                  if (group == 0) groupTitle = "Hoy";
-                  else if (group == 1) groupTitle = "Hoy";
-                  else if (group > 1 && group < 7) groupTitle = "Esta semana";
-                  else if (group >= 7 && group < 14)
-                    groupTitle = "Semana pasada";
-                  else if (group >= 14 && group < 30) groupTitle = "Este mes";
-                  else if (group >= 30 && group < 60) groupTitle = "Mes pasado";
-                  else if (group >= 60) groupTitle = "Hace varios meses";
+                  if (group == 0) groupTitle = t("today");
+                  else if (group == 1) groupTitle = t("today");
+                  else if (group > 1 && group < 7) groupTitle = t("thisWeek");
+                  else if (group >= 7 && group < 14) groupTitle = t("lastWeek");
+                  else if (group >= 14 && group < 30)
+                    groupTitle = t("thisMonth");
+                  else if (group >= 30 && group < 60)
+                    groupTitle = t("lastMonth");
+                  else if (group >= 60) groupTitle = t("severalMonthAgo");
                   const filteredChats = chatArray.filter(
                     (chat) => chat.agent === selectedAgent.name
                   );
@@ -415,7 +385,7 @@ useEffect(() => {
                     return (
                       <div key={group} className={styles.noChat}>
                         <h3>{groupTitle}</h3>
-                        <span>No hay chats para este grupo.</span>
+                        <span>{t("noChatsForThisGroup")}</span>
                       </div>
                     );
                   }
@@ -438,7 +408,7 @@ useEffect(() => {
                                   <span>
                                     {tempChatNames[chat.id] ||
                                       chat.name ||
-                                      "Chat Nuevo"}
+                                      t("newChat")}
                                   </span>
                                   <div className={styles.pinnedIcon}>
                                     {chat.pinned ? <Pinned /> : <NotPinned />}
@@ -517,7 +487,7 @@ useEffect(() => {
                       >
                         <div className={styles.agentInfo}>
                           <img src={agent.img || ImageEmpty} alt="" />
-                          {agent.name || "Agente Nuevo"}
+                          {agent.name || t("newAgent")}
                         </div>
 
                         <div className={styles.pinnedIcon}>
@@ -542,7 +512,7 @@ useEffect(() => {
                 </ul>
               ) : (
                 <div className={styles.noFilesContainer}>
-                  <h3>No se encontraron agentes</h3>
+                  <h3>{t("noAgentsfound")}</h3>
                 </div>
               )}
             </div>
@@ -570,7 +540,7 @@ useEffect(() => {
                     setSelectedOption(null);
                   }}
                 >
-                  Editar Agente
+                  {t("editAgent")}
                 </li>
                 <li
                   onClick={() => {
@@ -595,12 +565,12 @@ useEffect(() => {
                 >
                   {selectedAgent
                     ? selectedAgent.pinned
-                      ? "Desfijar "
-                      : "Fijar "
+                      ? `${t("unpin")} `
+                      : `${t("pin")} `
                     : selectedOption.agent?.pinned
-                      ? "Desfijar "
-                      : "Fijar "}
-                  Agente
+                      ? `${t("unpin")} `
+                      : `${t("pin")} `}
+                  {t("agent")}
                 </li>
                 <li
                   onClick={async () => {
@@ -627,7 +597,7 @@ useEffect(() => {
                     dispatch(getAgents({})); // Ahora se ejecuta solo si la eliminación fue exitosa
                   }}
                 >
-                  Eliminar Agente
+                  {t("deleteAgent")}
                 </li>
               </>
             ) : (
@@ -635,7 +605,7 @@ useEffect(() => {
                 <li
                   onClick={() => handleDeleteMessage(selectedOption.chat?.id)}
                 >
-                  Eliminar chat
+                  {t("deleteChat")}
                 </li>
                 <li
                   onClick={() =>
@@ -645,11 +615,11 @@ useEffect(() => {
                     )
                   }
                 >
-                  {selectedOption.chat.pinned ? "Desfijar " : "Fijar "}
-                  chat
+                  {selectedOption.chat.pinned ? t("unpin") : t("pin")}{" "}
+                  {t("chat")}
                 </li>
                 <li onClick={() => handleChangeName(selectedOption.chat?.id)}>
-                  Cambiar nombre
+                  {t("changeName")}
                 </li>
                 {/* <li onClick={() => handleFixChat(selectedOption.chat?.id)}>
                   Fijar chat
@@ -679,6 +649,7 @@ export const ChatBody = ({
   selectedAgent,
   setChatAgentId,
 }) => {
+  const [t] = useTranslation("ChatView");
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [isFocused, setIsFocused] = useState(false);
@@ -695,7 +666,7 @@ export const ChatBody = ({
     {
       id: 0,
       img: orangeAgentIcon,
-      text: "Crea un Agente",
+      text: t("createAnAgent"),
       action: () => {
         // const new_id = uuidv4();
         console.log("new_idnew_idnew_id");
@@ -707,36 +678,34 @@ export const ChatBody = ({
     {
       id: 1,
       img: analizeBill,
-      text: "Analiza tu Facturación",
+      text: t("analyzeYourBilling"),
     },
     {
       id: 2,
       img: analizeBill,
-      text: "Crea una Factura",
+      text: t("createAnInvoice"),
     },
     {
       id: 3,
       img: askDocument,
-      text: "Pregunta sobre tus Documentos",
+      text: t("askAboutYourDocuments"),
     },
     {
       id: 4,
       img: askAssets,
-      text: "Pregunta sobre tus Activos",
+      text: t("askAbourYourAssets"),
     },
     {
       id: 5,
       img: askClient,
-      text: "Pregunta sobre tus Clientes",
+      text: t("askAbourYourClients"),
     },
     {
       id: 6,
       img: askHelp,
-      text: "Pide Ayuda",
+      text: t("askForHelp"),
     },
   ];
-
-  const [seeHistory, setSeeHistory] = useState(false);
 
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -758,8 +727,6 @@ export const ChatBody = ({
     setTypeContentAutomate("");
     setIsModalAutomate(false);
   };
-
-
 
   const fileInputRef = useRef(null);
   const [fileInfo, setFileInfo] = useState(null);
@@ -887,29 +854,27 @@ export const ChatBody = ({
   // JSX para mostrar mensajes según el estado
   const renderMessage = () => {
     if (isTokenValid == "loading") {
-      return <p className={styles.loading}>Verificando token...</p>;
+      return <p className={styles.loading}>{t("verifyingToken")}</p>;
     }
 
     if (isTokenValid == "not-auth") {
       return (
         <p className={styles.errorAlert}>
-          Introduce un{" "}
+          {t("enterA")}{" "}
           <a
             href="https://platform.openai.com/settings/organization/api-keys"
             target="_blank"
           >
-            token
+            {t("token")}
           </a>{" "}
-          válido para usar FacturaGPT.
+          {t("validForUsingFactura")}
         </p>
       );
     }
 
     if (isTokenValid == "auth") {
       return (
-        <p className={styles.errorAlert}>
-          FacturaGPT puede cometer errores. Revise la información importante.
-        </p>
+        <p className={styles.errorAlert}>{t("facturaGPTCanMakeMistakes")}</p>
       );
     }
   };
@@ -921,46 +886,46 @@ export const ChatBody = ({
         return <ModalConnectionGoogle />;
     }
 
-    return <div>Continua el juego aqui y metemos algo de miedo</div>;
+    return <div>{t("continueTheGameHere")}</div>;
   };
 
   const recommendedQuestions = [
-    "¿Cómo puedo analizar mis facturas para detectar inconsistencias?",
-    "¿Qué datos necesito para emitir una factura correcta?",
-    "¿FacturaGPT puede identificar clientes con pagos atrasados?",
-    "¿Cómo calcular correctamente el IVA o impuestos aplicables?",
-    "¿Cómo comparar mis ingresos entre diferentes periodos?",
-    "¿Puedo extraer información clave de mis facturas automáticamente?",
-    "¿Cómo verifico si una factura cumple con los requisitos fiscales?",
-    "¿Qué clientes generan más ingresos en mi negocio?",
-    "¿Puedo detectar errores contables en mis registros?",
-    "¿Cómo identificar clientes con historial de pagos tardíos?",
-    "¿FacturaGPT puede identificar gastos deducibles en mis facturas?",
-    "¿Cómo puedo ver el historial de facturación de un cliente específico?",
-    "¿Cómo gestionar facturas recurrentes de manera automática?",
-    "¿Qué tendencias puedo identificar en mi facturación?",
-    "¿Puedo visualizar gráficos de evolución de mis facturas?",
+    t("recommendedQuestions1"),
+    t("recommendedQuestions2"),
+    t("recommendedQuestions3"),
+    t("recommendedQuestions4"),
+    t("recommendedQuestions5"),
+    t("recommendedQuestions6"),
+    t("recommendedQuestions7"),
+    t("recommendedQuestions8"),
+    t("recommendedQuestions9"),
+    t("recommendedQuestions10"),
+    t("recommendedQuestions11"),
+    t("recommendedQuestions12"),
+    t("recommendedQuestions13"),
+    t("recommendedQuestions14"),
+    t("recommendedQuestions15"),
   ];
 
   const imageExtensions = ["png", "jpg", "jpeg", "gif", "bmp", "svg", "webp"];
 
   const groupedMessages = (messages || []).reduce((acc, message) => {
     let date = new Date(message.timestamp);
-  
+
     // Si la fecha no es válida, agruparla como "Hoy"
     if (isNaN(date.getTime())) {
       date = new Date(); // Establecer la fecha a "Hoy" si es inválida
     }
-  
+
     const dayKey = date.toDateString(); // Agrupa por día (e.g., "Fri Apr 11 2025")
-  
+
     if (!acc[dayKey]) {
       acc[dayKey] = [];
     }
     acc[dayKey].push(message);
     return acc;
   }, {});
-  
+
   console.log("userDatauserDatauserData", userData);
   return (
     <div className={styles.chatContainerPage}>
@@ -972,30 +937,18 @@ export const ChatBody = ({
           {messages?.length === 0 && (
             <div className={`${styles.initialMessage}`}>
               {isAgentPopup ? (
-                <div>
-                  Prueba tu GPT conversando con nuestros modelos y ajusta su
-                  rendimiento en tiempo real.
-                </div>
+                <div>{t("testYourGpt")}</div>
               ) : inputValue.length >= 1 ? (
-                <h2>¿En qué puedo ayudarte?</h2>
+                <h2>{t("howCanHelpYou")}</h2>
               ) : (
                 <>
                   <div className={styles.facturaGPTLogo}>
                     <img src={facturaGPT} alt="Icon" />
                   </div>
-                  <h2>
-                    Obtén respuestas. Encuentra inspiración. Aumenta tu
-                    productividad.
-                  </h2>
+                  <h2>{t("getAnswers")}</h2>
                   <div className={styles.messageSettings}>
-                    <p>
-                      Antes de hablar con FacturaGPT, debes completar tu
-                      información en la sección de Ajustes.
-                    </p>
-                    <span>
-                      Esto garantiza que todos los datos necesarios estén
-                      presentes y evita errores en el proceso de facturación.
-                    </span>
+                    <p>{t("beforeSpeakingWithFactura")}</p>
+                    <span>{t("allNecessaryDataIsPresent")}</span>
                   </div>
                 </>
               )}
@@ -1016,8 +969,8 @@ export const ChatBody = ({
             }
 
             let label = format(dateObj, "MMMM dd, yyyy");
-            if (isToday(dateObj)) label = "Hoy";
-            else if (isYesterday(dateObj)) label = "Ayer";
+            if (isToday(dateObj)) label = t("today");
+            else if (isYesterday(dateObj)) label = t("yesterday");
 
             return (
               <div key={dayKey} className={styles.dateSeparatorContainer}>
@@ -1070,8 +1023,7 @@ export const ChatBody = ({
                           <div className={styles.isApi}>
                             <div className={styles.message}>
                               <p>
-                                Sigue los siguientes pasos para conectarte a la
-                                api de {message.text}.
+                                {t("followTheSteps")} {message.text}.
                               </p>
                             </div>
                             {renderApi(message.text)}
@@ -1092,7 +1044,7 @@ export const ChatBody = ({
           {false && (
             <div className={`${styles.message} ${styles.botMessage}`}>
               <img src={facturaGPTWhite} className={styles.avatar} />
-              <p>Cargando..</p>
+              <p>{t("loading")}</p>
             </div>
           )}
         </div>
@@ -1120,7 +1072,7 @@ export const ChatBody = ({
             <textarea
               spellCheck="false"
               type="text"
-              placeholder="Habla con FacturaGPT"
+              placeholder={t("talkToFacturaGPT")}
               value={inputValue}
               onFocus={() => setIsFocused(true)}
               onBlur={() => setIsFocused(false)}
@@ -1160,7 +1112,7 @@ export const ChatBody = ({
               {inputValue && !isAgentPopup && (
                 <>
                   <button
-                    data-tooltip="Más opciones aquí"
+                    data-tooltip={t("moreOptionsHere")}
                     onClick={() => setIsOpen((prev) => !prev)}
                   >
                     <AddPlus />
@@ -1196,10 +1148,10 @@ export const ChatBody = ({
                   )}
 
                   <button
-                    data-tooltip="Centro de Ayuda"
+                    data-tooltip={t("helpCenter")}
                     onClick={() => navigate("/help")}
                   >
-                    <DotsNotification /> Ayuda
+                    <DotsNotification /> {t("help")}
                   </button>
                 </>
               )}
@@ -1212,13 +1164,13 @@ export const ChatBody = ({
               />
 
               <button
-                data-tooltip="Adjuntar archivo"
+                data-tooltip={t("attachFile")}
                 onClick={handleButtonClick}
               >
                 <BlackClip />
               </button>
               <button
-                data-tooltip={!isListening ? "Hablar por voz" : "Detener voz"}
+                data-tooltip={!isListening ? t("speakByVoice") : t("stopVoice")}
                 onClick={handleButtonMicrophone}
                 style={{ opacity: !isListening ? 1 : 0.6 }}
               >
@@ -1325,6 +1277,7 @@ export const ChatBody = ({
 };
 
 const ChatView = () => {
+  const [t] = useTranslation("ChatView");
   const { agentId, chatId } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -1391,10 +1344,8 @@ const ChatView = () => {
   const handleSendMessage = async (text = false, agent) => {
     if (agent == "" || agent == undefined) {
       setShowCorporativeModal(true);
-      setCorporativeTitle("Es necesario seleccionar un agente");
-      setCorporativeMessage(
-        "Selecciona un agente para habilitar el envío del mensaje."
-      );
+      setCorporativeTitle(t("itIsNecessarySelectAgent"));
+      setCorporativeMessage(t("selectAgentToEnableMessage"));
 
       return;
     }
@@ -1405,8 +1356,7 @@ const ChatView = () => {
         setMessages([...messages, { text: text, type: "me", agent }]);
         setInputValue("");
       }
-      console.log("messagesmessagesmessages", messages);
-      console.log("ini");
+
       // const chatId = user._id.split('_').pop()
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -1559,9 +1509,9 @@ const ChatView = () => {
         tone: 3,
         answer: 3,
       });
-       const new_id = uuidv4();
-       console.log("new_idnew_idnew_id");
-       setChatAgentId(new_id);
+      const new_id = uuidv4();
+      console.log("new_idnew_idnew_id");
+      setChatAgentId(new_id);
       setIdSelectedAgent(null);
       // navigate(`/admin/panel`);
     } else if (action.id == 1) {

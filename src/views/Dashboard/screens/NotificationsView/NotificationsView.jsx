@@ -1,21 +1,10 @@
 import React, { useState, useRef, useEffect } from "react";
 import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
 import styles from "./NotificationsView.module.css";
-import FileIcon from "../../assets/S3/fileIcon.svg";
-import CodeIcon from "../../assets/S3/codeIcon.svg";
-
-
 import NotificationComponent from "../../components/NotificationComponent/NotificationComponent";
-
 import { useDispatch } from "react-redux";
 import { getAllNotifications } from "@src/actions/user";
-
-
 import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
-
-
-import plusIcon from "../../assets/Plus Icon.svg";
-import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.svg";
 import KIcon from "../../assets/KIcon.svg";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 

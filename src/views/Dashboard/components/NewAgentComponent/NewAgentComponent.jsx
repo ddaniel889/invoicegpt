@@ -1,9 +1,5 @@
 import React, { useState, useEffect } from "react";
-import apiBackend from "@src/apiBackend.js";
 import { apiUrl } from "../../../../apiBackend";
-import { v4 as uuidv4 } from "uuid"; // Add this import at the top with other imports
-
-
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
@@ -12,43 +8,39 @@ import styles from "./NewAgentComponent.module.css";
 import EditableInput from "../AccountSettings/EditableInput/EditableInput";
 import DropdownFlags from "../GeneralSettings/components/DropdownFlags/DropdownFlags";
 import { data } from "../Automate/utils/automatesJson";
-
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { ReactComponent as MoreCasualGreenIcon } from "../../assets/MoreCasualGreenIcon.svg";
 import { ReactComponent as MoreFormalGreenIcon } from "../../assets/MoreFormalGreenIcon.svg";
 import { ReactComponent as ResumeGreenIcon } from "../../assets/ResumeGreenIcon.svg";
 import { ReactComponent as DetailGreenIcon } from "../../assets/DetailGreenIcon.svg";
 import { ReactComponent as ConnectedAppsSettingIcon } from "../../assets/ConnectedAppsSettingIcon.svg";
-import { ReactComponent as OpenaiIcon } from "../../assets/openaiIcon.svg";
-import { ReactComponent as ArrowDiagonalWhite } from "../../assets/arrowDiagonalWhite.svg";
 import { ChatBody } from "../../screens/ChatView/ChatView";
 import { useNavigate } from "react-router-dom";
-import { createAsyncThunk } from "@reduxjs/toolkit";
 import { useDispatch, useSelector } from "react-redux";
 import { getAgents } from "../../../../actions/agents";
 import {
   createAgent,
-  fetchByChat,
   getAgentById,
   getChatAgents,
   updateAgent,
 } from "../../../../actions/chat";
 import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
+import { useTranslation } from "react-i18next";
 
 const NewAgentComponent = ({
   setShowNewAgent,
   idSelectedAgent,
   userData,
   setUserData,
-  chatAgentId
+  chatAgentId,
 }) => {
+  const [t] = useTranslation("ChatView");
   console.log("userDatauserDatauserDatauserData", userData);
-  const [instructionText, setInstructionText] = useState("");
   const [tempInstruction, setTempInstruction] = useState("");
   const [language, setlanguage] = useState("");
   const dispatch = useDispatch();
-  const [isLoadBot, setIsLoadBot] = useState(false);
-  
+  const [setIsLoadBot] = useState(false);
+
   // useEffect(() => {
 
   //   dispatch(fetchByChat({ chatId: userData._id }));
@@ -148,10 +140,8 @@ const NewAgentComponent = ({
   const handleSendMessage = async (text = false, agent) => {
     if (agent == "" || agent == undefined) {
       setShowCorporativeModal(true);
-      setCorporativeTitle("Es necesario seleccionar un agente");
-      setCorporativeMessage(
-        "Selecciona un agente para habilitar el envío del mensaje."
-      );
+      setCorporativeTitle(t("itIsNecessarySelectAgent"));
+      setCorporativeMessage(t("selectAgentToEnableMessage"));
 
       return;
     }
@@ -159,7 +149,7 @@ const NewAgentComponent = ({
       setIsLoadBot(true);
 
       if (text) {
-        setMessages([...messages, { text: text, type: "me", agent:agent }]);
+        setMessages([...messages, { text: text, type: "me", agent: agent }]);
         setInputValue("");
       }
       console.log("messagesmessagesmessages", messages);
@@ -169,15 +159,15 @@ const NewAgentComponent = ({
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
       console.log("ttt", token);
-      
+
       // action agent
       console.log(agent);
       await fetch(`${apiUrl}/api/chat/${chatAgentId}/messages`, {
         method: "POST",
         body: JSON.stringify({
           text: text, // Manteniendo la variable text
-          agent: agent.name , // Agregando la variable agent
-          typeChat:"agentConfiguration"
+          agent: agent.name, // Agregando la variable agent
+          typeChat: "agentConfiguration",
         }),
         headers: {
           "Content-Type": "application/octet-stream",
@@ -308,7 +298,7 @@ const NewAgentComponent = ({
     } else if (action.id == 5) {
       navigate(`/contact`);
     } else if (!action.id) {
-      handleSendMessage(action.text,userData);
+      handleSendMessage(action.text, userData);
     }
   };
   const navigate = useNavigate();
@@ -333,17 +323,15 @@ const NewAgentComponent = ({
     console.log(userData.name);
     if (userData.name == "" || userData.name == undefined) {
       setShowCorporativeModal(true);
-      setCorporativeTitle("Se requiere un nombre para el agente");
-      setCorporativeMessage(
-        "Por favor, ingresa un nombre válido para continuar."
-      );
+      setCorporativeTitle(t("nameIsRequiredForAgent"));
+      setCorporativeMessage(t("enterValidName"));
 
       return;
     }
     const updatedUserData = {
       ...userData,
       Capabilities: [tempCapabilities],
-      chatId:chatAgentId
+      chatId: chatAgentId,
     };
 
     if (idSelectedAgent) {
@@ -385,18 +373,16 @@ const NewAgentComponent = ({
   const [editInstructions, setEditInstructions] = useState(false);
   const [editAIModel, setEditAIModel] = useState(false);
   const { currentChat, loading } = useSelector((state) => state.chat);
-useEffect(() => {
-  
-  console.log('buscando chat por el nombre:', userData.name)
-  const search = async () => {
-    const res =await dispatch(getChatAgents({agentName:userData.name}))
-    console.log('resultados de la busqueda del chat',res)
-    setMessages(res.payload.messages || []);
-  }
-  search()
-}, [userData])
+  useEffect(() => {
+    console.log("buscando chat por el nombre:", userData.name);
+    const search = async () => {
+      const res = await dispatch(getChatAgents({ agentName: userData.name }));
+      console.log("resultados de la busqueda del chat", res);
+      setMessages(res.payload.messages || []);
+    };
+    search();
+  }, [userData]);
 
-  
   useEffect(() => {
     console.log("currentChat!1", currentChat);
     if (currentChat.messages.length > 0) {
@@ -407,13 +393,13 @@ useEffect(() => {
   }, [currentChat]);
   return (
     <ModalBlackBgTemplate close={close}>
-      <HeaderCard setState={setShowNewAgent} title={"New Agent"}>
+      <HeaderCard setState={setShowNewAgent} title={t('newAgent')}>
         <Button action={() => setShowNewAgent(false)} type="white">
-          Cancel
+          {t('cancel')}
         </Button>
 
         <Button action={handleCreateAgent}>
-          {idSelectedAgent ? "Actualizar" : "Guardar"}
+          {idSelectedAgent ? t('update') : t('save')}
         </Button>
       </HeaderCard>
       <div className={styles.NewAgentContainer}>
@@ -430,27 +416,27 @@ useEffect(() => {
         <div className={styles.infoAgentSection}>
           <div className={styles.newAgentSection}>
             <EditableInput
-              label={"Name"}
+              label={t('name')}
               value={userData.name}
               name="name"
               onSave={handleChange}
-              placeholder="Name your GPT"
+              placeholder={t('nameYourGpt')}
             />
             <EditableInput
-              label={"Description"}
+              label={t('description')}
               value={userData.description}
               name="description"
               onSave={handleChange}
-              placeholder="Add a short description about what this GPT does"
+              placeholder={t('addShortDescription')}
             />
             <div>
               <div className={styles.headerSectionOption}>
-                <p>Language</p>
+                <p>{t('language')}</p>
                 <Button
                   type="button"
                   action={() => setEditLanguage((prev) => !prev)}
                 >
-                  {editLanguage ? "Guardar" : "Editar"}
+                  {editLanguage ? t('save') : t('edit')}
                 </Button>
               </div>
               <DropdownFlags
@@ -464,12 +450,12 @@ useEffect(() => {
 
             <div>
               <div className={styles.headerSectionOption}>
-                <p>Instructions</p>
+                <p>{t('instructions')}</p>
                 <Button
                   type="button"
                   action={() => setEditInstructions((prev) => !prev)}
                 >
-                  {editInstructions ? "Guardar" : "Editar"}
+                  {editInstructions ? t('save') : t('edit')}
                 </Button>
               </div>
               <div
@@ -478,7 +464,7 @@ useEffect(() => {
                 <textarea
                   value={tempInstruction}
                   onChange={(e) => setTempInstruction(e.target.value)} // Actualiza el estado temporal
-                  placeholder="What does this GPT do? How does it behave? What should it avoid doing?"
+                  placeholder={t('whatDoesThisGpt')}
                   rows={4}
                   disabled={!editInstructions}
                   onKeyDown={(e) => {
@@ -501,12 +487,12 @@ useEffect(() => {
 
             <div>
               <div className={styles.headerSectionOption}>
-                <p>AI Model</p>
+                <p>{t('aiModel')}</p>
                 <Button
                   type="button"
                   action={() => setEditAIModel((prev) => !prev)}
                 >
-                  {editAIModel ? "Guardar" : "Editar"}
+                  {editAIModel ? t('save') : t('edit')}
                 </Button>
               </div>
               <CustomDropdown
@@ -528,7 +514,7 @@ useEffect(() => {
                   "StableCode 3B",
                   "StableCode 7B",
                 ]}
-                placeholder={"Select a published model"}
+                placeholder={t('selectAModel')}
                 selectedOption={userData.aiModel}
                 setSelectedOption={handleModelChange}
                 CustomDropdownOptionStyles={styles.padding}
@@ -543,7 +529,7 @@ useEffect(() => {
             </div>
 
             <div>
-              <p>Instructions</p>
+              <p>{t('instructions')}</p>
               {userData?.instructions && (
                 <div className={styles.instructionsWrapper}>
                   {userData?.instructions.map((instruction, index) => (
@@ -555,7 +541,7 @@ useEffect(() => {
 
             <div>
               <div>
-                <p>Tono (1-5)</p>
+                <p>{t('tone')} (1-5)</p>
                 <div className={styles.rowQuantity}>
                   <button
                     onClick={(e) => {
@@ -564,7 +550,6 @@ useEffect(() => {
                       const toneNumber = Number(userData.tone); // Asegura que sea un número
 
                       if (toneNumber <= 5 && toneNumber > 0) {
-                        console.log("incrementando");
 
                         handleChange({
                           name: "tone",
@@ -574,7 +559,7 @@ useEffect(() => {
                     }}
                   >
                     {" "}
-                    <MoreCasualGreenIcon /> More Casual
+                    <MoreCasualGreenIcon /> {t('moreCasual')}
                   </button>
                   <input
                     type="number"
@@ -608,12 +593,12 @@ useEffect(() => {
                     }}
                   >
                     {" "}
-                    <MoreFormalGreenIcon /> More Formal
+                    <MoreFormalGreenIcon /> {t('moreFormal')}
                   </button>
                 </div>
               </div>
               <div>
-                <p>Respuesta (1-5)</p>
+                <p>{t('answer')} (1-5)</p>
                 <div className={styles.rowQuantity}>
                   <button
                     onClick={(e) => {
@@ -632,7 +617,7 @@ useEffect(() => {
                     }}
                   >
                     {" "}
-                    <ResumeGreenIcon /> Resumir
+                    <ResumeGreenIcon /> {t('resume')}
                   </button>
                   <input
                     type="number"
@@ -664,7 +649,7 @@ useEffect(() => {
                       }
                     }}
                   >
-                    <DetailGreenIcon /> Detallar
+                    <DetailGreenIcon /> {t('detail')}
                   </button>
                 </div>
               </div>
@@ -672,8 +657,8 @@ useEffect(() => {
           </div>
           <div className={styles.newAgentSection}>
             <div className={styles.rowHeaderCapacities}>
-              <p>Capacidades</p>
-              <span>Coming Soon</span>
+              <p>{t('capabilities')}</p>
+              <span>{t('comingSoon')}</span>
             </div>
             <div className={styles.comingSoon}>
               <div className={styles.capacitiesContainer}>
@@ -686,7 +671,7 @@ useEffect(() => {
                     }
                     disabled
                   />
-                  <span>Web Search</span>
+                  <span>{t('webSearch')}</span>
                 </div>
                 <div className={styles.row}>
                   <input
@@ -700,7 +685,7 @@ useEffect(() => {
                     }
                     disabled
                   />
-                  <span>DALL·E Image Generation</span>
+                  <span>{t('dalleImageGeneration')}</span>
                 </div>
                 <div className={styles.row}>
                   <input
@@ -714,7 +699,7 @@ useEffect(() => {
                     }
                     disabled
                   />
-                  <span>FacturaGPT Code Interpreter & Data Analysis</span>
+                  <span>{t('facturaGptCodeInterpreter')}</span>
                 </div>
               </div>
 
@@ -724,7 +709,7 @@ useEffect(() => {
                 disabledOption={true}
               >
                 <ConnectedAppsSettingIcon />
-                Connected Apps
+                {t('connectedApps')}
               </Button>
               <div className={styles.automates}>
                 {filteredData.map((card) => {
@@ -745,7 +730,7 @@ useEffect(() => {
                           <div>
                             <p>{filteredAutomation?.type}</p>
                           </div>
-                          <p>tokenId</p>{" "}
+                          <p>{t('tokenId')}</p>{" "}
                         </div>
                       </div>
                       {!isConnected ? (
@@ -754,7 +739,7 @@ useEffect(() => {
                           action={() => handleConnectApp(filteredAutomation)}
                           disabledOption={true}
                         >
-                          Conectar
+                          {t('conect')}
                         </Button>
                       ) : (
                         <Button
@@ -765,7 +750,7 @@ useEffect(() => {
                             padding: "7px",
                           }}
                         >
-                          Añadido
+                          {t('added')}
                         </Button>
                       )}
                     </div>
@@ -774,11 +759,9 @@ useEffect(() => {
               </div>
 
               <div className={styles.Knowledge}>
-                <p>Knowledge</p>
+                <p>{t('knowledge')}</p>
                 <span>
-                  If you upload files under Knowledge, conversations with your
-                  GPT may include file contents. Files can be downloaded when
-                  Code Interpreter is enabled
+                  {t('ifYouUplaodFiles')}
                 </span>
               </div>
               <Button
@@ -786,7 +769,7 @@ useEffect(() => {
                 headerStyle={{ borderRadius: "999px", width: "fit-content" }}
                 disabledOption={true}
               >
-                Upload files
+                {t('uploadFiles')}
               </Button>
             </div>
           </div>
