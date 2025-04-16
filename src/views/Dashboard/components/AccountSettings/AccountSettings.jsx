@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./AccountSettings.module.css";
 import editProfile from "../../assets/editProfile.svg";
 import visa from "../../assets/visaPayment.png";
@@ -21,7 +21,6 @@ import { ReactComponent as Flag_of_Guyana } from "../../assets/Flag_of_Guyana.sv
 import { ReactComponent as Flag_of_Peru } from "../../assets/Flag_of_Peru.svg";
 import { ReactComponent as Flag_of_Suriname } from "../../assets/Flag_of_Suriname.svg";
 import { ReactComponent as Flag_of_Uruguay } from "../../assets/Flag_of_Uruguay.svg";
-
 import { useTranslation } from "react-i18next";
 import SeeHistory from "../SeeHistory/SeeHistory";
 import { useDispatch, useSelector } from "react-redux";
@@ -34,10 +33,11 @@ import LogoSelector from "../LogoSelector/LogoSelector";
 import DetailsBillInputs from "../InfoContact/DetailsBillInputs/DetailsBillInputs";
 import { resizeImage } from "../../../../utils/resizeImage";
 import ProfileImage from "../ProfileImage/ProfileImage";
+import DropdownFlags from "../GeneralSettings/components/DropdownFlags/DropdownFlags";
 
 const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
-  const dispatch = useDispatch();
   const { t } = useTranslation("accountSetting");
+  const dispatch = useDispatch();
   const { user, updatingUserLoading } = useSelector((state) => state.user);
 
   const navigate = useNavigate();
@@ -48,13 +48,6 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
   const corporativeFileInputRef = useRef(null);
   const signatureFileInputRef = useRef(null);
   const profileFileInputRef = useRef(null);
-
-  const [isReadOnly, setIsReadOnly] = useState(false);
-
-  const logout = () => {
-    localStorage.clear();
-    navigate("/login");
-  };
 
   const handleAddImageClick = (type) => {
     if (type === "corporativeLogos" && corporativeFileInputRef.current) {
@@ -152,26 +145,15 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
   const [facturacionCount, setFacturacionCount] = useState(0);
   const [facturacionInputs, setFacturacionInputs] = useState([
     {
-      direccion: "Direccion",
-      poblacion: "Poblacion",
-      provincia: "Provincia",
-      codigoPostal: "CodigoPostal",
-      pais: "Pais",
+      direccion: t("address"),
+      poblacion: t("population"),
+      provincia: t("province"),
+      codigoPostal: t("zipCode"),
+      pais: t("country"),
       editable: false,
     },
   ]);
   const [addingPhone, setAddingPhone] = useState(false);
-
-  const handleDetailChange = (index, key, value) => {
-    setFieldValues((prev) => {
-      const updatedDetails = [...prev.details];
-      updatedDetails[index] = {
-        ...updatedDetails[index],
-        [key]: value,
-      };
-      return { ...prev, details: updatedDetails };
-    });
-  };
 
   const handleEditToggle = (index) => {
     setFacturacionInputs((prev) =>
@@ -187,13 +169,6 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
     );
   };
 
-  const handleLogOut = () => {
-    const isConfirm = confirm(t("confirmLogout"));
-    if (isConfirm) {
-      // localStorage.removeItem("user");
-      logout();
-    }
-  };
   const getFlagComponent = (countryCode) => {
     switch (countryCode) {
       case "+34":
@@ -351,9 +326,15 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
     dispatch(updateAccount({ ...userDataToSave }));
   };
 
-  const handleToggleReadOnly = () => {
-    setIsReadOnly((prev) => !prev);
-  };
+  const changeCountry = useCallback(
+    (country) => {
+      setUserData((prevUserData) => ({
+        ...prevUserData,
+        countryCode: country,
+      }));
+    },
+    [setUserData]
+  );
   console.log(userData);
   return (
     <div className={styles.settingsProfile}>
@@ -387,7 +368,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                 value={userData?.nombre}
                 name="nombre"
                 onSave={handleChange}
-                placeholder="Nombre"
+                placeholder={t('name')}
                 // oneRow={true}
                 customStyles={styles.noPadding}
               />
@@ -404,17 +385,17 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                   }}
                 >
                   {!addingPhone
-                    ? "Añadir"
+                    ? t('add')
                     : !editingPhone
                       ? t("edit")
-                      : "Guardar"}
+                      : t('save')}
                 </div>
               </div>
 
               <div className={styles.phoneContainer}>
                 {addingPhone ? (
                   <>
-                    <CustomDropdown
+                    {/* <CustomDropdown
                       editable={editingPhone}
                       setSelectedOption={(option) =>
                         handleChange({ name: "countryCode", newValue: option })
@@ -430,12 +411,18 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                           </>
                         ) : null
                       }
+                    /> */}
+                    <DropdownFlags
+                      selectedCountry={userData?.countryCode}
+                      setSelectedCountry={changeCountry}
+                      editing={editingPhone}
+                      type="country"
                     />
                     <input
                       type="text"
                       placeholder="000 000 000"
                       className={styles.numberInput}
-                      name="phone"
+                      name='phone'
                       value={userData?.phone || ""}
                       disabled={!editingPhone}
                       onChange={(e) =>
@@ -453,7 +440,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                       marginTop: "10px",
                     }}
                   >
-                    Desconocido
+                    {t('unknown')}
                   </span>
                 )}
               </div>
@@ -467,7 +454,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                   type="button"
                   onClick={() => setEditingPayMethod((prev) => !prev)}
                 >
-                  {!editingPayMethod ? t("add") : "Guardar"}
+                  {!editingPayMethod ? t("add") : t('save')}
                 </div>
               </div>
               <span
@@ -614,7 +601,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                     }}
                   >
                     <div>
-                      Fecha de expiración
+                      {t('expirationDate')}
                       <div className={styles.phoneInputs}>
                         <input
                           type="text"
@@ -633,7 +620,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                       </div>
                     </div>
                     <div>
-                      Código de seguridad
+                      {t('securityCode')}
                       <div className={styles.phoneInputs}>
                         <input
                           name="securityCode"
@@ -660,7 +647,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
             <label>
               <div className={styles.label}>
                 <div className={styles.row}>
-                  <p>Detalles de facturación</p>
+                  <p>{t('billingDetails')}</p>
                   <div className={styles.btnContainer}>
                     <div
                       className={styles.button}
@@ -670,7 +657,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                         setIsEditingDetails((prev) => !prev);
                       }}
                     >
-                      {isEditingDetails ? "Guardar" : "Editar"}
+                      {isEditingDetails ? t('save') : t('edit')}
                     </div>{" "}
                     <div
                       className={styles.button}
@@ -688,13 +675,13 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                         ]);
                       }}
                     >
-                      Añadir
+                      {t('add')}
                     </div>
                   </div>
                 </div>
                 <div className={styles.fact}>
                   {facturacionCount == 0
-                    ? "Desconocido"
+                    ? t('unknow')
                     : [...Array(facturacionCount)].map((_, index) => (
                         <div className={styles.facturacion} key={index}>
                           <div className={styles.factContainer}>
@@ -716,19 +703,19 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                                 <span>
                                   {" "}
                                   {facturacionInputs[index].email ||
-                                    "Email adress"}
+                                    t('emailAddress')}
                                   ,
                                 </span>
                                 <span>
                                   {" "}
                                   {facturacionInputs[index].zipCode ||
-                                    "Zip code / Postcode"}
+                                    t('zipCode')}
                                   ,
                                 </span>
                                 <span>
                                   {" "}
                                   {facturacionInputs[index].country ||
-                                    "Country of residence"}
+                                    t('countryOfResidence')}
                                   ,
                                 </span>
                               </p>
@@ -757,8 +744,8 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                                   onClick={() => handleEditToggle(index)}
                                 >
                                   {facturacionInputs[index]?.editable
-                                    ? "Guardar"
-                                    : "Editar"}
+                                    ? t('save')
+                                    : t('edit')}
                                 </div>
                               </>
                             )}
@@ -771,8 +758,8 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
 
             <label>
               <EditableInput
-                placeholder="Desconocido"
-                label={"Número Fiscal"}
+                placeholder={t('unknow')}
+                label={t('taxNumber')}
                 initialValue={user?.fiscalNumber || ""}
                 value={userData?.fiscalNumber}
                 name="fiscalNumber"
@@ -784,8 +771,8 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
 
             <label>
               <EditableInput
-                placeholder="Desconocido"
-                label={"Web o dominio corporativo"}
+                placeholder={t('unknow')}
+                label={t('corporativeWebsite')}
                 initialValue={user?.userDomain || ""}
                 value={userData?.userDomain}
                 name="userDomain"
@@ -796,7 +783,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
             </label>
             <LogoSelector
               buttonDown={false}
-              text="Logo Corporativo"
+              text={t('corporateLogo')}
               logos={userData?.corporativeLogos}
               selectedLogo={userData?.selectedCorporativeLogo}
               onAddLogo={() => handleAddImageClick("corporativeLogos")}
@@ -813,7 +800,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
 
             <LogoSelector
               buttonDown={false}
-              text="Firma"
+              text={t('signature')}
               logos={userData?.signatureImages}
               selectedLogo={userData?.selectedSignatureImage}
               onAddLogo={() => handleAddImageClick("signatureImages")}
@@ -827,7 +814,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
 
             <label>
               <div className={styles.row}>
-                <p>Divisa</p>
+                <p>{t('badge')}</p>
                 <div
                   className={styles.editButton}
                   onClick={() => {
@@ -841,7 +828,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                   type="button"
                   style={{ cursor: "pointer", userSelect: "none" }}
                 >
-                  {editingCurrency ? "Guardar" : "Editar"}
+                  {editingCurrency ? t('save') : t('edit')}
                 </div>
               </div>
               <CustomDropdown
@@ -858,11 +845,10 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
 
             <label>
               <div className={styles.row}>
-                <p>Idioma</p>
+                <p>{t('language')}</p>
                 <div
                   className={styles.editButton}
                   onClick={() => {
-                    console.log("clicking on edit button...");
                     if (editingLanguage) {
                       setEditingLanguage(false);
                     } else {
@@ -872,7 +858,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                   type="button"
                   style={{ cursor: "pointer", userSelect: "none" }}
                 >
-                  {editingLanguage ? "Guardar" : "Editar"}
+                  {editingLanguage ? t('save') : t('edit')}
                 </div>
               </div>
               <CustomDropdown
@@ -888,11 +874,11 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
             </label>
 
             <EditableInput
-              label={"TokenGPT"}
+              label={t('tokenGpt')}
               value={userData?.tokenGPT}
               name="tokenGPT"
               onSave={handleChange}
-              placeholder="TokenGPT"
+              placeholder={t('tokenGpt')}
               // oneRow={true}
               customStyles={styles.noPadding}
             />
@@ -903,7 +889,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                   className={styles.save}
                   type="submit"
                 >
-                  {updatingUserLoading ? "Guardando..." : t("saveChange")}
+                  {updatingUserLoading ? t('saving') : t("saveChange")}
                 </button>
               </div>
             )}

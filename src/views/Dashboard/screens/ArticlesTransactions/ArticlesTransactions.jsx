@@ -1,28 +1,19 @@
 import React, { useState } from "react";
 import styles from "./ArticlesTransactions.module.css";
-
 import optionDots from "../../assets/optionDots.svg";
-import plusIcon from "../../assets/Plus Icon.svg";
-
 import DynamicTable from "../../components/DynamicTable/DynamicTable";
 import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
-import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon";
 import { ReactComponent as Arrow } from "../../assets/ArrowLeftWhite.svg";
-
 import KIcon from "../../assets/KIcon.svg";
-import winIcon from "../../assets/winIcon.svg";
 import emptyimage from "../../assets/ImageEmpty.svg";
 import { useSelector } from "react-redux";
-
-import Button from "../../components/Button/Button";
 import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
 import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import { ReactComponent as DownloadIcon } from "../../assets/downloadIcon.svg";
 
 const ArticlesTransactions = () => {
-  const [search, setSearch] = useState("");
   const [selectedIds, setSelectedIds] = useState([]);
-  const { client } = useSelector((state) => state.clients);
+  const { contacts } = useSelector((state) => state.contacts);
 
   const tableHeaders = [
     "Nombre o Descripción",
@@ -126,17 +117,17 @@ const ArticlesTransactions = () => {
                     <Arrow />
                   </div>
                   <h3>
-                    {client?.clientData?.clientName || "Titulo del Documento"}
+                    {contacts?.clientData?.clientName || "Titulo del Documento"}
                   </h3>
                 </div>
                 <div className={styles.clientInfo}>
                   <div className={styles.contactInfo}>
-                    <span>{client?.code || "T001"}</span>
-                    <span>{client?.name || "Aythen"}</span>
-                    <span>{client?.email || "info@aythen.com"}</span>
+                    <span>{contacts?.code || "T001"}</span>
+                    <span>{contacts?.name || "Aythen"}</span>
+                    <span>{contacts?.email || "info@aythen.com"}</span>
                     <span>
-                      {client?.clientData?.codeCountry || "+34"}{" "}
-                      {client?.clientData?.numberPhone || "600 798 012"}
+                      {contacts?.clientData?.codeCountry || "+34"}{" "}
+                      {contacts?.clientData?.numberPhone || "600 798 012"}
                     </span>
                   </div>
 

@@ -53,6 +53,8 @@ import Assets_en from "./translation/Assets/en/Assets.json";
 import Assets_es from "./translation/Assets/es/Assets.json";
 import Transctions_en from "./translation/Transctions/en/Transctions.json";
 import Transctions_es from "./translation/Transctions/es/Transctions.json";
+import ChatView_en from "./translation/ChatView/en/ChatView.json";
+import ChatView_es from "./translation/ChatView/es/ChatView.json";
 
 const language = localStorage.getItem("language") || "Español";
 console.log('lenguaje:', language)
@@ -88,6 +90,7 @@ i18n.init({
       Contacts:Contacts_es,
       Assets:Assets_es,
       Transctions:Transctions_es,
+      ChatView:ChatView_es,
     },
     English: {
       navBar: navbar_en,
@@ -117,7 +120,7 @@ i18n.init({
       Contacts:Contacts_en,
       Assets:Assets_en,
       Transctions:Transctions_en,
-
+      ChatView:ChatView_en,
     },
   },
 });

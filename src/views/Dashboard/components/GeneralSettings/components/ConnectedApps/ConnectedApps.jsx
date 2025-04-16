@@ -6,9 +6,11 @@ import { data } from "../../../Automate/utils/automatesJson";
 import { useDispatch, useSelector } from "react-redux";
 import CardAutomate from "../../../Automate/Components/CardAutomate/CardAutomate";
 import { deleteAutomation } from "../../../../../../actions/automate";
+import { useTranslation } from "react-i18next";
 const ConnectedApps = ({ openModalAutomate }) => {
+  const [t] = useTranslation('accountSetting')
+
   const { userAutomations } = useSelector((state) => state.automate);
-  const [showDeletePopup, setShowDeletePopup] = useState(false);
   const dispatch = useDispatch();
   const filteredData = userAutomations.filter((item) => {
     // if (selectedType === "all") return true;
@@ -30,17 +32,17 @@ const ConnectedApps = ({ openModalAutomate }) => {
   return (
     <div>
       <div className={styles.headerConnectedApps}>
-        <p>Tokens</p>
+        <p>{t('tokens')}</p>
         <Button
           headerStyle={{ borderRadius: "999px" }}
           action={openModalAutomate}
         >
-          Automatiza
+          {t('automate')}
         </Button>
       </div>
       {filteredData.length == 0 ? (
         <span className={styles.noFoundAutomate}>
-          No se han encontrado automatizaciones activas
+          {t('noActiveAutomationsFound')}
         </span>
       ) : (
         <div className={styles.automatesConnectedApps}>
@@ -58,10 +60,10 @@ const ConnectedApps = ({ openModalAutomate }) => {
                     <div>
                       <p>{filteredAutomation?.automateName}</p>
                       <Button headerStyle={{ fontSize: "9px", padding: "6px" }}>
-                        Conectado
+                        {t('conected')}
                       </Button>
                     </div>
-                    <p>tokenId</p>{" "}
+                    <p>{t('tokenId')}</p>{" "}
                   </div>
                 </div>
                 <Button
@@ -73,7 +75,7 @@ const ConnectedApps = ({ openModalAutomate }) => {
                   }}
                   action={() => handleDelete(card)}
                 >
-                  Desconectar
+                  {t('diconnect')}
                 </Button>
 
                 <div className={styles.option}>

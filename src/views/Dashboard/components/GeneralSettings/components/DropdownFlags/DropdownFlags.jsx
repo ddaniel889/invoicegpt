@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { countryFlags, languageFlags } from "../../../../../../utils/flags";
 import styles from "./DropdownFlags.module.css";
+import { useTranslation } from "react-i18next";
 
 const DropdownFlags = ({ selectedCountry, setSelectedCountry, type = "country",editing }) => {
+const [t] = useTranslation('navbarAdmin')
   const [isOpen, setIsOpen] = useState(false);
 
   // Determinar qué lista usar según el tipo
@@ -39,7 +41,7 @@ setIsOpen(false)
               {type !== "country" && selectedCountry} 
               </>
             )
-          : `Selecciona un ${type === "country" ? "país" : "idioma"}`}
+          : `${t('selectLanguage')} ${type === "country" ? t('country') : t('language')}`}
       </div>
       {isOpen && (
         <div className={styles.dropdownList}>

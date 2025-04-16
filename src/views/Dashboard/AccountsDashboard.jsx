@@ -1,25 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  FaArrowUp,
-  FaArrowDown,
-  FaChevronDown,
-  FaCheck,
-  FaPlus,
-} from "react-icons/fa";
 import styles from "./Dashboard.module.css";
-
 import profilePlus from "./assets/profilePlus.svg";
 import circuit from "./assets/circuit.svg";
 import magnify from "./assets/magnify.svg";
 import openEmail from "./assets/openEmail.svg";
 import plus from "./assets/plus.svg";
 import profiles from "./assets/profiles.svg";
-import dbIcon from "./assets/dbIcon.svg";
 import analyticsIcon from "./assets/analyticsIcon.svg";
-import monitorIcon from "./assets/monitorIcon.svg";
 import greenArrow from "./assets/greenArrow.svg";
 import redArrow from "./assets/redArrow.svg";
-
 import { useNavigate } from "react-router-dom";
 import {
   getAllAccounts,
@@ -27,12 +16,9 @@ import {
   updateAcount,
   // createPaymentIntent
 } from "../../actions/user";
-
 import { useDispatch, useSelector } from "react-redux";
-
 import { MdOutlineMarkEmailRead } from "react-icons/md";
 import Payment from "./screens/AccountSettings/StripeComponents/Payment";
-import { getPreviousPaymentDate, hasDatePassed } from "./utils/constants";
 import SetupPayment from "./screens/AccountSettings/StripeComponents/SetupPayment";
 import { loadStripe } from "@stripe/stripe-js";
 import AccountSettings from "./screens/AccountSettings/AccountSettings";
@@ -40,9 +26,7 @@ const stripePromise = loadStripe(
   "pk_live_51QUTjnJrDWENnRIxIm6EQ1yy5vckKRurXT3yYO9DcnzXI3hBB38LNtvILX2UgG1pvWcWcO00OCNs1laMyATAl320000RoIx74j"
 );
 import { useTranslation } from "react-i18next";
-import i18n from "../../i18";
 import PanelTemplate from "./components/PanelTemplate/PanelTemplate";
-
 import PaginationTables from "./components/PaginationTables/PaginationTables";
 
 
@@ -63,7 +47,6 @@ const AccountsDashboard = () => {
 
   const dropdownRef = useRef(null);
 
-  const options = ["Todos", "Activos", "Emails procesados", "Empresa A-Z"];
 
   // useEffect(() => {
   //   console.log("ALL CLIENTS", allAccounts);
@@ -72,7 +55,7 @@ const AccountsDashboard = () => {
   const [stats, setStats] = useState([
     {
       icon: profiles,
-      title: "# Clientes",
+      title: `# ${t('clients')}`,
       value: 0,
       change: "16%",
       isPositive: true,
@@ -80,28 +63,28 @@ const AccountsDashboard = () => {
     },
     {
       icon: profilePlus,
-      title: "# Clientes Plus",
+      title: `# ${t('plusClients')}`,
       value: 0,
       change: "16%",
       isPositive: false,
     },
     {
       icon: profilePlus,
-      title: "# Clientes Pro",
+      title: `# ${t('proClients')}`,
       value: 0,
       change: "16%",
       isPositive: false,
     },
     {
       icon: profilePlus,
-      title: "# Clientes Enterprise",
+      title: `# ${t('enterpriseClients')}`,
       value: 0,
       change: "16%",
       isPositive: false,
     },
     {
       icon: analyticsIcon,
-      title: "EUR Generado",
+      title: t('eurGenerated'),
       change: "16%",
       isPositive: true,
       value: 0,
@@ -205,14 +188,6 @@ const AccountsDashboard = () => {
     }
   }, [accounts]);
 
-  const handleDropdownToggle = () => {
-    setIsOpen(!isOpen);
-  };
-
-  const handleOptionClick = (option) => {
-    setSelectedOption(option);
-    setIsOpen(false);
-  };
 
   const handleSearchChange = (event) => {
     setSearchQuery(event.target.value);
@@ -328,7 +303,7 @@ const AccountsDashboard = () => {
                           <img src={redArrow} alt={item.title} />
                         )}
                         {`${item.change}`}
-                        <span style={{ color: "#292D32" }}>este mes</span>
+                        <span style={{ color: "#292D32" }}>{t('thisMonth')}</span>
                       </span>
                     )}
                     <h2 className={styles.statValue}>
@@ -358,7 +333,7 @@ const AccountsDashboard = () => {
                         <img src={redArrow} alt={stat.title} />
                       )}
                       {`${stat.change}`}
-                      <span style={{ color: "#292D32" }}>este mes</span>
+                      <span style={{ color: "#292D32" }}>{t('thisMonth')}</span>
                     </span>
                   )}
                   <h2 className={styles.statValue}>
@@ -379,7 +354,7 @@ const AccountsDashboard = () => {
           <div className={styles.tableTopContainer}>
             <div className={styles.tableHeaderContainer}>
               <h1 className={styles.tableTitle}>
-                Seguimiento y estados{" "}
+                {t('trackingAndStatuses')}{" "}
 
               </h1>
               {/* <span className={styles.tableSpan}>Asocidos y sus cuentas</span> */}
@@ -400,14 +375,14 @@ const AccountsDashboard = () => {
                   onClick={() => navigate("/admin/users")}
                   className={styles.changeTabButton}
                 >
-                  Cobrar
+                  {t('charge')}
                 </button>
               {userRedux?.role !== "user" && (
                 <button
                   onClick={() => navigate("/admin/users")}
                   className={styles.changeTabButton}
                 >
-                  Ir a usuarios
+                  {t('goToUsers')}
                 </button>
               )}
               <button
@@ -457,16 +432,16 @@ const AccountsDashboard = () => {
               <span className={styles.columnName}>{t("tableCol1")}</span>
               <span className={styles.columnTokens}>{t("tableCol4")}</span>
               <span className={styles.columnRecognitions}>
-                Documentos
+                {t('documents')}
               </span>
               <span className={styles.columnMonth}>
-                Mensual
+                {t('monthly')}
               </span>
               <span className={styles.columnTotal}>
-                Total
+                {t('total')}
               </span>
               <span className={styles.columnPay}>
-                Pay
+                {t('pay')}
               </span>
 
             </div>
@@ -477,7 +452,7 @@ const AccountsDashboard = () => {
                     onClick={() => setShowAccountSettings(account)}
                     className={styles.columnName}
                   >
-                    {account.email || "Not Found"}
+                    {account.email || t('notFound')}
                   </span>
 
                   <span className={styles.columnTokens}>
@@ -512,7 +487,7 @@ const AccountsDashboard = () => {
                   </span>
                   <span className={styles.columnPay}>
                     <button onClick={() => handlePay(account._id)}>
-                      Pay
+                      {t('pay')}
                     </button>
                   </span>
                 </div>

@@ -67,18 +67,15 @@ const UsersDashboard = () => {
 
   const [selectedOption, setSelectedOption] = useState("Todos"); // Selected filter
   const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef(null);
   const [showAddAdminModal, setShowAddAdminModal] = useState(false);
 
-  const options = ["Todos", "Email A-Z", "Rol", "Pin"];
-
-  //
+ 
 
   const stats = [
     {
       key: "users",
       icon: profiles,
-      title: "# Usuarios",
+      title: `# ${t('users')}`,
       value: totalAccounts,
       change: "16%",
 
@@ -90,19 +87,19 @@ const UsersDashboard = () => {
       icon: profilePlus,
       multiple: [
         {
-          title: "# Usuarios Plus",
+          title: `# ${t('plusUsers')}`,
           value: 0,
           change: "1%",
           isPositive: false,
         },
         {
-          title: "# Usuarios Pro",
+          title: `# ${t('proUsers')}`,
           value: 0,
           change: "1%",
           isPositive: false,
         },
         {
-          title: "# Usuarios Enterprise",
+          title: `# ${t('enterpriseUsers')}`,
           value: 0,
           change: "1%",
           isPositive: false,
@@ -112,7 +109,7 @@ const UsersDashboard = () => {
     {
       key: "recognitions",
       icon: monitorIcon,
-      title: "# Reconocimientos",
+      title: `# ${t('recognitions')}`,
       value: 0,
       change: "16%",
       isPositive: false,
@@ -120,7 +117,7 @@ const UsersDashboard = () => {
     {
       key: "income",
       icon: analyticsIcon,
-      title: "EUR Generado",
+      title: t('eurGenerated'),
       change: "16%",
       isPositive: true,
       value: 0,
@@ -468,7 +465,7 @@ const UsersDashboard = () => {
                           <img src={redArrow} alt={item.title} />
                         )}
                         {`${item.change}`}
-                        <span style={{ color: "#292D32" }}>este mes</span>
+                        <span style={{ color: "#292D32" }}>{t('thisMonth')}</span>
                       </span>
                     )}
                     <h2 className={styles.statValue}>
@@ -498,7 +495,7 @@ const UsersDashboard = () => {
                         <img src={redArrow} alt={stat.title} />
                       )}
                       {`${stat.change}`}
-                      <span style={{ color: "#292D32" }}>este mes</span>
+                      <span style={{ color: "#292D32" }}>{t('thisMonth')}</span>
                     </span>
                   )}
                   <h2 className={styles.statValue}>
@@ -519,7 +516,7 @@ const UsersDashboard = () => {
           <div className={styles.tableTopContainer}>
             <div className={styles.tableHeaderContainer}>
               <h1 className={styles.tableTitle}>
-                Usuarios y permisos{" "}
+                {t('usersAndPermissions')}{" "}
 
               </h1>
               {/* <span className={styles.tableSpan}>Todos los usuarios</span> */}
@@ -548,7 +545,7 @@ const UsersDashboard = () => {
                 onClick={() => navigate("/admin/accounts")}
                 className={styles.changeTabButton}
               >
-                Ir a clientes
+                {t('goToClients')}
               </button>
 
               <div className={styles.filterSearch}>
@@ -588,13 +585,13 @@ const UsersDashboard = () => {
           <div className={style.tableContainer}>
             <div className={styles.tableHeader}>
               <span style={{ flex: 0.242 }} className={style.columnName}>
-                Nombre empresa
+                {t('companyName')}
               </span>
-              <span className={style.columnPin}>PIN</span>
-              <span className={style.columnContact}>Contacto</span>
-              <span className={style.columnPassword}>Contraseña</span>
-              <span className={style.columnEmail}>Email</span>
-              <span className={style.columnRole}>Rol</span>
+              <span className={style.columnPin}>{t('pin')}</span>
+              <span className={style.columnContact}>{t('contact')}</span>
+              <span className={style.columnPassword}>{t('password')}</span>
+              <span className={style.columnEmail}>{t('email')}</span>
+              <span className={style.columnRole}>{t('rol')}</span>
             </div>
             {filteredAccounts.filter((account) => account.role !== "user")
               .length > 0 ? (

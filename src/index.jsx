@@ -43,29 +43,6 @@ import SharePDF from "./views/Dashboard/screens/SharePDF/SharePDF.jsx";
 
 const Layout = () => {
 
-  const { pathname } = window.location;
-
-  const languageFromPath = pathname.split("/")[1];
-
-  const supportedLanguages = [
-    "Español",
-    "English",
-    "Português",
-    "Italiano",
-    "Français",
-    "Deutsch"
-  ];
-
-  const defaultLanguage = "Español";
-  const currentLanguage =
-    languageFromPath && supportedLanguages.includes(languageFromPath)
-      ? languageFromPath
-      : defaultLanguage;
-
-  useEffect(() => {
-      i18n.changeLanguage(currentLanguage);
-  }, [currentLanguage]);
-
 
 
   const ComponentPrivate = () => {
@@ -102,6 +79,7 @@ const Layout = () => {
     }
     return (
       <Routes>
+        
         <Route path="/home" element={<Dashboard />} />
         <Route path="/accounts" element={<AccountsDashboard />} />
         <Route path="/users" element={<UsersDashboard />} />
@@ -110,8 +88,10 @@ const Layout = () => {
         <Route path="/assets" element={<Assets />} />
         <Route path="/chat" element={<ChatView />} />
         <Route path="/chat/:agentId/:chatId" element={<ChatView />} />
+        {/* faltas */}
         <Route path="/articlestransactions" element={<ArticlesTransactions />} />
         <Route path="/notification" element={<NotificationsView />} />
+        {/* falta 2 arriba */}
         <Route path="/panel" element={<InvoicePanel />} />
         <Route path="/panel/:id" element={<InvoicePanel />} />
         <Route path="*" element={<ChatView />} />

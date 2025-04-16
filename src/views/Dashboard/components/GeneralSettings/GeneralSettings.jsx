@@ -17,23 +17,7 @@ import Button from "../Button/Button";
 import { updateAccount } from "../../../../actions/user";
 import { useDispatch, useSelector } from "react-redux";
 import i18n from "../../../../i18";
-
-const settingsOptions = [
-  { id: "general", icon: <GeneralIcon />, label: "General" },
-  { id: "account", icon: <AccountSettingIcon />, label: "Cuenta" },
-  { id: "team", icon: <TeamSettingIcon />, label: "Equipo" },
-  {
-    id: "data-controls",
-    icon: <DataControlsSettingIcon />,
-    label: "Data controls",
-  },
-  {
-    id: "connected-apps",
-    icon: <ConnectedAppsSettingIcon />,
-    label: "Connected apps",
-  },
-  { id: "security", icon: <SecuritySettingIcon />, label: "Security" },
-];
+import { useTranslation } from "react-i18next";
 
 // Objeto con los componentes asociados a cada opción
 
@@ -46,9 +30,10 @@ const GeneralSettings = ({
   openModalAutomate,
   setSeeBill,
 }) => {
+  const [t] = useTranslation("accountSetting");
   const dispatch = useDispatch();
-  const [selectedOption, setSelectedOption] = useState("general");
-  const { user, updatingUserLoading } = useSelector((state) => state.user);
+  const [selectedOption, setSelectedOption] = useState(t("general"));
+  const { user } = useSelector((state) => state.user);
   const [userData, setUserData] = useState();
   const [initialUserData, setInitialUserData] = useState(null);
 
@@ -59,7 +44,6 @@ const GeneralSettings = ({
   const [selectedLanguage, setSelectedLanguage] = useState(
     user?.language || "Español"
   );
-  const [token, setToken] = useState(user?.tokenGPT || "hola");
   const handleClick = useCallback((id) => {
     setSelectedOption(id);
   }, []);
@@ -111,8 +95,17 @@ const GeneralSettings = ({
     }
   }, [colors]); // Dependiendo de los cambios en colors
 
+  const settingsOptions = [
+    { id: t("general"), icon: <GeneralIcon />, label: t("general") },
+    { id: t("account"), icon: <AccountSettingIcon />, label: t("account") },
+    { id: t("team"),  icon: <TeamSettingIcon />, label: t("team") },
+    { id: t("dataControls"),  icon: <DataControlsSettingIcon />, label: t("dataControls"),},
+    { id: t("connectedApps"), icon: <ConnectedAppsSettingIcon />,label: t("connectedApps"),},
+    { id: t("security"), icon: <SecuritySettingIcon />, label: t("security") },
+  ];
+
   const settingsComponents = {
-    general: () => (
+    [t("general")]: () => (
       <General
         setDeleteChats={setDeleteChats}
         setShowColorPicker={setShowColorPicker}
@@ -125,19 +118,19 @@ const GeneralSettings = ({
         setSelectedLanguage={setSelectedLanguage}
       />
     ),
-    account: () => (
+    [t("account")]: () => (
       <AccountSettings
         setUserData={setUserData}
         userData={userData}
         initialUserData={initialUserData}
       />
     ),
-    team: () => <Team />,
-    "data-controls": () => <DataControls />,
-    "connected-apps": () => (
+    [t("team")]: () => <Team />,
+    [t("dataControls")]: () => <DataControls />,
+    [t("connectedApps")]: () => (
       <ConnectedApps openModalAutomate={openModalAutomate} />
     ),
-    security: () => <Security />,
+    [t("security")]: () => <Security />,
   };
 
   const renderedOptions = useMemo(
@@ -145,13 +138,13 @@ const GeneralSettings = ({
       settingsOptions.map(({ id, icon, label }) => (
         <li
           key={id}
-          onClick={() => label != "Equipo" && handleClick(id)}
-          className={`${selectedOption === id ? styles.selected : ""} ${label == "Equipo" && styles.disabledOption}`}
+          onClick={() => label != t("team") && handleClick(id)}
+          className={`${selectedOption === id ? styles.selected : ""} ${label == t("team") && styles.disabledOption}`}
         >
           {icon} {label}
         </li>
       )),
-    [selectedOption, handleClick]
+    [selectedOption, handleClick,t]
   );
 
   // Renderizar el componente correspondiente a la opción seleccionada
@@ -172,26 +165,26 @@ const GeneralSettings = ({
       },
       currency: selectedCurrency,
     };
-      i18n.changeLanguage(userData?.selectedCountry);
-      localStorage.setItem('language', userData?.selectedCountry);
-    console.log("saving user data", userDataToSave);
+    i18n.changeLanguage(userData?.selectedCountry);
+    localStorage.setItem("language", userData?.selectedCountry);
     // dispatch(updateUser({ userId: user.id, toUpdate: userDataToSave }));
     dispatch(updateAccount({ ...userDataToSave }));
   };
   return (
     <div className={styles.GeneralSettings}>
-      <HeaderCard title={"Settings"} setState={setShowSidebar}>
-        <Button action={handleSave}>Guardar</Button>
+      <HeaderCard title={t('setting')} setState={setShowSidebar}>
+        <Button action={handleSave}>{t('save')}</Button>
       </HeaderCard>
 
       <div className={styles.GeneralSettingsContent}>
         <div className={styles.leftGeneralSetting}>
           <div className={styles.optionsSetting}>
             <ul>{renderedOptions}</ul>
+            
           </div>
         </div>
         <div className={styles.rightGeneralSetting}>
-          {SelectedComponent ? <SelectedComponent /> : "Seleccione una opción"}
+          {SelectedComponent ? <SelectedComponent /> : t('selectAnOption')}
         </div>
       </div>
     </div>

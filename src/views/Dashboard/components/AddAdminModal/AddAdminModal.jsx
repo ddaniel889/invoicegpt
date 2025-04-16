@@ -115,13 +115,13 @@ const AddAdminModal = ({
           setState={handleClose}
         >
           <Button type="white" action={handleClose}>
-            Cancelar
+            {t('cancel')}
           </Button>
         </HeaderCard>
    
         <div className={styles.upgradeContainer}>
           <label className={styles.label}>
-            Nombre Completo*
+            {t('fullName')}
             <input
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
@@ -154,7 +154,7 @@ const AddAdminModal = ({
             </span>
           </label>
           <label className={styles.label}>
-            {"PIN"}
+            {t('pin')}
     
             <input
               value={PIN}
@@ -162,14 +162,14 @@ const AddAdminModal = ({
               maxLength={4}
               pattern="[0-9]*"
               inputMode="numeric"
-              placeholder="Introducir PIN (4 dígitos)"
+              placeholder={t('enterPin')}
               className={`${styles.input} ${PIN?.length === 4 ? styles.valid : ''}`}
               style={{
                 borderColor: PIN?.length === 4 ? '#4CAF50' : PIN?.length > 0 ? '#ff9800' : ''
               }}
             />
             <span className={styles.passwordRequirements}>
-              {"4 Carácteres"}
+              {t('4Characters')}
             </span>
           </label>
           <div
@@ -177,7 +177,7 @@ const AddAdminModal = ({
             className={`${styles.signInButton} ${isLoading ? styles.loading : ""}`}
           >
             {/* {isLoading ? "Creando Admin..." : "Crear Admin"} */}
-            {isLoading ? "Guardando..." : isNew ? "Crear Admin" : "Guardar"}
+            {isLoading ? t("saving") : isNew ? t('createAdmin') : t('save')}
 
           </div>
         </div>

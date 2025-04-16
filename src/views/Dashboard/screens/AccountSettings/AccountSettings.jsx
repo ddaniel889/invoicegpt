@@ -1,10 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./AccountSettings.module.css";
-import openEmail from "../../assets/openEmail.svg";
-import circuit from "../../assets/circuit.svg";
-import connection from "../../assets/connection.svg";
-import passwordIcon from "../../assets/password.svg";
-import paperSearch from "../../assets/paperSearch.svg";
 import shield from "../../assets/shield.svg";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -21,19 +16,14 @@ import Button from "../../components/Button/Button";
 const stripePromise = loadStripe(
   "pk_live_51QUTjnJrDWENnRIxIm6EQ1yy5vckKRurXT3yYO9DcnzXI3hBB38LNtvILX2UgG1pvWcWcO00OCNs1laMyATAl320000RoIx74j"
 );
-
-
 import { ReactComponent as IconGmail } from "../../assets/gmailwithoutbg.svg";
-
 import {
   updateAccount,
   deleteAccount
 } from "@src/actions/user";
-
 import {
   getAllUserAutomations
 } from "@src/actions/automate";
-
 
 const AccountSettings = ({
   // id, 
@@ -42,29 +32,9 @@ const AccountSettings = ({
 }) => {
   const { t } = useTranslation("userSetting");
   const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const [isOpen, setIsOpen] = useState(false);
   const [selectedOption, setSelectedOption] = useState("0,20€ / 20.000");
-  const dropdownRef = useRef(null);
   const [showStripeModal, setShowStripeModal] = useState(false);
   const [paymentId, setPaymentId] = useState(null);
-
-  const options = [
-    "0,20€ / 20.000",
-    "0,15€ / 30.000",
-    "0,12€ / 50.000",
-    "0,10€ / 80.000",
-    "0,008€ / 100.000",
-  ];
-
-  const handleDropdownToggle = () => {
-    setIsOpen(!isOpen);
-  };
-
-  const handleOptionClick = (option) => {
-    setSelectedOption(option);
-    setIsOpen(false);
-  };
 
   const [editFields, setEditFields] = useState({
     companyName: false,
@@ -164,9 +134,6 @@ const AccountSettings = ({
 
     console.log('required', requiredFields)
 
-    const missingFields = Object.entries(requiredFields).filter(
-      ([key, value]) => isEmpty(value)
-    );
 
     const emailQueries = [firstTag, secondTag, thirdTag, fourthTag].filter(
       (item) => item && item.length > 0
@@ -303,8 +270,7 @@ const AccountSettings = ({
               >
                 <ArrowLeft className={styles.arrowGreenIcon} />
               </div>
-              Admin <ArrowGray className={styles.arrowHeaderGray} /> alta nueva
-              cuenta
+              {t('admin')} <ArrowGray className={styles.arrowHeaderGray} /> {t('newRegistration')}
             </div>
 
             <div style={{ display: "flex", gap: "10px" }}>
@@ -312,19 +278,19 @@ const AccountSettings = ({
                 type={"white"}
                 action={() => setShowAccountSettings(false)}
               >
-                Cancel
+                {t('cancel')}
               </Button>
               <Button
                 action={handleAddAccount}
               >
-                {showAccountSettings?.id ? "Actualizar" : "Dar de alta"}
+                {showAccountSettings?.id ? t('update') : t('buttonActive')}
                 {/* Dar de alta */}
               </Button>
               {showAccountSettings?.id && (
                 <Button
                   action={handleDeleteAccount}
                 >
-                  {"Eliminar"}
+                  {t('delete')}
                 </Button>
               )}
             </div>
@@ -351,7 +317,7 @@ const AccountSettings = ({
                       <span className={styles.switchText}>
                         {t("payConfig")}
                       </span>
-                      <div className={styles.button}>Añadir tarjeta</div>
+                      <div className={styles.button}>{t('addCard')}</div>
                     </div>
                   </div>
                   {paymentId && <span>{paymentId}</span>}
@@ -409,7 +375,7 @@ const AccountSettings = ({
 
               {automations.length > 0 && (
                 <div className={styles.automationsContainer}>
-                  <h2 className={styles.title}>Automations</h2>
+                  <h2 className={styles.title}>{t('automations')}</h2>
                   <div className={styles.automationsWrapper}>
                     {automations.map((automation, index) => (
                       <div className={styles.automationItem} key={index}>
@@ -427,7 +393,7 @@ const AccountSettings = ({
                             {automation.type}
                           </p>
                         </div>
-                        <button>Borrar</button>
+                        <button>{t('delete')}</button>
                       </div>
                     ))}
                   </div>

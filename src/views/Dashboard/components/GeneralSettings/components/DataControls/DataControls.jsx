@@ -6,7 +6,10 @@ import { ReactComponent as WhiteLock } from "../../../../assets/WhiteLock.svg";
 
 import HeaderCard from "../../../HeaderCard/HeaderCard";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 const DataControls = ({ setShowImportContacts }) => {
+  const [t] = useTranslation('accountSetting')
+
   const [deleteChats, setDeleteChats] = useState(false);
 
   const close = () => {
@@ -17,72 +20,71 @@ const DataControls = ({ setShowImportContacts }) => {
   return (
     <div>
       <div className={styles.labelGeneral}>
-        <p>Export Data</p>{" "}
+        <p>{t('exportData')}</p>{" "}
         <Button
           type="white"
           action={() => {
             navigate("/admin/contacts", { state: { showImport: true } });
           }}
         >
-          Export
+          {t('export')}
         </Button>
       </div>
       <div className={styles.labelGeneral}>
-        <p>Export contacts</p>{" "}
+        <p>{t('exportContacts')}</p>{" "}
         <Button
           type="white"
           action={() => {
             navigate("/admin/contacts", { state: { showImport: true } });
           }}
         >
-          Export
+           {t('export')}
         </Button>
       </div>
       <div className={styles.labelGeneral}>
-        <p>Export assets</p>{" "}
+        <p>{t('exportAssets')}</p>{" "}
         <Button
           type="white"
           action={() => {
             navigate("/admin/products", { state: { showImport: true } });
           }}
         >
-          Export
+           {t('export')}
         </Button>
       </div>
       <div className={styles.labelGeneral}>
-        <p>Delete account</p>{" "}
+        <p>{t('deleteAccount')}</p>{" "}
         <Button
           type="discard"
           headerStyle={{ background: "#DC3545", borderRadius: "999px" }}
           action={() => setDeleteChats(true)}
         >
-          Delete
+          {t('delete')}
         </Button>
       </div>
 
       {deleteChats && (
         <ModalBlackBgTemplate close={close}>
           <HeaderCard
-            title={"¿Quieres borrar todos tus chats?"}
+            title={t('wantDeleteAllChats')}
             setState={setDeleteChats}
           >
             <Button type="white" action={() => setDeleteChats(false)}>
-              Descartar
+              {t('discard')}
             </Button>
             <Button type="discard">
-              Eliminar chats <WhiteLock />
+              {t('deleteChats')} <WhiteLock />
             </Button>
           </HeaderCard>
           <div className={styles.deleteChatsContainer}>
             <p>
-              Si eliminas tus chats se perderán todos los conversaciones
-              guardadas
+              {t('ifYouDeleteAllChats')}
             </p>
             <div className={styles.password}>
-              <span>Introduce tu contraseña</span>
+              <span>{t('enterYourPassword')}</span>
               <div>
                 <input type="password" placeholder="****" />
-                <span>Debes introducir tu contraseña</span>
+                <span>{t('mustEnterYourPassword')}</span>
               </div>
             </div>
           </div>
