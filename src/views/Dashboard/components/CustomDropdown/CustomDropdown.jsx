@@ -6,7 +6,7 @@ import Deletebutton from "../DeleteButton/DeleteButton";
 import spanish_flag from "../../assets/spain_flag.svg";
 import english_flag from "../../assets/english_flag.svg";
 // import { data } from "../../../utils/automatesJson";
-import { data } from "../../../Dashboard/components/Automate/utils/automatesJson";
+import {AutomateDataComponent  } from "../../../Dashboard/components/Automate/utils/automatesJson";
 import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
 import { useDispatch, useSelector } from "react-redux";
 import { deleteAuth, deleteAutomation } from "../../../../actions/automate";
@@ -54,7 +54,7 @@ const CustomDropdown = ({
   fromHeader,
 }) => {
   const [t] = useTranslation("Preview");
-
+  const data =AutomateDataComponent()
   const dropdownRef = useRef(null);
   const selectorRef = useRef(null);
   const popupRef = useRef(null);

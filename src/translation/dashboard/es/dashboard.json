@@ -78,5 +78,13 @@
   "contact": "Contacto",
   "email":"Email",
   "password":"Contraseña",
-  "rol":"Rol"
+  "rol":"Rol",
+  "tokens":"Tokens",
+  "sales":"Ventas",
+  "bills":"Gastos",
+  "benefits":"Beneficios",
+  "averageRrp":"PVP medio",
+  "transactions":"Transacciones",
+  "processing":"Procesando...",
+  "savePayMethods":"Guardar metodo de pago"
 }

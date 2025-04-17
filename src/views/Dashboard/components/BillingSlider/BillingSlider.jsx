@@ -6,29 +6,6 @@ import { useTranslation } from "react-i18next";
 const BillingSlider = ({ sliderValue, setSliderValue }) => {
   const { t } = useTranslation("billingSlides");
 
-  // Configuración del formateador para números
-  const numberFormatter = new Intl.NumberFormat("es-ES", {
-    notation: "compact", // Usa notación compacta
-    compactDisplay: "short", // Formato abreviado ("short" o "long")
-    minimumFractionDigits: 0, // Sin decimales
-    maximumFractionDigits: 1, // Hasta 1 decimal
-    useGrouping: true, // Usa separadores de miles
-  });
-
-  const formatNumber = (num) => {
-    const roundedNumber = Math.ceil(num); // Redondea hacia el próximo entero
-    return new Intl.NumberFormat("es-ES", {
-      useGrouping: true, // Usa separadores de miles
-      minimumFractionDigits: 0, // Sin decimales
-      maximumFractionDigits: 0, // Sin decimales
-    }).format(roundedNumber);
-  };
-
-  // Calcular el número de facturas según el valor del slider
-  const facturasPorMillon = 2000; // 1 millón = 2000 facturas
-  const totalFacturas = (sliderValue / 1000000) * 2000; // Facturas al año
-
-  const totalFacturasFormatted = formatNumber(totalFacturas);
   const calculateProgress = () => {
     const min = 0;
     const max = 100000;
@@ -108,8 +85,8 @@ const BillingSlider = ({ sliderValue, setSliderValue }) => {
         newAdditionalInfo = "0,05€";
         break;
       case value <= 100000:
-        newDisplayValue = "¿Aún más?";
-        newAdditionalInfo = "Contacta con Ventas";
+        newDisplayValue = t('evenMore');
+        newAdditionalInfo = t('contactSales');
         break;
       default:
         newDisplayValue = "0,00€";
@@ -129,11 +106,7 @@ const BillingSlider = ({ sliderValue, setSliderValue }) => {
     getDisplayValues(sliderValue);
   }, [sliderValue]);
 
-  const handleSliderChange = (event) => {
-    const value = event.target.value;
-    setSliderValue(Number(event.target.value));
-    getDisplayValues(value); // Calcula los valores asociados al slider
-  };
+
 
   const handleChange = (event) => {
     setSliderValue(event.target.value);
@@ -145,7 +118,7 @@ const BillingSlider = ({ sliderValue, setSliderValue }) => {
 
       <div className={styles.infoContainer}>
         <h3>
-          {displayValue} {displayValue !== "¿Aún más?" && <span>/ {t('month')}</span>}
+          {displayValue} {displayValue !== t('evenMore') && <span>/ {t('month')}</span>}
         </h3>
         <p>{additionalInfo}</p>
       </div>

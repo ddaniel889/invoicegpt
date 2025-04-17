@@ -10,20 +10,23 @@ import { useSelector } from "react-redux";
 import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
 import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import { ReactComponent as DownloadIcon } from "../../assets/downloadIcon.svg";
+import { useTranslation } from "react-i18next";
 
 const ArticlesTransactions = () => {
+  const {t} = useTranslation('ArticlesTransactions')
   const [selectedIds, setSelectedIds] = useState([]);
   const { contacts } = useSelector((state) => state.contacts);
 
   const tableHeaders = [
-    "Nombre o Descripción",
-    "Fecha",
-    "Cantidad",
-    "Precio Unit",
-    "Subtotal",
-    "Impuesto",
-    "Pagado",
-    "Método de Pago",
+    // { label: t("name"), key: "contactName" },
+    {label:t('nameOrDescription'), key:"name"},
+    {label:t('date'),key:"date"},
+    {label:t('quantity'),key:"quantity"},
+    {label:t('unitPrice'), key:"unitPrice"},
+    {label:t('subtotal'), key:"subtotal"},
+    {label:t('tax'), key:"tax"},
+    {label:t('paid'), key:"paid"},
+    {label:t('paymentMethod'), key:"paymentMethod"},
     "",
   ];
 
@@ -93,7 +96,7 @@ const ArticlesTransactions = () => {
       <td className={styles.actions}>
         <div className={styles.transacciones}>
           <a href="#">stripe</a>
-          <span>Refund</span>
+          <span>{t('refund')}</span>
         </div>
         <div>
           <img src={optionDots} alt="Opciones" />
@@ -117,7 +120,7 @@ const ArticlesTransactions = () => {
                     <Arrow />
                   </div>
                   <h3>
-                    {contacts?.clientData?.clientName || "Titulo del Documento"}
+                    {contacts?.clientData?.clientName || t('Titulo del Documento')}
                   </h3>
                 </div>
                 <div className={styles.clientInfo}>
@@ -132,23 +135,23 @@ const ArticlesTransactions = () => {
                   </div>
 
                   <div className={styles.info}>
-                    <p>Categoría</p>
-                    <span>Gasto</span>
-                    <p>Fecha</p>
+                    <p>{t('category')}</p>
+                    <span>{t('spent')}</span>
+                    <p>{t('date')}</p>
                     <span>25 Dec 2025</span>
-                    <p>Activos</p>
+                    <p>{t('assets')}</p>
                     <span>0</span>
-                    <p>Subtotal</p>
+                    <p>{t('subtotal')}</p>
                     <span>0,00</span>
                     <span>EUR</span>
-                    <p>IVA</p>
+                    <p>{t('vat')}</p>
                     <span>21%</span>
                     <span>No</span>
-                    <p>Total</p>
+                    <p>{t('total')}</p>
                     <span>0,00</span>
                     <span>EUR</span>
-                    <p>Estado</p>
-                    <span>Pagado</span>
+                    <p>{t('state')}</p>
+                    <span>{t('paid')}</span>
                   </div>
                 </div>
               </div>
@@ -156,7 +159,7 @@ const ArticlesTransactions = () => {
           }
           buttons={[
             {
-              label: <>Editar Contacto</>,
+              label: <>{t('editContact')}</>,
               type: "button",
               onClick: () => console.log("Crear nuevo activo"),
             },
@@ -192,8 +195,8 @@ const ArticlesTransactions = () => {
         
         {tableData.length == 0 ? (
           <SkeletonScreen
-            labelText="No se han encontrado documentos con este contacto"
-            helperText="Todas las transacciones con este cliente o proveedor estarán listadas aquí."
+            labelText={t('noDocumentsFound')}
+            helperText={t('allTransactionsListedHere')}
             showInput={true}
             enableLabelClick={false}
           />

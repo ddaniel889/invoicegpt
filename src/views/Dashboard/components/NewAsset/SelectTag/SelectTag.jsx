@@ -4,6 +4,7 @@ import { ReactComponent as SelectTagOutlineBlack } from "../../../assets/selectT
 import Button from "../../Button/Button";
 import NewTag from "../../NewTag/NewTag";
 import DeleteButton from "../../DeleteButton/DeleteButton";
+import { useTranslation } from "react-i18next";
 const SelectTag = ({
   selectedTags,
   tags,
@@ -12,6 +13,8 @@ const SelectTag = ({
   setSelectedTags,
 }) => {
   const handleDeleteTag = (id) => {
+  const { t } = useTranslation("Assets");
+
     // setTags((prevTags) => prevTags.filter((tag) => tag.id !== id)); // Eliminar de la lista principal
     setSelectedTags((prevSelected) =>
       prevSelected.filter((tagId) => tagId !== id)
@@ -20,10 +23,10 @@ const SelectTag = ({
   return (
     <div>
       <header className={styles.headerContainerSelectTag}>
-        <p>Etiquetas</p>
+        <p>{t('tags')}</p>
         <Button type="white" action={() => setShowAddTags(true)}>
           <SelectTagOutlineBlack />
-          Añadir Etiqueta
+          {t('addTag')}
         </Button>
       </header>
       {selectedTags?.length > 0 && (

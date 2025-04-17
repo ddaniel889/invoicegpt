@@ -568,7 +568,7 @@ const NewContact = ({
                         }))
                       }
                     >
-                      {inputsEditing.phone ? "Guardar" : "Editar"}
+                      {inputsEditing.phone ? t('save') : t('edit')}
                     </div>
                     <div className={styles.button} onClick={addPhoneNumber}>
                       {t('addPhoneNumber')}

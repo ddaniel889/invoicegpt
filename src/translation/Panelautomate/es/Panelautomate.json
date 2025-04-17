@@ -1,0 +1,14 @@
+{
+  "save": "Guardar",
+  "all":"Todas",
+  "input":"Entrada",
+  "output":"Salida",
+  "addAutomation": "Añadir Automatización",
+  "testConnection": "Probar Conexion",
+  "inputAutomations":"Automatizaciones de Entrada",
+  "outputAutomations":"Automatizaciones de Salida",
+  "thereAreNoAutomationsAvailableInput":"No hay automatizaciones disponibles de tipo entrada",
+  "thereAreNoAutomationsAvailableOutput":"No hay automatizaciones disponibles de tipo salida",
+  "thereNoAutomationsAvailableType":"No hay automatizaciones disponibles de tipo",
+  "facturaWillAnalyzeData":"Automaticamente FacturaGPT analizará los datos de forma segura"
+}

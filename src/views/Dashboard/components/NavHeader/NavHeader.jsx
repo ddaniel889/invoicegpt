@@ -108,7 +108,7 @@ const NavHeader = () => {
                 autoPlay
                 className={styles.video}
               >
-                Tu navegador no soporta el elemento de video.
+                {t('yourBrowserNotSupportVideo')}
               </video>
             </div>
           </div>

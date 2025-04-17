@@ -10,7 +10,7 @@ import InputComponent from "../../../InputComponent/InputComponent";
 import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 
 import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
-import { data } from "../../utils/automatesJson";
+import {AutomateDataComponent } from "../../utils/automatesJson";
 
 import { ReactComponent as WhiteBolt } from "../../../../assets/whiteBolt.svg";
 import { ReactComponent as WhiteBell } from "../../../../assets/whiteBell.svg";
@@ -32,6 +32,7 @@ const FileInputNotification = ({
   placeholder = "Añade una cuenta de correo",
   setShowCategory,
 }) => {
+  const data =AutomateDataComponent()
   const [inputFor, setInputFor] = useState("");
   const [subjectUpdated, setSubjectUpdated] = useState(true);
   const [forToMessage, setForToMessage] = useState({

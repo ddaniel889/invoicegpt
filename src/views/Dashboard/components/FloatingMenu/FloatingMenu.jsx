@@ -37,8 +37,7 @@ export default function FloatingMenu({
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const toggleMenu = () => setIsOpen(!isOpen);
-  const navigate = useNavigate();
+
   const handleClickOutside = (e) => {
     if (e.target === e.currentTarget) {
       setIsOpen(false);
@@ -191,13 +190,13 @@ export default function FloatingMenu({
           ></canvas>
         </>
       )}
-      <FolderModal isOpen={activeModal === "folder"} onClose={closeModal} />
+      {/* <FolderModal isOpen={activeModal === "folder"} onClose={closeModal} /> */}
 
-      <TagModal
+      {/* <TagModal
         isOpen={activeModal === "tag"}
         onClose={closeModal}
         onSave={handleSave}
-      />
+      /> */}
     </>
   );
 }

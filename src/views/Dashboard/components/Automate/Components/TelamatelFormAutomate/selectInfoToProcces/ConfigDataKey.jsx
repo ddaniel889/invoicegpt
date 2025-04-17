@@ -12,7 +12,7 @@ import { ReactComponent as CircuitryGreen } from "../../../../../assets/Circuitr
 import SearchSVG from "../../../svgs/SearchSVG";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
 import SelectCurrencyPopup from "../../../../SelectCurrencyPopup/SelectCurrencyPopup";
-import { data } from "../../../utils/automatesJson";
+import { AutomateDataComponent  } from "../../../utils/automatesJson";
 
 import CardAutomate from "../../CardAutomate/CardAutomate";
 import RulesFilterAvanced from "./RulesFilterAvanced/RulesFilterAvanced";
@@ -29,6 +29,7 @@ const ConfigDataKey = ({
   type,
   formAutomateContainerRef,
 }) => {
+  const data =AutomateDataComponent()
   const [labels, setLabels] = useState([]); // Ahora labels contiene toda la información necesaria
   const [teamCheckboxes, setTeamCheckboxes] = useState({
     team1: false,

@@ -151,7 +151,7 @@ const AssetManagement = ({setSelectedCategory}) => {
                   color: "#B4B1B1",
                 }}
               >
-                o desde
+                {t('orFrom')}
               </div>
               <div style={{ margin: "20px auto", width: "fit-content" }}>
                 {t('settingDataControl')}

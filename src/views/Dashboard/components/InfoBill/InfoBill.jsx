@@ -58,24 +58,6 @@ const InfoBill = ({
     }));
   };
 
-  const handleAddTag = (articleId, tag) => {
-    setArticlesTags((prev) => {
-      const currentTags = prev[articleId] || [];
-      if (currentTags.includes(tag)) {
-        // Si la etiqueta ya está, eliminarla
-        return {
-          ...prev,
-          [articleId]: currentTags.filter((t) => t !== tag),
-        };
-      } else {
-        // Si no está, agregarla
-        return {
-          ...prev,
-          [articleId]: [...currentTags, tag],
-        };
-      }
-    });
-  };
 
   const handleAddParameter = () => {
     const newParameter = {
