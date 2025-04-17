@@ -5,8 +5,7 @@ const Imap = require("imap");
 const nodemailer = require("nodemailer");
 const msal = require("@azure/msal-node");
 const { Client } = require("@microsoft/microsoft-graph-client");
-require('isomorphic-fetch')
-
+require("isomorphic-fetch");
 
 const { filterGpt } = require("../services/automate/gpt");
 
@@ -478,9 +477,10 @@ const importConnectionAttachmentController = async (req, res) => {
 /* Start outlook auth controllers */
 const msalConfig = {
   auth: {
-    clientId: "951cc346-b296-4b65-bbd3-642b247d11f1",
-    authority: "https://login.microsoftonline.com/a8a3bd57-266e-497c-845c-304ea8ee1bd2",
-    clientSecret: "lb88Q~qTRnnxVctAmUN9gyBNkOtFWHDqR8osidhj",
+    clientId: "e0e4034a-b833-47f3-bf09-ad710802c396",
+    authority:
+      "https://login.microsoftonline.com/6885f260-9453-4875-b049-d99ecfed6c82",
+    clientSecret: "HeP8Q~5ssMzYkynnefzwdn7Ak-vAVLRRVOh0JcYg",
   },
 };
 
@@ -491,16 +491,52 @@ async function getEmails(accessToken) {
     authProvider: (done) => done(null, accessToken),
   });
 
-  const response = await client.api("/me/messages").top(10).get();
-  return response.value;
+  let response;
+  try {
+    // Consulta los correos con archivos adjuntos
+    response = await client
+      .api("https://graph.microsoft.com/v1.0/me/messages")
+      .top(5)
+      .get();
+
+    // Filtrar correos que contengan adjuntos con extensiones .pdf o .png
+    const filteredEmails = response.value.filter((email) => {
+      if (!email.attachments || email.attachments.length === 0) return false;
+
+      // Verificar si algún adjunto tiene extensión .pdf o .png
+      return email.attachments.some((attachment) => {
+        const fileName = attachment.name.toLowerCase();
+        return fileName.endsWith(".pdf") || fileName.endsWith(".png");
+      });
+    });
+
+    return response; // Devuelve solo los correos filtrados
+  } catch (error) {
+    console.log("Error Graph detallado:", {
+      statusCode: error.statusCode,
+      code: error.code,
+      message: error.message,
+      requestId: error.requestId,
+    });
+    throw error;
+  }
 }
 
 const outlookAuthController = async (req, res) => {
-  console.log("outlookAuthController");
+  const { id } = req.params;
+  const userId = id.split("_").pop();
   const authCodeUrlParams = {
     scopes: ["user.read", "mail.read"],
     redirectUri: "http://localhost:3006/api/automate/outlookRedirect",
   };
+
+  const dbDocs = await connectDB(`db_${userId}_docs`);
+
+  const data = await dbDocs.insert({ userId });
+
+  console.log("data 00=>", data);
+
+  req.session.userId = userId;
 
   cca
     .getAuthCodeUrl(authCodeUrlParams)
@@ -517,20 +553,46 @@ const outlookRedirectController = async (req, res) => {
 
   cca
     .acquireTokenByCode(tokenRequest)
-    .then((response) => {
+    .then(async (response) => {
       console.log("Token response:", response);
-      req.session.accessToken = response.accessToken;
-      req.session.user = response.account;
+      const dbDocs = await connectDB(`db_${req.session.userId}_docs`);
+      console.log("req.session.userId", req.session.userId);
+      const result = await dbDocs.find({
+        selector: { userId: req.session.userId },
+      });
+      if (result.docs.length > 0) {
+        // Si ya existe, actualiza el documento
+        const doc = result.docs[0];
+        doc.accessToken = response.accessToken;
+        doc.account = response.account;
+        await dbDocs.insert(doc); // insert actúa como upsert si incluyes _id y _rev
+        console.log("result doc 123", doc);
+      } else {
+        // Si no existe, crea uno nuevo
+        await dbDocs.insert({
+          userId: req.session.userId,
+          accessToken: response.accessToken,
+          account: response.account,
+        });
+      }
       res.redirect("http://localhost:3005"); // Redirige al frontend
     })
     .catch((err) => res.status(500).send(err.message));
 };
 
 const outlookIsAuthenticatedController = async (req, res) => {
-  if (req.session.accessToken) {
-    res.json({
+  const user = req.user;
+  const id = user._id.split("_").pop();
+
+  const dbDocs = await connectDB(`db_${id}_docs`);
+  const result = await dbDocs.find({
+    selector: { userId: id },
+  });
+
+  if (result.docs.length > 0) {
+    res.status(200).send({
       success: true,
-      data: req.session,
+      data: result.docs[0],
       isAuthenticated: true,
     });
   } else {
@@ -538,20 +600,14 @@ const outlookIsAuthenticatedController = async (req, res) => {
   }
 };
 
+const token =
+  "EwBIBMl6BAAUBKgm8k1UswUNwklmy2v7U/S+1fEAAagAqHtbvJEV5wb9aBRhrRx6DVglmmpy73FvpzyQJN9RMKi8WmzOFLZ3nN25d0VZvnhCJGj/SzKfScseJGvTBsubgJtjIThjUj/67/orWcVkE5fgPqhlxb28kCWsh9GNFVzcGCl7j3ffI0dVh7g93F4h1LpPU49mcN4uOev4kqVuBiUDJR5w/gmbUyg2UXBDDg50huDy4YIZ7f5sTVADpm/oMPseCHKahcGyKhP9VsK/WRTierONptMq3E6xVGlQItDputcUj3D7YIshCndqbdTIET+Cw2l9+WgeBTKm4ZSNbpVd2Pr7bJ3wtVIQzywwsjxG1gLuXXFqFMcu984zKFQQZgAAEANBT81Uu+I0/2dnyFN5LjcQA1Q5oQj9RumjTc69diwFmgivZgR80x5Ddk75PGoZmpVyGhH5YFhoeo67TOptMGbiNnro/bCASu+I94FWdsW+rs1LDXGSeDZDbfmiVEcABK6TuZBQ/sCLiWGoGmIo/ANDFU/UVxGfV0zx9C2Aquifved2qfkeO6a7BCdiWd6znCuFAU6yQYBF+pS4d1vk/RAx9AMaMyba4d72yjAbpG9b3hggmbVDHlE4l4yzCLW2V0QryX3mAvD38aYel28yJN1DDWIE9F4cjAHXgdxLxR6WrBAHe4yuNoEtzNXJSiONvUPkpCpUsn6Xrs/0KRTM8n9rRy+6Ni9DTeJGHZXlu/QEMmyUOAtNtDU/FqoagGNHrwR4XzQpStS5hIrgKdObVqmgu8xUVGB9QBX07enbp3/j1O1wjbP3lyveFqAefI1sA9A2hjyUFIg0N3FOUesRSb2zJn3MXW05LbcQwlutQuD/0nCbWZejaqpp9xA4ozpRUTvoKJlE9YzGCQZ6ad4C4RvTpWVDErfblAQRR7rMX4BkpDQOAT1xX3XnPBXeSqWyrk3d6Cx/3bk5uxO5Z5KclZz5XIm/+E59/v+bZsPJ59hLGdLdkSUMP7+mnf7ypLOcoKiKqD06rxi+jM/peVpwzauebct9W02yZDjSmZtInTTPKjRZ+CWLGxhC1/IuUy4TEqK4sJaRxzB2Fd1hw4cQ5PVqzeZe7nMlAOrbLb6aJaH72VQeYpa8EVuuAgb2cPPp6fJiLicqmJdTdzx9ZvBaO6MO8ogI196C4jhAQQXkFlUsC2NGlbcbpgiH0m1b1lAypZiNfkPMydchzL1PYKsV+pODmNu0o/x0ileYg5VGjXgk3TVlWI/nse5JbmAf5ISnJTP1dEBP2MQPisSJlKIkBOkIYdcqw0D1FZLa/K4qnHxhBlgwkH2sfUjVA9sgZZ2xhhrEc+Leh7/KYodugXfYW1O4f3CkW2+2leWau+GlER6kXc9pzEkyy1yTPrfSqAB59wU6yReaS804kUGvhdDpfVLN6gPhv2XTmOgA4mPzp/ikhVtcAw==";
+
 const outlookEmails = async (req, res) => {
-  const accessToken = req.session.accessToken;
-
-  console.log("Access token 123:", accessToken);
-
-  if (!accessToken) {
-    return res
-      .status(401)
-      .json({ error: "No autenticado. Visita /auth primero." });
-  }
-
   try {
-    const emails = await getEmails(accessToken);
-    res.json(emails);
+    const emails = await getEmails(token);
+    console.log("emails 123 =>", emails);
+    res.status(200).send({ data: emails.value, success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

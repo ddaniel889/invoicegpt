@@ -52,7 +52,7 @@ const getIcon = (value) => {
   }
 };
 
-const AttachmentNotification = ({ attachments }) => {
+const AttachmentNotification = ({ attachments, type }) => {
   const [loading, setLoading] = useState(false);
   const { loadingImportConnectionAttachment } = useSelector(
     (state) => state.automate
@@ -76,6 +76,34 @@ const AttachmentNotification = ({ attachments }) => {
     <div className={styles.AttachmentNotification}>
       {attachments.map((attachment) => {
         console.log("attachment individual", attachment);
+        if (type === "Outlook") {
+          return (
+            <div className={styles.attachment}>
+              <div className={styles.icon}>
+                {getIcon("application/pdf")}
+              </div>
+              <div className={styles.content}>
+                <div>
+                  <b> {attachment.subject}</b>
+                  {!attachment.subject ? (
+                    <button
+                      onClick={() => handleImportAttachments(attachment.emailId)}
+                    >
+                      Importar
+                    </button>
+                  ) : (
+                    <span className={styles.wasImported}>Ya importado</span>
+                  )}
+                  {loading && (
+                    <span className={styles.loaderImportConnectionAttachment}></span>
+                  )}
+                </div>
+                <span>{parseDateToMonth(attachment.createdDateTime)}</span>
+              </div>
+              <button className={styles.delete}>-</button>
+            </div>
+          );
+        }
         return (
           <div className={styles.attachment}>
             <div className={styles.icon}>

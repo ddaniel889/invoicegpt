@@ -33,6 +33,7 @@ const ModalAddConnection = ({
   const globalState = useSelector((state) => state.automate);
   const [connectionSuccefull, setConnectionSuccefull] = useState(false);
   const [showOutlookModal, setShowOutlookModal] = useState(false);
+  const userId = useSelector((state) => state.user.user.id);
 
   const { authOutlook } = globalState;
 
@@ -50,14 +51,13 @@ const ModalAddConnection = ({
 
   useEffect(() => {
     if (type === "Outlook") {
-      dispatch(outlookIsAuthenticated());
+      console.log("dispatching outlookIsAuthenticated");
+      dispatch(outlookIsAuthenticated(userId));
     }
     return () => {
       dispatch(setAddConnectionAutomationsByGmail());
     };
   }, []);
-
-  console.log("authOutlook 000", authOutlook);
 
   const handleAddConnection = async () => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -106,7 +106,7 @@ const ModalAddConnection = ({
   const handleAuth = async () => {
     if (type === "Outlook") {
       console.log("entro en window");
-      window.location.href = "http://localhost:3006/api/automate/outlookAuth";
+      window.location.href = `http://localhost:3006/api/automate/outlookAuth/${userId}`;
     }
   };
 
@@ -133,9 +133,22 @@ const ModalAddConnection = ({
             </HeaderCard>
             <div className={styles.children_content}>
               {authOutlook.success && type === "Outlook" ? (
-                <div className={styles.signInOption}>
-                  <IconLogin width={22} height={22} />
-                  <label className={styles.label}>Autenticado</label>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "10px",
+                  }}
+                >
+                  <div className={styles.signInOption}>
+                    <label className={styles.label}>
+                      {authOutlook.data.account.username}
+                    </label>
+                  </div>
+                  <div className={styles.signInOption}>
+                    <IconLogin width={22} height={22} />
+                    <label className={styles.label}>Autenticado</label>
+                  </div>
                 </div>
               ) : (
                 <div className={styles.gridContainer}>

@@ -442,7 +442,7 @@ export const importConnectionAttachment = createAsyncThunk(
 
 export const outlookIsAuthenticated = createAsyncThunk(
   "automate/outlookIsAuthenticated",
-  async () => {
+  async (userId) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -465,6 +465,35 @@ export const outlookIsAuthenticated = createAsyncThunk(
       }
       if (error.response.status === 501) logout();
       return ["Error on addAuthOutlookController"];
+    }
+  }
+);
+
+export const outlookEmails = createAsyncThunk(
+  "automate/outlookEmails",
+  async () => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.get("/automate/outlookEmails", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      console.log("res.data outlookEmails ==>", res.data);
+
+      return res.data;
+    } catch (error) {
+      console.log("Error outlookEmails:", error);
+      console.log("Error outlookEmails:", error?.response);
+
+      if (error.response.data) {
+        return [error.response.data];
+      }
+      if (error.response.status === 501) logout();
+      return ["Error on outlookEmails"];
     }
   }
 );

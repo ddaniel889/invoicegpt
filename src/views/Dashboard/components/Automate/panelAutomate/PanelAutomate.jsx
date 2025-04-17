@@ -12,7 +12,10 @@ import Button from "../../Button/Button";
 import { ReactComponent as IconLock } from "../panelAutomate/assets/icon_lock.svg";
 import AutomatesComponentOut from "../Components/AutomatesComponentOut/AutomatesComponentOut";
 import AutomatesComponentIn from "../Components/AutomatesComponentIn/AutomatesComponentIn";
-import { tryConnectionAutomate } from "../../../../../actions/automate";
+import {
+  outlookEmails,
+  tryConnectionAutomate,
+} from "../../../../../actions/automate";
 
 const PanelAutomate = ({
   type,
@@ -102,8 +105,12 @@ const PanelAutomate = ({
   console.log("filterType 234", dataFilter);
 
   const handleTestConnection = async () => {
-    if (automationData.selectedEmailConnection.email) {
-      dispatch(tryConnectionAutomate({ id: automationData.id }));
+    if (type === "Gmail") {
+      if (automationData.selectedEmailConnection.email) {
+        dispatch(tryConnectionAutomate({ id: automationData.id }));
+      }
+    } else if (type === "Outlook") {
+      dispatch(outlookEmails());
     }
   };
 
@@ -132,7 +139,7 @@ const PanelAutomate = ({
                   minWidth: "160px",
                   border: "1px solid gray",
                   backgroundColor: "white",
-                  color: "gray"
+                  color: "gray",
                 }}
               >
                 {automate.loadingTryConnectionAutomate ? (

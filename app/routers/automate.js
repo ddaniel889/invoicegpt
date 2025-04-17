@@ -22,6 +22,7 @@ const {
   outlookRedirectController,
   outlookIsAuthenticatedController,
   outlookLogOutController,
+  outlookEmails,
 
   tryConnectionAutomateController,
   importConnectionAttachmentController
@@ -42,10 +43,11 @@ automationsRouter
 .put("/updateAutomation/:automationId", authenticateToken, updateAutomationController)
 .delete("/deleteAutomation/:automationId", authenticateToken, deleteAutomationController)
 
-.get("/outlookAuth", outlookAuthController)
+.get("/outlookAuth/:id", outlookAuthController)
 .get("/outlookRedirect", outlookRedirectController)
-.get("/outlookIsAuthenticated", outlookIsAuthenticatedController)
+.get("/outlookIsAuthenticated", authenticateToken, outlookIsAuthenticatedController)
 .get("/outlookLogOut", outlookLogOutController)
+.get("/outlookEmails", authenticateToken, outlookEmails)
 
 .post("/addAuth", authenticateToken, addAuthController)
 .get("/getAuth/:type", authenticateToken, getAuthController)

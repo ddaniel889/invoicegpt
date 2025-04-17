@@ -13,6 +13,7 @@ import {
   tryConnectionAutomate,
   importConnectionAttachment,
   outlookIsAuthenticated,
+  outlookEmails,
 } from "../actions/automate";
 
 const automationsSlices = createSlice({
@@ -390,7 +391,21 @@ const automationsSlices = createSlice({
       .addCase(outlookIsAuthenticated.rejected, (state, action) => {
         state.error = action.payload;
         state.loading = false;
-      });
+      })
+
+      // EMAILS OUTLOOK FILTERED
+      .addCase(outlookEmails.pending, (state) => {
+        state.loadingImportConnectionAttachment = true;
+      })
+      .addCase(outlookEmails.fulfilled, (state, action) => {
+        state.loadingImportConnectionAttachment = false;
+        state.importConnectionAttachment = action.payload;
+        state.tryConnectionAutomate = action.payload;
+      })
+      .addCase(outlookEmails.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loadingImportConnectionAttachment = false;
+      })
   },
 });
 

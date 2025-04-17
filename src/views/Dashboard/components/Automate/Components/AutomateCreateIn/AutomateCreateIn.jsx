@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import styles from "./AutomateCreateIn.module.css";
-import TitleFormsComponent from "../../shared/TitleFormsComponent";
 import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
 import SelectLocation from "../../../SelectLocation/SelectLocation";
 import { useDispatch, useSelector } from "react-redux";
@@ -14,11 +13,7 @@ import {
   setAutomateNameTitleIn,
   setSelectedEmailConnection,
 } from "../../../../../../slices/automateSlices";
-import GmailModalAddConnection from "../ModalsAddConnection/GmailModalAddConnection";
-import OutlookModalAddConnection from "../ModalsAddConnection/OutlookModalAddConnection";
-import GoogleDriveModalAddConnection from "../ModalsAddConnection/GoogleDriveModalAddConnection";
-import DropBoxModalAddConnection from "../ModalsAddConnection/DropBoxModalAddConnection";
-import OutDefaultModalAddConnection from "../ModalsAddConnection/OutDefaultModalAddConnection";
+
 import ModalAddConnection from "../ModalsAddConnection/ModalAddConnection";
 import { ReactComponent as Gmail } from "../../../../assets/gmailCircle.svg";
 import { ReactComponent as GmailEnG } from "../../../../assets/GmailEnG.svg";
@@ -43,6 +38,7 @@ const AutomateCreateIn = ({
 
   const [showAddConnection, setShowAddConnection] = useState(false);
   const [authData, setAuthData] = useState([]);
+  const [authOutlook, setAuthOutlook] = useState([]);
 
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
@@ -102,10 +98,20 @@ const AutomateCreateIn = ({
       if (automate.authData) {
         setAuthData(automate.authData);
       }
+    } else if (type === "Outlook") {
+      if (automate.authOutlook.success) {
+        const constructorEqualAuthData = {
+          email: automate.authOutlook.data.account.username,
+          userId: automate.authOutlook.data.userId,
+          type: type,
+        };
+        setAuthOutlook([constructorEqualAuthData]);
+      }
     } else {
       setAuthData([]);
+      setAuthOutlook([]);
     }
-  }, [automate.authData, type]);
+  }, [automate.authData, automate.authOutlook.success, type]);
 
   console.log("automate.authData", automate.authData);
 
@@ -122,19 +128,22 @@ const AutomateCreateIn = ({
       {automate.tryConnectionAutomate.success && (
         <AttachmentNotification
           attachments={automate.tryConnectionAutomate.data}
+          type={type}
         />
       )}
       <HeaderFormsComponent
-        selectedEmailConnection={configuration?.selectedEmailConnection.email}
+        selectedEmailConnection={configuration?.selectedEmailConnection?.email || ""}
         setSelectedEmailConnection={(value) =>
           handleConfigurationChange("selectedEmailConnection", value)
         }
-        emailConnections={authData || []}
+        emailConnections={
+          type === "Gmail" ? authData : type === "Outlook" ? authOutlook : []
+        }
         action={() => setShowAddConnection(true)}
         icon={iconType}
         handleConfigurationChange={handleConfigurationChange}
         placeholder={
-          authData.length > 0
+          authData.length > 0 || authOutlook.length > 0
             ? "Selecciona una cuenta"
             : "Todavia no se ha añadido"
         }
