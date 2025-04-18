@@ -3,6 +3,7 @@ import styles from "./SelectCategori.module.css";
 import Button from "../../Button/Button";
 import HeaderCard from "../../HeaderCard/HeaderCard";
 import { ReactComponent as IconDelete } from "../../../assets/RedDeleteTrash.svg";
+import { useTranslation } from "react-i18next";
 
 const SelectCategori = ({
   configuration,
@@ -10,6 +11,7 @@ const SelectCategori = ({
   showCategory,
   setShowCategory,
 }) => {
+  const [t] = useTranslation('AutomatesComponent')
   const [inputCategory, setInputCategory] = useState("");
 
   if (!showCategory) {
@@ -48,7 +50,7 @@ const SelectCategori = ({
               setShowCategory(false);
             }}
           >
-            Cancel
+            {t('cancel')}
           </button>
           <Button
             action={() => {
@@ -70,7 +72,7 @@ const SelectCategori = ({
               setInputCategory("");
             }}
           >
-            Guardar
+            {t('save')}
           </Button>
         </HeaderCard>
         <div className={styles.modalCategoryInput}>
@@ -78,12 +80,12 @@ const SelectCategori = ({
             style={{ color: "#1e1e20", fontWeight: "600" }}
             htmlFor="category"
           >
-            Nueva catergoría
+            {t('newCategory')}
           </label>
           <input
             type="text"
             id="category"
-            placeholder="Acuerdos, Contratos, Imágenes de .."
+            placeholder={t('agreementsContractsImageOf')}
             onChange={(e) => setInputCategory(e.target.value)}
             value={inputCategory}
             onKeyDown={(e) => {
@@ -140,7 +142,7 @@ const SelectCategori = ({
             padding: "20px 0px 5px 0px",
           }}
         >
-          <IconDelete /> Eliminar Concepto
+          <IconDelete /> {t('deleteConcept')}
         </Button>
       </div>
     </div>

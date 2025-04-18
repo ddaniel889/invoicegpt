@@ -15,6 +15,7 @@ import DeleteButton from "../DeleteButton/DeleteButton";
 import useCloseOnEsc from "../../../../utils/useClose";
 import { useDispatch, useSelector } from "react-redux";
 import { getVariable } from "../../../../actions/user";
+import { useTranslation } from "react-i18next";
 
 const FilesFilterModal = ({
   onClose,
@@ -36,6 +37,7 @@ const FilesFilterModal = ({
     "#C075EE",
     "#EEFF00",
   ];
+  const { t } = useTranslation("PanelTemplate");
   const [isClosing, setIsClosing] = useState(isFilterOpen);
   const [keyWord, setKeyWord] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
@@ -145,7 +147,7 @@ const FilesFilterModal = ({
       >
     
 
-        <HeaderCard title={"Filtrar"} setState={handleClose}>
+        <HeaderCard title={t('filter')} setState={handleClose}>
           <Button
             type="white"
             action={() => {
@@ -153,21 +155,21 @@ const FilesFilterModal = ({
               // handleClose()
             }}
           >
-            Cancel
+            {t('cancel')}
           </Button>
           <Button
             action={() => {
               handleApplyFiltering();
             }}
           >
-            Buscar
+            {t('search')}
           </Button>
         </HeaderCard>
         {/* Content */}
         <div className={styles.contentContainer}>
           <div>
             {" "}
-            <h2 className={styles.inputTitle}>Buscar por palabra clave</h2>
+            <h2 className={styles.inputTitle}>{t('searchByKeyword')}</h2>
             {keyWordsList.length >= 1 && (
               <div className={styles.keyWordContainer}>
                 {keyWordsList?.map((keyword) => (
@@ -199,7 +201,7 @@ const FilesFilterModal = ({
               }}
               inputHeight="31px"
               title=""
-              placeholder="Título contiene, email o dirección"
+              placeholder={t('titlesContainsEmailOrAddress')}
               value={keyWord}
               onChange={(e) => setKeyWord(e.target.value)}
               onKeyDownProp={(e) => {
@@ -224,7 +226,7 @@ const FilesFilterModal = ({
             />
           </div>
           <div>
-            <h2 className={styles.inputTitle}>Buscar por categoría</h2>
+            <h2 className={styles.inputTitle}>{t('searchByCategory')}</h2>
             {selectedCategories.length >= 1 && (
               <div className={styles.keyWordContainer}>
                 {selectedCategories?.map((keyword) => (
@@ -268,11 +270,11 @@ const FilesFilterModal = ({
             />
           </div>
           <div>
-            <h2 className={styles.inputTitle}>Buscar por tipo</h2>
+            <h2 className={styles.inputTitle}>{t('searchByType')}</h2>
             <CheckboxWithText
               state={allFiles}
               setState={setAllFiles}
-              text="Permitir todo los tipos de archivos"
+              text={t('allowAllFileTypes')}
             />
 
             {!allFiles && (
@@ -324,7 +326,7 @@ const FilesFilterModal = ({
           </div>
           <div className={styles.filterSection}>
             <div className={styles.searchAmount}>
-              <label className={styles.inputTitle}>Buscar por cantidad</label>
+              <label className={styles.inputTitle}>{t('searchByQuantity')}</label>
               <div className={styles.currencyContainer}>
                 <div
                   className={styles.currencyDropdownButton}
@@ -345,7 +347,7 @@ const FilesFilterModal = ({
             <div className={styles.amountContainer}>
               <div className={styles.amountInput}>
                 <div className={styles.leftAmount}>
-                  <span>Min</span>
+                  <span>{t('min')}</span>
                   <span>{symbolSelected}</span>
                 </div>
                 <input
@@ -358,7 +360,7 @@ const FilesFilterModal = ({
               <span>-</span>
               <div className={styles.amountInput}>
                 <div className={styles.leftAmount}>
-                  <span>Max</span>
+                  <span>{t('max')}</span>
                   <span>{symbolSelected}</span>
                 </div>
                 <input
@@ -371,7 +373,7 @@ const FilesFilterModal = ({
             </div>
           </div>
           <div>
-            <h2 className={styles.inputTitle}>Buscar por etiqueta</h2>
+            <h2 className={styles.inputTitle}>{t('searchByTag')}</h2>
             <div
               style={{ backgroundColor: "#f4f4f4", height: "31px" }}
               className={styles.inputContainer}
@@ -379,7 +381,7 @@ const FilesFilterModal = ({
               <img src={searchGray} alt="searchGray" />
               <input
                 type="text"
-                placeholder="Buscar etiqueta"
+                placeholder={t('searchTag')}
                 value={tag}
                 onChange={(e) => setTag(e.target.value)}
                 className={styles.inputWithTitle}

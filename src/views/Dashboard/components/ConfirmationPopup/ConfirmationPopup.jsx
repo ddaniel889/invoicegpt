@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import styles from "./ConfirmationPopup.module.css";
 import closeGray from "../../assets/closeGray.svg";
 import HeaderCard from "../HeaderCard/HeaderCard";
+import { useTranslation } from "react-i18next";
 const ConfirmationPopup = ({
   onClose,
   title,
@@ -11,6 +12,7 @@ const ConfirmationPopup = ({
   customStylesMessage,
   titleMessage,
 }) => {
+  const [t] = useTranslation("Preview");
   const [isClosing, setIsClosing] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -51,10 +53,10 @@ const ConfirmationPopup = ({
         <HeaderCard title={title} setState={handleClose}>
           <div className={styles.footerContainer}>
             <div onClick={handleClose} className={styles.newFolderButton}>
-              Cancelar
+              {t('cancel')}
             </div>
             <div onClick={onAccept} className={styles.selectButton}>
-              {loading ? "Procesando..." : "Aceptar"}
+              {loading ? t('procesing') : t('acept')}
             </div>
           </div>
         </HeaderCard>

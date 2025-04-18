@@ -55,6 +55,16 @@ import Transctions_en from "./translation/Transctions/en/Transctions.json";
 import Transctions_es from "./translation/Transctions/es/Transctions.json";
 import ChatView_en from "./translation/ChatView/en/ChatView.json";
 import ChatView_es from "./translation/ChatView/es/ChatView.json";
+import ArticlesTransactions_en from "./translation/ArticlesTransactions/en/ArticlesTransactions.json";
+import ArticlesTransactions_es from "./translation/ArticlesTransactions/es/ArticlesTransactions.json";
+import PanelTemplate_en from "./translation/PanelTemplate/en/PanelTemplate.json";
+import PanelTemplate_es from "./translation/PanelTemplate/es/PanelTemplate.json";
+import Automate_en from "./translation/Automate/en/Automate.json";
+import Automate_es from "./translation/Automate/es/Automate.json";
+import Panelautomate_en from "./translation/Panelautomate/en/Panelautomate.json";
+import Panelautomate_es from "./translation/Panelautomate/es/Panelautomate.json";
+import AutomatesComponent_en from "./translation/AutomatesComponent/en/AutomatesComponent.json";
+import AutomatesComponent_es from "./translation/AutomatesComponent/es/AutomatesComponent.json";
 
 const language = localStorage.getItem("language") || "Español";
 console.log('lenguaje:', language)
@@ -91,6 +101,11 @@ i18n.init({
       Assets:Assets_es,
       Transctions:Transctions_es,
       ChatView:ChatView_es,
+      ArticlesTransactions:ArticlesTransactions_es,
+      PanelTemplate:PanelTemplate_es,
+      Automate:Automate_es,
+      Panelautomate_en:Panelautomate_es,
+      AutomatesComponent_en:AutomatesComponent_es,
     },
     English: {
       navBar: navbar_en,
@@ -121,6 +136,11 @@ i18n.init({
       Assets:Assets_en,
       Transctions:Transctions_en,
       ChatView:ChatView_en,
+      ArticlesTransactions:ArticlesTransactions_en,
+      PanelTemplate:PanelTemplate_en,
+      Automate:Automate_en,
+      Panelautomate_en:Panelautomate_en,
+      AutomatesComponent_en:AutomatesComponent_en,
     },
   },
 });

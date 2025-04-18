@@ -12,6 +12,7 @@ import InputComponent from "../../../../InputComponent/InputComponent";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
 import { useDispatch, useSelector } from "react-redux";
 import { getWhatssapQr } from "../../../../../../../actions/automate";
+import { useTranslation } from "react-i18next";
 
 const EmailConfiguration = ({
   showContent,
@@ -34,6 +35,8 @@ const EmailConfiguration = ({
   setShowCategory,
   keyWordToSetShowCategory,
 }) => {
+  const [t] = useTranslation("AutomatesComponent");
+
   const [showMailBox, setShowMailBox] = useState(false);
 
   const dispatch = useDispatch();
@@ -136,7 +139,7 @@ const EmailConfiguration = ({
                   setShowCategory(keyWordToSetShowCategory);
               }}
             >
-              Nueva Conexión
+              {t('newConnection')}
             </button>
           </div>
         )}
@@ -175,8 +178,8 @@ const EmailConfiguration = ({
               <div>
                 <InputComponent
                   icon={<Search />}
-                  placeholder="Número de telefóno o nombre del contacto"
-                  textButton="Añadir"
+                  placeholder={t('phoneNumberOrContactName')}
+                  textButton={t('add')}
                   typeInput="text"
                   value={inputFor}
                   setValue={setInputFor}
@@ -202,7 +205,7 @@ const EmailConfiguration = ({
                       <DeleteButton
                         action={() => handleDeletePhoneNumber(index)}
                       >
-                        Delete
+                        {t('delete')}
                       </DeleteButton>
                     </div>
                   ))}
@@ -228,7 +231,7 @@ const EmailConfiguration = ({
                     margin: "0px",
                   }}
                 >
-                  Para:{" "}
+                  {t('for')}:{" "}
                   {forToMessage.for.length
                     ? forToMessage.for.join(", ")
                     : "[email]"}
@@ -286,7 +289,7 @@ const EmailConfiguration = ({
                     margin: "0px",
                   }}
                 >
-                  Asunto:
+                  {t('subject')}:
                 </label>
                 <input
                   type="text"

@@ -358,7 +358,7 @@ const ImportContactsAndProducts = ({
       <div
         className={`${styles.importContainer}  ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
       >
-        <HeaderCard title={`Importar ${text}`} setState={state}>
+        <HeaderCard title={`${t('import')} ${text}`} setState={state}>
           <Button type="white" action={() => setShowDiscardChange(true)}>
             {t("cancel")}
           </Button>

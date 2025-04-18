@@ -38,14 +38,12 @@ const UpgradePlan = ({
   const [cardNumber, setCardNumber] = useState(
     user?.paymentMethod?.details?.cardNumber || ""
   );
-  const [paymentDetailsData, setPaymentDetailsData] = useState(true);
   const [expirationDate, setExpirationDate] = useState(
     user?.paymentMethod?.details?.expirationDate || ""
   );
   const [securityCode, setSecurityCode] = useState(
     user?.paymentMethod?.details?.securityCode || ""
   );
-  const [showPlansModal, setShowPlansModal] = useState(false);
   const [email, setEmail] = useState(
     user?.facturationEmail || user?.email || ""
   );

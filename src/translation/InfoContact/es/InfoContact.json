@@ -49,5 +49,8 @@
     "Citibank":"Citibank",
     "Chase":"Chase",
     "hasCreated":"ha creado",
-    "in":"en"
+    "in":"en",
+    "checkoutThisFile":"Mira este archivo",
+    "haveLookThisFile":"Echa un vistazo a este archivo",
+    "linkCopiedToClipboad":"¡Enlace copiado al portapapeles!"
 }

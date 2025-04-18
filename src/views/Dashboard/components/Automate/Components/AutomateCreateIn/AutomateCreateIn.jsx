@@ -29,6 +29,7 @@ import { ReactComponent as GoogleDrive } from "../../../../assets/driveCircle.sv
 import { ReactComponent as DropBox } from "../../../../assets/dropboxCircle.svg";
 
 import AttachmentNotification from "../AttachmentNotification/AttachmentNotification";
+import { useTranslation } from "react-i18next";
 
 const AutomateCreateIn = ({
   type,
@@ -40,7 +41,7 @@ const AutomateCreateIn = ({
   IconHeaderModAddConnection,
 }) => {
   const dispatch = useDispatch();
-
+  const [t] = useTranslation('AutomatesComponent')
   const [showAddConnection, setShowAddConnection] = useState(false);
   const [authData, setAuthData] = useState([]);
 
@@ -111,9 +112,9 @@ const AutomateCreateIn = ({
 
   useEffect(() => {
     if (configuration.id) {
-      dispatch(setAutomateNameTitleIn(`Modifica tus facturas de ${type}`));
+      dispatch(setAutomateNameTitleIn(`${t('modifyYourInvoices')} ${type}`));
     } else {
-      dispatch(setAutomateNameTitleIn(`Añade tus facturas de ${type}`));
+      dispatch(setAutomateNameTitleIn(`${t('addYourInvoices')} ${type}`));
     }
   }, [type, configuration.id]);
 
@@ -125,7 +126,7 @@ const AutomateCreateIn = ({
         />
       )}
       <HeaderFormsComponent
-        selectedEmailConnection={configuration?.selectedEmailConnection.email}
+        selectedEmailConnection={configuration?.selectedEmailConnection?.email}
         setSelectedEmailConnection={(value) =>
           handleConfigurationChange("selectedEmailConnection", value)
         }
@@ -135,8 +136,8 @@ const AutomateCreateIn = ({
         handleConfigurationChange={handleConfigurationChange}
         placeholder={
           authData.length > 0
-            ? "Selecciona una cuenta"
-            : "Todavia no se ha añadido"
+            ? t('selectAnAccount')
+            : t('notYetAdded')
         }
       />
       <div className={styles.automateContainer}>
@@ -192,7 +193,7 @@ const AutomateCreateIn = ({
                   type={type}
                   IconHeader={Gmail}
                   IconLogin={GmailEnG}
-                  textLogin="Iniciar sesión con Google"
+                  textLogin={t('signinWithGoogle')}
                   close={() => setShowAddConnection(false)}
                 />
               );
@@ -202,11 +203,11 @@ const AutomateCreateIn = ({
                   type={type}
                   IconHeader={CircleOutlook}
                   IconLogin={MicrosoftLogo}
-                  textLogin="Iniciar sesión con Microsoft"
+                  textLogin={t('signinWithMicrosoft')}
                   IconLogin2={EmailGray}
-                  TextLogin2="Conexión de Email (IMAP/SMTP)"
+                  TextLogin2={t('emailConnectionImapSmtp')}
                   close={() => setShowAddConnection(false)}
-                  addType={"IMAP/SMTP"}
+                  addType={t('imapSmtp')}
                 />
               );
             case "Google Drive":
@@ -215,7 +216,7 @@ const AutomateCreateIn = ({
                   type={type}
                   IconHeader={GoogleDrive}
                   IconLogin={GoogleDrive}
-                  textLogin="Iniciar sesión con Google Drive"
+                  textLogin={t('signinWithGoogleDrive')}
                   close={() => setShowAddConnection(false)}
                 />
               );
@@ -225,7 +226,7 @@ const AutomateCreateIn = ({
                   type={type}
                   IconHeader={DropBox}
                   // IconLogin={DropBox}
-                  textLogin="Iniciar sesión con Dropbox"
+                  textLogin={t('signinWithDropbox')}
                   close={() => setShowAddConnection(false)}
                 />
               );
@@ -235,7 +236,7 @@ const AutomateCreateIn = ({
                   type={type}
                   IconHeader={IconHeaderModAddConnection}
                   // IconLogin={DropBox}
-                  textLogin="Iniciar sesión con Dropbox"
+                  textLogin={t('signinWithDropbox')}
                   close={() => setShowAddConnection(false)}
                 />
               );

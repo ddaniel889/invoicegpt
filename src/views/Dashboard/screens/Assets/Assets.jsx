@@ -58,9 +58,7 @@ const Assets = () => {
   const [newAssetModal, setNewAssetModal] = useState(false);
   const [selectTypeClient, setSelectTypeClient] = useState(0);
 
-  const closeNewAssetModal = () => {
-    setNewAssetModal(false);
-  };
+
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
@@ -146,25 +144,6 @@ setAllAssetsInfo(assets)
       setClientSelected(allClientIndexes);
     }
   };
-
-
-
-  const [editingIndices, setEditingIndices] = useState([]);
-
-  const [clientDataInputs, setClientDataInputs] = useState({
-    name: "",
-    desc: "",
-    unitPrice: "",
-    retailPrice: "",
-    parameters: [],
-  });
-
-  const [inputsEditing, setInputsEditing] = useState({
-    name: false,
-    desc: false,
-    unitPrice: false,
-    retailPrice: false,
-  });
 
   const handleDelete = async (assetRef) => {
     await dispatch(
@@ -570,153 +549,7 @@ console.log(clientSelected)
           />
         )}
 
-       
-        {/* {newAssetModal && (
-          <ModalTemplate
-            onClick={closeNewAssetModal}
-            isAnimating={isAnimating}
-          >
-            <div className={styles.allAssetC}>
-              <form className={styles.formAllAsset}>
-                <EditableInput
-                  label={"Nombre completo"}
-                  nameInput={"nombre"}
-                  placeholderInput={clientData.clientName || "yeremi"}
-                  isEditing={inputsEditing.name}
-                  value={clientData.clientName || clientDataInputs.name}
-                  onChange={(e) => {
-                    setClientDataInputs({
-                      ...clientDataInputs,
-                      name: e.target.value,
-                    });
-                    handleClientData("clientName", e.target.value);
-                  }}
-                  onClick={() =>
-                    setInputsEditing((prev) => ({
-                      ...prev,
-                      name: !prev.name,
-                    }))
-                  }
-                >
-                  <div
-                    className={`
-                    ${styles.typeClient}
-                    ${inputsEditing.name
-                        ? styles.typeClientActivate
-                        : styles.typeClientDisabled
-                      }
-                      `}
-                  >
-                    <button
-                      className={selectTypeClient == 0 && styles.selected}
-                      onClick={() => setSelectTypeClient(0)}
-                      type="button"
-                      disabled={!inputsEditing.name}
-                    >
-                      Proveedor{inputsEditing.name ? "enable" : "disable"}
-                    </button>
-                    <button
-                      className={selectTypeClient == 1 && styles.selected}
-                      onClick={() => setSelectTypeClient(1)}
-                      type="button"
-                      disabled={!inputsEditing.name}
-                    >
-                      Cliente
-                    </button>
-                  </div>
-                </EditableInput>
-
-                <EditableInput
-                  label={"Descripción"}
-                  nameInput={"description"}
-                  placeholderInput={
-                    "Especifica las características del artículo"
-                  }
-                  isEditing={inputsEditing.desc}
-                  value={clientDataInputs.desc}
-                  type={"textarea"}
-                  onChange={(e) =>
-                    setClientDataInputs({
-                      ...clientDataInputs,
-                      desc: e.target.value,
-                    })
-                  }
-                  onClick={() =>
-                    setInputsEditing((prev) => ({
-                      ...prev,
-                      desc: !prev.desc,
-                    }))
-                  }
-                />
-
-                <label>
-                  <p>Proveedor por defecto</p>
-                  <div>
-                    <input type="checkbox" />
-                    <span>
-                      Marca la casilla si tu eres el dueño de este activo
-                    </span>
-                  </div>
-                  <input
-                    type="text"
-                    placeholder="Busca y selecciona proveedores"
-                  />
-                </label>
-                <EditableInput
-                  label={"Retail Price (PVP)"}
-                  nameInput={"retailPrice"}
-                  placeholderInput={"0.0"}
-                  // isEditing={inputsEditing.floorPrice}
-                  isEditing={true}
-                  value={clientDataInputs.retailPrice}
-                  options={false}
-                  onChange={(e) =>
-                    setClientDataInputs({
-                      ...clientDataInputs,
-                      retailPrice: e.target.value,
-                    })
-                  }
-                  onClick={() =>
-                    setInputsEditing((prev) => ({
-                      ...prev,
-                      retailPrice: !prev.retailPrice,
-                    }))
-                  }
-                />
-                <label className={styles.impuestos}>
-                  <div>
-                    <p>Impuesto</p>
-                  </div>
-                  <button type="button">Añadir impuesto</button>
-                  <div className={styles.percent}>
-                    <span>21.00%</span>
-                    <div>Editar</div>
-                  </div>
-                </label>
-                <label className={styles.sku}>
-                  <div>
-                    <p># (SKU)</p>
-                  </div>
-                  <div className={styles.autogenerated}>
-                    <span>Autogenerado</span>
-                    <div>Editar</div>
-                  </div>
-                  <input type="text" placeholder="#" />
-                </label>
-                <ParametersLabel
-                  parameters={clientDataInputs.parameters}
-                  setClientDataInputs={setClientDataInputs}
-                  editingIndices={editingIndices}
-                  setEditingIndices={setEditingIndices}
-                  addUnit={true}
-                />
-
-                <Tags direction={"column"} />
-              </form>
-            </div>
-            <ProfileModalTemplate />
-          </ModalTemplate>
-        )} */}
+      
         {showNewContact && (
           <NewContact
             setShowNewContact={setShowNewContact}

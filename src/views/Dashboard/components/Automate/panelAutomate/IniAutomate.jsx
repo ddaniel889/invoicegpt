@@ -13,54 +13,57 @@ import { ReactComponent as IconSuccess } from "./assets/success.svg";
 
 import styles from "./IniAutomate.module.css";
 import Button from "../../Button/Button";
+import { useTranslation } from "react-i18next";
 
 const PanelIniAutomate = ({ typeContent }) => {
+  const [t] = useTranslation("Automate");
+
   const automates = [
     {
       icon: <IconGmail />,
-      name: "Sube tus Documentos de Gmail",
+      name: t('uploadYourGmailDocuments'),
       description:
-        "Conéctate y sube documentos adjuntos con filtros avanzados.",
+        t('connectAndUploadAttachments'),
       available: true,
       button: true,
       key: "Gmail",
     },
     {
       icon: <IconOutlook />,
-      name: "Sube tus Documentos de Oulook",
-      description: "Sincroniza tus correos y extrae archivos automáticamente.",
+      name: t('uploadYourOutlookDocuments'),
+      description: t('syncYourEmails'),
       available: false,
       button: true,
       key: "Outlook",
     },
     {
       icon: <IconDrive />,
-      name: "Sube tus Documentos de Google Drive",
-      description: "Accede a tu nube y filtra documentos de forma inteligente.",
+      name: t('uploadYourGoogleDriveDocuments'),
+      description: t('accessYourCloud'),
       available: false,
       button: true,
       key: "Gmail",
     },
     {
       icon: <IconSharePoint />,
-      name: "Sube tus Documentos de Microsoft Sharepoint",
-      description: "Importa y organiza archivos con herramientas avanzadas.",
+      name: t('uploadYourSharepointDocuments'),
+      description: t('importAndOrganize'),
       available: false,
       button: true,
       key: "Gmail",
     },
     {
       icon: <IconOneDrive />,
-      name: "Sube tus Documentos de Microsoft One Drive",
-      description: "Conéctate y gestiona documentos con mayor precisión.",
+      name: t('uploadYourOneDriveDocuments'),
+      description: t('connectAndManageDocuments'),
       available: false,
       button: true,
       key: "Gmail",
     },
     {
       icon: <IconDropbox />,
-      name: "Sube tus Documentos de Dropbox",
-      description: "Sincroniza y filtra facturas y otros archivos fácilmente.",
+      name: t('uploadYourDropboxDocuments'),
+      description: t('syncAndFilterInvoices'),
       available: false,
       button: true,
       key: "Gmail",
@@ -92,7 +95,7 @@ const PanelIniAutomate = ({ typeContent }) => {
                   }}
                   headerStyle={{borderRadius:"999px"}}
                 >
-                  Conectar
+                  {t('connect')}
                   <IconArrowConnect />
                 </Button>
                 {/* <button
@@ -105,7 +108,7 @@ const PanelIniAutomate = ({ typeContent }) => {
                 <Button type="white"
                   headerStyle={{borderRadius:"999px"}}
                   >
-                   Añadido <GrayCheck />
+                   {t('added')} <GrayCheck />
                 </Button>
                 {/* <button
                   className={`${styles.button_connect} ${styles.button_added}`}

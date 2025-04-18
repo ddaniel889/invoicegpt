@@ -42,8 +42,8 @@ const NotificationComponent = ({ data, handleHeaderClick, isActive, type }) => {
     if (navigator.share) {
       navigator
         .share({
-          title: "Check out this file",
-          text: "Have a look at this file",
+          title: t('checkoutThisFile'),
+          text: t('haveLookThisFile'),
           url: fileUrl,
         })
         .catch((err) => {
@@ -52,7 +52,7 @@ const NotificationComponent = ({ data, handleHeaderClick, isActive, type }) => {
     } else {
       navigator.clipboard.writeText(fileUrl).then(
         () => {
-          alert("Link copied to clipboard!");
+          alert(t('linkCopiedToClipboad'));
         },
         (err) => {
           console.error("Failed to copy link:", err);

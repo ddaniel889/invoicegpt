@@ -18,7 +18,7 @@ import Button from "../Button/Button";
 import SelectLocation from "../SelectLocation/SelectLocation";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import { useSelector } from "react-redux";
-import { data } from "jquery";
+import { useTranslation } from "react-i18next";
 
 const SaveProcessDocument = ({
   configuration,
@@ -26,6 +26,7 @@ const SaveProcessDocument = ({
   setShowCategory,
   formAutomateContainerRef,
 }) => {
+  const [t] = useTranslation('AutomatesComponent')
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
   const [dataCategoryConcept, setDataCategoryConcept] = useState([]);
@@ -108,10 +109,9 @@ const SaveProcessDocument = ({
         >
           {showContent.info1 && <GreenFileDir />}
           <div className={styles.infoContainer}>
-            <div>Decide dónde guardar los documentos procesados</div>
+            <div>{t('decideWhereSave')}</div>
             <span>
-              Elige una ubicación en FacturaGPT para organizar tus archivos
-              procesados
+              {t('chooseLocation')}
             </span>
           </div>
         </div>
@@ -127,7 +127,7 @@ const SaveProcessDocument = ({
       >
         {/* Seleccionar ubicacion */}
         <div>
-          <label className={styles.formLabel}>Seleccionar Ubicacíon</label>
+          <label className={styles.formLabel}>{t('selectLocation')}</label>
           <InputComponent
             readOnly={true}
             value={configuration?.docsProcessedFolderLocation || ""}
@@ -135,7 +135,7 @@ const SaveProcessDocument = ({
               console.log("value ==>", value);
               handleConfigurationChange("docsProcessedFolderLocation", value);
             }}
-            textButton="Seleccionar Ubicación"
+            textButton={t('selectLocation')}
             placeholder="/Inicio"
             icon={<SearchSVG />}
             action={() => setShowSelectOutputLocation(true)}
@@ -146,7 +146,7 @@ const SaveProcessDocument = ({
           className={`${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
         >
           <p style={{ marginBottom: "10px" }} className={styles.formLabel}>
-            Formato del Archivo
+            {t('fileFormat')}
           </p>
           <CustomDropdown
             options={["XML", "FacturaE", "UBL", "PEPPOL"]}
@@ -187,11 +187,9 @@ const SaveProcessDocument = ({
             >
               {showContent.info2 && <TtGreen />}
               <div className={styles.infoContainer}>
-                <div>Renombra automáticamente tus archivos</div>
+                <div>{t('automaticallyRenameFiles')}</div>
                 <span>
-                  Configura nombres claros y personalizados para mantener todo
-                  organizado. Si no se marca esta opción, se añadirán con el
-                  nombre del archivo
+                  {t('setClearCustomNames')}
                 </span>
               </div>
             </div>
@@ -217,11 +215,11 @@ const SaveProcessDocument = ({
                 setValue={(value) =>
                   handleConfigurationChange("docsProcessedFilesKeyWords", value)
                 }
-                placeholder="Nombre del Archivo [-]"
+                placeholder={t('fileName[]')}
                 typeInput="text"
               />
               <Advertency
-                text={`Escribe ${
+                text={`${t('write')} ${
                   automate.allVariablesFromEnPointUse.length > 3
                     ? automate.allVariablesFromEnPointUse.map(
                         (variable, index) => {
@@ -236,7 +234,7 @@ const SaveProcessDocument = ({
                         (variable) => ` [${variable.title}]`
                       )} [id], [title], [date], [totalamount]`
                       : "[id], [title], [date], [totalamount], [contactid], [category]"
-                } para personalizar los documentos subidos`}
+                } ${t('toCustomizeUploadedDocuments')}`}
               />
             </div>
           </div>
@@ -259,12 +257,10 @@ const SaveProcessDocument = ({
               {showContent.info3 && <SettingsGreen />}
               <div className={styles.infoContainer}>
                 <div>
-                  Configura la categoría y el estado de los documentos
-                  procesados
+                  {t('configureCategoryStatusProcessed')}
                 </div>
                 <span>
-                  Sin no se marca esta opción todos los documentos procesados
-                  estarán pendientes de pago y se categorizan automáticamente.
+                  {t('ifThisOptionNotSelected')}
                 </span>
               </div>
             </div>
@@ -310,7 +306,7 @@ const SaveProcessDocument = ({
                     borderRadius: "20px",
                   }}
                 >
-                  <Plus /> Nueva Categoría
+                  <Plus /> {t('newCategory')}
                 </Button>
               </div>
               {dataCategoryConcept &&
@@ -328,10 +324,10 @@ const SaveProcessDocument = ({
                     </div>
                     <CustomDropdown
                       options={[
-                        "Factura",
-                        "Ordinaria",
-                        "Gasto-Otros",
-                        "Pendiente",
+                        t('bill'),
+                        t('ordinary'),
+                        t('expensesOther'),
+                        t('pending'),
                       ]}
                       selectedOption={categoryConcept?.firstSelected || ""}
                       height="31px"
@@ -361,7 +357,7 @@ const SaveProcessDocument = ({
                           newCategoryConcept
                         );
                       }}
-                      placeholder="Selecciona una categoría"
+                      placeholder={t('selectCategory')}
                       optionsSecond={true}
                       formAutomateContainerRef={formAutomateContainerRef}
                     />
@@ -370,10 +366,10 @@ const SaveProcessDocument = ({
                         <div style={{ display: "flex", gap: "10px" }}>
                           <CustomDropdown
                             options={[
-                              "Factura",
-                              "Ordinaria",
-                              "Gasto-Otros",
-                              "Pendiente",
+                              t('bill'),
+                              t('ordinary'),
+                              t('expensesOther'),
+                              t('pending'),
                             ]}
                             selectedOption={
                               categoryConcept?.secondSelected || ""
@@ -406,10 +402,10 @@ const SaveProcessDocument = ({
                           />
                           <CustomDropdown
                             options={[
-                              "Factura",
-                              "Ordinaria",
-                              "Gasto-Otros",
-                              "Pendiente",
+                              t('bill'),
+                              t('ordinary'),
+                              t('expensesOther'),
+                              t('pending'),
                             ]}
                             selectedOption={
                               categoryConcept?.thirdSelected || ""
@@ -436,7 +432,7 @@ const SaveProcessDocument = ({
                                 newCategoryConcept
                               );
                             }}
-                            placeholder="Gastos-Otros"
+                            placeholder={t('expensesOther')}
                             optionsSecond={true}
                             formAutomateContainerRef={formAutomateContainerRef}
                           />
@@ -450,14 +446,14 @@ const SaveProcessDocument = ({
                               color: "#1E0045",
                             }}
                           >
-                            Estado
+                            {t('state')}
                           </label>
                           <CustomDropdown
                             options={[
-                              "Factura",
-                              "Ordinaria",
-                              "Gasto-Otros",
-                              "Pendiente",
+                              t('bill'),
+                              t('ordinary'),
+                              t('expensesOther'),
+                              t('pending'),
                             ]}
                             selectedOption={
                               categoryConcept?.fourthSelected || ""
@@ -484,7 +480,7 @@ const SaveProcessDocument = ({
                                 newCategoryConcept
                               );
                             }}
-                            placeholder="Pendiente"
+                            placeholder={t('pending')}
                             optionsSecond={true}
                             formAutomateContainerRef={formAutomateContainerRef}
                           />

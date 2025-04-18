@@ -3,6 +3,7 @@ import styles from "./FiltersLabelOptionsTemplate.module.css";
 import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 import CarouselSelector from "../FileInput/selectInfoToProcces/CarouselSelector";
 import { FaChevronDown } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
 
 const FiltersLabelOptionsTemplate = ({
   conditionCurrency,
@@ -17,6 +18,8 @@ const FiltersLabelOptionsTemplate = ({
   formAutomateContainerRef,
   placeholder1,
 }) => {
+  const [t] = useTranslation('AutomatesComponent')
+
   const customDropdownStyles = {
     colorHeader: "#FFFFFF",
     borderRadius: "8px",
@@ -31,7 +34,7 @@ const FiltersLabelOptionsTemplate = ({
   const [showCarousel, setShowCarousel] = useState(false);
   const carouselRef = useRef(null);
   const [optionSelectedFromCarrusel, setOptionSelectedFromCarrusel] = useState(
-    "Selecciona un operador"
+    t('selectAnOperator')
   );
 
   useEffect(() => {

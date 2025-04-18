@@ -4,15 +4,7 @@ import styles from "./ControlPanel.module.css";
 import { ReactComponent as ArrowDownBold } from "../../../assets/arrowDownBold.svg";
 import { ReactComponent as DotsNotification } from "../../../assets/DotsNotificationGray.svg";
 import { ReactComponent as ConectionsGrayIcon } from "../../../assets/ConectionsGrayIcon.svg";
-import { ReactComponent as HouseIcon } from "../../../assets/HouseIcon.svg";
-import { ReactComponent as RocketIcon } from "../../../assets/rocketIcon.svg";
-import { ReactComponent as ArrowRightText } from "../../../assets/arrowRightText.svg";
-import { ReactComponent as FilterIconBars } from "../../../assets/S3/filterIconBars.svg";
-import { ReactComponent as PenIconOutline } from "../../../assets/PenIconOutlineGray.svg";
 import { ReactComponent as ControlPanelGreenIcon } from "../../../assets/ControlPanelGreenIcon.svg";
-
-import { ReactComponent as ContactsGreenIcon } from "../../../assets/ContactsGreenIcon.svg";
-import { ReactComponent as DownloadButtonIcon } from "../../../assets/DownloadButtonIcon.svg";
 import { useTranslation } from "react-i18next";
 
 const ControlPanel = ({setSelectedCategory}) => {

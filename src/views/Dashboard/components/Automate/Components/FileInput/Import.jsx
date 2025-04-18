@@ -25,6 +25,7 @@ import DeleteButton from "../../../DeleteButton/DeleteButton";
 import Advertency from "../Advertency/Advertency";
 import Button from "../../../Button/Button";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 
 const FileInputImport = ({
   configuration,
@@ -33,6 +34,8 @@ const FileInputImport = ({
   setShowCategory,
   formAutomateContainerRef,
 }) => {
+  const [t] = useTranslation("AutomatesComponent");
+
   const [dataCategoryConcept, setDataCategoryConcept] = useState([]);
   const [showContent, setShowContent] = useState({
     info1: false,
@@ -96,10 +99,8 @@ const FileInputImport = ({
         >
           {showContent.info1 && <GreenFileDesk />}
           <div className={styles.infoContainer}>
-            <div>Decide dónde guardar los documentos procesados</div>
-            <span>
-              Elige una ubicación en FacturaGPT para organizar tus archivos
-            </span>
+            <div>{t("decideWhereSaveProcessedDocuments")}</div>
+            <span>{t("chooseLocationFacturaGptOrganizeFiles")}</span>
           </div>
         </div>
         <GrayChevron
@@ -113,7 +114,7 @@ const FileInputImport = ({
         className={`${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
       >
         <div className={styles.contentInput}>
-          <p className={styles.titleContentInput}>Ubicación</p>
+          <p className={styles.titleContentInput}>{t("location")}</p>
 
           <InputComponent
             readOnly={true}
@@ -121,7 +122,7 @@ const FileInputImport = ({
             setValue={(value) =>
               handleConfigurationChange("folderLocation", value)
             }
-            textButton="Seleccionar Ubicación"
+            textButton={t("selectLocation")}
             placeholder="/Inicio"
             icon={<SearchSVG />}
             action={() => setShowSelectOutputLocation(true)}
@@ -134,7 +135,7 @@ const FileInputImport = ({
             className={styles.titleContentInput}
             style={{ marginBottom: "6px" }}
           >
-            Formato del Archivo
+            {t("fileFormat")}
           </p>
 
           <CustomDropdown
@@ -200,12 +201,8 @@ const FileInputImport = ({
                 <ArrowSquareInGreen height="65px" width="65px" />
               )}
               <div className={styles.infoContainer}>
-                <div>Renombra automáticamente tus archivos</div>
-                <span>
-                  Configura nombres claros y personalizados para mantener todo
-                  organizado. Si no se marca esta opción, se añadirán con el
-                  nombre del archivo
-                </span>
+                <div>{t("automaticallyRenameFiles")}</div>
+                <span>{t("setClearCustomNames")}</span>
               </div>
             </div>
             <OptionsSwitchComponent
@@ -225,7 +222,7 @@ const FileInputImport = ({
               setValue={(value) =>
                 handleConfigurationChange("renameFile", value)
               }
-              placeholder="Nombre del archivo [-]"
+              placeholder={t("fileName[]")}
             />
             <Advertency
               text={`Escribe ${
@@ -243,7 +240,7 @@ const FileInputImport = ({
                         (variable) => ` [${variable.title}]`
                       )} [id], [title], [date], [totalamount]`
                     : "[id], [title], [date], [totalamount], [contactid], [category]"
-              } para personalizar los documentos subidos`}
+              } ${t("toCustomizeUploadedDocuments")}`}
             />
           </div>
         </CustomAutomationsWrapper>
@@ -269,14 +266,8 @@ const FileInputImport = ({
                   <TorkGreenIcon height="45px" width="45px" />
                 )}
                 <div className={styles.infoContainer}>
-                  <div>
-                    Configura la categoría y el estado de los documentos
-                    procesados
-                  </div>
-                  <span>
-                    Sin no se marca esta opción todos los documentos procesados
-                    estarán pendientes de pago y se categorizan automáticamente.
-                  </span>
+                  <div>{t("configureCategoryStatusProcessed")}</div>
+                  <span>{t("ifThisOptionNotSelected")}</span>
                 </div>
               </div>
             </div>
@@ -318,7 +309,7 @@ const FileInputImport = ({
                   borderRadius: "20px",
                 }}
               >
-                <Plus /> Nueva Categoría
+                <Plus /> {t("newCategory")}
               </Button>
             </div>
             {dataCategoryConcept &&
@@ -343,10 +334,10 @@ const FileInputImport = ({
                   </div>
                   <CustomDropdown
                     options={[
-                      "Factura",
-                      "Ordinaria",
-                      "Gasto-Otros",
-                      "Pendiente",
+                      t("bill"),
+                      t("ordinary"),
+                      t("expensesOther"),
+                      t("pending"),
                     ]}
                     selectedOption={categoryConcept?.firstSelected || ""}
                     height="31px"
@@ -371,7 +362,7 @@ const FileInputImport = ({
                         newCategoryConcept
                       );
                     }}
-                    placeholder="Selecciona una categoría"
+                    placeholder={t("selectCategory")}
                     optionsSecond={true}
                     formAutomateContainerRef={formAutomateContainerRef}
                   />
@@ -380,10 +371,10 @@ const FileInputImport = ({
                       <div style={{ display: "flex", gap: "10px" }}>
                         <CustomDropdown
                           options={[
-                            "Factura",
-                            "Ordinaria",
-                            "Gasto-Otros",
-                            "Pendiente",
+                            t("bill"),
+                            t("ordinary"),
+                            t("expensesOther"),
+                            t("pending"),
                           ]}
                           selectedOption={categoryConcept?.secondSelected || ""}
                           height="31px"
@@ -408,16 +399,16 @@ const FileInputImport = ({
                               newCategoryConcept
                             );
                           }}
-                          placeholder="Ordinaria"
+                          placeholder={t("ordinary")}
                           optionsSecond={true}
                           formAutomateContainerRef={formAutomateContainerRef}
                         />
                         <CustomDropdown
                           options={[
-                            "Factura",
-                            "Ordinaria",
-                            "Gasto-Otros",
-                            "Pendiente",
+                            t("bill"),
+                            t("ordinary"),
+                            t("expensesOther"),
+                            t("pending"),
                           ]}
                           selectedOption={categoryConcept?.thirdSelected || ""}
                           height="31px"
@@ -442,7 +433,7 @@ const FileInputImport = ({
                               newCategoryConcept
                             );
                           }}
-                          placeholder="Gastos-Otros"
+                          placeholder={t("expensesOther")}
                           optionsSecond={true}
                           formAutomateContainerRef={formAutomateContainerRef}
                         />
@@ -456,14 +447,14 @@ const FileInputImport = ({
                             color: "#1E0045",
                           }}
                         >
-                          Estado
+                          {t('state')}
                         </label>
                         <CustomDropdown
                           options={[
-                            "Factura",
-                            "Ordinaria",
-                            "Gasto-Otros",
-                            "Pendiente",
+                            t("bill"),
+                            t("ordinary"),
+                            t("expensesOther"),
+                            t("pending"),
                           ]}
                           selectedOption={categoryConcept?.fourthSelected || ""}
                           height="31px"
@@ -488,7 +479,7 @@ const FileInputImport = ({
                               newCategoryConcept
                             );
                           }}
-                          placeholder="Pendiente"
+                          placeholder={t('pending')}
                           optionsSecond={true}
                           formAutomateContainerRef={formAutomateContainerRef}
                         />

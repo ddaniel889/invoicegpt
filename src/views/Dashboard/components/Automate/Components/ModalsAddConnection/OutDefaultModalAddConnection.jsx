@@ -2,8 +2,10 @@ import React, { useState } from "react";
 import LabelInputComponent from "../../../LabelInputComponent/LabelInputComponent";
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import styles from "./TelematelModalAddConnection.module.css";
+import { useTranslation } from "react-i18next";
 
 const OutDefaultModalAddConnection = ({ close, addConnection, type, iconType }) => {
+  const [t] = useTranslation('AutomatesComponent')
   const [host, setHost] = useState("");
   const [port, setPort] = useState("");
   const [clientId, setClientId] = useState("");
@@ -19,32 +21,32 @@ const OutDefaultModalAddConnection = ({ close, addConnection, type, iconType }) 
     >
       <div className={styles.formContainer}>
         <LabelInputComponent
-          label="Port"
-          placeholder="Port"
+          label={t('port')}
+          placeholder={t('port')}
           inputType="text"
           value={port}
           setValue={setPort}
         />
 
         <LabelInputComponent
-          label="Host"
-          placeholder="Host"
+          label={t('host')}
+          placeholder={t('host')}
           inputType="text"
           value={host}
           setValue={setHost}
         />
 
         <LabelInputComponent
-          label="Client ID"
-          placeholder="Client ID"
+          label={t('clientId')}
+          placeholder={t('clientId')}
           inputType="text"
           value={clientId}
           setValue={setClientId}
         />
 
         <LabelInputComponent
-          label="Secret Key"
-          placeholder="Secret Key"
+          label={t('secretKey')}
+          placeholder={t('secretKey')}
           inputType="text"
           value={secretKey}
           setValue={setSecretKey}
@@ -53,7 +55,7 @@ const OutDefaultModalAddConnection = ({ close, addConnection, type, iconType }) 
         <button
           onClick={() => {
             if (!host || !port || !clientId || !secretKey) {
-              alert("Porfavor completa los campos");
+              alert(t('pleaseCompleteFields'));
               return;
             }
             addConnection({ host, port, clientId, secretKey });
@@ -66,7 +68,7 @@ const OutDefaultModalAddConnection = ({ close, addConnection, type, iconType }) 
           className={styles.addButton}
         >
           {iconType}
-          <span className={styles.buttonText}>Add Connection</span>
+          <span className={styles.buttonText}>{t('addConnection')}</span>
         </button>
       </div>
     </AddConnectionModal>

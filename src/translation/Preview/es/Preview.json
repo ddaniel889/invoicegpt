@@ -75,5 +75,22 @@
   "toEmail":"Para: [email], ...",
   "subjectDocumentTitle":"Asunto: [titulo_documento]",
   "addAttachment":"Añadir Adjunto",
-  "selectDocument":"Seleccionar Documento"
+  "selectDocument":"Seleccionar Documento",
+  "procesing":"Procesando...",
+  "emailAddressNotValid":"Direccion de correo electrónico no válida.",
+  "appPasswordRequired":"Contraseña de aplicación es requerida.",
+  "signInGmail":"Iniciar sesión con Gmail",
+  "user":"Usuario",
+  "yourEmailAddress":"Tu dirección de email",
+  "password":"Contraseña",
+  "yourAccountPassword":"Contraseña de tu cuenta",
+  "incorrectDataVerifyPassword":"Datos incorrectes, verifica tu contraseña",
+  "alreadyConnectionThisEmail":"Ya existe una conexión con este correo",
+  "addConnection":"Agregar conexión",
+  "addConnectionWith":"Añadir conexión con",
+  "addAnEmailAccount":"Añade una cuenta de correo",
+  "automationName":"Nombre de la automatización",
+  "noName":"Sin Nombre",
+  "noAutomations":"No hay automatizaciones",
+  "notAddedYet":"Todavía no se ha añadido"
 }

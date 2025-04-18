@@ -12,6 +12,7 @@ import HeaderCard from "../../../HeaderCard/HeaderCard";
 import WrongAlert from "../WrongAlert/WrongAlert";
 import OutlookModalAddConnection from "./OutlookModalAddConnection";
 import { outlookIsAuthenticated } from "../../../../../../actions/automate";
+import { useTranslation } from "react-i18next";
 
 const ModalAddConnection = ({
   close,
@@ -25,7 +26,7 @@ const ModalAddConnection = ({
   addType,
 }) => {
   const dispatch = useDispatch();
-
+  const [t] = useTranslation('AutomatesComponent')
   const [email, setEmail] = useState("");
   const [appPassword, setAppPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -67,13 +68,13 @@ const ModalAddConnection = ({
     console.log("type en handleAddConnection 123", type);
     if (type === "Gmail" || type === "Outlook") {
       if (!isEmailValid) {
-        setErrorPopup("Direccion de correo electrónico no válida.");
+        setErrorPopup(t('invalidEmailAddress'));
         dispatch(setAddConnectionAutomationsByGmail());
         return;
       }
 
       if (!isAppPasswordProvided) {
-        setErrorPopup("Contraseña de aplicación es requerida.");
+        setErrorPopup(t('appPasswordRequired'));
         dispatch(setAddConnectionAutomationsByGmail());
         return;
       }
@@ -91,12 +92,12 @@ const ModalAddConnection = ({
       console.log("resp add connection", resp);
     } else {
       if (!isEmailValid) {
-        setErrorPopup("Direccion de correo electrónico no válida.");
+        setErrorPopup(t('invalidEmailAddress'));
         return;
       }
 
       if (!isAppPasswordProvided) {
-        setErrorPopup("Contraseña de aplicación es requerida.");
+        setErrorPopup(t('appPasswordRequired'));
         return;
       }
     }
@@ -128,27 +129,27 @@ const ModalAddConnection = ({
                 className={styles.cancelButton}
                 onClick={() => close(false)}
               >
-                Cancelar
+                {t('cancel')}
               </button>
             </HeaderCard>
             <div className={styles.children_content}>
               {authOutlook.success && type === "Outlook" ? (
                 <div className={styles.signInOption}>
                   <IconLogin width={22} height={22} />
-                  <label className={styles.label}>Autenticado</label>
+                  <label className={styles.label}>{t('authenticated')}</label>
                 </div>
               ) : (
                 <div className={styles.gridContainer}>
                   <div>
                     <label htmlFor="contraseña" className={styles.labelInput}>
-                      Usuario
+                      {t('user')}
                     </label>
                     <div className={styles.inputContainer}>
                       <input
                         type={"email"}
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="Tu dirección de email"
+                        placeholder={t('yourEmailAddress')}
                         className={styles.input}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
@@ -165,14 +166,14 @@ const ModalAddConnection = ({
                   >
                     <div>
                       <label htmlFor="contraseña" className={styles.labelInput}>
-                        Contraseña
+                        {t('password')}
                       </label>
                       <div className={styles.inputContainer}>
                         <input
                           type={showPassword ? "text" : "password"}
                           value={appPassword}
                           onChange={(e) => setAppPassword(e.target.value)}
-                          placeholder="Contraseña de tu cuenta"
+                          placeholder={t('yourAccountPassword')}
                           className={styles.input}
                           onKeyDown={(e) => {
                             if (e.key === "Enter") {
@@ -228,13 +229,13 @@ const ModalAddConnection = ({
                   {globalState.addConnectionAutomationsByGmail ===
                   "Error on addAuthController" ? (
                     <WrongAlert
-                      message={"Datos incorrectes, verifica tu contraseña"}
+                      message={t('incorrectDataCheckPassword')}
                       addConnection="https://myaccount.google.com/apppasswords"
                     />
                   ) : globalState.addConnectionAutomationsByGmail ===
                     "Auth with this email already exists" ? (
                     <WrongAlert
-                      message={"Ya existe una conexión con este correo"}
+                      message={t('alreadyConnectionThisEmail')}
                       // addConnection="https://myaccount.google.com/apppasswords"
                     />
                   ) : (
@@ -247,7 +248,7 @@ const ModalAddConnection = ({
                   >
                     {!globalState.loading &&
                     !globalState.addConnectionAutomationsByGmail?.email ? (
-                      <div>Conectar</div>
+                      <div>{t('connect')}</div>
                     ) : globalState.addConnectionAutomationsByGmail?.email ? (
                       <span className={styles.checkOk}>✓</span>
                     ) : (
@@ -259,7 +260,7 @@ const ModalAddConnection = ({
             </div>
             <div className={styles.footer}>
               <GrayIconLock />
-              <span>FacturaGPT se conecta de forma segura</span>
+              <span>{t('facturaGptConnectsSecurely')}</span>
             </div>
           </div>
         </div>
