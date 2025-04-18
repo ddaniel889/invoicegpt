@@ -14,7 +14,8 @@ import {
   importConnectionAttachment,
   outlookIsAuthenticated,
   outlookEmails,
-  driveIsAuthenticated
+  driveIsAuthenticated,
+  driveFiles,
 } from "../actions/automate";
 
 const automationsSlices = createSlice({
@@ -167,6 +168,9 @@ const automationsSlices = createSlice({
         );
       }
     },
+    cleanTryConnectionAutomate: (state) => {
+      state.tryConnectionAutomate = {};
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -421,6 +425,23 @@ const automationsSlices = createSlice({
         state.error = action.payload;
         state.loading = false;
       })
+
+      // DRIVE FILES
+      .addCase(driveFiles.pending, (state) => {
+        state.loading = true;
+        state.loadingImportConnectionAttachment = true;
+      })
+      .addCase(driveFiles.fulfilled, (state, action) => {
+        state.loading = false;
+        state.loadingImportConnectionAttachment = false;
+        state.importConnectionAttachment = action.payload;
+        state.tryConnectionAutomate = action.payload;
+      })
+      .addCase(driveFiles.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loading = false;
+        state.loadingImportConnectionAttachment = false;
+      });
   },
 });
 
@@ -441,6 +462,7 @@ export const {
   setVariableSelectedToEnpoint,
   setAllVariablesFromEnPointUse,
   setTryConnectionAutomate,
+  cleanTryConnectionAutomate
 } = automationsSlices.actions;
 
 export default automationsSlices.reducer;

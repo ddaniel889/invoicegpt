@@ -59,7 +59,7 @@ automationsRouter
 .get("/driveRedirect", driveRedirectController)
 .get("/driveIsAuthenticated", authenticateToken, driveIsAuthenticatedController)
 .get("/driveLogOut", driveLogOutController)
-.get("/driveFiles", authenticateToken, driveFiles)
+.post("/driveFiles", authenticateToken, driveFiles)
 
 .post("/addAuth", authenticateToken, addAuthController)
 .get("/getAuth/:type", authenticateToken, getAuthController)

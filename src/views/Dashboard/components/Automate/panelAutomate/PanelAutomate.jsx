@@ -13,6 +13,7 @@ import { ReactComponent as IconLock } from "../panelAutomate/assets/icon_lock.sv
 import AutomatesComponentOut from "../Components/AutomatesComponentOut/AutomatesComponentOut";
 import AutomatesComponentIn from "../Components/AutomatesComponentIn/AutomatesComponentIn";
 import {
+  driveFiles,
   driveIsAuthenticated,
   outlookEmails,
   outlookIsAuthenticated,
@@ -129,9 +130,11 @@ const PanelAutomate = ({
       }
     } else if (type === "Outlook") {
       dispatch(outlookEmails());
+    } else if (type === "Google Drive") {
+      dispatch(driveFiles({ id: automationData.id }));
     }
   };
-
+  
   return (
     <ModalBlackBgTemplate
       close={close}

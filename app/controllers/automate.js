@@ -422,7 +422,6 @@ const tryConnectionAutomateController = async (req, res) => {
         const doc = await dbDocs.find({
           selector: { emailId: mail.emailId },
         });
-        console.log("doc 111 =>", doc);
         return {
           ...mail,
           wasImported: doc.docs.length > 0,
@@ -533,7 +532,7 @@ const outlookAuthController = async (req, res) => {
 
   const dbDocs = await connectDB(`db_${userId}_docs`);
 
-  await dbDocs.insert({ userId });
+  await dbDocs.insert({ userId, type: "Outlook" });
 
   req.session.userId = userId;
 
@@ -555,7 +554,7 @@ const outlookRedirectController = async (req, res) => {
     .then(async (response) => {
       const dbDocs = await connectDB(`db_${req.session.userId}_docs`);
       const result = await dbDocs.find({
-        selector: { userId: req.session.userId },
+        selector: { userId: req.session.userId, type: "Outlook" },
       });
       if (result.docs.length > 0) {
         // Si ya existe, actualiza el documento
@@ -582,7 +581,7 @@ const outlookIsAuthenticatedController = async (req, res) => {
 
   const dbDocs = await connectDB(`db_${id}_docs`);
   const result = await dbDocs.find({
-    selector: { userId: id },
+    selector: { userId: id, type: "Outlook" },
   });
 
   if (result.docs.length > 0) {
@@ -636,11 +635,11 @@ const driveAuthController = async (req, res) => {
   const { id } = req.params;
   const userId = id.split("_").pop();
   req.session.userId = userId;
-  const dbDocs = await connectDB(`db_${userId}_docs`);
-  await dbDocs.insert({ userId });
+  const dbAuth = await connectDB(`db_${userId}_auth`);
+  await dbAuth.insert({ userId, type: "Google Drive" });
 
   const authUrl = await oauth2Client.generateAuthUrl({
-    access_type: "offline", // Para obtener un refresh token (útil si necesitas acceso prolongado)
+    access_type: "offline",
     scope: [
       "https://www.googleapis.com/auth/userinfo.email",
       "https://www.googleapis.com/auth/userinfo.profile",
@@ -649,7 +648,7 @@ const driveAuthController = async (req, res) => {
     ],
     prompt: "consent",
   });
-  console.log("Generated Auth URL:", authUrl); // Log para depuración
+  console.log("Generated Auth URL:", authUrl);
   res.redirect(authUrl);
 };
 
@@ -673,8 +672,6 @@ const driveRedirectController = async (req, res) => {
     oauth2Client.setCredentials(tokens);
     req.session.tokens = tokens;
 
-    // --- CORRECCIÓN APLICADA AQUÍ ---
-    // Se utiliza la versión 'v2' para la API de userinfo
     const oauth2 = google.oauth2({ version: "v2", auth: oauth2Client });
     // -------------------------------
 
@@ -682,7 +679,7 @@ const driveRedirectController = async (req, res) => {
 
     const userEmail = data.email;
     const userName = data.name;
-    const userPicture = data.picture; // También puedes obtener la foto de perfil
+    const userPicture = data.picture;
 
     console.log("Información del usuario:", {
       email: userEmail,
@@ -690,27 +687,21 @@ const driveRedirectController = async (req, res) => {
       picture: userPicture,
     });
 
-    // Store user information in the session
-    // req.session.user = {
-    //   email: userEmail,
-    //   name: userName,
-    //   picture: userPicture, // Guarda también la foto
-    // };
-    const dbDocs = await connectDB(`db_${req.session.userId}_docs`);
-    const result = await dbDocs.find({
-      selector: { userId: req.session.userId },
+    const dbAuth = await connectDB(`db_${req.session.userId}_auth`);
+    const result = await dbAuth.find({
+      selector: { userId: req.session.userId, type: "Google Drive" },
     });
     if (result.docs.length > 0) {
-      // Si ya existe, actualiza el documento
+      console.log("entro en if");
       const doc = result.docs[0];
       doc.accessToken = tokens;
       doc.email = userEmail;
       doc.name = userName;
       doc.picture = userPicture;
-      await dbDocs.insert(doc); // insert actúa como upsert si incluyes _id y _rev
+      await dbAuth.insert(doc);
     } else {
-      // Si no existe, crea uno nuevo
-      await dbDocs.insert({
+      console.log("entro en else");
+      await dbAuth.insert({
         userId: req.session.userId,
         accessToken: tokens,
         email: userEmail,
@@ -719,14 +710,12 @@ const driveRedirectController = async (req, res) => {
       });
     }
 
-    // Redirige al dashboard en el frontend (asegúrate que esta ruta exista en tu frontend)
     res.redirect("http://localhost:3005");
   } catch (err) {
     console.error(
       "Error al obtener tokens o información del usuario:",
       err.response ? err.response.data : err.message
     );
-    // Imprime más detalles del error si están disponibles
     if (err.stack) {
       console.error(err.stack);
     }
@@ -737,36 +726,95 @@ const driveRedirectController = async (req, res) => {
 };
 
 const driveFiles = async (req, res) => {
+  const { automationId } = req.body;
+  console.log("automateId 001 =>", automationId);
   const user = req.user;
   const id = user._id.split("_").pop();
 
-  const dbDocs = await connectDB(`db_${id}_docs`);
-  const result = await dbDocs.find({
-    selector: { userId: id },
+  const dbAutomations = await connectDB("db_automations");
+  const automation = await dbAutomations.find({
+    selector: { id: automationId },
+  });
+
+  let response;
+
+  const dbAuth = await connectDB(`db_${id}_auth`);
+  const result = await dbAuth.find({
+    selector: { userId: id, type: "Google Drive" },
   });
 
   const doc = result.docs[0];
-  const token = doc.accessToken;
+  const tokens = doc.accessToken;
 
-  if (!token) {
+  if (!tokens) {
     return res.status(401).send("No autenticado");
   }
 
-  oauth2Client.setCredentials(token);
+  oauth2Client.setCredentials(tokens);
   const drive = google.drive({ version: "v3", auth: oauth2Client });
 
-  console.log("Obteniendo archivos de Drive...", drive);
-
+  const selectedFileTypes = automation.docs[0].selectedFileTypes;
   try {
-    const response = await drive.files.list({
-      pageSize: 10,
-      fields: "nextPageToken, files(mimeType)",
-      //"nextPageToken, files(id, name, mimeType, iconLink, webViewLink, createdTime)", Pide más campos útiles
-      // q: 'mimeType = "application/pdf" or mimeType = "image/png" or mimeType = "image/jpeg" or mimeType = "text/xml" or mimeType = "application/json" or mimeType = "text/html"',
+    if (!selectedFileTypes.length) {
+      response = await drive.files.list({
+        pageSize: 10,
+        fields: "nextPageToken, files(mimeType, name, id, createdTime)",
+        q: `mimeType = "application/pdf" or mimeType = "image/png" or mimeType = "image/jpeg" or mimeType = "text/xml" or mimeType = "application/json" or mimeType = "text/html"`,
+      });
+    } else {
+      const array2 = selectedFileTypes.map((item) => {
+        if (item.toLowerCase() === "pdf" || item.toLowerCase() === "json") {
+          return `mimeType = "application/${item}"`;
+        } else if (
+          item.toLowerCase() === "png" ||
+          item.toLowerCase() === "jpeg" ||
+          item.toLowerCase() === "jpg"
+        ) {
+          return `mimeType = "image/${item}"`;
+        } else if (
+          item.toLowerCase() === "xml" ||
+          item.toLowerCase() === "html"
+        ) {
+          return `mimeType = "text/${item}"`;
+        }
+        return `mimeType = "application/${item}"`;
+      });
+      const union = array2.join(" or ");
+      response = await drive.files.list({
+        pageSize: 10,
+        fields: "nextPageToken, files(mimeType, name, id, createdTime)",
+        q: union,
+      });
+    }
+    const files = response.data.files || [];
+    const setNecesaryProps = files.map((file) => {
+      return {
+        emailId: file.id,
+        attachments: [{ filename: file.name, mimeType: file.mimeType }],
+        attrs: { date: file.createdTime },
+      };
     });
-    console.log("Archivos obtenidos:", response.data.files);
-    const files = response.data.files || []; // Asegura que files sea un array
-    res.status(200).send(files);
+
+    const checkIfWasInported = setNecesaryProps.map(async (mail) => {
+      const dbDocs = await connectDB(`db_${id}_docs`);
+      const doc = await dbDocs.find({
+        selector: { emailId: mail.emailId },
+      });
+      return {
+        ...mail,
+        wasImported: doc.docs.length > 0,
+      };
+    });
+
+    const search = await Promise.all(checkIfWasInported);
+
+    console.log(search);
+
+    res.status(200).send({
+      success: true,
+      data: search,
+      message: "Archivos obtenidos correctamente",
+    });
   } catch (error) {
     console.error(
       "Error al obtener archivos de Drive:",
@@ -777,6 +825,7 @@ const driveFiles = async (req, res) => {
       (error.response.status === 401 || error.response.status === 403)
     ) {
       return res.status(401).json({
+        success: false,
         message:
           "Token inválido o expirado. Por favor, vuelve a iniciar sesión.",
       });
@@ -789,9 +838,9 @@ const driveIsAuthenticatedController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
 
-  const dbDocs = await connectDB(`db_${id}_docs`);
-  const result = await dbDocs.find({
-    selector: { userId: id },
+  const dbAuth = await connectDB(`db_${id}_auth`);
+  const result = await dbAuth.find({
+    selector: { userId: id, type: "Google Drive" },
   });
 
   if (result.docs.length > 0) {
@@ -810,7 +859,7 @@ const driveLogOutController = async (req, res) => {
     if (err) {
       return res.status(500).send("Error al cerrar sesión");
     }
-    res.redirect("http://localhost:3005"); // Redirige al frontend
+    res.redirect("http://localhost:3005");
   });
 };
 /* End Drive auth controllers */

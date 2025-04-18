@@ -530,17 +530,21 @@ export const driveIsAuthenticated = createAsyncThunk(
 
 export const driveFiles = createAsyncThunk(
   "automate/driveFiles",
-  async () => {
+  async ({ id }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const res = await apiBackend.get("/automate/driveFiles", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const res = await apiBackend.post(
+        "/automate/driveFiles",
+        { automationId: id },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
       console.log("res.data driveFiles ==>", res.data);
 
       return res.data;
@@ -556,4 +560,3 @@ export const driveFiles = createAsyncThunk(
     }
   }
 );
-
