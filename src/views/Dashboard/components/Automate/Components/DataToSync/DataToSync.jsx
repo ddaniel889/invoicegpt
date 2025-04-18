@@ -28,6 +28,7 @@ import {
   setVariableSelectedToEnpoint,
 } from "../../../../../../slices/automateSlices";
 import DeleteButton from "../../../DeleteButton/DeleteButton";
+import { useTranslation } from "react-i18next";
 
 const endpoints = [
   Telematel,
@@ -49,6 +50,8 @@ const DataToSync = ({
   typeContent,
   type,
 }) => {
+  const [t] = useTranslation('AutomatesComponent')
+
   const [variablesEnpoints, setVariablesEnpoints] = useState([]);
   console.log("variablesEnpoints", variablesEnpoints);
   const [indexInterno, setIndexInterno] = useState(0);
@@ -203,10 +206,9 @@ const DataToSync = ({
         >
           {showContent.info1 && <GreenArrow />}
           <div className={styles.infoContainer}>
-            <div>Selecciona los datos que quieres sincronizar</div>
+            <div>{t('selectDataWantSync')}</div>
             <span>
-              Conecta y mapea los campos entre tu origen de datos y la
-              plataforma.
+              {t('connectAndMapFields')}
             </span>
           </div>
         </div>
@@ -246,15 +248,15 @@ const DataToSync = ({
             >
               {showContent.info2 && <GreenTable />}
               <div className={styles.infoContainer}>
-                <div>Segmentador de datos</div>
-                <span>Empareja campos entre sistemas</span>
+                <div>{t('dataSegmenter')}</div>
+                <span>{t('matchFieldsBetweenSystems')}</span>
               </div>
             </div>
 
             <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
               {showContent.info2 && (
                 <Button>
-                  <div>Conexión</div>
+                  <div>{t('connection')}</div>
                 </Button>
               )}
               <GrayChevron
@@ -271,7 +273,7 @@ const DataToSync = ({
             <div className={styles.contentContainerWrapper}>
               <div style={{ marginTop: "14px" }}>
                 <label htmlFor="endpoints" className={styles.labelInput}>
-                  Seleccionar endpoints
+                  {t('selectEndpoint')}
                 </label>
                 <div className={styles.inputContainer}>
                   <SearchIcon
@@ -293,7 +295,7 @@ const DataToSync = ({
                         e.target.value
                       );
                     }}
-                    placeholder="Buscar endpoints"
+                    placeholder={t('searchEndpoints')}
                     className={styles.inputSearchEnpoints}
                     ref={inputSearchEnpointRef}
                     /* onKeyDown={(e) => {
@@ -312,7 +314,7 @@ const DataToSync = ({
                       handleConfigurationChange("inputSearchEnpoints", "");
                     }}
                   >
-                    ver Todos
+                    {t('seeAll')}
                   </button>
                 </div>
               </div>

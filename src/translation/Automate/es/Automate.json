@@ -64,5 +64,9 @@
     "scheduleAutomaticEmails":"Programa correos automáticos",
     "hrTimeClockSystem":"Sistema de fichaje de RH",
     "hrSignin":"Fichaje de RH",
-    "configureAndManageEmployeeTime":"Configura y gestiona el control de fichajes de empleados."
+    "configureAndManageEmployeeTime":"Configura y gestiona el control de fichajes de empleados.",
+    "modifyYourInvoices":"Modifica tus facturas de",
+    "addYourInvoices":"Añade tus facturas de",
+    "selectAnAccount":"Selecciona una cuenta",
+    "notYetAdded":"Todavia no se ha añadido"
 }

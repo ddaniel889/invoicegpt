@@ -63,6 +63,8 @@ import Automate_en from "./translation/Automate/en/Automate.json";
 import Automate_es from "./translation/Automate/es/Automate.json";
 import Panelautomate_en from "./translation/Panelautomate/en/Panelautomate.json";
 import Panelautomate_es from "./translation/Panelautomate/es/Panelautomate.json";
+import AutomatesComponent_en from "./translation/AutomatesComponent/en/AutomatesComponent.json";
+import AutomatesComponent_es from "./translation/AutomatesComponent/es/AutomatesComponent.json";
 
 const language = localStorage.getItem("language") || "Español";
 console.log('lenguaje:', language)
@@ -103,6 +105,7 @@ i18n.init({
       PanelTemplate:PanelTemplate_es,
       Automate:Automate_es,
       Panelautomate_en:Panelautomate_es,
+      AutomatesComponent_en:AutomatesComponent_es,
     },
     English: {
       navBar: navbar_en,
@@ -137,6 +140,7 @@ i18n.init({
       PanelTemplate:PanelTemplate_en,
       Automate:Automate_en,
       Panelautomate_en:Panelautomate_en,
+      AutomatesComponent_en:AutomatesComponent_en,
     },
   },
 });

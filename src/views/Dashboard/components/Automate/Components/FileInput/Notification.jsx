@@ -22,6 +22,7 @@ import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
 
 import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
 import EmailConfiguration from "../TelamatelFormAutomate/EmailConfiguration/EmailConfiguration";
+import { useTranslation } from "react-i18next";
 
 const FileInputNotification = ({
   handleConfigurationChange,
@@ -32,6 +33,7 @@ const FileInputNotification = ({
   placeholder = "Añade una cuenta de correo",
   setShowCategory,
 }) => {
+  const [t] = useTranslation("AutomatesComponent");
   const data =AutomateDataComponent()
   const [inputFor, setInputFor] = useState("");
   const [subjectUpdated, setSubjectUpdated] = useState(true);
@@ -164,10 +166,9 @@ const FileInputNotification = ({
             <GreenBell />
           )}
           <div className={styles.infoContainer}>
-            <div>Configura tus notificaciones personalizadas</div>
+            <div>{t('setupCustomNotifications')}</div>
             <span>
-              Recibe alertas en tiempo real para mantenerte informado sobre cada
-              proceso.
+              {t('receiveAlertsRealtime')}
             </span>
           </div>
         </div>
@@ -249,12 +250,10 @@ const FileInputNotification = ({
                 )}
                 <div className={styles.infoContainer}>
                   <div>
-                    Activa validaciones avanzadas para notificar posibles
-                    errores
+                    {t('activeNotificationsAdvanced')}
                   </div>
                   <span>
-                    Asegura la precisión de tus datos con alertas en caso de
-                    inconsistencias.
+                    {t('ensureTheAccuracy')}
                   </span>
                 </div>
                 <OptionsSwitchComponent

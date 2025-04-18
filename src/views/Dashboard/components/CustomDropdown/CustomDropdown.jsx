@@ -131,7 +131,7 @@ const CustomDropdown = ({
             typeContent={typeContent}
             key={`${automate.id}-${ele.id}`}
             name={ele?.automateName}
-            nameTitle={automate.inputValue || "Nombre de la automatización"}
+            nameTitle={automate.inputValue || t('automationName')}
             image={ele.image}
             automationData={automate}
             isBorders={true}
@@ -274,17 +274,17 @@ const CustomDropdown = ({
                       border: "1px solid rgb(196, 196, 196)",
                     }}
                   >
-                    {ele.inputValue || "Sin Nombre"}
+                    {ele.inputValue || t('noName')}
                   </div>
                 );
               })) ||
             selectedOption ||
             (content.length <= 0 &&
               customOptions &&
-              "No hay automatizaciones") ||
+              t('noAutomations')) ||
             (emailsDropdown &&
               options.length <= 0 &&
-              "Todavía no se ha añadido") ||
+              t('notAddedYet')) ||
             placeholder
           )}
         </div>
@@ -310,7 +310,7 @@ const CustomDropdown = ({
             />
           )
         )}
-        {acceptButton && <div className={styles.acceptButton}>Aceptar</div>}
+        {acceptButton && <div className={styles.acceptButton}>{t('acept')}</div>}
       </div>
       {isOpen && editable && (
         <div

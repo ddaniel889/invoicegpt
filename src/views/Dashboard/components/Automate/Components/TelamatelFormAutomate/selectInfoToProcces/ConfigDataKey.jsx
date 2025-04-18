@@ -20,6 +20,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { setVariables, setVariablesSelectedToRenameFiles } from "../../../../../../../slices/automateSlices";
 import { deleteAutomation } from "../../../../../../../actions/automate";
 import ConfirmationPopup from "../../../../ConfirmationPopup/ConfirmationPopup";
+import { useTranslation } from "react-i18next";
 
 const ConfigDataKey = ({
   configuration,
@@ -29,6 +30,7 @@ const ConfigDataKey = ({
   type,
   formAutomateContainerRef,
 }) => {
+  const [t] = useTranslation('AutomatesComponent')
   const data =AutomateDataComponent()
   const [labels, setLabels] = useState([]); // Ahora labels contiene toda la información necesaria
   const [teamCheckboxes, setTeamCheckboxes] = useState({
@@ -229,8 +231,8 @@ const ConfigDataKey = ({
           >
             {showContent.info1 && <SearchGreen />}
             <div className={styles.infoContainer}>
-              <div>Configura la identificación de datos clave</div>
-              <span>Configura los filtros para extraer información clave.</span>
+              <div>{t('configureKeyData')}</div>
+              <span>{t('configureFiltersToExtractKey')}</span>
             </div>
           </div>
           <GrayChevron
@@ -250,14 +252,14 @@ const ConfigDataKey = ({
         >
           {/* Seleccionar ubicacion */}
           <div>
-            <label className={styles.formLabel}>Seleccionar Ubicacíon</label>
+            <label className={styles.formLabel}>{t('selectLocation')}</label>
             <InputComponent
               readOnly={true}
               value={configuration?.folderLocation || ""}
               setValue={(value) => {
                 handleConfigurationChange("folderLocation", value);
               }}
-              textButton="Seleccionar Ubicación"
+              textButton={t('selectLocation')}
               placeholder="/Inicio"
               icon={<SearchSVG />}
               action={() => setShowSelectOutputLocation(true)}
@@ -267,9 +269,9 @@ const ConfigDataKey = ({
 
           {/* Concepto */}
           <div>
-            <label className={styles.formLabel}>Concepto</label>
+            <label className={styles.formLabel}>{t('concept')}</label>
             <CustomDropdown
-              options={["Factura", "Ordinaria", "Gastos-Otros", "Pendiente"]}
+              options={[t('bill'), t('ordinary'), t('expensesOther'), t('pending')]}
               selectedOption={dataCategoryConcept?.firstSelected || ""}
               height="31px"
               textStyles={{
@@ -303,7 +305,7 @@ const ConfigDataKey = ({
           >
             <div style={{ display: "flex", gap: "10px" }}>
               <CustomDropdown
-                options={["Factura", "Ordinaria", "Gastos-Otros", "Pendiente"]}
+                options={[t('bill'), t('ordinary'), t('expensesOther'), t('pending')]}
                 selectedOption={dataCategoryConcept?.secondSelected || ""}
                 height="31px"
                 textStyles={{
@@ -329,7 +331,7 @@ const ConfigDataKey = ({
                 formAutomateContainerRef={formAutomateContainerRef}
               />
               <CustomDropdown
-                options={["Factura", "Ordinaria", "Gastos-Otros", "Pendiente"]}
+                options={[t('bill'), t('ordinary'), t('expensesOther'), t('pending')]}
                 selectedOption={dataCategoryConcept?.thirdSelected || ""}
                 height="31px"
                 textStyles={{
@@ -364,10 +366,10 @@ const ConfigDataKey = ({
                   color: "#1E0045",
                 }}
               >
-                Estado
+                {t('state')}
               </label>
               <CustomDropdown
-                options={["Factura", "Ordinaria", "Gastos-Otros", "Pendiente"]}
+                options={[t('bill'), t('ordinary'), t('expensesOther'), t('pending')]}
                 selectedOption={dataCategoryConcept?.fourthSelected || ""}
                 height="31px"
                 textStyles={{
@@ -395,10 +397,9 @@ const ConfigDataKey = ({
             </div>
           </div>
 
-          {/* Seleccionar Automatización */}
           <div>
             <label className={styles.formLabel}>
-              Seleccionar Automatización
+              {t('selectAutomation')}
             </label>
             <CustomDropdown
               options={automateSelected}
@@ -422,7 +423,7 @@ const ConfigDataKey = ({
 
           {/* Output */}
           <div className={styles.outputContainer}>
-            <label className={styles.formLabel}>Output</label>
+            <label className={styles.formLabel}>{t('output')}</label>
             <div className={styles.outputContent}>
               {configuration?.automateSelected?.length > 0 && configuration?.automateSelected?.map((automate, index) => {
                 const filteredAutomates = data.filter(
@@ -461,7 +462,7 @@ const ConfigDataKey = ({
                       key={ele.id}
                       name={""}
                       nameTitle={
-                        automate.inputValue || "Nombre de la automatización"
+                        automate.inputValue || t('automationName')
                       }
                       image={ele.image}
                       automationData={automate}
@@ -503,8 +504,8 @@ const ConfigDataKey = ({
                           );
                           setShowDeletePopup(false);
                         }}
-                        message="¿Estás seguro de que deseas eliminar esta automatización?"
-                        titleMessage="Eliminar Automatización"
+                        message={t('areYouSureWantDeleteAutomation')}
+                        titleMessage={t('deletAutomation')}
                         handleAccept={() =>
                           dispatch(
                             deleteAutomation({
@@ -544,9 +545,9 @@ const ConfigDataKey = ({
               >
                 {showContent.info9 && <CircuitryGreen />}
                 <div className={styles.infoContainer}>
-                  <div>Reglas y filtros avanzados</div>
+                  <div>{t('advancedRulesFilters')}</div>
                   <span>
-                    Configura los criterios para extraer información clave
+                    {t('configureCriteria')}
                   </span>
                 </div>
               </div>

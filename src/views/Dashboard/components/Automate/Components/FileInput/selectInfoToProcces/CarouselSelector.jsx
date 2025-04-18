@@ -22,40 +22,8 @@ import { ReactComponent as EntreFechas } from "../../../../../assets/EntreFechas
 import { ReactComponent as DiaDeLaSemana } from "../../../../../assets/DiaDeLaSemana.svg";
 import { ReactComponent as EsNulo } from "../../../../../assets/EsNulo.svg";
 import { ReactComponent as NoEsNulo } from "../../../../../assets/NoEsNulo.svg";
+import { useTranslation } from "react-i18next";
 
-// cambiar por un array de objetos
-const operatorOptions = [
-  { icon: IgualA, description: "Igual a", title: "=" },
-  { icon: DistintoDe, description: "Distinto de", title: "!=" },
-  { icon: MayorA, description: "Mayor a", title: ">" },
-  { icon: MenorA, description: "Menor a", title: "<" },
-  { icon: MayorOIGualQue, description: "Mayor o igual que", title: ">=" },
-  { icon: MenorOIGualQue, description: "Menor o igual que", title: "<=" },
-  { icon: Entre, description: "Entre", title: "between" },
-  { icon: NoEntre, description: "No entre", title: "not between" },
-  { icon: In, description: "En", title: "in" },
-  { icon: NoEn, description: "No en", title: "not in" },
-  { icon: Contiene, description: "Contiene", title: "contains" },
-  { icon: NoContiene, description: "No contiene", title: "not contains" },
-  { icon: ComienzaCon, description: "Comienza con", title: "starts with" },
-  { icon: TerminaCon, description: "Termina con", title: "ends with" },
-  {
-    icon: CoincideConRegex,
-    description: "Coincide con regex",
-    title: "matches regex",
-  },
-  { icon: Antes, description: "Antes", title: "before" },
-  { icon: Despues, description: "Después", title: "after" },
-  { icon: EnFechaEspecifica, description: "En (fecha específica)", title: "on" },
-  { icon: EntreFechas, description: "Entre fechas", title: "between dates" },
-  {
-    icon: DiaDeLaSemana,
-    description: "Día de la semana",
-    title: "day of week",
-  },
-  { icon: EsNulo, description: "Es nulo", title: "is null" },
-  { icon: NoEsNulo, description: "No es nulo", title: "is not null" },
-];
 
 export default function CarouselSelector({
   itemsOptions,
@@ -63,6 +31,33 @@ export default function CarouselSelector({
   setSelectedOperator,
   setShowCarousel,
 }) {
+  const [t] = useTranslation('AutomatesComponent')
+
+  // cambiar por un array de objetos
+  const operatorOptions = [
+    { icon: IgualA, description: t('equalTo'), title: "=" },
+    { icon: DistintoDe, description: t('differentFrom'), title: "!=" },
+    { icon: MayorA, description: t('greaterThan'), title: ">" },
+    { icon: MenorA, description: t('lessThan'), title: "<" },
+    { icon: MayorOIGualQue, description: t('greaterThanOrEqual'), title: ">=" },
+    { icon: MenorOIGualQue, description: t('lessThanOrEqual'), title: "<=" },
+    { icon: Entre, description: t('between'), title: "between" },
+    { icon: NoEntre, description: t('notBetween'), title: "not between" },
+    { icon: In, description: t('in'), title: "in" },
+    { icon: NoEn, description: t('notIn'), title: "not in" },
+    { icon: Contiene, description: t('contain'), title: "contains" },
+    { icon: NoContiene, description: t('notContains'), title: "not contains" },
+    { icon: ComienzaCon, description: t('startsWith'), title: "starts with" },
+    { icon: TerminaCon, description: t('endsWith'), title: "ends with" },
+    { icon: CoincideConRegex, description: t('matchesReges'), title: "matches regex", },
+    { icon: Antes, description: t('before'), title: "before" },
+    { icon: Despues, description:t('after'), title: "after" },
+    { icon: EnFechaEspecifica, description: t('onSpecificDate'), title: "on" },
+    { icon: EntreFechas, description: t('betweenDates'), title: "between dates" },
+    { icon: DiaDeLaSemana, description: t('dayOfTheWeek'), title: "day of week", },
+    { icon: EsNulo, description: t('isNull'), title: "is null" },
+    { icon: NoEsNulo, description: t('isNotNull'), title: "is not null" },
+  ];
   const [selected, setSelected] = useState(
     selectedOperator ? [selectedOperator] : []
   );

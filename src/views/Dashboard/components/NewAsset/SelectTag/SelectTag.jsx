@@ -12,14 +12,14 @@ const SelectTag = ({
   setTags,
   setSelectedTags,
 }) => {
-  const handleDeleteTag = (id) => {
   const { t } = useTranslation("Assets");
-
+  const handleDeleteTag = (id) => {
+    
     // setTags((prevTags) => prevTags.filter((tag) => tag.id !== id)); // Eliminar de la lista principal
     setSelectedTags((prevSelected) =>
       prevSelected.filter((tagId) => tagId !== id)
-    ); // Eliminar de las seleccionadas
-  };
+  ); // Eliminar de las seleccionadas
+};
   return (
     <div>
       <header className={styles.headerContainerSelectTag}>

@@ -88,5 +88,9 @@
   "alreadyConnectionThisEmail":"Ya existe una conexión con este correo",
   "addConnection":"Agregar conexión",
   "addConnectionWith":"Añadir conexión con",
-  "addAnEmailAccount":"Añade una cuenta de correo"
+  "addAnEmailAccount":"Añade una cuenta de correo",
+  "automationName":"Nombre de la automatización",
+  "noName":"Sin Nombre",
+  "noAutomations":"No hay automatizaciones",
+  "notAddedYet":"Todavía no se ha añadido"
 }
