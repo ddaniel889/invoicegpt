@@ -19,6 +19,8 @@ const DynamicTable = ({
     isAscending: true,
   });
 
+  console.log('esto es data', data)
+
   // Función para obtener el valor correcto basado en la clave
   const getValue = (item, key) => {
     if (!key) return "";

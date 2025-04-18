@@ -5,7 +5,7 @@ import { ReactComponent as CameraIcon } from "../../assets/camIconBW.svg";
 import { getContactImage } from "../../../../actions/contacts";
 import { useDispatch } from "react-redux";
 
-const ProfileModalTemplate = ({id,image,handleContactData}) => {
+const ProfileModalTemplate = ({id,image,handleContactData, handleAssetData}) => {
   const fileInputRef = useRef(null);
   const dispatch = useDispatch()
   // Función para redimensionar la imagen a 500x500px
@@ -58,7 +58,8 @@ const ProfileModalTemplate = ({id,image,handleContactData}) => {
     const file = event.target.files[0];
     if (file) {
       const base64Image = await resizeImage(file, 500, 500, 0.7);
-      handleContactData("image", base64Image); // Aquí ya tienes el base64
+      if (handleContactData) handleContactData("image", base64Image); // Aquí ya tienes el base64
+      if(handleAssetData) handleAssetData("image", base64Image);
     }
   };
   

@@ -60,6 +60,8 @@ const Contacts = () => {
     (state) => state.contacts
   );
 
+  console.log('total de contactos', totalContacts)
+
   const [contactData, setContactData] = useState({
     contactName: "",
     companyEmail: "",
@@ -493,7 +495,7 @@ const Contacts = () => {
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
       <div className={styles.container} onClick={() => setShowSidebar(false)}>
         <ContactsHeader
-          title={`${t("contactManagement")} (X)`}
+          title={`${t("contactManagement")} (${totalContacts})`}
           ref={searchInputRef}
           additionalInfo={
             <>
