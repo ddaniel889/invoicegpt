@@ -93,5 +93,8 @@
   "generalTermsLi1": "La cesión de sus derechos bajo estos Términos está prohibida sin nuestro consentimiento previo y por escrito.",
   "generalTermsLi2": "Nos reservamos el derecho de transferir o delegar nuestros derechos y obligaciones en cualquier momento.",
 
-  "footer": "Estos Términos están regidos por las leyes de Barcelona, España, sin perjuicio de los derechos que la legislación local pueda otorgarle. En caso de conflicto, usted acepta someterse a la jurisdicción exclusiva de los tribunales de dicha ciudad."
+  "footer": "Estos Términos están regidos por las leyes de Barcelona, España, sin perjuicio de los derechos que la legislación local pueda otorgarle. En caso de conflicto, usted acepta someterse a la jurisdicción exclusiva de los tribunales de dicha ciudad.",
+  "theseTerms":" Estos Términos de Uso se aplican al uso de FacturaGPT y otros servicios para individuos, junto con cualquier aplicación de software y sitios web asociados (en conjunto, los “Servicios”). Estos Términos forman un acuerdo entre usted y Aythen, incluyen nuestras Condiciones del Servicio y disposiciones importantes para resolver disputas mediante arbitraje. Al usar nuestros Servicios, acepta estos Términos.",
+  "ifYouReside":"Si reside en el Área Económica Europea, Suiza o el Reino Unido, su uso de los Servicios se rige por estos términos.",
+  "ourTerms":"Nuestras Condiciones Comerciales regulan el uso de FacturaGPT Enterprise, las API ofrecidas por FacturaGPT y otros servicios diseñados específicamente para empresas y desarrolladores. Estas condiciones incluyen detalles sobre el acceso, uso y tarifas aplicables, garantizando un marco claro para su funcionamiento."
 }

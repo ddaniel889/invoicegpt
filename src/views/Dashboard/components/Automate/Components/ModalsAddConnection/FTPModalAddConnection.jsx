@@ -3,8 +3,10 @@ import LabelInputComponent from "../../../LabelInputComponent/LabelInputComponen
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import { ReactComponent as FTPIcon } from "../../../../assets/ftpWhite.svg";
 import styles from "./FTPModalAddConnection.module.css";
+import { useTranslation } from "react-i18next";
 
 const FTPModalAddConnection = ({ close, addConnection, title, Icon, IconType }) => {
+  const [t] = useTranslation('AutomatesComponent')
   const [host, setHost] = useState("");
   const [port, setPort] = useState("");
   const [clientId, setClientId] = useState("");
@@ -20,32 +22,32 @@ const FTPModalAddConnection = ({ close, addConnection, title, Icon, IconType }) 
     >
       <div className={styles.formContainer}>
         <LabelInputComponent
-          label="Port"
-          placeholder="Port"
+          label={t('port')}
+          placeholder={t('port')}
           inputType="text"
           value={port}
           setValue={setPort}
         />
 
         <LabelInputComponent
-          label="Host"
-          placeholder="Host"
+          label={t('host')}
+          placeholder={t('host')}
           inputType="text"
           value={host}
           setValue={setHost}
         />
 
         <LabelInputComponent
-          label="Client ID"
-          placeholder="Client ID"
+          label={t('clientId')}
+          placeholder={t('clientId')}
           inputType="text"
           value={clientId}
           setValue={setClientId}
         />
 
         <LabelInputComponent
-          label="Secret Key"
-          placeholder="Secret Key"
+          label={t('secretKey')}
+          placeholder={t('secretKey')}
           inputType="text"
           value={secretKey}
           setValue={setSecretKey}
@@ -54,7 +56,7 @@ const FTPModalAddConnection = ({ close, addConnection, title, Icon, IconType }) 
         <button
           onClick={() => {
             if (!host || !port || !clientId || !secretKey) {
-              alert("Porfavor completa los campos");
+              alert(t('pleaseCompleteFields'));
               return;
             }
             addConnection({ host, port, clientId, secretKey });
@@ -67,7 +69,7 @@ const FTPModalAddConnection = ({ close, addConnection, title, Icon, IconType }) 
           className={styles.addButton}
         >
           {Icon ? <Icon width={25} height={25} /> : <FTPIcon width={25} height={25} />}
-          <span className={styles.buttonText}>Add Connection</span>
+          <span className={styles.buttonText}>{t('addConnection')}</span>
         </button>
       </div>
     </AddConnectionModal>

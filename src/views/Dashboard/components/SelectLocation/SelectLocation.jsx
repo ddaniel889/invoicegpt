@@ -275,7 +275,7 @@ console.log(folderName)
         }}
         className={`${styles.modalContent} ${isClosing ? styles.scaleDown : ""}`}
       >
-        <HeaderCard title={"Ubicación"} setState={handleClose}>
+        <HeaderCard title={t('ubication')} setState={handleClose}>
           <Button type="white" action={handleClose}>
             {t('cancel')}
           </Button>

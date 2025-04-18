@@ -42,6 +42,7 @@ import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import GetPlusButton from "../GetPlusButton/GetPlusButton";
 import useSwipe from "../../../../utils/useSwipe";
 import {  deletePDF, handleFileUpload } from "../../../../utils/pdfUtils";
+import { useTranslation } from "react-i18next";
 export default function FileExplorer({
   isOpen,
   setIsOpen,
@@ -54,6 +55,7 @@ export default function FileExplorer({
   setSelectedPdf,
   leftWidth
 }) {
+  const { t } = useTranslation("PanelTemplate");
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.user);
   const navigate = useNavigate();
@@ -539,8 +541,8 @@ console.log(fileUrl)
     if (navigator.share) {
       navigator
         .share({
-          title: "Check out this file",
-          text: "Have a look at this file",
+          title: t('checkoutThisFile'),
+          text: t('haveLookThisFile'),
           url: fileUrl,
         })
         .catch((err) => {
@@ -549,7 +551,7 @@ console.log(fileUrl)
     } else {
       navigator.clipboard.writeText(fileUrl).then(
         () => {
-          alert("Link copied to clipboard!");
+          alert(t('linkCopied'));
         },
         (err) => {
           console.error("Failed to copy link:", err);
@@ -679,10 +681,9 @@ console.log(fileUrl)
                 (hasActiveFilters || searchTerm !== "") && (
                   <div className={styles.noFilesContainerMessage}>
                     <h4>
-                      No se han encontrado resultados con estas
-                      especificaciones.
+                      {t('noResultsFound')}
                     </h4>
-                    <h4>Para añadir un documento, arrástrelo aquí.</h4>
+                    <h4>{t('toAddDocumentDragHere')}</h4>
                   </div>
                 )) ||
               (filteredFiles.length === 0 && (
@@ -690,7 +691,7 @@ console.log(fileUrl)
                   style={{ background: dragingOverContainer && "#ECECF1" }}
                   className={styles.noFilesContainer}
                 >
-                  <h3>Arrastra aquí tus archivos para subirlos.</h3>
+                  <h3>{t('dragYourFilesHereToUpload')}</h3>
                   <DownloadIcon />
                 </div>
               )) ||

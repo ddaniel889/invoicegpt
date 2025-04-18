@@ -41,7 +41,7 @@ const NewTag = ({
 
   const handleAddTag = useCallback(() => {
     if (!tagName.trim() || !selectedColor) {
-      alert("Selecciona un color y escribe un nombre para la etiqueta.");
+      alert(t('selectColorAndEnterName'));
       return;
     }
     const newTag = { id: Date.now(), name: tagName, color: selectedColor };
@@ -86,7 +86,7 @@ const NewTag = ({
       ></div>
 
       <div className={styles.newTagContainer}>
-        <HeaderCard title="Nueva etiqueta" setState={setShowNewTagModal}>
+        <HeaderCard title={t('newLabel')} setState={setShowNewTagModal}>
           <Button type="white">{t('cancel')}</Button>
           <Button>{t('select')}</Button>
           <Button>{t('save')}</Button>

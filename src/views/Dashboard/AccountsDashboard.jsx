@@ -42,16 +42,6 @@ const AccountsDashboard = () => {
   const [filteredAccounts, setFilteredAccounts] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
 
-  // const [selectedOption, setSelectedOption] = useState("Todos");
-  const [isOpen, setIsOpen] = useState(false);
-
-  const dropdownRef = useRef(null);
-
-
-  // useEffect(() => {
-  //   console.log("ALL CLIENTS", allAccounts);
-  // }, [allAccounts]);
-
   const [stats, setStats] = useState([
     {
       icon: profiles,
@@ -314,7 +304,7 @@ const AccountsDashboard = () => {
                         className={`${styles.statChange} ${styles.positive}`}
                       >
                         <MdOutlineMarkEmailRead size={25} color={"#16c098"} />
-                        {`${accounts?.map((account) => account?.processedEmails?.length).reduce((a, b) => a + b, 0)} Emails procesados`}
+                        {`${accounts?.map((account) => account?.processedEmails?.length).reduce((a, b) => a + b, 0)} ${t('processedMails')}`}
                       </span>
                     )}
                   </div>
@@ -342,7 +332,7 @@ const AccountsDashboard = () => {
                   {stat.emails && (
                     <span className={`${styles.statChange} ${styles.positive}`}>
                       <MdOutlineMarkEmailRead size={25} color={"#16c098"} />
-                      {`${accounts?.map((account) => account?.processedEmails?.length).reduce((a, b) => a + b, 0)} Emails procesados`}
+                      {`${accounts?.map((account) => account?.processedEmails?.length).reduce((a, b) => a + b, 0)} ${t('processedMails')}`}
                     </span>
                   )}
                 </div>

@@ -2,14 +2,14 @@ import React, { useState } from "react";
 import Button from "../../../Button/Button";
 import styles from "./ConnectedApps.module.css";
 import { ReactComponent as OpenaiIcon } from "../../../../assets/openaiIcon.svg";
-import { data } from "../../../Automate/utils/automatesJson";
+import {AutomateDataComponent  } from "../../../Automate/utils/automatesJson";
 import { useDispatch, useSelector } from "react-redux";
 import CardAutomate from "../../../Automate/Components/CardAutomate/CardAutomate";
 import { deleteAutomation } from "../../../../../../actions/automate";
 import { useTranslation } from "react-i18next";
 const ConnectedApps = ({ openModalAutomate }) => {
   const [t] = useTranslation('accountSetting')
-
+  const data =AutomateDataComponent()
   const { userAutomations } = useSelector((state) => state.automate);
   const dispatch = useDispatch();
   const filteredData = userAutomations.filter((item) => {

@@ -85,8 +85,8 @@ const General = ({
   const handleLogOut = () => {
     // const isConfirm = confirm(t("confirmLogout"));
     setShowCorporativeModal(true);
-    setCorporativeTitle("Cerrar Sesion");
-    setCorporativeMessage("Estas seguro que quieres cerrar sesion?");
+    setCorporativeTitle(t('logout'));
+    setCorporativeMessage(t('areYouSureLogout'));
   };
   return (
     <div className={styles.generalContainer}>

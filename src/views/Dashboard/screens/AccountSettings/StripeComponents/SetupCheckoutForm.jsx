@@ -4,8 +4,10 @@ import { useStripe, useElements } from "@stripe/react-stripe-js";
 import styles from "./Payment.module.css";
 import { useDispatch } from "react-redux";
 import { updateContact } from "@src/actions/contacts";
+import { useTranslation } from "react-i18next";
 
 export default function SetupCheckoutForm({ setPaymentId, onClose, clientId }) {
+  const { t } = useTranslation("dashboard");
   const dispatch = useDispatch();
   const stripe = useStripe();
   const elements = useElements();
@@ -71,7 +73,7 @@ export default function SetupCheckoutForm({ setPaymentId, onClose, clientId }) {
         disabled={isProcessing || !stripe || !elements}
         className={styles.stripeButton}
       >
-        <span>{isProcessing ? "Procesando..." : "Guardar metodo de pago"}</span>
+        <span>{isProcessing ? t('processing') : t('savePayMethods')}</span>
       </button>
       {message && <div className={styles.message}>{message}</div>}
     </form>

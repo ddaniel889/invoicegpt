@@ -27,6 +27,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { createLabelTitleDescription } from "../../../../../../../actions/automate";
 import { setLabelTitleDescription } from "../../../../../../../slices/automateSlices";
 import WrongAlert from "../../WrongAlert/WrongAlert";
+import { useTranslation } from "react-i18next";
 
 const SelectInfoToProcess = ({
   configuration,
@@ -35,6 +36,8 @@ const SelectInfoToProcess = ({
   formAutomateContainerRef,
   type,
 }) => {
+  const [t] = useTranslation('AutomatesComponent')
+
   const [fileKeywords, setFileKeywords] = useState([]);
   const [labels, setLabels] = useState([]);
   const [editIndex, setEditIndex] = useState(null);
@@ -369,7 +372,7 @@ const SelectInfoToProcess = ({
   const getFilterOptions = (label) => {
     return label.conditions.length > 0
       ? label.conditions
-      : ["No hay opciones disponibles"];
+      : [t('noOptionsAvailable')];
   };
 
   const [draggedItem, setDraggedItem] = useState(null);
@@ -453,7 +456,7 @@ const SelectInfoToProcess = ({
                 ) : null}
                 <input
                   type="text"
-                  placeholder="Nombre del Filtro"
+                  placeholder={t('filterName')}
                   value={label.name}
                   onChange={(e) => {
                     const updatedLabels = [...labels];
@@ -474,7 +477,7 @@ const SelectInfoToProcess = ({
                       editLabel(index);
                     }}
                   >
-                    {editIndex === index ? "Guardar" : <Editor />}
+                    {editIndex === index ? t('save') : <Editor />}
                   </Button>
                   <DeleteButton action={() => deleteLabel(index)} />
                 </div>
@@ -490,7 +493,7 @@ const SelectInfoToProcess = ({
                   style={{
                     display: showDescription ? "block" : "none",
                   }}
-                  placeholder="Añade una descripción"
+                  placeholder={t('addDescription')}
                   onBlur={() => setShowDescription(false)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
@@ -609,7 +612,7 @@ const SelectInfoToProcess = ({
                   </div>
                   <input
                     type="text"
-                    placeholder="Escribe el prompt para identificar variables"
+                    placeholder={t('typePromptIdentifyVariables')}
                     onChange={(e) => {
                       setInputPrompt(e.target.value);
                     }}
@@ -700,7 +703,7 @@ const SelectInfoToProcess = ({
                             )}
                           </>
                         ) : (
-                          "Guardar"
+                          t('save')
                         )}
                       </Button>
                       <button
@@ -714,7 +717,7 @@ const SelectInfoToProcess = ({
                           setLabels(updatedLabels);
                         }}
                       >
-                        <Retry /> Retry
+                        <Retry /> {t('retry')}
                       </button>
                     </div>
                   ) : (
@@ -807,8 +810,8 @@ const SelectInfoToProcess = ({
                         placeholder1={
                           getFilterOptions(label)[0] !==
                           "No hay opciones disponibles"
-                            ? "Selecciona una opcion"
-                            : "Faltan Añadir Filtros"
+                            ? t('selectAnOption')
+                            : t('filtersNeededBeAdded')
                         }
                       />
                     </React.Fragment>
@@ -818,7 +821,7 @@ const SelectInfoToProcess = ({
                       onClick={() => addFilter(editIndex, "AND")}
                       className={styles.buttonAddFilter}
                     >
-                      Añadir Condición
+                      {t('addCondition')}
                     </button>
                     <button
                       onClick={() => {
@@ -827,7 +830,7 @@ const SelectInfoToProcess = ({
                       }}
                       className={styles.buttonAplyFilter}
                     >
-                      Aplicar filtro
+                      {t('applyFilter')}
                     </button>
                   </div>
                 </div>
@@ -848,7 +851,7 @@ const SelectInfoToProcess = ({
         }}
         className={styles.buttonsTypeConditionAbsolute}
       >
-        Añadir
+        {t('add')}
       </button>
     </>
   );
@@ -878,9 +881,9 @@ const SelectInfoToProcess = ({
           >
             {showContent.info1 && <ArrowSquareInGreen />}
             <div className={styles.infoContainer}>
-              <div>Selecciona la información a procesar</div>
+              <div>{t('selectInfoToProcess')}</div>
               <span>
-                Conecta la fuente de datos de Telematel que FacuraGPT procesará.
+                {t('connectTelematelData')}
               </span>
             </div>
           </div>
@@ -914,9 +917,9 @@ const SelectInfoToProcess = ({
                   <SearchGreen stroke="#10A37F" style={{ color: "#10A37F" }} />
                 )}
                 <div className={styles.infoContainer}>
-                  <div>Configura la identificación de datos clave</div>
+                  <div>{t('configureKeyDataIdentification')}</div>
                   <span>
-                    Configura los filtros para extraer información clave.
+                    {t('configureFiltersToExtractKey')}
                   </span>
                 </div>
               </div>
@@ -936,7 +939,7 @@ const SelectInfoToProcess = ({
                   className={styles.titleContentInput}
                   style={{ marginBottom: "0px" }}
                 >
-                  Remitentes
+                  {t('senders')}
                 </p>
                 <div className={styles.keywordContainer}>
                   {fileArrayEmails.map((keyword, index) => (
@@ -975,11 +978,11 @@ const SelectInfoToProcess = ({
                           setErrorInputFileEmails("");
                         } else if (keywords === "") {
                           setErrorInputFileEmails(
-                            "Por favor, ingresa un correo electrónico."
+                            t('pleaseEnterEmailAddress')
                           );
                         } else {
                           setErrorInputFileEmails(
-                            "Por favor, ingresa un correo electrónico válido."
+                            t('enterValidEmailAddress')
                           );
                         }
                       }
@@ -1000,13 +1003,13 @@ const SelectInfoToProcess = ({
                     console.log("value checked", value);
                     handleConfigurationChange("allRemitentes", value);
                   }}
-                  text="Incluir todos los remitentes"
+                  text={t('includeAllSenders')}
                 />
               </div>
 
               {/* Asunto Contiene */}
               <div className={styles.contentInput}>
-                <p className={styles.titleContentInput}>Asunto Contiene</p>
+                <p className={styles.titleContentInput}>{t('subjectContains')}</p>
                 <div className={styles.keywordContainer}>
                   {fileKeywords.map((keyword, index) => (
                     <div className={styles.keyword} key={index}>
@@ -1024,7 +1027,7 @@ const SelectInfoToProcess = ({
                 <InputComponent
                   value={inputFileKeywords}
                   setValue={(value) => setInputFileKeywords(value)}
-                  placeholder="Palabras clave separadas por coma"
+                  placeholder={t('keywordsseparatedByCommas')}
                   typeInput="text"
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
@@ -1051,13 +1054,13 @@ const SelectInfoToProcess = ({
                   setState={(value) =>
                     handleConfigurationChange("filesExactMatch", value)
                   }
-                  text="Coincidencia exacta"
+                  text={t('exactMatch')}
                 />
               </div>
 
               {/* Body Contiene */}
               <div className={styles.contentInput}>
-                <p className={styles.titleContentInput}>Body Contiene</p>
+                <p className={styles.titleContentInput}>{t('bodyContains')}</p>
                 <div className={styles.keywordContainer}>
                   {bodyArrayKeywords.map((keyword, index) => (
                     <div className={styles.keyword} key={index}>
@@ -1075,7 +1078,7 @@ const SelectInfoToProcess = ({
                 <InputComponent
                   value={inputBodyKeywords}
                   setValue={(value) => setInputBodyKeywords(value)}
-                  placeholder="Palabras clave separadas por coma"
+                  placeholder={t('keywordsseparatedByCommas')}
                   typeInput="text"
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
@@ -1102,7 +1105,7 @@ const SelectInfoToProcess = ({
                   setState={(value) =>
                     handleConfigurationChange("bodyCoincidenceExact", value)
                   }
-                  text="Coincidencia exacta"
+                  text={t('exactMatch')}
                 />
               </div>
 
@@ -1112,7 +1115,7 @@ const SelectInfoToProcess = ({
                   className={styles.titleContentInput}
                   style={{ marginBottom: "6px" }}
                 >
-                  Filtrar por Cantidad Total
+                  {t('filterTotalQuantity')}
                   <div className={styles.currencyContainer}>
                     <div
                       className={styles.currencyDropdownButton}
@@ -1131,7 +1134,7 @@ const SelectInfoToProcess = ({
                 </p>
                 <span className={styles.quantityContainer}>
                   <div className={styles.quantityContent}>
-                    <span>Min</span>
+                    <span>{t('min')}</span>
                     <input
                       type="number"
                       placeholder="-"
@@ -1142,7 +1145,7 @@ const SelectInfoToProcess = ({
                   </div>
                   <p>-</p>
                   <div className={styles.quantityContent}>
-                    <span>Max</span>
+                    <span>{t('max')}</span>
                     <input
                       type="number"
                       placeholder="-"
@@ -1160,7 +1163,7 @@ const SelectInfoToProcess = ({
                   className={styles.titleContentInput}
                   style={{ marginBottom: "6px" }}
                 >
-                  Attatchment Type
+                  {t('attachmentType')}
                 </p>
 
                 {!configuration?.allowAllFileTypes && (
@@ -1227,7 +1230,7 @@ const SelectInfoToProcess = ({
                       value ? ["PDF", "PNG", "JPG", "XML", "JSON", "HTML"] : []
                     );
                   }}
-                  text="Permitir todos los tipos adjuntos"
+                  text={t('allowAllAttachmentTypes')}
                 />
               </div>
 
@@ -1237,7 +1240,7 @@ const SelectInfoToProcess = ({
                   className={styles.titleContentInput}
                   style={{ marginBottom: "6px" }}
                 >
-                  Fechas de envío
+                  {t('shippingDates')}
                 </p>
                 <CheckboxWithText
                   marginTop="10px"
@@ -1246,7 +1249,7 @@ const SelectInfoToProcess = ({
                   setState={(value) =>
                     handleConfigurationChange("filterByPeriod", value)
                   }
-                  text="Filtrar por periodo"
+                  text={t('filterByPeriod')}
                 />
                 <span className={styles.quantityContainer}>
                   <div className={styles.quantityContent}>
@@ -1270,7 +1273,7 @@ const SelectInfoToProcess = ({
                           margin: 0,
                         }}
                       >
-                        {startDate ? startDate : "Desde"}
+                        {startDate ? startDate : t('from')}
                       </label>
                       <input
                         ref={startDateInputRef}
@@ -1316,7 +1319,7 @@ const SelectInfoToProcess = ({
                         margin: 0,
                       }}
                     >
-                      {endDate ? endDate : "Hasta"}
+                      {endDate ? endDate : t('until')}
                     </label>
                     <input
                       ref={endDateInputRef}
@@ -1361,9 +1364,9 @@ const SelectInfoToProcess = ({
               >
                 {showContent.info9 && <CircuitryGreen />}
                 <div className={styles.infoContainer}>
-                  <div>Reglas y filtros avanzados</div>
+                  <div>{t('advancedRulesFilters')}</div>
                   <span>
-                    Configura los criterios para extraer información clave
+                    {t('configureCriteria')}
                   </span>
                 </div>
               </div>
@@ -1400,12 +1403,10 @@ const SelectInfoToProcess = ({
                 )}
                 <div className={styles.infoContainer}>
                   <div>
-                    Selecciona la frecuencia del tiempo que se ejecutará la
-                    acción
+                    {t('selectFrequencyActionExecuted')}
                   </div>
                   <span>
-                    Si no se marca esta opción se ejecutara siempre y de forma
-                    inmediata
+                    {t('ifThisOptionNotChecked')}
                   </span>
                 </div>
               </div>
@@ -1424,11 +1425,11 @@ const SelectInfoToProcess = ({
             >
               <CustomDropdown
                 options={[
-                  "Por defecto",
-                  "30 Minutos",
-                  "1 Hora",
-                  "6  Horas",
-                  "12 Horas",
+                  t('default'),
+                  t('30Minutes'),
+                  t('1Hour'),
+                  t('6Hour'),
+                  t('12Hour'),
                 ]}
                 selectedOption={configuration?.selectedActionFrequency || []}
                 height="31px"

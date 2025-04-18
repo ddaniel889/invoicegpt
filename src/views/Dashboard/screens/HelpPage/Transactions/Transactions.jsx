@@ -2,17 +2,9 @@ import React, { useState } from "react";
 import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
 import styles from "./Transactions.module.css";
 import { ReactComponent as ArrowDownBold } from "../../../assets/arrowDownBold.svg";
-import { ReactComponent as BlackWarningIcon } from "../../../assets/BlackWarningIcon.svg";
 import { ReactComponent as ConectionsGrayIcon } from "../../../assets/ConectionsGrayIcon.svg";
-import { ReactComponent as HouseIcon } from "../../../assets/HouseIcon.svg";
-import { ReactComponent as RocketIcon } from "../../../assets/rocketIcon.svg";
-import { ReactComponent as ArrowRightText } from "../../../assets/arrowRightText.svg";
-import { ReactComponent as FilterIconBars } from "../../../assets/S3/filterIconBars.svg";
 import { ReactComponent as PenIconOutline } from "../../../assets/PenIconOutlineGray.svg";
 import { ReactComponent as TransactionsGreenIcon } from "../../../assets/TransactionsGreenIcon.svg";
-
-import { ReactComponent as ContactsGreenIcon } from "../../../assets/ContactsGreenIcon.svg";
-import { ReactComponent as DownloadButtonIcon } from "../../../assets/DownloadButtonIcon.svg";
 import { useTranslation } from "react-i18next";
 
 const Transactions = ({setSelectedCategory}) => {

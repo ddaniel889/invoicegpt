@@ -2,6 +2,7 @@ import React from "react";
 import Header from "./components/Header";
 import styles from "./addConnection.module.css";
 import HeaderCard from "../../../HeaderCard/HeaderCard";
+import { useTranslation } from "react-i18next";
 const AddConnectionModal = ({
   children,
   type,
@@ -13,6 +14,7 @@ const AddConnectionModal = ({
   customCssChildernContent,
   showTitle = true,
 }) => {
+  const {t} = useTranslation('Preview')
   return (
     <div
       onClick={close}
@@ -27,7 +29,7 @@ const AddConnectionModal = ({
                 className={styles.title}
                 style={customCss && { fontSize: "16px" }}
               >
-                Añadir conexión con {type}
+                {t('addConnectionWith')} {type}
                 {IconHeader && (
                   <div className={styles.iconTitle}>{IconHeader}</div>
                 )}

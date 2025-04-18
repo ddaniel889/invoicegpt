@@ -22,6 +22,7 @@ import { useDispatch, useSelector } from "react-redux";
 import ModalAddConnection from "../ModalsAddConnection/ModalAddConnection";
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import FTPModalAddConnection from "../ModalsAddConnection/FTPModalAddConnection";
+import { useTranslation } from "react-i18next";
 
 const AutomateCreateOut = ({
   type,
@@ -34,6 +35,8 @@ const AutomateCreateOut = ({
   IconHeaderModAddConnection,
   close,
 }) => {
+  const [t] = useTranslation('AutomatesComponent')
+
   const [showAddConnection, setShowAddConnection] = useState(false);
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
@@ -101,9 +104,9 @@ const AutomateCreateOut = ({
 
   useEffect(() => {
     if (configuration.id) {
-      dispatch(setAutomateNameTitleOut(`Modifica tu ${type}`));
+      dispatch(setAutomateNameTitleOut(`${t('modifyYour')} ${type}`));
     } else {
-      dispatch(setAutomateNameTitleOut(`Añade tu ${type}`));
+      dispatch(setAutomateNameTitleOut(`${t('addYour')} ${type}`));
     }
   }, [type, configuration.id]);
 
@@ -125,11 +128,11 @@ const AutomateCreateOut = ({
         icon={iconType}
       />
       <EditableInput
-        label={"Nombre de la Automatización"}
+        label={t('automationName')}
         // value={userData?.nombre}
         name="automatization"
         // onSave={handleChange}
-        placeholder="Automatización 1"
+        placeholder={`${t('automation')} 1`}
         options={true}
         readOnly={false}
         configuration={configuration}
@@ -184,10 +187,9 @@ const AutomateCreateOut = ({
           >
             {showContent.info7 && <GreenBell />}
             <div className={styles.infoContainer}>
-              <div>Configura tus notificaciones personalizadas</div>
+              <div>{t('setupCustomNotifications')}</div>
               <span>
-                Recibe alertas en tiempo real para mantenerte informado sobre
-                cada proceso.
+                {t('receiveAlertsRealtime')}
               </span>
             </div>
           </div>
@@ -334,7 +336,7 @@ const AutomateCreateOut = ({
           >
             {allVariablesFromEnPoint.length === 0 ? (
               <div className={styles.variableContainer}>
-                No hay variables disponibles
+                {t('noVariablesAvailable')}
               </div>
             ) : (
               allVariablesFromEnPoint.map((variable) => (

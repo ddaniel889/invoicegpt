@@ -7,7 +7,7 @@ import ProfileImage from "../ProfileImage/ProfileImage";
 import styles from "./NewAgentComponent.module.css";
 import EditableInput from "../AccountSettings/EditableInput/EditableInput";
 import DropdownFlags from "../GeneralSettings/components/DropdownFlags/DropdownFlags";
-import { data } from "../Automate/utils/automatesJson";
+import { AutomateDataComponent  } from "../Automate/utils/automatesJson";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { ReactComponent as MoreCasualGreenIcon } from "../../assets/MoreCasualGreenIcon.svg";
 import { ReactComponent as MoreFormalGreenIcon } from "../../assets/MoreFormalGreenIcon.svg";
@@ -34,6 +34,7 @@ const NewAgentComponent = ({
   setUserData,
   chatAgentId,
 }) => {
+  const data =AutomateDataComponent()
   const [t] = useTranslation("ChatView");
   console.log("userDatauserDatauserDatauserData", userData);
   const [tempInstruction, setTempInstruction] = useState("");

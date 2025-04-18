@@ -144,5 +144,7 @@
   "additionalSecurity":"Se requiere una verificación de seguridad adicional al iniciar sesión. Si no puede superar esta verificación, podrá recuperar su cuenta por correo electrónico.",
   "comingSoon":"Muy Pronto",
   "logoutAllDevices":"Cerrar sesión en todos los dispositivos",
-  "logoutMayTake30Minutes":"Cerrar sesión en todos los dispositivos, incluida la sesión actual. El cierre de sesión en otros dispositivos puede tardar hasta 30 minutos."
+  "logoutMayTake30Minutes":"Cerrar sesión en todos los dispositivos, incluida la sesión actual. El cierre de sesión en otros dispositivos puede tardar hasta 30 minutos.",
+  "areYouSureLogout":"¿Estas seguro que quieres cerrar sesion?",
+  "automation":"Automatización"
 }

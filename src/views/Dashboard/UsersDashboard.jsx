@@ -49,7 +49,6 @@ import { loadStripe } from "@stripe/stripe-js";
 import AccountSettings from "./screens/AccountSettings/AccountSettings";
 
 import { useTranslation } from "react-i18next";
-import i18n from "../../i18";
 import AddAdminModal from "./components/AddAdminModal/AddAdminModal";
 
 const UsersDashboard = () => {
@@ -476,7 +475,7 @@ const UsersDashboard = () => {
                         className={`${styles.statChange} ${styles.positive}`}
                       >
                         <MdOutlineMarkEmailRead size={25} color={"#16c098"} />
-                        {`${allClients?.map((client) => client?.processedEmails?.length).reduce((a, b) => a + b, 0)} Emails procesados`}
+                        {`${allClients?.map((client) => client?.processedEmails?.length).reduce((a, b) => a + b, 0)} ${t('processedMails')}`}
                       </span>
                     )}
                   </div>
@@ -504,7 +503,7 @@ const UsersDashboard = () => {
                   {stat.emails && (
                     <span className={`${styles.statChange} ${styles.positive}`}>
                       <MdOutlineMarkEmailRead size={25} color={"#16c098"} />
-                      {`${allClients?.map((client) => client?.processedEmails?.length).reduce((a, b) => a + b, 0)} Emails procesados`}
+                      {`${allClients?.map((client) => client?.processedEmails?.length).reduce((a, b) => a + b, 0)} ${t('processedMails')}`}
                     </span>
                   )}
                 </div>

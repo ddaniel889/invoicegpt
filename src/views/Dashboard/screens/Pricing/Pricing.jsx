@@ -414,10 +414,6 @@ const Pricing = () => {
     console.log(card);
   }, [sliderValue]);
 
-  const handleSliderChange = (event) => {
-    setSliderValue(Number(event.target.value));
-  };
-
   const getSelectedPlanIndex = () => {
     if (sliderValue <= 9000) return 0;
     if (sliderValue <= 49000) return 1;
@@ -429,11 +425,6 @@ const Pricing = () => {
   const selectedPlanIndex = getSelectedPlanIndex();
   const selectedPlan = plansData[selectedPlanIndex];
 
-  const calculateProgress = () => {
-    const min = 0;
-    const max = 100;
-    return (sliderValue - min) / (max - min) / 10; // Calcula el progreso en porcentaje
-  };
 
   const tableHeaders = [
     { label: "" },
@@ -513,7 +504,7 @@ const Pricing = () => {
               {plansData.slice(0, 2).map((plan, index) => (
                 <div key={index} className={styles.card}>
                   <h3>
-                    Plan <strong>{plan.title}</strong>
+                    {t('plan')} <strong>{plan.title}</strong>
                   </h3>
                   <div className={styles.featuresContainer}>
                     {plan.features.map((feat) => (
@@ -554,7 +545,7 @@ const Pricing = () => {
               {plansData.slice(2, 5).map((plan, index) => (
                 <div key={index} className={styles.card}>
                   <h3>
-                    Plan <strong>{plan.title}</strong>
+                    {t('plan')} <strong>{plan.title}</strong>
                   </h3>
                   <div className={styles.featuresContainer}>
                     {plan.features.map((feat) => (
@@ -590,8 +581,8 @@ const Pricing = () => {
               <PricingCard
                 key={index}
                 index={index}
-                title={card.title || "Hasta 20 Documentos"}
-                price={card.price || "FREE"}
+                title={card.title || t('title1')}
+                price={card.price || t('price1')}
                 setSelectedCard={setSelectedCard}
                 selectedCard={selectedCard}
                 buyBtn={false}

@@ -58,6 +58,7 @@
   "selectColor":"Seleccionar Color",
   "historySavedIn":"Historial Guardado en",
   "accountName":"NombredelaCuenta",
+  "accountName2":"Nombre de la Cuenta",
   "seePdf":"Ver PDF",
   "documents":"Documentos",
   "paidOn":"Pagado el",
@@ -93,5 +94,10 @@
   "sendByEmail":"Enviar por correo",
   "unread":"No leída",
   "sendInvoices":" Envía facturas y presupuestos por email y podrás saber si han sido leídos.",
-  "selectLanguage":"Selecciona un"
+  "selectLanguage":"Selecciona un",
+  "logout":"Cerrar Sesion",
+  "areYouSureLogout":"¿Estas seguro que quieres cerrar sesion?",
+  "noFound":"No Encontrado",
+  "deleteAccount":"Borrar Cuenta",
+  "selectColorAndEnterName":"Selecciona un color y escribe un nombre para la etiqueta."
 }

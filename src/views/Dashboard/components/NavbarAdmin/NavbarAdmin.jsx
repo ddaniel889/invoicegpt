@@ -72,7 +72,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [showNewContact, setShowNewContact] = useState(false);
   const [showNewProduct, setShowNewProduct] = useState(false);
   const [showNewBill, setShowNewBill] = useState(false);
-  const [showUploadFile, setShowUplaodFile] = useState(false);
   const [selectedAutomationData, setSelectedAutomationData] = useState(null);
   const [seeBill, setSeeBill] = useState(false);
 
@@ -225,8 +224,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const handleLogOut = () => {
     // const isConfirm = confirm(t("confirmLogout"));
     setShowCorporativeModal(true);
-    setCorporativeTitle("Cerrar Sesion");
-    setCorporativeMessage("Estas seguro que quieres cerrar sesion?");
+    setCorporativeTitle(t('logout'));
+    setCorporativeMessage(t('areYouSureLogout'));
 
 
   
@@ -313,9 +312,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
               className={styles.profileContainer}
             >
               <div className={styles.profileText}>
-                <p>{user?.nombre || "Not found"}</p>
+                <p>{user?.nombre || t('noFound')}</p>
                 <span onClick={(e) => handleClickRole(e)}>
-                  {user?.role || "Not found"}
+                  {user?.role || t('noFound')}
                 </span>
               </div>
               <div>
@@ -323,7 +322,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
                   <img
                     className={styles.profileImage}
                     src={user.profileImage}
-                    alt="Imagen de perfil del usuario"
                     onError={() => setImageError(true)}
                   />
                 ) : (
@@ -440,7 +438,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
           customStyle={{ minHeight: "10vh", width: "50vw", maxHeight: "700px" }}
         >
           <HeaderCard
-            title={"Borrar Cuenta"}
+            title={t('deleteAccount')}
             setState={setDeleteChats}
             titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
           >
@@ -512,12 +510,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
           showNewProduct={showNewProduct}
           setShowNewProduct={setShowNewProduct}
           setShowNewBill={setShowNewBill}
-      
           setShowLocationModal={setShowLocationModal}
           setExistCreateFolder={setExistCreateFolder}
         />
       )}
-      
       {isModalAutomate && (
         <Automate
           typeContent={handleShowContentAutomate}
@@ -547,6 +543,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
           existCreateFolder={existCreateFolder}
         />
       )}
+      {/* falta */}
       {typeContentAutomate && (
         <PanelAutomate
           automationData={selectedAutomationData}
