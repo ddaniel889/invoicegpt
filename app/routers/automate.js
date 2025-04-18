@@ -24,6 +24,12 @@ const {
   outlookLogOutController,
   outlookEmails,
 
+  driveAuthController,
+  driveRedirectController,
+  driveIsAuthenticatedController,
+  driveLogOutController,
+  driveFiles,
+
   tryConnectionAutomateController,
   importConnectionAttachmentController
 } = require("../controllers/automate");
@@ -48,6 +54,12 @@ automationsRouter
 .get("/outlookIsAuthenticated", authenticateToken, outlookIsAuthenticatedController)
 .get("/outlookLogOut", outlookLogOutController)
 .get("/outlookEmails", authenticateToken, outlookEmails)
+
+.get("/driveAuth/:id", driveAuthController)
+.get("/driveRedirect", driveRedirectController)
+.get("/driveIsAuthenticated", authenticateToken, driveIsAuthenticatedController)
+.get("/driveLogOut", driveLogOutController)
+.get("/driveFiles", authenticateToken, driveFiles)
 
 .post("/addAuth", authenticateToken, addAuthController)
 .get("/getAuth/:type", authenticateToken, getAuthController)

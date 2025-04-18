@@ -13,9 +13,12 @@ import { ReactComponent as IconLock } from "../panelAutomate/assets/icon_lock.sv
 import AutomatesComponentOut from "../Components/AutomatesComponentOut/AutomatesComponentOut";
 import AutomatesComponentIn from "../Components/AutomatesComponentIn/AutomatesComponentIn";
 import {
+  driveIsAuthenticated,
   outlookEmails,
+  outlookIsAuthenticated,
   tryConnectionAutomate,
 } from "../../../../../actions/automate";
+import { setAddConnectionAutomationsByGmail } from "../../../../../slices/automateSlices";
 
 const PanelAutomate = ({
   type,
@@ -71,6 +74,18 @@ const PanelAutomate = ({
     const newData = [...data];
     setDataFilter(newData);
   }, [filterType]);
+
+  useEffect(() => {
+    if (type === "Outlook") {
+      console.log("dispatching outlookIsAuthenticated");
+      dispatch(outlookIsAuthenticated());
+    } else if (type === "Google Drive") {
+      dispatch(driveIsAuthenticated());
+    }
+    return () => {
+      dispatch(setAddConnectionAutomationsByGmail());
+    };
+  }, []);
 
   const [activeCard, setActiveCard] = useState(null);
 

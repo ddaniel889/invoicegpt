@@ -14,6 +14,7 @@ import {
   importConnectionAttachment,
   outlookIsAuthenticated,
   outlookEmails,
+  driveIsAuthenticated
 } from "../actions/automate";
 
 const automationsSlices = createSlice({
@@ -45,6 +46,7 @@ const automationsSlices = createSlice({
     importConnectionAttachment: {},
     loadingImportConnectionAttachment: false,
     authOutlook: {},
+    authDrive: {},
   },
   reducers: {
     setUserAutomations: (state, action) => {
@@ -405,6 +407,19 @@ const automationsSlices = createSlice({
       .addCase(outlookEmails.rejected, (state, action) => {
         state.error = action.payload;
         state.loadingImportConnectionAttachment = false;
+      })
+
+      // DRIVE IS AUTHENTICATED
+      .addCase(driveIsAuthenticated.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(driveIsAuthenticated.fulfilled, (state, action) => {
+        state.loading = false;
+        state.authDrive = action.payload;
+      })
+      .addCase(driveIsAuthenticated.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loading = false;
       })
   },
 });

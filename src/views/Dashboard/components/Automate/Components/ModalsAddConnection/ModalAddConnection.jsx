@@ -11,7 +11,10 @@ import { setAddConnectionAutomationsByGmail } from "../../../../../../slices/aut
 import HeaderCard from "../../../HeaderCard/HeaderCard";
 import WrongAlert from "../WrongAlert/WrongAlert";
 import OutlookModalAddConnection from "./OutlookModalAddConnection";
-import { outlookIsAuthenticated } from "../../../../../../actions/automate";
+import {
+  driveIsAuthenticated,
+  outlookIsAuthenticated,
+} from "../../../../../../actions/automate";
 
 const ModalAddConnection = ({
   close,
@@ -35,7 +38,7 @@ const ModalAddConnection = ({
   const [showOutlookModal, setShowOutlookModal] = useState(false);
   const userId = useSelector((state) => state.user.user.id);
 
-  const { authOutlook } = globalState;
+  const { authOutlook, authDrive } = globalState;
 
   useEffect(() => {
     if (globalState.loading) {
@@ -48,16 +51,6 @@ const ModalAddConnection = ({
       }, 1000);
     }
   }, [globalState.loading]);
-
-  useEffect(() => {
-    if (type === "Outlook") {
-      console.log("dispatching outlookIsAuthenticated");
-      dispatch(outlookIsAuthenticated(userId));
-    }
-    return () => {
-      dispatch(setAddConnectionAutomationsByGmail());
-    };
-  }, []);
 
   const handleAddConnection = async () => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -104,9 +97,12 @@ const ModalAddConnection = ({
   };
 
   const handleAuth = async () => {
+    console.log("entro en handle auth");
     if (type === "Outlook") {
       console.log("entro en window");
       window.location.href = `http://localhost:3006/api/automate/outlookAuth/${userId}`;
+    } else if (type === "Google Drive") {
+      window.location.href = `http://localhost:3006/api/automate/driveAuth/${userId}`;
     }
   };
 
@@ -132,7 +128,8 @@ const ModalAddConnection = ({
               </button>
             </HeaderCard>
             <div className={styles.children_content}>
-              {authOutlook.success && type === "Outlook" ? (
+              {(authOutlook.success && type === "Outlook") ||
+              (authDrive.success && type === "Google Drive") ? (
                 <div
                   style={{
                     display: "flex",
@@ -142,7 +139,8 @@ const ModalAddConnection = ({
                 >
                   <div className={styles.signInOption}>
                     <label className={styles.label}>
-                      {authOutlook.data.account.username}
+                      {authOutlook?.data?.account?.username ||
+                        authDrive?.data?.email}
                     </label>
                   </div>
                   <div className={styles.signInOption}>

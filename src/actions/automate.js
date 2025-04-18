@@ -439,10 +439,9 @@ export const importConnectionAttachment = createAsyncThunk(
 // --------------------------------
 
 /* Auth Outlook Session */
-
 export const outlookIsAuthenticated = createAsyncThunk(
   "automate/outlookIsAuthenticated",
-  async (userId) => {
+  async () => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -497,3 +496,64 @@ export const outlookEmails = createAsyncThunk(
     }
   }
 );
+/* End Auth Outlook Session */
+
+/* Drive auth controllers */
+export const driveIsAuthenticated = createAsyncThunk(
+  "automate/driveIsAuthenticated",
+  async () => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.get("/automate/driveIsAuthenticated", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      console.log("res.data driveIsAuthenticated ==>", res.data);
+
+      return res.data;
+    } catch (error) {
+      console.log("Error driveIsAuthenticated:", error);
+      console.log("Error driveIsAuthenticated:", error?.response);
+
+      if (error.response.data) {
+        return [error.response.data];
+      }
+      if (error.response.status === 501) logout();
+      return ["Error on driveIsAuthenticated"];
+    }
+  }
+);
+
+export const driveFiles = createAsyncThunk(
+  "automate/driveFiles",
+  async () => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.get("/automate/driveFiles", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      console.log("res.data driveFiles ==>", res.data);
+
+      return res.data;
+    } catch (error) {
+      console.log("Error driveFiles:", error);
+      console.log("Error driveFiles:", error?.response);
+
+      if (error.response.data) {
+        return [error.response.data];
+      }
+      if (error.response.status === 501) logout();
+      return ["Error on driveFiles"];
+    }
+  }
+);
+
