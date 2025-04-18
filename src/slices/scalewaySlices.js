@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { createFolder, getUserFiles, uploadFiles } from "../actions/scaleway";
+import { changeLocation, createFolder, getUserFiles, uploadFiles } from "../actions/scaleway";
 
 const scalewaySlices = createSlice({
   name: "scaleway",
@@ -46,9 +46,17 @@ const scalewaySlices = createSlice({
       .addCase(getUserFiles.pending, (state) => {
         state.getFilesLoading = true;
       })
+      .addCase(changeLocation.pending, (state) => {
+        state.getFilesLoading = true;
+      })
       .addCase(getUserFiles.fulfilled, (state, action) => {
         state.getFilesLoading = false;
         state.userFiles = action.payload;
+      })
+      .addCase(changeLocation.fulfilled, (state, action) => {
+        state.getFilesLoading = false;
+        console.log('action de changelocation',action)
+        // state.userFiles = action.payload;
       })
       .addCase(getUserFiles.rejected, (state, action) => {
         state.error = action.payload;

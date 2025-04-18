@@ -1,6 +1,7 @@
 import React, { forwardRef, memo } from "react";
 import styles from "./SearchIconWithIcon.module.css";
 import searchMagnify from "../../assets/searchMagnify.svg";
+import { useTranslation } from "react-i18next";
 
 const SearchIconWithIcon = memo(
   forwardRef(
@@ -12,13 +13,14 @@ const SearchIconWithIcon = memo(
         iconRight,
         classNameIconRight,
         onClickIconRight,
-        placeholder = "Buscar",
+        placeholder,
         stylesComponent = {},
         onFocusP,
         onBlurP
       },
       ref
     ) => {
+      const { t } = useTranslation("dashboard");
 
       return (
         <div className={styles.searchContainer} style={{ ...stylesComponent }}>
@@ -29,7 +31,7 @@ const SearchIconWithIcon = memo(
             <input
               ref={ref}
               type="text"
-              placeholder={placeholder}
+              placeholder={placeholder || t('placeholder')}
               className={styles.searchInput}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}

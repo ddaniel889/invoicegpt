@@ -113,7 +113,7 @@ export default function InvoicePanel() {
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
   const [symbolSelected, setSymbolSelected] = useState("$");
-
+const [selectedFileS3, setSelectedFileS3] = useState(null)
   const [isAnimating, setIsAnimating] = useState(false);
   const [swiped, setSwiped] = useState(false);
 
@@ -149,6 +149,7 @@ export default function InvoicePanel() {
       setSwiped={setSwiped}
       swiped={swiped}
       setSelectedPdf={setSelectedPdf}
+      setSelectedFileS3={setSelectedFileS3}
     >
  
       {!fileUploaded ? (
@@ -240,6 +241,7 @@ export default function InvoicePanel() {
             setStateDoc={setStateDoc}
             initialSubTotal={initialSubTotal}
             setInitialSubTotal={setInitialSubTotal}
+            selectedFileS3={selectedFileS3}
           />
           {hasNote && (
             <>

@@ -17,6 +17,8 @@ import { ReactComponent as ImageIcon } from "../../assets/imageIcon.svg";
 import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
 import { ReactComponent as Pinned } from "../../assets/PinnedIcon.svg";
 import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
+import horizontalDots from "../../assets/S3/horizontalDots.svg";
+
 import ImageEmpty from "../../assets/ImageEmpty.svg";
 import React, { useState } from "react";
 import arrowUp from "../../assets/arrowUp.svg";
@@ -113,7 +115,7 @@ const ChatMenu = ({
   const addMessage = () => {
     console.log("addMessage");
     dispatch(clearCurrentChat());
-    navigate(`/admin/chat/${uuidv4()}`);
+    navigate(`/admin/chat/${uuidv4()}/${agentId}`);
   };
 
   const handleDeleteMessage = async (chatId) => {
@@ -338,6 +340,7 @@ const ChatMenu = ({
                   </div>
                   <div className={styles.chatMenuSettings}>
                     <button
+                        className={styles.moreButton}
                       onClick={(e) => {
                         e.stopPropagation();
                         setOptionsSelectedAgent(true);
@@ -348,7 +351,9 @@ const ChatMenu = ({
                         });
                       }}
                     >
-                      <DotsOptions className={styles.icon} />
+                                              <img src={horizontalDots} alt="horizontalDots" />{" "}
+
+                      {/* <HorizontalDots className={styles.icon} /> */}
                     </button>
                   </div>
                 </div>
@@ -400,7 +405,7 @@ const ChatMenu = ({
                               key={chat.id}
                               className={`${chatId === chat.id ? styles.active : ""}`}
                               onClick={() =>
-                                navigate(`/admin/chat/${agentId}/${chat.id}`)
+                                navigate(`/admin/chat/${chat.id}/${agentId}`)
                               }
                             >
                               {selectedChat != chat?.id ? (
@@ -441,6 +446,7 @@ const ChatMenu = ({
                               )}
                               <div className={styles.chatMenuSettings}>
                                 <button
+                                className={styles.moreButton}
                                   onClick={(e) => {
                                     setOptionsSelectedAgent(false);
                                     setSelectedOption({
@@ -450,7 +456,9 @@ const ChatMenu = ({
                                     });
                                   }}
                                 >
-                                  <DotsOptions className={styles.icon} />
+                                                          <img src={horizontalDots} alt="horizontalDots" />{" "}
+
+                                  {/* <HorizontalDots className={styles.icon} /> */}
                                 </button>
                               </div>
                             </li>
@@ -482,7 +490,7 @@ const ChatMenu = ({
                           });
                           console.log("seleccionando agente:", agent);
                           console.log(`/admin/chat/${agent._id}/${chatId}`);
-                          navigate(`/admin/chat/${agent._id}/${chatId}`);
+                          navigate(`/admin/chat/${chatId}/${agent._id}`);
                         }}
                       >
                         <div className={styles.agentInfo}>
@@ -495,6 +503,7 @@ const ChatMenu = ({
                         </div>
                         <div className={styles.chatMenuSettings}>
                           <button
+                          className={styles.moreButton}
                             onClick={(e) => {
                               e.stopPropagation();
                               setSelectedOption({
@@ -504,7 +513,9 @@ const ChatMenu = ({
                               });
                             }}
                           >
-                            <DotsOptions className={styles.icon} />
+                                                    <img src={horizontalDots} alt="horizontalDots" />{" "}
+
+                            {/* <HorizontalDots className={styles.icon} /> */}
                           </button>
                         </div>
                       </li>
@@ -1301,19 +1312,19 @@ const ChatView = () => {
     );
   }, [agentId]);
 
-  useEffect(() => {
-    const uuidV4Regex =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  // useEffect(() => {
+  //   const uuidV4Regex =
+  //     /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-    if (!chatId || !uuidV4Regex.test(chatId)) {
-      const new_id = uuidv4();
-      console.log("new_id", new_id);
-      navigate(`/admin/chat/${new_id}`);
-    } else {
-      console.log("loading chatId", chatId);
-      dispatch(fetchByChat({ chatId: chatId }));
-    }
-  }, [chatId]);
+  //   if (!chatId || !uuidV4Regex.test(chatId)) {
+  //     const new_id = uuidv4();
+  //     console.log("new_id", new_id);
+  //     navigate(`/admin/chat/${new_id}`);
+  //   } else {
+  //     console.log("loading chatId", chatId);
+  //     dispatch(fetchByChat({ chatId: chatId }));
+  //   }
+  // }, [chatId]);
 
   useEffect(() => {
     console.log("currentChat!1", currentChat);
@@ -1327,12 +1338,18 @@ const ChatView = () => {
   useEffect(() => {
     const uuidV4Regex =
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-    if (!chatId || !uuidV4Regex.test(chatId)) {
-      const new_id = uuidv4();
-      console.log("new_id", new_id);
-      navigate(`/admin/chat/${agentId}/${new_id}`);
-    } else {
-    }
+      
+      if (!chatId || !uuidV4Regex.test(chatId)) {
+        const new_id = uuidv4();
+        console.log("new_id", new_id);
+        
+        const url = agentId 
+          ? `/admin/chat/${new_id}/${agentId}` 
+          : `/admin/chat/${new_id}`;
+    
+        navigate(url);
+      }
+    
     dispatch(fetchByChat({ chatId: chatId }));
   }, [chatId, dispatch]);
 
@@ -1650,6 +1667,7 @@ const ChatView = () => {
             setUserData={setUserData}
             userData={userData}
             chatAgentId={chatAgentId}
+            setSelectedAgent={setSelectedAgent}
           />
         )}
 

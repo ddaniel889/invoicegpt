@@ -241,7 +241,8 @@ const Contacts = () => {
       });
   };
 
-  const handleActions = (rowIndex, contact) => {
+  const handleActions = (e,rowIndex, contact) => {
+    e.stopPropagation()
     dispatch(setContact(contact));
     setSelectedRowIndex(selectedRowIndex === rowIndex ? null : rowIndex);
   };
@@ -407,7 +408,7 @@ const Contacts = () => {
           </div>
           <div className={styles.edit}>
             <div
-              onClick={() => handleActions(index, row)}
+              onClick={(e) => handleActions(e,index, row)}
               className={styles.dotsOptions}
             >
               <img src={optionDots} />
@@ -415,7 +416,9 @@ const Contacts = () => {
             {selectedRowIndex === index && (
               <div className={styles.optionsPopupContainer}>
                 <OptionsPopup
-                  close={() => setSelectedRowIndex(null)}
+                  close={() => {
+                    setSelectedRowIndex(null)
+                  }}
                   options={[
                     {
                       label: t("edit"),
@@ -429,7 +432,8 @@ const Contacts = () => {
                     {
                       label: t("delete"),
                       onClick: (e) => {
-                        handleDeleteContact(e, row?.id);
+                        e.stopPropagation()
+                        handleDeleteContact(e, row?._id);
                         setSelectedRowIndex(null);
                       },
                     },

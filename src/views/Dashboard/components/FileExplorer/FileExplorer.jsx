@@ -53,7 +53,8 @@ export default function FileExplorer({
   setSwiped,
   swiped,
   setSelectedPdf,
-  leftWidth
+  leftWidth,
+  setSelectedFileS3
 }) {
   const { t } = useTranslation("PanelTemplate");
   const dispatch = useDispatch();
@@ -299,7 +300,7 @@ export default function FileExplorer({
   };
 
   useEffect(() => {
-    // console.log("userFiles CHANGED", userFiles);
+    console.log("userFiles CHANGED", userFiles);
   }, [userFiles]);
   const filteredFiles = useMemo(() => {
     if (!userFiles) return [];
@@ -754,9 +755,11 @@ console.log(fileUrl)
                           console.log("item.Key", item);
                           navigate("/admin/panel/" + uuid);
                           // setMobileSelectedDocument(true);
+                          setSelectedFileS3(item)
                         } else {
                           console.log("item.Key", item);
                           navigate("/admin/panel/" + item.ETag);
+                          setSelectedFileS3(item)
                           // setMobileSelectedDocument(true);
                         }
                       }}

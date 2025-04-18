@@ -452,6 +452,31 @@ const deleteObjectController = async (req, res) => {
   }
 };
 
+const changeLocation = async (req,res) => {
+  // 1. Copiar el objeto a la nueva clave
+  const {oldKey, newKey} = req.body
+  console.log('oldKey, newKey, bucketName',oldKey, newKey, "factura-gpt")
+  await s3.copyObject({
+    Bucket: "factura-gpt",
+    CopySource: `${"factura-gpt"}/${oldKey}`, // tiene que ser "bucket/key"
+    Key: newKey,
+  }).promise();
+
+  // 2. Eliminar el objeto original
+  await s3.deleteObject({
+    Bucket: "factura-gpt",
+    Key: oldKey,
+  }).promise();
+
+  return res.status(200).send({
+    success: true,
+    message: "files changed location"
+
+  });
+};
+
+
+
 module.exports = {
   uploadUserFileController: catchedAsync(uploadUserFileController),
   deleteObjectController: catchedAsync(deleteObjectController),
@@ -460,4 +485,5 @@ module.exports = {
   getUserFilesController: catchedAsync(getUserFilesController),
   checkOrCreateUserBucketController: catchedAsync( checkOrCreateUserBucketController ),
   uploadFilesController: catchedAsync(uploadFilesController),
+  changeLocation: catchedAsync(changeLocation),
 };

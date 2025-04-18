@@ -683,7 +683,7 @@ const NewProduct = ({
                   {" "}
                   <ParametersLabel
                     parameters={userData.parameters}
-                    setClientDataInputs={setUserData}
+                    setContactDataInputs={setUserData}
                     editingIndices={editingIndices}
                     setEditingIndices={setEditingIndices}
                     addUnit={true}
