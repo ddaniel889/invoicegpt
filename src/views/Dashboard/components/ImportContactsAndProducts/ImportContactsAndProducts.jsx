@@ -36,6 +36,10 @@ const ImportContactsAndProducts = ({
   const [selectedDataRow, setSelectedDataRow] = useState([]);
   const [fileInfo, setFileInfo] = useState("");
   console.log(selectedDataRow);
+  console.log('esto es data', data)
+
+
+
   const handleButtonClick = () => {
     if (uploadedFile) {
       setUploadedFile(null);

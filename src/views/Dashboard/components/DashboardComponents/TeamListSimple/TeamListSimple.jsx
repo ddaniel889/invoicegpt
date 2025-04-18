@@ -2,13 +2,32 @@
 import React, { useState } from "react";
 import styles from "./TeamListSimple.module.css";
 import EmptyImage from "../../../assets/ImageEmpty.svg";
+import { useDispatch } from "react-redux";
+import {  setAsset } from "@src/slices/assetsSlices";
 
-const TeamListSimple = ({ teams, type }) => {
+const TeamListSimple = ({ teams, type ,setShowNewAsset }) => {
   const [selectedTeam, setSelectedTeam] = useState(null);
 
-  const handleSelectTeam = (team) => {
-    setSelectedTeam(team);
-  };
+  const dispatch = useDispatch()
+
+ 
+    const handleSelectTeamAsset = (team) => {
+      setSelectedTeam(team);
+      setShowNewAsset(true)
+      //  setCreatingBill(false);
+      //       setShowNewClient(true);
+      //       setNewContact(true);
+            dispatch(setAsset(team));
+
+      console.log('esto es selected team', team)
+    };
+
+    const handleSelectTeam = (team) => {
+      setSelectedTeam(team);
+
+    };
+  
+
 
   const renderList = (team) => {
     if (type == 'contact') {
@@ -52,7 +71,7 @@ const TeamListSimple = ({ teams, type }) => {
       return (
         <div
           key={team?.id}
-          onClick={() => handleSelectTeam(team)}
+          onClick={() => handleSelectTeamAsset(team)}
           className={styles.team}
         >
           

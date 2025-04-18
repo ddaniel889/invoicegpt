@@ -72,6 +72,8 @@ const NotificationsView = () => {
 
   const [notifications, setNotifications] = useState([]);
 
+  console.log('estas son las notificaciones', notifications)
+
 
   const [selectedOption, setSelectedOption] = useState({
     "Orden Alfabético": "A-Z", // Valor predeterminado para "Orden Alfabético"
@@ -129,7 +131,7 @@ const NotificationsView = () => {
       >
 
         <ClientsHeader
-          title={"Gestión de Notificaciones (X)"}
+          title={`Gestión de Notificaciones (${notifications.length})`}
           ref={searchInputRef}
           buttons={
             [

@@ -9,6 +9,7 @@ import { ReactComponent as ChatIcon } from "./assets/chatIconGray.svg";
 import { useNavigate } from "react-router-dom";
 // import { createPaymentRecurrent } from "@src/actions/stripe";
 import { useTranslation } from "react-i18next";
+import NewAsset from "./components/NewAsset/NewAsset";
 
 import {
   // getAllClients,
@@ -45,6 +46,8 @@ const Dashboard = () => {
   const { user } = useSelector((state) => state.user);
   const { contacts } = useSelector((state) => state.contacts);
   const { assets } = useSelector((state) => state.assets);
+
+  console.log('assets', assets)
   
 
   const statistics = [
@@ -70,6 +73,7 @@ const Dashboard = () => {
     },
   ];
 
+  const [showNewAsset, setShowNewAsset] = useState(false)
   const [salesSummaries, setSalesSummaries] = useState([
     {
       title: t('salesSyummary'),
@@ -308,14 +312,13 @@ const Dashboard = () => {
 
 
 
-
-
   const renderContent = () => {
     switch (selectedTab) {
       case t('incomeAndExpenses'):
         return (
           <>
             <div className={styles.expenseAccountsOptions}>
+           
               <span
                 className={
                   selectedType == t('expense') && styles.selectedTypeExpense
@@ -351,7 +354,9 @@ const Dashboard = () => {
         return <TeamListSimple teams={contacts} type="contact" />;
 
       case t('assets'):
-        return <TeamListSimple teams={assets} type="asset" />;
+
+        return <TeamListSimple teams={assets} type="asset" setShowNewAsset={setShowNewAsset}  />
+      
       // case "Equipo":
       //   return <TeamSheet />;
       default:
@@ -482,6 +487,23 @@ const Dashboard = () => {
             </div>
             <div className={styles.expenseAccountsContent}>
               {renderContent()}
+              {showNewAsset && <NewAsset setShowNewAsset = {setShowNewAsset}
+                  // setShowNewClient={setShowNewClient}
+                  //   setShowAddTags={setShowAddTags}
+                  //   setSelectedTags={setSelectedTags}
+                  //   selectedTags={selectedTags}
+                  //   setTags={setTags}
+                  //   tags={tags}
+                  //   creatingBill={creatingBill}
+                  //   newContactProp={newContactProp}
+                  //   setShowNewContact={setShowNewContact}
+                    showNewContact={false}
+                  //   showAddTags={showAddTags}
+                  //   limit={limit}
+                  //   page={page}
+                  //   searchTerm={searchTerm}
+                  //   fn={fn}
+                  />}
             </div>
           </div>
         </div>
