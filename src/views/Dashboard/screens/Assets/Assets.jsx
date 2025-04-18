@@ -105,7 +105,6 @@ const Assets = () => {
       sortQuantity: selectedOption.Generado
     }));
     
-
     if (response.payload) {
       console.log("resp asset", response);
 
@@ -321,8 +320,9 @@ console.log(allAssetsInfo)
           }}
         >
           {" "}
+          {console.log('esto es row', row)}
           <img
-            src={row.imageUrl || imageEmpty}
+            src={row.image || imageEmpty}
             alt="Asseto"
             width="50"
             height="50"

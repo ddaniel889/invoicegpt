@@ -200,6 +200,7 @@ const CheckedInput = ({
 };
 
 const NewProduct = ({
+  setShowNewAsset,
   showNewProduct,
   setShowNewClient,
   setShowAddTags,
@@ -212,6 +213,12 @@ const NewProduct = ({
   limit,
   fn,
 }) => {
+
+  console.log('selectedTags',selectedTags)
+  console.log('creatingBill',creatingBill)
+  console.log('limit',limit)
+  console.log('showNewContact',showNewContact)
+  console.log('showAddTags',showAddTags)
   const { t } = useTranslation("Assets");
   const [isAnimating, setIsAnimating] = useState(false);
   const [isAnimatingModal, setIsAnimatingModal] = useState(false);
@@ -223,6 +230,11 @@ const NewProduct = ({
     suppliesData: [],
     alternateData: [],
   });
+
+  const [image,setImage] = useState({})
+
+  console.log('asset', asset)
+
   useEffect(() => {
     if (asset && Object.keys(asset).length > 0) {
       setUserData(asset);
@@ -240,6 +252,7 @@ const NewProduct = ({
     baseImport: false,
     retailPrice: false,
     parameters: false,
+    image: false
   });
 
   useEffect(() => {
@@ -266,7 +279,8 @@ const NewProduct = ({
   const handleCloseNewClient = () => {
     setIsAnimating(true);
     setTimeout(() => {
-      setShowNewClient(false);
+      setShowNewClient && setShowNewClient(false);
+      setShowNewAsset && setShowNewAsset(false)
       setIsAnimating(false);
     }, 300);
   };
@@ -276,7 +290,8 @@ const NewProduct = ({
       if (event.key === "Escape" && showNewProduct) {
         setIsAnimating(true);
         setTimeout(() => {
-          setShowNewClient(false);
+          setShowNewClient && setShowNewClient(false);
+          setShowNewAsset && setShowNewAsset(false)
           setIsAnimating(false);
         }, 300);
       }
@@ -319,6 +334,14 @@ const NewProduct = ({
   const handleCheckedInputs = (field, value) => {
     setUserData((prev) => ({ ...prev, [field]: value }));
   };
+
+  
+  const handleAssetData = (key, value) =>{
+    setImage({[key]:value})
+    setUserData((prev) => ({...prev,[key]:value}))
+   }
+
+  
 
   const handleCreateAsset = async () => {
     console.log(userData);
@@ -377,6 +400,10 @@ const NewProduct = ({
     searchDocsByAsset();
   }, [asset]);
   console.log("docs de un asset:", mockDocs);
+
+
+
+
   return (
     <div className={styles.overlay}>
       <div className={styles.bg} onClick={() => handleCloseNewClient()}></div>
@@ -778,7 +805,7 @@ const NewProduct = ({
               </div>
             </form>
           </div>
-          <ProfileModalTemplate />
+          <ProfileModalTemplate image={userData?.image} handleAssetData={handleAssetData} />
         </ModalTemplate>
       </div>
       {taxState && (
