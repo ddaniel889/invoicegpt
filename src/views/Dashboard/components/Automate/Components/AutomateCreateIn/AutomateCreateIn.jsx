@@ -133,7 +133,7 @@ const AutomateCreateIn = ({
         />
       )}
       <HeaderFormsComponent
-        selectedEmailConnection={configuration?.selectedEmailConnection.email || ""}
+        selectedEmailConnection={configuration?.selectedEmailConnection?.email || ""}
         setSelectedEmailConnection={(value) =>
           handleConfigurationChange("selectedEmailConnection", value)
         }
@@ -145,8 +145,8 @@ const AutomateCreateIn = ({
         handleConfigurationChange={handleConfigurationChange}
         placeholder={
           authData.length > 0 || authOutlook.length > 0
-            ? "Selecciona una cuenta"
-            : "Todavia no se ha añadido"
+            ? t('selectAnAccount')
+            : t('notYetAdded')
         }
       />
       <div className={styles.automateContainer}>

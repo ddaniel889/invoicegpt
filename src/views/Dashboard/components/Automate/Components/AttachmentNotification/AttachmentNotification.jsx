@@ -36,6 +36,7 @@ const getIcon = (value) => {
 
 const AttachmentNotification = ({ attachments, type }) => {
   const [t] = useTranslation('AutomatesComponent')
+
   const [loading, setLoading] = useState(false);
   const { loadingImportConnectionAttachment } = useSelector(
     (state) => state.automate

@@ -126,7 +126,7 @@ const ModalAddConnection = ({
               </button>
             </HeaderCard>
             <div className={styles.children_content}>
-            {(authOutlook.success && type === "Outlook") ||
+              {(authOutlook.success && type === "Outlook") ||
               (authDrive.success && type === "Google Drive") ? (
                 <div
                   style={{
