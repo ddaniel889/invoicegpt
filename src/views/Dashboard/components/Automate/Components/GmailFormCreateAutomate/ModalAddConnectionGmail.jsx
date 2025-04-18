@@ -15,10 +15,11 @@ import { ReactComponent as EyePasswordSlash } from "../../../../assets/eyePasswo
 import { addAuth } from "@src/actions/automate";
 import { addConnectionAutomationsByGmail } from "../../../../../../actions/automate";
 import Advertency from "../Advertency/Advertency";
-import { div } from "@tensorflow/tfjs";
 import { setAddConnectionAutomationsByGmail } from "../../../../../../slices/automateSlices";
+import { useTranslation } from "react-i18next";
 
 const ModalAddConnectionGmail = ({ close }) => {
+  const [t] = useTranslation("Preview");
   const dispatch = useDispatch();
 
   const [email, setEmail] = useState("");
@@ -56,13 +57,13 @@ const ModalAddConnectionGmail = ({ close }) => {
     const isAppPasswordProvided = appPassword.trim() !== "";
 
     if (!isEmailValid) {
-      setErrorPopup("Direccion de correo electrónico no válida.");
+      setErrorPopup(t('emailAddressNotValid'));
       dispatch(setAddConnectionAutomationsByGmail());
       return;
     }
 
     if (!isAppPasswordProvided) {
-      setErrorPopup("Contraseña de aplicación es requerida.");
+      setErrorPopup(t('appPasswordRequired'));
       dispatch(setAddConnectionAutomationsByGmail());
       return;
     }
@@ -90,14 +91,14 @@ const ModalAddConnectionGmail = ({ close }) => {
       <div className={styles.gridContainer}>
         <div className={styles.signInOption}>
           <Gmail width={28} height={28} />
-          <p>Sign in with Gmail</p>
+          <p>{t('signInGmail')}</p>
         </div>
         <div style={{ position: "relative" }} onClick={() => setErrorPopup("")}>
           <LabelInputComponent
             value={email}
             setValue={setEmail}
-            label="Usuario"
-            placeholder="Tu dirección de email"
+            label={t('user')}
+            placeholder={t('yourEmailAddress')}
             inputType="email"
             onKeyDown={(e) => {
               if (e.key === "Enter") {
@@ -112,8 +113,8 @@ const ModalAddConnectionGmail = ({ close }) => {
           <LabelInputComponent
             value={appPassword}
             setValue={setAppPassword}
-            label="Contraseña"
-            placeholder="Contraseña de tu cuenta"
+            label={t('password')}
+            placeholder={t('yourAccountPassword')}
             inputType={showPassword ? "text" : "password"}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
@@ -132,13 +133,13 @@ const ModalAddConnectionGmail = ({ close }) => {
           {globalState.addConnectionAutomationsByGmail ===
           "Error on addAuthController" ? (
             <Advertency
-              text={"Datos incorrectes, verifica tu contraseña"}
+              text={t('incorrectDataVerifyPassword')}
               addConnection="https://myaccount.google.com/apppasswords"
             />
           ) : globalState.addConnectionAutomationsByGmail ===
             "Auth with this email already exists" ? (
             <Advertency
-              text={"Ya existe una conexión con este correo"}
+              text={t('alreadyConnectionThisEmail')}
               // addConnection="https://myaccount.google.com/apppasswords"
             />
           ) : (
@@ -150,7 +151,7 @@ const ModalAddConnectionGmail = ({ close }) => {
          
           {!globalState.loading &&
           !globalState.addConnectionAutomationsByGmail?.email ? (
-            <div>Add Connection</div>
+            <div>{t('addConnection')}</div>
           ) : globalState.addConnectionAutomationsByGmail?.email ? (
             <span className={styles.checkOk}>✓</span>
           ) : (

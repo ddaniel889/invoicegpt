@@ -115,7 +115,7 @@ const AddTax = ({
               <p>{t('taxName')}</p>
               <input
                 type="text"
-                placeholder="[taxname]"
+                placeholder={t('taxName2')}
                 value={taxName}
                 onChange={(e) => setTaxName(e.target.value)}
               />

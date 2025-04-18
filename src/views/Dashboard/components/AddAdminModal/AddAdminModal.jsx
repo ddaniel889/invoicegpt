@@ -63,7 +63,7 @@ const AddAdminModal = ({
   const handleAddAdmin = async () => {
     setIsLoading(true);
     if (email.length === 0 || password.length === 0 || nombre.length === 0) {
-      setError("Todos los campos son obligatorios");
+      setError(t('allFieldsAreRequired'));
       setIsLoading(false);
       return;
     }
@@ -111,7 +111,7 @@ const AddAdminModal = ({
         className={`${styles.upgradePlanContainer} ${isClosing ? styles.scaleDown : ""}`}
       >
         <HeaderCard
-          title="Administrador"
+          title={t('admin')}
           setState={handleClose}
         >
           <Button type="white" action={handleClose}>
@@ -126,7 +126,7 @@ const AddAdminModal = ({
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
               type="text"
-              placeholder="Name"
+              placeholder={t('placeholder3')}
               className={styles.input}
             />
           </label>

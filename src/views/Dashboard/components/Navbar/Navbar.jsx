@@ -1,21 +1,9 @@
 import React, { useState, useEffect } from "react";
 import styles from "./Navbar.module.css";
-import { ReactComponent as ChevDown } from "../../assets/arrowDownGray.svg";
 import facturaLogo from "../../assets/FacturaGPTBlack.svg";
 import menuIcon from "../../assets/menuIconBlack.svg"; // Ícono de menú
 import { useNavigate, useLocation } from "react-router-dom";
-import english_flag from "../../assets/english_flag.svg";
-import spain_flag from "../../assets/spain_flag.svg";
 import { ReactComponent as ArrowGray } from "../../assets/arrowDownGray.svg";
-import { ReactComponent as SearchWhite } from "../../assets/searchWhite.svg";
-import { ReactComponent as FolderClosedWhite } from "../../assets/folderClosedWhite.svg";
-import { ReactComponent as BillingWhite } from "../../assets/billingWhite.svg";
-import { ReactComponent as WorldWhite } from "../../assets/worldWhite.svg";
-import { ReactComponent as StandardsWhite } from "../../assets/standardsWhite.svg";
-import { ReactComponent as WhiteCheck } from "../../assets/whiteCheck.svg";
-import { ReactComponent as Automation } from "../../assets/automation.svg";
-import { ReactComponent as ChatIconWhite } from "../../assets/chatIconWhite.svg";
-import { ReactComponent as ImageIconWhite } from "../../assets/imageIconWhite.svg";
 import { languageFlags } from "../../../../utils/flags";
 import { useTranslation } from "react-i18next";
 import i18n from "../../../../i18";
@@ -77,7 +65,7 @@ const Navbar = () => {
           onClick={(e) => e.stopPropagation()}
         >
           <HeaderCard
-            title={"Soluciones"}
+            title={t('solutions')}
             setState={setShowSolutions}
             headerStyle={{
               width: "100%",
@@ -212,7 +200,6 @@ const Navbar = () => {
               <img
                 className={styles.profileImage}
                 src={user.profileImage}
-                alt="Imagen de perfil del usuario"
                 onError={() => setImageError(true)}
               />
             ) : (

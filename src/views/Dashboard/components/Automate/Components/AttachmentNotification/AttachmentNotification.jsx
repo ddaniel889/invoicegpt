@@ -13,26 +13,8 @@ import html from "../../../../assets/htmlIcon.svg";
 import { useDispatch, useSelector } from "react-redux";
 import { importConnectionAttachment } from "../../../../../../actions/automate";
 import { setTryConnectionAutomate } from "../../../../../../slices/automateSlices";
+import { useTranslation } from "react-i18next";
 
-const parseDateToMonth = (date) => {
-  const now = new Date();
-  const pastDate = new Date(date);
-  const diffMs = now - pastDate;
-
-  const seconds = Math.floor(diffMs / 1000);
-  const minutes = Math.floor(seconds / 60);
-  const hours = Math.floor(minutes / 60);
-  const days = Math.floor(hours / 24);
-  const months = Math.floor(days / 30);
-  const years = Math.floor(days / 365);
-
-  if (seconds < 60) return `hace ${seconds} segundos`;
-  if (minutes < 60) return `hace ${minutes} minutos`;
-  if (hours < 24) return `hace ${hours} horas`;
-  if (days < 30) return `hace ${days} días`;
-  if (months < 12) return `hace ${months} meses`;
-  return `hace ${years} años`;
-};
 
 const getIcon = (value) => {
   if (value === "application/pdf") {
@@ -53,6 +35,7 @@ const getIcon = (value) => {
 };
 
 const AttachmentNotification = ({ attachments, type }) => {
+  const [t] = useTranslation('AutomatesComponent')
   const [loading, setLoading] = useState(false);
   const { loadingImportConnectionAttachment } = useSelector(
     (state) => state.automate
@@ -71,6 +54,25 @@ const AttachmentNotification = ({ attachments, type }) => {
   }, [loadingImportConnectionAttachment]);
 
   console.log("attachments 123 =>", attachments);
+  const parseDateToMonth = (date) => {
+    const now = new Date();
+    const pastDate = new Date(date);
+    const diffMs = now - pastDate;
+  
+    const seconds = Math.floor(diffMs / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+    const months = Math.floor(days / 30);
+    const years = Math.floor(days / 365);
+  
+    if (seconds < 60) return `${t('ago')} ${seconds} ${t('seconds')}`;
+    if (minutes < 60) return `${t('ago')} ${minutes} ${t('minutes')}`;
+    if (hours < 24) return `${t('ago')} ${hours} ${t('hours')}`;
+    if (days < 30) return `${t('ago')} ${days} ${t('days')}`;
+    if (months < 12) return `${t('ago')} ${months} ${t('months')}`;
+    return `${t('ago')} ${years} ${t('years')}`;
+  };
   
   return (
     <div className={styles.AttachmentNotification}>
@@ -116,10 +118,10 @@ const AttachmentNotification = ({ attachments, type }) => {
                   <button
                     onClick={() => handleImportAttachments(attachment.emailId)}
                   >
-                    Importar
+                    {t('import')}
                   </button>
                 ) : (
-                  <span className={styles.wasImported}>Ya importado</span>
+                  <span className={styles.wasImported}>{t('alreadyImported')}</span>
                 )}
                 {loading && (
                   <span className={styles.loaderImportConnectionAttachment}></span>

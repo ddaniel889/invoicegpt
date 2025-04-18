@@ -43,7 +43,7 @@ export const PricingCard = ({
           className={`${styles.price} ${compareSelected ? (selectedCard === index ? styles.selectedPrice : "") : selectedCard ? styles.selectedPrice : ""}`}
         >
           {price}
-          {price !== "FREE" && price !== "GRATIS" && "€"}
+          {price !== t('price1') && price !== t('price1') && "€"}
         </p>
         <span className={styles.subText}>{t("items")}</span>
         {buyBtn && (

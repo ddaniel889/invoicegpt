@@ -153,8 +153,8 @@ const MobileAsidebarNavigation = ({
                 </div>
               )}
               <div className={styles.profileText}>
-                <p>{user?.nombre || "Not found"}</p>
-                <span>{user?.role || "Not found"}</span>
+                <p>{user?.nombre || t('noFound')}</p>
+                <span>{user?.role || t('noFound')}</span>
               </div>
             </div>
           </li>

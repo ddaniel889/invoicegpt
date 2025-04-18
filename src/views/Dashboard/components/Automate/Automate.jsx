@@ -1,15 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import SearchComponent from "./Components/SearchComponent/SearchComponent";
 import CardAutomate from "./Components/CardAutomate/CardAutomate";
-import { data } from "./utils/automatesJson";
+import {AutomateDataComponent  } from "./utils/automatesJson";
 import styles from "./automate.module.css";
-import { ReactComponent as PlusIcon } from "../../assets/plus.svg";
 import { useDispatch, useSelector } from "react-redux";
-import closeGray from "../../assets/closeGray.svg";
-import chevronLeft from "../../assets/chevronLeft.svg";
-import { Search } from "lucide-react";
 import k from "../../assets/k.svg";
-import cmd from "../../assets/cmd.svg";
 import { ReactComponent as IconLock } from "./panelAutomate/assets/icon_lock.svg";
 import { ReactComponent as Automation } from "../../assets/automation.svg";
 import searchMagnify from "../../assets/searchMagnify.svg";
@@ -20,6 +14,7 @@ import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import { getUserAutomatiosByInputSearch } from "../../../../actions/automate";
+import { useTranslation } from "react-i18next";
 
 const Automate = ({
   close,
@@ -30,6 +25,8 @@ const Automate = ({
   isAnimating,
   setIsAnimating,
 }) => {
+  const data = AutomateDataComponent()
+  const [t] = useTranslation("Automate");
   const { userAutomations } = useSelector((state) => state.automate);
   const { user } = useSelector((state) => state.user);
   const [selectedType, setSelectedType] = useState("all");
@@ -112,8 +109,8 @@ const Automate = ({
         <HeaderCard
           title={
             userAutomations?.length <= 0
-              ? "Selecciona dónde tienes tus documentos"
-              : "Automatiza"
+              ? t("selectWhereHaveYourDocuments")
+              : t("automate")
           }
           setState={handleCloseNewClient}
           titleStyle={{
@@ -131,7 +128,7 @@ const Automate = ({
               <Button action={() => typeContent("Gmail")}>
                 {" "}
                 <img src={automation} alt="automation" />
-                Nueva Automatización
+                {t("newAutomate")}
               </Button>
             </>
           )}
@@ -150,7 +147,7 @@ const Automate = ({
                 <input
                   ref={searchInputRef}
                   type="text"
-                  placeholder="Busca tus automatizaciones o crea una nueva"
+                  placeholder={t("searchYourAutomates")}
                   className={styles.searchInput}
                   value={searchTerm}
                   onChange={(e) => inputFilterAutomate(e)}
@@ -168,26 +165,26 @@ const Automate = ({
                 onClick={() => setSelectedType("all")}
                 className={selectedType == "all" && styles.selectedType}
               >
-                Todas
+                {t("all")}
               </button>
               <button
                 onClick={() => setSelectedType("input")}
                 className={selectedType == "input" && styles.selectedType}
               >
-                Entrada
+                {t("input")}
               </button>
               <button
                 onClick={() => setSelectedType("output")}
                 className={selectedType == "output" && styles.selectedType}
               >
-                Salida
+                {t("output")}
               </button>
             </div>
             <div className={styles.contentContainerScroll}>
               <div className={styles.contentContainer}>
                 {!filteredData?.length && (
                   <div className={styles.noAutomations}>
-                    <span>No hay automatizaciones disponibles</span>
+                    <span>{t("noAutomationsAvailable")}</span>
                     <div className={styles.automationIcon}>
                       <Automation height="35px" width="35px" />
                     </div>
@@ -224,9 +221,7 @@ const Automate = ({
         {userAutomations?.length <= 0 && (
           <div className={styles.footer}>
             <IconLock />
-            <span>
-              Automaticamente FacturaGPT analizará los datos de forma segura
-            </span>
+            <span>{t("facturaAnalyzeData")}</span>
           </div>
         )}
       </div>

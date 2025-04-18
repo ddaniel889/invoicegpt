@@ -40,7 +40,7 @@ export default function FolderModal({ onClose, isOpen }) {
             <input
               type="text"
               className={styles.inputNombre}
-              placeholder="Nombre de la Carpeta"
+              placeholder={t('accountName2')}
             />
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
               <ColorPicker

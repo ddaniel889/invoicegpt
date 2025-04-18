@@ -114,7 +114,7 @@ const ContactForm = () => {
 
   const handleWhatsAppClick = () => {
     const phoneNumber = "34684720900"; // Replace with your WhatsApp number
-    const message = `Hola, mi nombre es ${formData.name}. ${formData.message}`;
+    const message = `${t('helloMyNameIs')} ${formData.name}. ${formData.message}`;
     const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
     window.open(url, "_blank");
   };
@@ -238,7 +238,7 @@ const ContactForm = () => {
         {isMessageVisible &&
           (statusMessage.includes("exitosamente") ? (
             <div className={`${styles.statusMessage} ${styles.success}`}>
-              <HeaderCard title={"¡Gracias por contactarnos!"}>
+              <HeaderCard title={t('thankForContact')}>
               <Button>{t("accept")}</Button>
               </HeaderCard>
               <div>

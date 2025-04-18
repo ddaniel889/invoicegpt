@@ -3,8 +3,11 @@ import LabelInputComponent from "../../../LabelInputComponent/LabelInputComponen
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/excel.svg";
 import { ReactComponent as GoogleIcon } from "../../../../assets/googleLogo.svg";
+import { useTranslation } from "react-i18next";
 
 const GoogleSheetsModalAddConnection = ({ close, addConnection, iconType }) => {
+  const [t] = useTranslation('AutomatesComponent')
+
   const [clientId, setClientId] = useState("");
   const [secretKey, setSecretKey] = useState("");
   return (
@@ -22,16 +25,16 @@ const GoogleSheetsModalAddConnection = ({ close, addConnection, iconType }) => {
         }}
       >
         <LabelInputComponent
-          label="Client ID"
-          placeholder="Client ID"
+          label={t('clientId')}
+          placeholder={t('clientId')}
           inputType="text"
           value={clientId}
           setValue={setClientId}
         />
 
         <LabelInputComponent
-          label="Secret Key"
-          placeholder="Secret Key"
+          label={t('secretKey')}
+          placeholder={t('secretKey')}
           inputType="text"
           value={secretKey}
           setValue={setSecretKey}
@@ -39,7 +42,7 @@ const GoogleSheetsModalAddConnection = ({ close, addConnection, iconType }) => {
         <button
           onClick={() => {
             if (!clientId || !secretKey) {
-              alert("Porfavor completa los campos");
+              alert(t('pleaseCompleteFields'));
               return;
             }
             addConnection({ clientId, secretKey });
@@ -63,7 +66,7 @@ const GoogleSheetsModalAddConnection = ({ close, addConnection, iconType }) => {
           }}
         >
           <GoogleSheetsIcon width={25} height={25} />
-          <span>Add Connection</span>
+          <span>{t('addConnection')}</span>
         </button>
 
         <div
@@ -88,7 +91,7 @@ const GoogleSheetsModalAddConnection = ({ close, addConnection, iconType }) => {
             width={28}
             height={28}
           />
-          <p>Sign in with Google</p>
+          <p>{t('signinWithGoogle')}</p>
         </div>
       </div>
     </AddConnectionModal>

@@ -18,5 +18,6 @@
   "joinUsToday": "¡Únase a nosotros hoy!",
   "oneStepCloser": "¡Estás un paso más cerca de obtener el mejor servicio!",
   "sendMessage":"Mensaje enviado exitosamente.",
-  "errorMessage":"Error al enviar el mensaje. Por favor, inténtelo de nuevo."
+  "errorMessage":"Error al enviar el mensaje. Por favor, inténtelo de nuevo.",
+  "helloMyNameIs":"Hola, mi nombre es"
 }

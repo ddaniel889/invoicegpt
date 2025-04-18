@@ -7,20 +7,23 @@ import { getAllNotifications } from "@src/actions/user";
 import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import KIcon from "../../assets/KIcon.svg";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
+import { useTranslation } from "react-i18next";
 
 
 
 const ButtonsOptions = ({ option, index }) => {
+  const {t} = useTranslation('ArticlesTransactions')
+
   const shareOption = async () => {
     try {
       if (navigator.share) {
         await navigator.share({
-          title: "Compartir documento",
-          text: "Mira este documento",
+          title: t('shareDocument'),
+          text: t('lookThisDocument'),
           url: window.location.href,
         });
       } else {
-        alert("La función de compartir no está disponible en este dispositivo");
+        alert(t('notAvailableThisDevice'));
       }
     } catch (error) {
       console.error("Error al compartir:", error);
@@ -58,6 +61,8 @@ const ButtonsOptions = ({ option, index }) => {
 };
 
 const NotificationsView = () => {
+  const {t} = useTranslation('ArticlesTransactions')
+
   const dispatch = useDispatch();
 
   // const [unreadEmails, setUnreadEmails] = useState(true);
@@ -129,7 +134,7 @@ const NotificationsView = () => {
       >
 
         <ClientsHeader
-          title={"Gestión de Notificaciones (X)"}
+          title={`${t('notificationManagement')} (X)`}
           ref={searchInputRef}
           buttons={
             [
@@ -201,10 +206,9 @@ const NotificationsView = () => {
         {notifications.length === 0 && (
           <div className={styles.noNotifications}>
             <span>
-              No hay notificaciones
+              {t('noNotification')}
               <br />
-              Configura tus notificaciones Analiza los datos de tus facturas y
-              presupuestos
+              {t('configureYourNotification')}
             </span>
           </div>
         )}

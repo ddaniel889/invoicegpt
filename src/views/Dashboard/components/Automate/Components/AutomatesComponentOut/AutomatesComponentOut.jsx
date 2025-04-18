@@ -23,6 +23,7 @@ import { ReactComponent as HoldedIcon } from "../../../../assets/holded-icon.svg
 import { ReactComponent as EsPublico } from "../../../../assets/gestionaEsPubliconNewLogoCircle.svg";
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import styles from "./AutomatesComponentOut.module.css";
+import { useTranslation } from "react-i18next";
 
 const AutomatesComponentOut = ({
   type,
@@ -31,9 +32,9 @@ const AutomatesComponentOut = ({
   formAutomateContainerRef,
   saveConfiguration,
 }) => {
+  const [t] = useTranslation('AutomatesComponent')
   const { user } = useSelector((state) => state.user);
   const gloabalstate = useSelector((state) => state.automate);
-  console.log("gloabalstate en PanelAutomate 52", gloabalstate);
   const [showCategory, setShowCategory] = useState(false);
   const dispatch = useDispatch();
 

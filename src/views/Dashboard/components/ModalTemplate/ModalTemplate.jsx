@@ -4,6 +4,7 @@ import Button from "../Button/Button";
 import { ReactComponent as ArrowDown } from "../../assets/ArrowLeftWhite.svg";
 import { ReactComponent as RedTrash } from "../../assets/redTrash.svg";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 const ModalTemplate = ({
   children,
   onClick,
@@ -17,6 +18,7 @@ const ModalTemplate = ({
   handleDelete,
   setShowNewBill
 }) => {
+  const [t] = useTranslation("Contacts");
   const navigate = useNavigate();
   return (
     <>
@@ -51,21 +53,21 @@ const ModalTemplate = ({
                     // console.log('selectedcontact', selectedContact)
                   }}
                 >
-                  Ver Transacciones
+                  {t('seeTransactions')}
                 </Button>
-                <Button action={() => setShowNewBill(true)}>Nueva Factura</Button>
+                <Button action={() => setShowNewBill(true)}>{t('newInvoice')}</Button>
               </>
             )}
 
             <Button action={actionSave}>
-              {newContact ? "Guardar" : "Actualizar"}
+              {newContact ? t('save') : t('update')}
             </Button>
           </div>
         </div>
         <div>
           {!newContact && (
             <div className={styles.deleteContact} onClick={handleDelete}>
-              <RedTrash className={styles.icon} /> Eliminar {text}
+              <RedTrash className={styles.icon} /> {t('delete')} {text}
             </div>
           )}
         </div>

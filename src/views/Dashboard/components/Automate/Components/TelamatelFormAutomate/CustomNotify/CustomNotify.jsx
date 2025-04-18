@@ -10,7 +10,7 @@ import { ReactComponent as CodeSimbol } from "../../../../../assets/CodeSimbol.s
 import { ReactComponent as ImageIcon } from "../../../../../assets/imageIcon.svg";
 import SelectCurrencyPopup from "../../../../SelectCurrencyPopup/SelectCurrencyPopup";
 import OptionsSwitchComponent from "../../../../OptionsSwichComponent/OptionsSwitchComponent";
-import { data } from "../../../utils/automatesJson";
+import { AutomateDataComponent  } from "../../../utils/automatesJson";
 import EmailConfiguration from "../EmailConfiguration/EmailConfiguration";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
 
@@ -49,6 +49,7 @@ const CustomNotify = ({
   headerStyle = {},
   setShowCategory,
 }) => {
+  const data =AutomateDataComponent()
   const [selectFileFromGmail, setSelectFileFromGmail] = useState("");
   const [inputFor, setInputFor] = useState("");
   const [subjectUpdated, setSubjectUpdated] = useState(true);

@@ -32,11 +32,11 @@ const PanelTemplate = ({
   setSelectedPdf,
   customContentTemplate ={}
 }) => {
+  const { t } = useTranslation("PanelTemplate");
   const navigate = useNavigate();
   const dispatch = useDispatch()
   const [isOpen, setIsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { t } = useTranslation("navbarAdmin");
   const { user } = useSelector((state) => state.user);
   const [clickCount, setClickCount] = useState(0);
   const [clickTimer, setClickTimer] = useState(null);
@@ -226,7 +226,7 @@ const PanelTemplate = ({
                   className={fromPath == "chat" ? styles.active : ""}
                 >
                   <ChatIcon />
-                  Chat
+                  {t('chat')}
                 </a>
               </li>
               <li>
@@ -235,7 +235,7 @@ const PanelTemplate = ({
                   className={fromPath == "panel" ? styles.active : ""}
                 >
                   <PanelMobileIcon />
-                  Panel
+                  {t('panel')}
                 </a>
               </li>
               <li>
@@ -244,7 +244,7 @@ const PanelTemplate = ({
                   className={fromPath == "documents" ? styles.active : ""}
                 >
                   <FileMobileIcon />
-                  Documentos
+                  {t('documents')}
                 </a>
               </li>
               <li>
@@ -253,7 +253,7 @@ const PanelTemplate = ({
                   className={fromPath == "contacts" ? styles.active : ""}
                 >
                   <ClientIcon />
-                  Contactos
+                  {t('contacts')}
                 </a>
               </li>{" "}
               <li>
@@ -262,7 +262,7 @@ const PanelTemplate = ({
                   className={fromPath == "products" ? styles.active : ""}
                 >
                   <BoxIcon />
-                  Activos
+                  {t('assets')}
                 </a>
               </li>{" "}
               <li>
@@ -272,7 +272,7 @@ const PanelTemplate = ({
                 ${fromPath == "notification" ? styles.active : ""}`}
                 >
                   <DotsNotification />
-                  Notificaciones
+                  {t('notification')}
                   {numNotification !== 0 && <span>{numNotification}</span>}
                 </a>
               </li>
@@ -296,8 +296,8 @@ const PanelTemplate = ({
                     </div>
                   )}{" "}
                   <div className={styles.profileText}>
-                    <p>{user?.nombre || "Not found"}</p>
-                    <span>{user?.role || "Not found"}</span>
+                    <p>{user?.nombre || t('noFound')}</p>
+                    <span>{user?.role || t('noFound')}</span>
                   </div>
                 </div>
               </li>
