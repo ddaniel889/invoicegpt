@@ -11,12 +11,15 @@ import DeleteButton from "../../../DeleteButton/DeleteButton";
 import FiltersLabelOptionsTemplate from "../FiltersLabelOptionsTemplate/FiltersLabelOptionsTemplate";
 import { createLabelTitleDescription } from "../../../../../../actions/automate";
 import { setAllVariablesFromEnPointUse } from "../../../../../../slices/automateSlices";
+import { useTranslation } from "react-i18next";
 
 const FiltersAndVariablesOut = ({
   configuration,
   handleConfigurationChange,
   formAutomateContainerRef,
 }) => {
+  const [t] = useTranslation('AutomatesComponent')
+
   const [fileKeywords, setFileKeywords] = useState([]);
   const [labels, setLabels] = useState([]); // Ahora labels contiene toda la información necesaria
   const [editIndex, setEditIndex] = useState(null);
@@ -278,7 +281,7 @@ const FiltersAndVariablesOut = ({
   const getFilterOptions = (label) => {
     return label.conditions.length > 0
       ? label.conditions
-      : ["No hay opciones disponibles"];
+      : [t('noOptionsAvailable')];
   };
 
   const [draggedItem, setDraggedItem] = useState(null);
@@ -346,7 +349,7 @@ const FiltersAndVariablesOut = ({
                 ) : null}
                 <input
                   type="text"
-                  placeholder="Nombre del Filtro"
+                  placeholder={t('filterName')}
                   value={label.name}
                   onChange={(e) => {
                     const updatedLabels = [...labels];
@@ -367,7 +370,7 @@ const FiltersAndVariablesOut = ({
                       editLabel(index);
                     }}
                   >
-                    {editIndex === index ? "Guardar" : <Editor />}
+                    {editIndex === index ? t('save') : <Editor />}
                   </Button>
                   <DeleteButton action={() => deleteLabel(index)} />
          
@@ -384,7 +387,7 @@ const FiltersAndVariablesOut = ({
                   style={{
                     display: showDescription ? "block" : "none",
                   }}
-                  placeholder="Añade una descripción"
+                  placeholder={t('addDescription')}
                   onBlur={() => setShowDescription(false)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
@@ -504,7 +507,7 @@ const FiltersAndVariablesOut = ({
                   </div>
                   <input
                     type="text"
-                    placeholder="Escribe el prompt para identificar variables"
+                    placeholder={t('typePromptToIdentify')}
                     onChange={(e) => {
                       setInputPrompt(e.target.value);
                     }}
@@ -570,12 +573,12 @@ const FiltersAndVariablesOut = ({
                               </>
                             ) : (
                               <>
-                                Detectar variables <WindMagic />
+                                {t('detectVariables')} <WindMagic />
                               </>
                             )}
                           </>
                         ) : (
-                          "Guardar"
+                          t('save')
                         )}
                       </Button>
                       <button
@@ -589,7 +592,7 @@ const FiltersAndVariablesOut = ({
                           setLabels(updatedLabels);
                         }}
                       >
-                        <Retry /> Retry
+                        <Retry /> {t('retry')}
                       </button>
                     </div>
                   ) : (
@@ -620,7 +623,7 @@ const FiltersAndVariablesOut = ({
                               setLabels(updatedLabels);
                             }}
                           >
-                            AND
+                            {t('and')}
                           </button>
                           <button
                             className={`${styles.buttonAddFilter} ${filter.type == "OR" && styles.typeFilterBtn}`}
@@ -640,7 +643,7 @@ const FiltersAndVariablesOut = ({
                               setLabels(updatedLabels);
                             }}
                           >
-                            OR
+                            {t('or')}
                           </button>
                         </div>
                       ) : (
@@ -682,8 +685,8 @@ const FiltersAndVariablesOut = ({
                         placeholder1={
                           getFilterOptions(label)[0] !==
                           "No hay opciones disponibles"
-                            ? "Selecciona una opcion"
-                            : "Faltan Añadir Filtros"
+                            ? t('selectAnOption')
+                            : t('filtersNeededBeAdded')
                         }
                       />
                     </React.Fragment>
@@ -693,7 +696,7 @@ const FiltersAndVariablesOut = ({
                       onClick={() => addFilter(editIndex, "AND")}
                       className={styles.buttonAddFilter}
                     >
-                      Añadir Condición
+                      {t('addCondition')}
                     </button>
                     <button
                       onClick={() => {
@@ -709,7 +712,7 @@ const FiltersAndVariablesOut = ({
                       }}
                       className={styles.buttonAplyFilter}
                     >
-                      Aplicar filtro
+                      {t('applyFilter')}
                     </button>
                   </div>
                 </div>
@@ -730,7 +733,7 @@ const FiltersAndVariablesOut = ({
         }}
         className={styles.buttonsTypeConditionAbsolute}
       >
-        Añadir
+        {t('add')}
       </button>
     </>
   );

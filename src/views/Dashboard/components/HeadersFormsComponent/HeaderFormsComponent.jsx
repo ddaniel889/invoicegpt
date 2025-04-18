@@ -1,6 +1,7 @@
 import React from "react";
 import styles from "./HeaderFormsComponent.module.css";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
+import { useTranslation } from "react-i18next";
 
 const HeaderFormsComponent = ({
   icon,
@@ -8,11 +9,13 @@ const HeaderFormsComponent = ({
   emailConnections = [],
   selectedEmailConnection,
   setSelectedEmailConnection = () => {},
-  placeholder = "Añade una cuenta de correo",
+  placeholder ,
   headerStyle = {},
   emailConnectionsId = [],
   handleConfigurationChange
 }) => {
+  const {t} = useTranslation('Preview')
+
   return (
     <div className={styles.header} style={headerStyle}>
       <div className={styles.headerMail}>
@@ -22,7 +25,7 @@ const HeaderFormsComponent = ({
           isEmail={true}
           height="27px"
           borderRadius="0px 8px 8px 0px"
-          placeholder={placeholder}
+          placeholder={placeholder ||  t('addAnEmailAccount')}
           selectedOption={selectedEmailConnection}
           setSelectedOption={setSelectedEmailConnection}
           emailsDropdown={true}
@@ -32,7 +35,7 @@ const HeaderFormsComponent = ({
         />
       </div>
       <p className={styles.addConnection} onClick={action}>
-        Añadir conexión
+        {t('addConnection')}
       </p>
     </div>
   );

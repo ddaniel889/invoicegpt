@@ -49,22 +49,22 @@ const Dashboard = () => {
 
   const statistics = [
     {
-      title: "Tokens",
+      title: t('tokens'),
       year: t('currentMonth'),
       total: "0,00",
     },
     {
-      title: "Ventas",
+      title: t('sales'),
       year: t('currentMonth'),
       total: "0,00",
     },
     {
-      title: "Gastos",
+      title: t('bills'),
       year: t('currentMonth'),
       total: "0,00",
     },
     {
-      title: "Beneficios",
+      title: t('benefits'),
       year: t('currentMonth'),
       total: "0,00",
     },

@@ -27,7 +27,7 @@ const EditableInput = ({ configuration, handleConfigurationChange }) => {
     if (name === "email") {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       setEmailError(
-        emailRegex.test(newValue) ? "" : "El correo electrónico no es válido."
+        emailRegex.test(newValue) ? "" : t('emailAddressNotValid')
       );
     }
   }, [newValue]);
@@ -49,7 +49,7 @@ const EditableInput = ({ configuration, handleConfigurationChange }) => {
     setPasswordError(
       passwordRegex.test(newValue)
         ? ""
-        : "At least 8 characters, containing a letter and a number"
+        : t('8CharacterAtLeast')
     );
   };
 
@@ -61,17 +61,16 @@ const EditableInput = ({ configuration, handleConfigurationChange }) => {
   };
 
   const label = "Nombre de la Automatización";
-  const placeholder = "Automatización 1";
+  const placeholder = `${t('automation')} 1`;
   const options = true;
   const readOnly = false;
   const labelOptions = false;
-  const info = "Nombre de la Automatización";
   const type = "text";
   const initialValue = configuration?.inputValue || "";
   const isTextarea = false;
   const typeclient = false;
   const verify = false;
-  const name = "automatization";
+  const name = t('automation');
 
   return (
     <div className={styles.editableInputContainer}>
@@ -81,7 +80,7 @@ const EditableInput = ({ configuration, handleConfigurationChange }) => {
             onClick={handleEditClick}
             style={{ cursor: readOnly ? "not-allowed" : "pointer" }}
           >
-            {editable ? "Guardar" : "Editar"}
+            {editable ? t('save') : t('edit')}
           </div>
         )}
       </div>
@@ -126,7 +125,7 @@ const EditableInput = ({ configuration, handleConfigurationChange }) => {
                   type="button"
                   disabled={readOnly}
                 >
-                  servicio
+                  {t('service')}
                 </button>
                 <button
                   className={sectionSelected == 1 && styles.selected}
@@ -134,7 +133,7 @@ const EditableInput = ({ configuration, handleConfigurationChange }) => {
                   type="button"
                   disabled={readOnly}
                 >
-                  producto
+                  {t('product')}
                 </button>
               </div>
             )}

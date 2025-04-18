@@ -111,7 +111,7 @@ const AddDiscount = ({
               <p>{t('discountName')}</p>
               <input
                 type="text"
-                placeholder="[discount name]"
+                placeholder={t('discountName2')}
                 value={discountName}
                 onChange={(e) => setDiscountName(e.target.value)}
               />

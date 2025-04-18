@@ -5,12 +5,15 @@ import { ReactComponent as WhiteClock } from "../../../../../../assets/whiteCloc
 import CustomAutomationsWrapper from "../../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import CustomDropdown from "../../../../../CustomDropdown/CustomDropdown";
 import FiltersAndVariablesOut from "../../../FiltersAndVariablesOut/FiltersAndVariablesOut";
+import { useTranslation } from "react-i18next";
 
 const RulesFilterAvanced = ({
   handleConfigurationChange,
   configuration,
   formAutomateContainerRef,
 }) => {
+  const [t] = useTranslation('AutomatesComponent')
+
   const [showContent, setShowContent] = useState({
     info1: false,
     info2: false,
@@ -83,11 +86,10 @@ const RulesFilterAvanced = ({
             {showContent.info8 && <GreenClock />}
             <div className={styles.infoContainer}>
               <div>
-                Selecciona el offset de tiempo que se aplicará a la acción
+                {t('selectOffset')}
               </div>
               <span>
-                Sin no se marca esta opción se ejecutara siempre y de forma
-                inmediata
+                {t('ifOptionNotChecked')}
               </span>
             </div>
           </div>
@@ -97,11 +99,11 @@ const RulesFilterAvanced = ({
         >
           <CustomDropdown
             options={[
-              "Por defecto",
-              "30 Minutos",
-              "1 Hora",
-              "6  Horas",
-              "12 Horas",
+              t('default'),
+              t('30Minutes'),
+              t('1Hour'),
+              t('6Hour'),
+              t('12Hour'),
             ]}
             selectedOption={aplicationOffsetTime}
             height="31px"

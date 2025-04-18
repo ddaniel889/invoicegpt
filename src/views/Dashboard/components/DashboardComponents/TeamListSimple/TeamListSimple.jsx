@@ -2,8 +2,11 @@
 import React, { useState } from "react";
 import styles from "./TeamListSimple.module.css";
 import EmptyImage from "../../../assets/ImageEmpty.svg";
+import { useTranslation } from "react-i18next";
 
 const TeamListSimple = ({ teams, type }) => {
+  const { t } = useTranslation("dashboard");
+
   const [selectedTeam, setSelectedTeam] = useState(null);
 
   const handleSelectTeam = (team) => {
@@ -30,7 +33,7 @@ const TeamListSimple = ({ teams, type }) => {
                 <p>
                   {type == "contact"
                     ? `${team?.firtsPrice}€ - ${team?.secondPrice}€ (${team?.percent}%)`
-                    : `PVP medio ${team?.pvp}€`}
+                    : `${t('averageRrp')} ${team?.pvp}€`}
                 </p>
                 {team?.companyEmail}
                 {team?.companyAddress}
@@ -38,7 +41,7 @@ const TeamListSimple = ({ teams, type }) => {
             </div>
             <div className={styles.teamDesc}>
               <p>
-                <span># Transacciones </span>
+                <span># {t('transactions')} </span>
                 {team?.contactCif}
               </p>
             </div>
@@ -71,7 +74,7 @@ const TeamListSimple = ({ teams, type }) => {
                 <p>
                   {type == "contact"
                     ? `${team.ref}€ - ${team?.secondPrice}€ (${team?.quantity}%)`
-                    : `PVP medio ${team?.unit}€`}
+                    : `${t('averageRrp')} ${team?.unit}€`}
                 </p>
                 {team?.description}
                 {team?.description}
@@ -79,7 +82,7 @@ const TeamListSimple = ({ teams, type }) => {
             </div>
             <div className={styles.teamDesc}>
               <p>
-                <span># Transacciones </span>
+                <span># {t('transactions')} </span>
                 {team?.contactCif}
               </p>
             </div>

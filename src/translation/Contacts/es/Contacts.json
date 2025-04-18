@@ -10,10 +10,12 @@
   "articles": "Artículos",
   "edit": "Editar",
   "save":"Guardar",
+  "update":"Actualizar",
   "delete": "Eliminar",
   "cancel": "Cancelar",
   "import": "Importar",
   "export": "Exportar",
+  "dicard":"Descartar",
   "uploadFile": "Subir archivo",
   "see": "Ver",
   "contactManagement": "Gestión de Contactos",
@@ -112,5 +114,13 @@
   "parameter":"Parámetro",
   "parameterValue":"Valor del Parametro",
   "addUnitMeasurement":"Añadir Unidad de medida",
-  "unitMeasurement":"Unidad de Medida"
+  "unitMeasurement":"Unidad de Medida",
+  "seeTransactions":"Ver Transacciones",
+  "newInvoice":"Nueva Factura",
+  "tags":"Etiquetas",
+  "addTag":"Añadir Etiqueta",
+  "wantSaveBeforeExiting":"¿Quieres guardar antes de salir?",
+  "youHaveMadeChange":"Has realizado cambios que no se han guardado.",
+  "ifYouChosseNotSave":"Si decides no guardarlos, perderás permanentemente cualquier cambio realizado.",
+  "thankForContact":"¡Gracias por contactarnos!"
 }

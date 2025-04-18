@@ -2,21 +2,23 @@ import React from 'react';
 import HeaderCard from '../HeaderCard/HeaderCard';
 import Button from '../Button/Button';
 import styles from './DiscardChange.module.css';
+import { useTranslation } from 'react-i18next';
 const DiscardChange = ({ actionDiscard, actionSave }) => {
+  const [t] = useTranslation("InfoBill");
+
   return (
     <div className={styles.discardChangeContainer}>
-      <HeaderCard title={'¿Quieres guardar antes de salir?'}>
+      <HeaderCard title={t('wantSaveBeforeExiting')}>
         <Button action={actionDiscard} type="discard">
-          Descartar
+          {t('dicard')}
         </Button>
-        <Button action={actionSave}>Guardar</Button>
+        <Button action={actionSave}>{t('save')}</Button>
       </HeaderCard>
 
       <div className={styles.content}>
-        <p>Has realizado cambios que no se han guardado.</p>
+        <p>{t('youHaveMadeChange')}</p>
         <p>
-          Si decides no guardarlos, perderás permanentemente cualquier cambio
-          realizado.
+          {t('ifYouChosseNotSave')}
         </p>
       </div>
     </div>

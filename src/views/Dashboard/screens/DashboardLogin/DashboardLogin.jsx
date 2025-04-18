@@ -58,19 +58,19 @@ const DashboardLogin = () => {
     const hasLowerCase = /[a-z]/;
     const hasNumber = /[0-9]/;
     if (!minLength.test(password)) {
-      setError("La contraseña debe tener al menos 8 caracteres.");
+      setError(t('passwordMustHave8Characters'));
       return false;
     }
     if (!hasUpperCase.test(password)) {
-      setError("La contraseña debe contener al menos una letra mayúscula.");
+      setError(t('passwordMustHaveCapital'));
       return false;
     }
     if (!hasLowerCase.test(password)) {
-      setError("La contraseña debe contener al menos una letra minúscula.");
+      setError(t('passwordMustHaveLowerCase'));
       return false;
     }
     if (!hasNumber.test(password)) {
-      setError("La contraseña debe contener al menos un número.");
+      setError(t('passwordMustHave1Number'));
       return false;
     }
 
@@ -217,11 +217,9 @@ const DashboardLogin = () => {
   };
 
   const handleSignup = async () => {
-    console.log("hola");
     console.log(storedEmail);
     console.log(storedPassword);
     if (storedEmail.length > 1 && storedPassword.length > 1) {
-      console.log("chao");
       setIsLoading(true);
       const language = await localStorage.getItem("language");
       console.log("language", language);
@@ -233,7 +231,7 @@ const DashboardLogin = () => {
           setResendTimer(45);
         })
         .catch((error) => {
-          setError(error.message || "Error al enviar código de verificación");
+          setError(error.message || t('errorSendingVerificationCode'));
         })
         .finally(() => {
           setIsLoading(false);
@@ -250,13 +248,13 @@ const DashboardLogin = () => {
         .unwrap()
         .then((res) => {
           if (!res.success) {
-            setError(res.message || "Error al verificar código");
+            setError(res.message || t('errorVerifyingCode'));
             return;
           }
           setForgotPasswordStep(3);
         })
         .catch((error) => {
-          setError(error.message || "Error al verificar código");
+          setError(error.message || t('errorVerifyingCode'));
         })
         .finally(() => {
           setTimeout(() => {
@@ -303,7 +301,7 @@ const DashboardLogin = () => {
         setResendTimer(45);
       })
       .catch((error) => {
-        setError(error.message || "Error al reenviar código de verificación");
+        setError(error.message || t('errorSendingVerificationCode'));
       })
       .finally(() => {
         setIsLoading(false);
@@ -320,11 +318,11 @@ const DashboardLogin = () => {
             console.log("Ssetting step to 2");
             setForgotPasswordStep(2);
           } else {
-            setError(res.message || "Error al enviar código de recuperación");
+            setError(res.message || t('errorSendingRecoveryCode'));
           }
         })
         .catch((error) => {
-          setError(error.message || "Error al enviar código de recuperación");
+          setError(error.message || t('errorSendingRecoveryCode'));
         })
         .finally(() => {
           setError("");
@@ -373,12 +371,12 @@ const DashboardLogin = () => {
     <form className={styles.form}>
       {mode === "signup" && (
         <label className={styles.label}>
-          Nombre Completo*
+          {t('fullName')}
           <input
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
             type="text"
-            placeholder="Name"
+            placeholder={t('placeholder3')}
             className={styles.input}
           />
         </label>
@@ -482,12 +480,12 @@ const DashboardLogin = () => {
       </div>
       <h1 className={styles.forgotPasswordTitle}>
         {forgotPasswordStep === 3
-          ? "Establece tu nueva contraseña"
+          ? t('setYourNewPassword')
           : t("title3")}
       </h1>
       <p className={styles.forgotPasswordSubtitle}>
         {forgotPasswordStep === 2
-          ? "Ingresa el codigo de recuperación que enviamos a tu correo"
+          ? t('enterRecoveryCode')
           : forgotPasswordStep === 3
             ? email
             : t("solution")}
@@ -526,7 +524,7 @@ const DashboardLogin = () => {
             onClick={() => !isLoading && handleVerifyRecoveryCode(recoveryCode)}
             className={styles.continueButton}
           >
-            {isLoading ? "Verifying..." : "Verify Code"}
+            {isLoading ? t('verifying') : t('verifyCode')}
           </button>
         )}
         {forgotPasswordStep === 3 && (
@@ -535,7 +533,7 @@ const DashboardLogin = () => {
               value={password}
               onChange={handlePasswordChange}
               type="password"
-              placeholder={"Nueva contraseña"}
+              placeholder={t('newPassword')}
               onKeyDown={handleKeyDown}
               className={styles.input}
             />
@@ -550,7 +548,7 @@ const DashboardLogin = () => {
               value={confirmPassword}
               onChange={handleConfirmPasswordChange}
               type="password"
-              placeholder={"Confirmar contraseña"}
+              placeholder={t('confirmPassword')}
               onKeyDown={handleKeyDown}
               className={styles.input}
             />
@@ -562,7 +560,7 @@ const DashboardLogin = () => {
             onClick={() => !isLoading && handleResetPassword()}
             className={styles.continueButton}
           >
-            {isLoading ? "Procesando..." : "Continuar"}
+            {isLoading ? t('processing') : t('continue')}
           </button>
         )}
         {error && <p className={styles.error}>{error}</p>}
@@ -587,12 +585,12 @@ const DashboardLogin = () => {
             </div>
             <h1 className={styles.titleOtp}>{renderTitle()}</h1>
             <p className={styles.subtitleOtp}>
-              Enviamos un código para que puedas continuar.
+              {t('sentCodeYouCanContinue')}
             </p>
             <p className={styles.emailDisplay}>{storedEmail}</p>
             <OTPInput onChange={setOtp} handleVerifyOTP={handleVerifyOTP} />
             <div className={styles.resendContainer}>
-              <span>Didn't get the code? </span>
+              <span>{t('didntGetCode')} </span>
               {resendTimer > 0 ? (
                 <span className={styles.timer}>{resendTimer}s</span>
               ) : (
@@ -601,7 +599,7 @@ const DashboardLogin = () => {
                   className={styles.resendButton}
                   disabled={isLoading}
                 >
-                  Resend it
+                  {t('resend')}
                 </button>
               )}
             </div>
@@ -611,14 +609,14 @@ const DashboardLogin = () => {
                 isLoading ? styles.loading : ""
               }`}
             >
-              {isLoading ? "Verifying..." : "Next"}
+              {isLoading ? t('verifying') : t('next')}
             </div>
             <p className={styles.error}>{error}</p>
             <p className={styles.securityNote}>
               <span className={styles.lockIcon}>
                 <FaLock color="#000000" />
               </span>{" "}
-              Tu seguridad nos importa
+              {t('yourSafetyMatters')}
             </p>
           </div>
         </div>

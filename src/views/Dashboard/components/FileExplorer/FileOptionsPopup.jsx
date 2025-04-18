@@ -2,6 +2,7 @@
 import React, { useEffect, useRef } from "react";
 import ReactDOM from "react-dom";
 import styles from "./FileExplorer.module.css";
+import { useTranslation } from "react-i18next";
 
 // 🔹 Componente Base Reutilizable
 const PopupBase = ({ onClose, style, options, parentRef }) => {
@@ -50,10 +51,12 @@ export const FileOptionsPopup = ({
   onDelete,
   parentRef,
 }) => {
+  const { t } = useTranslation("PanelTemplate");
+
   const fileOptions = [
-    { label: "Descargar", onClick: onDownload },
-    { label: "Compartir", onClick: onShare },
-    { label: "Eliminar", onClick: onDelete },
+    { label: t('download'), onClick: onDownload },
+    { label: t('share'), onClick: onShare },
+    { label: t('delete'), onClick: onDelete },
   ];
 
   return (
@@ -74,9 +77,11 @@ export const FolderOptionsPopup = ({
   onDelete,
   parentRef,
 }) => {
+  const { t } = useTranslation("PanelTemplate");
+
   const folderOptions = [
-    { label: "Renombrar", onClick: onRename },
-    { label: "Eliminar Carpeta", onClick: onDelete },
+    { label: t('rename'), onClick: onRename },
+    { label: t('deleteFolder'), onClick: onDelete },
   ];
 
   return (

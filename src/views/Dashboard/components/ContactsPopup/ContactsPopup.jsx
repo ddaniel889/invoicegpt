@@ -5,12 +5,14 @@ import { ReactComponent as PlusIconGray } from "../../assets/plusIconGray.svg";
 import { useDispatch, useSelector } from "react-redux";
 import { getAllContacts, getContactImage } from "../../../../actions/contacts";
 import { getAllAssets } from "../../../../actions/assets";
+import { useTranslation } from "react-i18next";
 
 const ContactsPopup = forwardRef(
   ({ handleContactClick,handleAssetClick, setShowNewContact, type, inputValue }, ref) => {
     const dispatch = useDispatch();
-
     const { contacts, loading } = useSelector((state) => state.contacts);
+    const { t } = useTranslation("Contacts");
+
     const { assets } = useSelector((state) => state.assets);
 
     console.log('los assets:', assets);

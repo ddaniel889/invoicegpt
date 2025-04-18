@@ -228,9 +228,7 @@ const HelpPage = () => {
     })
     .filter(Boolean); // Filtra las categorías nulas
 
-  const selectedCategoryData = categories.find(
-    (category) => category.name === selectedCategory
-  );
+ 
 
   const categoryComponents = {
     [t("yourAccount")]: <YourAccount setSelectedCategory={setSelectedCategory} />,

@@ -20,24 +20,13 @@ const TermsAndConditions = () => {
 
         <section className={styles.termsandconditionsection}>
           <p>
-            Estos Términos de Uso se aplican al uso de FacturaGPT y otros
-            servicios para individuos, junto con cualquier aplicación de
-            software y sitios web asociados (en conjunto, los “Servicios”).
-            Estos Términos forman un acuerdo entre usted y Aythen, incluyen
-            nuestras Condiciones del Servicio y disposiciones importantes para
-            resolver disputas mediante arbitraje. Al usar nuestros Servicios,
-            acepta estos Términos.
+           {t('theseTerms')}
           </p>
           <p>
-            Si reside en el Área Económica Europea, Suiza o el Reino Unido, su
-            uso de los Servicios se rige por estos términos.
+            {t('ifYouReside')}
           </p>
           <p>
-            Nuestras Condiciones Comerciales regulan el uso de FacturaGPT
-            Enterprise, las API ofrecidas por FacturaGPT y otros servicios
-            diseñados específicamente para empresas y desarrolladores. Estas
-            condiciones incluyen detalles sobre el acceso, uso y tarifas
-            aplicables, garantizando un marco claro para su funcionamiento.
+            {t('ourTerms')}
           </p>
         </section>
 

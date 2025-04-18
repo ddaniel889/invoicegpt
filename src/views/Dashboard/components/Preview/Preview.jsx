@@ -16,13 +16,10 @@ import imageIcon from "../../assets/imageIcon.svg";
 import AiIcon2 from "../../assets/AIcon.svg";
 import whatsapp from "../../assets/WhatsappOutlineWhite.svg";
 import SendEmailModal from "../SendEmailModal/SendEmailModal";
-import { ReactComponent as EyeWhiteIcon } from "../../assets/eyeWhiteIcon.svg";
 import SeeBill from "./SeeBill/SeeBill";
 import Button from "../Button/Button";
 import EditableRow from "./EditableRow/EditableRow";
 import EditableInput from "../AccountSettings/EditableInput/EditableInput";
-import { ReactComponent as SeleccionarPlantilla } from "../../assets/seleccionar plantilla.svg";
-import { ReactComponent as FacturaGPTLogoIconandText } from "../../assets/FacturaGPTLogoIconandText.svg";
 import { ReactComponent as InfoPanelIcon } from "../../assets/infoPanelIcon.svg";
 import { ReactComponent as OptionDots } from "../../assets/optionDots.svg";
 import { ReactComponent as EditCode } from "../../assets/editCode.svg";
@@ -47,7 +44,7 @@ import { ReactComponent as StripeText } from "../../assets/stripePurple.svg";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import CurrencyDropdownBtn from "../CurrencyDropdownBtn/CurrencyDropdownBtn";
 import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
-import { data } from "../Automate/utils/automatesJson.js";
+import {AutomateDataComponent  } from "../Automate/utils/automatesJson.js";
 import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
 import OptionsPopup from "../OptionsPopup/OptionsPopup.jsx";
 import BeforeApprovingPopup from "../BeforeApprovingPopup/BeforeApprovingPopup.jsx";
@@ -140,7 +137,7 @@ const DocumentPreview = ({
     folderLocation: "/Inicio/",
   });
 
-  const handleShare = (item) => {
+  const handleShare = () => {
     console.log(`${window.location.origin}/${id}`);
 
     const fileUrl = `${window.location.origin}/view/${id}`;
@@ -236,7 +233,7 @@ const DocumentPreview = ({
 
   const Actions = () => {
     const [searchTerm, setSearchTerm] = useState("");
-
+    const data =AutomateDataComponent()
     const [dataFilter, setDataFilter] = useState(data || newData);
     const handleDataFilter = (searchTerm) => {
       const filteredData = data.filter((card) =>
@@ -371,7 +368,6 @@ const DocumentPreview = ({
     const handleFileChange = (e, type) => {
       const file = e.target.files[0];
       if (!file) return;
-      console.log("hola");
       const currentPath =
         type === "corporativeLogos"
           ? "corporativeLogos/"
@@ -749,8 +745,6 @@ const DocumentPreview = ({
   }, []);
 
   const isMobile = windowWidth <= 768;
-  const [typeBill, setTypeBill] = useState();
-  const [typeExpense, setTypeExpense] = useState();
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
   const [showNotesOptions, setShowNotesOptions] = useState(false);
 

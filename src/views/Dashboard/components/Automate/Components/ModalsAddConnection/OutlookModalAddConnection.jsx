@@ -6,8 +6,10 @@ import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 import styles from "./OutlookModalAddConnection.module.css";
 import { ReactComponent as Outlook } from "../../../../assets/outlook-icon.svg";
 import Button from "../../../Button/Button";
+import { useTranslation } from "react-i18next";
 
 const OutlookModalAddConnection = ({ close, addConnection }) => {
+  const [t] = useTranslation('AutomatesComponent')
   const [email, setEmail] = useState("");
   const [appPassword, setAppPassword] = useState("");
   const [imapServer, setImapServer] = useState("");
@@ -15,9 +17,9 @@ const OutlookModalAddConnection = ({ close, addConnection }) => {
   const [imapPort, setImapPort] = useState("");
   const [smtpPort, setSmtpPort] = useState("");
   const [selectedImapEncryption, setSelectedImapEncryption] =
-    useState("TLS/SSL o Ninguno");
+    useState(t('tlsSslOrNone'));
   const [selectedSmtpEncryption, setSelectedSmtpEncryption] =
-    useState("TLS/SSL o Ninguno");
+    useState(t('tlsSslOrNone'));
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const testEmail = (email) => emailRegex.test(email);
@@ -78,14 +80,14 @@ const OutlookModalAddConnection = ({ close, addConnection }) => {
       <div className={styles.gridContainer}>
         <div className={styles.signInOption}>
           <Outlook width={28} height={28} />
-          <p>Sign in with Outlook</p>
+          <p>{t('signinWithOutlook')}</p>
         </div>
 
         <div className={styles.serverConfigContainer}>
           <LabelInputComponent
             value={imapServer}
             setValue={setImapServer}
-            label="Servidor IMAP"
+            label={t('imapServer')}
             placeholder="imap.dominio.com"
             inputType="text"
           />
@@ -93,7 +95,7 @@ const OutlookModalAddConnection = ({ close, addConnection }) => {
           <LabelInputComponent
             value={smtpServer}
             setValue={setSmtpServer}
-            label="Servidor SMTP"
+            label={t('smtpServer')}
             placeholder="smtp.dominio.com"
             inputType="text"
           />
@@ -101,7 +103,7 @@ const OutlookModalAddConnection = ({ close, addConnection }) => {
           <LabelInputComponent
             value={imapPort}
             setValue={setImapPort}
-            label="PUERTO IMAP"
+            label={t('imapServer')}
             placeholder="993"
             inputType="number"
             maxLength="3"
@@ -110,38 +112,38 @@ const OutlookModalAddConnection = ({ close, addConnection }) => {
           <LabelInputComponent
             value={smtpPort}
             setValue={setSmtpPort}
-            label="PUERTO SMTP"
+            label={t('smtpServer')}
             placeholder="587"
             inputType="number"
             maxLength="3"
           />
 
           <div className={styles.dropdownContainer}>
-            <label>Método de Cifrado IMAP</label>
+            <label>{t('imapEncryptionMethod')}</label>
             <CustomDropdown
               borderRadius="8px"
               height="31px"
               selectedOption={selectedImapEncryption}
               setSelectedOption={setSelectedImapEncryption}
-              label="Método de Cifrado IMAP"
-              options={["TLS/SSL o Ninguno", "Otro"]}
+              label={t('imapEncryptionMethod')}
+              options={[t('tlsSslOrNone'), t('other')]}
             />
           </div>
 
           <div className={styles.dropdownContainer}>
-            <label>Método de Cifrado SMTP</label>
+            <label>{t('smtpEncryptionMethod')}</label>
             <CustomDropdown
               borderRadius="8px"
               height="31px"
               selectedOption={selectedSmtpEncryption}
               setSelectedOption={setSelectedSmtpEncryption}
-              label="Método de Cifrado SMTP"
-              options={["TLS/SSL o Ninguno", "Otro"]}
+              label={t('smtpEncryptionMethod')}
+              options={[t('tlsSslOrNone'), t('other')]}
             />
           </div>
         </div>
         <Button action={handleAddConnection}>
-          <span>Add Connection</span>
+          <span>{t('addConnection')}</span>
         </Button>
       </div>
     </AddConnectionModal>
