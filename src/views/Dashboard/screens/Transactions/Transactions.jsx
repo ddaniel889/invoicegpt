@@ -415,7 +415,6 @@ const Docs = () => {
       setIsAnimating(false);
     }, 300);
   };
-  const [assets, setAssets] = useState([]);
 
   
   return (

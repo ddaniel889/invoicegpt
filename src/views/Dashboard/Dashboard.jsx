@@ -48,7 +48,18 @@ const Dashboard = () => {
   const { assets } = useSelector((state) => state.assets);
 
   console.log('assets', assets)
-  
+  const getAssets = async () => {
+    const response = await dispatch(getAllAssets({
+ 
+    }));
+    
+    if (response.payload) {
+      console.log("resp asset", response);
+
+      // setAssets(response.payload.assets);
+      // setTotalAssets(response.payload.total)
+    }
+  };
 
   const statistics = [
     {
@@ -487,7 +498,7 @@ const Dashboard = () => {
             </div>
             <div className={styles.expenseAccountsContent}>
               {renderContent()}
-              {showNewAsset && <NewAsset setShowNewAsset = {setShowNewAsset}
+              {showNewAsset && <NewAsset setShowNewAsset = {setShowNewAsset} fn={getAssets} 
                   // setShowNewClient={setShowNewClient}
                   //   setShowAddTags={setShowAddTags}
                   //   setSelectedTags={setSelectedTags}

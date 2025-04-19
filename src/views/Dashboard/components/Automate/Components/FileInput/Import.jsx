@@ -139,7 +139,7 @@ const FileInputImport = ({
           </p>
 
           <CustomDropdown
-            options={["XML", "FacturaE", "UBL", "PEPPOL"]}
+            options={["PDF", "PNG", "JPG", "XML", "JSON", "HTML"]}
             selectedOption={configuration?.fileFormat || []}
             height="31px"
             textStyles={{

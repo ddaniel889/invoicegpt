@@ -72,12 +72,16 @@ const MoveToFolder = ({
 
               <InputComponent
                 readOnly={true}
-                value={configuration?.filesSource}
+                value={
+                  configuration?.filesSource?.split("/")?.slice(1).join("/") || "/Inicio/"
+                }
                 setValue={(value) =>
                   handleConfigurationChange("filesSource", value)
                 }
                 textButton={t('selectLocation')}
-                placeholder={configuration?.filesSource}
+                placeholder={
+                  configuration?.filesSource?.split("/")?.slice(1).join("/") || "/Inicio/"
+                }
                 icon={<SearchSVG />}
                 action={() => setShowSelectInputLocation(true)}
               />
