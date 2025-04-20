@@ -16,8 +16,8 @@ const s3 = new AWS.S3({
 
 
 const { ftpFilter } = require("./api/ftp");
-const { gmailFilter } = require("./api/gmail");
 const { xmlFilter } = require("./api/xml");
+const { gmailFilter } = require("./api/gmail");
 const { telematelFilter } = require("./api/telematel");
 
 const {

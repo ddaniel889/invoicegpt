@@ -1,113 +1,126 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<documento_ptl version="0.6">
-    <info_control>
-        <transaccion>
-            <fecha_creacion>
-                <anyo>2025</anyo>
-                <mes>1</mes>
-                <dia>9</dia>
-                <hora>000</hora>
-                <minuto>000</minuto>
-                <segundo>000</segundo>
-                <msegundo>000</msegundo>
-            </fecha_creacion>
-            <fecha_modificacion>
-                <anyo>2025</anyo>
-                <mes>1</mes>
-                <dia>9</dia>
-                <hora>000</hora>
-                <minuto>000</minuto>
-                <segundo>000</segundo>
-                <msegundo>000</msegundo>
-            </fecha_modificacion>
-            <estado/>
-        </transaccion>
-        <info_tipo version="0.6" url_xsd="">ALBARAN</info_tipo>
-    </info_control>
-    <interlocutores>
-        <origen>
-            <tipo id_grupo="B58009176" id_usuario=""/>
-        </origen>
-        <destino>
-            <tipo id_grupo="B666291963" id_usuario=""/>
-        </destino>
-    </interlocutores>
-    <datos_doc>
-        <envio_albaran version="0.6">
-            <id_control_fabricante/>
-            <albaran>
-                <cabecera>
-                    <solicitante/>
-                    <destinatario/>
-                    <cod_punto_venta/>
-                    <numero_albaran>502400128</numero_albaran>
-                    <fecha_albaran>
-                        <anyo>2025</anyo>
-                        <mes>1</mes>
-                        <dia>9</dia>
-                        <hora>000</hora>
-                        <minuto>000</minuto>
-                        <segundo>000</segundo>
-                    </fecha_albaran>
-                    <fecha_entrega>
-                        <anyo>2025</anyo>
-                        <mes>1</mes>
-                        <dia>9</dia>
-                        <hora>000</hora>
-                        <minuto>000</minuto>
-                        <segundo>000</segundo>
-                    </fecha_entrega>
-                    <incoterm/>
-                    <desc_incoterm/>
-                    <transportista_texto/>
-                    <exped_transportista/>
-                    <bultos/>
-                    <peso/>
-                    <unidad_peso>KGM</unidad_peso>
-                    <volumen/>
-                    <unidad_volumen/>
-                    <centro_expedidor_nombre>GRICO, S.L.</centro_expedidor_nombre>
-                    <centro_expedidor_direccion>C/ Terrac Massini, 99</centro_expedidor_direccion>
-                    <centro_expedidor_poblacion>BARCELONA</centro_expedidor_poblacion>
-                    <centro_expedidor_cpostal>08028</centro_expedidor_cpostal>
-                    <centro_expedidor_provincia>BARCELONA</centro_expedidor_provincia>
-                    <centro_expedidor_pais></centro_expedidor_pais>
-                    <centro_expedidor_telefono></centro_expedidor_telefono>
-                    <cod_fabricante_externo>B666291963</cod_fabricante_externo>
-                    <cod_fabricante_fabricante/>
-                    <cliente_nif>B58009176</cliente_nif>
-                    <cliente_nombre>REFORMES LOPIS, S.L.</cliente_nombre>
-                    <cliente_direccion>C/ Joan Guell, 82</cliente_direccion>
-                    <cliente_poblacion>BARCELONA</cliente_poblacion>
-                    <cliente_cpostal>08028</cliente_cpostal>
-                    <cliente_provincia>BARCELONA</cliente_provincia>
-                    <cliente_pais>ES</cliente_pais>
-                    <destino_nombre>REFORMES LOPIS, S.L.</destino_nombre>
-                    <destino_direccion>C/ Joan Guell, 82</destino_direccion>
-                    <destino_poblacion>BARCELONA</destino_poblacion>
-                    <destino_cpostal>08028</destino_cpostal>
-                    <destino_provincia>BARCELONA</destino_provincia>
-                    <destino_pais>ES</destino_pais>
-                    <destino_telefono>933396182</destino_telefono>
-                    <observaciones/>
-                </cabecera>
-                <posiciones id="1">
-                    <posicion_albaran>1</posicion_albaran>
-                    <posicion_pedido>1</posicion_pedido>
-                    <referencia>001621</referencia>
-                    <descripcion>DERIVACION TE PVC H-H-H 40-45°</descripcion>
-                    <pedido></pedido>
-                    <pedido_cliente>ND</pedido_cliente>
-                    <cantidad_entregada>1.00</cantidad_entregada>
-                    <unidad>UN</unidad>
-                    <observaciones/>
-                </posiciones>
-            </albaran>
-        </envio_albaran>
-    </datos_doc>
-    <mensajes>
-        <severidad/>
-        <msg_ptl id="1"/>
-        <msg_funcional id=""/>
-    </mensajes>
-</documento_ptl>
+<delivery>
+    <vendor_id>0</vendor_id>
+    <vendor_delivery_note_id>502400128</vendor_delivery_note_id>
+    <lines id="1">
+        <quantity>1.00</quantity>
+        <received_quantity>1.00</received_quantity>
+        <user_char1/>
+        <user_char2/>
+        <user_char3/>
+        <user_char4/>
+        <user_char5/>
+        <user_char6/>
+        <user_char7/>
+        <user_char8/>
+        <product_id>DERIVACION TE PVC H-H 40-45°</product_id>
+        <barcode>LLUSA, 5</barcode>
+        <purchasing_group_id/>
+        <packing_unit_id/>
+        <sale_order_id>LLUSA, 5</sale_order_id>
+        <product_code_corporative/>
+        <packing_unit_quantity></packing_unit_quantity>
+        <user_dec1/>
+        <user_dec2/>
+        <user_dec3/>
+        <user_dec4/>
+        <user_dec5/>
+        <user_dec6/>
+        <description></description>
+        <discount_1></discount_1>
+        <discount_2/>
+        <discount_3/>
+        <user_edi1/>
+        <user_edi2/>
+        <user_date1/>
+        <user_date2/>
+        <user_date3/>
+        <purchase_order_unique_id>LLUSA, 5</purchase_order_unique_id>
+        <line_number>1</line_number>
+        <purchase_order_line_number/>
+        <sale_order_line_number/>
+        <purchase_order_id>LLUSA, 5</purchase_order_id>
+        <notes/>
+        <price>0.53</price>
+        <product_reference>LLUSA, 5</product_reference>
+        <purchasing_group_serial_number/>
+        <line_type>1</line_type>
+        <pending_data></pending_data>
+    </lines>
+    <parcels/>
+    <user_char1/>
+    <user_char2/>
+    <user_char3/>
+    <user_char4/>
+    <user_char5/>
+    <user_char6/>
+    <user_char7/>
+    <user_char8/>
+    <vat_number>B58009176</vat_number>
+    <delivery_terms/>
+    <branch_id/>
+    <company_id>GRICO, S.L.</company_id>
+    <customer_country_id>ES</customer_country_id>
+    <expedition_country_id/>
+    <shipping_country_id/>
+    <protocol/>
+    <customer_province_id>Barcelona</customer_province_id>
+    <expedition_province_id/>
+    <shipping_province_id/>
+    <carrier_id/>
+    <measurement_unit_weight/>
+    <measurement_unit_volume/>
+    <customer_street_type></customer_street_type>
+    <expedition_street_type>Calle Joan Güell, 82</expedition_street_type>
+    <shipping_street_type/>
+    <customer_postal_code></customer_postal_code>
+    <expedition_postal_code/>
+    <customer_address>Calle Joan Güell, 82</customer_address>
+    <user_dec1/>
+    <user_dec2/>
+    <user_dec3/>
+    <user_dec4/>
+    <user_dec5/>
+    <user_dec6/>
+    <receiver/>
+    <expedition_address/>
+    <shipping_address>Calle Joan Güell, 82</shipping_address>
+    <delivery_terms_description/>
+    <shipping_postal_code></shipping_postal_code>
+    <customer_email>gricos@gricosa.com</customer_email>
+    <user_edi1/>
+    <user_edi2/>
+    <expedition_email/>
+    <shipping_email>gricos@gricosa.com</shipping_email>
+    <delivered_material/>
+    <expedition_id/>
+    <vendor_ptl_id/>
+    <vendor_external_id/>
+    <shipping_fax></shipping_fax>
+    <customer_fax/>
+    <user_date1/>
+    <user_date2/>
+    <user_date3/>
+    <delivery_date>09/01/2025</delivery_date>
+    <expedition_fax/>
+    <delivery_signed_by/>
+    <delivery_place/>
+    <customer_name>GRICO, S.L.</customer_name>
+    <expedition_center_name/>
+    <customer_vat_number>B58009176</customer_vat_number>
+    <shipping_street_number/>
+    <notes/>
+    <customer_city>Calle Joan Güell, 82</customer_city>
+    <weight/>
+    <expedition_city/>
+    <shipping_city>Barcelona</shipping_city>
+    <shipping_business_name></shipping_business_name>
+    <reference/>
+    <customer_phone>933396182</customer_phone>
+    <shipping_phone/>
+    <expedition_phone></expedition_phone>
+    <carrier_name/>
+    <customer_id/>
+    <expedition_center_id/>
+    <volume/>
+</delivery>
