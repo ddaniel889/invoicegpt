@@ -22,6 +22,13 @@ const {
   outlookRedirectController,
   outlookIsAuthenticatedController,
   outlookLogOutController,
+  outlookEmails,
+
+  driveAuthController,
+  driveRedirectController,
+  driveIsAuthenticatedController,
+  driveLogOutController,
+  driveFiles,
 
   tryConnectionAutomateController,
   importConnectionAttachmentController
@@ -42,10 +49,17 @@ automationsRouter
 .put("/updateAutomation/:automationId", authenticateToken, updateAutomationController)
 .delete("/deleteAutomation/:automationId", authenticateToken, deleteAutomationController)
 
-.get("/outlookAuth", outlookAuthController)
+.get("/outlookAuth/:id", outlookAuthController)
 .get("/outlookRedirect", outlookRedirectController)
-.get("/outlookIsAuthenticated", outlookIsAuthenticatedController)
+.get("/outlookIsAuthenticated", authenticateToken, outlookIsAuthenticatedController)
 .get("/outlookLogOut", outlookLogOutController)
+.get("/outlookEmails", authenticateToken, outlookEmails)
+
+.get("/driveAuth/:id", driveAuthController)
+.get("/driveRedirect", driveRedirectController)
+.get("/driveIsAuthenticated", authenticateToken, driveIsAuthenticatedController)
+.get("/driveLogOut", driveLogOutController)
+.post("/driveFiles", authenticateToken, driveFiles)
 
 .post("/addAuth", authenticateToken, addAuthController)
 .get("/getAuth/:type", authenticateToken, getAuthController)

@@ -439,7 +439,6 @@ export const importConnectionAttachment = createAsyncThunk(
 // --------------------------------
 
 /* Auth Outlook Session */
-
 export const outlookIsAuthenticated = createAsyncThunk(
   "automate/outlookIsAuthenticated",
   async () => {
@@ -465,6 +464,99 @@ export const outlookIsAuthenticated = createAsyncThunk(
       }
       if (error.response.status === 501) logout();
       return ["Error on addAuthOutlookController"];
+    }
+  }
+);
+
+export const outlookEmails = createAsyncThunk(
+  "automate/outlookEmails",
+  async () => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.get("/automate/outlookEmails", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      console.log("res.data outlookEmails ==>", res.data);
+
+      return res.data;
+    } catch (error) {
+      console.log("Error outlookEmails:", error);
+      console.log("Error outlookEmails:", error?.response);
+
+      if (error.response.data) {
+        return [error.response.data];
+      }
+      if (error.response.status === 501) logout();
+      return ["Error on outlookEmails"];
+    }
+  }
+);
+/* End Auth Outlook Session */
+
+/* Drive auth controllers */
+export const driveIsAuthenticated = createAsyncThunk(
+  "automate/driveIsAuthenticated",
+  async () => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.get("/automate/driveIsAuthenticated", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      console.log("res.data driveIsAuthenticated ==>", res.data);
+
+      return res.data;
+    } catch (error) {
+      console.log("Error driveIsAuthenticated:", error);
+      console.log("Error driveIsAuthenticated:", error?.response);
+
+      if (error.response.data) {
+        return [error.response.data];
+      }
+      if (error.response.status === 501) logout();
+      return ["Error on driveIsAuthenticated"];
+    }
+  }
+);
+
+export const driveFiles = createAsyncThunk(
+  "automate/driveFiles",
+  async ({ id }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        "/automate/driveFiles",
+        { automationId: id },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      console.log("res.data driveFiles ==>", res.data);
+
+      return res.data;
+    } catch (error) {
+      console.log("Error driveFiles:", error);
+      console.log("Error driveFiles:", error?.response);
+
+      if (error.response.data) {
+        return [error.response.data];
+      }
+      if (error.response.status === 501) logout();
+      return ["Error on driveFiles"];
     }
   }
 );

@@ -2,11 +2,11 @@ const { catchedAsync } = require("../utils/err");
 const { connectDB } = require("./utils");
 const { v4: uuidv4 } = require("uuid");
 const Imap = require("imap");
+const { google } = require("googleapis");
 const nodemailer = require("nodemailer");
 const msal = require("@azure/msal-node");
 const { Client } = require("@microsoft/microsoft-graph-client");
-require('isomorphic-fetch')
-
+require("isomorphic-fetch");
 
 const { filterGpt } = require("../services/automate/gpt");
 
@@ -422,7 +422,6 @@ const tryConnectionAutomateController = async (req, res) => {
         const doc = await dbDocs.find({
           selector: { emailId: mail.emailId },
         });
-        console.log("doc 111 =>", doc);
         return {
           ...mail,
           wasImported: doc.docs.length > 0,
@@ -478,9 +477,10 @@ const importConnectionAttachmentController = async (req, res) => {
 /* Start outlook auth controllers */
 const msalConfig = {
   auth: {
-    clientId: "951cc346-b296-4b65-bbd3-642b247d11f1",
-    authority: "https://login.microsoftonline.com/a8a3bd57-266e-497c-845c-304ea8ee1bd2",
-    clientSecret: "lb88Q~qTRnnxVctAmUN9gyBNkOtFWHDqR8osidhj",
+    clientId: "e0e4034a-b833-47f3-bf09-ad710802c396",
+    authority:
+      "https://login.microsoftonline.com/6885f260-9453-4875-b049-d99ecfed6c82",
+    clientSecret: "HeP8Q~5ssMzYkynnefzwdn7Ak-vAVLRRVOh0JcYg",
   },
 };
 
@@ -491,16 +491,50 @@ async function getEmails(accessToken) {
     authProvider: (done) => done(null, accessToken),
   });
 
-  const response = await client.api("/me/messages").top(10).get();
-  return response.value;
+  let response;
+  try {
+    // Consulta los correos con archivos adjuntos
+    response = await client
+      .api("https://graph.microsoft.com/v1.0/me/messages")
+      .top(5)
+      .get();
+
+    // Filtrar correos que contengan adjuntos con extensiones .pdf o .png
+    const filteredEmails = response.value.filter((email) => {
+      if (!email.attachments || email.attachments.length === 0) return false;
+
+      // Verificar si algún adjunto tiene extensión .pdf o .png
+      return email.attachments.some((attachment) => {
+        const fileName = attachment.name.toLowerCase();
+        return fileName.endsWith(".pdf") || fileName.endsWith(".png");
+      });
+    });
+
+    return response; // Devuelve solo los correos filtrados
+  } catch (error) {
+    console.log("Error Graph detallado:", {
+      statusCode: error.statusCode,
+      code: error.code,
+      message: error.message,
+      requestId: error.requestId,
+    });
+    throw error;
+  }
 }
 
 const outlookAuthController = async (req, res) => {
-  console.log("outlookAuthController");
+  const { id } = req.params;
+  const userId = id.split("_").pop();
   const authCodeUrlParams = {
     scopes: ["user.read", "mail.read"],
     redirectUri: "http://localhost:3006/api/automate/outlookRedirect",
   };
+
+  const dbDocs = await connectDB(`db_${userId}_docs`);
+
+  await dbDocs.insert({ userId, type: "Outlook" });
+
+  req.session.userId = userId;
 
   cca
     .getAuthCodeUrl(authCodeUrlParams)
@@ -517,20 +551,43 @@ const outlookRedirectController = async (req, res) => {
 
   cca
     .acquireTokenByCode(tokenRequest)
-    .then((response) => {
-      console.log("Token response:", response);
-      req.session.accessToken = response.accessToken;
-      req.session.user = response.account;
+    .then(async (response) => {
+      const dbDocs = await connectDB(`db_${req.session.userId}_docs`);
+      const result = await dbDocs.find({
+        selector: { userId: req.session.userId, type: "Outlook" },
+      });
+      if (result.docs.length > 0) {
+        // Si ya existe, actualiza el documento
+        const doc = result.docs[0];
+        doc.accessToken = response.accessToken;
+        doc.account = response.account;
+        await dbDocs.insert(doc); // insert actúa como upsert si incluyes _id y _rev
+      } else {
+        // Si no existe, crea uno nuevo
+        await dbDocs.insert({
+          userId: req.session.userId,
+          accessToken: response.accessToken,
+          account: response.account,
+        });
+      }
       res.redirect("http://localhost:3005"); // Redirige al frontend
     })
     .catch((err) => res.status(500).send(err.message));
 };
 
 const outlookIsAuthenticatedController = async (req, res) => {
-  if (req.session.accessToken) {
-    res.json({
+  const user = req.user;
+  const id = user._id.split("_").pop();
+
+  const dbDocs = await connectDB(`db_${id}_docs`);
+  const result = await dbDocs.find({
+    selector: { userId: id, type: "Outlook" },
+  });
+
+  if (result.docs.length > 0) {
+    res.status(200).send({
       success: true,
-      data: req.session,
+      data: result.docs[0],
       isAuthenticated: true,
     });
   } else {
@@ -538,20 +595,14 @@ const outlookIsAuthenticatedController = async (req, res) => {
   }
 };
 
+const token =
+  "EwBYBMl6BAAUBKgm8k1UswUNwklmy2v7U/S+1fEAAYvKouaZwKDEX7Msst0t6PveHpFQKEERf9CQXKFW/yoVX5Z11O3B+B+FCWvxrpzvrqshpbgRPekTN0YtSiJMdmLN6GqVGlD6zGi7Nk8GxPGJy4iCyU/DecJhHrRr5KzlQ+hliMcKQ69HcHWZX5yvBnp8hm38eoIozaccszG/8JxYmkj0YbDHZWpGUliQZHDOrUClhFszyKOfyPzKBiwmL2OqpPh9/SDrb87NpXm68MiMxMbuST4VCLBqSL8Plh0Pjt9BRT/FcYjx0/tf6TeIIqLz4VAWET1aYGVSsrP2Xa9KuVPocV0F9jTunBvHAUl0SQrwHqwzIDIwnETFWQYM/T8QZgAAEBXlaQD4n1EwHsii4VsCty0gA1bTKPiRSeAr+q1huJPqO4Z72rPCt8o9H5AUnf5eMSq2YY1OlN6oEabX+RAH5kn0xL2WSxxT4ugPJuYL/S3iaiagfJBNIqkeYN7FyJtCwp99gU/6Dk2kUT2XbL2ay6cFPlhSuixvZGXAQIYwY6yf17tmJqf1LXeOqLy7K54YYHK9Tz/dprODf5teEe2lMUVn43nUISwN6P16OmKGZKUhEDkDKTI1ekoi6eLe5HgaGB6ckyYtNo/satZGunVxoUVvLao0iSGK4w1Qbvb/UHgjkkutj4QKwFD4OdZZhzbVnioAA5jPJCn+CPUSBPvi18QiajzoOtixgIJmF17+lET4hp02qXwdWYGISd8FaGukWOHjJ1Um8U1E9xMmgbR0QkotMorRN7GWZedtwceqydgEf78K+Qb1ROe47tBe9SBP0i6F5o4Pw9anIEyeYjlQ7nOgIAxXg+mFZaUbXEVxrYBUQV62Tt+IE3b0OZ+xmwTc86xISCLpZTOnL9fCMmBekQwuhyuUsyQRV0l5oztYRPCsNsiSbP9AjbAjzs8SzN6x3a9lJi5MXL81acYRDvZ3Hxce/FLtyf1rvYK0cdCe7z2NaVsfiNt5kZjZ6Vt8zvz+YmyBRju/Q4ITkA56uUXHsZIgHVzCseyqTeOsXwZGP/6fhYM1HEh/T2Da0viDeMxva+sDAwXC03/PpEynoTGK1myxXqK82zLh/3QRXjdzb2DZ67a5NUohDdp2I8SL4HwRyDKVwb8mgFrp9ldD21RqAOi9cd+Ujo/406vgb7pWKO0NQ8RX+Jzik3fqirCBmiKIz6v5qY+ZpGntSoCAdjfb8gCjjaJt39y+CSBJiY9YDzNquSyHrnf+f++BCfXWabJr7D3Ybdb3vKPoIEKURkM+ljTlLmaOUV0lCkxkwkFnLaVt+KAJpZHCB3kx5j2EPaE2NUIbeW7HOOEE9Buei4PR/AbRB4V7Kt/R0Wdh2uaogXYqwuzTnWseLRfVtfpDCU/0H/kTQf5KxKMAM/4To0vWAnCh0idvDsJLyGY66jcB4V2+PEWEj7kl+3ggIc7eUM6fYPz2XAM=";
+
 const outlookEmails = async (req, res) => {
-  const accessToken = req.session.accessToken;
-
-  console.log("Access token 123:", accessToken);
-
-  if (!accessToken) {
-    return res
-      .status(401)
-      .json({ error: "No autenticado. Visita /auth primero." });
-  }
-
   try {
-    const emails = await getEmails(accessToken);
-    res.json(emails);
+    const emails = await getEmails(token);
+    console.log("emails 123 =>", emails);
+    res.status(200).send({ data: emails.value, success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -567,6 +618,251 @@ const outlookLogOutController = async (req, res) => {
   });
 };
 /* End outlook auth controllers */
+
+/* =================== Drive auth controllers =================== */
+const CLIENT_ID =
+  "275497663350-adjhh8ito7s8d6ie632oeo5ig3kq72ba.apps.googleusercontent.com";
+const CLIENT_SECRET = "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";
+const REDIRECT_URI = "http://localhost:3006/api/automate/driveRedirect";
+
+const oauth2Client = new google.auth.OAuth2(
+  CLIENT_ID,
+  CLIENT_SECRET,
+  REDIRECT_URI
+);
+
+const driveAuthController = async (req, res) => {
+  const { id } = req.params;
+  const userId = id.split("_").pop();
+  req.session.userId = userId;
+  const dbAuth = await connectDB(`db_${userId}_auth`);
+  await dbAuth.insert({ userId, type: "Google Drive" });
+
+  const authUrl = await oauth2Client.generateAuthUrl({
+    access_type: "offline",
+    scope: [
+      "https://www.googleapis.com/auth/userinfo.email",
+      "https://www.googleapis.com/auth/userinfo.profile",
+      "https://www.googleapis.com/auth/drive.readonly",
+      "https://www.googleapis.com/auth/cloud-platform.read-only",
+    ],
+    prompt: "consent",
+  });
+  console.log("Generated Auth URL:", authUrl);
+  res.redirect(authUrl);
+};
+
+const driveRedirectController = async (req, res) => {
+  const { code, error } = req.query;
+
+  if (error) {
+    console.error("Error en callback de Google:", error);
+    return res
+      .status(401)
+      .send(`Error durante la autenticación de Google: ${error}`);
+  }
+
+  if (!code) {
+    console.error("No se recibió código en el callback de Google.");
+    return res.status(400).send("No se recibió código de autorización.");
+  }
+
+  try {
+    const { tokens } = await oauth2Client.getToken(code);
+    oauth2Client.setCredentials(tokens);
+    req.session.tokens = tokens;
+
+    const oauth2 = google.oauth2({ version: "v2", auth: oauth2Client });
+    // -------------------------------
+
+    const { data } = await oauth2.userinfo.get();
+
+    const userEmail = data.email;
+    const userName = data.name;
+    const userPicture = data.picture;
+
+    console.log("Información del usuario:", {
+      email: userEmail,
+      name: userName,
+      picture: userPicture,
+    });
+
+    const dbAuth = await connectDB(`db_${req.session.userId}_auth`);
+    const result = await dbAuth.find({
+      selector: { userId: req.session.userId, type: "Google Drive" },
+    });
+    if (result.docs.length > 0) {
+      console.log("entro en if");
+      const doc = result.docs[0];
+      doc.accessToken = tokens;
+      doc.email = userEmail;
+      doc.name = userName;
+      doc.picture = userPicture;
+      await dbAuth.insert(doc);
+    } else {
+      console.log("entro en else");
+      await dbAuth.insert({
+        userId: req.session.userId,
+        accessToken: tokens,
+        email: userEmail,
+        name: userName,
+        picture: userPicture,
+      });
+    }
+
+    res.redirect("http://localhost:3005");
+  } catch (err) {
+    console.error(
+      "Error al obtener tokens o información del usuario:",
+      err.response ? err.response.data : err.message
+    );
+    if (err.stack) {
+      console.error(err.stack);
+    }
+    res
+      .status(500)
+      .send("Error interno al procesar la autenticación de Google.");
+  }
+};
+
+const driveFiles = async (req, res) => {
+  const { automationId } = req.body;
+  console.log("automateId 001 =>", automationId);
+  const user = req.user;
+  const id = user._id.split("_").pop();
+
+  const dbAutomations = await connectDB("db_automations");
+  const automation = await dbAutomations.find({
+    selector: { id: automationId },
+  });
+
+  let response;
+
+  const dbAuth = await connectDB(`db_${id}_auth`);
+  const result = await dbAuth.find({
+    selector: { userId: id, type: "Google Drive" },
+  });
+
+  const doc = result.docs[0];
+  const tokens = doc.accessToken;
+
+  if (!tokens) {
+    return res.status(401).send("No autenticado");
+  }
+
+  oauth2Client.setCredentials(tokens);
+  const drive = google.drive({ version: "v3", auth: oauth2Client });
+
+  const selectedFileTypes = automation.docs[0].selectedFileTypes;
+  try {
+    if (!selectedFileTypes.length) {
+      response = await drive.files.list({
+        pageSize: 10,
+        fields: "nextPageToken, files(mimeType, name, id, createdTime)",
+        q: `mimeType = "application/pdf" or mimeType = "image/png" or mimeType = "image/jpeg" or mimeType = "text/xml" or mimeType = "application/json" or mimeType = "text/html"`,
+      });
+    } else {
+      const array2 = selectedFileTypes.map((item) => {
+        if (item.toLowerCase() === "pdf" || item.toLowerCase() === "json") {
+          return `mimeType = "application/${item}"`;
+        } else if (
+          item.toLowerCase() === "png" ||
+          item.toLowerCase() === "jpeg" ||
+          item.toLowerCase() === "jpg"
+        ) {
+          return `mimeType = "image/${item}"`;
+        } else if (
+          item.toLowerCase() === "xml" ||
+          item.toLowerCase() === "html"
+        ) {
+          return `mimeType = "text/${item}"`;
+        }
+        return `mimeType = "application/${item}"`;
+      });
+      const union = array2.join(" or ");
+      response = await drive.files.list({
+        pageSize: 10,
+        fields: "nextPageToken, files(mimeType, name, id, createdTime)",
+        q: union,
+      });
+    }
+    const files = response.data.files || [];
+    const setNecesaryProps = files.map((file) => {
+      return {
+        emailId: file.id,
+        attachments: [{ filename: file.name, mimeType: file.mimeType }],
+        attrs: { date: file.createdTime },
+      };
+    });
+
+    const checkIfWasInported = setNecesaryProps.map(async (mail) => {
+      const dbDocs = await connectDB(`db_${id}_docs`);
+      const doc = await dbDocs.find({
+        selector: { emailId: mail.emailId },
+      });
+      return {
+        ...mail,
+        wasImported: doc.docs.length > 0,
+      };
+    });
+
+    const search = await Promise.all(checkIfWasInported);
+
+    console.log(search);
+
+    res.status(200).send({
+      success: true,
+      data: search,
+      message: "Archivos obtenidos correctamente",
+    });
+  } catch (error) {
+    console.error(
+      "Error al obtener archivos de Drive:",
+      error.response ? error.response.data : error.message
+    );
+    if (
+      error.response &&
+      (error.response.status === 401 || error.response.status === 403)
+    ) {
+      return res.status(401).json({
+        success: false,
+        message:
+          "Token inválido o expirado. Por favor, vuelve a iniciar sesión.",
+      });
+    }
+    res.status(500).send("Error al obtener archivos de Google Drive.");
+  }
+};
+
+const driveIsAuthenticatedController = async (req, res) => {
+  const user = req.user;
+  const id = user._id.split("_").pop();
+
+  const dbAuth = await connectDB(`db_${id}_auth`);
+  const result = await dbAuth.find({
+    selector: { userId: id, type: "Google Drive" },
+  });
+
+  if (result.docs.length > 0) {
+    res.status(200).send({
+      success: true,
+      data: result.docs[0],
+      isAuthenticated: true,
+    });
+  } else {
+    res.json({ success: false, isAuthenticated: false });
+  }
+};
+
+const driveLogOutController = async (req, res) => {
+  req.session.destroy((err) => {
+    if (err) {
+      return res.status(500).send("Error al cerrar sesión");
+    }
+    res.redirect("http://localhost:3005");
+  });
+};
+/* End Drive auth controllers */
 
 module.exports = {
   addAuthController: catchedAsync(addAuthController),
@@ -593,6 +889,12 @@ module.exports = {
   ),
   outlookLogOutController: catchedAsync(outlookLogOutController),
   outlookEmails: catchedAsync(outlookEmails),
+
+  driveAuthController: catchedAsync(driveAuthController),
+  driveRedirectController: catchedAsync(driveRedirectController),
+  driveIsAuthenticatedController: catchedAsync(driveIsAuthenticatedController),
+  driveLogOutController: catchedAsync(driveLogOutController),
+  driveFiles: catchedAsync(driveFiles),
 
   updateAutomationController: catchedAsync(updateAutomationController),
   deleteAutomationController: catchedAsync(deleteAutomationController),

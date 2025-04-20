@@ -12,7 +12,14 @@ import Button from "../../Button/Button";
 import { ReactComponent as IconLock } from "../panelAutomate/assets/icon_lock.svg";
 import AutomatesComponentOut from "../Components/AutomatesComponentOut/AutomatesComponentOut";
 import AutomatesComponentIn from "../Components/AutomatesComponentIn/AutomatesComponentIn";
-import { tryConnectionAutomate } from "../../../../../actions/automate";
+import {
+  driveFiles,
+  driveIsAuthenticated,
+  outlookEmails,
+  outlookIsAuthenticated,
+  tryConnectionAutomate,
+} from "../../../../../actions/automate";
+import { setAddConnectionAutomationsByGmail } from "../../../../../slices/automateSlices";
 import { useTranslation } from "react-i18next";
 
 const PanelAutomate = ({
@@ -72,6 +79,18 @@ const PanelAutomate = ({
     setDataFilter(newData);
   }, [filterType]);
 
+  useEffect(() => {
+    if (type === "Outlook") {
+      console.log("dispatching outlookIsAuthenticated");
+      dispatch(outlookIsAuthenticated());
+    } else if (type === "Google Drive") {
+      dispatch(driveIsAuthenticated());
+    }
+    return () => {
+      dispatch(setAddConnectionAutomationsByGmail());
+    };
+  }, []);
+
   const [activeCard, setActiveCard] = useState(null);
 
   const handleCardClick = (id) => {
@@ -105,11 +124,17 @@ const PanelAutomate = ({
   console.log("filterType 234", dataFilter);
 
   const handleTestConnection = async () => {
-    if (automationData.selectedEmailConnection.email) {
-      dispatch(tryConnectionAutomate({ id: automationData.id }));
+    if (type === "Gmail") {
+      if (automationData.selectedEmailConnection.email) {
+        dispatch(tryConnectionAutomate({ id: automationData.id }));
+      }
+    } else if (type === "Outlook") {
+      dispatch(outlookEmails());
+    } else if (type === "Google Drive") {
+      dispatch(driveFiles({ id: automationData.id }));
     }
   };
-
+  
   return (
     <ModalBlackBgTemplate
       close={close}
@@ -135,7 +160,7 @@ const PanelAutomate = ({
                   minWidth: "160px",
                   border: "1px solid gray",
                   backgroundColor: "white",
-                  color: "gray"
+                  color: "gray",
                 }}
               >
                 {automate.loadingTryConnectionAutomate ? (

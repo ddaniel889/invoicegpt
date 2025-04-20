@@ -13,6 +13,9 @@ import {
   tryConnectionAutomate,
   importConnectionAttachment,
   outlookIsAuthenticated,
+  outlookEmails,
+  driveIsAuthenticated,
+  driveFiles,
 } from "../actions/automate";
 
 const automationsSlices = createSlice({
@@ -44,6 +47,7 @@ const automationsSlices = createSlice({
     importConnectionAttachment: {},
     loadingImportConnectionAttachment: false,
     authOutlook: {},
+    authDrive: {},
   },
   reducers: {
     setUserAutomations: (state, action) => {
@@ -164,6 +168,9 @@ const automationsSlices = createSlice({
         );
       }
     },
+    cleanTryConnectionAutomate: (state) => {
+      state.tryConnectionAutomate = {};
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -390,6 +397,50 @@ const automationsSlices = createSlice({
       .addCase(outlookIsAuthenticated.rejected, (state, action) => {
         state.error = action.payload;
         state.loading = false;
+      })
+
+      // EMAILS OUTLOOK FILTERED
+      .addCase(outlookEmails.pending, (state) => {
+        state.loadingImportConnectionAttachment = true;
+      })
+      .addCase(outlookEmails.fulfilled, (state, action) => {
+        state.loadingImportConnectionAttachment = false;
+        state.importConnectionAttachment = action.payload;
+        state.tryConnectionAutomate = action.payload;
+      })
+      .addCase(outlookEmails.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loadingImportConnectionAttachment = false;
+      })
+
+      // DRIVE IS AUTHENTICATED
+      .addCase(driveIsAuthenticated.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(driveIsAuthenticated.fulfilled, (state, action) => {
+        state.loading = false;
+        state.authDrive = action.payload;
+      })
+      .addCase(driveIsAuthenticated.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loading = false;
+      })
+
+      // DRIVE FILES
+      .addCase(driveFiles.pending, (state) => {
+        state.loading = true;
+        state.loadingImportConnectionAttachment = true;
+      })
+      .addCase(driveFiles.fulfilled, (state, action) => {
+        state.loading = false;
+        state.loadingImportConnectionAttachment = false;
+        state.importConnectionAttachment = action.payload;
+        state.tryConnectionAutomate = action.payload;
+      })
+      .addCase(driveFiles.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loading = false;
+        state.loadingImportConnectionAttachment = false;
       });
   },
 });
@@ -411,6 +462,7 @@ export const {
   setVariableSelectedToEnpoint,
   setAllVariablesFromEnPointUse,
   setTryConnectionAutomate,
+  cleanTryConnectionAutomate
 } = automationsSlices.actions;
 
 export default automationsSlices.reducer;
