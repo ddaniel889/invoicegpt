@@ -23,6 +23,30 @@ const connectDB = async (tableName) => {
   }
 };
 
+const flattenTextNodes = (obj) => {
+  if (typeof obj !== 'object' || obj === null) return obj;
+
+  if (Object.keys(obj).length === 1 && obj._text !== undefined) {
+    return obj._text;
+  }
+
+  const result = Array.isArray(obj) ? [] : {};
+  for (const key in obj) {
+    const value = flattenTextNodes(obj[key]);
+    if (Array.isArray(result)) {
+      result.push(value);
+    } else {
+      // Mantener la propiedad 'lines' sin importar si está vacía
+      if (key === 'lines' || typeof value !== 'object' || Object.keys(value).length > 0) {
+        result[key] = value;
+      }
+    }
+  }
+
+  return result;
+}
+
 module.exports = {
   connectDB,
+  flattenTextNodes
 };
