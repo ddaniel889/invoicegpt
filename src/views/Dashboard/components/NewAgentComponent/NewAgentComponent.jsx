@@ -7,7 +7,8 @@ import ProfileImage from "../ProfileImage/ProfileImage";
 import styles from "./NewAgentComponent.module.css";
 import EditableInput from "../AccountSettings/EditableInput/EditableInput";
 import DropdownFlags from "../GeneralSettings/components/DropdownFlags/DropdownFlags";
-import { AutomateDataComponent  } from "../Automate/utils/automatesJson";
+import { AutomateDataComponent } from "../Automate/utils/automatesJson";
+import { ReactComponent as RedTrash } from "../../assets/redTrash.svg";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { ReactComponent as MoreCasualGreenIcon } from "../../assets/MoreCasualGreenIcon.svg";
 import { ReactComponent as MoreFormalGreenIcon } from "../../assets/MoreFormalGreenIcon.svg";
@@ -20,6 +21,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { getAgents } from "../../../../actions/agents";
 import {
   createAgent,
+  deleteAgent,
   getAgentById,
   getChatAgents,
   updateAgent,
@@ -33,8 +35,9 @@ const NewAgentComponent = ({
   userData,
   setUserData,
   chatAgentId,
+  setSelectedAgent
 }) => {
-  const data =AutomateDataComponent()
+  const data = AutomateDataComponent();
   const [t] = useTranslation("ChatView");
   console.log("userDatauserDatauserDatauserData", userData);
   const [tempInstruction, setTempInstruction] = useState("");
@@ -392,52 +395,71 @@ const NewAgentComponent = ({
       setMessages([]);
     }
   }, [currentChat]);
+
+  const handleDelete = async () => {
+    console.log('userData._id',userData._id)
+    await dispatch(
+      deleteAgent({
+        agentId: userData._id,
+      })
+    );
+    setShowNewAgent(false)
+    setSelectedAgent(null)
+    dispatch(getAgents({}))
+  };
   return (
     <ModalBlackBgTemplate close={close}>
-      <HeaderCard setState={setShowNewAgent} title={t('newAgent')}>
+      <HeaderCard setState={setShowNewAgent} title={t("newAgent")}>
         <Button action={() => setShowNewAgent(false)} type="white">
-          {t('cancel')}
+          {t("cancel")}
         </Button>
 
         <Button action={handleCreateAgent}>
-          {idSelectedAgent ? t('update') : t('save')}
+          {idSelectedAgent ? t("update") : t("save")}
         </Button>
       </HeaderCard>
+      <div>
+        {idSelectedAgent && (
+          <div className={styles.deleteContact} onClick={handleDelete}>
+            <RedTrash className={styles.icon} /> {t("deleteAgent")}
+          </div>
+        )}
+      </div>
       <div className={styles.NewAgentContainer}>
         <div className={styles.ProfileImageContainer}>
           <ProfileImage
             customStyles={{
-              width: "150px",
-              maxWidth: "150px",
-              height: "150px",
+              width: "200px",
+              maxWidth: "200px",
+              height: "200px",
             }}
-            changeImageStyles={{ height: "80px" }}
+            changeImageStyles={{ height: "60px" }}
           />
         </div>
         <div className={styles.infoAgentSection}>
           <div className={styles.newAgentSection}>
             <EditableInput
-              label={t('name')}
+              label={t("name")}
               value={userData.name}
               name="name"
               onSave={handleChange}
-              placeholder={t('nameYourGpt')}
+              placeholder={t("nameYourGpt")}
             />
             <EditableInput
-              label={t('description')}
+              label={t("description")}
               value={userData.description}
               name="description"
               onSave={handleChange}
-              placeholder={t('addShortDescription')}
+              placeholder={t("addShortDescription")}
             />
             <div>
               <div className={styles.headerSectionOption}>
-                <p>{t('language')}</p>
+                <p>{t("language")}</p>
                 <Button
                   type="button"
                   action={() => setEditLanguage((prev) => !prev)}
                 >
-                  {editLanguage ? t('save') : t('edit')}
+                  {editLanguage ? t("save") : t("edit")}
                 </Button>
               </div>
               <DropdownFlags
@@ -451,12 +473,12 @@ const NewAgentComponent = ({
 
             <div>
               <div className={styles.headerSectionOption}>
-                <p>{t('instructions')}</p>
+                <p>{t("instructions")}</p>
                 <Button
                   type="button"
                   action={() => setEditInstructions((prev) => !prev)}
                 >
-                  {editInstructions ? t('save') : t('edit')}
+                  {editInstructions ? t("save") : t("edit")}
                 </Button>
               </div>
               <div
@@ -465,7 +487,7 @@ const NewAgentComponent = ({
                 <textarea
                   value={tempInstruction}
                   onChange={(e) => setTempInstruction(e.target.value)} // Actualiza el estado temporal
-                  placeholder={t('whatDoesThisGpt')}
+                  placeholder={t("whatDoesThisGpt")}
                   rows={4}
                   disabled={!editInstructions}
                   onKeyDown={(e) => {
@@ -488,12 +510,12 @@ const NewAgentComponent = ({
 
             <div>
               <div className={styles.headerSectionOption}>
-                <p>{t('aiModel')}</p>
+                <p>{t("aiModel")}</p>
                 <Button
                   type="button"
                   action={() => setEditAIModel((prev) => !prev)}
                 >
-                  {editAIModel ? t('save') : t('edit')}
+                  {editAIModel ? t("save") : t("edit")}
                 </Button>
               </div>
               <CustomDropdown
@@ -515,7 +537,7 @@ const NewAgentComponent = ({
                   "StableCode 3B",
                   "StableCode 7B",
                 ]}
-                placeholder={t('selectAModel')}
+                placeholder={t("selectAModel")}
                 selectedOption={userData.aiModel}
                 setSelectedOption={handleModelChange}
                 CustomDropdownOptionStyles={styles.padding}
@@ -530,7 +552,7 @@ const NewAgentComponent = ({
             </div>
 
             <div>
-              <p>{t('instructions')}</p>
+              <p>{t("instructions")}</p>
               {userData?.instructions && (
                 <div className={styles.instructionsWrapper}>
                   {userData?.instructions.map((instruction, index) => (
@@ -542,7 +564,7 @@ const NewAgentComponent = ({
 
             <div>
               <div>
-                <p>{t('tone')} (1-5)</p>
+                <p>{t("tone")} (1-5)</p>
                 <div className={styles.rowQuantity}>
                   <button
                     onClick={(e) => {
@@ -551,7 +573,6 @@ const NewAgentComponent = ({
                       const toneNumber = Number(userData.tone); // Asegura que sea un número
 
                       if (toneNumber <= 5 && toneNumber > 0) {
-
                         handleChange({
                           name: "tone",
                           newValue: toneNumber - 1, // Suma en vez de concatenar
@@ -560,7 +581,7 @@ const NewAgentComponent = ({
                     }}
                   >
                     {" "}
-                    <MoreCasualGreenIcon /> {t('moreCasual')}
+                    <MoreCasualGreenIcon /> {t("moreCasual")}
                   </button>
                   <input
                     type="number"
@@ -594,12 +615,12 @@ const NewAgentComponent = ({
                     }}
                   >
                     {" "}
-                    <MoreFormalGreenIcon /> {t('moreFormal')}
+                    <MoreFormalGreenIcon /> {t("moreFormal")}
                   </button>
                 </div>
               </div>
               <div>
-                <p>{t('answer')} (1-5)</p>
+                <p>{t("answer")} (1-5)</p>
                 <div className={styles.rowQuantity}>
                   <button
                     onClick={(e) => {
@@ -618,7 +639,7 @@ const NewAgentComponent = ({
                     }}
                   >
                     {" "}
-                    <ResumeGreenIcon /> {t('resume')}
+                    <ResumeGreenIcon /> {t("resume")}
                   </button>
                   <input
                     type="number"
@@ -650,7 +671,7 @@ const NewAgentComponent = ({
                       }
                     }}
                   >
-                    <DetailGreenIcon /> {t('detail')}
+                    <DetailGreenIcon /> {t("detail")}
                   </button>
                 </div>
               </div>
@@ -658,8 +679,8 @@ const NewAgentComponent = ({
           </div>
           <div className={styles.newAgentSection}>
             <div className={styles.rowHeaderCapacities}>
-              <p>{t('capabilities')}</p>
-              <span>{t('comingSoon')}</span>
+              <p>{t("capabilities")}</p>
+              <span>{t("comingSoon")}</span>
             </div>
             <div className={styles.comingSoon}>
               <div className={styles.capacitiesContainer}>
@@ -672,7 +693,7 @@ const NewAgentComponent = ({
                     }
                     disabled
                   />
-                  <span>{t('webSearch')}</span>
+                  <span>{t("webSearch")}</span>
                 </div>
                 <div className={styles.row}>
                   <input
@@ -686,7 +707,7 @@ const NewAgentComponent = ({
                     }
                     disabled
                   />
-                  <span>{t('dalleImageGeneration')}</span>
+                  <span>{t("dalleImageGeneration")}</span>
                 </div>
                 <div className={styles.row}>
                   <input
@@ -700,7 +721,7 @@ const NewAgentComponent = ({
                     }
                     disabled
                   />
-                  <span>{t('facturaGptCodeInterpreter')}</span>
+                  <span>{t("facturaGptCodeInterpreter")}</span>
                 </div>
               </div>
 
@@ -710,7 +731,7 @@ const NewAgentComponent = ({
                 disabledOption={true}
               >
                 <ConnectedAppsSettingIcon />
-                {t('connectedApps')}
+                {t("connectedApps")}
               </Button>
               <div className={styles.automates}>
                 {filteredData.map((card) => {
@@ -731,7 +752,7 @@ const NewAgentComponent = ({
                           <div>
                             <p>{filteredAutomation?.type}</p>
                           </div>
-                          <p>{t('tokenId')}</p>{" "}
+                          <p>{t("tokenId")}</p>{" "}
                         </div>
                       </div>
                       {!isConnected ? (
@@ -740,7 +761,7 @@ const NewAgentComponent = ({
                           action={() => handleConnectApp(filteredAutomation)}
                           disabledOption={true}
                         >
-                          {t('conect')}
+                          {t("conect")}
                         </Button>
                       ) : (
                         <Button
@@ -751,7 +772,7 @@ const NewAgentComponent = ({
                             padding: "7px",
                           }}
                         >
-                          {t('added')}
+                          {t("added")}
                         </Button>
                       )}
                     </div>
@@ -760,17 +781,15 @@ const NewAgentComponent = ({
               </div>
 
               <div className={styles.Knowledge}>
-                <p>{t('knowledge')}</p>
-                <span>
-                  {t('ifYouUplaodFiles')}
-                </span>
+                <p>{t("knowledge")}</p>
+                <span>{t("ifYouUplaodFiles")}</span>
               </div>
               <Button
                 type="white"
                 headerStyle={{ borderRadius: "999px", width: "fit-content" }}
                 disabledOption={true}
               >
-                {t('uploadFiles')}
+                {t("uploadFiles")}
               </Button>
             </div>
           </div>

@@ -30,7 +30,8 @@ const PanelTemplate = ({
   setSwiped,
   swiped,
   setSelectedPdf,
-  customContentTemplate ={}
+  customContentTemplate ={},
+  setSelectedFileS3
 }) => {
   const { t } = useTranslation("PanelTemplate");
   const navigate = useNavigate();
@@ -194,6 +195,7 @@ const PanelTemplate = ({
               swiped={swiped}
               setSelectedPdf={setSelectedPdf}
               leftWidth={leftWidth}
+              setSelectedFileS3={setSelectedFileS3}
             />
           )}
         <>

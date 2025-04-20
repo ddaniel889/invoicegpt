@@ -542,7 +542,7 @@ const FTPFormAutomate = ({
             Formato del Archivo
           </p>
           <CustomDropdown
-            options={["XML", "FacturaE", "UBL", "PEPPOL"]}
+            options={["PDF", "PNG", "JPG", "XML", "JSON", "HTML"]}
             selectedOption={configuration?.selectedStandardExport || []}
             height="31px"
             textStyles={{

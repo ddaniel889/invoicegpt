@@ -33,8 +33,8 @@ import agenciaTributaria from "../../assets/agenciaTributariaCircle.svg";
 import AddDiscount from "../AddDiscount/AddDiscount";
 import AddTax from "../AddTax/AddTax";
 import LogoSelector from "../LogoSelector/LogoSelector";
-import { useDispatch } from "react-redux";
-import { uploadFiles } from "../../../../actions/scaleway";
+import { useDispatch, useSelector } from "react-redux";
+import { changeLocation, getUserFiles, uploadFiles } from "../../../../actions/scaleway";
 import SelectLocation from "../SelectLocation/SelectLocation";
 import MoveToFolder from "../MoveToFolder/MoveToFolder";
 import PanelAutomate from "../Automate/panelAutomate/PanelAutomate";
@@ -44,7 +44,7 @@ import { ReactComponent as StripeText } from "../../assets/stripePurple.svg";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import CurrencyDropdownBtn from "../CurrencyDropdownBtn/CurrencyDropdownBtn";
 import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
-import {AutomateDataComponent  } from "../Automate/utils/automatesJson.js";
+import { AutomateDataComponent } from "../Automate/utils/automatesJson.js";
 import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
 import OptionsPopup from "../OptionsPopup/OptionsPopup.jsx";
 import BeforeApprovingPopup from "../BeforeApprovingPopup/BeforeApprovingPopup.jsx";
@@ -53,6 +53,7 @@ import WantCancelDocument from "../WantCancelDocument/WantCancelDocument.jsx";
 import CancelDocument from "../CancelDocument/CancelDocument.jsx";
 import QRCodeGenerator from "../QRCodeGenerator/QRCodeGenerator.jsx";
 import { useNavigate, useParams } from "react-router-dom";
+
 import {
   fetchFiles,
   fetchMetadataPDF,
@@ -61,6 +62,7 @@ import {
 } from "../../../../utils/pdfUtils.js";
 import { getOneDocsById, updateDoc } from "../../../../actions/docs.js";
 import { useTranslation } from "react-i18next";
+import { setCurrentPath } from "../../../../slices/scalewaySlices.js";
 let documentoPDF;
 
 try {
@@ -101,6 +103,7 @@ const DocumentPreview = ({
   isNewBill = false,
   stateDoc,
   setStateDoc,
+  selectedFileS3
 }) => {
   const [t] = useTranslation("Preview");
   const [options, setOptions] = useState(0);
@@ -108,11 +111,48 @@ const DocumentPreview = ({
   const [mailModal, setMailModal] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
   const [seeBill, setSeeBill] = useState(false);
+  const { user } = useSelector((state) => state.user);
+
   const [selectedAutomationData, setSelectedAutomationData] = useState(null);
+  const dispatch = useDispatch();
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [file, setFile] = useState(null);
 
+
+  const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading } =
+    useSelector((state) => state.scaleway);
+
+
+
   const [showSelectLocation, setShowSelectLocation] = useState(false);
+
+  useEffect(() => {
+    if (user && !currentPath) {
+      dispatch(setCurrentPath(user.id + "/"));
+    }
+console.log(selectedFileS3)
+
+  }, [user,selectedFileS3]);
+
+  const changeFileLocation =async () => {
+    console.log(selectedFileS3);
+    console.log(XMLConfiguration);
+  
+    const key = selectedFileS3?.Key; // ejemplo: "account_amcrazy978@gmail.com_e18adf34-b6e0-41cc-b719-41068d85b244/alb_502400128.pdf"
+    if (!key) return;
+  
+    const parts = key.split("/");
+    const fileName = parts[parts.length - 1]; // esto te da "alb_502400128.pdf"
+  
+    console.log("File name:", fileName);
+    await dispatch(changeLocation({
+      oldKey: selectedFileS3?.Key,
+      newKey: XMLConfiguration?.filesSource + fileName // <- nombre correcto de la variable
+    })).unwrap();
+    console.log("Cambio de ubicación completado");
+    await dispatch(getUserFiles({ userId: user.id })).unwrap();
+    console.log("Archivos del usuario actualizados");
+  };
 
   const [typeContentAutomate, setTypeContentAutomate] = useState("");
   const handleCloseNewClient = () => {
@@ -133,7 +173,7 @@ const DocumentPreview = ({
   // ========================
 
   const [XMLConfiguration, setXMLConfiguration] = useState({
-    filesSource: "/Inicio/",
+    filesSource: currentPath + "Inicio/",
     folderLocation: "/Inicio/",
   });
 
@@ -214,7 +254,9 @@ const DocumentPreview = ({
       icon: moveToFolder,
       type: "default",
       click: () => {
+        console.log(selectedFileS3)
         setShowMovetoFolder(true);
+        console.log(setXMLConfiguration)
       },
     },
     {
@@ -233,7 +275,7 @@ const DocumentPreview = ({
 
   const Actions = () => {
     const [searchTerm, setSearchTerm] = useState("");
-    const data =AutomateDataComponent()
+    const data = AutomateDataComponent();
     const [dataFilter, setDataFilter] = useState(data || newData);
     const handleDataFilter = (searchTerm) => {
       const filteredData = data.filter((card) =>
@@ -537,7 +579,7 @@ const DocumentPreview = ({
               </div>
             </div>
             <Button action={() => setBeforeApproveDocument(true)}>
-              <LockIcon /> {t('approveDocument')}
+              <LockIcon /> {t("approveDocument")}
             </Button>
 
             <div className={styles.documentsContainer}>
@@ -556,8 +598,8 @@ const DocumentPreview = ({
                       <OptionsPopup
                         close={() => setOpenPopupIndex(null)}
                         options={[
-                          { label: t('edit'), onClick: () => {} },
-                          { label: t('delete'), onClick: (e) => {} },
+                          { label: t("edit"), onClick: () => {} },
+                          { label: t("delete"), onClick: (e) => {} },
                         ]}
                       />
                     </div>
@@ -570,17 +612,17 @@ const DocumentPreview = ({
               className={styles.documentCanceledTag}
               onClick={() => setCancelDocument(true)}
             >
-              {t('canceledDocument')}
+              {t("canceledDocument")}
             </div>
             <EditableRow
-              name={t('subtotal')}
+              name={t("subtotal")}
               type="subtotal"
               value={stateDoc?.subtotal}
               onValueChange={handlePercentageChange}
               isReadOnly={true}
             />
             <EditableRow
-              name={t('discount')}
+              name={t("discount")}
               type="discount"
               value={stateDoc?.discount}
               onValueChange={handlePercentageChange}
@@ -590,7 +632,7 @@ const DocumentPreview = ({
               action={() => setShowDiscountModal(true)}
             />
             <EditableRow
-              name={t('tax')}
+              name={t("tax")}
               type="tax"
               value={stateDoc?.tax}
               onValueChange={handlePercentageChange}
@@ -600,7 +642,7 @@ const DocumentPreview = ({
               action={() => setShowTaxModal(true)}
             />
             <EditableRow
-              name={t('total')}
+              name={t("total")}
               type="total"
               value={stateDoc?.total}
               onValueChange={handlePercentageChange}
@@ -609,24 +651,27 @@ const DocumentPreview = ({
           </div>
 
           <div className={styles.containerEditableInput}>
-            <EditableInput label={t('#bill')} placeholder="0001" />
-            <EditableInput label={t('purchaseOrder')} placeholder={t('optional')} />
-            <EditableInput label={t('date')} placeholder="25 Dec 2025" />
+            <EditableInput label={t("#bill")} placeholder="0001" />
             <EditableInput
-              label={t('expirationDate')}
+              label={t("purchaseOrder")}
+              placeholder={t("optional")}
+            />
+            <EditableInput label={t("date")} placeholder="25 Dec 2025" />
+            <EditableInput
+              label={t("expirationDate")}
               placeholder="25 Dec 2025"
             />
           </div>
           <div className={styles.containerEditableInput}>
             <EditableInput
-              label={t('termsAndMethodsPayment')}
-              placeholder={t('exampleTermsAndMethod')}
+              label={t("termsAndMethodsPayment")}
+              placeholder={t("exampleTermsAndMethod")}
               isTextarea={true}
             />
           </div>
           <div className={styles.logoSelectorContainer}>
             <LogoSelector
-              text={t('corporateLogo')}
+              text={t("corporateLogo")}
               logos={userData?.corporativeLogos}
               selectedLogo={userData?.selectedCorporativeLogo}
               onAddLogo={() => handleAddImageClick("corporativeLogos")}
@@ -643,7 +688,7 @@ const DocumentPreview = ({
             />
 
             <LogoSelector
-              text={t('signature')}
+              text={t("signature")}
               logos={userData?.signatureImages}
               selectedLogo={userData?.selectedSignatureImage}
               onAddLogo={() => handleAddImageClick("signatureImages")}
@@ -659,8 +704,8 @@ const DocumentPreview = ({
 
           <div className={styles.qrContainer}>
             <div className={styles.qrHeader}>
-              <p>{t('qrIdentification')}</p>
-              <button>{t('copy')}</button>
+              <p>{t("qrIdentification")}</p>
+              <button>{t("copy")}</button>
             </div>
             <QRCodeGenerator url={`https://facturagpt.com/admin/panel/${id}`} />
           </div>
@@ -678,7 +723,7 @@ const DocumentPreview = ({
               }}
               action={() => navigate("/contact")}
             >
-              <EditCode /> {t('editHtml')} <EditCodeRays />
+              <EditCode /> {t("editHtml")} <EditCodeRays />
             </Button>
             {showDiscountModal && (
               <AddDiscount
@@ -842,7 +887,7 @@ const DocumentPreview = ({
                   setSwiped(true);
                 }}
               >
-                <ArrowLeftTextBlack /> {t('back')}
+                <ArrowLeftTextBlack /> {t("back")}
               </button>
             ) : (
               <span></span>
@@ -869,7 +914,7 @@ const DocumentPreview = ({
                   setEditingNote(false);
                 }}
               >
-                +{t('addNote')}
+                +{t("addNote")}
               </button>
               <OptionDots
                 className={styles.verticalOptionDots}
@@ -881,7 +926,7 @@ const DocumentPreview = ({
                     close={setShowNotesOptions}
                     options={[
                       {
-                        label: t('delete'),
+                        label: t("delete"),
                         onClick: () => {
                           setEditorContentFinal("");
                           setHasNote(false);
@@ -890,13 +935,13 @@ const DocumentPreview = ({
                         },
                       },
                       {
-                        label: t('duplicate'),
+                        label: t("duplicate"),
                         onClick: () => {
                           setShowNotesOptions(false);
                         },
                       },
                       {
-                        label: t('print'),
+                        label: t("print"),
                         onClick: () => {
                           if (!createdNote) return;
                           setShowNotesOptions(false);
@@ -919,7 +964,7 @@ const DocumentPreview = ({
                         },
                       },
                       {
-                        label: t('quickActions'),
+                        label: t("quickActions"),
                         onClick: () => {
                           setShowNotesOptions(false);
                         },
@@ -936,15 +981,13 @@ const DocumentPreview = ({
                 <img src={imageIcon} alt="icon" />
                 <input
                   type="text"
-                  placeholder={t('documentTitle')}
+                  placeholder={t("documentTitle")}
                   className={styles.title}
                 />
               </div>
             </div>
             <div className={styles.dropdownCurrencyContainer}>
-              <div className={styles.dropdownContainer}>
-               {/* dropdown */}
-              </div>
+              <div className={styles.dropdownContainer}>{/* dropdown */}</div>
               <CurrencyDropdownBtn
                 selectedCurrency={selectedCurrency}
                 setSelectedCurrency={setSelectedCurrency}
@@ -962,7 +1005,7 @@ const DocumentPreview = ({
             }}
           >
             <InfoPanelIcon />
-            {t('info')}
+            {t("info")}
           </Button>
         </>
       )}
@@ -983,7 +1026,7 @@ const DocumentPreview = ({
                 setSeeBill(true);
               }}
             >
-              {t('viewPreview')}
+              {t("viewPreview")}
             </div>
           </div>
         ) : loadingPdf ? (
@@ -1001,7 +1044,7 @@ const DocumentPreview = ({
                 border: "2px dashed #ccc",
               }}
             >
-              {t('invoiceDoesntContainFile')}
+              {t("invoiceDoesntContainFile")}
               <input
                 type="file"
                 ref={fileInputRef}
@@ -1024,6 +1067,7 @@ const DocumentPreview = ({
           setConfiguration={setXMLConfiguration}
           isAnimating={isAnimating}
           setIsAnimating={setIsAnimating}
+          changeFileLocation={changeFileLocation}
         />
       )}
 
@@ -1033,13 +1077,13 @@ const DocumentPreview = ({
             onClick={() => setOptions(0)}
             className={options === 0 ? styles.btnActionSelected : ""}
           >
-            {t('details')}
+            {t("details")}
           </button>
           <button
             onClick={() => setOptions(1)}
             className={options === 1 ? styles.btnActionSelected : ""}
           >
-            {t('actions')}
+            {t("actions")}
           </button>
         </div>
         {options === 0 ? <Details /> : <Actions />}

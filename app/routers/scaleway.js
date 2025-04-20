@@ -13,6 +13,7 @@ const {
   createFolderController,
   moveObjectController,
   deleteObjectController,
+  changeLocation,
 } = require("../controllers/scaleway");
 
 // -------------------------------
@@ -22,6 +23,7 @@ scalewayRouter
   .post("/upload-files", authenticateToken, upload.array("files"), uploadFilesController)
   .post("/create-folder", authenticateToken, createFolderController)
   .post("/move-object", authenticateToken, moveObjectController)
+  .put("/change-location-object", authenticateToken, changeLocation)
   .post("/delete-object", authenticateToken, deleteObjectController);
 
 module.exports = scalewayRouter;

@@ -106,6 +106,31 @@ export const createFolder = createAsyncThunk(
   }
 );
 
+export const changeLocation = createAsyncThunk(
+  "scaleway/changelocationobject",
+  async ({ oldKey, newKey }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.put(
+        "/scaleway/change-location-object",
+        { oldKey, newKey },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Error creating folder:", error);
+      return rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);
+
 export const moveObject = createAsyncThunk(
   "scaleway/moveObject",
   async ({ sourceKey, destinationKey, isFolder }, { rejectWithValue }) => {

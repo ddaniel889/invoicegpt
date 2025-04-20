@@ -575,6 +575,34 @@
         opacity: 0;
       }
 
+      .moreButton {
+        display: none;
+        border: none;
+        background: none;
+        padding: 4px;
+        cursor: pointer;
+        opacity: 0;
+        /* display: flex; */
+        align-items: center;
+        justify-content: center;
+        transition: opacity 0.2s ease-in-out;
+        margin-left: auto;
+        img{
+          width: 18px;
+          height: 18px;
+        }
+      }
+      
+      li:hover .moreButton {
+        opacity: 0.7;
+        display: flex;
+      }
+      
+      .moreButton:hover {
+        opacity: 1 !important;
+        background: #eaeaea;
+        border-radius: 4px;
+      }
       li:hover .icon {
         opacity: 1;
       }
@@ -673,7 +701,7 @@
     cursor: pointer;
     position: absolute;
     top: 50%;
-    right: 0;
+    right: 5px;
     transform: translateY(-50%);
   }
 }
@@ -712,10 +740,10 @@
         color: #000;
         cursor: pointer;
 
-        svg {
+        /* svg {
           width: 16px;
           height: 16px;
-        }
+        } */
       }
 
       ul {
@@ -1166,3 +1194,4 @@
   display: flex;
   flex-direction: column;
 }
+

@@ -110,7 +110,7 @@ const HoldedFormAutomate = ({ type, configuration, setConfiguration }) => {
         </p>
 
         <CustomDropdown
-          options={["XML", "FacturaE", "UBL", "PEPPOL"]}
+          options={["PDF", "PNG", "JPG", "XML", "JSON", "HTML"]}
           selectedOption={configuration?.formatType || []}
           height="31px"
           textStyles={{

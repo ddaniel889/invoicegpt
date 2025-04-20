@@ -353,6 +353,7 @@ const NewProduct = ({
         id: userData?._id,
         assetData: userData,
       });
+      
     } else {
       console.log("crean");
       action = createAsset({
@@ -361,7 +362,7 @@ const NewProduct = ({
     }
 
     try {
-      await dispatch(action).unwrap(); // Esperamos que la acción se complete
+      await dispatch(action).unwrap();
       fn(); // Se ejecuta solo después de que se complete updateAsset o createAsset
     } catch (error) {
       console.error("Error en la operación del asset:", error);
@@ -710,7 +711,7 @@ const NewProduct = ({
                   {" "}
                   <ParametersLabel
                     parameters={userData.parameters}
-                    setClientDataInputs={setUserData}
+                    setContactDataInputs={setUserData}
                     editingIndices={editingIndices}
                     setEditingIndices={setEditingIndices}
                     addUnit={true}

@@ -13,6 +13,7 @@ const MoveToFolder = ({
   setConfiguration,
   isAnimating,
   setIsAnimating,
+  changeFileLocation
 }) => {
   const [t] = useTranslation('Preview')
   const [showSelectInputLocation, setShowSelectInputLocation] = useState(false);
@@ -63,7 +64,7 @@ const MoveToFolder = ({
             <Button type="white" action={handleCloseNewClient}>
               {t('cancel')}
             </Button>
-            <Button>{t('acept')}</Button>
+            <Button action={changeFileLocation}>{t('acept')}</Button>
           </HeaderCard>
           <div className={styles.contentInput}>
             <div>
@@ -71,12 +72,16 @@ const MoveToFolder = ({
 
               <InputComponent
                 readOnly={true}
-                value={configuration?.folderLocation}
+                value={
+                  configuration?.filesSource?.split("/")?.slice(1).join("/") || "/Inicio/"
+                }
                 setValue={(value) =>
-                  handleConfigurationChange("folderLocation", value)
+                  handleConfigurationChange("filesSource", value)
                 }
                 textButton={t('selectLocation')}
-                placeholder="/Inicio"
+                placeholder={
+                  configuration?.filesSource?.split("/")?.slice(1).join("/") || "/Inicio/"
+                }
                 icon={<SearchSVG />}
                 action={() => setShowSelectInputLocation(true)}
               />

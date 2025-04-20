@@ -104,8 +104,8 @@ i18n.init({
       ArticlesTransactions:ArticlesTransactions_es,
       PanelTemplate:PanelTemplate_es,
       Automate:Automate_es,
-      Panelautomate_en:Panelautomate_es,
-      AutomatesComponent_en:AutomatesComponent_es,
+      Panelautomate:Panelautomate_es,
+      AutomatesComponent:AutomatesComponent_es,
     },
     English: {
       navBar: navbar_en,
@@ -139,8 +139,8 @@ i18n.init({
       ArticlesTransactions:ArticlesTransactions_en,
       PanelTemplate:PanelTemplate_en,
       Automate:Automate_en,
-      Panelautomate_en:Panelautomate_en,
-      AutomatesComponent_en:AutomatesComponent_en,
+      Panelautomate:Panelautomate_en,
+      AutomatesComponent:AutomatesComponent_en,
     },
   },
 });
