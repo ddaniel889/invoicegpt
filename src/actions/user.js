@@ -578,27 +578,59 @@ export const addNotification = createAsyncThunk(
 
 export const getAllNotifications = createAsyncThunk(
   "user/getAllNotifications",
-  async (_, { rejectWithValue }) => {
-    console.log("Getting all notifications:");
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
+    async ({ search = "", limit = 20, skip = 0,sortAlpha, statusFilter, sortQuantity  }, { rejectWithValue }) => {
+      console.log('Ingresa a action get all notification');
+      console.log(limit);
+      console.log(skip);
+      try {
+        const user = localStorage.getItem("user");
+        const userJson = JSON.parse(user);
+        const token = userJson.accessToken;
+  
+        const res = await apiBackend.post(
+          `/user/getAllNotifications?search=${search}&limit=${limit}&skip=${skip}`,
+          { sortAlpha,statusFilter,sortQuantity},
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
 
-      const res = await apiBackend.get(`/user/getAllNotifications`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      return res.data;
-    } catch (error) {
-      console.log("Error getting all notifications:", error);
-      return rejectWithValue(
-        error.response?.data || "Failed to get all notifications"
-      );
+        console.log('esta es la respuesta de la action get all notifications', res)
+  
+        console.log("errr", res);
+  
+        return res.data;
+      } catch (error) {
+        console.log("Error fetching user automations:", error);
+        return rejectWithValue(
+                error.response?.data || "Failed to get all notifications"
+              );
+  
+        if (error.response.status === 501) logout();
+        throw error;
+      }
     }
-  }
+  // async (_, { rejectWithValue }) => {
+  //   console.log("Getting all notifications:");
+  //   try {
+  //     const user = localStorage.getItem("user");
+  //     const userJson = JSON.parse(user);
+  //     const token = userJson.accessToken;
+
+  //     const res = await apiBackend.get(`/user/getAllNotifications`, {
+  //       headers: {
+  //         Authorization: `Bearer ${token}`,
+  //       },
+  //     });
+
+  //     return res.data;
+  //   } catch (error) {
+  //     console.log("Error getting all notifications:", error);
+  //     return rejectWithValue(
+  //       error.response?.data || "Failed to get all notifications"
+  //     );
+  //   }
+  // }
 );
 
 export const deleteNotification = createAsyncThunk(

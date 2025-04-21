@@ -347,6 +347,7 @@ const Contacts = () => {
     dispatch(setContact(row));
     setShowNewContact(true);
     setNewContact(false);
+    // navigate(`/admin/contacts/${row._id}`);
   };
   console.log(allAssetsInfo);
   console.log(contact);
