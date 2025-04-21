@@ -84,7 +84,15 @@ const DynamicTable = ({
                 key === "id" || key === "state" ? key : `${path || ""}${key}`;
               // console.log(key);
               return (
-                <th
+                <th  className={ label !== t('articles') &&
+                  label !== t('transactions') &&
+                  key != undefined &&
+                  label == "" ? styles.thWithInitial : label !== t('articles') &&
+                  label !== t('transactions') &&
+                  key != undefined ?
+                 styles.thPointer : styles.thInitial}
+
+
                   key={index}
                   onClick={() => {
                     label !== t('articles') &&
@@ -92,14 +100,15 @@ const DynamicTable = ({
                       key != undefined &&
                       toggleSortOrder(sortKey);
                   }}
-                  style={{
-                    cursor:
-                      label !== t('articles') &&
-                      label !== t('transactions') &&
-                      key != undefined &&
-                      "pointer",
-                      position:label =='' && 'initial'
-                  }}
+                  // style={{
+                  //   cursor:
+                  //     label !== t('articles') &&
+                  //     label !== t('transactions') &&
+                  //     key != undefined &&
+                  //     "pointer",
+                  //     position:label =='' && 'initial',
+
+                  // }}
                 >
                   {label}{" "}
                   {/* Verifica si el label es "articulos" o t('transactions') */}

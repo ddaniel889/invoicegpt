@@ -67,7 +67,7 @@ const Docs = () => {
       setTransactionSelected(allContactIndexes);
     }
   };
-  console.log(allTransactionsInfo);
+  console.log('allTransactionsInfo',allTransactionsInfo);
 
   const getStateClass = (state) => {
     switch (state.toLowerCase()) {
@@ -170,8 +170,15 @@ const Docs = () => {
     );
   };
 
+   const handleClick = (row) => {
+      // dispatch(setContact(row));
+      setShowNewContact(true);
+      // setNewContact(false);
+    };
+
   const renderRow = (row, index, onSelect) => (
-    <tr key={index} className={styles.optionsTr}>
+    <tr key={index} className={styles.optionsTr}
+    onClick={() => handleClick(row)}>
       <td>
         <div className={styles.optionsTd}>
           <div className={styles.inputWrapperHover}>
@@ -445,6 +452,7 @@ const Docs = () => {
                       <span>
                         {contact?.contactData?.codeCountry || "+34"}{" "}
                         {contact?.contactData?.numberPhone || "600 798 012"}
+                     
                       </span>
                     </div>
                     <div className={styles.info}>
@@ -455,7 +463,7 @@ const Docs = () => {
                     </div>
                     <div className={styles.info}>
                       <p>{t('#Transactions')}</p>
-                      <span>0</span>
+                      <span>{mockDocs?mockDocs.length:0}</span>
                       <p>{t('total')}</p>
                       <span>0,0 EUR {t('inThe')} 30 {t('days')}</span>
                     </div>
