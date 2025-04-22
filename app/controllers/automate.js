@@ -141,6 +141,8 @@ const getAuthController = async (req, res) => {
       },
     });
 
+    console.log("automations 123 ==>1", automations);
+
     return res.status(200).send(automations.docs);
   } catch (err) {
     console.log("err", err);
@@ -636,7 +638,9 @@ const driveAuthController = async (req, res) => {
   const userId = id.split("_").pop();
   req.session.userId = userId;
   const dbAuth = await connectDB(`db_${userId}_auth`);
-  await dbAuth.insert({ userId, type: "Google Drive" });
+  const inseertAndGetId = await dbAuth.insert({ userId, type: "Google Drive" });
+  req.session.authId = inseertAndGetId.id;
+  console.log("inseertAndGetId 123 ==>",inseertAndGetId);
 
   const authUrl = await oauth2Client.generateAuthUrl({
     access_type: "offline",
@@ -689,7 +693,7 @@ const driveRedirectController = async (req, res) => {
 
     const dbAuth = await connectDB(`db_${req.session.userId}_auth`);
     const result = await dbAuth.find({
-      selector: { userId: req.session.userId, type: "Google Drive" },
+      selector: { userId: req.session.userId, type: "Google Drive", _id: req.session.authId },
     });
     if (result.docs.length > 0) {
       console.log("entro en if");
@@ -710,7 +714,12 @@ const driveRedirectController = async (req, res) => {
       });
     }
 
-    res.redirect("http://localhost:3005");
+    req.session.destroy((err) => {
+      if (err) {
+        console.error('Error destroying session:', err);
+      }
+      res.redirect("http://localhost:3005");
+    });
   } catch (err) {
     console.error(
       "Error al obtener tokens o información del usuario:",
@@ -740,7 +749,7 @@ const driveFiles = async (req, res) => {
 
   const dbAuth = await connectDB(`db_${id}_auth`);
   const result = await dbAuth.find({
-    selector: { userId: id, type: "Google Drive" },
+    selector: { userId: id, type: "Google Drive", _id: automation.docs[0].selectedEmailConnection.id },
   });
 
   const doc = result.docs[0];
@@ -843,10 +852,12 @@ const driveIsAuthenticatedController = async (req, res) => {
     selector: { userId: id, type: "Google Drive" },
   });
 
+  console.log("result 000 =>",result);
+  
   if (result.docs.length > 0) {
     res.status(200).send({
       success: true,
-      data: result.docs[0],
+      data: result.docs,
       isAuthenticated: true,
     });
   } else {

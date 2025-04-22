@@ -12,6 +12,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { deleteAuth, deleteAutomation } from "../../../../actions/automate";
 import {
   setDeleteAuthData,
+  setDeleteAuthDrive,
   setSelectedEmailConnection,
 } from "../../../../slices/automateSlices";
 import { FaCheckCircle } from "react-icons/fa";
@@ -591,15 +592,16 @@ const CustomDropdown = ({
                           <Deletebutton
                             action={(e) => {
                               e.stopPropagation();
-                              dispatch(deleteAuth(option._id));
-                              dispatch(setDeleteAuthData(option._id));
+                              dispatch(deleteAuth(option._id || option.id));
+                              type === "Gmail" && dispatch(setDeleteAuthData(option._id))
+                              type === "Google Drive" && dispatch(setDeleteAuthDrive(option.id))
                               dispatch(setSelectedEmailConnection(""));
                               handleConfigurationChange(
                                 "selectedEmailConnection",
                                 null
                               );
                               setIsOpen(false);
-                              console.log("option 123", option["_id"]);
+                              console.log("option 123", option);
                             }}
                           />
                         )}

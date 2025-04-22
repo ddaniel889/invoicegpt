@@ -73,44 +73,6 @@ const SelectInfoToProcess = ({
     info9: false,
   });
 
-  console.log("showContent 555", showContent);
-
-  // useEffect(() => {
-  //   setFileKeywords([]);
-  //   setLabels([]);
-  //   setEditIndex(null);
-  //   setEditConditionIndex(null);
-  //   setSelectedCurrency("USD");
-  //   setSymbolSelected("$");
-  //   setShowSelectCurrencyPopup(false);
-  //   setDescription("");
-  //   setShowDescription(false);
-  //   setInputFileKeywords("");
-  //   setInputFileEmails("");
-  //   setErrorInputFileEmails("");
-  //   setFileArrayEmails([]);
-  //   setBodyArrayKeywords([]);
-  //   setInputBodyKeywords("");
-  //   setInputPrompt("");
-  //   setIndexLabelToTitleDescription(null);
-  //   setTitleDescription({
-  //     title: "",
-  //     description: "",
-  //     value: "",
-  //   });
-  //   setShowContent({
-  //     info1: false,
-  //     info2: false,
-  //     info3: false,
-  //     info4: false,
-  //     info5: false,
-  //     info6: false,
-  //     info7: false,
-  //     info8: false,
-  //     info9: false,
-  //   });
-  // }, [type]);
-
   const dispatch = useDispatch();
   const { tokenGPT } = useSelector((state) => state.user.user);
   const automate = useSelector((state) => state.automate);
@@ -273,6 +235,8 @@ const SelectInfoToProcess = ({
   useEffect(() => {
     if (configuration?.totalAmount?.currency !== selectedCurrency) {
       setSelectedCurrency(configuration?.totalAmount?.currency);
+    } else {
+      setSelectedCurrency("USD");
     }
   }, [configuration?.totalAmount?.currency]);
 
@@ -292,6 +256,8 @@ const SelectInfoToProcess = ({
         JSON.stringify(fileKeywords)
     ) {
       setFileKeywords(configuration?.filesArrayKeyWords);
+    } else {
+      setFileKeywords([]);
     }
   }, [configuration?.filesArrayKeyWords]);
 
@@ -302,6 +268,8 @@ const SelectInfoToProcess = ({
         JSON.stringify(inputFileEmails)
     ) {
       setFileArrayEmails(configuration?.filesArrayEmails);
+    } else {
+      setFileArrayEmails([]);
     }
   }, [configuration?.filesArrayEmails]);
 
@@ -312,6 +280,8 @@ const SelectInfoToProcess = ({
         JSON.stringify(bodyArrayKeywords)
     ) {
       setBodyArrayKeywords(configuration?.bodyArrayKeyWords);
+    } else {
+      setBodyArrayKeywords([]);
     }
   }, [configuration?.bodyArrayKeyWords]);
 
@@ -939,7 +909,7 @@ const SelectInfoToProcess = ({
                   className={styles.titleContentInput}
                   style={{ marginBottom: "0px" }}
                 >
-                  {t('senders')}
+                  {(type === "Google Drive" || type === "One Drive") ? t('path') : t('senders')}
                 </p>
                 <div className={styles.keywordContainer}>
                   {fileArrayEmails.map((keyword, index) => (
@@ -959,7 +929,7 @@ const SelectInfoToProcess = ({
                   <InputComponent
                     value={inputFileEmails}
                     setValue={(value) => setInputFileEmails(value)}
-                    placeholder="example@email.com"
+                    placeholder={(type === "Google Drive" || type === "One Drive") ? "example/path" : "example@email.com"}
                     typeInput="text"
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
@@ -1008,7 +978,7 @@ const SelectInfoToProcess = ({
               </div>
 
               {/* Asunto Contiene */}
-              <div className={styles.contentInput}>
+              {type !== "WhatsApp" && <div className={styles.contentInput}>
                 <p className={styles.titleContentInput}>{t('subjectContains')}</p>
                 <div className={styles.keywordContainer}>
                   {fileKeywords.map((keyword, index) => (
@@ -1056,10 +1026,10 @@ const SelectInfoToProcess = ({
                   }
                   text={t('exactMatch')}
                 />
-              </div>
+              </div>}
 
               {/* Body Contiene */}
-              <div className={styles.contentInput}>
+              {type !== "Google Drive" && <div className={styles.contentInput}>
                 <p className={styles.titleContentInput}>{t('bodyContains')}</p>
                 <div className={styles.keywordContainer}>
                   {bodyArrayKeywords.map((keyword, index) => (
@@ -1107,55 +1077,7 @@ const SelectInfoToProcess = ({
                   }
                   text={t('exactMatch')}
                 />
-              </div>
-
-              {/* Filtro de Importe Total */}
-              <div className={styles.contentInput}>
-                <p
-                  className={styles.titleContentInput}
-                  style={{ marginBottom: "6px" }}
-                >
-                  {t('filterTotalQuantity')}
-                  <div className={styles.currencyContainer}>
-                    <div
-                      className={styles.currencyDropdownButton}
-                      onClick={() => setShowSelectCurrencyPopup(true)}
-                    >
-                      <span style={{ textTransform: "uppercase" }}>
-                        {selectedCurrency}
-                      </span>
-                      <GrayArrow
-                        className={styles.chevronIcon}
-                        color="#71717A"
-                        size={12}
-                      />
-                    </div>
-                  </div>
-                </p>
-                <span className={styles.quantityContainer}>
-                  <div className={styles.quantityContent}>
-                    <span>{t('min')}</span>
-                    <input
-                      type="number"
-                      placeholder="-"
-                      onChange={(e) => handleTotalAmountFilter(e, "min")}
-                      value={configuration?.totalAmount?.min}
-                    />
-                    {symbolSelected}
-                  </div>
-                  <p>-</p>
-                  <div className={styles.quantityContent}>
-                    <span>{t('max')}</span>
-                    <input
-                      type="number"
-                      placeholder="-"
-                      onChange={(e) => handleTotalAmountFilter(e, "max")}
-                      value={configuration?.totalAmount?.max}
-                    />
-                    {symbolSelected}
-                  </div>
-                </span>
-              </div>
+              </div>}
 
               {/* Tipos de Archivos */}
               <div className={styles.contentInput}>

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import styles from "./NotificationComponent.module.css";
 import SendEmailModal from "../SendEmailModal/SendEmailModal";
-import { useTranslation } from "react-i18next";
+// import { useTranslation } from "react-i18next";
 
 
 const DocumentHeader = ({ title, date, time, icon }) => (

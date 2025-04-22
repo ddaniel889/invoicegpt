@@ -195,10 +195,14 @@ export const getAuth = createAsyncThunk("automate/getAuth", async (type) => {
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
 
+    console.log("type ==>", type);
+
     const res = await apiBackend.get(`/automate/getAuth/${type}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
 
+    console.log("res.data ==>", res.data);
+    
     return res.data;
   } catch (error) {
     console.log("Error fetching user automations:", error);

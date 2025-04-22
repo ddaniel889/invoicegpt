@@ -160,5 +160,6 @@
     "emailConnectionImapSmtp":"Conexión de Email (IMAP/SMTP)",
     "imapSmtp":"IMAP/SMTP",
     "modifyYour":"Modifica tu",
-    "addYour":"Añade tu"
+    "addYour":"Añade tu",
+    "path":"Ruta"
 }
