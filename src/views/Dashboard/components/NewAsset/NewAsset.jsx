@@ -216,11 +216,7 @@ const NewProduct = ({
   // limit,// trae los limites del paginado de assets, y no se puede modificar, con lo que condiciona limite de docs asociados al asset, no le encuentro logica
   fn, // esta funcion llama a get all assets y set la variable assets y todos, sirve cuando se crea un nuevo activo
 }) => {
-  console.log("selectedTags", selectedTags);
-  console.log("creatingBill", creatingBill);
-  console.log("limit", limit);
-  console.log("showNewContact", showNewContact);
-  console.log("showAddTags", showAddTags);
+
   const [showVariableModal, setShowVariableModal] = useState(false);
 
 

@@ -301,7 +301,7 @@ console.log(selectedFileS3)
             return action.componente;
           } else if (action.action === "Descargar") {
             return (
-              <a href={documentoPDF} download="Factura" key={action.text}>
+              <a href={id && documentoPDF} download="Factura" key={action.text} className={!id && styles.linkDisabled}>
                 <img src={action.icon} alt="icon" />
                 {action.text}
               </a>
@@ -313,7 +313,7 @@ console.log(selectedFileS3)
                 key={action.text}
                 classStyle={`${action.text ? styles.btnWithText : action.classOption} ${styles.btnAutomation}`}
                 click={action.click}
-                disabledValue={action.services}
+                disabledValue={!id}
                 type={action.type}
               >
                 <img
@@ -660,7 +660,7 @@ console.log('a')
           </div>
 
           <div className={styles.containerEditableInput}>
-            <EditableInput label={t("#bill")} placeholder="0001" />
+            <EditableInput label={t("bill")} placeholder="0001" />
             <EditableInput
               label={t("purchaseOrder")}
               placeholder={t("optional")}

@@ -1173,7 +1173,9 @@ const SelectInfoToProcess = ({
                   }
                   text={t('filterByPeriod')}
                 />
-                <span className={styles.quantityContainer}>
+                {configuration?.filterByPeriod  ?(
+
+                  <span className={styles.quantityContainer}>
                   <div className={styles.quantityContent}>
                     <div
                       className={styles.quantityContent}
@@ -1190,7 +1192,7 @@ const SelectInfoToProcess = ({
                           borderRadius: "8px",
                           display: "flex",
                           alignItems: "center",
-                          justifyContent: "space-between",
+                          justifyContent: "center",
                           padding: "0 10px",
                           margin: 0,
                         }}
@@ -1236,7 +1238,7 @@ const SelectInfoToProcess = ({
                         borderRadius: "8px",
                         display: "flex",
                         alignItems: "center",
-                        justifyContent: "space-between",
+                        justifyContent: "center",
                         padding: "0 10px",
                         margin: 0,
                       }}
@@ -1265,6 +1267,23 @@ const SelectInfoToProcess = ({
                     />
                   </div>
                 </span>
+                ) :  <CustomDropdown
+                options={['1 Día','2 Días','3 Días','4 Días','5 Días']}
+                selectedOption={configuration?.date}
+                height="31px"
+                textStyles={{
+                  fontWeight: 300,
+                  color: "#1E0045",
+                  fontSize: "13px",
+                  marginLeft: "6px",
+                  userSelect: "none",
+                }}
+                setSelectedOption={(selected) =>
+                  handleConfigurationChange("date", selected)
+                }
+                formAutomateContainerRef={formAutomateContainerRef}
+              />}
+{configuration?.date}
               </>
             </div>
           </CustomAutomationsWrapper>

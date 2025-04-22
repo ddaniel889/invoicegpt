@@ -189,7 +189,7 @@ const NotificationsView = () => {
           additionalInfo={
                       <>
                         <PaginationTables
-                          totalContacts={total.length}
+                          totalData={total.length}
                           limit={limit}
                           page={page}
                           setPage={setPage}

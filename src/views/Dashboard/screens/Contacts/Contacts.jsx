@@ -501,7 +501,7 @@ const Contacts = () => {
           additionalInfo={
             <>
               <PaginationTables
-                totalContacts={totalContacts}
+                totalData={totalContacts}
                 limit={limit}
                 page={page}
                 setPage={setPage}

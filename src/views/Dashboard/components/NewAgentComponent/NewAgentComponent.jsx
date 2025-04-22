@@ -142,7 +142,7 @@ const NewAgentComponent = ({
   //   },
   // ];
 
-  const handleSendMessage = async (text = false, agent) => {
+  const handleSendMessage = async (text = false, agent,file) => {
     if (agent == "" || agent == undefined) {
       setShowCorporativeModal(true);
       setCorporativeTitle(t("itIsNecessarySelectAgent"));
@@ -154,25 +154,25 @@ const NewAgentComponent = ({
       setIsLoadBot(true);
 
       if (text) {
-        setMessages([...messages, { text: text, type: "me", agent: agent }]);
+        setMessages([...messages, { text: text, type: "me", agent: agent,  fileName: file?.name,
+          fileType: file?.type, }]);
         setInputValue("");
       }
-      console.log("messagesmessagesmessages", messages);
-      console.log("ini");
+      
       // const chatId = user._id.split('_').pop()
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
-      console.log("ttt", token);
+      
 
-      // action agent
-      console.log(agent);
+      
       await fetch(`${apiUrl}/api/chat/${chatAgentId}/messages`, {
         method: "POST",
         body: JSON.stringify({
           text: text, // Manteniendo la variable text
           agent: agent.name, // Agregando la variable agent
           typeChat: "agentConfiguration",
+          file: file,
         }),
         headers: {
           "Content-Type": "application/octet-stream",
@@ -303,7 +303,7 @@ const NewAgentComponent = ({
     } else if (action.id == 5) {
       navigate(`/contact`);
     } else if (!action.id) {
-      handleSendMessage(action.text, userData);
+      handleSendMessage(action.text, userData,action.file);
     }
   };
   const navigate = useNavigate();
@@ -416,8 +416,9 @@ const NewAgentComponent = ({
         name: userData.name,
       })
     );
-    setShowNewAgent(false)
-    setSelectedAgent(null)
+    setMessages([])
+    // setShowNewAgent(false)
+    // setSelectedAgent(null)
     dispatch(getAgents({}))
   };
   console.log('agenteeeeee',userData)

@@ -218,7 +218,7 @@ const [t] = useTranslation('Automate')
   },
 
   {
-    id: 15,
+    id: 17,
     automateName: t('exportHubspot'),
     image: hubspot,
     contactType: "+00000000",
@@ -228,7 +228,7 @@ const [t] = useTranslation('Automate')
     description: t('automateDataForMarketingCrm'),
   },
   {
-    id: 15,
+    id: 18,
     automateName: t('sendRecurringEmail'),
     image: emailRecurrent,
     contactType: "+00000000",
@@ -238,7 +238,7 @@ const [t] = useTranslation('Automate')
     description: t('scheduleAutomaticEmails'),
   },
   {
-    id: 15,
+    id: 19,
     automateName: t('hrTimeClockSystem'),
     image: fichaje,
     contactType: "+00000000",

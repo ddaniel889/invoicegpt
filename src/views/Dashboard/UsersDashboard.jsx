@@ -520,7 +520,7 @@ const UsersDashboard = () => {
               </h1>
               {/* <span className={styles.tableSpan}>Todos los usuarios</span> */}
               <PaginationTables
-                totalContacts={totalAccounts}
+                totalData={totalAccounts}
                 limit={limit}
                 page={page}
                 setPage={setPage}

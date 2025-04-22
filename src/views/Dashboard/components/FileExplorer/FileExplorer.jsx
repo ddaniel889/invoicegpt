@@ -16,7 +16,7 @@ import { ReactComponent as HouseIcon } from "../../assets/HouseIcon.svg";
 import { ReactComponent as ArrowRightText } from "../../assets/arrowRightText.svg";
 import menuIcon from "../../assets/menuIconBlack.svg"; // Ícono de menú
 import ImageEmpty from "../../assets/ImageEmpty.svg";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
   setCurrentPath,
@@ -611,6 +611,7 @@ console.log(fileUrl)
 
   const [renameFolder, setRenameFolder] = useState("");
   const [nameRenameFolder, setNameRenameFolder] = useState("");
+  const {id} = useParams()
   return (
     <>
       <div
@@ -702,10 +703,15 @@ console.log(fileUrl)
                   ? item.Key.split("/").slice(-2, -1)[0]
                   : item.Key.split("/").pop();
                 // console.log("item.key", fileName);
-
                 const filePrefix = /^FILE-([^_]+)/;
                 const match = fileName.match(filePrefix);
                 const uuid = match ? match[1] : null;
+              if(id === uuid) {
+                console.log('son iguales')
+                setSelectedFileS3(item)
+              }else{
+                console.log('no son iguales')
+              }
 
                 // Quitar el "FILE-[uuid]" del nombre
                 // fileName = fileName.replace(/^FILE-[^_]+/, "");

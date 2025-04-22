@@ -23,7 +23,16 @@ const getChatListController = async (req, res) => {
 
     const result = await db.find({
       selector: selector,
-      fields: ["_id", "name", "createdAt",'agent','pinned','typeChat'],
+      fields: [
+        "_id",
+        "name",
+        "createdAt",
+        "agent",
+        "pinned",
+        "typeChat",
+        "fileName",
+        "fileType",
+      ],
     });
 
     let chats = result.docs.map((row) => {
@@ -32,7 +41,7 @@ const getChatListController = async (req, res) => {
       const now = new Date();
       const diffTime = Math.abs(now - createdAt);
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-console.log('chatchat',chat)
+      console.log("chatchat", chat);
       return {
         id: chat._id,
         name: chat.name,
@@ -40,7 +49,7 @@ console.log('chatchat',chat)
         createdAt: chat.createdAt,
         agent: chat.agent,
         pinned: chat.pinned,
-        typeChat:chat.typeChat
+        typeChat: chat.typeChat,
       };
     });
 
@@ -93,13 +102,12 @@ const getChatMessagesController = async (req, res) => {
   }
 };
 
-
 const getChatAgentsController = async (req, res) => {
   console.log("getChatAgentsController");
   const user = req.user;
-  const {  agentName } = req.params;
+  const { agentName } = req.params;
   const id = user._id.split("_").pop();
-  console.log('resultados de la busqueda del chat',agentName)
+  console.log("resultados de la busqueda del chat", agentName);
 
   try {
     const dbName = `db_${id}_chat`;
@@ -112,7 +120,6 @@ const getChatAgentsController = async (req, res) => {
       },
     });
 
-  
     const chat = result.docs[0];
 
     return res.json({
@@ -128,7 +135,6 @@ const getChatAgentsController = async (req, res) => {
     });
   }
 };
-
 
 const deleteChatController = async (req, res) => {
   const user = req.user;
@@ -194,17 +200,16 @@ const validateTokenGPT = async (req, res) => {
 const sendMessageController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
-console.log('req.bodyreq.body',req.body)
   const { chatId } = req.params;
   const text = req.body.toString().replace("text=", "");
 
-  console.log('text', text)
   // Extraer text y agent del JSON en newMessage.text
   const parsedText = JSON.parse(text);
-  console.log('parsedText',parsedText.typeChat)
+  console.log("parsedText", parsedText.typeChat);
   const messageText = parsedText.text; // Extrae el texto
   const agent = parsedText.agent; // Extrae el agente
   const typeChat = parsedText.typeChat; // Extrae el agente
+  const file = parsedText.file; // Extrae el agente
 
   const tokenGPT = user.tokenGPT;
 
@@ -218,9 +223,29 @@ console.log('req.bodyreq.body',req.body)
   const result_meet = await meetGPT(res, text, tokenGPT, id, user._id);
 
   // return false
+
+  const sanitizeDbName = (str) => {
+    return (
+      "db_" +
+      str
+        .toLowerCase()
+        .normalize("NFD") // quita tildes
+        .replace(/[\u0300-\u036f]/g, "") // remueve acentos
+        .replace(/[^a-z0-9_$()+/-]+/g, "_") // reemplaza todo lo que no sea permitido
+        .replace(/^([^a-z])+/g, "a_") // si no empieza con letra, le agrega una
+    );
+  };
+
   try {
     const dbChat = await connectDB(`db_${id}_chat`);
+    const fileDbName = sanitizeDbName(`${id}_${file?.name}`);
+    const dbFilesChat = await connectDB(fileDbName);
 
+    const resultInsertFiles = await dbFilesChat.insert({
+      file: file,
+    });
+
+    console.log("resultInsertFilesresultInsertFiles", resultInsertFiles);
     const result = await dbChat.find({
       selector: {
         _id: chatId,
@@ -235,7 +260,7 @@ console.log('req.bodyreq.body',req.body)
       chat = {
         _id: chatId,
         name: "Nuevo Chat",
-        agent:agent,
+        agent: agent,
         messages: [],
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -246,13 +271,13 @@ console.log('req.bodyreq.body',req.body)
       type: "me",
       userId: id,
       text: messageText,
-      agent:agent,
+      agent: agent,
       timestamp: new Date().toISOString(),
+      fileName: file?.name,
+      fileType: file?.extension,
     };
 
     console.log("tedxt", newMessage);
-
-
 
     const botMessage = {
       type: "bot",
@@ -272,14 +297,14 @@ console.log('req.bodyreq.body',req.body)
       await dbChat.insert({
         ...chat,
         messages: chat.messages,
-        typeChat:typeChat,
+        typeChat: typeChat,
         updatedAt: new Date().toISOString(),
       });
     } else {
       await dbChat.insert({
         ...chat,
         messages: chat.messages,
-        typeChat:typeChat,
+        typeChat: typeChat,
         updatedAt: new Date().toISOString(),
       });
     }
@@ -298,18 +323,18 @@ const createAgentController = async (req, res) => {
   const id = user._id.split("_").pop();
 
   // Desestructurar todos los datos enviados en la solicitud
-  const { 
-    name, 
-    description, 
-    selectedLanguage, 
-    instructions, 
-    aiModel, 
-    tone, 
-    answer, 
-    Capabilities, 
-    connectedApps 
+  const {
+    name,
+    description,
+    selectedLanguage,
+    instructions,
+    aiModel,
+    tone,
+    answer,
+    Capabilities,
+    connectedApps,
   } = req.body.agent;
-console.log(req.body)
+  console.log(req.body);
   try {
     // Conexión a la base de datos específica del usuario
     const dbAgent = await connectDB(`db_${id}_agents`);
@@ -324,7 +349,13 @@ console.log(req.body)
       aiModel: aiModel || "GPT40-Mini", // Modelo de AI por defecto
       tone: tone || 1, // Tono por defecto
       answer: answer || 1, // Respuesta por defecto
-      Capabilities: Capabilities || [{ webSearch: false, dallEImageGeneration: false, facturaGPTCodeInterpretor: false }],
+      Capabilities: Capabilities || [
+        {
+          webSearch: false,
+          dallEImageGeneration: false,
+          facturaGPTCodeInterpretor: false,
+        },
+      ],
       connectedApps: connectedApps || [], // Aplicaciones conectadas (vacío por defecto)
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -350,13 +381,12 @@ console.log(req.body)
   }
 };
 
-
 const getAgentsController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
 
-  const {searchTerm} = req.params; // Convertir el término de búsqueda a minúsculas para hacer una búsqueda insensible a mayúsculas
-console.log('searchTermsearchTerm11',searchTerm)
+  const { searchTerm } = req.params; // Convertir el término de búsqueda a minúsculas para hacer una búsqueda insensible a mayúsculas
+  console.log("searchTermsearchTerm11", searchTerm);
   try {
     // Conexión a la base de datos específica del usuario
     const dbAgent = await connectDB(`db_${id}_agents`);
@@ -365,7 +395,6 @@ console.log('searchTermsearchTerm11',searchTerm)
     const result = await dbAgent.find({
       selector: {}, // Selecciona todos los documentos
     });
-
 
     // Si no se encuentran agentes, enviar un mensaje de no encontrado
     if (!result.docs.length) {
@@ -428,14 +457,13 @@ const getAgentByIdController = async (req, res) => {
   }
 };
 
-
 const updateAgentPinnedController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
   const { agentId } = req.params; // ID del agente a actualizar
   const { pinned } = req.body; // Nuevo valor del campo "pinned"
 
-  console.log('pineando el agente', agentId);
+  console.log("pineando el agente", agentId);
 
   try {
     // Conectar a la base de datos del usuario
@@ -475,22 +503,21 @@ const updateAgentPinnedController = async (req, res) => {
   }
 };
 
-
 const updateAgentController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
 
   const { agentId } = req.params; // Extraemos el ID del agente de los parámetros de la URL
-  const { 
-    name, 
-    description, 
-    selectedLanguage, 
-    instructions, 
-    aiModel, 
-    tone, 
-    answer, 
-    Capabilities, 
-    connectedApps 
+  const {
+    name,
+    description,
+    selectedLanguage,
+    instructions,
+    aiModel,
+    tone,
+    answer,
+    Capabilities,
+    connectedApps,
   } = req.body.agent;
 
   try {
@@ -546,7 +573,7 @@ const updateChatPinnedController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params; // ID del chat a actualizar
   const { pinned } = req.body; // Nuevo valor del campo "pinned"
-console.log('pineando chat')
+  console.log("pineando chat");
   try {
     const id = user._id.split("_").pop();
     const dbName = `db_${id}_chat`;
@@ -638,14 +665,11 @@ const updateChatNameController = async (req, res) => {
   }
 };
 
-
-
-
 const deleteAgentController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
   const { agentId } = req.params; // Extraemos el ID del agente de los parámetros de la URL
-console.log('eliminando' ,agentId)
+  console.log("eliminando", agentId);
   try {
     // Conexión a la base de datos específica del usuario
     const dbAgent = await connectDB(`db_${id}_agents`);
@@ -677,7 +701,6 @@ console.log('eliminando' ,agentId)
   }
 };
 
-
 const deleteChatAgentController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
@@ -693,20 +716,20 @@ const deleteChatAgentController = async (req, res) => {
     const queryResult = await dbChat.find({
       selector: {
         agent: name,
-        typeChat:"agentConfiguration"
+        typeChat: "agentConfiguration",
       },
       limit: 1,
     });
 
-   console.log('queryResult',queryResult)
+    console.log("queryResult", queryResult);
 
-   const chat = queryResult.docs[0];
-   if (!chat) {
-    return res.status(404).json({
-      success: false,
-      message: "Chat no encontrado con el nombre proporcionado",
-    });
-  }
+    const chat = queryResult.docs[0];
+    if (!chat) {
+      return res.status(404).json({
+        success: false,
+        message: "Chat no encontrado con el nombre proporcionado",
+      });
+    }
     // Limpiar el campo messages
     chat.messages = [];
 
@@ -743,5 +766,5 @@ module.exports = {
   updateChatPinnedController,
   updateChatNameController,
   deleteAgentController,
-  deleteChatAgentController
+  deleteChatAgentController,
 };

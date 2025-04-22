@@ -204,7 +204,12 @@
   flex-direction: column;
   gap: 10px;
   width: 100%;
-
+  .linkDisabled {
+    /* filter: brightness(0.7) contrast(0.6);
+    -webkit-filter: brightness(0.9) contrast(0.6); */
+    opacity: .2;
+    cursor: not-allowed;
+  }
   button,
   a {
     font-size: 12px;
@@ -243,8 +248,9 @@
     justify-content: center;
     height: 42px;
     &:disabled {
-      filter: brightness(0.7) contrast(0.6);
-      -webkit-filter: brightness(0.9) contrast(0.6);
+      /* filter: brightness(0.7) contrast(0.6);
+      -webkit-filter: brightness(0.9) contrast(0.6); */
+      opacity: .2;
       cursor: not-allowed;
     }
 
