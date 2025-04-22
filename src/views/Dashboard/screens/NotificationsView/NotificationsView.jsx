@@ -8,11 +8,14 @@ import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import KIcon from "../../assets/KIcon.svg";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import { useTranslation } from "react-i18next";
+import PaginationTables from "../../components/PaginationTables/PaginationTables";
 
 
 
 const ButtonsOptions = ({ option, index }) => {
   const {t} = useTranslation('ArticlesTransactions')
+
+   
 
   const shareOption = async () => {
     try {
@@ -67,6 +70,9 @@ const NotificationsView = () => {
 
   // const [unreadEmails, setUnreadEmails] = useState(true);
   const [expandedNotifications, setExpandedNotifications] = useState({});
+  const [limit, setLimit] = useState(10);
+  const [page, setPage] = useState(0);
+  const [total, setTotal] = useState(0)
 
   const toggleNotification = (id) => {
     setExpandedNotifications((prev) => ({
@@ -107,12 +113,26 @@ const NotificationsView = () => {
   ];
 
   useEffect(() => {
+
+    console.log('entra al use effect')
     const fn = async () => {
-      const response = await dispatch(getAllNotifications());
+      console.log('entra al fn')
+      const response = await dispatch(getAllNotifications(
+        {
+                  // search: searchTerm,
+                  limit,
+                  skip: page * limit,
+                  sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+                  statusFilter: selectedOption.Estado,
+                  sortQuantity: selectedOption.Generado,
+                }
+
+      ));
       // setNotifications(notifications);
       console.log("NOTIFICATIONS", response);
       if (response.payload.success) {
-        setNotifications(response.payload.notifications);
+        setNotifications(response.payload.notification.docs);
+        setTotal(response.payload.total.docs)
       }
     };
 
@@ -122,6 +142,34 @@ const NotificationsView = () => {
 
 
   const searchInputRef = useRef(null);
+
+
+  useEffect(() => {
+      // dispatch(getAllContacts({ search: searchTerm, limit, skip: page * limit }));
+
+      const fn = async () => {
+     const response = await dispatch(
+        getAllNotifications({
+          // search: searchTerm,
+          limit,
+          skip: page * limit,
+          sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+          statusFilter: selectedOption.Estado,
+          sortQuantity: selectedOption.Generado,
+        })
+      );
+      console.log("NOTIFICATIONS", response);
+      if (response.payload.success) {
+        setNotifications(response.payload.notification.docs);
+      }
+
+    };
+
+    fn();
+  
+      // setContacts(data.contacts);
+      // setTotalPages(data.pages);
+    }, [ limit, page, selectedOption]);
 
 
   return (
@@ -136,8 +184,19 @@ const NotificationsView = () => {
       >
 
         <ClientsHeader
-          title={`${t('notificationManagement')} (${notifications.length})`}
+          title={`${t('notificationManagement')} (${total.length})`}
           ref={searchInputRef}
+          additionalInfo={
+                      <>
+                        <PaginationTables
+                          totalContacts={total.length}
+                          limit={limit}
+                          page={page}
+                          setPage={setPage}
+                          setLimit={setLimit}
+                        />
+                      </>
+                    }
           buttons={
             [
             // {

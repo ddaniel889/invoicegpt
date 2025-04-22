@@ -957,7 +957,9 @@ export const ChatBody = ({
                   <div className={styles.facturaGPTLogo}>
                     <img src={facturaGPT} alt="Icon" />
                   </div>
-                  <h2>{t("getAnswers")}</h2>
+                  <h2 className={styles.singleLine}>{t("getAnswersAndIncreaseYourProductivity")}</h2>
+                  <h2  className={styles.lineBreak}>{t("getAnswers")}</h2>
+                  <h2  className={styles.lineBreak} style={{marginTop:"0px"}}>{t("increaseYourProductivity")}</h2>
                   <div className={styles.messageSettings}>
                     <p>{t("beforeSpeakingWithFactura")}</p>
                     <span>{t("allNecessaryDataIsPresent")}</span>

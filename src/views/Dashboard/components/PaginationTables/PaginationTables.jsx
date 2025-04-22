@@ -11,6 +11,8 @@ const PaginationTables = ({
 }) => {
   const totalPages = Math.ceil(totalContacts / limit);
 
+    console.log('esto es total pages', totalPages)
+
   // Función para generar los números de página a mostrar
   const getPageNumbers = () => {
     const pages = [];

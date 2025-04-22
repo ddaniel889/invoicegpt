@@ -887,40 +887,107 @@ const addNotificationController = async (req, res) => {
 };
 
 const getAllNotificationsController = async (req, res) => {
-  try {
-    const { notifications } = req.body;
-    console.log("Notifications received:", notifications);
-    const user = req.user;
-    const id = user._id.split("_").pop();
+   try {
 
-    const dbNotifications = await connectDB(`db_${id}_notifications`);
+    console.log('entra al get all notification controlador')
+      const { user } = req;
+      const { limit = 99999, skip, search } = req.query;
+      const { sortAlpha, statusFilter } = req.body;
+  
+      const extractedId = user._id.split("_").pop();
+      // const dbClients = await connectDB(`db_${extractedId}_contacts`);
 
-    console.log("log1");
+      const dbNotifications = await connectDB(`db_${extractedId}_notifications`);
+  console.log('estado',statusFilter)
+      let selector = {};
+  
+      // Filtro de estado
+   
+  
+      // Filtro de búsqueda con regex (insensible a mayúsculas)
+      if (statusFilter && statusFilter !== "Todos") {
+        selector.status = statusFilter;
+      }
+      const notification = await dbNotifications.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      });
+      console.log("notification", notification);
+      const total = await dbNotifications.find({
+        selector: {},
+        fields: ["_id"],
+        limit: 10000,
+      });
 
-    const notificationsDb = await dbNotifications.find({
-      // selector: {},
-      selector: {
-        date: { $exists: true },
-      },
-      limit: 1000,
-      sort: [{ createdAt: "desc" }],
-      use_index: "date-index",
-    });
+      console.log('total', total)
+  
+      // let contacts = clients.docs;
+  
+      // // Ordenamiento alfabético si aplica
+      // if (sortAlpha) {
+      //   contacts.sort((a, b) => {
+      //     const aNotification = a.contactName?.toLowerCase() || "";
+      //     const bNotification = b.contactName?.toLowerCase() || "";
+      //     return sortAlpha === "A-Z"
+      //       ? aNotification.localeCompare(bNotification)
+      //       : bNotification.localeCompare(aNotification);
+      //   });
+      // }
+  
+      // Eliminar solo el campo 'image' de cada contacto
+      // const cleanedContacts = contacts.map(({ image, ...rest }) => rest);
 
-    const notificationsDocs = notificationsDb.docs.map((doc) => {
-      const { _id, _rev, ...rest } = doc;
-      return rest;
-    });
+      console.log('llega hasta el final')
+  
+      return res.status(200).send({
+        success: true,
+        total:total,
+        notification:notification,
+        // contacts: cleanedContacts,
+        // total: total.docs.length,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+        pages: Math.ceil(total.docs.length / limit),
+      });
+    } catch (err) {
+      console.log("err", err);
+      return res.status(500).send("Error on getAllNotificationsController");
+    }
+  // try {
+  //   const { notifications } = req.body;
+  //   console.log("Notifications received:", notifications);
+  //   const user = req.user;
+  //   const id = user._id.split("_").pop();
 
-    return res.status(200).send({
-      success: true,
-      message: "Notifications fetched successfully",
-      notifications: notificationsDocs,
-    });
-  } catch (err) {
-    console.log("Error in getAllNotificationsController:", err);
-    return res.status(500).send("Error getting notifications");
-  }
+  //   const dbNotifications = await connectDB(`db_${id}_notifications`);
+
+  //   console.log("log1");
+
+  //   const notificationsDb = await dbNotifications.find({
+  //     // selector: {},
+  //     selector: {
+  //       date: { $exists: true },
+  //     },
+  //     limit: 1000,
+  //     sort: [{ createdAt: "desc" }],
+  //     use_index: "date-index",
+  //   });
+
+  //   const notificationsDocs = notificationsDb.docs.map((doc) => {
+  //     const { _id, _rev, ...rest } = doc;
+  //     return rest;
+  //   });
+
+  //   return res.status(200).send({
+  //     success: true,
+  //     message: "Notifications fetched successfully",
+  //     notifications: notificationsDocs,
+  //   });
+  // } catch (err) {
+  //   console.log("Error in getAllNotificationsController:", err);
+  //   return res.status(500).send("Error getting notifications");
+  // }
 };
 
 const deleteNotificationController = async (req, res) => {

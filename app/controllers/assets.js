@@ -119,6 +119,30 @@ if (sortQuantity) {
 };
 
 
+const getAsset = async (req, res) => {
+  try {
+    const { assetId } = req.body;
+    const user = req.user;
+
+    console.log('assetId:', assetId);
+
+    const id = user._id.split("_").pop();
+    console.log('id:', id);
+
+    const dbAssets = await connectDB(`db_${id}_assets`);
+
+    // Obtener el documento actual
+    const asset = await dbAssets.get(assetId);
+    console.log('Documento actual:', asset);
+
+    return res.status(200).json({ message: 'Asset encontrado', data: asset });
+  } catch (err) {
+    console.error("Error en getAssetController:", err);
+    return res.status(500).send("Error on getAssetController");
+  }
+};
+
+
 const updateAsset = async (req, res) => {
   try {
     const { assetId } = req.params;
@@ -236,5 +260,5 @@ const deleteAsset = async (req, res) => {
     updateAsset: catchedAsync(updateAsset),
     createAsset: catchedAsync(createAsset),
     deleteAsset: catchedAsync(deleteAsset),
- 
+    getAsset: catchedAsync(getAsset)
   };

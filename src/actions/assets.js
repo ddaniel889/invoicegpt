@@ -32,6 +32,37 @@ export const getAllAssets = createAsyncThunk(
       }
     }
   );
+
+  export const getAsset = createAsyncThunk(
+    "assets/getAsset",
+    async ({ id}, { rejectWithValue }) => {
+      try {
+        const user = localStorage.getItem("user");
+        const userJson = JSON.parse(user);
+        const token = userJson.accessToken;
+  
+        const res = await apiBackend.post(
+          `/assets/getAsset`,
+          { assetId:id},
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+  
+        console.log('respuesta de action get asset', res)
+  
+        return res.data; // Retornar datos de la respuesta del servidor
+      } catch (error) {
+        console.error("Error action get asset:", error);
+  
+        if (error.response.status === 501) logout()
+  
+        return rejectWithValue(
+          error.response ? error.response.data : error.message
+        );
+      }
+    }
+  );
   
   
 

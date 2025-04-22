@@ -23,10 +23,12 @@ import {
   deleteAssets,
   getAllAssets,
   updateAsset,
+  getAsset
 } from "../../../../actions/assets";
 import useCloseOnEsc from "../../../../utils/useClose";
 import { getAllDocsByContact } from "../../../../actions/docs";
 import { useTranslation } from "react-i18next";
+import { useNavigate, useParams } from "react-router-dom";
 
 const ButtonLabelCommponentWithButton = ({
   textHeader,
@@ -200,29 +202,36 @@ const CheckedInput = ({
 };
 
 const NewProduct = ({
-  setShowNewAsset,
-  showNewProduct,
-  setShowNewClient,
-  setShowAddTags,
-  setSelectedTags,
-  selectedTags,
-  creatingBill,
-  setShowNewContact,
-  showNewContact,
-  showAddTags,
-  limit,
-  fn,
+  setShowNewAsset, // no es pasadas por assets
+  showNewProduct, // no es pasado por assets
+  setShowNewClient, // este pasa en una nueva creación
+  // setShowAddTags, // pase de mano a select tag y nav tag
+  // setSelectedTags, // pase de mano a select tag y nav tag
+  // selectedTags, // pase de mano a select tag y nav tag
+  creatingBill, // este pasa en una nueva creación
+  setShowNewContact, // lo usa en checked input y pasa mano con contacts popup
+  showNewContact, // lo usa en checked input
+  // showAddTags, // variable condicional para mostrar newtag
+  // limit,// trae los limites del paginado de assets, y no se puede modificar, con lo que condiciona limite de docs asociados al asset, no le encuentro logica
+  fn, // esta funcion llama a get all assets y set la variable assets y todos, sirve cuando se crea un nuevo activo
 }) => {
 
-  console.log('selectedTags',selectedTags)
-  console.log('creatingBill',creatingBill)
-  console.log('limit',limit)
-  console.log('showNewContact',showNewContact)
-  console.log('showAddTags',showAddTags)
+  
+  // console.log('selectedTags',selectedTags)
+  // console.log('creatingBill',creatingBill)
+  // console.log('showNewContact',showNewContact)
+  // console.log('showAddTags',showAddTags)
   const { t } = useTranslation("Assets");
+  const { id } = useParams();
+  const navigate = useNavigate()
   const [isAnimating, setIsAnimating] = useState(false);
   const [isAnimatingModal, setIsAnimatingModal] = useState(false);
   const { asset } = useSelector((state) => state.assets);
+
+  const [showAddTags, setShowAddTags] = useState(false);
+    const [selectedTags, setSelectedTags] = useState([]);
+
+
   const [userData, setUserData] = useState({
     category: t('selectAnOption'),
     parameters: [],
@@ -235,11 +244,28 @@ const NewProduct = ({
 
   console.log('asset', asset)
 
+  useEffect(() =>{
+    
+    if(!asset && id) {
+      const fn = async () => {
+     const response =  await dispatch(getAsset({id}))
+      console.log('esta es la respuesta del get asset', response)
+     
+     setUserData(response.payload.data)
+      }
+      fn()
+    }
+
+  },[])
+
   useEffect(() => {
     if (asset && Object.keys(asset).length > 0) {
       setUserData(asset);
     }
   }, [asset]); // Se ejecuta cuando `asset` cambia
+
+
+  console.log('esto es user data', userData)
 
   const [editingIndices, setEditingIndices] = useState([]);
 
@@ -280,20 +306,22 @@ const NewProduct = ({
     setIsAnimating(true);
     setTimeout(() => {
       setShowNewClient && setShowNewClient(false);
-      setShowNewAsset && setShowNewAsset(false)
+      // setShowNewAsset && setShowNewAsset(false)
       setIsAnimating(false);
     }, 300);
   };
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === "Escape" && showNewProduct) {
+      console.log('entra al evento de boton escape')
+      if (event.key === "Escape") {
         setIsAnimating(true);
         setTimeout(() => {
           setShowNewClient && setShowNewClient(false);
-          setShowNewAsset && setShowNewAsset(false)
+          // setShowNewAsset && setShowNewAsset(false)
           setIsAnimating(false);
-        }, 300);
+          navigate(`/admin/assets`)
+        }, 250);
       }
     };
 
@@ -302,7 +330,7 @@ const NewProduct = ({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [showNewProduct]);
+  }, []);
 
   const dispatch = useDispatch();
   const handleGetOneClient = async (clientId) => {
@@ -387,7 +415,7 @@ const NewProduct = ({
       getAllDocsByContact({
         contactId: asset?.contactId,
         search: "",
-        limit,
+        limit:10,
         skip: 0,
       })
     );
