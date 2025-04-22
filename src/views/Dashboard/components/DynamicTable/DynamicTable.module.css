@@ -211,6 +211,7 @@
 
 .table {
   tbody {
+    background-color: white;
     p {
       margin: 0;
     }
@@ -274,6 +275,7 @@
       animation: wave 2s ease-in-out infinite;
       padding: 5px 8px;
       border-radius: 10px;
+      z-index: 0;
     }
   }
   thead th {

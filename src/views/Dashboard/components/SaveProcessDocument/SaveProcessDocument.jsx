@@ -149,7 +149,7 @@ const SaveProcessDocument = ({
             {t('fileFormat')}
           </p>
           <CustomDropdown
-            options={["PDF", "PNG", "JPG", "XML", "JSON", "HTML"]}
+            options={["XML","JSON","PDF", "PNG", "JPG","HTML"]}
             selectedOption={
               configuration?.docsProcessedSelectedStandardExport || []
             }

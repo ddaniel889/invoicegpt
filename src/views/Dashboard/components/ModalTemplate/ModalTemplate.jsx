@@ -16,7 +16,8 @@ const ModalTemplate = ({
   typeTextHeader = "Nuevo",
   reverseMobile,
   handleDelete,
-  setShowNewBill
+  setShowNewBill,
+  assets
 }) => {
   const [t] = useTranslation("Contacts");
   const navigate = useNavigate();
@@ -59,7 +60,7 @@ const ModalTemplate = ({
             </h3>
           </div>
           <div className={styles.buttonContainer}>
-            {!(newContact || text === "Activo") && (
+            {(!newContact && assets) && (
               <>
                 <Button
                   type={"white"}

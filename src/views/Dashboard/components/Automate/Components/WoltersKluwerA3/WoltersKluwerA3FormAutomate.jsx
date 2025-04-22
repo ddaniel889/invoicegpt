@@ -112,7 +112,7 @@ const WoltersKluwerA3FormAutomate = ({
         </p>
 
         <CustomDropdown
-          options={["PDF", "PNG", "JPG", "XML", "JSON", "HTML"]}
+          options={["XML","JSON","PDF", "PNG", "JPG","HTML"]}
           selectedOption={configuration?.formatType || []}
           height="31px"
           textStyles={{

@@ -308,3 +308,36 @@ export const deleteAgent = createAsyncThunk(
     }
   }
 );
+
+export const deleteChatAgent = createAsyncThunk(
+  "/chat/deleteChatAgent", // Acción única
+  async ({ name  }, { rejectWithValue }) => {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+
+  
+
+    try {
+      console.log("Agent ID:", name);
+      console.log("Token:", token);
+
+      const res = await apiBackend.delete(
+        `/chat/delete-chat-agent/${name}`,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      // Si la actualización es exitosa, retorna la respuesta
+      return res.data;
+    } catch (error) {
+      console.error("Error en la petición:", error.response?.data || error);
+      // Devuelve el error para manejarlo en los reducers
+      return rejectWithValue(error.response?.data || "Failed to update agent");
+    }
+  }
+);

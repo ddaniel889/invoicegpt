@@ -352,7 +352,7 @@ const ChatMenu = ({
                         });
                       }}
                     >
-                      <img src={horizontalDots} alt="horizontalDots" />{" "}
+                      <img src={horizontalDots} alt="horizontalDots" className={styles.verticalDots}/>{" "}
                       {/* <HorizontalDots className={styles.icon} /> */}
                     </button>
                   </div>
@@ -975,10 +975,10 @@ export const ChatBody = ({
               dateObj = new Date(messagesForDay[0]?.timestamp);
               if (isNaN(dateObj.getTime())) throw new Error("Invalid date");
             } catch (error) {
-              console.error(
-                "Error parsing date:",
-                messagesForDay[0]?.timestamp
-              );
+              // console.error(
+              //   "Error parsing date:",
+              //   messagesForDay[0]?.timestamp
+              // );
               dateObj = new Date(); // Agrupar como "Hoy" si hay error
             }
 
@@ -1191,6 +1191,7 @@ export const ChatBody = ({
                 <BlackMicrophone />
               </button>
               <button
+              data-tooltip={t("sendMessage")}
                 className={`${styles.sendMessageBtn} `}
                 onClick={() =>
                   handleChat({

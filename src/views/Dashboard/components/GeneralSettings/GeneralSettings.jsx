@@ -32,7 +32,8 @@ const GeneralSettings = ({
 }) => {
   const [t] = useTranslation("accountSetting");
   const dispatch = useDispatch();
-  const [selectedOption, setSelectedOption] = useState(t("general"));
+  const [selectedOption, setSelectedOption] = useState("general");
+
   const { user } = useSelector((state) => state.user);
   const [userData, setUserData] = useState();
   const [initialUserData, setInitialUserData] = useState(null);
@@ -96,16 +97,17 @@ const GeneralSettings = ({
   }, [colors]); // Dependiendo de los cambios en colors
 
   const settingsOptions = [
-    { id: t("general"), icon: <GeneralIcon />, label: t("general") },
-    { id: t("account"), icon: <AccountSettingIcon />, label: t("account") },
-    { id: t("team"),  icon: <TeamSettingIcon />, label: t("team") },
-    { id: t("dataControls"),  icon: <DataControlsSettingIcon />, label: t("dataControls"),},
-    { id: t("connectedApps"), icon: <ConnectedAppsSettingIcon />,label: t("connectedApps"),},
-    { id: t("security"), icon: <SecuritySettingIcon />, label: t("security") },
+    { id: "general", icon: <GeneralIcon />, label: t("general") },
+    { id: "account", icon: <AccountSettingIcon />, label: t("account") },
+    { id: "team", icon: <TeamSettingIcon />, label: t("team") },
+    { id: "dataControls", icon: <DataControlsSettingIcon />, label: t("dataControls") },
+    { id: "connectedApps", icon: <ConnectedAppsSettingIcon />, label: t("connectedApps") },
+    { id: "security", icon: <SecuritySettingIcon />, label: t("security") },
   ];
+  
 
   const settingsComponents = {
-    [t("general")]: () => (
+    general: () => (
       <General
         setDeleteChats={setDeleteChats}
         setShowColorPicker={setShowColorPicker}
@@ -118,19 +120,19 @@ const GeneralSettings = ({
         setSelectedLanguage={setSelectedLanguage}
       />
     ),
-    [t("account")]: () => (
+    account: () => (
       <AccountSettings
         setUserData={setUserData}
         userData={userData}
         initialUserData={initialUserData}
       />
     ),
-    [t("team")]: () => <Team />,
-    [t("dataControls")]: () => <DataControls />,
-    [t("connectedApps")]: () => (
+    team: () => <Team />,
+    dataControls: () => <DataControls />,
+    connectedApps: () => (
       <ConnectedApps openModalAutomate={openModalAutomate} />
     ),
-    [t("security")]: () => <Security />,
+    security: () => <Security />,
   };
 
   const renderedOptions = useMemo(
@@ -138,8 +140,8 @@ const GeneralSettings = ({
       settingsOptions.map(({ id, icon, label }) => (
         <li
           key={id}
-          onClick={() => label != t("team") && handleClick(id)}
-          className={`${selectedOption === id ? styles.selected : ""} ${label == t("team") && styles.disabledOption}`}
+          onClick={() => id !== "team" && handleClick(id)}
+          className={`${selectedOption === id ? styles.selected : ""} ${id === "team" && styles.disabledOption}`}
         >
           {icon} {label}
         </li>
@@ -175,7 +177,6 @@ const GeneralSettings = ({
       <HeaderCard title={t('setting')} setState={setShowSidebar}>
         <Button action={handleSave}>{t('save')}</Button>
       </HeaderCard>
-
       <div className={styles.GeneralSettingsContent}>
         <div className={styles.leftGeneralSetting}>
           <div className={styles.optionsSetting}>

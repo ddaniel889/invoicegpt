@@ -14,14 +14,9 @@ import { ParametersLabel } from "../../components/ParametersLabel/ParametersLabe
 import Tags from "../../components/Tags/Tags";
 import { useDispatch, useSelector } from "react-redux";
 
-import {
-  deleteAssetFromDocs,
-  getOneDocsById,
-} from "@src/actions/docs";
+import { deleteAssetFromDocs, getOneDocsById } from "@src/actions/docs";
 
-import {
-  getAllAssets,
-} from "@src/actions/assets";
+import { getAllAssets } from "@src/actions/assets";
 
 import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
 import ImportContactsAndAssets from "../../components/ImportContactsAndProducts/ImportContactsAndProducts";
@@ -35,7 +30,7 @@ import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/
 import NewContact from "../../components/NewContact/NewContact";
 import { useLocation, useNavigate } from "react-router-dom";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
-import {  setAsset } from "@src/slices/assetsSlices";
+import { setAsset } from "@src/slices/assetsSlices";
 import { deleteAssets } from "../../../../actions/assets";
 const Assets = () => {
   const { t } = useTranslation("Assets");
@@ -58,7 +53,6 @@ const Assets = () => {
   console.log(user?.currency);
   const [newAssetModal, setNewAssetModal] = useState(false);
   const [selectTypeClient, setSelectTypeClient] = useState(0);
-
 
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
@@ -89,34 +83,36 @@ const Assets = () => {
         "Anulados",
       ],
     },
-    { name: "Generado", subOptions: ["Mayor a Menos","Menor a Mayor"] },
+    { name: "Generado", subOptions: ["Mayor a Menos", "Menor a Mayor"] },
     { name: "Contacto", subOptions: ["Contacto 1", "Contacto 2"] },
   ];
   const [assets, setAssets] = useState([]);
   const [limit, setLimit] = useState(10);
-  const [page,setPage] = useState(0)
-  const [totalAssets,setTotalAssets] = useState(null)
+  const [page, setPage] = useState(0);
+  const [totalAssets, setTotalAssets] = useState(null);
   const fn = async () => {
-    const response = await dispatch(getAllAssets({
-      search: searchTerm,
-      limit,
-      skip: page * limit,
-      sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
-      statusFilter: selectedOption.Estado,
-      sortQuantity: selectedOption.Generado
-    }));
-    
+    const response = await dispatch(
+      getAllAssets({
+        search: searchTerm,
+        limit,
+        skip: page * limit,
+        sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+        statusFilter: selectedOption.Estado,
+        sortQuantity: selectedOption.Generado,
+      })
+    );
+
     if (response.payload) {
       console.log("resp asset", response);
 
       setAssets(response.payload.assets);
-      setTotalAssets(response.payload.total)
+      setTotalAssets(response.payload.total);
     }
   };
   useEffect(() => {
-console.log('enrto al use effect que tiene la funcion fn')
+
     fn();
-  }, [ user,limit,page,searchTerm,selectedOption]);
+  }, [user, limit, page, searchTerm, selectedOption]);
 
   const selectClient = (rowIndex) => {
     setClientSelected((prevItem) => {
@@ -127,20 +123,20 @@ console.log('enrto al use effect que tiene la funcion fn')
       }
     });
   };
-  const [allAssetsInfo ,setAllAssetsInfo] = useState([])
+  const [allAssetsInfo, setAllAssetsInfo] = useState([]);
 
   const selectAllClients = () => {
     if (clientSelected.length === assets.length) {
       // Si todos los clientes están seleccionados, limpiar la selección
       setClientSelected([]);
       setSelectedIds(false);
-      setAllAssetsInfo([])
+      setAllAssetsInfo([]);
       console.log("a");
     } else {
       // Si no todos los clientes están seleccionados, agregar todos los índices
       setSelectedIds(true);
-      const allClientIndexes = assets.map(asset => asset._id);
-setAllAssetsInfo(assets)
+      const allClientIndexes = assets.map((asset) => asset._id);
+      setAllAssetsInfo(assets);
       console.log(allClientIndexes);
       setClientSelected(allClientIndexes);
     }
@@ -214,29 +210,32 @@ setAllAssetsInfo(assets)
   };
 
   const tableHeaders = [
-    { label: t('code'), key: "code" },
-    { label: t('nameOrDescription'), key: "assetDescription" },
-    { label: t('supplier'), key: "supplier" },
-    { label: t('category'), key: "category" },
-    { label: [t("quantity"), t('lastMonth')], key: "quantity" },
+    { label: t("code"), key: "code" },
+    { label: t("nameOrDescription"), key: "assetDescription" },
+    { label: t("supplier"), key: "supplier" },
+    { label: t("category"), key: "category" },
+    { label: [t("quantity"), t("lastMonth")], key: "quantity" },
     { label: t("generated"), key: "generated" },
-    { label: t('maxPrice'), key: "maxPrice" },
-    { label: t('minPrice'), key: "minPrice" },
-    { label: t('averagePrice'), key: "averagePrice" },
+    { label: t("maxPrice"), key: "maxPrice" },
+    { label: t("minPrice"), key: "minPrice" },
+    { label: t("averagePrice"), key: "averagePrice" },
   ];
 
-console.log(allAssetsInfo)
+  console.log(allAssetsInfo);
 
   const renderRow = (row, index) => (
-  
-    <tr key={index} className={styles.optionsTr} onClick={() => {
-      {console.log(row)}
-      setCreatingBill(false);
-      // setShowNewClient(true);
-      setNewContact(true);
-      dispatch(setAsset(row));
-       navigate(`/admin/assets/${row._id}`);
-    }}>
+
+    <tr
+      key={index}
+      className={styles.optionsTr}
+      onClick={() => {
+        setCreatingBill(false);
+        setShowNewClient(true);
+        setNewContact(true);
+        dispatch(setAsset(row));
+      }}
+    >
+
       <td>
         <div className={styles.optionsTd}>
           <div className={styles.inputWrapperHover}>
@@ -244,17 +243,17 @@ console.log(allAssetsInfo)
               type="checkbox"
               name="clientSelected"
               onChange={() => toggleClientSelection(row?.id)}
-              onClick={(e) =>{
-                e.stopPropagation(
-                  selectClient(row._id)
-                  
-                )
+              onClick={(e) => {
+                e.stopPropagation();
+                selectClient(row._id);
                 setAllAssetsInfo((prevState) => {
-                  const exists = prevState.some(asset => asset._id === row._id);
-                  
+                  const exists = prevState.some(
+                    (asset) => asset._id === row._id
+                  );
+
                   if (exists) {
                     // Si existe, eliminarlo
-                    return prevState.filter(asset => asset._id !== row._id);
+                    return prevState.filter((asset) => asset._id !== row._id);
                   } else {
                     // Si no existe, agregarlo
                     return [...prevState, row];
@@ -268,36 +267,41 @@ console.log(allAssetsInfo)
 
           <div className={styles.edit}>
             <div
-              onClick={() => handleActions(index, row)}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleActions(index, row);
+              }}
               className={styles.dotsOptions}
             >
               <img src={optionDots} alt="options" />
             </div>
+          </div>
+        </div>
             {selectedRowIndex === index && (
               <div className={styles.optionsPopupContainer}>
                 <OptionsPopup
                   close={setSelectedRowIndex}
                   options={[
                     {
-                      label: `${t('seeParameters')}  (1828)`,
-                      onClick:() => {
+                      label: `${t("seeParameters")}  (1828)`,
+                      onClick: () => {
                         setCreatingBill(false);
                         setShowNewClient(true);
                         setNewContact(true);
-                      }
+                      },
                     },
                     {
-                      label: `${t('seeTransactions')} (1828)`,
+                      label: `${t("seeTransactions")} (1828)`,
                     },
                     {
-                      label: t('delete'),
+                      label: t("delete"),
                       onClick: () => {
                         handleDelete(row.assetRef);
                         setSelectedRowIndex(null);
                       },
                     },
                     {
-                      label: t('edit'),
+                      label: t("edit"),
                       onClick: () => {
                         setCreatingBill(false);
                         setShowNewClient(true);
@@ -309,8 +313,6 @@ console.log(allAssetsInfo)
                 />
               </div>
             )}
-          </div>
-        </div>
       </td>
 
       <td>{row.code}</td>
@@ -324,7 +326,7 @@ console.log(allAssetsInfo)
           }}
         >
           {" "}
-          {console.log('esto es row', row)}
+          {console.log("esto es row", row)}
           <img
             src={row.image || imageEmpty}
             alt="Asseto"
@@ -342,7 +344,6 @@ console.log(allAssetsInfo)
                 ))}
               </>
             )}
-
           </div>
         </div>
       </td>
@@ -379,7 +380,6 @@ console.log(allAssetsInfo)
       <td>
         {row.averagePrice} {""} {user?.currency || "EUR"}
       </td>
-
     </tr>
   );
 
@@ -389,10 +389,8 @@ console.log(allAssetsInfo)
     );
   };
 
-
   const [newContactProp, setNewContact] = useState(false);
   // const [selectedOption, setSelectedOption] = useState({});
-
 
   const [swiped, setSwiped] = useState(false);
   const {sliceSetShowNewContact} = useSelector((state) => state.assets)
@@ -402,12 +400,12 @@ console.log(allAssetsInfo)
   },[sliceSetShowNewContact])
   const [showNewContact, setShowNewContact] = useState(false);
 
-console.log(clientSelected)
+  console.log(clientSelected);
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
       <div className={styles.container}>
         <ClientsHeader
-          title={`${t('assetManagement')} (${assets?.length})`}
+          title={`${t("assetManagement")} (${assets?.length})`}
           ref={searchInputRef}
           additionalInfo={
             <>
@@ -431,8 +429,8 @@ console.log(clientSelected)
             {
               label: (
                 <>
-                  <img src={plusIcon} alt={t('newAsset')}/>
-                  {t('newAsset')}
+                  <img src={plusIcon} alt={t("newAsset")} />
+                  {t("newAsset")}
                 </>
               ),
               onClick: () => {
@@ -450,30 +448,31 @@ console.log(clientSelected)
             },
             ...(clientSelected.length >= 1
               ? [
-                {
-                  label: <>{t('delete')}</>,
-                  headerStyle: { padding: "6px 10px" },
-                  type: "white",
-                  onClick: async () => {
-                    try {
-                      await dispatch(deleteAssets({ clientSelected })).unwrap(); // Espera a que la acción se complete
-                      fn(); // Se ejecuta solo después de que deleteAssets termine correctamente
-                      setClientSelected([])
-                    } catch (error) {
-                      console.error("Error eliminando assets:", error);
-                    }
+                  {
+                    label: <>{t("delete")}</>,
+                    headerStyle: { padding: "6px 10px" },
+                    type: "white",
+                    onClick: async () => {
+                      try {
+                        await dispatch(
+                          deleteAssets({ clientSelected })
+                        ).unwrap(); // Espera a que la acción se complete
+                        fn(); // Se ejecuta solo después de que deleteAssets termine correctamente
+                        setClientSelected([]);
+                      } catch (error) {
+                        console.error("Error eliminando assets:", error);
+                      }
+                    },
                   },
-                  
-                },
-                {
-                  label: <>{t('export')}</>,
-                  headerStyle: { padding: "6px 10px" },
-                  type: "white",
-                  onClick: () => {
-                    setShowImportAssets(true);
+                  {
+                    label: <>{t("export")}</>,
+                    headerStyle: { padding: "6px 10px" },
+                    type: "white",
+                    onClick: () => {
+                      setShowImportAssets(true);
+                    },
                   },
-                },
-              ]
+                ]
               : []),
             // {
             //   label: <DownloadIcon />,
@@ -482,16 +481,14 @@ console.log(clientSelected)
             //   onClick: () => console.log("Importar datos"),
             // },
           ]}
-          searchProps={
-            {
-              ref: searchInputRef,
-              searchTerm: searchTerm,
-              setSearchTerm: setSearchTerm,
-              // iconRight={pencilSquareIcon}
-              // classNameIconRight={styles.searchContainerL}
-              // onClickIconRight={() => setIsFilterOpen(true)}
-            }
-          }
+          searchProps={{
+            ref: searchInputRef,
+            searchTerm: searchTerm,
+            setSearchTerm: setSearchTerm,
+            // iconRight={pencilSquareIcon}
+            // classNameIconRight={styles.searchContainerL}
+            // onClickIconRight={() => setIsFilterOpen(true)}
+          }}
           searchChildren={
             <>
               <div
@@ -513,15 +510,17 @@ console.log(clientSelected)
           <ImportContactsAndAssets
             state={handleCloseNewClient}
             isAnimating={isAnimating}
-            text={t('asset')}
-            data={clientSelected.length >=1 ? allAssetsInfo : assets}
-            quantity={clientSelected.length >=1 ? allAssetsInfo.length : assets.length}
+            text={t("asset")}
+            data={clientSelected.length >= 1 ? allAssetsInfo : assets}
+            quantity={
+              clientSelected.length >= 1 ? allAssetsInfo.length : assets.length
+            }
             selectedOption={selectedOption}
           />
         )}
         {newClient && (
           <NewAsset
-          setShowNewClient={setShowNewClient}
+            setShowNewClient={setShowNewClient}
             setShowAddTags={setShowAddTags}
             setSelectedTags={setSelectedTags}
             selectedTags={selectedTags}
@@ -541,8 +540,8 @@ console.log(clientSelected)
 
         {assets?.length == 0 ? (
           <SkeletonScreen
-            labelText={t('noAssetFound')}
-            helperText={t('yourAssetsListedHere')}
+            labelText={t("noAssetFound")}
+            helperText={t("yourAssetsListedHere")}
             showInput={true}
             enableLabelClick={false}
           />
@@ -558,7 +557,6 @@ console.log(clientSelected)
           />
         )}
 
-      
         {showNewContact && (
           <NewContact
             setShowNewContact={setShowNewContact}

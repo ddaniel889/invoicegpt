@@ -416,6 +416,8 @@ const Contacts = () => {
             >
               <img src={optionDots} />
             </div>
+          </div>
+        </div>
             {selectedRowIndex === index && (
               <div className={styles.optionsPopupContainer}>
                 <OptionsPopup
@@ -444,8 +446,6 @@ const Contacts = () => {
                 />
               </div>
             )}
-          </div>
-        </div>
       </td>
       <td>
         <div className={styles.name}>

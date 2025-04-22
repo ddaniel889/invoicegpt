@@ -13,9 +13,9 @@ const MoveToFolder = ({
   setConfiguration,
   isAnimating,
   setIsAnimating,
-  changeFileLocation
+  changeFileLocation,
 }) => {
-  const [t] = useTranslation('Preview')
+  const [t] = useTranslation("Preview");
   const [showSelectInputLocation, setShowSelectInputLocation] = useState(false);
   const handleConfigurationChange = (key, value) => {
     setConfiguration((prev) => ({
@@ -57,30 +57,36 @@ const MoveToFolder = ({
         className={`${styles.moveToFolder}  ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
       >
         <div className={`${styles.statusMessage} ${styles.success}`}>
-          <HeaderCard
-            title={t('moveToFolder')}
-            setState={handleCloseNewClient}
-          >
+          <HeaderCard title={t("moveToFolder")} setState={handleCloseNewClient}>
             <Button type="white" action={handleCloseNewClient}>
-              {t('cancel')}
+              {t("cancel")}
             </Button>
-            <Button action={changeFileLocation}>{t('acept')}</Button>
+            <Button
+              action={() => {
+                changeFileLocation();
+                handleCloseNewClient();
+              }}
+            >
+              {t("acept")}
+            </Button>
           </HeaderCard>
           <div className={styles.contentInput}>
             <div>
-              <p className={styles.titleContentInput}>{t('location')}</p>
+              <p className={styles.titleContentInput}>{t("location")}</p>
 
               <InputComponent
                 readOnly={true}
                 value={
-                  configuration?.filesSource?.split("/")?.slice(1).join("/") || "/Inicio/"
+                  configuration?.filesSource?.split("/")?.slice(1).join("/") ||
+                  "/Inicio/"
                 }
                 setValue={(value) =>
                   handleConfigurationChange("filesSource", value)
                 }
-                textButton={t('selectLocation')}
+                textButton={t("selectLocation")}
                 placeholder={
-                  configuration?.filesSource?.split("/")?.slice(1).join("/") || "/Inicio/"
+                  configuration?.filesSource?.split("/")?.slice(1).join("/") ||
+                  "/Inicio/"
                 }
                 icon={<SearchSVG />}
                 action={() => setShowSelectInputLocation(true)}
