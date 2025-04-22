@@ -125,39 +125,41 @@ const ModalAddConnection = ({
               </button>
             </HeaderCard>
             <div className={styles.children_content}>
-              {(authOutlook.success && type === "Outlook") ||
-              (authDrive.success && type === "Google Drive") ? (
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "10px",
-                  }}
-                >
-                  <div className={styles.signInOption}>
-                    <label className={styles.label}>
-                      {type === "Outlook"
-                        ? authOutlook?.data?.account?.username
-                        : authDrive?.data?.email}
-                    </label>
-                  </div>
-                  <div className={styles.signInOption}>
-                    <IconLogin width={22} height={22} />
-                    <label className={styles.label}>{t("authenticated")}</label>
+              <div className={styles.gridContainer}>
+                <div>
+                  <label htmlFor="contraseña" className={styles.labelInput}>
+                    {t("user")}
+                  </label>
+                  <div className={styles.inputContainer}>
+                    <input
+                      type={"email"}
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder={t("yourEmailAddress")}
+                      className={styles.input}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          handleAddConnection();
+                        }
+                      }}
+                    />
                   </div>
                 </div>
-              ) : (
-                <div className={styles.gridContainer}>
+
+                <div
+                  style={{ position: "relative" }}
+                  onClick={() => setErrorPopup("")}
+                >
                   <div>
                     <label htmlFor="contraseña" className={styles.labelInput}>
-                      {t("user")}
+                      {t("password")}
                     </label>
                     <div className={styles.inputContainer}>
                       <input
-                        type={"email"}
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder={t("yourEmailAddress")}
+                        type={showPassword ? "text" : "password"}
+                        value={appPassword}
+                        onChange={(e) => setAppPassword(e.target.value)}
+                        placeholder={t("yourAccountPassword")}
                         className={styles.input}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
@@ -165,106 +167,81 @@ const ModalAddConnection = ({
                           }
                         }}
                       />
-                    </div>
-                  </div>
-
-                  <div
-                    style={{ position: "relative" }}
-                    onClick={() => setErrorPopup("")}
-                  >
-                    <div>
-                      <label htmlFor="contraseña" className={styles.labelInput}>
-                        {t("password")}
-                      </label>
-                      <div className={styles.inputContainer}>
-                        <input
-                          type={showPassword ? "text" : "password"}
-                          value={appPassword}
-                          onChange={(e) => setAppPassword(e.target.value)}
-                          placeholder={t("yourAccountPassword")}
-                          className={styles.input}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              handleAddConnection();
-                            }
-                          }}
+                      {showPassword ? (
+                        <EyePassword
+                          className={styles.eye}
+                          onClick={() => setShowPassword(!showPassword)}
                         />
-                        {showPassword ? (
-                          <EyePassword
-                            className={styles.eye}
-                            onClick={() => setShowPassword(!showPassword)}
-                          />
-                        ) : (
-                          <EyePasswordSlash
-                            className={styles.eye}
-                            onClick={() => setShowPassword(!showPassword)}
-                          />
-                        )}
-                      </div>
+                      ) : (
+                        <EyePasswordSlash
+                          className={styles.eye}
+                          onClick={() => setShowPassword(!showPassword)}
+                        />
+                      )}
                     </div>
                   </div>
-
-                  {IconLogin && (
-                    <button
-                      className={styles.signInOption}
-                      onClick={() => handleAuth()}
-                    >
-                      <IconLogin width={22} height={22} />
-                      <label className={styles.label}>{textLogin}</label>
-                    </button>
-                  )}
-
-                  {IconLogin2 && (
-                    <div
-                      className={styles.signInOption}
-                      onClick={() => {
-                        if (addType === "IMAP/SMTP") {
-                          setShowOutlookModal(true);
-                        }
-                      }}
-                    >
-                      <IconLogin2 width={22} height={22} />
-                      <label className={styles.label}>{TextLogin2}</label>
-                    </div>
-                  )}
-
-                  {errorPopup && (
-                    <WrongAlert
-                      message={errorPopup}
-                      addConnection="https://myaccount.google.com/apppasswords"
-                    />
-                  )}
-                  {globalState.addConnectionAutomationsByGmail ===
-                  "Error on addAuthController" ? (
-                    <WrongAlert
-                      message={t("incorrectDataCheckPassword")}
-                      addConnection="https://myaccount.google.com/apppasswords"
-                    />
-                  ) : globalState.addConnectionAutomationsByGmail ===
-                    "Auth with this email already exists" ? (
-                    <WrongAlert
-                      message={t("alreadyConnectionThisEmail")}
-                      // addConnection="https://myaccount.google.com/apppasswords"
-                    />
-                  ) : (
-                    ""
-                  )}
-
-                  <Button
-                    action={handleAddConnection}
-                    headerStyle={{ marginTop: "20px" }}
-                  >
-                    {!globalState.loading &&
-                    !globalState.addConnectionAutomationsByGmail?.email ? (
-                      <div>{t("connect")}</div>
-                    ) : globalState.addConnectionAutomationsByGmail?.email ? (
-                      <span className={styles.checkOk}>✓</span>
-                    ) : (
-                      <span className={styles.loader}></span>
-                    )}
-                  </Button>
                 </div>
-              )}
+
+                {IconLogin && (
+                  <button
+                    className={styles.signInOption}
+                    onClick={() => handleAuth()}
+                  >
+                    <IconLogin width={22} height={22} />
+                    <label className={styles.label}>{textLogin}</label>
+                  </button>
+                )}
+
+                {IconLogin2 && (
+                  <div
+                    className={styles.signInOption}
+                    onClick={() => {
+                      if (addType === "IMAP/SMTP") {
+                        setShowOutlookModal(true);
+                      }
+                    }}
+                  >
+                    <IconLogin2 width={22} height={22} />
+                    <label className={styles.label}>{TextLogin2}</label>
+                  </div>
+                )}
+
+                {errorPopup && (
+                  <WrongAlert
+                    message={errorPopup}
+                    addConnection="https://myaccount.google.com/apppasswords"
+                  />
+                )}
+                {globalState.addConnectionAutomationsByGmail ===
+                "Error on addAuthController" ? (
+                  <WrongAlert
+                    message={t("incorrectDataCheckPassword")}
+                    addConnection="https://myaccount.google.com/apppasswords"
+                  />
+                ) : globalState.addConnectionAutomationsByGmail ===
+                  "Auth with this email already exists" ? (
+                  <WrongAlert
+                    message={t("alreadyConnectionThisEmail")}
+                    // addConnection="https://myaccount.google.com/apppasswords"
+                  />
+                ) : (
+                  ""
+                )}
+
+                <Button
+                  action={handleAddConnection}
+                  headerStyle={{ marginTop: "20px" }}
+                >
+                  {!globalState.loading &&
+                  !globalState.addConnectionAutomationsByGmail?.email ? (
+                    <div>{t("connect")}</div>
+                  ) : globalState.addConnectionAutomationsByGmail?.email ? (
+                    <span className={styles.checkOk}>✓</span>
+                  ) : (
+                    <span className={styles.loader}></span>
+                  )}
+                </Button>
+              </div>
             </div>
             <div className={styles.footer}>
               <GrayIconLock />

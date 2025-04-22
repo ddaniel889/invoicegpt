@@ -47,7 +47,7 @@ const automationsSlices = createSlice({
     importConnectionAttachment: {},
     loadingImportConnectionAttachment: false,
     authOutlook: {},
-    authDrive: {},
+    authDrive: [],
   },
   reducers: {
     setUserAutomations: (state, action) => {
@@ -72,9 +72,15 @@ const automationsSlices = createSlice({
     setDeleteAuthData: (state, action) => {
       console.log("action.payload from setDeleteAuthData", action.payload);
       const newAuthData = state.authData.filter(
-        (auth) => auth._id !== action.payload
+        (auth) => (auth._id || auth.id) !== action.payload
       );
       state.authData = [...newAuthData];
+    },
+    setDeleteAuthDrive: (state, action) => {
+      console.log("action.payload from setDeleteAuthData", action.payload);
+      state.authDrive.data = state.authDrive.data.filter(
+        (auth) => auth._id !== action.payload
+      );
     },
     setSelectedEmailConnection: (state, action) => {
       state.selectedEmailConnection = action.payload;
@@ -170,7 +176,7 @@ const automationsSlices = createSlice({
     },
     cleanTryConnectionAutomate: (state) => {
       state.tryConnectionAutomate = {};
-    }
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -452,6 +458,7 @@ export const {
   setAutomateSelectedFromDropdown,
   setVariables,
   setDeleteAuthData,
+  setDeleteAuthDrive,
   setSelectedEmailConnection,
   setConfigurationData,
   setAutomateSelected,
@@ -462,7 +469,7 @@ export const {
   setVariableSelectedToEnpoint,
   setAllVariablesFromEnPointUse,
   setTryConnectionAutomate,
-  cleanTryConnectionAutomate
+  cleanTryConnectionAutomate,
 } = automationsSlices.actions;
 
 export default automationsSlices.reducer;
