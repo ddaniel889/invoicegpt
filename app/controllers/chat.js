@@ -679,6 +679,57 @@ console.log('eliminando' ,agentId)
   }
 };
 
+
+const deleteChatAgentController = async (req, res) => {
+  const user = req.user;
+  const id = user._id.split("_").pop();
+  const { name } = req.params;
+
+  console.log("Buscando chat por nombre:", name);
+
+  try {
+    // Conectar a la base de datos de chats del usuario
+    const dbChat = await connectDB(`db_${id}_chat`);
+
+    // Buscar el documento cuyo campo `name` coincida
+    const queryResult = await dbChat.find({
+      selector: {
+        agent: name,
+        typeChat:"agentConfiguration"
+      },
+      limit: 1,
+    });
+
+   console.log('queryResult',queryResult)
+
+   const chat = queryResult.docs[0];
+   if (!chat) {
+    return res.status(404).json({
+      success: false,
+      message: "Chat no encontrado con el nombre proporcionado",
+    });
+  }
+    // Limpiar el campo messages
+    chat.messages = [];
+
+    // Actualizar el documento
+    const response = await dbChat.insert(chat);
+
+    res.status(200).json({
+      success: true,
+      message: "Mensajes del chat eliminados exitosamente",
+      data: response,
+    });
+  } catch (error) {
+    console.error("Error en clearChatMessagesController:", error);
+
+    res.status(500).json({
+      success: false,
+      error: "Error al limpiar los mensajes del chat",
+    });
+  }
+};
+
 module.exports = {
   getChatListController,
   getChatMessagesController,
@@ -693,5 +744,6 @@ module.exports = {
   updateAgentController,
   updateChatPinnedController,
   updateChatNameController,
-  deleteAgentController
+  deleteAgentController,
+  deleteChatAgentController
 };

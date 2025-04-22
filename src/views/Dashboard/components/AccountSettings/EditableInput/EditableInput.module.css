@@ -80,6 +80,9 @@
     border-radius: 5px;
     box-sizing: border-box;
     width: 100%;
+    field-sizing: content;
+    min-height: 21px !important;
+    /* max-height: 200px; */
   }
   .inputTypeClient {
     margin-top: 10px;

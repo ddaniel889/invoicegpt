@@ -9,6 +9,7 @@
     "nameOrDescription":"Nombre o Descripción",
     "supplier":"Proveedor",
     "category":"Categoría",
+    "concept":"Concepto",
     "quantity":"Cantidad",
     "lastMonth":"(Último mes)",
     "generated":"Generado",

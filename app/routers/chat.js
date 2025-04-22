@@ -16,7 +16,8 @@ const {
   updateChatPinnedController,
   updateChatNameController,
   deleteAgentController,
-  getChatAgentsController
+  getChatAgentsController,
+  deleteChatAgentController
 } = require("../controllers/chat");
 
 const chatByClientRouter = Router();
@@ -39,6 +40,7 @@ chatByClientRouter
   .get("/search-agent/:agentId", authenticateToken, getAgentByIdController)
   .put("/update-agent/:agentId", authenticateToken, updateAgentController)
   .delete("/delete-agent/:agentId", authenticateToken, deleteAgentController)
+  .delete("/delete-chat-agent/:name", authenticateToken, deleteChatAgentController)
 
 
 module.exports = chatByClientRouter;

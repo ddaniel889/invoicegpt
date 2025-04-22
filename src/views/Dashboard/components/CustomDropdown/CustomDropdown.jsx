@@ -352,21 +352,21 @@ const CustomDropdown = ({
                   ))}
                 </div>
               ))
-            : JSON.stringify(options) === JSON.stringify(["XML", "FacturaE", "UBL", "PEPPOL"])
+            : JSON.stringify(options) === JSON.stringify(["XML","JSON","PDF", "PNG", "JPG","HTML"])
               ? options.map((option, index) => (
                   <div
                     key={index}
                     style={{
                       fontWeight: textStyles.fontWeight,
-                      color: option !== "XML" ? "#8e8eb7" : textStyles.color,
+                      color: option !== "XML" && option !== "JSON" ? "#8e8eb7" : textStyles.color,
                     }}
                     className={
-                      option !== "XML"
+                      option !== "XML" && option !== "JSON"
                         ? styles.dropdownOptionHover
                         : styles.dropdownOption
                     }
                     onClick={() => {
-                      if (option === "XML") {
+                      if (option === "XML" || option === "JSON") {
                         setSelectedOption &&
                           handleOptionClick(hasObject ? option.value : option);
                         setSelectedColor(colorMap[option]);

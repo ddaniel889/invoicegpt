@@ -40,6 +40,7 @@
     "editAgent":"Editar Agente",
     "deleteAgent":"Eliminar Agente",
     "deleteChat":"Eliminar chat",
+    "restartChat":"Reiniciar chat",
     "changeName":"Cambiar nombre",
     "createAnAgent":"Crea un Agente",
     "analyzeYourBilling":"Analiza tu Facturación",
@@ -81,6 +82,7 @@
     "helpCenter":"Centro de Ayuda",
     "help":"Ayuda",
     "attachFile":"Adjuntar archivo",
+    "sendMessage":"Enviar mensaje",
     "speakByVoice":"Hablar por voz",
     "stopVoice":"Detener voz",
     "itIsNecessarySelectAgent":"Es necesario seleccionar un agente",
@@ -97,5 +99,5 @@
     "connectedApps":"Aplicaciones conectadas",
     "tokenId":"tokenId",
     "knowledge":"Conocimiento",
-    "ifYouUplaodFiles":"If you upload files under Knowledge, conversations with your GPT may include file contents. Files can be downloaded when Code Interpreter is enabled"
+    "ifYouUplaodFiles":"Si carga archivos en Conocimiento, las conversaciones con su GPT podrían incluir el contenido de los archivos. Los archivos se pueden descargar cuando el Intérprete de Código está habilitado."
 }

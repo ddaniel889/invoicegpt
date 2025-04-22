@@ -477,15 +477,23 @@ console.log(selectedFileS3)
       field,
       isPercentage = false
     ) => {
+      console.log('actualizando')
+      console.log(stateDoc)
       setStateDoc((prev) => {
         const subtotal = prev.subtotal || 0;
         const parsedValue = parseFloat(value);
 
         // Si el subtotal es 0, evitamos divisiones y simplemente asignamos
-        if (isNaN(parsedValue) || subtotal === 0) return prev;
+        if (!value || isNaN(parsedValue) ) {
+          console.log(value)
+          console.log(parsedValue)
+          console.log(subtotal)
+          console.log('Valor inválido o subtotal es 0. No se actualiza.');
+          return prev;
+        }
 
         const updatedDoc = { ...prev };
-
+console.log('a')
         let computedValue;
         let computedPercentage;
 
@@ -498,7 +506,7 @@ console.log(selectedFileS3)
             ((parsedValue / subtotal) * 100).toFixed(2)
           ); // % respecto al subtotal
         }
-
+        console.log('b')
         updatedDoc[field] = computedValue;
 
         // Guardar también el porcentaje correspondiente
@@ -515,7 +523,7 @@ console.log(selectedFileS3)
         const effectiveSubtotal =
           field === "subtotal" ? computedValue : subtotal;
         const total = field === "total" ? computedValue : prev.total || 0;
-
+        console.log('c')
         if (field === "total") {
           updatedDoc.subtotal = Number((total + discount - tax).toFixed(2));
         } else if (["discount", "tax", "subtotal"].includes(field)) {
@@ -525,13 +533,14 @@ console.log(selectedFileS3)
         }
 
         saveToBackend(updatedDoc);
-
+        console.log('d')
         return updatedDoc;
       });
     };
 
     // Función auxiliar para guardar en el backend
     const saveToBackend = async (updatedDoc) => {
+      console.log('actualizando doc', updateDoc)
       try {
         await dispatch(
           updateDoc({

@@ -1169,7 +1169,7 @@ const SelectInfoToProcess = ({
                 {!configuration?.allowAllFileTypes && (
                   <>
                     <CustomDropdown
-                      options={["PDF", "PNG", "JPG", "XML", "JSON", "HTML"]}
+                      options={["XML","JSON","PDF", "PNG", "JPG","HTML"]}
                       selectedOption={configuration?.selectedFileTypes || []}
                       height="31px"
                       textStyles={{
@@ -1227,7 +1227,7 @@ const SelectInfoToProcess = ({
                     handleConfigurationChange(
                       "selectedFileTypes",
 
-                      value ? ["PDF", "PNG", "JPG", "XML", "JSON", "HTML"] : []
+                      value ? ["XML","JSON","PDF", "PNG", "JPG","HTML"] : []
                     );
                   }}
                   text={t('allowAllAttachmentTypes')}

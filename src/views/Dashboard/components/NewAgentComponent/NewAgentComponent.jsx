@@ -22,6 +22,7 @@ import { getAgents } from "../../../../actions/agents";
 import {
   createAgent,
   deleteAgent,
+  deleteChatAgent,
   getAgentById,
   getChatAgents,
   updateAgent,
@@ -43,7 +44,7 @@ const NewAgentComponent = ({
   const [tempInstruction, setTempInstruction] = useState("");
   const [language, setlanguage] = useState("");
   const dispatch = useDispatch();
-  const [setIsLoadBot] = useState(false);
+  const [isLoadBot,setIsLoadBot] = useState(false);
 
   // useEffect(() => {
 
@@ -407,6 +408,19 @@ const NewAgentComponent = ({
     setSelectedAgent(null)
     dispatch(getAgents({}))
   };
+
+  const handleRestart = async () => {
+    console.log('userData.name',userData.name)
+    await dispatch(
+      deleteChatAgent({
+        name: userData.name,
+      })
+    );
+    setShowNewAgent(false)
+    setSelectedAgent(null)
+    dispatch(getAgents({}))
+  };
+  console.log('agenteeeeee',userData)
   return (
     <ModalBlackBgTemplate close={close}>
       <HeaderCard setState={setShowNewAgent} title={t("newAgent")}>
@@ -418,7 +432,13 @@ const NewAgentComponent = ({
           {idSelectedAgent ? t("update") : t("save")}
         </Button>
       </HeaderCard>
-      <div>
+      <div className={styles.agentOptions}>
+        {messages.length >0  && idSelectedAgent && (
+          <div className={styles.restartContact} onClick={handleRestart}>
+            {/* <RedTrash className={styles.icon} /> */}
+             {t("restartChat")}
+          </div>
+        )}
         {idSelectedAgent && (
           <div className={styles.deleteContact} onClick={handleDelete}>
             <RedTrash className={styles.icon} /> {t("deleteAgent")}
@@ -449,6 +469,7 @@ const NewAgentComponent = ({
               label={t("description")}
               value={userData.description}
               name="description"
+              isTextarea={true}
               onSave={handleChange}
               placeholder={t("addShortDescription")}
             />
