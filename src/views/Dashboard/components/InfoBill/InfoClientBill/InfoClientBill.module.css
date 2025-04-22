@@ -48,6 +48,7 @@
       -o-border-radius: 50%;
       object-fit: cover;
       min-width: 30px;
+      max-width: 30px;
       height: 30px;
     }
 

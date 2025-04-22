@@ -243,7 +243,7 @@ const FileInputExport = ({ handleConfigurationChange, configuration, formAutomat
               handleConfigurationChange("attachmentExactMatch", value);
               handleConfigurationChange(
                 "selectedTypes",
-                value ? ["PDF", "PNG", "JPG", "XML", "JSON", "HTML"] : []
+                value ? ["XML","JSON","PDF", "PNG", "JPG","HTML"] : []
               );
             }}
             text="Incluir todos los tipos de archivos"
@@ -280,7 +280,7 @@ const FileInputExport = ({ handleConfigurationChange, configuration, formAutomat
                 ))}
               </div>
               <CustomDropdown
-                options={["PDF", "PNG", "JPG", "XML", "JSON", "HTML"]}
+                options={["XML","JSON","PDF", "PNG", "JPG","HTML"]}
                 selectedOption={configuration?.selectedTypes || []}
                 height="31px"
                 textStyles={{

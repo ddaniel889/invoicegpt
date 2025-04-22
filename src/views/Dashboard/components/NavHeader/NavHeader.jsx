@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import FreeTrialButton from "../FreeTrialButton/FreeTrialButton";
 import SubtitleTemplate from "../SubtitleTemplate/SubtitleTemplate";
 
+// import video from "../../assets/video.mp4";
 
 const NavHeader = () => {
   const { t } = useTranslation("navBarHeader");
@@ -107,6 +108,8 @@ const NavHeader = () => {
                 controls
                 autoPlay
                 className={styles.video}
+                // src={video}
+                src={"./assets/video.mp4"}
               >
                 {t('yourBrowserNotSupportVideo')}
               </video>

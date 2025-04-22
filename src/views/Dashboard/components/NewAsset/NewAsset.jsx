@@ -28,7 +28,11 @@ import {
 import useCloseOnEsc from "../../../../utils/useClose";
 import { getAllDocsByContact } from "../../../../actions/docs";
 import { useTranslation } from "react-i18next";
+
+import VariableModal from "../VariableModal/VariableModal";
+
 import { useNavigate, useParams } from "react-router-dom";
+
 
 const ButtonLabelCommponentWithButton = ({
   textHeader,
@@ -81,7 +85,7 @@ const ButtonLabelCommponentWithButton = ({
             className={styles.button}
             onClick={() => setEditing((prev) => !prev)}
           >
-            {editing ? t('save') : t('edit')}
+            {editing ? t("save") : t("edit")}
           </div>
         </div>
       ) : (
@@ -113,10 +117,7 @@ const ButtonLabelCommponentWithButton = ({
 //     </LabelCommponent>
 //   );
 // };
-const LabelCommponent = ({
-  textHeader,
-  children,
-}) => {
+const LabelCommponent = ({ textHeader, children }) => {
   return (
     <div className={styles.ButtonLabelCommponent}>
       <div>
@@ -182,7 +183,7 @@ const CheckedInput = ({
       {isChecked && (
         <input
           type="text"
-          placeholder={inputPlaceholder || t('enterAValue')}
+          placeholder={inputPlaceholder || t("enterAValue")}
           onFocus={() => setIsFocused(true)}
           onBlur={handleBlur}
           value={value}
@@ -215,12 +216,14 @@ const NewProduct = ({
   // limit,// trae los limites del paginado de assets, y no se puede modificar, con lo que condiciona limite de docs asociados al asset, no le encuentro logica
   fn, // esta funcion llama a get all assets y set la variable assets y todos, sirve cuando se crea un nuevo activo
 }) => {
+  console.log("selectedTags", selectedTags);
+  console.log("creatingBill", creatingBill);
+  console.log("limit", limit);
+  console.log("showNewContact", showNewContact);
+  console.log("showAddTags", showAddTags);
+  const [showVariableModal, setShowVariableModal] = useState(false);
 
-  
-  // console.log('selectedTags',selectedTags)
-  // console.log('creatingBill',creatingBill)
-  // console.log('showNewContact',showNewContact)
-  // console.log('showAddTags',showAddTags)
+
   const { t } = useTranslation("Assets");
   const { id } = useParams();
   const navigate = useNavigate()
@@ -233,16 +236,16 @@ const NewProduct = ({
 
 
   const [userData, setUserData] = useState({
-    category: t('selectAnOption'),
+    category: t("selectAnOption"),
     parameters: [],
     tags: [],
     suppliesData: [],
     alternateData: [],
   });
 
-  const [image,setImage] = useState({})
+  const [image, setImage] = useState({});
 
-  console.log('asset', asset)
+  console.log("asset", asset);
 
   useEffect(() =>{
     
@@ -269,7 +272,6 @@ const NewProduct = ({
 
   const [editingIndices, setEditingIndices] = useState([]);
 
-
   const [inputsEditing, setInputsEditing] = useState({
     name: false,
     description: false,
@@ -278,7 +280,7 @@ const NewProduct = ({
     baseImport: false,
     retailPrice: false,
     parameters: false,
-    image: false
+    image: false,
   });
 
   useEffect(() => {
@@ -300,13 +302,13 @@ const NewProduct = ({
     handleEditAll(creatingBill);
   }, [creatingBill]);
 
-
   console.log("editando asset", asset);
   const handleCloseNewClient = () => {
     setIsAnimating(true);
     setTimeout(() => {
       setShowNewClient && setShowNewClient(false);
-      // setShowNewAsset && setShowNewAsset(false)
+      setShowNewAsset && setShowNewAsset(false);
+
       setIsAnimating(false);
     }, 300);
   };
@@ -318,7 +320,9 @@ const NewProduct = ({
         setIsAnimating(true);
         setTimeout(() => {
           setShowNewClient && setShowNewClient(false);
-          // setShowNewAsset && setShowNewAsset(false)
+
+          setShowNewAsset && setShowNewAsset(false);
+
           setIsAnimating(false);
           navigate(`/admin/assets`)
         }, 250);
@@ -348,7 +352,7 @@ const NewProduct = ({
   };
   const [taxState, setTaxState] = useState(false);
   const [discountState, setDiscountState] = useState(false);
-  const [category, setCategory] = useState(t('selectAnOption'));
+  const [category, setCategory] = useState(t("selectAnOption"));
 
   const [editingTax, setEditingTax] = useState(false);
   const [editingDiscount, setEditingDiscount] = useState(false);
@@ -363,13 +367,10 @@ const NewProduct = ({
     setUserData((prev) => ({ ...prev, [field]: value }));
   };
 
-  
-  const handleAssetData = (key, value) =>{
-    setImage({[key]:value})
-    setUserData((prev) => ({...prev,[key]:value}))
-   }
-
-  
+  const handleAssetData = (key, value) => {
+    setImage({ [key]: value });
+    setUserData((prev) => ({ ...prev, [key]: value }));
+  };
 
   const handleCreateAsset = async () => {
     console.log(userData);
@@ -381,7 +382,6 @@ const NewProduct = ({
         id: userData?._id,
         assetData: userData,
       });
-      
     } else {
       console.log("crean");
       action = createAsset({
@@ -430,19 +430,19 @@ const NewProduct = ({
   }, [asset]);
   console.log("docs de un asset:", mockDocs);
 
-
-
-
   return (
     <div className={styles.overlay}>
       <div className={styles.bg} onClick={() => handleCloseNewClient()}></div>
       <div className={styles.newProductContainer}>
         <ModalTemplate
-          text={t('asset')}
+          text={
+            userData.category == t("other") ||
+            userData.category === t("selectAnOption")
+              ? t("asset")
+              : userData.category
+          }
           typeTextHeader={
-            asset && Object.keys(asset).length > 0
-              ? t('edit')
-              : t('new')
+            asset && Object.keys(asset).length > 0 ? t("edit") : t("new")
           }
           reverseMobile={true}
           onClick={() => handleCloseNewClient()}
@@ -451,6 +451,7 @@ const NewProduct = ({
           handleGetOneClient={handleGetOneClient}
           actionSave={handleCreateAsset}
           handleDelete={handleDelete}
+          assets={true}
         >
           <div
             className={`${styles.newClientContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
@@ -463,43 +464,54 @@ const NewProduct = ({
                       `}
               >
                 <button
-                  className={userData.category == t('other') && styles.selected}
+                  className={userData.category == t("other") && styles.selected}
                   onClick={() => {
-                    setUserData((prev) => ({ ...prev, category: t('other') }));
+                    setUserData((prev) => ({ ...prev, category: t("other") }));
+                    setCategory(t("other"));
                   }}
                   type="button"
                 >
-                  {t('other')}
+                  {t("other")}
                 </button>
 
                 <button
-                  className={userData.category == t('service') && styles.selected}
+                  className={
+                    userData.category == t("service") && styles.selected
+                  }
                   onClick={() => {
-                    setUserData((prev) => ({ ...prev, category: t('service') }));
-                    setCategory(t('service'));
+                    setUserData((prev) => ({
+                      ...prev,
+                      category: t("service"),
+                    }));
+                    setCategory(t("service"));
                   }}
                   type="button"
                 >
-                  {t('service')}
+                  {t("service")}
                 </button>
                 <button
-                  className={userData.category == t('product') && styles.selected}
+                  className={
+                    userData.category == t("product") && styles.selected
+                  }
                   onClick={() => {
-                    setUserData((prev) => ({ ...prev, category: t('product') }));
-                    setCategory(t('product'));
+                    setUserData((prev) => ({
+                      ...prev,
+                      category: t("product"),
+                    }));
+                    setCategory(t("product"));
                   }}
                   type="button"
                 >
-                  {t('product')}
+                  {t("product")}
                 </button>
               </div>
               <div className={styles.label}>
                 {" "}
                 <div>
                   <EditableInput
-                    label={t('name')}
+                    label={t("name")}
                     nameInput={"name"}
-                    placeholderInput={userData?.name || t('enterAName')}
+                    placeholderInput={userData?.name || t("enterAName")}
                     isEditing={inputsEditing.name}
                     value={userData?.name}
                     onChange={(e) => {
@@ -515,59 +527,73 @@ const NewProduct = ({
                       }))
                     }
                   ></EditableInput>
-                  <div className={styles.categoryContainer}>
-                    <p>
-                      <strong>{t('category')}</strong>
-                    </p>
-                    <CustomDropdown
-                      options={
-                        category == t('product')
-                          ? [
-                              t('buys'),
-                              t('sale'),
-                              t('inventory'),
-                              t('production'),
-                              t('domesticConsumption'),
-                            ]
-                          : category == t('service')
+                  <div className={styles.categoryConcept}>
+                    <div className={styles.categoryContainer}>
+                      <p>
+                        <strong>{t("category")}</strong>
+                      </p>
+                      <div className={styles.selectCategory} onClick={() => setShowVariableModal(true)}>
+                        {t("selectAnOption")}
+                      </div>
+                    </div>
+                    {showVariableModal && (
+            <VariableModal
+              setShowVariableModal={setShowVariableModal}
+              type={'category'}
+            />
+          )}
+                    <div className={styles.categoryContainer}>
+                      <p>
+                        <strong>{t("concept")}</strong>
+                      </p>
+                      <CustomDropdown
+                        options={
+                          category == t("product")
                             ? [
-                                t('recurringServices'),
-                                t('uniqueServices'),
-                                t('workHours'),
-                                t('projects'),
-                                t('consulting'),
+                                t("buys"),
+                                t("sale"),
+                                t("inventory"),
+                                t("production"),
+                                t("domesticConsumption"),
                               ]
-                            : [
-                              t('buys'),
-                              t('sale'),
-                              t('inventory'),
-                              t('production'),
-                              t('domesticConsumption'),
-                              t('recurringServices'),
-                              t('uniqueServices'),
-                              t('workHours'),
-                              t('projects'),
-                              t('consulting'),
-                              ]
-                      }
-                      selectedOption={userData?.category}
-                      setSelectedOption={(selected) =>
-                        setUserData({
-                          ...userData,
-                          category: selected,
-                        })
-                      }
-                    />
+                            : category == t("service")
+                              ? [
+                                  t("recurringServices"),
+                                  t("uniqueServices"),
+                                  t("workHours"),
+                                  t("projects"),
+                                  t("consulting"),
+                                ]
+                              : [
+                                  t("buys"),
+                                  t("sale"),
+                                  t("inventory"),
+                                  t("production"),
+                                  t("domesticConsumption"),
+                                  t("recurringServices"),
+                                  t("uniqueServices"),
+                                  t("workHours"),
+                                  t("projects"),
+                                  t("consulting"),
+                                ]
+                        }
+                        selectedOption={userData?.category}
+                        setSelectedOption={(selected) =>
+                          setUserData({
+                            ...userData,
+                            category: selected,
+                          })
+                        }
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
               <div className={styles.label}>
                 <EditableInput
-                  label={t('description')}
+                  label={t("description")}
                   nameInput={"descripcion"}
-                  placeholderInput={
-                    t('specifiesCharacteristicsArticle')
-                  }
+                  placeholderInput={t("specifiesCharacteristicsArticle")}
                   type="textarea"
                   isEditing={inputsEditing.description}
                   value={userData?.description}
@@ -588,11 +614,11 @@ const NewProduct = ({
               <div className={styles.label}>
                 <div className={styles.baseImportContainer}>
                   <EditableInput
-                    label={t('baseImport')}
+                    label={t("baseImport")}
                     nameInput={"baseImport"}
                     placeholderInput={"0.0"}
                     isEditing={inputsEditing.baseImport}
-                    rigthText={t('retailPriceWithoutVat')}
+                    rigthText={t("retailPriceWithoutVat")}
                     value={userData?.baseImport}
                     type="number"
                     onChange={(e) => {
@@ -609,7 +635,7 @@ const NewProduct = ({
                     }
                   />
                   <div className={styles.customLabel}>
-                    <p>{t('tax')}</p>
+                    <p>{t("tax")}</p>
                     <Button
                       type="transparent"
                       action={() => setTaxState(true)}
@@ -621,7 +647,7 @@ const NewProduct = ({
                         justifyContent: "start",
                       }}
                     >
-                      {t('addTax')}
+                      {t("addTax")}
                     </Button>
                     <div className={styles.infoCustomLabel}>
                       <input
@@ -645,7 +671,7 @@ const NewProduct = ({
                           type="button"
                           action={() => setEditingTax((prev) => !prev)}
                         >
-                          {editingTax ? t('save') : t('edit')}
+                          {editingTax ? t("save") : t("edit")}
                         </Button>
                       </div>
                     </div>
@@ -656,11 +682,9 @@ const NewProduct = ({
                 <div className={styles.label}>
                   <div className={styles.row}>
                     <CheckedInput
-                      title={t('defaultProvider')}
-                      text={
-                        t('checkIfYourAreOwner')
-                      }
-                      inputPlaceholder={t('searchAndSelectSuppliers')}
+                      title={t("defaultProvider")}
+                      text={t("checkIfYourAreOwner")}
+                      inputPlaceholder={t("searchAndSelectSuppliers")}
                       type={"supplier"}
                       value={userData.provider_default}
                       setShowNewContact={setShowNewContact}
@@ -669,10 +693,8 @@ const NewProduct = ({
                       fieldName="provider_default"
                     />
                     <CheckedInput
-                      title={t('productionCost')}
-                      text={
-                      t('checkIfWantAddAcquisitionCost')
-                      }
+                      title={t("productionCost")}
+                      text={t("checkIfWantAddAcquisitionCost")}
                       setValueState={handleCheckedInputs}
                       fieldName="cost_production"
                       value={userData.cost_production}
@@ -683,19 +705,15 @@ const NewProduct = ({
                   {" "}
                   <div className={styles.row}>
                     <CheckedInput
-                      title={t('recommendedRetailPrice')}
-                      text={
-                        t('checkIfYouwWantAddRecommendedPrice')
-                      }
+                      title={t("recommendedRetailPrice")}
+                      text={t("checkIfYouwWantAddRecommendedPrice")}
                       setValueState={handleCheckedInputs}
                       fieldName="retail_price"
                       value={userData.retail_price}
                     />
                     <CheckedInput
-                      title={t('supplement')}
-                      text={
-                        t('checkIfYouWantAddSurchage')
-                      }
+                      title={t("supplement")}
+                      text={t("checkIfYouWantAddSurchage")}
                       setValueState={handleCheckedInputs}
                       fieldName="supplement"
                       value={userData.supplement}
@@ -706,7 +724,7 @@ const NewProduct = ({
                   {" "}
                   <div className={styles.row}>
                     <EditableInput
-                      label={t('#Code')}
+                      label={t("#Code")}
                       nameInput={"code"}
                       placeholderInput={"#"}
                       isEditing={inputsEditing.code}
@@ -726,8 +744,8 @@ const NewProduct = ({
                     />
 
                     <ButtonLabelCommponentWithButton
-                      textHeader={t('storeOrWarehouse')}
-                      buttonText={t('addLocation')}
+                      textHeader={t("storeOrWarehouse")}
+                      buttonText={t("addLocation")}
                       placeholder={"Almacén"}
                       inputValue={userData.name_store}
                       setInputValue={handleCheckedInputs}
@@ -750,7 +768,7 @@ const NewProduct = ({
                   {" "}
                   <div className={styles.productsCategory}>
                     <div className={styles.customLabel}>
-                      <p>{t('discount')}</p>
+                      <p>{t("discount")}</p>
                       <Button
                         type="transparent"
                         action={() => setDiscountState(true)}
@@ -762,7 +780,7 @@ const NewProduct = ({
                           justifyContent: "start",
                         }}
                       >
-                        {t('addDiscount')}
+                        {t("addDiscount")}
                       </Button>
                       <div className={styles.infoCustomLabel}>
                         <input
@@ -786,7 +804,7 @@ const NewProduct = ({
                             type="button"
                             action={() => setEditingDiscount((prev) => !prev)}
                           >
-                            {editingDiscount ? t('save') : t('edit')}
+                            {editingDiscount ? t("save") : t("edit")}
                           </Button>
                         </div>
                       </div>
@@ -804,27 +822,27 @@ const NewProduct = ({
                   />
                 </div>
                 <div className={`${styles.label} ${styles.docsContainer}`}>
-                  {mockDocs?.length === 0 || !mockDocs? (
-                    <h3>{t('doesNotContainDocs')}</h3>
+                  {mockDocs?.length === 0 || !mockDocs ? (
+                    <h3>{t("doesNotContainDocs")}</h3>
                   ) : (
                     <>
-                      <h3>{t('docsContainingThisProduct')}</h3>
+                      <h3>{t("docsContainingThisProduct")}</h3>
                       {mockDocs?.map((doc) => (
                         <div key={doc._id}>
                           <p>
-                            <strong>{t('date')}</strong> {doc.date}
+                            <strong>{t("date")}</strong> {doc.date}
                           </p>
                           <p>
-                            <strong>{t('Discount')}</strong> {doc.discount}
+                            <strong>{t("Discount")}</strong> {doc.discount}
                           </p>
                           <p>
-                            <strong>{t('number')}</strong> {doc.number}
+                            <strong>{t("number")}</strong> {doc.number}
                           </p>
                           <p>
-                            <strong>{t('total')}</strong> {doc.total}
+                            <strong>{t("total")}</strong> {doc.total}
                           </p>
                           <p>
-                            <strong>{t('ID')}</strong> {doc._id}
+                            <strong>{t("ID")}</strong> {doc._id}
                           </p>
                         </div>
                       ))}
@@ -834,7 +852,10 @@ const NewProduct = ({
               </div>
             </form>
           </div>
-          <ProfileModalTemplate image={userData?.image} handleAssetData={handleAssetData} />
+          <ProfileModalTemplate
+            image={userData?.image}
+            handleAssetData={handleAssetData}
+          />
         </ModalTemplate>
       </div>
       {taxState && (

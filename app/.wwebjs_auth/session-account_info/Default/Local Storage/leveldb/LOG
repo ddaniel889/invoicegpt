@@ -1,3 +1,6 @@
-2025/04/03-21:03:40.513 287057 Reusing MANIFEST /var/www/facturagpt/app/.wwebjs_auth/session-account_info/Default/Local Storage/leveldb/MANIFEST-000001
-2025/04/03-21:03:40.513 287057 Recovering log #3
-2025/04/03-21:03:40.513 287057 Reusing old log /var/www/facturagpt/app/.wwebjs_auth/session-account_info/Default/Local Storage/leveldb/000003.log 
+2025/04/20-12:32:48.558 2d3004 Reusing MANIFEST /var/www/facturagpt/app/.wwebjs_auth/session-account_info/Default/Local Storage/leveldb/MANIFEST-000001
+2025/04/20-12:32:48.558 2d3004 Recovering log #3
+2025/04/20-12:32:48.560 2d3004 Reusing old log /var/www/facturagpt/app/.wwebjs_auth/session-account_info/Default/Local Storage/leveldb/000003.log 
+2025/04/20-13:11:35.411 2d36d7 Level-0 table #5: started
+2025/04/20-13:11:35.417 2d36d7 Level-0 table #5: 19041 bytes OK
+2025/04/20-13:11:35.422 2d36d7 Delete type=0 #3

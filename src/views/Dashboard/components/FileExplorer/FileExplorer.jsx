@@ -753,9 +753,12 @@ console.log(fileUrl)
                         } else if (uuid) {
                           // alert("111");
                           console.log("item.Key", item);
+                          if (typeof setSelectedFileS3 === "function") {
+                            setSelectedFileS3(item);
+                          }
+                          
                           navigate("/admin/panel/" + uuid);
                           // setMobileSelectedDocument(true);
-                          setSelectedFileS3(item)
                         } else {
                           console.log("item.Key", item);
                           navigate("/admin/panel/" + item.ETag);

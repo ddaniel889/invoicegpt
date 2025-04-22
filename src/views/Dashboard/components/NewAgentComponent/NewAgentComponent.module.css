@@ -56,7 +56,6 @@
     font-size: 14px;
     font-weight: 400;
     color: #757575;
-    min-height: 21px !important;
     background-color: transparent;
     border-radius: 5px;
     box-sizing: border-box;
@@ -65,6 +64,9 @@
     width: 100%;
     font-family: "Inter", sans-serif;
     min-height: 60px;
+    field-sizing: content;
+    min-height: 21px !important;
+    /* max-height: 200px; */
   }
   .instructionsTagsContainer {
     display: flex;
@@ -243,10 +245,10 @@
   }
 }
 
-.deleteContact {
-  width: 100%;
+.deleteContact,.restartContact {
+  /* width: 100%; */
   box-sizing: border-box;
-  padding: 0px 30px;
+  /* padding: 0px 30px; */
   display: flex;
   align-items: center;
   justify-content: end;
@@ -268,4 +270,16 @@
     border-radius: 200px;
     background: #ededed;
   }
+}
+.restartContact{
+  color: #222;
+}
+.agentOptions{
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  justify-content: end;
+  padding: 0 30px;
+  box-sizing: border-box;
 }

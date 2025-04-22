@@ -556,7 +556,7 @@ const NewContact = ({
                 <div className={styles.headerPhoneNumer}>
                   {" "}
                   <p>
-                    <strong>{t('')}</strong>
+                    <strong>{t('phone')}</strong>
                   </p>
                   <div className={styles.buttonPhoneContainer}>
                     <div
