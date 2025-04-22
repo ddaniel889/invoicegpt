@@ -1195,3 +1195,23 @@
   flex-direction: column;
 }
 
+
+.lineBreak{
+  display: none
+}
+
+.singleLine{
+  display: none
+}
+
+@media screen and (min-width: 1045px) {
+  .lineBreak{
+    display: block
+  }
+}
+
+@media screen and (max-width: 1044px) {
+  .singleLine{
+    display: block
+  }
+}

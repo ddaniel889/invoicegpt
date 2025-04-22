@@ -20,6 +20,20 @@ const ModalTemplate = ({
 }) => {
   const [t] = useTranslation("Contacts");
   const navigate = useNavigate();
+
+  const handleCloseNewClient = () => {
+    onClick()
+    setTimeout(() => {
+      navigate(`/admin/assets`)
+    }, 300);
+  };
+
+  const handleActionSave = () => {
+    actionSave()
+    setTimeout(() => {
+      navigate(`/admin/assets`)
+    }, 300);
+  };
   return (
     <>
       <div className={styles.bg} onClick={() => onClick()}></div>
@@ -30,7 +44,8 @@ const ModalTemplate = ({
           <div className={styles.modalTemplateInfo}>
             <Button
               action={() => {
-                onClick();
+              // onClick();
+              handleCloseNewClient()
               }}
               headerStyle={{ padding: "8px 12px" }}
             >
@@ -59,7 +74,7 @@ const ModalTemplate = ({
               </>
             )}
 
-            <Button action={actionSave}>
+            <Button action={handleActionSave}>
               {newContact ? t('save') : t('update')}
             </Button>
           </div>

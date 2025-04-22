@@ -7,6 +7,7 @@ import { ReactComponent as CheckedGreenLockBlackIcon } from "../../assets/checke
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import useCloseOnEsc from "../../../../utils/useClose";
 import { useTranslation } from "react-i18next";
+
 const BeforeApprovingPopup = ({
   setBeforeApproveDocument,
   setApproveDocument,
