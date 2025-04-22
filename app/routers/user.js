@@ -77,7 +77,7 @@ userManagerRouter
   .post("/deleteResume", authenticateToken, deleteResumeAccount)
 
   .post("/addNotification", authenticateToken, addNotificationController)
-  .get("/getAllNotifications", authenticateToken, getAllNotificationsController)
+  .post("/getAllNotifications", authenticateToken, getAllNotificationsController)
   .post("/deleteNotification", authenticateToken, deleteNotificationController)
 
   .post("/getAllAccounts", authenticateToken, getAllAccountsController)

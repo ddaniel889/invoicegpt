@@ -33,7 +33,7 @@ import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import NewContact from "../../components/NewContact/NewContact";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import {  setAsset } from "@src/slices/assetsSlices";
 import { deleteAssets } from "../../../../actions/assets";
@@ -41,6 +41,7 @@ const Assets = () => {
   const { t } = useTranslation("Assets");
   const dispatch = useDispatch();
   const location = useLocation();
+  const navigate = useNavigate()
   const [clientSelected, setClientSelected] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [showImportAssets, setShowImportAssets] = useState(
@@ -113,7 +114,7 @@ const Assets = () => {
     }
   };
   useEffect(() => {
-
+console.log('enrto al use effect que tiene la funcion fn')
     fn();
   }, [ user,limit,page,searchTerm,selectedOption]);
 
@@ -227,11 +228,14 @@ setAllAssetsInfo(assets)
 console.log(allAssetsInfo)
 
   const renderRow = (row, index) => (
+  
     <tr key={index} className={styles.optionsTr} onClick={() => {
+      {console.log(row)}
       setCreatingBill(false);
-      setShowNewClient(true);
+      // setShowNewClient(true);
       setNewContact(true);
       dispatch(setAsset(row));
+       navigate(`/admin/assets/${row._id}`);
     }}>
       <td>
         <div className={styles.optionsTd}>
@@ -391,6 +395,11 @@ console.log(allAssetsInfo)
 
 
   const [swiped, setSwiped] = useState(false);
+  const {sliceSetShowNewContact} = useSelector((state) => state.assets)
+  console.log('esto es slice SetShowNewContact',sliceSetShowNewContact)
+  useEffect(() =>{
+    if(sliceSetShowNewContact)setShowNewContact(true)
+  },[sliceSetShowNewContact])
   const [showNewContact, setShowNewContact] = useState(false);
 
 console.log(clientSelected)

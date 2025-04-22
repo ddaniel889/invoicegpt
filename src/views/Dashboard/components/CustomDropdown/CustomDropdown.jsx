@@ -14,6 +14,7 @@ import {
   setDeleteAuthData,
   setSelectedEmailConnection,
 } from "../../../../slices/automateSlices";
+import { FaCheckCircle } from "react-icons/fa";
 
 const CustomDropdown = ({
   editing = true,
@@ -347,7 +348,7 @@ const CustomDropdown = ({
                         setSelectedOption && handleOptionClick(item.value);
                       }}
                     >
-                      {item.label}
+                      {item.label}lalala
                     </div>
                   ))}
                 </div>
@@ -568,7 +569,7 @@ const CustomDropdown = ({
                       >
                         {hasObject ? (
                           <>
-                            {option.label}
+                            {option.label}<FaCheckCircle />
                             {option?.value}
                           </>
                         ) : option == "es" ? (
