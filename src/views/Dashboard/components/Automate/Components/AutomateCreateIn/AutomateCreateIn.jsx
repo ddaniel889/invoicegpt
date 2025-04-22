@@ -93,7 +93,7 @@ const AutomateCreateIn = ({
   }, [configuration.selectedEmailConnection]);
 
   useEffect(() => {
-    dispatch(getAuth("gmail"));
+    dispatch(getAuth("Gmail"));
     return () => {
       dispatch(cleanTryConnectionAutomate());
     };
@@ -117,12 +117,15 @@ const AutomateCreateIn = ({
     } else if (type === "Google Drive") {
       if (automate.authDrive?.success) {
         console.log("automate.authDrive", automate.authDrive);
-        const constructorEqualAuthData = {
-          email: automate.authDrive?.data?.email,
-          userId: automate.authDrive?.data?.userId,
-          type: type,
-        };
-        setAuthDrive([constructorEqualAuthData]);
+        const constructorEqualAuthData = automate.authDrive?.data?.map((ele) => {
+          return {
+            email: ele.email,
+            userId: ele.userId,
+            type: type,
+            id: ele._id,
+          };
+        });
+        setAuthDrive(constructorEqualAuthData);
       }
     } else {
       setAuthData([]);
@@ -131,11 +134,9 @@ const AutomateCreateIn = ({
   }, [
     automate.authData,
     automate.authOutlook?.success,
-    automate.authDrive?.success,
+    automate.authDrive?.data,
     type,
   ]);
-
-  console.log("automate.authData", automate.authData);
 
   useEffect(() => {
     if (configuration.id) {
@@ -145,7 +146,7 @@ const AutomateCreateIn = ({
     }
   }, [type, configuration.id]);
 
-  console.log("automate.tryConnectionAutomate", automate.tryConnectionAutomate);
+  console.log("automate.authData", authData);
 
   return (
     <div>
@@ -179,6 +180,8 @@ const AutomateCreateIn = ({
             ? t("selectAnAccount")
             : t("notYetAdded")
         }
+        CustomDropdownOptionStyles={styles.customDropDown}
+        type={type}
       />
       <div className={styles.automateContainer}>
         <EditableInput

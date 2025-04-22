@@ -55,8 +55,6 @@ console.log('chatchat',chat)
 };
 
 const getChatMessagesController = async (req, res) => {
-  console.log("getChatMessagesController");
-  console.log("enviando mensaje");
   const user = req.user;
   const { chatId } = req.params;
 

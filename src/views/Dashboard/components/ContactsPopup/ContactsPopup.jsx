@@ -102,6 +102,7 @@ const ContactsPopup = forwardRef(
           className={styles.newContactInfoClient}
           onClick={() => {
             setShowNewContact(true);
+            dispatch(setSliceSetShowNewContact(true))
           }}
         >
           <PlusIconGray /> {t('newContact')}

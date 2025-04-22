@@ -12,7 +12,9 @@ const HeaderFormsComponent = ({
   placeholder ,
   headerStyle = {},
   emailConnectionsId = [],
-  handleConfigurationChange
+  handleConfigurationChange,
+  CustomDropdownOptionStyles,
+  type  
 }) => {
   const {t} = useTranslation('Preview')
 
@@ -32,6 +34,8 @@ const HeaderFormsComponent = ({
           emailConnectionsId={emailConnectionsId}
           fromHeader={true}
           handleConfigurationChange={handleConfigurationChange}
+          customStyles={CustomDropdownOptionStyles}
+          type={type}
         />
       </div>
       <p className={styles.addConnection} onClick={action}>

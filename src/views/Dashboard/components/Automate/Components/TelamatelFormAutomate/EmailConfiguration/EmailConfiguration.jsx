@@ -199,7 +199,7 @@ const EmailConfiguration = ({
                   color="#71717A"
                 />
                 <div className={styles.phoneNumbersList}>
-                  {configuration?.phoneListNotificate?.map((number, index) => (
+                  {configuration?.phoneListNotificate && configuration?.phoneListNotificate?.map((number, index) => (
                     <div key={index} className={styles.phoneNumberItem}>
                       <span>{number}</span>
                       <DeleteButton

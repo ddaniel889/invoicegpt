@@ -273,3 +273,6 @@
     }
   }
   
+  .customDropDown {
+    min-width: 170px;
+  }
