@@ -81,7 +81,7 @@ const NotificationComponent = ({ data, handleHeaderClick, isActive, type }) => {
               }}
             >
               <div className={styles.options}>
-                {data.options.map((option, index) => (
+                {data.options && data.options.map((option, index) => (
                   <p
                     key={index}
                     onClick={(event) => {
@@ -97,7 +97,7 @@ const NotificationComponent = ({ data, handleHeaderClick, isActive, type }) => {
                   </p>
                 ))}
               </div>
-              {data.notifications.map((notification, index) => (
+              {data.notifications && data.notifications.map((notification, index) => (
                 <NotificationItem
                   key={index}
                   email={notification.email}

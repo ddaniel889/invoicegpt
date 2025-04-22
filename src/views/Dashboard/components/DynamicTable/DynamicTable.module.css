@@ -875,7 +875,23 @@ input[type="checkbox"] {
   user-select: none;
   border-radius: 3px;
 }
+
+
+.thPointer{
+  cursor:pointer;
+}
+
+.thWithInitial{
+  cursor:pointer;
+  position: initial 
+}
+
+.thInitial{position: initial }
+
+
 .chevronIcon {
+  opacity: 0;
+  transition: opacity 0.3s ease;
   transform: rotate(180deg);
   -webkit-transform: rotate(180deg);
   -moz-transform: rotate(180deg);
@@ -883,12 +899,25 @@ input[type="checkbox"] {
   -o-transform: rotate(180deg);
 }
 .chevronIconDesc {
+  opacity: 0;
+  transition: opacity 0.3s ease;
   transform: rotate(0deg);
   -webkit-transform: rotate(0deg);
   -moz-transform: rotate(0deg);
   -ms-transform: rotate(0deg);
   -o-transform: rotate(0deg);
 }
+
+.thPointer:hover .chevronIcon {
+  opacity: 1;
+}
+
+.thWithInitial:hover .chevronIcon {
+  opacity: 1;
+}
+
+
+
 
 .ascendTh {
   min-width: 50px;
