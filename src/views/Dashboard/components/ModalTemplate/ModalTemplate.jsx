@@ -30,8 +30,8 @@ const ModalTemplate = ({
     }, 300);
   };
 
-  const handleActionSave = () => {
-    actionSave()
+  const handleActionSave = (e) => {
+    actionSave(e)
     setTimeout(() => {
       assets && navigate(`/admin/assets`)
       // assets ? navigate(`/admin/assets`) : navigate(`/admin/contacts`)
@@ -77,7 +77,7 @@ const ModalTemplate = ({
               </>
             )}
 
-            <Button action={handleActionSave}>
+            <Button action={(e) => handleActionSave(e)}>
               {newContact ? t('save') : t('update')}
             </Button>
           </div>

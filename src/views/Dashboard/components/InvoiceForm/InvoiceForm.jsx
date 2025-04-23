@@ -17,6 +17,7 @@ import VariableModal from "../VariableModal/VariableModal";
 import VariableListModal from "../VariableListModal/VariableListModal";
 import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import { useTranslation } from "react-i18next";
+import { useParams } from "react-router-dom";
 
 export default function InvoiceForm({
   handleAddNote,
@@ -40,7 +41,8 @@ export default function InvoiceForm({
   selectedCurrency,
   setShowSelectCurrencyPopup,
   showSelectCurrencyPopup,
-  setSymbolSelected
+  setSymbolSelected,
+  fileNameS3
 }) {
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [selectedType, setSelectedType] = useState("Factura");
@@ -112,8 +114,9 @@ export default function InvoiceForm({
               <img src={imageIcon} alt="icon" />
               <input
                 type="text"
-                placeholder={t('titleDocument')}
+                placeholder={fileNameS3 || t('titleDocument')}
                 className={styles.title}
+                value={fileNameS3}
               />
             </div>
             <div className={styles.headerBillMobile}>

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Advertency from "../../../Automate/Components/Advertency/Advertency";
 import Button from "../../../Button/Button";
 import styles from "./Security.module.css";
@@ -10,14 +10,21 @@ import {
 } from "../../../../../../actions/user";
 import i18n from "../../../../../../i18";
 import { useTranslation } from "react-i18next";
+import CorporativeModalText from "../../../CorporativeModalText/CorporativeModalText";
+import { useNavigate } from "react-router-dom";
 
 const Security = () => {
   const { t } = useTranslation("accountSetting");
+  const navigate = useNavigate();
 
   const { user } = useSelector((state) => state.user);
   const [forgotPasswordStep, setForgotPasswordStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [verifiedPassword, setVerifiedPassword] = useState(false);
+  const [showCorporativeModal, setShowCorporativeModal] = useState(false);
+  const [corporativeTitle, setCorporativeTitle] = useState("");
+  const [corporativeMessage, setCorporativeMessage] = useState("");
+  const [logout, setLogout] = useState(false);
 
   const [error, setError] = useState("");
   const dispatch = useDispatch();
@@ -131,16 +138,20 @@ const Security = () => {
     }
   };
 
-  const logout = () => {
-    localStorage.clear();
-    navigate("/login");
-  };
-  const handleLogOut = () => {
-    const isConfirm = confirm(t("confirmLogout"));
-    if (isConfirm) {
-      // localStorage.removeItem("user");
-      logout();
+
+  
+  useEffect(() => {
+    if (logout) {
+      localStorage.clear();
+      navigate("/login");
     }
+  }, [logout]);
+
+  const handleLogOut = () => {
+    // const isConfirm = confirm(t("confirmLogout"));
+    setShowCorporativeModal(true);
+    setCorporativeTitle(t('logout'));
+    setCorporativeMessage(t('areYouSureLogout'));
   };
 
   return (
@@ -298,6 +309,16 @@ const Security = () => {
         </Button>
         </div>
       </div>
+
+      {showCorporativeModal && (
+        <CorporativeModalText
+          title={corporativeTitle}
+          message={corporativeMessage}
+          setState={setShowCorporativeModal}
+          action={true}
+          setAction={setLogout}
+        />
+      )}
     </div>
   );
 };

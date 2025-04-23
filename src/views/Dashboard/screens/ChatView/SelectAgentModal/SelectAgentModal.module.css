@@ -1,0 +1,38 @@
+.selectAgentContainer {
+  display: flex;
+  flex-direction: column;
+  width: 90%;
+  margin: 20px auto;
+  background: #f9f9f9;
+  padding: 10px;
+  border-radius: 10px;
+  .agentInfo {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 70%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    padding: 8px;
+
+    &:hover {
+      background-color: #f5f5f5;
+    }
+  }
+  .selectAgent {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  img {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    -webkit-border-radius: 999px;
+    -moz-border-radius: 999px;
+    -ms-border-radius: 999px;
+    -o-border-radius: 999px;
+  }
+}

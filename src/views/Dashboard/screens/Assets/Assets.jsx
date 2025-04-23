@@ -412,7 +412,7 @@ const Assets = () => {
             <>
               {" "}
               <PaginationTables
-                totalContacts={totalAssets}
+                totalData={totalAssets}
                 limit={limit}
                 page={page}
                 setPage={setPage}

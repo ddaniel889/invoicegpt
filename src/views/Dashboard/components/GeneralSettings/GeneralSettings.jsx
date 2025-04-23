@@ -75,7 +75,7 @@ const GeneralSettings = ({
         fiscalNumber: user?.fiscalNumber || "",
         currency: user?.currency || "EUR",
         language: user?.language || "es",
-        tokenGPT: user?.tokenGPT || "TokenGPT",
+        tokenGPT: user?.tokenGPT || "",
         colorPrimary: user?.colorPrimary || colors?.color1,
         colorSecundary: user?.colorSecundary || colors?.color2,
         selectedCountry: user?.selectedCountry || "",

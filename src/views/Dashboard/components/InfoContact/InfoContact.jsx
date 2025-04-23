@@ -34,7 +34,6 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
     default: false,
   });
 
-  console.log("stateContactstateContact", stateContact);
 
   const addPhoneNumber = () => {
     handleContactData("companyPhoneNumber", [
@@ -458,7 +457,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
           }
         />
         <label>
-          <div style={{ marginBottom: "30px" }}>
+          <div style={{ marginBottom: "20px" }}>
             <div className={styles.detailsBill}>
               <p>{t('paymentMethods')}</p>
               <div className={styles.optionsDetailsBill}>
