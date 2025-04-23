@@ -227,6 +227,10 @@ const NewProduct = ({
   const [isAnimatingModal, setIsAnimatingModal] = useState(false);
   const { asset } = useSelector((state) => state.assets);
 
+  const[assetState, setAssetState] = useState()
+
+
+
   const [showAddTags, setShowAddTags] = useState(false);
     const [selectedTags, setSelectedTags] = useState([]);
 
@@ -252,8 +256,9 @@ const NewProduct = ({
      
      setUserData(response.payload.data)
       }
+      setAssetState(true)
       fn()
-    }
+    } else if(asset) setAssetState(true)
 
   },[])
 
@@ -303,7 +308,7 @@ const NewProduct = ({
     setIsAnimating(true);
     setTimeout(() => {
       setShowNewClient && setShowNewClient(false);
-      setShowNewAsset && setShowNewAsset(false);
+      // setShowNewAsset && setShowNewAsset(false);
 
       setIsAnimating(false);
     }, 300);
@@ -317,7 +322,7 @@ const NewProduct = ({
         setTimeout(() => {
           setShowNewClient && setShowNewClient(false);
 
-          setShowNewAsset && setShowNewAsset(false);
+          // setShowNewAsset && setShowNewAsset(false);
 
           setIsAnimating(false);
           navigate(`/admin/assets`)
@@ -443,7 +448,7 @@ const NewProduct = ({
           reverseMobile={true}
           onClick={() => handleCloseNewClient()}
           isAnimating={isAnimating}
-          newContact={!asset}
+          newContact={!assetState}
           handleGetOneClient={handleGetOneClient}
           actionSave={handleCreateAsset}
           handleDelete={handleDelete}

@@ -10,6 +10,11 @@ import Button from "../Button/Button";
 import { getOneDocsById } from "@src/actions/docs";
 import useCloseOnEsc from "../../../../utils/useClose";
 import { useTranslation } from "react-i18next";
+import { FaClock} from "react-icons/fa";
+import { FaCheckCircle } from "react-icons/fa";
+import { TbAlertTriangleFilled } from "react-icons/tb";
+import { GoXCircleFill } from "react-icons/go";
+import { LuTrash2 } from "react-icons/lu";
 const company = {
   email: "coolmail@mail.com",
   phone: "341-59-15",
@@ -108,6 +113,7 @@ const NewBIll = ({ setShowNewBill }) => {
             setShowInfoMobileBill={setShowInfoMobileBill}
           />
           <Preview
+          icons = {[<FaCheckCircle />,<FaClock />,<TbAlertTriangleFilled />,<GoXCircleFill />,<LuTrash2 />]}
             companyInfo={company}
             document={Factura}
             handleAddNote={handleAddNote}
