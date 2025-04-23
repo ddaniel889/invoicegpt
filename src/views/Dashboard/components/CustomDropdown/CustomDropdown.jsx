@@ -15,7 +15,7 @@ import {
   setDeleteAuthDrive,
   setSelectedEmailConnection,
 } from "../../../../slices/automateSlices";
-import { FaCheckCircle } from "react-icons/fa";
+
 
 const CustomDropdown = ({
   editing = true,
@@ -54,6 +54,7 @@ const CustomDropdown = ({
   formAutomateContainerRef,
   emailConnectionsId,
   fromHeader,
+  icons = []
 }) => {
   const [t] = useTranslation("Preview");
   const data =AutomateDataComponent()
@@ -63,7 +64,7 @@ const CustomDropdown = ({
   const [isOpen, setIsOpen] = useState(false);
   const [markRender, setMarkRender] = useState(false);
   const [selectedAutomations, setSelectedAutomations] = useState([]);
-
+ 
   const dispatch = useDispatch();
   const userId = useSelector((state) => state.user.user.id);
 
@@ -330,7 +331,8 @@ const CustomDropdown = ({
           id="popupRef"
         >
           {multioption
-            ? options.map((category, index) => (
+            ? 
+            options.map((category, index) => (
                 <div key={index}>
                   {/* Título de la subcategoría */}
                   <div className={styles.subcategoryTitle}>
@@ -349,13 +351,15 @@ const CustomDropdown = ({
                         setSelectedOption && handleOptionClick(item.value);
                       }}
                     >
-                      {item.label}lalala
+                      {item.label}
                     </div>
                   ))}
                 </div>
               ))
-            : JSON.stringify(options) === JSON.stringify(["XML","JSON","PDF", "PNG", "JPG","HTML"])
-              ? options.map((option, index) => (
+            :
+            JSON.stringify(options) === JSON.stringify(["XML","JSON","PDF", "PNG", "JPG","HTML"])
+              ? 
+              options.map((option, index) => (
                   <div
                     key={index}
                     style={{
@@ -388,7 +392,9 @@ const CustomDropdown = ({
                         Inglés
                       </>
                     ) : (
-                      option
+                      <>
+                      {option}{icons[index]}
+                      </>
                     )}
                     {emailsDropdown && (
                       <Deletebutton action={() => console.log("eliminando")} />
@@ -396,7 +402,8 @@ const CustomDropdown = ({
                   </div>
                 ))
               : customOptions
-                ? content.map((option, index) => {
+                ? 
+                content.map((option, index) => {
                     /* Aqui se renderizan las opciones de la automatización */
                     return (
                       <div
@@ -523,7 +530,7 @@ const CustomDropdown = ({
                             // }
                           }}
                         />
-                        {option}
+                        {option}{icons[index]}
                         {emailsDropdown && (
                           <Deletebutton
                             action={() =>
@@ -539,7 +546,8 @@ const CustomDropdown = ({
                       </div>
                     );
                   })
-                : options.map((option, index) => {
+                : 
+                options.map((option, index) => {
                     return (
                       <div
                         key={index}
@@ -570,7 +578,7 @@ const CustomDropdown = ({
                       >
                         {hasObject ? (
                           <>
-                            {option.label}<FaCheckCircle />
+                            {option.label}
                             {option?.value}
                           </>
                         ) : option == "es" ? (
@@ -586,7 +594,9 @@ const CustomDropdown = ({
                         ) : option.email && fromHeader ? (
                           option.email
                         ) : (
-                          option
+                          <>
+                          {option} {icons[index]}
+                          </>
                         )}
                         {emailsDropdown && (
                           <Deletebutton
@@ -607,7 +617,8 @@ const CustomDropdown = ({
                         )}
                       </div>
                     );
-                  })}
+                  })
+                  }
         </div>
       )}
     </div>

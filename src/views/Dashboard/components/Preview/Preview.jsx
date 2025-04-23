@@ -103,7 +103,8 @@ const DocumentPreview = ({
   isNewBill = false,
   stateDoc,
   setStateDoc,
-  selectedFileS3
+  selectedFileS3,
+  icons
 }) => {
   const [t] = useTranslation("Preview");
   const [options, setOptions] = useState(0);
@@ -579,6 +580,7 @@ console.log('a')
                     t("due"),
                     t("voided"),
                   ]}
+                  icons={icons}
                   stateStripe={true}
                   selectedOption={stateStripe}
                   setSelectedOption={(option) => {
@@ -759,6 +761,7 @@ console.log('a')
               <BeforeApprovingPopup
                 setBeforeApproveDocument={setBeforeApproveDocument}
                 setApproveDocument={setApproveDocument}
+                icons={icons}
               />
             )}
             {approveDocument && (
