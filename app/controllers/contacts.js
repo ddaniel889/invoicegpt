@@ -279,13 +279,20 @@ const updateContactController = async (req, res) => {
 const getOneContactController = async (req, res) => {
   try {
     const { clientId, userId } = req.params;
+    const user = req.user
 
     // const client = await getOneClient({ userId, clientId });
     // return res.status(200).send(client);
-    const extractedId = userId.split("_").pop();
+    // let extractedId
+    // if(userId)  extractedId = userId.split("_").pop();
+    //  else   extractedId = user._id.split("_").pop();
+
+    const extractedId =  user._id.split("_").pop();
     const dbClients = await connectDB(`db_${extractedId}_contacts`);
 
     // dbClients = nano.use(dbClientsName);
+
+    console.log('esto es dbClients', dbClients)
 
     const clientDoc = await dbClients.get(clientId);
 

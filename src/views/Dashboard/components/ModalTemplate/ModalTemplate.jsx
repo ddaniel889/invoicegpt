@@ -1,10 +1,13 @@
-import React from "react";
+import React, { useEffect } from "react";
 import styles from "./ModalTemplate.module.css";
 import Button from "../Button/Button";
 import { ReactComponent as ArrowDown } from "../../assets/ArrowLeftWhite.svg";
 import { ReactComponent as RedTrash } from "../../assets/redTrash.svg";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useDispatch, useSelector } from "react-redux";
+import { sliceSetShowNewBill } from "../../../../slices/contactsSlices";
+
 const ModalTemplate = ({
   children,
   onClick,
@@ -17,26 +20,30 @@ const ModalTemplate = ({
   reverseMobile,
   handleDelete,
   setShowNewBill,
-  assets
+  assets,
+  contact
 }) => {
   const [t] = useTranslation("Contacts");
   const navigate = useNavigate();
+  const dispatch = useDispatch()
+  const {sliceNewContactProp} = useSelector(state => state.contacts)
 
   const handleCloseNewClient = () => {
     onClick()
     setTimeout(() => {
       assets && navigate(`/admin/assets`)
-    //  assets ? navigate(`/admin/assets`) : navigate(`/admin/contacts`)
-    }, 300);
+      contact && navigate(`/admin/contacts`)
+    }, 250);
   };
 
   const handleActionSave = (e) => {
     actionSave(e)
     setTimeout(() => {
       assets && navigate(`/admin/assets`)
-      // assets ? navigate(`/admin/assets`) : navigate(`/admin/contacts`)
-    }, 300);
+      contact && navigate(`/admin/contacts`)
+    }, 250);
   };
+
   return (
     <>
       <div className={styles.bg} onClick={() => onClick()}></div>
@@ -62,7 +69,7 @@ const ModalTemplate = ({
             </h3>
           </div>
           <div className={styles.buttonContainer}>
-            {(!newContact && assets) && (
+            {(!sliceNewContactProp && assets) && (
               <>
                 <Button
                   type={"white"}
@@ -73,17 +80,18 @@ const ModalTemplate = ({
                 >
                   {t('seeTransactions')}
                 </Button>
-                <Button action={() => setShowNewBill(true)}>{t('newInvoice')}</Button>
+                {/* <Button action={() => setShowNewBill(true)}>{t('newInvoice')}</Button> */}
+                <Button action={() =>  dispatch(sliceSetShowNewBill())}>{t('newInvoice')}</Button>
               </>
             )}
 
             <Button action={(e) => handleActionSave(e)}>
-              {newContact ? t('save') : t('update')}
+              {sliceNewContactProp ? t('save') : t('update')}
             </Button>
           </div>
         </div>
         <div>
-          {!newContact && (
+          {!sliceNewContactProp && (
             <div className={styles.deleteContact} onClick={handleDelete}>
               <RedTrash className={styles.icon} /> {t('delete')} {text}
             </div>
