@@ -89,17 +89,7 @@ const EmailConfiguration = ({
           }}
         />
 
-        <div
-          style={{
-            border: "1px solid #F4F4F4",
-            height: "45px",
-            minWidth: "45px",
-            borderRadius: "50px",
-            justifyContent: "center",
-            display: "flex",
-            alignItems: "center",
-          }}
-        >
+        <div className={styles.iconContainer2}>
           {whatsappConfiguration ? <Whatsaap /> : <GmailIcon />}
         </div>
 
@@ -114,15 +104,7 @@ const EmailConfiguration = ({
             style={{ display: "flex", width: "100%", justifyContent: "end" }}
           >
             <button
-              style={{
-                borderRadius: "999px",
-                height: "45px",
-                border: "1px solid #00000026",
-                backgroundColor: "transparent",
-                padding: "0px 14px",
-                font: "Inter",
-                fontWeight: "400px",
-              }}
+              className={styles.newConnectionButton}
               onClick={() => {
                 if (fromWhatsApp) {
                   if (userId) {
@@ -139,7 +121,7 @@ const EmailConfiguration = ({
                   setShowCategory(keyWordToSetShowCategory);
               }}
             >
-              {t('newConnection')}
+              {t("newConnection")}
             </button>
           </div>
         )}
@@ -178,8 +160,8 @@ const EmailConfiguration = ({
               <div>
                 <InputComponent
                   icon={<Search />}
-                  placeholder={t('phoneNumberOrContactName')}
-                  textButton={t('add')}
+                  placeholder={t("phoneNumberOrContactName")}
+                  textButton={t("add")}
                   typeInput="text"
                   value={inputFor}
                   setValue={setInputFor}
@@ -199,16 +181,17 @@ const EmailConfiguration = ({
                   color="#71717A"
                 />
                 <div className={styles.phoneNumbersList}>
-                  {configuration?.phoneListNotificate && configuration?.phoneListNotificate?.map((number, index) => (
-                    <div key={index} className={styles.phoneNumberItem}>
-                      <span>{number}</span>
-                      <DeleteButton
-                        action={() => handleDeletePhoneNumber(index)}
-                      >
-                        {t('delete')}
-                      </DeleteButton>
-                    </div>
-                  ))}
+                  {configuration?.phoneListNotificate &&
+                    configuration?.phoneListNotificate?.map((number, index) => (
+                      <div key={index} className={styles.phoneNumberItem}>
+                        <span>{number}</span>
+                        <DeleteButton
+                          action={() => handleDeletePhoneNumber(index)}
+                        >
+                          {t("delete")}
+                        </DeleteButton>
+                      </div>
+                    ))}
                 </div>
               </div>
             ) : (
@@ -231,7 +214,7 @@ const EmailConfiguration = ({
                     margin: "0px",
                   }}
                 >
-                  {t('for')}:{" "}
+                  {t("for")}:{" "}
                   {forToMessage.for.length
                     ? forToMessage.for.join(", ")
                     : "[email]"}
@@ -289,7 +272,7 @@ const EmailConfiguration = ({
                     margin: "0px",
                   }}
                 >
-                  {t('subject')}:
+                  {t("subject")}:
                 </label>
                 <input
                   type="text"
