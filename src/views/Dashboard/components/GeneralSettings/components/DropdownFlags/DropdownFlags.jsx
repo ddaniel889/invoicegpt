@@ -15,7 +15,6 @@ const [t] = useTranslation('navbarAdmin')
       setIsOpen((prev) => !prev);
     }
   };
-console.log(selectedCountry)
   const handleSelect = (item) => {
     
     setSelectedCountry(item); // Actualiza el estado con el país o idioma seleccionado

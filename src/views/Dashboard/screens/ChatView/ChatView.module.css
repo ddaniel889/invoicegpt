@@ -441,11 +441,42 @@
   text-align: right;
   justify-content: flex-end;
   height: fit-content;
-  /* Mensajes del usuario a la derecha */
-  p {
+  .fileContainerMessage {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    background-color: #0a785d6d;
+    border-radius: 16px;
+    -webkit-border-radius: 16px;
+    -moz-border-radius: 16px;
+    -ms-border-radius: 16px;
+    -o-border-radius: 16px;
+    width: 100%;
+    p {
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+  .iconFileContainer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #10a37f;
+    padding: 8px;
+    border-radius: 8px;
+    -webkit-border-radius: 8px;
+    -moz-border-radius: 8px;
+    -ms-border-radius: 8px;
+    -o-border-radius: 8px;
+    width: fit-content;
+  }
+  .userMessageContainer {
     font-size: 14px;
     background: #e6fff9;
-    padding: 20px 10px;
+    padding: 10px;
     line-height: 20px;
     border-radius: 20px;
     color: #1e1e1e;
@@ -587,17 +618,17 @@
         justify-content: center;
         transition: opacity 0.2s ease-in-out;
         margin-left: auto;
-        img{
+        img {
           width: 18px;
           height: 18px;
         }
       }
-      
+
       li:hover .moreButton {
         opacity: 0.7;
         display: flex;
       }
-      
+
       .moreButton:hover {
         opacity: 1 !important;
         background: #eaeaea;
@@ -704,13 +735,13 @@
     right: 5px;
     transform: translateY(-50%);
   }
-  .verticalDots{
+  .verticalDots {
     transform: rotate(90deg);
     -webkit-transform: rotate(90deg);
     -moz-transform: rotate(90deg);
     -ms-transform: rotate(90deg);
     -o-transform: rotate(90deg);
-}
+  }
 }
 
 .menuOptions {
@@ -1051,7 +1082,7 @@
     -ms-border-radius: 999px;
     -o-border-radius: 999px;
   }
-  .verticalDots{
+  .verticalDots {
     height: 20px;
     width: 20px;
   }
@@ -1206,23 +1237,22 @@
   flex-direction: column;
 }
 
-
-.lineBreak{
-  display: none
+.lineBreak {
+  display: none;
 }
 
-.singleLine{
-  display: none
+.singleLine {
+  display: none;
 }
 
 @media screen and (min-width: 1045px) {
-  .lineBreak{
-    display: block
+  .lineBreak {
+    display: block;
   }
 }
 
 @media screen and (max-width: 1044px) {
-  .singleLine{
-    display: block
+  .singleLine {
+    display: block;
   }
 }

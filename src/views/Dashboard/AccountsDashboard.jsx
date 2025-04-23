@@ -349,7 +349,7 @@ const AccountsDashboard = () => {
               </h1>
               {/* <span className={styles.tableSpan}>Asocidos y sus cuentas</span> */}
               <PaginationTables
-                totalContacts={totalAccounts}
+                totalData={totalAccounts}
                 limit={limit}
                 page={page}
                 setPage={setPage}

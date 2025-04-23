@@ -141,6 +141,16 @@ const [selectedFileS3, setSelectedFileS3] = useState(null)
       setPdfUrl(pdfUrl);
     }
   }, [selectedPdf]); // El efecto se ejecuta cada vez que selectedPdf cambia
+console.log('selectedFileS3selectedFileS3selectedFileS3selectedFileS3',selectedFileS3.Key)
+const key = selectedFileS3.Key;
+const fullFileName = key.split("/").pop(); // ejemplo: FILE-uuid_nombreReal.ext
+
+const underscoreIndex = fullFileName.indexOf("_");
+const fileNameS3 = underscoreIndex !== -1 
+  ? fullFileName.slice(underscoreIndex + 1) 
+  : fullFileName;
+
+console.log("Nombre final:", fileNameS3); 
 
   return (
     <PanelTemplate
@@ -183,8 +193,8 @@ const [selectedFileS3, setSelectedFileS3] = useState(null)
         //     gestiona todos tus documentos con FacturaGPT.
         //   </label>
         // </div>
-        <>
-
+        <> 
+        {fileNameS3}
           <InvoiceForm
             handleAddNote={handleAddNote}
             noteColor={noteColor}
@@ -207,6 +217,7 @@ const [selectedFileS3, setSelectedFileS3] = useState(null)
             setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
             showSelectCurrencyPopup={showSelectCurrencyPopup}
             setSymbolSelected={setSymbolSelected}
+            fileNameS3={fileNameS3}
           />
           {/* <div style={{ width: '50px', height: '50px' }}>
             {JSON.stringify(stateDoc)}
@@ -214,6 +225,7 @@ const [selectedFileS3, setSelectedFileS3] = useState(null)
           {showSelectLocation && (
             <SelectLocation onClose={() => setShowSelectLocation(false)} />
           )}
+         
           <Preview
             companyInfo={company}
             document={Factura}

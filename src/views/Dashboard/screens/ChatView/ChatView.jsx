@@ -18,6 +18,7 @@ import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
 import { ReactComponent as Pinned } from "../../assets/PinnedIcon.svg";
 import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
 import horizontalDots from "../../assets/S3/horizontalDots.svg";
+import * as XLSX from "xlsx";
 
 import ImageEmpty from "../../assets/ImageEmpty.svg";
 import React, { useState } from "react";
@@ -65,6 +66,7 @@ import CorporativeModalText from "../../components/CorporativeModalText/Corporat
 import Button from "../../components/Button/Button.jsx";
 import { useTranslation } from "react-i18next";
 import NewBIll from "../../components/NewBIll/NewBIll.jsx";
+import SelectAgentModal from "./SelectAgentModal/SelectAgentModal.jsx";
 
 const ChatMenu = ({
   chatId,
@@ -74,7 +76,7 @@ const ChatMenu = ({
   selectedAgent,
   setSelectedAgent,
   setIdSelectedAgent,
-  setMessages,
+  setMessages,setChatAgentId
 }) => {
   const [t] = useTranslation("ChatView");
   const navigate = useNavigate();
@@ -98,7 +100,7 @@ const ChatMenu = ({
 
   // Asegurarse de que sortChat esté correctamente definido
   const sortChat = chats.reduce((acc, chat) => {
-    console.log("mostrando los chats:", chat);
+    
     if (chat.typeChat === "agentConfiguration") return acc; // ❌ Excluir estos chats
 
     const olderGroup = chat.older || 0;
@@ -352,7 +354,11 @@ const ChatMenu = ({
                         });
                       }}
                     >
-                      <img src={horizontalDots} alt="horizontalDots" className={styles.verticalDots}/>{" "}
+                      <img
+                        src={horizontalDots}
+                        alt="horizontalDots"
+                        className={styles.verticalDots}
+                      />{" "}
                       {/* <HorizontalDots className={styles.icon} /> */}
                     </button>
                   </div>
@@ -545,8 +551,10 @@ const ChatMenu = ({
                     console.log(selectedOption?.agent?._id);
                     if (selectedAgent) {
                       setIdSelectedAgent(selectedAgent._id);
+                      setChatAgentId(selectedAgent._id)
                     } else {
                       setIdSelectedAgent(selectedOption.agent._id);
+                      setChatAgentId(selectedOption.agent._id)
                     }
                     setShowNewAgent(true);
                     setSelectedOption(null);
@@ -742,17 +750,85 @@ export const ChatBody = ({
 
   const fileInputRef = useRef(null);
   const [fileInfo, setFileInfo] = useState(null);
+  const [filePayload, setFilePayload] = useState(null);
 
-  const handleFileChange = (e) => {
-    console.log("hola");
+  const buildChatGptPayload = (info) => {
+    return {
+      name: info.name,
+      type: info.type,
+      extension: info.extension,
+      content:
+        info.content ||
+        info.base64 ||
+        info.message ||
+        "Sin contenido procesado",
+    };
+  };
+
+  // archivos permitidos en esta funcion: .xlsx .txt, .csv, .json .jpg, .jpeg, .png, .gif, .bmp, .svg, .webp .pdf
+  const handleFileChange = async (e) => {
     const file = e.target.files[0];
-    if (file) {
-      setFileInfo({
-        name: file.name,
-        size: (file.size / 1024).toFixed(2) + " KB", // Convertir bytes a KB
-      });
+    if (!file) return;
+
+    const fileType = file.type;
+    const fileExtension = file.name.split(".").pop().toLowerCase();
+
+    let fileInfo = {
+      name: file.name,
+      size: (file.size / 1024).toFixed(2) + " KB",
+      type: fileType,
+      extension: fileExtension,
+    };
+
+    try {
+      if (fileExtension === "xlsx") {
+        fileInfo.content = await handleExcelFile(file);
+      } else if (fileType.startsWith("text/") || fileExtension === "json") {
+        fileInfo.content = await readFileAsText(file);
+      } else if (fileType.startsWith("image/") || fileExtension === "pdf") {
+        fileInfo.base64 = await readFileAsDataURL(file);
+      } else {
+        fileInfo.message = "Tipo de archivo no manejado específicamente";
+      }
+
+      console.log("Archivo procesado:", fileInfo);
+      setFileInfo(fileInfo);
+      setFilePayload(buildChatGptPayload(fileInfo));
+    } catch (error) {
+      console.error("Error procesando archivo:", error);
     }
   };
+
+  // ✅ Leer archivo como texto
+  const readFileAsText = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsText(file);
+    });
+  };
+
+  // ✅ Leer archivo como base64 (DataURL)
+  const readFileAsDataURL = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  };
+
+  // ✅ Procesar archivo Excel (.xlsx)
+  const handleExcelFile = async (file) => {
+    const arrayBuffer = await file.arrayBuffer();
+    const data = new Uint8Array(arrayBuffer);
+    const workbook = XLSX.read(data, { type: "array" });
+    const sheetName = workbook.SheetNames[0];
+    const sheet = workbook.Sheets[sheetName];
+    return XLSX.utils.sheet_to_json(sheet);
+  };
+
   const handleButtonClick = () => {
     // Ejecuta el click en el input invisible
     fileInputRef.current.click();
@@ -938,7 +1014,7 @@ export const ChatBody = ({
     return acc;
   }, {});
 
-  console.log("userDatauserDatauserData", userData);
+  
   return (
     <div className={styles.chatContainerPage}>
       <div className={styles.chatContainer}>
@@ -957,9 +1033,13 @@ export const ChatBody = ({
                   <div className={styles.facturaGPTLogo}>
                     <img src={facturaGPT} alt="Icon" />
                   </div>
-                  <h2 className={styles.singleLine}>{t("getAnswersAndIncreaseYourProductivity")}</h2>
-                  <h2  className={styles.lineBreak}>{t("getAnswers")}</h2>
-                  <h2  className={styles.lineBreak} style={{marginTop:"0px"}}>{t("increaseYourProductivity")}</h2>
+                  <h2 className={styles.singleLine}>
+                    {t("getAnswersAndIncreaseYourProductivity")}
+                  </h2>
+                  <h2 className={styles.lineBreak}>{t("getAnswers")}</h2>
+                  <h2 className={styles.lineBreak} style={{ marginTop: "0px" }}>
+                    {t("increaseYourProductivity")}
+                  </h2>
                   <div className={styles.messageSettings}>
                     <p>{t("beforeSpeakingWithFactura")}</p>
                     <span>{t("allNecessaryDataIsPresent")}</span>
@@ -970,7 +1050,7 @@ export const ChatBody = ({
           )}
           {Object.entries(groupedMessages).map(([dayKey, messagesForDay]) => {
             let dateObj;
-
+            console.log("mensajes", messagesForDay);
             try {
               dateObj = new Date(messagesForDay[0]?.timestamp);
               if (isNaN(dateObj.getTime())) throw new Error("Invalid date");
@@ -998,32 +1078,52 @@ export const ChatBody = ({
                       <div
                         className={`${styles.message} ${styles.userMessage}`}
                       >
-                        <p>
-                          <span className={styles.messageText}>
-                            {message.text}
-                          </span>
-                          <span className={styles.date}>
-                            {(() => {
-                              try {
-                                const date = new Date(message.timestamp);
-                                if (isNaN(date))
-                                  throw new Error("Invalid date");
-                                return date.toLocaleTimeString("en-US", {
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                  hour12: true,
-                                });
-                              } catch {
-                                const now = new Date();
-                                return now.toLocaleTimeString("en-US", {
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                  hour12: true,
-                                });
-                              }
-                            })()}
-                          </span>
-                        </p>
+                        <div>
+                          <p className={styles.userMessageContainer}>
+                            {message?.fileName && (
+                              <div className={styles.fileContainerMessage}>
+                                <p>{message?.fileName}</p>
+                                <div className={styles.iconFileContainer}>
+                                  {/* {message.fileType} */}
+                                  {imageExtensions.includes(
+                                    message?.fileName
+                                      ?.split(".")
+                                      .pop()
+                                      .toLowerCase()
+                                  ) ? (
+                                    <ImageIcon />
+                                  ) : (
+                                    <FileIcon />
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                            <span className={styles.messageText}>
+                              {message.text}
+                            </span>
+                            <span className={styles.date}>
+                              {(() => {
+                                try {
+                                  const date = new Date(message.timestamp);
+                                  if (isNaN(date))
+                                    throw new Error("Invalid date");
+                                  return date.toLocaleTimeString("en-US", {
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                    hour12: true,
+                                  });
+                                } catch {
+                                  const now = new Date();
+                                  return now.toLocaleTimeString("en-US", {
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                    hour12: true,
+                                  });
+                                }
+                              })()}
+                            </span>
+                          </p>
+                        </div>
                         <div className={styles.avatar}>{"A"}</div>
                       </div>
                     ) : message.type == "bot" ? (
@@ -1062,15 +1162,26 @@ export const ChatBody = ({
             </div>
           )}
         </div>
-        {selectedAgent?.instructions?.length > 0 && (
+        {selectedAgent?.instructions?.length > 0 && messages?.length === 0 && (
           <div className={styles.buttonContainer}>
             {selectedAgent.instructions.map((instruction, index) => (
-              <button key={index}>{instruction}</button>
+              <button
+                key={index}
+                onClick={() =>
+                  handleChat({
+                    text: instruction,
+                    agent: selectedAgent?.name,
+                  })
+                }
+              >
+                {instruction}
+              </button>
             ))}
           </div>
         )}
         {isAgentPopup
-          ? userData?.instructions && (
+          ? userData?.instructions &&
+            messages?.length === 0 && (
               <div className={styles.buttonContainer}>
                 {userData?.instructions.map((instruction, index) => (
                   <button key={index}>{instruction}</button>
@@ -1095,7 +1206,13 @@ export const ChatBody = ({
                 if (e.key === "Enter" && !e.shiftKey) {
                   // verifyToken(e.target.value);
                   e.preventDefault(); // Prevents newline
-                  handleChat({ text: inputValue, agent: selectedAgent?.name });
+                  handleChat({
+                    text: inputValue,
+                    agent: selectedAgent?.name,
+                    file: filePayload,
+                  });
+                  setFilePayload(null);
+                  setFileInfo(null);
                 }
               }}
             />
@@ -1103,7 +1220,10 @@ export const ChatBody = ({
               <div className={styles.fileContainer}>
                 <div
                   className={styles.deleteFileButton}
-                  onClick={() => setFileInfo(null)}
+                  onClick={() => {
+                    setFilePayload(null);
+                    setFileInfo(null);
+                  }}
                 >
                   X
                 </div>
@@ -1191,7 +1311,7 @@ export const ChatBody = ({
                 <BlackMicrophone />
               </button>
               <button
-              data-tooltip={t("sendMessage")}
+                data-tooltip={t("sendMessage")}
                 className={`${styles.sendMessageBtn} `}
                 onClick={() =>
                   handleChat({
@@ -1362,7 +1482,7 @@ const ChatView = () => {
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
 
-  const handleSendMessage = async (text = false, agent) => {
+  const handleSendMessage = async (text = false, agent, file) => {
     if (agent == "" || agent == undefined) {
       setShowCorporativeModal(true);
       setCorporativeTitle(t("itIsNecessarySelectAgent"));
@@ -1372,9 +1492,18 @@ const ChatView = () => {
     }
     try {
       setIsLoadBot(true);
-
+      console.log("archivooooo", file);
       if (text) {
-        setMessages([...messages, { text: text, type: "me", agent }]);
+        setMessages([
+          ...messages,
+          {
+            text: text,
+            type: "me",
+            agent,
+            fileName: file?.name,
+            fileType: file?.type,
+          },
+        ]);
         setInputValue("");
       }
 
@@ -1385,12 +1514,12 @@ const ChatView = () => {
       console.log("ttt", token);
 
       // action agent
-      console.log(agent);
       await fetch(`${apiUrl}/api/chat/${chatId}/messages`, {
         method: "POST",
         body: JSON.stringify({
           text: text, // Manteniendo la variable text
           agent: agent, // Agregando la variable agent
+          file: file,
         }),
         headers: {
           "Content-Type": "application/octet-stream",
@@ -1539,14 +1668,14 @@ const ChatView = () => {
     } else if (action.id == 1) {
       navigate(`/admin/home`);
     } else if (action.id == 2) {
-      setShowNewContact(true)
+      setShowNewContact(true);
     } else if (action.id == 5) {
       // navigate(`/contact`);
     } else if (action.id == 6) {
       navigate(`/contact`);
     } else if (!action.id) {
-      console.log(action);
-      handleSendMessage(action.text, action.agent);
+      console.log("enviando mensaje:", action);
+      handleSendMessage(action.text, action.agent, action.file);
     }
   };
 
@@ -1641,6 +1770,7 @@ const ChatView = () => {
           selectedAgent={selectedAgent}
           setIdSelectedAgent={setIdSelectedAgent}
           setMessages={setMessages}
+          setChatAgentId={setChatAgentId}
         />
         {!isMobile && (
           <div
@@ -1679,15 +1809,18 @@ const ChatView = () => {
         )}
 
         {showCorporativeModal && (
-          <CorporativeModalText
-            title={corporativeTitle}
-            message={corporativeMessage}
+          // <CorporativeModalText
+          //   title={corporativeTitle}
+          //   message={corporativeMessage}
+          //   setState={setShowCorporativeModal}
+          // />
+          <SelectAgentModal
             setState={setShowCorporativeModal}
+            setSelectedAgent={setSelectedAgent}
           />
         )}
 
-{showNewContact && <NewBIll setShowNewBill={setShowNewContact} />}
-
+        {showNewContact && <NewBIll setShowNewBill={setShowNewContact} />}
       </div>
     </PanelTemplate>
   );

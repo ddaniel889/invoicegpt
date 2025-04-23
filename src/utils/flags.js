@@ -153,4 +153,18 @@ export const languageFlags = [
     label: "Deutsch",
     flag:<Flag_of_German/>
   },
+ 
+  {
+    code: "jpn",
+    text:"Japan",
+    label: "Japan",
+    flag:<Flag_of_German/>
+  },
+ 
+  {
+    code: "cn",
+    text:"Chinese",
+    label: "Chinese",
+    flag:<Flag_of_German/>
+  },
 ];

@@ -230,9 +230,10 @@ const Assets = () => {
       className={styles.optionsTr}
       onClick={() => {
         setCreatingBill(false);
-        setShowNewClient(true);
+        // setShowNewClient(true);
         setNewContact(true);
         dispatch(setAsset(row));
+        navigate(`/admin/assets/${row._id}`);
       }}
     >
 
@@ -411,7 +412,7 @@ const Assets = () => {
             <>
               {" "}
               <PaginationTables
-                totalContacts={totalAssets}
+                totalData={totalAssets}
                 limit={limit}
                 page={page}
                 setPage={setPage}

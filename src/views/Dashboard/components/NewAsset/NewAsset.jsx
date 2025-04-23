@@ -216,11 +216,7 @@ const NewProduct = ({
   // limit,// trae los limites del paginado de assets, y no se puede modificar, con lo que condiciona limite de docs asociados al asset, no le encuentro logica
   fn, // esta funcion llama a get all assets y set la variable assets y todos, sirve cuando se crea un nuevo activo
 }) => {
-  console.log("selectedTags", selectedTags);
-  console.log("creatingBill", creatingBill);
-  console.log("limit", limit);
-  console.log("showNewContact", showNewContact);
-  console.log("showAddTags", showAddTags);
+
   const [showVariableModal, setShowVariableModal] = useState(false);
 
 
@@ -230,6 +226,10 @@ const NewProduct = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const [isAnimatingModal, setIsAnimatingModal] = useState(false);
   const { asset } = useSelector((state) => state.assets);
+
+  const[assetState, setAssetState] = useState()
+
+
 
   const [showAddTags, setShowAddTags] = useState(false);
     const [selectedTags, setSelectedTags] = useState([]);
@@ -256,8 +256,9 @@ const NewProduct = ({
      
      setUserData(response.payload.data)
       }
+      setAssetState(true)
       fn()
-    }
+    } else if(asset) setAssetState(true)
 
   },[])
 
@@ -307,7 +308,7 @@ const NewProduct = ({
     setIsAnimating(true);
     setTimeout(() => {
       setShowNewClient && setShowNewClient(false);
-      setShowNewAsset && setShowNewAsset(false);
+      // setShowNewAsset && setShowNewAsset(false);
 
       setIsAnimating(false);
     }, 300);
@@ -321,7 +322,7 @@ const NewProduct = ({
         setTimeout(() => {
           setShowNewClient && setShowNewClient(false);
 
-          setShowNewAsset && setShowNewAsset(false);
+          // setShowNewAsset && setShowNewAsset(false);
 
           setIsAnimating(false);
           navigate(`/admin/assets`)
@@ -447,7 +448,7 @@ const NewProduct = ({
           reverseMobile={true}
           onClick={() => handleCloseNewClient()}
           isAnimating={isAnimating}
-          newContact={!asset}
+          newContact={!assetState}
           handleGetOneClient={handleGetOneClient}
           actionSave={handleCreateAsset}
           handleDelete={handleDelete}

@@ -49,6 +49,9 @@
 
 .detailsContainer {
   margin: 24px 0;
+  label{
+    border-bottom: 1px solid #11a38132;
+  }
 }
 
 .detailItem {
@@ -308,6 +311,7 @@ label {
 .phoneContainerUnknown {
   display: flex;
   width: 100%;
+  padding: 12px 0;
 }
 .phoneContainer {
   width: 100%;
@@ -382,7 +386,7 @@ label {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  /* margin-bottom: 20px; */
   p{
     color: #222;
   }
@@ -434,6 +438,7 @@ label {
   gap: 5px;
   span {
     color: #717171;
+    padding: 12px 0;
   }
   .defaultAddress {
     display: flex;

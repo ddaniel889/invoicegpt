@@ -1,6 +1,6 @@
 .dropdownContainer {
   position: relative;
-  min-width: 150px;
+  min-width: 180px;
   .dropdownHeader {
     width: 100%;
     display: flex;
@@ -34,7 +34,7 @@
 }
 .dropdownList {
   position: absolute;
-  max-height: 150px;
+  max-height: 180px;
   overflow-y: scroll;
   background-color: white;
   width: 100%;

@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 const BeforeApprovingPopup = ({
   setBeforeApproveDocument,
   setApproveDocument,
+  icons
 }) => {
   const [t] = useTranslation('Preview')
   const close = () => {
@@ -51,6 +52,7 @@ const BeforeApprovingPopup = ({
               editing={true}
               scrollDropdown={true}
               heightScroll={"80px"}
+              icons = {icons}
               options={[
                 t("Paid"),
                 t("pending"),

@@ -3,15 +3,14 @@ import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { ReactComponent as Arrow } from "../../assets/ArrowLeftWhite.svg";
 import Button from "../Button/Button";
 const PaginationTables = ({
-  totalContacts,
+  totalData,
   limit,
   page,
   setPage,
   setLimit,
 }) => {
-  const totalPages = Math.ceil(totalContacts / limit);
+  const totalPages = Math.ceil(totalData / limit);
 
-    console.log('esto es total pages', totalPages)
 
   // Función para generar los números de página a mostrar
   const getPageNumbers = () => {
@@ -34,11 +33,9 @@ const PaginationTables = ({
 
   return (
     <div className={styles.paginationContainer}>
-      {/* Botón para ir a la primera página (solo aparece si NO estamos en la página 0) */}
 
-      {totalContacts > limit && (
+      {totalData > limit && (
         <div className={styles.paginationContainer}>
-          {/* Botón Anterior */}
           <Button
             action={() => {
               setPage((prev) => Math.max(prev - 1, 0));
@@ -53,16 +50,8 @@ const PaginationTables = ({
           >
             <Arrow />
           </Button>
-          {/* <button 
-      onClick={() => setPage(prev => Math.max(prev - 1, 0))} 
-      disabled={page === 0} 
-      className={styles.paginationButton}
-    >
-      <Arrow/>
-    </button> */}
-
-          {/* Botón para ir a la primera página si estamos en una página mayor a 2 */}
-          {page > 2 && (
+  
+          {page > 2  && totalPages >= 6 && (
             <>
               <Button
                 action={() => {
@@ -72,19 +61,13 @@ const PaginationTables = ({
               >
                 1
               </Button>
-              {/* <button 
-          onClick={() => setPage(0)} 
-          className={styles.paginationButton}
-        >
-          1
-        </button> */}
+       
               {page > 3 && (
                 <span className={styles.paginationEllipsis}>...</span>
               )}
             </>
           )}
 
-          {/* Números de página dinámicos */}
           <div className={styles.paginationNumbers}>
             {getPageNumbers().map((pageNum) => (
               <Button
@@ -102,32 +85,30 @@ const PaginationTables = ({
               >
                 {pageNum + 1}
               </Button>
-              // <button
-              //   key={pageNum}
-              //   onClick={() => setPage(pageNum)}
-              //   className={`${styles.paginationButton} ${pageNum === page ? styles.active : ""}`}
-              // >
-              //   {pageNum + 1}
-              // </button>
+         
             ))}
           </div>
 
-          {/* Botón para ir a la última página si estamos lejos del final */}
-          {page < totalPages - 3 && totalPages > 3 && (
+          {page < totalPages - 3 && totalPages > 5 && (
             <>
               {page < totalPages - 4 && (
                 <span className={styles.paginationEllipsis}>...</span>
               )}
-              <button
-                onClick={() => setPage(totalPages - 1)}
-                className={styles.paginationButton}
+              <Button
+                action={() => setPage(totalPages - 1)}
+                headerStyle={{
+                  width: "22px",
+                  height: "22px",
+                  padding: "0",
+                  // background: pageNum === page ? "#cccccc" : "",
+                  // cursor: pageNum === page ? "not-allowed" : "",
+                }}
               >
                 {totalPages}
-              </button>
+              </Button>
             </>
           )}
 
-          {/* Botón Siguiente */}
           <Button
             action={() => {
               setPage((prev) => Math.min(prev + 1, totalPages - 1));
@@ -142,19 +123,11 @@ const PaginationTables = ({
           >
             <Arrow style={{ transform: "rotate(180deg)" }} />
           </Button>
-          {/* <button 
-      onClick={() => setPage(prev => Math.min(prev + 1, totalPages - 1))} 
-      disabled={page >= totalPages - 1} 
-      className={styles.paginationButton}
-    >
-      <Arrow style={{transform:"rotate(180deg)"}}/>
-    </button> */}
+     
         </div>
       )}
 
-      {/* Botón para ir a la última página (solo aparece si NO estamos en la última página) */}
 
-      {/* Selector de cantidad de elementos por página */}
       <CustomDropdown
         height="25px"
         options={["5", "10", "20", "30", "40"]}
