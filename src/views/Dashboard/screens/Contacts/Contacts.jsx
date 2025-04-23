@@ -31,6 +31,7 @@ import CustomDropdown from "../../components/CustomDropdown/CustomDropdown";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import { getContactImage } from "../../../../actions/contacts";
 import NewBIll from "../../components/NewBIll/NewBIll";
+import { sliceSetNewContact } from "../../../../slices/contactsSlices";
 
 const Contacts = () => {
   const { t } = useTranslation("Contacts");
@@ -55,12 +56,19 @@ const Contacts = () => {
   const { user } = useSelector((state) => state.user);
   // const { allContacts, allUsers } = useSelector((state) => state.user);
   const { allContacts } = useSelector((state) => state.user);
+  const {sliceShowNewBill} = useSelector((state) => state.contacts)
 
   const { contacts, loading, contact, totalContacts } = useSelector(
     (state) => state.contacts
   );
 
   console.log('total de contactos', totalContacts)
+
+
+
+  
+
+  
 
   const [contactData, setContactData] = useState({
     contactName: "",
@@ -258,7 +266,7 @@ const Contacts = () => {
     console.log("CLIENTIDDD", row);
 
     try {
-      navigate(`/admin/contacts/${row._id}`);
+      navigate(`/admin/docs/${row._id}`);
     } catch (error) {
       console.error("Error al obtener el contacte:", error);
     }
@@ -344,10 +352,11 @@ const Contacts = () => {
   ];
 
   const handleClick = (row) => {
+    console.log('estoy en el manejador de click general de las tablas dinamicas')
     dispatch(setContact(row));
     setShowNewContact(true);
     setNewContact(false);
-    // navigate(`/admin/contacts/${row._id}`);
+    navigate(`/admin/contacts/${row._id}`);
   };
   console.log(allAssetsInfo);
   console.log(contact);
@@ -375,6 +384,17 @@ const Contacts = () => {
       fetchImages(); // Solo se ejecuta si hay filas (contactos) para procesar
     }
   }, [dispatch]);
+
+
+  useEffect(()=>{
+    dispatch(sliceSetNewContact(newContactProp))
+  },[newContactProp])
+
+  useEffect(()=>{
+   setShowNewBill(sliceShowNewBill)
+  },[sliceShowNewBill])
+
+
   const renderRow = (row, index, onSelect) => (
     <tr
       key={index}
@@ -473,7 +493,8 @@ const Contacts = () => {
       <td className={styles.actions}>
         <div className={styles.transacciones}>
           <a
-            onClick={() => {
+            onClick={(e) => {
+              e.stopPropagation();
               dispatch(clearDoc());
               handleGetOneContact(row);
             }}

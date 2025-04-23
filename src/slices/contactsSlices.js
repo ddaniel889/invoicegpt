@@ -14,7 +14,10 @@ const contactsSlices = createSlice({
     contact: null,
     loading: false,
     error: false,
-    totalContacts:0
+    totalContacts:0,
+    sliceNewContactProp:false,
+    sliceShowNewBill: false
+
   },
   reducers: {
     setContact: (state, action) => {
@@ -23,6 +26,12 @@ const contactsSlices = createSlice({
     clearContact: (state) => {
       state.contact = null;
     },
+    sliceSetNewContact: (state, action) => {
+      state.sliceNewContactProp = action.payload
+    },
+    sliceSetShowNewBill: (state, action) => {
+      state.sliceShowNewBill = action.payload
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -90,10 +99,11 @@ const contactsSlices = createSlice({
       .addCase(getOneContact.rejected, (state, action) => {
         state.error = action.payload;
         state.loading = false;
-      });
+      })
+      
   },
 });
 
-export const { setContact, clearContact } = contactsSlices.actions;
+export const { setContact, clearContact,sliceSetNewContact,sliceSetShowNewBill } = contactsSlices.actions;
 
 export default contactsSlices.reducer;

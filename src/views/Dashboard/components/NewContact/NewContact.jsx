@@ -4,7 +4,7 @@ import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
 import ModalTemplate from "../ModalTemplate/ModalTemplate";
 
 import { ParametersLabel } from "../ParametersLabel/ParametersLabel";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import DeleteButton from "../DeleteButton/DeleteButton";
@@ -29,6 +29,8 @@ const NewContact = ({
   newContactProp,
   setShowNewBill,
 }) => {
+
+
   const [t] = useTranslation("Contacts");
   const [selectTypeContact, setSelectTypeContact] = useState(t("contacts"));
   const [isAnimating, setIsAnimating] = useState(false);
@@ -36,6 +38,42 @@ const NewContact = ({
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
+    const {id} = useParams();
+
+
+    useEffect(()=> {
+      if(!showNewContact && id){
+        const fn = async () => {
+     const response = await dispatch(getOneContact({clientId: id}))
+     console.log(response)
+     setContactData({
+      contactName: response.payload.contactName,
+      companyEmail: response.payload.companyEmai,
+      companyPhoneNumber: response.payload.companyPhoneNumber,
+      codeCountry: response.payload.codeCountry,
+      type: response.payload.type || "company",
+      webSite: response.payload.webSite,
+      billingEmail: response.payload.billingEmail,
+      contactZip: response.payload.contactZip,
+      country: response.payload.country,
+      contactCif: response.payload.contactCif,
+      preferredCurrency: response.payload.preferredCurrency,
+      cardNumber: response.payload.cardNumber,
+      dni: response.payload.dni,
+      taxNumber: response.payload.taxNumber,
+      companyAddress: response.payload.companyAddress,
+      companyCity: response.payload.companyCity,
+      companyProvince: response.payload.companyProvince,
+      companyCountry: response.payload.companyCountry,
+      infoBill: response.payload.infoBill,
+      paymethod: response.payload.paymethod,
+      parameters: response.payload.parameters || [],
+      image: response.payload.image, // Inicializamos la imagen como un valor vacío
+    })
+        }
+        fn()
+      }
+    },[])
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -57,6 +95,7 @@ const NewContact = ({
   }, [showNewContact]);
 
   const { contact } = useSelector((state) => state.contacts);
+
   const [contactData, setContactData] = useState({
     contactName: "",
     companyEmail: "",
@@ -208,7 +247,25 @@ const NewContact = ({
         .catch((error) => {
           console.error("Unexpected error:", error);
         });
-    } else {
+    } if (id){ 
+        dispatch(
+          updateContact({
+            id: id,
+            contactData: contactData,
+          })
+        )
+          .then((result) => {
+            if (result.meta.requestStatus === "fulfilled") {
+              setShowNewContact(false);
+            } else {
+              console.error("Error creating contact:", result.error);
+            }
+          })
+          .catch((error) => {
+            console.error("Unexpected error:", error);
+          });
+    }
+    else {
       dispatch(
         createContact({
           // userId,
@@ -234,8 +291,7 @@ const NewContact = ({
     setIsAnimating(true);
     setTimeout(() => {
       dispatch(clearContact());
-      setShowNewContact(false);
-      setShowNewContact(false);
+      setShowNewContact && setShowNewContact(false);
       setShowImportContacts(false);
       setIsAnimating(false);
     }, 300);
@@ -247,8 +303,7 @@ const NewContact = ({
         setIsAnimating(true);
         setTimeout(() => {
           dispatch(clearContact());
-          setShowNewContact(false);
-          setShowNewContact(false);
+          setShowNewContact && setShowNewContact(false);
           setShowImportContacts(false);
 
           setIsAnimating(false);
@@ -450,6 +505,7 @@ const NewContact = ({
           reverseMobile={true}
           handleDelete={handleDelete}
           setShowNewBill={setShowNewBill}
+          contact={true}
         >
           <div className={styles.containerNewContactForm}>
             <form
@@ -459,7 +515,7 @@ const NewContact = ({
               <div
                 className={`
                     ${styles.typeContact}
-                   
+
                       `}
               >
                 <button

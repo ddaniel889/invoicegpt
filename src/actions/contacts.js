@@ -134,6 +134,9 @@ export const getOneContact = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
+      console.log('esto es userid en action get one contact', userId)
+      console.log('esto es clientId en action get one contact', clientId)
+
       const res = await apiBackend.get(
         `/contacts/getContact/${clientId}/${userId}`,
 
