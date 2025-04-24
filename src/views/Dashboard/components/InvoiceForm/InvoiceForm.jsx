@@ -18,6 +18,8 @@ import VariableListModal from "../VariableListModal/VariableListModal";
 import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { getUserFiles, updateNameFileS3 } from "../../../../actions/scaleway";
 
 export default function InvoiceForm({
   handleAddNote,
@@ -42,13 +44,16 @@ export default function InvoiceForm({
   setShowSelectCurrencyPopup,
   showSelectCurrencyPopup,
   setSymbolSelected,
-  fileNameS3
+  setSelectedFileS3,
+  selectedFileS3,
+  setFileNameS3,
+  fileNameS3,
 }) {
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [selectedType, setSelectedType] = useState("Factura");
   const [sectionSelected, setSectionSelected] = useState(0);
   const [t] = useTranslation("InvoiceForm");
-
+  const dispatch = useDispatch();
   const handleTypeSelect = (type) => {
     setSelectedType(type);
     setIsPopupOpen(false);
@@ -73,7 +78,6 @@ export default function InvoiceForm({
   const [showVariableModal, setShowVariableModal] = useState(false);
   const [typeVariableModal, setTypeVariableModal] = useState("category");
   const [showVariableListModal, setShowVariableListModal] = useState(false);
-  
 
   const handleConfigurationChange = (key, value) => {
     setStateDoc((prev) => ({
@@ -81,6 +85,7 @@ export default function InvoiceForm({
       [key]: value,
     }));
   };
+  const { user } = useSelector((state) => state.user);
 
   return (
     <div
@@ -90,7 +95,7 @@ export default function InvoiceForm({
       {isMobile && (
         <div className={styles.headerBillMobile}>
           <button onClick={() => setShowInfoMobileBill(false)}>
-            <ArrowLeftTextBlack /> {t('titleDocument')}
+            <ArrowLeftTextBlack /> {t("titleDocument")}
           </button>
           <div className={styles.headerBillMobile}>
             <div className={styles.notesHeaderBillMobile}>
@@ -100,7 +105,7 @@ export default function InvoiceForm({
                   setEditingNote(false);
                 }}
               >
-                +{t('addNote')}
+                +{t("addNote")}
               </button>
               <OptionDots className={styles.verticalOptionDots} />
             </div>
@@ -112,11 +117,36 @@ export default function InvoiceForm({
           <div className={styles.titleWrapper}>
             <div className={styles.titleContent}>
               <img src={imageIcon} alt="icon" />
+              {/* {selectedFileS3?.Key} */}
               <input
                 type="text"
-                placeholder={fileNameS3 || t('titleDocument')}
+                placeholder={fileNameS3 || t("titleDocument")}
                 className={styles.title}
                 value={fileNameS3}
+                onChange={(e) => setFileNameS3(e.target.value)} // actualiza el valor
+                onKeyDown={async (e) => {
+                  if (e.key === "Enter") {
+                    const fullKey = selectedFileS3.Key;
+                    const lastSlashIndex = fullKey.lastIndexOf("/");
+                    const beforeLastSlash = fullKey.substring(0, lastSlashIndex);
+                    setSelectedFileS3((prev) => ({
+                      ...prev,
+                      Key: `${beforeLastSlash}/${fileNameS3}`,
+                    }));
+                    
+                    
+                    await dispatch(
+                      updateNameFileS3({
+                        newName: fileNameS3,
+                        path: beforeLastSlash,
+                        oldKey: selectedFileS3.Key,
+                      })
+                    );
+                    console.log("selecteds3", selectedFileS3);
+                    console.log("fileNameS3", fileNameS3);
+                    await dispatch(getUserFiles({ userId: user.id })).unwrap();
+                  }
+                }}
               />
             </div>
             <div className={styles.headerBillMobile}>
@@ -127,7 +157,7 @@ export default function InvoiceForm({
                     setEditingNote(false);
                   }}
                 >
-                  <AddnoteGray /> {t('addNote')}
+                  <AddnoteGray /> {t("addNote")}
                 </button>
               </div>
             </div>
@@ -141,7 +171,7 @@ export default function InvoiceForm({
                   setShowVariableListModal(true);
                 }}
               >
-               {t('selectCategory')}{" "}
+                {t("selectCategory")}{" "}
                 <img src={AiIcon2} alt="Icono" height={"15px"} />{" "}
                 <FaChevronDown className={styles.chevronIcon} />
               </div>
@@ -152,7 +182,7 @@ export default function InvoiceForm({
                   setShowVariableListModal(true);
                 }}
               >
-                {t('concept')}
+                {t("concept")}
                 <FaChevronDown className={styles.chevronIcon} />
               </div>
             </div>
@@ -192,7 +222,7 @@ export default function InvoiceForm({
                     setEditingNote(true);
                   }}
                 >
-                 {t('editNote')}
+                  {t("editNote")}
                 </div>
               </div>
             )}
@@ -204,31 +234,30 @@ export default function InvoiceForm({
           className={`${sectionSelected == 0 ? styles.sectionSelect : ""}`}
           onClick={() => setSectionSelected(0)}
         >
-          {t('infoBill')}
+          {t("infoBill")}
         </button>
         <button
           className={`${sectionSelected == 1 ? styles.sectionSelect : ""}`}
           onClick={() => setSectionSelected(1)}
         >
-          {t('infoContact')}
+          {t("infoContact")}
         </button>
         <button
           className={`${sectionSelected == 2 ? styles.sectionSelect : ""}`}
           onClick={() => setSectionSelected(2)}
         >
-          {t('infoActivity')}
+          {t("infoActivity")}
         </button>
-
       </div>
       {showSelectCurrencyPopup && (
-     <SelectCurrencyPopup
-     setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-     setSelectedCurrency={setSelectedCurrency}
-     selectedCurrency={selectedCurrency}
-     setSymbolSelected={setSymbolSelected}
-     configuration={stateDoc}
-     handleConfigurationChange={handleConfigurationChange}
-   />
+        <SelectCurrencyPopup
+          setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+          setSelectedCurrency={setSelectedCurrency}
+          selectedCurrency={selectedCurrency}
+          setSymbolSelected={setSymbolSelected}
+          configuration={stateDoc}
+          handleConfigurationChange={handleConfigurationChange}
+        />
       )}
       {sectionSelected == 0 ? (
         <InfoBill

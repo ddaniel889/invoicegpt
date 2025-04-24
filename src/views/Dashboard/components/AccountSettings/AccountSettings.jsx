@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./AccountSettings.module.css";
-import editProfile from "../../assets/editProfile.svg";
 import visa from "../../assets/visaPayment.png";
 import mastercard from "../../assets/mastercardPayment.png";
 import americanexpress from "../../assets/americanExpressPayment.png";
@@ -9,18 +8,7 @@ import gpay from "../../assets/gPayment.png";
 import metamask from "../../assets/metamaskPayment.png";
 import coinbase from "../../assets/coinbasePayment.png";
 import creditCard from "../../assets/creditCardIcon.png";
-import { ReactComponent as Flag_of_Venezuela } from "../../assets/Flag_of_Venezuela.svg";
-import { ReactComponent as Flag_of_Argentina } from "../../assets/Flag_of_Argentina.svg";
-import { ReactComponent as Flag_of_UnitedStates } from "../../assets/Flag_of_UnitedStates.svg";
-import { ReactComponent as Flag_of_Spain } from "../../assets/Flag_of_Spain.svg";
-import { ReactComponent as Flag_of_Bolivia } from "../../assets/Flag_of_Bolivia.svg";
-import { ReactComponent as Flag_of_Brasil } from "../../assets/Flag_of_Brasil.svg";
-import { ReactComponent as Flag_of_Chile } from "../../assets/Flag_of_Chile.svg";
-import { ReactComponent as Flag_of_Ecuador } from "../../assets/Flag_of_Ecuador.svg";
-import { ReactComponent as Flag_of_Guyana } from "../../assets/Flag_of_Guyana.svg";
-import { ReactComponent as Flag_of_Peru } from "../../assets/Flag_of_Peru.svg";
-import { ReactComponent as Flag_of_Suriname } from "../../assets/Flag_of_Suriname.svg";
-import { ReactComponent as Flag_of_Uruguay } from "../../assets/Flag_of_Uruguay.svg";
+
 import { useTranslation } from "react-i18next";
 import SeeHistory from "../SeeHistory/SeeHistory";
 import { useDispatch, useSelector } from "react-redux";
@@ -101,39 +89,6 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
       });
   };
 
-  // useEffect(() => {
-  //   if (user) {
-  //     const newUserData = {
-  //       nombre: user?.nombre || "",
-  //       email: user?.email || "",
-  //       password: user?.password || "",
-  //       phone: user?.phone || "",
-  //       profileImage: user?.profileImage || "",
-  //       countryCode: user?.countryCode || "+34",
-  //       areaCode: user?.areaCode || "+34",
-  //       country: user?.country || "",
-  //       expirationDate: user?.paymentMethod?.details?.expirationDate || "",
-  //       facturationEmail: user?.facturationEmail || user?.email || "",
-  //       zipCode: user?.paymentMethod?.details?.zipCode || "",
-  //       cardNumber: user?.paymentMethod?.details?.cardNumber || "",
-  //       paymentMethod: user?.paymentMethod?.method || "",
-  //       securityCode: user?.paymentMethod?.details?.securityCode || "",
-  //       plan: user?.plan || "Free",
-  //       userDomain: user?.userDomain || "",
-  //       corporativeLogos: user?.corporativeLogos || [],
-  //       signatureImages: user?.signatureImages || [],
-  //       selectedSignatureImage: user?.selectedSignatureImage || "",
-  //       selectedCorporativeLogo: user?.selectedCorporativeLogo || "",
-  //       fiscalNumber: user?.fiscalNumber || "",
-  //       currency: user?.currency || "EUR",
-  //       language: user?.language || "es",
-  //     };
-  //     // console.log("setting user to ", newUserData);
-  //     setUserData(newUserData);
-  //     setInitialUserData(newUserData); // Guardamos la copia inicial
-  //   }
-  // }, [user]);
-
   const [seeHistory, setSeeHistory] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
 
@@ -169,134 +124,8 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
     );
   };
 
-  const getFlagComponent = (countryCode) => {
-    switch (countryCode) {
-      case "+34":
-        return <Flag_of_Spain />;
-      case "+58":
-        return <Flag_of_Venezuela />;
-      case "+54":
-        return <Flag_of_Argentina />;
-      case "+1":
-        return <Flag_of_UnitedStates />;
-      case "+591":
-        return <Flag_of_Bolivia />;
-      case "+55":
-        return <Flag_of_Brasil />;
-      case "+56":
-        return <Flag_of_Chile />;
-      case "+593":
-        return <Flag_of_Ecuador />;
-      case "+592":
-        return <Flag_of_Guyana />;
-      case "+51":
-        return <Flag_of_Peru />;
-      case "+597":
-        return <Flag_of_Suriname />;
-      case "+598":
-        return <Flag_of_Uruguay />;
-      default:
-        return null; // Si no hay coincidencia, no muestra nada
-    }
-  };
-  const countryFlags = [
-    {
-      value: "+34",
-      label: (
-        <>
-          <Flag_of_Spain /> Spain (+34)
-        </>
-      ),
-    },
-    {
-      value: "+58",
-      label: (
-        <>
-          <Flag_of_Venezuela /> Venezuela (+58)
-        </>
-      ),
-    },
-    {
-      value: "+54",
-      label: (
-        <>
-          <Flag_of_Argentina /> Argentina (+54)
-        </>
-      ),
-    },
-    {
-      value: "+1",
-      label: (
-        <>
-          <Flag_of_UnitedStates /> United States (+1)
-        </>
-      ),
-    },
-    {
-      value: "+591",
-      label: (
-        <>
-          <Flag_of_Bolivia /> Bolivia (+591)
-        </>
-      ),
-    },
-    {
-      value: "+55",
-      label: (
-        <>
-          <Flag_of_Brasil /> Brasil (+55)
-        </>
-      ),
-    },
-    {
-      value: "+56",
-      label: (
-        <>
-          <Flag_of_Chile /> Chile (+56)
-        </>
-      ),
-    },
-    {
-      value: "+593",
-      label: (
-        <>
-          <Flag_of_Ecuador /> Ecuador (+593)
-        </>
-      ),
-    },
-    {
-      value: "+592",
-      label: (
-        <>
-          <Flag_of_Guyana /> Guyana (+592)
-        </>
-      ),
-    },
-    {
-      value: "+51",
-      label: (
-        <>
-          <Flag_of_Peru /> Peru (+51)
-        </>
-      ),
-    },
-    {
-      value: "+597",
-      label: (
-        <>
-          <Flag_of_Suriname /> Suriname (+597)
-        </>
-      ),
-    },
-    {
-      value: "+598",
-      label: (
-        <>
-          <Flag_of_Uruguay /> Uruguay (+598)
-        </>
-      ),
-    },
-  ];
+
+
   const handleChange = ({ name, newValue }) => {
     console.log(`Setting ${name} to ${newValue}`);
     const updatedData = { ...userData, [name]: newValue };
@@ -335,7 +164,16 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
     },
     [setUserData]
   );
+
   console.log(userData);
+  const [payMethod,setPaymethod] = useState({})
+  console.log(payMethod)
+
+  useEffect(() => {
+    setPaymethod(userData.payMethod)
+    
+  }, [userData])
+  
   return (
     <div className={styles.settingsProfile}>
       {seeHistory && user && (
@@ -446,13 +284,25 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
               </div>
             </label>
 
-            <label>
+            <label  onClick={(e) => {
+  if (e.target.tagName !== "INPUT") {
+    e.preventDefault(); // Solo cancela si el click NO fue al input
+  }
+}}>
               <div className={styles.row}>
                 <p>{t("payMethods")}</p>
                 <div
                   className={styles.button}
                   type="button"
-                  onClick={() => setEditingPayMethod((prev) => !prev)}
+                  onClick={(e) => {
+                    setEditingPayMethod((prev) => !prev)
+                    if(editingPayMethod) {
+                      setUserData((prev) => ({
+                        ...prev,
+                        payMethod: { ...payMethod },
+                      }));
+                    }
+                  }}
                 >
                   {!editingPayMethod ? t("add") : t('save')}
                 </div>
@@ -465,7 +315,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
               >
                 {t("unknown")}
               </span>
-              {editingPayMethod && (
+              {true && (
                 <>
                   <div className={styles.payContainer}>
                     <div>
@@ -475,13 +325,13 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                           name="paymentMethod"
                           disabled={!editingPayMethod}
                           value="creditCard"
-                          checked={userData?.paymentMethod === "creditCard"}
-                          onClick={(e) => e.stopPropagation()}
+                          checked={payMethod?.paymentMethod === "creditCard"}
                           onChange={() =>
-                            handleChange({
-                              name: "paymentMethod",
-                              newValue: "creditCard",
-                            })
+                            setPaymethod((prev) => ({
+                              ...prev,
+                              paymentMethod: "creditCard",
+                            }))
+                            
                           }
                         />
                         <div className={styles.paymentContainer}>
@@ -502,19 +352,19 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                     </div>
                     <div>
                       <div className={styles.paymentMethod}>
-                        <input
+                      <input
                           type="radio"
                           name="paymentMethod"
                           disabled={!editingPayMethod}
                           value="paypal"
-                          checked={userData?.paymentMethod === "paypal"}
+                          checked={payMethod?.paymentMethod === "paypal"}
                           onChange={() =>
-                            handleChange({
-                              name: "paymentMethod",
-                              newValue: "paypal",
-                            })
+                            setPaymethod((prev) => ({
+                              ...prev,
+                              paymentMethod: "paypal",
+                            }))
+                            
                           }
-                          onClick={(e) => e.stopPropagation()}
                         />
                         <div className={styles.paymentImage}>
                           <img src={paypal} alt="Paypal logo" />
@@ -528,14 +378,13 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                           name="paymentMethod"
                           disabled={!editingPayMethod}
                           value="gPay"
-                          checked={userData?.paymentMethod === "gPay"}
+                          checked={payMethod?.paymentMethod === "gPay"}
                           onChange={() =>
-                            handleChange({
-                              name: "paymentMethod",
-                              newValue: "gPay",
-                            })
+                            setPaymethod((prev) => ({
+                              ...prev,
+                              paymentMethod: "gPay",
+                            }))
                           }
-                          onClick={(e) => e.stopPropagation()}
                         />
                         <div className={styles.paymentImage}>
                           <img src={gpay} alt="Google pay logo" />
@@ -549,14 +398,13 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                           name="paymentMethod"
                           disabled={!editingPayMethod}
                           value="crypto"
-                          checked={userData?.paymentMethod === "crypto"}
+                          checked={payMethod?.paymentMethod === "crypto"}
                           onChange={() =>
-                            handleChange({
-                              name: "paymentMethod",
-                              newValue: "crypto",
-                            })
+                            setPaymethod((prev) => ({
+                              ...prev,
+                              paymentMethod: "crypto",
+                            }))
                           }
-                          onClick={(e) => e.stopPropagation()}
                         />
                         <div className={styles.paymentContainer}>
                           <div className={styles.paymentImage}>
@@ -578,12 +426,12 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                         className={styles.input}
                         disabled={!editingPayMethod}
                         name="cardNumber"
-                        value={userData?.cardNumber}
+                        value={payMethod?.cardNumber}
                         onChange={(e) =>
-                          handleChange({
-                            name: "cardNumber",
-                            newValue: e.target.value,
-                          })
+                          setPaymethod((prev) => ({
+                            ...prev,
+                            cardNumber: e.target.value,
+                          }))
                         }
                       />
                       <img
@@ -606,13 +454,14 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                         <input
                           type="text"
                           name="expirationDate"
-                          value={userData?.expirationDate}
+                          value={payMethod?.expirationDate}
                           disabled={!editingPayMethod}
                           onChange={(e) =>
-                            handleChange({
-                              name: "expirationDate",
-                              newValue: e.target.value,
-                            })
+                            setPaymethod((prev) => ({
+                              ...prev,
+                              expirationDate: e.target.value,
+                            }))
+                      
                           }
                           placeholder="MM/YY"
                           className={styles.numberInput}
@@ -625,13 +474,14 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                         <input
                           name="securityCode"
                           type="password"
-                          value={userData?.securityCode}
+                          value={payMethod?.securityCode}
                           disabled={!editingPayMethod}
                           onChange={(e) =>
-                            handleChange({
-                              name: "securityCode",
-                              newValue: e.target.value,
-                            })
+                            setPaymethod((prev) => ({
+                              ...prev,
+                              securityCode: e.target.value,
+                            }))
+                         
                           }
                           maxLength={3}
                           placeholder="***"

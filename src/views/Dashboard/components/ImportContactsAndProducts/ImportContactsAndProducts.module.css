@@ -64,6 +64,9 @@
     text-align: center;
     cursor: pointer;
     color: #71717a;
+    span{
+      font-weight: 400;
+    }
   }
 }
 .dropZoneContainer {
@@ -189,5 +192,8 @@
   }
   p {
     color: #292a2b;
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
 }

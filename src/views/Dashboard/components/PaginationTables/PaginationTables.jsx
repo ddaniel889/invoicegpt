@@ -130,7 +130,10 @@ const PaginationTables = ({
 
       <CustomDropdown
         height="25px"
-        options={["5", "10", "20", "30", "40"]}
+        options={[
+          "1",
+          "2",
+          "5", "10", "20", "30", "40"]}
         selectedOption={limit}
         setSelectedOption={(option) => setLimit(Number(option))}
       />

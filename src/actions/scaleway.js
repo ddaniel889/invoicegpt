@@ -31,7 +31,7 @@ export const getUserFiles = createAsyncThunk(
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
-      console.log('userJsonuserJson',userJson)
+      console.log("userJsonuserJson", userJson);
       const token = userJson.accessToken;
 
       const res = await apiBackend.get(`/scaleway/get-user-files/${userId}`, {
@@ -51,7 +51,6 @@ export const uploadFiles = createAsyncThunk(
   async ({ files, currentPath }, { rejectWithValue }) => {
     console.log("on uploadFiles action", { files, currentPath });
     try {
-
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
@@ -131,6 +130,32 @@ export const changeLocation = createAsyncThunk(
   }
 );
 
+export const updateNameFileS3 = createAsyncThunk(
+  "scaleway/updatenamefile",
+  async ({ newName, path, oldKey  }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+      console.log("name", newName);
+      console.log("path", path);
+      const res = await apiBackend.put(
+        "/scaleway/update-name-file",
+        { newName, path, oldKey  },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Error creating folder:", error);
+      return rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);
+
 export const moveObject = createAsyncThunk(
   "scaleway/moveObject",
   async ({ sourceKey, destinationKey, isFolder }, { rejectWithValue }) => {
@@ -163,7 +188,7 @@ export const deleteObject = createAsyncThunk(
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
-     
+
       const res = await apiBackend.post(
         "/scaleway/delete-object",
         { key, isFolder },
