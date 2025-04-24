@@ -32,6 +32,7 @@ import PaginationTables from "../../components/PaginationTables/PaginationTables
 import { getContactImage } from "../../../../actions/contacts";
 import NewBIll from "../../components/NewBIll/NewBIll";
 import { sliceSetNewContact } from "../../../../slices/contactsSlices";
+import { setPaginationSlice } from "../../../../slices/paginationSlices";
 
 const Contacts = () => {
   const { t } = useTranslation("Contacts");
@@ -89,9 +90,9 @@ const Contacts = () => {
     infoBill: [],
     paymethod: [],
   });
-
-  const [limit, setLimit] = useState(10);
-  const [page, setPage] = useState(0);
+  const {contactLimitSlice, contactPageSlice} = useSelector((state) => state.pagination)
+  const [limit, setLimit] = useState(contactLimitSlice && contactLimitSlice || 10);
+  const [page, setPage] = useState(contactPageSlice && contactPageSlice || 0);
 
   const [selectedOption, setSelectedOption] = useState({
     "Orden Alfabético": "A-Z", // Subopción predeterminada
@@ -352,8 +353,8 @@ const Contacts = () => {
   ];
 
   const handleClick = (row) => {
-    console.log('estoy en el manejador de click general de las tablas dinamicas')
     dispatch(setContact(row));
+    dispatch(setPaginationSlice({contactLimitSlice:limit,contactPageSlice:page}))
     setShowNewContact(true);
     setNewContact(false);
     navigate(`/admin/contacts/${row._id}`);
@@ -496,6 +497,7 @@ const Contacts = () => {
             onClick={(e) => {
               e.stopPropagation();
               dispatch(clearDoc());
+              dispatch(setPaginationSlice({contactLimitSlice:limit,contactPageSlice:page}))
               handleGetOneContact(row);
             }}
             // href="#"
@@ -513,6 +515,11 @@ const Contacts = () => {
   const [swiped, setSwiped] = useState(false);
 
   console.log(contactSelected);
+
+
+ 
+  
+
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
       <div className={styles.container} onClick={() => setShowSidebar(false)}>
@@ -527,6 +534,7 @@ const Contacts = () => {
                 page={page}
                 setPage={setPage}
                 setLimit={setLimit}
+                father={'contact'}
               />
             </>
           }

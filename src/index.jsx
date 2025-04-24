@@ -40,6 +40,7 @@ import Loading from "./views/Dashboard/components/Loading/Loading.jsx";
 
 import HelpPage from "./views/Dashboard/screens/HelpPage/HelpPage.jsx";
 import SharePDF from "./views/Dashboard/screens/SharePDF/SharePDF.jsx";
+import NewBIll from "./views/Dashboard/components/NewBIll/NewBIll.jsx";
 
 
 
@@ -87,6 +88,7 @@ const Layout = () => {
         <Route path="/users" element={<UsersDashboard />} />
         <Route path="/contacts" element={<Contacts />} />
         <Route path="/docs/:id" element={<Transactions />} />
+        <Route path="/docs/:contactId/:docsId" element={<NewBIll />} />
         <Route path="/contacts/:id" element={<NewContact />} />
         <Route path="/assets" element={<Assets />} />
         <Route path="/assets/:id" element={<NewAsset />} />

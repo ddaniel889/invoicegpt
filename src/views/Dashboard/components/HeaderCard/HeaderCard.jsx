@@ -3,6 +3,7 @@ import closeMenu from "../../assets/closeMenu.svg";
 import styles from "./HeaderCard.module.css";
 import { ReactComponent as Arrow } from "../../assets/ArrowLeftWhite.svg";
 import Button from "../Button/Button";
+import { useNavigate, useParams } from "react-router-dom";
 const HeaderCard = ({
   title,
   children,
@@ -10,14 +11,19 @@ const HeaderCard = ({
   headerStyle = {},
   titleStyle = {},
   setIsModalAutomate,
+  father
 }) => {
+  const navigate = useNavigate()
+  const {contactId} = useParams()
+
   return (
     <header className={styles.newTagHeader} style={headerStyle}>
       <div className={styles.leftSide}>
         <Button
           action={(e) => {
             e.stopPropagation();
-            setState(false);
+          setState && setState(false);
+          if(father === 'newBill' && !setState) navigate(`/admin/docs/${contactId}`)
             setTimeout(() => {
               setIsModalAutomate && setIsModalAutomate(true);
             }, 300);

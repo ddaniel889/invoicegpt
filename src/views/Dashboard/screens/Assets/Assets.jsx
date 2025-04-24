@@ -32,6 +32,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import { setAsset } from "@src/slices/assetsSlices";
 import { deleteAssets } from "../../../../actions/assets";
+import { setPaginationSlice } from "../../../../slices/paginationSlices";
 const Assets = () => {
   const { t } = useTranslation("Assets");
   const dispatch = useDispatch();
@@ -87,8 +88,9 @@ const Assets = () => {
     { name: "Contacto", subOptions: ["Contacto 1", "Contacto 2"] },
   ];
   const [assets, setAssets] = useState([]);
-  const [limit, setLimit] = useState(10);
-  const [page, setPage] = useState(0);
+  const {pageSlice, limitSlice} = useSelector((state) => state.pagination)
+  const [limit, setLimit] = useState(limitSlice && limitSlice || 10);
+  const [page, setPage] = useState(pageSlice && pageSlice || 0);
   const [totalAssets, setTotalAssets] = useState(null);
   const fn = async () => {
     const response = await dispatch(
@@ -233,6 +235,7 @@ const Assets = () => {
         // setShowNewClient(true);
         setNewContact(true);
         dispatch(setAsset(row));
+        dispatch(setPaginationSlice({limitSlice:limit,pageSlice:page}))
         navigate(`/admin/assets/${row._id}`);
       }}
     >

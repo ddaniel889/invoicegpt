@@ -448,11 +448,32 @@ console.log(selectedFileS3)
       console.log(`Setting ${name} to ${newValue}`);
       setUserData({ ...userData, [name]: newValue });
     };
+
+    const colorMap = {
+      [t("Paid")]: "#009F7A",
+      [t("pending")]: "#FF9D00",
+      [t("defaulted")]: "#FF5500",
+      [t("due")]: "#C5221F",
+      [t("voided")]: "#8A0300",
+    };
+
+    const optionsName=[
+      t("Paid"),
+      t("pending"),
+      t("defaulted"),
+      t("due"),
+      t("voided"),
+    ]
+
     const [stateStripe, setStateStripe] = useState("Pagado");
+    const [selectedColor, setSelectedColor] = useState(colorMap[optionsName[0]])
     const [beforeApproveDocument, setBeforeApproveDocument] = useState(false);
     const [approveDocument, setApproveDocument] = useState(false);
     const [wantCancelDocument, setWantCancelDocument] = useState(false);
     const [cancelDocument, setCancelDocument] = useState(false);
+
+   
+
     const documents = [
       {
         img: wolters,
@@ -573,19 +594,15 @@ console.log('a')
                 <CustomDropdown
                   editable={true}
                   editing={true}
-                  options={[
-                    t("Paid"),
-                    t("pending"),
-                    t("defaulted"),
-                    t("due"),
-                    t("voided"),
-                  ]}
+                  options={optionsName}
                   icons={icons}
                   stateStripe={true}
                   selectedOption={stateStripe}
                   setSelectedOption={(option) => {
                     setStateStripe(option);
                   }}
+                  selectedColor={selectedColor}
+                  setSelectedColor={setSelectedColor}
                 />
               </div>
             </div>
@@ -762,6 +779,13 @@ console.log('a')
                 setBeforeApproveDocument={setBeforeApproveDocument}
                 setApproveDocument={setApproveDocument}
                 icons={icons}
+                selectedOption={stateStripe}
+                  setSelectedOption={(option) => {
+                    setStateStripe(option);
+                  }}
+                  selectedColor={selectedColor}
+                  setSelectedColor={setSelectedColor}
+         
               />
             )}
             {approveDocument && (
