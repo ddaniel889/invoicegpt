@@ -186,7 +186,9 @@ export default function InvoicePanel() {
         //     gestiona todos tus documentos con FacturaGPT.
         //   </label>
         // </div>
+
         <>
+
           <InvoiceForm
             handleAddNote={handleAddNote}
             noteColor={noteColor}
