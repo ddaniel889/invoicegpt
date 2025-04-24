@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   createAutomation,
+  getWhatssapQr,
   updateAutomation,
 } from "../../../../../../actions/automate";
 import SelectCategori from "../../panelAutomate/SelectCategori";
@@ -23,6 +24,8 @@ const AutomatesComponentIn = ({
   saveConfiguration,
 }) => {
   const [showCategory, setShowCategory] = useState(false);
+  const [showFormtoGetQr, setShowFormtoGetQr] = useState(true);
+  const [deviceName, setDeviceName] = useState("");
   const { user } = useSelector((state) => state.user);
   const gloabalstate = useSelector((state) => state.automate);
   console.log("gloabalstate en PanelAutomate 52", gloabalstate);
@@ -33,9 +36,11 @@ const AutomatesComponentIn = ({
   const [qr, setQr] = useState("");
   const whatsappQr = useSelector((state) => state.automate.whatsappQr);
   useEffect(() => {
-    if (whatsappQr) {
-      setQr(whatsappQr);
-    }
+    console.log("whatsappQr", whatsappQr);
+    setQr(whatsappQr);
+    return () => {
+      setQr("");
+    };
   }, [whatsappQr]);
   /* Fin obtenemos el qr de whatsapp */
 
@@ -359,34 +364,34 @@ const AutomatesComponentIn = ({
     }
 
     // if (!automationData) {
-      setSharepointConfiguration((prev) => {
-        const newConfigurationData = clearObject(prev);
-        return newConfigurationData;
-      });
-      setDropBoxConfiguration((prev) => {
-        const newConfigurationData = clearObject(prev);
-        return newConfigurationData;
-      });
-      setOneDriveConfiguration((prev) => {
-        const newConfigurationData = clearObject(prev);
-        return newConfigurationData;
-      });
-      setGoogleDriveConfiguration((prev) => {
-        const newConfigurationData = clearObject(prev);
-        return newConfigurationData;
-      });
-      setGmailConfiguration((prev) => {
-        const newConfigurationData = clearObject(prev);
-        return newConfigurationData;
-      });
-      setOutlookConfiguration((prev) => {
-        const newConfigurationData = clearObject(prev);
-        return newConfigurationData;
-      });
-      setWhatsAppConfiguration((prev) => {
-        const newConfigurationData = clearObject(prev);
-        return newConfigurationData;
-      });
+    setSharepointConfiguration((prev) => {
+      const newConfigurationData = clearObject(prev);
+      return newConfigurationData;
+    });
+    setDropBoxConfiguration((prev) => {
+      const newConfigurationData = clearObject(prev);
+      return newConfigurationData;
+    });
+    setOneDriveConfiguration((prev) => {
+      const newConfigurationData = clearObject(prev);
+      return newConfigurationData;
+    });
+    setGoogleDriveConfiguration((prev) => {
+      const newConfigurationData = clearObject(prev);
+      return newConfigurationData;
+    });
+    setGmailConfiguration((prev) => {
+      const newConfigurationData = clearObject(prev);
+      return newConfigurationData;
+    });
+    setOutlookConfiguration((prev) => {
+      const newConfigurationData = clearObject(prev);
+      return newConfigurationData;
+    });
+    setWhatsAppConfiguration((prev) => {
+      const newConfigurationData = clearObject(prev);
+      return newConfigurationData;
+    });
     // }
   }, [type]);
 
@@ -500,14 +505,28 @@ const AutomatesComponentIn = ({
   const handlePopUps = (fromWhat) => {
     console.log("fromWhat ==>", fromWhat);
     if (fromWhat === "qr") {
-      setShowQrWhatsApp((prev) => !prev);
+      setShowQrWhatsApp((prev) => {
+        if (!showFormtoGetQr) {
+          setShowFormtoGetQr(true);
+        }
+        return !prev;
+      });
     } else {
       // esto mostrara "Nueva Categoria"
       setShowCategory((prev) => !prev);
     }
   };
 
-  console.log("showQrWhatsApp ==S", showQrWhatsApp);
+  const userId = useSelector((state) => state.user.user.id);
+
+  const generateQR = async (e) => {
+    e.preventDefault();
+    dispatch(getWhatssapQr({ userId, deviceName }));
+    setDeviceName("");
+    setShowFormtoGetQr(false);
+  };
+
+  console.log("esto es QR ==> 123", qr)
 
   return (
     <>
@@ -691,6 +710,30 @@ const AutomatesComponentIn = ({
             <div className={styles.qrContainer}>
               <img src={qr} alt="whatsapp" />
             </div>
+          ) : showFormtoGetQr ? (
+            <form onSubmit={generateQR} className={styles.formContent}>
+              <div className={styles.contentInput}>
+                <label htmlFor="deviceName">Nombre del dispositivo:</label>
+                <div className={styles.inputContainer}>
+                  <input
+                    type="text"
+                    id="deviceName"
+                    value={deviceName}
+                    onChange={(e) => setDeviceName(e.target.value)}
+                    placeholder="Ej: Mi teléfono, Teléfono del trabajo..."
+                    required
+                    className={styles.inputNameDevice}
+                  />
+                </div>
+              </div>
+              <button
+                type="submit"
+                disabled={deviceName.length < 3}
+                className={styles.buttonNameDevice}
+              >
+                Generar código QR
+              </button>
+            </form>
           ) : (
             <div className={styles.qrContainer}>
               <span className={styles.loader}></span>

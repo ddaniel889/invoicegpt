@@ -1,8 +1,11 @@
-import React from "react";
+import React, { useEffect } from "react";
 import Header from "./components/Header";
 import styles from "./addConnection.module.css";
 import HeaderCard from "../../../HeaderCard/HeaderCard";
 import { useTranslation } from "react-i18next";
+import { useDispatch, useSelector } from "react-redux";
+import { setWhatsappQr } from "../../../../../../slices/automateSlices";
+import { getUserDevices } from "../../../../../../actions/automate";
 const AddConnectionModal = ({
   children,
   type,
@@ -14,14 +17,23 @@ const AddConnectionModal = ({
   customCssChildernContent,
   showTitle = true,
 }) => {
-  const {t} = useTranslation('Preview')
+  const { t } = useTranslation("Preview");
+  const dispatch = useDispatch();
+
+  const userId = useSelector((state) => state.user.user.id);
+  useEffect(() => {
+    return () => {
+      dispatch(setWhatsappQr());
+      dispatch(getUserDevices(userId));
+    };
+  }, []);
+
   return (
     <div
       onClick={close}
       className={customCss ? styles.containerCustom : styles.container}
     >
       <div onClick={(e) => e.stopPropagation()} className={styles.content}>
-      
         {showTitle && (
           <HeaderCard
             title={
@@ -29,7 +41,7 @@ const AddConnectionModal = ({
                 className={styles.title}
                 style={customCss && { fontSize: "16px" }}
               >
-                {t('addConnectionWith')} {type}
+                {t("addConnectionWith")} {type}
                 {IconHeader && (
                   <div className={styles.iconTitle}>{IconHeader}</div>
                 )}
@@ -38,7 +50,12 @@ const AddConnectionModal = ({
             setState={close}
           />
         )}
-        <div className={styles.children_content} style={customCssChildernContent}>{children}</div>
+        <div
+          className={styles.children_content}
+          style={customCssChildernContent}
+        >
+          {children}
+        </div>
       </div>
     </div>
   );

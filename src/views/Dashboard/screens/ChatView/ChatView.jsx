@@ -31,7 +31,7 @@ import askClient from "../../assets/askClient.svg";
 import askAssets from "../../assets/askAssets.svg";
 import askHelp from "../../assets/askHelp.svg";
 import { ReactComponent as DotsOptions } from "../../assets/optionDots.svg";
-import grayAgentIcon from "../../assets/grayAgentIcon.svg";
+import agentNewIcon from "../../assets/agentNewIcon.svg";
 import orangeAgentIcon from "../../assets/orangeAgentIcon.svg";
 import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon.jsx";
 import l from "../../assets/lIcon.svg";
@@ -76,7 +76,8 @@ const ChatMenu = ({
   selectedAgent,
   setSelectedAgent,
   setIdSelectedAgent,
-  setMessages,setChatAgentId
+  setMessages,
+  setChatAgentId,
 }) => {
   const [t] = useTranslation("ChatView");
   const navigate = useNavigate();
@@ -100,7 +101,6 @@ const ChatMenu = ({
 
   // Asegurarse de que sortChat esté correctamente definido
   const sortChat = chats.reduce((acc, chat) => {
-    
     if (chat.typeChat === "agentConfiguration") return acc; // ❌ Excluir estos chats
 
     const olderGroup = chat.older || 0;
@@ -292,6 +292,14 @@ const ChatMenu = ({
       console.error("Error en la petición PUT:", error.response?.data || error);
     }
   };
+
+  const hasMatchingChats = Object.values(sortChat)
+  .flat()
+  .filter((chat) => chat?.agent === selectedAgent?.name)
+  .some((chat) =>
+    (chat.name || "").toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <div
       className={styles.chatMenu}
@@ -308,7 +316,7 @@ const ChatMenu = ({
           ref={searchInputRef}
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
-          iconRight={grayAgentIcon}
+          iconRight={agentNewIcon}
           classNameIconRight={styles.searchContainerL}
           onClickIconRight={() => addMessage()}
         >
@@ -364,11 +372,12 @@ const ChatMenu = ({
                   </div>
                 </div>
               </div>
-              {searchTerm !== "" && Object.keys(sortChat).length === 0 ? (
-                <div className={styles.noChats}>
-                  <p>{t("noChatsMatchThisSearch")}</p>
+              {searchTerm !== "" && !hasMatchingChats ? (
+                
+                <div className={styles.noFilesContainer}>
+                  <h3>{t("noChatsMatchThisSearch")}</h3>
                 </div>
-              ) : Object.keys(sortChat).length === 0 ? (
+              ) : !hasMatchingChats && Object.keys(sortChat).length === 0 ? (
                 <div className={styles.noChats}>
                   <p>{t("currentlyHaveNoChats")}</p>
                   <p>{t("sendMessageStartChat")}</p>
@@ -387,25 +396,26 @@ const ChatMenu = ({
                   else if (group >= 30 && group < 60)
                     groupTitle = t("lastMonth");
                   else if (group >= 60) groupTitle = t("severalMonthAgo");
+              
+                  
                   const filteredChats = chatArray.filter(
-                    (chat) => chat.agent === selectedAgent.name
+                    (chat) =>
+                      chat.agent === selectedAgent.name &&
+                      (chat.name || "")
+                        .toLowerCase()
+                        .includes(searchTerm.toLowerCase())
                   );
-
-                  // Si no hay chats después de filtrar, mostrar el mensaje de no chats
-                  if (filteredChats.length === 0) {
-                    return (
-                      <div key={group} className={styles.noChat}>
-                        <h3>{groupTitle}</h3>
-                        <span>{t("noChatsForThisGroup")}</span>
-                      </div>
-                    );
-                  }
+              
+                  if (filteredChats.length === 0) return null;
+              
                   return (
                     <div key={group}>
                       <h3>{groupTitle}</h3>
                       <ul>
                         {filteredChats
+                      
                           .sort((a, b) => b.pinned - a.pinned) // Ordenar por 'pinned'
+                          // searchTerm.toLowerCase()
                           .map((chat) => (
                             <li
                               key={chat.id}
@@ -551,10 +561,10 @@ const ChatMenu = ({
                     console.log(selectedOption?.agent?._id);
                     if (selectedAgent) {
                       setIdSelectedAgent(selectedAgent._id);
-                      setChatAgentId(selectedAgent._id)
+                      setChatAgentId(selectedAgent._id);
                     } else {
                       setIdSelectedAgent(selectedOption.agent._id);
-                      setChatAgentId(selectedOption.agent._id)
+                      setChatAgentId(selectedOption.agent._id);
                     }
                     setShowNewAgent(true);
                     setSelectedOption(null);
@@ -709,16 +719,19 @@ export const ChatBody = ({
       id: 3,
       img: askDocument,
       text: t("askAboutYourDocuments"),
+      message: t("documentMessages"),
     },
     {
       id: 4,
       img: askAssets,
       text: t("askAbourYourAssets"),
+      message: t("assetMessages"),
     },
     {
       id: 5,
       img: askClient,
       text: t("askAbourYourClients"),
+      message: t("contactMessages"),
     },
     {
       id: 6,
@@ -1014,7 +1027,6 @@ export const ChatBody = ({
     return acc;
   }, {});
 
-  
   return (
     <div className={styles.chatContainerPage}>
       <div className={styles.chatContainer}>
@@ -1667,8 +1679,9 @@ const ChatView = () => {
       // navigate(`/admin/panel`);
     } else if (action.id == 1) {
       navigate(`/admin/home`);
-    } else if (action.id == 2) {
-      setShowNewContact(true);
+    } else if (action.id == 3 || action.id == 4 || action.id == 5) {
+      // setShowNewContact(true);
+      handleSendMessage(action.message, selectedAgent?.name);
     } else if (action.id == 5) {
       // navigate(`/contact`);
     } else if (action.id == 6) {

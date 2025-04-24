@@ -41,7 +41,6 @@ export default function InvoicePanel() {
 
   const { id } = useParams();
 
-
   const handleFileChangeInvoice = (event) => {
     if (event.target.files.length > 0) {
       setFileUploaded(true);
@@ -64,19 +63,16 @@ export default function InvoicePanel() {
     setHasNote(true);
   };
 
-
   const handleLabelClick = () => {
     setShowSelectLocation(true);
   };
 
-  const [stateDoc, setStateDoc] = useState({})
-  const [stateAsset, setStateAsset] = useState({})
-  const [stateContact, setStateContact] = useState({})
+  const [stateDoc, setStateDoc] = useState({});
+  const [stateAsset, setStateAsset] = useState({});
+  const [stateContact, setStateContact] = useState({});
 
   useEffect(() => {
-   
-    console.log('$$$$$ id', id)
-
+    console.log("$$$$$ id", id);
 
     const fn = async () => {
       setFileUploaded(true);
@@ -84,7 +80,7 @@ export default function InvoicePanel() {
       // const automation = await db.get(id)
       // console.log('automation', automation)
 
-      console.log('id', id)
+      console.log("id", id);
       const response = await dispatch(
         getOneDocsById({
           docId: id,
@@ -93,9 +89,9 @@ export default function InvoicePanel() {
 
       console.log("db", response);
       if (response.payload) {
-        setStateDoc(response.payload.doc)
-        setStateAsset(response.payload.assets)
-        setStateContact(response.payload.contact)
+        setStateDoc(response.payload.doc);
+        setStateAsset(response.payload.assets);
+        setStateContact(response.payload.contact);
       }
     };
 
@@ -104,16 +100,13 @@ export default function InvoicePanel() {
     }
   }, [id]);
 
-
-  
-
   const [mobileSelectedDocument, setMobileSelectedDocument] = useState(false);
   const [showInfoMobileBill, setShowInfoMobileBill] = useState(false);
   const [createdNote, setCreatedNote] = useState(false);
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
   const [symbolSelected, setSymbolSelected] = useState("$");
-const [selectedFileS3, setSelectedFileS3] = useState(null)
+  const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [isAnimating, setIsAnimating] = useState(false);
   const [swiped, setSwiped] = useState(false);
 
@@ -121,9 +114,10 @@ const [selectedFileS3, setSelectedFileS3] = useState(null)
     isNaN(Number(stateDoc?.total)) ? 0 : Number(stateDoc?.total)
   );
   useEffect(() => {
-    setInitialSubTotal(isNaN(Number(stateDoc?.total)) ? 0 : Number(stateDoc?.total));
+    setInitialSubTotal(
+      isNaN(Number(stateDoc?.total)) ? 0 : Number(stateDoc?.total)
+    );
   }, [stateDoc?.total]); // Dependencia de stateDoc.total
-
 
   const [approveDocument, setApproveDocument] = useState(false);
   const [pdfUrl, setPdfUrl] = useState(null);
@@ -131,26 +125,26 @@ const [selectedFileS3, setSelectedFileS3] = useState(null)
   const [selectedPdf, setSelectedPdf] = useState(null);
   useEffect(() => {
     if (selectedPdf) {
-      // Asegúrate de que selectedPdf contenga solo el nombre del archivo
-      const fileName = selectedPdf.split("/").pop(); // Extrae solo el nombre del archivo
+      const fileName = selectedPdf.split("/").pop();
       console.log(fileName);
-      // Construir la URL para el archivo PDF
       const pdfUrl = require(`../../assets/pdfs/${fileName}`);
 
-      // Actualiza el estado con la URL del archivo PDF
       setPdfUrl(pdfUrl);
     }
-  }, [selectedPdf]); // El efecto se ejecuta cada vez que selectedPdf cambia
-// console.log('selectedFileS3selectedFileS3selectedFileS3selectedFileS3',selectedFileS3.Key)
-const key = selectedFileS3?.Key;
-const fullFileName = key?.split("/").pop(); // ejemplo: FILE-uuid_nombreReal.ext
+  }, [selectedPdf]);
 
-const underscoreIndex = fullFileName?.indexOf("_");
-const fileNameS3 = underscoreIndex !== -1 
-  ? fullFileName?.slice(underscoreIndex + 1) 
-  : fullFileName;
+  const key = selectedFileS3?.Key;
+  const fullFileName = key?.split("/").pop();
+  const [fileNameS3, setFileNameS3] = useState(null);
+  const underscoreIndex = fullFileName?.indexOf("_");
 
-console.log("Nombre final:", fileNameS3); 
+  useEffect(() => {
+    setFileNameS3(
+      underscoreIndex !== -1
+        ? fullFileName?.slice(underscoreIndex + 1)
+        : fullFileName
+    );
+  }, [selectedFileS3]);
 
   return (
     <PanelTemplate
@@ -161,15 +155,14 @@ console.log("Nombre final:", fileNameS3);
       setSelectedPdf={setSelectedPdf}
       setSelectedFileS3={setSelectedFileS3}
     >
- 
       {!fileUploaded ? (
         <SkeletonScreen
           handleDragOver={handleDragOver}
           handleDrop={handleDrop}
           handleFileChange={handleFileChangeInvoice}
           inputId="InvoiceInput"
-          labelText={t('labelText')}
-          helperText={t('helperText')}
+          labelText={t("labelText")}
+          helperText={t("helperText")}
           showInput={true}
           enableLabelClick={true}
           onLabelClick={handleLabelClick}
@@ -193,8 +186,7 @@ console.log("Nombre final:", fileNameS3);
         //     gestiona todos tus documentos con FacturaGPT.
         //   </label>
         // </div>
-        <> 
-        {/* {fileNameS3} */}
+        <>
           <InvoiceForm
             handleAddNote={handleAddNote}
             noteColor={noteColor}
@@ -217,7 +209,10 @@ console.log("Nombre final:", fileNameS3);
             setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
             showSelectCurrencyPopup={showSelectCurrencyPopup}
             setSymbolSelected={setSymbolSelected}
+            selectedFileS3={selectedFileS3}
+            setFileNameS3={setFileNameS3}
             fileNameS3={fileNameS3}
+            setSelectedFileS3={setSelectedFileS3}
           />
           {/* <div style={{ width: '50px', height: '50px' }}>
             {JSON.stringify(stateDoc)}
@@ -225,7 +220,7 @@ console.log("Nombre final:", fileNameS3);
           {showSelectLocation && (
             <SelectLocation onClose={() => setShowSelectLocation(false)} />
           )}
-         
+
           <Preview
             companyInfo={company}
             document={Factura}

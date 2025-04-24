@@ -220,7 +220,7 @@ const sendMessageController = async (req, res) => {
   //   });
   // }
 
-  const result_meet = await meetGPT(res, text, tokenGPT, id, user._id);
+  const result_meet = await meetGPT(res, messageText, tokenGPT, id, user._id);
 
   // return false
 
