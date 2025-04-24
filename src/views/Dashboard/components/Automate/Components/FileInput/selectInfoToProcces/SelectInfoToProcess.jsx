@@ -1249,6 +1249,7 @@ const SelectInfoToProcess = ({
                       ref={endDateInputRef}
                       id="endDate"
                       type="date"
+                      min={startDate} 
                       onChange={(e) => {
                         setEndDate(e.target.value);
                         handleConfigurationChange("endDate", e.target.value);
@@ -1283,7 +1284,7 @@ const SelectInfoToProcess = ({
                 }
                 formAutomateContainerRef={formAutomateContainerRef}
               />}
-{configuration?.date}
+{/* {configuration?.date} */}
               </>
             </div>
           </CustomAutomationsWrapper>

@@ -1,4 +1,3 @@
-
 const { catchedAsync } = require("../utils/err");
 
 const AWS = require("aws-sdk");
@@ -16,7 +15,7 @@ const doesFolderExist = async (bucketName, folderKey) => {
     const params = {
       Bucket: bucketName,
       Prefix: folderKey,
-      MaxKeys: 1
+      MaxKeys: 1,
     };
     const response = await s3.listObjectsV2(params).promise();
     return response.Contents.length > 0;
@@ -31,7 +30,7 @@ const putFolderObject = async (bucketName, folderKey) => {
     const params = {
       Bucket: bucketName,
       Key: folderKey,
-      Body: ''
+      Body: "",
     };
     await s3.putObject(params).promise();
   } catch (error) {
@@ -45,7 +44,7 @@ const getFolderData = async (bucketName, folderKey) => {
     const params = {
       Bucket: bucketName,
       Prefix: folderKey,
-      MaxKeys: 1
+      MaxKeys: 1,
     };
     const response = await s3.listObjectsV2(params).promise();
     if (response.Contents && response.Contents.length > 0) {
@@ -64,7 +63,7 @@ const copyObject = async (bucketName, sourceKey, destinationKey) => {
     const params = {
       Bucket: bucketName,
       CopySource: `${bucketName}/${sourceKey}`,
-      Key: destinationKey
+      Key: destinationKey,
     };
     await s3.copyObject(params).promise();
   } catch (error) {
@@ -77,7 +76,7 @@ const deleteObject = async (bucketName, key) => {
   try {
     const params = {
       Bucket: bucketName,
-      Key: key
+      Key: key,
     };
     await s3.deleteObject(params).promise();
   } catch (error) {
@@ -93,7 +92,6 @@ const checkOrCreateUserBucketController = async (req, res) => {
 
     // const response = await checkOrCreateUserBucket(userId);
     // return res.status(200).send(response);
-
 
     const bucketName = "factura-gpt";
     const userFolder = `${userId}/`;
@@ -111,7 +109,10 @@ const checkOrCreateUserBucketController = async (req, res) => {
         const data = await s3.listObjectsV2(params).promise();
         return data.Contents.length > 0;
       } catch (error) {
-        console.error(`Error verificando la existencia de ${folderKey}:`, error);
+        console.error(
+          `Error verificando la existencia de ${folderKey}:`,
+          error
+        );
         return false;
       }
     };
@@ -143,7 +144,6 @@ const checkOrCreateUserBucketController = async (req, res) => {
     }
 
     return res.status(200).send("Bucket created successfully");
-
   } catch (err) {
     console.log("Error in checkOrCreateUserBucketController:", err);
     return res.status(500).send("Error checking for user bucket");
@@ -170,7 +170,6 @@ const getUserFilesController = async (req, res) => {
       console.error("Error fetching user data:", error);
       throw error;
     }
-
   } catch (err) {
     console.log("Error in getUserFilesController:", err);
     return res.status(500).send("Error getting user files");
@@ -199,10 +198,10 @@ const uploadUserFileController = async (req, res) => {
         Body: file.buffer,
         ContentType: file.mimetype,
       };
-  
+
       return s3.upload(params).promise();
     });
-  
+
     try {
       const results = await Promise.all(uploadPromises);
       return results;
@@ -210,7 +209,6 @@ const uploadUserFileController = async (req, res) => {
       console.error("Error uploading files to Scaleway:", error);
       throw error;
     }
-
 
     return res.status(200).send(response);
   } catch (err) {
@@ -250,10 +248,44 @@ const uploadFilesController = async (req, res) => {
       console.error("Error uploading files to Scaleway:", error);
       throw error;
     }
-
   } catch (error) {
     console.error("Error in uploadFilesController:", error);
     return res.status(500).send("Error uploading files");
+  }
+};
+
+const updateNameFileController = async (req, res) => {
+  try {
+    const { newName, path, oldKey } = req.body;
+
+    const bucket = "factura-gpt";
+    const newKey = `${path}/${newName}`;
+
+    console.log("newName",newName);
+    console.log("path",path);
+    console.log("oldKey",oldKey);
+
+    // 1. Copiar el archivo al nuevo nombre
+    await s3
+      .copyObject({
+        Bucket: bucket,
+        CopySource: `${bucket}/${oldKey}`,
+        Key: newKey,
+      })
+      .promise();
+
+    // 2. Eliminar el archivo original
+    await s3
+      .deleteObject({
+        Bucket: bucket,
+        Key: oldKey,
+      })
+      .promise();
+
+    return res.status(200).send({ message: "Archivo renombrado correctamente", newKey });
+  } catch (err) {
+    console.log("Error in uploadUserFileController:", err);
+    return res.status(500).send("Error uploading user file");
   }
 };
 
@@ -268,7 +300,6 @@ const createFolderController = async (req, res) => {
         message: "folderPath is required",
       });
     }
-
 
     try {
       const bucketName = "factura-gpt";
@@ -287,7 +318,10 @@ const createFolderController = async (req, res) => {
         const data = newFolderData ? [newFolderData] : [];
         return res.status(200).send(data);
       } else {
-        const existingFolderData = await getFolderData(bucketName, fullFolderKey);
+        const existingFolderData = await getFolderData(
+          bucketName,
+          fullFolderKey
+        );
 
         const data = existingFolderData ? [existingFolderData] : [];
         return res.status(200).send(data);
@@ -296,8 +330,6 @@ const createFolderController = async (req, res) => {
       console.error("Error in createFolderService:", error);
       throw new Error(error.message);
     }
-
-
   } catch (err) {
     console.error("Error in createFolderController:", err);
     return res
@@ -332,7 +364,6 @@ const moveObjectController = async (req, res) => {
       const fileName = sourceKey.split("/").pop();
       const newKey = `${destinationKey}${fileName}`;
 
-
       await copyObject(bucketName, sourceKey, newKey);
       await deleteObject(bucketName, sourceKey);
 
@@ -341,7 +372,6 @@ const moveObjectController = async (req, res) => {
       if (!sourceKey.endsWith("/")) {
         sourceKey += "/";
       }
-
 
       const folderSegments = sourceKey.split("/").filter(Boolean);
       const folderName = folderSegments[folderSegments.length - 1];
@@ -387,8 +417,6 @@ const moveObjectController = async (req, res) => {
         itemsMoved,
       });
     }
-
-
   } catch (err) {
     console.error("Error in moveObjectController:", err);
     return res
@@ -418,7 +446,6 @@ const deleteObjectController = async (req, res) => {
         folderKey += "/";
       }
 
-
       const listParams = {
         Bucket: bucketName,
         Prefix: folderKey,
@@ -442,8 +469,6 @@ const deleteObjectController = async (req, res) => {
         deletedItems,
       });
     }
-
-
   } catch (err) {
     console.error("Error in deleteObjectController:", err);
     return res
@@ -452,30 +477,31 @@ const deleteObjectController = async (req, res) => {
   }
 };
 
-const changeLocation = async (req,res) => {
+const changeLocation = async (req, res) => {
   // 1. Copiar el objeto a la nueva clave
-  const {oldKey, newKey} = req.body
-  console.log('oldKey, newKey, bucketName',oldKey, newKey, "factura-gpt")
-  await s3.copyObject({
-    Bucket: "factura-gpt",
-    CopySource: `${"factura-gpt"}/${oldKey}`, // tiene que ser "bucket/key"
-    Key: newKey,
-  }).promise();
+  const { oldKey, newKey } = req.body;
+  console.log("oldKey, newKey, bucketName", oldKey, newKey, "factura-gpt");
+  await s3
+    .copyObject({
+      Bucket: "factura-gpt",
+      CopySource: `${"factura-gpt"}/${oldKey}`, // tiene que ser "bucket/key"
+      Key: newKey,
+    })
+    .promise();
 
   // 2. Eliminar el objeto original
-  await s3.deleteObject({
-    Bucket: "factura-gpt",
-    Key: oldKey,
-  }).promise();
+  await s3
+    .deleteObject({
+      Bucket: "factura-gpt",
+      Key: oldKey,
+    })
+    .promise();
 
   return res.status(200).send({
     success: true,
-    message: "files changed location"
-
+    message: "files changed location",
   });
 };
-
-
 
 module.exports = {
   uploadUserFileController: catchedAsync(uploadUserFileController),
@@ -483,7 +509,10 @@ module.exports = {
   moveObjectController: catchedAsync(moveObjectController),
   createFolderController: catchedAsync(createFolderController),
   getUserFilesController: catchedAsync(getUserFilesController),
-  checkOrCreateUserBucketController: catchedAsync( checkOrCreateUserBucketController ),
+  checkOrCreateUserBucketController: catchedAsync(
+    checkOrCreateUserBucketController
+  ),
   uploadFilesController: catchedAsync(uploadFilesController),
   changeLocation: catchedAsync(changeLocation),
+  updateNameFileController: catchedAsync(updateNameFileController),
 };

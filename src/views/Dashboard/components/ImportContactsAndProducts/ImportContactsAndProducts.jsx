@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import styles from "./ImportContactsAndProducts.module.css";
 import { ReactComponent as DownloadIcon } from "../../assets/uploadIconGreen.svg";
+import { ReactComponent as FileIcon } from "../../assets/xlsxIcon.svg";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import * as XLSX from "xlsx";
@@ -136,7 +137,7 @@ const ImportContactsAndProducts = ({
         // Actualizar el estado de uploadedFile con el nombre y tamaño del archivo
         setUploadedFile({ name: file.name, size: file.size });
         setFileInfo(
-          `${file.name}, ${t("haveBeenFound")} ${nonEmptyRows.length} ${text}`
+          `${file.name}, ${t("haveBeenFound")} ${nonEmptyRows.length - 1} ${text}`
         );
       };
 
@@ -194,7 +195,7 @@ const ImportContactsAndProducts = ({
         // Actualizar el estado de uploadedFile con el nombre y tamaño del archivo
         setUploadedFile({ name: file.name, size: file.size });
         setFileInfo(
-          `${file.name}, ${t("haveBeenFound")} ${nonEmptyRows.length} ${text}`
+          `${file.name}, ${t("haveBeenFound")} ${nonEmptyRows.length - 1} ${text}`
         );
       };
 
@@ -397,7 +398,7 @@ const ImportContactsAndProducts = ({
               {fileInfo && <span>{fileInfo}</span>}
               {uploadedFile && (
                 <div className={styles.fileInfoName}>
-                  <p>{uploadedFile.name} </p>
+                  <p><FileIcon/>{uploadedFile.name} </p>
                   <div>
                     {formatFileSize(uploadedFile.size)}
                     <DeleteButton
@@ -450,7 +451,7 @@ const ImportContactsAndProducts = ({
             </div>
           </div>
           <p className={styles.descText} onClick={handleDownload}>
-            {t("downlaodSimpleXlsxFile")}
+            <strong>{t("downlaodSimpleXlsxFile")}</strong> <span>{t('toSeeFormatImportation')}</span>
           </p>
         </div>
       </div>

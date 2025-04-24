@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import CardAutomate from "./Components/CardAutomate/CardAutomate";
-import {AutomateDataComponent  } from "./utils/automatesJson";
+import { AutomateDataComponent } from "./utils/automatesJson";
 import styles from "./automate.module.css";
 import { useDispatch, useSelector } from "react-redux";
 import k from "../../assets/k.svg";
@@ -15,6 +15,8 @@ import Button from "../Button/Button";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import { getUserAutomatiosByInputSearch } from "../../../../actions/automate";
 import { useTranslation } from "react-i18next";
+import PaginationTables from "../PaginationTables/PaginationTables";
+import FiltersDropdownContainer from "../FiltersDropdownContainer/FiltersDropdownContainer";
 
 const Automate = ({
   close,
@@ -25,7 +27,7 @@ const Automate = ({
   isAnimating,
   setIsAnimating,
 }) => {
-  const data = AutomateDataComponent()
+  const data = AutomateDataComponent();
   const [t] = useTranslation("Automate");
   const { userAutomations } = useSelector((state) => state.automate);
   const { user } = useSelector((state) => state.user);
@@ -96,6 +98,17 @@ const Automate = ({
     );
   };
 
+  const [limit, setLimit] = useState(10);
+  const [page, setPage] = useState(0);
+  const [selectedOption, setSelectedOption] = useState({
+    [t('alphabeticOrder')]: "A-Z",
+    "# Transacciones": "Mayor a menos",
+  });
+  const options = [
+    { name: t('alphabeticOrder'), subOptions: ["A-Z", "Z-A"] },
+
+    // { name: "# Transacciones", subOptions: ["Mayor a menos", "Menor a mayor"] },
+  ];
   return (
     <>
       <div className={styles.container} onClick={handleCloseNewClient}></div>
@@ -152,6 +165,11 @@ const Automate = ({
                   value={searchTerm}
                   onChange={(e) => inputFilterAutomate(e)}
                 />
+                  <FiltersDropdownContainer
+                    setSelectedFilters={setSelectedOption}
+                    selectedFilters={selectedOption}
+                    options={options}
+                  />
                 <div
                   style={{ marginLeft: "7px" }}
                   className={styles.searchIconsWrappers}
@@ -160,6 +178,14 @@ const Automate = ({
                 </div>
               </div>
             </div>
+            <PaginationTables
+              totalData={filteredData.length}
+              limit={limit}
+              page={page}
+              setPage={setPage}
+              setLimit={setLimit}
+            />
+
             <div className={styles.buttonsTypeContainer}>
               <button
                 onClick={() => setSelectedType("all")}
@@ -191,28 +217,38 @@ const Automate = ({
                   </div>
                 )}
                 {userAutomations?.length > 0 &&
-                  filteredData?.map((card, i) => {
-                    const filteredAutomation = data.find(
-                      (automation) => automation?.type === card?.type
-                    );
-                    return (
-                      <CardAutomate
-                        fullContent={true}
-                        type={filteredAutomation?.type}
-                        typeContent={typeContent}
-                        key={card.id}
-                        name={filteredAutomation?.automateName}
-                        nameTitle={card.inputValue}
-                        image={filteredAutomation?.image}
-                        automationData={card}
-                        isBorders={true}
-                        last={i === dataFilter.length - 1}
-                        id={card.id}
-                        fromWhere={"selectedAutomate"}
-                        searchTerm={searchTerm}
-                      />
-                    );
-                  })}
+                  filteredData
+                    ?.sort((a, b) => {
+                      const order = selectedOption[t('alphabeticOrder')];
+                      const nameA = (a.inputValue || a.type || "").toLowerCase();
+                      const nameB = (b.inputValue || b.type || "").toLowerCase();
+                      if (order === "A-Z") return nameA.localeCompare(nameB);
+                      if (order === "Z-A") return nameB.localeCompare(nameA);
+                      return 0; // sin orden si el valor no está definido
+                    })
+                    .slice(page * limit, (page + 1) * limit)
+                    .map((card, i) => {
+                      const filteredAutomation = data.find(
+                        (automation) => automation?.type === card?.type
+                      );
+                      return (
+                        <CardAutomate
+                          fullContent={true}
+                          type={filteredAutomation?.type}
+                          typeContent={typeContent}
+                          key={card.id}
+                          name={filteredAutomation?.automateName}
+                          nameTitle={card.inputValue}
+                          image={filteredAutomation?.image}
+                          automationData={card}
+                          isBorders={true}
+                          last={i === dataFilter.length - 1}
+                          id={card.id}
+                          fromWhere={"selectedAutomate"}
+                          searchTerm={searchTerm}
+                        />
+                      );
+                    })}
               </div>
             </div>
           </div>

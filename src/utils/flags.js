@@ -14,6 +14,8 @@ import { ReactComponent as Flag_of_Portugal } from "../views/Dashboard/assets/Fl
 import { ReactComponent as Flag_of_Italy } from "../views/Dashboard/assets/Flag_of_Italy.svg";
 import { ReactComponent as Flag_of_French } from "../views/Dashboard/assets/Flag_of_French.svg";
 import { ReactComponent as Flag_of_German } from "../views/Dashboard/assets/Flag_of_German.svg";
+import { ReactComponent as Flag_of_Japan } from "../views/Dashboard/assets/Flag_of_Japan.svg";
+import { ReactComponent as Flag_of_China } from "../views/Dashboard/assets/Flag_of_China.svg";
 
 export const countryFlags = [
   {
@@ -156,15 +158,15 @@ export const languageFlags = [
  
   {
     code: "jpn",
-    text:"Japan",
-    label: "Japan",
-    flag:<Flag_of_German/>
+    text:"日本語",
+    label: "日本語",
+    flag:<Flag_of_Japan/>
   },
  
   {
     code: "cn",
-    text:"Chinese",
-    label: "Chinese",
-    flag:<Flag_of_German/>
+    text:"普通话",
+    label: "普通话",
+    flag:<Flag_of_China/>
   },
 ];
