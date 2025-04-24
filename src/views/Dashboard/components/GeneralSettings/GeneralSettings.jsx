@@ -48,7 +48,8 @@ const GeneralSettings = ({
   const handleClick = useCallback((id) => {
     setSelectedOption(id);
   }, []);
-
+  console.log(user);
+  
   useEffect(() => {
     if (user) {
       const newUserData = {
@@ -60,12 +61,14 @@ const GeneralSettings = ({
         countryCode: user?.countryCode || "+34",
         areaCode: user?.areaCode || "+34",
         country: user?.country || "",
-        expirationDate: user?.paymentMethod?.details?.expirationDate || "",
-        facturationEmail: user?.facturationEmail || user?.email || "",
-        zipCode: user?.paymentMethod?.details?.zipCode || "",
-        cardNumber: user?.paymentMethod?.details?.cardNumber || "",
-        paymentMethod: user?.paymentMethod?.method || "",
-        securityCode: user?.paymentMethod?.details?.securityCode || "",
+        payMethod: {
+          expirationDate: user?.payMethod?.expirationDate || "",
+          facturationEmail: user?.facturationEmail || user?.email || "",
+          zipCode: user?.payMethod?.zipCode || "",
+          cardNumber: user?.payMethod?.cardNumber || "",
+          paymentMethod: user?.payMethod?.paymentMethod || "",
+          securityCode: user?.payMethod?.securityCode || "",
+        },
         plan: user?.plan || "Free",
         userDomain: user?.userDomain || "",
         corporativeLogos: user?.corporativeLogos || [],
@@ -100,11 +103,18 @@ const GeneralSettings = ({
     { id: "general", icon: <GeneralIcon />, label: t("general") },
     { id: "account", icon: <AccountSettingIcon />, label: t("account") },
     { id: "team", icon: <TeamSettingIcon />, label: t("team") },
-    { id: "dataControls", icon: <DataControlsSettingIcon />, label: t("dataControls") },
-    { id: "connectedApps", icon: <ConnectedAppsSettingIcon />, label: t("connectedApps") },
+    {
+      id: "dataControls",
+      icon: <DataControlsSettingIcon />,
+      label: t("dataControls"),
+    },
+    {
+      id: "connectedApps",
+      icon: <ConnectedAppsSettingIcon />,
+      label: t("connectedApps"),
+    },
     { id: "security", icon: <SecuritySettingIcon />, label: t("security") },
   ];
-  
 
   const settingsComponents = {
     general: () => (
@@ -146,7 +156,7 @@ const GeneralSettings = ({
           {icon} {label}
         </li>
       )),
-    [selectedOption, handleClick,t]
+    [selectedOption, handleClick, t]
   );
 
   // Renderizar el componente correspondiente a la opción seleccionada
@@ -157,14 +167,12 @@ const GeneralSettings = ({
   const handleSave = async () => {
     const userDataToSave = {
       ...userData,
-      paymentMethod: {
-        method: userData?.paymentMethod,
-        details: {
-          cardNumber: userData?.cardNumber,
-          expirationDate: userData?.expirationDate,
-          securityCode: userData?.securityCode,
-        },
-      },
+      // paymentMethod: {
+      //   method: userData?.payMethod.paymentMethod,
+      //     cardNumber: userData?.payMethod.cardNumber,
+      //     expirationDate: userData?.payMethod.expirationDate,
+      //     securityCode: userData?.payMethod.securityCode,
+      // },
       currency: selectedCurrency,
     };
     i18n.changeLanguage(userData?.selectedCountry);
@@ -174,18 +182,17 @@ const GeneralSettings = ({
   };
   return (
     <div className={styles.GeneralSettings}>
-      <HeaderCard title={t('setting')} setState={setShowSidebar}>
-        <Button action={handleSave}>{t('save')}</Button>
+      <HeaderCard title={t("setting")} setState={setShowSidebar}>
+        <Button action={handleSave}>{t("save")}</Button>
       </HeaderCard>
       <div className={styles.GeneralSettingsContent}>
         <div className={styles.leftGeneralSetting}>
           <div className={styles.optionsSetting}>
             <ul>{renderedOptions}</ul>
-            
           </div>
         </div>
         <div className={styles.rightGeneralSetting}>
-          {SelectedComponent ? <SelectedComponent /> : t('selectAnOption')}
+          {SelectedComponent ? <SelectedComponent /> : t("selectAnOption")}
         </div>
       </div>
     </div>

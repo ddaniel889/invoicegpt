@@ -161,5 +161,7 @@
     "imapSmtp":"IMAP/SMTP",
     "modifyYour":"Modifica tu",
     "addYour":"Añade tu",
-    "path":"Ruta"
+    "path":"Ruta",
+    "nameFiles":"Nombre de archivos",
+    "contact":"Contacto / Numero"
 }
