@@ -2,14 +2,34 @@ import styles from "./PaginationTables.module.css"; // Importa los estilos
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { ReactComponent as Arrow } from "../../assets/ArrowLeftWhite.svg";
 import Button from "../Button/Button";
+import { useDispatch, useSelector } from "react-redux";
+import { useEffect } from "react";
+import { setPaginationSlice } from "../../../../slices/paginationSlices";
 const PaginationTables = ({
   totalData,
   limit,
   page,
   setPage,
   setLimit,
+  father
 }) => {
   const totalPages = Math.ceil(totalData / limit);
+
+   
+
+   const {pageSlice, limitSlice, contactLimitSlice, contactPageSlice} = useSelector((state) => state.pagination)
+   const dispatch = useDispatch()  
+    useEffect(()=>{
+      if(limitSlice){
+        setLimit(limitSlice)
+        setPage(pageSlice)
+        dispatch(setPaginationSlice({pageSlice:null, limitSlice:null}))
+      } else if (father === 'contact' && contactLimitSlice){
+        setLimit(contactLimitSlice)
+        setPage(contactPageSlice)
+        dispatch(setPaginationSlice({contactPageSlice:null, contactLimitSlice:null}))
+      }
+    },[pageSlice,limitSlice])
 
 
   // Función para generar los números de página a mostrar

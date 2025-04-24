@@ -54,7 +54,9 @@ const CustomDropdown = ({
   formAutomateContainerRef,
   emailConnectionsId,
   fromHeader,
-  icons = []
+  icons = [],
+  selectedColor,
+  setSelectedColor,
 }) => {
   const [t] = useTranslation("Preview");
   const data =AutomateDataComponent()
@@ -151,7 +153,7 @@ const CustomDropdown = ({
     });
   }
 
-  const [selectedColor, setSelectedColor] = useState("#009F7A");
+  // const [selectedColor, setSelectedColor] = useState("#009F7A");
 
   /* Referencia a la automatización */
   const [popupPosition, setPopupPosition] = useState("bottom");

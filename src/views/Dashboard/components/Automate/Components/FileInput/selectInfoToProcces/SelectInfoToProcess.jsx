@@ -1351,7 +1351,7 @@ const SelectInfoToProcess = ({
                   text={t("filterByPeriod")}
                 />
                 {configuration?.filterByPeriod ? (
-                  <span className={styles.quantityContainer}>
+                  <span className={styles.quantityContainer}><span/>
                     <div className={styles.quantityContent}>
                       <div
                         className={styles.quantityContent}
@@ -1444,7 +1444,7 @@ const SelectInfoToProcess = ({
                       />
                     </div>
 
-               
+
                 </span>
                 ) :  <CustomDropdown
                 options={[t('1Day'),t('2Days'),t('3Days'),t('4Days'),t('5Days')]}

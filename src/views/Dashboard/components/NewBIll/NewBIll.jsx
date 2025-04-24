@@ -91,7 +91,7 @@ const NewBIll = ({ setShowNewBill }) => {
     <div>
       <div className={styles.bg} onClick={() => setShowNewBill(false)}></div>
       <div className={styles.newBillContainer}>
-        <HeaderCard title={t('newInvoice')} setState={setShowNewBill}>
+        <HeaderCard title={t('newInvoice')} setState={setShowNewBill} father={'newBill'}>
           <Button type="gray">
             <input type="checkbox" name="sendEmail" className={styles.accent} />
             {t('sendByEmail')}

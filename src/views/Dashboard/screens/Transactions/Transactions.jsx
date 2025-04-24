@@ -23,6 +23,7 @@ import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import ImportContactsAndProducts from "../../components/ImportContactsAndProducts/ImportContactsAndProducts";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import { useTranslation } from "react-i18next";
+import { setPaginationSlice } from "../../../../slices/paginationSlices";
 
 const Docs = () => {
   const [t] = useTranslation('Transctions')
@@ -136,8 +137,9 @@ const Docs = () => {
   };
 
   const [mockDocs, setMockDocs] = useState([]);
-  const [limit, setLimit] = useState(10);
-  const [page, setPage] = useState(0);
+  const {pageSlice, limitSlice} = useSelector((state) => state.pagination)
+  const [limit, setLimit] = useState(limitSlice && limitSlice || 10);
+  const [page, setPage] = useState(pageSlice && pageSlice || 0);
   const [searchTerm, setSearchTerm] = useState("");
   const [totalAssets, setTotalTransactions] = useState(null);
   const fn = async () => {
@@ -171,6 +173,8 @@ const Docs = () => {
       // dispatch(setContact(row));
       setShowNewContact(true);
       // setNewContact(false);
+    dispatch(setPaginationSlice({limitSlice:limit,pageSlice:page}))
+      navigate(`/admin/docs/${id}/${row._id}`)
     };
 
   const renderRow = (row, index, onSelect) => (
