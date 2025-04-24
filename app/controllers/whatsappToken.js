@@ -69,6 +69,7 @@ const createWhatsappTokenController = async (req, res) => {
           userId: id,
           deviceId,
           status: "initializing", // Estado inicial antes de generar QR
+          registeredPhoneNumber: null,
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
           qrCode: null,
@@ -195,7 +196,16 @@ const createWhatsappTokenController = async (req, res) => {
 
     client.on("ready", async () => {
       console.log(`Evento READY recibido para ${docId}`);
+      let currentPhoneNumber = null;
       try {
+        // 1. Obtener información del cliente, incluyendo el número
+        if (client.info && client.info.wid) {
+          currentPhoneNumber = client.info.wid.user; // Formato: '15551234567'
+          // const fullWid = client.info.wid._serialized; // Formato: '15551234567@c.us'
+          console.log(
+            `Cliente ${docId} listo. Número detectado: ${currentPhoneNumber}`
+          );
+        }
         // Fetch-Modify-Save
         let currentDoc = await dbAuth.get(docId);
 
@@ -205,6 +215,7 @@ const createWhatsappTokenController = async (req, res) => {
         // Opcional: Limpiar QR si aún estuviera por alguna razón
         currentDoc.qrCode = null;
         currentDoc.qrExpiry = null;
+        currentDoc.registeredPhoneNumber = currentPhoneNumber;
 
         // Guardar
         const updateResult = await dbAuth.insert(currentDoc);
@@ -399,10 +410,12 @@ const getUserDevicesController = async (req, res) => {
 
   const id = userId.split("_").pop();
 
-  console.log("esto es id para getUserDevices", id)
-  
+  console.log("esto es id para getUserDevices", id);
+
   if (!id) {
-    return res.status(400).json({ error: "Se requiere ID de usuario.", success: false });
+    return res
+      .status(400)
+      .json({ error: "Se requiere ID de usuario.", success: false });
   }
 
   try {
@@ -428,10 +441,10 @@ const getUserDevicesController = async (req, res) => {
       disconnectedReason: device.disconnectedReason, // Añadir razón de desconexión si existe
       id: device._id,
       type: device.type,
-      userId: device.userId
+      userId: device.userId,
     }));
 
-    res.json({ id, devices: devicesList, success: true});
+    res.json({ id, devices: devicesList, success: true });
   } catch (error) {
     console.error(`Error al obtener dispositivos para ${id}:`, error);
     // Podría ser un error 404 si la BD no existe (usuario sin dispositivos/nuevo)
@@ -517,12 +530,10 @@ const disconnectDeviceController = async (req, res) => {
   } catch (error) {
     console.error(`Error al desconectar dispositivo ${docId}:`, error);
     if (error.statusCode === 409) {
-      return res
-        .status(409)
-        .json({
-          error:
-            "Conflicto al actualizar el estado del dispositivo, intente nuevamente.",
-        });
+      return res.status(409).json({
+        error:
+          "Conflicto al actualizar el estado del dispositivo, intente nuevamente.",
+      });
     }
     return res.status(500).json({ error: "Error al desconectar dispositivo." });
   }
@@ -568,11 +579,9 @@ const sendWhatsappMessageController = async (req, res) => {
 
     // Comprobar el estado
     if (deviceDoc.status !== "authenticated" && deviceDoc.status !== "ready") {
-      return res
-        .status(400)
-        .json({
-          error: `El dispositivo no está listo (estado: ${deviceDoc.status}). Requiere autenticación.`,
-        });
+      return res.status(400).json({
+        error: `El dispositivo no está listo (estado: ${deviceDoc.status}). Requiere autenticación.`,
+      });
     }
 
     // Crear cliente de WhatsApp USANDO la sesión guardada
@@ -618,11 +627,9 @@ const sendWhatsappMessageController = async (req, res) => {
         `Cliente ${docId} no llegó a estado 'ready' a tiempo para enviar.`
       );
       await client.destroy().catch(() => {});
-      return res
-        .status(503)
-        .json({
-          error: "El cliente de WhatsApp no pudo prepararse para enviar.",
-        });
+      return res.status(503).json({
+        error: "El cliente de WhatsApp no pudo prepararse para enviar.",
+      });
     }
 
     // Formatear número de teléfono (añadir @c.us si no está)
