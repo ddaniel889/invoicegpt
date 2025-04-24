@@ -50,7 +50,7 @@ const DataToSync = ({
   typeContent,
   type,
 }) => {
-  const [t] = useTranslation('AutomatesComponent')
+  const [t] = useTranslation("AutomatesComponent");
 
   const [variablesEnpoints, setVariablesEnpoints] = useState([]);
   console.log("variablesEnpoints", variablesEnpoints);
@@ -83,12 +83,10 @@ const DataToSync = ({
     ) {
       console.log("if endpoint 123 ==>", configuration.variablesEnpoints);
       setVariablesEnpoints(configuration.variablesEnpoints);
-    } else if (variablesEnpoints.length === 0) {
-      const fintEndPoint = endpoints.find((endpoint) => {
-        return endpoint[0].type === type;
-      });
-      console.log("else fintEndPoint 123", fintEndPoint, type);
-      setVariablesEnpoints([fintEndPoint]);
+      setShowAllEndPoints(true);
+    } else if (!configuration.variablesEnpoints) {
+      console.log("else endpoint 123 ==>", configuration.variablesEnpoints);
+      setVariablesEnpoints([]);
     }
   }, [type, configuration.variablesEnpoints]);
 
@@ -206,10 +204,8 @@ const DataToSync = ({
         >
           {showContent.info1 && <GreenArrow />}
           <div className={styles.infoContainer}>
-            <div>{t('selectDataWantSync')}</div>
-            <span>
-              {t('connectAndMapFields')}
-            </span>
+            <div>{t("selectDataWantSync")}</div>
+            <span>{t("connectAndMapFields")}</span>
           </div>
         </div>
         <GrayChevron
@@ -248,15 +244,15 @@ const DataToSync = ({
             >
               {showContent.info2 && <GreenTable />}
               <div className={styles.infoContainer}>
-                <div>{t('dataSegmenter')}</div>
-                <span>{t('matchFieldsBetweenSystems')}</span>
+                <div>{t("dataSegmenter")}</div>
+                <span>{t("matchFieldsBetweenSystems")}</span>
               </div>
             </div>
 
             <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
               {showContent.info2 && (
                 <Button>
-                  <div>{t('connection')}</div>
+                  <div>{t("connection")}</div>
                 </Button>
               )}
               <GrayChevron
@@ -273,7 +269,7 @@ const DataToSync = ({
             <div className={styles.contentContainerWrapper}>
               <div style={{ marginTop: "14px" }}>
                 <label htmlFor="endpoints" className={styles.labelInput}>
-                  {t('selectEndpoint')}
+                  {t("selectEndpoint")}
                 </label>
                 <div className={styles.inputContainer}>
                   <SearchIcon
@@ -295,7 +291,7 @@ const DataToSync = ({
                         e.target.value
                       );
                     }}
-                    placeholder={t('searchEndpoints')}
+                    placeholder={t("searchEndpoints")}
                     className={styles.inputSearchEnpoints}
                     ref={inputSearchEnpointRef}
                     /* onKeyDown={(e) => {
@@ -309,12 +305,27 @@ const DataToSync = ({
                     className={styles.buttonInputSearchEndPoints}
                     onClick={() => {
                       setInputSearchEnpoints("");
-                      setShowAllEndPoints(true);
-                      handleConfigurationChange("setShowAllEndPoints", true);
+                      if (
+                        !configuration.showAllEndPoints ||
+                        configuration.variablesEnpoints?.length === 0 ||
+                        !configuration.variablesEnpoints
+                      ) {
+                        const fintEndPoint = endpoints.find((endpoint) => {
+                          return endpoint[0].type === type;
+                        });
+                        console.log(
+                          "else fintEndPoint 123",
+                          fintEndPoint,
+                          type
+                        );
+                        setVariablesEnpoints([fintEndPoint]);
+                        setShowAllEndPoints(true);
+                      }
+                      handleConfigurationChange("showAllEndPoints", true);
                       handleConfigurationChange("inputSearchEnpoints", "");
                     }}
                   >
-                    {t('seeAll')}
+                    {t("seeAll")}
                   </button>
                 </div>
               </div>

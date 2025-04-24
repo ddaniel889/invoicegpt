@@ -16,6 +16,7 @@ import {
   outlookEmails,
   driveIsAuthenticated,
   driveFiles,
+  getUserDevices
 } from "../actions/automate";
 
 const automationsSlices = createSlice({
@@ -48,6 +49,8 @@ const automationsSlices = createSlice({
     loadingImportConnectionAttachment: false,
     authOutlook: {},
     authDrive: [],
+    userDevices: [],
+    loadingUserDevices: false,
   },
   reducers: {
     setUserAutomations: (state, action) => {
@@ -176,6 +179,9 @@ const automationsSlices = createSlice({
     },
     cleanTryConnectionAutomate: (state) => {
       state.tryConnectionAutomate = {};
+    },
+    setWhatsappQr: (state) => {
+      state.whatsappQr = "";
     },
   },
   extraReducers: (builder) => {
@@ -336,6 +342,20 @@ const automationsSlices = createSlice({
         state.loading = false;
       })
 
+      // GET USER DEVICES
+      .addCase(getUserDevices.pending, (state) => {
+        state.loadingUserDevices = true;
+      })
+      .addCase(getUserDevices.fulfilled, (state, action) => {
+        console.log("action.payload from getUserDevices", action.payload);
+        state.loadingUserDevices = false;
+        state.userDevices = action.payload;
+      })
+      .addCase(getUserDevices.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loadingUserDevices = false;
+      })
+
       // CREATE LABEL TITLE DESCRIPTION
       .addCase(createLabelTitleDescription.pending, (state) => {
         state.loading = true;
@@ -470,6 +490,7 @@ export const {
   setAllVariablesFromEnPointUse,
   setTryConnectionAutomate,
   cleanTryConnectionAutomate,
+  setWhatsappQr
 } = automationsSlices.actions;
 
 export default automationsSlices.reducer;

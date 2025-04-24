@@ -202,7 +202,7 @@ export const getAuth = createAsyncThunk("automate/getAuth", async (type) => {
     });
 
     console.log("res.data ==>", res.data);
-    
+
     return res.data;
   } catch (error) {
     console.log("Error fetching user automations:", error);
@@ -313,18 +313,16 @@ export const addConnectionAutomationsByGmail = createAsyncThunk(
 
 export const getWhatssapQr = createAsyncThunk(
   "automate/getWhatssapQr",
-  async (id) => {
-    const userId = id.split("@")[0];
+  async ({ userId, deviceName }) => {
+    const id = userId.split("@")[0];
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const userIdAndInputValue = { sessionId: userId };
-
       const res = await apiBackend.post(
         "/whatsappToken/createWhatsappToken",
-        userIdAndInputValue,
+        { userId: id, deviceId: deviceName },
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -343,6 +341,35 @@ export const getWhatssapQr = createAsyncThunk(
       } else {
         return "Error server";
       }
+    }
+  }
+);
+
+export const getUserDevices = createAsyncThunk(
+  "automate/getUserDevices",
+  async (userId) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.get(`/whatsappToken/user/devices/${userId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      console.log("res.data getUserDevices ==>", res.data);
+
+      return res.data;
+    } catch (error) {
+      console.log("Error getUserDevices:", error);
+      console.log("Error getUserDevices:", error?.response);
+
+      if (error.response.data) {
+        return [error.response.data];
+      }
+      if (error.response.status === 501) logout();
+      return ["Error on getUserDevices"];
     }
   }
 );
