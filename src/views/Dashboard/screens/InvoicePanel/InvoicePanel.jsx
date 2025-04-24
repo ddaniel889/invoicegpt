@@ -131,12 +131,14 @@ export default function InvoicePanel() {
 
       setPdfUrl(pdfUrl);
     }
+
   }, [selectedPdf]);
 
   const key = selectedFileS3?.Key;
   const fullFileName = key?.split("/").pop();
   const [fileNameS3, setFileNameS3] = useState(null);
   const underscoreIndex = fullFileName?.indexOf("_");
+
 
   useEffect(() => {
     setFileNameS3(
@@ -186,7 +188,9 @@ export default function InvoicePanel() {
         //     gestiona todos tus documentos con FacturaGPT.
         //   </label>
         // </div>
+
         <>
+
           <InvoiceForm
             handleAddNote={handleAddNote}
             noteColor={noteColor}
