@@ -49,15 +49,10 @@ export default function InvoiceForm({
   setFileNameS3,
   fileNameS3,
 }) {
-  const [isPopupOpen, setIsPopupOpen] = useState(false);
-  const [selectedType, setSelectedType] = useState("Factura");
+
   const [sectionSelected, setSectionSelected] = useState(0);
   const [t] = useTranslation("InvoiceForm");
   const dispatch = useDispatch();
-  const handleTypeSelect = (type) => {
-    setSelectedType(type);
-    setIsPopupOpen(false);
-  };
 
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 

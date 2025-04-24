@@ -28,7 +28,7 @@ const CustomDropdown = ({
   emailsDropdown,
   height = "35px",
   borderRadius = "4px",
-  placeholder = "Selecciona una opcion",
+  placeholder,
   textStyles = {
     fontWeight: 500,
     color: "#3d3c42",
@@ -86,7 +86,7 @@ const CustomDropdown = ({
   };
 
   useEffect(() => {
-    if (placeholder === "Selecciona uno o varios fliujos") {
+    if (placeholder === t('selectOneMoreFlows')) {
       const telematel = data.find((ele) => ele.type === placeholder);
       if (telematel) {
         setMarkRender(telematel);
@@ -252,7 +252,7 @@ const CustomDropdown = ({
           {Array.isArray(selectedOption) && selectedOption.length > 0 ? (
             selectedOption.join(", ")
           ) : Array.isArray(selectedOption) && selectedOption.length === 0 ? (
-            placeholder
+            placeholder || t('selectAnOption')
           ) : selectedOption == "es" ? (
             <>
               <img src={spanish_flag} />
@@ -288,7 +288,7 @@ const CustomDropdown = ({
             (emailsDropdown &&
               options.length <= 0 &&
               t('notAddedYet')) ||
-            placeholder
+            placeholder || t('selectAnOption')
           )}
         </div>
         {fromHeader && selectedOption ? (

@@ -136,7 +136,7 @@ const SaveProcessDocument = ({
               handleConfigurationChange("docsProcessedFolderLocation", value);
             }}
             textButton={t('selectLocation')}
-            placeholder="/Inicio"
+            placeholder={t('home')}
             icon={<SearchSVG />}
             action={() => setShowSelectOutputLocation(true)}
             fromImport={"fromImport"}
@@ -396,7 +396,7 @@ const SaveProcessDocument = ({
                                 newCategoryConcept
                               );
                             }}
-                            placeholder="Ordinaria"
+                            placeholder={t('ordinary')}
                             optionsSecond={true}
                             formAutomateContainerRef={formAutomateContainerRef}
                           />

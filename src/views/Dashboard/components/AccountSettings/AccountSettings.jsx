@@ -124,10 +124,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
     );
   };
 
-
-
   const handleChange = ({ name, newValue }) => {
-    console.log(`Setting ${name} to ${newValue}`);
     const updatedData = { ...userData, [name]: newValue };
     setUserData(updatedData);
 
@@ -150,8 +147,6 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
         },
       },
     };
-    console.log("saving user data", userDataToSave);
-    // dispatch(updateUser({ userId: user.id, toUpdate: userDataToSave }));
     dispatch(updateAccount({ ...userDataToSave }));
   };
 
@@ -165,15 +160,12 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
     [setUserData]
   );
 
-  console.log(userData);
-  const [payMethod,setPaymethod] = useState({})
-  console.log(payMethod)
+  const [payMethod, setPaymethod] = useState({});
 
   useEffect(() => {
-    setPaymethod(userData.payMethod)
-    
-  }, [userData])
-  
+    setPaymethod(userData.payMethod);
+  }, [userData]);
+
   return (
     <div className={styles.settingsProfile}>
       {seeHistory && user && (
@@ -206,7 +198,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                 value={userData?.nombre}
                 name="nombre"
                 onSave={handleChange}
-                placeholder={t('name')}
+                placeholder={t("name")}
                 // oneRow={true}
                 customStyles={styles.noPadding}
               />
@@ -223,10 +215,10 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                   }}
                 >
                   {!addingPhone
-                    ? t('add')
+                    ? t("add")
                     : !editingPhone
                       ? t("edit")
-                      : t('save')}
+                      : t("save")}
                 </div>
               </div>
 
@@ -260,7 +252,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                       type="text"
                       placeholder="000 000 000"
                       className={styles.numberInput}
-                      name='phone'
+                      name="phone"
                       value={userData?.phone || ""}
                       disabled={!editingPhone}
                       onChange={(e) =>
@@ -278,25 +270,27 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                       marginTop: "10px",
                     }}
                   >
-                    {t('unknown')}
+                    {t("unknown")}
                   </span>
                 )}
               </div>
             </label>
 
-            <label  onClick={(e) => {
-  if (e.target.tagName !== "INPUT") {
-    e.preventDefault(); // Solo cancela si el click NO fue al input
-  }
-}}>
+            <label
+              onClick={(e) => {
+                if (e.target.tagName !== "INPUT") {
+                  e.preventDefault(); // Solo cancela si el click NO fue al input
+                }
+              }}
+            >
               <div className={styles.row}>
                 <p>{t("payMethods")}</p>
                 <div
                   className={styles.button}
                   type="button"
                   onClick={(e) => {
-                    setEditingPayMethod((prev) => !prev)
-                    if(editingPayMethod) {
+                    setEditingPayMethod((prev) => !prev);
+                    if (editingPayMethod) {
                       setUserData((prev) => ({
                         ...prev,
                         payMethod: { ...payMethod },
@@ -304,7 +298,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                     }
                   }}
                 >
-                  {!editingPayMethod ? t("add") : t('save')}
+                  {!editingPayMethod ? t("add") : t("save")}
                 </div>
               </div>
               <span
@@ -331,7 +325,6 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                               ...prev,
                               paymentMethod: "creditCard",
                             }))
-                            
                           }
                         />
                         <div className={styles.paymentContainer}>
@@ -352,7 +345,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                     </div>
                     <div>
                       <div className={styles.paymentMethod}>
-                      <input
+                        <input
                           type="radio"
                           name="paymentMethod"
                           disabled={!editingPayMethod}
@@ -363,7 +356,6 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                               ...prev,
                               paymentMethod: "paypal",
                             }))
-                            
                           }
                         />
                         <div className={styles.paymentImage}>
@@ -449,7 +441,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                     }}
                   >
                     <div>
-                      {t('expirationDate')}
+                      {t("expirationDate")}
                       <div className={styles.phoneInputs}>
                         <input
                           type="text"
@@ -461,7 +453,6 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                               ...prev,
                               expirationDate: e.target.value,
                             }))
-                      
                           }
                           placeholder="MM/YY"
                           className={styles.numberInput}
@@ -469,7 +460,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                       </div>
                     </div>
                     <div>
-                      {t('securityCode')}
+                      {t("securityCode")}
                       <div className={styles.phoneInputs}>
                         <input
                           name="securityCode"
@@ -481,7 +472,6 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                               ...prev,
                               securityCode: e.target.value,
                             }))
-                         
                           }
                           maxLength={3}
                           placeholder="***"
@@ -497,7 +487,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
             <label>
               <div className={styles.label}>
                 <div className={styles.row}>
-                  <p>{t('billingDetails')}</p>
+                  <p>{t("billingDetails")}</p>
                   <div className={styles.btnContainer}>
                     <div
                       className={styles.button}
@@ -507,7 +497,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                         setIsEditingDetails((prev) => !prev);
                       }}
                     >
-                      {isEditingDetails ? t('save') : t('edit')}
+                      {isEditingDetails ? t("save") : t("edit")}
                     </div>{" "}
                     <div
                       className={styles.button}
@@ -525,13 +515,13 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                         ]);
                       }}
                     >
-                      {t('add')}
+                      {t("add")}
                     </div>
                   </div>
                 </div>
                 <div className={styles.fact}>
                   {facturacionCount == 0
-                    ? t('unknow')
+                    ? t("unknow")
                     : [...Array(facturacionCount)].map((_, index) => (
                         <div className={styles.facturacion} key={index}>
                           <div className={styles.factContainer}>
@@ -553,19 +543,19 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                                 <span>
                                   {" "}
                                   {facturacionInputs[index].email ||
-                                    t('emailAddress')}
+                                    t("emailAddress")}
                                   ,
                                 </span>
                                 <span>
                                   {" "}
                                   {facturacionInputs[index].zipCode ||
-                                    t('zipCode')}
+                                    t("zipCode")}
                                   ,
                                 </span>
                                 <span>
                                   {" "}
                                   {facturacionInputs[index].country ||
-                                    t('countryOfResidence')}
+                                    t("countryOfResidence")}
                                   ,
                                 </span>
                               </p>
@@ -594,8 +584,8 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                                   onClick={() => handleEditToggle(index)}
                                 >
                                   {facturacionInputs[index]?.editable
-                                    ? t('save')
-                                    : t('edit')}
+                                    ? t("save")
+                                    : t("edit")}
                                 </div>
                               </>
                             )}
@@ -608,8 +598,8 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
 
             <label>
               <EditableInput
-                placeholder={t('unknow')}
-                label={t('taxNumber')}
+                placeholder={t("unknow")}
+                label={t("taxNumber")}
                 initialValue={user?.fiscalNumber || ""}
                 value={userData?.fiscalNumber}
                 name="fiscalNumber"
@@ -621,8 +611,8 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
 
             <label>
               <EditableInput
-                placeholder={t('unknow')}
-                label={t('corporativeWebsite')}
+                placeholder={t("unknow")}
+                label={t("corporativeWebsite")}
                 initialValue={user?.userDomain || ""}
                 value={userData?.userDomain}
                 name="userDomain"
@@ -633,7 +623,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
             </label>
             <LogoSelector
               buttonDown={false}
-              text={t('corporateLogo')}
+              text={t("corporateLogo")}
               logos={userData?.corporativeLogos}
               selectedLogo={userData?.selectedCorporativeLogo}
               onAddLogo={() => handleAddImageClick("corporativeLogos")}
@@ -650,7 +640,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
 
             <LogoSelector
               buttonDown={false}
-              text={t('signature')}
+              text={t("signature")}
               logos={userData?.signatureImages}
               selectedLogo={userData?.selectedSignatureImage}
               onAddLogo={() => handleAddImageClick("signatureImages")}
@@ -664,7 +654,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
 
             <label>
               <div className={styles.row}>
-                <p>{t('badge')}</p>
+                <p>{t("badge")}</p>
                 <div
                   className={styles.editButton}
                   onClick={() => {
@@ -678,7 +668,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                   type="button"
                   style={{ cursor: "pointer", userSelect: "none" }}
                 >
-                  {editingCurrency ? t('save') : t('edit')}
+                  {editingCurrency ? t("save") : t("edit")}
                 </div>
               </div>
               <CustomDropdown
@@ -695,7 +685,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
 
             <label>
               <div className={styles.row}>
-                <p>{t('language')}</p>
+                <p>{t("language")}</p>
                 <div
                   className={styles.editButton}
                   onClick={() => {
@@ -708,7 +698,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                   type="button"
                   style={{ cursor: "pointer", userSelect: "none" }}
                 >
-                  {editingLanguage ? t('save') : t('edit')}
+                  {editingLanguage ? t("save") : t("edit")}
                 </div>
               </div>
               <CustomDropdown
@@ -724,15 +714,15 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
             </label>
 
             <EditableInput
-              label={t('tokenGpt')}
+              label={t("tokenGpt")}
               value={userData?.tokenGPT}
               name="tokenGPT"
               onSave={handleChange}
-              placeholder={t('tokenGpt')}
+              placeholder={t("tokenGpt")}
               // oneRow={true}
               customStyles={styles.noPadding}
             />
-            {isSaveButtonVisible && (
+            {/* {isSaveButtonVisible && (
               <div className={styles.saveButtonContainer}>
                 <button
                   onClick={handleSave}
@@ -742,7 +732,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                   {updatingUserLoading ? t('saving') : t("saveChange")}
                 </button>
               </div>
-            )}
+            )} */}
           </div>
         </div>
       )}
