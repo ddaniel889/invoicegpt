@@ -5,6 +5,8 @@
   gap: 6px;
   padding: 0px 10px;
   overflow-y: scroll;
+  background: #fff;
+  border-radius: 14px;
 }
 
 .notificationCoontainer {

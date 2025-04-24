@@ -141,13 +141,13 @@ const [selectedFileS3, setSelectedFileS3] = useState(null)
       setPdfUrl(pdfUrl);
     }
   }, [selectedPdf]); // El efecto se ejecuta cada vez que selectedPdf cambia
-console.log('selectedFileS3selectedFileS3selectedFileS3selectedFileS3',selectedFileS3.Key)
-const key = selectedFileS3.Key;
-const fullFileName = key.split("/").pop(); // ejemplo: FILE-uuid_nombreReal.ext
+// console.log('selectedFileS3selectedFileS3selectedFileS3selectedFileS3',selectedFileS3.Key)
+const key = selectedFileS3?.Key;
+const fullFileName = key?.split("/").pop(); // ejemplo: FILE-uuid_nombreReal.ext
 
-const underscoreIndex = fullFileName.indexOf("_");
+const underscoreIndex = fullFileName?.indexOf("_");
 const fileNameS3 = underscoreIndex !== -1 
-  ? fullFileName.slice(underscoreIndex + 1) 
+  ? fullFileName?.slice(underscoreIndex + 1) 
   : fullFileName;
 
 console.log("Nombre final:", fileNameS3); 
@@ -194,7 +194,7 @@ console.log("Nombre final:", fileNameS3);
         //   </label>
         // </div>
         <> 
-        {fileNameS3}
+        {/* {fileNameS3} */}
           <InvoiceForm
             handleAddNote={handleAddNote}
             noteColor={noteColor}

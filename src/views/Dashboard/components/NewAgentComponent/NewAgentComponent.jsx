@@ -749,13 +749,13 @@ const NewAgentComponent = ({
 
               <Button
                 type="white"
-                headerStyle={{ borderRadius: "999px", width: "fit-content" }}
+                headerStyle={{ borderRadius: "999px", width: "fit-content", margin: "10px 0px" }}
                 disabledOption={true}
               >
                 <ConnectedAppsSettingIcon />
                 {t("connectedApps")}
               </Button>
-              <div className={styles.automates}>
+              {/* <div className={styles.automates}>
                 {filteredData.map((card) => {
                   const filteredAutomation = data.find(
                     (automation) => automation?.type === card?.type
@@ -800,7 +800,7 @@ const NewAgentComponent = ({
                     </div>
                   );
                 })}
-              </div>
+              </div> */}
 
               <div className={styles.Knowledge}>
                 <p>{t("knowledge")}</p>

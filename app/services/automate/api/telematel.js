@@ -149,84 +149,84 @@ const telematelFilter = async ({
     // console.log('token', token)
 
 
-    const hard_obj = {
-      "vat_number": "aaa",
-      "date": "2025-01-01",
-      "reference": "aaa",
-      "lines": [
-          // {
-          //     "supplier_delivery_note_id": "aaa",
-          //     "quantity": 0,
-          //     "brand_id": 0,
-          //     "notification_id": 0,
-          //     "price_quantity": 0,
-          //     "description": "aaa",
-          //     "discount_1": 0,
-          //     "discount_2": 0,
-          //     "discount_3": 0,
-          //     "notification_line_number": 0,
-          //     "notes": "",
-          //     "line_order": 0,
-          //     "price": 0,
-          //     "product_reference": "",
-          //     "line_type": ""
-          // }
-      ],
-      "receipts": [
-          // {
-          //     "invoice_receipt_date": "1970-01-01",
-          //     "receipt_date": "1970-01-01",
-          //     "invoice_receipt_amount": 0,
-          //     "receipt_amount": 0,
-          //     "tax_line": 0
-          // }
-      ],
-      "taxes": [
-          // {
-          //     "invoice_tax_base": 0,
-          //     "tax_base": 0,
-          //     "tax_id": 0,
-          //     "tax_type": 0,
-          //     "description_type_tax": "",
-          //     "invoice_tax_amount": 0,
-          //     "tax_amount": 0,
-          //     "tax_line": 0,
-          //     "invoice_tax_rate": 0,
-          //     "tax_rate": 0,
-          //     "type_tax": ""
-          // }
-      ],
-      "gross_amount": 0,
-      "customer_vat_id": "",
-      "mean_payment": "",
-      "protocol": "",
-      "payment_description": "",
-      "invoice_type_description": "",
-      "supplier_invoice_id": "",
-      "user_fec1": "1970-01-01",
-      "user_fec2": "1970-01-01",
-      "user_fec3": "1970-01-01",
-      "notification_image": "",
-      "notes": "",
-      "sale_point": "",
-      "status": "",
-      "applicant": "",
-      "invoice_type": "",
-      "amount": 0
-  }
+  //   const hard_obj = {
+  //     "vat_number": "aaa",
+  //     "date": "2025-01-01",
+  //     "reference": "aaa",
+  //     "lines": [
+  //         // {
+  //         //     "supplier_delivery_note_id": "aaa",
+  //         //     "quantity": 0,
+  //         //     "brand_id": 0,
+  //         //     "notification_id": 0,
+  //         //     "price_quantity": 0,
+  //         //     "description": "aaa",
+  //         //     "discount_1": 0,
+  //         //     "discount_2": 0,
+  //         //     "discount_3": 0,
+  //         //     "notification_line_number": 0,
+  //         //     "notes": "",
+  //         //     "line_order": 0,
+  //         //     "price": 0,
+  //         //     "product_reference": "",
+  //         //     "line_type": ""
+  //         // }
+  //     ],
+  //     "receipts": [
+  //         // {
+  //         //     "invoice_receipt_date": "1970-01-01",
+  //         //     "receipt_date": "1970-01-01",
+  //         //     "invoice_receipt_amount": 0,
+  //         //     "receipt_amount": 0,
+  //         //     "tax_line": 0
+  //         // }
+  //     ],
+  //     "taxes": [
+  //         // {
+  //         //     "invoice_tax_base": 0,
+  //         //     "tax_base": 0,
+  //         //     "tax_id": 0,
+  //         //     "tax_type": 0,
+  //         //     "description_type_tax": "",
+  //         //     "invoice_tax_amount": 0,
+  //         //     "tax_amount": 0,
+  //         //     "tax_line": 0,
+  //         //     "invoice_tax_rate": 0,
+  //         //     "tax_rate": 0,
+  //         //     "type_tax": ""
+  //         // }
+  //     ],
+  //     "gross_amount": 0,
+  //     "customer_vat_id": "",
+  //     "mean_payment": "",
+  //     "protocol": "",
+  //     "payment_description": "",
+  //     "invoice_type_description": "",
+  //     "supplier_invoice_id": "",
+  //     "user_fec1": "1970-01-01",
+  //     "user_fec2": "1970-01-01",
+  //     "user_fec3": "1970-01-01",
+  //     "notification_image": "",
+  //     "notes": "",
+  //     "sale_point": "",
+  //     "status": "",
+  //     "applicant": "",
+  //     "invoice_type": "",
+  //     "amount": 0
+  // }
 
 
-    // telematel api
-    const api_factura = await axios.post('http://27.0.174.150:8810/gomanage/web/data/apitmt-purchases-invoicenotifications/', {
-      ...hard_obj
-    }, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `OECP ${token.data.access_token}`
-      }
-    })
+    // // telematel api
+    // const api_factura = await axios.post('http://27.0.174.150:8810/gomanage/web/data/apitmt-purchases-invoicenotifications/', {
+    //   ...hard_obj
+    // }, {
+    //   headers: {
+    //     'Content-Type': 'application/json',
+    //     'Authorization': `OECP ${token.data.access_token}`
+    //   }
+    // })
 
-    console.log('api_factura', api_factura)
+    // console.log('api_factura', api_factura)
 
 
     // galartic => productos
@@ -250,135 +250,136 @@ const telematelFilter = async ({
 
 
 
-  //   const hard_obj_alb = {
-  //     "vendor_id": 9999,
-  //     "vendor_delivery_note_id": "albaran-test-4", // ** 
-  //     "lines": [
-  //         {
-  //             "quantity": 0,
-  //             "received_quantity": 0,
-  //             // "product_id": "099854038181",
-  //             "product_id": "$9999",
-  //             "barcode": "",
-  //             "purchasing_group_id": "",
-  //             "packing_unit_id": "",
-  //             "sale_order_id": "",
-  //             "product_code_corporative": "",
-  //             "packing_unit_quantity": 0,
-  //             "description": "",
-  //             "discount_1": 0,
-  //             "discount_2": 0,
-  //             "discount_3": 0,
-  //             "purchase_order_unique_id": "",
-  //             "line_number": 0,
-  //             "purchase_order_line_number": 0,
-  //             "sale_order_line_number": "",
-  //             "purchase_order_id": "",
-  //             "notes": "",
-  //             "price": 0,
-  //             "product_reference": "",
-  //             "purchasing_group_serial_number": "",
-  //             "line_type": "",
-  //             "pending_data": ""
-  //         },
-  //         {
-  //             "quantity": 0,
-  //             "received_quantity": 0,
-  //             // "product_id": "099854038181",
-  //             "product_id": "$9999",
-  //             "barcode": "",
-  //             "purchasing_group_id": "",
-  //             "packing_unit_id": "",
-  //             "sale_order_id": "",
-  //             "product_code_corporative": "",
-  //             "packing_unit_quantity": 0,
-  //             "description": "",
-  //             "discount_1": 0,
-  //             "discount_2": 0,
-  //             "discount_3": 0,
-  //             "purchase_order_unique_id": "",
-  //             "line_number": 0,
-  //             "purchase_order_line_number": 0,
-  //             "sale_order_line_number": "",
-  //             "purchase_order_id": "",
-  //             "notes": "",
-  //             "price": 0,
-  //             "product_reference": "",
-  //             "purchasing_group_serial_number": "",
-  //             "line_type": "",
-  //             "pending_data": ""
-  //         }
-  //     ],
-  //     "parcels": 0,
-  //     "vat_number": "",
-  //     "delivery_terms": "",
-  //     "branch_id": 0,
-  //     "company_id": 0,
-  //     "customer_country_id": "",
-  //     "expedition_country_id": "",
-  //     "shipping_country_id": "",
-  //     "protocol": "",
-  //     "customer_province_id": 0,
-  //     "expedition_province_id": 0,
-  //     "shipping_province_id": 0,
-  //     "carrier_id": 0,
-  //     "measurement_unit_weight": "",
-  //     "measurement_unit_volume": "",
-  //     "customer_street_type": "",
-  //     "expedition_street_type": "",
-  //     "shipping_street_type": "",
-  //     "customer_postal_code": "",
-  //     "expedition_postal_code": "",
-  //     "customer_address": "",
-  //     "receiver": "",
-  //     "expedition_address": "",
-  //     "shipping_address": "",
-  //     "delivery_terms_description": "",
-  //     "shipping_postal_code": 0,
-  //     "customer_email": "",
-  //     "user_edi1": "",
-  //     "user_edi2": "",
-  //     "expedition_email": "",
-  //     "shipping_email": "",
-  //     "delivered_material": false,
-  //     "expedition_id": "",
-  //     "vendor_ptl_id": "",
-  //     "vendor_external_id": "",
-  //     "shipping_fax": "",
-  //     "customer_fax": "",
-  //     "delivery_date": "2025-01-01",
-  //     "expedition_fax": "",
-  //     "delivery_signed_by": "",
-  //     "delivery_place": "",
-  //     "customer_name": "",
-  //     "expedition_center_name": "",
-  //     "customer_vat_number": "",
-  //     "shipping_street_number": "",
-  //     "notes": "",
-  //     "customer_city": "",
-  //     "weight": 0,
-  //     "expedition_city": "",
-  //     "shipping_city": "",
-  //     "shipping_business_name": "",
-  //     "reference": "",
-  //     "customer_phone": "",
-  //     "shipping_phone": "",
-  //     "expedition_phone": "",
-  //     "carrier_name": "",
-  //     "customer_id": "",
-  //     "expedition_center_id": "",
-  //     "volume": 0
-  // }
+    const hard_obj_alb = {
+      "vendor_id": 9999,
+      "vendor_delivery_note_id": "albaran-test-4", // ** 
+      "lines": [
+          {
+              "quantity": 0,
+              "received_quantity": 0,
+              // "product_id": "099854038181",
+              "product_id": "$9999",
+              "barcode": "",
+              "purchasing_group_id": "",
+              "packing_unit_id": "",
+              "sale_order_id": "",
+              "product_code_corporative": "",
+              "packing_unit_quantity": 0,
+              "description": "",
+              "discount_1": 0,
+              "discount_2": 0,
+              "discount_3": 0,
+              "purchase_order_unique_id": "",
+              "line_number": 0,
+              "purchase_order_line_number": 0,
+              "sale_order_line_number": "",
+              "purchase_order_id": "",
+              "notes": "",
+              "price": 0,
+              "product_reference": "",
+              "purchasing_group_serial_number": "",
+              "line_type": "",
+              "pending_data": ""
+          },
+          {
+              "quantity": 0,
+              "received_quantity": 0,
+              // "product_id": "099854038181",
+              "product_id": "$9999",
+              "barcode": "",
+              "purchasing_group_id": "",
+              "packing_unit_id": "",
+              "sale_order_id": "",
+              "product_code_corporative": "",
+              "packing_unit_quantity": 0,
+              "description": "",
+              "discount_1": 0,
+              "discount_2": 0,
+              "discount_3": 0,
+              "purchase_order_unique_id": "",
+              "line_number": 0,
+              "purchase_order_line_number": 0,
+              "sale_order_line_number": "",
+              "purchase_order_id": "",
+              "notes": "",
+              "price": 0,
+              "product_reference": "",
+              "purchasing_group_serial_number": "",
+              "line_type": "",
+              "pending_data": ""
+          }
+      ],
+      "parcels": 0,
+      "vat_number": "",
+      "delivery_terms": "",
+      "branch_id": 0,
+      "company_id": 0,
+      "customer_country_id": "",
+      "expedition_country_id": "",
+      "shipping_country_id": "",
+      "protocol": "",
+      "customer_province_id": 0,
+      "expedition_province_id": 0,
+      "shipping_province_id": 0,
+      "carrier_id": 0,
+      "measurement_unit_weight": "",
+      "measurement_unit_volume": "",
+      "customer_street_type": "",
+      "expedition_street_type": "",
+      "shipping_street_type": "",
+      "customer_postal_code": "",
+      "expedition_postal_code": "",
+      "customer_address": "",
+      "receiver": "",
+      "expedition_address": "",
+      "shipping_address": "",
+      "delivery_terms_description": "",
+      "shipping_postal_code": 0,
+      "customer_email": "",
+      "user_edi1": "",
+      "user_edi2": "",
+      "expedition_email": "",
+      "shipping_email": "",
+      "delivered_material": false,
+      "expedition_id": "",
+      "vendor_ptl_id": "",
+      "vendor_external_id": "",
+      "shipping_fax": "",
+      "customer_fax": "",
+      "delivery_date": "2025-01-01",
+      "expedition_fax": "",
+      "delivery_signed_by": "",
+      "delivery_place": "",
+      "customer_name": "",
+      "expedition_center_name": "",
+      "customer_vat_number": "",
+      "shipping_street_number": "",
+      "notes": "",
+      "customer_city": "",
+      "weight": 0,
+      "expedition_city": "",
+      "shipping_city": "",
+      "shipping_business_name": "",
+      "reference": "",
+      "customer_phone": "",
+      "shipping_phone": "",
+      "expedition_phone": "",
+      "carrier_name": "",
+      "customer_id": "",
+      "expedition_center_id": "",
+      "volume": 0
+  }
 
-    // const api_albaran = await axios.post('http://27.0.174.150:8810/gomanage/web/data/apitmt-purchases-deliverynotifications/', {
-    //   ...hard_obj
-    // }, {
-    //   headers: {
-    //     'Content-Type': 'application/json',
-    //     'Authorization': `OECP ${token.data.access_token}`
-    //   }
-    // })
+    const api_albaran = await axios.post('http://27.0.174.150:8810/gomanage/web/data/apitmt-purchases-deliverynotifications/', {
+      ...hard_obj
+    }, {
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `OECP ${token.data.access_token}`
+      }
+    })
 
+    console.log('api_albaran', api_albaran)
 
 
 
@@ -393,7 +394,6 @@ const telematelFilter = async ({
     //   }
     // })
 
-    console.log('api_albaran', api_albaran)
     
 
   } catch (error) {
