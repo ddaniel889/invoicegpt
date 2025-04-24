@@ -42,11 +42,13 @@ const AutomateCreateIn = ({
   const [authData, setAuthData] = useState([]);
   const [authOutlook, setAuthOutlook] = useState([]);
   const [authDrive, setAuthDrive] = useState([]);
+  const [userDevices, setUserDevices] = useState([]);
 
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
 
   const { automate } = useSelector((state) => state);
+  const userId = useSelector((state) => state.user.user.id);
 
   const handleConfigurationChange = (key, value) => {
     setConfiguration((prev) => ({
@@ -117,24 +119,41 @@ const AutomateCreateIn = ({
     } else if (type === "Google Drive") {
       if (automate.authDrive?.success) {
         console.log("automate.authDrive", automate.authDrive);
-        const constructorEqualAuthData = automate.authDrive?.data?.map((ele) => {
+        const constructorEqualAuthData = automate.authDrive?.data?.map(
+          (ele) => {
+            return {
+              email: ele.email,
+              userId: ele.userId,
+              type: type,
+              id: ele._id,
+            };
+          }
+        );
+        setAuthDrive(constructorEqualAuthData);
+      }
+    } else if (type === "WhatsApp") {
+      if (automate.userDevices?.success) {
+        const devices = automate.userDevices?.devices.map((ele) => {
           return {
-            email: ele.email,
+            email: ele.deviceId,
             userId: ele.userId,
-            type: type,
-            id: ele._id,
+            type: ele.type,
+            id: ele.id,
           };
         });
-        setAuthDrive(constructorEqualAuthData);
+        console.log("devices 321 ==>", devices);
+        setUserDevices(devices);
       }
     } else {
       setAuthData([]);
       setAuthOutlook([]);
+      setUserDevices([]);
     }
   }, [
     automate.authData,
     automate.authOutlook?.success,
     automate.authDrive?.data,
+    automate.userDevices,
     type,
   ]);
 
@@ -170,9 +189,17 @@ const AutomateCreateIn = ({
               ? authOutlook
               : type === "Google Drive"
                 ? authDrive
-                : []
+                : type === "WhatsApp"
+                  ? userDevices
+                  : []
         }
-        action={() => setShowAddConnection(true)}
+        action={() => {
+          if (type === "WhatsApp") {
+            setShowCategory("qr");
+          } else {
+            setShowAddConnection(true);
+          }
+        }}
         icon={iconType}
         handleConfigurationChange={handleConfigurationChange}
         placeholder={

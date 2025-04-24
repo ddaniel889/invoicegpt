@@ -106,17 +106,6 @@ const EmailConfiguration = ({
             <button
               className={styles.newConnectionButton}
               onClick={() => {
-                if (fromWhatsApp) {
-                  if (userId) {
-                    console.log("userId 000", userId);
-                    dispatch(getWhatssapQr(userId));
-                  }
-                }
-                console.log(
-                  "keyWordToSetShowCategory",
-                  setShowCategory,
-                  keyWordToSetShowCategory
-                );
                 keyWordToSetShowCategory &&
                   setShowCategory(keyWordToSetShowCategory);
               }}

@@ -106,16 +106,6 @@ const [t] = useTranslation('Automate')
     description: t('convertDataIntoXml'),
   },
   {
-    id: 6,
-    automateName: t('automateEsPublico'),
-    image: esPublico,
-    contactType: "example@gmail.com",
-    type: "esPúblico Gestiona",
-    role: "output",
-    available: true,
-    description: t('integrationStreamline'),
-  },
-  {
     id: 11,
     automateName: t('antiFraudLaw'),
     image: agencyTribut,
@@ -165,6 +155,16 @@ const [t] = useTranslation('Automate')
     role: "output",
     available: true,
     description: t('syncInformationBillingAccounting'),
+  },
+  {
+    id: 6,
+    automateName: t('automateEsPublico'),
+    image: esPublico,
+    contactType: "example@gmail.com",
+    type: "esPúblico Gestiona",
+    role: "output",
+    available: false,
+    description: t('integrationStreamline'),
   },
   {
     id: 17,

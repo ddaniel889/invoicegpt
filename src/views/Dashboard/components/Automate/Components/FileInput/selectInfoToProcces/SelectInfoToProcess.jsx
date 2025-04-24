@@ -256,7 +256,10 @@ const SelectInfoToProcess = ({
         JSON.stringify(fileKeywords)
     ) {
       setFileKeywords(configuration?.filesArrayKeyWords);
-    } else {
+    } else if (
+      configuration?.filesArrayKeyWords?.length === 0 ||
+      !configuration?.filesArrayKeyWords
+    ) {
       setFileKeywords([]);
     }
   }, [configuration?.filesArrayKeyWords]);
@@ -280,7 +283,10 @@ const SelectInfoToProcess = ({
         JSON.stringify(bodyArrayKeywords)
     ) {
       setBodyArrayKeywords(configuration?.bodyArrayKeyWords);
-    } else {
+    } else if (
+      configuration?.bodyArrayKeyWords?.length === 0 ||
+      !configuration?.bodyArrayKeyWords
+    ) {
       setBodyArrayKeywords([]);
     }
   }, [configuration?.bodyArrayKeyWords]);
@@ -900,7 +906,7 @@ const SelectInfoToProcess = ({
               className={`${styles.contentContainer} ${showContent.info8 ? styles.active : styles.disabled}`}
             >
               {/* Remitentes */}
-              {type !== "Google Drive" && type !== "One Drive" && (
+              {type !== "Google Drive" && type !== "One Drive" && type !== "WhatsApp" && (
                 <div className={styles.contentInput}>
                   <p
                     className={styles.titleContentInput}
@@ -933,6 +939,81 @@ const SelectInfoToProcess = ({
                           const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                           const keywords = e.target.value;
                           if (emailRegex.test(keywords)) {
+                            setFileArrayEmails((prevKeywords) => {
+                              const newKeywords = [...prevKeywords, keywords];
+                              handleConfigurationChange(
+                                "filesArrayEmails",
+                                newKeywords
+                              );
+                              return newKeywords;
+                            });
+                            setInputFileEmails("");
+                            setErrorInputFileEmails("");
+                          } else if (keywords === "") {
+                            setErrorInputFileEmails(
+                              t("pleaseEnterEmailAddress")
+                            );
+                          } else {
+                            setErrorInputFileEmails(
+                              t("enterValidEmailAddress")
+                            );
+                          }
+                        }
+                      }}
+                    />
+                  )}
+                  {errorInputFileEmails && (
+                    <WrongAlert
+                      message={errorInputFileEmails}
+                      customCss={{ marginTop: "4px" }}
+                    />
+                  )}
+                  <CheckboxWithText
+                    marginTop="10px"
+                    color="#10A37F"
+                    state={configuration?.allRemitentes || false}
+                    setState={(value) => {
+                      console.log("value checked", value);
+                      handleConfigurationChange("allRemitentes", value);
+                    }}
+                    text={t("includeAllSenders")}
+                  />
+                </div>
+              )}
+
+              {/* Contacto / Numero */}
+              {type === "WhatsApp" && (
+                <div className={styles.contentInput}>
+                  <p
+                    className={styles.titleContentInput}
+                    style={{ marginBottom: "0px" }}
+                  >
+                    {t("contact")}
+                  </p>
+                  <div className={styles.keywordContainer}>
+                    {fileArrayEmails.map((keyword, index) => (
+                      <div className={styles.keyword} key={index}>
+                        {keyword}
+                        <DeleteButton
+                          action={() => {
+                            setFileArrayEmails((prevKeywords) =>
+                              prevKeywords.filter((_, i) => i !== index)
+                            );
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  {!configuration?.allRemitentes && (
+                    <InputComponent
+                      value={inputFileEmails}
+                      setValue={(value) => setInputFileEmails(value)}
+                      placeholder={"Nombre / +573121231212"}
+                      typeInput="text"
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          const keywords = e.target.value;
+                          if (keywords) {
                             setFileArrayEmails((prevKeywords) => {
                               const newKeywords = [...prevKeywords, keywords];
                               handleConfigurationChange(
@@ -1070,9 +1151,16 @@ const SelectInfoToProcess = ({
                         {keyword}
                         <DeleteButton
                           action={() => {
-                            setFileKeywords((prevKeywords) =>
-                              prevKeywords.filter((_, i) => i !== index)
-                            );
+                            setFileKeywords((prevKeywords) => {
+                              const newKeywords = prevKeywords.filter(
+                                (_, i) => i !== index
+                              );
+                              handleConfigurationChange(
+                                "filesArrayKeyWords",
+                                newKeywords
+                              );
+                              return newKeywords;
+                            });
                           }}
                         />
                       </div>
@@ -1262,17 +1350,62 @@ const SelectInfoToProcess = ({
                   }
                   text={t("filterByPeriod")}
                 />
-                {configuration?.filterByPeriod  ?(
-
+                {configuration?.filterByPeriod ? (
                   <span className={styles.quantityContainer}>
-                  <div className={styles.quantityContent}>
+                    <div className={styles.quantityContent}>
+                      <div
+                        className={styles.quantityContent}
+                        style={{ position: "relative" }}
+                        onClick={() => setShowStartDate(!showStartDate)}
+                      >
+                        <label
+                          onClick={handleLabelClickStartDate}
+                          style={{
+                            cursor: "pointer",
+                            width: "100%",
+                            background: "#f4f4f4",
+                            height: "35px",
+                            borderRadius: "8px",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            padding: "0 10px",
+                            margin: 0,
+                          }}
+                        >
+                          {startDate ? startDate : t("from")}
+                        </label>
+                        <input
+                          ref={startDateInputRef}
+                          id="startDate"
+                          type="date"
+                          onChange={(e) => {
+                            setStartDate(e.target.value);
+                            handleConfigurationChange(
+                              "startDate",
+                              e.target.value
+                            );
+                          }}
+                          value={startDate}
+                          style={{
+                            position: "absolute",
+                            top: "100%", // Coloca el popup debajo del label
+                            left: "0",
+                            width: "1px", // Lo hace prácticamente invisible
+                            height: "1px",
+                            opacity: 0,
+                            pointerEvents: "none", // Evita que interfiera con otros elementos
+                          }}
+                        />
+                      </div>
+                    </div>
                     <div
                       className={styles.quantityContent}
                       style={{ position: "relative" }}
-                      onClick={() => setShowStartDate(!showStartDate)}
+                      onClick={() => setShowEndDate(!showEndDate)}
                     >
                       <label
-                        onClick={handleLabelClickStartDate}
+                        onClick={handleLabelClickEndDate}
                         style={{
                           cursor: "pointer",
                           width: "100%",
@@ -1286,20 +1419,17 @@ const SelectInfoToProcess = ({
                           margin: 0,
                         }}
                       >
-                        {startDate ? startDate : t("from")}
+                        {endDate ? endDate : t("until")}
                       </label>
                       <input
-                        ref={startDateInputRef}
-                        id="startDate"
+                        ref={endDateInputRef}
+                        id="endDate"
                         type="date"
                         onChange={(e) => {
-                          setStartDate(e.target.value);
-                          handleConfigurationChange(
-                            "startDate",
-                            e.target.value
-                          );
+                          setEndDate(e.target.value);
+                          handleConfigurationChange("endDate", e.target.value);
                         }}
-                        value={startDate}
+                        value={endDate}
                         style={{
                           position: "absolute",
                           top: "100%", // Coloca el popup debajo del label
@@ -1309,70 +1439,29 @@ const SelectInfoToProcess = ({
                           opacity: 0,
                           pointerEvents: "none", // Evita que interfiera con otros elementos
                         }}
+                        onBlur={() => setShowEndDate(false)}
                       />
                     </div>
-                  </div>
-                  <div
-                    className={styles.quantityContent}
-                    style={{ position: "relative" }}
-                    onClick={() => setShowEndDate(!showEndDate)}
-                  >
-                    <label
-                      onClick={handleLabelClickEndDate}
-                      style={{
-                        cursor: "pointer",
-                        width: "100%",
-                        background: "#f4f4f4",
-                        height: "35px",
-                        borderRadius: "8px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        padding: "0 10px",
-                        margin: 0,
-                      }}
-                    >
-                      {endDate ? endDate : t("until")}
-                    </label>
-                    <input
-                      ref={endDateInputRef}
-                      id="endDate"
-                      type="date"
-                      onChange={(e) => {
-                        setEndDate(e.target.value);
-                        handleConfigurationChange("endDate", e.target.value);
-                      }}
-                      value={endDate}
-                      style={{
-                        position: "absolute",
-                        top: "100%", // Coloca el popup debajo del label
-                        left: "0",
-                        width: "1px", // Lo hace prácticamente invisible
-                        height: "1px",
-                        opacity: 0,
-                        pointerEvents: "none", // Evita que interfiera con otros elementos
-                      }}
-                      onBlur={() => setShowEndDate(false)}
-                    />
-                  </div>
-                </span>
-                ) :  <CustomDropdown
-                options={['1 Día','2 Días','3 Días','4 Días','5 Días']}
-                selectedOption={configuration?.date}
-                height="31px"
-                textStyles={{
-                  fontWeight: 300,
-                  color: "#1E0045",
-                  fontSize: "13px",
-                  marginLeft: "6px",
-                  userSelect: "none",
-                }}
-                setSelectedOption={(selected) =>
-                  handleConfigurationChange("date", selected)
-                }
-                formAutomateContainerRef={formAutomateContainerRef}
-              />}
-{configuration?.date}
+                  </span>
+                ) : (
+                  <CustomDropdown
+                    options={["1 Día", "2 Días", "3 Días", "4 Días", "5 Días"]}
+                    selectedOption={configuration?.date}
+                    height="31px"
+                    textStyles={{
+                      fontWeight: 300,
+                      color: "#1E0045",
+                      fontSize: "13px",
+                      marginLeft: "6px",
+                      userSelect: "none",
+                    }}
+                    setSelectedOption={(selected) =>
+                      handleConfigurationChange("date", selected)
+                    }
+                    formAutomateContainerRef={formAutomateContainerRef}
+                  />
+                )}
+                {configuration?.date}
               </>
             </div>
           </CustomAutomationsWrapper>
