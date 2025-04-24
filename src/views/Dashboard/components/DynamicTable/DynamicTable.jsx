@@ -40,6 +40,8 @@ const DynamicTable = ({
     }));
   };
 
+  console.log('esto es sortConfig de dynamic table', sortConfig)
+
   // Ordenar los datos según la columna seleccionada y el orden actual
   const sortedData = [...data].sort((a, b) => {
     if (!sortConfig.key) return 0; // Si no hay clave seleccionada, no se ordena
@@ -117,7 +119,7 @@ const DynamicTable = ({
                     key != undefined &&
                     (sortConfig.key === sortKey ? (
                       sortConfig.isAscending ? (
-                        <FaChevronUp className={styles.chevronIcon} />
+                        <FaChevronUp className={styles.chevronIcon} style={{opacity:1}}/>
                       ) : (
                         <FaChevronDown className={styles.chevronIcon} />
                       )
