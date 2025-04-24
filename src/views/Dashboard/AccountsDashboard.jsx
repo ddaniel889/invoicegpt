@@ -386,7 +386,7 @@ const AccountsDashboard = () => {
                 <img src={magnify} alt="search" />
                 <input
                   type="text"
-                  placeholder="Buscar"
+                  placeholder={t('placeholder')}
                   value={searchQuery}
                   onChange={handleSearchChange}
                 />

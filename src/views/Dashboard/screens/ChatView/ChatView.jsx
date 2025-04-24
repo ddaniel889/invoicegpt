@@ -14,6 +14,7 @@ import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
 import { ReactComponent as ArrowLeft } from "../../assets/ArrowLeftWhite.svg";
 import { ReactComponent as GrayDiagonalArrow } from "../../assets/GrayDiagonalArrow.svg";
 import { ReactComponent as ImageIcon } from "../../assets/imageIcon.svg";
+import { ReactComponent as HelpIconChat } from "../../assets/helpIconChat.svg";
 import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
 import { ReactComponent as Pinned } from "../../assets/PinnedIcon.svg";
 import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
@@ -1297,7 +1298,7 @@ export const ChatBody = ({
                     data-tooltip={t("helpCenter")}
                     onClick={() => navigate("/help")}
                   >
-                    <DotsNotification /> {t("help")}
+                    <HelpIconChat /> {t("help")}
                   </button>
                 </>
               )}

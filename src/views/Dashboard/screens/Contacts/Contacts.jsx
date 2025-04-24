@@ -62,7 +62,6 @@ const Contacts = () => {
     (state) => state.contacts
   );
 
-  console.log('total de contactos', totalContacts)
 
 
 
@@ -358,8 +357,6 @@ const Contacts = () => {
     setNewContact(false);
     navigate(`/admin/contacts/${row._id}`);
   };
-  console.log(allAssetsInfo);
-  console.log(contact);
 
   const [contactImages, setContactImages] = useState({});
 
@@ -512,7 +509,6 @@ const Contacts = () => {
 
   const [swiped, setSwiped] = useState(false);
 
-  console.log(contactSelected);
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
       <div className={styles.container} onClick={() => setShowSidebar(false)}>

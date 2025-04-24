@@ -86,5 +86,7 @@
   "averageRrp":"PVP medio",
   "transactions":"Transacciones",
   "processing":"Procesando...",
-  "savePayMethods":"Guardar metodo de pago"
+  "savePayMethods":"Guardar metodo de pago",
+  "errorOcurred":"Se produjo un error inesperado.",
+  "setupIntentSuccessful":"¡Intento de configuración exitoso!"
 }
