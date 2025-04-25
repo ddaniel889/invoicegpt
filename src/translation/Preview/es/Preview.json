@@ -92,5 +92,7 @@
   "automationName":"Nombre de la automatización",
   "noName":"Sin Nombre",
   "noAutomations":"No hay automatizaciones",
-  "notAddedYet":"Todavía no se ha añadido"
+  "notAddedYet":"Todavía no se ha añadido",
+  "selectOneMoreFlows":"Selecciona uno o varios fliujos",
+  "selectAnOption":"Selecciona una opcion"
 }

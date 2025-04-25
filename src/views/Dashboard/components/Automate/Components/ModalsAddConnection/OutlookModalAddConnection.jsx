@@ -88,7 +88,7 @@ const OutlookModalAddConnection = ({ close, addConnection }) => {
             value={imapServer}
             setValue={setImapServer}
             label={t('imapServer')}
-            placeholder="imap.dominio.com"
+            placeholder="imap.domain.com"
             inputType="text"
           />
 
@@ -96,7 +96,7 @@ const OutlookModalAddConnection = ({ close, addConnection }) => {
             value={smtpServer}
             setValue={setSmtpServer}
             label={t('smtpServer')}
-            placeholder="smtp.dominio.com"
+            placeholder="smtp.domain.com"
             inputType="text"
           />
 

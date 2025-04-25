@@ -260,7 +260,7 @@ const ConfigDataKey = ({
                 handleConfigurationChange("folderLocation", value);
               }}
               textButton={t('selectLocation')}
-              placeholder="/Inicio"
+              placeholder={t('home')}
               icon={<SearchSVG />}
               action={() => setShowSelectOutputLocation(true)}
               fromImport={"fromImport"}
@@ -281,7 +281,7 @@ const ConfigDataKey = ({
                 marginLeft: "6px",
                 userSelect: "none",
               }}
-              placeholder="Factura"
+              placeholder={t('bill')}
               setSelectedOption={(selected) => {
                 console.log("selected ==>", selected);
                 setDataCategoryConcept({
@@ -326,7 +326,7 @@ const ConfigDataKey = ({
                     secondSelected: selected,
                   });
                 }}
-                placeholder="Ordinaria"
+                placeholder={t('ordinary')}
                 optionsSecond={true}
                 formAutomateContainerRef={formAutomateContainerRef}
               />
@@ -352,7 +352,7 @@ const ConfigDataKey = ({
                     thirdSelected: selected,
                   });
                 }}
-                placeholder="Gastos-Otros"
+                placeholder={t('expensesOther')}
                 optionsSecond={true}
                 formAutomateContainerRef={formAutomateContainerRef}
               />
@@ -390,7 +390,7 @@ const ConfigDataKey = ({
                     fourthSelected: selected,
                   });
                 }}
-                placeholder="Pendiente"
+                placeholder={t('pending')}
                 optionsSecond={true}
                 formAutomateContainerRef={formAutomateContainerRef}
               />
@@ -410,7 +410,7 @@ const ConfigDataKey = ({
                 marginLeft: "6px",
                 userSelect: "none",
               }}
-              placeholder="Selecciona uno o varios fliujos"
+              placeholder={t('selectOneMoreFlows')}
               contentTelematel={"contentTelematel"}
               customOptions={"toComponent"}
               type={type}

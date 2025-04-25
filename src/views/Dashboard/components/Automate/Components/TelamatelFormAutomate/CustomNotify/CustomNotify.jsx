@@ -13,6 +13,7 @@ import OptionsSwitchComponent from "../../../../OptionsSwichComponent/OptionsSwi
 import { AutomateDataComponent  } from "../../../utils/automatesJson";
 import EmailConfiguration from "../EmailConfiguration/EmailConfiguration";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
+import { useTranslation } from "react-i18next";
 
 const fileIcons = [
   {
@@ -45,10 +46,12 @@ const CustomNotify = ({
   emailConnections = [],
   selectedEmailConnection,
   setSelectedEmailConnection,
-  placeholder = "Añade una cuenta de correo",
+  placeholder,
   headerStyle = {},
   setShowCategory,
 }) => {
+  const [t] = useTranslation('AutomatesComponent')
+
   const data =AutomateDataComponent()
   const [selectFileFromGmail, setSelectFileFromGmail] = useState("");
   const [inputFor, setInputFor] = useState("");
@@ -168,8 +171,8 @@ const CustomNotify = ({
               <GreenCheck />
             )}
             <div className={styles.infoContainer}>
-              <div>Notificar tras el procesamiento de datos.</div>
-              <span>Configura donde quieres recibir la notificación.</span>
+              <div>{t('notifyAfterDataProcessing')}</div>
+              <span>{t('configureWhereWantReiciveNotification')}</span>
             </div>
           </div>
           <OptionsSwitchComponent
@@ -196,7 +199,7 @@ const CustomNotify = ({
             handleConfigurationChange={handleConfigurationChange}
             data={data}
             emailConnections={emailConnections}
-            placeholder={placeholder}
+            placeholder={placeholder || t('addAnEmailAccount')}
             selectedEmailConnection={
               selectedEmailConnection || "ejemplo@email.com"
             }
@@ -244,7 +247,7 @@ const CustomNotify = ({
                         htmlFor="fileCustomNotify"
                         className={styles.labelFile}
                       >
-                        Añadir adjunto
+                        {t('addAttachment')}
                       </label>
                     </div>
                     <input
@@ -301,7 +304,7 @@ const CustomNotify = ({
           handleConfigurationChange={handleConfigurationChange}
           data={data}
           emailConnections={emailConnections}
-          placeholder={placeholder}
+          placeholder={placeholder || t('addAnEmailAccount')}
           selectedEmailConnection={selectedEmailConnection || "+987654321"}
           setSelectedEmailConnection={setSelectedEmailConnection}
           forToMessage={forToMessageWhatsapp}

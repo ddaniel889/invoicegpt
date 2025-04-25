@@ -99,5 +99,10 @@
   "areYouSureLogout":"¿Estas seguro que quieres cerrar sesion?",
   "noFound":"No Encontrado",
   "deleteAccount":"Borrar Cuenta",
-  "selectColorAndEnterName":"Selecciona un color y escribe un nombre para la etiqueta."
+  "selectColorAndEnterName":"Selecciona un color y escribe un nombre para la etiqueta.",
+  "planUpdatedSuccessfully":"¡Plan actualizado con éxito!",
+  "viewHistory":"Ver Historial",
+  "billingWillBeIssued":"La facturación se realizará el primer día de cada mes, teniendo en cuenta los documentos reconocidos durante el mes anterior.",
+  "ifYouExceedYourCurrentPlan":"Si superas los límites de tu plan actual, solicitaremos tu autorización antes de realizar cualquier cargo adicional.",
+  "saveCardInfo":"Guardar Metodo de Pago"
 }

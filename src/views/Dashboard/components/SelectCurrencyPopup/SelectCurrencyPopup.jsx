@@ -3,7 +3,6 @@ import styles from "./SelectCurrencyPopup.module.css";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import { ReactComponent as Check } from "../../assets/grayCheck.svg";
-import { t } from "i18next";
 import { useTranslation } from "react-i18next";
 
 const SelectCurrencyPopup = ({

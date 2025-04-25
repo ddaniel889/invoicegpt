@@ -37,7 +37,6 @@ export default function InvoicePanel() {
   const [editorContentFinal, setEditorContentFinal] = useState("");
   const [isEditing, setIsEditing] = useState(false);
 
-  console.log(`usuario: ${user}`);
 
   const { id } = useParams();
 

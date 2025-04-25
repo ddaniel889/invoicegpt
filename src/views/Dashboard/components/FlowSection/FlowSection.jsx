@@ -7,7 +7,7 @@ import SubtitleTemplate from "../SubtitleTemplate/SubtitleTemplate";
 import { useTranslation } from "react-i18next";
 
 const FlowSection = () => {
-  const { t } = useTranslation("packs"); // ✅ Ahora está dentro del componente
+  const { t } = useTranslation("packs"); 
 
   const steps = [
     {
@@ -17,12 +17,12 @@ const FlowSection = () => {
     },
     {
       icon: <EstructuracionIcon className={styles.icon} />,
-      title: t("steps2Structuring"), // ✅ Traducción agregada
+      title: t("steps2Structuring"), 
       description: t("steps2StructuringDesc"),
     },
     {
       icon: <SalidaIcon className={styles.icon} />,
-      title: t("steps3Output"), // ✅ Traducción agregada
+      title: t("steps3Output"), 
       description: t("steps3OutputDesc"),
     },
   ];

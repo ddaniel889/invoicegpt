@@ -163,5 +163,21 @@
     "addYour":"Añade tu",
     "path":"Ruta",
     "nameFiles":"Nombre de archivos",
-    "contact":"Contacto / Numero"
+    "contact":"Contacto / Numero",
+    "addAnEmailAccount":"Añade una cuenta de correo",
+    "notifyAfterDataProcessing":"Notificar tras el procesamiento de datos.",
+    "configureWhereWantReiciveNotification":"Configura donde quieres recibir la notificación.",
+    "addAttachment":"Añadir adjunto",
+    "nameAndNumber":"Nombre / +573121231212",
+    "exampleMail":"ejemplo@email.com",
+    "deviceName":"Nombre del dispositivo:",
+    "MyPhoneWorkPhone":"Ej: Mi teléfono, Teléfono del trabajo...",
+    "generateQrCode":"Generar código QR",
+    "selectOneMoreFlows":"Selecciona uno o varios fliujos",
+    "home":"/Inicio",
+    "1Day":"1 Día",
+    "2Days":"2 Días",
+    "3Days":"3 Días",
+    "4Days":"4 Días",
+    "5Days":"5 Días"
 }
