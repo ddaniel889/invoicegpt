@@ -1,4 +1,4 @@
-const { Client, LocalAuth } = require("whatsapp-web.js");
+const { Client, LocalAuth, MessageMedia } = require("whatsapp-web.js");
 const qrcode = require("qrcode");
 const { catchedAsync } = require("../utils/err");
 const { connectDB } = require("./utils"); // Tu configuración de conexión a CouchDB
@@ -682,18 +682,406 @@ const sendWhatsappMessageController = async (req, res) => {
   }
 };
 
-// Exportar controladores envueltos en catchedAsync si se usa para manejo de errores global
+const formatChatId = (identifier) => {
+  // (Keep the same formatChatId function as before)
+  if (!identifier) return null;
+  if (identifier.includes("@")) {
+    return identifier;
+  } else {
+    const cleanedNumber = identifier.replace(/\D/g, "");
+    if (cleanedNumber.length > 5) {
+      // Adjust length check if needed
+      return `${cleanedNumber}@c.us`;
+    } else {
+      return null;
+    }
+  }
+};
+
+const getChatDetailsController = async (req, res) => {
+  console.log("getChatDetailsController - Iteration Request", req.body);
+  const { automationId } = req.body;
+  const user = req.user;
+  const userId = user._id.split("@")[0];
+  const idUserAuth = user._id.split("_").pop();
+  let client = null; // Define client outside try block for cleanup
+  let allChats = []; // To store all chats fetched once
+
+  try {
+    const dbAutomate = await connectDB("db_automations");
+    const automation = await dbAutomate.get(automationId);
+    const deviceId = automation.selectedEmailConnection.email;
+    // --- Get the array of identifiers ---
+    const identifiersArray = automation.filesArrayEmails || [];
+    const messageLimit = 20; // Apply this limit to each chat found
+
+    if (!deviceId) {
+      return res.status(400).json({
+        error: "ID de dispositivo requerido.",
+      });
+    }
+    if (!identifiersArray || identifiersArray.length === 0) {
+      return res.status(400).json({
+        error:
+          "No se proporcionaron identificadores de chat (números o nombres) en filesArrayEmails.",
+      });
+    }
+
+    const docId = automation.selectedEmailConnection.id;
+    const sessionFolderName = `${userId}_${deviceId}`.replace(
+      /[^a-zA-Z0-9_-]/g,
+      "_"
+    );
+
+    console.log("sessionFolderName ==>", sessionFolderName);
+    console.log(
+      `Procesando ${identifiersArray.length} identificadores:`,
+      identifiersArray
+    );
+
+    // 1. Verificar que el dispositivo existe y está listo en CouchDB
+    // (Keep the same CouchDB check logic as before)
+    const dbAuth = await connectDB(`db_${idUserAuth}_auth`);
+    let deviceDoc;
+    try {
+      deviceDoc = await dbAuth.get(docId);
+      console.log("deviceDoc Status ==>", deviceDoc.status);
+      if (
+        deviceDoc.status !== "authenticated" &&
+        deviceDoc.status !== "ready"
+      ) {
+        return res.status(400).json({
+          error: `El dispositivo no está listo (estado: ${deviceDoc.status}). Requiere autenticación.`,
+          status: deviceDoc.status,
+        });
+      }
+      console.log(
+        `Dispositivo ${docId} encontrado y en estado ${deviceDoc.status}.`
+      );
+    } catch (getErr) {
+      if (getErr.statusCode === 404) {
+        return res.status(404).json({ error: "Dispositivo no registrado." });
+      }
+      console.error(`Error al obtener documento ${docId} de CouchDB:`, getErr);
+      throw getErr;
+    }
+
+    // 2. Inicializar el cliente de WhatsApp UNA VEZ
+    client = new Client({
+      authStrategy: new LocalAuth({
+        clientId: sessionFolderName,
+        dataPath: path.resolve(__dirname, "../whatsapp_sessions"),
+      }),
+      puppeteer: {
+        args: ["--no-sandbox", "--disable-setuid-sandbox"],
+      },
+    });
+
+    let isReady = false;
+    let initializationError = null;
+
+    // (Keep the improved client initialization/ready promise logic)
+    const readyPromise = new Promise((resolve, reject) => {
+      client.once("ready", () => {
+        console.log(`Cliente ${docId} listo.`);
+        isReady = true;
+        resolve();
+      });
+      client.once("disconnected", (reason) => {
+        console.error(
+          `Cliente ${docId} desconectado inesperadamente. Razón: ${reason}`
+        );
+        isReady = false;
+        initializationError = new Error(`Sesión desconectada: ${reason}`);
+        reject(initializationError);
+      });
+      client.once("auth_failure", (msg) => {
+        console.error(`Fallo de autenticación para ${docId}: ${msg}`);
+        initializationError = new Error(`Fallo de autenticación: ${msg}`);
+        reject(initializationError);
+      });
+    });
+
+    console.log(`Inicializando cliente ${docId}...`);
+    try {
+      await client.initialize();
+      await Promise.race([
+        readyPromise,
+        new Promise((_, reject) =>
+          setTimeout(
+            () => reject(new Error("Timeout esperando 'ready'")),
+            5000
+          )
+        ), // Aumentado a 5s por si acaso
+      ]);
+      console.log(`Cliente ${docId} inicializado y listo.`);
+    } catch (initErr) {
+      console.error(
+        `Error durante initialize() o esperando 'ready' para ${docId}:`,
+        initErr
+      );
+      initializationError = initErr;
+      // No es necesario destruir aquí ya que se hará en el finally o catch general
+      return res.status(503).json({
+        error: `No se pudo preparar la sesión de WhatsApp: ${initErr.message}`,
+      });
+    }
+
+    if (!isReady) {
+      console.error(
+        `Cliente ${docId} no está listo después de la inicialización (estado inesperado).`
+      );
+      return res
+        .status(503)
+        .json({
+          error:
+            "El cliente de WhatsApp no pudo prepararse (estado inesperado).",
+        });
+    }
+
+    // --- Fetch all chats ONCE for potential name searches ---
+    try {
+      console.log("Fetching all chats for potential name lookups...");
+      allChats = await client.getChats();
+      console.log(`Se obtuvieron ${allChats.length} chats en total.`);
+    } catch (getChatsErr) {
+      console.error(
+        `Error crítico al obtener la lista completa de chats: ${getChatsErr.message}`
+      );
+      // Si esto falla, la búsqueda por nombre no funcionará. Podríamos continuar solo para IDs o fallar todo.
+      // Decisión: Fallar, ya que la funcionalidad de nombre es requerida.
+      throw new Error(
+        `No se pudo obtener la lista de chats: ${getChatsErr.message}`
+      );
+    }
+
+    // --- Iterar sobre los identificadores y procesar cada uno ---
+    const results = [];
+    for (const identifier of identifiersArray) {
+      const chatIdentifier = identifier?.trim(); // Limpiar y asegurar que no es null/undefined
+      if (!chatIdentifier) {
+        console.log("Identificador vacío encontrado, saltando.");
+        results.push({
+          identifier: identifier,
+          status: "skipped",
+          error: "Identificador vacío.",
+        });
+        continue; // Saltar al siguiente identificador
+      }
+
+      console.log(`\n--- Procesando identificador: "${chatIdentifier}" ---`);
+      let foundChat = null;
+      let searchMethod = "";
+      let processingError = null;
+      let chatData = null;
+      let messages = [];
+
+      try {
+        // 3. Intentar formatear como ID y buscar por ID
+        const targetChatId = formatChatId(chatIdentifier);
+
+        if (targetChatId) {
+          searchMethod = "ID";
+          console.log(
+            `Intentando obtener chat por ID formateado: ${targetChatId}`
+          );
+          try {
+            // Usar el cliente ya inicializado
+            foundChat = await client.getChatById(targetChatId);
+            if (foundChat) {
+              console.log(
+                `Chat encontrado por ID: ${foundChat.id._serialized}`
+              );
+            } else {
+              console.log(
+                `Chat no encontrado directamente con ID ${targetChatId}.`
+              );
+            }
+          } catch (idErr) {
+            console.warn(
+              `Advertencia al buscar chat por ID ${targetChatId}: ${idErr.message}. Se intentará buscar por nombre si es aplicable.`
+            );
+            // No es un error fatal para el loop, podría ser un nombre
+          }
+        }
+
+        // 4. Si no se encontró por ID (o no era un ID), buscar por nombre en la lista pre-cargada
+        if (!foundChat && !targetChatId) {
+          // Solo buscar por nombre si no se encontró Y no era formato ID
+          searchMethod = "Nombre";
+          console.log(
+            `Buscando por nombre en la lista pre-cargada: "${chatIdentifier}"`
+          );
+          const searchTermLower = chatIdentifier.toLowerCase();
+
+          for (const chat of allChats) {
+            // Iterar sobre la lista ya obtenida
+            const chatNameLower = chat.name?.toLowerCase();
+            let contactNameLower = null;
+            let contactPushnameLower = null;
+            let contactShortNameLower = null;
+            let contact = null; // Definir contact fuera del try
+
+            if (!chat.isGroup) {
+              try {
+                contact = await chat.getContact(); // Obtener contacto aquí una sola vez
+                contactNameLower = contact?.name?.toLowerCase();
+                contactPushnameLower = contact?.pushname?.toLowerCase();
+                contactShortNameLower = contact?.shortName?.toLowerCase();
+              } catch (contactErr) {
+                console.warn(
+                  `No se pudo obtener contacto para el chat ${chat.id._serialized} durante la búsqueda por nombre: ${contactErr.message}`
+                );
+                // Continuar buscando aunque falle obtener este contacto
+              }
+            }
+
+            // Comparar
+            if (
+              (chatNameLower && chatNameLower === searchTermLower) ||
+              (contactNameLower && contactNameLower === searchTermLower) ||
+              (contactPushnameLower &&
+                contactPushnameLower === searchTermLower) ||
+              (contactShortNameLower &&
+                contactShortNameLower === searchTermLower)
+            ) {
+              console.log(
+                `Chat encontrado por nombre "${chatIdentifier}" que coincide con el chat ID: ${chat.id._serialized}`
+              );
+              foundChat = chat; // Asignar el chat encontrado
+              break;
+            }
+          }
+          if (!foundChat) {
+            console.log(
+              `Chat no encontrado por nombre "${chatIdentifier}" en la lista pre-cargada.`
+            );
+          }
+        } else if (!foundChat && targetChatId) {
+          console.log(`Chat con ID ${targetChatId} no encontrado.`);
+          // No buscamos por nombre si el formato era de ID pero no se encontró.
+        }
+
+        // --- Procesamiento del Chat Encontrado (si existe) ---
+        if (foundChat) {
+          console.log(
+            `Procesando datos para chat ${foundChat.id._serialized} encontrado por ${searchMethod}`
+          );
+          // (Reutilizar la lógica de extracción de datos del chat y mensajes)
+          const contact = !foundChat.isGroup
+            ? await foundChat.getContact()
+            : null; // Obtener contacto si no es grupo
+          chatData = {
+            id: foundChat.id._serialized,
+            name:
+              contact?.name ||
+              contact?.pushname ||
+              foundChat.name ||
+              foundChat.id._serialized.split("@")[0],
+            isGroup: foundChat.isGroup,
+            // ... (resto de los campos de chatData como antes)
+            isReadOnly: foundChat.isReadOnly,
+            unreadCount: foundChat.unreadCount,
+            timestamp: foundChat.timestamp,
+            archived: foundChat.archived,
+            contactInfo: contact
+              ? {
+                  number: contact.number,
+                  pushname: contact.pushname,
+                  shortName: contact.shortName,
+                  name: contact.name,
+                  isMyContact: contact.isMyContact,
+                  // ... otros campos de contactInfo
+                }
+              : null,
+          };
+
+          console.log(
+            `Obteniendo mensajes para ${chatData.name} (límite: ${messageLimit})...`
+          );
+          const fetchedMessages = await foundChat.fetchMessages({
+            limit: parseInt(messageLimit, 10),
+          });
+
+          messages = fetchedMessages
+            .filter((msg) => msg.type !== "chat"); // Filtro ejemplo
+
+          // Añadir resultado exitoso
+          results.push({
+            identifier: chatIdentifier,
+            status: "success",
+            searchMethod: searchMethod,
+            chat: chatData,
+            messages: messages,
+          });
+        } else {
+          // Si después de buscar por ID y/o Nombre no se encontró nada para este identificador
+          console.log(
+            `Chat no encontrado finalmente para: "${chatIdentifier}"`
+          );
+          results.push({
+            identifier: chatIdentifier,
+            status: "not_found",
+            error: `Chat no encontrado con el identificador '${chatIdentifier}'.`,
+          });
+        }
+      } catch (loopError) {
+        // Capturar errores específicos del procesamiento de ESTE identificador
+        console.error(
+          `Error procesando el identificador "${chatIdentifier}":`,
+          loopError
+        );
+        processingError = loopError.message;
+        results.push({
+          identifier: chatIdentifier,
+          status: "error",
+          error: `Error al procesar: ${processingError}`,
+        });
+        // Continuar con el siguiente identificador en el array
+      }
+    } // --- Fin del bucle for ---
+
+    // 5. Enviar Respuesta Consolidada
+    console.log(
+      "\n--- Procesamiento de todos los identificadores completado ---"
+    );
+    res.status(200).send({
+      success: true,
+      results: results, // Enviar el array con los resultados de cada identificador
+    });
+  } catch (error) {
+    // Capturar errores generales (conexión DB, inicialización cliente, getChats inicial)
+    console.error(
+      `Error general en getChatDetailsController para ${userId}/${automationId}:`,
+      error
+    );
+    if (!res.headersSent) {
+      // Evitar enviar múltiples respuestas
+      res.status(error.statusCode || 500).json({
+        success: false,
+        error: `Error interno del servidor: ${error.message}`,
+        results: [], // Puede que quieras devolver un array vacío o la info de error
+      });
+    }
+  } finally {
+    // 6. Destruir el cliente UNA VEZ al final, si se inicializó
+    if (client && typeof client.destroy === "function") {
+      console.log(`Intentando destruir cliente ${docId} en finally...`);
+      await client
+        .destroy()
+        .catch((e) =>
+          console.error(`Error al destruir cliente en finally: ${e.message}`)
+        );
+      console.log(`Cliente ${docId} destruido.`);
+      client = null;
+    }
+  }
+};
+
 module.exports = {
   createWhatsappTokenController: catchedAsync(createWhatsappTokenController),
   getUserDevicesController: catchedAsync(getUserDevicesController),
   disconnectDeviceController: catchedAsync(disconnectDeviceController),
   sendWhatsappMessageController: catchedAsync(sendWhatsappMessageController),
+  getChatDetailsController: catchedAsync(getChatDetailsController), // Usando tu wrapper
 };
-
-// Exportar controladores sin catchedAsync (si prefieres manejar errores localmente)
-// module.exports = {
-//   createWhatsappTokenController,
-//   getUserDevicesController,
-//   disconnectDeviceController,
-//   sendWhatsappMessageController,
-// };

@@ -92,10 +92,10 @@ const AttachmentNotification = ({ attachments, type }) => {
                     <button
                       onClick={() => handleImportAttachments(attachment.emailId)}
                     >
-                      Importar
+                      {t('import')}
                     </button>
                   ) : (
-                    <span className={styles.wasImported}>Ya importado</span>
+                    <span className={styles.wasImported}>{t('alreadyImported')}</span>
                   )}
                   {loading && (
                     <span className={styles.loaderImportConnectionAttachment}></span>

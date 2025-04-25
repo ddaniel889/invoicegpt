@@ -23,7 +23,7 @@ import {
   deleteAssets,
   getAllAssets,
   updateAsset,
-  getAsset
+  getAsset,
 } from "../../../../actions/assets";
 import useCloseOnEsc from "../../../../utils/useClose";
 import { getAllDocsByContact } from "../../../../actions/docs";
@@ -32,7 +32,6 @@ import { useTranslation } from "react-i18next";
 import VariableModal from "../VariableModal/VariableModal";
 
 import { useNavigate, useParams } from "react-router-dom";
-
 
 const ButtonLabelCommponentWithButton = ({
   textHeader,
@@ -216,24 +215,19 @@ const NewProduct = ({
   // limit,// trae los limites del paginado de assets, y no se puede modificar, con lo que condiciona limite de docs asociados al asset, no le encuentro logica
   fn, // esta funcion llama a get all assets y set la variable assets y todos, sirve cuando se crea un nuevo activo
 }) => {
-
   const [showVariableModal, setShowVariableModal] = useState(false);
-
 
   const { t } = useTranslation("Assets");
   const { id } = useParams();
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const [isAnimating, setIsAnimating] = useState(false);
   const [isAnimatingModal, setIsAnimatingModal] = useState(false);
   const { asset } = useSelector((state) => state.assets);
 
-  const[assetState, setAssetState] = useState()
-
-
+  const [assetState, setAssetState] = useState();
 
   const [showAddTags, setShowAddTags] = useState(false);
-    const [selectedTags, setSelectedTags] = useState([]);
-
+  const [selectedTags, setSelectedTags] = useState([]);
 
  
 
@@ -251,33 +245,27 @@ const NewProduct = ({
 
   console.log("asset", asset);
 
-  useEffect(()=>{
-    console.log('esto es tags', userData.tags )
-    console.log('esto es selected tags', selectedTags )
+
+  useEffect(() => {
     const selectedTagsComplete = userData.tags.filter(tag => {
       return selectedTags.includes(tag.id)
     })
-    console.log('esto es userData', userData)
-    console.log('esto es selected tags complete', selectedTagsComplete)
-
-    userData.selectedTags && userData.selectedTags.length > 0 ? setUserData({...userData, selectedTags:[userData.selectedTags,...selectedTags]}):setUserData({...userData, selectedTags:[...selectedTags]})
+     userData.selectedTags && userData.selectedTags.length > 0 ? setUserData({...userData, selectedTags:[userData.selectedTags,...selectedTags]}):setUserData({...userData, selectedTags:[...selectedTags]})
   },[selectedTags])
 
-  useEffect(() =>{
-    
-    if(!asset && id) {
+  useEffect(() => {
+    if (!asset && id) {
       const fn = async () => {
-     const response =  await dispatch(getAsset({id}))
-      console.log('esta es la respuesta del get asset', response)
-     
-     setUserData(response.payload.data)
-     response.payload.data.selectedTags && setSelectedTags([...response.payload.data.selectedTags])
-      }
-      setAssetState(true)
-      fn()
-    } else if(asset) setAssetState(true)
+        const response = await dispatch(getAsset({ id }));
+        console.log("esta es la respuesta del get asset", response);
 
-  },[])
+        setUserData(response.payload.data);
+        response.payload.data.selectedTags && setSelectedTags([...response.payload.data.selectedTags])
+      };
+      setAssetState(true);
+      fn();
+    } else if (asset) setAssetState(true);
+  }, []);
 
   useEffect(() => {
     if (asset && Object.keys(asset).length > 0) {
@@ -286,8 +274,7 @@ const NewProduct = ({
    asset && asset.selectedTags && setSelectedTags([...asset.selectedTags])
   }, [asset]); // Se ejecuta cuando `asset` cambia
 
-
-  console.log('esto es user data', userData)
+  console.log("esto es user data", userData);
 
   const [editingIndices, setEditingIndices] = useState([]);
 
@@ -336,7 +323,7 @@ const NewProduct = ({
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      console.log('entra al evento de boton escape')
+      console.log("entra al evento de boton escape");
       if (event.key === "Escape") {
         setIsAnimating(true);
         setTimeout(() => {
@@ -345,7 +332,7 @@ const NewProduct = ({
           // setShowNewAsset && setShowNewAsset(false);
 
           setIsAnimating(false);
-          navigate(`/admin/assets`)
+          navigate(`/admin/assets`);
         }, 250);
       }
     };
@@ -436,7 +423,7 @@ const NewProduct = ({
       getAllDocsByContact({
         contactId: asset?.contactId,
         search: "",
-        limit:10,
+        limit: 10,
         skip: 0,
       })
     );
@@ -553,16 +540,19 @@ const NewProduct = ({
                       <p>
                         <strong>{t("category")}</strong>
                       </p>
-                      <div className={styles.selectCategory} onClick={() => setShowVariableModal(true)}>
+                      <div
+                        className={styles.selectCategory}
+                        onClick={() => setShowVariableModal(true)}
+                      >
                         {t("selectAnOption")}
                       </div>
                     </div>
                     {showVariableModal && (
-            <VariableModal
-              setShowVariableModal={setShowVariableModal}
-              type={'category'}
-            />
-          )}
+                      <VariableModal
+                        setShowVariableModal={setShowVariableModal}
+                        type={"category"}
+                      />
+                    )}
                     <div className={styles.categoryContainer}>
                       <p>
                         <strong>{t("concept")}</strong>

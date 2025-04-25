@@ -30,7 +30,7 @@ const FileInputNotification = ({
   emailConnections = [],
   selectedEmailConnection,
   setSelectedEmailConnection,
-  placeholder = "Añade una cuenta de correo",
+  placeholder ,
   setShowCategory,
 }) => {
   const [t] = useTranslation("AutomatesComponent");
@@ -192,9 +192,9 @@ const FileInputNotification = ({
             setMailBox={setMailBox}
             data={data}
             emailConnections={emailConnections}
-            placeholder={placeholder}
+            placeholder={placeholder || t('addAnEmailAccount')}
             selectedEmailConnection={
-              selectedEmailConnection || "ejemplo@email.com"
+              selectedEmailConnection || t('exampleMail')
             }
             setSelectedEmailConnection={setSelectedEmailConnection}
             forToMessage={forToMessage}
@@ -216,7 +216,7 @@ const FileInputNotification = ({
             handleConfigurationChange={handleConfigurationChange}
             data={data}
             emailConnections={emailConnections}
-            placeholder={placeholder}
+            placeholder={placeholder || t('addAnEmailAccount')}
             selectedEmailConnection={selectedEmailConnection || "+987654321"}
             setSelectedEmailConnection={setSelectedEmailConnection}
             forToMessage={forToMessageWhatsapp}

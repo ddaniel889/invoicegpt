@@ -374,6 +374,39 @@ export const getUserDevices = createAsyncThunk(
   }
 );
 
+export const whatsappFiles = createAsyncThunk(
+  "automate/whatsappFiles",
+  async ({ id }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        "/whatsappToken/users/chats",
+        { automationId: id },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      console.log("res.data whatsappFiles ==>", res.data);
+
+      return res.data;
+    } catch (error) {
+      console.log("Error whatsappFiles:", error);
+      console.log("Error whatsappFiles:", error?.response);
+
+      if (error.response.data) {
+        return [error.response.data];
+      }
+      if (error.response.status === 501) logout();
+      return ["Error on whatsappFiles"];
+    }
+  }
+);
+
 export const createLabelTitleDescription = createAsyncThunk(
   "automate/createLabelTitleDescription",
   async (pormpAndTokenGpt) => {

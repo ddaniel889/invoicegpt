@@ -109,17 +109,14 @@ const Docs = () => {
 
   const handleActions = (rowIndex,row) => {
     // dispatch(setContact(contact));
-    console.log('handleactions',row._id)
     setSelectedRowIndex(selectedRowIndex === row._id ? null : row._id);
   };
 
   const handleDeleteDocs = async (e) => {
     e.preventDefault();
-    console.log("IDSSSSSS EN ACTION", selectedTransactionIds);
     await dispatch(deleteDocs({docsIds:selectedRowIndex || transactionSelected }))
       .then((result) => {
         if (result.meta.requestStatus === "fulfilled") {
-          console.log("Transaction deleted successfully");
           setSelectedTransactionIds([]);
         } else {
           console.error("Error deleting transaction:", result.error);

@@ -45,7 +45,6 @@ const NewContact = ({
       if(!showNewContact && id){
         const fn = async () => {
      const response = await dispatch(getOneContact({clientId: id}))
-     console.log(response)
      setContactData({
       contactName: response.payload.contactName,
       companyEmail: response.payload.companyEmai,
@@ -179,8 +178,6 @@ const NewContact = ({
         image: "", // Inicializamos la imagen como un valor vacío
       });
 
-      console.log("contactDatacontactDatacontactData", contactData);
-      console.log("contactcontactcontactcontact", contact);
     } else {
       setContactData({
         contactName: "",

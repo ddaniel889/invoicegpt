@@ -16,7 +16,6 @@ export default function SetupCheckoutForm({ setPaymentId, onClose, clientId }) {
   const [isProcessing, setIsProcessing] = useState(false);
 
   const handleSubmit = async (e) => {
-    console.log("on handleSubmit");
     e.preventDefault();
 
     if (!stripe || !elements) {
@@ -36,11 +35,10 @@ export default function SetupCheckoutForm({ setPaymentId, onClose, clientId }) {
     if (error?.type === "card_error" || error?.type === "validation_error") {
       setMessage(error.message);
     } else if (error) {
-      setMessage("An unexpected error occurred.");
+      setMessage(t('errorOcurred'));
     } else {
-      setMessage("Setup intent successful!");
+      setMessage(t('setupIntentSuccessful'));
       const paymentMethodId = setupIntent.payment_method;
-      console.log("Payment Method ID:", paymentMethodId);
       if (clientId && paymentMethodId) {
         console.log(
           `Setting payment method id for client ${clientId}`,

@@ -17,6 +17,7 @@ import { ReactComponent as SharepointIcon } from "../../../../assets/sharePointC
 import { ReactComponent as OneDriveIcon } from "../../../../assets/oneDriveCircle.svg";
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import styles from "./AutomatesComponentIn.module.css";
+import { useTranslation } from "react-i18next";
 
 const AutomatesComponentIn = ({
   type,
@@ -24,6 +25,8 @@ const AutomatesComponentIn = ({
   formAutomateContainerRef,
   saveConfiguration,
 }) => {
+  const [t] = useTranslation('AutomatesComponent')
+
   const [showCategory, setShowCategory] = useState(false);
   const [showFormtoGetQr, setShowFormtoGetQr] = useState(true);
   const [deviceName, setDeviceName] = useState("");
@@ -520,6 +523,8 @@ const AutomatesComponentIn = ({
 
   const userId = useSelector((state) => state.user.user.id);
 
+  console.log("userId 999 000 =>", userId);
+
   const generateQR = async (e) => {
     e.preventDefault();
     dispatch(getWhatssapQr({ userId, deviceName }));
@@ -714,14 +719,14 @@ const AutomatesComponentIn = ({
           ) : showFormtoGetQr ? (
             <form onSubmit={generateQR} className={styles.formContent}>
               <div className={styles.contentInput}>
-                <label htmlFor="deviceName">Nombre del dispositivo:</label>
+                <label htmlFor="deviceName">{t('deviceName')}</label>
                 <div className={styles.inputContainer}>
                   <input
                     type="text"
                     id="deviceName"
                     value={deviceName}
                     onChange={(e) => setDeviceName(e.target.value)}
-                    placeholder="Ej: Mi teléfono, Teléfono del trabajo..."
+                    placeholder={t('MyPhoneWorkPhone')}
                     required
                     className={styles.inputNameDevice}
                   />
@@ -732,7 +737,7 @@ const AutomatesComponentIn = ({
                 disabled={deviceName.length < 3}
                 className={styles.buttonNameDevice}
               >
-                Generar código QR
+                {t('generateQrCode')}
               </button>
             </form>
           ) : (

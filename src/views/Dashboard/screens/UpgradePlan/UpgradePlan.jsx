@@ -22,6 +22,7 @@ import { updateAccount } from "@src/actions/user";
 
 import { attachCustomPaymentMethod } from "@src/actions/stripe";
 import { useTranslation } from "react-i18next";
+import Button from "../../components/Button/Button";
 
 const UpgradePlan = ({
   onClose,
@@ -36,13 +37,13 @@ const UpgradePlan = ({
   const [selectedModal, setSelectedModal] = useState("upgradePlan");
   const [selectedPlan, setSelectedPlan] = useState(user?.userPlan || "Plus");
   const [cardNumber, setCardNumber] = useState(
-    user?.paymentMethod?.details?.cardNumber || ""
+    user?.payMethod?.cardNumber || ""
   );
   const [expirationDate, setExpirationDate] = useState(
-    user?.paymentMethod?.details?.expirationDate || ""
+    user?.payMethod?.expirationDate || ""
   );
   const [securityCode, setSecurityCode] = useState(
-    user?.paymentMethod?.details?.securityCode || ""
+    user?.payMethod?.securityCode || ""
   );
   const [email, setEmail] = useState(
     user?.facturationEmail || user?.email || ""
@@ -53,10 +54,10 @@ const UpgradePlan = ({
   const [afiliatedCode, setAfiliatedCode] = useState(user?.afiliatedCode || "");
   const [showUpdatedSuccessfully, setShowUpdatedSuccessfully] = useState(false);
   const [selectedPaymentOption, setSelectedPaymentOption] = useState(
-    user?.paymentMethod?.method || "creditCard"
+    user?.payMethod?.paymentMethod || "creditCard"
   );
   const [selectedCurrentPaymentMethond, setSelectedCurrentPaymentMethod] =
-    useState(user?.paymentMethod?.details?.method || "gPay");
+    useState(user?.payMethod?.paymentMethod || "gPay");
   const [isClosing, setIsClosing] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -409,7 +410,21 @@ const UpgradePlan = ({
 
   const upgradePlanModal = () => {
     const [billingDetails, setBillingDetails] = useState([]);
-
+    const handleSave = async () => {
+      const userDataToSave = {
+        
+        payMethod: {
+          paymentMethod: selectedCurrentPaymentMethond,
+          cardNumber: cardNumber,
+          expirationDate: expirationDate,
+            securityCode: securityCode,
+          },
+      };
+      console.log("saving user data", userDataToSave);
+      // dispatch(updateUser({ userId: user.id, toUpdate: userDataToSave }));
+      dispatch(updateAccount({ ...userDataToSave }));
+    };
+  
     return (
       <div
         onClick={(e) => e.stopPropagation()}
@@ -513,6 +528,7 @@ const UpgradePlan = ({
           {/* ================ RIGHT ================ */}
           <div className={styles.leftContainer}>
             <h2 className={styles.upgradePlanTitle}>{t('pay')}</h2>
+            <Button action={handleSave} type="button" headerStyle={{width:"fit-content"}}>{t('saveCardInfo')}</Button>
             <InputWithTitle
               title={t('cardNumber')}
               value={cardNumber}
@@ -586,7 +602,7 @@ const UpgradePlan = ({
       onClick={handleClose}
       className={`${styles.modalContainer} ${isClosing ? styles.fadeOut : ""}`}
     >
-      {selectedModal === "upgradePlan"
+      {!user?.payMethod?.cardNumber && !user?.payMethod?.expirationDate  && !user?.payMethod?.securityCode
         ? upgradePlanModal()
         : showPaymentMethodsModal()}
 

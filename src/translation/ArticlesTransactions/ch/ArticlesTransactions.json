@@ -1,0 +1,28 @@
+{
+    "nameOrDescription": "名称或描述",
+    "date": "日期",
+    "quantity": "数量",
+    "unitPrice": "单价",
+    "subtotal": "小计",
+    "tax": "税费",
+    "paid": "已付款",
+    "paymentMethod": "付款方式",
+    "refund": "退款",
+    "documentTitle": "文档标题",
+    "category": "类别",
+    "spent": "支出",
+    "assets": "资产",
+    "vat": "增值税",
+    "total": "总计",
+    "state": "状态",
+    "editContact": "编辑联系人",
+    "noDocumentsFound": "未找到与该联系人相关的文档",
+    "allTransactionsListedHere": "与此客户或供应商的所有交易将列在这里。",
+    "shareDocument": "分享文档",
+    "lookThisDocument": "查看此文档",
+    "notAvailableThisDevice": "此设备不支持分享功能",
+    "noNotification": "暂无通知",
+    "configureYourNotification": "配置你的通知，分析你的发票和预算数据",
+    "notificationManagement": "通知管理"
+  }
+  

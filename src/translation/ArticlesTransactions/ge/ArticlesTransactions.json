@@ -1,0 +1,28 @@
+{
+    "nameOrDescription": "Name oder Beschreibung",
+    "date": "Datum",
+    "quantity": "Menge",
+    "unitPrice": "Stückpreis",
+    "subtotal": "Zwischensumme",
+    "tax": "Steuer",
+    "paid": "Bezahlt",
+    "paymentMethod": "Zahlungsmethode",
+    "refund": "Rückerstattung",
+    "documentTitle": "Dokumenttitel",
+    "category": "Kategorie",
+    "spent": "Ausgabe",
+    "assets": "Vermögenswerte",
+    "vat": "MwSt",
+    "total": "Gesamt",
+    "state": "Status",
+    "editContact": "Kontakt bearbeiten",
+    "noDocumentsFound": "Keine Dokumente mit diesem Kontakt gefunden",
+    "allTransactionsListedHere": "Alle Transaktionen mit diesem Kunden oder Lieferanten werden hier aufgelistet.",
+    "shareDocument": "Dokument teilen",
+    "lookThisDocument": "Sieh dir dieses Dokument an",
+    "notAvailableThisDevice": "Die Freigabefunktion ist auf diesem Gerät nicht verfügbar",
+    "noNotification": "Keine Benachrichtigungen",
+    "configureYourNotification": "Konfiguriere deine Benachrichtigungen – Analysiere deine Rechnungs- und Angebotsdaten",
+    "notificationManagement": "Benachrichtigungsverwaltung"
+  }
+  

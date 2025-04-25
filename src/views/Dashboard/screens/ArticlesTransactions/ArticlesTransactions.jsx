@@ -120,7 +120,7 @@ const ArticlesTransactions = () => {
                     <Arrow />
                   </div>
                   <h3>
-                    {contacts?.clientData?.clientName || t('Titulo del Documento')}
+                    {contacts?.clientData?.clientName || t('documentTitle')}
                   </h3>
                 </div>
                 <div className={styles.clientInfo}>

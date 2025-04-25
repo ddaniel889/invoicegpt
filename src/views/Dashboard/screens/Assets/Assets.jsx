@@ -330,10 +330,9 @@ const Assets = () => {
           }}
         >
           {" "}
-          {console.log("esto es row", row)}
           <img
             src={row.image || imageEmpty}
-            alt="Asseto"
+            alt="Asset"
             width="50"
             height="50"
           />
