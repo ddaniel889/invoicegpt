@@ -1,0 +1,28 @@
+{
+    "nameOrDescription": "Nome ou Descrição",
+    "date": "Data",
+    "quantity": "Quantidade",
+    "unitPrice": "Preço Unitário",
+    "subtotal": "Subtotal",
+    "tax": "Imposto",
+    "paid": "Pago",
+    "paymentMethod": "Método de Pagamento",
+    "refund": "Reembolso",
+    "documentTitle": "Título do Documento",
+    "category": "Categoria",
+    "spent": "Despesa",
+    "assets": "Ativos",
+    "vat": "IVA",
+    "total": "Total",
+    "state": "Estado",
+    "editContact": "Editar Contato",
+    "noDocumentsFound": "Nenhum documento encontrado para este contato",
+    "allTransactionsListedHere": "Todas as transações com este cliente ou fornecedor estarão listadas aqui.",
+    "shareDocument": "Compartilhar documento",
+    "lookThisDocument": "Veja este documento",
+    "notAvailableThisDevice": "O recurso de compartilhamento não está disponível neste dispositivo",
+    "noNotification": "Sem notificações",
+    "configureYourNotification": "Configure suas notificações. Analise os dados de suas faturas e orçamentos",
+    "notificationManagement": "Gestão de Notificações"
+  }
+  
