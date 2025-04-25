@@ -519,6 +519,8 @@ const AutomatesComponentIn = ({
 
   const userId = useSelector((state) => state.user.user.id);
 
+  console.log("userId 999 000 =>", userId);
+
   const generateQR = async (e) => {
     e.preventDefault();
     dispatch(getWhatssapQr({ userId, deviceName }));
