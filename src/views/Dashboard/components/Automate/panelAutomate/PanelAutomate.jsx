@@ -18,6 +18,7 @@ import {
   outlookEmails,
   outlookIsAuthenticated,
   tryConnectionAutomate,
+  whatsappFiles,
 } from "../../../../../actions/automate";
 import { setAddConnectionAutomationsByGmail } from "../../../../../slices/automateSlices";
 import { useTranslation } from "react-i18next";
@@ -132,6 +133,9 @@ const PanelAutomate = ({
       dispatch(outlookEmails());
     } else if (type === "Google Drive") {
       dispatch(driveFiles({ id: automationData.id }));
+    } else if (type === "WhatsApp") {
+      console.log("dispatching whatsappFiles");
+      dispatch(whatsappFiles({ id: automationData.id }));
     }
   };
   

@@ -16,7 +16,8 @@ import {
   outlookEmails,
   driveIsAuthenticated,
   driveFiles,
-  getUserDevices
+  getUserDevices,
+  whatsappFiles,
 } from "../actions/automate";
 
 const automationsSlices = createSlice({
@@ -51,6 +52,8 @@ const automationsSlices = createSlice({
     authDrive: [],
     userDevices: [],
     loadingUserDevices: false,
+    whatsappFiles: {},
+    loadingWhatsAppFiles: false,
   },
   reducers: {
     setUserAutomations: (state, action) => {
@@ -342,7 +345,7 @@ const automationsSlices = createSlice({
         state.loading = false;
       })
 
-      // GET USER DEVICES
+      // GET WHATSAPP USER DEVICES
       .addCase(getUserDevices.pending, (state) => {
         state.loadingUserDevices = true;
       })
@@ -354,6 +357,41 @@ const automationsSlices = createSlice({
       .addCase(getUserDevices.rejected, (state, action) => {
         state.error = action.payload;
         state.loadingUserDevices = false;
+      })
+
+      // GET WHATSAPP FILES
+      .addCase(whatsappFiles.pending, (state) => {
+        state.loadingTryConnectionAutomate = true;
+      })
+      .addCase(whatsappFiles.fulfilled, (state, action) => {
+        console.log("action.payload from getWhatssapFiles", action.payload);
+        state.loadingTryConnectionAutomate = false;
+        state.whatsappFiles = action.payload;
+        const data = [];
+        action.payload.results?.forEach((userOrGroupChats) => {
+          userOrGroupChats.messages.forEach((message) => {
+            data.push({
+              attachments: [
+                {
+                  mimeType: message._data.mimetype,
+                  filename:
+                    message.body.length > 0
+                      ? message.body
+                      : `${message.id.id}${message._data.mimetype.split("/")[1]}`,
+                },
+              ],
+              emailId: message.id.id,
+              attrs: { date: message.timestamp },
+              wasImported: false,
+            });
+          });
+        });
+
+        state.tryConnectionAutomate = { success: true, data };
+      })
+      .addCase(whatsappFiles.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loadingTryConnectionAutomate = false;
       })
 
       // CREATE LABEL TITLE DESCRIPTION
@@ -490,7 +528,7 @@ export const {
   setAllVariablesFromEnPointUse,
   setTryConnectionAutomate,
   cleanTryConnectionAutomate,
-  setWhatsappQr
+  setWhatsappQr,
 } = automationsSlices.actions;
 
 export default automationsSlices.reducer;
