@@ -235,10 +235,14 @@ const NewProduct = ({
     const [selectedTags, setSelectedTags] = useState([]);
 
 
+ 
+
+
   const [userData, setUserData] = useState({
     category: t("selectAnOption"),
     parameters: [],
     tags: [],
+    selectedTags:[],
     suppliesData: [],
     alternateData: [],
   });
@@ -246,6 +250,18 @@ const NewProduct = ({
   const [image, setImage] = useState({});
 
   console.log("asset", asset);
+
+  useEffect(()=>{
+    console.log('esto es tags', userData.tags )
+    console.log('esto es selected tags', selectedTags )
+    const selectedTagsComplete = userData.tags.filter(tag => {
+      return selectedTags.includes(tag.id)
+    })
+    console.log('esto es userData', userData)
+    console.log('esto es selected tags complete', selectedTagsComplete)
+
+    userData.selectedTags && userData.selectedTags.length > 0 ? setUserData({...userData, selectedTags:[userData.selectedTags,...selectedTags]}):setUserData({...userData, selectedTags:[...selectedTags]})
+  },[selectedTags])
 
   useEffect(() =>{
     
@@ -255,6 +271,7 @@ const NewProduct = ({
       console.log('esta es la respuesta del get asset', response)
      
      setUserData(response.payload.data)
+     response.payload.data.selectedTags && setSelectedTags([...response.payload.data.selectedTags])
       }
       setAssetState(true)
       fn()
@@ -266,6 +283,7 @@ const NewProduct = ({
     if (asset && Object.keys(asset).length > 0) {
       setUserData(asset);
     }
+   asset && asset.selectedTags && setSelectedTags([...asset.selectedTags])
   }, [asset]); // Se ejecuta cuando `asset` cambia
 
 
@@ -304,6 +322,8 @@ const NewProduct = ({
   }, [creatingBill]);
 
   console.log("editando asset", asset);
+
+
   const handleCloseNewClient = () => {
     setIsAnimating(true);
     setTimeout(() => {
@@ -818,7 +838,8 @@ const NewProduct = ({
                     setSelectedTags={setSelectedTags}
                     selectedTags={selectedTags}
                     setTags={userData}
-                    tags={userData.tags}
+
+                    tags={asset && asset.tags && asset.tags.length > 0? asset.tags : userData.tags}
                     setShowAddTags={setShowAddTags}
                   />
                 </div>

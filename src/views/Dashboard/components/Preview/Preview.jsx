@@ -373,6 +373,7 @@ console.log(selectedFileS3)
               available={card.available}
               contactType={card.contactType}
               typeContent={handleShowContentAutomate}
+              description={card.description}
             />
           ))}
       </div>

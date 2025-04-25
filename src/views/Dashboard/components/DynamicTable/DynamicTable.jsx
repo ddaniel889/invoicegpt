@@ -121,7 +121,7 @@ const DynamicTable = ({
                       sortConfig.isAscending ? (
                         <FaChevronUp className={styles.chevronIcon} style={{opacity:1}}/>
                       ) : (
-                        <FaChevronDown className={styles.chevronIcon} />
+                        <FaChevronDown className={styles.chevronIcon} style={{opacity:1}}/>
                       )
                     ) : (
                       <FaChevronDown className={styles.chevronIcon} />

@@ -97,7 +97,7 @@ const AddDiscount = ({
                 ...prevState,
                 discountPercentage: selectedDiscount,
               }));
-              handlePercentageChange(selectedDiscount,'discount',true)
+              // handlePercentageChange(selectedDiscount,'discount',true)
               // setDiscountQuantity(selectedDiscount);
               console.log('actualizando el descuento:',selectedDiscount)
             }}

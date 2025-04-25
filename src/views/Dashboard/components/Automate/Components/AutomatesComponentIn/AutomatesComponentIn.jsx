@@ -11,7 +11,8 @@ import { ReactComponent as GmailIcon } from "../../../../assets/gmailwithoutbg.s
 import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
 import { ReactComponent as DriveIcon } from "../../../../assets/driveCircle.svg";
 import { ReactComponent as DropboxIcon } from "../../../../assets/dropbox-icon.svg";
-import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappCircle.svg";
+// import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappCircle.svg";
+import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
 import { ReactComponent as SharepointIcon } from "../../../../assets/sharePointCircle.svg";
 import { ReactComponent as OneDriveIcon } from "../../../../assets/oneDriveCircle.svg";
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
@@ -588,7 +589,7 @@ const AutomatesComponentIn = ({
                 setConfiguration={setWhatsAppConfiguration}
                 setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
-                iconType={<WhatsAppIcon height={"25px"} width={"25px"} />}
+                iconType={<WhatsAppIcon height={"28px"} width={"28px"} />}
                 IconHeaderModAddConnection={WhatsAppIcon}
               />
             );
