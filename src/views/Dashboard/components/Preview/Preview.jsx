@@ -300,7 +300,7 @@ console.log(selectedFileS3)
             // return action.componente;
 
             return action.componente;
-          } else if (action.action === "Descargar") {
+          } else if (action.action === 'Descargar') {
             return (
               <a href={pdfUrl && documentoPDF} download="Factura" key={action.text} className={!pdfUrl && styles.linkDisabled}>
                 <img src={action.icon} alt="icon" />
@@ -314,7 +314,7 @@ console.log(selectedFileS3)
                 key={action.text}
                 classStyle={`${action.text ? styles.btnWithText : action.classOption} ${styles.btnAutomation}`}
                 click={action.click}
-                disabledValue={!pdfUrl}
+                disabledValue={action.text !== t("addNote") && !pdfUrl}
                 type={action.type}
               >
                 <img

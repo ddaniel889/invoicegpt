@@ -1008,7 +1008,7 @@ const SelectInfoToProcess = ({
                     <InputComponent
                       value={inputFileEmails}
                       setValue={(value) => setInputFileEmails(value)}
-                      placeholder={"Nombre / +573121231212"}
+                      placeholder={t('nameAndNumber')}
                       typeInput="text"
                       onKeyDown={(e) => {
                         if (e.key === "Enter") {
@@ -1425,6 +1425,7 @@ const SelectInfoToProcess = ({
                         ref={endDateInputRef}
                         id="endDate"
                         type="date"
+                        min={startDate} 
                         onChange={(e) => {
                           setEndDate(e.target.value);
                           handleConfigurationChange("endDate", e.target.value);
@@ -1443,54 +1444,10 @@ const SelectInfoToProcess = ({
                       />
                     </div>
 
-                
-                  <div
-                    className={styles.quantityContent}
-                    style={{ position: "relative" }}
-                    onClick={() => setShowEndDate(!showEndDate)}
-                  >
-                    <label
-                      onClick={handleLabelClickEndDate}
-                      style={{
-                        cursor: "pointer",
-                        width: "100%",
-                        background: "#f4f4f4",
-                        height: "35px",
-                        borderRadius: "8px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        padding: "0 10px",
-                        margin: 0,
-                      }}
-                    >
-                      {endDate ? endDate : t('until')}
-                    </label>
-                    <input
-                      ref={endDateInputRef}
-                      id="endDate"
-                      type="date"
-                      min={startDate} 
-                      onChange={(e) => {
-                        setEndDate(e.target.value);
-                        handleConfigurationChange("endDate", e.target.value);
-                      }}
-                      value={endDate}
-                      style={{
-                        position: "absolute",
-                        top: "100%", // Coloca el popup debajo del label
-                        left: "0",
-                        width: "1px", // Lo hace prácticamente invisible
-                        height: "1px",
-                        opacity: 0,
-                        pointerEvents: "none", // Evita que interfiera con otros elementos
-                      }}
-                      onBlur={() => setShowEndDate(false)}
-                    />
-                  </div>
+
                 </span>
                 ) :  <CustomDropdown
-                options={['1 Día','2 Días','3 Días','4 Días','5 Días']}
+                options={[t('1Day'),t('2Days'),t('3Days'),t('4Days'),t('5Days')]}
                 selectedOption={configuration?.date}
                 height="31px"
                 textStyles={{

@@ -60,20 +60,20 @@ const AccountSettings = ({
     companyName: t("name"),
     email: t("email"),
     phoneNumber: t("phone"),
-    VatId: "Vat ID",
+    VatId: t('vatId'),
     address: t("address"),
     emergencyContact: t("emergencyContact"),
-    tokenGPT: "Token GPT",
+    tokenGPT: t('tokenGpt'),
   };
 
   const placeholdersValues = {
     companyName: t("placeholderName"),
     email: t("placeholderEmail"),
     phoneNumber: t("placeholderPhone"),
-    VatId: "No provisto",
+    VatId: t('placeholderVatId'),
     address: t("placeholderAddress"),
     emergencyContact: t("placeholderEmergencyNumer"),
-    tokenGPT: "Token GPT",
+    tokenGPT: t('tokenGpt'),
   };
 
   const { user } = useSelector((state) => state.user);

@@ -82,7 +82,6 @@ const EditableInput = ({
       setPhoneInputs((prevInputs) => prevInputs.filter((_, i) => i !== index));
   };
 
-  console.log("CHANGEEEEEE-------", onchange);
 
   return (
     <label className={styles.labelEditableInput}>

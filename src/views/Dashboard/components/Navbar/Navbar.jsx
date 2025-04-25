@@ -7,14 +7,14 @@ import { ReactComponent as ArrowGray } from "../../assets/arrowDownGray.svg";
 import { languageFlags } from "../../../../utils/flags";
 import { useTranslation } from "react-i18next";
 import i18n from "../../../../i18";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Solutions from "./Solutions/Solutions";
 const Navbar = () => {
   const [t] = useTranslation("navBar");
 
   const [imageError, setImageError] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false); // Estado para el menú
+  const [menuOpen, setMenuOpen] = useState(false); 
   const [showSolutions, setShowSolutions] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -23,11 +23,10 @@ const Navbar = () => {
   const { user } = useSelector((state) => state.user);
 
   useEffect(() => {
-    // Detectar tamaño de pantalla para saber si es móvil
     const handleResize = () => {
-      setIsMobile(window.innerWidth <= 1000); // Define el breakpoint para mobile
+      setIsMobile(window.innerWidth <= 1000); 
     };
-    handleResize(); // Verificar al cargar la página
+    handleResize(); 
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
@@ -35,15 +34,10 @@ const Navbar = () => {
   // console.log(user);
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [location.pathname]); // Agrega user.nombre como dependencia
+  }, [location.pathname]); 
 
   const toggleMenu = () => {
     setMenuOpen(!menuOpen);
-  };
-
-  const scrollToContact = () => {
-    // Redirige y hace scroll después de cargar la página
-    navigate("/contact");
   };
 
   const handleLanguage = (lng) => {

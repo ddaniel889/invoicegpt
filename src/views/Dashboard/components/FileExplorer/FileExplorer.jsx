@@ -5,7 +5,6 @@ import imageIcon from "../../assets/S3/imageIcon.svg";
 import codeIcon from "../../assets/S3/codeIcon.svg";
 import fileIcon from "../../assets/S3/fileIcon.svg";
 import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.svg";
-import { Search } from "lucide-react";
 import horizontalDots from "../../assets/S3/horizontalDots.svg";
 import filterIcon from "../../assets/S3/filterIconBars.svg";
 import filterIconGreen from "../../assets/filtersIconBarGreen.svg";
@@ -707,10 +706,7 @@ console.log(fileUrl)
                 const match = fileName.match(filePrefix);
                 const uuid = match ? match[1] : null;
               if(id === uuid) {
-                console.log('son iguales')
                 setSelectedFileS3(item)
-              }else{
-                console.log('no son iguales')
               }
 
                 // Quitar el "FILE-[uuid]" del nombre

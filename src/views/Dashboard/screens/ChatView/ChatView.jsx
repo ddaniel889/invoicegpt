@@ -8,18 +8,17 @@ import { v4 as uuidv4 } from "uuid";
 import { ReactComponent as BlackClip } from "../../assets/paperClipBlack.svg";
 import { ReactComponent as BlackMicrophone } from "../../assets/paperMicrophone.svg";
 import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
-import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
 import { ReactComponent as ArrowLeft } from "../../assets/ArrowLeftWhite.svg";
 import { ReactComponent as GrayDiagonalArrow } from "../../assets/GrayDiagonalArrow.svg";
 import { ReactComponent as ImageIcon } from "../../assets/imageIcon.svg";
+import { ReactComponent as HelpIconChat } from "../../assets/helpIconChat.svg";
 import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
 import { ReactComponent as Pinned } from "../../assets/PinnedIcon.svg";
 import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
 import horizontalDots from "../../assets/S3/horizontalDots.svg";
 import * as XLSX from "xlsx";
-
 import ImageEmpty from "../../assets/ImageEmpty.svg";
 import React, { useState } from "react";
 import arrowUp from "../../assets/arrowUp.svg";
@@ -30,7 +29,6 @@ import askDocument from "../../assets/askDocument.svg";
 import askClient from "../../assets/askClient.svg";
 import askAssets from "../../assets/askAssets.svg";
 import askHelp from "../../assets/askHelp.svg";
-import { ReactComponent as DotsOptions } from "../../assets/optionDots.svg";
 import agentNewIcon from "../../assets/agentNewIcon.svg";
 import orangeAgentIcon from "../../assets/orangeAgentIcon.svg";
 import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon.jsx";
@@ -99,7 +97,6 @@ const ChatMenu = ({
     }
   }, [chatList]);
 
-  // Asegurarse de que sortChat esté correctamente definido
   const sortChat = chats.reduce((acc, chat) => {
     if (chat.typeChat === "agentConfiguration") return acc; // ❌ Excluir estos chats
 
@@ -1297,7 +1294,7 @@ export const ChatBody = ({
                     data-tooltip={t("helpCenter")}
                     onClick={() => navigate("/help")}
                   >
-                    <DotsNotification /> {t("help")}
+                    <HelpIconChat /> {t("help")}
                   </button>
                 </>
               )}

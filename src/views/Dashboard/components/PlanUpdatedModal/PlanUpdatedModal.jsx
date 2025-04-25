@@ -5,7 +5,10 @@ import greenTick from "../../assets/greenTick.svg";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import SeeHistory from "../SeeHistory/SeeHistory";
+import { useTranslation } from "react-i18next";
 const PlanUpdatedModal = ({ onClose, setSeeHistory, seeHistory }) => {
+  const { t } = useTranslation("navbarAdmin");
+
   const [isClosing, setIsClosing] = useState(false);
   const handleClose = () => {
     setIsClosing(true);
@@ -29,7 +32,7 @@ const PlanUpdatedModal = ({ onClose, setSeeHistory, seeHistory }) => {
         className={`${styles.modalContent} ${isClosing ? styles.scaleDown : ""}`}
       >
      
-        <HeaderCard title="¡Plan actualizado con éxito!" setState={handleClose}>
+        <HeaderCard title={t('planUpdatedSuccessfully')} setState={handleClose}>
           <Button
             type="white"
             action={() => {
@@ -37,21 +40,19 @@ const PlanUpdatedModal = ({ onClose, setSeeHistory, seeHistory }) => {
               setSeeHistory(true);
             }}
           >
-            Ver Historial
+            {t('viewHistory')}
           </Button>
-          <Button action={handleClose}>Aceptar</Button>
+          <Button action={handleClose}>{t('acept')}</Button>
         </HeaderCard>
         <div className={styles.upgradePlanContent}>
           <div className={styles.checkCircle}>
             <img src={greenTick} alt="greenTick" />
           </div>
           <span className={styles.upgradePlanText}>
-            La facturación se realizará el primer día de cada mes, teniendo en
-            cuenta los documentos reconocidos durante el mes anterior.
+            {t('billingWillBeIssued')}
           </span>
           <span className={styles.upgradePlanText}>
-            Si superas los límites de tu plan actual, solicitaremos tu
-            autorización antes de realizar cualquier cargo adicional.
+            {t('ifYouExceedYourCurrentPlan')}
           </span>
         </div>
      
