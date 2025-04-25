@@ -229,10 +229,14 @@ const NewProduct = ({
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
 
+ 
+
+
   const [userData, setUserData] = useState({
     category: t("selectAnOption"),
     parameters: [],
     tags: [],
+    selectedTags:[],
     suppliesData: [],
     alternateData: [],
   });
@@ -241,6 +245,14 @@ const NewProduct = ({
 
   console.log("asset", asset);
 
+
+  useEffect(() => {
+    const selectedTagsComplete = userData.tags.filter(tag => {
+      return selectedTags.includes(tag.id)
+    })
+     userData.selectedTags && userData.selectedTags.length > 0 ? setUserData({...userData, selectedTags:[userData.selectedTags,...selectedTags]}):setUserData({...userData, selectedTags:[...selectedTags]})
+  },[selectedTags])
+
   useEffect(() => {
     if (!asset && id) {
       const fn = async () => {
@@ -248,6 +260,7 @@ const NewProduct = ({
         console.log("esta es la respuesta del get asset", response);
 
         setUserData(response.payload.data);
+        response.payload.data.selectedTags && setSelectedTags([...response.payload.data.selectedTags])
       };
       setAssetState(true);
       fn();
@@ -258,6 +271,7 @@ const NewProduct = ({
     if (asset && Object.keys(asset).length > 0) {
       setUserData(asset);
     }
+   asset && asset.selectedTags && setSelectedTags([...asset.selectedTags])
   }, [asset]); // Se ejecuta cuando `asset` cambia
 
   console.log("esto es user data", userData);
@@ -295,6 +309,8 @@ const NewProduct = ({
   }, [creatingBill]);
 
   console.log("editando asset", asset);
+
+
   const handleCloseNewClient = () => {
     setIsAnimating(true);
     setTimeout(() => {
@@ -812,7 +828,8 @@ const NewProduct = ({
                     setSelectedTags={setSelectedTags}
                     selectedTags={selectedTags}
                     setTags={userData}
-                    tags={userData.tags}
+
+                    tags={asset && asset.tags && asset.tags.length > 0? asset.tags : userData.tags}
                     setShowAddTags={setShowAddTags}
                   />
                 </div>
