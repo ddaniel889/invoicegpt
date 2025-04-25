@@ -1443,7 +1443,6 @@ const SelectInfoToProcess = ({
                       />
                     </div>
 
-                  </div>
                   <div
                     className={styles.quantityContent}
                     style={{ position: "relative" }}
