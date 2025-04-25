@@ -130,14 +130,12 @@ export default function InvoicePanel() {
 
       setPdfUrl(pdfUrl);
     }
-
   }, [selectedPdf]);
 
   const key = selectedFileS3?.Key;
   const fullFileName = key?.split("/").pop();
   const [fileNameS3, setFileNameS3] = useState(null);
   const underscoreIndex = fullFileName?.indexOf("_");
-
 
   useEffect(() => {
     setFileNameS3(
