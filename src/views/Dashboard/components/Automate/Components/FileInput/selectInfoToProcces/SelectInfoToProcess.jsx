@@ -1351,7 +1351,7 @@ const SelectInfoToProcess = ({
                   text={t("filterByPeriod")}
                 />
                 {configuration?.filterByPeriod ? (
-                  <span className={styles.quantityContainer}>
+                  <span className={styles.quantityContainer}><span/>
                     <div className={styles.quantityContent}>
                       <div
                         className={styles.quantityContent}
@@ -1442,7 +1442,6 @@ const SelectInfoToProcess = ({
                         onBlur={() => setShowEndDate(false)}
                       />
                     </div>
-
                   <div
                     className={styles.quantityContent}
                     style={{ position: "relative" }}

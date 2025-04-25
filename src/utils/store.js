@@ -10,6 +10,7 @@ import docsSlices from "../slices/docsSlices";
 import chatSlices from "../slices/chatSlices";
 import agentsSlices from "../slices/agentSlices";
 import variableSlice from "../slices/variableSlice";
+import paginationSlices from "../slices/paginationSlices"
 
 const store = configureStore({
   reducer: {
@@ -24,6 +25,7 @@ const store = configureStore({
     docs: docsSlices,
     agents: agentsSlices,
     variables: variableSlice,
+    pagination: paginationSlices,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
