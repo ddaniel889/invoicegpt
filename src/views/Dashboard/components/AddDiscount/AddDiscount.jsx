@@ -6,7 +6,7 @@ import Button from "../Button/Button";
 import DiscardChange from "../DiscardChange/DiscardChange";
 import useCloseOnEsc from "../../../../utils/useClose";
 import { useDispatch, useSelector } from "react-redux";
-import { createVariable, getVariable } from "../../../../actions/user";
+import { createVariable, getVariable,deleteVariable} from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
 
 const AddDiscount = ({
@@ -15,7 +15,8 @@ const AddDiscount = ({
   isAnimating,
   setIsAnimating,
   setDiscountQuantity,
-  handlePercentageChange
+  handlePercentageChange,
+  fatherSelectedDiscount
 }) => {
   const [t] = useTranslation("InfoBill");
   const [selectedRow, setSelectedRow] = useState(null);
@@ -28,6 +29,9 @@ const AddDiscount = ({
   const handleRowClick = (index) => {
     setSelectedRow(index === selectedRow ? null : index);
   };
+
+  console.log('esto es selectedDiscount', selectedDiscount)
+  console.log('esto es fatherselectedDiscount', fatherSelectedDiscount)
 
   const handleAddDiscount = async () => {
     if (discountName.trim() === "" || discountRate.trim() === "") return;
@@ -46,6 +50,10 @@ const AddDiscount = ({
        setDiscountName("");
     setDiscountRate("");
   };
+
+  // useEffect(()=>{
+  //   fatherSelectedDiscount && setSelectedDiscount(fatherSelectedDiscount)
+  // },[])
   
   useEffect(() => {
     dispatch(getVariable({ type: "discount" }));
@@ -67,6 +75,23 @@ const AddDiscount = ({
   };
 
   useCloseOnEsc(setShowDiscountModal)
+
+  const handleDeleteDiscount = (discount,index) => {
+
+    console.log('esto es selectedDiscount', selectedDiscount)
+    console.log('esto es fatherselectedDiscount', fatherSelectedDiscount)
+    if(selectedDiscount? selectedDiscount._id: fatherSelectedDiscount._id === discount._id) alert(t('ClickOnDiscountAndThenSelect'))
+    else {setDiscounts(discounts.filter(dis => dis._id !== discount._id))
+
+
+
+    console.log('discounts',discounts)
+    console.log('discount',discount)
+    console.log('selectedDiscount',selectedDiscount)
+    
+
+    dispatch(deleteVariable({variableId:discount._id}))}
+  }
 
   return (
     <div className={styles.overlay}>
@@ -93,12 +118,26 @@ const AddDiscount = ({
           <Button
             action={() => {
               handleCloseNewClient();
-              setDiscountQuantity((prevState) => ({
-                ...prevState,
-                discountPercentage: selectedDiscount,
-              }));
+              // setDiscountQuantity((prevState) => ({
+              //   ...prevState,
+              //   discountPercentage: selectedDiscount,
+              // }));
               // handlePercentageChange(selectedDiscount,'discount',true)
-              // setDiscountQuantity(selectedDiscount);
+              if(selectedDiscount){
+                if(fatherSelectedDiscount && fatherSelectedDiscount._id === selectedDiscount._id){
+                dispatch(deleteVariable({variableId:selectedDiscount._id}))
+                setDiscountQuantity({
+                  title: "cero",
+                  quantity: 0,
+                  type: "discount",
+                })
+              }else setDiscountQuantity(selectedDiscount);
+            } 
+              else setDiscountQuantity({
+                title: "cero",
+                quantity: 0,
+                type: "discount",
+              })
               console.log('actualizando el descuento:',selectedDiscount)
             }}
           >
@@ -149,8 +188,12 @@ const AddDiscount = ({
                     className={selectedRow === index ? styles.selectedRow : ""}
                     onClick={() => {
                       selectedRow !== index
-                        ? setSelectedDiscount(Number(discount.quantity))
-                        : setSelectedDiscount(0);
+                        ? setSelectedDiscount(discount)
+                        : setSelectedDiscount({
+                          title: "cero",
+                          quantity: 0,
+                          type: "discount",
+                        });
                       handleRowClick(index);
                       console.log('seleccionando descuento:', discount)
                     }}
@@ -169,7 +212,7 @@ const AddDiscount = ({
                       <DeleteButton
                         action={(e) => {
                           e.stopPropagation();
-                          handleDeleteDiscount(index);
+                          handleDeleteDiscount(discount,index);
                         }}
                       />
                     </td>

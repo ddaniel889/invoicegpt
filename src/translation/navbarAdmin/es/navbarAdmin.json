@@ -100,6 +100,7 @@
   "noFound":"No Encontrado",
   "deleteAccount":"Borrar Cuenta",
   "selectColorAndEnterName":"Selecciona un color y escribe un nombre para la etiqueta.",
+  "selectBoxAndPressSave": "Selecciona etiqueta y guarda para eliminar",
   "planUpdatedSuccessfully":"¡Plan actualizado con éxito!",
   "viewHistory":"Ver Historial",
   "billingWillBeIssued":"La facturación se realizará el primer día de cada mes, teniendo en cuenta los documentos reconocidos durante el mes anterior.",
