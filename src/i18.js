@@ -66,6 +66,7 @@ import Panelautomate_es from "./translation/Panelautomate/es/Panelautomate.json"
 import AutomatesComponent_en from "./translation/AutomatesComponent/en/AutomatesComponent.json";
 import AutomatesComponent_es from "./translation/AutomatesComponent/es/AutomatesComponent.json";
 
+
 const language = localStorage.getItem("language") || "Español";
 console.log('lenguaje:', language)
 i18n.init({
