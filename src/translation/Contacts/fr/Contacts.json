@@ -123,5 +123,22 @@
   "wantSaveBeforeExiting": "Voulez-vous enregistrer avant de quitter ?",
   "youHaveMadeChange": "Vous avez fait des modifications non enregistrées.",
   "ifYouChosseNotSave": "Si vous choisissez de ne pas les enregistrer, vous perdrez définitivement toutes les modifications effectuées.",
-  "thankForContact": "Merci de nous avoir contactés !"
+  "thankForContact": "Merci de nous avoir contactés !",
+  "alphabeticOrder": "Ordre alphabétique",
+  "status": "Statut",
+  "incomeCosts": "Coûts des revenus",
+  "incomeHigherToLower": "Revenus du plus élevé au plus bas",
+  "incomeLowerToHigher": "Revenus du plus bas au plus élevé",
+  "costsHigherToLower": "Coûts du plus élevé au plus bas",
+  "costsLowerToHigher": "Coûts du plus bas au plus élevé",
+  "higherToLower": "Du plus élevé au plus bas",
+  "lowerToHigher": "Du plus bas au plus élevé",
+  "all": "Tous",
+  "approved": "Approuvés",
+  "notApproved": "Non approuvés",
+  "paid": "Payé",
+  "pending": "En attente",
+  "defaulted": "Défaillants",
+  "expired": "Expiré",
+  "cancelled": "Annulés"
 }

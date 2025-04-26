@@ -1353,8 +1353,7 @@ const SelectInfoToProcess = ({
                 {configuration?.filterByPeriod ? (
                   <span className={styles.quantityContainer}><span/>
                     <div className={styles.quantityContent}>
-                      <div
-                        className={styles.quantityContent}
+                      <div className={styles.quantityContent}
                         style={{ position: "relative" }}
                         onClick={() => setShowStartDate(!showStartDate)}
                       >
@@ -1399,53 +1398,9 @@ const SelectInfoToProcess = ({
                         />
                       </div>
                     </div>
-                    <div
-                      className={styles.quantityContent}
-                      style={{ position: "relative" }}
-                      onClick={() => setShowEndDate(!showEndDate)}
-                    >
-                      <label
-                        onClick={handleLabelClickEndDate}
-                        style={{
-                          cursor: "pointer",
-                          width: "100%",
-                          background: "#f4f4f4",
-                          height: "35px",
-                          borderRadius: "8px",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          padding: "0 10px",
-                          margin: 0,
-                        }}
-                      >
-                        {endDate ? endDate : t("until")}
-                      </label>
-                      <input
-                        ref={endDateInputRef}
-                        id="endDate"
-                        type="date"
-                        min={startDate} 
-                        onChange={(e) => {
-                          setEndDate(e.target.value);
-                          handleConfigurationChange("endDate", e.target.value);
-                        }}
-                        value={endDate}
-                        style={{
-                          position: "absolute",
-                          top: "100%", // Coloca el popup debajo del label
-                          left: "0",
-                          width: "1px", // Lo hace prácticamente invisible
-                          height: "1px",
-                          opacity: 0,
-                          pointerEvents: "none", // Evita que interfiera con otros elementos
-                        }}
-                        onBlur={() => setShowEndDate(false)}
-                      />
-                    </div>
+                  
 
-                  <div
-                    className={styles.quantityContent}
+                  <div className={styles.quantityContent}
                     style={{ position: "relative" }}
                     onClick={() => setShowEndDate(!showEndDate)}
                   >

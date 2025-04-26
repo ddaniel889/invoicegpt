@@ -123,5 +123,22 @@
   "wantSaveBeforeExiting": "終了前に保存しますか？",
   "youHaveMadeChange": "未保存の変更があります。",
   "ifYouChosseNotSave": "保存しない場合、変更内容は失われます。",
-  "thankForContact": "お問い合わせいただきありがとうございます！"
+  "thankForContact": "お問い合わせいただきありがとうございます！",
+  "alphabeticOrder": "アルファベット順",
+  "status": "状態",
+  "incomeCosts": "収入コスト",
+  "incomeHigherToLower": "高い順の収入",
+  "incomeLowerToHigher": "低い順の収入",
+  "costsHigherToLower": "高い順のコスト",
+  "costsLowerToHigher": "低い順のコスト",
+  "higherToLower": "高い順",
+  "lowerToHigher": "低い順",
+  "all": "すべて",
+  "approved": "承認済み",
+  "notApproved": "未承認",
+  "paid": "支払済み",
+  "pending": "保留中",
+  "defaulted": "債務不履行",
+  "expired": "期限切れ",
+  "cancelled": "キャンセル済み"
 }

@@ -1,1 +1,20 @@
-{}
+{
+    "alphabeticOrder": "Alphabetic order",
+    "status": "Status",
+    "incomeCosts": "Income costs",
+    "incomeHigherToLower": "Income from highest to lowest",
+    "incomeLowerToHigher": "Income from lowest to highest",
+    "costsHigherToLower": "Costs from highest to lowest",
+    "costsLowerToHigher": "Costs from lowest to highest",
+    "higherToLower": "Highest to lowest",
+    "lowerToHigher": "Lowest to highest",
+    "all": "All",
+    "approved": "Approved",
+    "notApproved": "Not approved",
+    "paid": "Paid",
+    "pending": "Pending",
+    "defaulted": "Defaulted",
+    "expired": "Expired",
+    "cancelled": "Cancelled",
+    "contact":"Contacto"
+}

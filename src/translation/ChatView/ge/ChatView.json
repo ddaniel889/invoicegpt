@@ -105,5 +105,6 @@
     "ifYouUplaodFiles": "Wenn du Dateien im Wissen hochlädst, können die Gespräche mit deinem GPT den Inhalt der Dateien enthalten. Dateien können heruntergeladen werden, wenn der Code-Interpreter aktiviert ist.",
     "documentMessages": "Wie viele Dokumente habe ich erstellt?",
     "assetMessages": "Was ist der letzte Asset, der erstellt wurde?",
-    "contactMessages": "Gib mir eine Liste meiner Kontakte."
+    "contactMessages": "Gib mir eine Liste meiner Kontakte.",
+    "facturaGptChat":"FacturaGPT-Chat"
 }

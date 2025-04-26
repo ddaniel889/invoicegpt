@@ -26,12 +26,13 @@ import { useTranslation } from "react-i18next";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
 
 const Docs = () => {
-  const [t] = useTranslation('Transctions')
+  const [t] = useTranslation("Transctions");
   const [transactionSelected, setTransactionSelected] = useState([]);
   const [showNewContact, setShowNewContact] = useState(false);
   const [showEditContact, setShowEditContact] = useState(false);
   const [selectedTransactionIds, setSelectedTransactionIds] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
+  const [selectedFileS3, setSelectedFileS3] = useState(null);
 
   const { id } = useParams();
   const { user } = useSelector((state) => state.user);
@@ -68,19 +69,19 @@ const Docs = () => {
       setTransactionSelected(allContactIndexes);
     }
   };
-  console.log('allTransactionsInfo',allTransactionsInfo);
+  console.log("allTransactionsInfo", allTransactionsInfo);
 
   const getStateClass = (state) => {
     switch (state.toLowerCase()) {
-      case t('paid'):
+      case t("paid"):
         return styles.pagada;
-      case t('pending'):
+      case t("pending"):
         return styles.pendiente;
-      case t('unfulfilled'):
+      case t("unfulfilled"):
         return styles.incumplida;
-      case t('defeated'):
+      case t("defeated"):
         return styles.vencida;
-      case t('annulled'):
+      case t("annulled"):
         return styles.anulada;
       default:
         return "";
@@ -107,14 +108,16 @@ const Docs = () => {
 
   const [selectedRowIndex, setSelectedRowIndex] = useState(null);
 
-  const handleActions = (rowIndex,row) => {
+  const handleActions = (rowIndex, row) => {
     // dispatch(setContact(contact));
     setSelectedRowIndex(selectedRowIndex === row._id ? null : row._id);
   };
 
   const handleDeleteDocs = async (e) => {
     e.preventDefault();
-    await dispatch(deleteDocs({docsIds:selectedRowIndex || transactionSelected }))
+    await dispatch(
+      deleteDocs({ docsIds: selectedRowIndex || transactionSelected })
+    )
       .then((result) => {
         if (result.meta.requestStatus === "fulfilled") {
           setSelectedTransactionIds([]);
@@ -137,9 +140,9 @@ const Docs = () => {
   };
 
   const [mockDocs, setMockDocs] = useState([]);
-  const {pageSlice, limitSlice} = useSelector((state) => state.pagination)
-  const [limit, setLimit] = useState(limitSlice && limitSlice || 10);
-  const [page, setPage] = useState(pageSlice && pageSlice || 0);
+  const { pageSlice, limitSlice } = useSelector((state) => state.pagination);
+  const [limit, setLimit] = useState((limitSlice && limitSlice) || 10);
+  const [page, setPage] = useState((pageSlice && pageSlice) || 0);
   const [searchTerm, setSearchTerm] = useState("");
   const [totalAssets, setTotalTransactions] = useState(null);
   const fn = async () => {
@@ -153,15 +156,14 @@ const Docs = () => {
     );
     console.log("Resposnse", response);
 
-    if (response.payload ) {
+    if (response.payload) {
       setMockDocs(response.payload.docs);
-      setTotalTransactions(response.payload.total)
+      setTotalTransactions(response.payload.total);
     }
   };
   useEffect(() => {
-
     fn();
-  }, [loading,searchTerm,page,limit]);
+  }, [loading, searchTerm, page, limit]);
 
   const toggleSelection = (id) => {
     setSelectedIds((prev) =>
@@ -169,17 +171,20 @@ const Docs = () => {
     );
   };
 
-   const handleClick = (row) => {
-      // dispatch(setContact(row));
-      setShowNewContact(true);
-      // setNewContact(false);
-    dispatch(setPaginationSlice({limitSlice:limit,pageSlice:page}))
-      navigate(`/admin/docs/${id}/${row._id}`)
-    };
+  const handleClick = (row) => {
+    // dispatch(setContact(row));
+    setShowNewContact(true);
+    // setNewContact(false);
+    dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
+    navigate(`/admin/docs/${id}/${row._id}`);
+  };
 
   const renderRow = (row, index, onSelect) => (
-    <tr key={index} className={styles.optionsTr}
-    onClick={() => handleClick(row)}>
+    <tr
+      key={index}
+      className={styles.optionsTr}
+      onClick={() => handleClick(row)}
+    >
       <td>
         <div className={styles.optionsTd}>
           <div className={styles.inputWrapperHover}>
@@ -212,7 +217,6 @@ const Docs = () => {
           <div className={styles.edit}>
             <div
               onClick={() => {
-                
                 toggleTransactionSelection(row.id);
                 handleActions(index, row);
               }}
@@ -221,23 +225,20 @@ const Docs = () => {
               <img src={optionDots} />
             </div>
             {selectedRowIndex === row._id && (
-        
-
               <div className={styles.optionsPopupContainer}>
                 <OptionsPopup
                   close={() => setSelectedRowIndex(null)}
                   options={[
                     {
-                      label: t('edit'),
+                      label: t("edit"),
                       onClick: () => {
                         setShowNewContact(true);
                         setSelectedRowIndex(null);
                       },
                     },
                     {
-                      label: t('delete'),
+                      label: t("delete"),
                       onClick: (e) => {
-                        
                         handleDeleteDocs(e);
                         setSelectedRowIndex(null);
                       },
@@ -266,13 +267,12 @@ const Docs = () => {
             ? row?.description.map((item, index) => (
                 <span key={index}>{item}</span>
               ))
-            : t('noDescription')}
+            : t("noDescription")}
         </p>
       </td>
       <td>
         <div className={styles.tags}>
           <span className={`${styles.tag} ${styles[row?.tag]}`}></span>
- 
         </div>
       </td>
       <td>
@@ -280,7 +280,7 @@ const Docs = () => {
       </td>
       <td>{row?.date}</td>
       <td>{row?.expirationDate}</td>
-      <td>{row?.payMethod ? row?.payMethod : t('unspecified')}</td>
+      <td>{row?.payMethod ? row?.payMethod : t("unspecified")}</td>
       <td>
         <div
           style={{
@@ -322,12 +322,13 @@ const Docs = () => {
       <td className={styles.actions}>
         <div className={styles.transacciones}>
           <a
-            onClick={() => {
-              navigate("/admin/products");
+            onClick={(e) => {
+              e.stopPropagation()
+              navigate(`/admin/panel/${row._id}`);
             }}
             href="#"
           >
-            {t('seeArticles')}
+            {t("seeArticles")}
           </a>
           <span>(2.345)</span>
         </div>
@@ -335,15 +336,15 @@ const Docs = () => {
     </tr>
   );
   const tableHeaders = [
-    { label: t('idTransactions'), key: "id" },
-    { label: t('descriptionAndCategory'), key: "description" },
-    { label: t('notes'), key: "tag" },
-    { label: t('total'), key: "totalAmount" },
-    { label: t('date'), key: "invoiceIssueDate" },
-    { label: t('maturity'), key: "expirationDate" },
-    { label: t('payMethod'), key: "payMethod" },
-    { label: t('state'), key: "state" },
-    { label: t('articles'), key: "items" },
+    { label: t("idTransactions"), key: "id" },
+    { label: t("descriptionAndCategory"), key: "description" },
+    { label: t("notes"), key: "tag" },
+    { label: t("total"), key: "totalAmount" },
+    { label: t("date"), key: "invoiceIssueDate" },
+    { label: t("maturity"), key: "expirationDate" },
+    { label: t("payMethod"), key: "payMethod" },
+    { label: t("state"), key: "state" },
+    { label: t("articles"), key: "items" },
   ];
 
   console.log(mockDocs);
@@ -367,51 +368,76 @@ const Docs = () => {
   const [swiped, setSwiped] = useState(false);
 
   const options = [
-    { name: "Categoría", subOptions: ["A-Z", "Z-A"] },
-    { name: "Moneda Preferida", subOptions: "currencies" },
     {
-      name: "Estado",
+      name: "Categoría",
+      label: t("category"),
       subOptions: [
-        "Todos",
-        "Aprobados",
-        "No aprobados",
-        "Pagados",
-        "Pendiente",
-        "Incumplidos",
-        "Vencido",
-        "Anulados",
+        { display: "A-Z", value: "A-Z" },
+        { display: "Z-A", value: "Z-A" },
       ],
     },
-    { name: "Generado", subOptions: ["Generado 1", "Generado 2"] },
+    {
+      name: "Moneda Preferida",
+      label: t("preferredCurrency"),
+      subOptions: "currencies",
+    },
+    {
+      name: "Estado",
+      label: t("status"),
+      subOptions: [
+        { display: t("all"), value: "Todos" },
+        { display: t("approved"), value: "Aprobados" },
+        { display: t("notApproved"), value: "No aprobados" },
+        { display: t("paid"), value: "Pagados" },
+        { display: t("pending"), value: "Pendiente" },
+        { display: t("defaulted"), value: "Incumplidos" },
+        { display: t("expired"), value: "Vencido" },
+        { display: t("cancelled"), value: "Anulados" },
+      ],
+    },
+    {
+      name: "Generado",
+      label: t("generated"),
+      subOptions: [
+        { display: t("higherToLower"), value: "Mayor a menos" },
+        { display: t("lowerToHigher"), value: "Menor a mayor" },
+      ],
+    },
     {
       name: "Fecha",
+      label: t("date"),
       subOptions: [
-        "Hoy",
-        "Ayer",
-        "Antes de ayer",
-        "Última semana",
-        "Último mes",
-        "Últimos 6 meses",
-        "Último año",
-        "Custom",
+        { value: "Hoy", display: t("today") },
+        { value: "Ayer", display: t("yesterday") },
+        { value: "Antes de ayer", display: t("dayBeforeYesterday") },
+        { value: "Última semana", display: t("lastWeek") },
+        { value: "Último mes", display: t("lastMonth") },
+        { value: "Últimos 6 meses", display: t("last6Months") },
+        { value: "Último año", display: t('lastYear') },
+        { value: "Custom", display: t("Custom") },
       ],
     },
     {
       name: "Vencimiento",
+      label: t("expirationDate"),
       subOptions: [
-        "Hoy",
-        "Ayer",
-        "Antes de ayer",
-        "Última semana",
-        "Último mes",
-        "Últimos 6 meses",
-        "Último año",
-        "Custom",
+        { value: "Hoy", display: t("today") },
+        { value: "Ayer", display: t("yesterday") },
+        { value: "Antes de ayer", display: t("dayBeforeYesterday") },
+        { value: "Última semana", display: t("lastWeek") },
+        { value: "Último mes", display: t("lastMonth") },
+        { value: "Últimos 6 meses", display: t("last6Months") },
+        { value: "Último año", display: t('lastYear') },
+        { value: "Custom", display: t("Custom") },
       ],
     },
     {
       name: "# Activos",
-      subOptions: ["Mayor a menor", "Menor a mayor"],
+      label: t("assets"),
+      subOptions: [
+        { display: t("higherToLower"), value: "Mayor a menos" },
+        { display: t("lowerToHigher"), value: "Menor a mayor" },
+      ],
     },
   ];
   const handleCloseNewContact = () => {
@@ -424,14 +450,17 @@ const Docs = () => {
     }, 300);
   };
 
-  
   return (
-    <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
+    <PanelTemplate
+      setSwiped={setSwiped}
+      swiped={swiped}
+      setSelectedFileS3={setSelectedFileS3}
+    >
       <div className={styles.container}>
         <ClientsHeader
           ref={searchInputRef}
           additionalInfoStyles={{
-            maxWidth:"100%"
+            maxWidth: "100%",
           }}
           additionalInfo={
             <>
@@ -453,20 +482,21 @@ const Docs = () => {
                       <span>
                         {contact?.contactData?.codeCountry || "+34"}{" "}
                         {contact?.contactData?.numberPhone || "600 798 012"}
-                     
                       </span>
                     </div>
                     <div className={styles.info}>
-                      <p>{t('taxNumber')}</p>
+                      <p>{t("taxNumber")}</p>
                       <span>
                         {contact?.contactData?.taxNumber || "Desconocido"}
                       </span>
                     </div>
                     <div className={styles.info}>
-                      <p>{t('#Transactions')}</p>
-                      <span>{mockDocs?mockDocs.length:0}</span>
-                      <p>{t('total')}</p>
-                      <span>0,0 EUR {t('inThe')} 30 {t('days')}</span>
+                      <p>{t("#Transactions")}</p>
+                      <span>{mockDocs ? mockDocs.length : 0}</span>
+                      <p>{t("total")}</p>
+                      <span>
+                        0,0 EUR {t("inThe")} 30 {t("days")}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -482,7 +512,7 @@ const Docs = () => {
           }
           buttons={[
             {
-              label: <>{t('editContact')}</>,
+              label: <>{t("editContact")}</>,
               type: "button",
               onClick: () => setShowEditContact(true),
             },
@@ -490,7 +520,7 @@ const Docs = () => {
               label: (
                 <>
                   <img src={plusIcon} alt="" />
-                  {t('newTransaction')}
+                  {t("newTransaction")}
                 </>
               ),
               onClick: () => setShowNewContact(true),
@@ -499,11 +529,11 @@ const Docs = () => {
             ...(transactionSelected.length >= 1
               ? [
                   {
-                    label: <>{t('delete')}</>,
+                    label: <>{t("delete")}</>,
                     headerStyle: { padding: "6px 10px" },
                     type: "white",
                     onClick: (e) => {
-                      handleDeleteDocs(e)
+                      handleDeleteDocs(e);
                     },
                   },
                   {
@@ -541,8 +571,8 @@ const Docs = () => {
 
         {mockDocs.length == 0 ? (
           <SkeletonScreen
-            labelText={t('noDocumentsFound')}
-            helperText={t('allTransactionsListedHere')}
+            labelText={t("noDocumentsFound")}
+            helperText={t("allTransactionsListedHere")}
             showInput={true}
             enableLabelClick={false}
           />
@@ -561,7 +591,7 @@ const Docs = () => {
       <div>
         {showImportContacts && (
           <ImportContactsAndProducts
-            text={t('transactions')}
+            text={t("transactions")}
             state={handleCloseNewContact}
             isAnimating={isAnimating}
             quantity={
@@ -578,7 +608,7 @@ const Docs = () => {
         {showEditContact && (
           <NewContact
             setShowNewContact={setShowEditContact}
-            typeTextHeader={t('edit')}
+            typeTextHeader={t("edit")}
           />
         )}
         {showNewContact && <NewBIll setShowNewBill={setShowNewContact} />}

@@ -64,6 +64,24 @@
     "date": "日期：",
     "number": "编号：",
     "total": "总计：",
-    "ID": "编号："
+    "ID": "编号：",
+    "alphabeticOrder": "按字母顺序",
+  "status": "地位",
+  "incomeCosts": "收入成本",
+  "incomeHigherToLower": "收入从高到低",
+  "incomeLowerToHigher": "收入从低到高",
+  "costsHigherToLower": "成本从高到低",
+  "costsLowerToHigher": "成本从低到高",
+  "higherToLower": "从高到低",
+  "lowerToHigher": "从低到高",
+  "all": "所有",
+  "approved": "已批准",
+  "notApproved": "未批准",
+  "paid": "已支付",
+  "pending": "待处理",
+  "defaulted": "违约",
+  "expired": "过期",
+  "cancelled": "已取消",
+  "contact": "联系人"  
   }
   

@@ -94,22 +94,44 @@ const NotificationsView = () => {
   });
 
   const options = [
-    { name: "Orden Alfabético", subOptions: ["A-Z", "Z-A"] },
     {
-      name: "Estado",
+      name: "Orden Alfabético",
+      label: t("alphabeticOrder"),
       subOptions: [
-        "Todos",
-        "Aprobados",
-        "No aprobados",
-        "Pagados",
-        "Pendiente",
-        "Incumplidos",
-        "Vencido",
-        "Anulados",
+        { display: "A-Z", value: "A-Z" },
+        { display: "Z-A", value: "Z-A" },
       ],
     },
-    { name: "Generado", subOptions: ["0", "1", "2"] },
-    { name: "Contacto", subOptions: ["Contacto 1", "Contacto 2"] },
+    {
+      name: "Estado",
+      label: t("status"),
+      subOptions: [
+        { display: t("all"), value: "Todos" },
+        { display: t("approved"), value: "Aprobados" },
+        { display: t("notApproved"), value: "No aprobados" },
+        { display: t("paid"), value: "Pagados" },
+        { display: t("pending"), value: "Pendiente" },
+        { display: t("defaulted"), value: "Incumplidos" },
+        { display: t("expired"), value: "Vencido" },
+        { display: t("cancelled"), value: "Anulados" },
+      ],
+    },
+    {
+      name: "Generado",
+      label: t("generated"),
+      subOptions: [
+        { display: t("higherToLower"), value: "Mayor a menos" },
+        { display: t("lowerToHigher"), value: "Menor a mayor" },
+      ],
+    },
+    {
+      name: "Contacto",
+      label: t("contact"),
+      subOptions: [
+        { display: t("higherToLower"), value: "Mayor a menos" },
+        { display: t("lowerToHigher"), value: "Menor a mayor" },
+      ],
+    },
   ];
 
   useEffect(() => {

@@ -105,5 +105,6 @@
     "ifYouUplaodFiles":"Si carga archivos en Conocimiento, las conversaciones con su GPT podrían incluir el contenido de los archivos. Los archivos se pueden descargar cuando el Intérprete de Código está habilitado.",
     "documentMessages":"¿Cuántos documentos tengo creados?",
     "assetMessages":"¿Cuál es el último Asset creado?",
-    "contactMessages":"Dame una lista de mis contactos."
+    "contactMessages":"Dame una lista de mis contactos.",
+    "facturaGptChat":"Chat de FacturaGPT"
 }
