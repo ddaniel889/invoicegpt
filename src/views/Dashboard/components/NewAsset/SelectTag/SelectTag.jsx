@@ -20,6 +20,8 @@ const SelectTag = ({
       prevSelected.filter((tagId) => tagId !== id)
   ); // Eliminar de las seleccionadas
 };
+
+console.log('esto es tags de selected tags', tags)
   return (
     <div>
       <header className={styles.headerContainerSelectTag}>

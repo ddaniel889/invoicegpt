@@ -39,5 +39,6 @@
     "wantSaveBeforeExiting":"¿Quieres guardar antes de salir?",
     "youHaveMadeChange":"Has realizado cambios que no se han guardado.",
     "ifYouChosseNotSave":"Si decides no guardarlos, perderás permanentemente cualquier cambio realizado.",
-    "discountName2":"[discount name]"
+    "discountName2":"[discount name]",
+    "ClickOnDiscountAndThenSelect": "Haz click en el descuento y luego en seleccionar"
 }

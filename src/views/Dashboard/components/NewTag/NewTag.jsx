@@ -57,7 +57,8 @@ const NewTag = ({
 
   const handleSelectTag = 
     (tags) => {
-    setSelectedTags ((prev) => {
+      
+    tags.length > 0 && setSelectedTags ((prev) => {
       if( tags.length > 0){
         if(tags.length === 1 && prev.includes(tags[0])){
          return prev.filter((tagId) => tagId !== tags[0])
@@ -95,10 +96,15 @@ const NewTag = ({
 
   const handleDeleteTag = useCallback(
     (id) => {
-      setTags((prevTags) => prevTags.filter((tag) => tag.id !== id));
-      setSelectedTags((prevSelected) =>
+      if(selectedTags.includes(id)) alert(t('selectBoxAndPressSave'));
+      else {
+        setTags((prevTags) => {
+        const newTags = prevTags.tags.filter((tag) => tag.id !== id)
+        return {...prevTags, tags:[...newTags]}
+      });
+        setSelectedTags((prevSelected) =>
         prevSelected.filter((tagId) => tagId !== id)
-      );
+      );}
     },
     [setTags, setSelectedTags]
   );

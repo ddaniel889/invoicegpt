@@ -247,10 +247,9 @@ const NewProduct = ({
 
 
   useEffect(() => {
-    const selectedTagsComplete = userData.tags.filter(tag => {
-      return selectedTags.includes(tag.id)
-    })
-     userData.selectedTags && userData.selectedTags.length > 0 ? setUserData({...userData, selectedTags:[userData.selectedTags,...selectedTags]}):setUserData({...userData, selectedTags:[...selectedTags]})
+     userData.selectedTags && userData.selectedTags.length > 0 ?
+      setUserData({...userData, selectedTags:[...selectedTags]}):
+      setUserData({...userData, selectedTags:[...selectedTags]})
   },[selectedTags])
 
   useEffect(() => {
@@ -369,6 +368,7 @@ const NewProduct = ({
     setUserData((prev) => ({ ...prev, taxQuantity: newTaxQuantity }));
   };
   const handleDiscountQuantityChange = (newDiscountQuantity) => {
+    console.log('esto es newDiscountQuantity en newasset',newDiscountQuantity)
     setUserData((prev) => ({ ...prev, DiscountQuantity: newDiscountQuantity }));
   };
   const handleCheckedInputs = (field, value) => {
@@ -796,7 +796,7 @@ const NewProduct = ({
                       <div className={styles.infoCustomLabel}>
                         <input
                           type="number"
-                          value={userData.DiscountQuantity}
+                          value={userData.DiscountQuantity? userData.DiscountQuantity.quantity : ""}
                           onChange={(e) => {
                             if (e.target.value >= 0 && e.target.value <= 100) {
                               setUserData({
@@ -877,6 +877,7 @@ const NewProduct = ({
           isAnimating={isAnimatingModal}
           setIsAnimating={setIsAnimatingModal}
           setTaxQuantity={handleTaxQuantityChange}
+          
         />
       )}
 
@@ -895,6 +896,7 @@ const NewProduct = ({
           isAnimating={isAnimatingModal}
           setIsAnimating={setIsAnimatingModal}
           setDiscountQuantity={handleDiscountQuantityChange}
+          fatherSelectedDiscount = {userData.DiscountQuantity}
         />
       )}
     </div>
