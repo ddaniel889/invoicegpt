@@ -286,9 +286,7 @@ const Security = () => {
           <span>
            {t('additionalSecurity')}
           </span>
-        <Button headerStyle={{ borderRadius: "999px" }} type="white">
-          {t('active')}
-        </Button>
+        
         </div>
       </div>
 

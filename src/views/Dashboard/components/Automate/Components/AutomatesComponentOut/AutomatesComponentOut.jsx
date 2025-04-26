@@ -13,13 +13,18 @@ import AutomateCreateOut from "../AutomateCreateOut/AutomateCreateOut";
 
 import { ReactComponent as TelematelIcon } from "../../../../assets/telematel.svg";
 import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/sheets-icon.svg";
-import { ReactComponent as XMLIcon } from "../../../../assets/XmlsCircle.svg";
+// import { ReactComponent as XMLIcon } from "../../../../assets/XmlsCircle.svg";
+import { ReactComponent as XMLIcon } from "../../../../assets/XMLBig.svg";
+
 import { ReactComponent as OdooIcon } from "../../../../assets/OdooCircleNew.svg";
 import { ReactComponent as WoltersIcon } from "../../../../assets/wolters-icon.svg";
 import { ReactComponent as AgencyIcon } from "../../../../assets/agenciaTributariaCircle.svg";
-import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappCircle.svg";
-import { ReactComponent as FTPIcon } from "../../../../assets/ftp.svg";
-import { ReactComponent as HoldedIcon } from "../../../../assets/holded-icon.svg";
+// import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappCircle.svg";
+import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
+// import { ReactComponent as FTPIcon } from "../../../../assets/ftp.svg";
+import { ReactComponent as FTPIcon } from "../../../../assets/WhiteFTPCircle.svg";
+// import { ReactComponent as HoldedIcon } from "../../../../assets/holded-icon.svg";
+import { ReactComponent as HoldedIcon } from "../../../../assets/WhiteHoldedCircle.svg";
 import { ReactComponent as EsPublico } from "../../../../assets/gestionaEsPubliconNewLogoCircle.svg";
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import styles from "./AutomatesComponentOut.module.css";
@@ -521,7 +526,7 @@ const AutomatesComponentOut = ({
                 typeContent={typeContent}
                 setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
-                iconType={<XMLIcon height={25} width={25} />}
+                iconType={<XMLIcon height={23} width={23} />}
               />
             );
           case "Odoo":

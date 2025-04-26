@@ -617,6 +617,68 @@ const updateChatPinnedController = async (req, res) => {
   }
 };
 
+const updateMessagePinLikeController = async (req, res) => {
+  const user = req.user;
+  const { chatId } = req.params;
+  const { timestamp, field } = req.body; // Agregamos field para indicar qué campo actualizar
+
+  if (!['pinned', 'liked'].includes(field)) {
+    return res.status(400).json({
+      success: false,
+      error: "El campo especificado debe ser 'pinned' o 'liked'"
+    });
+  }
+
+  try {
+    const id = user._id.split("_").pop();
+    const dbName = `db_${id}_chat`;
+    const db = await connectDB(dbName);
+
+    const result = await db.find({
+      selector: {
+        _id: chatId,
+      },
+    });
+
+    if (!result.docs || result.docs.length === 0) {
+      return res.status(404).json({
+        success: false,
+        error: "Chat no encontrado",
+      });
+    }
+
+    const chat = result.docs[0];
+    
+    // Buscar el mensaje específico por timestamp
+    const messageIndex = chat.messages.findIndex(msg => msg.timestamp === timestamp);
+    
+    if (messageIndex === -1) {
+      return res.status(404).json({
+        success: false,
+        error: "Mensaje no encontrado",
+      });
+    }
+
+    // Actualizar el campo especificado (pinned o liked)
+    chat.messages[messageIndex][field] = !chat.messages[messageIndex][field];
+
+    // Guardar los cambios en la base de datos
+    await db.insert(chat);
+
+    res.status(200).json({
+      success: true,
+      message: `Estado de ${field} del mensaje actualizado correctamente`,
+      chat: chat,
+    });
+  } catch (error) {
+    console.error("Error en updateMessagePinLikeController:", error);
+    res.status(500).json({
+      success: false,
+      error: `Error al actualizar el estado de ${field} del mensaje`,
+    });
+  }
+};
+
 const updateChatNameController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params; // ID del chat a actualizar
@@ -751,6 +813,61 @@ const deleteChatAgentController = async (req, res) => {
   }
 };
 
+const deleteMessageController = async (req, res) => {
+  const user = req.user;
+  const { chatId } = req.params;
+  const { timestamp } = req.body;
+
+  try {
+    const id = user._id.split("_").pop();
+    const dbName = `db_${id}_chat`;
+    const db = await connectDB(dbName);
+
+    const result = await db.find({
+      selector: {
+        _id: chatId,
+      },
+    });
+
+    if (!result.docs || result.docs.length === 0) {
+      return res.status(404).json({
+        success: false,
+        error: "Chat no encontrado",
+      });
+    }
+
+    const chat = result.docs[0];
+    
+    // Buscar el mensaje específico por timestamp
+    const messageIndex = chat.messages.findIndex(msg => msg.timestamp === timestamp);
+    
+    if (messageIndex === -1) {
+      return res.status(404).json({
+        success: false,
+        error: "Mensaje no encontrado",
+      });
+    }
+
+    // Eliminar el mensaje del array
+    chat.messages.splice(messageIndex, 1);
+
+    // Guardar los cambios en la base de datos
+    await db.insert(chat);
+
+    res.status(200).json({
+      success: true,
+      message: "Mensaje eliminado correctamente",
+      chat: chat,
+    });
+  } catch (error) {
+    console.error("Error en deleteMessageController:", error);
+    res.status(500).json({
+      success: false,
+      error: "Error al eliminar el mensaje",
+    });
+  }
+};
+
 module.exports = {
   getChatListController,
   getChatMessagesController,
@@ -767,4 +884,6 @@ module.exports = {
   updateChatNameController,
   deleteAgentController,
   deleteChatAgentController,
+  updateMessagePinLikeController,
+  deleteMessageController
 };

@@ -54,7 +54,7 @@ const CustomDropdown = ({
   formAutomateContainerRef,
   emailConnectionsId,
   fromHeader,
-  icons = [],
+  // icons = [],
   selectedColor,
   setSelectedColor,
 }) => {
@@ -395,7 +395,8 @@ const CustomDropdown = ({
                       </>
                     ) : (
                       <>
-                      {option}{icons[index]}
+                      {option}
+                      {/* {icons[index]} */}
                       </>
                     )}
                     {emailsDropdown && (
@@ -532,7 +533,8 @@ const CustomDropdown = ({
                             // }
                           }}
                         />
-                        {option}{icons[index]}
+                        {option}
+                        {/* {icons[index]} */}
                         {emailsDropdown && (
                           <Deletebutton
                             action={() =>
@@ -566,7 +568,7 @@ const CustomDropdown = ({
                               handleOptionClick(
                                 hasObject ? option.value : option
                               );
-                            setSelectedColor && setSelectedColor(colorMap[option]);
+                              setSelectedColor && setSelectedColor(colorMap[option]);
                           } else {
                             setSelectedOption &&
                               AIModels &&
@@ -597,7 +599,8 @@ const CustomDropdown = ({
                           option.email
                         ) : (
                           <>
-                          {option} {icons[index]}
+                          {option} 
+                          {/* {icons[index]} */}
                           </>
                         )}
                         {emailsDropdown && (

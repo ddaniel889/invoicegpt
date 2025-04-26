@@ -82,6 +82,7 @@ const GeneralSettings = ({
         colorPrimary: user?.colorPrimary || colors?.color1,
         colorSecundary: user?.colorSecundary || colors?.color2,
         selectedCountry: user?.selectedCountry || "",
+        billingDetails: user?.billingDetails || "",
       };
       // console.log("setting user to ", newUserData);
       setUserData(newUserData);

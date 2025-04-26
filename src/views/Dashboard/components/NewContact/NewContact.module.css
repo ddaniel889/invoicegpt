@@ -631,6 +631,7 @@ input[type="checkbox"] {
   gap: 10px;
   width: 100%;
   box-sizing: border-box;
+  overflow-x: auto;
 
 
   button {

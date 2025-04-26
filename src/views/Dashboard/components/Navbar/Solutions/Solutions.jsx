@@ -15,7 +15,7 @@ import { ReactComponent as TecnichalSupport } from "../../../assets/TecnichalSup
 import { ReactComponent as HelpCenter } from "../../../assets/HelpCenter.svg";
 import { useTranslation } from "react-i18next";
 const Solutions = () => {
-  const [t] = useTranslation("navBar");
+  const [t] = useTranslation("navbar");
   const sections = [
     {
       title: t('coreProductTitle'),

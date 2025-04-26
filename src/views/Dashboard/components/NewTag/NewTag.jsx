@@ -34,6 +34,7 @@ const NewTag = ({
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [colorPk, setColor] = useState("");
   const [presetColors, setPresetColors] = useState([]);
+  const [localSelectedTags, setLocalSelectedTags] = useState([])
 
   const handleColorSelect = useCallback((color) => {
     setSelectedColor(color);
@@ -54,13 +55,42 @@ const NewTag = ({
     setSelectedColor("");
   }, [tagName, selectedColor, setTags]);
 
-  const handleSelectTag = useCallback(
+  const handleSelectTag = 
+    (tags) => {
+    setSelectedTags ((prev) => {
+      if( tags.length > 0){
+        if(tags.length === 1 && prev.includes(tags[0])){
+         return prev.filter((tagId) => tagId !== tags[0])
+        } else if(tags.length === 1)  {
+         return [...prev, tags[0]]
+        } else if(tags.length > 1){
+          let out =[] 
+          let inside = []
+          tags.forEach((tag) => {
+              if(prev.includes(tag)){
+                out = [...out,tag]
+              }else{
+                inside = [...inside, tag]
+              }
+          });
+         const tagOnlyFiltered = prev.filter((tagId) => !out.includes(tagId)
+          )
+          return [...tagOnlyFiltered,...inside]
+        }
+      }
+      }
+    );
+    setShowNewTagModal(false)
+    }
+
+
+  const handleLocalSelectTag = useCallback(
     (id) => {
-      setSelectedTags((prev) =>
+      setLocalSelectedTags((prev) =>
         prev.includes(id) ? prev.filter((tagId) => tagId !== id) : [...prev, id]
       );
     },
-    [setSelectedTags]
+    [setLocalSelectedTags]
   );
 
   const handleDeleteTag = useCallback(
@@ -87,9 +117,9 @@ const NewTag = ({
 
       <div className={styles.newTagContainer}>
         <HeaderCard title={t('newLabel')} setState={setShowNewTagModal}>
-          <Button type="white">{t('cancel')}</Button>
-          <Button>{t('select')}</Button>
-          <Button>{t('save')}</Button>
+          <Button  action={()=> setShowNewTagModal(false) } type="white">{t('cancel')}</Button>
+          {/* <Button>{t('select')}</Button> */}
+          <Button action={()=> handleSelectTag(localSelectedTags)}>{t('save')}</Button>
         </HeaderCard>
 
         <div className={styles.newTagBody}>
@@ -143,8 +173,8 @@ const NewTag = ({
               <div key={tag.id} className={styles.tagWrapper}>
                 <input
                   type="checkbox"
-                  checked={selectedTags.includes(tag.id)}
-                  onChange={() => handleSelectTag(tag.id)}
+                  checked={localSelectedTags.includes(tag.id)}
+                  onChange={() => handleLocalSelectTag(tag.id)}
                 />
                 <div
                   className={styles.tag}

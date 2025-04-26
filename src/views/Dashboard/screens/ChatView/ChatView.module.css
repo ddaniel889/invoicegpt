@@ -436,7 +436,30 @@
     }
   }
 }
+.messageUserContainer{
+  display: flex;
+  justify-content: end;
+  flex-direction: column;
+  align-items: end;
+}
+.messageUserContainer,.botMessage {
 
+ 
+  .optionsBtnMessage {
+    padding-right: 40px;
+    opacity: 0;
+    transition: all 150ms;
+    -webkit-transition: all 150ms;
+    -moz-transition: all 150ms;
+    -ms-transition: all 150ms;
+    -o-transition: all 150ms;
+}
+  &:hover {
+    .optionsBtnMessage {
+      opacity: 1;
+    }
+  }
+}
 .userMessage {
   text-align: right;
   justify-content: flex-end;
@@ -503,6 +526,10 @@
 
 .botMessage {
   text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: start;
+  align-items: start;
 
   /* Mensajes del bot a la izquierda */
   > p {

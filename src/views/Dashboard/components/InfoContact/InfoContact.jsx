@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import styles from "./InfoContact.module.css";
 import check from "../../assets/checkProgram.svg";
 import PayMethod from "../PayMethod/PayMethod";
@@ -14,6 +14,13 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
   const navigate = useNavigate();
   const [selectedBillIndex, setSelectedBillIndex] = useState(null); // Índice del detalle que se está editando
   const [editingIndexPayMethod, setEditingIndexPayMethod] = useState(null);
+  const [originalState, setOriginalState] = useState(stateContact);
+  const [showSaved, setShowSaved] = useState(false);
+
+  // Actualizar originalState cuando stateContact cambie
+  useEffect(() => {
+    setOriginalState(stateContact);
+  }, [stateContact]);
 
   const [currentBill, setCurrentBill] = useState({
     direccion: "",
@@ -71,7 +78,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
   };
 
   const handleDeleteBillingDetail = (index) => {
-    setStateContact((prev) => {
+    setOriginalState((prev) => {
       const updatedInfoBill = prev.infoBill.filter((_, i) => i !== index); // Elimina el índice seleccionado
       return { ...prev, infoBill: updatedInfoBill };
     });
@@ -94,7 +101,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
 
       // Si estamos marcando este objeto como predeterminado, desmarcamos los demás
       if (field === "default" && value) {
-        setStateContact((prevData) => ({
+        setOriginalState((prevData) => ({
           ...prevData,
           infoBill: prevData.infoBill.map((bill, i) =>
             i === index
@@ -110,7 +117,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
 
   const handleSaveBillingDetail = () => {
     if (selectedBillIndex !== null) {
-      setStateContact((prev) => {
+      setOriginalState((prev) => {
         const updatedInfoBill = [...prev.infoBill];
         updatedInfoBill[selectedBillIndex] = { ...currentBill }; // Guarda cambios en el detalle seleccionado
 
@@ -133,7 +140,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
     billingDetails: [],
   });
   const handleAddBillingDetail = () => {
-    setStateContact((prevData) => ({
+    setOriginalState((prevData) => ({
       ...prevData,
       infoBill: [
         ...prevData.infoBill,
@@ -152,7 +159,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
   };
 
   const addPayMethod = () => {
-    setStateContact((prevData) => ({
+    setOriginalState((prevData) => ({
       ...prevData,
       paymethod: [...prevData.paymethod, { ...currentPayMethod }],
     }));
@@ -170,7 +177,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
     const formattedValue =
       field === "cardNumber" ? formatCardNumber(value) : value;
 
-    setStateContact((prev) => ({
+    setOriginalState((prev) => ({
       ...prev,
       [field]: formattedValue,
     }));
@@ -181,47 +188,53 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
     handleContactData("companyPhoneNumber", updatedNumbers);
   };
 
+  // Función para comparar estados
+  const hasChanges = () => {
+    return JSON.stringify(originalState) !== JSON.stringify(stateContact);
+  };
+
+  const handleSaveClick = () => {
+    setStateContact(originalState);
+    setShowSaved(true);
+    // setTimeout(() => setShowSaved(false), 3000); 
+  };
+
   return (
     <div>
-      <div className={styles.saveContact}>
-        {t('saveContactFutureTransaction')}
-      </div>
-      <div className={styles.seeTransactions}>
-        <div>
-         {t('saved')} <img src={check} alt="" />
+      {hasChanges() && (
+        <div className={styles.saveContact} onClick={handleSaveClick}>
+          {t('saveContactFutureTransaction')}
         </div>
-        <button
-          onClick={() => {
-            navigate(`/admin/contacts/${idFile}`);
-          }}
-        >
-          {t('seeTransactions')}
-        </button>
-      </div>
+      )}
+      {showSaved && (
+        <div className={styles.seeTransactions}>
+          <div>
+            {t('saved')} <img src={check} alt="" />
+          </div>
+          <button onClick={() => navigate(`/admin/docs/${stateContact?._id}`)}>
+            {t('seeTransactions')}
+          </button>
+        </div>
+      )}
+          
       <div className={styles.typeClient}>
         <ProfileImage />
         <div className={styles.btnSectionsSelector}>
           <button
-            className={`${stateContact?.type === "worker" ? styles.sectionSelect : ""}`}
-            onClick={() =>
-              setStateContact((prev) => ({ ...prev, type: "worker" }))
-            }
+            className={`${originalState?.type === "worker" ? styles.sectionSelect : ""}`}
+            onClick={() => setOriginalState((prev) => ({ ...prev, type: "worker" }))}
           >
             {t('worker')}
           </button>
           <button
-            className={`${stateContact?.type === "cliente" ? styles.sectionSelect : ""}`}
-            onClick={() =>
-              setStateContact((prev) => ({ ...prev, type: "cliente" }))
-            }
+            className={`${originalState?.type === "cliente" ? styles.sectionSelect : ""}`}
+            onClick={() => setOriginalState((prev) => ({ ...prev, type: "cliente" }))}
           >
             {t('client')}
           </button>
           <button
-            className={`${stateContact?.type === "supplier" ? styles.sectionSelect : ""}`}
-            onClick={() =>
-              setStateContact((prev) => ({ ...prev, type: "supplier" }))
-            }
+            className={`${originalState?.type === "supplier" ? styles.sectionSelect : ""}`}
+            onClick={() => setOriginalState((prev) => ({ ...prev, type: "supplier" }))}
           >
             {t('supplier')}
           </button>
@@ -231,9 +244,9 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
         <EditableInput
           label={t('fullName')}
           nameInput={"nombre"}
-          placeholderInput={stateContact?.contactName || "John Doe"}
+          placeholderInput={originalState?.contactName || "John Doe"}
           isEditing={inputsEditing.name}
-          value={stateContact?.contactName}
+          value={originalState?.contactName}
           onChange={(e) => {
             handleContactData("contactName", e.target.value);
           }}
@@ -249,7 +262,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
           nameInput={"email"}
           placeholderInput={"johndoe@gmail.com"}
           isEditing={inputsEditing.email}
-          value={stateContact?.companyEmail}
+          value={originalState?.companyEmail}
           onChange={(e) => {
             handleContactData("companyEmail", e.target.value);
           }}
@@ -284,17 +297,17 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
           </div>
           <div
             className={
-              stateContact?.companyPhoneNumber?.length >= 1
+              originalState?.companyPhoneNumber?.length >= 1
                 ? styles.phoneContainer
                 : styles.phoneContainerUnknown
             }
           >
-            {stateContact?.companyPhoneNumber?.length >= 1 ? (
-              stateContact?.companyPhoneNumber.map((phone, index) => (
+            {originalState?.companyPhoneNumber?.length >= 1 ? (
+              originalState?.companyPhoneNumber.map((phone, index) => (
                 <div key={index} className={styles.phoneRow}>
                   <FlagPhoneDropdown
                     options={
-                      stateContact?.companyPhoneNumber[index]
+                      originalState?.companyPhoneNumber[index]
                         ?.companyPhoneNumber
                     }
                     setSelectedOptionProp={(option) => {
@@ -331,7 +344,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
           nameInput={"web"}
           placeholderInput={"www.web.com"}
           isEditing={inputsEditing.web}
-          value={stateContact?.webSite}
+          value={originalState?.webSite}
           onChange={(e) => {
             handleContactData("webSite", e.target.value);
           }}
@@ -357,8 +370,8 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
               </div>
             </div>
             <div className={styles.infoBill}>
-              {stateContact?.infoBill?.length > 0 ? (
-                stateContact?.infoBill
+              {originalState?.infoBill?.length > 0 ? (
+                originalState?.infoBill
                   .sort((a, b) => (b.default === true) - (a.default === true))
                   .map((bill, index) => (
                     <div style={{ width: "100%" }}>
@@ -425,10 +438,10 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
           label={t('identityDocument')}
           nameInput={"DNI"}
           placeholderInput={
-            stateContact?.dni || t('identityNumber')
+            originalState?.dni || t('identityNumber')
           }
           isEditing={inputsEditing.dni}
-          value={stateContact?.dni}
+          value={originalState?.dni}
           onChange={(e) => {
             handleContactData("dni", e.target.value);
           }}
@@ -443,9 +456,9 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
         <EditableInput
           label={t('taxNumber')}
           nameInput={"taxNumber"}
-          placeholderInput={stateContact?.taxNumber || t('cifOther')}
+          placeholderInput={originalState?.taxNumber || t('cifOther')}
           isEditing={inputsEditing.taxNumber}
-          value={stateContact?.taxNumber}
+          value={originalState?.taxNumber}
           onChange={(e) => {
             handleContactData("taxNumber", e.target.value);
           }}
@@ -466,7 +479,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
                 </div>
                 <div
                   onClick={() => {
-                    setStateContact((prev) => {
+                    setOriginalState((prev) => {
                       const updatedPayMethods = [...prev.paymethod];
                       if (editingIndexPayMethod !== null) {
                         // Actualiza el método de pago en el índice correspondiente
@@ -495,8 +508,8 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
               </div>
             </div>
 
-            {Array.isArray(stateContact?.paymethod) &&
-              stateContact?.paymethod
+            {Array.isArray(originalState?.paymethod) &&
+              originalState?.paymethod
                 .sort((a, b) => (b.default === true) - (a.default === true))
                 .map((method, index) => (
                   <div key={index} className={styles.infoBillContainer}>
@@ -519,7 +532,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
                       onClick={() => {
                         if (editingIndexPayMethod === index) {
                           // Si ya estamos editando este índice, guarda los cambios
-                          setStateContact((prev) => {
+                          setOriginalState((prev) => {
                             const updatedPayMethods = [...prev.paymethod];
                             updatedPayMethods[editingIndexPayMethod] =
                               currentPayMethod;

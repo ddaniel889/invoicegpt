@@ -131,7 +131,7 @@ const FiltersDropdownContainer = ({
                     className={styles.dropdownOption}
                     onClick={() => handleCategoryClick(option.name)}
                   >
-                    <GrayArrow /> {option.name}
+                    <GrayArrow /> {option.label}
                   </div>
                 ))}
               </>
@@ -169,11 +169,11 @@ const FiltersDropdownContainer = ({
                           key={subIndex}
                           className={styles.dropdownOption}
                           onClick={() =>
-                            handleSubOptionClick(selectedCategory, subOption)
+                            handleSubOptionClick(selectedCategory, subOption.value)
                           }
                         >
-                          {subOption}{" "}
-                          {selectedFilters[selectedCategory] === subOption && (
+                          {subOption.display}{" "}
+                          {selectedFilters[selectedCategory] === subOption.value && (
                             <BlackCircleChecked />
                           )}
                         </div>

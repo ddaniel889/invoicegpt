@@ -57,18 +57,11 @@ const Contacts = () => {
   const { user } = useSelector((state) => state.user);
   // const { allContacts, allUsers } = useSelector((state) => state.user);
   const { allContacts } = useSelector((state) => state.user);
-  const {sliceShowNewBill} = useSelector((state) => state.contacts)
+  const { sliceShowNewBill } = useSelector((state) => state.contacts);
 
   const { contacts, loading, contact, totalContacts } = useSelector(
     (state) => state.contacts
   );
-
-
-
-
-  
-
-  
 
   const [contactData, setContactData] = useState({
     contactName: "",
@@ -89,9 +82,13 @@ const Contacts = () => {
     infoBill: [],
     paymethod: [],
   });
-  const {contactLimitSlice, contactPageSlice} = useSelector((state) => state.pagination)
-  const [limit, setLimit] = useState(contactLimitSlice && contactLimitSlice || 10);
-  const [page, setPage] = useState(contactPageSlice && contactPageSlice || 0);
+  const { contactLimitSlice, contactPageSlice } = useSelector(
+    (state) => state.pagination
+  );
+  const [limit, setLimit] = useState(
+    (contactLimitSlice && contactLimitSlice) || 10
+  );
+  const [page, setPage] = useState((contactPageSlice && contactPageSlice) || 0);
 
   const [selectedOption, setSelectedOption] = useState({
     "Orden Alfabético": "A-Z", // Subopción predeterminada
@@ -102,29 +99,49 @@ const Contacts = () => {
   });
 
   const options = [
-    { name: "Orden Alfabético", subOptions: ["A-Z", "Z-A"] },
     {
-      name: "Estado",
+      name: "Orden Alfabético",
+      label: t("alphabeticOrder"),
       subOptions: [
-        "Todos",
-        "Aprobados",
-        "No aprobados",
-        "Pagados",
-        "Pendiente",
-        "Incumplidos",
-        "Vencido",
-        "Anulados",
+        { display: "A-Z", value: "A-Z" },
+        { display: "Z-A", value: "Z-A" }
       ],
     },
-    { name: "Moneda Preferida", subOptions: "currencies" },
-    { name: "# Transacciones", subOptions: ["Mayor a menos", "Menor a mayor"] },
+    {
+      name: "Estado",
+      label: t("status"),
+      subOptions: [
+        { display: t("all"), value: "Todos" },
+        { display: t("approved"), value: "Aprobados" },
+        { display: t("notApproved"), value: "No aprobados" },
+        { display: t("paid"), value: "Pagados" },
+        { display: t("pending"), value: "Pendiente" },
+        { display: t("defaulted"), value: "Incumplidos" },
+        { display: t("expired"), value: "Vencido" },
+        { display: t("cancelled"), value: "Anulados" }
+      ],
+    },
+    {
+      name: "Moneda Preferida",
+      label: t("preferredCurrency"),
+      subOptions: "currencies",
+    },
+    {
+      name: "# Transacciones",
+      label: t("transactions"),
+      subOptions: [
+        { display: t("higherToLower"), value: "Mayor a menos" },
+        { display: t("lowerToHigher"), value: "Menor a mayor" }
+      ],
+    },
     {
       name: "Ingresos/Costes",
+      label: t("incomeCosts"),
       subOptions: [
-        "Ingresos de mayor a menor",
-        "Ingresos de menor a mayor",
-        "Costes de mayor a menor",
-        "Costes de menor a mayor",
+        { display: t("incomeHigherToLower"), value: "Ingresos de mayor a menor" },
+        { display: t("incomeLowerToHigher"), value: "Ingresos de menor a mayor" },
+        { display: t("costsHigherToLower"), value: "Costes de mayor a menor" },
+        { display: t("costsLowerToHigher"), value: "Costes de menor a mayor" }
       ],
     },
   ];
@@ -251,8 +268,8 @@ const Contacts = () => {
       });
   };
 
-  const handleActions = (e,rowIndex, contact) => {
-    e.stopPropagation()
+  const handleActions = (e, rowIndex, contact) => {
+    e.stopPropagation();
     dispatch(setContact(contact));
     setSelectedRowIndex(selectedRowIndex === rowIndex ? null : rowIndex);
   };
@@ -353,7 +370,9 @@ const Contacts = () => {
 
   const handleClick = (row) => {
     dispatch(setContact(row));
-    dispatch(setPaginationSlice({contactLimitSlice:limit,contactPageSlice:page}))
+    dispatch(
+      setPaginationSlice({ contactLimitSlice: limit, contactPageSlice: page })
+    );
     setShowNewContact(true);
     setNewContact(false);
     navigate(`/admin/contacts/${row._id}`);
@@ -383,15 +402,13 @@ const Contacts = () => {
     }
   }, [dispatch]);
 
+  useEffect(() => {
+    dispatch(sliceSetNewContact(newContactProp));
+  }, [newContactProp]);
 
-  useEffect(()=>{
-    dispatch(sliceSetNewContact(newContactProp))
-  },[newContactProp])
-
-  useEffect(()=>{
-   setShowNewBill(sliceShowNewBill)
-  },[sliceShowNewBill])
-
+  useEffect(() => {
+    setShowNewBill(sliceShowNewBill);
+  }, [sliceShowNewBill]);
 
   const renderRow = (row, index, onSelect) => (
     <tr
@@ -429,41 +446,41 @@ const Contacts = () => {
           </div>
           <div className={styles.edit}>
             <div
-              onClick={(e) => handleActions(e,index, row)}
+              onClick={(e) => handleActions(e, index, row)}
               className={styles.dotsOptions}
             >
               <img src={optionDots} />
             </div>
           </div>
         </div>
-            {selectedRowIndex === index && (
-              <div className={styles.optionsPopupContainer}>
-                <OptionsPopup
-                  close={() => {
-                    setSelectedRowIndex(null)
-                  }}
-                  options={[
-                    {
-                      label: t("edit"),
-                      onClick: () => {
-                        handleEditContact();
-                        setSelectedRowIndex(null);
-                        setSelectedContact(row?.id);
-                        setNewContact(false);
-                      },
-                    },
-                    {
-                      label: t("delete"),
-                      onClick: (e) => {
-                        e.stopPropagation()
-                        handleDeleteContact(e, row?._id);
-                        setSelectedRowIndex(null);
-                      },
-                    },
-                  ]}
-                />
-              </div>
-            )}
+        {selectedRowIndex === index && (
+          <div className={styles.optionsPopupContainer}>
+            <OptionsPopup
+              close={() => {
+                setSelectedRowIndex(null);
+              }}
+              options={[
+                {
+                  label: t("edit"),
+                  onClick: () => {
+                    handleEditContact();
+                    setSelectedRowIndex(null);
+                    setSelectedContact(row?.id);
+                    setNewContact(false);
+                  },
+                },
+                {
+                  label: t("delete"),
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    handleDeleteContact(e, row?._id);
+                    setSelectedRowIndex(null);
+                  },
+                },
+              ]}
+            />
+          </div>
+        )}
       </td>
       <td>
         <div className={styles.name}>
@@ -494,7 +511,12 @@ const Contacts = () => {
             onClick={(e) => {
               e.stopPropagation();
               dispatch(clearDoc());
-              dispatch(setPaginationSlice({contactLimitSlice:limit,contactPageSlice:page}))
+              dispatch(
+                setPaginationSlice({
+                  contactLimitSlice: limit,
+                  contactPageSlice: page,
+                })
+              );
               handleGetOneContact(row);
             }}
             // href="#"
@@ -511,7 +533,6 @@ const Contacts = () => {
 
   const [swiped, setSwiped] = useState(false);
 
-
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
       <div className={styles.container} onClick={() => setShowSidebar(false)}>
@@ -526,7 +547,7 @@ const Contacts = () => {
                 page={page}
                 setPage={setPage}
                 setLimit={setLimit}
-                father={'contact'}
+                father={"contact"}
               />
             </>
           }

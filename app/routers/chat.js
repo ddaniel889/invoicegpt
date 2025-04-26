@@ -17,7 +17,9 @@ const {
   updateChatNameController,
   deleteAgentController,
   getChatAgentsController,
-  deleteChatAgentController
+  deleteChatAgentController,
+  updateMessagePinLikeController,
+  deleteMessageController
 } = require("../controllers/chat");
 
 const chatByClientRouter = Router();
@@ -33,6 +35,8 @@ chatByClientRouter
   .put("/:chatId/update-name", authenticateToken, updateChatNameController)
   .post("/validate-token", authenticateToken, validateTokenGPT)
   
+  .put("/:chatId/messages/pin-like", authenticateToken, updateMessagePinLikeController)
+  .put("/:chatId/messages/delete", authenticateToken, deleteMessageController)
   
   .post("/create-agent", authenticateToken, createAgentController)
   .get("/get-agents", authenticateToken, getAgentsController)

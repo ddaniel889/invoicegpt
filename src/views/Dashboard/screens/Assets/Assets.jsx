@@ -37,7 +37,7 @@ const Assets = () => {
   const { t } = useTranslation("Assets");
   const dispatch = useDispatch();
   const location = useLocation();
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const [clientSelected, setClientSelected] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [showImportAssets, setShowImportAssets] = useState(
@@ -70,27 +70,56 @@ const Assets = () => {
   });
 
   const options = [
-    { name: "Orden Alfabético", subOptions: ["A-Z", "Z-A"] },
     {
-      name: "Estado",
+      name: "Orden Alfabético",
+      label: t("alphabeticOrder"),
       subOptions: [
-        "Todos",
-        "Aprobados",
-        "No aprobados",
-        "Pagados",
-        "Pendiente",
-        "Incumplidos",
-        "Vencido",
-        "Anulados",
+        { display: "A-Z", value: "A-Z" },
+        { display: "Z-A", value: "Z-A" },
       ],
     },
-    { name: "Generado", subOptions: ["Mayor a Menos", "Menor a Mayor"] },
-    { name: "Contacto", subOptions: ["Contacto 1", "Contacto 2"] },
+    {
+      name: "Estado",
+      label: t("status"),
+      subOptions: [
+        { display: t("all"), value: "Todos" },
+        { display: t("approved"), value: "Aprobados" },
+        { display: t("notApproved"), value: "No aprobados" },
+        { display: t("paid"), value: "Pagados" },
+        { display: t("pending"), value: "Pendiente" },
+        { display: t("defaulted"), value: "Incumplidos" },
+        { display: t("expired"), value: "Vencido" },
+        { display: t("cancelled"), value: "Anulados" },
+      ],
+    },
+    {
+      name: "Generado",
+      label: t("generated"),
+      subOptions: [
+        { display: t("higherToLower"), value: "Mayor a menos" },
+        { display: t("lowerToHigher"), value: "Menor a mayor" },
+      ],
+    },
+    {
+      name: "Contacto",
+      label: t("contact"),
+      subOptions: [
+        {
+          display: "Contacto 1",
+          value: "Contacto 1",
+        },
+        {
+          display: "Contacto 2",
+          value: "Contacto 2",
+        },
+        
+      ],
+    },
   ];
   const [assets, setAssets] = useState([]);
-  const {pageSlice, limitSlice} = useSelector((state) => state.pagination)
-  const [limit, setLimit] = useState(limitSlice && limitSlice || 10);
-  const [page, setPage] = useState(pageSlice && pageSlice || 0);
+  const { pageSlice, limitSlice } = useSelector((state) => state.pagination);
+  const [limit, setLimit] = useState((limitSlice && limitSlice) || 10);
+  const [page, setPage] = useState((pageSlice && pageSlice) || 0);
   const [totalAssets, setTotalAssets] = useState(null);
   const fn = async () => {
     const response = await dispatch(
@@ -112,7 +141,6 @@ const Assets = () => {
     }
   };
   useEffect(() => {
-
     fn();
   }, [user, limit, page, searchTerm, selectedOption]);
 
@@ -226,7 +254,6 @@ const Assets = () => {
   console.log(allAssetsInfo);
 
   const renderRow = (row, index) => (
-
     <tr
       key={index}
       className={styles.optionsTr}
@@ -235,11 +262,10 @@ const Assets = () => {
         // setShowNewClient(true);
         setNewContact(true);
         dispatch(setAsset(row));
-        dispatch(setPaginationSlice({limitSlice:limit,pageSlice:page}))
+        dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
         navigate(`/admin/assets/${row._id}`);
       }}
     >
-
       <td>
         <div className={styles.optionsTd}>
           <div className={styles.inputWrapperHover}>
@@ -281,42 +307,42 @@ const Assets = () => {
             </div>
           </div>
         </div>
-            {selectedRowIndex === index && (
-              <div className={styles.optionsPopupContainer}>
-                <OptionsPopup
-                  close={setSelectedRowIndex}
-                  options={[
-                    {
-                      label: `${t("seeParameters")}  (1828)`,
-                      onClick: () => {
-                        setCreatingBill(false);
-                        setShowNewClient(true);
-                        setNewContact(true);
-                      },
-                    },
-                    {
-                      label: `${t("seeTransactions")} (1828)`,
-                    },
-                    {
-                      label: t("delete"),
-                      onClick: () => {
-                        handleDelete(row.assetRef);
-                        setSelectedRowIndex(null);
-                      },
-                    },
-                    {
-                      label: t("edit"),
-                      onClick: () => {
-                        setCreatingBill(false);
-                        setShowNewClient(true);
-                        setNewContact(false);
-                        setSelectedRowIndex(null);
-                      },
-                    },
-                  ]}
-                />
-              </div>
-            )}
+        {selectedRowIndex === index && (
+          <div className={styles.optionsPopupContainer}>
+            <OptionsPopup
+              close={setSelectedRowIndex}
+              options={[
+                {
+                  label: `${t("seeParameters")}  (1828)`,
+                  onClick: () => {
+                    setCreatingBill(false);
+                    setShowNewClient(true);
+                    setNewContact(true);
+                  },
+                },
+                {
+                  label: `${t("seeTransactions")} (1828)`,
+                },
+                {
+                  label: t("delete"),
+                  onClick: () => {
+                    handleDelete(row.assetRef);
+                    setSelectedRowIndex(null);
+                  },
+                },
+                {
+                  label: t("edit"),
+                  onClick: () => {
+                    setCreatingBill(false);
+                    setShowNewClient(true);
+                    setNewContact(false);
+                    setSelectedRowIndex(null);
+                  },
+                },
+              ]}
+            />
+          </div>
+        )}
       </td>
 
       <td>{row.code}</td>
@@ -396,11 +422,11 @@ const Assets = () => {
   // const [selectedOption, setSelectedOption] = useState({});
 
   const [swiped, setSwiped] = useState(false);
-  const {sliceSetShowNewContact} = useSelector((state) => state.assets)
-  console.log('esto es slice SetShowNewContact',sliceSetShowNewContact)
-  useEffect(() =>{
-    if(sliceSetShowNewContact)setShowNewContact(true)
-  },[sliceSetShowNewContact])
+  const { sliceSetShowNewContact } = useSelector((state) => state.assets);
+  console.log("esto es slice SetShowNewContact", sliceSetShowNewContact);
+  useEffect(() => {
+    if (sliceSetShowNewContact) setShowNewContact(true);
+  }, [sliceSetShowNewContact]);
   const [showNewContact, setShowNewContact] = useState(false);
 
   console.log(clientSelected);
