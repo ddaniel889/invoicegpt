@@ -94,6 +94,7 @@
     "signinWithGoogle":"Iniciar sesión con Google",
     "signinWithOutlook":"Iniciar sesión con Outlook",
     "signinWithMicrosoft":"Iniciar sesión con Microsoft",
+    "signinWithOneDrive":"Iniciar sesión con One Drive",
     "signinWithGoogleDrive":"Iniciar sesión con Google Drive",
     "signinWithDropbox":"Iniciar sesión con Dropbox",
     "invalidEmailAddress":"Direccion de correo electrónico no válida.",

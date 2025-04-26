@@ -566,7 +566,7 @@ const CustomDropdown = ({
                               handleOptionClick(
                                 hasObject ? option.value : option
                               );
-                            setSelectedColor(colorMap[option]);
+                            setSelectedColor && setSelectedColor(colorMap[option]);
                           } else {
                             setSelectedOption &&
                               AIModels &&

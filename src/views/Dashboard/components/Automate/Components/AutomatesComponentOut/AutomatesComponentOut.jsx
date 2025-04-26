@@ -482,6 +482,7 @@ const AutomatesComponentOut = ({
   };
 
   console.log("showQrWhatsApp ==S", showQrWhatsApp);
+  console.log("type out ==S", type);
 
   return (
     <>
@@ -559,7 +560,7 @@ const AutomatesComponentOut = ({
                 iconType={<AgencyIcon height={25} width={25} />}
               />
             );
-          case "whatsApp notifications":
+          case "Notificaciones Whatsapp":
             return (
               <AutomateCreateOut
                 type={type}

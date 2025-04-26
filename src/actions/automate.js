@@ -353,11 +353,14 @@ export const getUserDevices = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const res = await apiBackend.get(`/whatsappToken/user/devices/${userId}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const res = await apiBackend.get(
+        `/whatsappToken/user/devices/${userId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
       console.log("res.data getUserDevices ==>", res.data);
 
       return res.data;
@@ -624,3 +627,67 @@ export const driveFiles = createAsyncThunk(
     }
   }
 );
+
+/* OneDrive auth controllers */
+export const oneDriveIsAuthenticated = createAsyncThunk(
+  "automate/oneDriveIsAuthenticated",
+  async () => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.get("/automate/oneDriveIsAuthenticated", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      console.log("res.data oneDriveIsAuthenticated ==>", res.data);
+
+      return res.data;
+    } catch (error) {
+      console.log("Error addAuthOneDriveController", error);
+      console.log("Error addAuthOneDriveController.response", error?.response);
+
+      if (error.response.data) {
+        return [error.response.data];
+      }
+      if (error.response.status === 501) logout();
+      return ["Error on addAuthOneDriveController"];
+    }
+  }
+);
+
+export const oneDriveFiles = createAsyncThunk(
+  "automate/oneDriveFiles",
+  async ({ id }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        "/automate/oneDriveFiles",
+        { automationId: id },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      console.log("res.data oneDriveFiles ==>", res.data);
+
+      return res.data;
+    } catch (error) {
+      console.log("Error oneDriveFiles:", error);
+      console.log("Error oneDriveFiles:", error?.response);
+
+      if (error.response.data) {
+        return [error.response.data];
+      }
+      if (error.response.status === 501) logout();
+      return ["Error on oneDriveFiles"];
+    }
+  }
+);
+/* End OneDrive auth controllers */
