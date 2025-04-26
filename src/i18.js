@@ -8,6 +8,7 @@ import Français from "./languages/Français";
 import Italiano from "./languages/Italiano";
 import Português from "./languages/Português";
 
+
 const language = localStorage.getItem("language") || "Español";
 console.log('lenguaje:', language)
 i18n.init({
