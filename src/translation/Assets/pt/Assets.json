@@ -64,6 +64,24 @@
     "date": "Data:",
     "number": "Número:",
     "total": "Total:",
-    "ID": "ID:"
+    "ID": "ID:",
+    "alphabeticOrder": "Ordem alfabética",
+    "status": "Status",
+    "incomeCosts": "Custos de renda",
+    "incomeHigherToLower": "Renda do maior para o menor",
+    "incomeLowerToHigher": "Renda do menor para o maior",
+    "costsHigherToLower": "Custos do maior para o menor",
+    "costsLowerToHigher": "Custos do menor para o maior",
+    "higherToLower": "Maior para menor",
+    "lowerToHigher": "Menor para maior",
+    "all": "Todos",
+    "approved": "Aprovados",
+    "notApproved": "Não aprovados",
+    "paid": "Pago",
+    "pending": "Pendente",
+    "defaulted": "Inadimplidos",
+    "expired": "Vencido",
+    "cancelled": "Cancelados",
+    "contact": "Contato"
   }
   

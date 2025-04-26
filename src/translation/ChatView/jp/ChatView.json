@@ -105,5 +105,6 @@
     "ifYouUplaodFiles": "知識にファイルをアップロードすると、GPTとの会話にその内容が含まれることがあります。コードインタープリターが有効な場合、ファイルをダウンロードできます。",
     "documentMessages": "作成した書類は何件ですか？",
     "assetMessages": "作成した最新の資産は何ですか？",
-    "contactMessages": "私の連絡先のリストをください。"
+    "contactMessages": "私の連絡先のリストをください。",
+    "facturaGptChat":"FacturaGPTチャット"
 }

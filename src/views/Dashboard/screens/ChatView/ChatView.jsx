@@ -65,6 +65,7 @@ import Button from "../../components/Button/Button.jsx";
 import { useTranslation } from "react-i18next";
 import NewBIll from "../../components/NewBIll/NewBIll.jsx";
 import SelectAgentModal from "./SelectAgentModal/SelectAgentModal.jsx";
+import BtnOPtionsMessage from "./BtnOptionsMessage/BtnOPtionsMessage.jsx";
 
 const ChatMenu = ({
   chatId,
@@ -674,6 +675,7 @@ export const ChatBody = ({
   setIdSelectedAgent,
   setSelectedAgent,
   selectedAgent,
+  chatId,
   setChatAgentId,
 }) => {
   const [t] = useTranslation("ChatView");
@@ -1084,6 +1086,7 @@ export const ChatBody = ({
                   <>
                     {/* Aquí va tu lógica actual de renderizado */}
                     {message.type == "me" ? (
+                    <div className={styles.messageUserContainer}>
                       <div
                         className={`${styles.message} ${styles.userMessage}`}
                       >
@@ -1135,9 +1138,14 @@ export const ChatBody = ({
                         </div>
                         <div className={styles.avatar}>{"A"}</div>
                       </div>
+                      <div className={styles.optionsBtnMessage}>
+                        <BtnOPtionsMessage isBotMessage={false} message={message} chatId={chatId}/>
+                      </div>
+                    </div>
                     ) : message.type == "bot" ? (
                       <div className={`${styles.message} ${styles.botMessage}`}>
-                        <img src={facturaGPTWhite} className={styles.avatar} />
+                       <div className={styles.message}>
+                       <img src={facturaGPTWhite} className={styles.avatar} />
                         {message.isGraph ? (
                           <div
                             dangerouslySetInnerHTML={{ __html: message.text }}
@@ -1156,6 +1164,10 @@ export const ChatBody = ({
                             dangerouslySetInnerHTML={{ __html: message.text }}
                           />
                         )}
+                       </div>
+                             <div className={styles.optionsBtnMessage}>
+                        <BtnOPtionsMessage isBotMessage={true}  message={message} chatId={chatId} />
+                      </div>
                       </div>
                     ) : null}
                   </>
@@ -1806,6 +1818,7 @@ const ChatView = () => {
           selectedAgent={selectedAgent}
           userData={userData}
           setChatAgentId={setChatAgentId}
+          chatId={chatId}
         />
         {showNewAgent && (
           <NewAgentComponent

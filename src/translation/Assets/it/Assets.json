@@ -64,6 +64,24 @@
     "date": "Data:",
     "number": "Numero:",
     "total": "Totale:",
-    "ID": "ID:"
+    "ID": "ID:",
+    "alphabeticOrder": "Alphabetische Reihenfolge",
+  "status": "Stato",
+  "incomeCosts": "Costi del reddito",
+  "incomeHigherToLower": "Reddito dal più alto al più basso",
+  "incomeLowerToHigher": "Reddito dal più basso al più alto",
+  "costsHigherToLower": "Costi dal più alto al più basso",
+  "costsLowerToHigher": "Costi dal più basso al più alto",
+  "higherToLower": "Dal più alto al più basso",
+  "lowerToHigher": "Dal più basso al più alto",
+  "all": "Tutti",
+  "approved": "Approvati",
+  "notApproved": "Non approvati",
+  "paid": "Pagato",
+  "pending": "In sospeso",
+  "defaulted": "Inadempienti",
+  "expired": "Scaduto",
+  "cancelled": "Annullati",
+  "contact": "Contatto"
   }
   

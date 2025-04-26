@@ -105,7 +105,14 @@ const Automate = ({
     "# Transacciones": "Mayor a menos",
   });
   const options = [
-    { name: t('alphabeticOrder'), subOptions: ["A-Z", "Z-A"] },
+    {
+      name: "Orden Alfabético",
+      label: t("alphabeticOrder"),
+      subOptions: [
+        { display: "A-Z", value: "A-Z" },
+        { display: "Z-A", value: "Z-A" }
+      ],
+    },
 
     // { name: "# Transacciones", subOptions: ["Mayor a menos", "Menor a mayor"] },
   ];

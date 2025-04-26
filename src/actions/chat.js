@@ -63,11 +63,14 @@ export const getChatAgents = createAsyncThunk(
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
-      console.log('busqueda del chat ACTION',agentName)
+      console.log("busqueda del chat ACTION", agentName);
 
-      const res = await apiBackend.get(`/chat/${agentName}/agentChat/messages`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await apiBackend.get(
+        `/chat/${agentName}/agentChat/messages`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
 
       return res.data;
     } catch (error) {
@@ -242,40 +245,10 @@ export const updateAgent = createAsyncThunk(
   }
 );
 
-export const getAgentById = createAsyncThunk(
-  "chat/searchAgent",
-  async ({ idSelectedAgent,setUserData,setlanguage }) => {
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
 
-      const res = await apiBackend.get(
-        `/chat/search-agent/${idSelectedAgent}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-      console.log('obteniendo agente')
-      setUserData(res.data.agent);
-      console.log(res.data.agent.language)
-      setlanguage(res.data.agent.selectedLanguage)
-      return res.data;
-    } catch (error) {
-      console.log("Error fetching user automations:", error);
-
-      if (error.response.status === 501) logout();
-
-      throw error;
-    }
-  }
-);
-
-
-
-export const deleteAgent = createAsyncThunk(
-  "/chat/deleteAgent", // Acción única
-  async ({ agentId  }, { rejectWithValue }) => {
+export const updateLikePinMessage = createAsyncThunk(
+  "/chat/updateLikePinMessage", // Acción única
+  async ({ chatId, timestamp, field }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
@@ -286,11 +259,9 @@ export const deleteAgent = createAsyncThunk(
     }
 
     try {
-      console.log("Agent ID:", agentId);
-      console.log("Token:", token);
-
-      const res = await apiBackend.delete(
-        `/chat/delete-agent/${agentId}`,
+      const res = await apiBackend.put(
+        `/chat/${chatId}/messages/pin-like`,
+        { timestamp, field }, // Enviar los datos en el body como un objeto { agent: agentData }
         {
           headers: {
             "Content-Type": "application/json",
@@ -309,21 +280,23 @@ export const deleteAgent = createAsyncThunk(
   }
 );
 
-export const deleteChatAgent = createAsyncThunk(
-  "/chat/deleteChatAgent", // Acción única
-  async ({ name  }, { rejectWithValue }) => {
+
+export const deleteMessage = createAsyncThunk(
+  "/chat/deleteMessage", // Acción única
+  async ({ chatId, timestamp }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
 
-  
+    if (!token) {
+      console.error("Token no disponible, evitando la petición");
+      return rejectWithValue("Token no disponible");
+    }
 
     try {
-      console.log("Agent ID:", name);
-      console.log("Token:", token);
-
-      const res = await apiBackend.delete(
-        `/chat/delete-chat-agent/${name}`,
+      const res = await apiBackend.put(
+        `/chat/${chatId}/messages/delete`,
+        { timestamp }, // Enviar los datos en el body como un objeto { agent: agentData }
         {
           headers: {
             "Content-Type": "application/json",
@@ -331,6 +304,96 @@ export const deleteChatAgent = createAsyncThunk(
           },
         }
       );
+
+      // Si la actualización es exitosa, retorna la respuesta
+      return res.data;
+    } catch (error) {
+      console.error("Error en la petición PUT:", error.response?.data || error);
+      // Devuelve el error para manejarlo en los reducers
+      return rejectWithValue(error.response?.data || "Failed to update agent");
+    }
+  }
+);
+
+export const getAgentById = createAsyncThunk(
+  "chat/searchAgent",
+  async ({ idSelectedAgent, setUserData, setlanguage }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.get(
+        `/chat/search-agent/${idSelectedAgent}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      console.log("obteniendo agente");
+      setUserData(res.data.agent);
+      console.log(res.data.agent.language);
+      setlanguage(res.data.agent.selectedLanguage);
+      return res.data;
+    } catch (error) {
+      console.log("Error fetching user automations:", error);
+
+      if (error.response.status === 501) logout();
+
+      throw error;
+    }
+  }
+);
+
+export const deleteAgent = createAsyncThunk(
+  "/chat/deleteAgent", // Acción única
+  async ({ agentId }, { rejectWithValue }) => {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+
+    if (!token) {
+      console.error("Token no disponible, evitando la petición");
+      return rejectWithValue("Token no disponible");
+    }
+
+    try {
+      console.log("Agent ID:", agentId);
+      console.log("Token:", token);
+
+      const res = await apiBackend.delete(`/chat/delete-agent/${agentId}`, {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      // Si la actualización es exitosa, retorna la respuesta
+      return res.data;
+    } catch (error) {
+      console.error("Error en la petición PUT:", error.response?.data || error);
+      // Devuelve el error para manejarlo en los reducers
+      return rejectWithValue(error.response?.data || "Failed to update agent");
+    }
+  }
+);
+
+export const deleteChatAgent = createAsyncThunk(
+  "/chat/deleteChatAgent", // Acción única
+  async ({ name }, { rejectWithValue }) => {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+
+    try {
+      console.log("Agent ID:", name);
+      console.log("Token:", token);
+
+      const res = await apiBackend.delete(`/chat/delete-chat-agent/${name}`, {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       // Si la actualización es exitosa, retorna la respuesta
       return res.data;

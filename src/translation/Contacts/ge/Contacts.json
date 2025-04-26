@@ -123,5 +123,22 @@
   "wantSaveBeforeExiting": "Möchten Sie vor dem Verlassen speichern?",
   "youHaveMadeChange": "Sie haben Änderungen vorgenommen, die nicht gespeichert wurden.",
   "ifYouChosseNotSave": "Wenn Sie sich entscheiden, nicht zu speichern, gehen alle Änderungen dauerhaft verloren.",
-  "thankForContact": "Danke für Ihre Kontaktaufnahme!"
+  "thankForContact": "Danke für Ihre Kontaktaufnahme!",
+  "alphabeticOrder": "Alphabetische Reihenfolge",
+  "status": "Status",
+  "incomeCosts": "Einkommenskosten",
+  "incomeHigherToLower": "Einkommen von hoch nach niedrig",
+  "incomeLowerToHigher": "Einkommen von niedrig nach hoch",
+  "costsHigherToLower": "Kosten von hoch nach niedrig",
+  "costsLowerToHigher": "Kosten von niedrig nach hoch",
+  "higherToLower": "Von hoch nach niedrig",
+  "lowerToHigher": "Von niedrig nach hoch",
+  "all": "Alle",
+  "approved": "Genehmigt",
+  "notApproved": "Nicht genehmigt",
+  "paid": "Bezahlt",
+  "pending": "Ausstehend",
+  "defaulted": "Ausgefallen",
+  "expired": "Abgelaufen",
+  "cancelled": "Storniert"
 }

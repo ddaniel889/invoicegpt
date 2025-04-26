@@ -123,5 +123,22 @@
   "wantSaveBeforeExiting": "Deseja salvar antes de sair?",
   "youHaveMadeChange": "Você fez alterações que não foram salvas.",
   "ifYouChosseNotSave": "Se decidir não salvar, perderá permanentemente todas as alterações feitas.",
-  "thankForContact": "Obrigado por entrar em contato!"
+  "thankForContact": "Obrigado por entrar em contato!",
+  "alphabeticOrder": "Ordem alfabética",
+  "status": "Status",
+  "incomeCosts": "Custos de renda",
+  "incomeHigherToLower": "Renda do maior para o menor",
+  "incomeLowerToHigher": "Renda do menor para o maior",
+  "costsHigherToLower": "Custos do maior para o menor",
+  "costsLowerToHigher": "Custos do menor para o maior",
+  "higherToLower": "Maior para menor",
+  "lowerToHigher": "Menor para maior",
+  "all": "Todos",
+  "approved": "Aprovados",
+  "notApproved": "Não aprovados",
+  "paid": "Pago",
+  "pending": "Pendente",
+  "defaulted": "Inadimplidos",
+  "expired": "Vencido",
+  "cancelled": "Cancelados"
 }
