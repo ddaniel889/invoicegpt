@@ -100,9 +100,11 @@ const ModalAddConnection = ({
       window.location.href = `http://localhost:3006/api/automate/outlookAuth/${userId}`;
     } else if (type === "Google Drive") {
       window.location.href = `http://localhost:3006/api/automate/driveAuth/${userId}`;
+    } else if (type === "One Drive") {
+      window.location.href = `http://localhost:3006/api/automate/oneDriveAuth/${userId}`;
     }
   };
-
+  
   return (
     <div className={styles.container}>
       {!showOutlookModal && (

@@ -706,6 +706,7 @@ const getChatDetailsController = async (req, res) => {
   const idUserAuth = user._id.split("_").pop();
   let client = null; // Define client outside try block for cleanup
   let allChats = []; // To store all chats fetched once
+  let docId;
 
   try {
     const dbAutomate = await connectDB("db_automations");
@@ -727,7 +728,7 @@ const getChatDetailsController = async (req, res) => {
       });
     }
 
-    const docId = automation.selectedEmailConnection.id;
+    docId = automation.selectedEmailConnection.id;
     const sessionFolderName = `${userId}_${deviceId}`.replace(
       /[^a-zA-Z0-9_-]/g,
       "_"
@@ -808,10 +809,7 @@ const getChatDetailsController = async (req, res) => {
       await Promise.race([
         readyPromise,
         new Promise((_, reject) =>
-          setTimeout(
-            () => reject(new Error("Timeout esperando 'ready'")),
-            5000
-          )
+          setTimeout(() => reject(new Error("Timeout esperando 'ready'")), 5000)
         ), // Aumentado a 5s por si acaso
       ]);
       console.log(`Cliente ${docId} inicializado y listo.`);
@@ -831,12 +829,9 @@ const getChatDetailsController = async (req, res) => {
       console.error(
         `Cliente ${docId} no está listo después de la inicialización (estado inesperado).`
       );
-      return res
-        .status(503)
-        .json({
-          error:
-            "El cliente de WhatsApp no pudo prepararse (estado inesperado).",
-        });
+      return res.status(503).json({
+        error: "El cliente de WhatsApp no pudo prepararse (estado inesperado).",
+      });
     }
 
     // --- Fetch all chats ONCE for potential name searches ---
@@ -1003,8 +998,7 @@ const getChatDetailsController = async (req, res) => {
             limit: parseInt(messageLimit, 10),
           });
 
-          messages = fetchedMessages
-            .filter((msg) => msg.type !== "chat"); // Filtro ejemplo
+          messages = fetchedMessages.filter((msg) => msg.type !== "chat"); // Filtro ejemplo
 
           // Añadir resultado exitoso
           results.push({

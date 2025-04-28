@@ -15,6 +15,8 @@ import AutomatesComponentIn from "../Components/AutomatesComponentIn/AutomatesCo
 import {
   driveFiles,
   driveIsAuthenticated,
+  oneDriveFiles,
+  oneDriveIsAuthenticated,
   outlookEmails,
   outlookIsAuthenticated,
   tryConnectionAutomate,
@@ -86,6 +88,8 @@ const PanelAutomate = ({
       dispatch(outlookIsAuthenticated());
     } else if (type === "Google Drive") {
       dispatch(driveIsAuthenticated());
+    } else if (type === "One Drive") {
+      dispatch(oneDriveIsAuthenticated());
     }
     return () => {
       dispatch(setAddConnectionAutomationsByGmail());
@@ -136,6 +140,8 @@ const PanelAutomate = ({
     } else if (type === "WhatsApp") {
       console.log("dispatching whatsappFiles");
       dispatch(whatsappFiles({ id: automationData.id }));
+    } else if (type === "One Drive") {
+      dispatch(oneDriveFiles({ id: automationData.id }));
     }
   };
   

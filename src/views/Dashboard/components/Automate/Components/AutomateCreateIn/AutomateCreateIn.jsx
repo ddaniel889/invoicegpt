@@ -23,6 +23,7 @@ import { ReactComponent as CircleOutlook } from "../../../../assets/outlookCircl
 import { ReactComponent as EmailGray } from "../../../../assets/EmailGray.svg";
 import { ReactComponent as GoogleDrive } from "../../../../assets/driveCircle.svg";
 import { ReactComponent as DropBox } from "../../../../assets/dropboxCircle.svg";
+import { ReactComponent as OneDrive } from "../../../../assets/oneDriveCircle.svg";
 
 import AttachmentNotification from "../AttachmentNotification/AttachmentNotification";
 import { useTranslation } from "react-i18next";
@@ -43,6 +44,7 @@ const AutomateCreateIn = ({
   const [authOutlook, setAuthOutlook] = useState([]);
   const [authDrive, setAuthDrive] = useState([]);
   const [userDevices, setUserDevices] = useState([]);
+  const [authOneDrive, setAuthOneDrive] = useState([]);
 
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
@@ -146,6 +148,21 @@ const AutomateCreateIn = ({
         console.log("devices 321 ==>", devices);
         setUserDevices(devices);
       }
+    } else if (type === "One Drive") {
+      if (automate.authOneDrive?.success) {
+        console.log("automate.authOneDrive", automate.authOneDrive);
+        const constructorEqualAuthData = automate.authOneDrive.data?.map(
+          (account) => {
+            return {
+              email: account.account.username,
+              userId: account.userId,
+              type: account.type,
+              id: account._id,
+            };
+          }
+        );
+        setAuthOneDrive(constructorEqualAuthData);
+      }
     } else {
       setAuthData([]);
       setAuthOutlook([]);
@@ -193,7 +210,9 @@ const AutomateCreateIn = ({
                 ? authDrive
                 : type === "WhatsApp"
                   ? userDevices
-                  : []
+                  : type === "One Drive"
+                    ? authOneDrive
+                    : []
         }
         action={() => {
           if (type === "WhatsApp") {
@@ -278,6 +297,17 @@ const AutomateCreateIn = ({
                   textLogin={t("signinWithMicrosoft")}
                   IconLogin2={EmailGray}
                   TextLogin2={t("emailConnectionImapSmtp")}
+                  close={() => setShowAddConnection(false)}
+                  addType={t("imapSmtp")}
+                />
+              );
+            case "One Drive":
+              return (
+                <ModalAddConnection
+                  type={type}
+                  IconHeader={OneDrive}
+                  IconLogin={MicrosoftLogo}
+                  textLogin={t("signinWithMicrosoft")}
                   close={() => setShowAddConnection(false)}
                   addType={t("imapSmtp")}
                 />
