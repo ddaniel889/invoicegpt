@@ -5,6 +5,9 @@ import EmptyImage from "../../../assets/ImageEmpty.svg";
 import { useDispatch } from "react-redux";
 import {  setAsset } from "@src/slices/assetsSlices";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import { setFatherNewAsset } from "../../../../../slices/assetsSlices";
+import { setContact, setFatherNewContact } from "../../../../../slices/contactsSlices";
 
 const TeamListSimple = ({ teams, type,setShowNewAsset }) => {
   const { t } = useTranslation("dashboard");
@@ -12,23 +15,32 @@ const TeamListSimple = ({ teams, type,setShowNewAsset }) => {
   const [selectedTeam, setSelectedTeam] = useState(null);
 
   const dispatch = useDispatch()
+  const navigate = useNavigate()
 
  
-    const handleSelectTeamAsset = (team) => {
+    const handleSelectTeam = (team) => {
       setSelectedTeam(team);
-      setShowNewAsset(true)
+      // setShowNewAsset(true)
       //  setCreatingBill(false);
       //       setShowNewClient(true);
       //       setNewContact(true);
+      if(type === 'asset'){
+          dispatch(setFatherNewAsset('home'))
             dispatch(setAsset(team));
+            navigate(`/admin/assets/${team._id}`)
+        } else if(type === 'contact'){
+          dispatch(setContact(team));
+          dispatch(setFatherNewContact('home'))
+          navigate(`/admin/contacts/${team._id}`)
+        }
 
       console.log('esto es selected team', team)
     };
 
-    const handleSelectTeam = (team) => {
-      setSelectedTeam(team);
+    // const handleSelectTeam = (team) => {
+    //   setSelectedTeam(team);
 
-    };
+    // };
   
 
 
@@ -74,7 +86,7 @@ const TeamListSimple = ({ teams, type,setShowNewAsset }) => {
       return (
         <div
           key={team?.id}
-          onClick={() => handleSelectTeamAsset(team)}
+          onClick={() => handleSelectTeam(team)}
           className={styles.team}
         >
           

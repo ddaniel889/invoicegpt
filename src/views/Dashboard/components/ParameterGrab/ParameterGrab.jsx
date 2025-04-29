@@ -43,6 +43,7 @@ const ParameterGrab = ({
             display: "flex",
             alignItems: "center",
             gap: "10px",
+            cursor:"pointer"
           }}
         >
           <p onClick={() => toggleEditing(article.id)}>
@@ -60,7 +61,7 @@ const ParameterGrab = ({
       </div>
       <div className={styles.parametersInfoContainer}>
         <div className={styles.column}>
-          {!parametersEditing[article.id] && <p>{t('parameterName')}</p>}
+          {/* {!parametersEditing[article.id] && <p>{t('parameterName')}</p>} */}
           <input
             type="text"
             placeholder={article.name}
@@ -68,7 +69,7 @@ const ParameterGrab = ({
           />
         </div>
         <div className={styles.column}>
-          {!parametersEditing[article.id] && <p>{t('parameterValue')}</p>}
+          {/* {!parametersEditing[article.id] && <p>{t('parameterValue')}</p>} */}
           <input
             type="text"
             placeholder={article.value}

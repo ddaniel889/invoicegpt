@@ -248,6 +248,8 @@
     color: #666666;
     font-size: 13px;
     height: 20px;
+    background-color: white;
+    position: relative;
     p {
       margin: 0;
     }

@@ -22,6 +22,8 @@ const SelectTag = ({
 };
 
 console.log('esto es tags de selected tags', tags)
+console.log('esto es selected tags de selected tags', selectedTags)
+
   return (
     <div>
       <header className={styles.headerContainerSelectTag}>

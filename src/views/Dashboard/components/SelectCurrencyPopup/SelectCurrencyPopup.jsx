@@ -13,6 +13,8 @@ const SelectCurrencyPopup = ({
   setSymbolSelected,
   handleConfigurationChange,
   configuration,
+  setStyleFixed,
+  styleFixed
 }) => {
   
 
@@ -61,6 +63,7 @@ const SelectCurrencyPopup = ({
       setSymbolSelected(tempSelectedSymbol);
       handleConfigurationChange("totalAmount", updateCurrencyInTotalAmount);
     }
+    setStyleFixed(false)
   };
 
   console.log(selectedCurrency);
@@ -68,15 +71,15 @@ const SelectCurrencyPopup = ({
   return (
     <div>
       <div
-        className={styles.bg}
-        onClick={() => setShowSelectCurrencyPopup(false)}
+        className={styleFixed ? styles.bgFixed : styles.bg} 
+        onClick={() => {setShowSelectCurrencyPopup(false),setStyleFixed(false)}}
       ></div>
       <div className={styles.ShowSelectCurrencyPopup}>
         <HeaderCard
           title={t('selectCurrency')}
           setState={setShowSelectCurrencyPopup}
         >
-          <Button type="white" action={() => setShowSelectCurrencyPopup(false)}>
+          <Button type="white" action={() => {setShowSelectCurrencyPopup(false), setStyleFixed(false)}}>
             {t('cancel')}
           </Button>
           <Button action={handleConfirmSelection} disabled={!selectedCode}>

@@ -9,6 +9,7 @@ const { authenticateToken } = require('../middlewares/auth/auth')
 const {
   createAutomationController,
   getAllUserAutomationsController,
+  getAllUserAutomationsControllerWithFilter,
   updateAutomationController,
   deleteAutomationController,
 
@@ -51,6 +52,7 @@ automationsRouter
 
 .post("/createAutomation", authenticateToken, createAutomationController)
 .get("/getAllUserAutomations/:userId", authenticateToken, getAllUserAutomationsController)
+.post("/getAllUserAutomationsWithFilter/:userId", authenticateToken, getAllUserAutomationsControllerWithFilter)
 .put("/updateAutomation/:automationId", authenticateToken, updateAutomationController)
 .delete("/deleteAutomation/:automationId", authenticateToken, deleteAutomationController)
 

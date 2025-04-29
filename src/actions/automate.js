@@ -108,6 +108,37 @@ export const getAllUserAutomations = createAsyncThunk(
   }
 );
 
+export const getAllUserAutomationsWithFilter = createAsyncThunk(
+  "automate/getAllUserAutomationsWithFilter",
+  async ({ search = "", limit = 20, skip = 0,sortAlpha, statusFilter, sortQuantity, userId  }) => {
+    // console.log("Fetching contacts for userId (REDUX):", userId);
+    console.log(limit);
+    console.log(skip);
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        `/automate/getAllUserAutomationsWithFilter/${userId}?search=${search}&limit=${limit}&skip=${skip}`,
+        { sortAlpha,statusFilter,sortQuantity},
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      console.log("errr", res);
+
+      return res.data;
+    } catch (error) {
+      console.log("Error fetching user automations:", error);
+
+      if (error.response.status === 501) logout();
+      throw error;
+    }
+  }
+);
+
 export const updateAutomation = createAsyncThunk(
   "automate/updateAutomation",
   async ({ automationId, toUpdate, userId }) => {

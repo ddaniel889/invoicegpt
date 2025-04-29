@@ -265,6 +265,80 @@ const getAllUserAutomationsController = async (req, res) => {
   }
 };
 
+const getAllUserAutomationsControllerWithFilter = async (req, res) => {
+  try {
+    const { user , userId} = req;
+    const { limit = 99999, skip, search } = req.query;
+    const { sortAlpha, statusFilter } = req.body;
+
+    // const extractedId = user._id.split("_").pop();
+    // const dbClients = await connectDB(`db_${extractedId}_contacts`);
+
+    const dbAutomations = await connectDB("db_automations");
+
+    // let automations = await dbAutomations.find({
+    //   selector: { userId },
+    // });
+    // automations = automations.docs
+console.log('estado',statusFilter)
+    let selector = {userId};
+
+    // Filtro de estado
+    // console.log('estas son automations', automations)
+
+    // Filtro de búsqueda con regex (insensible a mayúsculas)
+    if (search) {
+      selector.type = 
+         {
+          $regex: `(?i)${search}`,
+        }
+      }
+    
+    if (statusFilter && statusFilter !== "Todos") {
+      selector.status = statusFilter;
+    }
+    const clients = await dbAutomations.find({
+      selector,
+      limit: parseInt(limit),
+      skip: parseInt(skip),
+    });
+    console.log("clientes", clients);
+    const total = await dbAutomations.find({
+      selector: {userId},
+      fields: ["_id"],
+      limit: 10000,
+    });
+
+    let automations = clients.docs;
+
+    // Ordenamiento alfabético si aplica
+    if (sortAlpha) {
+      automations.sort((a, b) => {
+        const aName = a.contactName?.toLowerCase() || "";
+        const bName = b.contactName?.toLowerCase() || "";
+        return sortAlpha === "A-Z"
+          ? aName.localeCompare(bName)
+          : bName.localeCompare(aName);
+      });
+    }
+
+    // Eliminar solo el campo 'image' de cada contacto
+    const cleanedAutomations = automations.map(({ image, ...rest }) => rest);
+
+    return res.status(200).send({
+      success: true,
+      automations: cleanedAutomations,
+      total: total.docs.length,
+      limit: parseInt(limit),
+      skip: parseInt(skip),
+      pages: Math.ceil(total.docs.length / limit),
+    });
+  } catch (err) {
+    console.log("err", err);
+    return res.status(500).send("Error on getAllContactsController");
+  }
+};
+
 const updateAutomationController = async (req, res) => {
   try {
     const { automationId } = req.params;
@@ -1022,6 +1096,8 @@ module.exports = {
   getAllUserAutomationsController: catchedAsync(
     getAllUserAutomationsController
   ),
+  getAllUserAutomationsControllerWithFilter: catchedAsync(getAllUserAutomationsControllerWithFilter),
+
 
   outlookAuthController: catchedAsync(outlookAuthController),
   outlookRedirectController: catchedAsync(outlookRedirectController),

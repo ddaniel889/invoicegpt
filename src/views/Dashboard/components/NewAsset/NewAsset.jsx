@@ -28,6 +28,8 @@ import {
 import useCloseOnEsc from "../../../../utils/useClose";
 import { getAllDocsByContact } from "../../../../actions/docs";
 import { useTranslation } from "react-i18next";
+import { setFatherNewAsset } from "../../../../slices/assetsSlices";
+
 
 import VariableModal from "../VariableModal/VariableModal";
 
@@ -222,15 +224,16 @@ const NewProduct = ({
   const navigate = useNavigate();
   const [isAnimating, setIsAnimating] = useState(false);
   const [isAnimatingModal, setIsAnimatingModal] = useState(false);
-  const { asset } = useSelector((state) => state.assets);
+  const { asset,fatherNewAsset } = useSelector((state) => state.assets);
 
   const [assetState, setAssetState] = useState();
 
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
 
- 
 
+ 
+console.log('esto es father new asset', fatherNewAsset)
 
   const [userData, setUserData] = useState({
     category: t("selectAnOption"),
@@ -315,7 +318,10 @@ const NewProduct = ({
     setTimeout(() => {
       setShowNewClient && setShowNewClient(false);
       // setShowNewAsset && setShowNewAsset(false);
-
+      fatherNewAsset === 'home' ?
+      navigate(`/admin/home`): 
+      fatherNewAsset === 'assets' ? navigate(`/admin/assets`) :navigate(`/admin/assets`)
+      dispatch(setFatherNewAsset(''))
       setIsAnimating(false);
     }, 300);
   };
@@ -331,7 +337,11 @@ const NewProduct = ({
           // setShowNewAsset && setShowNewAsset(false);
 
           setIsAnimating(false);
-          navigate(`/admin/assets`);
+          fatherNewAsset === 'home' ?
+          navigate(`/admin/home`): 
+          fatherNewAsset === 'assets' ? navigate(`/admin/assets`) :navigate(`/admin/assets`)
+          dispatch(setFatherNewAsset(''))
+          // navigate(`/admin/assets`);
         }, 250);
       }
     };
@@ -829,7 +839,9 @@ const NewProduct = ({
                     selectedTags={selectedTags}
                     setTags={userData}
 
-                    tags={asset && asset.tags && asset.tags.length > 0? asset.tags : userData.tags}
+                    tags={
+                      // asset && asset.tags && asset.tags.length > 0? asset.tags : 
+                      userData.tags}
                     setShowAddTags={setShowAddTags}
                   />
                 </div>
