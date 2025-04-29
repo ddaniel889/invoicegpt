@@ -4,6 +4,7 @@ export const json = [
   {
     endpoint: "http://[#host#]/gomanage/static/auth/j_spring_security_check",
     method: "POST",
+    module: "security",
     name: "Seguridad. Login. Token",
     description: `Este método permitirá obtener un token de seguridad para la aplicación Go!Manage.`,
     type: "Telematel",
@@ -60,6 +61,14 @@ gcnflin asignando el tipo de línea "S" (servicios) ó "T" (texto).`,
         required: true,
         description: "Líneas de la notificación",
         title: "lines",
+        data: [
+          {
+            type: "character",
+            required: true,
+            description: "Descripción",
+            title: "description",
+          }
+        ]
       },
       {
         type: "json",

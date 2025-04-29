@@ -1,6 +1,6 @@
 {
   "title": "Contact Us",
-  "subTitle": "Does your business need customized options? We're here to help. Request personalized assistance.",
+  "subTitle": "Does your company need customized options? We are here to help—request personalized assistance.",
   "buttonWhatsApp": "Talk to us on WhatsApp",
   "placeholder1": "Your name",
   "placeholder2": "Your job",
@@ -8,15 +8,16 @@
   "placeholder4": "Your phone number",
   "placeholder5": "Your message",
   "buttonSend": "Send message",
-  "keepInformed": "I want to stay informed about updates and offers from FacturaGPT",
-  "infoTextPart1": "Data controller: FacturaGPT. Purpose: a) Manage your request and respond to your queries. b) Maintain business relations with the entity you represent. c) If you agree, send you information about FacturaGPT's products, services, and activities, even by electronic means. Rights: You can exercise your rights to access, rectification, cancellation, and opposition by sending an email to",
-  "infoTextPart2": "or by mail. For more details, please refer to our",
+  "keepInformed": "I want to stay informed about news and offers from FacturaGPT",
+  "infoTextPart1": "Data Controller: FacturaGPT. Purpose: a) Manage your request and respond to your inquiries. b) Maintain business relationships with the company you represent. c) If you agree, send you information about FacturaGPT’s products, services, and activities, including by electronic means. Rights: You can exercise your rights of access, rectification, cancellation, and opposition by sending an email to",
+  "infoTextPart2": "or by postal mail. For more details, see our",
   "privacyPolicy": "Privacy Policy",
   "thanksForContacting": "Thank you for contacting us!",
   "accept": "Accept",
   "weWillContactYou": "We have received your message and will contact you as soon as possible.",
   "joinUsToday": "Join us today!",
-  "oneStepCloser": "You're one step closer to getting the best service!",
-  "sendMessage":"Message sent successfully.",
-  "errorMessage":"Error sending message. Please try again."
+  "oneStepCloser": "You are one step closer to getting the best service!",
+  "sendMessage": "Message sent successfully.",
+  "errorMessage": "Error sending message. Please try again.",
+  "helloMyNameIs": "Hello, my name is"
 }
