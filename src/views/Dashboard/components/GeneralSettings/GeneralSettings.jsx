@@ -38,7 +38,8 @@ const GeneralSettings = ({
   const [userData, setUserData] = useState();
   const [initialUserData, setInitialUserData] = useState(null);
 
-  console.log(user);
+  console.log('este es user de general setting',user.id);
+  console.log('este es user de general setting',user);
   const [selectedCurrency, setSelectedCurrency] = useState(
     user?.currency || "EUR"
   );

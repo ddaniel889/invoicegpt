@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState,useMemo  } from "react";
 import styles from "./NavbarAdmin.module.css";
 import star from "../../assets/starPlus.svg";
 import facturaGPT from "../../assets/FacturaGPTBlack.svg";
@@ -67,7 +67,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [imageError, setImageError] = useState(false);
   const [showCreateFolder, setShowCreateFolder] = useState(false);
   const [showLocationModal, setShowLocationModal] = useState(false);
-
+console.log('esto es imagen error', imageError)
   const [showNewTagModal, setShowNewTagModal] = useState(false);
   const [showNewContact, setShowNewContact] = useState(false);
   const [showNewProduct, setShowNewProduct] = useState(false);
@@ -238,6 +238,25 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
     }
   }, [showNotification]);
   const [existCreateFolder, setExistCreateFolder] = useState(false);
+
+  const profileContent = useMemo(() => {
+    console.log('esta entrando al use memo de image profile')
+    if (user?.profileImage && !imageError) {
+      return (
+        <img
+          className={styles.profileImage}
+          src={user.profileImage}
+          onError={() => setImageError(true)}
+        />
+      );
+    }
+    return (
+      <div className={styles.initials}>
+        {user?.nombre?.split(" ").map((word) => word[0] || "U")}
+      </div>
+    );
+  }, [user?.profileImage, user?.nombre, imageError]);
+
   return (
     <>
       <div className={`${styles.navbarAdmin}`}>
@@ -317,19 +336,23 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
                   {user?.role || t('noFound')}
                 </span>
               </div>
-              <div>
+              <div>{profileContent}</div>
+              {/* <div>
                 {user?.profileImage && !imageError ? (
-                  <img
+             
+                  <img 
                     className={styles.profileImage}
                     src={user.profileImage}
                     onError={() => setImageError(true)}
                   />
+                  
                 ) : (
                   <div className={styles.initials}>
+                    {console.log('esta entrando al descarte')}
                     {user?.nombre?.split(" ").map((word) => word[0] || "U")}
                   </div>
                 )}
-              </div>
+              </div> */}
             </div>
           </div>
           <div

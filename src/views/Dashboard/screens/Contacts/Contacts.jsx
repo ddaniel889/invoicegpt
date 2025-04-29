@@ -31,7 +31,7 @@ import CustomDropdown from "../../components/CustomDropdown/CustomDropdown";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import { getContactImage } from "../../../../actions/contacts";
 import NewBIll from "../../components/NewBIll/NewBIll";
-import { sliceSetNewContact } from "../../../../slices/contactsSlices";
+import { setFatherNewContact, sliceSetNewContact } from "../../../../slices/contactsSlices";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
 
 const Contacts = () => {
@@ -375,6 +375,7 @@ const Contacts = () => {
     );
     setShowNewContact(true);
     setNewContact(false);
+    dispatch(setFatherNewContact('contacts'))
     navigate(`/admin/contacts/${row._id}`);
   };
 

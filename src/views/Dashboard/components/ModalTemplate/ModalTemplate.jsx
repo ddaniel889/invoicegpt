@@ -30,18 +30,18 @@ const ModalTemplate = ({
 
   const handleCloseNewClient = () => {
     onClick()
-    setTimeout(() => {
-      assets && navigate(`/admin/assets`)
-      contact && navigate(`/admin/contacts`)
-    }, 250);
+    // setTimeout(() => {
+    //   assets && navigate(`/admin/assets`)
+    //   contact && navigate(`/admin/contacts`)
+    // }, 250);
   };
 
   const handleActionSave = (e) => {
     actionSave(e)
-    setTimeout(() => {
-      assets && navigate(`/admin/assets`)
-      contact && navigate(`/admin/contacts`)
-    }, 250);
+    // setTimeout(() => {
+    //   assets && navigate(`/admin/assets`)
+    //   contact && navigate(`/admin/contacts`)
+    // }, 250);
   };
 
   return (

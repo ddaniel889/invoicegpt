@@ -88,5 +88,7 @@
   "processing":"Procesando...",
   "savePayMethods":"Guardar metodo de pago",
   "errorOcurred":"Se produjo un error inesperado.",
-  "setupIntentSuccessful":"¡Intento de configuración exitoso!"
+  "setupIntentSuccessful":"¡Intento de configuración exitoso!",
+  "TheSecondDateMustBeAfterTheFirst":"La segunda fecha debe ser posterior a la primera",
+  "TheFirstDateMustBeBeforeTheSecond": "La primera fecha debe ser anterior a la segunda"
 }

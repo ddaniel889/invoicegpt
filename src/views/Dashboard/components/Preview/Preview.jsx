@@ -874,7 +874,7 @@ console.log('a')
         setPdfName(realFilename);
         setPdfType(metadataFiles?.type);
         setLoadingPdf(false);
-      }, 3000);
+      }, 200);
     }
   };
   useEffect(() => {

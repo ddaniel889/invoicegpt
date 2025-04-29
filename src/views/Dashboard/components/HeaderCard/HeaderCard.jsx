@@ -4,6 +4,7 @@ import styles from "./HeaderCard.module.css";
 import { ReactComponent as Arrow } from "../../assets/ArrowLeftWhite.svg";
 import Button from "../Button/Button";
 import { useNavigate, useParams } from "react-router-dom";
+import useCloseOnEsc from "../../../../utils/useClose";
 const HeaderCard = ({
   title,
   children,
@@ -16,18 +17,24 @@ const HeaderCard = ({
   const navigate = useNavigate()
   const {contactId} = useParams()
 
+  const handleClose = (e) => {
+
+   e && e.stopPropagation();
+    setState && setState(false);
+    if(father === 'newBill' && !setState) navigate(`/admin/docs/${contactId}`)
+      setTimeout(() => {
+        setIsModalAutomate && setIsModalAutomate(true);
+      }, 300);
+  }
+  useCloseOnEsc(handleClose)
+
   return (
     <header className={styles.newTagHeader} style={headerStyle}>
       <div className={styles.leftSide}>
         <Button
-          action={(e) => {
-            e.stopPropagation();
-          setState && setState(false);
-          if(father === 'newBill' && !setState) navigate(`/admin/docs/${contactId}`)
-            setTimeout(() => {
-              setIsModalAutomate && setIsModalAutomate(true);
-            }, 300);
-          }}
+          action={(e) => handleClose(e)
+          
+          }
           headerStyle={{ padding: "8px 12px" }}
         >
           <Arrow />
