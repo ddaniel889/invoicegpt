@@ -228,7 +228,7 @@ const automationsSlices = createSlice({
       .addCase(getAllUserAutomations.fulfilled, (state, action) => {
         state.loading = false;
         console.log(
-          "action.payload from getAllUserAutomations",
+          "231 getAll ==>",
           action.payload
         );
         const variables = [];
@@ -257,6 +257,7 @@ const automationsSlices = createSlice({
       })
       .addCase(getUserAutomatiosByInputSearch.fulfilled, (state, action) => {
         state.loading = false;
+        console.log("action.payload from getUserAutomatiosByInputSearch", action.payload);
         state.userAutomations = action.payload;
       })
       .addCase(getUserAutomatiosByInputSearch.rejected, (state, action) => {

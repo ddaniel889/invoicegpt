@@ -26,7 +26,7 @@ const AutomatesComponentIn = ({
   formAutomateContainerRef,
   saveConfiguration,
 }) => {
-  const [t] = useTranslation('AutomatesComponent')
+  const [t] = useTranslation("AutomatesComponent");
 
   const [showCategory, setShowCategory] = useState(false);
   const [showFormtoGetQr, setShowFormtoGetQr] = useState(true);
@@ -522,16 +522,13 @@ const AutomatesComponentIn = ({
     }
   };
 
-  const userId = useSelector((state) => state.user.user.id);
-
-  console.log("userId 999 000 =>", userId);
-
   const generateQR = async (e) => {
     e.preventDefault();
-    dispatch(getWhatssapQr({ userId, deviceName }));
+    dispatch(getWhatssapQr({ userId: user.id, deviceName }));
     setDeviceName("");
     setShowFormtoGetQr(false);
   };
+
 
   console.log("esto es QR ==> 123", qr)
   const [showVariableModal, setShowVariableModal] = useState(false);
@@ -764,14 +761,14 @@ const AutomatesComponentIn = ({
           ) : showFormtoGetQr ? (
             <form onSubmit={generateQR} className={styles.formContent}>
               <div className={styles.contentInput}>
-                <label htmlFor="deviceName">{t('deviceName')}</label>
+                <label htmlFor="deviceName">{t("deviceName")}</label>
                 <div className={styles.inputContainer}>
                   <input
                     type="text"
                     id="deviceName"
                     value={deviceName}
                     onChange={(e) => setDeviceName(e.target.value)}
-                    placeholder={t('MyPhoneWorkPhone')}
+                    placeholder={t("MyPhoneWorkPhone")}
                     required
                     className={styles.inputNameDevice}
                   />
@@ -782,7 +779,7 @@ const AutomatesComponentIn = ({
                 disabled={deviceName.length < 3}
                 className={styles.buttonNameDevice}
               >
-                {t('generateQrCode')}
+                {t("generateQrCode")}
               </button>
             </form>
           ) : (

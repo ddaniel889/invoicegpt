@@ -465,8 +465,6 @@ const loginToManagerController = async (req, res) => {
           selector: { email },
         });
 
-        console.log("login data", queryResponse);
-
         if (queryResponse.docs.length === 0) {
           return { success: false, message: "Invalid email or password." };
         }
@@ -474,7 +472,6 @@ const loginToManagerController = async (req, res) => {
         account = queryResponse.docs[0];
         const hashedPassword = Buffer.from(password).toString("base64");
 
-        console.log("account login data", account);
         if (
           account.password !== hashedPassword
           // && account.password !== password
