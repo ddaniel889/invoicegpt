@@ -82,12 +82,14 @@ export const createAutomation = createAsyncThunk(
 
 export const getAllUserAutomations = createAsyncThunk(
   "automate/getAllUserAutomations",
-  async ({ userId }) => {
+  async ({ userId, token }) => {
     try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
+      // const user = await localStorage.getItem("user");
+      // const userJson = await JSON.parse(user);
+      // const token = await userJson.accessToken;
 
+      console.log("Fetching user automations with token:", token, userId);
+      
       const res = await apiBackend.get(
         `/automate/getAllUserAutomations/${userId}`,
         {
@@ -475,7 +477,7 @@ export const tryConnectionAutomate = createAsyncThunk(
 
 export const importConnectionAttachment = createAsyncThunk(
   "automate/importConnectionAttachment",
-  async (emailId) => {
+  async ({ attachmentId, automationId }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -483,7 +485,7 @@ export const importConnectionAttachment = createAsyncThunk(
 
       const res = await apiBackend.post(
         "/automate/importConnectionAttachment",
-        { emailId },
+        { attachmentId, automationId },
         {
           headers: {
             Authorization: `Bearer ${token}`,
