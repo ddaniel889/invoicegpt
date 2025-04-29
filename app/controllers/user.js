@@ -1726,6 +1726,71 @@ const deleteRandomUser = async (req, res) => {
 
 
 
+const deleteBillingDetailController = async (req, res) => {
+  try {
+    const { email, billingDetailId } = req.params;
+    const db = await connectDB("db_accounts");
+
+    // Buscar la cuenta por email
+    const accountResult = await db.find({
+      selector: {
+        email: email
+      }
+    });
+
+    if (accountResult.docs.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Cuenta no encontrada"
+      });
+    }
+
+    const account = accountResult.docs[0];
+
+    // Verificar si existe el campo billingDetails
+    if (!account.billingDetails || !Array.isArray(account.billingDetails)) {
+      return res.status(404).json({
+        success: false,
+        message: "No se encontraron detalles de facturación"
+      });
+    }
+
+    // Filtrar el detalle de facturación que se quiere eliminar
+    const updatedBillingDetails = account.billingDetails.filter(
+      detail => detail._id !== billingDetailId
+    );
+
+    // Si no se encontró el detalle a eliminar
+    if (updatedBillingDetails.length === account.billingDetails.length) {
+      return res.status(404).json({
+        success: false,
+        message: "Detalle de facturación no encontrado"
+      });
+    }
+
+    // Actualizar el documento con los nuevos detalles de facturación
+    const updatedAccount = {
+      ...account,
+      billingDetails: updatedBillingDetails,
+      _rev: account._rev
+    };
+
+    await db.insert(updatedAccount);
+
+    return res.status(200).json({
+      success: true,
+      message: "Detalle de facturación eliminado correctamente",
+      billingDetails: updatedBillingDetails
+    });
+
+  } catch (error) {
+    console.error("Error en deleteBillingDetailController:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Error al eliminar el detalle de facturación"
+    });
+  }
+};
 
 
 module.exports = {
@@ -1769,4 +1834,6 @@ module.exports = {
   getVariablesByType: catchedAsync(getVariablesByType),
   updateVariableSelected: catchedAsync(updateVariableSelected),
   deleteVariable: catchedAsync(deleteVariable),
+  
+  deleteBillingDetailController: catchedAsync(deleteBillingDetailController),
 };

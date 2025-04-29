@@ -76,12 +76,14 @@ export const FolderOptionsPopup = ({
   onRename,
   onDelete,
   parentRef,
+  onDuplicate
 }) => {
   const { t } = useTranslation("PanelTemplate");
 
   const folderOptions = [
     { label: t('rename'), onClick: onRename },
     { label: t('deleteFolder'), onClick: onDelete },
+    { label: t('duplicateFolder'), onClick: onDuplicate },
   ];
 
   return (

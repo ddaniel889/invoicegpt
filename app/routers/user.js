@@ -48,6 +48,7 @@ const {
   updateVariableSelected,
   deleteVariable,
   getFileMetadataController,
+  deleteBillingDetailController,
   // upload,
   // deleteAllDB,
   // getDB
@@ -83,6 +84,7 @@ userManagerRouter
   .post("/getAllAccounts", authenticateToken, getAllAccountsController)
   .put("/updateAccount", authenticateToken, updateAccountController)
   .post("/deleteAccount", authenticateToken, deleteAccountController)
+  .delete("/deleteBillingDetail/:email/:billingDetailId", authenticateToken, deleteBillingDetailController)
 
   .post("/updateAccountPassword", updateAccountPasswordController)
   .post("/loginToManager", loginToManagerController)

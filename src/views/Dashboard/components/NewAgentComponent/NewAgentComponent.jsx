@@ -825,6 +825,7 @@ const NewAgentComponent = ({
             isTokenValid={isTokenValid}
             isAgentPopup={true}
             userData={userData}
+            isAgentModal={true}
           />
         </div>
       </div>

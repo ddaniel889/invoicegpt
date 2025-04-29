@@ -69,7 +69,7 @@ const FileInputImport = ({
     if (
       configuration?.categoryConcept &&
       JSON.stringify(configuration?.categoryConcept) !==
-        JSON.stringify(dataCategoryConcept)
+      JSON.stringify(dataCategoryConcept)
     ) {
       setDataCategoryConcept(configuration?.categoryConcept);
     }
@@ -139,7 +139,7 @@ const FileInputImport = ({
           </p>
 
           <CustomDropdown
-            options={["XML","JSON","PDF", "PNG", "JPG","HTML"]}
+            options={["XML", "JSON", "PDF", "PNG", "JPG", "HTML"]}
             selectedOption={configuration?.fileFormat || []}
             height="31px"
             textStyles={{
@@ -154,8 +154,8 @@ const FileInputImport = ({
                 "fileFormat",
                 configuration?.fileFormat?.includes(selected)
                   ? configuration?.fileFormat?.filter(
-                      (option) => option !== selected
-                    )
+                    (option) => option !== selected
+                  )
                   : [...(configuration?.fileFormat || []), selected]
               )
             }
@@ -186,9 +186,9 @@ const FileInputImport = ({
         >
           <div
             className={styles.infoContainerWrapper}
-            // onClick={() =>
-            //     setShowContent({ ...showContent, info7: !showContent.info7 })
-            // }
+          // onClick={() =>
+          //     setShowContent({ ...showContent, info7: !showContent.info7 })
+          // }
           >
             <div
               style={{
@@ -225,22 +225,21 @@ const FileInputImport = ({
               placeholder={t("fileName[]")}
             />
             <Advertency
-              text={`Escribe ${
-                automate.allVariablesFromEnPointUse.length > 3
+              text={`Escribe ${automate.allVariablesFromEnPointUse.length > 3
                   ? automate.allVariablesFromEnPointUse.map(
-                      (variable, index) => {
-                        if (index >= 6) {
-                          return "";
-                        }
-                        return ` [${variable.title}]`;
+                    (variable, index) => {
+                      if (index >= 6) {
+                        return "";
                       }
-                    )
+                      return ` [${variable.title}]`;
+                    }
+                  )
                   : automate.allVariablesFromEnPointUse.length > 0
                     ? `${automate.allVariablesFromEnPointUse.map(
-                        (variable) => ` [${variable.title}]`
-                      )} [id], [title], [date], [totalamount]`
+                      (variable) => ` [${variable.title}]`
+                    )} [id], [title], [date], [totalamount]`
                     : "[id], [title], [date], [totalamount], [contactid], [category]"
-              } ${t("toCustomizeUploadedDocuments")}`}
+                } ${t("toCustomizeUploadedDocuments")}`}
             />
           </div>
         </CustomAutomationsWrapper>
@@ -284,6 +283,16 @@ const FileInputImport = ({
           <div
             className={`${styles.contentContainer} ${configuration?.actionExtractionFrequency ? styles.active : styles.disabled}`}
           >
+
+            <div className={styles.selectedVariablesContainer}>
+              {configuration?.selectedVariables?.map((variable, index) => (
+                <div key={index} className={styles.selectedVariables}>
+                  {variable.title} <DeleteButton action={() => console.log(`eliminando ${variable.title}`)} />
+                </div>
+              ))}
+
+
+            </div>
             <div
               style={{
                 display: "flex",
@@ -292,8 +301,9 @@ const FileInputImport = ({
                 justifyContent: "end",
               }}
             >
+
               <Button
-                action={() => {}}
+                action={() => { }}
                 actionCategory={setShowCategory}
                 type="button"
                 headerStyle={{
