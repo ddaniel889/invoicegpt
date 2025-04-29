@@ -1,9 +1,9 @@
 {
-  "title": "¿Cuántos Documentos Facturables Gestionas?",
-  "subTitle": "Facturas",
-  "month":"MES",
-  "free":"GRATIS",
-  "until":"Hasta",
-  "evenMore":"¿Aún más?",
-  "contactSales":"Contacta con Ventas"
+  "title": "How Many Billable Documents Do You Manage?",
+  "subTitle": "Invoices",
+  "month": "MONTH",
+  "free": "FREE",
+  "until": "Until",
+  "evenMore": "Even more?",
+  "contactSales": "Contact Sales"
 }

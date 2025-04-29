@@ -1,9 +1,8 @@
 {
-    "login": "Log In",
-    "register": "Register",
-    "pricing": "Pricing",
-    "terms": "Terms",
-    "help": "Help",
-    "language": "Language"
-  }
-  
+  "login": "Login",
+  "register": "Register",
+  "pricing": "Pricing",
+  "terms": "Terms",
+  "help": "Help",
+  "language": "Language"
+}
