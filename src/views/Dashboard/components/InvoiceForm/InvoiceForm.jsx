@@ -199,6 +199,7 @@ export default function InvoiceForm({
           {showVariableModal && (
             <VariableModal
               setShowVariableModal={setShowVariableModal}
+              VariableModal={showVariableModal}
               type={typeVariableModal}
             />
           )}

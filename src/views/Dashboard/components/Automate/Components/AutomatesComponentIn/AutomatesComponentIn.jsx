@@ -18,6 +18,7 @@ import { ReactComponent as OneDriveIcon } from "../../../../assets/oneDriveCircl
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import styles from "./AutomatesComponentIn.module.css";
 import { useTranslation } from "react-i18next";
+import VariableModal from "../../../VariableModal/VariableModal";
 
 const AutomatesComponentIn = ({
   type,
@@ -533,6 +534,7 @@ const AutomatesComponentIn = ({
   };
 
   console.log("esto es QR ==> 123", qr)
+  const [showVariableModal, setShowVariableModal] = useState(false);
 
   return (
     <>
@@ -630,73 +632,116 @@ const AutomatesComponentIn = ({
         switch (type) {
           case "Gmail":
             return (
-              <SelectCategori
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={gmailConfiguration}
                 setConfiguration={setGmailConfiguration}
-                showCategory={showCategory}
-                setShowCategory={setShowCategory}
-                IconHeaderModAddConnection={GmailIcon}
               />
+              // <SelectCategori
+              //   configuration={gmailConfiguration}
+              //   setConfiguration={setGmailConfiguration}
+              //   showCategory={showCategory}
+              //   setShowCategory={setShowCategory}
+              //   IconHeaderModAddConnection={GmailIcon}
+              // />
             );
           case "Outlook":
             return (
-              <SelectCategori
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={outlookConfiguration}
                 setConfiguration={setOutlookConfiguration}
-                showCategory={showCategory}
-                setShowCategory={setShowCategory}
-                IconHeaderModAddConnection={OutlookIcon}
               />
+              // <SelectCategori
+              //   configuration={outlookConfiguration}
+              //   setConfiguration={setOutlookConfiguration}
+              //   showCategory={showCategory}
+              //   setShowCategory={setShowCategory}
+              //   IconHeaderModAddConnection={OutlookIcon}
+              // />
             );
           case "Google Drive":
             return (
-              <SelectCategori
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={googleDriveConfiguration}
                 setConfiguration={setGoogleDriveConfiguration}
-                showCategory={showCategory}
-                setShowCategory={setShowCategory}
-                IconHeaderModAddConnection={DriveIcon}
               />
+              // <SelectCategori
+              //   configuration={googleDriveConfiguration}
+              //   setConfiguration={setGoogleDriveConfiguration}
+              //   showCategory={showCategory}
+              //   setShowCategory={setShowCategory}
+              //   IconHeaderModAddConnection={DriveIcon}
+              // />
             );
           case "Dropbox":
             return (
-              <SelectCategori
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={dropBoxConfiguration}
                 setConfiguration={setDropBoxConfiguration}
-                showCategory={showCategory}
-                setShowCategory={setShowCategory}
-                IconHeaderModAddConnection={DropboxIcon}
               />
+              // <SelectCategori
+              //   configuration={dropBoxConfiguration}
+              //   setConfiguration={setDropBoxConfiguration}
+              //   showCategory={showCategory}
+              //   setShowCategory={setShowCategory}
+              //   IconHeaderModAddConnection={DropboxIcon}
+              // />
             );
           case "WhatsApp":
             return (
-              <SelectCategori
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={whatsAppConfiguration}
                 setConfiguration={setWhatsAppConfiguration}
-                showCategory={showCategory}
-                setShowCategory={setShowCategory}
-                IconHeaderModAddConnection={WhatsAppIcon}
               />
+              // <SelectCategori
+              //   showCategory={showCategory}
+              //   setShowCategory={setShowCategory}
+              //   IconHeaderModAddConnection={WhatsAppIcon}
+              // />
             );
           case "One Drive":
             return (
-              <SelectCategori
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={oneDriveConfiguration}
                 setConfiguration={setOneDriveConfiguration}
-                showCategory={showCategory}
-                setShowCategory={setShowCategory}
-                IconHeaderModAddConnection={OneDriveIcon}
               />
+              // <SelectCategori
+              //   showCategory={showCategory}
+              //   setShowCategory={setShowCategory}
+              //   IconHeaderModAddConnection={OneDriveIcon}
+              // />
             );
           case "Sharepoint":
             return (
-              <SelectCategori
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={sharepointConfiguration}
                 setConfiguration={setSharepointConfiguration}
-                showCategory={showCategory}
-                setShowCategory={setShowCategory}
-                IconHeaderModAddConnection={SharepointIcon}
               />
+              // <SelectCategori
+              //   showCategory={showCategory}
+              //   setShowCategory={setShowCategory}
+              //   IconHeaderModAddConnection={SharepointIcon}
+              // />
             );
           default:
             return null;

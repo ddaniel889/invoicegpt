@@ -205,3 +205,28 @@ export const deleteObject = createAsyncThunk(
     }
   }
 );
+
+export const duplicateFolderFiles = createAsyncThunk(
+  "scaleway/duplicateFolderFiles",
+  async ({userId,sourceFolder, destinationFolder, files }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+console.log('duplicando')
+      const res = await apiBackend.post(
+        `/scaleway/duplicate-folder-files/${userId}`,
+        {sourceFolder, destinationFolder, files },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Error deleting object:", error);
+      return rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);

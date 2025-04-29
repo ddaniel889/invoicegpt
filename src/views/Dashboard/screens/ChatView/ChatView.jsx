@@ -116,7 +116,7 @@ const ChatMenu = ({
   const addMessage = () => {
     console.log("addMessage");
     dispatch(clearCurrentChat());
-    navigate(`/admin/chat/${uuidv4()}/${agentId}`);
+    navigate(`/admin/chat/${agentId}/${uuidv4()}`);
   };
 
   const handleDeleteMessage = async (chatId) => {
@@ -419,7 +419,7 @@ const ChatMenu = ({
                               key={chat.id}
                               className={`${chatId === chat.id ? styles.active : ""}`}
                               onClick={() =>
-                                navigate(`/admin/chat/${chat.id}/${agentId}`)
+                                navigate(`/admin/chat/${agentId}/${chat.id}`)
                               }
                             >
                               {selectedChat != chat?.id ? (
@@ -506,7 +506,7 @@ const ChatMenu = ({
                           });
                           console.log("seleccionando agente:", agent);
                           console.log(`/admin/chat/${agent._id}/${chatId}`);
-                          navigate(`/admin/chat/${chatId}/${agent._id}`);
+                          navigate(`/admin/chat/${agent._id}`)
                         }}
                       >
                         <div className={styles.agentInfo}>
@@ -677,6 +677,7 @@ export const ChatBody = ({
   selectedAgent,
   chatId,
   setChatAgentId,
+  isAgentModal
 }) => {
   const [t] = useTranslation("ChatView");
   const navigate = useNavigate();
@@ -1027,8 +1028,8 @@ export const ChatBody = ({
   }, {});
 
   return (
-    <div className={styles.chatContainerPage}>
-      <div className={styles.chatContainer}>
+    <div className={`${styles.chatContainerPage } ${isAgentModal && styles.chatContainerAgent}`}>
+      <div className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}`}>
         <div
           className={`${styles.messageContainer} `}
           ref={messageContainerRef}
@@ -1218,7 +1219,7 @@ export const ChatBody = ({
             <textarea
               spellCheck="false"
               type="text"
-              placeholder={t("talkToFacturaGPT")}
+              placeholder={selectedAgent ? t('talkWith') +" "+ selectedAgent?.name :t("talkToFacturaGPT")}
               value={inputValue}
               onFocus={() => setIsFocused(true)}
               onBlur={() => setIsFocused(false)}
@@ -1230,6 +1231,7 @@ export const ChatBody = ({
                   handleChat({
                     text: inputValue,
                     agent: selectedAgent?.name,
+                    agentId: selectedAgent?._id,
                     file: filePayload,
                   });
                   setFilePayload(null);
@@ -1335,9 +1337,16 @@ export const ChatBody = ({
                 data-tooltip={t("sendMessage")}
                 className={`${styles.sendMessageBtn} `}
                 onClick={() =>
+                 {
                   handleChat({
                     text: inputValue,
-                  })
+                    agent: selectedAgent?.name,
+                    agentId: selectedAgent?._id,
+                    file: filePayload,
+                  });
+                  setFilePayload(null);
+                  setFileInfo(null);
+                 }
                 }
                 disabled={!inputValue}
               >
@@ -1445,7 +1454,8 @@ const ChatView = () => {
   const [selectedLanguage, setlanguage] = useState(null);
   const { currentChat, loading } = useSelector((state) => state.chat);
   const [chatAgentId, setChatAgentId] = useState(null);
-
+console.log(`este es el id del agent: ${agentId}`)
+console.log(`este es el id del chat: ${chatId}`)
   useEffect(() => {
     console.log("id del agente", agentId);
     dispatch(
@@ -1484,17 +1494,6 @@ const ChatView = () => {
     const uuidV4Regex =
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-    if (!chatId || !uuidV4Regex.test(chatId)) {
-      const new_id = uuidv4();
-      console.log("new_id", new_id);
-
-      const url = agentId
-        ? `/admin/chat/${new_id}/${agentId}`
-        : `/admin/chat/${new_id}`;
-
-      navigate(url);
-    }
-
     dispatch(fetchByChat({ chatId: chatId }));
   }, [chatId, dispatch]);
 
@@ -1503,7 +1502,7 @@ const ChatView = () => {
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
 
-  const handleSendMessage = async (text = false, agent, file) => {
+  const handleSendMessage = async (text = false, agent,agentId, file) => {
     if (agent == "" || agent == undefined) {
       setShowCorporativeModal(true);
       setCorporativeTitle(t("itIsNecessarySelectAgent"));
@@ -1533,9 +1532,10 @@ const ChatView = () => {
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
       console.log("ttt", token);
-
+      const new_id = uuidv4();
+      navigate(`/admin/chat/${agentId}/${chatId || new_id}`)
       // action agent
-      await fetch(`${apiUrl}/api/chat/${chatId}/messages`, {
+      await fetch(`${apiUrl}/api/chat/${chatId || new_id}/messages`, {
         method: "POST",
         body: JSON.stringify({
           text: text, // Manteniendo la variable text
@@ -1697,7 +1697,7 @@ const ChatView = () => {
       navigate(`/contact`);
     } else if (!action.id) {
       console.log("enviando mensaje:", action);
-      handleSendMessage(action.text, action.agent, action.file);
+      handleSendMessage(action.text, action.agent, action.agentId,action.file);
     }
   };
 

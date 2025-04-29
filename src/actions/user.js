@@ -261,6 +261,37 @@ export const deleteAccount = createAsyncThunk(
     }
   }
 );
+export const deleteBillingDetail = createAsyncThunk(
+  "user/deleteBillingDetail",
+  async ({ email, billingDetailId }) => {
+    console.log("id from deleteAccount",email, billingDetailId);
+    try {
+      // console.log("id from deleteAccount", id)
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.delete(
+        `/user/deleteBillingDetail/${email}/${billingDetailId}`,
+        
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      console.log("res.data from deleteBillingDetail", res.data);
+      return res.data;
+    } catch (error) {
+      console.log("Error updating account:", error);
+
+      if (error.response.status === 501) logout();
+
+      throw new Error("Failed to update account");
+    }
+  }
+);
 
 export const updateAccountPassword = createAsyncThunk(
   "user/updateAccountPassword",
