@@ -3,12 +3,9 @@ import styles from "./DetailsBillInputs.module.css";
 import { useTranslation } from "react-i18next";
 
 const DetailsBillInputs = ({
-  direccion,
-  poblacion,
-  provincia,
-  codigoPostal,
-  pais,
   email,
+  population,
+  province,
   zipCode,
   country,
   handleChange,
@@ -21,40 +18,40 @@ const DetailsBillInputs = ({
     <div className={styles.DetailsBillInputs}>
       {!compressed && (
         <>
-          {direccion !== undefined && (
+          {email !== undefined && (
             <div className={styles.row}>
               {t("address")}
               <input
                 type="text"
-                value={direccion}
+                value={email}
                 placeholder={t("address")}
-                onChange={(e) => handleChange("direccion", e.target.value)}
+                onChange={(e) => handleChange("email", e.target.value)}
               />
             </div>
           )}
 
           <div className={styles.containerColumn}>
             <div>
-              {poblacion !== undefined && (
+              {population !== undefined && (
                 <div>
                   {t("population")}
                   <input
                     type="text"
-                    value={poblacion}
+                    value={population}
                     placeholder={t("population")}
-                    onChange={(e) => handleChange("poblacion", e.target.value)}
+                    onChange={(e) => handleChange("population", e.target.value)}
                   />
                 </div>
               )}
 
-              {provincia !== undefined && (
+              {province !== undefined && (
                 <div>
                   {t("province")}
                   <input
                     type="text"
-                    value={provincia}
+                    value={province}
                     placeholder={t("province")}
-                    onChange={(e) => handleChange("provincia", e.target.value)}
+                    onChange={(e) => handleChange("province", e.target.value)}
                   />
                 </div>
               )}
@@ -62,27 +59,27 @@ const DetailsBillInputs = ({
 
             <div>
               {" "}
-              {codigoPostal !== undefined && (
+              {zipCode !== undefined && (
                 <div>
                   {t("zipCode")}
                   <input
                     type="text"
-                    value={codigoPostal}
+                    value={zipCode}
                     placeholder={t("zipCode")}
                     onChange={(e) =>
-                      handleChange("codigoPostal", e.target.value)
+                      handleChange("zipCode", e.target.value)
                     }
                   />
                 </div>
               )}
-              {pais !== undefined && (
+              {country !== undefined && (
                 <div>
                   {t("country")}
                   <input
                     type="text"
-                    value={pais}
+                    value={country}
                     placeholder={t("country")}
-                    onChange={(e) => handleChange("pais", e.target.value)}
+                    onChange={(e) => handleChange("country", e.target.value)}
                   />
                 </div>
               )}

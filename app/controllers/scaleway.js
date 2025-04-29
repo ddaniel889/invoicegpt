@@ -176,83 +176,6 @@ const getUserFilesController = async (req, res) => {
   }
 };
 
-const uploadUserFileController = async (req, res) => {
-  try {
-    const { userId } = req.params;
-    const { folder } = req.body;
-    const file = req.file;
-
-    if (!file) {
-      return res.status(400).send("No file provided");
-    }
-
-    // const response = await uploadUserFile(userId, folder, file);
-
-    const path = `${userId}/${folder}/`;
-
-    const bucketName = "factura-gpt";
-    const uploadPromises = files.map((file) => {
-      const params = {
-        Bucket: bucketName,
-        Key: `${path}${file.originalname}`,
-        Body: file.buffer,
-        ContentType: file.mimetype,
-      };
-
-      return s3.upload(params).promise();
-    });
-
-    try {
-      const results = await Promise.all(uploadPromises);
-      return results;
-    } catch (error) {
-      console.error("Error uploading files to Scaleway:", error);
-      throw error;
-    }
-
-    return res.status(200).send(response);
-  } catch (err) {
-    console.log("Error in uploadUserFileController:", err);
-    return res.status(500).send("Error uploading user file");
-  }
-};
-
-const uploadFilesController = async (req, res) => {
-  try {
-    const { path } = req.body;
-    const files = req.files;
-
-    console.log("files from (CONTROLLER)", files);
-
-    if (!files || files.length === 0) {
-      return res.status(400).send("No files uploaded.");
-    }
-
-    const bucketName = "factura-gpt";
-    const uploadPromises = files.map((file) => {
-      const params = {
-        Bucket: bucketName,
-        Key: `${path}${file.originalname}`,
-        Body: file.buffer,
-        ContentType: file.mimetype,
-      };
-
-      return s3.upload(params).promise();
-    });
-
-    try {
-      const results = await Promise.all(uploadPromises);
-
-      return res.status(200).send(results);
-    } catch (error) {
-      console.error("Error uploading files to Scaleway:", error);
-      throw error;
-    }
-  } catch (error) {
-    console.error("Error in uploadFilesController:", error);
-    return res.status(500).send("Error uploading files");
-  }
-};
 
 const updateNameFileController = async (req, res) => {
   try {
@@ -503,6 +426,164 @@ const changeLocation = async (req, res) => {
   });
 };
 
+
+
+const uploadUserFileController = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const { folder } = req.body;
+    const file = req.file;
+
+    if (!file) {
+      return res.status(400).send("No file provided");
+    }
+
+    // const response = await uploadUserFile(userId, folder, file);
+
+    const path = `${userId}/${folder}/`;
+
+    const bucketName = "factura-gpt";
+    const uploadPromises = files.map((file) => {
+      const params = {
+        Bucket: bucketName,
+        Key: `${path}${file.originalname}`,
+        Body: file.buffer,
+        ContentType: file.mimetype,
+      };
+
+      return s3.upload(params).promise();
+    });
+
+    try {
+      const results = await Promise.all(uploadPromises);
+      return results;
+    } catch (error) {
+      console.error("Error uploading files to Scaleway:", error);
+      throw error;
+    }
+
+    return res.status(200).send(response);
+  } catch (err) {
+    console.log("Error in uploadUserFileController:", err);
+    return res.status(500).send("Error uploading user file");
+  }
+};
+
+const uploadFilesController = async (req, res) => {
+  try {
+    const { path } = req.body;
+    const files = req.files;
+
+    console.log("files from (CONTROLLER)", files);
+
+    if (!files || files.length === 0) {
+      return res.status(400).send("No files uploaded.");
+    }
+
+    const bucketName = "factura-gpt";
+    const uploadPromises = files.map((file) => {
+      const params = {
+        Bucket: bucketName,
+        Key: `${path}${file.originalname}`,
+        Body: file.buffer,
+        ContentType: file.mimetype,
+      };
+
+      return s3.upload(params).promise();
+    });
+
+    try {
+      const results = await Promise.all(uploadPromises);
+
+      return res.status(200).send(results);
+    } catch (error) {
+      console.error("Error uploading files to Scaleway:", error);
+      throw error;
+    }
+  } catch (error) {
+    console.error("Error in uploadFilesController:", error);
+    return res.status(500).send("Error uploading files");
+  }
+};
+
+
+
+
+
+
+
+
+
+const duplicateUserFolderController = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const { sourceFolder, destinationFolder } = req.body;
+console.log('duplicando:',sourceFolder, destinationFolder )
+    if (!sourceFolder || !destinationFolder) {
+      return res.status(400).send("Both source and destination folders are required");
+    }
+
+    const bucketName = "factura-gpt";
+    const sourcePath = `${userId}/${sourceFolder}`;
+    const destinationPath = `${userId}/${destinationFolder}Nuevo`;
+
+    // Paso 1: Listar los objetos en la carpeta original
+    const listParams = {
+      Bucket: bucketName,
+      Prefix: sourcePath,  // Obtiene los archivos que están dentro de esta carpeta
+    };
+
+    const data = await s3.listObjectsV2(listParams).promise();
+
+    if (!data.Contents || data.Contents.length === 0) {
+      return res.status(404).send("No files found in the source folder");
+    }
+
+    // Paso 2: Copiar cada archivo a la nueva carpeta
+    const copyPromises = data.Contents.map(async (file) => {
+      try {
+        // Paso 1: Obtener el archivo desde la carpeta original
+        const getObjectParams = {
+          Bucket: bucketName,
+          Key: file.Key,  // La ruta original del archivo
+        };
+    
+        const fileData = await s3.getObject(getObjectParams).promise();
+    
+        // Paso 2: Subir el archivo a la nueva carpeta
+        const uploadParams = {
+          Bucket: bucketName,
+          Key: file.Key.replace(sourcePath, destinationPath),  // Cambia el prefijo de la carpeta
+          Body: Buffer.from(fileData.Body),  // <-- Así te aseguras que es un nuevo objeto Buffer
+          ContentType: fileData.ContentType,  // Tipo de contenido del archivo original
+        };
+    
+        // Usar upload para subir el archivo a la nueva carpeta
+        return s3.upload(uploadParams).promise();
+      } catch (error) {
+        console.error("Error duplicating file:", error);
+        throw error;
+      }
+    });
+    
+    // await Promise.all(copyPromises);
+
+    // return res.status(200).send("Files duplicated successfully");
+
+
+
+
+
+    const results = await Promise.all(copyPromises);
+
+    return res.status(200).send(results);
+  } catch (err) {
+    console.error("Error duplicating folder:", err);
+    return res.status(500).send("Error duplicating folder");
+  }
+};
+
+
 module.exports = {
   uploadUserFileController: catchedAsync(uploadUserFileController),
   deleteObjectController: catchedAsync(deleteObjectController),
@@ -515,4 +596,5 @@ module.exports = {
   uploadFilesController: catchedAsync(uploadFilesController),
   changeLocation: catchedAsync(changeLocation),
   updateNameFileController: catchedAsync(updateNameFileController),
+  duplicateUserFolderController: catchedAsync(duplicateUserFolderController),
 };

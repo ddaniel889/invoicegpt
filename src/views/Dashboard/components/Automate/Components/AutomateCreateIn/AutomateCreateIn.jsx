@@ -50,7 +50,7 @@ const AutomateCreateIn = ({
     useState(false);
 
   const { automate } = useSelector((state) => state);
-  const userId = useSelector((state) => state.user.user.id);
+  const [showGmailModalAddConnection, setShowGmailModalAddConnection] = useState(false)
 
   const handleConfigurationChange = (key, value) => {
     setConfiguration((prev) => ({
@@ -192,6 +192,7 @@ const AutomateCreateIn = ({
         <AttachmentNotification
           attachments={automate.tryConnectionAutomate.data}
           type={type}
+          automationId={configuration.id}
         />
       )}
       <HeaderFormsComponent
@@ -259,6 +260,7 @@ const AutomateCreateIn = ({
           handleConfigurationChange={handleConfigurationChange}
           formAutomateContainerRef={formAutomateContainerRef}
           setShowCategory={setShowCategory}
+          setShowGmailModalAddConnection={setShowGmailModalAddConnection}
         />
       </div>
 
@@ -344,6 +346,16 @@ const AutomateCreateIn = ({
               );
           }
         })()}
+
+        {showGmailModalAddConnection && (
+          <ModalAddConnection
+          type={type}
+          IconHeader={Gmail}
+          IconLogin={GmailEnG}
+          textLogin={t("signinWithGoogle")}
+          close={() => setShowGmailModalAddConnection(false)}
+        />
+        )}
     </div>
   );
 };

@@ -32,6 +32,7 @@ const FileInputNotification = ({
   setSelectedEmailConnection,
   placeholder ,
   setShowCategory,
+  setShowGmailModalAddConnection
 }) => {
   const [t] = useTranslation("AutomatesComponent");
   const data =AutomateDataComponent()
@@ -206,6 +207,7 @@ const FileInputNotification = ({
             cssGmail={showContent.info1 ? styles.cssGmail : ""}
             handleConfigurationChange={handleConfigurationChange}
             configuration={configuration}
+            setShowGmailModalAddConnection={setShowGmailModalAddConnection}
           />
 
           {/* Whatsapp Configuration */}

@@ -449,16 +449,25 @@ const tryConnectionAutomateController = async (req, res) => {
 
 const importConnectionAttachmentController = async (req, res) => {
   try {
-    const { emailId } = req.body;
+    const { attachmentId, automationId } = req.body;
     const user = req.user;
     const id = user._id.split("_").pop();
 
-    const importedAttachment = {
-      emailId,
-      userId: id,
-    };
-
     const dbDocs = await connectDB(`db_${id}_docs`);
+    const dbAutomations = await connectDB("db_automations");
+
+    const automation = await dbAutomations.find({
+      selector: { _id: automationId },
+    });
+
+    const automationBody = automation.docs[0];
+
+    const importedAttachment = {
+      emailId: attachmentId,
+      userId: id,
+      renameFile: automationBody.renameFile,
+      folderLocation: automationBody.folderLocation,
+    };
 
     const data = await dbDocs.insert(importedAttachment);
 

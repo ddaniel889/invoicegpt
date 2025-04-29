@@ -31,7 +31,7 @@ const getIcon = (value) => {
   }
 };
 
-const AttachmentNotification = ({ attachments, type }) => {
+const AttachmentNotification = ({ attachments, type, automationId }) => {
   const [t] = useTranslation("AutomatesComponent");
   const [loading, setLoading] = useState(false);
   const [showAll, setShowAll] = useState(false);
@@ -46,10 +46,10 @@ const AttachmentNotification = ({ attachments, type }) => {
     setLocalAttachments(attachments);
   }, [attachments]);
 
-  const handleImportAttachments = (emailId) => {
+  const handleImportAttachments = (attachmentId) => {
     setLoading(true);
-    dispatch(setTryConnectionAutomate(emailId));
-    dispatch(importConnectionAttachment(emailId));
+    dispatch(setTryConnectionAutomate(attachmentId));
+    dispatch(importConnectionAttachment({ attachmentId, automationId }));
   };
 
   useEffect(() => {

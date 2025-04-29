@@ -13,7 +13,7 @@ import {
 import DeleteButton from "../DeleteButton/DeleteButton";
 import { useTranslation } from "react-i18next";
 
-const VariableModal = ({ setShowVariableModal, type }) => {
+const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,setConfiguration }) => {
   const dispatch = useDispatch();
   const [t] = useTranslation("InvoiceForm");
 
@@ -21,6 +21,7 @@ const VariableModal = ({ setShowVariableModal, type }) => {
   const [description, setDescription] = useState("");
   const variables = useSelector((state) => state.variables.variables);
   const [showVariables, setShowVariables] = useState([]);
+  const [selectedVariables, setSelectedVariables] = useState([]);
 
   const [localVariables, setLocalVariables] = useState([]);
   const [selectedIds, setSelectedIds] = useState(new Set());
@@ -59,11 +60,16 @@ const VariableModal = ({ setShowVariableModal, type }) => {
   };
 
   // Seleccionar/deseleccionar una variable
-  const toggleSelected = (id) => {
+  const toggleSelected = (id, variable) => {
     setSelectedIds((prev) => {
       const newSet = new Set(prev);
-      if (newSet.has(id)) newSet.delete(id);
-      else newSet.add(id);
+      if (newSet.has(id)) {
+        newSet.delete(id);
+        setSelectedVariables(prev => prev.filter(v => v._id !== id));
+      } else {
+        newSet.add(id);
+        setSelectedVariables(prev => [...prev, variable]);
+      }
       return newSet;
     });
   };
@@ -86,6 +92,14 @@ const VariableModal = ({ setShowVariableModal, type }) => {
   };
   // Guardar todos los cambios (crear locales y actualizar selección)
   const handleSave = async () => {
+    if(configuration){
+      setConfiguration((prev) => ({
+        ...prev,
+        selectedVariables: selectedVariables
+      }));
+      setShowVariableModal(false);
+      return;
+    }
     // Crear variables locales
     const createPromises = localVariables.map((v) =>
       dispatch(
@@ -122,6 +136,9 @@ const VariableModal = ({ setShowVariableModal, type }) => {
   // Combinar variables del backend y locales para mostrar
   const allVariables = [...showVariables, ...localVariables];
 
+  if (!VariableModal) {
+    return null;
+  }
   return (
     <>
       <div
@@ -196,7 +213,7 @@ const VariableModal = ({ setShowVariableModal, type }) => {
                       <input
                         type="checkbox"
                         checked={selectedIds.has(variable._id)}
-                        onChange={() => toggleSelected(variable._id)}
+                        onChange={() => toggleSelected(variable._id, variable)}
                       />
                       <div className={styles.infoVariable}>
                         <p>{variable.title}</p>

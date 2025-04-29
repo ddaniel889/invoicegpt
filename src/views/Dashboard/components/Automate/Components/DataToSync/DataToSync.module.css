@@ -186,3 +186,19 @@
   align-items: center;
   gap: 8px;
 }
+
+.infoContainerSpan {
+  /* margin-top: 10px; */
+}
+
+.buttonShowMore {
+  background-color: white;
+  color: #10a37f;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 8px;
+  padding: 0px 0px;
+  cursor: pointer;
+  border: none;
+  margin-left: 0px;
+}

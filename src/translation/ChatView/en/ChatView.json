@@ -106,5 +106,5 @@
     "documentMessages": "How many documents have I created?",
     "assetMessages": "What is the last Asset created?",
     "contactMessages": "Give me a list of my contacts.",
-    "facturaGptChat": "FacturaGPT Chat"
+    "talkWith": "Talk with" 
 }

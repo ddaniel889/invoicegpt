@@ -399,8 +399,10 @@ const UpgradePlan = ({
               {t('addPayMethod')}
             </strong>
             <DetailsBillLabel
+              user={user}
               billingDetails={billingDetails}
               setBillingDetails={setBillingDetails}
+              handleSave={handleSave}
             />
           </div>
         </div>
@@ -409,22 +411,30 @@ const UpgradePlan = ({
   };
 
   const upgradePlanModal = () => {
-    const [billingDetails, setBillingDetails] = useState([]);
+    const [billingDetails, setBillingDetails] = useState(user?.billingDetails ? [...user.billingDetails] : []);
+
+    useEffect(() => {
+      setBillingDetails(user?.billingDetails ? [...user.billingDetails] : []);
+    }, [user]);
+
+
+    console.log('desde upgradeplan', user?.billingDetails)
     const handleSave = async () => {
       const userDataToSave = {
-        
+
         payMethod: {
           paymentMethod: selectedCurrentPaymentMethond,
           cardNumber: cardNumber,
           expirationDate: expirationDate,
-            securityCode: securityCode,
-          },
+          securityCode: securityCode,
+        },
+        billingDetails: billingDetails
       };
       console.log("saving user data", userDataToSave);
       // dispatch(updateUser({ userId: user.id, toUpdate: userDataToSave }));
       dispatch(updateAccount({ ...userDataToSave }));
     };
-  
+
     return (
       <div
         onClick={(e) => e.stopPropagation()}
@@ -528,7 +538,7 @@ const UpgradePlan = ({
           {/* ================ RIGHT ================ */}
           <div className={styles.leftContainer}>
             <h2 className={styles.upgradePlanTitle}>{t('pay')}</h2>
-            <Button action={handleSave} type="button" headerStyle={{width:"fit-content"}}>{t('saveCardInfo')}</Button>
+            <Button action={handleSave} type="button" headerStyle={{ width: "fit-content" }}>{t('saveCardInfo')}</Button>
             <InputWithTitle
               title={t('cardNumber')}
               value={cardNumber}
@@ -577,7 +587,8 @@ const UpgradePlan = ({
                 }}
                 onKeyDown={(e) => {
                   if (e.key === "e" || e.key === "+" || e.key === "-") {
-                    e.preventDefault();                  }
+                    e.preventDefault();
+                  }
                 }}
               />
             </div>
@@ -588,8 +599,10 @@ const UpgradePlan = ({
             />
 
             <DetailsBillLabel
+              user={user}
               billingDetails={billingDetails}
               setBillingDetails={setBillingDetails}
+              handleSave={handleSave}
             />
           </div>
         </div>
@@ -602,7 +615,7 @@ const UpgradePlan = ({
       onClick={handleClose}
       className={`${styles.modalContainer} ${isClosing ? styles.fadeOut : ""}`}
     >
-      {!user?.payMethod?.cardNumber && !user?.payMethod?.expirationDate  && !user?.payMethod?.securityCode
+      {!user?.payMethod?.cardNumber && !user?.payMethod?.expirationDate && !user?.payMethod?.securityCode
         ? upgradePlanModal()
         : showPaymentMethodsModal()}
 
