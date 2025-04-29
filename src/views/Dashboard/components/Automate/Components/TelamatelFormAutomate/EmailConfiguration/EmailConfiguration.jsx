@@ -18,10 +18,7 @@ const EmailConfiguration = ({
   showContent,
   handleConfigurationChange,
   data,
-  emailConnections,
   placeholder,
-  selectedEmailConnection,
-  setSelectedEmailConnection,
   forToMessage,
   setForToMessage,
   inputFor,
@@ -34,15 +31,21 @@ const EmailConfiguration = ({
   fromWhatsApp,
   setShowCategory,
   keyWordToSetShowCategory,
+  setShowGmailModalAddConnection,
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
   const [showMailBox, setShowMailBox] = useState(false);
+  const [userDevices, setUserDevices] = useState([]);
+  const [authData, setAuthData] = useState([]);
+  const [selectedEmailConnection, setSelectedEmailConnection] = useState("");
+  const [selectedNumberConnection, setSelectedNumberConnection] = useState("");
 
   const dispatch = useDispatch();
 
   // ontener el userId
-  const userId = useSelector((state) => state.user.user.id);
+  const automates = useSelector((state) => state.automate);
+  console.log("userDevices ==>", automates.userDevices);
 
   const handleDeletePhoneNumber = (index) => {
     setForToMessage((prev) => {
@@ -51,6 +54,44 @@ const EmailConfiguration = ({
       return pre;
     });
   };
+
+  useEffect(() => {
+    if (automates.userDevices) {
+      const devices = automates.userDevices?.devices?.map((ele) => {
+        return {
+          email: ele.deviceId,
+          userId: ele.userId,
+          type: ele.type,
+          id: ele.id,
+        };
+      });
+      console.log("devices 321 ==>", devices);
+      setUserDevices(devices);
+    }
+    if (automates.authData) {
+      setAuthData(automates.authData);
+    }
+  }, [automates.userDevices, automates.authData]);
+
+  useEffect(() => {
+    if (
+      configuration?.selectedEmailCustomNotify &&
+      JSON.stringify(configuration?.selectedEmailCustomNotify) !==
+        JSON.stringify(selectedEmailConnection)
+    ) {
+      setSelectedEmailConnection(configuration?.selectedEmailCustomNotify);
+    }
+    if (
+      configuration?.selectedNumberCustomNotify &&
+      JSON.stringify(configuration?.selectedNumberCustomNotify) !==
+        JSON.stringify(selectedNumberConnection)
+    ) {
+      setSelectedNumberConnection(configuration?.selectedNumberCustomNotify);
+    }
+  }, [
+    configuration?.selectedEmailCustomNotify,
+    configuration?.selectedNumberCustomNotify,
+  ]);
 
   useEffect(() => {
     if (whatsappConfiguration) {
@@ -70,6 +111,8 @@ const EmailConfiguration = ({
       }
     }
   }, [configuration?.mailBox, configuration?.mailBoxWhatsapp]);
+
+  console.log("setSelectedEmailConnection 123 ==>", setSelectedEmailConnection);
 
   return (
     <div
@@ -106,8 +149,9 @@ const EmailConfiguration = ({
             <button
               className={styles.newConnectionButton}
               onClick={() => {
-                keyWordToSetShowCategory &&
-                  setShowCategory(keyWordToSetShowCategory);
+                fromWhatsApp
+                  ? setShowCategory(keyWordToSetShowCategory)
+                  : setShowGmailModalAddConnection(true);
               }}
             >
               {t("newConnection")}
@@ -127,14 +171,34 @@ const EmailConfiguration = ({
               />
             </div>
             <CustomDropdown
-              options={emailConnections}
+              options={fromWhatsApp ? userDevices : authData}
               isEmail={true}
               height="27px"
               borderRadius="0px 8px 8px 0px"
-              placeholder={placeholder}
-              selectedOption={selectedEmailConnection}
-              setSelectedOption={setSelectedEmailConnection}
+              placeholder={
+                fromWhatsApp ? "Selecciona un movil" : "Selecciona un correo"
+              }
+              selectedOption={
+                fromWhatsApp
+                  ? selectedNumberConnection.email
+                  : selectedEmailConnection.email
+              }
+              setSelectedOption={(value) => {
+                fromWhatsApp
+                  ? handleConfigurationChange(
+                      "selectedNumberCustomNotify",
+                      value
+                    )
+                  : handleConfigurationChange(
+                      "selectedEmailCustomNotify",
+                      value
+                    );
+                fromWhatsApp
+                  ? setSelectedNumberConnection(value)
+                  : setSelectedEmailConnection(value);
+              }}
               emailsDropdown={true}
+              fromHeader={true}
             />
           </div>
           <div

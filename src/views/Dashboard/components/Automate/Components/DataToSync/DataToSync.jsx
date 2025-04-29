@@ -70,6 +70,8 @@ const DataToSync = ({
     info8: false,
     info9: false,
   });
+  const [showAllInfoFormAutomatel, setShowAllInfoFormAutomatel] =
+    useState(null);
   const { variableSelectedToEnpoint } = useSelector((state) => state.automate);
   const dispatch = useDispatch();
 
@@ -147,15 +149,42 @@ const DataToSync = ({
     }
   }, [configuration.showContentDataToSync]);
 
-  const findTerm = (text, highlight) => {
-    if (!highlight.trim()) return <span>{text}</span>;
+  const findTerm = (text, highlight, index) => {
+    console.log("showAllInfoFormAutomatel", showAllInfoFormAutomatel, index);
+    const truncatedText =
+      showAllInfoFormAutomatel === index
+        ? text
+        : text.length > 120
+          ? text.slice(0, 120) + "..."
+          : text;
+    if (!highlight.trim())
+      return (
+        <span className={styles.infoContainerSpan}>
+          {truncatedText}{" "}
+          {text.length > 120 ? (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowAllInfoFormAutomatel((prev) =>
+                  prev === index ? null : index
+                );
+              }}
+              className={styles.buttonShowMore}
+            >
+              {showAllInfoFormAutomatel === index ? "ver menos" : "ver mas"}
+            </button>
+          ) : (
+            ""
+          )}
+        </span>
+      );
 
     // Usamos una expresión regular para encontrar todas las coincidencias (incluyendo subcadenas)
     const regex = new RegExp(`(${highlight})`, "gi");
-    const parts = text.split(regex);
+    const parts = truncatedText.split(regex);
 
     return (
-      <span>
+      <span className={styles.infoContainerSpan}>
         {parts.map((part, i) => {
           // Comparamos en minúsculas para hacerlo case-insensitive
           if (part.toLowerCase() === highlight.toLowerCase()) {
@@ -171,6 +200,21 @@ const DataToSync = ({
             </span>
           );
         })}
+        {text.length > 120 ? (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowAllInfoFormAutomatel((prev) =>
+                prev === index ? null : index
+              );
+            }}
+            className={styles.buttonShowMore}
+          >
+            {showAllInfoFormAutomatel === index ? "ver menos" : "ver mas"}
+          </button>
+        ) : (
+          ""
+        )}
       </span>
     );
   };
@@ -358,7 +402,8 @@ const DataToSync = ({
                                 <CardAutomate
                                   name={findTerm(
                                     endpoint.description,
-                                    inputSearchEnpoints
+                                    inputSearchEnpoints,
+                                    internoIndex
                                   )}
                                   image={endpointImage}
                                   nameTitle={
@@ -380,6 +425,7 @@ const DataToSync = ({
                                     fontSize: "12px",
                                     borderTopRightRadius: "8px",
                                     borderTopLeftRadius: "8px",
+                                    height: "100%",
                                   }}
                                   action={() => {
                                     setVariablesEnpoints((prev) => {
@@ -590,7 +636,8 @@ const DataToSync = ({
                                   <CardAutomate
                                     name={findTerm(
                                       endpoint.description,
-                                      inputSearchEnpoints
+                                      inputSearchEnpoints,
+                                      automateIndex
                                     )}
                                     image={endpointImage}
                                     nameTitle={
