@@ -18,11 +18,15 @@ const userSlices = createSlice({
     showNotification: {},
     loading: false,
     totalAccounts: 0,
-    totalValue: 0
+    totalValue: 0,
+    name:'',
+    profileImage:''
   },
   reducers: {
     setuser: (state, action) => {
       state.user = action.payload;
+      state.name = action.payload.name
+      state.profileImage = action.payload
     },
     setNotification: (state, action) => {
       state.showNotification = action.payload;

@@ -1,4 +1,6 @@
 {
+  "selectBoxAndPressSave": "Select tag and press save to delete",
+  "buttonGetPlus": "Get Plus",
   "buttonGetPlus": "Get Plus",
   "setting": "Settings",
   "dashboard": "Dashboard",
@@ -107,3 +109,4 @@
   "ifYouExceedYourCurrentPlan": "If you exceed the limits of your current plan, we will request your authorization before making any additional charges.",
   "saveCardInfo": "Save Payment Method"
 }
+

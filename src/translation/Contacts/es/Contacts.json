@@ -140,5 +140,6 @@
   "pending": "Pendiente",
   "defaulted": "Incumplidos",
   "expired": "Vencido",
-  "cancelled": "Anulados"
+  "cancelled": "Anulados",
+   "from": "Desde"
 }
