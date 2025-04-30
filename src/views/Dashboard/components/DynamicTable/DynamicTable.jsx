@@ -73,7 +73,7 @@ const DynamicTable = ({
                 <div className={styles.inputWrapperHover}>
                   <input
                     type="checkbox"
-                    checked={selectedIds.length === data.length}
+                    checked={selectedIds && selectedIds.length === data.length}
                     onChange={onSelectAll}
                   />
                   <div className={styles.inputContainer}></div>

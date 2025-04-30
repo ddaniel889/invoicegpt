@@ -365,6 +365,7 @@ const Contacts = () => {
     { label: t("taxNumber"), key: "taxNumber" },
     { label: t("payMethod"), key: "cardNumber" },
     { label: t("preferredCurrency"), key: "preferredCurrency" },
+    { label: t("from"), key: "Desde" },
     { label: t("transactions"), key: "state" },
   ];
 
@@ -506,6 +507,7 @@ const Contacts = () => {
           ))}
       </td>
       <td>{user?.currency}</td>
+      <td>{user?.from}</td>
       <td className={styles.actions}>
         <div className={styles.transacciones}>
           <a

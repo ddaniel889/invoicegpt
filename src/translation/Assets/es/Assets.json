@@ -61,10 +61,10 @@
     "addDiscount":"Añadir Descuento",
     "doesNotContainDocs":"No contiene documentos",
     "docsContainingThisProduct":"Docs que Contiene este Producto:",
-    "date":"Fecha:",
-    "number":"Número:",
-    "total":"Total:",
-    "ID":"ID:",
+    "date":"Fecha",
+    "number":"Número",
+    "total":"Total",
+    "ID":"ID",
     "alphabeticOrder": "Orden Alfabético",
     "status": "Estado",
     "incomeCosts": "Costos de ingresos",
@@ -82,5 +82,6 @@
     "defaulted": "Incumplidos",
     "expired": "Vencido",
     "cancelled": "Anulados",
-    "contact": "Contacto" 
+    "contact": "Contacto" ,
+    "from": "Desde"
 }

@@ -133,7 +133,6 @@ const Assets = () => {
         sortQuantity: selectedOption.Generado,
       })
     );
-
     if (response.payload) {
       console.log("resp asset", response);
 
@@ -249,6 +248,8 @@ const Assets = () => {
     { label: t("generated"), key: "generated" },
     { label: t("maxPrice"), key: "maxPrice" },
     { label: t("minPrice"), key: "minPrice" },
+    { label: t("averagePrice"), key: "averagePrice" },
+    { label: t("from"), key: "Desde" },
     { label: t("averagePrice"), key: "averagePrice" },
   ];
 
@@ -409,8 +410,12 @@ const Assets = () => {
         {row.minPrice} {""} {user?.currency || "EUR"}
       </td>
       <td>
+        {row.from}
+      </td>
+      <td>
         {row.averagePrice} {""} {user?.currency || "EUR"}
       </td>
+      
     </tr>
   );
 
@@ -436,7 +441,7 @@ const Assets = () => {
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
       <div className={styles.container}>
         <ClientsHeader
-          title={`${t("assetManagement")} (${assets?.length})`}
+          title={`${t("assetManagement")} (${totalAssets})`}
           ref={searchInputRef}
           additionalInfo={
             <>

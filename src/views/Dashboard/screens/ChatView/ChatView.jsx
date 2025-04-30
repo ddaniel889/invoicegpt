@@ -543,7 +543,12 @@ const [image,setImage] = useState(null)
                           setImage(agent.image)
                           console.log("seleccionando agente:", agent);
                           console.log(`/admin/chat/${agent._id}/${chatId}`);
-                          navigate(`/admin/chat/${agent._id}`)
+
+                          // navigate(`/admin/chat/${chatId}/${agent._id}`);
+                          navigate(`/admin/agent/${agent._id}`)
+
+                         // navigate(`/admin/chat/${agent._id}`)
+
                         }}
                       >
                         <div className={styles.agentInfo}>

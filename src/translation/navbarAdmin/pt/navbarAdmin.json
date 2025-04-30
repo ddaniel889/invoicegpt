@@ -102,6 +102,7 @@
   "selectColorAndEnterName": "Selecione uma cor e digite um nome para a etiqueta.",
   "planUpdatedSuccessfully": "Plano atualizado com sucesso!",
   "viewHistory": "Ver Histórico",
+  "selectBoxAndPressSave": "Selecione a etiqueta e salve para excluir",
   "billingWillBeIssued": "A cobrança será realizada no primeiro dia de cada mês, considerando os documentos reconhecidos durante o mês anterior.",
   "ifYouExceedYourCurrentPlan": "Se você exceder os limites do seu plano atual, solicitaremos sua autorização antes de realizar qualquer cobrança adicional.",
   "saveCardInfo": "Salvar Método de Pagamento"
