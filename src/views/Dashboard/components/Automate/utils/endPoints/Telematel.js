@@ -27,6 +27,7 @@ export const json = [
   {
     endpoint: "/gomanage-web/web/data/apitmt-purchases-invoicenotifications/",
     method: "POST",
+    module: "Prueba 1",
     name: "Crea una notificación de factura de compra",
     description: `Este método permitirá que se puedan registrar notificaciones que 
     provienen de albaranes y notificacaciones de facturas directas que incluyan 
@@ -66,7 +67,13 @@ gcnflin asignando el tipo de línea "S" (servicios) ó "T" (texto).`,
             type: "character",
             required: true,
             description: "Descripción",
-            title: "description",
+            title: "title",
+          },
+          {
+            type: "character2",
+            required: true,
+            description: "Descripción2",
+            title: "title2",
           }
         ]
       },
@@ -75,12 +82,40 @@ gcnflin asignando el tipo de línea "S" (servicios) ó "T" (texto).`,
         required: true,
         description: "Vencimientos de Notificaciones",
         title: "receipts",
+        data: [
+          {
+            type: "character",
+            required: true,
+            description: "Descripción",
+            title: "title",
+          },
+          {
+            type: "character2",
+            required: true,
+            description: "Descripción2",
+            title: "title2",
+          }
+        ]
       },
       {
         type: "json",
         required: true,
         description: "Impuestos de Notificaciones",
         title: "taxes",
+        data: [
+          {
+            type: "character",
+            required: true,
+            description: "Descripción",
+            title: "title",
+          },
+          {
+            type: "character2",
+            required: true,
+            description: "Descripción2",
+            title: "title2",
+          }
+        ]
       },
       {
         type: "decimal",
@@ -267,6 +302,7 @@ gcnflin asignando el tipo de línea "S" (servicios) ó "T" (texto).`,
   {
     endpoint: "/gomanage-web/web/data/apitmt-purchases-deliverynotifications/",
     method: "POST",
+    module: "Prueba 2",
     name: "Crea notificación de entrega de compras",
     description: `Este método permitirá que se puedan registrar notificaciones que 
     provienen de albaranes y notificacaciones de facturas directas que incluyan 

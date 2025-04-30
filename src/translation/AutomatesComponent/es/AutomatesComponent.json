@@ -73,6 +73,7 @@
     "selectEndpoint":"Seleccionar endpoints",
     "searchEndpoints":"Buscar endpoints",
     "seeAll":"ver Todos",
+    "selectAnEndpoint":"Selecciona un Module",
     "decideWhereSave":"Decide dónde guardar los documentos procesados",
     "chooseLocation":"Elige una ubicación en FacturaGPT para organizar tus archivos procesados",
     "fileFormat":"Formato del Archivo",
