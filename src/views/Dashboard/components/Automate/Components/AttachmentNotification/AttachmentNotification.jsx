@@ -1,9 +1,6 @@
 import React, { useEffect, useState } from "react";
-
 import styles from "./AttachmentNotification.module.css";
-
 import fileIcon from "../../../../assets/fileIcon.svg";
-
 import pdfIcon from "../../../../assets/PdfCircle.svg";
 import xmlIcon from "../../../../assets/XmlsCircle.svg";
 import Image from "../../../../assets/image-icon.svg";
@@ -14,7 +11,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { importConnectionAttachment } from "../../../../../../actions/automate";
 import { setTryConnectionAutomate } from "../../../../../../slices/automateSlices";
 import { useTranslation } from "react-i18next";
-
+import DeleteButton from "../../../DeleteButton/DeleteButton";
 
 const getIcon = (value) => {
   if (value === "application/pdf") {
@@ -34,18 +31,25 @@ const getIcon = (value) => {
   }
 };
 
-const AttachmentNotification = ({ attachments, type }) => {
-  const [t] = useTranslation('AutomatesComponent')
-
+const AttachmentNotification = ({ attachments, type, automationId }) => {
+  const [t] = useTranslation("AutomatesComponent");
   const [loading, setLoading] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const [localAttachments, setLocalAttachments] = useState([]);
   const { loadingImportConnectionAttachment } = useSelector(
     (state) => state.automate
   );
   const dispatch = useDispatch();
-  const handleImportAttachments = (emailId) => {
+
+  // Inicializar el estado local con los attachments recibidos por props
+  useEffect(() => {
+    setLocalAttachments(attachments);
+  }, [attachments]);
+
+  const handleImportAttachments = (attachmentId) => {
     setLoading(true);
-    dispatch(setTryConnectionAutomate(emailId));
-    dispatch(importConnectionAttachment(emailId));
+    dispatch(setTryConnectionAutomate(attachmentId));
+    dispatch(importConnectionAttachment({ attachmentId, automationId }));
   };
 
   useEffect(() => {
@@ -54,61 +58,80 @@ const AttachmentNotification = ({ attachments, type }) => {
     }
   }, [loadingImportConnectionAttachment]);
 
-  console.log("attachments 123 =>", attachments);
   const parseDateToMonth = (date) => {
     const now = new Date();
     const pastDate = new Date(date);
     const diffMs = now - pastDate;
-  
+
     const seconds = Math.floor(diffMs / 1000);
     const minutes = Math.floor(seconds / 60);
     const hours = Math.floor(minutes / 60);
     const days = Math.floor(hours / 24);
     const months = Math.floor(days / 30);
     const years = Math.floor(days / 365);
-  
-    if (seconds < 60) return `${t('ago')} ${seconds} ${t('seconds')}`;
-    if (minutes < 60) return `${t('ago')} ${minutes} ${t('minutes')}`;
-    if (hours < 24) return `${t('ago')} ${hours} ${t('hours')}`;
-    if (days < 30) return `${t('ago')} ${days} ${t('days')}`;
-    if (months < 12) return `${t('ago')} ${months} ${t('months')}`;
-    return `${t('ago')} ${years} ${t('years')}`;
+
+    if (seconds < 60) return `${t("ago")} ${seconds} ${t("seconds")}`;
+    if (minutes < 60) return `${t("ago")} ${minutes} ${t("minutes")}`;
+    if (hours < 24) return `${t("ago")} ${hours} ${t("hours")}`;
+    if (days < 30) return `${t("ago")} ${days} ${t("days")}`;
+    if (months < 12) return `${t("ago")} ${months} ${t("months")}`;
+    return `${t("ago")} ${years} ${t("years")}`;
   };
-  
+
+  // Función para eliminar un adjunto del estado local
+  const handleDeleteAttachment = (index) => {
+    const updatedAttachments = [...localAttachments];
+    updatedAttachments.splice(index, 1);
+    setLocalAttachments(updatedAttachments);
+  };
+
+  // Determinar qué adjuntos mostrar basados en el estado showAll
+  const displayAttachments = showAll
+    ? localAttachments
+    : localAttachments.slice(0, 2);
+
   return (
     <div className={styles.AttachmentNotification}>
-      {attachments.map((attachment) => {
-        console.log("attachment individual", attachment);
+      {displayAttachments.map((attachment, index) => {
         if (type === "Outlook") {
           return (
-            <div className={styles.attachment}>
-              <div className={styles.icon}>
-                {getIcon("application/pdf")}
-              </div>
+            <div className={styles.attachment} key={index}>
+              <div className={styles.icon}>{getIcon("application/pdf")}</div>
               <div className={styles.content}>
                 <div>
                   <b> {attachment.subject}</b>
                   {!attachment.subject ? (
                     <button
-                      onClick={() => handleImportAttachments(attachment.emailId)}
+                      onClick={() =>
+                        handleImportAttachments(attachment.emailId)
+                      }
                     >
-                      {t('import')}
+                      {t("import")}
                     </button>
                   ) : (
-                    <span className={styles.wasImported}>{t('alreadyImported')}</span>
+                    <span className={styles.wasImported}>
+                      {t("alreadyImported")}
+                    </span>
                   )}
                   {loading && (
-                    <span className={styles.loaderImportConnectionAttachment}></span>
+                    <span
+                      className={styles.loaderImportConnectionAttachment}
+                    ></span>
                   )}
                 </div>
                 <span>{parseDateToMonth(attachment.createdDateTime)}</span>
               </div>
-              <button className={styles.delete}>-</button>
+              <DeleteButton
+                className={styles.delete}
+                action={() => handleDeleteAttachment(showAll ? index : index)}
+              >
+                -
+              </DeleteButton>
             </div>
           );
         }
         return (
-          <div className={styles.attachment}>
+          <div className={styles.attachment} key={index}>
             <div className={styles.icon}>
               {getIcon(attachment.attachments[0].mimeType)}
             </div>
@@ -119,21 +142,43 @@ const AttachmentNotification = ({ attachments, type }) => {
                   <button
                     onClick={() => handleImportAttachments(attachment.emailId)}
                   >
-                    {t('import')}
+                    {t("import")}
                   </button>
                 ) : (
-                  <span className={styles.wasImported}>{t('alreadyImported')}</span>
+                  <span className={styles.wasImported}>
+                    {t("alreadyImported")}
+                  </span>
                 )}
                 {loading && (
-                  <span className={styles.loaderImportConnectionAttachment}></span>
+                  <span
+                    className={styles.loaderImportConnectionAttachment}
+                  ></span>
                 )}
               </div>
               <span>{parseDateToMonth(attachment.attrs.date)}</span>
             </div>
-            <button className={styles.delete}>-</button>
+            <DeleteButton
+              className={styles.delete}
+              action={() => handleDeleteAttachment(showAll ? index : index)}
+            >
+              -
+            </DeleteButton>
           </div>
         );
       })}
+
+      {localAttachments.length > 2 && (
+        <div className={styles.viewMoreContainer}>
+          <button
+            className={styles.viewMoreButton}
+            onClick={() => setShowAll(!showAll)}
+          >
+            {showAll
+              ? t("showLess") || "Ver menos"
+              : t("viewMore") || "Ver más"}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import styles from './BillingDetails.module.css'
 import { useTranslation } from 'react-i18next';
 import DetailsBillInputs from '../../InfoContact/DetailsBillInputs/DetailsBillInputs';
+import { v4 as uuidv4 } from 'uuid';
 
 const BillingDetails = ({userData,setUserData}) => {
     const { t } = useTranslation("accountSetting");
@@ -15,7 +16,7 @@ const BillingDetails = ({userData,setUserData}) => {
         setFacturacionInputs(userData.billingDetails);
         setFacturacionCount(userData.billingDetails.length);
       }
-      console.log('userData.billingDetails.length',userData?.billingDetails?.length)
+      console.log('userData.billingDetails.length',userData?.billingDetails)
     }, [userData]);
     
   
@@ -71,6 +72,7 @@ const BillingDetails = ({userData,setUserData}) => {
               setFacturacionInputs([
                 ...facturacionInputs,
                 {
+                  _id: uuidv4(),
                   email: "",
                   zipCode: "",
                   country: "",

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState,useMemo  } from "react";
 import styles from "./NavbarAdmin.module.css";
 import star from "../../assets/starPlus.svg";
 import facturaGPT from "../../assets/FacturaGPTBlack.svg";
@@ -41,7 +41,11 @@ import Button from "../Button/Button";
 import ColorPicker from "../ColorPicker/ColorPicker";
 import SeeBill from "../Preview/SeeBill/SeeBill";
 import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
+
 import { div } from "@tensorflow/tfjs";
+
+
+import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
@@ -73,8 +77,12 @@ const {nombre,profileImage} = useSelector((state) => state.user.user,shallowEqua
   const [showCreateFolder, setShowCreateFolder] = useState(false);
   const [showLocationModal, setShowLocationModal] = useState(false);
 
+
   const profileImageMemo = useMemo(() => user?.profileImage, [user?.profileImage]);
 const nombreMemo = useMemo(() => user?.nombre, [user?.nombre]);
+
+
+console.log('esto es imagen error', imageError)
 
   const [showNewTagModal, setShowNewTagModal] = useState(false);
   const [showNewContact, setShowNewContact] = useState(false);
@@ -82,7 +90,7 @@ const nombreMemo = useMemo(() => user?.nombre, [user?.nombre]);
   const [showNewBill, setShowNewBill] = useState(false);
   const [selectedAutomationData, setSelectedAutomationData] = useState(null);
   const [seeBill, setSeeBill] = useState(false);
-
+  
   // const [showNotifications, setShowNotifications] = useState(true);
 
   const [showPlusModal, setShowPlusModal] = useState(false);
@@ -250,7 +258,7 @@ const nombreMemo = useMemo(() => user?.nombre, [user?.nombre]);
   const [existCreateFolder, setExistCreateFolder] = useState(false);
 
   // const profileContent = useMemo(() => {
-  //   console.log('esta entrando al use memo de image profileeeeeeeeeeeeeeeeeeeeeeeeeee')
+  //   console.log('esta entrando al use memo de image profile')
   //   if (user?.profileImage && !imageError) {
   //     return (
   //       <img
@@ -266,7 +274,6 @@ const nombreMemo = useMemo(() => user?.nombre, [user?.nombre]);
   //     </div>
   //   );
   // }, [profileImage, nombre, imageError]);
-
 
   return (
     <>
@@ -347,17 +354,22 @@ const nombreMemo = useMemo(() => user?.nombre, [user?.nombre]);
                   {user?.role || t('noFound')}
                 </span>
               </div>
+
               <ProfileImage profileImage={profileImageMemo} nombre={nombreMemo} />
               {/* <div>{profileContent}</div> */}
+
               {/* <div>
                 {user?.profileImage && !imageError ? (
-                  <img
+             
+                  <img 
                     className={styles.profileImage}
                     src={user.profileImage}
                     onError={() => setImageError(true)}
                   />
+                  
                 ) : (
                   <div className={styles.initials}>
+                    {console.log('esta entrando al descarte')}
                     {user?.nombre?.split(" ").map((word) => word[0] || "U")}
                   </div>
                 )}
@@ -465,38 +477,7 @@ const nombreMemo = useMemo(() => user?.nombre, [user?.nombre]);
         />
       )}
       {deleteChats && (
-        <ModalBlackBgTemplate
-          close={close}
-          customStyle={{ minHeight: "10vh", width: "50vw", maxHeight: "700px" }}
-        >
-          <HeaderCard
-            title={t('deleteAccount')}
-            setState={setDeleteChats}
-            titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
-          >
-            <Button type="white" action={() => setDeleteChats(false)}>
-              {t('cancel')}
-            </Button>
-            <Button type="discard">
-              {t('delete')} <WhiteLock />
-            </Button>
-          </HeaderCard>
-          <div className={styles.deleteChatContent}>
-            <div className={styles.deleteChatsContainer}>
-              <b>{t('wantDeleteYourChats')}</b>
-              <p>
-               {t('ifYouDeleteYourChats')}
-              </p>
-              <div className={styles.password}>
-                <span>{t('enterYourPassword')}</span>
-                <div>
-                  <input type="password" placeholder="****" />
-                  <span>{t('youMustEnterYourPassword')}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </ModalBlackBgTemplate>
+     <DeleteChatAgents user={user} setDeleteChats={setDeleteChats}/>
       )}
 
       {showColorPicker && (

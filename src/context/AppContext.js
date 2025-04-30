@@ -31,9 +31,8 @@ export const AppProvider = ({ children }) => {
 
   useEffect(() => {
     if (user && user.id) {
-      // dispatch(getAllClients());
+      dispatch(getAllUserAutomations({ userId: user.id, token: user.token }));
       dispatch(getUserFiles({ userId: user.id }));
-      dispatch(getAllUserAutomations({ userId: user?.id }));
     }
   }, [user]);
 

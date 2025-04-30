@@ -265,6 +265,80 @@ const getAllUserAutomationsController = async (req, res) => {
   }
 };
 
+const getAllUserAutomationsControllerWithFilter = async (req, res) => {
+  try {
+    const { user , userId} = req;
+    const { limit = 99999, skip, search } = req.query;
+    const { sortAlpha, statusFilter } = req.body;
+
+    // const extractedId = user._id.split("_").pop();
+    // const dbClients = await connectDB(`db_${extractedId}_contacts`);
+
+    const dbAutomations = await connectDB("db_automations");
+
+    // let automations = await dbAutomations.find({
+    //   selector: { userId },
+    // });
+    // automations = automations.docs
+console.log('estado',statusFilter)
+    let selector = {userId};
+
+    // Filtro de estado
+    // console.log('estas son automations', automations)
+
+    // Filtro de búsqueda con regex (insensible a mayúsculas)
+    if (search) {
+      selector.type = 
+         {
+          $regex: `(?i)${search}`,
+        }
+      }
+    
+    if (statusFilter && statusFilter !== "Todos") {
+      selector.status = statusFilter;
+    }
+    const clients = await dbAutomations.find({
+      selector,
+      limit: parseInt(limit),
+      skip: parseInt(skip),
+    });
+    console.log("clientes", clients);
+    const total = await dbAutomations.find({
+      selector: {userId},
+      fields: ["_id"],
+      limit: 10000,
+    });
+
+    let automations = clients.docs;
+
+    // Ordenamiento alfabético si aplica
+    if (sortAlpha) {
+      automations.sort((a, b) => {
+        const aName = a.contactName?.toLowerCase() || "";
+        const bName = b.contactName?.toLowerCase() || "";
+        return sortAlpha === "A-Z"
+          ? aName.localeCompare(bName)
+          : bName.localeCompare(aName);
+      });
+    }
+
+    // Eliminar solo el campo 'image' de cada contacto
+    const cleanedAutomations = automations.map(({ image, ...rest }) => rest);
+
+    return res.status(200).send({
+      success: true,
+      automations: cleanedAutomations,
+      total: total.docs.length,
+      limit: parseInt(limit),
+      skip: parseInt(skip),
+      pages: Math.ceil(total.docs.length / limit),
+    });
+  } catch (err) {
+    console.log("err", err);
+    return res.status(500).send("Error on getAllContactsController");
+  }
+};
+
 const updateAutomationController = async (req, res) => {
   try {
     const { automationId } = req.params;
@@ -449,16 +523,25 @@ const tryConnectionAutomateController = async (req, res) => {
 
 const importConnectionAttachmentController = async (req, res) => {
   try {
-    const { emailId } = req.body;
+    const { attachmentId, automationId } = req.body;
     const user = req.user;
     const id = user._id.split("_").pop();
 
-    const importedAttachment = {
-      emailId,
-      userId: id,
-    };
-
     const dbDocs = await connectDB(`db_${id}_docs`);
+    const dbAutomations = await connectDB("db_automations");
+
+    const automation = await dbAutomations.find({
+      selector: { _id: automationId },
+    });
+
+    const automationBody = automation.docs[0];
+
+    const importedAttachment = {
+      emailId: attachmentId,
+      userId: id,
+      renameFile: automationBody.renameFile,
+      folderLocation: automationBody.folderLocation,
+    };
 
     const data = await dbDocs.insert(importedAttachment);
 
@@ -476,7 +559,7 @@ const importConnectionAttachmentController = async (req, res) => {
   }
 };
 
-/* Start outlook auth controllers */
+/* <======> Start outlook auth controllers <======> */
 const msalConfig = {
   auth: {
     clientId: "e0e4034a-b833-47f3-bf09-ad710802c396",
@@ -498,7 +581,6 @@ async function getEmails(accessToken) {
     // Consulta los correos con archivos adjuntos
     response = await client
       .api("https://graph.microsoft.com/v1.0/me/messages")
-      .top(5)
       .get();
 
     // Filtrar correos que contengan adjuntos con extensiones .pdf o .png
@@ -619,9 +701,9 @@ const outlookLogOutController = async (req, res) => {
     res.redirect("http://localhost:3005"); // Redirige al frontend
   });
 };
-/* End outlook auth controllers */
+// ! <======> End outlook auth controllers <======> */
 
-/* =================== Drive auth controllers =================== */
+// ! =================== Drive auth controllers =================== */
 const CLIENT_ID =
   "275497663350-adjhh8ito7s8d6ie632oeo5ig3kq72ba.apps.googleusercontent.com";
 const CLIENT_SECRET = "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";
@@ -873,7 +955,129 @@ const driveLogOutController = async (req, res) => {
     res.redirect("http://localhost:3005");
   });
 };
-/* End Drive auth controllers */
+/* =================== End Drive auth controllers =================== */
+
+/* <================> Start OneDrive auth controllers <================> */
+async function getOneDriveFiles(accessToken) {
+  const client = Client.init({
+    authProvider: (done) => done(null, accessToken),
+  });
+
+  let response;
+  try {
+    // Obtener archivos en la raíz de OneDrive
+    response = await client.api("https://graph.microsoft.com/v1.0/me/drive/root/children").get();
+    console.log("response 111 =>", response)
+    return response; // Devuelve los archivos de OneDrive
+  } catch (error) {
+    console.log("Error Graph detallado:", {
+      statusCode: error.statusCode,
+      code: error.code,
+      message: error.message,
+      requestId: error.requestId,
+    });
+    throw error;
+  }
+}
+
+const oneDriveAuthController = async (req, res) => {
+  const { id } = req.params;
+  const userId = id.split("_").pop();
+  const authCodeUrlParams = {
+    scopes: ["Files.Read", "Files.ReadWrite"],
+    redirectUri: "http://localhost:3006/api/automate/oneDriveRedirect",
+  };
+
+  const dbDocs = await connectDB(`db_${userId}_auth`);
+
+  const inseertAndGetId = await dbDocs.insert({ userId, type: "OneDrive" });
+  req.session.authId = inseertAndGetId.id;
+
+  req.session.userId = userId;
+
+  cca
+    .getAuthCodeUrl(authCodeUrlParams)
+    .then((url) => res.redirect(url))
+    .catch((err) => res.status(500).send(err.message));
+};
+
+const oneDriveRedirectController = async (req, res) => {
+  const tokenRequest = {
+    code: req.query.code,
+    scopes: ["Files.Read", "Files.ReadWrite"],
+    redirectUri: "http://localhost:3006/api/automate/oneDriveRedirect",
+  };
+
+  cca
+    .acquireTokenByCode(tokenRequest)
+    .then(async (response) => {
+      const dbDocs = await connectDB(`db_${req.session.userId}_auth`);
+      const result = await dbDocs.find({
+        selector: { userId: req.session.userId, type: "OneDrive", _id: req.session.authId },
+      });
+
+      if (result.docs.length > 0) {
+        const doc = result.docs[0];
+        doc.accessToken = response.accessToken;
+        doc.account = response.account;
+        await dbDocs.insert(doc);
+      } else {
+        await dbDocs.insert({
+          userId: req.session.userId,
+          accessToken: response.accessToken,
+          account: response.account,
+        });
+      }
+
+      res.redirect("http://localhost:3005");
+    })
+    .catch((err) => res.status(500).send(err.message));
+};
+
+const oneDriveIsAuthenticatedController = async (req, res) => {
+  const user = req.user;
+  const id = user._id.split("_").pop();
+
+  const dbDocs = await connectDB(`db_${id}_auth`);
+  const result = await dbDocs.find({
+    selector: { userId: id, type: "OneDrive" },
+  });
+
+  if (result.docs.length > 0) {
+    res.status(200).send({
+      success: true,
+      data: result.docs,
+      isAuthenticated: true,
+    });
+  } else {
+    res.json({ success: false, isAuthenticated: false });
+  }
+};
+
+const tokenOneDrive = "EwBYBMl6BAAUBKgm8k1UswUNwklmy2v7U/S+1fEAARbZkgA5gliCBKQdU8ZSq0hotbOx86d6y5baR/Ak9uicIUSNeWLhuk7PPAqDsKw6iA8dieJ/3mvdt4TNFZzdEO6AQjpqFp487X2CInnIbcCd19vaLQlfNNEoEWO1ZDYv08rXmYELFtZon+qvrzSOkEa5XIju2c5Pt/w7EoDkYWkAYiew2p2aGMgDofh9rbrYIDDg7WqljMzEWLnCUYFy/O0DMLbOPFlFC3/XvKcVm0L0LS9ho8rZwI4T3qHTxAzabKZdQCI7yjdU/0L4IumdQy5ZbUJ53QykHFrBVYnhRuObuHGmcfU+JS+4HGXaTrvjj7QPDpRK/dezuIGtSZzmcj4QZgAAEIf5uiYxLpaXzyStQ5ZIsfAgAxSDqxApRlJA7yD0mJcRIb8CqlT/pzQuJJnkA7icBpJ2e3MutRb/FrEGQaXN5RTgohmMYJwYe6aFGJuH/SNyyVrRbZFfxjdqdB6rliRDGqrv9sD+rPg24JruqzXARnZeZnUv10NU79osHKO7iG/Up2jE9KTJYmPqFmQ0gaPa1Xtv/tmGYXiBeVRQTgzu9wVG/yql059OPwAXZrmBCu1EIxqjngRkp+SW5IrrHyhyOygZuE2KSZSyeTQ2e0lmS5BwKnT2lxOyzwFAZnCpxOHhCe6VO1+fs1fDsFLNEIzUw/yuZXod0+9Q0eUjFsMDHI769eMFgLjqtZFr3sXOSHN4XPtfsPOwllq8aZ/uLf/WKotF/7G8c9zAAe4TDT9IgYelqWBQ0xz1vM5JrquMcjOThh7FUYW28IqLOoXBvJxydFLMpjl8c5+p7YWLW+THsQu53L+px1opgIkVSPMhtryWBwIhpCUBZoPPcWs6puKpwTx7aPs8/UhV+2SzMK++ko+jV3UumjYOQ8sOJwmzSIp1guvggtoYdvLeQGnz/6+iZ0ebljeLtYEsGpNiFFHKahvJfu+L+ZpXREKK9sDQjtSnx6O1t2nWyqDqO9cL2XWtF2hBH9shb5tJ2pmQOQ3pb60oCQaFz6vu7mquoDxyOHvGgCrwdbMepCuqLsDOdzYhnD1ta2F2/mBtQisIbem2XUI7BdbsmhDcjTTjr8GKxeBSwY6bpPxaClxqVDtoYeymS7qb0oFtOQFkTxyxsKz560AzqfRmdf1GLXDYg6q0NrwbR/vcOMg1uvVUGHT6U8/ayguph4vGJ8HWUj08B3nTYqEVBmb+Kf6+4rHVoalncbnjaIdtFJmqkfNYrORVC9Ys1dMoN2mnDpHpLLoyN/Z7Ct29X9TF77+RV4XeiM13ZHBR/xega4NuBkDzcWPc34YATorOzIOeumYXV2MFFhxl6yrKft+o/6NED7LPclq2FHOI/sdqeDZDbKxbbwU7b+roURHNHWAHkSdWbNesMtbIiQ2v0XTp0it/4JXNQAX6ecvnpEYzERY1PzE64GqX2fpoItcnZAM=";
+const tokenOneDrive2 = "EwBIBMl6BAAUBKgm8k1UswUNwklmy2v7U/S+1fEAAbAK/fYm7GdbK6gMtGoCPH1wLy/mhbbjFeKDsbT/aWu1fOQelcx3C1RSWaleTTsI7NlqHdXsiPE06uBCAow0hCTKlndjbjzZB+QhZIjry3C2C8ISjd87M+DNzgmKXIGHlFCEEFWuXzszbXp5JRxjTn/03NhNysgT6EZC48aIC/xFD4FDRJd4gbEn0F10WY1r3/MqAvIlVvIdvy+kEA2XsBrp1Sd+/wqX3c9gQcgnCj0kMyrE2gjCknnsh+MpeO0V1JrNmkTKI6IC/v5SM0Ab351Hg0/szC82VEEYPsB21eVzPH7slzzfZ/1l1Oy2cwWhZNrmVdpq83JnLREWc4NqnhcQZgAAEALl2F/krK1jUbl8sZUnbFEQA8V6X+OHE/lpSBPwD3fZ5IREzyjX6RpR2eKeyXCnfW7UhBdV1XTm0Z8nvdPf0j7WuqZobaHzckZDMKuVeG/EZHLU9nOkhg5WFNbTpJHyCs2hfGuuNSTo4txmDxHES7GFaevO2jRFABb17XK92qIyoPo5rxmHJHpThvUDwtoA+5kzJ0BlybO1cnCMf9vsWuyXqpLQjR5uKRbf0sXIHWFtkHSNnYjyxmBR/IRbSLQPpWYsrgPfbrxKAvDt8PMVCPpDjij1kkHgMy7AkQzTCmIKbi/qtVwN1YQp6ljYWEsCq0zaJAIwncHMk+RPAWfVDb3krRJlRCHUb1a9yC+t0sPCSQEq6QSfKD79RdUMsFuVRpQjPUPHCJ+adM3L76PKvW3F2GZi7AwfF+RJV9OGPY8J0kAlllD3mMOnUFXG8QXonlYYY+Z2xwS5DSlywNwZFL96Tfzwj6eJ03EBTYz+7qXlDtQA6unE50jqUz3rEjd/ZoAO8SI25WkDAPNbecH0iJYUa+RIqargISimOUJlF9C60NJtagurccO2+S5v2kHHEEkEpQUZXZuCmOXVnhNQMfzB665S6zfA2qqS0//a9VjM6Foq8hrQ6/uFQP9459bgNd2N1sMI5UhRy0TG+Pxjv5asIRrDjs3dR6trKZvmx/j61OhFwrde9VN7w6blQy5dKTnPw6jD1lCa3pOGiszRYrZcqUy4JpRQFFdCueHUhVkPxCgRMr4pnfaA/zwye8Pe+e4YRBUJN3Sry1aXeJ5+O/mdcHXTbB73DW/bAlzI77Ta/TD6ZdZQ8rSWNoHTF/1Q1It4fRxQ8IebvwpkGaJqdoNEfdxYJ2wZ39EoDeXAeZ+Reu17wDoDIbD+pJbI7YGu7mHnxcU/lio6jrAB7Wae+ATQEWu/RzJ8hymMv/BTuAGHD1fzfrFd/b/7a7K+l8aJAHHPgZMR+GzhIYoJtNdi49OOB4SYiCWlgWt1DQahuU3261fjN95O5PFwMXQm//0W5+mBhImMDIgaTJaip/NHMLf/tsCrULpDlCZgb9wlDGTyTKBKAw=="
+
+const oneDriveFiles = async (req, res) => {
+  const { automationId } = req.body;
+  console.log("entro en oneDrive", automationId)
+  try {
+    const files = await getOneDriveFiles(tokenOneDrive);
+    console.log("Archivos OneDrive =>", files);
+    res.status(200).send({ data: files.value, success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+const oneDriveLogOutController = async (req, res) => {
+  req.session.destroy((err) => {
+    if (err) {
+      return res.status(500).send("Error al cerrar sesión");
+    }
+    res.redirect("http://localhost:3005");
+  });
+};
+/* <=================> End OneDrive auth controllers <=================> */
 
 module.exports = {
   addAuthController: catchedAsync(addAuthController),
@@ -892,6 +1096,8 @@ module.exports = {
   getAllUserAutomationsController: catchedAsync(
     getAllUserAutomationsController
   ),
+  getAllUserAutomationsControllerWithFilter: catchedAsync(getAllUserAutomationsControllerWithFilter),
+
 
   outlookAuthController: catchedAsync(outlookAuthController),
   outlookRedirectController: catchedAsync(outlookRedirectController),
@@ -913,4 +1119,14 @@ module.exports = {
     getAllUserAutomationsByInputSeachController
   ),
   filterGptController: catchedAsync(filterGptController),
+
+  /* <=================> Start OneDrive controllers <=================> */
+  oneDriveAuthController: catchedAsync(oneDriveAuthController),
+  oneDriveRedirectController: catchedAsync(oneDriveRedirectController),
+  oneDriveIsAuthenticatedController: catchedAsync(
+    oneDriveIsAuthenticatedController
+  ),
+  oneDriveLogOutController: catchedAsync(oneDriveLogOutController),
+  oneDriveFiles: catchedAsync(oneDriveFiles),
+  /* <=================> End OneDrive controllers <=================> */
 };

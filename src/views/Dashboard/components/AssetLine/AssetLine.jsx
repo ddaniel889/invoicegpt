@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import styles from "./AssetLine.module.css";
 import minus from "../../assets/minus.svg";
 import Tags from "../Tags/Tags";
@@ -37,6 +37,23 @@ const AssetLine = ({
     transform: CSS.Transform.toString(transform),
     transition,
   };
+
+const [imageAsset, setImageAsset] = useState(null);
+
+useEffect(() => {
+  article.image && setImageAsset(article.image)
+},[])
+
+  // useEffect(()=>{
+  //   console.log('y no entra en el useEffect che?')
+  //   if(imageAsset){
+  //   if(article.image !== imageAsset){
+  //     console.log('entro en el if che')
+  //   dispatch(updateAsset({
+  //     id: article?._id,
+  //     assetData: {...article, image:imageAsset},
+  //   }))}}
+  // },[setImageAsset, imageAsset])
 
   const handleImageUpload = async (event) => {
     const file = event.target.files[0];
@@ -99,7 +116,7 @@ const AssetLine = ({
           <button {...attributes} {...listeners}>
             <GrabIcon className={styles.icon} {...attributes} {...listeners} />
           </button>
-          <ChangeImage />
+          <ChangeImage imageAsset={imageAsset} setImageAsset={setImageAsset} article={article}/>
         </div>
         <div className={styles.info}>
           <div className={styles.test}>

@@ -7,6 +7,7 @@ import { ReactComponent as WhiteTable } from "../../../../assets/WhiteTable.svg"
 import { ReactComponent as GreenArrow } from "../../../../assets/GreenArrowSquare.svg";
 import { ReactComponent as WhiteArrow } from "../../../../assets/WhiteArrowSquare.svg";
 import { ReactComponent as SearchIcon } from "../../../../assets/searchGray.svg";
+import { IoIosArrowDown, IoIosArrowBack } from "react-icons/io";
 import Button from "../../../Button/Button";
 import CardAutomate from "../CardAutomate/CardAutomate";
 import { data } from "../../utils/automatesJson";
@@ -70,6 +71,9 @@ const DataToSync = ({
     info8: false,
     info9: false,
   });
+  const [showAllInfoFormAutomatel, setShowAllInfoFormAutomatel] =
+    useState(null);
+  const [showSelectorModule, setShowSelectorModule] = useState(false);
   const { variableSelectedToEnpoint } = useSelector((state) => state.automate);
   const dispatch = useDispatch();
 
@@ -147,15 +151,42 @@ const DataToSync = ({
     }
   }, [configuration.showContentDataToSync]);
 
-  const findTerm = (text, highlight) => {
-    if (!highlight.trim()) return <span>{text}</span>;
+  const findTerm = (text, highlight, index) => {
+    console.log("showAllInfoFormAutomatel", showAllInfoFormAutomatel, index);
+    const truncatedText =
+      showAllInfoFormAutomatel === index
+        ? text
+        : text.length > 120
+          ? text.slice(0, 120) + "..."
+          : text;
+    if (!highlight.trim())
+      return (
+        <span className={styles.infoContainerSpan}>
+          {truncatedText}{" "}
+          {text.length > 120 ? (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowAllInfoFormAutomatel((prev) =>
+                  prev === index ? null : index
+                );
+              }}
+              className={styles.buttonShowMore}
+            >
+              {showAllInfoFormAutomatel === index ? "ver menos" : "ver mas"}
+            </button>
+          ) : (
+            ""
+          )}
+        </span>
+      );
 
     // Usamos una expresión regular para encontrar todas las coincidencias (incluyendo subcadenas)
     const regex = new RegExp(`(${highlight})`, "gi");
-    const parts = text.split(regex);
+    const parts = truncatedText.split(regex);
 
     return (
-      <span>
+      <span className={styles.infoContainerSpan}>
         {parts.map((part, i) => {
           // Comparamos en minúsculas para hacerlo case-insensitive
           if (part.toLowerCase() === highlight.toLowerCase()) {
@@ -171,6 +202,21 @@ const DataToSync = ({
             </span>
           );
         })}
+        {text.length > 120 ? (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowAllInfoFormAutomatel((prev) =>
+                prev === index ? null : index
+              );
+            }}
+            className={styles.buttonShowMore}
+          >
+            {showAllInfoFormAutomatel === index ? "ver menos" : "ver mas"}
+          </button>
+        ) : (
+          ""
+        )}
       </span>
     );
   };
@@ -285,6 +331,25 @@ const DataToSync = ({
                         "el input se esta reseteando",
                         e.target.value
                       );
+                      if (
+                        !configuration.showAllEndPoints ||
+                        configuration.variablesEnpoints?.length === 0 ||
+                        !configuration.variablesEnpoints
+                      ) {
+                        // Buscamos el endpoint que coincide con el tipo
+                        const findEndPoints = endpoints.find((endpoint) => {
+                          return endpoint[0].type === type;
+                        });
+                        console.log(
+                          "else fintEndPoint 123",
+                          findEndPoints,
+                          type
+                        );
+                        setVariablesEnpoints([findEndPoints]);
+                        if (!showAllEndPoints && e.target.value === "") {
+                          setShowAllEndPoints(false);
+                        }
+                      }
                       setInputSearchEnpoints(e.target.value);
                       handleConfigurationChange(
                         "inputSearchEnpoints",
@@ -301,32 +366,82 @@ const DataToSync = ({
                       }} */
                     id="endpoints"
                   />
-                  <button
-                    className={styles.buttonInputSearchEndPoints}
-                    onClick={() => {
-                      setInputSearchEnpoints("");
-                      if (
-                        !configuration.showAllEndPoints ||
-                        configuration.variablesEnpoints?.length === 0 ||
-                        !configuration.variablesEnpoints
-                      ) {
-                        const fintEndPoint = endpoints.find((endpoint) => {
-                          return endpoint[0].type === type;
-                        });
-                        console.log(
-                          "else fintEndPoint 123",
-                          fintEndPoint,
-                          type
-                        );
-                        setVariablesEnpoints([fintEndPoint]);
-                        setShowAllEndPoints(true);
-                      }
-                      handleConfigurationChange("showAllEndPoints", true);
-                      handleConfigurationChange("inputSearchEnpoints", "");
-                    }}
-                  >
-                    {t("seeAll")}
-                  </button>
+                  <div className={styles.customSelector}>
+                    <button
+                      className={styles.buttonInputSearchEndPoints}
+                      onClick={() => {
+                        setShowSelectorModule((prev) => !prev);
+                        /* setInputSearchEnpoints("");
+                        if (
+                          !configuration.showAllEndPoints ||
+                          configuration.variablesEnpoints?.length === 0 ||
+                          !configuration.variablesEnpoints
+                        ) {
+                          const findEndPoints = endpoints.find((endpoint) => {
+                            return endpoint[0].type === type;
+                          });
+                          console.log(
+                            "else fintEndPoint 123",
+                            findEndPoints,
+                            type
+                          );
+                          setVariablesEnpoints([findEndPoints]);
+                          setShowAllEndPoints(true);
+                        }
+                        handleConfigurationChange("showAllEndPoints", true);
+                        handleConfigurationChange("inputSearchEnpoints", ""); */
+                      }}
+                    >
+                      {t("selectAnEndpoint")} <IoIosArrowDown />
+                    </button>
+                    {showSelectorModule && (
+                      <div className={styles.optionsContainer}>
+                        {endpoints
+                          .find((endpoint) => {
+                            return endpoint[0].type === type;
+                          })
+                          .map((endpoint, index) => {
+                            return (
+                              <React.Fragment key={index}>
+                                {endpoint.module ? (
+                                  <div
+                                    onClick={(e) => {
+                                      if (
+                                        !configuration.showAllEndPoints ||
+                                        configuration.variablesEnpoints
+                                          ?.length === 0 ||
+                                        !configuration.variablesEnpoints
+                                      ) {
+                                        // Buscamos el endpoint que coincide con el tipo
+                                        const findEndPoints = endpoints.find(
+                                          (endpoint) => {
+                                            return endpoint[0].type === type;
+                                          }
+                                        );
+                                        console.log(
+                                          "else fintEndPoint 123",
+                                          findEndPoints,
+                                          type
+                                        );
+                                        setVariablesEnpoints([findEndPoints]);
+                                        setShowSelectorModule(false);
+                                      }
+                                      setInputSearchEnpoints(endpoint.name);
+                                    }}
+                                    className={styles.option}
+                                  >
+                                    <IoIosArrowBack style={{ marginTop: 2 }} />{" "}
+                                    {endpoint.module}
+                                  </div>
+                                ) : (
+                                  ""
+                                )}
+                              </React.Fragment>
+                            );
+                          })}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -358,7 +473,8 @@ const DataToSync = ({
                                 <CardAutomate
                                   name={findTerm(
                                     endpoint.description,
-                                    inputSearchEnpoints
+                                    inputSearchEnpoints,
+                                    internoIndex
                                   )}
                                   image={endpointImage}
                                   nameTitle={
@@ -380,6 +496,7 @@ const DataToSync = ({
                                     fontSize: "12px",
                                     borderTopRightRadius: "8px",
                                     borderTopLeftRadius: "8px",
+                                    height: "100%",
                                   }}
                                   action={() => {
                                     setVariablesEnpoints((prev) => {
@@ -590,7 +707,8 @@ const DataToSync = ({
                                   <CardAutomate
                                     name={findTerm(
                                       endpoint.description,
-                                      inputSearchEnpoints
+                                      inputSearchEnpoints,
+                                      automateIndex
                                     )}
                                     image={endpointImage}
                                     nameTitle={
@@ -612,6 +730,7 @@ const DataToSync = ({
                                       fontSize: "12px",
                                       borderTopRightRadius: "8px",
                                       borderTopLeftRadius: "8px",
+                                      height: "100%",
                                     }}
                                     action={() => {
                                       setVariablesEnpoints((prev) => {
@@ -638,60 +757,89 @@ const DataToSync = ({
                                   <div className={styles.variablesContainer}>
                                     {endpoint?.data?.map(
                                       (variable, varIndex) => {
+                                        console.log("variable 000=>", variable);
                                         return (
                                           <div
                                             key={varIndex}
                                             className={styles.variableItem}
+                                            style={{
+                                              flexDirection:
+                                                variable.type === "json"
+                                                  ? "column"
+                                                  : "",
+                                              alignItems:
+                                                variable.type === "json"
+                                                  ? "flex-start"
+                                                  : "",
+                                              padding:
+                                                variable.type === "json"
+                                                  ? "4px 0px 0px 4px"
+                                                  : "",
+                                            }}
                                           >
-                                            <input
-                                              type="checkbox"
-                                              onChange={(e) => {
-                                                console.log(
-                                                  "e.target.checked 123",
+                                            {variable.type !== "json" && (
+                                              <input
+                                                type="checkbox"
+                                                onChange={(e) => {
+                                                  console.log(
+                                                    "e.target.checked 123",
+                                                    variablesEnpoints[
+                                                      automateIndex
+                                                    ][internoIndex].data[
+                                                      varIndex
+                                                    ]
+                                                  );
+                                                  console.log(
+                                                    "variablesEnpoints[automateIndex][internoIndex].data[varIndex]",
+                                                    variablesEnpoints[
+                                                      automateIndex
+                                                    ][internoIndex].data[
+                                                      varIndex
+                                                    ]
+                                                  );
+                                                  if (!e.target.checked) {
+                                                    setVariablesEnpoints(
+                                                      (prev) => {
+                                                        const updated =
+                                                          JSON.parse(
+                                                            JSON.stringify(prev)
+                                                          );
+                                                        updated[automateIndex][
+                                                          internoIndex
+                                                        ].data[varIndex].show =
+                                                          false;
+                                                        updated[automateIndex][
+                                                          internoIndex
+                                                        ].data[
+                                                          varIndex
+                                                        ].nameVariable = "";
+                                                        handleConfigurationChange(
+                                                          "variablesEnpoints",
+                                                          updated
+                                                        );
+                                                        return updated;
+                                                      }
+                                                    );
+                                                  }
+                                                  setIndexAutomate(
+                                                    automateIndex
+                                                  );
+                                                  setIndexInterno(internoIndex);
+                                                  setIndexSelected(varIndex);
+                                                  dispatch(
+                                                    setShowEndPointVariables(
+                                                      e.target.checked
+                                                    )
+                                                  );
+                                                }}
+                                                checked={
                                                   variablesEnpoints[
                                                     automateIndex
                                                   ][internoIndex].data[varIndex]
-                                                );
-                                                if (!e.target.checked) {
-                                                  setVariablesEnpoints(
-                                                    (prev) => {
-                                                      const updated =
-                                                        JSON.parse(
-                                                          JSON.stringify(prev)
-                                                        );
-                                                      updated[automateIndex][
-                                                        internoIndex
-                                                      ].data[varIndex].show =
-                                                        false;
-                                                      updated[automateIndex][
-                                                        internoIndex
-                                                      ].data[
-                                                        varIndex
-                                                      ].nameVariable = "";
-                                                      handleConfigurationChange(
-                                                        "variablesEnpoints",
-                                                        updated
-                                                      );
-                                                      return updated;
-                                                    }
-                                                  );
+                                                    .nameVariable
                                                 }
-                                                setIndexAutomate(automateIndex);
-                                                setIndexInterno(internoIndex);
-                                                setIndexSelected(varIndex);
-                                                dispatch(
-                                                  setShowEndPointVariables(
-                                                    e.target.checked
-                                                  )
-                                                );
-                                              }}
-                                              checked={
-                                                variablesEnpoints[
-                                                  automateIndex
-                                                ][internoIndex].data[varIndex]
-                                                  .nameVariable
-                                              }
-                                            />
+                                              />
+                                            )}
 
                                             {/* Name Variable */}
                                             <div
@@ -722,50 +870,51 @@ const DataToSync = ({
                                                   }}
                                                 >
                                                   <label>{variable.type}</label>
-                                                  {variable.nameVariable && (
-                                                    <span
-                                                      className={styles.title}
-                                                    >
-                                                      {variable.nameVariable}
-                                                      <DeleteButton
-                                                        action={() => {
-                                                          setVariablesEnpoints(
-                                                            (prev) => {
-                                                              const updated =
-                                                                JSON.parse(
-                                                                  JSON.stringify(
-                                                                    prev
-                                                                  )
+                                                  {variable.type !== "json" &&
+                                                    variable.nameVariable && (
+                                                      <span
+                                                        className={styles.title}
+                                                      >
+                                                        {variable.nameVariable}
+                                                        <DeleteButton
+                                                          action={() => {
+                                                            setVariablesEnpoints(
+                                                              (prev) => {
+                                                                const updated =
+                                                                  JSON.parse(
+                                                                    JSON.stringify(
+                                                                      prev
+                                                                    )
+                                                                  );
+                                                                if (
+                                                                  updated[
+                                                                    automateIndex
+                                                                  ]?.[
+                                                                    internoIndex
+                                                                  ]?.data?.[
+                                                                    varIndex
+                                                                  ]
+                                                                ) {
+                                                                  updated[
+                                                                    automateIndex
+                                                                  ][
+                                                                    internoIndex
+                                                                  ].data[
+                                                                    varIndex
+                                                                  ].nameVariable =
+                                                                    "";
+                                                                }
+                                                                handleConfigurationChange(
+                                                                  "variablesEnpoints",
+                                                                  updated
                                                                 );
-                                                              if (
-                                                                updated[
-                                                                  automateIndex
-                                                                ]?.[
-                                                                  internoIndex
-                                                                ]?.data?.[
-                                                                  varIndex
-                                                                ]
-                                                              ) {
-                                                                updated[
-                                                                  automateIndex
-                                                                ][
-                                                                  internoIndex
-                                                                ].data[
-                                                                  varIndex
-                                                                ].nameVariable =
-                                                                  "";
+                                                                return updated;
                                                               }
-                                                              handleConfigurationChange(
-                                                                "variablesEnpoints",
-                                                                updated
-                                                              );
-                                                              return updated;
-                                                            }
-                                                          );
-                                                        }}
-                                                      />
-                                                    </span>
-                                                  )}
+                                                            );
+                                                          }}
+                                                        />
+                                                      </span>
+                                                    )}
                                                 </div>
                                                 {variable.required &&
                                                   !variable.nameVariable && (
@@ -786,6 +935,25 @@ const DataToSync = ({
                                                 )}
                                               </div>
                                             </div>
+                                            {variable.type === "json" &&
+                                              variable.data?.map(
+                                                (item, index) => {
+                                                  return (
+                                                    <div
+                                                      key={index}
+                                                      className={styles.type}
+                                                    >
+                                                      <input type="checkbox" />
+                                                      <div className={styles.titleDescription}>
+                                                        <div>{item.title}</div>
+                                                        <div>
+                                                          {item.description}
+                                                        </div>
+                                                      </div>
+                                                    </div>
+                                                  );
+                                                }
+                                              )}
                                           </div>
                                         );
                                       }

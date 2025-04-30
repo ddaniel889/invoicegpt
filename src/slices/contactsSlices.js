@@ -16,7 +16,8 @@ const contactsSlices = createSlice({
     error: false,
     totalContacts:0,
     sliceNewContactProp:false,
-    sliceShowNewBill: false
+    sliceShowNewBill: false,
+    fatherNewContact:''
 
   },
   reducers: {
@@ -31,7 +32,10 @@ const contactsSlices = createSlice({
     },
     sliceSetShowNewBill: (state, action) => {
       state.sliceShowNewBill = action.payload
-    }
+    },
+    setFatherNewContact: (state, action) => {
+      state.fatherNewContact = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -104,6 +108,6 @@ const contactsSlices = createSlice({
   },
 });
 
-export const { setContact, clearContact,sliceSetNewContact,sliceSetShowNewBill } = contactsSlices.actions;
+export const { setContact, clearContact,sliceSetNewContact,sliceSetShowNewBill,setFatherNewContact } = contactsSlices.actions;
 
 export default contactsSlices.reducer;

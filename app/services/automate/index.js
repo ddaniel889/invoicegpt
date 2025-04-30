@@ -295,7 +295,7 @@ const goAutomate = async (req, res) => {
           ContentType: file.mimetype,
         };
 
-        await s3.upload(params).promise();
+       const respuesta =  await s3.upload(params).promise();
 
         if (!user.tokenGPT) {
           return res.status(200).json({
@@ -319,7 +319,7 @@ const goAutomate = async (req, res) => {
           data: attachmentData,
         });
 
-        console.log("file uploaded successfully", attachmentData);
+        // console.log("file uploaded successfully", attachmentData);
 
         await telematelFilter({
           user: user,
@@ -338,6 +338,7 @@ const goAutomate = async (req, res) => {
           success: true,
           status: 201,
           message: "ok, but not automations",
+          data: respuesta
         });
       } catch (error) {
         console.log("error", error);

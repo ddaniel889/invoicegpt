@@ -26,6 +26,8 @@ import cmd from "../../assets/cmd.svg";
 import {
   createFolder,
   deleteObject,
+  duplicateFolderFiles,
+  getUserFiles,
   moveObject,
   updateObjectNameInS3,
   uploadFiles,
@@ -40,8 +42,9 @@ import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import GetPlusButton from "../GetPlusButton/GetPlusButton";
 import useSwipe from "../../../../utils/useSwipe";
-import {  deletePDF, handleFileUpload } from "../../../../utils/pdfUtils";
+import { deletePDF, handleFileUpload } from "../../../../utils/pdfUtils";
 import { useTranslation } from "react-i18next";
+import { goAutomate } from "../../../../actions/automate";
 export default function FileExplorer({
   isOpen,
   setIsOpen,
@@ -60,7 +63,7 @@ export default function FileExplorer({
   const { user } = useSelector((state) => state.user);
   const navigate = useNavigate();
   const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading } =
-  useSelector((state) => state.scaleway);
+    useSelector((state) => state.scaleway);
   console.log(userFiles)
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [activePopup, setActivePopup] = useState(null);
@@ -167,7 +170,9 @@ export default function FileExplorer({
   };
 
   const handleDrop = (e, targetItem) => {
-    e.preventDefault();
+    if (e?.preventDefault) {
+      e.preventDefault();
+    }
     if (!targetItem.Key.endsWith("/")) {
       console.log("Dropped on a file, no action taken.");
       setDraggedItem(null);
@@ -457,6 +462,7 @@ export default function FileExplorer({
     return finalFiltered;
   }, [userFiles, currentPath, searchTerm, userFilters]);
   const handleDropFiles = async (event) => {
+    console.log('ejecutando handleDropFiles')
     event.preventDefault();
     if (!draggedItem) {
       const files = Array.from(event.dataTransfer.files);
@@ -466,13 +472,13 @@ export default function FileExplorer({
       console.log("Respuesta de uploadFiles:", uploadResponse);
       const ETag = uploadResponse.payload[0].ETag;
 
-      console.log("ETag: ", ETag); 
+      console.log("ETag: ", ETag);
       const pdfFiles = files.filter((file) => file.type === "application/pdf");
 
       if (pdfFiles.length > 0) {
         try {
           for (const file of pdfFiles) {
-            await handleFileUpload(file,  ETag); 
+            await handleFileUpload(file, ETag);
           }
         } catch (error) {
           console.error("Error al subir archivo(s):", error);
@@ -480,7 +486,7 @@ export default function FileExplorer({
       } else {
         console.warn("No se ha soltado un archivo PDF");
       }
-    } 
+    }
   };
 
   const [dragingOverContainer, setDragingOverContainer] = useState(false);
@@ -537,7 +543,7 @@ export default function FileExplorer({
     console.log(item.ETag);
     const fileUrl = `https://facturagpt.com/admin/panel/${encodeURIComponent(item.ETag)}`;
 
-console.log(fileUrl)
+    console.log(fileUrl)
     if (navigator.share) {
       navigator
         .share({
@@ -610,13 +616,13 @@ console.log(fileUrl)
 
   const [renameFolder, setRenameFolder] = useState("");
   const [nameRenameFolder, setNameRenameFolder] = useState("");
-  const {id} = useParams()
+  const { id } = useParams()
   return (
     <>
       <div
-      style={{
-        maxWidth: `${leftWidth}px`,
-      }}
+        style={{
+          maxWidth: `${leftWidth}px`,
+        }}
         className={`
           ${styles.container} 
           ${styles.asideBar} 
@@ -629,15 +635,15 @@ console.log(fileUrl)
         onDragLeave={() => setDragingOverContainer(false)}
       >
         <div className={styles.searchContainer}>
-          
+
           <SearchIconWithIcon
             ref={searchInputRef}
             searchTerm={searchTerm}
             setSearchTerm={setSearchTerm}
             iconRight={
               userFilters &&
-              Object.keys(userFilters).length > 0 &&
-              hasActiveFilters
+                Object.keys(userFilters).length > 0 &&
+                hasActiveFilters
                 ? filterIconGreen
                 : filterIcon
             }
@@ -645,8 +651,8 @@ console.log(fileUrl)
             onClickIconRight={() => setIsFilterOpen(true)}
           >
             {userFilters &&
-            Object.keys(userFilters).length > 0 &&
-            hasActiveFilters ? (
+              Object.keys(userFilters).length > 0 &&
+              hasActiveFilters ? (
               <img
                 src={l}
                 alt="filterIcon"
@@ -659,11 +665,11 @@ console.log(fileUrl)
                 className={styles.searchContainerIcon}
               />
             )}
-      
+
           </SearchIconWithIcon>
         </div>
         <div className={styles.filesContainer}>
-      
+
           <div className={styles.fileListt}>
             {getFilesLoading ? (
               <div className={styles.loaderContainer}>
@@ -705,9 +711,9 @@ console.log(fileUrl)
                 const filePrefix = /^FILE-([^_]+)/;
                 const match = fileName.match(filePrefix);
                 const uuid = match ? match[1] : null;
-              if(id === uuid) {
-                setSelectedFileS3(item)
-              }
+                if (id === uuid) {
+                  setSelectedFileS3(item)
+                }
 
                 // Quitar el "FILE-[uuid]" del nombre
                 // fileName = fileName.replace(/^FILE-[^_]+/, "");
@@ -758,7 +764,7 @@ console.log(fileUrl)
                           if (typeof setSelectedFileS3 === "function") {
                             setSelectedFileS3(item);
                           }
-                          
+
                           navigate("/admin/panel/" + uuid);
                           // setMobileSelectedDocument(true);
                         } else {
@@ -803,6 +809,55 @@ console.log(fileUrl)
                             console.log(renameFolder);
                             setNameRenameFolder(fileName);
                           }}
+                          onDuplicate={async (e) => {
+
+                            console.log("Buscando coincidencias para:", item.Key);
+
+                            const coincidencias = userFiles.filter(file => file.Key.includes(item.Key) && file.Key !== item.Key);
+                            console.log("Coincidencias encontradas:", coincidencias);
+
+                            const cleanItemKey = (key) => {
+                              const index = key.indexOf("/");
+                              if (index === -1) return key; // No hay "/", devolvemos el key original
+
+                              let cleaned = key.substring(index + 1); // Retornamos todo después del primer "/"
+
+                              if (cleaned.endsWith("/")) {
+                                cleaned = cleaned.slice(0, -1); // Eliminamos el "/" final si existe
+                              }
+
+                              return cleaned;
+                            };
+
+                            const cleanFileName = (key) => {
+                              const filename = key.split("/").pop(); // Tomamos solo la parte final
+
+                              // Buscamos el primer "_" después de FILE-uuid_
+                              const index = filename.indexOf("_", filename.indexOf("-") + 1);
+
+                              if (index === -1) return filename; // Si no hay guión bajo, devolvemos el filename completo
+
+                              const cleanName = filename.substring(index + 1); // Tomamos todo después del primer "_"
+                              return cleanName;
+                            };
+                            const cleaned = cleanItemKey(item.Key);
+                            const archivosLimpios = coincidencias.map(file => cleanFileName(file.Key));
+                            console.log("Nombres limpios:", archivosLimpios);
+                            console.log("carpeta limpios:", cleaned);
+
+
+                            // Aquí despachas tu acción para duplicar
+                            const res =await dispatch(duplicateFolderFiles({
+                              userId: user?.id,
+                              sourceFolder: cleaned,
+                              destinationFolder: cleaned,
+
+                            }))
+
+                            // dispatch(setUserFiles(res.payload));
+                            console.log('resssss:',res)
+                          }}
+
                           onDelete={() => handleDelete(item)}
                           // onClose={() => console.log("cerrar")}
                           style={{
@@ -822,8 +877,7 @@ console.log(fileUrl)
                           parentRef={optionsButtonRefs.current[index]}
                           onDownload={() => handleDownload(item)}
                           onShare={() => handleShare(item)}
-                          onDelete={() =>
-                          {
+                          onDelete={() => {
                             deletePDF(item.ETag)
                             handleDelete(item)
                             navigate("/admin/panel");

@@ -73,6 +73,7 @@ export default function InvoiceForm({
   const [showVariableModal, setShowVariableModal] = useState(false);
   const [typeVariableModal, setTypeVariableModal] = useState("category");
   const [showVariableListModal, setShowVariableListModal] = useState(false);
+  const [styleFixed, setStyleFixed] = useState(false)
 
   const handleConfigurationChange = (key, value) => {
     setStateDoc((prev) => ({
@@ -186,6 +187,7 @@ export default function InvoiceForm({
                 selectedCurrency={selectedCurrency}
                 setSelectedCurrency={setSelectedCurrency}
                 setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+                setStyleFixed={setStyleFixed}
               />
             </div>
           </div>
@@ -199,6 +201,7 @@ export default function InvoiceForm({
           {showVariableModal && (
             <VariableModal
               setShowVariableModal={setShowVariableModal}
+              VariableModal={showVariableModal}
               type={typeVariableModal}
             />
           )}
@@ -252,6 +255,8 @@ export default function InvoiceForm({
           setSymbolSelected={setSymbolSelected}
           configuration={stateDoc}
           handleConfigurationChange={handleConfigurationChange}
+          setStyleFixed = {setStyleFixed}
+          styleFixed = {styleFixed}
         />
       )}
       {sectionSelected == 0 ? (

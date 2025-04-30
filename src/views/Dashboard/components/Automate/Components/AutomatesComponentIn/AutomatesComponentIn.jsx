@@ -18,6 +18,7 @@ import { ReactComponent as OneDriveIcon } from "../../../../assets/oneDriveCircl
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import styles from "./AutomatesComponentIn.module.css";
 import { useTranslation } from "react-i18next";
+import VariableModal from "../../../VariableModal/VariableModal";
 
 const AutomatesComponentIn = ({
   type,
@@ -25,7 +26,7 @@ const AutomatesComponentIn = ({
   formAutomateContainerRef,
   saveConfiguration,
 }) => {
-  const [t] = useTranslation('AutomatesComponent')
+  const [t] = useTranslation("AutomatesComponent");
 
   const [showCategory, setShowCategory] = useState(false);
   const [showFormtoGetQr, setShowFormtoGetQr] = useState(true);
@@ -521,18 +522,16 @@ const AutomatesComponentIn = ({
     }
   };
 
-  const userId = useSelector((state) => state.user.user.id);
-
-  console.log("userId 999 000 =>", userId);
-
   const generateQR = async (e) => {
     e.preventDefault();
-    dispatch(getWhatssapQr({ userId, deviceName }));
+    dispatch(getWhatssapQr({ userId: user.id, deviceName }));
     setDeviceName("");
     setShowFormtoGetQr(false);
   };
 
+
   console.log("esto es QR ==> 123", qr)
+  const [showVariableModal, setShowVariableModal] = useState(false);
 
   return (
     <>
@@ -630,73 +629,116 @@ const AutomatesComponentIn = ({
         switch (type) {
           case "Gmail":
             return (
-              <SelectCategori
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={gmailConfiguration}
                 setConfiguration={setGmailConfiguration}
-                showCategory={showCategory}
-                setShowCategory={setShowCategory}
-                IconHeaderModAddConnection={GmailIcon}
               />
+              // <SelectCategori
+              //   configuration={gmailConfiguration}
+              //   setConfiguration={setGmailConfiguration}
+              //   showCategory={showCategory}
+              //   setShowCategory={setShowCategory}
+              //   IconHeaderModAddConnection={GmailIcon}
+              // />
             );
           case "Outlook":
             return (
-              <SelectCategori
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={outlookConfiguration}
                 setConfiguration={setOutlookConfiguration}
-                showCategory={showCategory}
-                setShowCategory={setShowCategory}
-                IconHeaderModAddConnection={OutlookIcon}
               />
+              // <SelectCategori
+              //   configuration={outlookConfiguration}
+              //   setConfiguration={setOutlookConfiguration}
+              //   showCategory={showCategory}
+              //   setShowCategory={setShowCategory}
+              //   IconHeaderModAddConnection={OutlookIcon}
+              // />
             );
           case "Google Drive":
             return (
-              <SelectCategori
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={googleDriveConfiguration}
                 setConfiguration={setGoogleDriveConfiguration}
-                showCategory={showCategory}
-                setShowCategory={setShowCategory}
-                IconHeaderModAddConnection={DriveIcon}
               />
+              // <SelectCategori
+              //   configuration={googleDriveConfiguration}
+              //   setConfiguration={setGoogleDriveConfiguration}
+              //   showCategory={showCategory}
+              //   setShowCategory={setShowCategory}
+              //   IconHeaderModAddConnection={DriveIcon}
+              // />
             );
           case "Dropbox":
             return (
-              <SelectCategori
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={dropBoxConfiguration}
                 setConfiguration={setDropBoxConfiguration}
-                showCategory={showCategory}
-                setShowCategory={setShowCategory}
-                IconHeaderModAddConnection={DropboxIcon}
               />
+              // <SelectCategori
+              //   configuration={dropBoxConfiguration}
+              //   setConfiguration={setDropBoxConfiguration}
+              //   showCategory={showCategory}
+              //   setShowCategory={setShowCategory}
+              //   IconHeaderModAddConnection={DropboxIcon}
+              // />
             );
           case "WhatsApp":
             return (
-              <SelectCategori
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={whatsAppConfiguration}
                 setConfiguration={setWhatsAppConfiguration}
-                showCategory={showCategory}
-                setShowCategory={setShowCategory}
-                IconHeaderModAddConnection={WhatsAppIcon}
               />
+              // <SelectCategori
+              //   showCategory={showCategory}
+              //   setShowCategory={setShowCategory}
+              //   IconHeaderModAddConnection={WhatsAppIcon}
+              // />
             );
           case "One Drive":
             return (
-              <SelectCategori
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={oneDriveConfiguration}
                 setConfiguration={setOneDriveConfiguration}
-                showCategory={showCategory}
-                setShowCategory={setShowCategory}
-                IconHeaderModAddConnection={OneDriveIcon}
               />
+              // <SelectCategori
+              //   showCategory={showCategory}
+              //   setShowCategory={setShowCategory}
+              //   IconHeaderModAddConnection={OneDriveIcon}
+              // />
             );
           case "Sharepoint":
             return (
-              <SelectCategori
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={sharepointConfiguration}
                 setConfiguration={setSharepointConfiguration}
-                showCategory={showCategory}
-                setShowCategory={setShowCategory}
-                IconHeaderModAddConnection={SharepointIcon}
               />
+              // <SelectCategori
+              //   showCategory={showCategory}
+              //   setShowCategory={setShowCategory}
+              //   IconHeaderModAddConnection={SharepointIcon}
+              // />
             );
           default:
             return null;
@@ -719,14 +761,14 @@ const AutomatesComponentIn = ({
           ) : showFormtoGetQr ? (
             <form onSubmit={generateQR} className={styles.formContent}>
               <div className={styles.contentInput}>
-                <label htmlFor="deviceName">{t('deviceName')}</label>
+                <label htmlFor="deviceName">{t("deviceName")}</label>
                 <div className={styles.inputContainer}>
                   <input
                     type="text"
                     id="deviceName"
                     value={deviceName}
                     onChange={(e) => setDeviceName(e.target.value)}
-                    placeholder={t('MyPhoneWorkPhone')}
+                    placeholder={t("MyPhoneWorkPhone")}
                     required
                     className={styles.inputNameDevice}
                   />
@@ -737,7 +779,7 @@ const AutomatesComponentIn = ({
                 disabled={deviceName.length < 3}
                 className={styles.buttonNameDevice}
               >
-                {t('generateQrCode')}
+                {t("generateQrCode")}
               </button>
             </form>
           ) : (

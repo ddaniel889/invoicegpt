@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { changeLocation, createFolder, getUserFiles, uploadFiles } from "../actions/scaleway";
+import { changeLocation, createFolder, duplicateFolderFiles, getUserFiles, uploadFiles } from "../actions/scaleway";
 
 const scalewaySlices = createSlice({
   name: "scaleway",
@@ -41,6 +41,29 @@ const scalewaySlices = createSlice({
         state.error = action.payload;
         state.uploadingFilesLoading = false;
       })
+      .addCase(duplicateFolderFiles.pending, (state) => {
+        state.uploadingFilesLoading = true;
+        console.log('pendiente')
+      })
+      .addCase(duplicateFolderFiles.fulfilled, (state, action) => {
+        const newFiles = action.payload;
+        console.log('finalizado')
+        newFiles.forEach((file) => {
+          const exists = state.userFiles?.some(
+            (existingFile) => existingFile.Key === file.Key
+          );
+          console.log('existe', exists)
+     
+          state.userFiles.push(file);
+        });
+        state.uploadingFilesLoading = false;
+      })
+      .addCase(duplicateFolderFiles.rejected, (state, action) => {
+        state.error = action.payload;
+        console.log('rechazado')
+        state.uploadingFilesLoading = false;
+      })
+
 
       // GET ALL USER FILES
       .addCase(getUserFiles.pending, (state) => {
@@ -55,7 +78,7 @@ const scalewaySlices = createSlice({
       })
       .addCase(changeLocation.fulfilled, (state, action) => {
         state.getFilesLoading = false;
-        console.log('action de changelocation',action)
+        console.log('action de changelocation', action)
         // state.userFiles = action.payload;
       })
       .addCase(getUserFiles.rejected, (state, action) => {
@@ -70,7 +93,7 @@ const scalewaySlices = createSlice({
         console.log("ACTION.PAYLOAD FROM CREATE FOLDER", action.payload);
         const newFiles = action.payload;
         newFiles.forEach((file) => {
-          const exists = state.userFiles.some(
+          const exists = state?.userFiles.some(
             (existingFile) => existingFile.Key === file.Key
           );
           if (!exists) {

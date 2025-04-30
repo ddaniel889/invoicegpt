@@ -1,6 +1,6 @@
 {
-  "title": "Clients and Suppliers",
-  "buttonNewClient": "Add New Client",
+  "title": "Contact Management",
+  "buttonNewClient": "New Contact",
   "placeholderSearch": "Search",
   "tableCol1": "Name",
   "tableCol2": "Email",

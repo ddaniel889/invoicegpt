@@ -47,6 +47,7 @@ const NewTag = ({
     }
     const newTag = { id: Date.now(), name: tagName, color: selectedColor };
   
+    console.log('esto es agregar tag en new tag', newTag)
     setTags((prevTags) => ({
       ...prevTags,
       tags: [...prevTags.tags, newTag]

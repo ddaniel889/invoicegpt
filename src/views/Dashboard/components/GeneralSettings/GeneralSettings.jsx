@@ -38,13 +38,16 @@ const GeneralSettings = ({
   const [userData, setUserData] = useState();
   const [initialUserData, setInitialUserData] = useState(null);
 
-  console.log(user);
+  console.log('este es user de general setting',user.id);
+  console.log('este es user de general setting',user);
   const [selectedCurrency, setSelectedCurrency] = useState(
     user?.currency || "EUR"
   );
   const [selectedLanguage, setSelectedLanguage] = useState(
     user?.language || "Español"
   );
+  const [hasChanges, setHasChanges] = useState(false);
+
   const handleClick = useCallback((id) => {
     setSelectedOption(id);
   }, []);
@@ -99,6 +102,13 @@ const GeneralSettings = ({
       }));
     }
   }, [colors]); // Dependiendo de los cambios en colors
+
+  useEffect(() => {
+    if (userData && initialUserData) {
+      const hasDataChanged = JSON.stringify(userData) !== JSON.stringify(initialUserData);
+      setHasChanges(hasDataChanged);
+    }
+  }, [userData, initialUserData]);
 
   const settingsOptions = [
     { id: "general", icon: <GeneralIcon />, label: t("general") },
@@ -178,13 +188,14 @@ const GeneralSettings = ({
     };
     i18n.changeLanguage(userData?.selectedCountry);
     localStorage.setItem("language", userData?.selectedCountry);
-    // dispatch(updateUser({ userId: user.id, toUpdate: userDataToSave }));
     dispatch(updateAccount({ ...userDataToSave }));
+    setInitialUserData(userData); // Actualizamos los datos iniciales después de guardar
+    setHasChanges(false);
   };
   return (
     <div className={styles.GeneralSettings}>
       <HeaderCard title={t("setting")} setState={setShowSidebar}>
-        <Button action={handleSave}>{t("save")}</Button>
+        {hasChanges && <Button action={handleSave}>{t("save")}</Button>}
       </HeaderCard>
       <div className={styles.GeneralSettingsContent}>
         <div className={styles.leftGeneralSetting}>

@@ -18,7 +18,10 @@ import {
   driveFiles,
   getUserDevices,
   whatsappFiles,
+  oneDriveIsAuthenticated,
+  oneDriveFiles,
 } from "../actions/automate";
+import { file } from "jszip";
 
 const automationsSlices = createSlice({
   name: "automate",
@@ -54,6 +57,8 @@ const automationsSlices = createSlice({
     loadingUserDevices: false,
     whatsappFiles: {},
     loadingWhatsAppFiles: false,
+    authOneDrive: {},
+    loadingOneDrive: false,
   },
   reducers: {
     setUserAutomations: (state, action) => {
@@ -223,7 +228,7 @@ const automationsSlices = createSlice({
       .addCase(getAllUserAutomations.fulfilled, (state, action) => {
         state.loading = false;
         console.log(
-          "action.payload from getAllUserAutomations",
+          "231 getAll ==>",
           action.payload
         );
         const variables = [];
@@ -252,6 +257,7 @@ const automationsSlices = createSlice({
       })
       .addCase(getUserAutomatiosByInputSearch.fulfilled, (state, action) => {
         state.loading = false;
+        console.log("action.payload from getUserAutomatiosByInputSearch", action.payload);
         state.userAutomations = action.payload;
       })
       .addCase(getUserAutomatiosByInputSearch.rejected, (state, action) => {
@@ -502,6 +508,55 @@ const automationsSlices = createSlice({
         state.tryConnectionAutomate = action.payload;
       })
       .addCase(driveFiles.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loading = false;
+        state.loadingImportConnectionAttachment = false;
+      })
+
+      // * ONE DRIVE IS AUTHENTICATED
+      .addCase(oneDriveIsAuthenticated.pending, (state) => {
+        state.loading = true;
+        state.loadingOneDrive = true;
+      })
+      .addCase(oneDriveIsAuthenticated.fulfilled, (state, action) => {
+        state.loading = false;
+        state.authOneDrive = action.payload;
+        state.loadingOneDrive = false;
+      })
+      .addCase(oneDriveIsAuthenticated.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loading = false;
+        state.loadingOneDrive = false;
+      })
+
+      // * ONE DRIVE FILES
+      .addCase(oneDriveFiles.pending, (state) => {
+        state.loading = true;
+        state.loadingImportConnectionAttachment = true;
+      })
+      .addCase(oneDriveFiles.fulfilled, (state, action) => {
+        state.loading = false;
+        state.loadingImportConnectionAttachment = false;
+        state.importConnectionAttachment = action.payload;
+        const data = [];
+        action.payload.data.forEach((fileOrFolder) => {
+          if (fileOrFolder.file) {
+            data.push({
+              attachments: [
+                {
+                  mimeType: fileOrFolder.file.mimeType,
+                  filename: fileOrFolder.name,
+                },
+              ],
+              emailId: fileOrFolder.id,
+              attrs: { date: fileOrFolder.lastModifiedDateTime },
+              wasImported: false,
+            });
+          }
+        });
+        state.tryConnectionAutomate = { data, success: true };
+      })
+      .addCase(oneDriveFiles.rejected, (state, action) => {
         state.error = action.payload;
         state.loading = false;
         state.loadingImportConnectionAttachment = false;

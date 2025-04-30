@@ -9,6 +9,7 @@ const { authenticateToken } = require('../middlewares/auth/auth')
 const {
   createAutomationController,
   getAllUserAutomationsController,
+  getAllUserAutomationsControllerWithFilter,
   updateAutomationController,
   deleteAutomationController,
 
@@ -31,9 +32,14 @@ const {
   driveFiles,
 
   tryConnectionAutomateController,
-  importConnectionAttachmentController
-} = require("../controllers/automate");
+  importConnectionAttachmentController,
 
+  oneDriveAuthController,
+  oneDriveRedirectController,
+  oneDriveIsAuthenticatedController,
+  oneDriveLogOutController,
+  oneDriveFiles,
+} = require("../controllers/automate");
 
 const { goAutomate } = require("../services/automate/index");
 
@@ -46,6 +52,7 @@ automationsRouter
 
 .post("/createAutomation", authenticateToken, createAutomationController)
 .get("/getAllUserAutomations/:userId", authenticateToken, getAllUserAutomationsController)
+.post("/getAllUserAutomationsWithFilter/:userId", authenticateToken, getAllUserAutomationsControllerWithFilter)
 .put("/updateAutomation/:automationId", authenticateToken, updateAutomationController)
 .delete("/deleteAutomation/:automationId", authenticateToken, deleteAutomationController)
 
@@ -66,5 +73,11 @@ automationsRouter
 .delete("/deleteAuth/:authId", authenticateToken, deleteAuthController) 
 .post("/getAllUserAutomations", authenticateToken, getAllUserAutomationsByInputSeachController)
 .post("/filtergpt", authenticateToken, filterGptController)
+
+.get("/oneDriveAuth/:id", oneDriveAuthController)
+.get("/oneDriveRedirect", oneDriveRedirectController)
+.get("/oneDriveIsAuthenticated", authenticateToken, oneDriveIsAuthenticatedController)
+.get("/oneDriveLogOut", oneDriveLogOutController)
+.post("/oneDriveFiles", authenticateToken, oneDriveFiles)
 
 module.exports = automationsRouter;

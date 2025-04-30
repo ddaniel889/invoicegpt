@@ -82,12 +82,14 @@ export const createAutomation = createAsyncThunk(
 
 export const getAllUserAutomations = createAsyncThunk(
   "automate/getAllUserAutomations",
-  async ({ userId }) => {
+  async ({ userId, token }) => {
     try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
+      // const user = await localStorage.getItem("user");
+      // const userJson = await JSON.parse(user);
+      // const token = await userJson.accessToken;
 
+      console.log("Fetching user automations with token:", token, userId);
+      
       const res = await apiBackend.get(
         `/automate/getAllUserAutomations/${userId}`,
         {
@@ -101,6 +103,37 @@ export const getAllUserAutomations = createAsyncThunk(
 
       if (error.response.status === 501) logout();
 
+      throw error;
+    }
+  }
+);
+
+export const getAllUserAutomationsWithFilter = createAsyncThunk(
+  "automate/getAllUserAutomationsWithFilter",
+  async ({ search = "", limit = 20, skip = 0,sortAlpha, statusFilter, sortQuantity, userId  }) => {
+    // console.log("Fetching contacts for userId (REDUX):", userId);
+    console.log(limit);
+    console.log(skip);
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        `/automate/getAllUserAutomationsWithFilter/${userId}?search=${search}&limit=${limit}&skip=${skip}`,
+        { sortAlpha,statusFilter,sortQuantity},
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      console.log("errr", res);
+
+      return res.data;
+    } catch (error) {
+      console.log("Error fetching user automations:", error);
+
+      if (error.response.status === 501) logout();
       throw error;
     }
   }
@@ -353,11 +386,14 @@ export const getUserDevices = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const res = await apiBackend.get(`/whatsappToken/user/devices/${userId}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const res = await apiBackend.get(
+        `/whatsappToken/user/devices/${userId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
       console.log("res.data getUserDevices ==>", res.data);
 
       return res.data;
@@ -472,7 +508,7 @@ export const tryConnectionAutomate = createAsyncThunk(
 
 export const importConnectionAttachment = createAsyncThunk(
   "automate/importConnectionAttachment",
-  async (emailId) => {
+  async ({ attachmentId, automationId }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -480,7 +516,7 @@ export const importConnectionAttachment = createAsyncThunk(
 
       const res = await apiBackend.post(
         "/automate/importConnectionAttachment",
-        { emailId },
+        { attachmentId, automationId },
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -624,3 +660,67 @@ export const driveFiles = createAsyncThunk(
     }
   }
 );
+
+/* OneDrive auth controllers */
+export const oneDriveIsAuthenticated = createAsyncThunk(
+  "automate/oneDriveIsAuthenticated",
+  async () => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.get("/automate/oneDriveIsAuthenticated", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      console.log("res.data oneDriveIsAuthenticated ==>", res.data);
+
+      return res.data;
+    } catch (error) {
+      console.log("Error addAuthOneDriveController", error);
+      console.log("Error addAuthOneDriveController.response", error?.response);
+
+      if (error.response.data) {
+        return [error.response.data];
+      }
+      if (error.response.status === 501) logout();
+      return ["Error on addAuthOneDriveController"];
+    }
+  }
+);
+
+export const oneDriveFiles = createAsyncThunk(
+  "automate/oneDriveFiles",
+  async ({ id }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        "/automate/oneDriveFiles",
+        { automationId: id },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      console.log("res.data oneDriveFiles ==>", res.data);
+
+      return res.data;
+    } catch (error) {
+      console.log("Error oneDriveFiles:", error);
+      console.log("Error oneDriveFiles:", error?.response);
+
+      if (error.response.data) {
+        return [error.response.data];
+      }
+      if (error.response.status === 501) logout();
+      return ["Error on oneDriveFiles"];
+    }
+  }
+);
+/* End OneDrive auth controllers */

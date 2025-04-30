@@ -9,7 +9,7 @@ import { useDispatch, useSelector } from "react-redux";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import PayMethod from "../PayMethod/PayMethod";
-import { clearContact, setContact } from "../../../../slices/contactsSlices";
+import { clearContact, setContact, setFatherNewContact } from "../../../../slices/contactsSlices";
 import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
 import {
   createContact,
@@ -80,7 +80,11 @@ const NewContact = ({
         setIsAnimating(true);
         setTimeout(() => {
           dispatch(clearContact());
-          setShowNewContact(false);
+          fatherNewContact === 'home' ?
+      navigate('/admin/home'): fatherNewContact === 'contacts' ?
+       navigate('/admin/contacts'): setShowNewContact(false);
+      dispatch(setFatherNewContact(''))
+         
           setIsAnimating(false);
         }, 300);
       }
@@ -93,7 +97,7 @@ const NewContact = ({
     };
   }, [showNewContact]);
 
-  const { contact } = useSelector((state) => state.contacts);
+  const { contact, fatherNewContact } = useSelector((state) => state.contacts);
 
   const [contactData, setContactData] = useState({
     contactName: "",
@@ -236,7 +240,13 @@ const NewContact = ({
       )
         .then((result) => {
           if (result.meta.requestStatus === "fulfilled") {
-            setShowNewContact(false);
+            console.log('estamos en el if del contact')
+            fatherNewContact === 'home' ?
+      navigate('/admin/home'): fatherNewContact === 'contacts' ?
+       navigate('/admin/contacts'):  setShowNewContact(false);
+      dispatch(setFatherNewContact(''))
+          
+            
           } else {
             console.error("Error creating contact:", result.error);
           }
@@ -253,7 +263,12 @@ const NewContact = ({
         )
           .then((result) => {
             if (result.meta.requestStatus === "fulfilled") {
-              setShowNewContact(false);
+              console.log('estamos en el if del id')
+              fatherNewContact === 'home' ?
+      navigate('/admin/home'): fatherNewContact === 'contacts' ?
+       navigate('/admin/contacts'): setShowNewContact(false);
+      dispatch(setFatherNewContact(''))
+             
             } else {
               console.error("Error creating contact:", result.error);
             }
@@ -272,7 +287,11 @@ const NewContact = ({
       )
         .then((result) => {
           if (result.meta.requestStatus === "fulfilled") {
-            setShowNewContact(false);
+            fatherNewContact === 'home' ?
+      navigate('/admin/home'): fatherNewContact === 'contacts' ?
+       navigate('/admin/contacts'): setShowNewContact(false);
+      dispatch(setFatherNewContact(''))
+           
             dispatch(setContact(null));
           } else {
             console.error("Error creating contact:", result.error);
@@ -282,6 +301,7 @@ const NewContact = ({
           console.error("Unexpected error:", error);
         });
     }
+    
   };
 
   const handleCloseNewContact = () => {
@@ -289,6 +309,10 @@ const NewContact = ({
     setTimeout(() => {
       dispatch(clearContact());
       setShowNewContact && setShowNewContact(false);
+      fatherNewContact === 'home' ?
+      navigate('/admin/home'): fatherNewContact === 'contacts' ?
+       navigate('/admin/contacts'):navigate('/admin/contacts')
+      dispatch(setFatherNewContact(''))
       setShowImportContacts(false);
       setIsAnimating(false);
     }, 300);
@@ -302,7 +326,11 @@ const NewContact = ({
           dispatch(clearContact());
           setShowNewContact && setShowNewContact(false);
           setShowImportContacts(false);
-
+          fatherNewContact === 'home' ?
+          navigate('/admin/home'): fatherNewContact === 'contacts' ?
+           navigate('/admin/contacts'):navigate('/admin/contacts')
+          dispatch(setFatherNewContact(''))
+          setShowImportContacts(false);
           setIsAnimating(false);
         }, 300);
       }

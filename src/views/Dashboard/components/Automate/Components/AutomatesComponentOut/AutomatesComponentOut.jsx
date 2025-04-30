@@ -1,15 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
-
 import {
   createAutomation,
+  getWhatssapQr,
   updateAutomation,
 } from "../../../../../../actions/automate";
 import SelectCategori from "../../panelAutomate/SelectCategori";
 import AutomateCreateOut from "../AutomateCreateOut/AutomateCreateOut";
-
-
 
 import { ReactComponent as TelematelIcon } from "../../../../assets/telematel.svg";
 import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/sheets-icon.svg";
@@ -37,21 +35,24 @@ const AutomatesComponentOut = ({
   formAutomateContainerRef,
   saveConfiguration,
 }) => {
-  const [t] = useTranslation('AutomatesComponent')
+  const [t] = useTranslation("AutomatesComponent");
   const { user } = useSelector((state) => state.user);
   const gloabalstate = useSelector((state) => state.automate);
   const [showCategory, setShowCategory] = useState(false);
   const dispatch = useDispatch();
 
   /* Aqui obtenemos el qr de whatsapp */
+  const [showFormtoGetQr, setShowFormtoGetQr] = useState(true);
+  const [deviceName, setDeviceName] = useState("");
   const [showQrWhatsApp, setShowQrWhatsApp] = useState(false);
   const [qr, setQr] = useState("");
   const whatsappQr = useSelector((state) => state.automate.whatsappQr);
-
   useEffect(() => {
-    if (whatsappQr) {
-      setQr(whatsappQr);
-    }
+    console.log("whatsappQr", whatsappQr);
+    setQr(whatsappQr);
+    return () => {
+      setQr("");
+    };
   }, [whatsappQr]);
   /* Fin obtenemos el qr de whatsapp */
 
@@ -290,46 +291,46 @@ const AutomatesComponentOut = ({
     }
 
     // if (!automationData) {
-      setAgenciaConfiguration((prev) => {
-        const newConfigurationData = clearObject(prev);
-        return newConfigurationData;
-      });
-      setEsPublicoGestionaConfiguration((prev) => {
-        const newConfigurationData = clearObject(prev);
-        return newConfigurationData;
-      });
-      setFtpConfiguration((prev) => {
-        const newConfigurationData = clearObject(prev);
-        return newConfigurationData;
-      });
-      setGoogleSheetsConfiguration((prev) => {
-        const newConfigurationData = clearObject(prev);
-        return newConfigurationData;
-      });
-      setHoldedConfiguration((prev) => {
-        const newConfigurationData = clearObject(prev);
-        return newConfigurationData;
-      });
-      setOdooConfiguration((prev) => {
-        const newConfigurationData = clearObject(prev);
-        return newConfigurationData;
-      });
-      setTelematelConfiguration((prev) => {
-        const newConfigurationData = clearObject(prev);
-        return newConfigurationData;
-      });
-      setWhatsAppNotificationsConfiguration((prev) => {
-        const newConfigurationData = clearObject(prev);
-        return newConfigurationData;
-      });
-      setWoltersConfiguration((prev) => {
-        const newConfigurationData = clearObject(prev);
-        return newConfigurationData;
-      });
-      setXMLConfiguration((prev) => {
-        const newConfigurationData = clearObject(prev);
-        return newConfigurationData;
-      });
+    setAgenciaConfiguration((prev) => {
+      const newConfigurationData = clearObject(prev);
+      return newConfigurationData;
+    });
+    setEsPublicoGestionaConfiguration((prev) => {
+      const newConfigurationData = clearObject(prev);
+      return newConfigurationData;
+    });
+    setFtpConfiguration((prev) => {
+      const newConfigurationData = clearObject(prev);
+      return newConfigurationData;
+    });
+    setGoogleSheetsConfiguration((prev) => {
+      const newConfigurationData = clearObject(prev);
+      return newConfigurationData;
+    });
+    setHoldedConfiguration((prev) => {
+      const newConfigurationData = clearObject(prev);
+      return newConfigurationData;
+    });
+    setOdooConfiguration((prev) => {
+      const newConfigurationData = clearObject(prev);
+      return newConfigurationData;
+    });
+    setTelematelConfiguration((prev) => {
+      const newConfigurationData = clearObject(prev);
+      return newConfigurationData;
+    });
+    setWhatsAppNotificationsConfiguration((prev) => {
+      const newConfigurationData = clearObject(prev);
+      return newConfigurationData;
+    });
+    setWoltersConfiguration((prev) => {
+      const newConfigurationData = clearObject(prev);
+      return newConfigurationData;
+    });
+    setXMLConfiguration((prev) => {
+      const newConfigurationData = clearObject(prev);
+      return newConfigurationData;
+    });
     // }
   }, [type]);
 
@@ -476,8 +477,15 @@ const AutomatesComponentOut = ({
     }
   }, [saveConfiguration]);
 
+  const generateQR = async (e) => {
+    e.preventDefault();
+    dispatch(getWhatssapQr({ userId: user.id, deviceName }));
+    setDeviceName("");
+    setShowFormtoGetQr(false);
+  };
+
   const handlePopUps = (fromWhat) => {
-    console.log("fromWhat ==>", fromWhat);
+    console.log("fromWhat OutSide ==>", fromWhat);
     if (fromWhat === "qr") {
       setShowQrWhatsApp((prev) => !prev);
     } else {
@@ -487,6 +495,7 @@ const AutomatesComponentOut = ({
   };
 
   console.log("showQrWhatsApp ==S", showQrWhatsApp);
+  console.log("type out ==S", type);
 
   return (
     <>
@@ -564,7 +573,7 @@ const AutomatesComponentOut = ({
                 iconType={<AgencyIcon height={25} width={25} />}
               />
             );
-          case "whatsApp notifications":
+          case "Notificaciones Whatsapp":
             return (
               <AutomateCreateOut
                 type={type}
@@ -727,6 +736,30 @@ const AutomatesComponentOut = ({
             <div className={styles.qrContainer}>
               <img src={qr} alt="whatsapp" />
             </div>
+          ) : showFormtoGetQr ? (
+            <form onSubmit={generateQR} className={styles.formContent}>
+              <div className={styles.contentInput}>
+                <label htmlFor="deviceName">{t("deviceName")}</label>
+                <div className={styles.inputContainer}>
+                  <input
+                    type="text"
+                    id="deviceName"
+                    value={deviceName}
+                    onChange={(e) => setDeviceName(e.target.value)}
+                    placeholder={t("MyPhoneWorkPhone")}
+                    required
+                    className={styles.inputNameDevice}
+                  />
+                </div>
+              </div>
+              <button
+                type="submit"
+                disabled={deviceName.length < 3}
+                className={styles.buttonNameDevice}
+              >
+                {t("generateQrCode")}
+              </button>
+            </form>
           ) : (
             <div className={styles.qrContainer}>
               <span className={styles.loader}></span>

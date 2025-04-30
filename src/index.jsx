@@ -93,8 +93,9 @@ const Layout = () => {
         <Route path="/assets" element={<Assets />} />
         <Route path="/assets/:id" element={<NewAsset />} />
         <Route path="/chat" element={<ChatView />} />
-        <Route path="/chat/:chatId/:agentId" element={<ChatView />} />
         <Route path="/chat/agent/:id" element={<ChatView />} />
+        <Route path="/chat/:agentId" element={<ChatView />} />
+        <Route path="/chat/:agentId/:chatId" element={<ChatView />} />
         <Route path="/articlestransactions" element={<ArticlesTransactions />} />
         <Route path="/notification" element={<NotificationsView />} />
         <Route path="/panel" element={<InvoicePanel />} />
@@ -113,6 +114,7 @@ const Layout = () => {
                 <BrowserRouter>
                   <Routes>
                     <Route path="/home" element={<LandingPage />} />
+                    <Route path="/go/:id" element={<LandingPage />} />
                     <Route path="/contact" element={<ContactForm />} />
                     <Route path="/pricing" element={<Pricing />} />
                     <Route path="/help" element={<HelpPage />} />

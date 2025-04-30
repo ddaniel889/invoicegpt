@@ -33,6 +33,7 @@ import PaginationTables from "../../components/PaginationTables/PaginationTables
 import { setAsset } from "@src/slices/assetsSlices";
 import { deleteAssets } from "../../../../actions/assets";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
+import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 const Assets = () => {
   const { t } = useTranslation("Assets");
   const dispatch = useDispatch();
@@ -264,6 +265,7 @@ const Assets = () => {
         setNewContact(true);
         dispatch(setAsset(row));
         dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
+        dispatch(setFatherNewAsset('assets'))
         navigate(`/admin/assets/${row._id}`);
       }}
     >

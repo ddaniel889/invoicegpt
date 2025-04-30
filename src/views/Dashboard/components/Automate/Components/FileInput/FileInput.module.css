@@ -3,35 +3,41 @@
   align-items: center;
   gap: 22px;
   padding: 0;
-  height: 45px;
+  /* height: 45px; */
   justify-content: space-between;
 }
+
 .infoContainer {
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 0;
   padding: 0;
+
   div {
     color: #1f184b;
     font-size: 12px;
     font-weight: 500;
   }
+
   span {
     /* max-width: 360px; */
     color: #1f184b;
     font-size: 12px;
     font-weight: 300;
+
     @media (width<=768px) {
-      
+
       display: -webkit-box;
-      -webkit-line-clamp: 2; /* Limitar a 3 líneas */
+      -webkit-line-clamp: 2;
+      /* Limitar a 3 líneas */
       -webkit-box-orient: vertical;
       overflow: hidden;
       text-overflow: ellipsis;
     }
   }
 }
+
 .editableInputHeader {
   p {
     margin: 0;
@@ -42,10 +48,12 @@
   &.active {
     display: block;
   }
+
   &.disabled {
     display: none;
   }
 }
+
 .inputTypeClient {
   border: none;
   outline: none;
@@ -57,15 +65,18 @@
   box-sizing: border-box;
   width: 100%;
   padding: 12px;
+
   &::placeholder {
     color: #757575;
   }
 }
+
 .keywordContainer {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   margin: 9px 0;
+
   .keyword {
     display: flex;
     gap: 9px;
@@ -75,18 +86,21 @@
     align-items: center;
   }
 }
+
 .cardTypesContainer {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   margin: 9px 0;
 }
+
 .singleTypeCard {
   display: flex;
   gap: 9px;
   padding: 3px 12px;
   border-radius: 30px;
   border: 1px solid #e0e3e6;
+
   span {
     font-size: 12px;
     font-weight: 400;
@@ -101,3 +115,19 @@
   gap: 20px;
 }
 
+.selectedVariablesContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0;
+
+  .selectedVariables {
+    display: flex;
+    gap: 9px;
+    padding: 3px 12px;
+    border-radius: 30px;
+    border: 1px solid #e0e3e6;
+    align-items: center;
+    width: fit-content;
+  }
+}

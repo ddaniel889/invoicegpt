@@ -39,5 +39,9 @@
     "wantSaveBeforeExiting": "Deseja salvar antes de sair?",
     "youHaveMadeChange": "Você fez mudanças que não foram salvas.",
     "ifYouChosseNotSave": "Se decidir não salvá-las, perderá permanentemente todas as alterações feitas.",
-    "discountName2": "[nome do desconto]"
+    "discountName2": "[nome do desconto]",
+    "selectLocation": "Selecionar Localização" ,
+    "cancel": "Cancelar"  ,
+    "LocationName": "Nome da Localização"  ,
+    "addLocation": "Adicionar Localização" 
 }

@@ -5,8 +5,14 @@ import NavHeader from "../../components/NavHeader/NavHeader";
 import CookiePopup from "../../components/CookiePopup/CookiePopup";
 import Packs from "../Packs/Packs";
 import FooterLanding from "../../components/FooterLanding/FooterLanding";
+import { useParams } from "react-router-dom";
+import { reinitI18n } from "../../../../i18";
 
 const Landing = () => {
+  const params = useParams()
+  console.log(params)
+  localStorage.setItem('translationId', params.id)
+  reinitI18n(); 
   return (
     <div className={styles.landingContainer}>
       <Navbar />

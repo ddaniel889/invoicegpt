@@ -6,10 +6,14 @@ import { ReactComponent as EyeIconNewSlashed } from "../../assets/eyeIconNewSlas
 import { resizeImage } from "../../../../utils/resizeImage";
 import styles from "./ChangeImage.module.css";
 import { round } from "@tensorflow/tfjs";
-const ChangeImage = ({ rounded = false }) => {
-  const [imageAsset, setImageAsset] = useState(null);
+import { useDispatch } from "react-redux";
+import { updateAsset } from "../../../../actions/assets";
+const ChangeImage = ({ rounded = false,imageAsset,setImageAsset,article }) => {
+  // const [imageAsset, setImageAsset] = useState(null);
   const [showImage, setShowImage] = useState(true);
+  const dispatch = useDispatch()
   const handleImageUpload = async (event) => {
+
     const file = event.target.files[0];
     if (!file) return;
 
@@ -19,6 +23,10 @@ const ChangeImage = ({ rounded = false }) => {
       const fileNew = URL.createObjectURL(file); // Convertimos la imagen redimensionada en una URL
 
       //   setImageAsset(imageUrl);
+      dispatch(updateAsset({
+            id: article?._id,
+            assetData: {...article, image:imageUrl},
+          }))
       setImageAsset(imageUrl);
       console.log("Imagen redimensionada:", resizedImage);
 
