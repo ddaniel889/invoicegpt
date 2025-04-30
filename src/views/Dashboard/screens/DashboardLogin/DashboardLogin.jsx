@@ -310,8 +310,10 @@ const DashboardLogin = () => {
 
   const handleForgotPassword = () => {
     if (email.length > 1) {
+      console.log('email',email)
       setIsLoading(true);
-      dispatch(sendRecoveryCode({ email, language: i18n.language, name }))
+      dispatch(sendOTP({ nombre:"", email,language: i18n.language }))
+      // dispatch(sendRecoveryCode({ email, language: i18n.language, name }))
         .unwrap()
         .then((res) => {
           if (res.success) {
@@ -512,7 +514,9 @@ const DashboardLogin = () => {
         {forgotPasswordStep === 1 && (
           <button
             type="button"
-            onClick={!isLoading && handleForgotPassword}
+            onClick={() => {
+              !isLoading && handleForgotPassword()
+            }}
             className={styles.continueButton}
           >
             {isLoading ? t("buttonContinue2") : t("buttonContinue1")}

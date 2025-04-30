@@ -39,5 +39,9 @@
     "wantSaveBeforeExiting": "Möchten Sie vor dem Beenden speichern?",
     "youHaveMadeChange": "Sie haben Änderungen vorgenommen, die noch nicht gespeichert sind.",
     "ifYouChosseNotSave": "Wenn Sie sich entscheiden, nicht zu speichern, gehen alle vorgenommenen Änderungen dauerhaft verloren.",
-    "discountName2": "[discount name]"
+    "discountName2": "[discount name]",
+    "selectLocation": "Standort auswählen" ,
+    "cancel": "Abbrechen"  ,
+    "LocationName": "Standortname",
+    "addLocation": "Standort hinzufügen" 
 }

@@ -346,7 +346,7 @@ export const getAgentById = createAsyncThunk(
 
 export const deleteAgent = createAsyncThunk(
   "/chat/deleteAgent", // Acción única
-  async ({ agentId }, { rejectWithValue }) => {
+  async ({ agentId,agentName }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
@@ -360,7 +360,9 @@ export const deleteAgent = createAsyncThunk(
       console.log("Agent ID:", agentId);
       console.log("Token:", token);
 
-      const res = await apiBackend.delete(`/chat/delete-agent/${agentId}`, {
+      const res = await apiBackend.post(`/chat/delete-agent/${agentId}`, 
+        { agentName },
+        {
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
@@ -394,6 +396,60 @@ export const deleteChatAgent = createAsyncThunk(
           Authorization: `Bearer ${token}`,
         },
       });
+
+      // Si la actualización es exitosa, retorna la respuesta
+      return res.data;
+    } catch (error) {
+      console.error("Error en la petición:", error.response?.data || error);
+      // Devuelve el error para manejarlo en los reducers
+      return rejectWithValue(error.response?.data || "Failed to update agent");
+    }
+  }
+);
+
+export const deleteAllChatsAgent = createAsyncThunk(
+  "/chat/deleteChatAgent", // Acción única
+  async ({ type }, { rejectWithValue }) => {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+
+    try {
+   
+   const res = await apiBackend.delete(`/chat/delete-all-chats-agents/${type}`, {
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+      // Si la actualización es exitosa, retorna la respuesta
+      return res.data;
+    } catch (error) {
+      console.error("Error en la petición:", error.response?.data || error);
+      // Devuelve el error para manejarlo en los reducers
+      return rejectWithValue(error.response?.data || "Failed to update agent");
+    }
+  }
+);
+
+export const getImagesAgents = createAsyncThunk(
+  "/chat/getImagesAgents", // Acción única
+  async ({ agentIds }, { rejectWithValue }) => {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+
+    try {
+   
+   const res = await apiBackend.post(`/chat/get-images-agents`,
+    { agentIds }, 
+    {
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
 
       // Si la actualización es exitosa, retorna la respuesta
       return res.data;
