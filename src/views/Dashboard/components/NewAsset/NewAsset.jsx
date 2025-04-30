@@ -17,6 +17,7 @@ import { useDispatch, useSelector } from "react-redux";
 import ContactsPopup from "../ContactsPopup/ContactsPopup";
 import AddTax from "../AddTax/AddTax";
 import AddDiscount from "../AddDiscount/AddDiscount";
+import DynamicTable from "../../components/DynamicTable/DynamicTable";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import {
   createAsset,
@@ -243,6 +244,14 @@ const NewProduct = ({
 
   const [image, setImage] = useState({});
 
+
+  const tableHeaders = [
+    { label: t("date"), key: "date" },
+    { label: t("discount"), key: "discount" },
+    { label: t("number"), key: "number" },
+    { label: t("total"), key: "total" }
+  ];
+
   console.log("asset", asset);
 
 
@@ -415,7 +424,15 @@ const NewProduct = ({
       console.error("Error eliminando assets:", error);
     }
   };
-  const [mockDocs, setMockDocs] = useState([]);
+  const [mockDocs, setMockDocs] = useState([
+    // {
+    //   date: "10/01/2025",
+    //   discount: 6.98,
+    //   number: 5045814512,
+    //   total: 40.23,
+    //   _id: "f1ds65f1sd5fsd98f1s6d5f1sgd5s51"
+    // }
+  ]);
 
   useCloseOnEsc(handleCloseNewClient);
   const searchDocsByAsset = async () => {
@@ -437,6 +454,24 @@ const NewProduct = ({
     searchDocsByAsset();
   }, [asset]);
   console.log("docs de un asset:", mockDocs);
+
+
+
+  const renderRow = (row, index) => (
+      <tr
+        key={index}
+        className={styles.optionsTr}
+      >
+        <td>
+          {row.date}
+        </td>
+        <td>{row.discount}</td>
+        <td>
+          {row.number}
+        </td>
+         <td>{row.total}</td>
+      </tr>
+    );
 
   return (
     <div className={styles.overlay}>
@@ -837,28 +872,37 @@ const NewProduct = ({
                   {mockDocs?.length === 0 || !mockDocs ? (
                     <h3>{t("doesNotContainDocs")}</h3>
                   ) : (
-                    <>
-                      <h3>{t("docsContainingThisProduct")}</h3>
-                      {mockDocs?.map((doc) => (
-                        <div key={doc._id}>
-                          <p>
-                            <strong>{t("date")}</strong> {doc.date}
-                          </p>
-                          <p>
-                            <strong>{t("Discount")}</strong> {doc.discount}
-                          </p>
-                          <p>
-                            <strong>{t("number")}</strong> {doc.number}
-                          </p>
-                          <p>
-                            <strong>{t("total")}</strong> {doc.total}
-                          </p>
-                          <p>
-                            <strong>{t("ID")}</strong> {doc._id}
-                          </p>
-                        </div>
-                      ))}
-                    </>
+                    <DynamicTable
+                                columns={tableHeaders}
+                                // data={docByClient?.doc?.totalData?.assetList || assets}
+                                data={mockDocs}
+                                renderRow={renderRow}
+                                // selectedIds={clientSelected}
+                                // onSelectAll={selectAllClients}
+                                // onSelect={toggleSelection}
+                              />
+                    // <>
+                    //   <h3>{t("docsContainingThisProduct")}</h3>
+                    //   {mockDocs?.map((doc) => (
+                    //     <div key={doc._id}>
+                    //       <p>
+                    //         <strong>{t("date")}</strong> {doc.date}
+                    //       </p>
+                    //       <p>
+                    //         <strong>{t("Discount")}</strong> {doc.discount}
+                    //       </p>
+                    //       <p>
+                    //         <strong>{t("number")}</strong> {doc.number}
+                    //       </p>
+                    //       <p>
+                    //         <strong>{t("total")}</strong> {doc.total}
+                    //       </p>
+                    //       <p>
+                    //         <strong>{t("ID")}</strong> {doc._id}
+                    //       </p>
+                    //     </div>
+                    //   ))}
+                    // </>
                   )}
                 </div>
               </div>

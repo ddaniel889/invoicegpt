@@ -102,6 +102,7 @@
   "selectColorAndEnterName": "色を選択し、ラベル名を入力してください。",
   "planUpdatedSuccessfully": "プランが正常に更新されました！",
   "viewHistory": "履歴を見る",
+  "selectBoxAndPressSave": "タグを選択して保存して削除",
   "billingWillBeIssued": "請求は各月の初日に行われ、前月に認識されたドキュメントが考慮されます。",
   "ifYouExceedYourCurrentPlan": "現在のプランの上限を超えた場合は、追加請求前に許可を求めます。",
   "saveCardInfo": "支払方法を保存"

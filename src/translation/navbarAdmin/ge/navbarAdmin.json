@@ -98,6 +98,7 @@
   "logout": "Abmelden",
   "areYouSureLogout": "Sind Sie sicher, dass Sie sich abmelden möchten?",
   "noFound": "Nicht gefunden",
+  "selectBoxAndPressSave": "Wähle ein Etikett aus und speichere, um zu löschen",
   "deleteAccount": "Konto löschen",
   "selectColorAndEnterName": "Wählen Sie eine Farbe und geben Sie einen Namen für das Etikett ein.",
   "planUpdatedSuccessfully": "Plan erfolgreich aktualisiert!",

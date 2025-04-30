@@ -102,6 +102,7 @@
   "selectColorAndEnterName": "请选择标签颜色并输入名称。",
   "planUpdatedSuccessfully": "方案更新成功！",
   "viewHistory": "查看历史",
+  "selectBoxAndPressSave": "选择标签并保存以删除",
   "billingWillBeIssued": "账单将于每月第一天根据上月识别的文件进行发出。",
   "ifYouExceedYourCurrentPlan": "若您超出当前方案的限制，任何额外费用将在征得您的同意后才会收取。",
   "saveCardInfo": "保存支付方式"

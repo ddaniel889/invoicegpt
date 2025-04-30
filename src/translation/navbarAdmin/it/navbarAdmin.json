@@ -102,6 +102,7 @@
   "selectColorAndEnterName": "Seleziona un colore e inserisci un nome per l'etichetta.",
   "planUpdatedSuccessfully": "Piano aggiornato con successo!",
   "viewHistory": "Visualizza storico",
+  "selectBoxAndPressSave": "Seleziona l'etichetta e salva per eliminare",
   "billingWillBeIssued": "La fatturazione verrà effettuata il primo giorno di ogni mese, tenendo conto dei documenti riconosciuti durante il mese precedente.",
   "ifYouExceedYourCurrentPlan": "Se superi i limiti del tuo piano attuale, ti chiederemo l'autorizzazione prima di effettuare qualsiasi addebito aggiuntivo.",
   "saveCardInfo": "Salva metodo di pagamento"

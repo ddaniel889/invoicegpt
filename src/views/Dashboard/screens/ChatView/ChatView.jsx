@@ -506,7 +506,8 @@ const ChatMenu = ({
                           });
                           console.log("seleccionando agente:", agent);
                           console.log(`/admin/chat/${agent._id}/${chatId}`);
-                          navigate(`/admin/chat/${chatId}/${agent._id}`);
+                          // navigate(`/admin/chat/${chatId}/${agent._id}`);
+                          navigate(`/admin/agent/${agent._id}`)
                         }}
                       >
                         <div className={styles.agentInfo}>

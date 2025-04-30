@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import styles from "./NavbarAdmin.module.css";
 import star from "../../assets/starPlus.svg";
 import facturaGPT from "../../assets/FacturaGPTBlack.svg";
@@ -19,12 +19,12 @@ import { ReactComponent as MenuMobileIcon } from "../../assets/menuIconBlack.svg
 import FloatingMenu from "../FloatingMenu/FloatingMenu";
 import Automate from "../Automate/Automate";
 import PanelAutomate from "../Automate/panelAutomate/PanelAutomate";
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector, useDispatch,shallowEqual } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import UpgradePlanWrapper from "../../screens/UpgradePlan/UpgradePlan";
 import NewTag from "../NewTag/NewTag";
 import SelectLocation from "../SelectLocation/SelectLocation";
-
+import ProfileImage from "./ProfileImage";
 import { sendEmail, setNotification } from "@src/actions/user";
 import NewContact from "../NewContact/NewContact";
 import NewAsset from "../NewAsset/NewAsset";
@@ -41,12 +41,15 @@ import Button from "../Button/Button";
 import ColorPicker from "../ColorPicker/ColorPicker";
 import SeeBill from "../Preview/SeeBill/SeeBill";
 import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
+import { div } from "@tensorflow/tfjs";
+
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   useEffect(() => {
+    console.log('esto es name ', nombre)
     const searchParams = new URLSearchParams(window.location.search);
     const automationId = searchParams.get('automation');
     
@@ -60,13 +63,18 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
 
   const [seeHistory, setSeeHistory] = useState(false);
 
-  const { user, showNotification } = useSelector((state) => state.user);
+  const { user, showNotification } = useSelector((state) => state.user,shallowEqual);
+  // const profileImage = useSelector((state) => state.user.profileImage);
+const {nombre,profileImage} = useSelector((state) => state.user.user,shallowEqual);
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const { t } = useTranslation("navbarAdmin");
   const [imageError, setImageError] = useState(false);
   const [showCreateFolder, setShowCreateFolder] = useState(false);
   const [showLocationModal, setShowLocationModal] = useState(false);
+
+  const profileImageMemo = useMemo(() => user?.profileImage, [user?.profileImage]);
+const nombreMemo = useMemo(() => user?.nombre, [user?.nombre]);
 
   const [showNewTagModal, setShowNewTagModal] = useState(false);
   const [showNewContact, setShowNewContact] = useState(false);
@@ -90,6 +98,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [showOptions, setShowOptions] = useState(false);
   // =======================
   const [typeContentAutomate, setTypeContentAutomate] = useState("");
+
+
   const handleCloseNewClient = () => {
     setIsAnimating(true);
     setTimeout(() => {
@@ -238,6 +248,26 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
     }
   }, [showNotification]);
   const [existCreateFolder, setExistCreateFolder] = useState(false);
+
+  // const profileContent = useMemo(() => {
+  //   console.log('esta entrando al use memo de image profileeeeeeeeeeeeeeeeeeeeeeeeeee')
+  //   if (user?.profileImage && !imageError) {
+  //     return (
+  //       <img
+  //         className={styles.profileImage}
+  //         src={user.profileImage}
+  //         onError={() => setImageError(true)}
+  //       />
+  //     );
+  //   } 
+  //   return (
+  //     <div className={styles.initials}>
+  //       {user?.nombre?.split(" ").map((word) => word[0] || "U")}
+  //     </div>
+  //   );
+  // }, [profileImage, nombre, imageError]);
+
+
   return (
     <>
       <div className={`${styles.navbarAdmin}`}>
@@ -317,7 +347,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
                   {user?.role || t('noFound')}
                 </span>
               </div>
-              <div>
+              <ProfileImage profileImage={profileImageMemo} nombre={nombreMemo} />
+              {/* <div>{profileContent}</div> */}
+              {/* <div>
                 {user?.profileImage && !imageError ? (
                   <img
                     className={styles.profileImage}
@@ -329,7 +361,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
                     {user?.nombre?.split(" ").map((word) => word[0] || "U")}
                   </div>
                 )}
-              </div>
+              </div> */}
             </div>
           </div>
           <div
