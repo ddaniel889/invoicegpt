@@ -227,7 +227,7 @@ const ChatMenu = ({
     const agentIds = filtered?.map(agent => agent._id);
   
     // Si hay agentes, obtener sus imágenes
-    if (agentIds.length > 0) {
+    if (agentIds?.length > 0) {
       const fetchImages = async () => {
         try {
           const response = await dispatch(getImagesAgents({ agentIds }));

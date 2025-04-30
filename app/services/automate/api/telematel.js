@@ -46,17 +46,11 @@ const telematelFilter = async ({
 }) => {
   try {
 
-    console.log('Filter Telematel')
-
-    // XML FILEs
     let xmlFile;
     let xmlData;
 
     const file_xml = `${attach.originalname.split(".")[0]}.xml`;
 
-    console.log('file_xml', file_xml)
-
-    // console.log('processedData ALBARAN', processedData)
     if (processedData?.documentType === "factura") {
       xmlFile = facturaXML;
       uploadType = "notificacion_fraC";
@@ -65,10 +59,9 @@ const telematelFilter = async ({
       uploadType = "notificacion_albC";
     }
 
-
     console.log('processedData', processedData)
 
-    // console.log("xmlFile", typeof xmlFile);
+
     if (processedData?.documentType && xmlFile) {
       const json = convert.xml2json(xmlFile, {
         compact: true,
@@ -78,10 +71,6 @@ const telematelFilter = async ({
       xmlData = JSON.parse(json);
     }
 
-
-
-
-    // Change variables
     const obj = processItems(xmlData, processedData);
 
     let text = convert.json2xml(JSON.stringify(obj), {
@@ -100,16 +89,6 @@ const telematelFilter = async ({
     const xmlPath = `${userPath}xml/`;
     const bucketName = "factura-gpt";
 
-    // try {
-    //   await s3.putObject({
-    //     Bucket: bucketName,
-    //     Key: xmlPath,
-    //     Body: ''
-    //   }).promise();
-    // } catch (error) {
-    //   console.log('Error creating xml folder:', error);
-    // }
-
     const params = {
       Bucket: bucketName,
       Key: `${xmlPath}FILE-${uuidv4()}_${file_xml}`,
@@ -121,17 +100,13 @@ const telematelFilter = async ({
 
     console.log("File uploaded successfully. ");
 
-    /////
-    //
-    ////
 
     const objFlatten = flattenTextNodes(obj)
     console.log('objFlatten', objFlatten.delivery)
-    // telematel token
-    // const token = await axios.post('http://27.0.174.150:8810/gomanage', {
-    const token = await axios.post('http://27.0.174.150:8810/gomanage/static/auth/j_spring_security_check', {
-      j_username: 'distri',
-      j_password: 'GOtmt%'
+
+    const token = await axios.post('http://200.234.237.191:8810/gomanage/static/auth/j_spring_security_check', {
+      j_username: 'apirest',
+      j_password: 'yKWNA1996$'
     }, {
       headers: {
         'Accept': 'application/json',
@@ -139,6 +114,147 @@ const telematelFilter = async ({
       }
     })
 
+
+
+    if (processedData?.documentType === "factura") {
+      const api_factura = await axios.post('http://27.0.174.150:8810/gomanage/web/data/apitmt-purchases-invoicenotifications/', {
+        ...objFlatten
+      }, {
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `OECP ${token.data.access_token}`
+        }
+      })
+
+    } else if (processedData?.documentType === "albarán") {
+
+      const api_graphql_product = await axios.post('http://27.0.174.150:8810/gomanage/web/data/graphql/', {
+        query: `
+        query GetProduct {
+          warehouse {
+            products(first: 1, where: {}) {
+              totalCount
+              nodes {
+                code
+                unique_id
+                telematel_code
+                subgroup_id
+                reference
+                product_id
+                id_art
+                group_id
+                brand_name
+                brand_id
+                brand
+              }
+            }
+          }
+        }
+      `
+      }, {
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `OECP ${token.data.access_token}`
+        }
+      })
+
+
+
+      console.log('GraphQL response:', JSON.stringify(api_graphql_product.data, null, 2));
+
+
+      for (const line of objFlatten.delivery.lines) {
+        console.log('line', line)
+      }
+
+
+
+      const api_albaran = await axios.post('http://27.0.174.150:8810/gomanage/web/data/apitmt-purchases-deliverynotifications/', {
+        ...objFlatten
+      }, {
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `OECP ${token.data.access_token}`
+        }
+      })
+    }
+
+
+
+  } catch (error) {
+    console.log("ERROR ON XML FILTER", error);
+  }
+}
+
+
+module.exports = {
+  telematelFilter: catchedAsync(telematelFilter),
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // telematel token
+    // const token = await axios.post('http://27.0.174.150:8810/gomanage', {
+    // const token = await axios.post('http://27.0.174.150:8810/gomanage/static/auth/j_spring_security_check', {
+    //   j_username: 'distri',
+    //   j_password: 'GOtmt%'
+    // }, {
+    //   headers: {
+    //     'Accept': 'application/json',
+    //     'Content-Type': 'application/x-www-form-urlencoded'
+    //   }
+    // })
+
+
+
+
+
+
+
+
+
+    // console.log('token', token)
+
+    // return false
 
     // galartic => productos
     // gmprove => proveedores
@@ -219,361 +335,299 @@ const telematelFilter = async ({
     //   }
     // `
 
-    const api_graphql = await axios.post('http://27.0.174.150:8810/gomanage/web/data/graphql/', {
-      query: `
-        query GetSupplier {
-          master_files {
-            suppliers(first: 1, where: {}) {
-              totalCount
-              nodes {
-                vat_id
-                unique_id
-                supplier_vat
-                registration_date
-                purchase_rate
-                province
-                postal_code
-                name
-                city
-                business_name
-                customer_reference
-                edi_identifier
-                invoice_series
-                item_code
-                number
-                porsic
-                porsil
-                porsin
-              }
-            }
-          }
-        }
-      `
-    }, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `OECP ${token.data.access_token}`
-      }
-    })
+
+
+
+
+
+    // const api_graphql = await axios.post('http://27.0.174.150:8810/gomanage/web/data/graphql/', {
+    //   // query: `
+    //   //   query GetSupplier {
+    //   //     master_files {
+    //   //       suppliers(first: 1, where: {tax_identification_number: "B674748"}) {
+    //   //         totalCount
+    //   //         nodes {
+    //   // code
+    //   // supplier_type
+    //   // user_char3
+    //   // user_char4
+    //   // name
+    //   //           vat_id
+    //   //           unique_id
+    //   //           supplier_vat
+    //   //           registration_date
+    //   //           purchase_rate
+    //   //           province
+    //   //           postal_code
+    //   //           name
+    //   //           city
+    //   //           business_name
+    //   //           customer_reference
+    //   //           edi_identifier
+    //   //           invoice_series
+    //   //           item_code
+    //   //           number
+    //   //           porsic
+    //   //           porsil
+    //   //           porsin
+    //   //         }
+    //   //       }
+    //   //     }
+    //   //   }
+    //   // `
+    // }, {
+    //   headers: {
+    //     'Content-Type': 'application/json',
+    //     'Authorization': `OECP ${token.data.access_token}`
+    //   }
+    // })
     // console.log('GraphQL response:', JSON.stringify(api_graphql.data, null, 2));
 
-    // return false
+
+    
 
 
 
 
 
-    //   const hard_obj = {
-    //     "vat_number": "aaa",
-    //     "date": "2025-01-01",
-    //     "reference": "aaa",
-    //     "lines": [
-    //         // {
-    //         //     "supplier_delivery_note_id": "aaa",
-    //         //     "quantity": 0,
-    //         //     "brand_id": 0,
-    //         //     "notification_id": 0,
-    //         //     "price_quantity": 0,
-    //         //     "description": "aaa",
-    //         //     "discount_1": 0,
-    //         //     "discount_2": 0,
-    //         //     "discount_3": 0,
-    //         //     "notification_line_number": 0,
-    //         //     "notes": "",
-    //         //     "line_order": 0,
-    //         //     "price": 0,
-    //         //     "product_reference": "",
-    //         //     "line_type": ""
-    //         // }
-    //     ],
-    //     "receipts": [
-    //         // {
-    //         //     "invoice_receipt_date": "1970-01-01",
-    //         //     "receipt_date": "1970-01-01",
-    //         //     "invoice_receipt_amount": 0,
-    //         //     "receipt_amount": 0,
-    //         //     "tax_line": 0
-    //         // }
-    //     ],
-    //     "taxes": [
-    //         // {
-    //         //     "invoice_tax_base": 0,
-    //         //     "tax_base": 0,
-    //         //     "tax_id": 0,
-    //         //     "tax_type": 0,
-    //         //     "description_type_tax": "",
-    //         //     "invoice_tax_amount": 0,
-    //         //     "tax_amount": 0,
-    //         //     "tax_line": 0,
-    //         //     "invoice_tax_rate": 0,
-    //         //     "tax_rate": 0,
-    //         //     "type_tax": ""
-    //         // }
-    //     ],
-    //     "gross_amount": 0,
-    //     "customer_vat_id": "",
-    //     "mean_payment": "",
-    //     "protocol": "",
-    //     "payment_description": "",
-    //     "invoice_type_description": "",
-    //     "supplier_invoice_id": "",
-    //     "user_fec1": "1970-01-01",
-    //     "user_fec2": "1970-01-01",
-    //     "user_fec3": "1970-01-01",
-    //     "notification_image": "",
-    //     "notes": "",
-    //     "sale_point": "",
-    //     "status": "",
-    //     "applicant": "",
-    //     "invoice_type": "",
-    //     "amount": 0
-    // }
-
-
-    // // telematel api
-    // const api_factura = await axios.post('http://27.0.174.150:8810/gomanage/web/data/apitmt-purchases-invoicenotifications/', {
-    //   ...hard_obj
-    // }, {
-    //   headers: {
-    //     'Content-Type': 'application/json',
-    //     'Authorization': `OECP ${token.data.access_token}`
-    //   }
-    // })
-
-    // console.log('api_factura', api_factura)
-
-
-    // galartic => productos
-    // gmprove => proveedores
-
-    // 
-
-
-    //   const hard_obj_alb = {
-    //     "vendor_id": 9999,
-    //     "vendor_delivery_note_id": "albaran-test-4", // ** 
-    //     "lines": [
-    //         {
-    //             "quantity": 0,
-    //             "received_quantity": 0,
-    //             // "product_id": "099854038181",
-    //             "product_id": "$9999",
-    //             "barcode": "",
-    //             "purchasing_group_id": "",
-    //             "packing_unit_id": "",
-    //             "sale_order_id": "",
-    //             "product_code_corporative": "",
-    //             "packing_unit_quantity": 0,
-    //             "description": "",
-    //             "discount_1": 0,
-    //             "discount_2": 0,
-    //             "discount_3": 0,
-    //             "purchase_order_unique_id": "",
-    //             "line_number": 0,
-    //             "purchase_order_line_number": 0,
-    //             "sale_order_line_number": "",
-    //             "purchase_order_id": "",
-    //             "notes": "",
-    //             "price": 0,
-    //             "product_reference": "",
-    //             "purchasing_group_serial_number": "",
-    //             "line_type": "",
-    //             "pending_data": ""
-    //         },
-    //         {
-    //             "quantity": 0,
-    //             "received_quantity": 0,
-    //             // "product_id": "099854038181",
-    //             "product_id": "$9999",
-    //             "barcode": "",
-    //             "purchasing_group_id": "",
-    //             "packing_unit_id": "",
-    //             "sale_order_id": "",
-    //             "product_code_corporative": "",
-    //             "packing_unit_quantity": 0,
-    //             "description": "",
-    //             "discount_1": 0,
-    //             "discount_2": 0,
-    //             "discount_3": 0,
-    //             "purchase_order_unique_id": "",
-    //             "line_number": 0,
-    //             "purchase_order_line_number": 0,
-    //             "sale_order_line_number": "",
-    //             "purchase_order_id": "",
-    //             "notes": "",
-    //             "price": 0,
-    //             "product_reference": "",
-    //             "purchasing_group_serial_number": "",
-    //             "line_type": "",
-    //             "pending_data": ""
-    //         }
-    //     ],
-    //     "parcels": 0,
-    //     "vat_number": "",
-    //     "delivery_terms": "",
-    //     "branch_id": 0,
-    //     "company_id": 0,
-    //     "customer_country_id": "",
-    //     "expedition_country_id": "",
-    //     "shipping_country_id": "",
-    //     "protocol": "",
-    //     "customer_province_id": 0,
-    //     "expedition_province_id": 0,
-    //     "shipping_province_id": 0,
-    //     "carrier_id": 0,
-    //     "measurement_unit_weight": "",
-    //     "measurement_unit_volume": "",
-    //     "customer_street_type": "",
-    //     "expedition_street_type": "",
-    //     "shipping_street_type": "",
-    //     "customer_postal_code": "",
-    //     "expedition_postal_code": "",
-    //     "customer_address": "",
-    //     "receiver": "",
-    //     "expedition_address": "",
-    //     "shipping_address": "",
-    //     "delivery_terms_description": "",
-    //     "shipping_postal_code": 0,
-    //     "customer_email": "",
-    //     "user_edi1": "",
-    //     "user_edi2": "",
-    //     "expedition_email": "",
-    //     "shipping_email": "",
-    //     "delivered_material": false,
-    //     "expedition_id": "",
-    //     "vendor_ptl_id": "",
-    //     "vendor_external_id": "",
-    //     "shipping_fax": "",
-    //     "customer_fax": "",
-    //     "delivery_date": "2025-01-01",
-    //     "expedition_fax": "",
-    //     "delivery_signed_by": "",
-    //     "delivery_place": "",
-    //     "customer_name": "",
-    //     "expedition_center_name": "",
-    //     "customer_vat_number": "",
-    //     "shipping_street_number": "",
-    //     "notes": "",
-    //     "customer_city": "",
-    //     "weight": 0,
-    //     "expedition_city": "",
-    //     "shipping_city": "",
-    //     "shipping_business_name": "",
-    //     "reference": "",
-    //     "customer_phone": "",
-    //     "shipping_phone": "",
-    //     "expedition_phone": "",
-    //     "carrier_name": "",
-    //     "customer_id": "",
-    //     "expedition_center_id": "",
-    //     "volume": 0
-    // }
-
-    // const api_albaran = await axios.post('http://27.0.174.150:8810/gomanage/web/data/apitmt-purchases-deliverynotifications/', {
-    //   ...hard_obj
-    // }, {
-    //   headers: {
-    //     'Content-Type': 'application/json',
-    //     'Authorization': `OECP ${token.data.access_token}`
-    //   }
-    // })
-
-    // console.log('api_albaran', api_albaran)
-
-
-
-    if (processedData?.documentType === "factura") {
-      const api_factura = await axios.post('http://27.0.174.150:8810/gomanage/web/data/apitmt-purchases-invoicenotifications/', {
-        ...objFlatten
-      }, {
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `OECP ${token.data.access_token}`
-        }
-      })
-
-    } else if (processedData?.documentType === "albarán") {
 
 
 
 
-    const api_graphql_product = await axios.post('http://27.0.174.150:8810/gomanage/web/data/graphql/', {
-      
-      query: `
-        query {
-          __type(name: "product") {
-            name
-            fields {
-              name
-              type {
-                name
-                kind
-              }
-            }
-          }
-        }
-      `
-
-      // query: `
-      //   query GetProduct {
-      //     warehouse {
-      //       products(first: 1, where: {}) {
-      //         totalCount
-      //         nodes {
-        // unique_id
-        // telematel_code
-        // subgroup_id
-        // reference
-        // product_id
-        // id_art
-        // group_id
-        // brand_name
-        // brand_id
-        // brand
-      //         }
-      //       }
-      //     }
-      //   }
-      // `
-    }, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `OECP ${token.data.access_token}`
-      }
-    })
 
 
 
-    console.log('GraphQL response:', JSON.stringify(api_graphql_product.data, null, 2));
 
-    // console.log('api_graphql_product', api_graphql_product.data.data.fields)
+//   const hard_obj = {
+//     "vat_number": "aaa",
+//     "date": "2025-01-01",
+//     "reference": "aaa",
+//     "lines": [
+//         // {
+//         //     "supplier_delivery_note_id": "aaa",
+//         //     "quantity": 0,
+//         //     "brand_id": 0,
+//         //     "notification_id": 0,
+//         //     "price_quantity": 0,
+//         //     "description": "aaa",
+//         //     "discount_1": 0,
+//         //     "discount_2": 0,
+//         //     "discount_3": 0,
+//         //     "notification_line_number": 0,
+//         //     "notes": "",
+//         //     "line_order": 0,
+//         //     "price": 0,
+//         //     "product_reference": "",
+//         //     "line_type": ""
+//         // }
+//     ],
+//     "receipts": [
+//         // {
+//         //     "invoice_receipt_date": "1970-01-01",
+//         //     "receipt_date": "1970-01-01",
+//         //     "invoice_receipt_amount": 0,
+//         //     "receipt_amount": 0,
+//         //     "tax_line": 0
+//         // }
+//     ],
+//     "taxes": [
+//         // {
+//         //     "invoice_tax_base": 0,
+//         //     "tax_base": 0,
+//         //     "tax_id": 0,
+//         //     "tax_type": 0,
+//         //     "description_type_tax": "",
+//         //     "invoice_tax_amount": 0,
+//         //     "tax_amount": 0,
+//         //     "tax_line": 0,
+//         //     "invoice_tax_rate": 0,
+//         //     "tax_rate": 0,
+//         //     "type_tax": ""
+//         // }
+//     ],
+//     "gross_amount": 0,
+//     "customer_vat_id": "",
+//     "mean_payment": "",
+//     "protocol": "",
+//     "payment_description": "",
+//     "invoice_type_description": "",
+//     "supplier_invoice_id": "",
+//     "user_fec1": "1970-01-01",
+//     "user_fec2": "1970-01-01",
+//     "user_fec3": "1970-01-01",
+//     "notification_image": "",
+//     "notes": "",
+//     "sale_point": "",
+//     "status": "",
+//     "applicant": "",
+//     "invoice_type": "",
+//     "amount": 0
+// }
 
 
-      for (const line of objFlatten.delivery.lines) {
-        console.log('line', line)
-      }
+// // telematel api
+// const api_factura = await axios.post('http://27.0.174.150:8810/gomanage/web/data/apitmt-purchases-invoicenotifications/', {
+//   ...hard_obj
+// }, {
+//   headers: {
+//     'Content-Type': 'application/json',
+//     'Authorization': `OECP ${token.data.access_token}`
+//   }
+// })
+
+// console.log('api_factura', api_factura)
 
 
-      return false
+// galartic => productos
+// gmprove => proveedores
 
-      const api_albaran = await axios.post('http://27.0.174.150:8810/gomanage/web/data/apitmt-purchases-deliverynotifications/', {
-        ...objFlatten
-      }, {
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `OECP ${token.data.access_token}`
-        }
-      })
-    }
+//
 
 
+/*
 
-  } catch (error) {
-    console.log("ERROR ON XML FILTER", error);
-  }
-}
+$9999
+
+pararsi empieza con factura / albaran
+
+$char3_al ficha del proveedor ** es 1 articulo
+
+$char4_al facturas de servicio
 
 
-module.exports = {
-  telematelFilter: catchedAsync(telematelFilter),
-};
+
+*/
+
+//
+
+
+//   const hard_obj_alb = {
+//     "vendor_id": 9999,
+//     "vendor_delivery_note_id": "albaran-test-4", // **
+//     "lines": [
+//         {
+//             "quantity": 0,
+//             "received_quantity": 0,
+//             // "product_id": "099854038181",
+//             "product_id": "$9999",
+//             "barcode": "",
+//             "purchasing_group_id": "",
+//             "packing_unit_id": "",
+//             "sale_order_id": "",
+//             "product_code_corporative": "",
+//             "packing_unit_quantity": 0,
+//             "description": "",
+//             "discount_1": 0,
+//             "discount_2": 0,
+//             "discount_3": 0,
+//             "purchase_order_unique_id": "",
+//             "line_number": 0,
+//             "purchase_order_line_number": 0,
+//             "sale_order_line_number": "",
+//             "purchase_order_id": "",
+//             "notes": "",
+//             "price": 0,
+//             "product_reference": "",
+//             "purchasing_group_serial_number": "",
+//             "line_type": "",
+//             "pending_data": ""
+//         },
+//         {
+//             "quantity": 0,
+//             "received_quantity": 0,
+//             // "product_id": "099854038181",
+//             "product_id": "$9999",
+//             "barcode": "",
+//             "purchasing_group_id": "",
+//             "packing_unit_id": "",
+//             "sale_order_id": "",
+//             "product_code_corporative": "",
+//             "packing_unit_quantity": 0,
+//             "description": "",
+//             "discount_1": 0,
+//             "discount_2": 0,
+//             "discount_3": 0,
+//             "purchase_order_unique_id": "",
+//             "line_number": 0,
+//             "purchase_order_line_number": 0,
+//             "sale_order_line_number": "",
+//             "purchase_order_id": "",
+//             "notes": "",
+//             "price": 0,
+//             "product_reference": "",
+//             "purchasing_group_serial_number": "",
+//             "line_type": "",
+//             "pending_data": ""
+//         }
+//     ],
+//     "parcels": 0,
+//     "vat_number": "",
+//     "delivery_terms": "",
+//     "branch_id": 0,
+//     "company_id": 0,
+//     "customer_country_id": "",
+//     "expedition_country_id": "",
+//     "shipping_country_id": "",
+//     "protocol": "",
+//     "customer_province_id": 0,
+//     "expedition_province_id": 0,
+//     "shipping_province_id": 0,
+//     "carrier_id": 0,
+//     "measurement_unit_weight": "",
+//     "measurement_unit_volume": "",
+//     "customer_street_type": "",
+//     "expedition_street_type": "",
+//     "shipping_street_type": "",
+//     "customer_postal_code": "",
+//     "expedition_postal_code": "",
+//     "customer_address": "",
+//     "receiver": "",
+//     "expedition_address": "",
+//     "shipping_address": "",
+//     "delivery_terms_description": "",
+//     "shipping_postal_code": 0,
+//     "customer_email": "",
+//     "user_edi1": "",
+//     "user_edi2": "",
+//     "expedition_email": "",
+//     "shipping_email": "",
+//     "delivered_material": false,
+//     "expedition_id": "",
+//     "vendor_ptl_id": "",
+//     "vendor_external_id": "",
+//     "shipping_fax": "",
+//     "customer_fax": "",
+//     "delivery_date": "2025-01-01",
+//     "expedition_fax": "",
+//     "delivery_signed_by": "",
+//     "delivery_place": "",
+//     "customer_name": "",
+//     "expedition_center_name": "",
+//     "customer_vat_number": "",
+//     "shipping_street_number": "",
+//     "notes": "",
+//     "customer_city": "",
+//     "weight": 0,
+//     "expedition_city": "",
+//     "shipping_city": "",
+//     "shipping_business_name": "",
+//     "reference": "",
+//     "customer_phone": "",
+//     "shipping_phone": "",
+//     "expedition_phone": "",
+//     "carrier_name": "",
+//     "customer_id": "",
+//     "expedition_center_id": "",
+//     "volume": 0
+// }
+
+// const api_albaran = await axios.post('http://27.0.174.150:8810/gomanage/web/data/apitmt-purchases-deliverynotifications/', {
+//   ...hard_obj
+// }, {
+//   headers: {
+//     'Content-Type': 'application/json',
+//     'Authorization': `OECP ${token.data.access_token}`
+//   }
+// })
+
+// console.log('api_albaran', api_albaran)

@@ -5,7 +5,7 @@
     <lines id="1">
         <quantity>1.00</quantity>
         <received_quantity>1.00</received_quantity>
-        <product_id>DERIVACION TE PVC H-H 40-45°</product_id>
+        <product_id>DERIVACION TE PVC H-H-H 40-45°</product_id>
         <barcode>001621</barcode>
         <purchasing_group_id/>
         <packing_unit_id/>
@@ -32,7 +32,7 @@
     <vat_number>B58009176</vat_number>
     <delivery_terms/>
     <branch_id>0</branch_id>
-    <company_id>GRICO, S.L.</company_id>
+    <company_id>REFORMES LOPIS, S.L.</company_id>
     <customer_country_id>ES</customer_country_id>
     <expedition_country_id/>
     <shipping_country_id/>
@@ -44,19 +44,19 @@
     <measurement_unit_weight/>
     <measurement_unit_volume/>
     <customer_street_type></customer_street_type>
-    <expedition_street_type>C/. Joan Guell, 82</expedition_street_type>
+    <expedition_street_type>C/ Terrac Massi, 99</expedition_street_type>
     <shipping_street_type/>
     <customer_postal_code></customer_postal_code>
     <expedition_postal_code/>
-    <customer_address>C/. Joan Guell, 82</customer_address>
+    <customer_address>C/ Terrac Massi, 99</customer_address>
     <receiver/>
     <expedition_address/>
-    <shipping_address>C/. Joan Guell, 82</shipping_address>
+    <shipping_address>C/ Terrac Massi, 99</shipping_address>
     <delivery_terms_description/>
     <shipping_postal_code></shipping_postal_code>
-    <customer_email>gricosa@gricosa.com</customer_email>
+    <customer_email>gricosl@gricoesa.com</customer_email>
     <expedition_email/>
-    <shipping_email>gricosa@gricosa.com</shipping_email>
+    <shipping_email>gricosl@gricoesa.com</shipping_email>
     <delivered_material>false</delivered_material>
     <expedition_id/>
     <vendor_ptl_id/>
@@ -67,18 +67,18 @@
     <expedition_fax/>
     <delivery_signed_by/>
     <delivery_place/>
-    <customer_name>GRICO, S.L.</customer_name>
+    <customer_name>REFORMES LOPIS, S.L.</customer_name>
     <expedition_center_name/>
     <customer_vat_number>B58009176</customer_vat_number>
     <shipping_street_number/>
     <notes/>
-    <customer_city>C/. Joan Guell, 82</customer_city>
+    <customer_city>C/ Terrac Massi, 99</customer_city>
     <weight>0</weight>
     <expedition_city/>
-    <shipping_city>BARCELONA</shipping_city>
+    <shipping_city>Barcelona</shipping_city>
     <shipping_business_name></shipping_business_name>
     <reference/>
-    <customer_phone>933396218</customer_phone>
+    <customer_phone>933390618</customer_phone>
     <shipping_phone/>
     <expedition_phone></expedition_phone>
     <carrier_name/>
