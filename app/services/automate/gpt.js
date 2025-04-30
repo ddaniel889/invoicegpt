@@ -807,7 +807,7 @@ const getGPTData = async ({ attach, token }) => {
           // !clientNifFound
         );
 
-        console.log("sectionResult", sectionResult);
+        // console.log("sectionResult", sectionResult);
 
         totalTokens += sectionResult.totalTokens || 0;
         totalPrice += sectionResult.totalPrice || 0;
@@ -824,7 +824,7 @@ const getGPTData = async ({ attach, token }) => {
           ) {
             result.clientCif = sectionResult.clientCif;
             clientCifFound = true;
-            console.log(`Client CIFF found: ${sectionResult.clientCif}`);
+            // console.log(`Client CIFF found: ${sectionResult.clientCif}`);
           }
 
           // if (
@@ -848,7 +848,7 @@ const getGPTData = async ({ attach, token }) => {
       allResults.push(result);
     }
 
-    console.log("all results", allResults);
+    // console.log("all results", allResults);
 
     let mergedResult = mergeResults(allResults);
 

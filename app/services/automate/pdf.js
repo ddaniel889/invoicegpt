@@ -562,12 +562,12 @@ No incluyas explicación ni texto adicional afuera del array.
           image: sectionImageUrl,
           imageSize,
         });
-        console.log(
-          "First pass result:",
+        // console.log(
+        //   "First pass result:",
   
-          firstPassResult
-          // JSON.parse(firstPassResult).map((item) => item.productDescription)
-        );
+        //   firstPassResult
+        //   // JSON.parse(firstPassResult).map((item) => item.productDescription)
+        // );
   
         let firstPassProducts = [];
         try {
@@ -577,18 +577,18 @@ No incluyas explicación ni texto adicional afuera del array.
           return firstPassResult;
         }
   
-        console.log("Calling for SECOND pass with previous data");
+        // console.log("Calling for SECOND pass with previous data");
         const secondPassResult = await getProductsGPT({
           token,
           image: sectionImageUrl,
           imageSize,
           previousData: firstPassProducts,
         });
-        console.log('secondPassResult', secondPassResult)
-        console.log(
-          "RETURNING DATA FROM PRODUCTS SECTION (Refined):",
-          JSON.parse(secondPassResult).map((item) => item.productDescription)
-        );
+        // console.log('secondPassResult', secondPassResult)
+        // console.log(
+        //   "RETURNING DATA FROM PRODUCTS SECTION (Refined):",
+        //   JSON.parse(secondPassResult).map((item) => item.productDescription)
+        // );
         return secondPassResult;
       } catch (sectionError) {
         console.error("Error processing document:", sectionError);

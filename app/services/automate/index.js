@@ -319,7 +319,7 @@ const goAutomate = async (req, res) => {
           data: attachmentData,
         });
 
-        console.log("file uploaded successfully", attachmentData);
+        // console.log("file uploaded successfully", attachmentData);
 
         await telematelFilter({
           user: user,
