@@ -1,5 +1,6 @@
 const { connectDB } = require("./utils");
 const { meetGPT, validateToken } = require("../services/gpt-meet");
+const { v4: uuidv4 } = require("uuid");
 // const { updateAccount } = require('../services/user');
 
 const getChatListController = async (req, res) => {
@@ -332,6 +333,7 @@ const createAgentController = async (req, res) => {
     tone,
     answer,
     Capabilities,
+    image,
     connectedApps,
   } = req.body.agent;
   console.log(req.body);
@@ -341,7 +343,7 @@ const createAgentController = async (req, res) => {
 
     // Crear el nuevo agente con los datos recibidos
     const newAgent = {
-      _id: `agent_${Date.now()}`, // Generar un ID único para el agente
+      _id: uuidv4(), // Generar un ID único para el agente
       name: name || "", // Si no se pasa un nombre, usar un valor por defecto
       description: description || "", // Descripción por defecto
       selectedLanguage: selectedLanguage || "", // Lenguaje por defecto
@@ -349,6 +351,7 @@ const createAgentController = async (req, res) => {
       aiModel: aiModel || "GPT40-Mini", // Modelo de AI por defecto
       tone: tone || 1, // Tono por defecto
       answer: answer || 1, // Respuesta por defecto
+      image: image || '', // Respuesta por defecto
       Capabilities: Capabilities || [
         {
           webSearch: false,
@@ -363,7 +366,27 @@ const createAgentController = async (req, res) => {
 
     // Insertar el nuevo agente en la base de datos
     await dbAgent.insert(newAgent);
+// crear imagen
+if (image && image.startsWith("data:image")) {
+  const matches = image.match(/^data:(.+);base64,(.+)$/);
+  if (matches) {
+    const contentType = matches[1];
+    const base64Data = matches[2];
+    const buffer = Buffer.from(base64Data, "base64");
 
+    try {
+      await dbAgent.attachment.insert(
+        result.id,
+        "profile.jpg",
+        buffer,
+        contentType,
+        { rev: result.rev }
+      );
+      console.log("Imagen guardada como adjunto");
+    } catch (err) {
+      console.error("Error al guardar la imagen como adjunto:", err);
+    }
+  }}
     // Enviar respuesta exitosa con los datos del nuevo agente
     res.status(201).json({
       success: true,
@@ -401,11 +424,19 @@ const getAgentsController = async (req, res) => {
       return res.status(200).json([]); // Devuelve un array vacío en lugar de error
     }
 
+    
+    // Remover el campo `image` de cada agente
+    const agentsWithoutImage = result.docs.map(agent => {
+      const cloned = { ...agent };
+      delete cloned.image;
+      return cloned;
+    });
+console.log('agentsWithoutImage',agentsWithoutImage)
     // Devolver los agentes encontrados
     res.status(200).json({
       success: true,
       message: "Agentes encontrados",
-      agents: result.docs,
+      agents: agentsWithoutImage,
     });
   } catch (error) {
     console.error("Error en getAgentsController:", error);
@@ -440,11 +471,14 @@ const getAgentByIdController = async (req, res) => {
       });
     }
 
+    const agent = { ...result.docs[0] };
+    delete agent.image;
+
     // Devolver el agente encontrado
     res.status(200).json({
       success: true,
       message: "Agente encontrado",
-      agent: result.docs[0], // Como es por _id, solo debería haber un documento
+      agent: agent, // Como es por _id, solo debería haber un documento
     });
   } catch (error) {
     console.error("Error en getAgentByIdController:", error);
@@ -726,17 +760,19 @@ const updateChatNameController = async (req, res) => {
     });
   }
 };
-
 const deleteAgentController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
-  const { agentId } = req.params; // Extraemos el ID del agente de los parámetros de la URL
-  console.log("eliminando", agentId);
-  try {
-    // Conexión a la base de datos específica del usuario
-    const dbAgent = await connectDB(`db_${id}_agents`);
+  const { agentId } = req.params;
+  const { agentName } = req.body;
 
-    // Obtener el documento del agente para obtener la `_rev`
+  console.log("Eliminando agente:", agentId);
+
+  try {
+    const dbAgent = await connectDB(`db_${id}_agents`);
+    const dbChat = await connectDB(`db_${id}_chat`);
+
+    // Obtener el agente
     const agent = await dbAgent.get(agentId);
 
     if (!agent) {
@@ -746,22 +782,33 @@ const deleteAgentController = async (req, res) => {
       });
     }
 
-    // Eliminar el agente usando `_id` y `_rev`
+    // Eliminar el agente
     await dbAgent.destroy(agent._id, agent._rev);
 
+    // Buscar y eliminar todos los chats relacionados con el agente
+    const { docs } = await dbChat.find({
+      selector: { agent: agentName }
+    });
+    
+    if (docs.length > 0) {
+      await Promise.all(
+        docs.map(({ _id, _rev }) => dbChat.destroy(_id, _rev))
+      );
+    }
+    
     res.status(200).json({
       success: true,
-      message: "Agente eliminado exitosamente",
+      message: `Agente y ${docs.length} chats relacionados eliminados exitosamente`,
     });
   } catch (error) {
     console.error("Error en deleteAgentController:", error);
-
     res.status(500).json({
       success: false,
-      error: "Error al eliminar el agente",
+      error: "Error al eliminar el agente o sus chats",
     });
   }
 };
+
 
 const deleteChatAgentController = async (req, res) => {
   const user = req.user;
@@ -867,6 +914,90 @@ const deleteMessageController = async (req, res) => {
     });
   }
 };
+const deleteAllChatsAgentsController = async (req, res) => {
+  const user = req.user;
+  const { type } = req.params;
+
+  console.log('Eliminando datos con tipo:', type);
+
+  if (!["all", "chats", "agents"].includes(type)) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid type parameter. Use 'all', 'chats', or 'agents'.",
+    });
+  }
+
+  try {
+    const id = user._id.split("_").pop();
+
+    const deleteAllDocs = async (db) => {
+      const { rows } = await db.list({ include_docs: true });
+      if (!rows.length) return;
+
+      await Promise.all(
+        rows.map(({ doc }) => db.destroy(doc._id, doc._rev))
+      );
+    };
+
+    if (type === "all" || type === "chats") {
+      const dbChat = await connectDB(`db_${id}_chat`);
+      await deleteAllDocs(dbChat);
+    }
+
+    if (type === "all" || type === "agents") {
+      const dbAgents = await connectDB(`db_${id}_agents`);
+      await deleteAllDocs(dbAgents);
+    }
+
+    res.status(200).json({
+      success: true,
+      message: `Datos eliminados correctamente (${type})`,
+    });
+  } catch (error) {
+    console.error("Error en deleteAllChatsAgentsController:", error);
+    res.status(500).json({
+      success: false,
+      message: "Error eliminando datos del usuario",
+    });
+  }
+};
+
+
+const getAgentImagesController = async (req, res) => {
+  const user = req.user;
+  const id = user._id.split("_").pop();
+  let { agentIds } = req.body;
+
+  // Asegurarse de que agentIds sea un array
+  if (!Array.isArray(agentIds)) {
+    agentIds = [agentIds];
+  }
+  console.log("agentIds recibidos:", agentIds);
+
+  try {
+    const dbAgent = await connectDB(`db_${id}_agents`);
+
+    // Buscar todos los agentes cuyos _id estén en el array
+    const result = await dbAgent.find({
+      selector: {
+        _id: { $in: agentIds },
+      },
+      fields: ["_id", "image"], // Retornar solo _id e image
+    });
+    console.log("Resultado de búsqueda:", result.docs);
+    res.status(200).json({
+      success: true,
+      message: "Imágenes de agentes obtenidas",
+      images: result.docs,
+    });
+  } catch (error) {
+    console.error("Error en getAgentImagesController:", error);
+    res.status(500).json({
+      success: false,
+      error: "Error al obtener las imágenes de los agentes",
+    });
+  }
+};
 
 module.exports = {
   getChatListController,
@@ -885,5 +1016,7 @@ module.exports = {
   deleteAgentController,
   deleteChatAgentController,
   updateMessagePinLikeController,
-  deleteMessageController
+  deleteMessageController,
+  deleteAllChatsAgentsController,
+  getAgentImagesController
 };

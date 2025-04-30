@@ -41,6 +41,7 @@ import Button from "../Button/Button";
 import ColorPicker from "../ColorPicker/ColorPicker";
 import SeeBill from "../Preview/SeeBill/SeeBill";
 import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
+import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const dispatch = useDispatch();
@@ -74,7 +75,7 @@ console.log('esto es imagen error', imageError)
   const [showNewBill, setShowNewBill] = useState(false);
   const [selectedAutomationData, setSelectedAutomationData] = useState(null);
   const [seeBill, setSeeBill] = useState(false);
-
+  
   // const [showNotifications, setShowNotifications] = useState(true);
 
   const [showPlusModal, setShowPlusModal] = useState(false);
@@ -456,38 +457,7 @@ console.log('esto es imagen error', imageError)
         />
       )}
       {deleteChats && (
-        <ModalBlackBgTemplate
-          close={close}
-          customStyle={{ minHeight: "10vh", width: "50vw", maxHeight: "700px" }}
-        >
-          <HeaderCard
-            title={t('deleteAccount')}
-            setState={setDeleteChats}
-            titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
-          >
-            <Button type="white" action={() => setDeleteChats(false)}>
-              {t('cancel')}
-            </Button>
-            <Button type="discard">
-              {t('delete')} <WhiteLock />
-            </Button>
-          </HeaderCard>
-          <div className={styles.deleteChatContent}>
-            <div className={styles.deleteChatsContainer}>
-              <b>{t('wantDeleteYourChats')}</b>
-              <p>
-               {t('ifYouDeleteYourChats')}
-              </p>
-              <div className={styles.password}>
-                <span>{t('enterYourPassword')}</span>
-                <div>
-                  <input type="password" placeholder="****" />
-                  <span>{t('youMustEnterYourPassword')}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </ModalBlackBgTemplate>
+     <DeleteChatAgents user={user} setDeleteChats={setDeleteChats}/>
       )}
 
       {showColorPicker && (

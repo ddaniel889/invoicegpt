@@ -39,5 +39,9 @@
     "wantSaveBeforeExiting": "終了前に保存しますか？",
     "youHaveMadeChange": "未保存の変更があります。",
     "ifYouChosseNotSave": "保存しない場合、すべての変更が失われます。",
-    "discountName2": "[discount name]"
+    "discountName2": "[discount name]",
+    "selectLocation": "場所を選択",
+    "cancel": "キャンセル"   ,
+    "LocationName": "場所の名前",
+    "addLocation": "場所を追加" 
 }

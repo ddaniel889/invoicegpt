@@ -25,10 +25,12 @@ import {
   deleteChatAgent,
   getAgentById,
   getChatAgents,
+  getImagesAgents,
   updateAgent,
 } from "../../../../actions/chat";
 import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
 import { useTranslation } from "react-i18next";
+import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
 
 const NewAgentComponent = ({
   setShowNewAgent,
@@ -345,7 +347,17 @@ const NewAgentComponent = ({
         updateAgent({ agentId: idSelectedAgent, agentData: updatedUserData })
       );
     } else {
-      await dispatch(createAgent({ userData: updatedUserData }));
+      console.log('creando con esta informacion: ',updatedUserData)
+    const responseCreateAgent=  await dispatch(createAgent({ userData: updatedUserData }));
+    console.log('responseCreateAgentresponseCreateAgent',responseCreateAgent)
+    setSelectedAgent({
+      _id: responseCreateAgent?.payload?.agent._id,
+      img: responseCreateAgent?.payload?.agent.img,
+      name: responseCreateAgent?.payload?.agent.name,
+      pinned: responseCreateAgent?.payload?.agent.pinned,
+      instructions: responseCreateAgent?.payload?.agent.instructions,
+      
+    });
     }
 
     dispatch(getAgents({}));
@@ -355,10 +367,27 @@ const NewAgentComponent = ({
 
   useEffect(() => {
     if (idSelectedAgent) {
-      console.log("editando");
-      dispatch(getAgentById({ idSelectedAgent, setUserData, setlanguage }));
+      const fetchAgentData = async () => {
+        console.log("editando");
+  
+        dispatch(getAgentById({ idSelectedAgent, setUserData, setlanguage }));
+  
+        const responseImage = await dispatch(getImagesAgents({ agentIds: idSelectedAgent }));
+        console.log('responseImage', responseImage.payload.images[0].image);
+        const agentImage = responseImage.payload.images[0].image;
+      
+        if (agentImage) {
+          setUserData((prevData) => ({
+            ...prevData,
+            image: agentImage, // Actualiza el campo image con la imagen obtenida
+          }));
+        }
+      };
+  
+      fetchAgentData(); // Llama la función async
     }
-  }, [idSelectedAgent]); // Solo se ejecuta cuando idSelectedAgent cambia
+  }, [idSelectedAgent,userData._id]);
+  // Solo se ejecuta cuando idSelectedAgent cambia
   const { userAutomations } = useSelector((state) => state.automate);
 
   const filteredData = userAutomations.filter((item) => {
@@ -422,11 +451,21 @@ const NewAgentComponent = ({
     dispatch(getAgents({}))
   };
   console.log('agenteeeeee',userData)
+
+  const handleContactData = (field, value) => {
+    const formattedValue =
+      field === "cardNumber" ? formatCardNumber(value) : value;
+
+    setUserData((prev) => ({
+      ...prev,
+      [field]: formattedValue,
+    }));
+  };
   return (
     <ModalBlackBgTemplate close={close}>
       <HeaderCard setState={setShowNewAgent} title={t("newAgent")}>
         <Button action={() => setShowNewAgent(false)} type="white">
-          {t("cancel")}
+          {t("cancel")} 
         </Button>
 
         <Button action={handleCreateAgent}>
@@ -448,13 +487,10 @@ const NewAgentComponent = ({
       </div>
       <div className={styles.NewAgentContainer}>
         <div className={styles.ProfileImageContainer}>
-          <ProfileImage
-            customStyles={{
-              width: "200px",
-              maxWidth: "200px",
-              height: "200px",
-            }}
-            changeImageStyles={{ height: "60px" }}
+        <ProfileModalTemplate
+            image={userData.image}
+            handleContactData={handleContactData}
+            id={userData._id}
           />
         </div>
         <div className={styles.infoAgentSection}>

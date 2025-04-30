@@ -19,6 +19,7 @@ import { setNotification } from "@src/actions/user";
 import { getUserFiles } from "../../../../actions/scaleway";
 import useCloseOnEsc from "../../../../utils/useClose";
 import { useTranslation } from "react-i18next";
+import { handleFileUpload } from "../../../../utils/pdfUtils";
 
 const SelectLocation = ({
   onClose,
@@ -236,14 +237,19 @@ console.log(folderName)
             path: location
           })
         );
-
+        
         // Ejecutar getUserFiles solo si goAutomate fue exitoso
         if (response && response.payload) {
           dispatch(getUserFiles({ userId: user.id }));
         }
-
-        console.log("response", response);
-
+        const key = response?.payload?.data?.Key;
+        const fileId = key?.split('FILE-')[1]?.split('_')[0];
+        console.log("response al subir documento", response);
+        console.log("ID del archivo:", fileId);
+        if(response && response.payload) {
+          await handleFileUpload(file, fileId);
+          console.log('se subio el archivo')
+        }
         img.src = objectUrl;
 
         setIsLoading(false);

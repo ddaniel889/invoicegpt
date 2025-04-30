@@ -40,5 +40,9 @@
     "youHaveMadeChange": "You have made changes that have not been saved.",
     "ifYouChosseNotSave": "If you decide not to save them, any changes made will be permanently lost.",
     "discountName2": "[discount name]",
-    "ClickOnDiscountAndThenSelect": "Click on the discount and then select"
+    "ClickOnDiscountAndThenSelect": "Click on the discount and then select",
+    "selectLocation": "Select Location"   ,
+    "cancel": "Cancel" ,
+    "LocationName": "Location Name"    ,
+    "addLocation": "Add Location"  
 }
