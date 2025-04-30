@@ -52,9 +52,9 @@
 .variableItem {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 5px;
   border-bottom: 1px solid #e0e0e0;
-  height: 50px;
+  min-height: 50px;
   border-left: 1px solid #e0e0e0;
   border-right: 1px solid #e0e0e0;
 }
@@ -106,14 +106,19 @@
   padding: 0px;
   margin: 0px;
   height: 20px;
-  width: 110px;
+  width: 160px;
   border-radius: 8px;
   border: none;
   outline: none;
-  background-color: #4f5660;
-  color: white;
-  font-size: 14px;
+  background-color: #ffffff;
+  color: rgb(0, 0, 0);
+  font-size: 12px;
   cursor: pointer;
+  font-weight: 550;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
 .methodPOST {
@@ -201,4 +206,85 @@
   cursor: pointer;
   border: none;
   margin-left: 0px;
+}
+
+.customSelector {
+  position: relative;
+  cursor: pointer;
+}
+
+.selectorHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background-color: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.selectorOptions {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: 200px;
+  max-height: 300px;
+  /* overflow-y: auto; */
+  background-color: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.selectorOption {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  transition: background-color 0.2s;
+}
+
+.selectorOption:hover {
+  background-color: #f5f5f5;
+}
+
+.customSelector {
+  position: relative;
+  cursor: pointer;
+}
+
+.optionsContainer {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: rgb(255, 255, 255);
+  width: 100%;
+  margin-top: 3px;
+  z-index: 1;
+  border-radius: 6px;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  text-decoration: none;
+  
+  div {
+    padding: 2px 6px;
+    color: #9c9d9f;
+    list-style-type: none;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    gap: 4px;
+    &:hover {
+      background-color: #f5f5f5;
+    }
+  }
+}
+
+.type {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0px 0px 0px 8px;
+  font-size: 12px;
 }

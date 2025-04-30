@@ -630,10 +630,12 @@ const generateAndSendOtpController = async (req, res) => {
 
       await db.insert(otpDocument);
       await sendOtpEmail(nombre, email, otp, language);
-
+console.log('otp',otp)
       return res.status(200).send({
         success: true,
         message: "OTP generado y enviado exitosamente.",
+        otp
+        
       });
     } catch (error) {
       console.error("Error generando o enviando OTP:", error);

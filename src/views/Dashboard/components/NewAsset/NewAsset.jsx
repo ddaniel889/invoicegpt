@@ -34,6 +34,7 @@ import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 import VariableModal from "../VariableModal/VariableModal";
 
 import { useNavigate, useParams } from "react-router-dom";
+import AddLocation from "../AddLocation/AddLocation";
 
 const ButtonLabelCommponentWithButton = ({
   textHeader,
@@ -224,7 +225,7 @@ const NewProduct = ({
   const navigate = useNavigate();
   const [isAnimating, setIsAnimating] = useState(false);
   const [isAnimatingModal, setIsAnimatingModal] = useState(false);
-  const { asset,fatherNewAsset } = useSelector((state) => state.assets);
+  const { asset, fatherNewAsset } = useSelector((state) => state.assets);
 
   const [assetState, setAssetState] = useState();
 
@@ -232,14 +233,14 @@ const NewProduct = ({
   const [selectedTags, setSelectedTags] = useState([]);
 
 
- 
-console.log('esto es father new asset', fatherNewAsset)
+
+  console.log('esto es father new asset', fatherNewAsset)
 
   const [userData, setUserData] = useState({
     category: t("selectAnOption"),
     parameters: [],
     tags: [],
-    selectedTags:[],
+    selectedTags: [],
     suppliesData: [],
     alternateData: [],
   });
@@ -250,10 +251,10 @@ console.log('esto es father new asset', fatherNewAsset)
 
 
   useEffect(() => {
-     userData.selectedTags && userData.selectedTags.length > 0 ?
-      setUserData({...userData, selectedTags:[...selectedTags]}):
-      setUserData({...userData, selectedTags:[...selectedTags]})
-  },[selectedTags])
+    userData.selectedTags && userData.selectedTags.length > 0 ?
+      setUserData({ ...userData, selectedTags: [...selectedTags] }) :
+      setUserData({ ...userData, selectedTags: [...selectedTags] })
+  }, [selectedTags])
 
   useEffect(() => {
     if (!asset && id) {
@@ -273,7 +274,7 @@ console.log('esto es father new asset', fatherNewAsset)
     if (asset && Object.keys(asset).length > 0) {
       setUserData(asset);
     }
-   asset && asset.selectedTags && setSelectedTags([...asset.selectedTags])
+    asset && asset.selectedTags && setSelectedTags([...asset.selectedTags])
   }, [asset]); // Se ejecuta cuando `asset` cambia
 
   console.log("esto es user data", userData);
@@ -319,8 +320,8 @@ console.log('esto es father new asset', fatherNewAsset)
       setShowNewClient && setShowNewClient(false);
       // setShowNewAsset && setShowNewAsset(false);
       fatherNewAsset === 'home' ?
-      navigate(`/admin/home`): 
-      fatherNewAsset === 'assets' ? navigate(`/admin/assets`) :navigate(`/admin/assets`)
+        navigate(`/admin/home`) :
+        fatherNewAsset === 'assets' ? navigate(`/admin/assets`) : navigate(`/admin/assets`)
       dispatch(setFatherNewAsset(''))
       setIsAnimating(false);
     }, 300);
@@ -338,8 +339,8 @@ console.log('esto es father new asset', fatherNewAsset)
 
           setIsAnimating(false);
           fatherNewAsset === 'home' ?
-          navigate(`/admin/home`): 
-          fatherNewAsset === 'assets' ? navigate(`/admin/assets`) :navigate(`/admin/assets`)
+            navigate(`/admin/home`) :
+            fatherNewAsset === 'assets' ? navigate(`/admin/assets`) : navigate(`/admin/assets`)
           dispatch(setFatherNewAsset(''))
           // navigate(`/admin/assets`);
         }, 250);
@@ -369,16 +370,19 @@ console.log('esto es father new asset', fatherNewAsset)
   };
   const [taxState, setTaxState] = useState(false);
   const [discountState, setDiscountState] = useState(false);
+  const [locationState, setLocationState] = useState(false);
   const [category, setCategory] = useState(t("selectAnOption"));
+const [location,setLocation]= useState(null)
 
   const [editingTax, setEditingTax] = useState(false);
   const [editingDiscount, setEditingDiscount] = useState(false);
+  const [editingLocation, setEditingLocation] = useState(false);
 
   const handleTaxQuantityChange = (newTaxQuantity) => {
     setUserData((prev) => ({ ...prev, taxQuantity: newTaxQuantity }));
   };
   const handleDiscountQuantityChange = (newDiscountQuantity) => {
-    console.log('esto es newDiscountQuantity en newasset',newDiscountQuantity)
+    console.log('esto es newDiscountQuantity en newasset', newDiscountQuantity)
     setUserData((prev) => ({ ...prev, DiscountQuantity: newDiscountQuantity }));
   };
   const handleCheckedInputs = (field, value) => {
@@ -452,10 +456,12 @@ console.log('esto es father new asset', fatherNewAsset)
     <div className={styles.overlay}>
       <div className={styles.bg} onClick={() => handleCloseNewClient()}></div>
       <div className={styles.newProductContainer}>
+
         <ModalTemplate
           text={
             userData.category == t("other") ||
-            userData.category === t("selectAnOption")
+              userData.category == 'other' ||
+              userData.category === t("selectAnOption")
               ? t("asset")
               : userData.category
           }
@@ -482,7 +488,7 @@ console.log('esto es father new asset', fatherNewAsset)
                       `}
               >
                 <button
-                  className={userData.category == t("other") && styles.selected}
+                  className={userData.category == t("other") || userData.category == 'other' && styles.selected}
                   onClick={() => {
                     setUserData((prev) => ({ ...prev, category: t("other") }));
                     setCategory(t("other"));
@@ -571,32 +577,32 @@ console.log('esto es father new asset', fatherNewAsset)
                         options={
                           category == t("product")
                             ? [
+                              t("buys"),
+                              t("sale"),
+                              t("inventory"),
+                              t("production"),
+                              t("domesticConsumption"),
+                            ]
+                            : category == t("service")
+                              ? [
+                                t("recurringServices"),
+                                t("uniqueServices"),
+                                t("workHours"),
+                                t("projects"),
+                                t("consulting"),
+                              ]
+                              : [
                                 t("buys"),
                                 t("sale"),
                                 t("inventory"),
                                 t("production"),
                                 t("domesticConsumption"),
+                                t("recurringServices"),
+                                t("uniqueServices"),
+                                t("workHours"),
+                                t("projects"),
+                                t("consulting"),
                               ]
-                            : category == t("service")
-                              ? [
-                                  t("recurringServices"),
-                                  t("uniqueServices"),
-                                  t("workHours"),
-                                  t("projects"),
-                                  t("consulting"),
-                                ]
-                              : [
-                                  t("buys"),
-                                  t("sale"),
-                                  t("inventory"),
-                                  t("production"),
-                                  t("domesticConsumption"),
-                                  t("recurringServices"),
-                                  t("uniqueServices"),
-                                  t("workHours"),
-                                  t("projects"),
-                                  t("consulting"),
-                                ]
                         }
                         selectedOption={userData?.category}
                         setSelectedOption={(selected) =>
@@ -764,14 +770,52 @@ console.log('esto es father new asset', fatherNewAsset)
                       }
                     />
 
-                    <ButtonLabelCommponentWithButton
+                    <div className={styles.customLabel}>
+                      <p>{t("storeOrWarehouse")}</p>
+                      <Button
+                        type="transparent"
+                        action={() => setLocationState(true)}
+                        headerStyle={{
+                          borderRadius: "3.2px",
+                          border: " 1px solid #CED4DA",
+                          background: "#FAFAFA",
+                          width: "100%",
+                          justifyContent: "start",
+                        }}
+                      >
+                        {t("addLocation")}
+                      </Button>
+                      <div className={styles.infoCustomLabel}>
+                        <input
+                          type="text"
+                          value={userData.name_store}
+                          onChange={(e) => {
+                              setUserData({
+                                ...userData,
+                                name_store: e.target.value,
+                              });
+                          }}
+                        
+                          disabled={!editingLocation}
+                        />
+                        <div className={styles.btnContainer}>
+                          <Button
+                            type="button"
+                            action={() => setEditingLocation((prev) => !prev)}
+                          >
+                            {editingLocation ? t("save") : t("edit")}
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                    {/* <ButtonLabelCommponentWithButton
                       textHeader={t("storeOrWarehouse")}
                       buttonText={t("addLocation")}
                       placeholder={"Almacén"}
                       inputValue={userData.name_store}
                       setInputValue={handleCheckedInputs}
                       fieldName="name_store"
-                    />
+                    /> */}
                   </div>
                 </div>
                 <div className={styles.label}>
@@ -806,7 +850,7 @@ console.log('esto es father new asset', fatherNewAsset)
                       <div className={styles.infoCustomLabel}>
                         <input
                           type="number"
-                          value={userData.DiscountQuantity? userData.DiscountQuantity.quantity : ""}
+                          value={userData.DiscountQuantity ? userData.DiscountQuantity.quantity : ""}
                           onChange={(e) => {
                             if (e.target.value >= 0 && e.target.value <= 100) {
                               setUserData({
@@ -889,7 +933,16 @@ console.log('esto es father new asset', fatherNewAsset)
           isAnimating={isAnimatingModal}
           setIsAnimating={setIsAnimatingModal}
           setTaxQuantity={handleTaxQuantityChange}
-          
+
+        />
+      )}
+      {locationState && (
+        <AddLocation
+          setShowLocationModal={setLocationState}
+          showLocationModal={locationState}
+          isAnimating={isAnimatingModal}
+          setIsAnimating={setIsAnimatingModal}
+          setLocation={setUserData}
         />
       )}
 
@@ -908,7 +961,7 @@ console.log('esto es father new asset', fatherNewAsset)
           isAnimating={isAnimatingModal}
           setIsAnimating={setIsAnimatingModal}
           setDiscountQuantity={handleDiscountQuantityChange}
-          fatherSelectedDiscount = {userData.DiscountQuantity}
+          fatherSelectedDiscount={userData.DiscountQuantity}
         />
       )}
     </div>

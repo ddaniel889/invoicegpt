@@ -39,5 +39,9 @@
     "wantSaveBeforeExiting": "您确定要退出前保存更改吗？",
     "youHaveMadeChange": "您有未保存的更改。",
     "ifYouChosseNotSave": "如果选择不保存，所做更改将永久丢失。",
-    "discountName2": "[discount name]"
+    "discountName2": "[discount name]",
+    "selectLocation": "选择位置"  ,
+    "cancel": "取消"       ,
+    "LocationName": "位置名称" ,
+    "addLocation": "添加位置" 
 }

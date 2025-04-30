@@ -17,7 +17,7 @@ export const getAgents = createAsyncThunk(
             },
           });
           
-          console.log(res.data)
+          console.log('res.datares.datares.datares.datares.data',res.data)
   
         return res.data;  // Devolver los datos de la respuesta
       } catch (error) {

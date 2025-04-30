@@ -39,5 +39,9 @@
     "wantSaveBeforeExiting": "Voulez-vous enregistrer avant de quitter ?",
     "youHaveMadeChange": "Vous avez effectué des modifications non enregistrées.",
     "ifYouChosseNotSave": "Si vous choisissez de ne pas les enregistrer, vous perdrez définitivement toutes les modifications apportées.",
-    "discountName2": "[discount name]"
+    "discountName2": "[discount name]",
+    "selectLocation": "Sélectionner l'emplacement",
+    "cancel": "Annuler"    ,
+    "LocationName": "Nom de l'emplacement" ,
+    "addLocation": "Ajouter un emplacement"
 }
