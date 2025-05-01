@@ -18,8 +18,10 @@ const AddLocation = ({
   const [selectedRow, setSelectedRow] = useState(null);
   const [Locationes, setLocationes] = useState([]);
   const [LocationName, setLocationName] = useState("");
-  const [LocationRate, setLocationRate] = useState("");
-  const [isCompound, setIsCompound] = useState(false);
+  const [population, setPopulation] = useState('')
+  const [zipCode, setZipCode] = useState('')
+  const [province, setProvince] = useState('')
+  const [country, setCountry] = useState('')
   const [selectedLocation, setSelectedLocation] = useState(0);
   const dispatch = useDispatch()
   const variables = useSelector((state) => state.variables.variables);
@@ -28,27 +30,34 @@ const AddLocation = ({
     setSelectedRow(index === selectedRow ? null : index);
   };
 
-  const handleAddLocation = async() => {
+  const handleAddLocation = async () => {
     if (LocationName.trim() === "") return;
 
     const newLocation = {
       title: LocationName,
+      population: population,
+      zipCode: zipCode,
+      province: province,
+      country: country,
       quantity: 0,
       compound: 'no',
       type: "location",
     };
 
-    
+
     // Esperar a que la creación de la variable termine
     await dispatch(createVariable({ variableData: newLocation }));
-  
+
     // Una vez que createVariable haya terminado, despachar getVariable
     dispatch(getVariable({ type: "location" }));
     setLocationName("");
-    setLocationRate("");
-    setIsCompound(false);
+    setPopulation("");
+    setZipCode("");
+    setProvince("");
+    setCountry("");
+    
   };
- 
+
   useEffect(() => {
     dispatch(getVariable({ type: "location" }));
   }, [dispatch]);
@@ -56,7 +65,7 @@ const AddLocation = ({
   useEffect(() => {
     setLocationes(Array.isArray(variables.data) ? variables.data : []);
   }, [variables]);
-  
+
 
   const handleDeleteLocation = (index) => {
     setLocationes(Locationes.filter((_, i) => i !== index));
@@ -95,9 +104,9 @@ const AddLocation = ({
           </Button>
           <Button
             action={() => {
-                setLocation((prev) => ({...prev, name_store: selectedLocation}));
+              setLocation((prev) => ({ ...prev, name_store: selectedLocation }));
               handleCloseNewClient();
-            //   handlePercentageChange(Number(selectedLocation), 'Location',true)
+              //   handlePercentageChange(Number(selectedLocation), 'Location',true)
             }}
           >
             {t('select')}
@@ -105,38 +114,68 @@ const AddLocation = ({
         </HeaderCard>
         <div className={styles.addLocationContent}>
           <div className={styles.Locationes}>
+            <div className={styles.row}>
+
+              <div className={styles.column}>
+                <p>{t('LocationName')}</p>
+                <input
+                  type="text"
+                  placeholder={t('LocationName')}
+                  value={LocationName}
+                  onChange={(e) => setLocationName(e.target.value)}
+                />
+              </div>
+
+              <div className={styles.column}>
+                <p>{t('population')}</p>
+                <input
+                  type="text"
+                  placeholder={t('population')}
+                  value={population}
+                  onChange={(e) => setPopulation(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className={styles.row}>
+
+              <div className={styles.column}>
+                <p>{t('zipCode')}</p>
+                <input
+                  type="text"
+                  placeholder={t('zipCode')}
+                  value={zipCode}
+                  onChange={(e) => setZipCode(e.target.value)}
+                />
+              </div>
+
+              <div className={styles.column}>
+                <p>{t('province')}</p>
+                <input
+                  type="text"
+                  placeholder={t('province')}
+                  value={province}
+                  onChange={(e) => setProvince(e.target.value)}
+                />
+              </div>
+            </div>
+
             <div className={styles.column}>
-              <p>{t('LocationName')}</p>
+              <p>{t('country')}</p>
               <input
                 type="text"
-                placeholder={t('LocationName')}
-                value={LocationName}
-                onChange={(e) => setLocationName(e.target.value)}
+                placeholder={t('country')}
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
               />
             </div>
-            {/* <div className={styles.column}>
-              <p>{t('LocationRate')}</p>
-              <input
-                type="number"
-                placeholder="%"
-                value={LocationRate}
-                onChange={(e) => {
-                  if (e.target.value <= 100 && e.target.value >= 0)
-                    setLocationRate(e.target.value);
-                }}
-                min={0}
-                max={100}
-              />
-            </div> */}
-            {/* <div className={styles.compuesto}>
-              <input
-                type="checkbox"
-                checked={isCompound}
-                onChange={() => setIsCompound(!isCompound)}
-              />
-              <span>{t('compositeLocation')}</span>
-            </div> */}
           </div>
+
+
+
+
+
+
           <div className={styles.tableLocationes}>
             <button onClick={handleAddLocation}>{t('addLocation')}</button>
             <table>
@@ -144,6 +183,10 @@ const AddLocation = ({
                 <tr>
                   <th className={styles.small}></th>
                   <th className={styles.LocationName}>{t('LocationName')}</th>
+                  <th className={styles.LocationName}>{t('population')}</th>
+                  <th className={styles.LocationName}>{t('zipCode')}</th>
+                  <th className={styles.LocationName}>{t('province')}</th>
+                  <th className={styles.LocationName}>{t('country')}</th>
                   {/* <th>{t('LocationRate')}</th> */}
                   {/* <th>{t('compositeLocation')}</th> */}
                   <th className={styles.small}></th>
@@ -170,6 +213,10 @@ const AddLocation = ({
                       />
                     </td>
                     <td>{Location.title}</td>
+                    <td>{Location.population}</td>
+                    <td>{Location.zipCode}</td>
+                    <td>{Location.province}</td>
+                    <td>{Location.country}</td>
                     {/* <td>{Location.quantity}%</td>
                     <td>{Location.compound}</td> */}
                     <td className={styles.small}>

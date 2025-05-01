@@ -7,7 +7,7 @@ import SubtitleTemplate from "../SubtitleTemplate/SubtitleTemplate";
 import { useTranslation } from "react-i18next";
 
 const FlowSection = () => {
-  const { t } = useTranslation("packs"); 
+  const { t } = useTranslation("Landing"); 
 
   const steps = [
     {

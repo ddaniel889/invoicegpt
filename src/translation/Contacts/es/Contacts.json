@@ -141,5 +141,6 @@
   "defaulted": "Incumplidos",
   "expired": "Vencido",
   "cancelled": "Anulados",
-   "from": "Desde"
+  "from": "Desde",
+  "askAi": "Preguntar AI"
 }

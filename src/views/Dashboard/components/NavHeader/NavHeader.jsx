@@ -10,7 +10,7 @@ import SubtitleTemplate from "../SubtitleTemplate/SubtitleTemplate";
 // import video from "../../assets/video.mp4";
 
 const NavHeader = () => {
-  const { t } = useTranslation("navBarHeader");
+  const { t } = useTranslation("Landing");
 
   const handleScrollToFacturation = () => {
     const facturationElement = document.getElementById("facturation");

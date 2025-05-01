@@ -4,7 +4,7 @@ import diagonalArrow from "../../assets/diagonalArrow.svg";
 import { useTranslation } from "react-i18next";
 
 const FreeTrialButton = () => {
-  const { t } = useTranslation("navBarHeader");
+  const { t } = useTranslation("Landing");
   return (
     <a href="/freetrial" className={styles.startButton}>
       {t("tryFree")} <img src={diagonalArrow} />

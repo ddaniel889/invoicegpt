@@ -11,7 +11,7 @@ import { useSelector } from "react-redux";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Solutions from "./Solutions/Solutions";
 const Navbar = () => {
-  const [t] = useTranslation("navbar");
+  const [t] = useTranslation("Landing");
 
   const [imageError, setImageError] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false); 

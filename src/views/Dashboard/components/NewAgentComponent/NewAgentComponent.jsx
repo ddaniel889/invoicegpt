@@ -31,6 +31,7 @@ import {
 import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
 import { useTranslation } from "react-i18next";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
+import ScheduledResponses from "./ScheduledResponses/ScheduledResponses";
 
 const NewAgentComponent = ({
   setShowNewAgent,
@@ -46,7 +47,7 @@ const NewAgentComponent = ({
   const [tempInstruction, setTempInstruction] = useState("");
   const [language, setlanguage] = useState("");
   const dispatch = useDispatch();
-  const [isLoadBot,setIsLoadBot] = useState(false);
+  const [isLoadBot, setIsLoadBot] = useState(false);
 
   // useEffect(() => {
 
@@ -144,7 +145,7 @@ const NewAgentComponent = ({
   //   },
   // ];
 
-  const handleSendMessage = async (text = false, agent,file) => {
+  const handleSendMessage = async (text = false, agent, file) => {
     if (agent == "" || agent == undefined) {
       setShowCorporativeModal(true);
       setCorporativeTitle(t("itIsNecessarySelectAgent"));
@@ -156,18 +157,20 @@ const NewAgentComponent = ({
       setIsLoadBot(true);
 
       if (text) {
-        setMessages([...messages, { text: text, type: "me", agent: agent,  fileName: file?.name,
-          fileType: file?.type, }]);
+        setMessages([...messages, {
+          text: text, type: "me", agent: agent, fileName: file?.name,
+          fileType: file?.type,
+        }]);
         setInputValue("");
       }
-      
+
       // const chatId = user._id.split('_').pop()
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
-      
 
-      
+
+
       await fetch(`${apiUrl}/api/chat/${chatAgentId}/messages`, {
         method: "POST",
         body: JSON.stringify({
@@ -244,11 +247,11 @@ const NewAgentComponent = ({
                       const mermaidCode = `pie
                       title ${text.title || "Distribución"}
                   ${text.slices
-                    .map(
-                      (slice) =>
-                        `    "${slice.name || slice.label}" : ${slice.value || slice.count}`
-                    )
-                    .join("\n")}`;
+                          .map(
+                            (slice) =>
+                              `    "${slice.name || slice.label}" : ${slice.value || slice.count}`
+                          )
+                          .join("\n")}`;
 
                       console.log("Mermaid code generado:", mermaidCode); // Para depurar
 
@@ -289,7 +292,7 @@ const NewAgentComponent = ({
             }
           };
           processStream()
-            .then(() => {})
+            .then(() => { })
             .catch(console.error);
         }
       });
@@ -305,7 +308,7 @@ const NewAgentComponent = ({
     } else if (action.id == 5) {
       navigate(`/contact`);
     } else if (!action.id) {
-      handleSendMessage(action.text, userData,action.file);
+      handleSendMessage(action.text, userData, action.file);
     }
   };
   const navigate = useNavigate();
@@ -347,19 +350,19 @@ const NewAgentComponent = ({
         updateAgent({ agentId: idSelectedAgent, agentData: updatedUserData })
       );
     } else {
-      console.log('creando con esta informacion: ',updatedUserData)
-    const responseCreateAgent=  await dispatch(createAgent({ userData: updatedUserData }));
-    console.log('responseCreateAgentresponseCreateAgent',responseCreateAgent)
-    setSelectedAgent({
-      _id: responseCreateAgent?.payload?.agent._id,
-      img: responseCreateAgent?.payload?.agent.img,
-      name: responseCreateAgent?.payload?.agent.name,
-      pinned: responseCreateAgent?.payload?.agent.pinned,
-      instructions: responseCreateAgent?.payload?.agent.instructions,
-      
-    });
-    }
+      console.log('creando con esta informacion: ', updatedUserData)
+      const responseCreateAgent = await dispatch(createAgent({ userData: updatedUserData }));
+      console.log('responseCreateAgentresponseCreateAgent', responseCreateAgent)
+      setSelectedAgent({
+        _id: responseCreateAgent?.payload?.agent._id,
+        img: responseCreateAgent?.payload?.agent.img,
+        name: responseCreateAgent?.payload?.agent.name,
+        pinned: responseCreateAgent?.payload?.agent.pinned,
+        instructions: responseCreateAgent?.payload?.agent.instructions,
 
+      });
+      navigate(`/admin/chat/${responseCreateAgent?.payload?.agent._id}`)
+    }
     dispatch(getAgents({}));
 
     setShowNewAgent(false);
@@ -369,13 +372,13 @@ const NewAgentComponent = ({
     if (idSelectedAgent) {
       const fetchAgentData = async () => {
         console.log("editando");
-  
+
         dispatch(getAgentById({ idSelectedAgent, setUserData, setlanguage }));
-  
+
         const responseImage = await dispatch(getImagesAgents({ agentIds: idSelectedAgent }));
         console.log('responseImage', responseImage.payload.images[0].image);
         const agentImage = responseImage.payload.images[0].image;
-      
+
         if (agentImage) {
           setUserData((prevData) => ({
             ...prevData,
@@ -383,10 +386,10 @@ const NewAgentComponent = ({
           }));
         }
       };
-  
+
       fetchAgentData(); // Llama la función async
     }
-  }, [idSelectedAgent,userData._id]);
+  }, [idSelectedAgent, userData._id]);
   // Solo se ejecuta cuando idSelectedAgent cambia
   const { userAutomations } = useSelector((state) => state.automate);
 
@@ -427,7 +430,7 @@ const NewAgentComponent = ({
   }, [currentChat]);
 
   const handleDelete = async () => {
-    console.log('userData._id',userData._id)
+    console.log('userData._id', userData._id)
     await dispatch(
       deleteAgent({
         agentId: userData._id,
@@ -439,7 +442,7 @@ const NewAgentComponent = ({
   };
 
   const handleRestart = async () => {
-    console.log('userData.name',userData.name)
+    console.log('userData.name', userData.name)
     await dispatch(
       deleteChatAgent({
         name: userData.name,
@@ -450,7 +453,7 @@ const NewAgentComponent = ({
     // setSelectedAgent(null)
     dispatch(getAgents({}))
   };
-  console.log('agenteeeeee',userData)
+  console.log('agenteeeeee', userData)
 
   const handleContactData = (field, value) => {
     const formattedValue =
@@ -465,7 +468,7 @@ const NewAgentComponent = ({
     <ModalBlackBgTemplate close={close}>
       <HeaderCard setState={setShowNewAgent} title={t("newAgent")}>
         <Button action={() => setShowNewAgent(false)} type="white">
-          {t("cancel")} 
+          {t("cancel")}
         </Button>
 
         <Button action={handleCreateAgent}>
@@ -473,10 +476,10 @@ const NewAgentComponent = ({
         </Button>
       </HeaderCard>
       <div className={styles.agentOptions}>
-        {messages.length >0  && idSelectedAgent && (
+        {messages.length > 0 && idSelectedAgent && (
           <div className={styles.restartContact} onClick={handleRestart}>
             {/* <RedTrash className={styles.icon} /> */}
-             {t("restartChat")}
+            {t("restartChat")}
           </div>
         )}
         {idSelectedAgent && (
@@ -487,7 +490,7 @@ const NewAgentComponent = ({
       </div>
       <div className={styles.NewAgentContainer}>
         <div className={styles.ProfileImageContainer}>
-        <ProfileModalTemplate
+          <ProfileModalTemplate
             image={userData.image}
             handleContactData={handleContactData}
             id={userData._id}
@@ -735,6 +738,7 @@ const NewAgentComponent = ({
               </div>
             </div>
           </div>
+  <ScheduledResponses setUserData={setUserData} userData={userData}/>
           <div className={styles.newAgentSection}>
             <div className={styles.rowHeaderCapacities}>
               <p>{t("capabilities")}</p>

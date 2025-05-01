@@ -347,6 +347,21 @@ const UpgradePlan = ({
       default: true,
     },
   ]);
+  const handleSave = async () => {
+    const userDataToSave = {
+
+      payMethod: {
+        paymentMethod: selectedCurrentPaymentMethond,
+        cardNumber: cardNumber,
+        expirationDate: expirationDate,
+        securityCode: securityCode,
+      },
+      billingDetails: billingDetails
+    };
+    console.log("saving user data", userDataToSave);
+    // dispatch(updateUser({ userId: user.id, toUpdate: userDataToSave }));
+    dispatch(updateAccount({ ...userDataToSave }));
+  };
 
   const showPaymentMethodsModal = () => {
     const [billingDetails, setBillingDetails] = useState([]);

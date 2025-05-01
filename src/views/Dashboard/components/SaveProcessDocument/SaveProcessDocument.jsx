@@ -19,6 +19,7 @@ import SelectLocation from "../SelectLocation/SelectLocation";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import DeleteButton from "../DeleteButton/DeleteButton";
 
 const SaveProcessDocument = ({
   configuration,
@@ -278,6 +279,15 @@ const SaveProcessDocument = ({
           <div
             className={`${styles.contentContainer} ${showContent.info3 ? styles.active : styles.disabled}`}
           >
+                     <div className={styles.selectedVariablesContainer}>
+              {configuration?.selectedVariables?.map((variable, index) => (
+                <div key={index} className={styles.selectedVariables}>
+                  {variable.title} <DeleteButton action={() => console.log(`eliminando ${variable.title}`)} />
+                </div>
+              ))}
+
+
+            </div>
             <div
               style={{ display: "flex", flexDirection: "column", gap: "10px" }}
             >

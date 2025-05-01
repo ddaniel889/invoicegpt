@@ -106,5 +106,11 @@
     "documentMessages": "How many documents have I created?",
     "assetMessages": "What is the last Asset created?",
     "contactMessages": "Give me a list of my contacts.",
-    "talkWith": "Talk with" 
+    "talkWith": "Talk with" ,
+    "scheduledResponses": "Scheduled Responses"   ,
+    "addScheduledResponses": "Add Scheduled Responses" ,
+    "scheduledResponse": "Scheduled Response"  ,
+    "edit": "Edit"    ,
+    "whenUserAsks": "When the user asks about.."    ,
+    "botAnswerAbout": "Let the bot answer about..." 
 }

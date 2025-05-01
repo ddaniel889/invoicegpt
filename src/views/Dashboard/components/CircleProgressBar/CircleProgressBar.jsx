@@ -3,7 +3,7 @@ import styles from "./CircleProgressBar.module.css";
 import { useTranslation } from "react-i18next";
 
 const CircleProgressBar = () => {
-  const { t } = useTranslation("reviews");
+  const { t } = useTranslation("Landing");
 
   const skills = [
     { id: 2, percentage: "+90%", label: t("productivityImprovement") },

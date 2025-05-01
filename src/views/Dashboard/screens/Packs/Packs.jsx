@@ -7,7 +7,7 @@ import FlowSection from "../../components/FlowSection/FlowSection";
 import SubtitleTemplate from "../../components/SubtitleTemplate/SubtitleTemplate";
 
 const Packs = () => {
-  const { t } = useTranslation("packs");
+  const { t } = useTranslation("Landing");
 
   const steps = [
     {

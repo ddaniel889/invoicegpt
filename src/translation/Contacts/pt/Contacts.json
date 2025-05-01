@@ -140,5 +140,6 @@
   "pending": "Pendente",
   "defaulted": "Inadimplidos",
   "expired": "Vencido",
-  "cancelled": "Cancelados"
+  "cancelled": "Cancelados",
+  "askAi": "Perguntar à IA" 
 }

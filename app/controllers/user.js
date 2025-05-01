@@ -581,8 +581,8 @@ const getAllAccountsController = async (req, res) => {
       let value = 0; // Inicializar en 0
       // Sumar el totalMonth de todos los documentos
       value = total.docs.reduce((acc, doc) => acc + (doc.tokenMonth || 0), 0);
-     
-     
+
+
       return res.status(200).send({
         success: true,
         accounts: accounts.docs,
@@ -630,12 +630,12 @@ const generateAndSendOtpController = async (req, res) => {
 
       await db.insert(otpDocument);
       await sendOtpEmail(nombre, email, otp, language);
-console.log('otp',otp)
+      console.log('otp', otp)
       return res.status(200).send({
         success: true,
         message: "OTP generado y enviado exitosamente.",
         otp
-        
+
       });
     } catch (error) {
       console.error("Error generando o enviando OTP:", error);
@@ -886,73 +886,73 @@ const addNotificationController = async (req, res) => {
 };
 
 const getAllNotificationsController = async (req, res) => {
-   try {
+  try {
 
     console.log('entra al get all notification controlador')
-      const { user } = req;
-      const { limit = 99999, skip, search } = req.query;
-      const { sortAlpha, statusFilter } = req.body;
-  
-      const extractedId = user._id.split("_").pop();
-      // const dbClients = await connectDB(`db_${extractedId}_contacts`);
+    const { user } = req;
+    const { limit = 99999, skip, search } = req.query;
+    const { sortAlpha, statusFilter } = req.body;
 
-      const dbNotifications = await connectDB(`db_${extractedId}_notifications`);
-  console.log('estado',statusFilter)
-      let selector = {};
-  
-      // Filtro de estado
-   
-  
-      // Filtro de búsqueda con regex (insensible a mayúsculas)
-      if (statusFilter && statusFilter !== "Todos") {
-        selector.status = statusFilter;
-      }
-      const notification = await dbNotifications.find({
-        selector,
-        limit: parseInt(limit),
-        skip: parseInt(skip),
-      });
-      console.log("notification", notification);
-      const total = await dbNotifications.find({
-        selector: {},
-        fields: ["_id"],
-        limit: 10000,
-      });
+    const extractedId = user._id.split("_").pop();
+    // const dbClients = await connectDB(`db_${extractedId}_contacts`);
 
-      console.log('total', total)
-  
-      // let contacts = clients.docs;
-  
-      // // Ordenamiento alfabético si aplica
-      // if (sortAlpha) {
-      //   contacts.sort((a, b) => {
-      //     const aNotification = a.contactName?.toLowerCase() || "";
-      //     const bNotification = b.contactName?.toLowerCase() || "";
-      //     return sortAlpha === "A-Z"
-      //       ? aNotification.localeCompare(bNotification)
-      //       : bNotification.localeCompare(aNotification);
-      //   });
-      // }
-  
-      // Eliminar solo el campo 'image' de cada contacto
-      // const cleanedContacts = contacts.map(({ image, ...rest }) => rest);
+    const dbNotifications = await connectDB(`db_${extractedId}_notifications`);
+    console.log('estado', statusFilter)
+    let selector = {};
 
-      console.log('llega hasta el final')
-  
-      return res.status(200).send({
-        success: true,
-        total:total,
-        notification:notification,
-        // contacts: cleanedContacts,
-        // total: total.docs.length,
-        limit: parseInt(limit),
-        skip: parseInt(skip),
-        pages: Math.ceil(total.docs.length / limit),
-      });
-    } catch (err) {
-      console.log("err", err);
-      return res.status(500).send("Error on getAllNotificationsController");
+    // Filtro de estado
+
+
+    // Filtro de búsqueda con regex (insensible a mayúsculas)
+    if (statusFilter && statusFilter !== "Todos") {
+      selector.status = statusFilter;
     }
+    const notification = await dbNotifications.find({
+      selector,
+      limit: parseInt(limit),
+      skip: parseInt(skip),
+    });
+    console.log("notification", notification);
+    const total = await dbNotifications.find({
+      selector: {},
+      fields: ["_id"],
+      limit: 10000,
+    });
+
+    console.log('total', total)
+
+    // let contacts = clients.docs;
+
+    // // Ordenamiento alfabético si aplica
+    // if (sortAlpha) {
+    //   contacts.sort((a, b) => {
+    //     const aNotification = a.contactName?.toLowerCase() || "";
+    //     const bNotification = b.contactName?.toLowerCase() || "";
+    //     return sortAlpha === "A-Z"
+    //       ? aNotification.localeCompare(bNotification)
+    //       : bNotification.localeCompare(aNotification);
+    //   });
+    // }
+
+    // Eliminar solo el campo 'image' de cada contacto
+    // const cleanedContacts = contacts.map(({ image, ...rest }) => rest);
+
+    console.log('llega hasta el final')
+
+    return res.status(200).send({
+      success: true,
+      total: total,
+      notification: notification,
+      // contacts: cleanedContacts,
+      // total: total.docs.length,
+      limit: parseInt(limit),
+      skip: parseInt(skip),
+      pages: Math.ceil(total.docs.length / limit),
+    });
+  } catch (err) {
+    console.log("err", err);
+    return res.status(500).send("Error on getAllNotificationsController");
+  }
   // try {
   //   const { notifications } = req.body;
   //   console.log("Notifications received:", notifications);
@@ -1486,7 +1486,7 @@ const sendEmailUser = async (req, res) => {
 const createVariable = async (req, res) => {
   try {
     const { variableData } = req.body;
-    const { title, description, quantity, type, compound, selected } = variableData;
+    const { title, description, quantity, type, compound, selected, population, zipCode, province, country } = variableData;
     const user = req.user;
     console.log('variableDatavariableData', quantity)
     if (!title || !type) {
@@ -1507,6 +1507,10 @@ const createVariable = async (req, res) => {
       ...(quantity !== undefined && { quantity }), // Solo agrega si existe
       ...(selected !== undefined && { selected }), // Solo agrega si existe
       ...(compound !== undefined && { compound }), // Solo agrega si existe
+      ...(population !== undefined && { population }), // Solo agrega si existe
+      ...(zipCode !== undefined && { zipCode }), // Solo agrega si existe
+      ...(province !== undefined && { province }), // Solo agrega si existe
+      ...(country !== undefined && { country }), // Solo agrega si existe
       userId: user._id, // Relacionado con el usuario
     };
 
@@ -1645,7 +1649,7 @@ const createRandomUser = async (req, res) => {
       const value = Math.round(baseAverage * distributions[franja].multiplier * variation);
 
       const id = uuidv4()
-      const email =  `user${index + 1}@example.com`
+      const email = `user${index + 1}@example.com`
       const docId = `account_${email}_${id}`;
 
       const hashedPassword = Buffer.from('1234').toString("base64");
@@ -1836,6 +1840,6 @@ module.exports = {
   getVariablesByType: catchedAsync(getVariablesByType),
   updateVariableSelected: catchedAsync(updateVariableSelected),
   deleteVariable: catchedAsync(deleteVariable),
-  
+
   deleteBillingDetailController: catchedAsync(deleteBillingDetailController),
 };

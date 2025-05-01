@@ -1,7 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { 
-  fetchByMenu, 
-  fetchByChat, 
+import {
+  fetchByMenu,
+  fetchByChat,
   deleteChat,
   sendMessage
 } from "../actions/chat";
@@ -50,7 +50,7 @@ const chatSlice = createSlice({
             older: 0
           });
         }
-       
+
       })
       .addCase(sendMessage.rejected, (state, action) => {
         state.loading = false;
@@ -95,9 +95,14 @@ const chatSlice = createSlice({
       })
       .addCase(deleteChat.fulfilled, (state, action) => {
         state.loading = false;
-        state.chatList = state.chatList.filter(
-          (chat) => chat.id !== action.meta.arg.chatId
-        );
+       
+        const chatIdToDelete = String(action.meta.arg.chatId);
+
+  
+        state.chatList = state.chatList.filter(chat => String(chat.id) !== chatIdToDelete);
+
+
+
         if (state.currentChat.id === action.meta.arg.chatId) {
           state.currentChat = {
             id: null,

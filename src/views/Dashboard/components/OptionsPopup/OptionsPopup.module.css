@@ -38,9 +38,15 @@
     font-size: 14px;
     color: #333;
     border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
     transition: background-color 0.2sease-in-out;
     &:hover {
       background-color: #f5f5f5;
     }
+  }
+  .askAi{
+    background: #e4fff9;
   }
 }

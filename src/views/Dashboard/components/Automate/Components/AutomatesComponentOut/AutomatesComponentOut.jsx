@@ -27,6 +27,7 @@ import { ReactComponent as EsPublico } from "../../../../assets/gestionaEsPublic
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import styles from "./AutomatesComponentOut.module.css";
 import { useTranslation } from "react-i18next";
+import VariableModal from "../../../VariableModal/VariableModal";
 
 const AutomatesComponentOut = ({
   type,
@@ -630,93 +631,163 @@ const AutomatesComponentOut = ({
         switch (type) {
           case "esPúblico Gestiona":
             return (
-              <SelectCategori
+              // <SelectCategori
+              //   configuration={esPublicoGestionaConfiguration}
+              //   setConfiguration={setEsPublicoGestionaConfiguration}
+              //   showCategory={showCategory}
+              //   setShowCategory={handlePopUps}
+              // />
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={esPublicoGestionaConfiguration}
                 setConfiguration={setEsPublicoGestionaConfiguration}
-                showCategory={showCategory}
-                setShowCategory={handlePopUps}
               />
             );
           case "Google Sheets":
             return (
-              <SelectCategori
+              // <SelectCategori
+              //   configuration={googleSheetsConfiguration}
+              //   setConfiguration={setGoogleSheetsConfiguration}
+              //   showCategory={showCategory}
+              //   setShowCategory={handlePopUps}
+              // />
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={googleSheetsConfiguration}
                 setConfiguration={setGoogleSheetsConfiguration}
-                showCategory={showCategory}
-                setShowCategory={handlePopUps}
               />
             );
           case "XML":
             return (
-              <SelectCategori
+              // <SelectCategori
+              //   configuration={XMLConfiguration}
+              //   setConfiguration={setXMLConfiguration}
+              //   showCategory={showCategory}
+              //   setShowCategory={handlePopUps}
+              // />
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={XMLConfiguration}
                 setConfiguration={setXMLConfiguration}
-                showCategory={showCategory}
-                setShowCategory={handlePopUps}
               />
             );
           case "Odoo":
             return (
-              <SelectCategori
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={odooConfiguration}
                 setConfiguration={setOdooConfiguration}
-                showCategory={showCategory}
-                setShowCategory={handlePopUps}
               />
+              // <SelectCategori
+              //   configuration={odooConfiguration}
+              //   setConfiguration={setOdooConfiguration}
+              //   showCategory={showCategory}
+              //   setShowCategory={handlePopUps}
+              // />
             );
           case "Wolters":
             return (
-              <SelectCategori
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={woltersConfiguration}
                 setConfiguration={setWoltersConfiguration}
-                showCategory={showCategory}
-                setShowCategory={handlePopUps}
               />
+              // <SelectCategori
+              //   configuration={woltersConfiguration}
+              //   setConfiguration={setWoltersConfiguration}
+              //   showCategory={showCategory}
+              //   setShowCategory={handlePopUps}
+              // />
             );
           case "Agencia Tributaria":
             return (
-              <SelectCategori
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={agenciaConfiguration}
                 setConfiguration={setAgenciaConfiguration}
-                showCategory={showCategory}
-                setShowCategory={handlePopUps}
               />
+              // <SelectCategori
+              //   configuration={agenciaConfiguration}
+              //   setConfiguration={setAgenciaConfiguration}
+              //   showCategory={showCategory}
+              //   setShowCategory={handlePopUps}
+              // />
             );
           case "whatsApp notifications":
             return (
-              <SelectCategori
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={whatsAppNotificationsConfiguration}
                 setConfiguration={setWhatsAppNotificationsConfiguration}
-                showCategory={showCategory}
-                setShowCategory={handlePopUps}
               />
+              // <SelectCategori
+              //   configuration={whatsAppNotificationsConfiguration}
+              //   setConfiguration={setWhatsAppNotificationsConfiguration}
+              //   showCategory={showCategory}
+              //   setShowCategory={handlePopUps}
+              // />
             );
           case "Holded":
             return (
-              <SelectCategori
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={holdedConfiguration}
                 setConfiguration={setHoldedConfiguration}
-                showCategory={showCategory}
-                setShowCategory={handlePopUps}
               />
+              // <SelectCategori
+              //   configuration={holdedConfiguration}
+              //   setConfiguration={setHoldedConfiguration}
+              //   showCategory={showCategory}
+              //   setShowCategory={handlePopUps}
+              // />
             );
           case "FTP":
             return (
-              <SelectCategori
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={ftpConfiguration}
                 setConfiguration={setFtpConfiguration}
-                showCategory={showCategory}
-                setShowCategory={handlePopUps}
               />
+              // <SelectCategori
+              //   configuration={ftpConfiguration}
+              //   setConfiguration={setFtpConfiguration}
+              //   showCategory={showCategory}
+              //   setShowCategory={handlePopUps}
+              // />
             );
           case "Telematel":
             return (
-              <SelectCategori
+              <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={'category'}
                 configuration={telematelConfiguration}
                 setConfiguration={setTelematelConfiguration}
-                showCategory={showCategory}
-                setShowCategory={handlePopUps}
               />
+              // <SelectCategori
+              //   configuration={telematelConfiguration}
+              //   setConfiguration={setTelematelConfiguration}
+              //   showCategory={showCategory}
+              //   setShowCategory={handlePopUps}
+              // />
             );
           default:
             return null;

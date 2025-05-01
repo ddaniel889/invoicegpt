@@ -4,7 +4,7 @@ import showMoreIcon from "../../assets/showMoreIcon.svg";
 import arrowDown from "../../assets/arrowRightContact.png";
 import { useTranslation } from "react-i18next";
 const FAQ = () => {
-  const { t } = useTranslation("faq");
+  const { t } = useTranslation("Landing");
 
   const faqs = [
     {
@@ -49,7 +49,7 @@ const FAQ = () => {
 
   return (
     <section className={styles.faqSection}>
-      <h2>{t("title")}</h2>
+      <h2>{t("titleFaq")}</h2>
       <div className={styles.faqContainer}>
         {faqs.map((faq, index) => (
           <div key={index} className={styles.faqItem}>

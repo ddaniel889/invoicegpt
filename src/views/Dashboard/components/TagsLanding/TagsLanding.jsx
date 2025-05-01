@@ -16,7 +16,7 @@ import PaperClipsIcon from "../../assets/paperClipsIcon.svg";
 import RocketIcon from "../../assets/rocketIcon.svg";
 
 const TagsLanding = () => {
-  const { t } = useTranslation("reviews");
+  const { t } = useTranslation("Landing");
 
   const tags1 = [
     { icon: sandClockIcon, text: t("saveTime") },

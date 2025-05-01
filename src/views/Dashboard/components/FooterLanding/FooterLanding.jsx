@@ -17,7 +17,7 @@ const FooterLanding = () => {
     localStorage.setItem("language", lng);
     i18n.changeLanguage(lng);
   };
-  const { t } = useTranslation("footer");
+  const { t } = useTranslation("Landing");
   const [showLanguageOptions, setShowLanguageOptions] = useState(false);
 
   return (

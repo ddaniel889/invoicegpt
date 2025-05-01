@@ -140,5 +140,6 @@
   "pending": "In sospeso",
   "defaulted": "Inadempienti",
   "expired": "Scaduto",
-  "cancelled": "Annullati"
+  "cancelled": "Annullati",
+  "askAi": "Chiedi all'IA"  
 }

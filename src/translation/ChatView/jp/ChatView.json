@@ -107,5 +107,11 @@
     "documentMessages": "作成した書類は何件ですか？",
     "assetMessages": "作成した最新の資産は何ですか？",
     "contactMessages": "私の連絡先のリストをください。",
-    "facturaGptChat":"FacturaGPTチャット"
+    "facturaGptChat":"FacturaGPTチャット",
+    "scheduledResponses": "予約済みの応答"  ,
+    "addScheduledResponses": "予約済みの応答を追加"   ,
+    "scheduledResponse": "予約済みの応答"   ,
+    "edit": "編集" ,
+    "whenUserAsks": "ユーザーが〜について尋ねるとき" ,
+    "botAnswerAbout": "ボットが〜について回答する"  
 }
