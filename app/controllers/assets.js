@@ -11,10 +11,8 @@ const getAllAssets = async (req, res) => {
     const { limit = 99999, skip, search } = req.query;
     const { sortAlpha, statusFilter, sortQuantity } = req.body;
 
-    console.log("Fetching all assets controllers", { limit, skip, search, sortAlpha, statusFilter, sortQuantity });
 
     const extractedId = user._id.split('_').pop();
-    console.log(`db_${extractedId}_assets`);
 
     const dbAssets = await connectDB(`db_${extractedId}_assets`);
 
@@ -49,7 +47,6 @@ const getAllAssets = async (req, res) => {
     // }
     
 
-    console.log("Assets from DB:", assets.docs); 
     let filteredAssets = assets.docs;
 
     // Ordenar alfabéticamente por nombre
@@ -124,16 +121,13 @@ const getAsset = async (req, res) => {
     const { assetId } = req.body;
     const user = req.user;
 
-    console.log('assetId:', assetId);
 
     const id = user._id.split("_").pop();
-    console.log('id:', id);
 
     const dbAssets = await connectDB(`db_${id}_assets`);
 
     // Obtener el documento actual
     const asset = await dbAssets.get(assetId);
-    console.log('Documento actual:', asset);
 
     return res.status(200).json({ message: 'Asset encontrado', data: asset });
   } catch (err) {
@@ -149,17 +143,13 @@ const updateAsset = async (req, res) => {
     const assetData = req.body; // Datos enviados en la petición
     const user = req.user;
 
-    console.log('assetId:', assetId);
-    console.log(assetData);
 
     const id = user._id.split("_").pop();
-    console.log('id:', id);
 
     const dbAssets = await connectDB(`db_${id}_assets`);
 
     // Obtener el documento actual
     const assetDoc = await dbAssets.get(assetId);
-    console.log('Documento actual:', assetDoc);
 
     // Crear el documento actualizado
     const updatedAsset = {
@@ -170,7 +160,6 @@ const updateAsset = async (req, res) => {
 
     // Guardar los cambios en la base de datos
     const response = await dbAssets.insert(updatedAsset);
-    console.log('Respuesta de CouchDB:', response);
 
     return res.status(200).json({ message: 'Contacto actualizado', data: response });
   } catch (err) {
@@ -184,10 +173,8 @@ const createAsset = async (req, res) => {
     const assetData = req.body; // Datos enviados en la petición
     const user = req.user;
 
-    console.log('Datos recibidos para el nuevo asset:', assetData);
 
     const id = user._id.split("_").pop();
-    console.log('id:', id);
 
     const dbAssets = await connectDB(`db_${id}_assets`);
 
@@ -203,7 +190,6 @@ const createAsset = async (req, res) => {
 
     // Guardar el nuevo documento en la base de datos
     const response = await dbAssets.insert(newAsset);
-    console.log('Respuesta de CouchDB:', response);
 
     return res.status(201).json({ message: 'Activo creado exitosamente', data: response });
   } catch (err) {
@@ -230,14 +216,12 @@ const deleteAsset = async (req, res) => {
     }
 
     const id = user._id.split("_").pop();
-    console.log("ID del usuario:", id);
 
     const dbAssets = await connectDB(`db_${id}_assets`);
 
     // Obtener los documentos a eliminar
     const assetsToDelete = await Promise.all(
       clientSelected.map(async (assetId) => {
-        console.log('assetId',assetId)
         const assetDoc = await dbAssets.get(assetId);
         return { _id: assetDoc._id, _rev: assetDoc._rev, _deleted: true };
       })
@@ -245,7 +229,6 @@ const deleteAsset = async (req, res) => {
 
     // Eliminar todos los documentos en una sola operación
     const response = await dbAssets.bulk({ docs: assetsToDelete });
-    console.log("Respuesta de CouchDB:", response);
 
     return res.status(200).json({ message: "Assets eliminados correctamente", data: response });
   } catch (err) {

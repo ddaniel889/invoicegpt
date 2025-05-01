@@ -1,15 +1,12 @@
 self.addEventListener('install', (event) => {
-  console.log('Service Worker: Instalado');
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
-  console.log('Service Worker: Activado');
   event.waitUntil(clients.claim());
 });
 
 self.addEventListener('push', function(event) {
-  console.log('event', event)
   if (event.data) {
     const data = event.data.json();
     
@@ -29,7 +26,6 @@ self.addEventListener('push', function(event) {
 });
 
 self.addEventListener('notificationclick', (event) => {
-  console.log('Notificación clickeada');
   event.notification.close();
 });
 

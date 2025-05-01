@@ -53,7 +53,6 @@ const telematelFilter = async ({
         uploadType = "notificacion_albC";
       }
 
-      // console.log("xmlFile", typeof xmlFile);
       if (processedData?.documentType && xmlFile) {
         const json = convert.xml2json(xmlFile, {
           compact: true,
@@ -81,14 +80,7 @@ const telematelFilter = async ({
   
       const tempFilePath = path.join(__dirname, "../temp/" + file_xml);
       await fs.promises.writeFile(tempFilePath, xmlFile.buffer);
-      // console.log('Local file path:', localFilePath)
-  
-      // Subir directamente en el S3
-      // const file = req.file
-      // console.log('file', file)
-      // const path = `${user._id}/`;
-      // const bucketName = "factura-gpt";
-  
+ 
       // Preparar la ruta para S3
       const userPath = `${user._id}/`;
       const xmlPath = `${userPath}xml/`;

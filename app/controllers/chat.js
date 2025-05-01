@@ -42,7 +42,6 @@ const getChatListController = async (req, res) => {
       const now = new Date();
       const diffTime = Math.abs(now - createdAt);
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-      console.log("chatchat", chat);
       return {
         id: chat._id,
         name: chat.name,
@@ -104,11 +103,9 @@ const getChatMessagesController = async (req, res) => {
 };
 
 const getChatAgentsController = async (req, res) => {
-  console.log("getChatAgentsController");
   const user = req.user;
   const { agentName } = req.params;
   const id = user._id.split("_").pop();
-  console.log("resultados de la busqueda del chat", agentName);
 
   try {
     const dbName = `db_${id}_chat`;
@@ -206,7 +203,6 @@ const sendMessageController = async (req, res) => {
 
   // Extraer text y agent del JSON en newMessage.text
   const parsedText = JSON.parse(text);
-  console.log("parsedText", parsedText.typeChat);
   const messageText = parsedText.text; // Extrae el texto
   const agent = parsedText.agent; // Extrae el agente
   const typeChat = parsedText.typeChat; // Extrae el agente
@@ -246,7 +242,6 @@ const sendMessageController = async (req, res) => {
       file: file,
     });
 
-    console.log("resultInsertFilesresultInsertFiles", resultInsertFiles);
     const result = await dbChat.find({
       selector: {
         _id: chatId,
@@ -278,7 +273,6 @@ const sendMessageController = async (req, res) => {
       fileType: file?.extension,
     };
 
-    console.log("tedxt", newMessage);
 
     const botMessage = {
       type: "bot",
@@ -310,7 +304,6 @@ const sendMessageController = async (req, res) => {
       });
     }
 
-    console.log("succesfully");
   } catch (error) {
     console.error("Error en sendMessageController:", error);
     // return res.status(500).json({
@@ -337,7 +330,6 @@ const createAgentController = async (req, res) => {
     image,
     connectedApps,
   } = req.body.agent;
-  console.log(req.body);
   try {
     // Conexión a la base de datos específica del usuario
     const dbAgent = await connectDB(`db_${id}_agents`);
@@ -384,7 +376,6 @@ if (image && image.startsWith("data:image")) {
         contentType,
         { rev: result.rev }
       );
-      console.log("Imagen guardada como adjunto");
     } catch (err) {
       console.error("Error al guardar la imagen como adjunto:", err);
     }
@@ -411,7 +402,6 @@ const getAgentsController = async (req, res) => {
   const id = user._id.split("_").pop();
 
   const { searchTerm } = req.params; // Convertir el término de búsqueda a minúsculas para hacer una búsqueda insensible a mayúsculas
-  console.log("searchTermsearchTerm11", searchTerm);
   try {
     // Conexión a la base de datos específica del usuario
     const dbAgent = await connectDB(`db_${id}_agents`);
@@ -433,7 +423,6 @@ const getAgentsController = async (req, res) => {
       delete cloned.image;
       return cloned;
     });
-console.log('agentsWithoutImage',agentsWithoutImage)
     // Devolver los agentes encontrados
     res.status(200).json({
       success: true,
@@ -498,8 +487,6 @@ const updateAgentPinnedController = async (req, res) => {
   const id = user._id.split("_").pop();
   const { agentId } = req.params; // ID del agente a actualizar
   const { pinned } = req.body; // Nuevo valor del campo "pinned"
-
-  console.log("pineando el agente", agentId);
 
   try {
     // Conectar a la base de datos del usuario
@@ -591,7 +578,6 @@ const updateAgentController = async (req, res) => {
 
     // Guardar los cambios en la base de datos
     const result = await dbAgent.insert(updatedAgent);
-console.log('actualizando imagen', image)
     if (image && image.startsWith("data:image")) {
       const matches = image.match(/^data:(.+);base64,(.+)$/);
       if (matches) {
@@ -607,7 +593,6 @@ console.log('actualizando imagen', image)
             contentType,
             { rev: result.rev }
           );
-          console.log("Imagen guardada como adjunto");
         } catch (err) {
           console.error("Error al guardar la imagen como adjunto:", err);
         }
@@ -633,7 +618,6 @@ const updateChatPinnedController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params; // ID del chat a actualizar
   const { pinned } = req.body; // Nuevo valor del campo "pinned"
-  console.log("pineando chat");
   try {
     const id = user._id.split("_").pop();
     const dbName = `db_${id}_chat`;
@@ -792,7 +776,6 @@ const deleteAgentController = async (req, res) => {
   const { agentId } = req.params;
   const { agentName } = req.body;
 
-  console.log("Eliminando agente:", agentId);
 
   try {
     const dbAgent = await connectDB(`db_${id}_agents`);
@@ -841,7 +824,6 @@ const deleteChatAgentController = async (req, res) => {
   const id = user._id.split("_").pop();
   const { name } = req.params;
 
-  console.log("Buscando chat por nombre:", name);
 
   try {
     // Conectar a la base de datos de chats del usuario
@@ -856,7 +838,6 @@ const deleteChatAgentController = async (req, res) => {
       limit: 1,
     });
 
-    console.log("queryResult", queryResult);
 
     const chat = queryResult.docs[0];
     if (!chat) {
@@ -944,7 +925,6 @@ const deleteAllChatsAgentsController = async (req, res) => {
   const user = req.user;
   const { type } = req.params;
 
-  console.log('Eliminando datos con tipo:', type);
 
   if (!["all", "chats", "agents"].includes(type)) {
     return res.status(400).json({
@@ -998,7 +978,6 @@ const getAgentImagesController = async (req, res) => {
   if (!Array.isArray(agentIds)) {
     agentIds = [agentIds];
   }
-  console.log("agentIds recibidos:", agentIds);
 
   try {
     const dbAgent = await connectDB(`db_${id}_agents`);
@@ -1010,7 +989,6 @@ const getAgentImagesController = async (req, res) => {
       },
       fields: ["_id", "image"], // Retornar solo _id e image
     });
-    console.log("Resultado de búsqueda:", result.docs);
     res.status(200).json({
       success: true,
       message: "Imágenes de agentes obtenidas",

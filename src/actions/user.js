@@ -47,7 +47,6 @@ export const createAccount = createAsyncThunk(
   // async ({ nombre, email, password }) => {
   // async ({ nombre, email, password }) => {
   async (clientData) => {
-    // console.log("data from createAccount", { nombre, email, password });
     try {
       // const user = localStorage.getItem("user");
       // const userJson = JSON.parse(user);
@@ -82,7 +81,6 @@ export const loginToManager = createAsyncThunk(
           },
         }
       );
-      console.log("eeeeee", res);
       return res.data;
     } catch (error) {
       console.log("Error during login:", error);
@@ -109,7 +107,6 @@ export const getAllAccounts = createAsyncThunk(
         }
       );
 
-      console.log("res.data from getAllAccounts", res.data);
       return res.data;
     } catch (error) {
       console.log("Error fetching accounts:", error);
@@ -232,10 +229,7 @@ export const updateAccount = createAsyncThunk(
 export const deleteAccount = createAsyncThunk(
   "user/deleteAccount",
   async ({ id }) => {
-    console.log("id from deleteAccount");
     try {
-      console.log("id from deleteAccount", id);
-      // console.log("id from deleteAccount", id)
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
@@ -250,7 +244,6 @@ export const deleteAccount = createAsyncThunk(
         }
       );
 
-      console.log("res.data from deleteAccount", res.data);
       return res.data;
     } catch (error) {
       console.log("Error updating account:", error);
@@ -264,9 +257,7 @@ export const deleteAccount = createAsyncThunk(
 export const deleteBillingDetail = createAsyncThunk(
   "user/deleteBillingDetail",
   async ({ email, billingDetailId }) => {
-    console.log("id from deleteAccount",email, billingDetailId);
     try {
-      // console.log("id from deleteAccount", id)
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
@@ -281,7 +272,6 @@ export const deleteBillingDetail = createAsyncThunk(
         }
       );
 
-      console.log("res.data from deleteBillingDetail", res.data);
       return res.data;
     } catch (error) {
       console.log("Error updating account:", error);
@@ -296,7 +286,6 @@ export const deleteBillingDetail = createAsyncThunk(
 export const updateAccountPassword = createAsyncThunk(
   "user/updateAccountPassword",
   async ({ email, newPassword }) => {
-    console.log("updating password (ACTION)", { email, newPassword });
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -322,7 +311,6 @@ export const updateAccountPassword = createAsyncThunk(
 export const sendOTP = createAsyncThunk(
   "user/send-otp",
   async ({ nombre, email, language }, { rejectWithValue }) => {
-    console.log("Sending OTP to:", email);
     try {
       const res = await apiBackend.post(`/user/send-otp`, {
         nombre,
@@ -343,7 +331,6 @@ export const sendOTP = createAsyncThunk(
 export const verifyOTP = createAsyncThunk(
   "user/verify-otp",
   async ({ nombre, email, otp }, { rejectWithValue }) => {
-    console.log("Verifying OTP for:", email);
 
     try {
       const res = await apiBackend.post(`/user/verify-otp`, {
@@ -365,7 +352,6 @@ export const verifyOTP = createAsyncThunk(
 export const sendRecoveryCode = createAsyncThunk(
   "emailManager/send-recovery-code",
   async ({ email, language, name }, { rejectWithValue }) => {
-    console.log("Sending recovery code to:", email);
     try {
       const res = await apiBackend.post(`/emailManager/send-recovery-code`, {
         email,
@@ -388,7 +374,6 @@ export const sendRecoveryCode = createAsyncThunk(
 export const verifyRecoveryCode = createAsyncThunk(
   "emailManager/verify-recovery-code",
   async ({ email, recoveryCode }, { rejectWithValue }) => {
-    console.log("Verifying recovery code for:", email);
     try {
       const res = await apiBackend.post(`/emailManager/verify-recovery-code`, {
         email,
@@ -411,7 +396,6 @@ export const verifyRecoveryCode = createAsyncThunk(
 export const sendEmailNewsletter = createAsyncThunk(
   "user/newsletter",
   async ({ name, email, message }, { rejectWithValue }) => {
-    console.log("Sending email with:", { name, email, message });
     try {
       const res = await apiBackend.post(`/user/newsletter`, {
         name,
@@ -466,11 +450,7 @@ export const sendEmailNewsletter = createAsyncThunk(
 // export const createPaymentIntent = createAsyncThunk(
 //   "user/createPaymentIntent",
 //   async ({ }) => {
-//     // console.log("=== ON CREATE PAYMENT INTENT ===", {
-//     //   amount,
-//     //   currency,
-//     //   clientId,
-//     // });
+
 //     try {
 //       const user = localStorage.getItem("user");
 //       const userJson = JSON.parse(user);
@@ -498,7 +478,6 @@ export const sendEmailNewsletter = createAsyncThunk(
 // export const createSetupIntent = createAsyncThunk(
 //   "user/createSetupIntent",
 //   async (_, { rejectWithValue }) => {
-//     console.log("=== ON CREATE SETUP INTENT ===");
 //     try {
 //       const user = localStorage.getItem("user");
 //       const userJson = JSON.parse(user);
@@ -531,7 +510,6 @@ export const sendEmailNewsletter = createAsyncThunk(
 
 export const logout = async (_) => {
   try {
-    console.log("logout1234");
     // Limpiar el almacenamiento local
     localStorage.removeItem("user");
     localStorage.removeItem("lastPath");
@@ -610,9 +588,7 @@ export const addNotification = createAsyncThunk(
 export const getAllNotifications = createAsyncThunk(
   "user/getAllNotifications",
     async ({ search = "", limit = 20, skip = 0,sortAlpha, statusFilter, sortQuantity  }, { rejectWithValue }) => {
-      console.log('Ingresa a action get all notification');
-      console.log(limit);
-      console.log(skip);
+
       try {
         const user = localStorage.getItem("user");
         const userJson = JSON.parse(user);
@@ -626,10 +602,6 @@ export const getAllNotifications = createAsyncThunk(
           }
         );
 
-        console.log('esta es la respuesta de la action get all notifications', res)
-  
-        console.log("errr", res);
-  
         return res.data;
       } catch (error) {
         console.log("Error fetching user automations:", error);
@@ -642,7 +614,6 @@ export const getAllNotifications = createAsyncThunk(
       }
     }
   // async (_, { rejectWithValue }) => {
-  //   console.log("Getting all notifications:");
   //   try {
   //     const user = localStorage.getItem("user");
   //     const userJson = JSON.parse(user);
@@ -656,7 +627,6 @@ export const getAllNotifications = createAsyncThunk(
 
   //     return res.data;
   //   } catch (error) {
-  //     console.log("Error getting all notifications:", error);
   //     return rejectWithValue(
   //       error.response?.data || "Failed to get all notifications"
   //     );
@@ -703,7 +673,6 @@ export const getResumeAccount = createAsyncThunk(
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
-      console.log("RESUME ACCOUNT", token);
 
       const res = await apiBackend.post(
         `/user/resume`,
@@ -729,7 +698,6 @@ export const getResumeAccount = createAsyncThunk(
 export const createVariable = createAsyncThunk(
   "variables/createVariable", // Cambia "Variables" a "variables" (minúscula)
   async ({ variableData }) => { 
-    console.log("Updating client with ID:", "with data:", variableData);
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -759,7 +727,6 @@ export const createVariable = createAsyncThunk(
 export const getVariable = createAsyncThunk(
   "variables/getVariable",
   async ({ type }) => {
-    console.log("Updating client with ID:", "with data:", type);
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -789,7 +756,6 @@ export const getVariable = createAsyncThunk(
 export const updateSelectedVariable = createAsyncThunk(
   "variables/update-selectedVariable",
   async ({ variableId,selected }) => {
-    console.log("Updating client with ID:", "with data:", variableId);
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);

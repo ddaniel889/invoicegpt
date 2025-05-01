@@ -97,7 +97,6 @@ const meetGPT = async (res, prompt, token, userId, id) => {
         success: false,
         text: text
       });
-      console.log('11')
       return false
     }
 
@@ -235,7 +234,6 @@ const meetGPT = async (res, prompt, token, userId, id) => {
 
       const tokenOutput = enc.encode(text).length
       const tokenOutputCost = (tokenOutput / 1000000) * outputTokenPricePerThousand
-      console.log('gpt-meet data other: ', text)
 
       for (let i = 0; i < 2; i++) {
         res.write(
@@ -269,18 +267,15 @@ const meetGPT = async (res, prompt, token, userId, id) => {
       const db = await connectDB(`db_${userId}_${json_response.type}`)
 
 
-      console.log(`db_${userId}_${json_response.type}`)
       let selector = json_response.sql.selector
       delete selector.type
 
-      // console.log('selector', selector)
 
       const result = await db.find({
         selector: {}
         // selector: selector
       })
 
-      // console.log('result result', result)
       systemPrompt =
         `Actua como un asesor fiscal y contesta la siguiente pregunta:
       ${prompt}
@@ -350,7 +345,6 @@ const meetGPT = async (res, prompt, token, userId, id) => {
                   const tokenOutputCost =
                     (tokenOutput / 1000000) * outputTokenPricePerThousand
 
-                  // console.log('textChunk', textChunk)
 
                   value += textChunk
                   res.write(
@@ -381,8 +375,6 @@ const meetGPT = async (res, prompt, token, userId, id) => {
 
 
           response.data.on('end', () => {
-            // console.log('end', value)
-
             resolve({
               success: true,
               text: value
@@ -392,8 +384,6 @@ const meetGPT = async (res, prompt, token, userId, id) => {
         }
 
       } catch (e) {
-        // console.log('error', e);
-        console.log('not work')
         resolve({
           success: false,
           text: 'hello world a por otra cosa mariposa!'
@@ -422,12 +412,8 @@ const validateToken = async (token) => {
         Authorization: `Bearer ${token}`,
       },
     });
-
-
-    // console.log('response', response.data)
     return true
   } catch (e) {
-    // console.log('error', e)
     return false
   }
 }
@@ -452,7 +438,6 @@ const calculateTokens = async (token, text, model, type) => {
 
     let n = 0;
     for (const chunk of chunks) {
-      console.log("Processing chunk", n++);
       const tokens = tokenizer.encode(chunk).length;
 
       const response = await axios.post(

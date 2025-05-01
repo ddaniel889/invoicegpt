@@ -14,7 +14,6 @@ const { searchGmail } = require("../services/automate/api/gmail");
 
 const addAuthController = async (req, res) => {
   try {
-    console.log("addAuthController");
     const user = req.user;
     const id = user._id.split("_").pop();
 
@@ -22,7 +21,6 @@ const addAuthController = async (req, res) => {
 
     const auth = req.body;
 
-    console.log("auth", auth);
 
     if (!auth.type) {
       return res.status(400).send("Type is required");
@@ -63,7 +61,6 @@ const addAuthController = async (req, res) => {
         console.log("Conexión IMAP terminada");
       });
 
-      console.log("Intentando conectar a Gmail mediante IMAP...");
       imap.connect();
     });
 
@@ -84,7 +81,6 @@ const addAuthController = async (req, res) => {
           console.error("Error en la verificación de Nodemailer:", error);
           reject(error);
         } else {
-          console.log("Servidor Nodemailer está listo para enviar mensajes");
           resolve(true);
         }
       });
@@ -117,7 +113,6 @@ const addAuthController = async (req, res) => {
       },
     });
 
-    console.log("authInserted", automations);
 
     return res.status(200).send(automations.docs);
   } catch (err) {
@@ -141,7 +136,6 @@ const getAuthController = async (req, res) => {
       },
     });
 
-    console.log("automations 123 ==>1", automations);
 
     return res.status(200).send(automations.docs);
   } catch (err) {
@@ -188,12 +182,7 @@ const createAutomationController = async (req, res) => {
   try {
     const { userId, email, automationData } = req.body;
 
-    console.log(
-      "userId, email, automationData ==>",
-      userId,
-      email,
-      automationData
-    );
+
     // const resp = await createAutomation({ userId, email, automationData });
     // return res.status(200).send(resp);
     // try {
@@ -250,9 +239,7 @@ const getAllUserAutomationsController = async (req, res) => {
         selector: { userId },
       });
 
-      console.log(
-        `Found ${automations.docs.length} automations for userId ${userId}`
-      );
+
 
       const data = automations.docs.length > 0 ? automations.docs : [];
       return res.status(200).send(data);
@@ -280,11 +267,9 @@ const getAllUserAutomationsControllerWithFilter = async (req, res) => {
     //   selector: { userId },
     // });
     // automations = automations.docs
-console.log('estado',statusFilter)
     let selector = {userId};
 
     // Filtro de estado
-    // console.log('estas son automations', automations)
 
     // Filtro de búsqueda con regex (insensible a mayúsculas)
     if (search) {
@@ -302,7 +287,7 @@ console.log('estado',statusFilter)
       limit: parseInt(limit),
       skip: parseInt(skip),
     });
-    console.log("clientes", clients);
+
     const total = await dbAutomations.find({
       selector: {userId},
       fields: ["_id"],
@@ -352,14 +337,12 @@ const updateAutomationController = async (req, res) => {
 
       const automationDoc = await dbAutomations.get(automationId);
 
-      console.log("toUpdatetoUpdatetoUpdate", toUpdate);
       const updatedDoc = {
         ...automationDoc,
         ...toUpdate,
       };
 
       await dbAutomations.insert(updatedDoc);
-      console.log(`Automation ${automationId} updated successfully`);
 
       const automations = await dbAutomations.find({
         selector: { userId },
@@ -422,10 +405,6 @@ const getAllUserAutomationsByInputSeachController = async (req, res) => {
   try {
     const { userId, inputValue } = req.body;
 
-    console.log(
-      "entro en con userId en getAllUserAutomationsByInputSeachController",
-      { userId, inputValue }
-    );
 
     const dbAutomations = await connectDB("db_automations");
 
@@ -449,7 +428,6 @@ const getAllUserAutomationsByInputSeachController = async (req, res) => {
       );
     }
 
-    console.log(`Found ${data.length} automations for userId ${userId}`);
     return res.status(200).send(data);
   } catch (err) {
     console.error("Error in getAllUserAutomationsController", err);
@@ -459,8 +437,7 @@ const getAllUserAutomationsByInputSeachController = async (req, res) => {
 
 const filterGptController = async (req, res) => {
   const { prompt, token } = req.body;
-  console.log("prompt", prompt);
-  console.log("token", token);
+
   const reponseGPT = await filterGpt(prompt, token);
   // const reponseGPT = await filterGpt(body.prompt, body.token);
   return res.status(200).send(reponseGPT);
@@ -685,7 +662,6 @@ const token =
 const outlookEmails = async (req, res) => {
   try {
     const emails = await getEmails(token);
-    console.log("emails 123 =>", emails);
     res.status(200).send({ data: emails.value, success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -722,7 +698,6 @@ const driveAuthController = async (req, res) => {
   const dbAuth = await connectDB(`db_${userId}_auth`);
   const inseertAndGetId = await dbAuth.insert({ userId, type: "Google Drive" });
   req.session.authId = inseertAndGetId.id;
-  console.log("inseertAndGetId 123 ==>",inseertAndGetId);
 
   const authUrl = await oauth2Client.generateAuthUrl({
     access_type: "offline",
@@ -734,7 +709,6 @@ const driveAuthController = async (req, res) => {
     ],
     prompt: "consent",
   });
-  console.log("Generated Auth URL:", authUrl);
   res.redirect(authUrl);
 };
 
@@ -767,18 +741,12 @@ const driveRedirectController = async (req, res) => {
     const userName = data.name;
     const userPicture = data.picture;
 
-    console.log("Información del usuario:", {
-      email: userEmail,
-      name: userName,
-      picture: userPicture,
-    });
 
     const dbAuth = await connectDB(`db_${req.session.userId}_auth`);
     const result = await dbAuth.find({
       selector: { userId: req.session.userId, type: "Google Drive", _id: req.session.authId },
     });
     if (result.docs.length > 0) {
-      console.log("entro en if");
       const doc = result.docs[0];
       doc.accessToken = tokens;
       doc.email = userEmail;
@@ -786,7 +754,6 @@ const driveRedirectController = async (req, res) => {
       doc.picture = userPicture;
       await dbAuth.insert(doc);
     } else {
-      console.log("entro en else");
       await dbAuth.insert({
         userId: req.session.userId,
         accessToken: tokens,
@@ -818,7 +785,6 @@ const driveRedirectController = async (req, res) => {
 
 const driveFiles = async (req, res) => {
   const { automationId } = req.body;
-  console.log("automateId 001 =>", automationId);
   const user = req.user;
   const id = user._id.split("_").pop();
 
@@ -899,7 +865,6 @@ const driveFiles = async (req, res) => {
 
     const search = await Promise.all(checkIfWasInported);
 
-    console.log(search);
 
     res.status(200).send({
       success: true,
@@ -934,7 +899,6 @@ const driveIsAuthenticatedController = async (req, res) => {
     selector: { userId: id, type: "Google Drive" },
   });
 
-  console.log("result 000 =>",result);
   
   if (result.docs.length > 0) {
     res.status(200).send({
@@ -967,7 +931,6 @@ async function getOneDriveFiles(accessToken) {
   try {
     // Obtener archivos en la raíz de OneDrive
     response = await client.api("https://graph.microsoft.com/v1.0/me/drive/root/children").get();
-    console.log("response 111 =>", response)
     return response; // Devuelve los archivos de OneDrive
   } catch (error) {
     console.log("Error Graph detallado:", {
@@ -1059,10 +1022,8 @@ const tokenOneDrive2 = "EwBIBMl6BAAUBKgm8k1UswUNwklmy2v7U/S+1fEAAbAK/fYm7GdbK6gM
 
 const oneDriveFiles = async (req, res) => {
   const { automationId } = req.body;
-  console.log("entro en oneDrive", automationId)
   try {
     const files = await getOneDriveFiles(tokenOneDrive);
-    console.log("Archivos OneDrive =>", files);
     res.status(200).send({ data: files.value, success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });

@@ -42,7 +42,6 @@ const chatSlice = createSlice({
       .addCase(sendMessage.fulfilled, (state, action) => {
         state.loading = false;
         // Si es un chat nuevo, añadirlo al menú
-        console.log("action.payload sendMessage", action.payload);
         if (action.payload.isNewChat) {
           state.chatList.unshift({
             id: action.payload.chatId,
@@ -62,7 +61,6 @@ const chatSlice = createSlice({
         state.error = null;
       })
       .addCase(fetchByMenu.fulfilled, (state, action) => {
-        console.log("action.payload chats", action.payload);
         state.loading = false;
         state.chatList = action.payload.chats;
       })

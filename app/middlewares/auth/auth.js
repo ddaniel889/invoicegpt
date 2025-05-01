@@ -10,7 +10,6 @@ const authenticateToken = async (req, res, next) => {
 
     const authHeader = req.headers.authorization;
     const token = authHeader && authHeader.split(" ")[1];
-    console.log(token)
     if (!token) {
       throw new ClientError("Authorization token missing", 401);
     }
@@ -40,7 +39,6 @@ const authenticateToken = async (req, res, next) => {
 
     next();
   } catch (error) {
-    console.log("Invalid token: ", error);
     return res.status(501).send("Invalid token");
   }
 };
@@ -50,8 +48,5 @@ module.exports = { authenticateToken: authenticateToken };
 const detectIAMMiddleware = (req, res, next, iam) => {
   const method = req.method;
   const reqPath = req.path;
-
-  console.log("method:", method);
-  console.log("route:", reqPath);
 
 };

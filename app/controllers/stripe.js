@@ -206,7 +206,6 @@ const attachCustomPaymentMethodController = async (req, res) => {
 
     const { cardNumber, expirationDate, securityCode } = req.body
 
-    console.log('create payment method', cardNumber)
     const user = req.user
     const id = user._id.split('_').pop()
 
@@ -222,13 +221,11 @@ const attachCustomPaymentMethodController = async (req, res) => {
     // Step 2: Create a Stripe customer if none exists
     let stripeCustomerId = account.stripeCustomerId;
     if (!stripeCustomerId) {
-      console.log("Creating new Stripe customer...");
       const customer = await stripe.customers.create({
         email: account.email,
         metadata: { userId: id }, // Add unique metadata
         description: `Customer for ${account.email}`,
       });
-      console.log("Stripe customer created:", customer);
 
       stripeCustomerId = customer.id;
 
@@ -240,14 +237,10 @@ const attachCustomPaymentMethodController = async (req, res) => {
       while (!updateSuccessful) {
         try {
           const response = await dbAccounts.insert({ ...account, _rev: account._rev });
-          console.log(
-            "Updated user in CouchDB with Stripe customer ID:",
-            response
-          );
+  
           updateSuccessful = true;
         } catch (conflictError) {
           if (conflictError.statusCode === 409) {
-            console.log("Conflict detected, fetching latest revision...");
             account = await db.get(user._id); // Fetch the latest version
           } else {
             throw conflictError;
@@ -269,7 +262,6 @@ const attachCustomPaymentMethodController = async (req, res) => {
       //   cvc: securityCode
       // }
     });
-    console.log("Test payment method created:");
 
     // Step 4: Attach the payment method to the customer
     const attachmentResponse = await stripe.paymentMethods.attach(
@@ -278,7 +270,6 @@ const attachCustomPaymentMethodController = async (req, res) => {
         customer: stripeCustomerId,
       }
     );
-    console.log("Payment method attached to customer:");
 
     // Step 5: Update Stripe customer to set the default payment method
     const updatedCustomer = await stripe.customers.update(stripeCustomerId, {
@@ -286,7 +277,6 @@ const attachCustomPaymentMethodController = async (req, res) => {
         default_payment_method: createdPaymentMethod.id,
       },
     });
-    console.log("Updated Stripe customer:");
 
     // Step 6: Save payment method ID to the database
     account.paymentMethodId = createdPaymentMethod.id;
@@ -299,14 +289,9 @@ const attachCustomPaymentMethodController = async (req, res) => {
           paymentMethodId: createdPaymentMethod.id,
         });
 
-        console.log(
-          "Updated user in CouchDB with payment method ID:",
-          response
-        );
         updateSuccessful = true;
       } catch (conflictError) {
         if (conflictError.statusCode === 409) {
-          console.log("Conflict detected, fetching latest revision...");
           // dbUser = await dbAccounts.get(user._id); // Fetch the latest version
         } else {
           throw conflictError;
@@ -330,7 +315,6 @@ const createCustomPaymentIntentController = async (req, res) => {
   try {
     const { amount, currency = "eur" } = req.body;
 
-    console.log('eee create custom')
     const user = req.user
     const id = user._id.split('_').pop()
 

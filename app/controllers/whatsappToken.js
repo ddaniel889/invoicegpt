@@ -14,7 +14,6 @@ const createWhatsappTokenController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
 
-  console.log("userId y deviceId", { userId, deviceId });
 
   if (!userId || !deviceId) {
     return res
@@ -34,9 +33,7 @@ const createWhatsappTokenController = async (req, res) => {
     // Intentar obtener el documento existente
     try {
       deviceDoc = await dbAuth.get(docId);
-      console.log(
-        `Documento existente encontrado para ${docId} con rev ${deviceDoc._rev}`
-      );
+
       // Si el dispositivo existe y ya está autenticado, devolvemos un mensaje
       if (
         deviceDoc.status === "authenticated" ||
@@ -53,7 +50,6 @@ const createWhatsappTokenController = async (req, res) => {
         deviceDoc.qrExpiry &&
         deviceDoc.qrExpiry > Date.now()
       ) {
-        console.log(`Devolviendo QR existente para ${docId}`);
         return res.json({
           qr: deviceDoc.qrCode,
           authenticated: false,
@@ -61,7 +57,6 @@ const createWhatsappTokenController = async (req, res) => {
       }
     } catch (err) {
       if (err.statusCode === 404) {
-        console.log(`Documento ${docId} no encontrado. Se creará uno nuevo.`);
         // Si no existe, inicializamos el objeto para crearlo
         deviceDoc = {
           _id: docId,
@@ -83,7 +78,6 @@ const createWhatsappTokenController = async (req, res) => {
       }
     }
 
-    console.log(`Iniciando cliente para ${userId}, ${deviceId}`);
     // Crear cliente de WhatsApp
     const sessionFolderName = `${userId}_${deviceId}`.replace(
       /[^a-zA-Z0-9_-]/g,
@@ -102,7 +96,6 @@ const createWhatsappTokenController = async (req, res) => {
     // --- Manejo de Eventos con Fetch-Modify-Save ---
 
     client.on("qr", async (qr) => {
-      console.log(`Evento QR recibido para ${docId}`);
       try {
         const qrDataUrl = await qrcode.toDataURL(qr);
 
@@ -158,7 +151,6 @@ const createWhatsappTokenController = async (req, res) => {
     });
 
     client.on("authenticated", async () => {
-      console.log(`Evento AUTHENTICATED recibido para ${docId}`);
       try {
         // Fetch-Modify-Save
         let currentDoc = await dbAuth.get(docId); // Asumimos que ya debe existir
@@ -195,16 +187,13 @@ const createWhatsappTokenController = async (req, res) => {
     });
 
     client.on("ready", async () => {
-      console.log(`Evento READY recibido para ${docId}`);
       let currentPhoneNumber = null;
       try {
         // 1. Obtener información del cliente, incluyendo el número
         if (client.info && client.info.wid) {
           currentPhoneNumber = client.info.wid.user; // Formato: '15551234567'
           // const fullWid = client.info.wid._serialized; // Formato: '15551234567@c.us'
-          console.log(
-            `Cliente ${docId} listo. Número detectado: ${currentPhoneNumber}`
-          );
+
         }
         // Fetch-Modify-Save
         let currentDoc = await dbAuth.get(docId);
@@ -219,9 +208,6 @@ const createWhatsappTokenController = async (req, res) => {
 
         // Guardar
         const updateResult = await dbAuth.insert(currentDoc);
-        console.log(
-          `Estado READY guardado en BD para ${docId}, nuevo rev: ${updateResult.rev}`
-        );
         deviceDoc = { ...currentDoc, _rev: updateResult.rev };
       } catch (error) {
         if (error.statusCode === 404) {
@@ -242,9 +228,7 @@ const createWhatsappTokenController = async (req, res) => {
     });
 
     client.on("disconnected", async (reason) => {
-      console.log(
-        `Evento DISCONNECTED recibido para ${docId}. Razón: ${reason}`
-      );
+
       try {
         // Fetch-Modify-Save
         let currentDoc = await dbAuth.get(docId);
@@ -262,9 +246,7 @@ const createWhatsappTokenController = async (req, res) => {
 
           // Guardar
           const updateResult = await dbAuth.insert(currentDoc);
-          console.log(
-            `Estado DISCONNECTED guardado en BD para ${docId}, nuevo rev: ${updateResult.rev}`
-          );
+  
           deviceDoc = { ...currentDoc, _rev: updateResult.rev }; // Actualizar estado local si es necesario
         } else {
           console.log(
@@ -296,7 +278,6 @@ const createWhatsappTokenController = async (req, res) => {
       // try {
       //     const sessionPath = path.resolve(__dirname, `../whatsapp_sessions/session-${sessionFolderName}`);
       //     await fs.rm(sessionPath, { recursive: true, force: true });
-      //     console.log(`Carpeta de sesión eliminada para ${sessionFolderName}`);
       // } catch (rmErr) {
       //     if (rmErr.code !== 'ENOENT') { // Ignorar si no existe
       //         console.warn(`No se pudo eliminar la carpeta de sesión para ${sessionFolderName}: ${rmErr.message}`);
@@ -311,9 +292,6 @@ const createWhatsappTokenController = async (req, res) => {
       try {
         const insertResult = await dbAuth.insert(deviceDoc);
         deviceDoc._rev = insertResult.rev; // Guardar el primer rev
-        console.log(
-          `Documento inicial ${docId} insertado con rev ${deviceDoc._rev}`
-        );
       } catch (initialInsertErr) {
         console.error(
           `Error CRÍTICO al insertar documento inicial ${docId}:`,
@@ -378,9 +356,6 @@ const createWhatsappTokenController = async (req, res) => {
     const isAuthenticated =
       finalStatus === "authenticated" || finalStatus === "ready";
 
-    console.log(
-      `Respondiendo para ${docId}. Status final: ${finalStatus}, Autenticado: ${isAuthenticated}`
-    );
 
     res.json({
       qr: !isAuthenticated ? deviceDoc?.qrCode : null, // Solo devolver QR si no está auth/ready
@@ -410,7 +385,6 @@ const getUserDevicesController = async (req, res) => {
 
   const id = userId.split("_").pop();
 
-  console.log("esto es id para getUserDevices", id);
 
   if (!id) {
     return res
@@ -498,9 +472,7 @@ const disconnectDeviceController = async (req, res) => {
 
       // Guardar
       await dbAuth.insert(currentDoc);
-      console.log(
-        `Dispositivo ${docId} marcado como desconectado manualmente en BD.`
-      );
+
     } else {
       console.log(`Dispositivo ${docId} ya estaba desconectado.`);
     }
@@ -512,7 +484,6 @@ const disconnectDeviceController = async (req, res) => {
         `../whatsapp_sessions/session-${sessionFolderName}`
       );
       await fs.rm(sessionPath, { recursive: true, force: true });
-      console.log(`Carpeta de sesión eliminada para ${sessionFolderName}`);
     } catch (rmErr) {
       if (rmErr.code !== "ENOENT") {
         // Ignorar si no existe
@@ -600,7 +571,6 @@ const sendWhatsappMessageController = async (req, res) => {
 
     let ready = false;
     client.once("ready", () => {
-      console.log(`Cliente ${docId} listo para enviar mensaje.`);
       ready = true;
     });
 
@@ -612,7 +582,6 @@ const sendWhatsappMessageController = async (req, res) => {
       // No intentar enviar si se desconecta
     });
 
-    console.log(`Inicializando cliente ${docId} para enviar mensaje...`);
     await client.initialize(); // Esperar a que inicialice y esté listo
 
     // Esperar un momento corto por el evento 'ready' si initialize() retorna antes
@@ -637,11 +606,8 @@ const sendWhatsappMessageController = async (req, res) => {
       ? phoneNumber
       : `${phoneNumber.replace(/\D/g, "")}@c.us`;
 
-    console.log(`Enviando mensaje a ${formattedNumber} desde ${docId}`);
     // Enviar mensaje
     const result = await client.sendMessage(formattedNumber, message);
-
-    console.log(`Mensaje enviado con éxito. ID: ${result.id.id}`);
 
     // Cerrar cliente después de enviar
     await client.destroy();
@@ -699,7 +665,6 @@ const formatChatId = (identifier) => {
 };
 
 const getChatDetailsController = async (req, res) => {
-  console.log("getChatDetailsController - Iteration Request", req.body);
   const { automationId } = req.body;
   const user = req.user;
   const userId = user._id.split("@")[0];
@@ -734,11 +699,6 @@ const getChatDetailsController = async (req, res) => {
       "_"
     );
 
-    console.log("sessionFolderName ==>", sessionFolderName);
-    console.log(
-      `Procesando ${identifiersArray.length} identificadores:`,
-      identifiersArray
-    );
 
     // 1. Verificar que el dispositivo existe y está listo en CouchDB
     // (Keep the same CouchDB check logic as before)
@@ -746,7 +706,6 @@ const getChatDetailsController = async (req, res) => {
     let deviceDoc;
     try {
       deviceDoc = await dbAuth.get(docId);
-      console.log("deviceDoc Status ==>", deviceDoc.status);
       if (
         deviceDoc.status !== "authenticated" &&
         deviceDoc.status !== "ready"
@@ -756,9 +715,7 @@ const getChatDetailsController = async (req, res) => {
           status: deviceDoc.status,
         });
       }
-      console.log(
-        `Dispositivo ${docId} encontrado y en estado ${deviceDoc.status}.`
-      );
+   
     } catch (getErr) {
       if (getErr.statusCode === 404) {
         return res.status(404).json({ error: "Dispositivo no registrado." });
@@ -784,7 +741,6 @@ const getChatDetailsController = async (req, res) => {
     // (Keep the improved client initialization/ready promise logic)
     const readyPromise = new Promise((resolve, reject) => {
       client.once("ready", () => {
-        console.log(`Cliente ${docId} listo.`);
         isReady = true;
         resolve();
       });
@@ -803,7 +759,6 @@ const getChatDetailsController = async (req, res) => {
       });
     });
 
-    console.log(`Inicializando cliente ${docId}...`);
     try {
       await client.initialize();
       await Promise.race([
@@ -812,7 +767,6 @@ const getChatDetailsController = async (req, res) => {
           setTimeout(() => reject(new Error("Timeout esperando 'ready'")), 5000)
         ), // Aumentado a 5s por si acaso
       ]);
-      console.log(`Cliente ${docId} inicializado y listo.`);
     } catch (initErr) {
       console.error(
         `Error durante initialize() o esperando 'ready' para ${docId}:`,
@@ -836,9 +790,7 @@ const getChatDetailsController = async (req, res) => {
 
     // --- Fetch all chats ONCE for potential name searches ---
     try {
-      console.log("Fetching all chats for potential name lookups...");
       allChats = await client.getChats();
-      console.log(`Se obtuvieron ${allChats.length} chats en total.`);
     } catch (getChatsErr) {
       console.error(
         `Error crítico al obtener la lista completa de chats: ${getChatsErr.message}`
@@ -855,7 +807,6 @@ const getChatDetailsController = async (req, res) => {
     for (const identifier of identifiersArray) {
       const chatIdentifier = identifier?.trim(); // Limpiar y asegurar que no es null/undefined
       if (!chatIdentifier) {
-        console.log("Identificador vacío encontrado, saltando.");
         results.push({
           identifier: identifier,
           status: "skipped",
@@ -864,7 +815,6 @@ const getChatDetailsController = async (req, res) => {
         continue; // Saltar al siguiente identificador
       }
 
-      console.log(`\n--- Procesando identificador: "${chatIdentifier}" ---`);
       let foundChat = null;
       let searchMethod = "";
       let processingError = null;
@@ -877,9 +827,7 @@ const getChatDetailsController = async (req, res) => {
 
         if (targetChatId) {
           searchMethod = "ID";
-          console.log(
-            `Intentando obtener chat por ID formateado: ${targetChatId}`
-          );
+    
           try {
             // Usar el cliente ya inicializado
             foundChat = await client.getChatById(targetChatId);
@@ -904,9 +852,7 @@ const getChatDetailsController = async (req, res) => {
         if (!foundChat && !targetChatId) {
           // Solo buscar por nombre si no se encontró Y no era formato ID
           searchMethod = "Nombre";
-          console.log(
-            `Buscando por nombre en la lista pre-cargada: "${chatIdentifier}"`
-          );
+  
           const searchTermLower = chatIdentifier.toLowerCase();
 
           for (const chat of allChats) {

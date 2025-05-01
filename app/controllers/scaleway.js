@@ -184,9 +184,6 @@ const updateNameFileController = async (req, res) => {
     const bucket = "factura-gpt";
     const newKey = `${path}/${newName}`;
 
-    console.log("newName",newName);
-    console.log("path",path);
-    console.log("oldKey",oldKey);
 
     // 1. Copiar el archivo al nuevo nombre
     await s3
@@ -215,7 +212,6 @@ const updateNameFileController = async (req, res) => {
 const createFolderController = async (req, res) => {
   try {
     const { folderPath } = req.body;
-    console.log("Received create-folder request:", { folderPath });
 
     if (!folderPath) {
       return res.status(400).json({

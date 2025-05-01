@@ -4,12 +4,6 @@ const nano = require("nano")("http://admin:1234@127.0.0.1:5984");
 const { sendOtpEmail, sendRecoveryCode } = require("./email");
 
 const createAccount = async ({ nombre, email, password, role }) => {
-  console.log("Data received in createAccount service:", {
-    nombre,
-    email,
-    password,
-    role,
-  });
 
   const dbName = "db_emailmanager_accounts";
   let db;
@@ -17,7 +11,6 @@ const createAccount = async ({ nombre, email, password, role }) => {
   try {
     const dbs = await nano.db.list();
     if (!dbs.includes(dbName)) {
-      console.log(`Database ${dbName} does not exist. Creating...`);
       await nano.db.create(dbName);
     }
     db = nano.use(dbName);
@@ -33,7 +26,6 @@ const createAccount = async ({ nombre, email, password, role }) => {
     );
 
     if (accountExists) {
-      console.log(`Account with email ${email} already exists.`);
       return { success: false, message: "Account already exists." };
     }
 
@@ -265,7 +257,6 @@ const loginToManagerService = async ({ email, password }) => {
     });
 
     if (queryResponse.docs.length === 0) {
-      console.log(`No account found for email: ${email}`);
       return { success: false, message: "Invalid email or password." };
     }
 
@@ -273,11 +264,9 @@ const loginToManagerService = async ({ email, password }) => {
     const hashedPassword = Buffer.from(password).toString("base64");
 
     if (account.password !== hashedPassword) {
-      console.log("Invalid password provided.");
       return { success: false, message: "Invalid email or password." };
     }
 
-    console.log(`Login successful for account: ${account._id}`);
     return {
       success: true,
       message: "Login successful.",
@@ -298,7 +287,6 @@ const getAllClientsService = async () => {
 
     // Ensure the main database exists
     if (!dbs.includes(mainDbName)) {
-      console.log(`Database ${mainDbName} does not exist. Creating...`);
       await nano.db.create(mainDbName);
     }
     mainDb = nano.use(mainDbName);
@@ -385,9 +373,7 @@ const addNewClientService = async ({ clientData }) => {
     });
 
     if (existingDocs.docs.length > 0) {
-      console.log(
-        `Client with tokenEmail ${clientData.tokenEmail} already exists.`
-      );
+
       return {
         success: false,
         message: "Client with this tokenEmail already exists.",
@@ -409,7 +395,6 @@ const addNewClientService = async ({ clientData }) => {
     };
 
     await db.insert(newClient);
-    console.log(`Client added successfully:`, newClient);
 
     const allClients = await db.list({ include_docs: true });
     const sanitizedClients = allClients.rows.map((row) => {
@@ -448,12 +433,10 @@ const deleteClientService = async ({ clientId }) => {
     const clientDoc = await db.get(clientId);
 
     if (!clientDoc) {
-      console.log(`No client found with ID: ${clientId}`);
       return { success: false, message: "Client not found." };
     }
 
     await db.destroy(clientDoc._id, clientDoc._rev);
-    console.log(`Client with ID ${clientId} deleted successfully.`);
 
     const allClients = await db.list({ include_docs: true });
     const sanitizedClients = allClients.rows.map((row) => {
@@ -519,9 +502,6 @@ const updateClientService = async ({ clientId, toUpdate }) => {
     mainDb = nano.use(mainDbName);
 
     if (!dbs.includes(processedEmailsDbName)) {
-      console.log(
-        `Database ${processedEmailsDbName} does not exist. Creating...`
-      );
       await nano.db.create(processedEmailsDbName);
     }
     processedEmailsDb = nano.use(processedEmailsDbName);
@@ -680,7 +660,6 @@ const getPaymentMethodService = async ({ clientId }) => {
     const clientDoc = await db.get(clientId);
 
     if (!clientDoc) {
-      console.log(`No client found with ID: ${clientId}`);
       return {
         success: false,
         message: "Client not found",
@@ -690,17 +669,13 @@ const getPaymentMethodService = async ({ clientId }) => {
     // Check if paymentMethodId exists in the client document
     const { paymentMethodId, stripeCustomerId } = clientDoc;
     if (!paymentMethodId) {
-      console.log(`No payment method found for client with ID: ${clientId}`);
       return {
         success: false,
         message: "Payment method not found for this client",
       };
     }
 
-    console.log(
-      `Payment method found for client with ID: ${clientId}`,
-      paymentMethodId
-    );
+
     return {
       success: true,
       paymentMethodId,
@@ -720,7 +695,6 @@ const generateAndSendOtpService = async ({ email, language }) => {
     // Verificar y crear la base de datos si no existe
     const dbs = await nano.db.list();
     if (!dbs.includes(dbName)) {
-      console.log(`Database ${dbName} does not exist. Creating...`);
       await nano.db.create(dbName);
     }
     db = nano.use(dbName);
@@ -747,9 +721,6 @@ const generateAndSendOtpService = async ({ email, language }) => {
     };
 
     await db.insert(otpDocument);
-    console.log(`OTP generado y guardado para ${email}:`, otp);
-
-    // Enviar el correo electrónico con el OTP
     await sendOtpEmail(email, otp, language);
 
     return { success: true, message: "OTP generado y enviado exitosamente." };
@@ -783,7 +754,6 @@ const verifyOTPService = async ({ email, otp }) => {
     });
 
     if (queryResponse.docs.length === 0) {
-      console.log(`No matching OTP found for email: ${email}`);
       return { success: false, message: "Invalid or expired OTP." };
     }
 
@@ -792,13 +762,11 @@ const verifyOTPService = async ({ email, otp }) => {
     const expiresAt = new Date(otpDoc.expirationTime);
 
     if (now > expiresAt) {
-      console.log("OTP has expired.");
       return { success: false, message: "OTP has expired." };
     }
 
     // Delete OTP after successful verification
     await db.destroy(otpDoc._id, otpDoc._rev);
-    console.log("OTP verified and deleted successfully.");
 
     return { success: true, message: "OTP verified successfully." };
   } catch (error) {
@@ -843,10 +811,6 @@ const generateAndSendRecoveryCodeService = async ({
     };
 
     await db.insert(recoveryCodeDocument);
-    console.log(
-      `Recovery Code generated and saved for ${email}:`,
-      recoveryCode
-    );
 
     await sendRecoveryCode(email, recoveryCode, language, name);
 
@@ -861,10 +825,7 @@ const generateAndSendRecoveryCodeService = async ({
 };
 
 const verifyRecoveryCodeService = async ({ email, recoveryCode }) => {
-  console.log("Data received in verifyRecoveryCodeService:", {
-    email,
-    recoveryCode,
-  });
+
 
   const dbName = "db_emailmanager_recovery_codes";
   let db;
@@ -872,7 +833,6 @@ const verifyRecoveryCodeService = async ({ email, recoveryCode }) => {
   try {
     const dbs = await nano.db.list();
     if (!dbs.includes(dbName)) {
-      console.log(`Database ${dbName} does not exist.`);
       return {
         success: false,
         message: "Recovery codes database does not exist.",
@@ -899,12 +859,10 @@ const verifyRecoveryCodeService = async ({ email, recoveryCode }) => {
     const expiresAt = new Date(recoveryDoc.expirationTime);
 
     if (now > expiresAt) {
-      console.log("Recovery code has expired.");
       return { success: false, message: "Recovery code has expired." };
     }
 
     await db.destroy(recoveryDoc._id, recoveryDoc._rev);
-    console.log("Recovery code verified and deleted successfully.");
 
     return { success: true, message: "Recovery code verified successfully." };
   } catch (error) {

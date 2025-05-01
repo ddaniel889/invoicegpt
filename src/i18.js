@@ -29,17 +29,14 @@ const getLanguageResources = (id) => {
 
   // Si hay un ID específico, usar las traducciones correspondientes
   if (id) {
-    console.log(`el id es ${id}`)
     switch (id) {
       case 'edugpt':
-        console.log('activando edu')
         return {
           Español: EduGpt,
           English:EduGptEnglish
           
         };
         case 'football':
-        console.log('activando football')
         return {
           Español: football,
           English:footballEnglish
@@ -58,9 +55,6 @@ export const reinitI18n = () => {
   const language = localStorage.getItem("language") || "Español";
   const specificId = localStorage.getItem("translationId");
 
-  console.log('Reinicializando i18n');
-  console.log('lenguaje:', language);
-  console.log('ID específico:', specificId);
 
   i18n.init({
     interpolation: { escapeValue: false },

@@ -4,7 +4,6 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 export const checkOrCreateUserBucket = createAsyncThunk(
   "scaleway/checkOrCreateUserBucket",
   async ({ userId }) => {
-    console.log("data from checkOrCreateUserBucket", { userId });
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -31,7 +30,6 @@ export const getUserFiles = createAsyncThunk(
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
-      console.log("userJsonuserJson", userJson);
       const token = userJson.accessToken;
 
       const res = await apiBackend.get(`/scaleway/get-user-files/${userId}`, {
@@ -49,7 +47,6 @@ export const getUserFiles = createAsyncThunk(
 export const uploadFiles = createAsyncThunk(
   "scaleway/uploadFiles",
   async ({ files, currentPath }, { rejectWithValue }) => {
-    console.log("on uploadFiles action", { files, currentPath });
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -71,7 +68,6 @@ export const uploadFiles = createAsyncThunk(
           },
         }
       );
-      console.log("RESPONSE FROM UPLOAD FILES (ACTION)", response.data);
       return response.data;
     } catch (error) {
       console.error("Error uploading files:", error);
@@ -137,8 +133,6 @@ export const updateNameFileS3 = createAsyncThunk(
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
-      console.log("name", newName);
-      console.log("path", path);
       const res = await apiBackend.put(
         "/scaleway/update-name-file",
         { newName, path, oldKey  },
@@ -213,7 +207,6 @@ export const duplicateFolderFiles = createAsyncThunk(
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
-console.log('duplicando')
       const res = await apiBackend.post(
         `/scaleway/duplicate-folder-files/${userId}`,
         {sourceFolder, destinationFolder, files },

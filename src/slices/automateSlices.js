@@ -81,14 +81,12 @@ const automationsSlices = createSlice({
       state.variables = action.payload;
     },
     setDeleteAuthData: (state, action) => {
-      console.log("action.payload from setDeleteAuthData", action.payload);
       const newAuthData = state.authData.filter(
         (auth) => (auth._id || auth.id) !== action.payload
       );
       state.authData = [...newAuthData];
     },
     setDeleteAuthDrive: (state, action) => {
-      console.log("action.payload from setDeleteAuthData", action.payload);
       state.authDrive.data = state.authDrive.data.filter(
         (auth) => auth._id !== action.payload
       );
@@ -199,12 +197,9 @@ const automationsSlices = createSlice({
         state.loading = true;
       })
       .addCase(createAutomation.fulfilled, (state, action) => {
-        console.log("action.payload from createAutomation", action.payload);
         state.loading = false;
         const variables = [];
-        console.log("automate.labels", action.payload);
         action.payload.forEach((automate) => {
-          console.log("automate.labels!!", automate);
           if (automate.labels) {
             automate?.labels.forEach((label) => {
               label.conditions.forEach((condition) => {
@@ -227,14 +222,8 @@ const automationsSlices = createSlice({
       })
       .addCase(getAllUserAutomations.fulfilled, (state, action) => {
         state.loading = false;
-        console.log(
-          "231 getAll ==>",
-          action.payload
-        );
         const variables = [];
-        console.log("automate.labels", action.payload);
         action.payload.forEach((automate) => {
-          console.log("automate.labels!!", automate);
           if (automate.labels) {
             automate?.labels.forEach((label) => {
               label.conditions.forEach((condition) => {
@@ -257,7 +246,6 @@ const automationsSlices = createSlice({
       })
       .addCase(getUserAutomatiosByInputSearch.fulfilled, (state, action) => {
         state.loading = false;
-        console.log("action.payload from getUserAutomatiosByInputSearch", action.payload);
         state.userAutomations = action.payload;
       })
       .addCase(getUserAutomatiosByInputSearch.rejected, (state, action) => {
@@ -270,12 +258,9 @@ const automationsSlices = createSlice({
         state.loading = true;
       })
       .addCase(updateAutomation.fulfilled, (state, action) => {
-        console.log("action.payload from updateAutomation", action.payload);
         state.loading = false;
         const variables = [];
-        console.log("automate.labels", action.payload);
         action.payload.forEach((automate) => {
-          console.log("automate.labels!!", automate);
           if (automate.labels) {
             automate?.labels.forEach((label) => {
               label.conditions.forEach((condition) => {
@@ -297,12 +282,9 @@ const automationsSlices = createSlice({
         state.loading = true;
       })
       .addCase(deleteAutomation.fulfilled, (state, action) => {
-        console.log("action.payload from deleteAutomation", action.payload);
         state.loading = false;
         const variables = [];
-        console.log("automate.labels", action.payload);
         action.payload.forEach((automate) => {
-          console.log("automate.labels!!", automate);
           if (automate.labels) {
             automate?.labels.forEach((label) => {
               label.conditions.forEach((condition) => {
@@ -324,7 +306,6 @@ const automationsSlices = createSlice({
         state.loading = true;
       })
       .addCase(addAuth.fulfilled, (state, action) => {
-        console.log("action.payload from deleteAutomation", action.payload);
         state.loading = false;
         state.addConnectionAutomationsByGmail = action.payload[0];
         if (typeof action.payload[0] !== "string") {
@@ -342,7 +323,6 @@ const automationsSlices = createSlice({
         state.loading = true;
       })
       .addCase(getWhatssapQr.fulfilled, (state, action) => {
-        console.log("action.payload from getWhatssapQr", action.payload);
         state.loading = false;
         state.whatsappQr = action.payload;
       })
@@ -356,7 +336,6 @@ const automationsSlices = createSlice({
         state.loadingUserDevices = true;
       })
       .addCase(getUserDevices.fulfilled, (state, action) => {
-        console.log("action.payload from getUserDevices", action.payload);
         state.loadingUserDevices = false;
         state.userDevices = action.payload;
       })
@@ -370,7 +349,6 @@ const automationsSlices = createSlice({
         state.loadingTryConnectionAutomate = true;
       })
       .addCase(whatsappFiles.fulfilled, (state, action) => {
-        console.log("action.payload from getWhatssapFiles", action.payload);
         state.loadingTryConnectionAutomate = false;
         state.whatsappFiles = action.payload;
         const data = [];
@@ -405,10 +383,6 @@ const automationsSlices = createSlice({
         state.loading = true;
       })
       .addCase(createLabelTitleDescription.fulfilled, (state, action) => {
-        console.log(
-          "action.payload from createLabelTitleDescription",
-          action.payload
-        );
         state.loading = false;
         state.labelTitleDescription = action.payload;
       })

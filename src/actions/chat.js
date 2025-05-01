@@ -17,7 +17,6 @@ export const fetchByMenu = createAsyncThunk(
         }
       );
 
-      console.log("res", res);
 
       // La respuesta incluirá los chats con sus días de antigüedad
       return res.data;
@@ -63,7 +62,6 @@ export const getChatAgents = createAsyncThunk(
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
-      console.log("busqueda del chat ACTION", agentName);
 
       const res = await apiBackend.get(
         `/chat/${agentName}/agentChat/messages`,
@@ -126,8 +124,6 @@ export const sendMessage = createAsyncThunk(
         }
       );
 
-      console.log("!!! send message res", res);
-
       return {
         ...res.data,
         chatId: chatId,
@@ -160,8 +156,6 @@ export const validateTokenGPT = createAsyncThunk(
         }
       );
 
-      console.log("!!! valid token gpt", res);
-
       return {
         ...res.data,
         // chatId: chatId
@@ -184,9 +178,7 @@ export const createAgent = createAsyncThunk(
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
-    console.log("Creating Agent");
     try {
-      console.log(userData);
       const res = await apiBackend.post(
         `/chat/create-agent`,
         { agent: userData }, // Enviar los datos en el body como un objeto { agent: agentData }
@@ -220,10 +212,6 @@ export const updateAgent = createAsyncThunk(
     }
 
     try {
-      console.log("agentData:", agentData);
-      console.log("Agent ID:", agentId);
-      console.log("Token:", token);
-
       const res = await apiBackend.put(
         `/chat/update-agent/${agentId}`,
         { agent: agentData }, // Enviar los datos en el body como un objeto { agent: agentData }
@@ -329,16 +317,12 @@ export const getAgentById = createAsyncThunk(
           headers: { Authorization: `Bearer ${token}` },
         }
       );
-      console.log("obteniendo agente");
       setUserData(res.data.agent);
-      console.log(res.data.agent.language);
       setlanguage(res.data.agent.selectedLanguage);
       return res.data;
     } catch (error) {
       console.log("Error fetching user automations:", error);
-
       if (error.response.status === 501) logout();
-
       throw error;
     }
   }
@@ -357,9 +341,6 @@ export const deleteAgent = createAsyncThunk(
     }
 
     try {
-      console.log("Agent ID:", agentId);
-      console.log("Token:", token);
-
       const res = await apiBackend.post(`/chat/delete-agent/${agentId}`, 
         { agentName },
         {
@@ -387,9 +368,6 @@ export const deleteChatAgent = createAsyncThunk(
     const token = userJson.accessToken;
 
     try {
-      console.log("Agent ID:", name);
-      console.log("Token:", token);
-
       const res = await apiBackend.delete(`/chat/delete-chat-agent/${name}`, {
         headers: {
           "Content-Type": "application/json",
@@ -397,11 +375,9 @@ export const deleteChatAgent = createAsyncThunk(
         },
       });
 
-      // Si la actualización es exitosa, retorna la respuesta
       return res.data;
     } catch (error) {
       console.error("Error en la petición:", error.response?.data || error);
-      // Devuelve el error para manejarlo en los reducers
       return rejectWithValue(error.response?.data || "Failed to update agent");
     }
   }
@@ -423,7 +399,6 @@ export const deleteAllChatsAgent = createAsyncThunk(
     },
   });
 
-      // Si la actualización es exitosa, retorna la respuesta
       return res.data;
     } catch (error) {
       console.error("Error en la petición:", error.response?.data || error);
@@ -451,11 +426,9 @@ export const getImagesAgents = createAsyncThunk(
     },
   });
 
-      // Si la actualización es exitosa, retorna la respuesta
       return res.data;
     } catch (error) {
       console.error("Error en la petición:", error.response?.data || error);
-      // Devuelve el error para manejarlo en los reducers
       return rejectWithValue(error.response?.data || "Failed to update agent");
     }
   }
