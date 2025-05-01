@@ -10,7 +10,7 @@ import TagsLanding from "../TagsLanding/TagsLanding";
 import CircleProgressBar from "../CircleProgressBar/CircleProgressBar";
 
 const Reviews = () => {
-  const { t } = useTranslation("reviews");
+  const { t } = useTranslation("Landing");
   return (
     <div className={styles.reviewsContainer}>
       <section className={styles.reviewsSection}>

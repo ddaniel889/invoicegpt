@@ -140,5 +140,6 @@
   "pending": "保留中",
   "defaulted": "債務不履行",
   "expired": "期限切れ",
-  "cancelled": "キャンセル済み"
+  "cancelled": "キャンセル済み",
+  "askAi": "AIに質問する"  
 }

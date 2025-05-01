@@ -6,7 +6,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 const HelpComponent = ({ setShowHelp }) => {
-  const { t } = useTranslation("cookiePopup");
+  const { t } = useTranslation("Landing");
   const navigate = useNavigate();
 
   const handleClose = () => {
@@ -28,7 +28,7 @@ const HelpComponent = ({ setShowHelp }) => {
 };
 
 const CookiePopup = () => {
-  const { t } = useTranslation("cookiePopup");
+  const { t } = useTranslation("Landing");
   const location = useLocation();
   const [visible, setVisible] = useState(false);
   const [showHelp, setShowHelp] = useState(() => {

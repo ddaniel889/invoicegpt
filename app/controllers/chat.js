@@ -332,6 +332,7 @@ const createAgentController = async (req, res) => {
     aiModel,
     tone,
     answer,
+    scheduledResponses,
     Capabilities,
     image,
     connectedApps,
@@ -348,6 +349,7 @@ const createAgentController = async (req, res) => {
       description: description || "", // Descripción por defecto
       selectedLanguage: selectedLanguage || "", // Lenguaje por defecto
       instructions: instructions || [], // Instrucciones por defecto
+      scheduledResponses: scheduledResponses || [], // Instrucciones por defecto
       aiModel: aiModel || "GPT40-Mini", // Modelo de AI por defecto
       tone: tone || 1, // Tono por defecto
       answer: answer || 1, // Respuesta por defecto
@@ -550,6 +552,8 @@ const updateAgentController = async (req, res) => {
     aiModel,
     tone,
     answer,
+    scheduledResponses,
+    image,
     Capabilities,
     connectedApps,
   } = req.body.agent;
@@ -575,8 +579,10 @@ const updateAgentController = async (req, res) => {
       description: description || agent.description,
       selectedLanguage: selectedLanguage || agent.selectedLanguage,
       instructions: instructions || agent.instructions,
+      scheduledResponses: scheduledResponses || agent.scheduledResponses,
       aiModel: aiModel || agent.aiModel,
       tone: tone || agent.tone,
+      image: image ,
       answer: answer || agent.answer,
       Capabilities: Capabilities || agent.Capabilities,
       connectedApps: connectedApps || agent.connectedApps,
@@ -584,8 +590,28 @@ const updateAgentController = async (req, res) => {
     };
 
     // Guardar los cambios en la base de datos
-    await dbAgent.insert(updatedAgent);
-
+    const result = await dbAgent.insert(updatedAgent);
+console.log('actualizando imagen', image)
+    if (image && image.startsWith("data:image")) {
+      const matches = image.match(/^data:(.+);base64,(.+)$/);
+      if (matches) {
+        const contentType = matches[1];
+        const base64Data = matches[2];
+        const buffer = Buffer.from(base64Data, "base64");
+    
+        try {
+          await dbAgent.attachment.insert(
+            result.id,
+            "profile.jpg",
+            buffer,
+            contentType,
+            { rev: result.rev }
+          );
+          console.log("Imagen guardada como adjunto");
+        } catch (err) {
+          console.error("Error al guardar la imagen como adjunto:", err);
+        }
+      }}
     // Enviar respuesta exitosa con los datos del agente actualizado
     res.status(200).json({
       success: true,

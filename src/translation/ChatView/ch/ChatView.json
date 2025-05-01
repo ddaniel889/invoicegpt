@@ -107,5 +107,11 @@
     "documentMessages": "我创建了多少文档？",
     "assetMessages": "我创建的最后一个资产是什么？",
     "contactMessages": "给我一份我的联系人列表。",
-    "facturaGptChat":"FacturaGPT 聊天"
+    "facturaGptChat":"FacturaGPT 聊天",
+    "scheduledResponses": "预定回复"    ,
+    "addScheduledResponses": "添加预定回复" , 
+    "scheduledResponse": "预定回复" ,
+    "edit": "编辑" ,
+    "whenUserAsks": "当用户询问关于..." ,
+    "botAnswerAbout": "让机器人回答关于..." 
 }

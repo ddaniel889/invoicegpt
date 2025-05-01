@@ -31,10 +31,11 @@ import PanelTemplate from "../../translation/PanelTemplate/jp/PanelTemplate.json
 import Automate from "../../translation/Automate/jp/Automate.json";
 import Panelautomate from "../../translation/Panelautomate/jp/Panelautomate.json";
 import AutomatesComponent from "../../translation/AutomatesComponent/jp/AutomatesComponent.json";
-
+import Landing from "../../translation/Landing/jp/Landing.json";
 export default {
   navbar,
   navbarHeader,
+  Landing,
   packs,
   billingSlider,
   pricingCard,

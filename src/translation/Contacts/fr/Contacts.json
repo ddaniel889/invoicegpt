@@ -140,5 +140,6 @@
   "pending": "En attente",
   "defaulted": "Défaillants",
   "expired": "Expiré",
-  "cancelled": "Annulés"
+  "cancelled": "Annulés",
+  "askAi": "Demander à l'IA" 
 }

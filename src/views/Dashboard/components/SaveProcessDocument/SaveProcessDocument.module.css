@@ -625,3 +625,19 @@
 .story.selected {
   border: 4px solid #10a37f;
 }
+.selectedVariablesContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0;
+
+  .selectedVariables {
+    display: flex;
+    gap: 9px;
+    padding: 3px 12px;
+    border-radius: 30px;
+    border: 1px solid #e0e3e6;
+    align-items: center;
+    width: fit-content;
+  }
+}

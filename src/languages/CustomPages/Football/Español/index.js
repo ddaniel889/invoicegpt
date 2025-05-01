@@ -1,7 +1,7 @@
-import FootballNavbar from "../../../../translation/CustomPages/Football/navbar/es/navbar.json"; 
+import Landing from "../../../../translation/CustomPages/Football/Landing/es/Landing.json"; 
 
 
 
 export default {
-    navbar: FootballNavbar
+     Landing
 };

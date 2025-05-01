@@ -140,5 +140,6 @@
   "pending": "Ausstehend",
   "defaulted": "Ausgefallen",
   "expired": "Abgelaufen",
-  "cancelled": "Storniert"
+  "cancelled": "Storniert",
+  "askAi": "KI fragen" 
 }

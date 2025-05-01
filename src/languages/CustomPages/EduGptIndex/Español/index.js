@@ -1,7 +1,7 @@
-import navbar from "../../../../translation/CustomPages/EduGpt/navbar/es/navbar.json"; 
+import Landing from "../../../../translation/CustomPages/EduGpt/Landing/es/Landing.json"; 
 
 
 
 export default {
-    navbar
+    Landing
 };

@@ -5,6 +5,7 @@ import plusIcon from "../../assets/Plus Icon.svg";
 import optionDots from "../../assets/optionDots.svg";
 import { useTranslation } from "react-i18next";
 import emptyImage from "../../assets/ImageEmpty.svg";
+import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
 import { useDispatch, useSelector } from "react-redux";
 import {
   createContact,
@@ -31,7 +32,10 @@ import CustomDropdown from "../../components/CustomDropdown/CustomDropdown";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import { getContactImage } from "../../../../actions/contacts";
 import NewBIll from "../../components/NewBIll/NewBIll";
-import { setFatherNewContact, sliceSetNewContact } from "../../../../slices/contactsSlices";
+import {
+  setFatherNewContact,
+  sliceSetNewContact,
+} from "../../../../slices/contactsSlices";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
 
 const Contacts = () => {
@@ -104,7 +108,7 @@ const Contacts = () => {
       label: t("alphabeticOrder"),
       subOptions: [
         { display: "A-Z", value: "A-Z" },
-        { display: "Z-A", value: "Z-A" }
+        { display: "Z-A", value: "Z-A" },
       ],
     },
     {
@@ -118,7 +122,7 @@ const Contacts = () => {
         { display: t("pending"), value: "Pendiente" },
         { display: t("defaulted"), value: "Incumplidos" },
         { display: t("expired"), value: "Vencido" },
-        { display: t("cancelled"), value: "Anulados" }
+        { display: t("cancelled"), value: "Anulados" },
       ],
     },
     {
@@ -131,17 +135,23 @@ const Contacts = () => {
       label: t("transactions"),
       subOptions: [
         { display: t("higherToLower"), value: "Mayor a menos" },
-        { display: t("lowerToHigher"), value: "Menor a mayor" }
+        { display: t("lowerToHigher"), value: "Menor a mayor" },
       ],
     },
     {
       name: "Ingresos/Costes",
       label: t("incomeCosts"),
       subOptions: [
-        { display: t("incomeHigherToLower"), value: "Ingresos de mayor a menor" },
-        { display: t("incomeLowerToHigher"), value: "Ingresos de menor a mayor" },
+        {
+          display: t("incomeHigherToLower"),
+          value: "Ingresos de mayor a menor",
+        },
+        {
+          display: t("incomeLowerToHigher"),
+          value: "Ingresos de menor a mayor",
+        },
         { display: t("costsHigherToLower"), value: "Costes de mayor a menor" },
-        { display: t("costsLowerToHigher"), value: "Costes de menor a mayor" }
+        { display: t("costsLowerToHigher"), value: "Costes de menor a mayor" },
       ],
     },
   ];
@@ -376,7 +386,7 @@ const Contacts = () => {
     );
     setShowNewContact(true);
     setNewContact(false);
-    dispatch(setFatherNewContact('contacts'))
+    dispatch(setFatherNewContact("contacts"));
     navigate(`/admin/contacts/${row._id}`);
   };
 
@@ -476,6 +486,24 @@ const Contacts = () => {
                   onClick: (e) => {
                     e.stopPropagation();
                     handleDeleteContact(e, row?._id);
+                    setSelectedRowIndex(null);
+                  },
+                },
+                {
+                  label: (
+                    <>
+                      <StarPlus /> {t("askAi")}
+                    </>
+                  ),
+                  askAi: true,
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    navigate("/admin/chat", {
+                      state: {
+                        rowId: `Cómo ves el cliente ${row?.contactName}`,
+                      }, // Aquí pasas la variable rowId en el estado
+                    });
+                    // handleDeleteContact(e, row?._id);
                     setSelectedRowIndex(null);
                   },
                 },

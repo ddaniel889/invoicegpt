@@ -15,7 +15,7 @@ const Carousel = () => {
   const [isAnimating, setIsAnimating] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 900);
   const cardsRef = useRef();
-  const { t } = useTranslation("reviews");
+  const { t } = useTranslation("Landing");
 
 
  const reviews = [

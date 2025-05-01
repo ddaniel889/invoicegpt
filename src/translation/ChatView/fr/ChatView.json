@@ -107,5 +107,11 @@
     "documentMessages": "Combien de documents ai-je créés ?",
     "assetMessages": "Quel est le dernier Actif créé ?",
     "contactMessages": "Donne-moi une liste de mes contacts.",
-    "facturaGptChat":"FacturaGPT Cat"
+    "facturaGptChat":"FacturaGPT Cat",
+    "scheduledResponses": "Réponses programmées" ,
+    "addScheduledResponses": "Ajouter des Réponses Programmées" ,
+    "scheduledResponse": "Réponse programmée" ,
+    "edit": "Éditer"  ,
+    "whenUserAsks": "Lorsque l'utilisateur demande à propos de.." ,
+    "botAnswerAbout": "Laissez le bot répondre sur..."
 }

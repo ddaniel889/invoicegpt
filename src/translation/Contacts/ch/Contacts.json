@@ -140,5 +140,6 @@
   "pending": "待处理",
   "defaulted": "违约",
   "expired": "过期",
-  "cancelled": "已取消"
+  "cancelled": "已取消",
+  "askAi": "询问AI"  
 }

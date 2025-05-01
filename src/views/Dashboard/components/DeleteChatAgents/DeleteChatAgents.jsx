@@ -8,7 +8,7 @@ import { ReactComponent as WhiteLock } from "../../assets/WhiteLock.svg";
 import { useDispatch, useSelector } from 'react-redux';
 import { deleteAgent, deleteAllChatsAgent, deleteChat } from '../../../../actions/chat';
 import { getAgents } from '../../../../actions/agents';
-const DeleteChatAgents = ({ type, user, setDeleteChats, selectedOption, setChats }) => {
+const DeleteChatAgents = ({ type, user, setDeleteChats, selectedOption, setChats ,chats}) => {
     const { t } = useTranslation("navbarAdmin");
     const dispatch = useDispatch()
     const [deleteChatsPassword, setDeleteChatsPassword] = useState('')
@@ -18,6 +18,7 @@ const DeleteChatAgents = ({ type, user, setDeleteChats, selectedOption, setChats
     const { chatList, searchTerm: searchTermState } = useSelector(
         (state) => state.chat
     );
+    console.log('chatschats',chats)
     const verifyPassword = async () => {
         if (btoa(deleteChatsPassword) === user?.password) {
             setPasswordError(false);
@@ -43,7 +44,8 @@ const DeleteChatAgents = ({ type, user, setDeleteChats, selectedOption, setChats
                 console.log('eliminando chat', res)
                 if (res?.payload?.success) {
                     console.log('eliminado correctamente')
-                    setChats(chatList);
+                    // setChats(chatList);
+                    setChats(prevChats => prevChats.filter(chat => chat.id !== selectedOption.id));
                 }
             } else {
                 await dispatch(deleteAllChatsAgent({ type: "all" }));

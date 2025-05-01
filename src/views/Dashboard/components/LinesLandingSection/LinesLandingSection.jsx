@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 
 const LinesLandingSection = () => {
   const navigate = useNavigate();
-  const { t } = useTranslation("packs");
+  const { t } = useTranslation("Landing");
 
   return (
     <section className={styles.linesContainer}>

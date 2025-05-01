@@ -107,5 +107,11 @@
     "documentMessages": "Wie viele Dokumente habe ich erstellt?",
     "assetMessages": "Was ist der letzte Asset, der erstellt wurde?",
     "contactMessages": "Gib mir eine Liste meiner Kontakte.",
-    "facturaGptChat":"FacturaGPT-Chat"
+    "facturaGptChat":"FacturaGPT-Chat",
+    "scheduledResponses": "Geplante Antworten"   ,
+    "addScheduledResponses": "Geplante Antworten hinzufügen" ,
+    "scheduledResponse": "Geplante Antwort"  ,
+    "edit": "Bearbeiten"  ,
+    "whenUserAsks": "Wenn der Benutzer nach... fragt",
+    "botAnswerAbout": "Lassen Sie den Bot über... antworten"
 }

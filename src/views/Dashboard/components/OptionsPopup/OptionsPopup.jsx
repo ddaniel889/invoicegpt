@@ -10,7 +10,7 @@ const OptionsPopup = ({ options, close }) => {
       }}></div>
       <div className={styles.OptionsPopupContainer}>
         {options.map((option, index) => (
-          <div key={index} onClick={option.onClick}>
+          <div key={index} onClick={option.onClick} className={option.askAi && styles.askAi}>
             {option.label}
           </div>
         ))}

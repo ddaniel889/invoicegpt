@@ -226,19 +226,19 @@ const FileInputImport = ({
             />
             <Advertency
               text={`Escribe ${automate.allVariablesFromEnPointUse.length > 3
-                  ? automate.allVariablesFromEnPointUse.map(
-                    (variable, index) => {
-                      if (index >= 6) {
-                        return "";
-                      }
-                      return ` [${variable.title}]`;
+                ? automate.allVariablesFromEnPointUse.map(
+                  (variable, index) => {
+                    if (index >= 6) {
+                      return "";
                     }
-                  )
-                  : automate.allVariablesFromEnPointUse.length > 0
-                    ? `${automate.allVariablesFromEnPointUse.map(
-                      (variable) => ` [${variable.title}]`
-                    )} [id], [title], [date], [totalamount]`
-                    : "[id], [title], [date], [totalamount], [contactid], [category]"
+                    return ` [${variable.title}]`;
+                  }
+                )
+                : automate.allVariablesFromEnPointUse.length > 0
+                  ? `${automate.allVariablesFromEnPointUse.map(
+                    (variable) => ` [${variable.title}]`
+                  )} [id], [title], [date], [totalamount]`
+                  : "[id], [title], [date], [totalamount], [contactid], [category]"
                 } ${t("toCustomizeUploadedDocuments")}`}
             />
           </div>
