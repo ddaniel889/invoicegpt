@@ -238,7 +238,6 @@ const documentGPT = async ({
     );
 
     const result = response.data.choices[0].message.content;
-    // console.log("result", result);
 
     // Calculate token usage for text (input + output)
     const inputTokens = systemPrompt.split(/\s+/).length;
@@ -288,14 +287,6 @@ const documentGPT = async ({
       // return { error: 'Failed to parse JSON response', totalTokens, totalPrice: finalPrice };
     }
 
-    // console.log(
-    //   "TOTAL TOKENS CONSUMED:",
-    //   totalTokens,
-    //   "FINAL REQUEST PRICE:",
-    //   finalPrice,
-    //   "IMG SIZE:",
-    //   imageSize
-    // );
     if (parsedResponse.error) {
       return {
         error: parsedResponse?.error,
@@ -478,7 +469,6 @@ const getProductsGPT = async ({
     let [codeType, cleanedCode] = await extractCodeBlocks(
       response.data.choices[0].message.content
     );
-    console.log("cleanedCode", cleanedCode);
     return cleanedCode;
   } catch (e) {
     console.error("Error in documentGPT:", e);
@@ -598,9 +588,7 @@ const processItems = (obj, gpt) => {
         modifiedObj[key]._attributes &&
         modifiedObj[key]._attributes["for-data"]
       ) {
-        // console.log("key===", key);
         const variable = modifiedObj[key]._attributes["for-data"];
-        // console.log("VARIABLE===", variable);
 
         if (!forLines[variable]) {
           forLines[variable] = { n: 0 };
@@ -660,9 +648,7 @@ const processItems = (obj, gpt) => {
 
         if (variableName.includes("::")) {
           replacementValue = replaceRecursive(variableName, valueGPT, gpt);
-          // console.log('::', variableName, replacementValue)
         }
-        // console.log('key to replace', key, 'object',modifiedObj,'replacement value', replacementValue)
         modifiedObj[key] = replacementValue;
       }
     }
@@ -674,13 +660,10 @@ const processItems = (obj, gpt) => {
 };
 
 const getGPTData = async ({ attach, token }) => {
-  // console.log("ATTACH RECEIVED", attach);
   try {
-    // console.log('att', attach)
     const fileBuffer = attach.buffer;
     let imageBuffers = [];
 
-    // console.log("ATTACH", attach)
 
     if (
       attach.mimetype === "application/pdf" ||
@@ -697,6 +680,10 @@ const getGPTData = async ({ attach, token }) => {
     let totalPrice = 0; // Track total price in USD
     let allResults = []; // Store all results
 
+    let documentType = null
+    let documentTypeChanged = false
+
+
     for (const [index, imageBuffer] of imageBuffers.entries()) {
       const imageUrl = `data:image/png;base64,${imageBuffer.toString("base64")}`;
 
@@ -708,14 +695,10 @@ const getGPTData = async ({ attach, token }) => {
 
       while (attempts < maxAttempts) {
         attempts++;
-        console.log(
-          `Attempt ${attempts} for page ${index + 1}/${imageBuffers?.length}`
-        );
 
         let attemptResult;
 
         if (attempts === 2 && !clientCifFound) {
-          console.log(`Attempt 2, Searching for CIF and NIF`);
           attemptResult = await documentGPT({
             token,
             image: imageUrl,
@@ -723,18 +706,14 @@ const getGPTData = async ({ attach, token }) => {
             searchNif: true,
           });
         } else if (attempts === 2 && clientCifFound) {
-          console.log(
-            `Attempt 2, Searching for NIF, CIF FOUND: ${clientCifFound}`
-          );
+      
           attemptResult = await documentGPT({
             token,
             image: imageUrl,
             searchNif: true,
           });
         } else if (attempts === 2 && !clientCifFound) {
-          console.log(
-            `Attempt 2, Searching for CIF, NIF FOUND: ${clientCifFound}`
-          );
+      
           attemptResult = await documentGPT({
             token,
             image: imageUrl,
@@ -791,15 +770,31 @@ const getGPTData = async ({ attach, token }) => {
         if (attempts < maxAttempts) {
           console.log(`Retrying documentGPT for page ${index + 1}`);
         }
+
+
+        if(result.documentType && documentType && result.documentType !== documentType) {
+          documentTypeChanged = true
+        } else if(result.documentType && !documentType) {
+          documentType = result.documentType
+        }
       }
+
+      // ====================== STOP PROCESSING IF DOCUMENT TYPE CHANGED =============================
+      if(documentTypeChanged) {
+        return {
+          error: "Document type changed, stopping processing",
+        };
+      } else {
+        console.log("Document type not changed, proceeding with processImageSections");
+      }
+
+
+      return false
 
       // ====================== UNCOMMENT BELOW =============================
 
       if (!clientCifFound) {
-        console.log(
-          `clientCif or clientNif not found after ${maxAttempts} attempts for page ${index + 1}, proceeding with processImageSections`
-        );
-
+     
         const sectionResult = await processImageSections(
           imageBuffer,
           token,
@@ -846,9 +841,9 @@ const getGPTData = async ({ attach, token }) => {
       totalPrice += 0.00372998;
 
       allResults.push(result);
+
     }
 
-    // console.log("all results", allResults);
 
     let mergedResult = mergeResults(allResults);
 

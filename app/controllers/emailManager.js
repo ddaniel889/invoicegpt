@@ -22,12 +22,6 @@ const stripe = require("stripe")(
 const createAccountController = async (req, res) => {
   try {
     const { nombre, email, password, role } = req.body;
-    console.log("data from createAccountController", {
-      nombre,
-      email,
-      password,
-      role,
-    });
 
     const resp = await createAccount({ nombre, email, password, role });
 
@@ -41,7 +35,6 @@ const createAccountController = async (req, res) => {
 const updateAccountController = async (req, res) => {
   try {
     const { userId, toUpdate } = req.body;
-    console.log("User update data received:", { userId, toUpdate });
 
     const response = await updateAccount({ userId, toUpdate });
 
@@ -55,7 +48,6 @@ const updateAccountController = async (req, res) => {
 const loginToManagerController = async (req, res) => {
   try {
     const { email, password } = req.body;
-    console.log("Data from loginToManagerController:", { email, password });
 
     const response = await loginToManagerService({ email, password });
 
@@ -93,7 +85,6 @@ const getAllUsersController = async (req, res) => {
 const addNewClientController = async (req, res) => {
   try {
     const { clientData } = req.body;
-    console.log("Client data received:", clientData);
 
     // const response = await addNewClientService({ clientData });
     const response = await addNewClientService({ clientData });
@@ -107,7 +98,6 @@ const addNewClientController = async (req, res) => {
 const deleteClientController = async (req, res) => {
   try {
     const { clientId } = req.body;
-    console.log("Client ID received for deletion:", clientId);
 
     const response = await deleteClientService({ clientId });
 
@@ -121,7 +111,6 @@ const deleteClientController = async (req, res) => {
 const updateClientController = async (req, res) => {
   try {
     const { clientId, toUpdate } = req.body;
-    console.log("Client update data received:", { clientId, toUpdate });
 
     const response = await updateClientService({ clientId, toUpdate });
 
@@ -149,7 +138,6 @@ const generateAndSendOtpController = async (req, res) => {
 const verifyOTPController = async (req, res) => {
   try {
     const { email, otp } = req.body;
-    console.log("Verifying OTP for email:", email);
 
     const response = await verifyOTP({ email, otp });
 
@@ -203,14 +191,7 @@ const verifyRecoveryCodeController = async (req, res) => {
 const createPaymentIntentController = async (req, res) => {
   try {
     const { amount, currency, clientId } = req.body;
-    console.log(
-      "Creating payment intent for amount:",
-      amount,
-      "currency:",
-      currency,
-      "clientId:",
-      clientId
-    );
+
 
     // Get the payment method ID and customer ID for the client
     const paymentMethodResponse = await getPaymentMethodService({ clientId });

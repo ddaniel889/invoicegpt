@@ -230,7 +230,6 @@ const documentGPT = async ({
       );
   
       const result = response.data.choices[0].message.content;
-      // console.log("result", result);
   
       // Calculate token usage for text (input + output)
       const inputTokens = systemPrompt.split(/\s+/).length;
@@ -279,15 +278,7 @@ const documentGPT = async ({
         // console.error('JSON parse error:', parseError);
         // return { error: 'Failed to parse JSON response', totalTokens, totalPrice: finalPrice };
       }
-  
-      // console.log(
-      //   "TOTAL TOKENS CONSUMED:",
-      //   totalTokens,
-      //   "FINAL REQUEST PRICE:",
-      //   finalPrice,
-      //   "IMG SIZE:",
-      //   imageSize
-      // );
+ 
       if (parsedResponse.error) {
         return {
           error: parsedResponse?.error,
@@ -594,9 +585,7 @@ const documentGPT = async ({
           modifiedObj[key]._attributes &&
           modifiedObj[key]._attributes["for-data"]
         ) {
-          // console.log("key===", key);
           const variable = modifiedObj[key]._attributes["for-data"];
-          // console.log("VARIABLE===", variable);
   
           if (!forLines[variable]) {
             forLines[variable] = { n: 0 };

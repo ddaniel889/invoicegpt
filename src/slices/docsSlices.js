@@ -33,7 +33,6 @@ const docsSlices = createSlice({
       })
       .addCase(getAllDocsByContact.fulfilled, (state, action) => {
         // state.loading = false;
-        console.log(action.payload?.docs)
         state.docsByContact =
           action.payload?.docs;
       })

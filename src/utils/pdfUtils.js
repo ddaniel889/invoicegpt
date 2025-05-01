@@ -70,7 +70,6 @@ export const fetchMetadataPDF = async (currentId) => {
         Accept: "application/pdf",
       },
     });
-console.log(response)
     return response.data
   } catch (error) {
     console.error("Error al obtener el PDF:", error);

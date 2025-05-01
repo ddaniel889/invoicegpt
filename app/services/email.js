@@ -25,11 +25,9 @@ const getTemplate = async (name) => {
       name + ".html"
     );
 
-    console.log('filePath', filePath)
 
     const html = await fs.readFile(filePath, "utf8");
 
-    console.log('html', html)
     return { status: 200, html };
   } catch (error) {
     return { status: 404, error };
@@ -59,7 +57,6 @@ const insertData = (htmlTemplate, data) => {
 
 const setEmail = async (template, item) => {
   const resp = await getTemplate(template);
-  console.log('$$$',resp)
   if (resp.status == 404) {
     return false;
   }
@@ -311,7 +308,6 @@ const sendRecoveryCode = async (email, recoveryCode, language = "es", name) => {
 
   try {
     await transporter.sendMail(mailOptions);
-    console.log("Código de recuperación enviado exitosamente a:", email);
   } catch (error) {
     console.error("Error al enviar el código de recuperación:", error);
     throw new Error("No se pudo enviar el código de recuperación.");

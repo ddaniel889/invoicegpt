@@ -8,7 +8,6 @@ export const getAgents = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-  console.log('tokentokentokentokentokentokentoken11',token)
       try {
         // Realizar solicitud GET para obtener los agentes según searchTerm
         const res = await apiBackend.get(`/chat/get-agents`, {
@@ -17,7 +16,6 @@ export const getAgents = createAsyncThunk(
             },
           });
           
-          console.log('res.datares.datares.datares.datares.data',res.data)
   
         return res.data;  // Devolver los datos de la respuesta
       } catch (error) {

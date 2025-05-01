@@ -47,8 +47,7 @@ const prepareValuesForGoogleSheet = (data) => {
 };
 
 const appendDataToGoogleSheet = async (spreadsheetId, data) => {
-    // console.log("spreadsheetId =============", spreadsheetId);
-    // console.log("data =============", data);
+
     const headers = [
         "Document Type",
         "Invoice Date",

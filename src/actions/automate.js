@@ -15,13 +15,11 @@ export const goAutomate = createAsyncThunk(
     path,
   }) => {
     try {
-      console.log("EMAIL FETCH REQUEST:", { userId, email, query, ftpData });
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const formData = new FormData();
-      console.log(path);
       formData.append("userId", userId);
       formData.append("email", email);
       formData.append("password", password);
@@ -40,7 +38,6 @@ export const goAutomate = createAsyncThunk(
         },
       });
 
-      console.log("EMAIL FETCH RESPONSE:", res.data);
       return res.data; // Return the email data
     } catch (error) {
       console.error("Error in getEmailsByQuery action:", error);
@@ -52,11 +49,7 @@ export const goAutomate = createAsyncThunk(
 export const createAutomation = createAsyncThunk(
   "automate/createAutomation",
   async ({ userId, email, automationData }) => {
-    console.log("Creating automation with data:", {
-      userId,
-      email,
-      automationData,
-    });
+
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -84,11 +77,6 @@ export const getAllUserAutomations = createAsyncThunk(
   "automate/getAllUserAutomations",
   async ({ userId, token }) => {
     try {
-      // const user = await localStorage.getItem("user");
-      // const userJson = await JSON.parse(user);
-      // const token = await userJson.accessToken;
-
-      console.log("Fetching user automations with token:", token, userId);
       
       const res = await apiBackend.get(
         `/automate/getAllUserAutomations/${userId}`,
@@ -111,9 +99,6 @@ export const getAllUserAutomations = createAsyncThunk(
 export const getAllUserAutomationsWithFilter = createAsyncThunk(
   "automate/getAllUserAutomationsWithFilter",
   async ({ search = "", limit = 20, skip = 0,sortAlpha, statusFilter, sortQuantity, userId  }) => {
-    // console.log("Fetching contacts for userId (REDUX):", userId);
-    console.log(limit);
-    console.log(skip);
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -127,7 +112,6 @@ export const getAllUserAutomationsWithFilter = createAsyncThunk(
         }
       );
 
-      console.log("errr", res);
 
       return res.data;
     } catch (error) {
@@ -169,7 +153,6 @@ export const updateAutomation = createAsyncThunk(
 export const deleteAutomation = createAsyncThunk(
   "automate/deleteAutomation",
   async ({ automationId, userId }) => {
-    console.log("Deleting automation with ID:", automationId);
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -207,11 +190,9 @@ export const addAuth = createAsyncThunk("automate/addAuth", async (data) => {
         Authorization: `Bearer ${token}`,
       },
     });
-    console.log("res.data ==>", res.data);
 
     return res.data;
   } catch (error) {
-    console.log("Error creating automation:", error);
     console.log("Error creating automation:", error?.response);
 
     if (error.response.data) {
@@ -228,13 +209,11 @@ export const getAuth = createAsyncThunk("automate/getAuth", async (type) => {
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
 
-    console.log("type ==>", type);
 
     const res = await apiBackend.get(`/automate/getAuth/${type}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
 
-    console.log("res.data ==>", res.data);
 
     return res.data;
   } catch (error) {
@@ -254,14 +233,12 @@ export const deleteAuth = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      console.log("authId", authId);
 
       const res = await apiBackend.delete(`/automate/deleteAuth/${authId}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
-      console.log("res.deleteAuth ==>", res.data);
       return res.data;
     } catch (error) {
       console.log("Error deleting automation:", error);
@@ -282,11 +259,6 @@ export const getUserAutomatiosByInputSearch = createAsyncThunk(
 
       const userIdAndInputValue = { userId, inputValue, token };
 
-      console.log(
-        "entro en getUserAutomatiosByInputSearch",
-        userIdAndInputValue
-      );
-
       const res = await apiBackend.post(
         "/automate/getAllUserAutomations/",
         userIdAndInputValue,
@@ -296,8 +268,7 @@ export const getUserAutomatiosByInputSearch = createAsyncThunk(
           },
         }
       );
-      console.log("res res res", res);
-
+ 
       return res.data;
     } catch (error) {
       console.log("Error fetching user automations:", error);
@@ -329,7 +300,6 @@ export const addConnectionAutomationsByGmail = createAsyncThunk(
         }
       );
 
-      console.log("getUserAutomatiosByInputSearch", res);
       const data = res.data;
 
       return data.message;
@@ -363,7 +333,6 @@ export const getWhatssapQr = createAsyncThunk(
         }
       );
 
-      console.log("getWhatssapQr", res);
       const data = res.data;
 
       return data.qr;
@@ -394,11 +363,9 @@ export const getUserDevices = createAsyncThunk(
           },
         }
       );
-      console.log("res.data getUserDevices ==>", res.data);
 
       return res.data;
     } catch (error) {
-      console.log("Error getUserDevices:", error);
       console.log("Error getUserDevices:", error?.response);
 
       if (error.response.data) {
@@ -427,11 +394,9 @@ export const whatsappFiles = createAsyncThunk(
           },
         }
       );
-      console.log("res.data whatsappFiles ==>", res.data);
 
       return res.data;
     } catch (error) {
-      console.log("Error whatsappFiles:", error);
       console.log("Error whatsappFiles:", error?.response);
 
       if (error.response.data) {
@@ -461,7 +426,6 @@ export const createLabelTitleDescription = createAsyncThunk(
         }
       );
 
-      console.log("createLabelTitleDescription", res.data);
 
       return res.data;
     } catch (error) {
@@ -478,7 +442,6 @@ export const createLabelTitleDescription = createAsyncThunk(
 export const tryConnectionAutomate = createAsyncThunk(
   "automate/tryConnectionAutomate",
   async ({ id }) => {
-    console.log("tryConnectionAutomate id =>", id);
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -493,8 +456,6 @@ export const tryConnectionAutomate = createAsyncThunk(
           },
         }
       );
-
-      console.log("tryConnectionAutomate", res.data);
 
       return res.data;
     } catch (error) {
@@ -524,7 +485,6 @@ export const importConnectionAttachment = createAsyncThunk(
         }
       );
 
-      console.log("importConnectionAttachment", res.data);
 
       return res.data;
     } catch (error) {
@@ -552,12 +512,9 @@ export const outlookIsAuthenticated = createAsyncThunk(
           Authorization: `Bearer ${token}`,
         },
       });
-      console.log("res.data outlookIsAuthenticated ==>", res.data);
 
       return res.data;
     } catch (error) {
-      console.log("Error creating automation:", error);
-      console.log("Error creating automation:", error?.response);
 
       if (error.response.data) {
         return [error.response.data];
@@ -581,11 +538,9 @@ export const outlookEmails = createAsyncThunk(
           Authorization: `Bearer ${token}`,
         },
       });
-      console.log("res.data outlookEmails ==>", res.data);
 
       return res.data;
     } catch (error) {
-      console.log("Error outlookEmails:", error);
       console.log("Error outlookEmails:", error?.response);
 
       if (error.response.data) {
@@ -645,11 +600,9 @@ export const driveFiles = createAsyncThunk(
           },
         }
       );
-      console.log("res.data driveFiles ==>", res.data);
 
       return res.data;
     } catch (error) {
-      console.log("Error driveFiles:", error);
       console.log("Error driveFiles:", error?.response);
 
       if (error.response.data) {
@@ -675,11 +628,9 @@ export const oneDriveIsAuthenticated = createAsyncThunk(
           Authorization: `Bearer ${token}`,
         },
       });
-      console.log("res.data oneDriveIsAuthenticated ==>", res.data);
-
+  
       return res.data;
     } catch (error) {
-      console.log("Error addAuthOneDriveController", error);
       console.log("Error addAuthOneDriveController.response", error?.response);
 
       if (error.response.data) {
@@ -708,7 +659,6 @@ export const oneDriveFiles = createAsyncThunk(
           },
         }
       );
-      console.log("res.data oneDriveFiles ==>", res.data);
 
       return res.data;
     } catch (error) {

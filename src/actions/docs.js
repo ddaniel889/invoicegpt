@@ -153,7 +153,6 @@ export const deleteDocs = createAsyncThunk(
 export const getOneDocsById = createAsyncThunk(
   "docs/getOneDocs", // Nombre de la acción
   async ({ docId }, { rejectWithValue }) => {
-    console.log("IDDDDD ACTION ----------", docId);
 
     try {
       // Obtener el token de localStorage para la autenticación
@@ -170,7 +169,6 @@ export const getOneDocsById = createAsyncThunk(
         }
       );
 
-      console.log('·$%·"', res)
       // Retornar los datos de la respuesta si la solicitud es exitosa
       return res.data;
     } catch (error) {
@@ -232,8 +230,6 @@ export const deleteAssetFromDocs = createAsyncThunk(
 //           headers: { Authorization: `Bearer ${token}` },
 //         }
 //       );
-
-//       console.log('reees product', res)
 
 //       return res.data.products; // Retornar datos de la respuesta del servidor
 //     } catch (error) {

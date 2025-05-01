@@ -257,8 +257,6 @@ const saveAttachmentData = async ({ userId, docId, data }) => {
 const goAutomate = async (req, res) => {
   try {
     let automate = false;
-    console.log("33333333333333333333333333333333333333333");
-
 
     const { pathKey } = req.body;
     const user = req.user;
@@ -272,7 +270,6 @@ const goAutomate = async (req, res) => {
 
     // AUTOMATES
     const account = await dbAccounts.get(user._id);
-    console.log("account AUTOMATIONS", account);
 
     await dbAccounts.insert({
       ...account,
@@ -308,6 +305,8 @@ const goAutomate = async (req, res) => {
           attach: file,
           token: user.tokenGPT,
         });
+
+        return false
 
         await saveNotificationData({
           userId: id
@@ -357,13 +356,11 @@ const goAutomate = async (req, res) => {
 
     let { automations } = account;
     let docs = [];
-    console.log("automations", automations);
 
     for (const automation of automations) {
       const automationData = await dbAutomations.get(automation);
 
       if (automationData.type === "Gmail") {
-        console.log("FILTER GMAIL");
 
         const token = await dbAuth.find({
           selector: {

@@ -57,7 +57,6 @@ const contactsSlices = createSlice({
         state.error = false;
       })
       .addCase(getAllContacts.fulfilled, (state, action) => {
-        console.log("action.payload from getAllUserContacts", action.payload);
         // state.loading = false;
         state.error = false;
         state.contacts = action.payload.contacts;

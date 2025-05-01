@@ -1,29 +1,29 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
 <delivery>
     <vendor_id>0</vendor_id>
-    <vendor_delivery_note_id>502400173</vendor_delivery_note_id>
+    <vendor_delivery_note_id>504204173</vendor_delivery_note_id>
     <lines id="1">
         <quantity>25.00</quantity>
         <received_quantity>25.00</received_quantity>
         <product_id>RACOR MARSELLA LATON 1/2</product_id>
-        <barcode></barcode>
+        <barcode>62002</barcode>
         <purchasing_group_id/>
         <packing_unit_id/>
-        <sale_order_id></sale_order_id>
+        <sale_order_id>62002</sale_order_id>
         <product_code_corporative/>
         <packing_unit_quantity></packing_unit_quantity>
         <description></description>
-        <discount_1></discount_1>
+        <discount_1>45</discount_1>
         <discount_2>0</discount_2>
         <discount_3>0</discount_3>
-        <purchase_order_unique_id></purchase_order_unique_id>
+        <purchase_order_unique_id>62002</purchase_order_unique_id>
         <line_number>1</line_number>
         <purchase_order_line_number/>
         <sale_order_line_number/>
-        <purchase_order_id></purchase_order_id>
+        <purchase_order_id>62002</purchase_order_id>
         <notes/>
         <price>20.96</price>
-        <product_reference></product_reference>
+        <product_reference>62002</product_reference>
         <purchasing_group_serial_number/>
         <line_type>1</line_type>
         <pending_data></pending_data>
@@ -31,25 +31,25 @@
     <lines id="2">
         <quantity>2.00</quantity>
         <received_quantity>2.00</received_quantity>
-        <product_id>Código placa P7472G de 16-1/2" MULTICAPA</product_id>
-        <barcode></barcode>
+        <product_id>Codigo placa P7472G d. 16-1/2" MULTICAPA</product_id>
+        <barcode>7472G0160400F</barcode>
         <purchasing_group_id/>
         <packing_unit_id/>
-        <sale_order_id></sale_order_id>
+        <sale_order_id>7472G0160400F</sale_order_id>
         <product_code_corporative/>
         <packing_unit_quantity></packing_unit_quantity>
         <description></description>
-        <discount_1></discount_1>
+        <discount_1>70.00</discount_1>
         <discount_2>0</discount_2>
         <discount_3>0</discount_3>
-        <purchase_order_unique_id></purchase_order_unique_id>
+        <purchase_order_unique_id>7472G0160400F</purchase_order_unique_id>
         <line_number>2</line_number>
         <purchase_order_line_number/>
         <sale_order_line_number/>
-        <purchase_order_id></purchase_order_id>
+        <purchase_order_id>7472G0160400F</purchase_order_id>
         <notes/>
         <price>8.93</price>
-        <product_reference></product_reference>
+        <product_reference>7472G0160400F</product_reference>
         <purchasing_group_serial_number/>
         <line_type>2</line_type>
         <pending_data></pending_data>
@@ -58,24 +58,24 @@
         <quantity>2.00</quantity>
         <received_quantity>2.00</received_quantity>
         <product_id>Manguito recto P7270 diámetro 16mm MULTICAPA</product_id>
-        <barcode></barcode>
+        <barcode>7270 016100F</barcode>
         <purchasing_group_id/>
         <packing_unit_id/>
-        <sale_order_id></sale_order_id>
+        <sale_order_id>7270 016100F</sale_order_id>
         <product_code_corporative/>
         <packing_unit_quantity></packing_unit_quantity>
         <description></description>
-        <discount_1></discount_1>
+        <discount_1>70.00</discount_1>
         <discount_2>0</discount_2>
         <discount_3>0</discount_3>
-        <purchase_order_unique_id></purchase_order_unique_id>
+        <purchase_order_unique_id>7270 016100F</purchase_order_unique_id>
         <line_number>3</line_number>
         <purchase_order_line_number/>
         <sale_order_line_number/>
-        <purchase_order_id></purchase_order_id>
+        <purchase_order_id>7270 016100F</purchase_order_id>
         <notes/>
         <price>3.36</price>
-        <product_reference></product_reference>
+        <product_reference>7270 016100F</product_reference>
         <purchasing_group_serial_number/>
         <line_type>3</line_type>
         <pending_data></pending_data>
@@ -96,14 +96,14 @@
     <measurement_unit_weight/>
     <measurement_unit_volume/>
     <customer_street_type></customer_street_type>
-    <expedition_street_type>CL. Tercera Massini, 99</expedition_street_type>
+    <expedition_street_type>CL. Tercat Massin, 99</expedition_street_type>
     <shipping_street_type/>
     <customer_postal_code></customer_postal_code>
     <expedition_postal_code/>
-    <customer_address>CL. Tercera Massini, 99</customer_address>
+    <customer_address>CL. Tercat Massin, 99</customer_address>
     <receiver/>
     <expedition_address/>
-    <shipping_address>CL. Tercera Massini, 99</shipping_address>
+    <shipping_address>CL. Tercat Massin, 99</shipping_address>
     <delivery_terms_description/>
     <shipping_postal_code></shipping_postal_code>
     <customer_email>gricos@grico.es</customer_email>
@@ -124,13 +124,13 @@
     <customer_vat_number>B58009176</customer_vat_number>
     <shipping_street_number/>
     <notes/>
-    <customer_city>CL. Tercera Massini, 99</customer_city>
+    <customer_city>CL. Tercat Massin, 99</customer_city>
     <weight>0</weight>
     <expedition_city/>
     <shipping_city>Barcelona</shipping_city>
     <shipping_business_name></shipping_business_name>
     <reference/>
-    <customer_phone>933398918</customer_phone>
+    <customer_phone>933396818</customer_phone>
     <shipping_phone/>
     <expedition_phone></expedition_phone>
     <carrier_name/>

@@ -4,16 +4,10 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 export const createContact = createAsyncThunk(
   "contacts/createContact",
   async ({ data }) => {
-    // console.log("data from createContact", {
-    //   userId,
-    //   email,
-    //   clientData,
-    // });
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
-      console.log("EXECUTE CREATE CLIENT");
       const res = await apiBackend.post(
         `/contacts/createContact`,
         { data },
@@ -70,9 +64,6 @@ export const createContacts = createAsyncThunk(
 export const getAllContacts = createAsyncThunk(
   "contacts/getAllContacts",
   async ({ search = "", limit = 20, skip = 0,sortAlpha, statusFilter, sortQuantity  }) => {
-    // console.log("Fetching contacts for userId (REDUX):", userId);
-    console.log(limit);
-    console.log(skip);
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -86,7 +77,6 @@ export const getAllContacts = createAsyncThunk(
         }
       );
 
-      console.log("errr", res);
 
       return res.data;
     } catch (error) {
@@ -101,7 +91,6 @@ export const getAllContacts = createAsyncThunk(
 export const updateContact = createAsyncThunk(
   "contacts/updateContact",
   async ({ id, contactData }) => {
-    console.log("Updating client with ID:", id, "with data:", contactData);
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -134,8 +123,6 @@ export const getOneContact = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      console.log('esto es userid en action get one contact', userId)
-      console.log('esto es clientId en action get one contact', clientId)
 
       const res = await apiBackend.get(
         `/contacts/getContact/${clientId}/${userId}`,
@@ -158,7 +145,6 @@ export const getOneContact = createAsyncThunk(
 export const deleteContacts = createAsyncThunk(
   "contacts/deleteContacts",
   async ({ contactsSelected }) => {
-    console.log("contactSelected",contactsSelected);
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -191,7 +177,6 @@ export const getContactImage = createAsyncThunk(
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
-      console.log('contactId image action',contactId)
       const response = await apiBackend.get(
         `/contacts/getContactImage/${contactId}`,
         {
@@ -201,7 +186,6 @@ export const getContactImage = createAsyncThunk(
         }
       );
   
-      console.log("errr", response);
       return response.data
     } catch (error) {
       console.log("Error get client:", error);

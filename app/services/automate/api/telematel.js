@@ -32,12 +32,6 @@ const s3 = new AWS.S3({
 
 
 
-// http://[#host#]/gomanage/static/auth/j_spring_security_check
-// http://27.0.174.150:8810/gomanage
-// usr: distri
-// pss: GOtmt%
-
-// http://27.0.174.150:8810/gomanage/static/auth/j_spring_security_check
 
 const telematelFilter = async ({
   user,
@@ -98,11 +92,9 @@ const telematelFilter = async ({
 
     await s3.upload(params).promise();
 
-    console.log("File uploaded successfully. ");
 
 
     const objFlatten = flattenTextNodes(obj)
-    console.log('objFlatten', objFlatten.delivery)
 
     const token = await axios.post('http://200.234.237.191:8810/gomanage/static/auth/j_spring_security_check', {
       j_username: 'apirest',
@@ -114,70 +106,158 @@ const telematelFilter = async ({
       }
     })
 
+    
 
-
-    if (processedData?.documentType === "factura") {
-      const api_factura = await axios.post('http://27.0.174.150:8810/gomanage/web/data/apitmt-purchases-invoicenotifications/', {
-        ...objFlatten
-      }, {
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `OECP ${token.data.access_token}`
-        }
-      })
-
-    } else if (processedData?.documentType === "albarán") {
-
-      const api_graphql_product = await axios.post('http://27.0.174.150:8810/gomanage/web/data/graphql/', {
-        query: `
-        query GetProduct {
-          warehouse {
-            products(first: 1, where: {}) {
+    const api_graphql = await axios.post('http://27.0.174.150:8810/gomanage/web/data/graphql/', {
+      query: `
+        query GetSupplier {
+          master_files {
+            suppliers(first: 1, where: {tax_identification_number: { equals: "11111111h" }}) {
               totalCount
               nodes {
+                tax_identification_number
                 code
-                unique_id
-                telematel_code
-                subgroup_id
-                reference
-                product_id
-                id_art
-                group_id
-                brand_name
-                brand_id
-                brand
+                supplier_type
+                name
+                user_character3
+                user_character4
               }
             }
           }
         }
       `
-      }, {
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `OECP ${token.data.access_token}`
-        }
-      })
+    }, {
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `OECP ${token.data.access_token}`
+      }
+    })
+    console.log('GraphQL response:', JSON.stringify(api_graphql.data, null, 2));
 
+    // Detectar cambio de tipo de documento
+    if (processedData?.attemptResult) {
+      const currentDocType = processedData.documentType;
+      const previousDocType = processedData.attemptResult.documentType;
 
-
-      console.log('GraphQL response:', JSON.stringify(api_graphql_product.data, null, 2));
-
-
-      for (const line of objFlatten.delivery.lines) {
-        console.log('line', line)
+      // Si el tipo de documento cambió en este intento
+      if (previousDocType && currentDocType && previousDocType !== currentDocType) {
+        console.log(`Cambio de tipo de documento detectado en el mismo intento: de ${previousDocType} a ${currentDocType}`);
+        return {
+          success: true,
+          message: `Cambio de tipo de documento detectado en el mismo intento: de ${previousDocType} a ${currentDocType}`,
+          stopProcessing: true
+        };
       }
 
+      // Si hay un tipo de documento en el intento actual pero no en el anterior
+      if (currentDocType && !previousDocType) {
+        console.log(`Nuevo tipo de documento detectado: ${currentDocType}`);
+        return {
+          success: true,
+          message: `Nuevo tipo de documento detectado: ${currentDocType}`,
+          stopProcessing: true
+        };
+      }
 
-
-      const api_albaran = await axios.post('http://27.0.174.150:8810/gomanage/web/data/apitmt-purchases-deliverynotifications/', {
-        ...objFlatten
-      }, {
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `OECP ${token.data.access_token}`
-        }
-      })
+      // Si el tipo de documento cambió entre intentos
+      if (processedData.previousAttemptResult?.documentType && 
+          currentDocType && 
+          processedData.previousAttemptResult.documentType !== currentDocType) {
+        console.log(`Cambio de tipo de documento entre intentos: de ${processedData.previousAttemptResult.documentType} a ${currentDocType}`);
+        return {
+          success: true,
+          message: `Cambio de tipo de documento entre intentos: de ${processedData.previousAttemptResult.documentType} a ${currentDocType}`,
+          stopProcessing: true
+        };
+      }
     }
+
+    return false
+
+    // const api_graphql_product = await axios.post('http://27.0.174.150:8810/gomanage/web/data/graphql/', {
+    //   query: `
+    //   query GetProduct {
+    //     warehouse {
+    //       products(first: 20, where: { reference: { equals: "Artículo Marca 0008" }}) {
+    //         totalCount
+    //         nodes {
+    //           product_id
+    //           reference
+    //         }
+    //       }
+    //     }
+    //   }
+    // `
+    // }, {
+    //   headers: {
+    //     'Content-Type': 'application/json',
+    //     'Authorization': `OECP ${token.data.access_token}`
+    //   }
+    // })
+
+
+
+    return false
+
+    // if (processedData?.documentType === "factura") {
+    //   const api_factura = await axios.post('http://27.0.174.150:8810/gomanage/web/data/apitmt-purchases-invoicenotifications/', {
+    //     ...objFlatten
+    //   }, {
+    //     headers: {
+    //       'Content-Type': 'application/json',
+    //       'Authorization': `OECP ${token.data.access_token}`
+    //     }
+    //   })
+
+    // } else if (processedData?.documentType === "albarán") {
+
+    //   const api_graphql_product = await axios.post('http://27.0.174.150:8810/gomanage/web/data/graphql/', {
+    //     query: `
+    //     query GetProduct {
+    //       warehouse {
+    //         products(first: 1, where: {}) {
+    //           totalCount
+    //           nodes {
+    //             code
+    //             unique_id
+    //             telematel_code
+    //             subgroup_id
+    //             reference
+    //             product_id
+    //             id_art
+    //             group_id
+    //             brand_name
+    //             brand_id
+    //             brand
+    //           }
+    //         }
+    //       }
+    //     }
+    //   `
+    //   }, {
+    //     headers: {
+    //       'Content-Type': 'application/json',
+    //       'Authorization': `OECP ${token.data.access_token}`
+    //     }
+    //   })
+
+    //   console.log('GraphQL response:', JSON.stringify(api_graphql_product.data, null, 2));
+
+    //   for (const line of objFlatten.delivery.lines) {
+    //     console.log('line', line)
+    //   }
+
+
+
+    //   const api_albaran = await axios.post('http://27.0.174.150:8810/gomanage/web/data/apitmt-purchases-deliverynotifications/', {
+    //     ...objFlatten
+    //   }, {
+    //     headers: {
+    //       'Content-Type': 'application/json',
+    //       'Authorization': `OECP ${token.data.access_token}`
+    //     }
+    //   })
+    // }
 
 
 
@@ -246,13 +326,6 @@ module.exports = {
 
 
 
-
-
-
-
-
-
-    // console.log('token', token)
 
     // return false
 
@@ -338,50 +411,6 @@ module.exports = {
 
 
 
-
-
-    // const api_graphql = await axios.post('http://27.0.174.150:8810/gomanage/web/data/graphql/', {
-    //   // query: `
-    //   //   query GetSupplier {
-    //   //     master_files {
-    //   //       suppliers(first: 1, where: {tax_identification_number: "B674748"}) {
-    //   //         totalCount
-    //   //         nodes {
-    //   // code
-    //   // supplier_type
-    //   // user_char3
-    //   // user_char4
-    //   // name
-    //   //           vat_id
-    //   //           unique_id
-    //   //           supplier_vat
-    //   //           registration_date
-    //   //           purchase_rate
-    //   //           province
-    //   //           postal_code
-    //   //           name
-    //   //           city
-    //   //           business_name
-    //   //           customer_reference
-    //   //           edi_identifier
-    //   //           invoice_series
-    //   //           item_code
-    //   //           number
-    //   //           porsic
-    //   //           porsil
-    //   //           porsin
-    //   //         }
-    //   //       }
-    //   //     }
-    //   //   }
-    //   // `
-    // }, {
-    //   headers: {
-    //     'Content-Type': 'application/json',
-    //     'Authorization': `OECP ${token.data.access_token}`
-    //   }
-    // })
-    // console.log('GraphQL response:', JSON.stringify(api_graphql.data, null, 2));
 
 
     

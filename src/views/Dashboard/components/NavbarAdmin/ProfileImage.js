@@ -30,7 +30,6 @@ export default memo(ProfileImage);
 
 // // Definís el componente normalmente
 // const ProfileImageComponent = ({ profileImage, nombre }) => {
-//     console.log('entraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
 //   const [imageError, setImageError] = useState(false);
 
 //   if (profileImage && !imageError) {

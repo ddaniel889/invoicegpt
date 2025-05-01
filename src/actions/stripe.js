@@ -6,7 +6,6 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 // export const createPaymentRecurrent = createAsyncThunk(
 //   "stripe/createPaymentRecurrent",
 //   async (_) => {
-//     console.log("=== ON CREATE PAYMENT RECURRENT ===");
 //     try {
 //       const user = localStorage.getItem("user");
 //       const userJson = JSON.parse(user);

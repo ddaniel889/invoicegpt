@@ -41,7 +41,6 @@ const xmlFilter = async ({
   
       const file_xml = `${attach.originalname.split(".")[0]}.xml`;
       
-      console.log('processedData ALBARAN', processedData)
       if (processedData?.documentType === "factura") {
         xmlFile = facturaXML;
         uploadType = "notificacion_fraC";
@@ -78,11 +77,9 @@ const xmlFilter = async ({
   
       const tempFilePath = path.join(__dirname, "../temp/" + file_xml);
       await fs.promises.writeFile(tempFilePath, xmlFile.buffer);
-      // console.log('Local file path:', localFilePath)
   
       // Subir directamente en el S3
       // const file = req.file
-      // console.log('file', file)
       // const path = `${user._id}/`;
       // const bucketName = "factura-gpt";
   
@@ -112,7 +109,6 @@ const xmlFilter = async ({
   
       await s3.upload(params).promise();
   
-      console.log("File uploaded successfully. ");
     } catch (error) {
       console.log("ERROR ON XML FILTER", error);
     }

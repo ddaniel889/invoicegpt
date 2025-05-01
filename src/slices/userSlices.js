@@ -56,7 +56,6 @@ const userSlices = createSlice({
       })
       .addCase(getAllAccounts.fulfilled, (state, action) => {
         
-        console.log('ee1234', action.payload)
         state.loading = false;
         state.accounts = action.payload.accounts;
         state.totalAccounts = action.payload.total;
@@ -73,7 +72,6 @@ const userSlices = createSlice({
         state.updatingAccountLoading = true;
       })
       .addCase(updateAccount.fulfilled, (state, action) => {
-        console.log("action.payload from updateUser", action.payload);
         state.updatingAccountLoading = false;
         if (action.payload?.id === state.user?.id) {
           state.user = action.payload;
@@ -94,12 +92,10 @@ const userSlices = createSlice({
       // USER DELETE
       // .addCase(deleteAccount.pending, (state) => {
       //   // state.deletingAccountLoading = true;
-      //   // console.log("action.payload from deleteAccount", action.payload)
       //   // state.allAccounts = state.allAccounts.filter(account => account.id !== action.payload.id)
       // })
 
       .addCase(deleteAccount.fulfilled, (state, action) => {
-        console.log("action.payload from deleteAccount", action.payload)
         state.allAccounts = state.allAccounts.filter(account => account.id !== action.payload.id)
       })
   },

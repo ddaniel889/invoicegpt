@@ -18,7 +18,6 @@ export const getAllAssets = createAsyncThunk(
           }
         );
   
-        console.log('reees product', res)
   
         return res.data; // Retornar datos de la respuesta del servidor
       } catch (error) {
@@ -49,7 +48,6 @@ export const getAllAssets = createAsyncThunk(
           }
         );
   
-        console.log('respuesta de action get asset', res)
   
         return res.data; // Retornar datos de la respuesta del servidor
       } catch (error) {
@@ -69,7 +67,6 @@ export const getAllAssets = createAsyncThunk(
  export const updateAsset = createAsyncThunk(
     "assets/updateAsset",
     async ({ id, assetData }) => {
-      console.log("Updating client with ID:", id, "with data:", assetData);
       try {
         const user = localStorage.getItem("user");
         const userJson = JSON.parse(user);
@@ -96,7 +93,6 @@ export const getAllAssets = createAsyncThunk(
   export const createAsset = createAsyncThunk(
     "assets/createAsset",
     async ({ assetData }) => {
-      console.log("Updating client with ID:", "with data:", assetData);
       try {
         const user = localStorage.getItem("user");
         const userJson = JSON.parse(user);
@@ -128,7 +124,6 @@ export const getAllAssets = createAsyncThunk(
  export const deleteAssets = createAsyncThunk(
   "assets/deleteAsset",
   async ({ clientSelected }) => {
-    console.log("clientSelected",clientSelected);
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);

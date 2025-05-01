@@ -490,18 +490,11 @@ No incluyas explicación ni texto adicional afuera del array.
           }
   
           if (searchCif && result.clientCif && result.clientCif !== "NOT FOUND") {
-            console.log(
-              `Client CIF found in section: ${section.name}, CIF: ${result.clientCif}`
-            );
+        
             return result;
           }
   
-          // if (searchNif && result.clientNif && result.clientNif !== "NOT FOUND") {
-          //   console.log(
-          //     `Client NIF found in section: ${section.name}, NIF: ${result.clientNif}`
-          //   );
-          //   return result;
-          // }
+  
         } catch (sectionError) {
           console.error(
             `Error processing section "${section.name}":`,
@@ -529,7 +522,6 @@ No incluyas explicación ni texto adicional afuera del array.
       }
   
       const { width, height } = metadata;
-      // console.log("Image dimensions", width, height);
   
       const sectionImage = sharp(imageBuffer);
       const validSection = {
@@ -539,7 +531,6 @@ No incluyas explicación ni texto adicional afuera del array.
         height: Math.round(height * 0.6),
       };
   
-      console.log(`Processing section "Products Section"`);
   
       try {
         const rawSectionBuffer = await sectionImage
@@ -556,18 +547,12 @@ No incluyas explicación ni texto adicional afuera del array.
         const sectionImageUrl = `data:image/png;base64,${sectionBuffer.toString("base64")}`;
         const imageSize = `${validSection.width}x${validSection.height}`;
   
-        console.log("Calling getProductsGPT for FIRST pass");
         const firstPassResult = await getProductsGPT({
           token,
           image: sectionImageUrl,
           imageSize,
         });
-        // console.log(
-        //   "First pass result:",
-  
-        //   firstPassResult
-        //   // JSON.parse(firstPassResult).map((item) => item.productDescription)
-        // );
+
   
         let firstPassProducts = [];
         try {
@@ -577,18 +562,13 @@ No incluyas explicación ni texto adicional afuera del array.
           return firstPassResult;
         }
   
-        // console.log("Calling for SECOND pass with previous data");
         const secondPassResult = await getProductsGPT({
           token,
           image: sectionImageUrl,
           imageSize,
           previousData: firstPassProducts,
         });
-        // console.log('secondPassResult', secondPassResult)
-        // console.log(
-        //   "RETURNING DATA FROM PRODUCTS SECTION (Refined):",
-        //   JSON.parse(secondPassResult).map((item) => item.productDescription)
-        // );
+   
         return secondPassResult;
       } catch (sectionError) {
         console.error("Error processing document:", sectionError);

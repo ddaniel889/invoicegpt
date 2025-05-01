@@ -421,17 +421,9 @@ const gmailFilter = async ({
 
         imap.end();
 
-        ///
-        //
-        ///
-
+ 
         let dataByEmails = processEmailsDetailedData(processedAttachments);
-        console.log('66666666666666666666666666666666666666666')
-        console.log("dataByEmails:", dataByEmails);
-        // updateClientService({
-        //   clientId: userId,
-        //   toUpdate: { detailedTokenConsumption: dataByEmails },
-        // });
+
 
 
 
@@ -500,7 +492,6 @@ const addConnectionByGmail = async (req, res) => {
             const imap = new Imap(imapConfig);
 
             imap.once('ready', () => {
-                console.log('Conexión IMAP a Gmail establecida con éxito');
                 imap.end();
                 resolve(true);
             });
@@ -514,7 +505,6 @@ const addConnectionByGmail = async (req, res) => {
                 console.log('Conexión IMAP terminada');
             });
 
-            console.log('Intentando conectar a Gmail mediante IMAP...');
             imap.connect();
         });
 

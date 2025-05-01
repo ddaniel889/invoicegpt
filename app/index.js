@@ -72,10 +72,8 @@ app.use("/api", api);
 // app.use('/public', express.static('public'));
 
 app.get("/api/worker.js", (req, res) => {
-  // console.log('Solicitando worker.js');
   // Corregimos la ruta: subimos un nivel menos ya que estamos en app/
   const workerPath = path.join(__dirname, "../public/worker.js");
-  // console.log('Path del worker:', workerPath);
 
   if (!fs.existsSync(workerPath)) {
     console.error("El archivo worker.js no existe en:", workerPath);
@@ -89,6 +87,5 @@ app.get("/api/worker.js", (req, res) => {
 
 const PORT = 3006;
 server.listen(PORT, () => {
-  console.log(pdfsPath); // Esto debería mostrar la ruta correcta a la carpeta 'pdfs'
   console.log(`Server is listening on port ${PORT}`);
 });

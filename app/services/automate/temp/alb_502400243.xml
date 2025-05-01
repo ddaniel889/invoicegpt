@@ -44,19 +44,19 @@
     <measurement_unit_weight/>
     <measurement_unit_volume/>
     <customer_street_type></customer_street_type>
-    <expedition_street_type>Cl. Joan Guell, 82</expedition_street_type>
+    <expedition_street_type>C. Joan Guell, 82</expedition_street_type>
     <shipping_street_type/>
     <customer_postal_code></customer_postal_code>
     <expedition_postal_code/>
-    <customer_address>Cl. Joan Guell, 82</customer_address>
+    <customer_address>C. Joan Guell, 82</customer_address>
     <receiver/>
     <expedition_address/>
-    <shipping_address>Cl. Joan Guell, 82</shipping_address>
+    <shipping_address>C. Joan Guell, 82</shipping_address>
     <delivery_terms_description/>
     <shipping_postal_code></shipping_postal_code>
-    <customer_email>grico@gricoesa.com</customer_email>
+    <customer_email>grico@gricosa.com</customer_email>
     <expedition_email/>
-    <shipping_email>grico@gricoesa.com</shipping_email>
+    <shipping_email>grico@gricosa.com</shipping_email>
     <delivered_material>false</delivered_material>
     <expedition_id/>
     <vendor_ptl_id/>
@@ -72,13 +72,13 @@
     <customer_vat_number>B58009176</customer_vat_number>
     <shipping_street_number/>
     <notes/>
-    <customer_city>Cl. Joan Guell, 82</customer_city>
+    <customer_city>C. Joan Guell, 82</customer_city>
     <weight>0</weight>
     <expedition_city/>
     <shipping_city>Barcelona</shipping_city>
     <shipping_business_name></shipping_business_name>
     <reference/>
-    <customer_phone>933396262</customer_phone>
+    <customer_phone>933392652</customer_phone>
     <shipping_phone/>
     <expedition_phone></expedition_phone>
     <carrier_name/>
@@ -86,4 +86,3 @@
     <expedition_center_id/>
     <volume>0</volume>
 </delivery>
-

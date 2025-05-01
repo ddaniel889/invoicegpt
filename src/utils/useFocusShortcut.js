@@ -7,7 +7,6 @@ const useFocusShortcut = (ref, key) => {
       // Verifica si se presionan Shift + /
       if (event.shiftKey && event.key.toLowerCase() === key.toLowerCase()) {
         event.preventDefault(); // Evita que la letra se escriba
-        console.log("Shift + " + key.toUpperCase() + " presionado");
         ref.current?.focus();
       }
     };

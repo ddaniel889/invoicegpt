@@ -8,12 +8,9 @@ const createContactController = async (req, res) => {
     const { user } = req;
 
     const { data } = req.body;
-    console.log("clientsData", data);
-    console.log("user", user);
     // Si clientsData no es un array, lo convertimos en un array de un solo elemento
     const dataToProcess = Array.isArray(data) ? data : [data];
 
-    console.log("dataToProcess", dataToProcess);
 
     // const resp = await createClient({ email, userId, clientData });
     // return res.status(200).send(resp);
@@ -27,12 +24,10 @@ const createContactController = async (req, res) => {
       for (const clientDoc of dataToProcess) {
         // const { attachment, email, processedData, processedemails } =
         //   clientData;
-        console.log(clientDoc);
 
         // const emailId = attachment?.attachment?.emailId || "";
 
         // if (!emailId) {
-        //   console.log("Error: emailId no está presente en attachment");
         //   continue;
         // }
 
@@ -46,10 +41,8 @@ const createContactController = async (req, res) => {
         });
 
         if (existingClient.docs.length > 0) {
-          console.log("YA EXISTE UN DOC CON ESE emailId");
         } else {
           const clientId = uuidv4();
-          console.log("save client");
           // return false
           // const clientDoc = {
           //   _id: clientId,
@@ -60,8 +53,6 @@ const createContactController = async (req, res) => {
           //   processedemails,
           //   // clientData: processedData,
           // };
-
-          console.log("Cliente a insertar:", clientDoc);
 
           try {
             const result = await dbClients.insert(clientDoc);
@@ -83,7 +74,6 @@ const createContactController = async (req, res) => {
                     contentType,
                     { rev: result.rev } // Se necesita la `rev` del doc recién creado
                   );
-                  console.log("Imagen guardada como adjunto");
                 } catch (err) {
                   console.error(
                     "Error al guardar la imagen como adjunto:",
@@ -128,7 +118,6 @@ const getAllContactsController = async (req, res) => {
 
     const extractedId = user._id.split("_").pop();
     const dbClients = await connectDB(`db_${extractedId}_contacts`);
-console.log('estado',statusFilter)
     let selector = {};
 
     // Filtro de estado
@@ -150,7 +139,6 @@ console.log('estado',statusFilter)
       limit: parseInt(limit),
       skip: parseInt(skip),
     });
-    console.log("clientes", clients);
     const total = await dbClients.find({
       selector: {},
       fields: ["_id"],
@@ -234,7 +222,6 @@ const updateContactController = async (req, res) => {
 
     // Guardar los cambios del contacto
     const updateResponse = await dbClients.insert(updatedDoc);
-    console.log("Contacto actualizado:", updateResponse);
 
     // Si tiene imagen, la guardamos como adjunto
     if (
@@ -257,7 +244,6 @@ const updateContactController = async (req, res) => {
             contentType,
             { rev: updateResponse.rev }
           );
-          console.log("Imagen guardada como adjunto");
         } catch (err) {
           console.error("Error al guardar la imagen como adjunto:", err);
         }
@@ -292,8 +278,6 @@ const getOneContactController = async (req, res) => {
 
     // dbClients = nano.use(dbClientsName);
 
-    console.log('esto es dbClients', dbClients)
-
     const clientDoc = await dbClients.get(clientId);
 
     // return clientDoc;
@@ -320,7 +304,6 @@ const deleteContactController = async (req, res) => {
     try {
       const contactsToDelete = await Promise.all(
         contactsSelected.map(async (contactId) => {
-          console.log("contactId", contactId);
           const contactDoc = await dbClients.get(contactId);
           return { _id: contactDoc._id, _rev: contactDoc._rev, _deleted: true };
         })

@@ -145,7 +145,6 @@ const getDocByIdController = async (req, res) => {
       const user = req.user
       const id = user._id.split('_').pop()
 
-      // console.log('odidid', id)
       const db_doc = await connectDB(`db_${id}_docs`)
       const db_contact = await connectDB(`db_${id}_contacts`)
       const db_asset = await connectDB(`db_${id}_assets`)
@@ -159,7 +158,6 @@ const getDocByIdController = async (req, res) => {
             _id: docId
           }
         });
-        console.log('doc', dbDoc)
 
         if(dbDoc.docs.length == 0){
           return res.status(404).send({
@@ -175,7 +173,6 @@ const getDocByIdController = async (req, res) => {
           }
         })
 
-        console.log('dbContacts', dbContact)
 
         // const dbContact = await dbContacts.find({
         //   selector: {
@@ -203,7 +200,6 @@ const getDocByIdController = async (req, res) => {
         //   });
         // }
 
-        console.log('seenenenene')
         return res.status(200).send({
           success: true,
           doc: dbDoc.docs[0],
@@ -287,13 +283,11 @@ const deleteDocsController = async (req, res) => {
 
       const docsToDelete = await Promise.all(
         docsIds.map(async (docId) => {
-          console.log('docId',docId)
           const docDocument = await db.get(docId);
           return { _id: docDocument._id, _rev: docDocument._rev, _deleted: true };
         })
       );
       const response = await db.bulk({ docs: docsToDelete });
-      console.log("Respuesta de CouchDB:", response);
 
       return res.status(200).json({ message: "Assets eliminados correctamente", data: response });
     } catch (error) {
@@ -314,9 +308,7 @@ const deleteAssetFromDocsController = async (req, res) => {
   try {
     const { docId, productRef } = req.body;
 
-    console.log("MI ID-------------", docId);
-    console.log("MI REF-------------", productRef);
-
+ 
     // Llamar a la función para eliminar las transacciones
     // const response = await deleteProductFromTransactions({
     //   docId,
@@ -401,7 +393,6 @@ const automateDocsController = async (req, res) => {
   try {
     // const { docId } = req.body;
 
-    console.log('HELLO WORLD AUTOMATING SYSTEM')
     if (global.automationJob) {
       global.automationJob.cancel();
     }
@@ -432,14 +423,11 @@ const automateDocsController = async (req, res) => {
         throw error;
       }
 
-      console.log('ACCOUNTS', accounts);
 
       global.automationJob = schedule.scheduleJob({ rule: '*/10 * * * * *' }, async () => {
         try {
-          console.log('Ejecutando automatización de transacciones...');
           // await automateTransactions();
           try {
-            console.log('HELLO WORLD AUTOMATING SYSTEM')
           } catch (error) {
             console.error("Error en automateTransactions:", error);
           }
@@ -468,7 +456,6 @@ const updateContactId = async (req, res) => {
     const { docId, contactId } = req.body;
     const user = req.user;
     const id = user._id.split("_").pop();
-console.log('actualizando doc')
     if (!docId || !contactId) {
       return res.status(400).json({
         success: false,
@@ -506,13 +493,9 @@ const updateDoc = async (req, res) => {
     const { docId, updates } = req.body;  // Recibe un objeto con múltiples campos
     const user = req.user;
     const id = user._id.split("_").pop();
-    console.log(docId)
-    console.log(updates)
-    console.log('actualizando campos dinámicos');
     
     // Validación de los datos necesarios
     if (!docId || !updates || typeof updates !== 'object' || Object.keys(updates).length === 0) {
-      console.log('no hay algo');
       return res.status(400).json({
         success: false,
         message: "Faltan datos necesarios: docId o updates (objeto con campos a actualizar)",
@@ -534,7 +517,6 @@ const updateDoc = async (req, res) => {
     // Insertar el documento actualizado
     const response = await db.insert(updatedDoc);
     
-    console.log('campos actualizados');
     return res.status(200).json({
       success: true,
       message: "Campos actualizados correctamente",
