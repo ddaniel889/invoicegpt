@@ -496,7 +496,7 @@ const AutomatesComponentOut = ({
   };
 
   console.log("showQrWhatsApp ==S", showQrWhatsApp);
-  console.log("type out ==S", type);
+  console.log("type out ==S 9911", type);
 
   return (
     <>
@@ -725,7 +725,7 @@ const AutomatesComponentOut = ({
               //   setShowCategory={handlePopUps}
               // />
             );
-          case "whatsApp notifications":
+          case "Notificaciones Whatsapp":
             return (
               <VariableModal
                 setShowVariableModal={setShowCategory}

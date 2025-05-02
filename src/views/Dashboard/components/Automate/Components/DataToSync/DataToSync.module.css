@@ -103,10 +103,11 @@
 }
 
 .buttonInputSearchEndPoints {
-  padding: 0px;
+  padding: 0px 10px;
   margin: 0px;
   height: 20px;
-  width: 160px;
+  width: 100%;
+  max-width: 160px;
   border-radius: 8px;
   border: none;
   outline: none;
@@ -117,8 +118,10 @@
   font-weight: 550;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  /* flex-wrap: nowrap; */
   gap: 8px;
+  white-space: nowrap;
 }
 
 .methodPOST {
@@ -267,7 +270,7 @@
   text-decoration: none;
   
   div {
-    padding: 2px 6px;
+    padding: 2px 2px;
     color: #9c9d9f;
     list-style-type: none;
     font-size: 13px;
@@ -287,4 +290,23 @@
   gap: 4px;
   padding: 0px 0px 0px 8px;
   font-size: 12px;
+}
+
+.deleteOption {
+  position: absolute;
+  left: -75%;
+  /* top: 50%; */
+  /* transform: translateY(-50%); */
+  cursor: pointer;
+  background-color: #ffffff;
+  padding: 2px 4px;
+  border-radius: 6px 0px 0px 6px;
+  width: 70%;
+  border-left: 1px solid #e0e0e0;
+  border-top: 1px solid #e0e0e0;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.selectorOption {
+  position: relative;
 }

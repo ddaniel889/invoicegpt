@@ -74,6 +74,8 @@ const DataToSync = ({
   const [showAllInfoFormAutomatel, setShowAllInfoFormAutomatel] =
     useState(null);
   const [showSelectorModule, setShowSelectorModule] = useState(false);
+  const [moduleSelected, setModuleSelected] = useState("Selecciona un Module");
+  const [showDeleteModule, setShowDeleteModule] = useState(false);
   const { variableSelectedToEnpoint } = useSelector((state) => state.automate);
   const dispatch = useDispatch();
 
@@ -221,8 +223,6 @@ const DataToSync = ({
     );
   };
 
-  console.log("showAllEndPoints 000", showAllEndPoints);
-
   return (
     <CustomAutomationsWrapper
       Icon={<WhiteArrow />}
@@ -345,10 +345,12 @@ const DataToSync = ({
                           findEndPoints,
                           type
                         );
-                        setVariablesEnpoints([findEndPoints]);
-                        if (!showAllEndPoints && e.target.value === "") {
-                          setShowAllEndPoints(false);
+                        if (moduleSelected === "Selecciona un Module") {
+                          setVariablesEnpoints([findEndPoints]);
                         }
+                        // if (!showAllEndPoints && e.target.value === "") {
+                        //   setShowAllEndPoints(false);
+                        // }
                       }
                       setInputSearchEnpoints(e.target.value);
                       handleConfigurationChange(
@@ -367,71 +369,124 @@ const DataToSync = ({
                     id="endpoints"
                   />
                   <div className={styles.customSelector}>
-                    <button
-                      className={styles.buttonInputSearchEndPoints}
-                      onClick={() => {
-                        setShowSelectorModule((prev) => !prev);
-                        /* setInputSearchEnpoints("");
-                        if (
-                          !configuration.showAllEndPoints ||
-                          configuration.variablesEnpoints?.length === 0 ||
-                          !configuration.variablesEnpoints
-                        ) {
-                          const findEndPoints = endpoints.find((endpoint) => {
-                            return endpoint[0].type === type;
-                          });
-                          console.log(
-                            "else fintEndPoint 123",
-                            findEndPoints,
-                            type
-                          );
-                          setVariablesEnpoints([findEndPoints]);
-                          setShowAllEndPoints(true);
-                        }
-                        handleConfigurationChange("showAllEndPoints", true);
-                        handleConfigurationChange("inputSearchEnpoints", ""); */
-                      }}
-                    >
-                      {t("selectAnEndpoint")} <IoIosArrowDown />
-                    </button>
+                    {endpoints
+                      ?.find((endpoint) => {
+                        return endpoint[0].type === type;
+                      })
+                      ?.filter((endpoint) => {
+                        return endpoint.module;
+                      })?.length > 0 ? (
+                      <>
+                        <button
+                          className={styles.buttonInputSearchEndPoints}
+                          onClick={() => {
+                            setShowSelectorModule((prev) => !prev);
+                          }}
+                        >
+                          {moduleSelected} <IoIosArrowDown />
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        className={styles.buttonInputSearchEndPoints}
+                        onClick={() => {
+                          // setShowSelectorModule((prev) => !prev);
+                          setModuleSelected("Selecciona un Module");
+                          setInputSearchEnpoints("");
+                          if (
+                            !configuration.showAllEndPoints ||
+                            configuration.variablesEnpoints?.length === 0 ||
+                            !configuration.variablesEnpoints
+                          ) {
+                            const findEndPoints = endpoints.find((endpoint) => {
+                              return endpoint[0].type === type;
+                            });
+                            console.log(
+                              "else fintEndPoint 123",
+                              findEndPoints,
+                              type
+                            );
+                            setVariablesEnpoints([findEndPoints]);
+                            setShowAllEndPoints(true);
+                          }
+                          handleConfigurationChange("showAllEndPoints", true);
+                          handleConfigurationChange("inputSearchEnpoints", "");
+                        }}
+                      >
+                        Todos
+                      </button>
+                    )}
                     {showSelectorModule && (
                       <div className={styles.optionsContainer}>
                         {endpoints
-                          .find((endpoint) => {
+                          ?.find((endpoint) => {
                             return endpoint[0].type === type;
                           })
-                          .map((endpoint, index) => {
+                          ?.map((endpoint, index) => {
                             return (
                               <React.Fragment key={index}>
                                 {endpoint.module ? (
                                   <div
-                                    onClick={(e) => {
-                                      if (
-                                        !configuration.showAllEndPoints ||
-                                        configuration.variablesEnpoints
-                                          ?.length === 0 ||
-                                        !configuration.variablesEnpoints
-                                      ) {
-                                        // Buscamos el endpoint que coincide con el tipo
-                                        const findEndPoints = endpoints.find(
-                                          (endpoint) => {
-                                            return endpoint[0].type === type;
-                                          }
-                                        );
-                                        console.log(
-                                          "else fintEndPoint 123",
-                                          findEndPoints,
-                                          type
-                                        );
-                                        setVariablesEnpoints([findEndPoints]);
-                                        setShowSelectorModule(false);
-                                      }
-                                      setInputSearchEnpoints(endpoint.name);
-                                    }}
-                                    className={styles.option}
+                                    className={styles.selectorOption}
+                                    onMouseEnter={() =>
+                                      endpoint.module === moduleSelected &&
+                                      setShowDeleteModule(true)
+                                    }
+                                    onMouseLeave={() =>
+                                      endpoint.module === moduleSelected &&
+                                      setShowDeleteModule(false)
+                                    }
                                   >
-                                    <IoIosArrowBack style={{ marginTop: 2 }} />{" "}
-                                    {endpoint.module}
+                                    <div
+                                      onClick={(e) => {
+                                        setModuleSelected(endpoint.module);
+                                        if (
+                                          !configuration.showAllEndPoints ||
+                                          configuration.variablesEnpoints
+                                            ?.length === 0 ||
+                                          !configuration.variablesEnpoints
+                                        ) {
+                                          // Buscamos el endpoint que coincide con el tipo
+                                          const findEndPoints = endpoints.find(
+                                            (endpoint) => {
+                                              return endpoint[0].type === type;
+                                            }
+                                          );
+                                          const findEndPointsModule =
+                                            findEndPoints.find((point) => {
+                                              return (
+                                                point.module === endpoint.module
+                                              );
+                                            });
+                                          setVariablesEnpoints([
+                                            [findEndPointsModule],
+                                          ]);
+                                          setShowSelectorModule(false);
+                                        }
+                                      }}
+                                      className={styles.option}
+                                    >
+                                      <IoIosArrowBack
+                                        style={{ marginTop: 2 }}
+                                      />{" "}
+                                      {endpoint.module}
+                                    </div>
+                                    {endpoint.module === moduleSelected &&
+                                      showDeleteModule && (
+                                        <div
+                                          onClick={() => {
+                                            setModuleSelected(
+                                              "Selecciona un Module"
+                                            );
+                                            setShowDeleteModule(false);
+                                            setShowSelectorModule(false);
+                                            setVariablesEnpoints([]);
+                                          }}
+                                          className={styles.deleteOption}
+                                        >
+                                          Borrar
+                                        </div>
+                                      )}
                                   </div>
                                 ) : (
                                   ""
@@ -451,10 +506,10 @@ const DataToSync = ({
                     "variablesEnpoints before render:",
                     variablesEnpoints
                   )}
-                  {variablesEnpoints.map((Endpoint, automateIndex) => {
+                  {variablesEnpoints?.map((Endpoint, automateIndex) => {
                     // Asumimos que cada endpoint exporta un array json con la configuración
-                    const endpointData = Endpoint.length > 0 && Endpoint;
-                    const allEndPoints = endpointData.map(
+                    const endpointData = Endpoint?.length > 0 ? Endpoint : [];
+                    const allEndPoints = endpointData?.map(
                       (endpoint, internoIndex) => {
                         const endpointName = endpoint?.name;
                         const endpointImage = endpoint?.image;
@@ -689,9 +744,9 @@ const DataToSync = ({
                           const key = `automate${automateIndex}`;
                           console.log("key", key);
 
-                          if (!inputSearchEnpoints) {
-                            return null;
-                          }
+                          // if (!inputSearchEnpoints) {
+                          //   return null;
+                          // }
 
                           if (
                             endpointName
@@ -944,7 +999,11 @@ const DataToSync = ({
                                                       className={styles.type}
                                                     >
                                                       <input type="checkbox" />
-                                                      <div className={styles.titleDescription}>
+                                                      <div
+                                                        className={
+                                                          styles.titleDescription
+                                                        }
+                                                      >
                                                         <div>{item.title}</div>
                                                         <div>
                                                           {item.description}
