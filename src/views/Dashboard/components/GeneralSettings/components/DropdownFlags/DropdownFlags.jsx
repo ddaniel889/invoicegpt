@@ -3,7 +3,7 @@ import { countryFlags, languageFlags } from "../../../../../../utils/flags";
 import styles from "./DropdownFlags.module.css";
 import { useTranslation } from "react-i18next";
 
-const DropdownFlags = ({ selectedCountry, setSelectedCountry, type = "country",editing }) => {
+const DropdownFlags = ({ selectedCountry, setSelectedCountry, type = "country",editing,customStyles ={}}) => {
 const [t] = useTranslation('navbarAdmin')
   const [isOpen, setIsOpen] = useState(false);
 
@@ -30,7 +30,7 @@ setIsOpen(false)
 
   return (
     <div className={styles.dropdownContainer}>
-      <div className={`${styles.dropdownHeader} ${!editing && styles.disabledDropdownHeader}`} onClick={toggleDropdown}>
+      <div className={`${styles.dropdownHeader} ${!editing && styles.disabledDropdownHeader}`} onClick={toggleDropdown}   style={{ ...customStyles }}>
         {selectedCountry
           ? (
               <>

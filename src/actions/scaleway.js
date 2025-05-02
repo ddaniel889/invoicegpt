@@ -126,9 +126,38 @@ export const changeLocation = createAsyncThunk(
   }
 );
 
+export const updateNameFolderS3 = createAsyncThunk(
+  "scaleway/updatenamefile",
+  async ({ userId,oldFolder, newFolder}, { rejectWithValue }) => {
+    try {
+      console.log(`recibiendo path: ${userId }`)
+      console.log(`recibiendo path: ${oldFolder }`)
+      console.log(`recibiendo oldkey: ${newFolder }`)
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+      const res = await apiBackend.put(
+        `/scaleway/update-name-folder/${userId}`,
+        { oldFolder, newFolder},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Error creating folder:", error);
+      return rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);
 export const updateNameFileS3 = createAsyncThunk(
   "scaleway/updatenamefile",
   async ({ newName, path, oldKey  }, { rejectWithValue }) => {
+    console.log(`recibiendo newname: ${newName}`)
+    console.log(`recibiendo path: ${path }`)
+    console.log(`recibiendo oldkey: ${oldKey }`)
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);

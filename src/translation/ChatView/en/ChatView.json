@@ -88,7 +88,6 @@
     "sendMessage": "Send message",
     "speakByVoice": "Speak by voice",
     "stopVoice": "Stop voice",
-    "itIsNecessarySelectAgent": "You must select an agent",
     "selectAgentToEnableMessage": "Select an agent to enable message sending.",
     "nameIsRequiredForAgent": "A name is required for the agent",
     "enterValidName": "Please enter a valid name to continue.",
@@ -112,5 +111,14 @@
     "scheduledResponse": "Scheduled Response"  ,
     "edit": "Edit"    ,
     "whenUserAsks": "When the user asks about.."    ,
-    "botAnswerAbout": "Let the bot answer about..." 
+    "botAnswerAbout": "Let the bot answer about..." ,
+    "selectAllAimodels": "Select all AI Agents"  ,
+    "editCode": "Code"  ,
+    "verify": "Verify"   ,
+    "codeFounded": "Code found successfully." ,
+    "codeNotFounded": "No code was found with that value."   ,
+    "code": "Code"  ,
+    "title": "Title" ,
+    "itIsNecessarySelectAgent": "Select Agent"    ,
+    "new": "New"  
 }

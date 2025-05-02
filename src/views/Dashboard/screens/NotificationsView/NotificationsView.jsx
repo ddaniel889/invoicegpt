@@ -9,6 +9,7 @@ import KIcon from "../../assets/KIcon.svg";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import { useTranslation } from "react-i18next";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
+import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
 
 
 
@@ -194,8 +195,10 @@ const NotificationsView = () => {
     }, [ limit, page, selectedOption]);
 
 
+    const [selectedFileS3, setSelectedFileS3] = useState(null);
   return (
-    <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
+    <PanelTemplate setSwiped={setSwiped} swiped={swiped}
+    setSelectedFileS3={setSelectedFileS3} >
 
       <div
         className={styles.container}
@@ -287,13 +290,19 @@ const NotificationsView = () => {
         )}
 
         {notifications.length === 0 && (
-          <div className={styles.noNotifications}>
-            <span>
-              {t('noNotification')}
-              <br />
-              {t('configureYourNotification')}
-            </span>
-          </div>
+            <SkeletonScreen
+            labelText={t('noNotification')}
+            helperText={t('configureYourNotification')}
+            showInput={true}
+            enableLabelClick={false}
+          />
+          // <div className={styles.noNotifications}>
+          //   <span>
+          //     {t('noNotification')}
+          //     <br />
+          //     {t('configureYourNotification')}
+          //   </span>
+          // </div>
         )}
 
         

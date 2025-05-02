@@ -1,11 +1,12 @@
-import React from "react";
-import { useSelector } from "react-redux";
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import styles from "./SelectAgentModal.module.css";
 import ModalBlackBgTemplate from "../../../components/ModalBlackBgTemplate/ModalBlackBgTemplate";
 import HeaderCard from "../../../components/HeaderCard/HeaderCard";
 import Button from "../../../components/Button/Button";
 import { useTranslation } from "react-i18next";
 import ImageEmpty from "../../../assets/ImageEmpty.svg";
+import { getImagesAgents } from "../../../../../actions/chat";
 
 const SelectAgentModal = ({ setState, setSelectedAgent }) => {
   const {
@@ -13,40 +14,70 @@ const SelectAgentModal = ({ setState, setSelectedAgent }) => {
     loading: loadingAgent,
     error,
   } = useSelector((state) => state.agents);
+  const [filteredAgents, setFilteredAgents] = useState([]);
   const [t] = useTranslation("ChatView");
+  const dispatch = useDispatch()
   const close = () => {
-    setState(false)
-  }
+    setState(false);
+  };
+  const fetchImages = async (agentIds) => {
+    try {
+      const response = await dispatch(getImagesAgents({ agentIds }));
+      const images = response.payload.images; 
+      console.log("imagenes de agentes", images);
+
+      const updatedAgents = agents.agents.map((agent) => {
+        console.log('agente:',agent)
+        const image = images.find((img) => img._id === agent._id)?.image;
+        return {
+          ...agent,
+          image, 
+        };
+      });
+
+      setFilteredAgents(updatedAgents);
+    } catch (error) {
+      console.error("Error al obtener las imágenes de los agentes:", error);
+    }
+  };
+
+  useEffect(() => {
+    if (agents?.agents.length) {
+      const agentIds = agents.agents.map((agent) => agent._id); 
+      fetchImages(agentIds);
+    }
+  }, [agents]);
+console.log('filteredAgentsfilteredAgents',filteredAgents)
   return (
     <ModalBlackBgTemplate
       close={close}
       customStyle={{
         maxHeight: "fit-content",
         minHeight: "fit-content",
-        width: "550px",
+        width: "400px",
       }}
     >
       <HeaderCard title={t("itIsNecessarySelectAgent")} setState={setState}>
-        <Button>{t("confirm")}</Button>
+        <Button>{t("new")}</Button>
       </HeaderCard>
       <div className={styles.selectAgentContainer}>
         <p>{t("selectAgentToEnableMessage")}</p>
         <div className={styles.selectAgent}>
-          {agents.agents.map((agent) => (
+          {filteredAgents.map((agent) => (
             <div
               className={styles.agentInfo}
               onClick={() => {
                 setSelectedAgent({
                   _id: agent._id,
-                  img: agent.img,
+                  ImageEmpty: agent.image,
                   name: agent.name,
                   pinned: agent.pinned,
                   instructions: agent.instructions,
                 });
-                setState(false)
+                setState(false);
               }}
             >
-              <img src={agent.img || ImageEmpty} alt="" />
+              <img src={agent.image || ImageEmpty} alt="" />
               {agent.name || t("newAgent")}
             </div>
           ))}

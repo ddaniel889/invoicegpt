@@ -24,6 +24,7 @@ import React, { useState } from "react";
 import arrowUp from "../../assets/arrowUp.svg";
 import facturaGPT from "../../assets/FacturaLogoIconGreen.svg";
 import facturaGPTWhite from "../../assets/FacturaGPTW.svg";
+import facturaGPTBlack from "../../assets/facturaGPTBlackIcon.svg";
 import analizeBill from "../../assets/analizeBill.svg";
 import askDocument from "../../assets/askDocument.svg";
 import askClient from "../../assets/askClient.svg";
@@ -57,7 +58,11 @@ import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
 import NewAgentComponent from "../../components/NewAgentComponent/NewAgentComponent.jsx";
 import { getAgents } from "../../../../actions/agents.js";
 
-import { deleteAgent, getAgentById, getImagesAgents } from "../../../../actions/chat.js";
+import {
+  deleteAgent,
+  getAgentById,
+  getImagesAgents,
+} from "../../../../actions/chat.js";
 
 import { apiUrl } from "../../../../apiBackend.js";
 import CorporativeModalText from "../../components/CorporativeModalText/CorporativeModalText.jsx";
@@ -67,6 +72,8 @@ import NewBIll from "../../components/NewBIll/NewBIll.jsx";
 import SelectAgentModal from "./SelectAgentModal/SelectAgentModal.jsx";
 import BtnOPtionsMessage from "./BtnOptionsMessage/BtnOPtionsMessage.jsx";
 import DeleteChatAgents from "../../components/DeleteChatAgents/DeleteChatAgents.jsx";
+import { languageFlags } from "../../../../utils/flags.js";
+import i18n from "../../../../i18.js";
 
 const ChatMenu = ({
   chatId,
@@ -83,7 +90,7 @@ const ChatMenu = ({
   selectedChatAgentToDelete,
   setSelectedChatAgentToDelete,
   setChats,
-  chats
+  chats,
 }) => {
   const [t] = useTranslation("ChatView");
   const navigate = useNavigate();
@@ -96,26 +103,25 @@ const ChatMenu = ({
     dispatch(fetchByMenu({ query: searchTermState }));
   }, [searchTermState, dispatch]);
 
-  
-
   useEffect(() => {
     if (chatList.length > 0) {
       setChats(chatList);
       console.log("!!!chatList", chatList);
     }
   }, [chatList]);
-  const sortChat = chats.length === 0
-  ? []
-  : Object.values(
-      chats.reduce((acc, chat) => {
-        if (chat.typeChat === "agentConfiguration") return acc;
+  const sortChat =
+    chats.length === 0
+      ? []
+      : Object.values(
+          chats.reduce((acc, chat) => {
+            if (chat.typeChat === "agentConfiguration") return acc;
 
-        const olderGroup = chat.older || 0;
-        if (!acc[olderGroup]) acc[olderGroup] = [];
-        acc[olderGroup].push(chat);
-        return acc;
-      }, {})
-    );
+            const olderGroup = chat.older || 0;
+            if (!acc[olderGroup]) acc[olderGroup] = [];
+            acc[olderGroup].push(chat);
+            return acc;
+          }, {})
+        );
 
   const searchInputRef = useRef(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -133,8 +139,8 @@ const ChatMenu = ({
     console.log("handleDeleteMessage", chatId);
     setSelectedChatAgentToDelete(chatId?.chat);
 
-    setShowDeleteChatsAgents(true)
-    setSTypeDeleteChatsAgents('chats')
+    setShowDeleteChatsAgents(true);
+    setSTypeDeleteChatsAgents("chats");
     // dispatch(deleteChat({ chatId }));
     // await dispatch(deleteChat({ chatId }));
     // setSelectedOption(false);
@@ -218,48 +224,49 @@ const ChatMenu = ({
   // Filtrar agentes cuando `searchTerm` cambie
   useEffect(() => {
     console.log(agents.agents);
-  
+
     // Filtrar los agentes según el término de búsqueda
-    const filtered = searchTerm.trim() === ""
-      ? agents.agents
-      : agents.agents.filter((agent) =>
-          agent.name.toLowerCase().includes(searchTerm.toLowerCase())
-        );
-  
+    const filtered =
+      searchTerm.trim() === ""
+        ? agents.agents
+        : agents.agents.filter((agent) =>
+            agent.name.toLowerCase().includes(searchTerm.toLowerCase())
+          );
+
     // Extraer los ids de los agentes filtrados
-    const agentIds = filtered?.map(agent => agent._id);
-  
+    const agentIds = filtered?.map((agent) => agent._id);
+
     // Si hay agentes, obtener sus imágenes
     if (agentIds?.length > 0) {
       const fetchImages = async () => {
         try {
           const response = await dispatch(getImagesAgents({ agentIds }));
           const images = response.payload.images; // Suponiendo que la respuesta tiene un campo `images`
-          console.log('imagenes de agentes',images)
+          console.log("imagenes de agentes", images);
           // Combina las imágenes con los agentes
-          const updatedAgents = filtered.map(agent => {
+          const updatedAgents = filtered.map((agent) => {
             // Encuentra la imagen correspondiente para el agente
-            const image = images.find(img => img._id === agent._id)?.image;
+            const image = images.find((img) => img._id === agent._id)?.image;
             return {
               ...agent,
               image, // Añadir la imagen al agente
             };
           });
-  
+
           // Actualiza el estado con los agentes filtrados y con sus imágenes
           setFilteredAgents(updatedAgents);
         } catch (error) {
           console.error("Error al obtener las imágenes de los agentes:", error);
         }
       };
-  
+
       fetchImages();
     } else {
       // Si no hay agentes para los ids proporcionados, solo actualizar el estado con los filtrados
       setFilteredAgents(filtered);
     }
   }, [searchTerm, agents, dispatch]);
-  
+
   const handleTogglePinned = async (agentId, currentPinned = false) => {
     if (!token) {
       console.error("Token no disponible, evitando la petición");
@@ -337,39 +344,43 @@ const ChatMenu = ({
     }
   };
 
-  console.log('sortChatsortChatsortChat',sortChat)
-  console.log('selectedAgentselectedAgentselectedAgent',selectedAgent)
+  console.log("sortChatsortChatsortChat", sortChat);
+  console.log("selectedAgentselectedAgentselectedAgent", selectedAgent);
   const hasMatchingChats = Object.values(sortChat)
     .flat()
     .filter((chat) => chat?.agent === selectedAgent?.name)
     .some((chat) =>
       (chat.name || "").toLowerCase().includes(searchTerm.toLowerCase())
     );
-    console.log('hasMatchingChatshasMatchingChatshasMatchingChats',hasMatchingChats)
-const [image,setImage] = useState(null)
-useEffect(() => {
-  const fetchAgentImage = async () => {
-    console.log('fetchAgentImage',agentId)
-    if (!agentId) return;
+  console.log(
+    "hasMatchingChatshasMatchingChatshasMatchingChats",
+    hasMatchingChats
+  );
+  const [image, setImage] = useState(null);
+  useEffect(() => {
+    const fetchAgentImage = async () => {
+      console.log("fetchAgentImage", agentId);
+      if (!agentId) return;
 
-    try {
-      const responseImage = await dispatch(getImagesAgents({ agentIds: agentId }));
-      const agentImage = responseImage.payload?.images?.[0]?.image;
-console.log('agentImage',agentImage)
-      if (agentImage) {
-        setImage(agentImage); // ✅ actualiza estado local
-     
-      }else{
-        setImage(null)
+      try {
+        const responseImage = await dispatch(
+          getImagesAgents({ agentIds: agentId })
+        );
+        const agentImage = responseImage.payload?.images?.[0]?.image;
+        console.log("agentImage", agentImage);
+        if (agentImage) {
+          setImage(agentImage); // ✅ actualiza estado local
+        } else {
+          setImage(null);
+        }
+      } catch (error) {
+        console.error("Error fetching agent image:", error);
+        setImage(null);
       }
-    } catch (error) {
-      console.error("Error fetching agent image:", error);
-      setImage(null)
-    }
-  };
+    };
 
-  fetchAgentImage();
-}, [agentId, dispatch]);
+    fetchAgentImage();
+  }, [agentId, dispatch]);
   return (
     <div
       className={styles.chatMenu}
@@ -442,11 +453,10 @@ console.log('agentImage',agentImage)
                 </div>
               </div>
               {searchTerm !== "" && !hasMatchingChats ? (
-
                 <div className={styles.noFilesContainer}>
                   <h3>{t("noChatsMatchThisSearch")}</h3>
                 </div>
-              ) : Object.keys(sortChat).length === 0 || !hasMatchingChats? (
+              ) : Object.keys(sortChat).length === 0 || !hasMatchingChats ? (
                 <div className={styles.noChats}>
                   <p>{t("currentlyHaveNoChats")}</p>
                   <p>{t("sendMessageStartChat")}</p>
@@ -465,7 +475,6 @@ console.log('agentImage',agentImage)
                   else if (group >= 30 && group < 60)
                     groupTitle = t("lastMonth");
                   else if (group >= 60) groupTitle = t("severalMonthAgo");
-
 
                   const filteredChats = chatArray.filter(
                     (chat) =>
@@ -490,7 +499,9 @@ console.log('agentImage',agentImage)
                               key={chat.id}
                               className={`${chatId === chat.id ? styles.active : ""}`}
                               onClick={() =>
-                                navigate(`/admin/chat/${agentId || selectedAgent._id}/${chat.id}`)
+                                navigate(
+                                  `/admin/chat/${agentId || selectedAgent._id}/${chat.id}`
+                                )
                               }
                             >
                               {selectedChat != chat?.id ? (
@@ -569,15 +580,14 @@ console.log('agentImage',agentImage)
                         key={agent._id}
                         onClick={() => {
                           setSelectedAgent(agent);
-                          setImage(agent.image)
+                          setImage(agent.image);
                           console.log("seleccionando agente:", agent);
                           console.log(`/admin/chat/${agent._id}/${chatId}`);
 
                           // navigate(`/admin/chat/${chatId}/${agent._id}`);
                           // navigate(`/admin/agent/${agent._id}`)
 
-                         navigate(`/admin/chat/${agent._id}`)
-
+                          navigate(`/admin/chat/${agent._id}`);
                         }}
                       >
                         <div className={styles.agentInfo}>
@@ -681,8 +691,8 @@ console.log('agentImage',agentImage)
                       selectedAgent ? selectedAgent : selectedOption?.agent
                     );
 
-                    setShowDeleteChatsAgents(true)
-                    setSTypeDeleteChatsAgents('agents')
+                    setShowDeleteChatsAgents(true);
+                    setSTypeDeleteChatsAgents("agents");
                     // if (selectedOption || selectedAgent) {
                     //   try {
                     //     await dispatch(
@@ -707,9 +717,7 @@ console.log('agentImage',agentImage)
               </>
             ) : (
               <>
-                <li
-                  onClick={() => handleDeleteMessage(selectedOption)}
-                >
+                <li onClick={() => handleDeleteMessage(selectedOption)}>
                   {t("deleteChat")}
                 </li>
                 <li
@@ -754,7 +762,7 @@ export const ChatBody = ({
   selectedAgent,
   chatId,
   setChatAgentId,
-  isAgentModal
+  isAgentModal,
 }) => {
   const [t] = useTranslation("ChatView");
   const navigate = useNavigate();
@@ -1105,8 +1113,12 @@ export const ChatBody = ({
   }, {});
 
   return (
-    <div className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent}`}>
-      <div className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}`}>
+    <div
+      className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent}`}
+    >
+      <div
+        className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}`}
+      >
         <div
           className={`${styles.messageContainer} `}
           ref={messageContainerRef}
@@ -1217,13 +1229,20 @@ export const ChatBody = ({
                           <div className={styles.avatar}>{"A"}</div>
                         </div>
                         <div className={styles.optionsBtnMessage}>
-                          <BtnOPtionsMessage isBotMessage={false} message={message} chatId={chatId} />
+                          <BtnOPtionsMessage
+                            isBotMessage={false}
+                            message={message}
+                            chatId={chatId}
+                          />
                         </div>
                       </div>
                     ) : message.type == "bot" ? (
                       <div className={`${styles.message} ${styles.botMessage}`}>
                         <div className={styles.message}>
-                          <img src={facturaGPTWhite} className={styles.avatar} />
+                          <img
+                            src={facturaGPTBlack}
+                            className={styles.avatar}
+                          />
                           {message.isGraph ? (
                             <div
                               dangerouslySetInnerHTML={{ __html: message.text }}
@@ -1244,7 +1263,11 @@ export const ChatBody = ({
                           )}
                         </div>
                         <div className={styles.optionsBtnMessage}>
-                          <BtnOPtionsMessage isBotMessage={true} message={message} chatId={chatId} />
+                          <BtnOPtionsMessage
+                            isBotMessage={true}
+                            message={message}
+                            chatId={chatId}
+                          />
                         </div>
                       </div>
                     ) : null}
@@ -1280,13 +1303,13 @@ export const ChatBody = ({
         )}
         {isAgentPopup
           ? userData?.instructions &&
-          messages?.length === 0 && (
-            <div className={styles.buttonContainer}>
-              {userData?.instructions.map((instruction, index) => (
-                <button key={index}>{instruction}</button>
-              ))}
-            </div>
-          )
+            messages?.length === 0 && (
+              <div className={styles.buttonContainer}>
+                {userData?.instructions.map((instruction, index) => (
+                  <button key={index}>{instruction}</button>
+                ))}
+              </div>
+            )
           : null}
 
         <div
@@ -1296,7 +1319,11 @@ export const ChatBody = ({
             <textarea
               spellCheck="false"
               type="text"
-              placeholder={selectedAgent ? t('talkWith') + " " + selectedAgent?.name : t("talkToFacturaGPT")}
+              placeholder={
+                selectedAgent
+                  ? t("talkWith") + " " + selectedAgent?.name
+                  : t("talkToFacturaGPT")
+              }
               value={inputValue}
               onFocus={() => setIsFocused(true)}
               onBlur={() => setIsFocused(false)}
@@ -1422,8 +1449,7 @@ export const ChatBody = ({
                   });
                   setFilePayload(null);
                   setFileInfo(null);
-                }
-                }
+                }}
                 disabled={!inputValue}
               >
                 <img src={arrowUp} alt="Icon" />
@@ -1431,7 +1457,7 @@ export const ChatBody = ({
             </div>
             {messages?.length === 0 &&
               inputValue &&
-              // && isFocused
+               isFocused&&
               !isAgentPopup && (
                 <div className={styles.recommendesQuestionsContainer}>
                   <div className={styles.recomendQuestions}>
@@ -1472,7 +1498,10 @@ export const ChatBody = ({
                       return (
                         <div
                           key={index}
-                          onMouseDown={() => handleChat({ text })}
+                          onMouseDown={() =>     handleChat({
+                            text: text,
+                            agent: selectedAgent?.name,
+                          })}
                         >
                           <p>
                             <span style={{ color: "black" }}>
@@ -1499,7 +1528,10 @@ export const ChatBody = ({
           {!inputValue && messages?.length === 0 && !isAgentPopup && (
             <div className={styles.buttonContainer}>
               {actions.map((action, index) => (
-                <button key={index} onClick={() => handleChat(action)}>
+                <button key={index} onClick={() =>     handleChat({
+                  text: action.text,
+                  agent: selectedAgent?.name,
+                })}>
                   <img src={action.img} alt="Icon" />
                   {action.text}
                   <GrayDiagonalArrow />
@@ -1512,6 +1544,33 @@ export const ChatBody = ({
         {!inputValue && messages?.length === 0 && !isAgentPopup && (
           <ChatTags handleChat={handleChat} />
         )}
+        <div className={styles.footerChat}>
+          <div className={styles.languageContainer}>
+            {languageFlags.map((item) => (
+              <span
+                key={item.code || item.value} // Usa "code" para idiomas y "value" para países
+                className={styles.dropdownItem}
+                onClick={() => {
+                  i18n.changeLanguage(item.label);
+                  // if(editing) {
+                  //   type === "country"?
+                  //   handleSelect( item.value):
+                  //   handleSelect( item.text )
+                  // }
+                }}
+              >
+                {/* {item.value} */}
+                {item.label}
+              </span>
+            ))}
+          </div>
+          <div className={styles.linksContainerFooterChat}>
+            <a href="#">Cookies</a>
+            <a href="#">Privacy</a>
+            <a href="#">Home</a>
+            <a href="#">More</a>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -1523,27 +1582,28 @@ const ChatView = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [menuOpenChat, setMenuOpenChat] = useState(false);
-  const [showDeleteChatsAgents, setShowDeleteChatsAgents] = useState(false)
-  const [typeDeleteChatsAgents, setSTypeDeleteChatsAgents] = useState(null)
+  const [showDeleteChatsAgents, setShowDeleteChatsAgents] = useState(false);
+  const [typeDeleteChatsAgents, setSTypeDeleteChatsAgents] = useState(null);
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState("");
   const [selectedAgent, setSelectedAgent] = useState(null);
   const [selectedLanguage, setlanguage] = useState(null);
-  const [selectedChatAgentToDelete, setSelectedChatAgentToDelete] = useState(null)
+  const [selectedChatAgentToDelete, setSelectedChatAgentToDelete] =
+    useState(null);
   const { currentChat, loading } = useSelector((state) => state.chat);
   const [chatAgentId, setChatAgentId] = useState(null);
   const [chats, setChats] = useState([]);
   const { user } = useSelector((state) => state.user);
   const location = useLocation();
-  
+
   const { rowId } = location.state || {}; // Obtener la variable que pasaste
-console.log('enviando el id por contacts',rowId)
+  console.log("enviando el id por contacts", rowId);
   useEffect(() => {
-    if(rowId) {
-      setInputValue(rowId)
+    if (rowId) {
+      setInputValue(rowId);
     }
-  }, [rowId])
-  
+  }, [rowId]);
+
   useEffect(() => {
     console.log("id del agente", agentId);
     dispatch(
@@ -1616,12 +1676,12 @@ console.log('enviando el id por contacts',rowId)
       }
 
       // const chatId = user._id.split('_').pop()
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
+      const userStorage = localStorage.getItem("user");
+      const userJson = JSON.parse(userStorage);
       const token = userJson.accessToken;
-      console.log("ttt", token);
+      console.log("user?.selectedCountry", user?.selectedCountry);
       const new_id = uuidv4();
-      navigate(`/admin/chat/${agentId}/${chatId || new_id}`)
+      navigate(`/admin/chat/${agentId}/${chatId || new_id}`);
       // action agent
       await fetch(`${apiUrl}/api/chat/${chatId || new_id}/messages`, {
         method: "POST",
@@ -1629,6 +1689,7 @@ console.log('enviando el id por contacts',rowId)
           text: text, // Manteniendo la variable text
           agent: agent, // Agregando la variable agent
           file: file,
+          language:user?.selectedCountry
         }),
         headers: {
           "Content-Type": "application/octet-stream",
@@ -1698,11 +1759,11 @@ console.log('enviando el id por contacts',rowId)
                       const mermaidCode = `pie
                       title ${text.title || "Distribución"}
                   ${text.slices
-                          .map(
-                            (slice) =>
-                              `    "${slice.name || slice.label}" : ${slice.value || slice.count}`
-                          )
-                          .join("\n")}`;
+                    .map(
+                      (slice) =>
+                        `    "${slice.name || slice.label}" : ${slice.value || slice.count}`
+                    )
+                    .join("\n")}`;
 
                       console.log("Mermaid code generado:", mermaidCode); // Para depurar
 
@@ -1743,7 +1804,7 @@ console.log('enviando el id por contacts',rowId)
             }
           };
           processStream()
-            .then(() => { })
+            .then(() => {})
             .catch(console.error);
         }
       });
@@ -1857,6 +1918,7 @@ console.log('enviando el id por contacts',rowId)
     tone: 3,
     answer: 3,
   });
+  const [selectedFileS3, setSelectedFileS3] = useState(null);
   return (
     <PanelTemplate
       menuOpenChat={menuOpenChat}
@@ -1866,6 +1928,7 @@ console.log('enviando el id por contacts',rowId)
       customContentTemplate={{
         width: "100vw",
       }}
+      setSelectedFileS3={setSelectedFileS3} 
     >
       <div className={styles.chatSection}>
         <ChatMenu
@@ -1935,8 +1998,16 @@ console.log('enviando el id por contacts',rowId)
             setSelectedAgent={setSelectedAgent}
           />
         )}
-        {showDeleteChatsAgents &&
-          <DeleteChatAgents user={user} setDeleteChats={setShowDeleteChatsAgents} type={typeDeleteChatsAgents} selectedOption={selectedChatAgentToDelete} setChats={setChats} chats={chats}/>}
+        {showDeleteChatsAgents && (
+          <DeleteChatAgents
+            user={user}
+            setDeleteChats={setShowDeleteChatsAgents}
+            type={typeDeleteChatsAgents}
+            selectedOption={selectedChatAgentToDelete}
+            setChats={setChats}
+            chats={chats}
+          />
+        )}
         {showNewContact && <NewBIll setShowNewBill={setShowNewContact} />}
       </div>
     </PanelTemplate>

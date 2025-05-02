@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 // 🔹 Componente Base Reutilizable
 const PopupBase = ({ onClose, style, options, parentRef }) => {
   const popupRef = useRef(null);
+  const [adjustedStyle, setAdjustedStyle] = React.useState(style);
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -23,8 +24,35 @@ const PopupBase = ({ onClose, style, options, parentRef }) => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [onClose, parentRef]);
 
+  useEffect(() => {
+    const popupEl = popupRef.current;
+    if (popupEl) {
+      const rect = popupEl.getBoundingClientRect();
+      const overflowBottom = rect.bottom > window.innerHeight;
+      const overflowTop = rect.top < 0;
+
+      let newTop = style.top;
+
+      if (overflowBottom) {
+        // Mover hacia arriba si se sale por abajo
+        const popupHeight = rect.height;
+        newTop = style.top - popupHeight;
+        if (newTop < 0) newTop = 0; // Asegurarse que no salga por arriba
+      }
+
+      if (overflowTop) {
+        newTop = 0;
+      }
+
+      setAdjustedStyle({
+        ...style,
+        top: newTop,
+      });
+    }
+  }, [style]);
+
   return ReactDOM.createPortal(
-    <div ref={popupRef} className={styles.optionsPopup} style={style}>
+    <div ref={popupRef} className={styles.optionsPopup} style={adjustedStyle}>
       {options.map(({ label, onClick }) => (
         <button
           key={label}

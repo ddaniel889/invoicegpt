@@ -207,7 +207,8 @@ const sendMessageController = async (req, res) => {
   const agent = parsedText.agent; // Extrae el agente
   const typeChat = parsedText.typeChat; // Extrae el agente
   const file = parsedText.file; // Extrae el agente
-
+  const language = parsedText.language; // Extrae el agente
+console.log('parsedText',parsedText)
   const tokenGPT = user.tokenGPT;
 
   // if (!tokenGPT) {
@@ -217,7 +218,7 @@ const sendMessageController = async (req, res) => {
   //   });
   // }
 
-  const result_meet = await meetGPT(res, messageText, tokenGPT, id, user._id);
+  const result_meet = await meetGPT(res, messageText, tokenGPT, id, user._id,language);
 
   // return false
 

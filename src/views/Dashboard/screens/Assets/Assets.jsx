@@ -254,7 +254,7 @@ const Assets = () => {
   ];
 
   console.log(allAssetsInfo);
-
+  const popupButtonRef = useRef([]);
   const renderRow = (row, index) => (
     <tr
       key={index}
@@ -300,6 +300,7 @@ const Assets = () => {
 
           <div className={styles.edit}>
             <div
+             ref={(el) => (popupButtonRef.current[index] = el)}
               onClick={(e) => {
                 e.stopPropagation();
                 handleActions(index, row);
@@ -313,6 +314,13 @@ const Assets = () => {
         {selectedRowIndex === index && (
           <div className={styles.optionsPopupContainer}>
             <OptionsPopup
+               style={{
+                position: "fixed",
+                top:
+                  popupButtonRef.current[index].getBoundingClientRect().top +
+                  popupButtonRef.current[index].offsetHeight,
+                left: popupButtonRef.current[index].getBoundingClientRect().left,
+              }}
               close={setSelectedRowIndex}
               options={[
                 {
@@ -437,8 +445,10 @@ const Assets = () => {
   const [showNewContact, setShowNewContact] = useState(false);
 
   console.log(clientSelected);
+  const [selectedFileS3, setSelectedFileS3] = useState(null);
   return (
-    <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
+    <PanelTemplate setSwiped={setSwiped} swiped={swiped}
+    setSelectedFileS3={setSelectedFileS3} >
       <div className={styles.container}>
         <ClientsHeader
           title={`${t("assetManagement")} (${totalAssets})`}

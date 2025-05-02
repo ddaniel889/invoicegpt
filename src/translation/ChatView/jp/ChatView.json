@@ -89,7 +89,6 @@
     "sendMessage": "メッセージを送信",
     "speakByVoice": "音声で話す",
     "stopVoice": "音声停止",
-    "itIsNecessarySelectAgent": "エージェントを選択する必要があります",
     "selectAgentToEnableMessage": "メッセージを送信するにはエージェントを選択してください。",
     "nameIsRequiredForAgent": "エージェントには名前が必要です",
     "enterValidName": "続行するために有効な名前を入力してください。",
@@ -113,5 +112,14 @@
     "scheduledResponse": "予約済みの応答"   ,
     "edit": "編集" ,
     "whenUserAsks": "ユーザーが〜について尋ねるとき" ,
-    "botAnswerAbout": "ボットが〜について回答する"  
+    "botAnswerAbout": "ボットが〜について回答する"  ,
+    "selectAllAimodels": "すべてのAIエージェントを選択" ,
+    "editCode": "コード"  ,
+    "verify": "確認する" ,
+    "codeFounded": "コードが正常に見つかりました。" ,
+    "codeNotFounded": "その値でコードは見つかりませんでした。" ,
+    "code": "コード" ,
+    "title": "タイトル",
+    "itIsNecessarySelectAgent": "エージェントを選択"     ,
+    "new": "新規"    
 }
