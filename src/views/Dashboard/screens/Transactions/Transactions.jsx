@@ -178,7 +178,7 @@ const Docs = () => {
     dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
     navigate(`/admin/docs/${id}/${row._id}`);
   };
-
+  const popupButtonRef = useRef([]);
   const renderRow = (row, index, onSelect) => (
     <tr
       key={index}
@@ -216,6 +216,7 @@ const Docs = () => {
 
           <div className={styles.edit}>
             <div
+             ref={(el) => (popupButtonRef.current[index] = el)}
               onClick={() => {
                 toggleTransactionSelection(row.id);
                 handleActions(index, row);
@@ -227,6 +228,13 @@ const Docs = () => {
             {selectedRowIndex === row._id && (
               <div className={styles.optionsPopupContainer}>
                 <OptionsPopup
+                  style={{
+                    position: "fixed",
+                    top:
+                      popupButtonRef.current[index].getBoundingClientRect().top +
+                      popupButtonRef.current[index].offsetHeight,
+                    left: popupButtonRef.current[index].getBoundingClientRect().left,
+                  }}
                   close={() => setSelectedRowIndex(null)}
                   options={[
                     {
