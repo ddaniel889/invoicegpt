@@ -41,7 +41,7 @@ bar
 };
 
 
-const meetGPT = async (res, prompt, token, userId, id) => {
+const meetGPT = async (res, prompt, token, userId, id,language) => {
   return new Promise(async (resolve, reject) => {
 
     const skProjRegex = /^sk-proj-[A-Za-z0-9-_]{100,}$/;
@@ -109,7 +109,7 @@ const meetGPT = async (res, prompt, token, userId, id) => {
 
     let systemPrompt =
       `Eres un agente devuelveme la siguiente respuesta en JSON de la siguiente
-    pregunta: ${prompt}
+    pregunta: ${prompt}, necesito que me respondas en este lenguaje: ${language || "ingles"}
     
 
     TYPE puede ser:

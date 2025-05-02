@@ -415,9 +415,11 @@ const UsersDashboard = () => {
     setShowAddAdminModal(true)
   }
 
-
+  const [selectedFileS3, setSelectedFileS3] = useState(null);
   return (
-    <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
+    <PanelTemplate setSwiped={setSwiped} swiped={swiped} 
+    setSelectedFileS3={setSelectedFileS3} 
+    >
       <div className={styles.container} onClick={() => setShowSidebar(false)}>
         {showPaymentModal && amountToPay && (
           <Payment

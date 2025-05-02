@@ -129,7 +129,11 @@ export default function InvoiceForm({
                       ...prev,
                       Key: `${beforeLastSlash}/${fileNameS3}`,
                     }));
-                    
+                    console.log('cambiando nombre: ',{
+                      newName: fileNameS3,
+                      path: beforeLastSlash,
+                      oldKey: selectedFileS3.Key,
+                    })
                     
                     await dispatch(
                       updateNameFileS3({

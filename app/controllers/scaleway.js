@@ -257,6 +257,64 @@ const createFolderController = async (req, res) => {
   }
 };
 
+
+const renameFolderController = async (req, res) => {
+  try {
+
+    const { userId } = req.params;
+    const { oldFolder, newFolder } = req.body;
+
+    const bucket = "factura-gpt";
+    const oldPrefix = `${userId}/${oldFolder}/`;
+    const newPrefix = `${userId}/${newFolder}/`;
+
+    // 1. Listar todos los objetos bajo el prefijo viejo
+    const listedObjects = await s3
+      .listObjectsV2({
+        Bucket: bucket,
+        Prefix: oldPrefix,
+      })
+      .promise();
+
+    if (!listedObjects.Contents || listedObjects.Contents.length === 0) {
+      return res.status(404).json({ message: "No se encontraron archivos en la carpeta original." });
+    }
+
+    // 2. Copiar todos los objetos al nuevo prefijo
+    const copyPromises = listedObjects.Contents.map(async (object) => {
+      const oldKey = object.Key;
+      const relativePath = oldKey.slice(oldPrefix.length); // lo que sigue después del viejo prefijo
+      const newKey = `${newPrefix}${relativePath}`;
+
+      await s3
+        .copyObject({
+          Bucket: bucket,
+          CopySource: `${bucket}/${oldKey}`,
+          Key: newKey,
+        })
+        .promise();
+    });
+
+    await Promise.all(copyPromises);
+
+    // 3. Eliminar los objetos del viejo prefijo
+    const deleteParams = {
+      Bucket: bucket,
+      Delete: {
+        Objects: listedObjects.Contents.map((object) => ({ Key: object.Key })),
+      },
+    };
+
+    await s3.deleteObjects(deleteParams).promise();
+
+    return res.status(200).json({ message: "Carpeta renombrada correctamente", newPrefix });
+  } catch (err) {
+    console.error("Error renombrando carpeta:", err);
+    return res.status(500).send("Error renombrando carpeta");
+  }
+};
+
+
 const moveObjectController = async (req, res) => {
   try {
     const { sourceKey, destinationKey, isFolder } = req.body;
@@ -593,4 +651,5 @@ module.exports = {
   changeLocation: catchedAsync(changeLocation),
   updateNameFileController: catchedAsync(updateNameFileController),
   duplicateUserFolderController: catchedAsync(duplicateUserFolderController),
+  renameFolderController: catchedAsync(renameFolderController),
 };

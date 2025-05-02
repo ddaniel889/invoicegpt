@@ -561,7 +561,9 @@ const CustomDropdown = ({
                             ? colorMap[option]
                             : textStyles.color,
                         }}
-                        className={`${styles.dropdownOption} ${CustomDropdownOptionStyles} ${AIModels && option !== "GPT4O-Mini" && styles.disabledOptionAI}`}
+                        // ${AIModels && option !== "GPT4O-Mini" && styles.disabledOptionAI}
+                        className={`${styles.dropdownOption} ${CustomDropdownOptionStyles} 
+                        `}
                         onClick={() => {
                           if (!AIModels) {
                             setSelectedOption &&
@@ -572,7 +574,7 @@ const CustomDropdown = ({
                           } else {
                             setSelectedOption &&
                               AIModels &&
-                              option == "GPT4O-Mini" &&
+                              // option == "GPT4O-Mini" &&
                               handleOptionClick(
                                 hasObject ? option.value : option
                               );

@@ -89,7 +89,6 @@
     "sendMessage":"Enviar mensagem",
     "speakByVoice":"Falar por voz",
     "stopVoice":"Parar voz",
-    "itIsNecessarySelectAgent":"É necessário selecionar um agente",
     "selectAgentToEnableMessage":"Selecione um agente para habilitar o envio de mensagens.",
     "nameIsRequiredForAgent":"É necessário um nome para o agente",
     "enterValidName":"Por favor, insira um nome válido para continuar.",
@@ -113,5 +112,14 @@
     "scheduledResponse": "Resposta programada" ,
     "edit": "Editar"   ,
     "whenUserAsks": "Quando o usuário perguntar sobre..",
-    "botAnswerAbout": "Deixe o bot responder sobre..."
+    "botAnswerAbout": "Deixe o bot responder sobre...",
+    "selectAllAimodels": "Selecionar todos os Agentes de IA",
+    "editCode": "Código" ,
+    "verify": "Verificar",
+    "codeFounded": "Código encontrado corretamente." ,
+    "codeNotFounded": "Nenhum código encontrado com esse valor.",
+    "code": "Código" ,
+    "title": "Título" ,
+    "itIsNecessarySelectAgent": "Selecionar Agente"  ,
+    "new": "Novo"     
 }

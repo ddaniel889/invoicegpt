@@ -199,7 +199,7 @@ const Dashboard = () => {
   const [filteredData, setFilteredData] = useState(spentData)
 
   const [swiped, setSwiped] = useState(false);
-
+  const [selectedFileS3, setSelectedFileS3] = useState(null);
   useEffect(() => {
     const fn = async () => {
       const response = await dispatch(getResumeAccount());
@@ -389,7 +389,7 @@ const Dashboard = () => {
   const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
 
   return (
-    <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
+    <PanelTemplate setSwiped={setSwiped} swiped={swiped} setSelectedFileS3={setSelectedFileS3} >
  
       <div className={styles.homeContainer}>
         <div>

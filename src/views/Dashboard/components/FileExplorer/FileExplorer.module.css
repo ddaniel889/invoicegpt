@@ -69,7 +69,7 @@
   flex-direction: column;
   padding: 4px;
   box-sizing: border-box;
-  height: 100%;
+  height: calc(100vh - 90px);
   justify-content: space-between;
   .fileListt {
     display: flex !important;

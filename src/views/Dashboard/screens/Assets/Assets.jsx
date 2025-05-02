@@ -437,8 +437,10 @@ const Assets = () => {
   const [showNewContact, setShowNewContact] = useState(false);
 
   console.log(clientSelected);
+  const [selectedFileS3, setSelectedFileS3] = useState(null);
   return (
-    <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
+    <PanelTemplate setSwiped={setSwiped} swiped={swiped}
+    setSelectedFileS3={setSelectedFileS3} >
       <div className={styles.container}>
         <ClientsHeader
           title={`${t("assetManagement")} (${totalAssets})`}

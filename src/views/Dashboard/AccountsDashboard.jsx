@@ -188,7 +188,7 @@ const AccountsDashboard = () => {
   const [showSetPaymentModal, setShowSetPaymentModal] = useState();
   const [clientIdForPaymentSetup, setClientIdForPaymentSetup] = useState();
   const [amountToPay, setAmountToPay] = useState();
-
+  const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [showSidebar, setShowSidebar] = useState(false);
 
   useEffect(() => {
@@ -240,7 +240,7 @@ const AccountsDashboard = () => {
 
 
   return (
-    <PanelTemplate setSwiped={setSwiped} swiped={swiped}   customContentTemplate={{
+    <PanelTemplate setSwiped={setSwiped} swiped={swiped} setSelectedFileS3={setSelectedFileS3}  customContentTemplate={{
       width: "100vw",
     }}>
       <div className={styles.container}>
