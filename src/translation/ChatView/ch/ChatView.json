@@ -89,7 +89,6 @@
     "sendMessage": "发送消息",
     "speakByVoice": "语音交流",
     "stopVoice": "停止语音",
-    "itIsNecessarySelectAgent": "必须选择一个代理",
     "selectAgentToEnableMessage": "选择一个代理以启用消息发送。",
     "nameIsRequiredForAgent": "代理需要一个名称",
     "enterValidName": "请输入一个有效的名称继续。",
@@ -113,5 +112,14 @@
     "scheduledResponse": "预定回复" ,
     "edit": "编辑" ,
     "whenUserAsks": "当用户询问关于..." ,
-    "botAnswerAbout": "让机器人回答关于..." 
+    "botAnswerAbout": "让机器人回答关于..." ,
+    "selectAllAimodels": "选择所有AI代理"      ,
+    "editCode": "代码" ,
+    "verify": "验证" ,
+    "codeFounded": "代码成功找到。"   ,
+    "codeNotFounded": "未找到具有该值的代码。" ,
+    "code": "代码"  ,
+    "title": "标题" ,
+    "itIsNecessarySelectAgent": "选择代理人"     ,
+    "new": "新的"  
 }

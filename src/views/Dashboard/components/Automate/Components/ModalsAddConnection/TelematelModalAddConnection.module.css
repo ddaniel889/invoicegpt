@@ -1,6 +1,7 @@
 .formContainer {
   display: grid;
   gap: 24px;
+  outline: none;
 }
 
 .addButton {

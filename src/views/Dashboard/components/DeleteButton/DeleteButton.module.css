@@ -12,6 +12,9 @@
   -o-border-radius: 50%;
   cursor: pointer;
 }
+.disabled{
+cursor: initial;
+}
 
 .deleteContainer{
   display: flex;

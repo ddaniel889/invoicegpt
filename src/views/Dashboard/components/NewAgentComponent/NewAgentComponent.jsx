@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { apiUrl } from "../../../../apiBackend";
 import HeaderCard from "../HeaderCard/HeaderCard";
+import dataCodes from "./codes.json";
 import Button from "../Button/Button";
 import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import ProfileImage from "../ProfileImage/ProfileImage";
@@ -33,6 +34,9 @@ import { useTranslation } from "react-i18next";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
 import ScheduledResponses from "./ScheduledResponses/ScheduledResponses";
 import { setSelectedAgentSlice } from "../../../../slices/agentSlices";
+import CheckboxWithText from "../CheckboxWithText/CheckboxWithText";
+import DeleteButton from "../DeleteButton/DeleteButton";
+
 
 const NewAgentComponent = ({
   setShowNewAgent,
@@ -41,12 +45,13 @@ const NewAgentComponent = ({
   setUserData, // los cambie por setLocalAgent
   chatAgentId,
   setSelectedAgent,
-  }) => {
+}) => {
   const data = AutomateDataComponent();
   const [t] = useTranslation("ChatView");
   console.log("userDatauserDatauserDatauserData", userData);
   const [tempInstruction, setTempInstruction] = useState("");
   const [language, setlanguage] = useState("");
+  const [inputCode, setInputCode] = useState("");
   const dispatch = useDispatch();
   const [isLoadBot, setIsLoadBot] = useState(false);
   const { id } = useParams();
@@ -78,13 +83,8 @@ const NewAgentComponent = ({
     },[])
   
 
+  const [searchStatus, setSearchStatus] = useState(null);
 
-  console.log('estos son todos los props',{  setShowNewAgent,
-    idSelectedAgent,
-    userData,
-    setUserData,
-    chatAgentId,
-    setSelectedAgent, id})
   // useEffect(() => {
 
   //   dispatch(fetchByChat({ chatId: userData._id }));
@@ -244,10 +244,16 @@ const NewAgentComponent = ({
       setIsLoadBot(true);
 
       if (text) {
-        setMessages([...messages, {
-          text: text, type: "me", agent: agent, fileName: file?.name,
-          fileType: file?.type,
-        }]);
+        setMessages([
+          ...messages,
+          {
+            text: text,
+            type: "me",
+            agent: agent,
+            fileName: file?.name,
+            fileType: file?.type,
+          },
+        ]);
         setInputValue("");
       }
 
@@ -255,8 +261,6 @@ const NewAgentComponent = ({
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
-
-
 
       await fetch(`${apiUrl}/api/chat/${chatAgentId}/messages`, {
         method: "POST",
@@ -334,11 +338,11 @@ const NewAgentComponent = ({
                       const mermaidCode = `pie
                       title ${text.title || "Distribución"}
                   ${text.slices
-                          .map(
-                            (slice) =>
-                              `    "${slice.name || slice.label}" : ${slice.value || slice.count}`
-                          )
-                          .join("\n")}`;
+                    .map(
+                      (slice) =>
+                        `    "${slice.name || slice.label}" : ${slice.value || slice.count}`
+                    )
+                    .join("\n")}`;
 
                       console.log("Mermaid code generado:", mermaidCode); // Para depurar
 
@@ -379,7 +383,7 @@ const NewAgentComponent = ({
             }
           };
           processStream()
-            .then(() => { })
+            .then(() => {})
             .catch(console.error);
         }
       });
@@ -454,6 +458,7 @@ const NewAgentComponent = ({
       console.log(fatherNewAgent)
       setShowNewAgent ? setShowNewAgent(false): fatherNewAgent === 'chat' ? navigate(`/admin/chat`):navigate(`/admin/chat/${id}`)
     } else {
+
       console.log('creando con esta informacion: ', updatedUserData)
       const responseCreateAgent = await dispatch(createAgent({ userData: updatedUserData }));
       console.log('responseCreateAgentresponseCreateAgent', responseCreateAgent)
@@ -463,7 +468,6 @@ const NewAgentComponent = ({
       //   name: responseCreateAgent?.payload?.agent.name,
       //   pinned: responseCreateAgent?.payload?.agent.pinned,
       //   instructions: responseCreateAgent?.payload?.agent.instructions,
-
       // });
 
       // setLocalAgentId(responseCreateAgent?.payload?.agent._id,)
@@ -473,14 +477,10 @@ const NewAgentComponent = ({
         name: responseCreateAgent?.payload?.agent.name,
         pinned: responseCreateAgent?.payload?.agent.pinned,
         instructions: responseCreateAgent?.payload?.agent.instructions,
-
       }))
-      console.log('responseCreateAgentresponseCreateAgent', responseCreateAgent?.payload?.agent._id)
       navigate(`/admin/chat/${responseCreateAgent.payload.agent._id}`)
     }
     dispatch(getAgents({}));
-
-   
   };
 
   useEffect(() => {
@@ -492,6 +492,7 @@ const NewAgentComponent = ({
 
         const responseImage = await dispatch(getImagesAgents({ agentIds: localAgentId }));
         console.log('responseImage', responseImage.payload.images[0].image);
+
         const agentImage = responseImage.payload.images[0].image;
 
         if (agentImage) {
@@ -533,6 +534,7 @@ const NewAgentComponent = ({
     }));
   };
   const [editLanguage, setEditLanguage] = useState(false);
+  const [editCode, setEditCode] = useState(false);
   const [editInstructions, setEditInstructions] = useState(false);
   const [editAIModel, setEditAIModel] = useState(false);
   const { currentChat, loading } = useSelector((state) => state.chat);
@@ -560,32 +562,31 @@ const NewAgentComponent = ({
   }, [currentChat]);
 
   const handleDelete = async () => {
-    // console.log('userData._id', userData._id)
     await dispatch(
       deleteAgent({
         // agentId: userData._id,
         agentId: localAgent._id,
       })
     );
+
     setShowNewAgent ? setShowNewAgent(false): fatherNewAgent === 'chat' ? navigate(`/admin/chat`):navigate(`/admin/chat/${id}`)
     setSelectedAgent && setSelectedAgent(null)
     dispatch(getAgents({}))
   };
 
   const handleRestart = async () => {
-    // console.log('userData.name', userData.name)
     await dispatch(
       deleteChatAgent({
         // name: userData.name,
         name: localAgent.name,
       })
     );
-    setMessages([])
+    setMessages([]);
     // setShowNewAgent(false)
     // setSelectedAgent(null)
-    dispatch(getAgents({}))
+    dispatch(getAgents({}));
   };
-  console.log('agenteeeeee', userData)
+  console.log("agenteeeeee", userData);
 
   const handleContactData = (field, value) => {
     const formattedValue =
@@ -601,7 +602,29 @@ const NewAgentComponent = ({
     }));
   };
 
-  console.log('esto es fatherNewAgent', fatherNewAgent)
+
+  const verifyCode = () => {
+    console.log("verificando");
+
+    const foundItem = dataCodes.find((item) => item.code === inputCode);
+
+    if (foundItem) {
+      console.log("Objeto encontrado:", foundItem);
+      setUserData((prev) => ({
+        ...prev,
+        inputCode: foundItem,
+      }));
+      setSearchStatus("success");
+    } else {
+      console.log("No se encontró ningún objeto con ese código.");
+      setUserData((prev) => ({
+        ...prev,
+        inputCode: null,
+      }));
+      setSearchStatus("error");
+    }
+  };
+  console.log('userDatauserData',userData)
   return (
     <ModalBlackBgTemplate close={close}>
       <HeaderCard  fatherNewAgent={fatherNewAgent} father={'newAgent'} setState={setShowNewAgent} title={t("newAgent")}>
@@ -655,7 +678,7 @@ const NewAgentComponent = ({
               onSave={handleChange}
               placeholder={t("addShortDescription")}
             />
-            <div>
+            <div className={styles.sectionContainer}>
               <div className={styles.headerSectionOption}>
                 <p>{t("language")}</p>
                 <Button
@@ -671,10 +694,14 @@ const NewAgentComponent = ({
                 textMode={true}
                 type="language"
                 editing={editLanguage}
+                customStyles={{
+                  height: "21px",
+                  padding: "0",
+                }}
               />
             </div>
 
-            <div>
+            <div className={styles.sectionContainer}>
               <div className={styles.headerSectionOption}>
                 <p>{t("instructions")}</p>
                 <Button
@@ -713,13 +740,15 @@ const NewAgentComponent = ({
                         {instruction}
                       </div>
                     ))}
-                </div>
+                  </div>
+                )}
               </div>
             </div>
 
             <div>
               <div className={styles.headerSectionOption}>
                 <p>{t("aiModel")}</p>
+
                 <Button
                   type="button"
                   action={() => setEditAIModel((prev) => !prev)}
@@ -727,40 +756,109 @@ const NewAgentComponent = ({
                   {editAIModel ? t("save") : t("edit")}
                 </Button>
               </div>
-              <CustomDropdown
-                options={[
-                  "GPT4O-Mini",
-                  "GPT-4",
-                  "GPT-4 Turbo",
-                  "GPT-3.5",
-                  "LLaMA 3",
-                  "LLaMA 2",
-                  "LLaMA 1",
-                  "Claude 3",
-                  "Claude 2.1",
-                  "Claude Instant",
-                  "Gemini 1.5 Pro",
-                  "Gemini 1.5 Flash",
-                  "Gemini 1 Ultra",
-                  "DeepSeek-V2",
-                  "StableCode 3B",
-                  "StableCode 7B",
-                ]}
-                placeholder={t("selectAModel")}
-                // selectedOption={userData.aiModel}
-                selectedOption={localAgent.aiModel}
-                setSelectedOption={handleModelChange}
-                CustomDropdownOptionStyles={styles.padding}
-                AIModels={true}
-                editable={editAIModel}
-                textStyles={{
-                  fontWeight: 300,
-                  color: "#1E0045",
-                  // color: "#8e8eb7",
-                }}
+
+
+              {localAgent.aiModel === true ? (
+                ""
+              ) : (
+                <>
+                 {Array.isArray(localAgent?.aiModel) && localAgent.aiModel.length >= 1 && (
+                    <div className={styles.flagsAiModelContainer}>
+                      {localAgent?.aiModel && localAgent.aiModel.map((ai) => (
+                        <div className={styles.flagsAiModel}>
+                          {ai}
+                          <DeleteButton
+                            disabled={!editAIModel}
+                            action={() => {
+                              if (!editAIModel) return;
+                              setLocalAgent((prev) => {
+                                const currentModels = Array.isArray(
+                                  prev.aiModel
+                                )
+                                  ? prev.aiModel
+                                  : [];
+
+                                // Si la opción no está, no hacer nada
+                                if (!currentModels.includes(ai)) return prev;
+
+                                return {
+                                  ...prev,
+                                  aiModel: currentModels.filter(
+                                    (model) => model !== ai
+                                  ), // quitamos la opción
+                                };
+                              });
+                            }}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <CustomDropdown
+                    options={[
+                      "GPT4O-Mini",
+                      "GPT-4",
+                      "GPT-4 Turbo",
+                      "GPT-3.5",
+                      "LLaMA 3",
+                      "LLaMA 2",
+                      "LLaMA 1",
+                      "Claude 3",
+                      "Claude 2.1",
+                      "Claude Instant",
+                      "Gemini 1.5 Pro",
+                      "Gemini 1.5 Flash",
+                      "Gemini 1 Ultra",
+                      "DeepSeek-V2",
+                      "StableCode 3B",
+                      "StableCode 7B",
+                    ]}
+                    textStyles={{
+                      color: "#757575",
+                      fontSize: "14px",
+                      fontWeight: "400",
+                      fontFamily: "Inter, sans-serif",
+                    }}
+                    placeholder={t("selectAModel")}
+                    selectedOption={localAgent?.aiModel}
+                    setSelectedOption={(option) => {
+                      setLocalAgent((prev) => {
+                        const currentModels = Array.isArray(prev.aiModel)
+                          ? prev.aiModel
+                          : [];
+
+                        if (currentModels.includes(option)) return prev;
+
+                        return {
+                          ...prev,
+                          aiModel: [...currentModels, option],
+                        };
+                      });
+                    }}
+                    CustomDropdownOptionStyles={styles.padding}
+                    AIModels={true}
+                    editable={editAIModel}
+                    setSelectedColor={() => console.log("hola")}
+                    // textStyles={{
+                    //   fontWeight: 300,
+                    //   color: "#1E0045",
+                    // }}
+                  />
+                </>
+              )}
+              <CheckboxWithText
+                state={localAgent.aiModel === true}
+                disabled={!editAIModel}
+                setState={(checked) =>
+                  setLocalAgent((prev) => ({
+                    ...prev,
+                    aiModel: checked,
+                  }))
+                }
+                text={t("selectAllAimodels")}
               />
             </div>
-
             <div>
               <p>{t("instructions")}</p>
               {/* {userData?.instructions && (
@@ -778,7 +876,54 @@ const NewAgentComponent = ({
                 </div>
               )}
             </div>
+            <div className={styles.sectionContainer}>
+      <div className={styles.headerSectionOption}>
+        <p>{t("editCode")}</p>
 
+        <Button
+          type="button"
+          action={() => {
+            setEditCode((prev) => !prev);
+
+            if (editCode) {
+              verifyCode();
+            }
+          }}
+        >
+          {editCode ? t("verify") : t("edit")}
+        </Button>
+      </div>
+
+      <input
+        type="text"
+        value={inputCode}
+        onChange={(e) => setInputCode(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && editCode) {
+            verifyCode();
+          }
+        }}
+        disabled={!editCode}
+        style={{ marginRight: "8px" }}
+      />
+
+      {/* Mensajes de resultado */}
+      {searchStatus === "success" && (
+        <p style={{ color: "green" }}>{t('codeFounded')}</p>
+      )}
+      {searchStatus === "error" && (
+        <p style={{ color: "red" }}>{t('codeNotFounded')}</p>
+      )}
+
+      {/* Información del código si fue encontrado */}
+      {userData?.inputCode && (
+        <div>
+          <p><strong>{t('code')}:</strong> {userData.inputCode.code}</p>
+          <p><strong>{t('title')}:</strong> {userData.inputCode.title}</p>
+          <p><strong>{t('description')}:</strong> {userData.inputCode.description}</p>
+        </div>
+      )}
+    </div>
             <div>
               <div>
                 <p>{t("tone")} (1-5)</p>
@@ -902,6 +1047,7 @@ const NewAgentComponent = ({
           </div>
           {/* <ScheduledResponses setUserData={setUserData} userData={userData}/> */}
           <ScheduledResponses setUserData={setLocalAgent} userData={localAgent}/>
+
           <div className={styles.newAgentSection}>
             <div className={styles.rowHeaderCapacities}>
               <p>{t("capabilities")}</p>
@@ -952,7 +1098,11 @@ const NewAgentComponent = ({
 
               <Button
                 type="white"
-                headerStyle={{ borderRadius: "999px", width: "fit-content", margin: "10px 0px" }}
+                headerStyle={{
+                  borderRadius: "999px",
+                  width: "fit-content",
+                  margin: "10px 0px",
+                }}
                 disabledOption={true}
               >
                 <ConnectedAppsSettingIcon />

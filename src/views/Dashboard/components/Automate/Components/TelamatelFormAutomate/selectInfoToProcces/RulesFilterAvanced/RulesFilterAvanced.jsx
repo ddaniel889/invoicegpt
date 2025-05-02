@@ -11,6 +11,7 @@ const RulesFilterAvanced = ({
   handleConfigurationChange,
   configuration,
   formAutomateContainerRef,
+  type
 }) => {
   const [t] = useTranslation('AutomatesComponent')
 
@@ -66,6 +67,7 @@ const RulesFilterAvanced = ({
         from="RulesFilterAvanced"
         setShowSelectOutputLocation={setShowSelectOutputLocation}
         formAutomateContainerRef={formAutomateContainerRef}
+        type={type}
       />
 
       <CustomAutomationsWrapper

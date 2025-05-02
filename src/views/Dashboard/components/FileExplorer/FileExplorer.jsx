@@ -29,6 +29,8 @@ import {
   duplicateFolderFiles,
   getUserFiles,
   moveObject,
+  updateNameFileS3,
+  updateNameFolderS3,
   updateObjectNameInS3,
   uploadFiles,
 } from "../../../../actions/scaleway";
@@ -64,7 +66,6 @@ export default function FileExplorer({
   const navigate = useNavigate();
   const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading } =
     useSelector((state) => state.scaleway);
-  console.log(userFiles)
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [activePopup, setActivePopup] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -521,7 +522,50 @@ export default function FileExplorer({
         dispatch(setUserFiles(oldUserFiles));
       });
   };
+const handleDuplicateFolder= async (e,item) => {
 
+
+  const coincidencias = userFiles.filter(file => file.Key.includes(item.Key) && file.Key !== item.Key);
+
+  const cleanItemKey = (key) => {
+    const index = key.indexOf("/");
+    if (index === -1) return key; // No hay "/", devolvemos el key original
+
+    let cleaned = key.substring(index + 1); // Retornamos todo después del primer "/"
+
+    if (cleaned.endsWith("/")) {
+      cleaned = cleaned.slice(0, -1); // Eliminamos el "/" final si existe
+    }
+
+    return cleaned;
+  };
+
+  const cleanFileName = (key) => {
+    const filename = key.split("/").pop(); // Tomamos solo la parte final
+
+    // Buscamos el primer "_" después de FILE-uuid_
+    const index = filename.indexOf("_", filename.indexOf("-") + 1);
+
+    if (index === -1) return filename; // Si no hay guión bajo, devolvemos el filename completo
+
+    const cleanName = filename.substring(index + 1); // Tomamos todo después del primer "_"
+    return cleanName;
+  };
+  const cleaned = cleanItemKey(item.Key);
+  const archivosLimpios = coincidencias.map(file => cleanFileName(file.Key));
+
+
+  // Aquí despachas tu acción para duplicar
+  const res =await dispatch(duplicateFolderFiles({
+    userId: user?.id,
+    sourceFolder: cleaned,
+    destinationFolder: cleaned,
+
+  }))
+
+  // dispatch(setUserFiles(res.payload));
+  console.log('resssss:',res)
+}
   function removeItemLocally(userFiles, item) {
     console.log("userFiles, item", userFiles, item);
 
@@ -616,6 +660,7 @@ export default function FileExplorer({
 
   const [renameFolder, setRenameFolder] = useState("");
   const [nameRenameFolder, setNameRenameFolder] = useState("");
+  const [tempFileNames, setTempFileNames] = useState({});
   const { id } = useParams()
   return (
     <>
@@ -718,7 +763,7 @@ export default function FileExplorer({
                 // Quitar el "FILE-[uuid]" del nombre
                 // fileName = fileName.replace(/^FILE-[^_]+/, "");
                 fileName = fileName.replace(/^FILE-[^_]+_/, "");
-
+                const tempFileName = tempFileNames[item.Key] || fileName; // Si no existe, usamos el nombre original
                 return (
                   <div
                     // onClick={() => {
@@ -750,28 +795,22 @@ export default function FileExplorer({
                   >
                     <div
                       className={styles.itemInner}
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.stopPropagation()
                         if (isFolder) {
-                          console.log("setting current path to", item.Key);
                           dispatch(setCurrentPath(item.Key));
                         }
 
                         if (isFolder) {
                           navigate("/admin/panel");
                         } else if (uuid) {
-                          // alert("111");
-                          console.log("item.Key", item);
                           if (typeof setSelectedFileS3 === "function") {
                             setSelectedFileS3(item);
                           }
-
                           navigate("/admin/panel/" + uuid);
-                          // setMobileSelectedDocument(true);
                         } else {
-                          console.log("item.Key", item);
                           navigate("/admin/panel/" + item.ETag);
                           setSelectedFileS3(item)
-                          // setMobileSelectedDocument(true);
                         }
                       }}
                     >
@@ -780,14 +819,42 @@ export default function FileExplorer({
                         alt="file-icon"
                         className={styles.fileIcon}
                       />
-                      {renameFolder == item.ETag ? (
+                      {renameFolder == item.Key ? (
                         <input
-                          value={nameRenameFolder}
-                          onChange={(e) => setNameRenameFolder(e.target.value)}
-                          onKeyDown={() => setRenameFolder(null)}
+                        value={tempFileNames[item.Key]}   // Usamos el nombre temporal
+                        onChange={(e) => {
+                          setTempFileNames((prev) => ({
+                            ...prev,
+                            [item.Key]: e.target.value, // Actualizamos solo el nombre del archivo correspondiente
+                          }));
+                        }}
+                          onKeyDown={async (e) => {
+                            if (e.key === "Enter") {
+                              const keyParts = item.Key.split("/");
+                              
+                              const userId = keyParts[0];             // account_xxx
+                              const oldFolder = keyParts[1];          // nombre de la carpeta
+                              const newFolder = tempFileNames[item.Key];     // el nuevo nombre desde el input
+                              
+                              
+                              setRenameFolder(null);
+                          
+                              await dispatch(
+                                updateNameFolderS3({
+                                  userId,
+                                  oldFolder,
+                                  newFolder,
+                                })
+                              );
+                            }
+                          }}
+                          
+                          onClick={(e) => {
+                            e.stopPropagation()
+                          }} 
                         />
                       ) : (
-                        <span className={styles.itemText}>{fileName}</span>
+                        <span className={styles.itemText}>{tempFileNames[item.Key] || fileName}</span> 
                       )}
                       <button
                         ref={(el) => (optionsButtonRefs.current[index] = el)}
@@ -804,72 +871,20 @@ export default function FileExplorer({
                           parentRef={optionsButtonRefs.current[index]}
                           onClose={() => setActivePopup(null)}
                           onRename={() => {
-                            console.log(item.ETag);
-                            setRenameFolder(item.ETag);
-                            console.log(renameFolder);
-                            setNameRenameFolder(fileName);
+                            setRenameFolder(item.Key);
+                            setTempFileNames((prev) => ({
+                              ...prev,
+                              [item.Key]: tempFileNames[item.Key] || fileName, // Establecemos el nombre original cuando iniciamos el renombrado
+                            }));
                           }}
-                          onDuplicate={async (e) => {
-
-                            console.log("Buscando coincidencias para:", item.Key);
-
-                            const coincidencias = userFiles.filter(file => file.Key.includes(item.Key) && file.Key !== item.Key);
-                            console.log("Coincidencias encontradas:", coincidencias);
-
-                            const cleanItemKey = (key) => {
-                              const index = key.indexOf("/");
-                              if (index === -1) return key; // No hay "/", devolvemos el key original
-
-                              let cleaned = key.substring(index + 1); // Retornamos todo después del primer "/"
-
-                              if (cleaned.endsWith("/")) {
-                                cleaned = cleaned.slice(0, -1); // Eliminamos el "/" final si existe
-                              }
-
-                              return cleaned;
-                            };
-
-                            const cleanFileName = (key) => {
-                              const filename = key.split("/").pop(); // Tomamos solo la parte final
-
-                              // Buscamos el primer "_" después de FILE-uuid_
-                              const index = filename.indexOf("_", filename.indexOf("-") + 1);
-
-                              if (index === -1) return filename; // Si no hay guión bajo, devolvemos el filename completo
-
-                              const cleanName = filename.substring(index + 1); // Tomamos todo después del primer "_"
-                              return cleanName;
-                            };
-                            const cleaned = cleanItemKey(item.Key);
-                            const archivosLimpios = coincidencias.map(file => cleanFileName(file.Key));
-                            console.log("Nombres limpios:", archivosLimpios);
-                            console.log("carpeta limpios:", cleaned);
-
-
-                            // Aquí despachas tu acción para duplicar
-                            const res =await dispatch(duplicateFolderFiles({
-                              userId: user?.id,
-                              sourceFolder: cleaned,
-                              destinationFolder: cleaned,
-
-                            }))
-
-                            // dispatch(setUserFiles(res.payload));
-                            console.log('resssss:',res)
-                          }}
+                          onDuplicate={(e) =>handleDuplicateFolder(e,item)}
 
                           onDelete={() => handleDelete(item)}
                           // onClose={() => console.log("cerrar")}
                           style={{
                             position: "fixed",
-                            top:
-                              optionsButtonRefs.current[
-                                index
-                              ].getBoundingClientRect().top +
-                              optionsButtonRefs.current[index].offsetHeight,
-                            left: optionsButtonRefs.current[
-                              index
-                            ].getBoundingClientRect().left,
+                            top: optionsButtonRefs.current[index].getBoundingClientRect().top + optionsButtonRefs.current[index].offsetHeight,
+                            left: optionsButtonRefs.current[index].getBoundingClientRect().left,
                           }}
                         />
                       ) : (

@@ -789,7 +789,7 @@ const getGPTData = async ({ attach, token }) => {
       }
 
 
-      return false
+      // return false
 
       // ====================== UNCOMMENT BELOW =============================
 

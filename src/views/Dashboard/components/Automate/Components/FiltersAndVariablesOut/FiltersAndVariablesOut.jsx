@@ -17,8 +17,9 @@ const FiltersAndVariablesOut = ({
   configuration,
   handleConfigurationChange,
   formAutomateContainerRef,
+  type,
 }) => {
-  const [t] = useTranslation('AutomatesComponent')
+  const [t] = useTranslation("AutomatesComponent");
 
   const [fileKeywords, setFileKeywords] = useState([]);
   const [labels, setLabels] = useState([]); // Ahora labels contiene toda la información necesaria
@@ -55,6 +56,12 @@ const FiltersAndVariablesOut = ({
 
   const dispatch = useDispatch();
   const automate = useSelector((state) => state.automate);
+
+  useEffect(() => {
+    if (configuration?.labels?.length === 0) {
+      setLabels([]);
+    }
+  }, [type]);
 
   useEffect(() => {
     if (
@@ -281,7 +288,7 @@ const FiltersAndVariablesOut = ({
   const getFilterOptions = (label) => {
     return label.conditions.length > 0
       ? label.conditions
-      : [t('noOptionsAvailable')];
+      : [t("noOptionsAvailable")];
   };
 
   const [draggedItem, setDraggedItem] = useState(null);
@@ -316,6 +323,44 @@ const FiltersAndVariablesOut = ({
 
   /* End Date */
 
+  const handleDateChange = (dateString = 1746125310828) => {
+    const date = new Date(dateString);
+    const now = new Date();
+
+    // Diferencia en segundos
+    const diffInSeconds = Math.floor((now - date) / 1000);
+
+    // Diferencia en minutos
+    const diffInMinutes = Math.floor(diffInSeconds / 60);
+
+    // Diferencia en horas
+    const diffInHours = Math.floor(diffInMinutes / 60);
+
+    // Diferencia en días
+    const diffInDays = Math.floor(diffInHours / 24);
+
+    // Diferencia en meses (aproximado)
+    const diffInMonths = Math.floor(diffInDays / 30);
+
+    if (diffInSeconds < 60) {
+      return "Hace un momento";
+    } else if (diffInMinutes < 60) {
+      return `Hace ${diffInMinutes} minuto${diffInMinutes !== 1 ? "s" : ""}`;
+    } else if (diffInHours < 24) {
+      return `Hace ${diffInHours} hora${diffInHours !== 1 ? "s" : ""}`;
+    } else if (diffInDays < 30) {
+      return `Hace ${diffInDays} día${diffInDays !== 1 ? "s" : ""}`;
+    } else if (diffInMonths < 12) {
+      return `Hace ${diffInMonths} mes${diffInMonths !== 1 ? "es" : ""}`;
+    } else {
+      // Formato dd/mm/yyyy para fechas más antiguas
+      const day = String(date.getDate()).padStart(2, "0");
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const year = date.getFullYear();
+      return `${day}/${month}/${year}`;
+    }
+  };
+
   return (
     <>
       <div className={styles.contentInput}>
@@ -349,7 +394,7 @@ const FiltersAndVariablesOut = ({
                 ) : null}
                 <input
                   type="text"
-                  placeholder={t('filterName')}
+                  placeholder={t("filterName")}
                   value={label.name}
                   onChange={(e) => {
                     const updatedLabels = [...labels];
@@ -362,6 +407,9 @@ const FiltersAndVariablesOut = ({
                   disabled={editIndex !== index}
                 />
               </div>
+              {label.updateDate && editIndex === null && (
+                <div>{handleDateChange(label.updateDate)}</div>
+              )}
               {(editIndex === null || editIndex !== index) && (
                 <div className={styles.optionsContentInput}>
                   <Button
@@ -370,10 +418,9 @@ const FiltersAndVariablesOut = ({
                       editLabel(index);
                     }}
                   >
-                    {editIndex === index ? t('save') : <Editor />}
+                    {editIndex === index ? t("save") : <Editor />}
                   </Button>
                   <DeleteButton action={() => deleteLabel(index)} />
-         
                 </div>
               )}
             </div>
@@ -387,7 +434,7 @@ const FiltersAndVariablesOut = ({
                   style={{
                     display: showDescription ? "block" : "none",
                   }}
-                  placeholder={t('addDescription')}
+                  placeholder={t("addDescription")}
                   onBlur={() => setShowDescription(false)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
@@ -507,7 +554,7 @@ const FiltersAndVariablesOut = ({
                   </div>
                   <input
                     type="text"
-                    placeholder={t('typePromptToIdentify')}
+                    placeholder={t("typePromptToIdentify")}
                     onChange={(e) => {
                       setInputPrompt(e.target.value);
                     }}
@@ -573,12 +620,12 @@ const FiltersAndVariablesOut = ({
                               </>
                             ) : (
                               <>
-                                {t('detectVariables')} <WindMagic />
+                                {t("detectVariables")} <WindMagic />
                               </>
                             )}
                           </>
                         ) : (
-                          t('save')
+                          t("save")
                         )}
                       </Button>
                       <button
@@ -592,7 +639,7 @@ const FiltersAndVariablesOut = ({
                           setLabels(updatedLabels);
                         }}
                       >
-                        <Retry /> {t('retry')}
+                        <Retry /> {t("retry")}
                       </button>
                     </div>
                   ) : (
@@ -623,7 +670,7 @@ const FiltersAndVariablesOut = ({
                               setLabels(updatedLabels);
                             }}
                           >
-                            {t('and')}
+                            {t("and")}
                           </button>
                           <button
                             className={`${styles.buttonAddFilter} ${filter.type == "OR" && styles.typeFilterBtn}`}
@@ -643,7 +690,7 @@ const FiltersAndVariablesOut = ({
                               setLabels(updatedLabels);
                             }}
                           >
-                            {t('or')}
+                            {t("or")}
                           </button>
                         </div>
                       ) : (
@@ -685,8 +732,8 @@ const FiltersAndVariablesOut = ({
                         placeholder1={
                           getFilterOptions(label)[0] !==
                           "No hay opciones disponibles"
-                            ? t('selectAnOption')
-                            : t('filtersNeededBeAdded')
+                            ? t("selectAnOption")
+                            : t("filtersNeededBeAdded")
                         }
                       />
                     </React.Fragment>
@@ -696,23 +743,27 @@ const FiltersAndVariablesOut = ({
                       onClick={() => addFilter(editIndex, "AND")}
                       className={styles.buttonAddFilter}
                     >
-                      {t('addCondition')}
+                      {t("addCondition")}
                     </button>
                     <button
                       onClick={() => {
-                        handleConfigurationChange("labels", labels);
-                        const variablesFromLabels = []
-                        labels.forEach((label) => {
+                        const updatedLabels = [...labels];
+                        updatedLabels[editIndex].updateDate = Date.now();
+                        handleConfigurationChange("labels", updatedLabels);
+                        const variablesFromLabels = [];
+                        updatedLabels.forEach((label) => {
                           label.conditions.forEach((condition) => {
                             variablesFromLabels.push(condition);
                           });
                         });
-                        dispatch(setAllVariablesFromEnPointUse(variablesFromLabels));
+                        dispatch(
+                          setAllVariablesFromEnPointUse(variablesFromLabels)
+                        );
                         editLabel(null);
                       }}
                       className={styles.buttonAplyFilter}
                     >
-                      {t('applyFilter')}
+                      {t("applyFilter")}
                     </button>
                   </div>
                 </div>
@@ -733,7 +784,7 @@ const FiltersAndVariablesOut = ({
         }}
         className={styles.buttonsTypeConditionAbsolute}
       >
-        {t('add')}
+        {t("add")}
       </button>
     </>
   );

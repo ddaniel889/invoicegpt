@@ -422,6 +422,7 @@ const Contacts = () => {
   useEffect(() => {
     setShowNewBill(sliceShowNewBill);
   }, [sliceShowNewBill]);
+const popupButtonRef = useRef([]);
 
 
   useEffect(() => {
@@ -458,7 +459,9 @@ const Contacts = () => {
       className={styles.optionsTr}
       onClick={() => handleClick(row)}
     >
-      <td>
+      <td style={{
+        position:selectedRowIndex === index  && 'static'
+      }}>
         <div className={styles.optionsTd}>
           <div className={styles.inputWrapperHover}>
             <input
@@ -488,6 +491,7 @@ const Contacts = () => {
           </div>
           <div className={styles.edit}>
             <div
+             ref={(el) => (popupButtonRef.current[index] = el)}
               onClick={(e) => handleActions(e, index, row)}
               className={styles.dotsOptions}
             >
@@ -498,6 +502,13 @@ const Contacts = () => {
         {selectedRowIndex === index && (
           <div className={styles.optionsPopupContainer}>
             <OptionsPopup
+              style={{
+                position: "fixed",
+                top:
+                  popupButtonRef.current[index].getBoundingClientRect().top +
+                  popupButtonRef.current[index].offsetHeight,
+                left: popupButtonRef.current[index].getBoundingClientRect().left,
+              }}
               close={() => {
                 setSelectedRowIndex(null);
               }}
@@ -594,8 +605,10 @@ const Contacts = () => {
 
   const [swiped, setSwiped] = useState(false);
 
+  const [selectedFileS3, setSelectedFileS3] = useState(null);
   return (
-    <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
+    <PanelTemplate setSwiped={setSwiped} swiped={swiped}
+    setSelectedFileS3={setSelectedFileS3} >
       <div className={styles.container} onClick={() => setShowSidebar(false)}>
         <ContactsHeader
           title={`${t("contactManagement")} (${totalContacts})`}

@@ -84,3 +84,7 @@
   background-color: #69d3b9;
   cursor: not-allowed;
 }
+
+.formContent {
+  outline: none;
+}

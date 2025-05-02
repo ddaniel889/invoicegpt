@@ -11,26 +11,26 @@ const PaginationTables = ({
   page,
   setPage,
   setLimit,
-  father
+  father,
 }) => {
   const totalPages = Math.ceil(totalData / limit);
 
-   
-
-   const {pageSlice, limitSlice, contactLimitSlice, contactPageSlice} = useSelector((state) => state.pagination)
-   const dispatch = useDispatch()  
-    useEffect(()=>{
-      if(limitSlice){
-        setLimit(limitSlice)
-        setPage(pageSlice)
-        dispatch(setPaginationSlice({pageSlice:null, limitSlice:null}))
-      } else if (father === 'contact' && contactLimitSlice){
-        setLimit(contactLimitSlice)
-        setPage(contactPageSlice)
-        dispatch(setPaginationSlice({contactPageSlice:null, contactLimitSlice:null}))
-      }
-    },[pageSlice,limitSlice])
-
+  const { pageSlice, limitSlice, contactLimitSlice, contactPageSlice } =
+    useSelector((state) => state.pagination);
+  const dispatch = useDispatch();
+  useEffect(() => {
+    if (limitSlice) {
+      setLimit(limitSlice);
+      setPage(pageSlice);
+      dispatch(setPaginationSlice({ pageSlice: null, limitSlice: null }));
+    } else if (father === "contact" && contactLimitSlice) {
+      setLimit(contactLimitSlice);
+      setPage(contactPageSlice);
+      dispatch(
+        setPaginationSlice({ contactPageSlice: null, contactLimitSlice: null })
+      );
+    }
+  }, [pageSlice, limitSlice]);
 
   // Función para generar los números de página a mostrar
   const getPageNumbers = () => {
@@ -53,7 +53,6 @@ const PaginationTables = ({
 
   return (
     <div className={styles.paginationContainer}>
-
       {totalData > limit && (
         <div className={styles.paginationContainer}>
           <Button
@@ -70,8 +69,8 @@ const PaginationTables = ({
           >
             <Arrow />
           </Button>
-  
-          {page > 2  && totalPages >= 6 && (
+
+          {page > 2 && totalPages >= 6 && (
             <>
               <Button
                 action={() => {
@@ -81,7 +80,7 @@ const PaginationTables = ({
               >
                 1
               </Button>
-       
+
               {page > 3 && (
                 <span className={styles.paginationEllipsis}>...</span>
               )}
@@ -105,7 +104,6 @@ const PaginationTables = ({
               >
                 {pageNum + 1}
               </Button>
-         
             ))}
           </div>
 
@@ -143,17 +141,12 @@ const PaginationTables = ({
           >
             <Arrow style={{ transform: "rotate(180deg)" }} />
           </Button>
-     
         </div>
       )}
 
-
       <CustomDropdown
         height="25px"
-        options={[
-          "1",
-          "2",
-          "5", "10", "20", "30", "40"]}
+        options={["20","50","100","250","500"]}
         selectedOption={limit}
         setSelectedOption={(option) => setLimit(Number(option))}
       />

@@ -199,7 +199,7 @@ const Dashboard = () => {
   const [filteredData, setFilteredData] = useState(spentData)
 
   const [swiped, setSwiped] = useState(false);
-
+  const [selectedFileS3, setSelectedFileS3] = useState(null);
   useEffect(() => {
     const fn = async () => {
       const response = await dispatch(getResumeAccount());
@@ -268,11 +268,11 @@ const Dashboard = () => {
     const response = await dispatch(
       addNotification({
         title: 'hello world',
-        icon: 'https://aythen.com/logo.png',
+        icon: 'https://facturagpt.com/assets/icon/logo.svg',
         data: [{
           title: "Titulo de la factura",
           email: "johndoe@email.com",
-          icon: "https://aythen.com/logo.png",
+          icon: "https://facturagpt.com/assets/icon/logo.svg",
           location: "Q1>Facturas",
         }],
         category: ["supplies"],
@@ -389,7 +389,7 @@ const Dashboard = () => {
   const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
 
   return (
-    <PanelTemplate setSwiped={setSwiped} swiped={swiped}>
+    <PanelTemplate setSwiped={setSwiped} swiped={swiped} setSelectedFileS3={setSelectedFileS3} >
  
       <div className={styles.homeContainer}>
         <div>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   createAutomation,
@@ -529,9 +529,15 @@ const AutomatesComponentIn = ({
     setShowFormtoGetQr(false);
   };
 
-
-  console.log("esto es QR ==> 123", qr)
+  console.log("esto es QR ==> 123", qr);
   const [showVariableModal, setShowVariableModal] = useState(false);
+
+  const formRef = useRef(null);
+  useEffect(() => {
+    if (formRef.current && showFormtoGetQr) {
+      formRef.current.focus();
+    }
+  }, [showFormtoGetQr, showQrWhatsApp]);
 
   return (
     <>
@@ -632,7 +638,7 @@ const AutomatesComponentIn = ({
               <VariableModal
                 setShowVariableModal={setShowCategory}
                 VariableModal={showCategory}
-                type={'category'}
+                type={"category"}
                 configuration={gmailConfiguration}
                 setConfiguration={setGmailConfiguration}
               />
@@ -649,7 +655,7 @@ const AutomatesComponentIn = ({
               <VariableModal
                 setShowVariableModal={setShowCategory}
                 VariableModal={showCategory}
-                type={'category'}
+                type={"category"}
                 configuration={outlookConfiguration}
                 setConfiguration={setOutlookConfiguration}
               />
@@ -666,7 +672,7 @@ const AutomatesComponentIn = ({
               <VariableModal
                 setShowVariableModal={setShowCategory}
                 VariableModal={showCategory}
-                type={'category'}
+                type={"category"}
                 configuration={googleDriveConfiguration}
                 setConfiguration={setGoogleDriveConfiguration}
               />
@@ -683,7 +689,7 @@ const AutomatesComponentIn = ({
               <VariableModal
                 setShowVariableModal={setShowCategory}
                 VariableModal={showCategory}
-                type={'category'}
+                type={"category"}
                 configuration={dropBoxConfiguration}
                 setConfiguration={setDropBoxConfiguration}
               />
@@ -700,7 +706,7 @@ const AutomatesComponentIn = ({
               <VariableModal
                 setShowVariableModal={setShowCategory}
                 VariableModal={showCategory}
-                type={'category'}
+                type={"category"}
                 configuration={whatsAppConfiguration}
                 setConfiguration={setWhatsAppConfiguration}
               />
@@ -715,7 +721,7 @@ const AutomatesComponentIn = ({
               <VariableModal
                 setShowVariableModal={setShowCategory}
                 VariableModal={showCategory}
-                type={'category'}
+                type={"category"}
                 configuration={oneDriveConfiguration}
                 setConfiguration={setOneDriveConfiguration}
               />
@@ -730,7 +736,7 @@ const AutomatesComponentIn = ({
               <VariableModal
                 setShowVariableModal={setShowCategory}
                 VariableModal={showCategory}
-                type={'category'}
+                type={"category"}
                 configuration={sharepointConfiguration}
                 setConfiguration={setSharepointConfiguration}
               />
@@ -759,7 +765,25 @@ const AutomatesComponentIn = ({
               <img src={qr} alt="whatsapp" />
             </div>
           ) : showFormtoGetQr ? (
-            <form onSubmit={generateQR} className={styles.formContent}>
+            <form
+              onSubmit={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                generateQR(e);
+              }}
+              className={styles.formContent}
+              ref={formRef}
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                if (e.key === "Escape") {
+                  e.preventDefault();
+                  setShowFormtoGetQr(false);
+                  setShowQrWhatsApp(false);
+                }
+              }}
+              tabIndex="0"
+            >
               <div className={styles.contentInput}>
                 <label htmlFor="deviceName">{t("deviceName")}</label>
                 <div className={styles.inputContainer}>
