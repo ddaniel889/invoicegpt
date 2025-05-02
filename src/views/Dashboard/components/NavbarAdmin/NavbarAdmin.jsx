@@ -401,7 +401,8 @@ console.log('esto es imagen error', imageError)
             </li>
             <li
               onClick={() =>
-                navigate("/admin/chat", { state: { showAgent: true } })
+                // navigate("/admin/chat", { state: { showAgent: true } })
+                navigate(`/admin/agent`)
               }
             >
               <GptsBlackIcon /> {t('gpts')}

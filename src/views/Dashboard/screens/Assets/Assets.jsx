@@ -192,9 +192,50 @@ const Assets = () => {
     setSelectedRowIndex(selectedRowIndex === rowIndex ? null : rowIndex);
   };
 
+  // useEffect(() => {
+  //   const onWheel = (e) => {
+  //     if (selectedRowIndex) {
+  //       setSelectedRowIndex(null);
+  //       // No hacemos e.preventDefault(), así que el scroll seguirá
+  //     }
+  //   };
+  
+  //   document.addEventListener("wheel", onWheel, { passive: true });
+  //   return () => document.removeEventListener("wheel", onWheel);
+  // }, [selectedRowIndex]);
+
+  useEffect(() => {
+    if (!selectedRowIndex) return;
+
+    const onWheel = (e) => {
+      // 1) Cerramos el menú
+      setSelectedRowIndex(null);
+
+      // 2) Scroll manual usando el mismo deltaY
+      if (dynamicTableRef.current) {
+        dynamicTableRef.current.scrollBy({
+          top: e.deltaY,
+          behavior: 'auto',
+        });
+      }
+    };
+
+    // Captura para atrapar el wheel antes que el navegador
+    document.addEventListener('wheel', onWheel, {
+      passive: true,
+      capture: true,
+    });
+    return () =>
+      document.removeEventListener('wheel', onWheel, {
+        capture: true,
+      });
+  }, [selectedRowIndex]);
+
+
   const [creatingBill, setCreatingBill] = useState(true);
 
   const searchInputRef = useRef(null);
+  const dynamicTableRef = useRef(null);
 
   // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "k");
@@ -595,6 +636,7 @@ const Assets = () => {
           <DynamicTable
             columns={tableHeaders}
             // data={docByClient?.doc?.totalData?.assetList || assets}
+            ref={dynamicTableRef}
             data={assets}
             renderRow={renderRow}
             selectedIds={clientSelected}

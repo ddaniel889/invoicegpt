@@ -12,6 +12,7 @@ const DynamicTable = ({
   onSelect,
   hideCheckbox = false,
   path = "",
+  ref
 }) => {
   const [t] = useTranslation('Contacts')
   const [sortConfig, setSortConfig] = useState({
@@ -64,7 +65,7 @@ const DynamicTable = ({
   });
 
   return (
-    <div className={styles.clientsTable}>
+    <div ref={ref} className={styles.clientsTable}>
       <table className={styles.table}>
         <thead>
           <tr>

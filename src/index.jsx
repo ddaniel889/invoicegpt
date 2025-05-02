@@ -41,6 +41,7 @@ import Loading from "./views/Dashboard/components/Loading/Loading.jsx";
 import HelpPage from "./views/Dashboard/screens/HelpPage/HelpPage.jsx";
 import SharePDF from "./views/Dashboard/screens/SharePDF/SharePDF.jsx";
 import NewBIll from "./views/Dashboard/components/NewBIll/NewBIll.jsx";
+import NewAgentComponent from "./views/Dashboard/components/NewAgentComponent/NewAgentComponent.jsx";
 
 
 
@@ -94,6 +95,8 @@ const Layout = () => {
         <Route path="/assets/:id" element={<NewAsset />} />
         <Route path="/chat" element={<ChatView />} />
         <Route path="/chat/agent/:id" element={<ChatView />} />
+        <Route path="/agent" element={<NewAgentComponent />} />
+        <Route path="/agent/:id" element={<NewAgentComponent />} />
         <Route path="/chat/:agentId" element={<ChatView />} />
         <Route path="/chat/:agentId/:chatId" element={<ChatView />} />
         <Route path="/articlestransactions" element={<ArticlesTransactions />} />

@@ -13,16 +13,18 @@ const HeaderCard = ({
   buttonHeaderStyle = { padding: "8px 12px" },
   titleStyle = {},
   setIsModalAutomate,
-  father
+  father,
+  fatherNewAgent,
 }) => {
   const navigate = useNavigate()
-  const {contactId} = useParams()
+  const {contactId,id} = useParams()
 
   const handleClose = (e) => {
 
    e && e.stopPropagation();
     setState && setState(false);
     if(father === 'newBill' && !setState) navigate(`/admin/docs/${contactId}`)
+      if(father === 'newAgent' && !setState) fatherNewAgent === 'chat'? navigate(`/admin/chat`) : navigate(`/admin/chat/${id}`)
       setTimeout(() => {
         setIsModalAutomate && setIsModalAutomate(true);
       }, 300);

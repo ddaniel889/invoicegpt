@@ -27,6 +27,9 @@ const AddTax = ({
   const dispatch = useDispatch()
   const variables = useSelector((state) => state.variables.variables);
 
+  console.log('esto es select tax dentro de add tax', selectedTax)
+  console.log('esto es selected row dentro add tax', selectedRow)
+
   const handleRowClick = (index) => {
     setSelectedRow(index === selectedRow ? null : index);
   };
@@ -98,12 +101,9 @@ const AddTax = ({
           </Button>
           <Button
             action={() => {
-              setTaxQuantity((prevState) => ({
-                ...prevState,
-                taxPercentage: selectedTax,
-              }));
+              setTaxQuantity(selectedTax);
               handleCloseNewClient();
-              handlePercentageChange(Number(selectedTax), 'tax',true)
+              // handlePercentageChange(Number(selectedTax), 'tax',true)
             }}
           >
             {t('select')}
@@ -158,9 +158,10 @@ const AddTax = ({
               <tbody>
                 {taxes.map((tax, index) => (
                   <tr
-                    key={index}
-                    className={selectedRow === index ? styles.selectedRow : ""}
-                    onClick={() => {
+                  key={index}
+                  className={selectedRow === index ? styles.selectedRow : ""}
+                  onClick={() => {
+                      {console.log('esto es tax en el mapeo de taxes', tax)}
                       selectedRow !== index
                         ? setSelectedTax(tax.quantity)
                         : setSelectedTax(0);

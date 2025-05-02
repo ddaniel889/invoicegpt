@@ -357,6 +357,7 @@ const Contacts = () => {
   };
 
   const searchInputRef = useRef(null);
+  const dynamicTableRef = useRef(null);
 
   // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "k");
@@ -422,6 +423,35 @@ const Contacts = () => {
     setShowNewBill(sliceShowNewBill);
   }, [sliceShowNewBill]);
 const popupButtonRef = useRef([]);
+
+
+  useEffect(() => {
+    if (!selectedRowIndex) return;
+
+    const onWheel = (e) => {
+      // 1) Cerramos el menú
+      setSelectedRowIndex(null);
+
+      // 2) Scroll manual usando el mismo deltaY
+      if (dynamicTableRef.current) {
+        dynamicTableRef.current.scrollBy({
+          top: e.deltaY,
+          behavior: 'auto',
+        });
+      }
+    };
+
+    // Captura para atrapar el wheel antes que el navegador
+    document.addEventListener('wheel', onWheel, {
+      passive: true,
+      capture: true,
+    });
+    return () =>
+      document.removeEventListener('wheel', onWheel, {
+        capture: true,
+      });
+  }, [selectedRowIndex]);
+
 
   const renderRow = (row, index, onSelect) => (
     <tr
@@ -698,6 +728,7 @@ const popupButtonRef = useRef([]);
         ) : (
           <DynamicTable
             columns={tableHeaders}
+            ref={dynamicTableRef}
             data={contacts || []}
             // data={tableData}
             renderRow={renderRow}

@@ -850,6 +850,7 @@ input[type="checkbox"] {
   gap: 10px;
   align-items: end;
   opacity: 0;
+  margin-right: 30%;
   a {
     color: #073f31;
   }

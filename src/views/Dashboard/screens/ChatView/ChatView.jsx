@@ -72,6 +72,7 @@ import NewBIll from "../../components/NewBIll/NewBIll.jsx";
 import SelectAgentModal from "./SelectAgentModal/SelectAgentModal.jsx";
 import BtnOPtionsMessage from "./BtnOptionsMessage/BtnOPtionsMessage.jsx";
 import DeleteChatAgents from "../../components/DeleteChatAgents/DeleteChatAgents.jsx";
+import { setFatherNewAgent, setSelectedAgentSlice } from "../../../../slices/agentSlices.js";
 import { languageFlags } from "../../../../utils/flags.js";
 import i18n from "../../../../i18.js";
 
@@ -132,7 +133,8 @@ const ChatMenu = ({
   const addMessage = () => {
     console.log("addMessage");
     dispatch(clearCurrentChat());
-    navigate(`/admin/chat/${agentId}/${uuidv4()}`);
+    // navigate(`/admin/chat/${agentId}/${uuidv4()}`);
+    navigate(`/admin/agent`)
   };
 
   const handleDeleteMessage = async (chatId) => {
@@ -206,6 +208,7 @@ const ChatMenu = ({
     agents,
     loading: loadingAgent,
     error,
+    selectedAgentSlice
   } = useSelector((state) => state.agents);
   const user = localStorage.getItem("user");
   const userJson = JSON.parse(user);
@@ -213,6 +216,11 @@ const ChatMenu = ({
   const [filteredAgents, setFilteredAgents] = useState([]);
 
   const [optionsSelectedAgent, setOptionsSelectedAgent] = useState(false);
+
+  useEffect(()=> {
+    setSelectedAgent(selectedAgentSlice)
+    dispatch(setSelectedAgentSlice(''))
+  },[selectedAgentSlice])
 
   useEffect(() => {
     if (token) {
@@ -352,33 +360,27 @@ const ChatMenu = ({
     .some((chat) =>
       (chat.name || "").toLowerCase().includes(searchTerm.toLowerCase())
     );
-  console.log(
-    "hasMatchingChatshasMatchingChatshasMatchingChats",
-    hasMatchingChats
-  );
-  const [image, setImage] = useState(null);
+    console.log('hasMatchingChatshasMatchingChatshasMatchingChats',hasMatchingChats)
+  const [image,setImage] = useState(null)
   useEffect(() => {
-    const fetchAgentImage = async () => {
-      console.log("fetchAgentImage", agentId);
-      if (!agentId) return;
-
-      try {
-        const responseImage = await dispatch(
-          getImagesAgents({ agentIds: agentId })
-        );
-        const agentImage = responseImage.payload?.images?.[0]?.image;
-        console.log("agentImage", agentImage);
-        if (agentImage) {
-          setImage(agentImage); // ✅ actualiza estado local
-        } else {
-          setImage(null);
+  const fetchAgentImage = async () => {
+    console.log('fetchAgentImage',agentId)
+    if (!agentId) return;
+    try {
+      const responseImage = await dispatch(getImagesAgents({ agentIds: agentId }));
+      const agentImage = responseImage.payload?.images?.[0]?.image;
+  console.log('agentImage',agentImage)
+      if (agentImage) {
+        setImage(agentImage); // ✅ actualiza estado local
+     
+      }else{
+        setImage(null)
         }
       } catch (error) {
         console.error("Error fetching agent image:", error);
         setImage(null);
       }
     };
-
     fetchAgentImage();
   }, [agentId, dispatch]);
   return (
@@ -642,11 +644,19 @@ const ChatMenu = ({
                     if (selectedAgent) {
                       setIdSelectedAgent(selectedAgent._id);
                       setChatAgentId(selectedAgent._id);
+                      navigate(`/admin/agent/${selectedAgent._id}`)
+                       dispatch(
+                              setFatherNewAgent('agent')
+                            );
                     } else {
                       setIdSelectedAgent(selectedOption.agent._id);
                       setChatAgentId(selectedOption.agent._id);
+                      navigate(`/admin/agent/${selectedOption.agent._id}`)
+                      dispatch(
+                        setFatherNewAgent('chat')
+                      );
                     }
-                    setShowNewAgent(true);
+                    // setShowNewAgent(true);
                     setSelectedOption(null);
                   }}
                 >
@@ -787,7 +797,8 @@ export const ChatBody = ({
         console.log("new_idnew_idnew_id");
         // setChatAgentId(new_id);
         setIdSelectedAgent(null);
-        setShowNewAgent(true);
+        // setShowNewAgent && setShowNewAgent(true);
+        navigate(`/admin/agent`)
       },
     },
     {
@@ -1598,6 +1609,7 @@ const ChatView = () => {
 
   const { rowId } = location.state || {}; // Obtener la variable que pasaste
   console.log("enviando el id por contacts", rowId);
+
   useEffect(() => {
     if (rowId) {
       setInputValue(rowId);
@@ -1817,7 +1829,8 @@ const ChatView = () => {
   const handleChat = (action) => {
     console.log("chataction", action);
     if (action.id == 0) {
-      setShowNewAgent(true);
+      // setShowNewAgent(true);
+      navigate(`/admin/agent`)
       setUserData({
         Capabilities: [
           {

@@ -890,7 +890,10 @@ const [location,setLocation]= useState(null)
                             if (e.target.value >= 0 && e.target.value <= 100) {
                               setUserData({
                                 ...userData,
-                                DiscountQuantity: e.target.value,
+                                DiscountQuantity: {
+                                  title: "emty",
+                                  type: "discount",
+                                  quantity:  e.target.value,}
                               });
                             }
                           }}
