@@ -15,7 +15,7 @@ const AddDiscount = ({
   isAnimating,
   setIsAnimating,
   setDiscountQuantity,
-  handlePercentageChange,
+  // handlePercentageChange,
   fatherSelectedDiscount
 }) => {
   const [t] = useTranslation("InfoBill");
