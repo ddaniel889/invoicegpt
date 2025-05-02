@@ -567,6 +567,7 @@ const ConfigDataKey = ({
                 handleConfigurationChange={handleConfigurationChange}
                 configuration={configuration}
                 formAutomateContainerRef={formAutomateContainerRef}
+                type={type}
               />
             </div>
           </CustomAutomationsWrapper>

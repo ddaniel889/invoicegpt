@@ -10,6 +10,7 @@ const HeaderCard = ({
   children,
   setState,
   headerStyle = {},
+  buttonHeaderStyle = { padding: "8px 12px" },
   titleStyle = {},
   setIsModalAutomate,
   father
@@ -35,7 +36,7 @@ const HeaderCard = ({
           action={(e) => handleClose(e)
           
           }
-          headerStyle={{ padding: "8px 12px" }}
+          headerStyle={buttonHeaderStyle}
         >
           <Arrow />
         </Button>

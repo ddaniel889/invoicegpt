@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import styles from "./ModalAddConnection.module.css";
 import { ReactComponent as GrayIconLock } from "../../../../assets/GrayIconLock.svg";
 import { ReactComponent as EyePassword } from "../../../../assets/eyePassword.svg";
@@ -104,9 +104,28 @@ const ModalAddConnection = ({
       window.location.href = `http://localhost:3006/api/automate/oneDriveAuth/${userId}`;
     }
   };
-  
+
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (containerRef.current) {
+      containerRef.current.focus();
+    }
+  }, []);
+
   return (
-    <div className={styles.container}>
+    <div
+      ref={containerRef}
+      className={styles.container}
+      onKeyDown={(e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        if (e.key === "Escape") {
+          close(false);
+        }
+      }}
+      tabIndex="0"
+    >
       {!showOutlookModal && (
         <div className={styles.subContainer}>
           <div onClick={(e) => e.stopPropagation()} className={styles.content}>
@@ -117,7 +136,7 @@ const ModalAddConnection = ({
                 </>
               }
               setState={close}
-              headerStyle={{ padding: "20px 0px" }}
+              headerStyle={{ padding: "15px 0px" }}
             >
               <button
                 className={styles.cancelButton}

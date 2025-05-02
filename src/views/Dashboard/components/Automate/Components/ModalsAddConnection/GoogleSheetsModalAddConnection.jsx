@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import LabelInputComponent from "../../../LabelInputComponent/LabelInputComponent";
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/excel.svg";
@@ -10,6 +10,13 @@ const GoogleSheetsModalAddConnection = ({ close, addConnection, iconType }) => {
 
   const [clientId, setClientId] = useState("");
   const [secretKey, setSecretKey] = useState("");
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (containerRef.current) {
+      containerRef.current.focus();
+    }
+  }, []);
   return (
     <AddConnectionModal
       headerColor={["#59BA62", "#74EF5F"]}
@@ -22,7 +29,18 @@ const GoogleSheetsModalAddConnection = ({ close, addConnection, iconType }) => {
         style={{
           display: "grid",
           gap: "24px",
+          outline: "none",
         }}
+        tabIndex="0"
+        onKeyDown={(e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          if (e.key === "Escape") {
+            e.preventDefault();
+            close();
+          }
+        }}
+        ref={containerRef}
       >
         <LabelInputComponent
           label={t('clientId')}

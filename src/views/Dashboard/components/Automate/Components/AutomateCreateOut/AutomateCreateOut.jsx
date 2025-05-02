@@ -23,6 +23,7 @@ import ModalAddConnection from "../ModalsAddConnection/ModalAddConnection";
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import FTPModalAddConnection from "../ModalsAddConnection/FTPModalAddConnection";
 import { useTranslation } from "react-i18next";
+import LeyAntifraudeModalAddConnection from "../ModalsAddConnection/LeyAntifraudeModalAddConnection";
 
 const AutomateCreateOut = ({
   type,
@@ -113,6 +114,8 @@ const AutomateCreateOut = ({
   useEffect(() => {
     setAllVariablesFromEnPoint(allVariablesFromEnPointUse);
   }, [allVariablesFromEnPointUse]);
+
+  console.log("IconHeaderModAddConnection ==>", type);
 
   return (
     <div>
@@ -272,14 +275,15 @@ const AutomateCreateOut = ({
               );
             case "Agencia Tributaria":
               return (
-                <OutDefaultModalAddConnection
+                <LeyAntifraudeModalAddConnection
                   close={() => setShowAddConnection(false)}
                   addConnection={addConnection}
                   type={type}
                   iconType={iconType}
+                  IconHeader={IconHeaderModAddConnection}
                 />
               );
-            case "whatsApp notifications":
+            case "Notificaciones Whatsapp":
               return (
                 <OutDefaultModalAddConnection
                   close={() => setShowAddConnection(false)}
