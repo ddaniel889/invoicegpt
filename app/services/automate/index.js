@@ -306,7 +306,7 @@ const goAutomate = async (req, res) => {
           token: user.tokenGPT,
         });
 
-        return false
+        // return false
 
         await saveNotificationData({
           userId: id

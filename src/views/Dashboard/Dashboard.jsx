@@ -268,11 +268,11 @@ const Dashboard = () => {
     const response = await dispatch(
       addNotification({
         title: 'hello world',
-        icon: 'https://aythen.com/logo.png',
+        icon: 'https://facturagpt.com/assets/icon/logo.svg',
         data: [{
           title: "Titulo de la factura",
           email: "johndoe@email.com",
-          icon: "https://aythen.com/logo.png",
+          icon: "https://facturagpt.com/assets/icon/logo.svg",
           location: "Q1>Facturas",
         }],
         category: ["supplies"],
