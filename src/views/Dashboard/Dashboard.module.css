@@ -895,3 +895,30 @@ input:checked + .slider:before {
       0px 0px 0px 0px rgba(0, 0, 0, 0);
   }
 }
+
+.buttonContainerTableTop{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.filtersTableTop {
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  gap: 16px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.searchIconsWrappers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: #ececf1;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 3px;
+}

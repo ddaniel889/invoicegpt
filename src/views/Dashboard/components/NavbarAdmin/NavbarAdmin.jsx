@@ -53,7 +53,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    console.log('esto es name ', nombre)
     const searchParams = new URLSearchParams(window.location.search);
     const automationId = searchParams.get('automation');
     
@@ -68,18 +67,14 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [seeHistory, setSeeHistory] = useState(false);
 
   const { user, showNotification } = useSelector((state) => state.user,shallowEqual);
-  // const profileImage = useSelector((state) => state.user.profileImage);
-const {nombre,profileImage} = useSelector((state) => state.user.user,shallowEqual);
+  const {profileImage} = useSelector((state) => state.user.user,shallowEqual);
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const { t } = useTranslation("navbarAdmin");
   const [imageError, setImageError] = useState(false);
   const [showCreateFolder, setShowCreateFolder] = useState(false);
   const [showLocationModal, setShowLocationModal] = useState(false);
-
-
-  const profileImageMemo = useMemo(() => user?.profileImage, [user?.profileImage]);
-const nombreMemo = useMemo(() => user?.nombre, [user?.nombre]);
+  const {initials} = useSelector((state) => state.user,shallowEqual);
 
 
 console.log('esto es imagen error', imageError)
@@ -355,10 +350,10 @@ console.log('esto es imagen error', imageError)
                 </span>
               </div>
 
-              <ProfileImage profileImage={profileImageMemo} nombre={nombreMemo} />
+              {/* <ProfileImage profileImage={profileImage} nombre={initials} /> */}
               {/* <div>{profileContent}</div> */}
 
-              {/* <div>
+              <div>
                 {user?.profileImage && !imageError ? (
              
                   <img 
@@ -369,11 +364,10 @@ console.log('esto es imagen error', imageError)
                   
                 ) : (
                   <div className={styles.initials}>
-                    {console.log('esta entrando al descarte')}
                     {user?.nombre?.split(" ").map((word) => word[0] || "U")}
                   </div>
                 )}
-              </div> */}
+              </div>
             </div>
           </div>
           <div
