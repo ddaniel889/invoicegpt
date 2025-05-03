@@ -536,6 +536,7 @@ console.log('esto es imagen error', imageError)
           setIsModalAutomate={setIsModalAutomate}
           isAnimating={isAnimating}
           setIsAnimating={setIsAnimating}
+          type={typeContentAutomate}
         />
       )}
       {showNewTagModal && <NewTag setShowNewTagModal={setShowNewTagModal} />}

@@ -9,15 +9,19 @@ import { ReactComponent as SearchWhite } from "../../../../../assets/searchWhite
 import { ReactComponent as CircuitryIcon } from "../../../../../assets/CircuitryIcon.svg";
 import { ReactComponent as SearchGreen } from "../../../../../assets/SearchIconGreen.svg";
 import { ReactComponent as CircuitryGreen } from "../../../../../assets/CircuitryGreen.svg";
+import { ReactComponent as WindMagic } from "../../../../../assets/StarMagic.svg";
 import SearchSVG from "../../../svgs/SearchSVG";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
 import SelectCurrencyPopup from "../../../../SelectCurrencyPopup/SelectCurrencyPopup";
-import { AutomateDataComponent  } from "../../../utils/automatesJson";
+import { AutomateDataComponent } from "../../../utils/automatesJson";
 
 import CardAutomate from "../../CardAutomate/CardAutomate";
 import RulesFilterAvanced from "./RulesFilterAvanced/RulesFilterAvanced";
 import { useDispatch, useSelector } from "react-redux";
-import { setVariables, setVariablesSelectedToRenameFiles } from "../../../../../../../slices/automateSlices";
+import {
+  setVariables,
+  setVariablesSelectedToRenameFiles,
+} from "../../../../../../../slices/automateSlices";
 import { deleteAutomation } from "../../../../../../../actions/automate";
 import ConfirmationPopup from "../../../../ConfirmationPopup/ConfirmationPopup";
 import { useTranslation } from "react-i18next";
@@ -30,8 +34,8 @@ const ConfigDataKey = ({
   type,
   formAutomateContainerRef,
 }) => {
-  const [t] = useTranslation('AutomatesComponent')
-  const data =AutomateDataComponent()
+  const [t] = useTranslation("AutomatesComponent");
+  const data = AutomateDataComponent();
   const [labels, setLabels] = useState([]); // Ahora labels contiene toda la información necesaria
   const [teamCheckboxes, setTeamCheckboxes] = useState({
     team1: false,
@@ -212,6 +216,21 @@ const ConfigDataKey = ({
     });
   };
 
+  useEffect(() => {
+    if (
+      configuration.dataFacturaConcepto &&
+      JSON.stringify(configuration.dataFacturaConcepto) !==
+        JSON.stringify(dataCategoryConcept)
+    ) {
+      setDataCategoryConcept({
+        ...dataCategoryConcept,
+        firstSelected: configuration.dataFacturaConcepto.firstSelected,
+        secondSelected: configuration.dataFacturaConcepto.secondSelected,
+        thirdSelected: configuration.dataFacturaConcepto.thirdSelected,
+      });
+    }
+  }, [configuration.dataFacturaConcepto]);
+
   return (
     <div>
       <CustomAutomationsWrapper
@@ -231,8 +250,8 @@ const ConfigDataKey = ({
           >
             {showContent.info1 && <SearchGreen />}
             <div className={styles.infoContainer}>
-              <div>{t('configureKeyData')}</div>
-              <span>{t('configureFiltersToExtractKey')}</span>
+              <div>{t("configureKeyData")}</div>
+              <span>{t("configureFiltersToExtractKey")}</span>
             </div>
           </div>
           <GrayChevron
@@ -252,15 +271,15 @@ const ConfigDataKey = ({
         >
           {/* Seleccionar ubicacion */}
           <div>
-            <label className={styles.formLabel}>{t('selectLocation')}</label>
+            <label className={styles.formLabel}>{t("selectLocation")}</label>
             <InputComponent
               readOnly={true}
               value={configuration?.folderLocation || ""}
               setValue={(value) => {
                 handleConfigurationChange("folderLocation", value);
               }}
-              textButton={t('selectLocation')}
-              placeholder={t('home')}
+              textButton={t("selectLocation")}
+              placeholder={t("home")}
               icon={<SearchSVG />}
               action={() => setShowSelectOutputLocation(true)}
               fromImport={"fromImport"}
@@ -268,45 +287,17 @@ const ConfigDataKey = ({
           </div>
 
           {/* Concepto */}
-          <div>
-            <label className={styles.formLabel}>{t('concept')}</label>
-            <CustomDropdown
-              options={[t('bill'), t('ordinary'), t('expensesOther'), t('pending')]}
-              selectedOption={dataCategoryConcept?.firstSelected || ""}
-              height="31px"
-              textStyles={{
-                fontWeight: 300,
-                color: "#1E0045",
-                fontSize: "13px",
-                marginLeft: "6px",
-                userSelect: "none",
-              }}
-              placeholder={t('bill')}
-              setSelectedOption={(selected) => {
-                console.log("selected ==>", selected);
-                setDataCategoryConcept({
-                  ...dataCategoryConcept,
-                  firstSelected: selected,
-                });
-                handleConfigurationChange("dataFacturaConcepto", {
-                  ...dataCategoryConcept,
-                  firstSelected: selected,
-                });
-              }}
-              formAutomateContainerRef={formAutomateContainerRef}
-            />
-          </div>
-          <div
-            style={{
-              display: "flex",
-              gap: "10px",
-              flexDirection: "column",
-            }}
-          >
-            <div style={{ display: "flex", gap: "10px" }}>
+          <React.Fragment>
+            {/* <div>
+              <label className={styles.formLabel}>{t("concept")}</label>
               <CustomDropdown
-                options={[t('bill'), t('ordinary'), t('expensesOther'), t('pending')]}
-                selectedOption={dataCategoryConcept?.secondSelected || ""}
+                options={[
+                  t("bill"),
+                  t("ordinary"),
+                  t("expensesOther"),
+                  t("pending"),
+                ]}
+                selectedOption={dataCategoryConcept?.firstSelected || ""}
                 height="31px"
                 textStyles={{
                   fontWeight: 300,
@@ -315,92 +306,156 @@ const ConfigDataKey = ({
                   marginLeft: "6px",
                   userSelect: "none",
                 }}
+                placeholder={t("bill")}
                 setSelectedOption={(selected) => {
                   console.log("selected ==>", selected);
                   setDataCategoryConcept({
                     ...dataCategoryConcept,
-                    secondSelected: selected,
+                    firstSelected: selected,
                   });
                   handleConfigurationChange("dataFacturaConcepto", {
                     ...dataCategoryConcept,
-                    secondSelected: selected,
+                    firstSelected: selected,
                   });
                 }}
-                placeholder={t('ordinary')}
-                optionsSecond={true}
                 formAutomateContainerRef={formAutomateContainerRef}
               />
-              <CustomDropdown
-                options={[t('bill'), t('ordinary'), t('expensesOther'), t('pending')]}
-                selectedOption={dataCategoryConcept?.thirdSelected || ""}
-                height="31px"
-                textStyles={{
-                  fontWeight: 300,
-                  color: "#1E0045",
-                  fontSize: "13px",
-                  marginLeft: "6px",
-                  userSelect: "none",
-                }}
-                setSelectedOption={(selected) => {
-                  console.log("selected ==>", selected);
-                  setDataCategoryConcept({
-                    ...dataCategoryConcept,
-                    thirdSelected: selected,
-                  });
-                  handleConfigurationChange("dataFacturaConcepto", {
-                    ...dataCategoryConcept,
-                    thirdSelected: selected,
-                  });
-                }}
-                placeholder={t('expensesOther')}
-                optionsSecond={true}
-                formAutomateContainerRef={formAutomateContainerRef}
-              />
-            </div>
-            <div style={{ display: "flex", gap: "10px" }}>
-              <label
-                style={{
-                  margin: "0px",
-                  display: "flex",
-                  alignItems: "center",
-                  color: "#1E0045",
-                }}
-              >
-                {t('state')}
+            </div> */}
+            {/* Selecciona una categoria y concepto */}
+            <div
+              style={{
+                display: "flex",
+                gap: "0px",
+                flexDirection: "column",
+              }}
+            >
+              <label className={styles.formLabel}>
+                {t("selectCategoryAndConcept")}
               </label>
-              <CustomDropdown
-                options={[t('bill'), t('ordinary'), t('expensesOther'), t('pending')]}
-                selectedOption={dataCategoryConcept?.fourthSelected || ""}
-                height="31px"
-                textStyles={{
-                  fontWeight: 300,
-                  color: "#1E0045",
-                  fontSize: "13px",
-                  marginLeft: "6px",
-                  userSelect: "none",
-                }}
-                setSelectedOption={(selected) => {
-                  console.log("selected ==>", selected);
-                  setDataCategoryConcept({
-                    ...dataCategoryConcept,
-                    fourthSelected: selected,
-                  });
-                  handleConfigurationChange("dataFacturaConcepto", {
-                    ...dataCategoryConcept,
-                    fourthSelected: selected,
-                  });
-                }}
-                placeholder={t('pending')}
-                optionsSecond={true}
-                formAutomateContainerRef={formAutomateContainerRef}
-              />
+              <div style={{ display: "flex", gap: "10px" }}>
+                <CustomDropdown
+                  options={[
+                    t("bill"),
+                    t("ordinary"),
+                    t("expensesOther"),
+                    t("pending"),
+                  ]}
+                  selectedOption={dataCategoryConcept?.secondSelected || ""}
+                  height="31px"
+                  textStyles={{
+                    fontWeight: 300,
+                    color: "#1E0045",
+                    fontSize: "12px",
+                    marginLeft: "6px",
+                    userSelect: "none",
+                    colorHeader: "black",
+                  }}
+                  setSelectedOption={(selected) => {
+                    console.log("selected ==>", selected);
+                    setDataCategoryConcept({
+                      ...dataCategoryConcept,
+                      secondSelected: selected,
+                    });
+                    handleConfigurationChange("dataFacturaConcepto", {
+                      ...dataCategoryConcept,
+                      secondSelected: selected,
+                    });
+                  }}
+                  placeholder={
+                    <div className={styles.placeholderContainer}>
+                      {t("selectCategory")}
+                      <div className={styles.iconWindMagic}>
+                        <WindMagic />
+                      </div>
+                    </div>
+                  }
+                  optionsSecond={true}
+                  formAutomateContainerRef={formAutomateContainerRef}
+                  backgroundColor={"white"}
+                />
+                <CustomDropdown
+                  options={[
+                    t("bill"),
+                    t("ordinary"),
+                    t("expensesOther"),
+                    t("pending"),
+                  ]}
+                  selectedOption={dataCategoryConcept?.thirdSelected || ""}
+                  height="31px"
+                  textStyles={{
+                    fontWeight: 300,
+                    color: "#1E0045",
+                    fontSize: "12px",
+                    marginLeft: "6px",
+                    userSelect: "none",
+                    colorHeader: "black",
+                  }}
+                  setSelectedOption={(selected) => {
+                    console.log("selected ==>", selected);
+                    setDataCategoryConcept({
+                      ...dataCategoryConcept,
+                      thirdSelected: selected,
+                    });
+                    handleConfigurationChange("dataFacturaConcepto", {
+                      ...dataCategoryConcept,
+                      thirdSelected: selected,
+                    });
+                  }}
+                  placeholder={t("concept")}
+                  optionsSecond={true}
+                  formAutomateContainerRef={formAutomateContainerRef}
+                  backgroundColor={"white"}
+                />
+              </div>
+              {/* <div style={{ display: "flex", gap: "10px" }}>
+                <label
+                  style={{
+                    margin: "0px",
+                    display: "flex",
+                    alignItems: "center",
+                    color: "#1E0045",
+                  }}
+                >
+                  {t("state")}
+                </label>
+                <CustomDropdown
+                  options={[
+                    t("bill"),
+                    t("ordinary"),
+                    t("expensesOther"),
+                    t("pending"),
+                  ]}
+                  selectedOption={dataCategoryConcept?.fourthSelected || ""}
+                  height="31px"
+                  textStyles={{
+                    fontWeight: 300,
+                    color: "#1E0045",
+                    fontSize: "13px",
+                    marginLeft: "6px",
+                    userSelect: "none",
+                  }}
+                  setSelectedOption={(selected) => {
+                    console.log("selected ==>", selected);
+                    setDataCategoryConcept({
+                      ...dataCategoryConcept,
+                      fourthSelected: selected,
+                    });
+                    handleConfigurationChange("dataFacturaConcepto", {
+                      ...dataCategoryConcept,
+                      fourthSelected: selected,
+                    });
+                  }}
+                  placeholder={t("pending")}
+                  optionsSecond={true}
+                  formAutomateContainerRef={formAutomateContainerRef}
+                />
+              </div> */}
             </div>
-          </div>
+          </React.Fragment>
 
+          {/* Seleccionar Automatizacion */}
           <div>
-            <label className={styles.formLabel}>
-              {t('selectAutomation')}
-            </label>
+            <label className={styles.formLabel}>{t("selectAutomation")}</label>
             <CustomDropdown
               options={automateSelected}
               textStyles={{
@@ -410,7 +465,7 @@ const ConfigDataKey = ({
                 marginLeft: "6px",
                 userSelect: "none",
               }}
-              placeholder={t('selectOneMoreFlows')}
+              placeholder={t("selectOneMoreFlows")}
               contentTelematel={"contentTelematel"}
               customOptions={"toComponent"}
               type={type}
@@ -423,76 +478,28 @@ const ConfigDataKey = ({
 
           {/* Output */}
           <div className={styles.outputContainer}>
-            <label className={styles.formLabel}>{t('output')}</label>
+            <label className={styles.formLabel}>{t("output")}</label>
             <div className={styles.outputContent}>
-              {configuration?.automateSelected?.length > 0 && configuration?.automateSelected?.map((automate, index) => {
-                const filteredAutomates = data.filter(
-                  (ele) => automate.type === ele.type
-                );
+              {configuration?.automateSelected?.length > 0 &&
+                configuration?.automateSelected?.map((automate, index) => {
+                  const filteredAutomates = data.filter(
+                    (ele) => automate.type === ele.type
+                  );
 
-                return filteredAutomates.map((ele, indexData) => (
-                  <div
-                    key={ele.id}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "10px",
-                      position: "relative",
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={true}
-                      onChange={() => {
-                        const automateFilter =
-                          configuration?.automateSelected?.filter(
-                            (automateSelected, indexAutomate) =>
-                              indexAutomate !== index
-                          );
-                        handleConfigurationChange(
-                          "automateSelected",
-                          automateFilter
-                        );
-                      }}
-                    />
-                    <CardAutomate
-                      fullContent={false}
-                      type={ele.type}
-                      typeContent={typeContent}
+                  return filteredAutomates.map((ele, indexData) => (
+                    <div
                       key={ele.id}
-                      name={""}
-                      nameTitle={
-                        automate.inputValue || t('automationName')
-                      }
-                      image={ele.image}
-                      automationData={automate}
-                      isBorders={true}
-                      last={
-                        index === data.length - 1 &&
-                        ele.id === filteredAutomates.slice(-1)[0]?.id
-                      }
-                      contentTelematel={"contentTelematel"}
-                      id={ele.id}
-                      prueba="elementoPrueba"
-                      labelsNames={automate.labels}
-                      actionsVariables={(variable) => {
-                        dispatch(setVariables(variable));
-                        dispatch(setVariablesSelectedToRenameFiles(variable))
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "10px",
+                        position: "relative",
                       }}
-                    />
-                    <div className={styles.deleteButtonContainer}>
-                      <ConectarTablas
-                        style={{ width: "18px", height: "18px" }}
-                      />
-                      <DeleteButton
-                        action={() => {
-                          setShowDeletePopup(true);
-                        }}
-                      />
-                    </div>
-                    {showDeletePopup && (
-                      <ConfirmationPopup
-                        onClose={() => {
+                    >
+                      <input
+                        type="checkbox"
+                        checked={true}
+                        onChange={() => {
                           const automateFilter =
                             configuration?.automateSelected?.filter(
                               (automateSelected, indexAutomate) =>
@@ -502,30 +509,77 @@ const ConfigDataKey = ({
                             "automateSelected",
                             automateFilter
                           );
-                          setShowDeletePopup(false);
-                        }}
-                        message={t('areYouSureWantDeleteAutomation')}
-                        titleMessage={t('deletAutomation')}
-                        handleAccept={() =>
-                          dispatch(
-                            deleteAutomation({
-                              automationId: automate.id,
-                              userId: automate.userId,
-                            })
-                          )
-                        }
-                        customStyles={{
-                          minHeight: "300px",
-                          padding: "20px 0px",
-                        }}
-                        customStylesMessage={{
-                          textAlign: "center",
                         }}
                       />
-                    )}
-                  </div>
-                ));
-              })}
+                      <CardAutomate
+                        fullContent={false}
+                        type={ele.type}
+                        typeContent={typeContent}
+                        key={ele.id}
+                        name={""}
+                        nameTitle={automate.inputValue || t("automationName")}
+                        image={ele.image}
+                        automationData={automate}
+                        isBorders={true}
+                        last={
+                          index === data.length - 1 &&
+                          ele.id === filteredAutomates.slice(-1)[0]?.id
+                        }
+                        contentTelematel={"contentTelematel"}
+                        id={ele.id}
+                        prueba="elementoPrueba"
+                        labelsNames={automate.labels}
+                        actionsVariables={(variable) => {
+                          dispatch(setVariables(variable));
+                          dispatch(setVariablesSelectedToRenameFiles(variable));
+                        }}
+                      />
+                      <div className={styles.deleteButtonContainer}>
+                        <ConectarTablas
+                          style={{ width: "18px", height: "18px" }}
+                        />
+                        <DeleteButton
+                          action={() => {
+                            setShowDeletePopup(true);
+                          }}
+                        />
+                      </div>
+                      {showDeletePopup && (
+                        <ConfirmationPopup
+                          onClose={() => {
+                            const automateFilter =
+                              configuration?.automateSelected?.filter(
+                                (automateSelected, indexAutomate) =>
+                                  indexAutomate !== index
+                              );
+                            handleConfigurationChange(
+                              "automateSelected",
+                              automateFilter
+                            );
+                            setShowDeletePopup(false);
+                          }}
+                          message={t("areYouSureWantDeleteAutomation")}
+                          titleMessage={t("deletAutomation")}
+                          handleAccept={() =>
+                            dispatch(
+                              deleteAutomation({
+                                automationId: automate.id,
+                                userId: automate.userId,
+                              })
+                            )
+                          }
+                          customStyles={{
+                            minHeight: "300px",
+                            padding: "20px 0px",
+                          }}
+                          customStylesMessage={{
+                            textAlign: "center",
+                          }}
+                        />
+                      )}
+                    </div>
+                  ));
+                })}
             </div>
           </div>
           <CustomAutomationsWrapper
@@ -545,10 +599,8 @@ const ConfigDataKey = ({
               >
                 {showContent.info9 && <CircuitryGreen />}
                 <div className={styles.infoContainer}>
-                  <div>{t('advancedRulesFilters')}</div>
-                  <span>
-                    {t('configureCriteria')}
-                  </span>
+                  <div>{t("advancedRulesFilters")}</div>
+                  <span>{t("configureCriteria")}</span>
                 </div>
               </div>
               <GrayChevron

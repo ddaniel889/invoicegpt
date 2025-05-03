@@ -46,6 +46,8 @@ const AutomateCreateIn = ({
   const [userDevices, setUserDevices] = useState([]);
   const [authOneDrive, setAuthOneDrive] = useState([]);
 
+  console.log("type 199 ==>", type);
+
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
 
