@@ -57,6 +57,7 @@ const CustomDropdown = ({
   // icons = [],
   selectedColor,
   setSelectedColor,
+  backgroundColor,
 }) => {
   const [t] = useTranslation("Preview");
   const data =AutomateDataComponent()
@@ -233,7 +234,7 @@ const CustomDropdown = ({
         style={{
           height,
           borderRadius,
-          background: stateStripe && "transparent",
+          background: backgroundColor || stateStripe && "transparent",
         }}
         className={`${emailsDropdown ? styles.emailsFilterSort : styles.filterSort} ${!editable && styles.disabledBtn} ${customStyles}`}
         onClick={(e) => {
@@ -377,7 +378,7 @@ const CustomDropdown = ({
                       if (option === "XML" || option === "JSON") {
                         setSelectedOption &&
                           handleOptionClick(hasObject ? option.value : option);
-                        setSelectedColor(colorMap[option]);
+                          setSelectedColor && setSelectedColor(colorMap[option]);
                       }
                     }}
                   >
@@ -426,7 +427,7 @@ const CustomDropdown = ({
                             handleOptionClick(
                               hasObject ? option.value : option
                             );
-                          setSelectedColor(colorMap[option]);
+                          setSelectedColor && setSelectedColor(colorMap[option]);
                         }}
                       >
                         <input
@@ -578,7 +579,7 @@ const CustomDropdown = ({
                               handleOptionClick(
                                 hasObject ? option.value : option
                               );
-                            setSelectedColor(colorMap[option]);
+                            setSelectedColor && setSelectedColor(colorMap[option]);
                           }
                         }}
                       >

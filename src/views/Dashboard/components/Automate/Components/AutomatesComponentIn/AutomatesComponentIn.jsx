@@ -775,9 +775,7 @@ const AutomatesComponentIn = ({
               ref={formRef}
               onKeyDown={(e) => {
                 e.stopPropagation();
-                e.preventDefault();
                 if (e.key === "Escape") {
-                  e.preventDefault();
                   setShowFormtoGetQr(false);
                   setShowQrWhatsApp(false);
                 }

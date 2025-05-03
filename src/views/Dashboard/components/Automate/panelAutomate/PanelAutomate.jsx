@@ -82,20 +82,6 @@ const PanelAutomate = ({
     setDataFilter(newData);
   }, [filterType]);
 
-  useEffect(() => {
-    if (type === "Outlook") {
-      console.log("dispatching outlookIsAuthenticated");
-      dispatch(outlookIsAuthenticated());
-    } else if (type === "Google Drive") {
-      dispatch(driveIsAuthenticated());
-    } else if (type === "One Drive") {
-      dispatch(oneDriveIsAuthenticated());
-    }
-    return () => {
-      dispatch(setAddConnectionAutomationsByGmail());
-    };
-  }, []);
-
   const [activeCard, setActiveCard] = useState(null);
 
   const handleCardClick = (id) => {

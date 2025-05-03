@@ -10,7 +10,7 @@ import SelectCategori from "../../panelAutomate/SelectCategori";
 import AutomateCreateOut from "../AutomateCreateOut/AutomateCreateOut";
 
 import { ReactComponent as TelematelIcon } from "../../../../assets/telematel.svg";
-import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/sheets-icon.svg";
+import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/excelCircle.svg";
 // import { ReactComponent as XMLIcon } from "../../../../assets/XmlsCircle.svg";
 import { ReactComponent as XMLIcon } from "../../../../assets/XMLBig.svg";
 
@@ -512,6 +512,7 @@ const AutomatesComponentOut = ({
                 setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<EsPublico height={25} width={25} />}
+                IconHeaderModAddConnection={EsPublico}
               />
             );
           case "Google Sheets":
@@ -524,6 +525,7 @@ const AutomatesComponentOut = ({
                 setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<GoogleSheetsIcon height={25} width={25} />}
+                IconHeaderModAddConnection={GoogleSheetsIcon}
               />
             );
           case "XML":
@@ -536,6 +538,7 @@ const AutomatesComponentOut = ({
                 setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<XMLIcon height={23} width={23} />}
+                IconHeaderModAddConnection={XMLIcon}
               />
             );
           case "Odoo":
@@ -548,6 +551,7 @@ const AutomatesComponentOut = ({
                 setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<OdooIcon height={25} width={25} />}
+                IconHeaderModAddConnection={OdooIcon}
               />
             );
           case "Wolters":
@@ -560,6 +564,7 @@ const AutomatesComponentOut = ({
                 setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<WoltersIcon height={25} width={25} />}
+                IconHeaderModAddConnection={WoltersIcon}
               />
             );
           case "Agencia Tributaria":
@@ -572,6 +577,7 @@ const AutomatesComponentOut = ({
                 setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<AgencyIcon height={25} width={25} />}
+                IconHeaderModAddConnection={AgencyIcon}
               />
             );
           case "Notificaciones Whatsapp":
@@ -584,6 +590,7 @@ const AutomatesComponentOut = ({
                 setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<WhatsAppIcon height={25} width={25} />}
+                IconHeaderModAddConnection={WhatsAppIcon}
               />
             );
           case "Holded":
@@ -596,6 +603,7 @@ const AutomatesComponentOut = ({
                 setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<HoldedIcon height={25} width={25} />}
+                IconHeaderModAddConnection={HoldedIcon}
               />
             );
           case "FTP":
@@ -608,6 +616,7 @@ const AutomatesComponentOut = ({
                 setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<FTPIcon height={25} width={25} />}
+                IconHeaderModAddConnection={FTPIcon}
               />
             );
           case "Telematel":

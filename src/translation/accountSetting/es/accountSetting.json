@@ -146,5 +146,6 @@
   "logoutAllDevices":"Cerrar sesión en todos los dispositivos",
   "logoutMayTake30Minutes":"Cerrar sesión en todos los dispositivos, incluida la sesión actual. El cierre de sesión en otros dispositivos puede tardar hasta 30 minutos.",
   "areYouSureLogout":"¿Estas seguro que quieres cerrar sesion?",
-  "automation":"Automatización"
+  "automation":"Automatización",
+  "selectCategoryAndConcept":"Selecciona una categoria y concepto"
 }

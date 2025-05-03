@@ -10,7 +10,7 @@ const HeaderCard = ({
   children,
   setState,
   headerStyle = {},
-  buttonHeaderStyle = { padding: "8px 12px" },
+  buttonHeaderStyle = { padding: "6px 8px", marginRight: "6px" },
   titleStyle = {},
   setIsModalAutomate,
   father,

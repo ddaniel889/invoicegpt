@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from "react-redux";
 import k from "../../assets/k.svg";
 import { ReactComponent as IconLock } from "./panelAutomate/assets/icon_lock.svg";
 import { ReactComponent as Automation } from "../../assets/automation.svg";
+import { IoShareSocialSharp } from "react-icons/io5";
 import searchMagnify from "../../assets/searchMagnify.svg";
 
 import automation from "../../assets/automation.svg";
@@ -13,7 +14,14 @@ import IniAutomate from "./panelAutomate/IniAutomate";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
-import { getUserAutomatiosByInputSearch } from "../../../../actions/automate";
+import {
+  driveIsAuthenticated,
+  getAuth,
+  getUserAutomatiosByInputSearch,
+  getUserDevices,
+  oneDriveIsAuthenticated,
+  outlookIsAuthenticated,
+} from "../../../../actions/automate";
 import { useTranslation } from "react-i18next";
 import PaginationTables from "../PaginationTables/PaginationTables";
 import FiltersDropdownContainer from "../FiltersDropdownContainer/FiltersDropdownContainer";
@@ -26,6 +34,7 @@ const Automate = ({
   setIsModalAutomate,
   isAnimating,
   setIsAnimating,
+  type,
 }) => {
   const data = AutomateDataComponent();
   const [t] = useTranslation("Automate");
@@ -33,8 +42,9 @@ const Automate = ({
   const { user } = useSelector((state) => state.user);
   const [selectedType, setSelectedType] = useState("all");
   const [dataFilter, setDataFilter] = useState(data || newData);
-  const dispach = useDispatch();
+  const dispatch = useDispatch();
   const [searchTerm, setSearchTerm] = useState("");
+  const [showIniAutomate, setShowIniAutomate] = useState(false);
 
   const handleDataFilter = (searchTerm) => {
     const filteredData = data.filter((card) =>
@@ -42,6 +52,15 @@ const Automate = ({
     );
     setDataFilter(filteredData);
   };
+
+  const userId = useSelector((state) => state.user.user.id);
+  useEffect(() => {
+    dispatch(getAuth("Gmail"));
+    dispatch(getUserDevices(userId));
+    dispatch(outlookIsAuthenticated());
+    dispatch(driveIsAuthenticated());
+    dispatch(oneDriveIsAuthenticated());
+  }, []);
 
   useEffect(() => {
     if (searchTerm === "") {
@@ -90,7 +109,7 @@ const Automate = ({
   const inputFilterAutomate = (e) => {
     const inputSearchTerm = e.target.value;
     setSearchTerm(inputSearchTerm);
-    dispach(
+    dispatch(
       getUserAutomatiosByInputSearch({
         userId: user.id,
         inputValue: inputSearchTerm,
@@ -101,7 +120,7 @@ const Automate = ({
   const [limit, setLimit] = useState(10);
   const [page, setPage] = useState(0);
   const [selectedOption, setSelectedOption] = useState({
-    [t('alphabeticOrder')]: "A-Z",
+    [t("alphabeticOrder")]: "A-Z",
     "# Transacciones": "Mayor a menos",
   });
   const options = [
@@ -110,7 +129,7 @@ const Automate = ({
       label: t("alphabeticOrder"),
       subOptions: [
         { display: "A-Z", value: "A-Z" },
-        { display: "Z-A", value: "Z-A" }
+        { display: "Z-A", value: "Z-A" },
       ],
     },
 
@@ -123,14 +142,16 @@ const Automate = ({
         className={`
           ${styles.content} ${isAnimating ? styles.scaleDown : styles.scaleUp}
           ${true ? styles.expand : ""}
-          ${userAutomations?.length <= 0 && searchTerm.length === 0 ? styles.iniAutomateContainer : styles.automateContainer}
+          ${userAutomations?.length <= 0 && searchTerm.length === 0 ? styles.iniAutomateContainer : showIniAutomate ? styles.iniAutomateContainer : styles.automateContainer}
           `}
       >
         <HeaderCard
           title={
             userAutomations?.length <= 0
               ? t("selectWhereHaveYourDocuments")
-              : t("automate")
+              : showIniAutomate
+                ? t("selectWhereHaveYourDocuments")
+                : t("automate")
           }
           setState={handleCloseNewClient}
           titleStyle={{
@@ -145,6 +166,17 @@ const Automate = ({
         >
           {!userAutomations?.length <= 0 && (
             <>
+              <Button
+                headerStyle={{
+                  height: "37px",
+                  width: "37px",
+                  border: "none",
+                  padding: "0",
+                }}
+                action={() => setShowIniAutomate((prev) => !prev)}
+              >
+                <IoShareSocialSharp size={24} />
+              </Button>
               <Button action={() => typeContent("Gmail")}>
                 {" "}
                 <img src={automation} alt="automation" />
@@ -153,9 +185,10 @@ const Automate = ({
             </>
           )}
         </HeaderCard>
-        {userAutomations?.length <= 0 && searchTerm.length === 0 ? (
+        {showIniAutomate ||
+        (userAutomations?.length <= 0 && searchTerm.length) === 0 ? (
           <div className={styles.iniContainer}>
-            <IniAutomate typeContent={typeContent} />
+            <IniAutomate typeContent={typeContent} type={type} />
           </div>
         ) : (
           <div className={styles.automate_content}>
@@ -172,11 +205,11 @@ const Automate = ({
                   value={searchTerm}
                   onChange={(e) => inputFilterAutomate(e)}
                 />
-                  <FiltersDropdownContainer
-                    setSelectedFilters={setSelectedOption}
-                    selectedFilters={selectedOption}
-                    options={options}
-                  />
+                <FiltersDropdownContainer
+                  setSelectedFilters={setSelectedOption}
+                  selectedFilters={selectedOption}
+                  options={options}
+                />
                 <div
                   style={{ marginLeft: "7px" }}
                   className={styles.searchIconsWrappers}
@@ -226,9 +259,17 @@ const Automate = ({
                 {userAutomations?.length > 0 &&
                   filteredData
                     ?.sort((a, b) => {
-                      const order = selectedOption[t('alphabeticOrder')];
-                      const nameA = (a.inputValue || a.type || "").toLowerCase();
-                      const nameB = (b.inputValue || b.type || "").toLowerCase();
+                      const order = selectedOption[t("alphabeticOrder")];
+                      const nameA = (
+                        a.inputValue ||
+                        a.type ||
+                        ""
+                      ).toLowerCase();
+                      const nameB = (
+                        b.inputValue ||
+                        b.type ||
+                        ""
+                      ).toLowerCase();
                       if (order === "A-Z") return nameA.localeCompare(nameB);
                       if (order === "Z-A") return nameB.localeCompare(nameA);
                       return 0; // sin orden si el valor no está definido

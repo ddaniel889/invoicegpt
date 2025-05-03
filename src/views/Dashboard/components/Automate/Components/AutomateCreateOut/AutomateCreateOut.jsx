@@ -3,6 +3,7 @@ import styles from "./AutomateCreateOut.module.css";
 import { ReactComponent as GreenBell } from "../../../../assets/GreenBell.svg";
 import { ReactComponent as CampanaBordes } from "../../../../assets/CampanaBordes.svg";
 import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
+import { ReactComponent as GmailEnG } from "../../../../assets/GmailEnG.svg";
 import EditableInput from "../FileInput/Input";
 import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
 import ConfigDataKey from "../TelamatelFormAutomate/selectInfoToProcces/ConfigDataKey";
@@ -36,7 +37,7 @@ const AutomateCreateOut = ({
   IconHeaderModAddConnection,
   close,
 }) => {
-  const [t] = useTranslation('AutomatesComponent')
+  const [t] = useTranslation("AutomatesComponent");
 
   const [showAddConnection, setShowAddConnection] = useState(false);
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
@@ -105,9 +106,9 @@ const AutomateCreateOut = ({
 
   useEffect(() => {
     if (configuration.id) {
-      dispatch(setAutomateNameTitleOut(`${t('modifyYour')} ${type}`));
+      dispatch(setAutomateNameTitleOut(`${t("modifyYour")} ${type}`));
     } else {
-      dispatch(setAutomateNameTitleOut(`${t('addYour')} ${type}`));
+      dispatch(setAutomateNameTitleOut(`${t("addYour")} ${type}`));
     }
   }, [type, configuration.id]);
 
@@ -131,11 +132,11 @@ const AutomateCreateOut = ({
         icon={iconType}
       />
       <EditableInput
-        label={t('automationName')}
+        label={t("automationName")}
         // value={userData?.nombre}
         name="automatization"
         // onSave={handleChange}
-        placeholder={`${t('automation')} 1`}
+        placeholder={`${t("automation")} 1`}
         options={true}
         readOnly={false}
         configuration={configuration}
@@ -190,10 +191,8 @@ const AutomateCreateOut = ({
           >
             {showContent.info7 && <GreenBell />}
             <div className={styles.infoContainer}>
-              <div>{t('setupCustomNotifications')}</div>
-              <span>
-                {t('receiveAlertsRealtime')}
-              </span>
+              <div>{t("setupCustomNotifications")}</div>
+              <span>{t("receiveAlertsRealtime")}</span>
             </div>
           </div>
           <GrayChevron
@@ -239,11 +238,14 @@ const AutomateCreateOut = ({
               );
             case "Google Sheets":
               return (
-                <GoogleSheetsModalAddConnection
+                <ModalAddConnection
                   close={() => setShowAddConnection(false)}
                   addConnection={addConnection}
                   type={type}
+                  IconLogin={GmailEnG}
+                  textLogin={t("signinWithGoogle")}
                   iconType={iconType}
+                  IconHeader={IconHeaderModAddConnection}
                 />
               );
             case "XML":
@@ -340,7 +342,7 @@ const AutomateCreateOut = ({
           >
             {allVariablesFromEnPoint.length === 0 ? (
               <div className={styles.variableContainer}>
-                {t('noVariablesAvailable')}
+                {t("noVariablesAvailable")}
               </div>
             ) : (
               allVariablesFromEnPoint.map((variable) => (

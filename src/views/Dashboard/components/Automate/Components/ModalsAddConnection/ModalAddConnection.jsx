@@ -47,6 +47,10 @@ const ModalAddConnection = ({
         }
       }, 1000);
     }
+
+    return () => {
+      setErrorPopup("");
+    };
   }, [globalState.loading]);
 
   const handleAddConnection = async () => {
@@ -113,18 +117,25 @@ const ModalAddConnection = ({
     }
   }, []);
 
+  console.log("type en modal add connection", type);
+
   return (
     <div
       ref={containerRef}
       className={styles.container}
       onKeyDown={(e) => {
         e.stopPropagation();
-        e.preventDefault();
+        // e.preventDefault();
         if (e.key === "Escape") {
           close(false);
+          setErrorPopup("");
         }
       }}
       tabIndex="0"
+      onClick={() => {
+        setErrorPopup("");
+        close(false);
+      }}
     >
       {!showOutlookModal && (
         <div className={styles.subContainer}>
@@ -132,15 +143,22 @@ const ModalAddConnection = ({
             <HeaderCard
               title={
                 <>
-                  <IconHeader height="32px" width="32px" /> {type}
+                  <IconHeader height="34px" width="34px" /> {type}
                 </>
               }
-              setState={close}
+              setState={(value) => {
+                setErrorPopup("");
+                close(value);
+              }}
               headerStyle={{ padding: "15px 0px" }}
+              buttonHeaderStyle={{ padding: "6px 8px", marginRight: "10px" }}
             >
               <button
                 className={styles.cancelButton}
-                onClick={() => close(false)}
+                onClick={() => {
+                  setErrorPopup("");
+                  close(false);
+                }}
               >
                 {t("cancel")}
               </button>
@@ -155,7 +173,10 @@ const ModalAddConnection = ({
                     <input
                       type={"email"}
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => {
+                        console.log("e.target.value email", e.target.value);
+                        setEmail(e.target.value);
+                      }}
                       placeholder={t("yourEmailAddress")}
                       className={styles.input}
                       onKeyDown={(e) => {
