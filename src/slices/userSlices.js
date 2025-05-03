@@ -19,14 +19,15 @@ const userSlices = createSlice({
     loading: false,
     totalAccounts: 0,
     totalValue: 0,
-    name:'',
-    profileImage:''
+    profileImage:'',
+    initials:''
   },
   reducers: {
     setuser: (state, action) => {
+      console.log(action.payload)
       state.user = action.payload;
-      state.name = action.payload.name
-      state.profileImage = action.payload
+      state.profileImage = action.payload.profileImage
+      state.initials = action.payload.name?.split(" ").map((word) => word[0])
     },
     setNotification: (state, action) => {
       state.showNotification = action.payload;

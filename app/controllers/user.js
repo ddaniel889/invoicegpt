@@ -542,7 +542,7 @@ const getAllAccountsController = async (req, res) => {
     // const { search } = req.body;
 
     const { limit, skip, search } = req.query; // Usamos 'search' como en el primer ejemplo
-    const { sortAlpha, statusFilter } = req.body; // Aquí también puedes agregar otros filtros si los necesitas
+    const { sortAlpha, statusFilter,sortQuantity } = req.body; // Aquí también puedes agregar otros filtros si los necesitas
 
 
 
@@ -570,6 +570,38 @@ const getAllAccountsController = async (req, res) => {
         limit: 10000
       });
 
+        let filteredAccounts = accounts.docs
+
+      if (sortAlpha) {
+        filteredAccounts.sort((a, b) => {
+          const fieldA = a.email?.toLowerCase() || "";
+          const fieldB = b.email?.toLowerCase() || "";
+  
+          if (sortAlpha === "A-Z") {
+            return fieldA.localeCompare(fieldB); // Ascendente
+          } else if (sortAlpha === "Z-A") {
+            return fieldB.localeCompare(fieldA); // Descendente
+          }
+          return 0; // Sin orden si no coincide
+        });
+      }
+  
+   // Ordenar por cantidad (quantity)
+  // Ordenar por cantidad (quantity)
+  if (sortQuantity) {
+    filteredAccounts.sort((a, b) => {
+      const valueA = a.quantity || 0;
+      const valueB = b.quantity || 0;
+  
+      if (sortQuantity === "Menor a Mayor") {
+        return valueA - valueB; // Ascendente
+      } else if (sortQuantity === "Mayor a Menos") {
+        return valueB - valueA; // Descendente
+      }
+      return 0; // Sin orden si no coincide
+    });
+  }
+
 
       let value = 0; // Inicializar en 0
       // Sumar el totalMonth de todos los documentos
@@ -578,7 +610,7 @@ const getAllAccountsController = async (req, res) => {
 
       return res.status(200).send({
         success: true,
-        accounts: accounts.docs,
+        accounts: filteredAccounts,
         total: total.docs.length,
         value: value,
         limit: parseInt(limit),

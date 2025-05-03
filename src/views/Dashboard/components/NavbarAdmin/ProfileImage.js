@@ -1,25 +1,33 @@
 
-import React, { useState, memo } from "react";
+import React, { useState, memo, useEffect } from "react";
 import styles from "./ProfileImage.module.css";
 
-const ProfileImage = ({ profileImage, nombre }) => {
+const ProfileImage = ({profileImage, nombre}) => {
   const [imageError, setImageError] = useState(false);
+  const [localNombre, setLocalNombre] = useState()
+  const [localProfileImage, setLocalProfileImage] = useState()
 
+  // useEffect(()=>{
+  //   nombre && setLocalNombre(nombre)
+  //   profileImage && setLocalProfileImage(profileImage)
+  // },[profileImage, nombre])
+console.log('entra al react memooooooooooooooooooooooooooooooo', profileImage)
   if (profileImage && !imageError) {
     return (
       <img
-        className={styles.profileImage}
+        className={styles.localProfileImage}
         src={profileImage}
         onError={() => setImageError(true)}
       />
     );
-  }
+  }else{
 
   return (
     <div className={styles.initials}>
-      {nombre?.split(" ").map((word) => word[0] || "U")}
+      {nombre}
     </div>
   );
+}
 }
 
 export default memo(ProfileImage);

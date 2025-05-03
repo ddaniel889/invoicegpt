@@ -9,6 +9,8 @@ import profiles from "./assets/profiles.svg";
 import analyticsIcon from "./assets/analyticsIcon.svg";
 import greenArrow from "./assets/greenArrow.svg";
 import redArrow from "./assets/redArrow.svg";
+import KIcon from "./assets/KIcon.svg";
+import Button from "./components/Button/Button";
 import { useNavigate } from "react-router-dom";
 import {
   getAllAccounts,
@@ -28,6 +30,9 @@ const stripePromise = loadStripe(
 import { useTranslation } from "react-i18next";
 import PanelTemplate from "./components/PanelTemplate/PanelTemplate";
 import PaginationTables from "./components/PaginationTables/PaginationTables";
+import SearchIconWithIcon from "./components/SearchIconWithIcon/SearchIconWithIcon";
+import FiltersDropdownContainer from "./components/FiltersDropdownContainer/FiltersDropdownContainer";
+
 
 
 const AccountsDashboard = () => {
@@ -41,6 +46,116 @@ const AccountsDashboard = () => {
   const { user: userRedux } = useSelector((state) => state.user);
   const [filteredAccounts, setFilteredAccounts] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [limit, setLimit] = useState(5);
+  const [page, setPage] = useState(0);
+    const searchInputRef = useRef(null);
+  const [localAccounts, setLocalAccounts] = useState([])
+  const [localTotalAccounts,setLocalTotalAccounts] = useState()
+
+  useEffect(()=>{
+    setLocalAccounts(accounts)
+  },[accounts])
+  useEffect(()=>{
+    setLocalTotalAccounts(totalAccounts)
+  },[totalAccounts])
+
+
+
+    const [selectedOption, setSelectedOption] = useState({
+      "Orden Alfabético": "A-Z", // Subopción predeterminada
+      Estado: "Todos", // Subopción predeterminada
+      "Moneda Preferida": "USD", // Subopción predeterminada (puedes cambiarla si es necesario)
+      "# Transacciones": "Mayor a menos", // Subopción predeterminada
+      "Ingresos/Costes": "Ingresos de mayor a menor", // Subopción predeterminada
+    });
+
+    const options = [
+      {
+        name: "Orden Alfabético",
+        label: t("alphabeticOrder"),
+        subOptions: [
+          { display: "A-Z", value: "A-Z" },
+          { display: "Z-A", value: "Z-A" },
+        ],
+      },
+      {
+        name: "Estado",
+        label: t("status"),
+        subOptions: [
+          { display: t("all"), value: "Todos" },
+          { display: t("approved"), value: "Aprobados" },
+          { display: t("notApproved"), value: "No aprobados" },
+          { display: t("paid"), value: "Pagados" },
+          { display: t("pending"), value: "Pendiente" },
+          { display: t("defaulted"), value: "Incumplidos" },
+          { display: t("expired"), value: "Vencido" },
+          { display: t("cancelled"), value: "Anulados" },
+        ],
+      },
+      {
+        name: "Generado",
+        label: t("generated"),
+        subOptions: [
+          { display: t("higherToLower"), value: "Mayor a menos" },
+          { display: t("lowerToHigher"), value: "Menor a mayor" },
+        ],
+      },
+      {
+        name: "Contacto",
+        label: t("contact"),
+        subOptions: [
+          {
+            display: "Contacto 1",
+            value: "Contacto 1",
+          },
+          {
+            display: "Contacto 2",
+            value: "Contacto 2",
+          },
+          
+        ],
+      },
+    ];
+
+
+    const fn = async () => {
+        const response = await dispatch(
+          getAllAccounts({
+            search: searchTerm,
+            limit,
+            skip: page * limit,
+            sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+            statusFilter: selectedOption.Estado,
+            sortQuantity: selectedOption.Generado,
+          })
+        );
+        if (response.payload) {
+          console.log("resp asset", response);
+    
+          setLocalAccounts(response.payload.accounts);
+          setLocalTotalAccounts(response.payload.total);
+        }
+      };
+      useEffect(() => {
+        fn();
+      }, [ limit, page, searchTerm, selectedOption]);
+
+
+    // useEffect(() => {
+    //   dispatch(getAllAccounts({
+    //     search: searchQuery,
+    //     limit,
+    //     skip: page * limit,
+    //     sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+    //     statusFilter: selectedOption.Estado,
+    //     sortQuantity: selectedOption.Generado
+    //   }));
+    //   // }, [dispatch]);
+    // }, [limit, page, searchQuery, selectedOption]);
+
+
+   
 
   const [stats, setStats] = useState([
     {
@@ -82,20 +197,14 @@ const AccountsDashboard = () => {
     }
   ]);
 
-  const [selectedOption, setSelectedOption] = useState({
-    "Orden Alfabético": "A-Z", // Subopción predeterminada
-    Estado: "Todos", // Subopción predeterminada
-    "Moneda Preferida": "USD", // Subopción predeterminada (puedes cambiarla si es necesario)
-    "# Transacciones": "Mayor a menos", // Subopción predeterminada
-    "Ingresos/Costes": "Ingresos de mayor a menor", // Subopción predeterminada
-  });
+
 
 
 
 
   useEffect(() => {
-    if (!accounts) return;
-    let updatedAccounts = [...accounts];
+    if (!localAccounts) return;
+    let updatedAccounts = [...localAccounts];
 
     // if (searchQuery) {
     //   updatedAccounts = updatedAccounts.filter(
@@ -132,7 +241,7 @@ const AccountsDashboard = () => {
     // console.log("updatedAccounts updatedAccounts", updatedAccounts);
 
     setFilteredAccounts(updatedAccounts);
-  }, [accounts, searchQuery, selectedOption]);
+  }, [localAccounts, searchQuery, selectedOption]);
 
   useEffect(() => {
     const renderStats = async () => {
@@ -141,7 +250,7 @@ const AccountsDashboard = () => {
       let clientPlus = 0
       let clientPro = 0
       let clientEnterprise = 0
-      for (const account of accounts) {
+      for (const account of localAccounts) {
         // totalValue += account.tokenMonth || 0
         // totalClient++
 
@@ -157,7 +266,7 @@ const AccountsDashboard = () => {
       }
 
       const valueMap = {
-        0: totalAccounts,
+        0: localTotalAccounts,
         1: clientPlus,
         2: clientPro,
         3: clientEnterprise,
@@ -173,10 +282,10 @@ const AccountsDashboard = () => {
       );
     };
 
-    if (accounts?.length) {
+    if (localAccounts?.length) {
       renderStats();
     }
-  }, [accounts]);
+  }, [localAccounts]);
 
 
   const handleSearchChange = (event) => {
@@ -218,24 +327,12 @@ const AccountsDashboard = () => {
 
   const [swiped, setSwiped] = useState(false);
 
-  // const [searchTerm, setSearchTerm] = useState("");
-  const [limit, setLimit] = useState(10);
-  const [page, setPage] = useState(0);
 
 
 
 
-  useEffect(() => {
-    dispatch(getAllAccounts({
-      search: searchQuery,
-      limit,
-      skip: page * limit,
-      sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
-      statusFilter: selectedOption.Estado,
-      sortQuantity: selectedOption.Generado
-    }));
-    // }, [dispatch]);
-  }, [limit, page, searchQuery, selectedOption]);
+
+
 
 
 
@@ -304,7 +401,7 @@ const AccountsDashboard = () => {
                         className={`${styles.statChange} ${styles.positive}`}
                       >
                         <MdOutlineMarkEmailRead size={25} color={"#16c098"} />
-                        {`${accounts?.map((account) => account?.processedEmails?.length).reduce((a, b) => a + b, 0)} ${t('processedMails')}`}
+                        {`${localAccounts?.map((account) => account?.processedEmails?.length).reduce((a, b) => a + b, 0)} ${t('processedMails')}`}
                       </span>
                     )}
                   </div>
@@ -332,7 +429,7 @@ const AccountsDashboard = () => {
                   {stat.emails && (
                     <span className={`${styles.statChange} ${styles.positive}`}>
                       <MdOutlineMarkEmailRead size={25} color={"#16c098"} />
-                      {`${accounts?.map((account) => account?.processedEmails?.length).reduce((a, b) => a + b, 0)} ${t('processedMails')}`}
+                      {`${localAccounts?.map((account) => account?.processedEmails?.length).reduce((a, b) => a + b, 0)} ${t('processedMails')}`}
                     </span>
                   )}
                 </div>
@@ -342,54 +439,108 @@ const AccountsDashboard = () => {
         </div>
         <div className={styles.tableSection}>
           <div className={styles.tableTopContainer}>
-            <div className={styles.tableHeaderContainer}>
+            <div className={styles.tableHeaderContainer} style={{alignItems:"normal"}}>
               <h1 className={styles.tableTitle}>
                 {t('trackingAndStatuses')}{" "}
 
               </h1>
               {/* <span className={styles.tableSpan}>Asocidos y sus cuentas</span> */}
-              <PaginationTables
-                totalData={totalAccounts}
+              <div className={styles.buttonContainerTableTop}>
+                <Button
+                            // key={index}
+                            className={styles.changeTabButton}
+                            action={() => navigate("/admin/users")}
+                            // type={button.type}
+                            // headerStyle={button.headerStyle}
+                          >
+                           {t('charge')}
+                          </Button>
+              {/* <button
+                  onClick={() => navigate("/admin/users")}
+                  className={styles.changeTabButton}
+                >
+                  {t('charge')}
+                </button> */}
+              {userRedux?.role !== "user" && (
+                <Button
+                // key={index}
+                className={styles.changeTabButton}
+                action={() => navigate("/admin/users")}
+                // type={button.type}
+                // headerStyle={button.headerStyle}
+              >
+               {t('goToUsers')}
+              </Button>
+
+                // <button
+                //   onClick={() => navigate("/admin/users")}
+                //   className={styles.changeTabButton}
+                // >
+                //   {t('goToUsers')}
+                // </button>
+              )}
+
+              <Button
+                // key={index}
+                className={styles.addClientButton}
+                action={() => setShowAccountSettings(true)}
+                // type={button.type}
+                headerStyle={{padding:"11.5px"}}
+              >
+              <img src={plus} alt="Add client" />
+              </Button>
+
+              {/* <button
+                onClick={() => setShowAccountSettings(true)}
+                className={styles.addClientButton}
+              > */}
+                {/* <img src={plus} alt="Add client" /> */}
+                {/* Alta nueva cuenta */}
+              {/* </button> */}
+
+              </div>
+
+
+
+            </div>
+            <div>
+
+            </div>
+            <div className={styles.filtersTableTop}>
+            <PaginationTables
+                totalData={localTotalAccounts}
                 limit={limit}
                 page={page}
                 setPage={setPage}
                 setLimit={setLimit}
               />
 
-            </div>
-            <div>
-
-            </div>
-            <div className={styles.filters}>
-                <button
-                  onClick={() => navigate("/admin/users")}
-                  className={styles.changeTabButton}
-                >
-                  {t('charge')}
-                </button>
-              {userRedux?.role !== "user" && (
-                <button
-                  onClick={() => navigate("/admin/users")}
-                  className={styles.changeTabButton}
-                >
-                  {t('goToUsers')}
-                </button>
-              )}
-              <button
-                onClick={() => setShowAccountSettings(true)}
-                className={styles.addClientButton}
-              >
-                <img src={plus} alt="Add client" />
-                {/* Alta nueva cuenta */}
-              </button>
-              <div className={styles.filterSearch}>
-                <img src={magnify} alt="search" />
+              <div >
+                <SearchIconWithIcon 
+                searchTerm= {searchTerm} 
+                setSearchTerm= {setSearchTerm} 
+                ref={searchInputRef}>
+                         <>
+                                        <div
+                                         style={{ marginLeft: "5px" }}
+                                         className={styles.searchIconsWrappers}
+                                       >
+                                         <img src={KIcon} alt="kIcon" />
+                                       </div>
+                                       <FiltersDropdownContainer
+                                         setSelectedFilters={setSelectedOption}
+                                         selectedFilters={selectedOption}
+                                         options={options}
+                                       />
+                                     </>
+                        </SearchIconWithIcon>
+                {/* <img src={magnify} alt="search" />
                 <input
                   type="text"
                   placeholder={t('placeholder')}
                   value={searchQuery}
                   onChange={handleSearchChange}
-                />
+                /> */}
               </div>
               {/* <div className={styles.dropdownContainer}>
                 <div

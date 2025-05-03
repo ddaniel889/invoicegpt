@@ -7,6 +7,7 @@ import Button from "../../../components/Button/Button";
 import { useTranslation } from "react-i18next";
 import ImageEmpty from "../../../assets/ImageEmpty.svg";
 import { getImagesAgents } from "../../../../../actions/chat";
+import { useNavigate } from "react-router-dom";
 
 const SelectAgentModal = ({ setState, setSelectedAgent }) => {
   const {
@@ -17,6 +18,7 @@ const SelectAgentModal = ({ setState, setSelectedAgent }) => {
   const [filteredAgents, setFilteredAgents] = useState([]);
   const [t] = useTranslation("ChatView");
   const dispatch = useDispatch()
+  const navigate = useNavigate()
   const close = () => {
     setState(false);
   };
@@ -58,7 +60,7 @@ console.log('filteredAgentsfilteredAgents',filteredAgents)
       }}
     >
       <HeaderCard title={t("itIsNecessarySelectAgent")} setState={setState}>
-        <Button>{t("new")}</Button>
+        <Button action={() => navigate(`/admin/agent`)}>{t("new")}</Button>
       </HeaderCard>
       <div className={styles.selectAgentContainer}>
         <p>{t("selectAgentToEnableMessage")}</p>

@@ -70,7 +70,7 @@ const DynamicTable = ({
         <thead>
           <tr>
             {!hideCheckbox && (
-              <th style={{ minWidth: "40px" }}>
+              <th style={{ minWidth: "20px", padding:"4px 0px 4px 18px" }}>
                 <div className={styles.inputWrapperHover}>
                   <input
                     type="checkbox"
