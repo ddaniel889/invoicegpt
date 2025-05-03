@@ -1,4 +1,4 @@
-import Landing from "../../../../translation/CustomPages/EduGpt/Landing/es/Landing.json"; 
+import Landing from "../../../../translation/CustomPages/EduGpt/Landing/es/EduGpt.json"; 
 
 
 

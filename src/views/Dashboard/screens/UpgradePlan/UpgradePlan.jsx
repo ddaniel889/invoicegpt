@@ -24,6 +24,304 @@ import { attachCustomPaymentMethod } from "@src/actions/stripe";
 import { useTranslation } from "react-i18next";
 import Button from "../../components/Button/Button";
 
+const UpgradePlanModal = ({
+  user,
+  isClosing,
+  handleClose,
+  selectedPaymentOption,
+  setSelectedPaymentOption,
+  afiliatedCode,
+  setAfiliatedCode,
+  handleSaveData,
+  selectedPlan,
+  setCardNumber,
+  isProcessing,
+  expirationDate,
+  selectedCurrentPaymentMethond,
+  cardNumber,
+  securityCode,
+  handleExpirationChange,
+  savePaymentInfo,
+  setSavePaymentInfo,
+  setSecurityCode,
+}) => {
+  const { t } = useTranslation("navbarAdmin");
+  const dispatch = useDispatch();
+
+  const [billingDetails, setBillingDetails] = useState([]);
+console.log('billingDetailsbillingDetails',billingDetails)
+  useEffect(() => {
+    if (user?.billingDetails) {
+      setBillingDetails([...user.billingDetails]);
+    }
+  }, [user]);
+
+  const handleSaveUpgrade = async () => {
+    const userDataToSave = {
+      payMethod: {
+        paymentMethod: selectedCurrentPaymentMethond,
+        cardNumber: cardNumber,
+        expirationDate: expirationDate,
+        securityCode: securityCode,
+      },
+      billingDetails: billingDetails,
+    };
+    console.log("saving user data 2", userDataToSave);
+    // dispatch(updateUser({ userId: user.id, toUpdate: userDataToSave }));
+    dispatch(updateAccount({ data: userDataToSave }));
+  };
+
+  return (
+    <div
+      onClick={(e) => e.stopPropagation()}
+      className={`${styles.upgradePlanContainer} ${isClosing ? styles.scaleDown : ""}`}
+    >
+      <HeaderCard
+        title={
+          <div className={styles.titleWithIcon}>
+            <h3>{t("improvePlan")}</h3>
+            <img src={greenStar} alt="greenStar" />
+          </div>
+        }
+        setState={handleClose}
+      ></HeaderCard>
+      {/* ================ CONTENT ================ */}
+      <div className={styles.content}>
+        {/* ================ LEFT ================ */}
+        <div className={styles.rightContainer}>
+          <span className={styles.lightText}>{t("billingFirstDay")}</span>
+          <h2 className={styles.upgradePlanTitle}>{t("payMethod")}</h2>
+          <div
+            className={`${styles.paymentMethodsContainer} ${styles.paymentMethodsContainerGrid}`}
+          >
+            {paymentMethods?.map((method, index) => (
+              <PaymentSingleOption
+                key={index}
+                {...method}
+                paymentMethod={selectedPaymentOption}
+                setPaymentMethod={setSelectedPaymentOption}
+              />
+            ))}
+          </div>
+
+          <div className={styles.separator} />
+          <span className={styles.lightTextRight}>
+            {t("localTaxesNotIncluded")}
+          </span>
+          <div className={styles.greenTag}>
+            <img src={greenTagIcon} alt="greenTagIcon" />
+            <span className={styles.greenText}>{t("addAffiliateCode")}</span>
+          </div>
+          <div className={styles.validateContainer}>
+            <input
+              className={styles.validateInput}
+              type="number"
+              value={afiliatedCode}
+              placeholder="0000"
+              onChange={(e) => {
+                const value = e.target.value;
+                if (value.length <= 4) {
+                  setAfiliatedCode(value);
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "e" || e.key === "+" || e.key === "-") {
+                  e.preventDefault();
+                }
+              }}
+            />
+            <span className={styles.validateButton}>{t("validate")}</span>
+          </div>
+          <div className={styles.spacedBetween}>
+            <span>{t("discount")}</span>
+            <span style={{ color: "#929598" }}>10 %</span>
+          </div>
+          <div className={styles.separator} />
+          <button
+            onClick={() => {
+              console.log("showing modal..");
+              handleSaveData();
+            }}
+            className={styles.upgradePlanButton}
+          >
+            {isProcessing ? (
+              <span>{t("processing")}</span>
+            ) : (
+              <span>
+                {t("improvePlan")}
+                <strong> {selectedPlan}</strong>
+              </span>
+            )}
+          </button>
+          <div className={styles.currencyContainer}>
+            {t("pricesIn")}
+            <span onClick={() => setShowSelectCurrencyPopup(true)}>
+              {t("changeCurrency")}
+            </span>
+          </div>
+          <p className={styles.bottomText}>
+            * {t("obtain")}{" "}
+            <a href="/terms" className={styles.link}>
+              {t("moreInformation")}
+            </a>{" "}
+            {t("aboutTaxesDuties")}
+          </p>
+        </div>
+        {/* ================ RIGHT ================ */}
+        <div className={styles.leftContainer}>
+          <h2 className={styles.upgradePlanTitle}>{t("pay")}</h2>
+          <Button
+            action={handleSaveUpgrade}
+            type="button"
+            headerStyle={{ width: "fit-content" }}
+          >
+            {t("saveCardInfo")}
+          </Button>
+          <InputWithTitle
+            title={t("cardNumber")}
+            value={cardNumber}
+            onChange={(e) => {
+              let digits = e.target.value.replace(/\D/g, "");
+              digits = digits.slice(0, 16);
+              const chunks = digits.match(/.{1,4}/g) || [];
+              const formatted = chunks.join(" ");
+              setCardNumber(formatted);
+            }}
+            onKeyDown={(e) => {
+              if (["e", "+", "-"].includes(e.key)) {
+                e.preventDefault();
+              }
+            }}
+            placeholder="1234 1234 1234 1234"
+            type="text"
+            rightElement={
+              <img
+                style={{ width: "21px", height: "14px" }}
+                src={grayCard}
+                alt="grayCard"
+              />
+            }
+          />
+
+          <div className={styles.fullWidth}>
+            <InputWithTitle
+              title={t("expirationDate")}
+              value={expirationDate}
+              onChange={handleExpirationChange}
+              maxLength="5"
+              placeholder="MM/AA"
+            />
+            <InputWithTitle
+              title={t("securityCode")}
+              value={securityCode}
+              type="password"
+              maxLength="3"
+              placeholder="CVC"
+              onChange={(e) => {
+                const value = e.target.value;
+                if (value.length <= 3) {
+                  setSecurityCode(value);
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "e" || e.key === "+" || e.key === "-") {
+                  e.preventDefault();
+                }
+              }}
+            />
+          </div>
+          <CheckboxWithText
+            state={savePaymentInfo}
+            setState={setSavePaymentInfo}
+            text={t("savePaymentInformation")}
+          />
+
+          <DetailsBillLabel
+            user={user}
+            billingDetails={billingDetails}
+            setBillingDetails={setBillingDetails}
+            handleSave={handleSaveUpgrade}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const ShowPaymentMethodsModal = ({
+  user,
+  isClosing,
+  handleClose,
+  selectedCurrentPaymentMethond,
+  currentPaymentMethods,
+  setSelectedCurrentPaymentMethod,
+  handleSave,
+  billingDetails, setBillingDetails
+  
+}) => {
+  const { t } = useTranslation("navbarAdmin");
+  const dispatch = useDispatch();
+  
+  return (
+    <div
+      onClick={(e) => e.stopPropagation()}
+      className={`${styles.upgradePlanContainer} ${isClosing ? styles.scaleDown : ""}`}
+    >
+      <HeaderCard
+        title={
+          <div className={styles.titleWithIcon}>
+            <h3>{t("improvePlan")}</h3>
+            <img src={greenStar} alt="greenStar" />
+          </div>
+        }
+        setState={handleClose}
+      ></HeaderCard>
+      {/* ================ CONTENT ================ */}
+      <div className={styles.content}>
+        {/* ================ RIGHT ================ */}
+        <div
+          className={styles.leftContainer}
+          style={{
+            borderRight: "1px solid #E3E3E3",
+            paddingBottom: "24px",
+            width: "100%",
+          }}
+        >
+          <h2 className={styles.upgradePlanTitle}>{t("payMethod")}</h2>
+          <div
+            style={{ marginTop: "-24px", marginBottom: "12px" }}
+            className={styles.spacedBetween}
+          >
+            <span>{t("visaEnded")}</span>
+          </div>
+          <div className={styles.paymentMethodsContainer}>
+            {currentPaymentMethods?.map((method, index) => (
+              <PaymentSingleOption
+                key={index}
+                {...method}
+                paymentMethod={selectedCurrentPaymentMethond}
+                setPaymentMethod={setSelectedCurrentPaymentMethod}
+              />
+            ))}
+          </div>
+          <strong
+            onClick={() => setSelectedModal("upgradePlan")}
+            className={styles.addPaymentMethod}
+          >
+            {t("addPayMethod")}
+          </strong>
+          <DetailsBillLabel
+            user={user}
+            billingDetails={billingDetails}
+            setBillingDetails={setBillingDetails}
+            handleSave={handleSave}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const UpgradePlan = ({
   onClose,
   setShowSelectCurrencyPopup,
@@ -35,7 +333,19 @@ const UpgradePlan = ({
   const { t } = useTranslation("navbarAdmin");
   const { user } = useSelector((state) => state.user);
   const [selectedModal, setSelectedModal] = useState("upgradePlan");
+  const [billingDetails, setBillingDetails] = useState([]);
   const [selectedPlan, setSelectedPlan] = useState(user?.userPlan || "Plus");
+
+
+  console.log('billingDetailsbillingDetails',billingDetails)
+    useEffect(() => {
+      if (user?.billingDetails) {
+        setBillingDetails([...user.billingDetails]);
+      }
+    }, [user]);
+
+
+
   const [cardNumber, setCardNumber] = useState(
     user?.payMethod?.cardNumber || ""
   );
@@ -312,9 +622,6 @@ const UpgradePlan = ({
     }
   };
 
-
-
-
   useEffect(() => {
     document.body.style.overflow = "hidden";
 
@@ -349,280 +656,17 @@ const UpgradePlan = ({
   ]);
   const handleSave = async () => {
     const userDataToSave = {
-
       payMethod: {
         paymentMethod: selectedCurrentPaymentMethond,
         cardNumber: cardNumber,
         expirationDate: expirationDate,
         securityCode: securityCode,
       },
-      billingDetails: billingDetails
+      billingDetails: billingDetails,
     };
     console.log("saving user data", userDataToSave);
     // dispatch(updateUser({ userId: user.id, toUpdate: userDataToSave }));
-    dispatch(updateAccount({ ...userDataToSave }));
-  };
-
-  const showPaymentMethodsModal = () => {
-    const [billingDetails, setBillingDetails] = useState([]);
-    return (
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className={`${styles.upgradePlanContainer} ${isClosing ? styles.scaleDown : ""}`}
-      >
-        <HeaderCard
-          title={
-            <div className={styles.titleWithIcon}>
-              <h3>{t('improvePlan')}</h3>
-              <img src={greenStar} alt="greenStar" />
-            </div>
-          }
-          setState={handleClose}
-        ></HeaderCard>
-        {/* ================ CONTENT ================ */}
-        <div className={styles.content}>
-          {/* ================ RIGHT ================ */}
-          <div
-            className={styles.leftContainer}
-            style={{
-              borderRight: "1px solid #E3E3E3",
-              paddingBottom: "24px",
-              width: "100%",
-            }}
-          >
-            <h2 className={styles.upgradePlanTitle}>{t('payMethod')}</h2>
-            <div
-              style={{ marginTop: "-24px", marginBottom: "12px" }}
-              className={styles.spacedBetween}
-            >
-              <span>{t('visaEnded')}</span>
-            </div>
-            <div className={styles.paymentMethodsContainer}>
-              {currentPaymentMethods?.map((method, index) => (
-                <PaymentSingleOption
-                  key={index}
-                  {...method}
-                  paymentMethod={selectedCurrentPaymentMethond}
-                  setPaymentMethod={setSelectedCurrentPaymentMethod}
-                />
-              ))}
-            </div>
-            <strong
-              onClick={() => setSelectedModal("upgradePlan")}
-              className={styles.addPaymentMethod}
-            >
-              {t('addPayMethod')}
-            </strong>
-            <DetailsBillLabel
-              user={user}
-              billingDetails={billingDetails}
-              setBillingDetails={setBillingDetails}
-              handleSave={handleSave}
-            />
-          </div>
-        </div>
-      </div>
-    );
-  };
-
-  const upgradePlanModal = () => {
-    const [billingDetails, setBillingDetails] = useState(user?.billingDetails ? [...user.billingDetails] : []);
-
-    useEffect(() => {
-      setBillingDetails(user?.billingDetails ? [...user.billingDetails] : []);
-    }, [user]);
-
-
-    console.log('desde upgradeplan', user?.billingDetails)
-    const handleSave = async () => {
-      const userDataToSave = {
-
-        payMethod: {
-          paymentMethod: selectedCurrentPaymentMethond,
-          cardNumber: cardNumber,
-          expirationDate: expirationDate,
-          securityCode: securityCode,
-        },
-        billingDetails: billingDetails
-      };
-      console.log("saving user data", userDataToSave);
-      // dispatch(updateUser({ userId: user.id, toUpdate: userDataToSave }));
-      dispatch(updateAccount({ ...userDataToSave }));
-    };
-
-    return (
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className={`${styles.upgradePlanContainer} ${isClosing ? styles.scaleDown : ""}`}
-      >
-        <HeaderCard
-          title={
-            <div className={styles.titleWithIcon}>
-              <h3>{t('improvePlan')}</h3>
-              <img src={greenStar} alt="greenStar" />
-            </div>
-          }
-          setState={handleClose}
-        ></HeaderCard>
-        {/* ================ CONTENT ================ */}
-        <div className={styles.content}>
-          {/* ================ LEFT ================ */}
-          <div className={styles.rightContainer}>
-            <span className={styles.lightText}>
-              {t('billingFirstDay')}
-            </span>
-            <h2 className={styles.upgradePlanTitle}>{t('payMethod')}</h2>
-            <div
-              className={`${styles.paymentMethodsContainer} ${styles.paymentMethodsContainerGrid}`}
-            >
-              {paymentMethods?.map((method, index) => (
-                <PaymentSingleOption
-                  key={index}
-                  {...method}
-                  paymentMethod={selectedPaymentOption}
-                  setPaymentMethod={setSelectedPaymentOption}
-                />
-              ))}
-            </div>
-
-            <div className={styles.separator} />
-            <span className={styles.lightTextRight}>
-              {t('localTaxesNotIncluded')}
-            </span>
-            <div className={styles.greenTag}>
-              <img src={greenTagIcon} alt="greenTagIcon" />
-              <span className={styles.greenText}>
-                {t('addAffiliateCode')}
-              </span>
-            </div>
-            <div className={styles.validateContainer}>
-              <input
-                className={styles.validateInput}
-                type="number"
-                value={afiliatedCode}
-                placeholder="0000"
-                onChange={(e) => {
-                  const value = e.target.value;
-                  if (value.length <= 4) {
-                    setAfiliatedCode(value);
-                  }
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "e" || e.key === "+" || e.key === "-") {
-                    e.preventDefault();
-                  }
-                }}
-              />
-              <span className={styles.validateButton}>{t('validate')}</span>
-            </div>
-            <div className={styles.spacedBetween}>
-              <span>{t('discount')}</span>
-              <span style={{ color: "#929598" }}>10 %</span>
-            </div>
-            <div className={styles.separator} />
-            <button
-              onClick={() => {
-                console.log("showing modal..");
-                handleSaveData();
-              }}
-              className={styles.upgradePlanButton}
-            >
-              {isProcessing ? (
-                <span>{t('processing')}</span>
-              ) : (
-                <span>
-                  {t('improvePlan')}
-                  <strong> {selectedPlan}</strong>
-                </span>
-              )}
-            </button>
-            <div className={styles.currencyContainer}>
-              {t('pricesIn')}
-              <span onClick={() => setShowSelectCurrencyPopup(true)}>
-                {t('changeCurrency')}
-              </span>
-            </div>
-            <p className={styles.bottomText}>
-              * {t('obtain')}{" "}
-              <a href="/terms" className={styles.link}>
-                {t('moreInformation')}
-              </a>{" "}
-              {t('aboutTaxesDuties')}
-            </p>
-          </div>
-          {/* ================ RIGHT ================ */}
-          <div className={styles.leftContainer}>
-            <h2 className={styles.upgradePlanTitle}>{t('pay')}</h2>
-            <Button action={handleSave} type="button" headerStyle={{ width: "fit-content" }}>{t('saveCardInfo')}</Button>
-            <InputWithTitle
-              title={t('cardNumber')}
-              value={cardNumber}
-              onChange={(e) => {
-                let digits = e.target.value.replace(/\D/g, "");
-                digits = digits.slice(0, 16);
-                const chunks = digits.match(/.{1,4}/g) || [];
-                const formatted = chunks.join(" ");
-                setCardNumber(formatted);
-              }}
-              onKeyDown={(e) => {
-                if (["e", "+", "-"].includes(e.key)) {
-                  e.preventDefault();
-                }
-              }}
-              placeholder="1234 1234 1234 1234"
-              type="text"
-              rightElement={
-                <img
-                  style={{ width: "21px", height: "14px" }}
-                  src={grayCard}
-                  alt="grayCard"
-                />
-              }
-            />
-
-            <div className={styles.fullWidth}>
-              <InputWithTitle
-                title={t('expirationDate')}
-                value={expirationDate}
-                onChange={handleExpirationChange}
-                maxLength="5"
-                placeholder="MM/AA"
-              />
-              <InputWithTitle
-                title={t('securityCode')}
-                value={securityCode}
-                type="password"
-                maxLength="3"
-                placeholder="CVC"
-                onChange={(e) => {
-                  const value = e.target.value;
-                  if (value.length <= 3) {
-                    setSecurityCode(value);
-                  }
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "e" || e.key === "+" || e.key === "-") {
-                    e.preventDefault();
-                  }
-                }}
-              />
-            </div>
-            <CheckboxWithText
-              state={savePaymentInfo}
-              setState={setSavePaymentInfo}
-              text={t('savePaymentInformation')}
-            />
-
-            <DetailsBillLabel
-              user={user}
-              billingDetails={billingDetails}
-              setBillingDetails={setBillingDetails}
-              handleSave={handleSave}
-            />
-          </div>
-        </div>
-      </div>
-    );
+   dispatch(updateAccount({ data: userDataToSave }));
   };
 
   return (
@@ -630,9 +674,42 @@ const UpgradePlan = ({
       onClick={handleClose}
       className={`${styles.modalContainer} ${isClosing ? styles.fadeOut : ""}`}
     >
-      {!user?.payMethod?.cardNumber && !user?.payMethod?.expirationDate && !user?.payMethod?.securityCode
-        ? upgradePlanModal()
-        : showPaymentMethodsModal()}
+      {!user?.payMethod?.cardNumber &&
+      !user?.payMethod?.expirationDate &&
+      !user?.payMethod?.securityCode ? (
+        <UpgradePlanModal
+          user={user}
+          isClosing={isClosing}
+          handleClose={handleClose}
+          selectedPaymentOption={selectedPaymentOption}
+          setSelectedPaymentOption={setSelectedPaymentOption}
+          afiliatedCode={afiliatedCode}
+          setAfiliatedCode={setAfiliatedCode}
+          handleSaveData={handleSaveData}
+          selectedPlan={selectedPlan}
+          setCardNumber={setCardNumber}
+          isProcessing={isProcessing}
+          expirationDate={expirationDate}
+          selectedCurrentPaymentMethond={selectedCurrentPaymentMethond}
+          cardNumber={cardNumber}
+          securityCode={securityCode}
+          handleExpirationChange={handleExpirationChange}
+          savePaymentInfo={savePaymentInfo}
+          setSavePaymentInfo={setSavePaymentInfo}
+          setSecurityCode={setSecurityCode}
+        />
+      ) : (
+        <ShowPaymentMethodsModal
+        user={user}
+        isClosing={isClosing}
+        handleClose={handleClose}
+        selectedCurrentPaymentMethond={selectedCurrentPaymentMethond}
+        currentPaymentMethods={currentPaymentMethods}
+        setSelectedCurrentPaymentMethod={setSelectedCurrentPaymentMethod}
+        handleSave={handleSave}
+        billingDetails={billingDetails} setBillingDetails={setBillingDetails}
+        />
+      )}
 
       {showUpdatedSuccessfully && (
         <PlanUpdatedModal

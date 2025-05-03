@@ -8,9 +8,9 @@
   "deleteNote": "ノートを削除",
   "selectCategory": "カテゴリを選択",
   "concept": "コンセプト",
-  "infoBill": "請求書"  ,
-  "infoContact": "連絡先" ,
-  "infoActivity": "アクティビティ"  ,
+  "infoBill": "請求書",
+  "infoContact": "連絡先",
+  "infoActivity": "アクティビティ",
   "noVariablesSelected": "変数が選択されていません",
   "newConcept": "新しいコンセプト",
   "newCategory": "新しいカテゴリ",
@@ -24,5 +24,6 @@
   "select": "選択",
   "attachMultipleDocument": "このカテゴリの下で複数のドキュメントコンセプトを添付できます：",
   "selectCurrency": "通貨を選択",
-  "newFolder": "新しいフォルダ"
+  "newFolder": "新しいフォルダ",
+  "talkWithAi": "AIと話す"
 }

@@ -71,7 +71,7 @@ const NotificationsView = () => {
 
   // const [unreadEmails, setUnreadEmails] = useState(true);
   const [expandedNotifications, setExpandedNotifications] = useState({});
-  const [limit, setLimit] = useState(10);
+  const [limit, setLimit] = useState(20);
   const [page, setPage] = useState(0);
   const [total, setTotal] = useState(0)
 

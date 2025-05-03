@@ -119,7 +119,7 @@ const Assets = () => {
   ];
   const [assets, setAssets] = useState([]);
   const { pageSlice, limitSlice } = useSelector((state) => state.pagination);
-  const [limit, setLimit] = useState((limitSlice && limitSlice) || 10);
+  const [limit, setLimit] = useState((limitSlice && limitSlice) || 20);
   const [page, setPage] = useState((pageSlice && pageSlice) || 0);
   const [totalAssets, setTotalAssets] = useState(null);
   const fn = async () => {

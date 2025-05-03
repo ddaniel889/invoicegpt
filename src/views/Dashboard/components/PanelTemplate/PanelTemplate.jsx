@@ -94,9 +94,15 @@ const PanelTemplate = ({
     return path;
   });
 
+  const agentId = localStorage.getItem("selectedAgentId");
+  const chatId = localStorage.getItem("selectedChatId");
   useEffect(() => {
     localStorage.setItem("lastPath", fromPath);
-    navigate("/admin/" + fromPath);
+    if (agentId && chatId && fromPath == 'chat') {
+      navigate(`/admin/${fromPath}/${agentId}/${chatId}`);
+    } else {
+      navigate(`/admin/${fromPath}`);
+    }
   }, [fromPath]);
 
 
@@ -224,7 +230,7 @@ const PanelTemplate = ({
             <ul>
               <li>
                 <a
-                  href="/admin/chat"
+                  // href={`/admin/chat${agentId}${chatId}`}
                   className={fromPath == "chat" ? styles.active : ""}
                 >
                   <ChatIcon />

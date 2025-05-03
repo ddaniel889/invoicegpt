@@ -297,7 +297,7 @@ const updateAccountController = async (req, res) => {
 
     let updatedDoc;
 
-    if (data.id) {
+    if (data?.id) {
       // Intentamos obtener el documento por su ID para actualizarlo
       try {
         const existingDoc = await db.get(data.id);

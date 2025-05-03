@@ -219,7 +219,7 @@ const AccountsDashboard = () => {
   const [swiped, setSwiped] = useState(false);
 
   // const [searchTerm, setSearchTerm] = useState("");
-  const [limit, setLimit] = useState(10);
+  const [limit, setLimit] = useState(20);
   const [page, setPage] = useState(0);
 
 

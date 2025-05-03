@@ -80,11 +80,10 @@ const GeneralSettings = ({
         selectedCorporativeLogo: user?.selectedCorporativeLogo || "",
         fiscalNumber: user?.fiscalNumber || "",
         currency: user?.currency || "EUR",
-        language: user?.language || "es",
+        language: user?.language || "Español",
         tokenGPT: user?.tokenGPT || "",
         colorPrimary: user?.colorPrimary || colors?.color1,
         colorSecundary: user?.colorSecundary || colors?.color2,
-        selectedCountry: user?.selectedCountry || "",
         billingDetails: user?.billingDetails || "",
       };
       // console.log("setting user to ", newUserData);
@@ -102,7 +101,7 @@ const GeneralSettings = ({
       }));
     }
   }, [colors]); // Dependiendo de los cambios en colors
-
+console.log('userDatauserDatauserDatauserDatauserDatauserData',userData)
   useEffect(() => {
     if (userData && initialUserData) {
       const hasDataChanged = JSON.stringify(userData) !== JSON.stringify(initialUserData);
@@ -186,9 +185,10 @@ const GeneralSettings = ({
       // },
       currency: selectedCurrency,
     };
-    i18n.changeLanguage(userData?.selectedCountry);
-    localStorage.setItem("language", userData?.selectedCountry);
-    dispatch(updateAccount({ ...userDataToSave }));
+    i18n.changeLanguage(userData?.language);
+    localStorage.setItem("language", userData?.language);
+    console.log('userDataToSaveuserDataToSaveuserDataToSave',userDataToSave)
+    dispatch(updateAccount({ data: userDataToSave }));
     setInitialUserData(userData); // Actualizamos los datos iniciales después de guardar
     setHasChanges(false);
   };

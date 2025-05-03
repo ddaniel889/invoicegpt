@@ -8,7 +8,7 @@
   "deleteNote": "Delete Note",
   "selectCategory": "Select Category",
   "concept": "Concept",
-  "infoBill": "Invoice" ,
+  "infoBill": "Invoice",
   "infoContact": "Contact Info",
   "infoActivity": "Activity Info",
   "noVariablesSelected": "No variables selected",
@@ -24,5 +24,6 @@
   "select": "Select",
   "attachMultipleDocument": "You can attach multiple document concepts under this category:",
   "selectCurrency": "Select Currency",
-  "newFolder": "New Folder"
+  "newFolder": "New Folder",
+  "talkWithAi": "Talk with AI"
 }

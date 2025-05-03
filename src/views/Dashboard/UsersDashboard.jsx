@@ -147,7 +147,7 @@ const UsersDashboard = () => {
   //   console.log("userAutomations", userAutomations);
   // }, [userAutomations]);
 
-  const [limit, setLimit] = useState(10);
+  const [limit, setLimit] = useState(20);
   const [page, setPage] = useState(0);
 
 

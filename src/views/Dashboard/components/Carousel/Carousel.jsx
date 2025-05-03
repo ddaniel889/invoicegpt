@@ -17,63 +17,72 @@ const Carousel = () => {
   const cardsRef = useRef();
   const { t } = useTranslation("Landing");
 
-
+  const specificId = localStorage.getItem("translationId");
+  const imageVariants = {
+    facturagpt: [icon1, icon2, icon3, icon4],
+    edugpt: [icon3, icon4, icon1, icon2],
+    autogpt: [icon2, icon3, icon4, icon1],
+    clinicgpt: [icon1, icon2, icon3, icon4],
+    
+  };
+  
+const selectedImages = imageVariants[specificId] || imageVariants["facturagpt"]; 
  const reviews = [
   {
     id: 1,
     name: t("reviewDeclare"),
     stars: 5,
     text: t("reviewText1"),
-    img: icon1,
+    img: selectedImages[0],
   },
   {
     id: 2,
     name: t("reviewWinPaying"),
     stars: 5,
     text: t("reviewText2"),
-    img: icon2,
+    img: selectedImages[1],
   },
   {
     id: 3,
     name: t("reviewDbasenet"),
     stars: 5,
     text: t("reviewText3"),
-    img: icon3,
+    img: selectedImages[2],
   },
   {
     id: 4,
     name: t("reviewTurnKey"),
     stars: 5,
     text: t("reviewText4"),
-    img: icon4,
+    img: selectedImages[3],
   },
   {
     id: 5,
     name: t("reviewDeclare"),
     stars: 5,
     text: t("reviewText1"),
-    img: icon1,
+    img: selectedImages[0],
   },
   {
     id: 6,
     name: t("reviewWinPaying"),
     stars: 5,
     text: t("reviewText2"),
-    img: icon2,
+    img: selectedImages[1],
   },
   {
     id: 7,
     name: t("reviewDbasenet"),
     stars: 5,
     text: t("reviewText3"),
-    img: icon3,
+    img: selectedImages[2],
   },
   {
     id: 8,
     name: t("reviewTurnKey"),
     stars: 5,
     text: t("reviewText4"),
-    img: icon4,
+    img: selectedImages[3],
   },
 ];
 
