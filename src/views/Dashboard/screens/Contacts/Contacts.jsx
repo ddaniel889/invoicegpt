@@ -90,7 +90,7 @@ const Contacts = () => {
     (state) => state.pagination
   );
   const [limit, setLimit] = useState(
-    (contactLimitSlice && contactLimitSlice) || 10
+    (contactLimitSlice && contactLimitSlice) || 20
   );
   const [page, setPage] = useState((contactPageSlice && contactPageSlice) || 0);
 

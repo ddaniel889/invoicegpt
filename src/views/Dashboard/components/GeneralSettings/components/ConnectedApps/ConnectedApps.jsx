@@ -26,7 +26,7 @@ const ConnectedApps = ({ openModalAutomate }) => {
     // Llama a la función y pasa la referencia
     useFocusShortcut(searchInputRef, "k");
   const totalAutomations = userAutomations.length
-  const [limit, setLimit] = useState(10);
+  const [limit, setLimit] = useState(20);
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = useState(0);
   const { user } = useSelector((state) => state.user);

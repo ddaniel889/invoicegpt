@@ -98,7 +98,7 @@ const Automate = ({
     );
   };
 
-  const [limit, setLimit] = useState(10);
+  const [limit, setLimit] = useState(20);
   const [page, setPage] = useState(0);
   const [selectedOption, setSelectedOption] = useState({
     [t('alphabeticOrder')]: "A-Z",

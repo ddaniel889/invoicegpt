@@ -75,10 +75,12 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
   const handleRemoveScheduledResponse = (idToRemove) => {
     setUserData((prev) => ({
       ...prev,
-      scheduledResponses: prev.scheduledResponses.filter(item => item.id !== idToRemove),
+      scheduledResponses: prev.scheduledResponses.filter(
+        (item) => item.id !== idToRemove
+      ),
     }));
   };
-  
+
   return (
     <div
       key={item.id}
@@ -93,9 +95,7 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
           </button>
           <input
             type="text"
-            placeholder={
-              item.title || `${t("scheduledResponse")} ${index + 1}`
-            }
+            placeholder={item.title || `${t("scheduledResponse")} ${index + 1}`}
             disabled={!editing}
             value={item.title}
             className={styles.inputTitle}
@@ -114,24 +114,38 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
         </div>
 
         <div className={styles.optionsResponsesGrab}>
-          <CustomDropdown
-            editable={editing}
-            editing={editing}
-            options={["1 dia", "2 dias"]}
-            customStyles={styles.noPadding}
-            selectedOption={item?.frequency}
-            setSelectedOption={(option) => {
-              const updated = [...userData.scheduledResponses];
-              const idx = updated.findIndex((el) => el.id === item.id);
-              if (idx !== -1) {
-                updated[idx].frequency = option;
-                setUserData((prev) => ({
-                  ...prev,
-                  scheduledResponses: updated,
-                }));
-              }
+          {item.selected && (
+            <CustomDropdown
+            customStylesOptions={{
+              overflow:"scroll",
+              height:"100px"
             }}
-          />
+              editable={editing}
+              editing={editing}
+              options={[
+                t("30Min"),
+                t("1H"),
+                t("6H"),
+                t("12H"),
+                t("1Day"),
+                t("random"),
+              ]}
+              customStyles={styles.noPadding}
+              selectedOption={item?.frequency}
+              setSelectedOption={(option) => {
+                const updated = [...userData.scheduledResponses];
+                const idx = updated.findIndex((el) => el.id === item.id);
+                if (idx !== -1) {
+                  updated[idx].frequency = option;
+                  setUserData((prev) => ({
+                    ...prev,
+                    scheduledResponses: updated,
+                  }));
+                }
+              }}
+            />
+          )}
+
           <div className={styles.option}>
             <label
               className={styles.toggleSwitch}
@@ -172,12 +186,12 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
           <Button type="button" action={() => setEditing((prev) => !prev)}>
             {editing ? t("save") : t("edit")}
           </Button>
-          <DeleteButton action={() => handleRemoveScheduledResponse(item.id)}/>
+          <DeleteButton action={() => handleRemoveScheduledResponse(item.id)} />
         </div>
       </div>
 
       <div className={styles.responsesBlock}>
-        <input
+        <textarea
           type="text"
           placeholder={t("whenUserAsks")}
           value={item.whenuseraskabout}
@@ -200,7 +214,7 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
               }
             />
             <BlackDeleteButton
-            className={styles.deleteButtonBlack}
+              className={styles.deleteButtonBlack}
               onClick={() => handleRemoveResponse(item.id, respIdx)}
             />
           </div>

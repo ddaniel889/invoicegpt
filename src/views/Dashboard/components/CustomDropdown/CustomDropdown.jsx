@@ -6,7 +6,7 @@ import Deletebutton from "../DeleteButton/DeleteButton";
 import spanish_flag from "../../assets/spain_flag.svg";
 import english_flag from "../../assets/english_flag.svg";
 // import { data } from "../../../utils/automatesJson";
-import {AutomateDataComponent  } from "../../../Dashboard/components/Automate/utils/automatesJson";
+import { AutomateDataComponent } from "../../../Dashboard/components/Automate/utils/automatesJson";
 import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
 import { useDispatch, useSelector } from "react-redux";
 import { deleteAuth, deleteAutomation } from "../../../../actions/automate";
@@ -15,7 +15,6 @@ import {
   setDeleteAuthDrive,
   setSelectedEmailConnection,
 } from "../../../../slices/automateSlices";
-
 
 const CustomDropdown = ({
   editing = true,
@@ -37,6 +36,7 @@ const CustomDropdown = ({
   },
   multioption,
   customStyles = {},
+  customStylesOptions = {},
   stateStripe,
   biggerWidth,
   acceptButton = false,
@@ -59,14 +59,14 @@ const CustomDropdown = ({
   setSelectedColor,
 }) => {
   const [t] = useTranslation("Preview");
-  const data =AutomateDataComponent()
+  const data = AutomateDataComponent();
   const dropdownRef = useRef(null);
   const selectorRef = useRef(null);
   const popupRef = useRef(null);
   const [isOpen, setIsOpen] = useState(false);
   const [markRender, setMarkRender] = useState(false);
   const [selectedAutomations, setSelectedAutomations] = useState([]);
- 
+
   const dispatch = useDispatch();
   const userId = useSelector((state) => state.user.user.id);
 
@@ -88,7 +88,7 @@ const CustomDropdown = ({
   };
 
   useEffect(() => {
-    if (placeholder === t('selectOneMoreFlows')) {
+    if (placeholder === t("selectOneMoreFlows")) {
       const telematel = data.find((ele) => ele.type === placeholder);
       if (telematel) {
         setMarkRender(telematel);
@@ -136,7 +136,7 @@ const CustomDropdown = ({
             typeContent={typeContent}
             key={`${automate.id}-${ele.id}`}
             name={ele?.automateName}
-            nameTitle={automate.inputValue || t('automationName')}
+            nameTitle={automate.inputValue || t("automationName")}
             image={ele.image}
             automationData={automate}
             isBorders={true}
@@ -254,7 +254,7 @@ const CustomDropdown = ({
           {Array.isArray(selectedOption) && selectedOption.length > 0 ? (
             selectedOption.join(", ")
           ) : Array.isArray(selectedOption) && selectedOption.length === 0 ? (
-            placeholder || t('selectAnOption')
+            placeholder || t("selectAnOption")
           ) : selectedOption == "es" ? (
             <>
               <img src={spanish_flag} />
@@ -279,18 +279,15 @@ const CustomDropdown = ({
                       border: "1px solid rgb(196, 196, 196)",
                     }}
                   >
-                    {ele.inputValue || t('noName')}
+                    {ele.inputValue || t("noName")}
                   </div>
                 );
               })) ||
             selectedOption ||
-            (content.length <= 0 &&
-              customOptions &&
-              t('noAutomations')) ||
-            (emailsDropdown &&
-              options.length <= 0 &&
-              t('notAddedYet')) ||
-            placeholder || t('selectAnOption')
+            (content.length <= 0 && customOptions && t("noAutomations")) ||
+            (emailsDropdown && options.length <= 0 && t("notAddedYet")) ||
+            placeholder ||
+            t("selectAnOption")
           )}
         </div>
         {fromHeader && selectedOption ? (
@@ -315,7 +312,9 @@ const CustomDropdown = ({
             />
           )
         )}
-        {acceptButton && <div className={styles.acceptButton}>{t('acept')}</div>}
+        {acceptButton && (
+          <div className={styles.acceptButton}>{t("acept")}</div>
+        )}
       </div>
       {isOpen && editable && (
         <div
@@ -328,13 +327,13 @@ const CustomDropdown = ({
             width: biggerWidth && "150%",
             top: popupPosition === "bottom" ? "100%" : "auto",
             bottom: popupPosition === "top" ? "100%" : "auto",
+            ...customStylesOptions
           }}
           ref={popupRef}
           id="popupRef"
         >
           {multioption
-            ? 
-            options.map((category, index) => (
+            ? options.map((category, index) => (
                 <div key={index}>
                   {/* Título de la subcategoría */}
                   <div className={styles.subcategoryTitle}>
@@ -358,15 +357,17 @@ const CustomDropdown = ({
                   ))}
                 </div>
               ))
-            :
-            JSON.stringify(options) === JSON.stringify(["XML","JSON","PDF", "PNG", "JPG","HTML"])
-              ? 
-              options.map((option, index) => (
+            : JSON.stringify(options) ===
+                JSON.stringify(["XML", "JSON", "PDF", "PNG", "JPG", "HTML"])
+              ? options.map((option, index) => (
                   <div
                     key={index}
                     style={{
                       fontWeight: textStyles.fontWeight,
-                      color: option !== "XML" && option !== "JSON" ? "#8e8eb7" : textStyles.color,
+                      color:
+                        option !== "XML" && option !== "JSON"
+                          ? "#8e8eb7"
+                          : textStyles.color,
                     }}
                     className={
                       option !== "XML" && option !== "JSON"
@@ -395,8 +396,8 @@ const CustomDropdown = ({
                       </>
                     ) : (
                       <>
-                      {option}
-                      {/* {icons[index]} */}
+                        {option}
+                        {/* {icons[index]} */}
                       </>
                     )}
                     {emailsDropdown && (
@@ -405,8 +406,7 @@ const CustomDropdown = ({
                   </div>
                 ))
               : customOptions
-                ? 
-                content.map((option, index) => {
+                ? content.map((option, index) => {
                     /* Aqui se renderizan las opciones de la automatización */
                     return (
                       <div
@@ -550,8 +550,7 @@ const CustomDropdown = ({
                       </div>
                     );
                   })
-                : 
-                options.map((option, index) => {
+                : options.map((option, index) => {
                     return (
                       <div
                         key={index}
@@ -570,7 +569,8 @@ const CustomDropdown = ({
                               handleOptionClick(
                                 hasObject ? option.value : option
                               );
-                              setSelectedColor && setSelectedColor(colorMap[option]);
+                            setSelectedColor &&
+                              setSelectedColor(colorMap[option]);
                           } else {
                             setSelectedOption &&
                               AIModels &&
@@ -601,8 +601,8 @@ const CustomDropdown = ({
                           option.email
                         ) : (
                           <>
-                          {option} 
-                          {/* {icons[index]} */}
+                            {option}
+                            {/* {icons[index]} */}
                           </>
                         )}
                         {emailsDropdown && (
@@ -610,8 +610,10 @@ const CustomDropdown = ({
                             action={(e) => {
                               e.stopPropagation();
                               dispatch(deleteAuth(option._id || option.id));
-                              type === "Gmail" && dispatch(setDeleteAuthData(option._id))
-                              type === "Google Drive" && dispatch(setDeleteAuthDrive(option.id))
+                              type === "Gmail" &&
+                                dispatch(setDeleteAuthData(option._id));
+                              type === "Google Drive" &&
+                                dispatch(setDeleteAuthDrive(option.id));
                               dispatch(setSelectedEmailConnection(""));
                               handleConfigurationChange(
                                 "selectedEmailConnection",
@@ -624,8 +626,7 @@ const CustomDropdown = ({
                         )}
                       </div>
                     );
-                  })
-                  }
+                  })}
         </div>
       )}
     </div>

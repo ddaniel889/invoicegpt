@@ -8,7 +8,7 @@
   "deleteNote": "Notiz löschen",
   "selectCategory": "Kategorie auswählen",
   "concept": "Konzept",
-  "infoBill": "Rechnung"  ,
+  "infoBill": "Rechnung",
   "infoContact": "Kontakt",
   "infoActivity": "Aktivität",
   "noVariablesSelected": "Keine Variablen ausgewählt",
@@ -24,5 +24,6 @@
   "select": "Auswählen",
   "attachMultipleDocument": "Sie können mehrere Dokumentenkonzepte unter dieser Kategorie anhängen:",
   "selectCurrency": "Währung auswählen",
-  "newFolder": "Neuer Ordner"
+  "newFolder": "Neuer Ordner",
+  "talkWithAi": "Mit KI sprechen"
 }

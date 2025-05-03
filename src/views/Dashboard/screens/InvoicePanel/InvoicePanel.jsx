@@ -11,7 +11,6 @@ import SelectLocation from "../../components/SelectLocation/SelectLocation.jsx";
 
 import CreateNotePopup from "../../components/CreateNotePopup/CreateNotePopup.jsx";
 
-// import { dispatch } from "d3";
 import { getOneDocsById } from "@src/actions/docs";
 import { updateContactId } from "../../../../actions/docs.js";
 import { useTranslation } from "react-i18next";

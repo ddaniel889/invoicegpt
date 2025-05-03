@@ -54,7 +54,7 @@ const General = ({
     (country) => {
       setUserData((prevUserData) => ({
         ...prevUserData,
-        selectedCountry: country,
+        language: country,
       }));
     },
     [setUserData]
@@ -166,7 +166,7 @@ const General = ({
         <div className={styles.row}>
           <p>{t('language')}</p>
           <DropdownFlags
-            selectedCountry={userData?.selectedCountry}
+            selectedCountry={userData?.language}
             setSelectedCountry={changeCountry}
             editing={editingLabel.language}
             type="language"
