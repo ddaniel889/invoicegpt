@@ -34,9 +34,7 @@ const GoogleSheetsModalAddConnection = ({ close, addConnection, iconType }) => {
         tabIndex="0"
         onKeyDown={(e) => {
           e.stopPropagation();
-          e.preventDefault();
           if (e.key === "Escape") {
-            e.preventDefault();
             close();
           }
         }}

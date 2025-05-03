@@ -8,7 +8,7 @@
   "deleteNote": "Excluir Nota",
   "selectCategory": "Selecionar Categoria",
   "concept": "Conceito",
-  "infoBill": "Fatura"  ,
+  "infoBill": "Fatura",
   "infoContact": "Contato",
   "infoActivity": "Atividade",
   "noVariablesSelected": "Nenhuma variável selecionada",
@@ -24,5 +24,6 @@
   "select": "Selecionar",
   "attachMultipleDocument": "Você pode anexar múltiplos conceitos de documentos sob esta categoria:",
   "selectCurrency": "Selecionar Moeda",
-  "newFolder": "Nova Pasta"
+  "newFolder": "Nova Pasta",
+  "talkWithAi": "Fale com a IA"
 }

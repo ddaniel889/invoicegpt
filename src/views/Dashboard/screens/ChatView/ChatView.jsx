@@ -72,7 +72,10 @@ import NewBIll from "../../components/NewBIll/NewBIll.jsx";
 import SelectAgentModal from "./SelectAgentModal/SelectAgentModal.jsx";
 import BtnOPtionsMessage from "./BtnOptionsMessage/BtnOPtionsMessage.jsx";
 import DeleteChatAgents from "../../components/DeleteChatAgents/DeleteChatAgents.jsx";
-import { setFatherNewAgent, setSelectedAgentSlice } from "../../../../slices/agentSlices.js";
+import {
+  setFatherNewAgent,
+  setSelectedAgentSlice,
+} from "../../../../slices/agentSlices.js";
 import { languageFlags } from "../../../../utils/flags.js";
 import i18n from "../../../../i18.js";
 
@@ -134,7 +137,7 @@ const ChatMenu = ({
     console.log("addMessage");
     dispatch(clearCurrentChat());
     // navigate(`/admin/chat/${agentId}/${uuidv4()}`);
-    navigate(`/admin/agent`)
+    navigate(`/admin/agent`);
   };
 
   const handleDeleteMessage = async (chatId) => {
@@ -208,7 +211,7 @@ const ChatMenu = ({
     agents,
     loading: loadingAgent,
     error,
-    selectedAgentSlice
+    selectedAgentSlice,
   } = useSelector((state) => state.agents);
   const user = localStorage.getItem("user");
   const userJson = JSON.parse(user);
@@ -217,10 +220,10 @@ const ChatMenu = ({
 
   const [optionsSelectedAgent, setOptionsSelectedAgent] = useState(false);
 
-  useEffect(()=> {
-    setSelectedAgent(selectedAgentSlice)
-    dispatch(setSelectedAgentSlice(''))
-  },[selectedAgentSlice])
+  useEffect(() => {
+    setSelectedAgent(selectedAgentSlice);
+    dispatch(setSelectedAgentSlice(""));
+  }, [selectedAgentSlice]);
 
   useEffect(() => {
     if (token) {
@@ -360,21 +363,25 @@ const ChatMenu = ({
     .some((chat) =>
       (chat.name || "").toLowerCase().includes(searchTerm.toLowerCase())
     );
-    console.log('hasMatchingChatshasMatchingChatshasMatchingChats',hasMatchingChats)
-  const [image,setImage] = useState(null)
+  console.log(
+    "hasMatchingChatshasMatchingChatshasMatchingChats",
+    hasMatchingChats
+  );
+  const [image, setImage] = useState(null);
   useEffect(() => {
-  const fetchAgentImage = async () => {
-    console.log('fetchAgentImage',agentId)
-    if (!agentId) return;
-    try {
-      const responseImage = await dispatch(getImagesAgents({ agentIds: agentId }));
-      const agentImage = responseImage.payload?.images?.[0]?.image;
-  console.log('agentImage',agentImage)
-      if (agentImage) {
-        setImage(agentImage); // ✅ actualiza estado local
-     
-      }else{
-        setImage(null)
+    const fetchAgentImage = async () => {
+      console.log("fetchAgentImage", agentId);
+      if (!agentId) return;
+      try {
+        const responseImage = await dispatch(
+          getImagesAgents({ agentIds: agentId })
+        );
+        const agentImage = responseImage.payload?.images?.[0]?.image;
+        console.log("agentImage", agentImage);
+        if (agentImage) {
+          setImage(agentImage); // ✅ actualiza estado local
+        } else {
+          setImage(null);
         }
       } catch (error) {
         console.error("Error fetching agent image:", error);
@@ -420,6 +427,8 @@ const ChatMenu = ({
                     navigate("/admin/chat");
                     setSelectedAgent(null);
                     setMessages([]);
+                    localStorage.removeItem("selectedAgentId");
+                    localStorage.removeItem("selectedChatId");
                   }}
                   headerStyle={{ padding: "8px 12px" }}
                 >
@@ -501,9 +510,12 @@ const ChatMenu = ({
                               key={chat.id}
                               className={`${chatId === chat.id ? styles.active : ""}`}
                               onClick={() =>
+                               {
+                                localStorage.setItem("selectedChatId", chat.id);
                                 navigate(
                                   `/admin/chat/${agentId || selectedAgent._id}/${chat.id}`
                                 )
+                               }
                               }
                             >
                               {selectedChat != chat?.id ? (
@@ -585,7 +597,8 @@ const ChatMenu = ({
                           setImage(agent.image);
                           console.log("seleccionando agente:", agent);
                           console.log(`/admin/chat/${agent._id}/${chatId}`);
-
+                          localStorage.setItem("selectedAgentId", agent._id);
+                          localStorage.removeItem("selectedChatId");
                           // navigate(`/admin/chat/${chatId}/${agent._id}`);
                           // navigate(`/admin/agent/${agent._id}`)
 
@@ -644,17 +657,13 @@ const ChatMenu = ({
                     if (selectedAgent) {
                       setIdSelectedAgent(selectedAgent._id);
                       setChatAgentId(selectedAgent._id);
-                      navigate(`/admin/agent/${selectedAgent._id}`)
-                       dispatch(
-                              setFatherNewAgent('agent')
-                            );
+                      navigate(`/admin/agent/${selectedAgent._id}`);
+                      dispatch(setFatherNewAgent("agent"));
                     } else {
                       setIdSelectedAgent(selectedOption.agent._id);
                       setChatAgentId(selectedOption.agent._id);
-                      navigate(`/admin/agent/${selectedOption.agent._id}`)
-                      dispatch(
-                        setFatherNewAgent('chat')
-                      );
+                      navigate(`/admin/agent/${selectedOption.agent._id}`);
+                      dispatch(setFatherNewAgent("chat"));
                     }
                     // setShowNewAgent(true);
                     setSelectedOption(null);
@@ -773,6 +782,7 @@ export const ChatBody = ({
   chatId,
   setChatAgentId,
   isAgentModal,
+  proptText
 }) => {
   const [t] = useTranslation("ChatView");
   const navigate = useNavigate();
@@ -798,7 +808,7 @@ export const ChatBody = ({
         // setChatAgentId(new_id);
         setIdSelectedAgent(null);
         // setShowNewAgent && setShowNewAgent(true);
-        navigate(`/admin/agent`)
+        navigate(`/admin/agent`);
       },
     },
     {
@@ -1326,7 +1336,25 @@ export const ChatBody = ({
         <div
           className={`${styles.chatTextContainer} ${messages?.length >= 1 && styles.chatTextContainerEnd}`}
         >
-          <div className={styles.chat}>
+          <div
+            className={styles.chat}
+            onDragOver={(e) => e.preventDefault()} // Necesario para permitir el drop
+            onDrop={(e) => {
+              e.preventDefault();
+              const files = e.dataTransfer.files;
+              if (files && files.length > 0) {
+                const file = files[0];
+                const isPDF = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+          
+                if (!isPDF) {
+                  alert("Solo se permiten archivos PDF.");
+                  return;
+                }
+          
+                handleFileChange({ target: { files } }); // Simula el input
+              }
+            }}
+          >
             <textarea
               spellCheck="false"
               type="text"
@@ -1335,7 +1363,7 @@ export const ChatBody = ({
                   ? t("talkWith") + " " + selectedAgent?.name
                   : t("talkToFacturaGPT")
               }
-              value={inputValue}
+              value={inputValue || proptText}
               onFocus={() => setIsFocused(true)}
               onBlur={() => setIsFocused(false)}
               onChange={(e) => setInputValue(e.target.value)}
@@ -1468,7 +1496,7 @@ export const ChatBody = ({
             </div>
             {messages?.length === 0 &&
               inputValue &&
-               isFocused&&
+              isFocused &&
               !isAgentPopup && (
                 <div className={styles.recommendesQuestionsContainer}>
                   <div className={styles.recomendQuestions}>
@@ -1509,10 +1537,12 @@ export const ChatBody = ({
                       return (
                         <div
                           key={index}
-                          onMouseDown={() =>     handleChat({
-                            text: text,
-                            agent: selectedAgent?.name,
-                          })}
+                          onMouseDown={() =>
+                            handleChat({
+                              text: text,
+                              agent: selectedAgent?.name,
+                            })
+                          }
                         >
                           <p>
                             <span style={{ color: "black" }}>
@@ -1539,10 +1569,16 @@ export const ChatBody = ({
           {!inputValue && messages?.length === 0 && !isAgentPopup && (
             <div className={styles.buttonContainer}>
               {actions.map((action, index) => (
-                <button key={index} onClick={() =>     handleChat({
-                  text: action.text,
-                  agent: selectedAgent?.name,
-                })}>
+                <button
+                  key={index}
+                  onClick={() =>
+                    handleChat({
+                      text: action.text,
+                      agent: selectedAgent?.name,
+                      id: action?.id,
+                    })
+                  }
+                >
                   <img src={action.img} alt="Icon" />
                   {action.text}
                   <GrayDiagonalArrow />
@@ -1691,7 +1727,7 @@ const ChatView = () => {
       const userStorage = localStorage.getItem("user");
       const userJson = JSON.parse(userStorage);
       const token = userJson.accessToken;
-      console.log("user?.selectedCountry", user?.selectedCountry);
+      console.log("user?.language", user?.language);
       const new_id = uuidv4();
       navigate(`/admin/chat/${agentId}/${chatId || new_id}`);
       // action agent
@@ -1701,7 +1737,7 @@ const ChatView = () => {
           text: text, // Manteniendo la variable text
           agent: agent, // Agregando la variable agent
           file: file,
-          language:user?.selectedCountry
+          language: user?.language,
         }),
         headers: {
           "Content-Type": "application/octet-stream",
@@ -1830,7 +1866,7 @@ const ChatView = () => {
     console.log("chataction", action);
     if (action.id == 0) {
       // setShowNewAgent(true);
-      navigate(`/admin/agent`)
+      navigate(`/admin/agent`);
       setUserData({
         Capabilities: [
           {
@@ -1857,7 +1893,7 @@ const ChatView = () => {
       // navigate(`/contact`);
     } else if (action.id == 6) {
       navigate(`/contact`);
-    } else if (!action.id) {
+    } else if (action.id !== 0) {
       console.log("enviando mensaje:", action);
       handleSendMessage(action.text, action.agent, action.agentId, action.file);
     }
@@ -1941,7 +1977,7 @@ const ChatView = () => {
       customContentTemplate={{
         width: "100vw",
       }}
-      setSelectedFileS3={setSelectedFileS3} 
+      setSelectedFileS3={setSelectedFileS3}
     >
       <div className={styles.chatSection}>
         <ChatMenu

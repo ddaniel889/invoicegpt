@@ -643,7 +643,6 @@
   gap: 10px;
   width: 100%;
   justify-content: space-between;
-  gap: "5px",
 }
 
 .deleteButtonContainer {
@@ -657,3 +656,16 @@
   right: -25px;
 }
 
+.iconWindMagic {
+  height: 14px;
+  width: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.placeholderContainer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

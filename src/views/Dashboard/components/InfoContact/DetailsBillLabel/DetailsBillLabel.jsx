@@ -13,7 +13,6 @@ const DetailsBillLabel = ({user, billingDetails, setBillingDetails,handleSave })
   const dispatch = useDispatch()
   const { t } = useTranslation("navbarAdmin");
   const { contact } = useSelector((state) => state.contacts);
-console.log('desde detailsbilllable', billingDetails)
   // Nuevo estado para manejar solo los detalles de facturación
 
   useEffect(() => {
@@ -58,6 +57,7 @@ console.log('desde detailsbilllable', billingDetails)
     dni: "",
     taxNumber: "",
   });
+  console.log('desde detailsbilllable', currentBill)
 
   const handleEditBillingDetail = (index) => {
     setSelectedBillIndex(index);

@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 const PopupBase = ({ onClose, style, options, parentRef }) => {
   const popupRef = useRef(null);
   const [adjustedStyle, setAdjustedStyle] = React.useState(style);
-
+  const [visible, setVisible] = React.useState(false);
   useEffect(() => {
     function handleClickOutside(event) {
       if (
@@ -48,11 +48,12 @@ const PopupBase = ({ onClose, style, options, parentRef }) => {
         ...style,
         top: newTop,
       });
+      setVisible(true);
     }
   }, [style]);
 
   return ReactDOM.createPortal(
-    <div ref={popupRef} className={styles.optionsPopup} style={adjustedStyle}>
+    <div ref={popupRef}   className={`${styles.optionsPopup} ${visible ? styles.visible : ""}`} style={adjustedStyle}>
       {options.map(({ label, onClick }) => (
         <button
           key={label}

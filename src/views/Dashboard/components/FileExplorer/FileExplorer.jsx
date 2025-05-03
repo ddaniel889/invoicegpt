@@ -36,7 +36,6 @@ import {
 } from "../../../../actions/scaleway";
 import SelectLocation from "../SelectLocation/SelectLocation";
 import { FileOptionsPopup, FolderOptionsPopup } from "./FileOptionsPopup";
-import { FaUpload } from "react-icons/fa";
 
 import FilesFilterModal from "../FilesFilterModal/FilesFilterModal";
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
@@ -659,9 +658,17 @@ const handleDuplicateFolder= async (e,item) => {
   useSwipe(setSwiped);
 
   const [renameFolder, setRenameFolder] = useState("");
-  const [nameRenameFolder, setNameRenameFolder] = useState("");
   const [tempFileNames, setTempFileNames] = useState({});
   const { id } = useParams()
+  // Ref que guarda referencias para cada input, usando item.Key como clave
+const inputRefs = useRef({});
+
+useEffect(() => {
+  // Hacemos focus solo si hay una ref para la carpeta activa
+  if (renameFolder && inputRefs.current[renameFolder]) {
+    inputRefs.current[renameFolder].focus();
+  }
+}, [renameFolder]);
   return (
     <>
       <div
@@ -821,6 +828,9 @@ const handleDuplicateFolder= async (e,item) => {
                       />
                       {renameFolder == item.Key ? (
                         <input
+                        ref={(el) => {
+                          if (el) inputRefs.current[item.Key] = el;
+                        }}
                         value={tempFileNames[item.Key]}   // Usamos el nombre temporal
                         onChange={(e) => {
                           setTempFileNames((prev) => ({

@@ -33,7 +33,6 @@ const LeyAntifraudeModalAddConnection = ({ close }) => {
       tabIndex="0"
       onKeyDown={(e) => {
         e.stopPropagation();
-        e.preventDefault();
         if (e.key === "Escape") {
           close();
         }

@@ -44,7 +44,7 @@ const SelectAgentModal = ({ setState, setSelectedAgent }) => {
   };
 
   useEffect(() => {
-    if (agents?.agents.length) {
+    if (agents?.agents?.length) {
       const agentIds = agents.agents.map((agent) => agent._id); 
       fetchImages(agentIds);
     }

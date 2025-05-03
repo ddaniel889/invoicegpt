@@ -77,7 +77,7 @@ const NewAgentComponent = ({
       // fn()
       if(agents){
       if(idSelectedAgent || id){
-      idSelectedAgent ? setLocalAgent(agents.agents.filter(agent => agent._id === idSelectedAgent )[0]) :
+      idSelectedAgent ? setLocalAgent(agents?.agents?.filter(agent => agent._id === idSelectedAgent )[0]) :
       setLocalAgent(agents.agents.filter(agent => agent._id === id )[0])
       }}
     },[])
@@ -695,8 +695,8 @@ const NewAgentComponent = ({
                 type="language"
                 editing={editLanguage}
                 customStyles={{
-                  height: "21px",
-                  padding: "0",
+                  minHeight: "21px",
+                  padding: "8px 0",
                 }}
               />
             </div>
@@ -741,7 +741,6 @@ const NewAgentComponent = ({
                       </div>
                     ))}
                   </div>
-                {/* )} */}
               </div>
             </div>
 

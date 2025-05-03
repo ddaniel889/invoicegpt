@@ -47,7 +47,7 @@ const AccountsDashboard = () => {
   const [filteredAccounts, setFilteredAccounts] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
-  const [limit, setLimit] = useState(5);
+  const [limit, setLimit] = useState(20);
   const [page, setPage] = useState(0);
     const searchInputRef = useRef(null);
   const [localAccounts, setLocalAccounts] = useState([])
@@ -326,7 +326,6 @@ const AccountsDashboard = () => {
 
 
   const [swiped, setSwiped] = useState(false);
-
 
 
 

@@ -26,11 +26,11 @@ export const checkOrCreateUserBucket = createAsyncThunk(
 
 export const getUserFiles = createAsyncThunk(
   "scaleway/getUserFiles",
-  async ({ userId }) => {
+  async ({ userId,token }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
+      // const token = userJson.accessToken;
 
       const res = await apiBackend.get(`/scaleway/get-user-files/${userId}`, {
         headers: {

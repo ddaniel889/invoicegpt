@@ -201,8 +201,9 @@ export const getAllAccounts = createAsyncThunk(
 
 export const updateAccount = createAsyncThunk(
   "user/updateAccount",
-  async (data) => {
+  async ({data}) => {
     try {
+      console.log('recibiendo informacion a actualizar:',data)
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;

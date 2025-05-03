@@ -58,6 +58,7 @@ const DataToSync = ({
   const [indexInterno, setIndexInterno] = useState(0);
   const [indexSelected, setIndexSelected] = useState(0);
   const [indexAutomate, setIndexAutomate] = useState(0);
+  const [indexJson, setIndexJson] = useState(null);
   const [inputSearchEnpoints, setInputSearchEnpoints] = useState("");
   const [showAllEndPoints, setShowAllEndPoints] = useState(false);
   const [showContent, setShowContent] = useState({
@@ -77,6 +78,7 @@ const DataToSync = ({
   const [moduleSelected, setModuleSelected] = useState("Selecciona un Module");
   const [showDeleteModule, setShowDeleteModule] = useState(false);
   const { variableSelectedToEnpoint } = useSelector((state) => state.automate);
+  const [showIndexJsonVariable, setShowIndexJsonVariable] = useState({});
   const dispatch = useDispatch();
 
   const inputSearchEnpointRef = useRef(null);
@@ -106,8 +108,15 @@ const DataToSync = ({
         newVariablesEnpoints[indexAutomate][indexInterno].data[
           indexSelected
         ].show = true;
-
         console.log("newVariablesEnpoints", newVariablesEnpoints);
+        if (indexJson !== null && indexJson !== undefined) {
+          newVariablesEnpoints[indexAutomate][indexInterno].data[
+            indexSelected
+          ].data[indexJson].show = true;
+          newVariablesEnpoints[indexAutomate][indexInterno].data[
+            indexSelected
+          ].data[indexJson].nameVariable = variableSelectedToEnpoint;
+        }
         handleConfigurationChange("variablesEnpoints", newVariablesEnpoints);
         return newVariablesEnpoints;
       });
@@ -154,7 +163,6 @@ const DataToSync = ({
   }, [configuration.showContentDataToSync]);
 
   const findTerm = (text, highlight, index) => {
-    console.log("showAllInfoFormAutomatel", showAllInfoFormAutomatel, index);
     const truncatedText =
       showAllInfoFormAutomatel === index
         ? text
@@ -222,6 +230,8 @@ const DataToSync = ({
       </span>
     );
   };
+
+  console.log("showIndexJsonVariable ==>", showIndexJsonVariable);
 
   return (
     <CustomAutomationsWrapper
@@ -579,74 +589,95 @@ const DataToSync = ({
                                   {endpoint?.data?.map((variable, varIndex) => {
                                     return (
                                       <div
-                                        key={varIndex}
-                                        className={styles.variableItem}
+                                        className={styles.variableItemContainer}
                                       >
-                                        <input
-                                          type="checkbox"
-                                          onChange={(e) => {
-                                            console.log(
-                                              "e.target.checked 123",
-                                              variablesEnpoints[automateIndex][
-                                                internoIndex
-                                              ].data[varIndex]
-                                            );
-                                            if (!e.target.checked) {
-                                              setVariablesEnpoints((prev) => {
-                                                const updated = JSON.parse(
-                                                  JSON.stringify(prev)
-                                                );
-                                                updated[automateIndex][
-                                                  internoIndex
-                                                ].data[varIndex].show = false;
-                                                updated[automateIndex][
-                                                  internoIndex
-                                                ].data[varIndex].nameVariable =
-                                                  "";
-                                                handleConfigurationChange(
-                                                  "variablesEnpoints",
-                                                  updated
-                                                );
-                                                return updated;
-                                              });
-                                            }
-                                            setIndexAutomate(automateIndex);
-                                            setIndexInterno(internoIndex);
-                                            setIndexSelected(varIndex);
-                                            dispatch(
-                                              setShowEndPointVariables(
-                                                e.target.checked
-                                              )
-                                            );
-                                          }}
-                                          checked={
-                                            variablesEnpoints[automateIndex][
-                                              internoIndex
-                                            ].data[varIndex].nameVariable
-                                          }
-                                        />
-
-                                        {/* Name Variable */}
                                         <div
-                                          style={{
-                                            display: "flex",
-                                            gap: "2px",
-                                            flexDirection: "column",
+                                          key={varIndex}
+                                          className={styles.variableItem}
+                                          onClick={(e) => {
+                                            console.log(
+                                              "showIndexJsonVariable ==>",
+                                              showIndexJsonVariable
+                                            );
+                                            setShowIndexJsonVariable(
+                                              (prev) => ({
+                                                ...prev,
+                                                [varIndex]: !prev[varIndex],
+                                              })
+                                            );
                                           }}
                                         >
+                                          {variable.type !== "json" ? (
+                                            <input
+                                              type="checkbox"
+                                              onChange={(e) => {
+                                                console.log(
+                                                  "e.target.checked 123",
+                                                  variablesEnpoints[
+                                                    automateIndex
+                                                  ][internoIndex].data[varIndex]
+                                                );
+                                                console.log(
+                                                  "variablesEnpoints[automateIndex][internoIndex].data[varIndex]",
+                                                  variablesEnpoints[
+                                                    automateIndex
+                                                  ][internoIndex].data[varIndex]
+                                                );
+                                                if (!e.target.checked) {
+                                                  setVariablesEnpoints(
+                                                    (prev) => {
+                                                      const updated =
+                                                        JSON.parse(
+                                                          JSON.stringify(prev)
+                                                        );
+                                                      updated[automateIndex][
+                                                        internoIndex
+                                                      ].data[varIndex].show =
+                                                        false;
+                                                      updated[automateIndex][
+                                                        internoIndex
+                                                      ].data[
+                                                        varIndex
+                                                      ].nameVariable = "";
+                                                      handleConfigurationChange(
+                                                        "variablesEnpoints",
+                                                        updated
+                                                      );
+                                                      return updated;
+                                                    }
+                                                  );
+                                                }
+                                                setIndexAutomate(automateIndex);
+                                                setIndexInterno(internoIndex);
+                                                setIndexSelected(varIndex);
+                                                setIndexJson(null);
+                                                dispatch(
+                                                  setShowEndPointVariables(
+                                                    e.target.checked
+                                                  )
+                                                );
+                                              }}
+                                              checked={
+                                                variablesEnpoints[
+                                                  automateIndex
+                                                ][internoIndex].data[varIndex]
+                                                  .nameVariable
+                                              }
+                                            />
+                                          ) : (
+                                            <IoIosArrowDown
+                                              style={{ paddingLeft: "3px" }}
+                                            />
+                                          )}
+
+                                          {/* Name Variable */}
                                           <div
                                             style={{
                                               display: "flex",
-                                              alignItems: "center",
-                                              gap: "5px",
+                                              gap: "2px",
+                                              flexDirection: "column",
                                             }}
                                           >
-                                            <b className={styles.title}>
-                                              {findTerm(
-                                                variable.title,
-                                                inputSearchEnpoints
-                                              )}
-                                            </b>
                                             <div
                                               style={{
                                                 display: "flex",
@@ -654,12 +685,114 @@ const DataToSync = ({
                                                 gap: "5px",
                                               }}
                                             >
-                                              <label>{variable.type}</label>
-                                              {variable.nameVariable && (
-                                                <span className={styles.title}>
-                                                  {variable.nameVariable}
-                                                  <DeleteButton
-                                                    action={() => {
+                                              <b className={styles.title}>
+                                                {findTerm(
+                                                  variable.title,
+                                                  inputSearchEnpoints
+                                                )}
+                                              </b>
+                                              <div
+                                                style={{
+                                                  display: "flex",
+                                                  alignItems: "center",
+                                                  gap: "5px",
+                                                }}
+                                              >
+                                                <label>{variable.type}</label>
+                                                {variable.type !== "json" &&
+                                                  variable.nameVariable && (
+                                                    <span
+                                                      className={styles.title}
+                                                    >
+                                                      {variable.nameVariable}
+                                                      <DeleteButton
+                                                        action={() => {
+                                                          setVariablesEnpoints(
+                                                            (prev) => {
+                                                              const updated =
+                                                                JSON.parse(
+                                                                  JSON.stringify(
+                                                                    prev
+                                                                  )
+                                                                );
+                                                              if (
+                                                                updated[
+                                                                  automateIndex
+                                                                ]?.[
+                                                                  internoIndex
+                                                                ]?.data?.[
+                                                                  varIndex
+                                                                ]
+                                                              ) {
+                                                                updated[
+                                                                  automateIndex
+                                                                ][
+                                                                  internoIndex
+                                                                ].data[
+                                                                  varIndex
+                                                                ].nameVariable =
+                                                                  "";
+                                                              }
+                                                              handleConfigurationChange(
+                                                                "variablesEnpoints",
+                                                                updated
+                                                              );
+                                                              return updated;
+                                                            }
+                                                          );
+                                                          setIndexJson(null);
+                                                        }}
+                                                      />
+                                                    </span>
+                                                  )}
+                                              </div>
+                                              {variable.required &&
+                                                !variable.nameVariable && (
+                                                  <div
+                                                    style={{
+                                                      fontSize: "14px",
+                                                      fontWeight: "bold",
+                                                    }}
+                                                  >
+                                                    *
+                                                  </div>
+                                                )}
+                                            </div>
+                                            <div style={{ fontSize: "12px" }}>
+                                              {findTerm(
+                                                variable.description,
+                                                inputSearchEnpoints
+                                              )}
+                                            </div>
+                                          </div>
+                                        </div>
+                                        {variable.type === "json" &&
+                                          showIndexJsonVariable[varIndex] &&
+                                          variable.data?.map((item, index) => {
+                                            console.log(
+                                              "variablesEnpoints[automateIndex][internoIndex].data[varIndex].data[index].nameVariable",
+                                              variablesEnpoints[automateIndex][
+                                                internoIndex
+                                              ].data[varIndex].data[index]
+                                                .nameVariable
+                                            );
+                                            return (
+                                              <div
+                                                key={index}
+                                                className={styles.type}
+                                              >
+                                                <input
+                                                  type="checkbox"
+                                                  onChange={(e) => {
+                                                    console.log(
+                                                      "variablesEnpoints[automateIndex][internoIndex].data[varIndex]",
+                                                      variablesEnpoints[
+                                                        automateIndex
+                                                      ][internoIndex].data[
+                                                        varIndex
+                                                      ]
+                                                    );
+                                                    if (!e.target.checked) {
                                                       setVariablesEnpoints(
                                                         (prev) => {
                                                           const updated =
@@ -668,20 +801,19 @@ const DataToSync = ({
                                                                 prev
                                                               )
                                                             );
-                                                          if (
-                                                            updated[
-                                                              automateIndex
-                                                            ]?.[internoIndex]
-                                                              ?.data?.[varIndex]
-                                                          ) {
-                                                            updated[
-                                                              automateIndex
-                                                            ][
-                                                              internoIndex
-                                                            ].data[
-                                                              varIndex
-                                                            ].nameVariable = "";
-                                                          }
+                                                          updated[
+                                                            automateIndex
+                                                          ][internoIndex].data[
+                                                            varIndex
+                                                          ].data[index].show =
+                                                            false;
+                                                          updated[
+                                                            automateIndex
+                                                          ][internoIndex].data[
+                                                            varIndex
+                                                          ].data[
+                                                            index
+                                                          ].nameVariable = "";
                                                           handleConfigurationChange(
                                                             "variablesEnpoints",
                                                             updated
@@ -689,34 +821,115 @@ const DataToSync = ({
                                                           return updated;
                                                         }
                                                       );
-                                                    }}
-                                                  />
-                                                </span>
-                                              )}
-                                            </div>
-                                            {variable.required &&
-                                              !variable.nameVariable && (
-                                                <div
-                                                  style={{
-                                                    fontSize: "14px",
-                                                    color: "black",
-                                                    position: "relative",
-                                                    left: "0px",
-                                                    top: "0px",
-                                                    fontWeight: "bold",
+                                                    }
+                                                    setIndexAutomate(
+                                                      automateIndex
+                                                    );
+                                                    setIndexInterno(
+                                                      internoIndex
+                                                    );
+                                                    setIndexJson(index);
+                                                    setIndexSelected(varIndex);
+                                                    dispatch(
+                                                      setShowEndPointVariables(
+                                                        e.target.checked
+                                                      )
+                                                    );
                                                   }}
+                                                  checked={
+                                                    variablesEnpoints[
+                                                      automateIndex
+                                                    ][internoIndex].data[
+                                                      varIndex
+                                                    ].data[index].nameVariable
+                                                  }
+                                                />
+                                                <div
+                                                  className={
+                                                    styles.titleDescription
+                                                  }
                                                 >
-                                                  *
+                                                  <div
+                                                    style={{
+                                                      display: "flex",
+                                                      alignItems: "center",
+                                                      gap: "4px",
+                                                    }}
+                                                  >
+                                                    <div
+                                                      className={styles.title}
+                                                      style={{
+                                                        fontWeight: "bold",
+                                                      }}
+                                                    >
+                                                      {item.title}
+                                                    </div>
+                                                    {variablesEnpoints[
+                                                      automateIndex
+                                                    ][internoIndex].data[
+                                                      varIndex
+                                                    ].data[index]
+                                                      .nameVariable && (
+                                                      <div
+                                                        className={styles.title}
+                                                      >
+                                                        {
+                                                          variablesEnpoints[
+                                                            automateIndex
+                                                          ][internoIndex].data[
+                                                            varIndex
+                                                          ].data[index]
+                                                            .nameVariable
+                                                        }
+                                                        <DeleteButton
+                                                          action={() => {
+                                                            setVariablesEnpoints(
+                                                              (prev) => {
+                                                                const updated =
+                                                                  JSON.parse(
+                                                                    JSON.stringify(
+                                                                      prev
+                                                                    )
+                                                                  );
+                                                                if (
+                                                                  updated[
+                                                                    automateIndex
+                                                                  ]?.[
+                                                                    internoIndex
+                                                                  ]?.data?.[
+                                                                    varIndex
+                                                                  ]?.data[
+                                                                    index
+                                                                  ]
+                                                                ) {
+                                                                  updated[
+                                                                    automateIndex
+                                                                  ][
+                                                                    internoIndex
+                                                                  ].data[
+                                                                    varIndex
+                                                                  ].data[
+                                                                    index
+                                                                  ].nameVariable =
+                                                                    "";
+                                                                }
+                                                                handleConfigurationChange(
+                                                                  "variablesEnpoints",
+                                                                  updated
+                                                                );
+                                                                return updated;
+                                                              }
+                                                            );
+                                                          }}
+                                                        />
+                                                      </div>
+                                                    )}
+                                                  </div>
+                                                  <div>{item.description}</div>
                                                 </div>
-                                              )}
-                                          </div>
-                                          <div style={{ fontSize: "12px" }}>
-                                            {findTerm(
-                                              variable.description,
-                                              inputSearchEnpoints
-                                            )}
-                                          </div>
-                                        </div>
+                                              </div>
+                                            );
+                                          })}
                                       </div>
                                     );
                                   })}
@@ -812,111 +1025,111 @@ const DataToSync = ({
                                   <div className={styles.variablesContainer}>
                                     {endpoint?.data?.map(
                                       (variable, varIndex) => {
-                                        console.log("variable 000=>", variable);
                                         return (
                                           <div
-                                            key={varIndex}
-                                            className={styles.variableItem}
-                                            style={{
-                                              flexDirection:
-                                                variable.type === "json"
-                                                  ? "column"
-                                                  : "",
-                                              alignItems:
-                                                variable.type === "json"
-                                                  ? "flex-start"
-                                                  : "",
-                                              padding:
-                                                variable.type === "json"
-                                                  ? "4px 0px 0px 4px"
-                                                  : "",
-                                            }}
+                                            className={
+                                              styles.variableItemContainer
+                                            }
                                           >
-                                            {variable.type !== "json" && (
-                                              <input
-                                                type="checkbox"
-                                                onChange={(e) => {
-                                                  console.log(
-                                                    "e.target.checked 123",
-                                                    variablesEnpoints[
-                                                      automateIndex
-                                                    ][internoIndex].data[
-                                                      varIndex
-                                                    ]
-                                                  );
-                                                  console.log(
-                                                    "variablesEnpoints[automateIndex][internoIndex].data[varIndex]",
-                                                    variablesEnpoints[
-                                                      automateIndex
-                                                    ][internoIndex].data[
-                                                      varIndex
-                                                    ]
-                                                  );
-                                                  if (!e.target.checked) {
-                                                    setVariablesEnpoints(
-                                                      (prev) => {
-                                                        const updated =
-                                                          JSON.parse(
-                                                            JSON.stringify(prev)
-                                                          );
-                                                        updated[automateIndex][
-                                                          internoIndex
-                                                        ].data[varIndex].show =
-                                                          false;
-                                                        updated[automateIndex][
-                                                          internoIndex
-                                                        ].data[
-                                                          varIndex
-                                                        ].nameVariable = "";
-                                                        handleConfigurationChange(
-                                                          "variablesEnpoints",
-                                                          updated
-                                                        );
-                                                        return updated;
-                                                      }
-                                                    );
-                                                  }
-                                                  setIndexAutomate(
-                                                    automateIndex
-                                                  );
-                                                  setIndexInterno(internoIndex);
-                                                  setIndexSelected(varIndex);
-                                                  dispatch(
-                                                    setShowEndPointVariables(
-                                                      e.target.checked
-                                                    )
-                                                  );
-                                                }}
-                                                checked={
-                                                  variablesEnpoints[
-                                                    automateIndex
-                                                  ][internoIndex].data[varIndex]
-                                                    .nameVariable
-                                                }
-                                              />
-                                            )}
-
-                                            {/* Name Variable */}
                                             <div
-                                              style={{
-                                                display: "flex",
-                                                gap: "2px",
-                                                flexDirection: "column",
+                                              key={varIndex}
+                                              className={styles.variableItem}
+                                              onClick={(e) => {
+                                                console.log(
+                                                  "showIndexJsonVariable ==>",
+                                                  showIndexJsonVariable
+                                                );
+                                                setShowIndexJsonVariable(
+                                                  (prev) => ({
+                                                    ...prev,
+                                                    [varIndex]: !prev[varIndex],
+                                                  })
+                                                );
                                               }}
                                             >
+                                              {variable.type !== "json" ? (
+                                                <input
+                                                  type="checkbox"
+                                                  onChange={(e) => {
+                                                    console.log(
+                                                      "e.target.checked 123",
+                                                      variablesEnpoints[
+                                                        automateIndex
+                                                      ][internoIndex].data[
+                                                        varIndex
+                                                      ]
+                                                    );
+                                                    console.log(
+                                                      "variablesEnpoints[automateIndex][internoIndex].data[varIndex]",
+                                                      variablesEnpoints[
+                                                        automateIndex
+                                                      ][internoIndex].data[
+                                                        varIndex
+                                                      ]
+                                                    );
+                                                    if (!e.target.checked) {
+                                                      setVariablesEnpoints(
+                                                        (prev) => {
+                                                          const updated =
+                                                            JSON.parse(
+                                                              JSON.stringify(
+                                                                prev
+                                                              )
+                                                            );
+                                                          updated[
+                                                            automateIndex
+                                                          ][internoIndex].data[
+                                                            varIndex
+                                                          ].show = false;
+                                                          updated[
+                                                            automateIndex
+                                                          ][internoIndex].data[
+                                                            varIndex
+                                                          ].nameVariable = "";
+                                                          handleConfigurationChange(
+                                                            "variablesEnpoints",
+                                                            updated
+                                                          );
+                                                          return updated;
+                                                        }
+                                                      );
+                                                    }
+                                                    setIndexAutomate(
+                                                      automateIndex
+                                                    );
+                                                    setIndexInterno(
+                                                      internoIndex
+                                                    );
+                                                    setIndexSelected(varIndex);
+                                                    setIndexJson(null);
+                                                    dispatch(
+                                                      setShowEndPointVariables(
+                                                        e.target.checked
+                                                      )
+                                                    );
+                                                  }}
+                                                  checked={
+                                                    variablesEnpoints[
+                                                      automateIndex
+                                                    ][internoIndex].data[
+                                                      varIndex
+                                                    ].nameVariable
+                                                  }
+                                                />
+                                              ) : (
+                                                <IoIosArrowDown
+                                                  style={{ paddingLeft: "3px" }}
+                                                />
+                                              )}
+
+                                              {/* Name Variable */}
                                               <div
                                                 style={{
                                                   display: "flex",
-                                                  alignItems: "center",
-                                                  gap: "5px",
+                                                  gap: "2px",
+                                                  flexDirection: "column",
                                                 }}
                                               >
-                                                <b className={styles.title}>
-                                                  {findTerm(
-                                                    variable.title,
-                                                    inputSearchEnpoints
-                                                  )}
-                                                </b>
                                                 <div
                                                   style={{
                                                     display: "flex",
@@ -924,15 +1137,125 @@ const DataToSync = ({
                                                     gap: "5px",
                                                   }}
                                                 >
-                                                  <label>{variable.type}</label>
-                                                  {variable.type !== "json" &&
-                                                    variable.nameVariable && (
-                                                      <span
-                                                        className={styles.title}
+                                                  <b className={styles.title}>
+                                                    {findTerm(
+                                                      variable.title,
+                                                      inputSearchEnpoints
+                                                    )}
+                                                  </b>
+                                                  <div
+                                                    style={{
+                                                      display: "flex",
+                                                      alignItems: "center",
+                                                      gap: "5px",
+                                                    }}
+                                                  >
+                                                    <label>
+                                                      {variable.type}
+                                                    </label>
+                                                    {variable.type !== "json" &&
+                                                      variable.nameVariable && (
+                                                        <span
+                                                          className={
+                                                            styles.title
+                                                          }
+                                                        >
+                                                          {
+                                                            variable.nameVariable
+                                                          }
+                                                          <DeleteButton
+                                                            action={() => {
+                                                              setVariablesEnpoints(
+                                                                (prev) => {
+                                                                  const updated =
+                                                                    JSON.parse(
+                                                                      JSON.stringify(
+                                                                        prev
+                                                                      )
+                                                                    );
+                                                                  if (
+                                                                    updated[
+                                                                      automateIndex
+                                                                    ]?.[
+                                                                      internoIndex
+                                                                    ]?.data?.[
+                                                                      varIndex
+                                                                    ]
+                                                                  ) {
+                                                                    updated[
+                                                                      automateIndex
+                                                                    ][
+                                                                      internoIndex
+                                                                    ].data[
+                                                                      varIndex
+                                                                    ].nameVariable =
+                                                                      "";
+                                                                  }
+                                                                  handleConfigurationChange(
+                                                                    "variablesEnpoints",
+                                                                    updated
+                                                                  );
+                                                                  return updated;
+                                                                }
+                                                              );
+                                                              setIndexJson(null);
+                                                            }}
+                                                          />
+                                                        </span>
+                                                      )}
+                                                  </div>
+                                                  {variable.required &&
+                                                    !variable.nameVariable && (
+                                                      <div
+                                                        style={{
+                                                          fontSize: "14px",
+                                                          fontWeight: "bold",
+                                                        }}
                                                       >
-                                                        {variable.nameVariable}
-                                                        <DeleteButton
-                                                          action={() => {
+                                                        *
+                                                      </div>
+                                                    )}
+                                                </div>
+                                                <div
+                                                  style={{ fontSize: "12px" }}
+                                                >
+                                                  {findTerm(
+                                                    variable.description,
+                                                    inputSearchEnpoints
+                                                  )}
+                                                </div>
+                                              </div>
+                                            </div>
+                                            {variable.type === "json" &&
+                                              showIndexJsonVariable[varIndex] &&
+                                              variable.data?.map(
+                                                (item, index) => {
+                                                  console.log(
+                                                    "variablesEnpoints[automateIndex][internoIndex].data[varIndex].data[index].nameVariable",
+                                                    variablesEnpoints[
+                                                      automateIndex
+                                                    ][internoIndex].data[
+                                                      varIndex
+                                                    ].data[index].nameVariable
+                                                  );
+                                                  return (
+                                                    <div
+                                                      key={index}
+                                                      className={styles.type}
+                                                    >
+                                                      <input
+                                                        type="checkbox"
+                                                        onChange={(e) => {
+                                                          console.log(
+                                                            "variablesEnpoints[automateIndex][internoIndex].data[varIndex]",
+                                                            variablesEnpoints[
+                                                              automateIndex
+                                                            ][internoIndex]
+                                                              .data[varIndex]
+                                                          );
+                                                          if (
+                                                            !e.target.checked
+                                                          ) {
                                                             setVariablesEnpoints(
                                                               (prev) => {
                                                                 const updated =
@@ -941,24 +1264,25 @@ const DataToSync = ({
                                                                       prev
                                                                     )
                                                                   );
-                                                                if (
-                                                                  updated[
-                                                                    automateIndex
-                                                                  ]?.[
-                                                                    internoIndex
-                                                                  ]?.data?.[
-                                                                    varIndex
-                                                                  ]
-                                                                ) {
-                                                                  updated[
-                                                                    automateIndex
-                                                                  ][
-                                                                    internoIndex
-                                                                  ].data[
-                                                                    varIndex
-                                                                  ].nameVariable =
-                                                                    "";
-                                                                }
+                                                                updated[
+                                                                  automateIndex
+                                                                ][
+                                                                  internoIndex
+                                                                ].data[
+                                                                  varIndex
+                                                                ].data[
+                                                                  index
+                                                                ].show = false;
+                                                                updated[
+                                                                  automateIndex
+                                                                ][
+                                                                  internoIndex
+                                                                ].data[
+                                                                  varIndex
+                                                                ].data[
+                                                                  index
+                                                                ].nameVariable =
+                                                                  "";
                                                                 handleConfigurationChange(
                                                                   "variablesEnpoints",
                                                                   updated
@@ -966,45 +1290,122 @@ const DataToSync = ({
                                                                 return updated;
                                                               }
                                                             );
-                                                          }}
-                                                        />
-                                                      </span>
-                                                    )}
-                                                </div>
-                                                {variable.required &&
-                                                  !variable.nameVariable && (
-                                                    <div
-                                                      style={{
-                                                        fontSize: "14px",
-                                                        fontWeight: "bold",
-                                                      }}
-                                                    >
-                                                      *
-                                                    </div>
-                                                  )}
-                                              </div>
-                                              <div style={{ fontSize: "12px" }}>
-                                                {findTerm(
-                                                  variable.description,
-                                                  inputSearchEnpoints
-                                                )}
-                                              </div>
-                                            </div>
-                                            {variable.type === "json" &&
-                                              variable.data?.map(
-                                                (item, index) => {
-                                                  return (
-                                                    <div
-                                                      key={index}
-                                                      className={styles.type}
-                                                    >
-                                                      <input type="checkbox" />
+                                                          }
+                                                          setIndexAutomate(
+                                                            automateIndex
+                                                          );
+                                                          setIndexInterno(
+                                                            internoIndex
+                                                          );
+                                                          setIndexJson(index);
+                                                          setIndexSelected(
+                                                            varIndex
+                                                          );
+                                                          dispatch(
+                                                            setShowEndPointVariables(
+                                                              e.target.checked
+                                                            )
+                                                          );
+                                                        }}
+                                                        checked={
+                                                          variablesEnpoints[
+                                                            automateIndex
+                                                          ][internoIndex].data[
+                                                            varIndex
+                                                          ].data[index]
+                                                            .nameVariable
+                                                        }
+                                                      />
                                                       <div
                                                         className={
                                                           styles.titleDescription
                                                         }
                                                       >
-                                                        <div>{item.title}</div>
+                                                        <div
+                                                          style={{
+                                                            display: "flex",
+                                                            alignItems:
+                                                              "center",
+                                                            gap: "4px",
+                                                          }}
+                                                        >
+                                                          <div
+                                                            className={
+                                                              styles.title
+                                                            }
+                                                            style={{
+                                                              fontWeight:
+                                                                "bold",
+                                                            }}
+                                                          >
+                                                            {item.title}
+                                                          </div>
+                                                          {variablesEnpoints[
+                                                            automateIndex
+                                                          ][internoIndex].data[
+                                                            varIndex
+                                                          ].data[index]
+                                                            .nameVariable && (
+                                                            <div
+                                                              className={
+                                                                styles.title
+                                                              }
+                                                            >
+                                                              {
+                                                                variablesEnpoints[
+                                                                  automateIndex
+                                                                ][internoIndex]
+                                                                  .data[
+                                                                  varIndex
+                                                                ].data[index]
+                                                                  .nameVariable
+                                                              }
+                                                              <DeleteButton
+                                                                action={() => {
+                                                                  setVariablesEnpoints(
+                                                                    (prev) => {
+                                                                      const updated =
+                                                                        JSON.parse(
+                                                                          JSON.stringify(
+                                                                            prev
+                                                                          )
+                                                                        );
+                                                                      if (
+                                                                        updated[
+                                                                          automateIndex
+                                                                        ]?.[
+                                                                          internoIndex
+                                                                        ]
+                                                                          ?.data?.[
+                                                                          varIndex
+                                                                        ].data[
+                                                                          index
+                                                                        ]
+                                                                          .nameVariable
+                                                                      ) {
+                                                                        updated[
+                                                                          automateIndex
+                                                                        ][
+                                                                          internoIndex
+                                                                        ].data[
+                                                                          varIndex
+                                                                        ].data[
+                                                                          index
+                                                                        ].nameVariable =
+                                                                          "";
+                                                                      }
+                                                                      handleConfigurationChange(
+                                                                        "variablesEnpoints",
+                                                                        updated
+                                                                      );
+                                                                      return updated;
+                                                                    }
+                                                                  );
+                                                                }}
+                                                              />
+                                                            </div>
+                                                          )}
+                                                        </div>
                                                         <div>
                                                           {item.description}
                                                         </div>

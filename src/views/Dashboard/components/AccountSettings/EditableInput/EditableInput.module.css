@@ -84,12 +84,7 @@
     width: 100%;
     field-sizing: content;
     min-height: 21px !important;
-    padding: 0;
-  }
-  .inputTypeClient {
-    padding:  0px !important;
-    /* height: 100% !important;
-    min-height: 100% !important; */
+    padding: 8px 0;
   }
 
   .textarea {
@@ -121,7 +116,7 @@
   input,
   select,
   option {
-    color: 757575; /* Color verde para texto habilitado */
+    color: #757575; /* Color verde para texto habilitado */
   }
   input[readonly],
   textarea[readonly] {

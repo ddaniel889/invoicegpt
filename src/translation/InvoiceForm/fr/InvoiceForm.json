@@ -24,5 +24,6 @@
   "select": "Sélectionner",
   "attachMultipleDocument": "Vous pouvez joindre plusieurs concepts de documents sous cette catégorie :",
   "selectCurrency": "Sélectionner la devise",
-  "newFolder": "Nouveau dossier"
+  "newFolder": "Nouveau dossier",
+  "talkWithAi": "Parlez avec l'IA"
 }

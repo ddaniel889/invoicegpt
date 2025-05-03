@@ -49,14 +49,17 @@
   font-size: 9px;
 }
 
+.variableItemContainer {
+  border-bottom: 1px solid #e0e0e0;
+  border-left: 1px solid #e0e0e0;
+  border-right: 1px solid #e0e0e0;
+}
+
 .variableItem {
   display: flex;
   align-items: center;
   gap: 5px;
-  border-bottom: 1px solid #e0e0e0;
   min-height: 50px;
-  border-left: 1px solid #e0e0e0;
-  border-right: 1px solid #e0e0e0;
 }
 
 .addManualMapping {
@@ -268,7 +271,7 @@
   border-radius: 6px;
   box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
   text-decoration: none;
-  
+
   div {
     padding: 2px 2px;
     color: #9c9d9f;
@@ -288,8 +291,9 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 0px 0px 0px 8px;
+  padding: 0px 0px 0px 18px;
   font-size: 12px;
+  cursor: default;
 }
 
 .deleteOption {

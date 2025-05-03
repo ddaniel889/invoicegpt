@@ -24,5 +24,6 @@
   "select": "Seleccionar",
   "attachMultipleDocument": "Puedes adjuntar múltiples conceptos de documentos bajo esta categoría:",
   "selectCurrency": "Seleccionar Divisa",
-  "newFolder": "Nueva Carpeta"
+  "newFolder": "Nueva Carpeta",
+  "talkWithAi": "Habla con AI"
 }

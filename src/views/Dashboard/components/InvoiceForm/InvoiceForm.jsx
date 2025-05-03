@@ -20,6 +20,7 @@ import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { getUserFiles, updateNameFileS3 } from "../../../../actions/scaleway";
+import TalkWithAi from "./TalkWithAi/TalkWithAi";
 
 export default function InvoiceForm({
   handleAddNote,
@@ -250,6 +251,12 @@ export default function InvoiceForm({
         >
           {t("infoActivity")}
         </button>
+        <button
+          className={`${sectionSelected == 3 ? styles.sectionSelect : ""}`}
+          onClick={() => setSectionSelected(3)}
+        >
+          {t("talkWithAi")}
+        </button>
       </div>
       {showSelectCurrencyPopup && (
         <SelectCurrencyPopup
@@ -280,7 +287,7 @@ export default function InvoiceForm({
       ) : sectionSelected == 2 ? (
         <InfoActivity />
       ) : (
-        ""
+        <TalkWithAi stateDoc={stateDoc}/>
       )}
     </div>
   );

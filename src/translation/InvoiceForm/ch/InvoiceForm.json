@@ -8,9 +8,9 @@
   "deleteNote": "删除备注",
   "selectCategory": "选择类别",
   "concept": "概念",
-  "infoBill": "发票"  ,
-  "infoContact": "联系人"   ,
-  "infoActivity": "活动"   ,
+  "infoBill": "发票",
+  "infoContact": "联系人",
+  "infoActivity": "活动",
   "noVariablesSelected": "未选择变量",
   "newConcept": "新概念",
   "newCategory": "新类别",
@@ -24,5 +24,6 @@
   "select": "选择",
   "attachMultipleDocument": "您可以在此类别下添加多个文档概念：",
   "selectCurrency": "选择货币",
-  "newFolder": "新建文件夹"
+  "newFolder": "新建文件夹",
+  "talkWithAi": "与AI对话"
 }

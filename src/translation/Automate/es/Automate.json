@@ -14,6 +14,7 @@
     "uploadYourSharepointDocuments":"Sube tus Documentos de Microsoft Sharepoint",
     "uploadYourOneDriveDocuments":"Sube tus Documentos de Microsoft One Drive",
     "uploadYourDropboxDocuments":"Sube tus Documentos de Dropbox",
+    "uploadYourWhatsappDocuments":"Sube tus Documentos de WhatsApp",
     "connectAndUploadAttachments":"Conéctate y sube documentos adjuntos con filtros avanzados.",
     "syncYourEmails":"Sincroniza tus correos y extrae archivos automáticamente.",
     "accessYourCloud":"Accede a tu nube y filtra documentos de forma inteligente.",
@@ -69,5 +70,6 @@
     "addYourInvoices":"Añade tus facturas de",
     "selectAnAccount":"Selecciona una cuenta",
     "notYetAdded":"Todavia no se ha añadido",
-    "alphabeticOrder":"Orden Alfabético"
+    "alphabeticOrder":"Orden Alfabético",
+    "selectCategoryAndConcept":"Selecciona una categoria y concepto"
 }

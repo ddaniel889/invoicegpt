@@ -30,11 +30,20 @@ export const AppProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    if (user && user.id) {
-      dispatch(getAllUserAutomations({ userId: user.id, token: user.token }));
-      dispatch(getUserFiles({ userId: user.id }));
+    const userLocalStorage = localStorage.getItem("user");
+    const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
+    if (user && user.id && parsedUser?.accessToken) {
+      dispatch(
+        getAllUserAutomations({
+          userId: user.id,
+          token: parsedUser.accessToken,
+        })
+      );
+      dispatch(
+        getUserFiles({ userId: user.id, token: parsedUser.accessToken })
+      );
     }
-  }, [user]);
+  }, [user, localStorage.getItem("user")]);
 
   return <AppContext.Provider value={{}}>{children}</AppContext.Provider>;
 };
