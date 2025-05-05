@@ -42,15 +42,18 @@ import HelpPage from "./views/Dashboard/screens/HelpPage/HelpPage.jsx";
 import SharePDF from "./views/Dashboard/screens/SharePDF/SharePDF.jsx";
 import NewBIll from "./views/Dashboard/components/NewBIll/NewBIll.jsx";
 import NewAgentComponent from "./views/Dashboard/components/NewAgentComponent/NewAgentComponent.jsx";
-
+import "./index.css";
 
 
 const Layout = () => {
+
+ 
 
 
 
   const ComponentPrivate = () => {
     const { user } = useSelector((state) => state.user);
+    const {theme} = useSelector(state => state.theme)
     const navigate = useNavigate()
     const [init, setInit] = useState(false)
     const [isLoading, setIsLoading] = useState(true)
@@ -67,6 +70,13 @@ const Layout = () => {
 
       return () => clearTimeout(timer)
     }, [user])
+
+     useEffect(() => {
+    document.documentElement.setAttribute(
+      "data-theme",
+      theme ? "dark" : "light"
+    );
+  }, [theme]);
 
     if (!init || isLoading) {
       return (

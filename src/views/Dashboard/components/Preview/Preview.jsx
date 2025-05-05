@@ -53,6 +53,11 @@ import WantCancelDocument from "../WantCancelDocument/WantCancelDocument.jsx";
 import CancelDocument from "../CancelDocument/CancelDocument.jsx";
 import QRCodeGenerator from "../QRCodeGenerator/QRCodeGenerator.jsx";
 import { useNavigate, useParams } from "react-router-dom";
+import { FaClock} from "react-icons/fa";
+import { FaCheckCircle } from "react-icons/fa";
+import { TbAlertTriangleFilled } from "react-icons/tb";
+import { GoXCircleFill } from "react-icons/go";
+import { LuTrash2 } from "react-icons/lu";
 
 import {
   fetchFiles,
@@ -104,7 +109,7 @@ const DocumentPreview = ({
   stateDoc,
   setStateDoc,
   selectedFileS3,
-  icons
+  // icons
 }) => {
   const [t] = useTranslation("Preview");
   const [options, setOptions] = useState(0);
@@ -113,6 +118,34 @@ const DocumentPreview = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const [seeBill, setSeeBill] = useState(false);
   const { user } = useSelector((state) => state.user);
+
+  const [stateStripe, setStateStripe] = useState("Pagado");
+
+  const colorMap = {
+    [t("Paid")]: "#009F7A",
+    [t("pending")]: "#FF9D00",
+    [t("defaulted")]: "#FF5500",
+    [t("due")]: "#C5221F",
+    [t("voided")]: "#8A0300",
+  };
+
+  const optionsName=[
+    t("Paid"),
+    t("pending"),
+    t("defaulted"),
+    t("due"),
+    t("voided"),
+  ]
+
+  const [selectedColor, setSelectedColor] = useState(colorMap[optionsName[0]])
+
+  const icons = [<FaCheckCircle color="#009F7A"/>
+    ,<FaClock color="#FF9D00" />
+    ,<TbAlertTriangleFilled color="#FF5500" />
+    ,<GoXCircleFill color="#C5221F" />
+    ,<LuTrash2 color="#8A0300" />]
+
+  const [localIcon, setIcon] = useState(0)
 
   const [selectedAutomationData, setSelectedAutomationData] = useState(null);
   const dispatch = useDispatch();
@@ -131,7 +164,7 @@ const DocumentPreview = ({
     if (user && !currentPath) {
       dispatch(setCurrentPath(user.id + "/"));
     }
-console.log(selectedFileS3)
+  console.log(selectedFileS3)
 
   }, [user,selectedFileS3]);
 
@@ -450,28 +483,13 @@ console.log(selectedFileS3)
       setUserData({ ...userData, [name]: newValue });
     };
 
-    const colorMap = {
-      [t("Paid")]: "#009F7A",
-      [t("pending")]: "#FF9D00",
-      [t("defaulted")]: "#FF5500",
-      [t("due")]: "#C5221F",
-      [t("voided")]: "#8A0300",
-    };
-
-    const optionsName=[
-      t("Paid"),
-      t("pending"),
-      t("defaulted"),
-      t("due"),
-      t("voided"),
-    ]
-
-    const [stateStripe, setStateStripe] = useState("Pagado");
-    const [selectedColor, setSelectedColor] = useState(colorMap[optionsName[0]])
+   
+    
     const [beforeApproveDocument, setBeforeApproveDocument] = useState(false);
     const [approveDocument, setApproveDocument] = useState(false);
     const [wantCancelDocument, setWantCancelDocument] = useState(false);
     const [cancelDocument, setCancelDocument] = useState(false);
+
 
    
 
@@ -591,7 +609,9 @@ console.log('a')
             <div className={styles.state}>
               <p>{t("state")}</p>
               <div className={styles.stateStripeContainer}>
-                <StripeText />
+                {/* <StripeText /> */}
+               { icons[localIcon]}
+ 
                 <CustomDropdown
                   editable={true}
                   editing={true}
@@ -599,11 +619,11 @@ console.log('a')
                   icons={icons}
                   stateStripe={true}
                   selectedOption={stateStripe}
-                  setSelectedOption={(option) => {
-                    setStateStripe(option);
-                  }}
+                  setSelectedOption={setStateStripe}
                   selectedColor={selectedColor}
                   setSelectedColor={setSelectedColor}
+                  setIcon={setIcon}
+
                 />
               </div>
             </div>
@@ -786,6 +806,7 @@ console.log('a')
                   }}
                   selectedColor={selectedColor}
                   setSelectedColor={setSelectedColor}
+                  setIcon={setIcon}
          
               />
             )}

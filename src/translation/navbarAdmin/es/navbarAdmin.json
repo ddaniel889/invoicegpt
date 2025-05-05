@@ -105,5 +105,7 @@
   "viewHistory":"Ver Historial",
   "billingWillBeIssued":"La facturación se realizará el primer día de cada mes, teniendo en cuenta los documentos reconocidos durante el mes anterior.",
   "ifYouExceedYourCurrentPlan":"Si superas los límites de tu plan actual, solicitaremos tu autorización antes de realizar cualquier cargo adicional.",
-  "saveCardInfo":"Guardar Metodo de Pago"
+  "saveCardInfo":"Guardar Metodo de Pago",
+  "darkMode": "Modo oscuro",
+  "lightMode": "Modo claro"
 }

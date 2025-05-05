@@ -16,7 +16,8 @@ const BeforeApprovingPopup = ({
   selectedOption,
   setSelectedOption,
   selectedColor,
-  setSelectedColor
+  setSelectedColor,
+  setIcon
 }) => {
   const [t] = useTranslation('Preview')
   const close = () => {
@@ -82,6 +83,7 @@ const BeforeApprovingPopup = ({
           <Button action={() => {setBeforeApproveDocument(false)
             setSelectedOption(stateStripe)
             setSelectedColor(selectedColorPopup)
+            // setIcon && setIcon(selectedColorPopup)
           }}>{t('approve')}</Button>
         </HeaderCard>
         <div className={styles.BeforeApproving}>
@@ -111,6 +113,7 @@ const BeforeApprovingPopup = ({
               selectedColor={selectedColorPopup}
               setSelectedColor={setSelectedColorPopup}
               father={'BeforeApprovingPopup'}
+              setIcon={setIcon}
             />
           </div>
      
