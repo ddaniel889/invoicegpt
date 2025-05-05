@@ -107,6 +107,8 @@
   "viewHistory": "View History",
   "billingWillBeIssued": "Billing will be issued on the first day of each month, taking into account the documents recognized during the previous month.",
   "ifYouExceedYourCurrentPlan": "If you exceed the limits of your current plan, we will request your authorization before making any additional charges.",
-  "saveCardInfo": "Save Payment Method"
+  "saveCardInfo": "Save Payment Method",
+    "darkMode": "Dark mode",
+  "lightMode": "Light mode"
 }
 

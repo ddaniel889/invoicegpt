@@ -41,11 +41,13 @@ import Button from "../Button/Button";
 import ColorPicker from "../ColorPicker/ColorPicker";
 import SeeBill from "../Preview/SeeBill/SeeBill";
 import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
+import { MdDarkMode,MdLightMode } from "react-icons/md";
 
 import { div } from "@tensorflow/tfjs";
 
 
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
+import { setTheme } from "../../../../slices/themeSlices";
 
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
@@ -68,6 +70,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
 
   const { user, showNotification } = useSelector((state) => state.user,shallowEqual);
   const {profileImage} = useSelector((state) => state.user.user,shallowEqual);
+  const {theme} = useSelector(state => state.theme)
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const { t } = useTranslation("navbarAdmin");
@@ -305,6 +308,7 @@ console.log('esto es imagen error', imageError)
                 className={styles.addIcon}
               >
                 <AddPlus />
+                
               </a>
             ) : (
               <a className={`${styles.addIconGreen} ${styles.addIcon}`}>
@@ -410,6 +414,12 @@ console.log('esto es imagen error', imageError)
             >
               <StarPlus /> {t('upgradePlan')}
             </li>
+            {theme ? <li onClick={() => dispatch(setTheme())}>
+      <MdLightMode size={18}/> {t('lightMode') }
+        </li>:
+        <li onClick={() => dispatch(setTheme())}>
+         <MdDarkMode size={18}/>{ t('darkMode') }
+        </li>}
             <li onClick={handleLogOut}>
               <LogoutBlackIcon /> {t('LogOut')}
             </li>

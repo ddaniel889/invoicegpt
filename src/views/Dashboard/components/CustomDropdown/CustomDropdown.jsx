@@ -54,10 +54,11 @@ const CustomDropdown = ({
   formAutomateContainerRef,
   emailConnectionsId,
   fromHeader,
-  // icons = [],
+  icons,
   selectedColor,
   setSelectedColor,
   backgroundColor,
+  setIcon
 }) => {
   const [t] = useTranslation("Preview");
   const data = AutomateDataComponent();
@@ -67,6 +68,7 @@ const CustomDropdown = ({
   const [isOpen, setIsOpen] = useState(false);
   const [markRender, setMarkRender] = useState(false);
   const [selectedAutomations, setSelectedAutomations] = useState([]);
+  
 
   const dispatch = useDispatch();
   const userId = useSelector((state) => state.user.user.id);
@@ -335,7 +337,9 @@ const CustomDropdown = ({
         >
           {multioption
             ? options.map((category, index) => (
+              
                 <div key={index}>
+                  {console.log('esta entrando en el map de la linea 342')}
                   {/* Título de la subcategoría */}
                   <div className={styles.subcategoryTitle}>
                     {category.title}
@@ -343,6 +347,7 @@ const CustomDropdown = ({
                   {/* Opciones de la subcategoría */}
                   {category.items.map((item, subIndex) => (
                     <div
+                    
                       key={subIndex}
                       style={{
                         color: textStyles.color,
@@ -380,9 +385,11 @@ const CustomDropdown = ({
                         setSelectedOption &&
                           handleOptionClick(hasObject ? option.value : option);
                           setSelectedColor && setSelectedColor(colorMap[option]);
+                          setIcon && setIcon(index)
                       }
                     }}
                   >
+                    {console.log('esta entrando en el map de la linea 370')}
                     {hasObject ? (
                       option.label
                     ) : option == "es" ? (
@@ -409,6 +416,7 @@ const CustomDropdown = ({
               : customOptions
                 ? content.map((option, index) => {
                     /* Aqui se renderizan las opciones de la automatización */
+                    console.log('esta entrando en el map de la linea 319')
                     return (
                       <div
                         key={index}
@@ -428,6 +436,7 @@ const CustomDropdown = ({
                               hasObject ? option.value : option
                             );
                           setSelectedColor && setSelectedColor(colorMap[option]);
+                          setIcon && setIcon(index)
                         }}
                       >
                         <input
@@ -552,6 +561,8 @@ const CustomDropdown = ({
                     );
                   })
                 : options.map((option, index) => {
+                  console.log('esta entrando en el map de la linea 566')
+
                     return (
                       <div
                         key={index}
@@ -572,6 +583,7 @@ const CustomDropdown = ({
                               );
                             setSelectedColor &&
                               setSelectedColor(colorMap[option]);
+                              setIcon && setIcon(index)
                           } else {
                             setSelectedOption &&
                               AIModels &&
@@ -580,6 +592,7 @@ const CustomDropdown = ({
                                 hasObject ? option.value : option
                               );
                             setSelectedColor && setSelectedColor(colorMap[option]);
+                            setIcon && setIcon(index)
                           }
                         }}
                       >

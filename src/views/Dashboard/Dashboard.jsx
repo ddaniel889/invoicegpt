@@ -47,7 +47,7 @@ const Dashboard = () => {
   const { contacts } = useSelector((state) => state.contacts);
   const { assets } = useSelector((state) => state.assets);
   const [firstDatePicker, setFirstDatePicker] = useState(new Date().toISOString().split("T")[0])
-  const [secondDatePicker, setSecondDatePicker] = useState(new Date().toISOString().split("T")[0])
+  const [secondDatePicker, setSecondDatePicker] = useState()
 
   console.log('assets', assets)
   const getAssets = async () => {
@@ -423,8 +423,9 @@ const Dashboard = () => {
             </div>
             <div className={styles.timerContainer}>
               <GrayClock />
-              <DatePicker order={'first'} setDatePicker={setFirstDatePicker} datePicker={secondDatePicker}  />-
-              <DatePicker order={'second'} datePicker={firstDatePicker} setDatePicker={setSecondDatePicker} />
+              <DatePicker order={'first'} setDatePicker={setFirstDatePicker} firstDatePicker={firstDatePicker} secondDatePicker={secondDatePicker}   />-
+              <DatePicker order={'second'} firstDatePicker={firstDatePicker}
+              secondDatePicker={secondDatePicker} setDatePicker={setSecondDatePicker} />
             
             </div>
           </div>

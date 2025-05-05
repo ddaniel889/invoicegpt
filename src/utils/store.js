@@ -11,6 +11,7 @@ import chatSlices from "../slices/chatSlices";
 import agentsSlices from "../slices/agentSlices";
 import variableSlice from "../slices/variableSlice";
 import paginationSlices from "../slices/paginationSlices"
+import themeSlices from "../slices/themeSlices"
 
 const store = configureStore({
   reducer: {
@@ -26,6 +27,7 @@ const store = configureStore({
     agents: agentsSlices,
     variables: variableSlice,
     pagination: paginationSlices,
+    theme :themeSlices
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

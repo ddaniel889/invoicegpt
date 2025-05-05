@@ -113,7 +113,7 @@ const NewBIll = ({ setShowNewBill }) => {
             setShowInfoMobileBill={setShowInfoMobileBill}
           />
           <Preview
-          icons = {[<FaCheckCircle />,<FaClock />,<TbAlertTriangleFilled />,<GoXCircleFill />,<LuTrash2 />]}
+            icons = {[<FaCheckCircle />,<FaClock />,<TbAlertTriangleFilled />,<GoXCircleFill />,<LuTrash2 />]}
             companyInfo={company}
             document={Factura}
             handleAddNote={handleAddNote}
