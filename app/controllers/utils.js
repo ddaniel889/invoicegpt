@@ -26,8 +26,23 @@ const connectDB = async (tableName) => {
 const flattenTextNodes = (obj) => {
   if (typeof obj !== 'object' || obj === null) return obj;
 
-  if (Object.keys(obj).length === 1 && obj._text !== undefined) {
-    return obj._text;
+  if ((Object.keys(obj).length === 1 && obj._text !== undefined) || obj._attributes?.type ) {
+    const value = obj._text;
+
+    if (obj._attributes?.type === 'string') {
+      return value;
+    } else if (obj._attributes?.type === 'number' || obj._attributes?.type === 'integer') {
+      const num = parseInt(value, 10);
+      return isNaN(num) ? 0 : num;
+    } else if (obj._attributes?.type === 'float') {
+      const num = parseFloat(value);
+      return isNaN(num) ? 0 : num;
+    } else if (obj._attributes?.type === 'logical' || obj._attributes?.type === 'boolean') {
+      const num = parseFloat(value);
+      return isNaN(num) ? 0 : num;
+    } 
+
+    return value;
   }
 
   const result = Array.isArray(obj) ? [] : {};

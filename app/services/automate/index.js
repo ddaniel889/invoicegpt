@@ -333,6 +333,19 @@ const goAutomate = async (req, res) => {
         // });
 
 
+        // const params_filter = {
+        //   // Key: `${path}${file.originalname}`,
+        //   Bucket: bucketName,
+        //   Key: `${path}FILE-${uuidv4()}_${file.originalname}`,
+        //   Body: file.buffer,
+        //   ContentType: file.mimetype,
+        // };
+    
+        // await s3.upload(params_filter).promise();
+  
+        
+
+
         return res.status(200).json({
           success: true,
           status: 201,

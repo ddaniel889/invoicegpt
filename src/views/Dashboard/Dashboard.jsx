@@ -392,6 +392,8 @@ const Dashboard = () => {
     <PanelTemplate setSwiped={setSwiped} swiped={swiped} setSelectedFileS3={setSelectedFileS3} >
  
       <div className={styles.homeContainer}>
+      {/*
+      
         <div>
           <button onClick={() => handleDeleteResume()} >
           {t('deleteResume')}
@@ -409,6 +411,7 @@ const Dashboard = () => {
             {t('deleteRandom')}
           </button>
         </div>
+      */}
         <div className={styles.analitycsHeader}>
           <span className={styles.data}>
             <ChatIcon />
