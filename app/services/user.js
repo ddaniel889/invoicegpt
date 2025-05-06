@@ -248,7 +248,7 @@ const loginToManagerService = async ({ email, password, accessToken }) => {
         account.password !== hashedPassword &&
         account.password !== password
       ) {
-        console.log("Invalid password provided.");
+        console.log("Invalid password provided. service");
         return { success: false, message: "Invalid email or password." };
       }
 

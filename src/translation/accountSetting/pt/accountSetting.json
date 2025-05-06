@@ -146,5 +146,14 @@
   "logoutAllDevices": "Sair de todos os dispositivos",
   "logoutMayTake30Minutes": "Sair de todos os dispositivos, incluindo a sessão atual. A saída em outros dispositivos pode levar até 30 minutos.",
   "areYouSureLogout": "Tem certeza de que deseja sair?",
-  "automation": "Automação"
+  "automation": "Automação",
+  "codeRequired": "O código é obrigatório" ,
+  "codeMustBeString": "O código deve ser uma cadeia de texto",
+  "codeMustHave6Numbers": "O código deve ter exatamente 6 números",
+  "codeMustContainOnlyNumbers": "O código deve conter apenas números" ,
+  "invalidEmail": "O e-mail é inválido" ,
+  "passwordRequired": "A senha é obrigatória" ,
+  "passwordMustHave6letters": "A senha deve ter pelo menos 6 caracteres"    ,
+  "passwordsDoNotMatch": "As senhas não coincidem"  ,
+  "passwordWeak": "A senha deve conter pelo menos uma letra maiúscula, uma minúscula e um número" 
 }

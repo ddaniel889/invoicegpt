@@ -108,9 +108,13 @@ const DashboardLogin = () => {
   const handleResetPassword = async () => {
     console.log('reiniciando')
     setIsLoading(true);
+    console.log(`cambiando contraseña1 ${password} ${confirmPassword} ${email}`)
     if (email.length > 1) {
+      console.log(`cambiando contraseña2 ${password} ${confirmPassword} ${email}`)
+
       if (confirmPassword.length > 1 && password.length > 1) {
         if (password === confirmPassword) {
+          console.log(`cambiando contraseña3 ${password} ${confirmPassword} ${email}`)
           const resp = await dispatch(
             updateAccountPassword({ email, newPassword: password })
           );
@@ -131,6 +135,7 @@ const DashboardLogin = () => {
           //     setIsLoading(false);
           //   });
         }
+        setIsLoading(false);
       }
     }
   };
@@ -170,74 +175,112 @@ const DashboardLogin = () => {
   }, [email, password, mode]);
 
   const handleSignin = async () => {
-    if (error !== "") {
-      return;
-    }
-
+    console.log("iniciando sesión");
+  
+    // Validación inicial de errores
+    // if (error !== "") {
+    //   console.log("hay error");
+    //   return;
+    // }
+  
     if (email.length > 1 && password.length > 1) {
       setIsLoading(true);
-
-      const response = await dispatch(loginToManager({ email, password }));
-      console.log("response", response);
-
-      setIsLoading(false);
-      clearStates();
-
-      // console.log('aaa')
-      if (response.payload && response.payload.token) {
-        let accountData = {
-          accessToken: response?.payload.token,
-        };
-        localStorage.setItem("user", JSON.stringify(accountData));
-
-        console.log("response login", response);
-        if (response?.payload?.role == "user") {
-          navigate("/admin/chat");
-        } else if (
-          response?.payload?.role == "superadmin" ||
-          response?.payload?.role == "admin"
-        ) {
-          navigate("/admin/accounts");
+  
+      try {
+        console.log("verificando");
+  
+        const response = await dispatch(loginToManager({ email, password }));
+        console.log("response", response);
+  
+        
+  
+        if (response.payload && response.payload.token) {
+          clearStates();
+          console.log("token");
+  
+          const accountData = {
+            accessToken: response.payload.token,
+          };
+          localStorage.setItem("user", JSON.stringify(accountData));
+  
+          if (response.payload.role === "user") {
+            navigate("/admin/chat");
+          } else if (
+            response.payload.role === "superadmin" ||
+            response.payload.role === "admin"
+          ) {
+            navigate("/admin/accounts");
+          } else {
+            navigate("/admin/chat");
+          }
         } else {
-          navigate("/admin/chat");
+          setError(response.error?.message || "Failed to sign in");
         }
-      } else {
-        setError(error.message || "Failed to sign in");
+        setIsLoading(false);
+      } catch (err) {
+        console.log('este es el error: ',err)
+        console.error("Error durante inicio de sesión:", err);
+        setError(err.message || "Unexpected error");
+      } finally {
+        setIsLoading(false);
       }
-
-      // console.log("REPONSE LOGIN", response);
     }
   };
+  
 
   const handleKeyDown = (event) => {
     if (event.key === "Enter") {
       event.preventDefault();
-      handleSignin();
+      mode === "signin" ? handleSignin() : handleSignup();
     }
   };
-
   const handleSignup = async () => {
     console.log(storedEmail);
     console.log(storedPassword);
-    if (storedEmail.length > 1 && storedPassword.length > 1) {
+  
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const hasUppercase = /[A-Z]/.test(storedPassword);
+    const hasNumber = /[0-9]/.test(storedPassword);
+  
+    if (!emailRegex.test(storedEmail)) {
+      setError(t("invalidEmailFormat")); // "Formato de email inválido"
+      return;
+    }
+  
+    if (storedPassword.length < 6) {
+      setError(t("passwordTooShort")); // "La contraseña debe tener al menos 6 caracteres"
+      return;
+    }
+  
+    if (!hasUppercase) {
+      setError(t("passwordMustHaveUppercase")); // "La contraseña debe tener al menos una letra mayúscula"
+      return;
+    }
+  
+    if (!hasNumber) {
+      setError(t("passwordMustHaveNumber")); // "La contraseña debe tener al menos un número"
+      return;
+    }
+  
+    try {
       setIsLoading(true);
+      setError('')
       const language = await localStorage.getItem("language");
       console.log("language", language);
-      dispatch(sendOTP({ nombre, email: storedEmail, language }))
-        .unwrap()
-        .then(() => {
-          setMode("otp");
-          navigate("/otp");
-          setResendTimer(45);
-        })
-        .catch((error) => {
-          setError(error.message || t('errorSendingVerificationCode'));
-        })
-        .finally(() => {
-          setIsLoading(false);
-        });
+  
+      await dispatch(sendOTP({ nombre, email: storedEmail, language })).unwrap();
+  
+      setMode("otp");
+      navigate("/otp");
+      setResendTimer(45);
+    } catch (error) {
+      console.error("Error sending OTP:", error);
+      setError(error.message || t("errorSendingVerificationCode"));
+    } finally {
+      setIsLoading(false);
     }
   };
+  
 
   const handleVerifyRecoveryCode = (receivedCode) => {
     console.log("on handleVerifyRecoveryCode", receivedCode);
@@ -312,8 +355,8 @@ const DashboardLogin = () => {
     if (email.length > 1) {
       console.log('email',email)
       setIsLoading(true);
-      dispatch(sendOTP({ nombre:"", email,language: i18n.language }))
-      // dispatch(sendRecoveryCode({ email, language: i18n.language, name }))
+      // dispatch(sendOTP({ nombre:"", email,language: i18n.language }))
+      dispatch(sendRecoveryCode({ email, language: i18n.language, name }))
         .unwrap()
         .then((res) => {
           if (res.success) {
@@ -445,7 +488,10 @@ const DashboardLogin = () => {
         </div>
       )}
       <div
-        onClick={() => (mode === "signin" ? handleSignin() : handleSignup())}
+        onClick={() => {
+          !isLoading &&
+          (mode === "signin" ? handleSignin() : handleSignup())
+        }}
         className={`${styles.signInButton} ${isLoading ? styles.loading : ""}`}
       >
         {isLoading
@@ -564,7 +610,7 @@ const DashboardLogin = () => {
             onClick={() => !isLoading && handleResetPassword()}
             className={styles.continueButton}
           >
-            {isLoading ? t('processing') : t('continue')}
+            {isLoading ? t('processing') : t('continue')} 
           </button>
         )}
         {error && <p className={styles.error}>{error}</p>}

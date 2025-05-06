@@ -230,7 +230,7 @@ const ChatMenu = ({
       dispatch(getAgents({ token }));
     }
     console.log(agents.agents);
-  }, [dispatch, token]);
+  }, [dispatch, token,agents]);
 
   // Filtrar agentes cuando `searchTerm` cambie
   useEffect(() => {

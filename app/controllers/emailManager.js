@@ -175,7 +175,6 @@ const verifyRecoveryCodeController = async (req, res) => {
     console.log("Verifying recovery code for email:", email);
 
     const response = await verifyRecoveryCodeService({ email, recoveryCode });
-
     if (response.success) {
       return res.status(200).send(response);
     }

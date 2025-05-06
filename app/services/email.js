@@ -1,5 +1,5 @@
-// const fs = require("fs");
-const fs = require('fs/promises');  // Importar fs/promises al inicio del archivo
+const fs = require("fs");
+// const fs = require('fs/promises');  // Importar fs/promises al inicio del archivo
 
 const path = require("path");
 const nodemailer = require("nodemailer");
@@ -256,14 +256,17 @@ async function sendOtpEmail(nombre, email, otp, language = "es") {
   };
 
   try {
+    console.log(`enviando otp ${otp}`)
     await transporter.sendMail(mailOptions);
   } catch (error) {
     console.error("Error al enviar el OTP:", error);
     throw new Error("No se pudo enviar el OTP.");
   }
 }
+
 const sendRecoveryCode = async (email, recoveryCode, language = "es", name) => {
-  console.log("nombre del usuario" + name);
+  console.log("nombre del usuario: " + name);
+
   const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: {
@@ -272,28 +275,51 @@ const sendRecoveryCode = async (email, recoveryCode, language = "es", name) => {
     },
   });
 
-  // Definir la ruta de la plantilla HTML
-  const filePath = path.join(
-    __dirname,
-    "templates",
-    language === "es" ? "recovery_es.html" : "recovery_en.html"
-  );
-
   let htmlContent;
-  try {
-    // Leer la plantilla HTML
-    htmlContent = fs.readFileSync(filePath, "utf8");
-
-    // Reemplazar las variables en la plantilla HTML
-    htmlContent = htmlContent.replace(
-      "{{name}}",
-      name || "Usuario de FacturaGPT"
-    );
-    htmlContent = htmlContent.replace("{{recoveryCode}}", recoveryCode);
-    // Reemplazar la URL de la imagen en el HTML
-  } catch (error) {
-    console.error("Error al leer archivos:", error);
-    throw new Error("No se pudo cargar la plantilla del correo.");
+  if (language === "es") {
+    htmlContent = `
+      <div style="font-family: Arial, sans-serif; color: #1F184B; background-color: #f9f9f9; padding: 20px; border: 1px solid #ddd; border-radius: 8px; max-width: 600px; margin: 0 auto;">
+        <h1 style="text-align: center; font-size: 24px;">
+          <img src="cid:logo" style="max-width: 65%; height: auto;" />
+        </h1>
+        <p style="font-size: 16px; line-height: 1.5; color:#1F184B;">Hola, ${name || "Usuario de FacturaGPT"}</p>
+        <p style="font-size: 16px; line-height: 1.5; color:#1F184B;">Para completar el proceso de activación y validar tu cuenta, por favor introduce el siguiente código de 6 dígitos en nuestra plataforma:</p>
+        <p style="font-size: 16px; line-height: 1.5; color:#1F184B; font-weight:bold;">Código de Verificación:</p>
+        <div style="text-align: center; margin: 20px 0;">
+          <h2 style="font-size: 16px; letter-spacing: 4px; color:#0D0D0D; padding: 10px; border-radius: 8px; display: inline-block;">${recoveryCode}</h2>
+        </div>
+        <p style="font-size: 16px; line-height: 1.5; color:#1F184B;">Este código es válido durante los próximos 10 minutos. Si el código ha expirado o necesitas uno nuevo, puedes solicitar otro fácilmente utilizando la opción "Reenviar Código" en la página de verificación.</p>
+        <p style="font-size: 16px; line-height: 1.5; color:#1F184B;">
+        ¿Qué sigue?
+          <ol style="color:#1F184B;">
+            <li>Ingresa el código: Copia y pega el código anterior en el campo correspondiente de nuestra página de activación.</li>
+            <li>Completa la validación: Una vez ingresado el código, tu cuenta será activada y estarás listo para disfrutar de todos los beneficios de Linkeram.</li>
+          </ol>
+        </p>
+      </div>
+    `;
+  } else {
+    htmlContent = `
+      <div style="font-family: Arial, sans-serif; color: #1F184B; background-color: #f9f9f9; padding: 20px; border: 1px solid #ddd; border-radius: 8px; max-width: 600px; margin: 0 auto;">
+        <h1 style="text-align: center; font-size: 24px;">
+          <img src="cid:logo" style="max-width: 65%; height: auto;" />
+        </h1>
+        <p style="font-size: 16px; line-height: 1.5; color:#1F184B;">Hello, ${name || "FacturaGPT user"}</p>
+        <p style="font-size: 16px; line-height: 1.5; color:#1F184B;">To complete the activation process and validate your account, please enter the following 6-digit code on our platform:</p>
+        <p style="font-size: 16px; line-height: 1.5; color:#1F184B; font-weight:bold;">Verification Code:</p>
+        <div style="text-align: center; margin: 20px 0;">
+          <h2 style="font-size: 16px; letter-spacing: 4px; color:#0D0D0D; padding: 10px; border-radius: 8px; display: inline-block;">${recoveryCode}</h2>
+        </div>
+        <p style="font-size: 16px; line-height: 1.5; color:#1F184B;">This code is valid for the next 10 minutes. If the code has expired or you need a new one, you can easily request another one using the "Resend Code" option on the verification page.</p>
+        <p style="font-size: 16px; line-height: 1.5; color:#1F184B;">
+        What's next?
+          <ol style="color:#1F184B;">
+            <li>Enter the code: Copy and paste the code above into the appropriate field on our activation page.</li>
+            <li>Complete the validation: Once the code has been entered, your account will be activated and you will be ready to enjoy all the benefits of Linkeram.</li>
+          </ol>
+        </p>
+      </div>
+    `;
   }
 
   const mailOptions = {
@@ -304,15 +330,24 @@ const sendRecoveryCode = async (email, recoveryCode, language = "es", name) => {
         ? "Tu Código de Recuperación FacturaGPT"
         : "Your Recovery Code FacturaGPT",
     html: htmlContent,
+    attachments: [
+      {
+        filename: "GreenLogo.png",
+        path: path.join(__dirname, "assets/GreenLogo.png"),
+        cid: "logo", // ID usado en cid:logo
+      },
+    ],
   };
 
   try {
+    console.log(`enviando recovery code ${recoveryCode}`)
     await transporter.sendMail(mailOptions);
   } catch (error) {
     console.error("Error al enviar el código de recuperación:", error);
     throw new Error("No se pudo enviar el código de recuperación.");
   }
 };
+
 
 module.exports = {
   getTemplate: getTemplate,

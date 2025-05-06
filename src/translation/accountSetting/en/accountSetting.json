@@ -146,5 +146,14 @@
   "logoutAllDevices": "Log out of all devices",
   "logoutMayTake30Minutes": "Logging out from all devices, including the current session. Logging out on other devices may take up to 30 minutes.",
   "areYouSureLogout": "Are you sure you want to log out?",
-  "automation": "Automation"
+  "automation": "Automation",
+  "codeRequired": "The Code is Required" ,
+  "codeMustBeString": "The code must be a string"   ,
+  "codeMustHave6Numbers": "The code must have exactly 6 numbers" ,
+  "codeMustContainOnlyNumbers": "The code must contain only numbers",
+  "invalidEmail": "Invalid email"  ,
+  "passwordRequired": "Password required"  ,
+  "passwordMustHave6letters": "The password must have at least 6 characters",
+  "passwordsDoNotMatch": "Passwords do not match"  ,
+  "passwordWeak": "The password must contain at least one uppercase letter, one lowercase letter, and one number" 
 }

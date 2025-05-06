@@ -146,5 +146,14 @@
   "logoutAllDevices": "Auf allen Geräten abmelden",
   "logoutMayTake30Minutes": "Abmeldung auf allen Geräten, einschließlich dieses Geräts. Die Abmeldung auf anderen Geräten kann bis zu 30 Minuten dauern.",
   "areYouSureLogout": "Sind Sie sicher, dass Sie sich abmelden möchten?",
-  "automation": "Automatisierung"
+  "automation": "Automatisierung",
+  "codeRequired": "Der Code ist erforderlich",
+  "codeMustBeString": "Der Code muss eine Zeichenkette sein" ,
+  "codeMustHave6Numbers": "Der Code muss genau 6 Zahlen enthalten",
+  "codeMustContainOnlyNumbers": "Der Code darf nur Zahlen enthalten"  ,
+  "invalidEmail": "Ungültige E-Mail"  ,
+  "passwordRequired": "Passwort erforderlich"   ,
+  "passwordMustHave6letters": "Das Passwort muss mindestens 6 Zeichen enthalten",
+  "passwordsDoNotMatch": "Passwörter stimmen nicht überein"   ,
+  "passwordWeak": "Das Passwort muss mindestens einen Großbuchstaben, einen Kleinbuchstaben und eine Zahl enthalten" 
 }

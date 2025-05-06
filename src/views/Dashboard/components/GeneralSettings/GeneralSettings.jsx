@@ -152,7 +152,7 @@ console.log('userDatauserDatauserDatauserDatauserDatauserData',userData)
     connectedApps: () => (
       <ConnectedApps openModalAutomate={openModalAutomate} />
     ),
-    security: () => <Security />,
+    security: () => <Security  />,
   };
 
   const renderedOptions = useMemo(

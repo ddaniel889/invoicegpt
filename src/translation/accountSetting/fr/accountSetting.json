@@ -146,5 +146,14 @@
   "logoutAllDevices": "Se déconnecter de tous les appareils",
   "logoutMayTake30Minutes": "Se déconnecter de tous les appareils, y compris la session actuelle. Cela peut prendre jusqu'à 30 minutes.",
   "areYouSureLogout": "Êtes-vous sûr de vouloir vous déconnecter ?",
-  "automation": "Automatisation"
+  "automation": "Automatisation",
+  "codeRequired": "Le code est requis" ,
+  "codeMustBeString": "Le code doit être une chaîne de caractères",
+  "codeMustHave6Numbers": "Le code doit comporter exactement 6 chiffres",
+  "codeMustContainOnlyNumbers": "Le code ne doit contenir que des chiffres",
+  "invalidEmail": "L'email est invalide" ,
+  "passwordRequired": "Le mot de passe est requis" ,
+  "passwordMustHave6letters": "Le mot de passe doit comporter au moins 6 caractères",
+  "passwordsDoNotMatch": "Les mots de passe ne correspondent pas" ,
+  "passwordWeak": "Le mot de passe doit contenir au moins une lettre majuscule, une minuscule et un chiffre" 
 }

@@ -610,14 +610,14 @@ const NewAgentComponent = ({
 
     if (foundItem) {
       console.log("Objeto encontrado:", foundItem);
-      setUserData((prev) => ({
+      setLocalAgent((prev) => ({
         ...prev,
         inputCode: foundItem,
       }));
       setSearchStatus("success");
     } else {
       console.log("No se encontró ningún objeto con ese código.");
-      setUserData((prev) => ({
+      setLocalAgent((prev) => ({
         ...prev,
         inputCode: null,
       }));
