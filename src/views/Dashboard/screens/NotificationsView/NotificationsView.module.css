@@ -4,7 +4,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 0px 10px;
-  background: #fff;
+  background: var(--white-background);
   border-radius: 20px 0 0 20px;
 }
 
@@ -35,7 +35,7 @@
 
 .notification {
   display: flex;
-  border: 1px solid #ececf1;
+  border: 1px solid var(--ececf1-border);
   padding: 20px;
   width: 90%;
   border-radius: 8px;

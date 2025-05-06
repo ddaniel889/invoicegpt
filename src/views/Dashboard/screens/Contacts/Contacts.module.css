@@ -97,7 +97,7 @@
   padding: 10px 15px;
   box-sizing: border-box;
   /* background-color: #233f39; */
-  background-color: var(--infoButton-background);
+  background-color: var(--_233f39-background);
   position: absolute;
   right: 0px;
   border-radius: 0 10px 10px 0;
@@ -113,7 +113,7 @@
   justify-content: center;
   gap: 10px;
   /* background-color: #233f39; */
-  background-color: var(--infoButton-background);
+  background-color: var(--_233f39-background);
   /* color: white; */
   color: var(--white-color);
   border: none;
@@ -138,7 +138,7 @@
   height: 40px;
   width: 40px;
   /* background-color: #10a37f; */
-  background-color: var(--addButton-background);
+  background-color: var(--_10a37f-background);
   /* color: white; */
   color: var(--white-color);
   border: none;
@@ -155,7 +155,7 @@
   }
   &:hover {
     /* background-color: #122521; */
-    background-color: var(--hoverAddButton-background);
+    background-color: var(--_122521-background);
 
   }
 }
@@ -192,7 +192,7 @@
   width: 100%;
   thead {
     /* background-color: #f5f5f5; */
-    background-color: var(--table-background);
+    background-color: var(--f5-background);
   }
 }
 
@@ -268,7 +268,7 @@
   a,
   span {
     /* color: #073f31; */
-    color: var(--span-color);
+    color: var(--_073f31-color);
   }
 }
 
@@ -280,7 +280,7 @@
   align-items: center;
   border-radius: 12px;
   /* background-color: #073f31; */
-  background-color: var(--contentMenuActions-background);
+  background-color: var(--_073f31-background);
   position: absolute;
   padding: 15px;
   bottom: 20px;
@@ -304,7 +304,7 @@
   a,
   span {
     color: #073f31;
-    color: var(--span-color);
+    color: var(--_073f31-color);
   }
 }
 
@@ -315,7 +315,7 @@ input[type="checkbox"] {
 
 .bg {
   /* background-color: rgba(0, 0, 0, 0.5); */
-  background-color: var(--bg-background);
+  background-color: var(--_00000080-background);
   position: fixed;
   top: 0;
   left: 0;
@@ -378,7 +378,7 @@ input[type="checkbox"] {
     }
     span {
       /* background-color: #ededed; */
-  background-color: var(--span-background);
+  background-color: var(--ed-background);
 
       width: 25px;
       height: 25px;
@@ -409,7 +409,7 @@ input[type="checkbox"] {
 .typeClient {
   display: flex;
   /* background-color: #f3f3f3; */
-  background-color: var(--typeClient-background);
+  background-color: var(--f3-background);
   border-radius: 6px;
   -webkit-border-radius: 6px;
   -moz-border-radius: 6px;
@@ -456,7 +456,7 @@ input[type="checkbox"] {
   text-decoration: underline;
   font-weight: 600;
   /* color: #18181b; */
-  color: var(--button-color);
+  color: var(--_18181b-color);
   /* color: red; */
   font-size: 14px;
 }
@@ -590,7 +590,7 @@ input[type="checkbox"] {
     border: none;
     outline: none;
     /* background-color: #f4f4f4; */
-    background-color: var(--textArea-background);
+    background-color: var(--f4-background);
 
     padding: 12px;
     box-sizing: border-box;
@@ -621,7 +621,7 @@ input[type="checkbox"] {
 
     .square {
       /* background-color: #f4f4f4; */
-      background-color: var(--textArea-background);
+      background-color: var(--f4-background);
       /* border: 1px solid #dfdfdf; */
       border: 1px solid var(--df-border);
       flex: 2;
@@ -663,7 +663,7 @@ input[type="checkbox"] {
     /* border: 1px solid #11a3812c; */
     border: 1px solid var(--_11a3812c-border);
     /* color: #1e0045; */
-    color: var(--payMethodContainer-color);
+    color: var(--_1e0045-color);
     border-radius: 4px;
     -webkit-border-radius: 4px;
     -moz-border-radius: 4px;
@@ -693,7 +693,7 @@ input[type="checkbox"] {
     p {
       margin: 0;
       /* color: #2ebc89; */
-      color: var(--defaultBankP-color);
+      color: var(--_2ebc89-color);
       
     }
     input {
@@ -702,7 +702,7 @@ input[type="checkbox"] {
   }
   .delete {
     /* background-color: #dc3545; */
-    background-color: var(--delete-background);
+    background-color: var(--dc3545-background);
     height: 20px;
     min-width: 20px;
     max-width: 20px;
@@ -724,7 +724,7 @@ input[type="checkbox"] {
   .addParameter {
     width: 100%;
     /* background-color: #fafafa; */
-    background-color: var(--addParameter-background);
+    background-color: var(--fa-background);
     /* border: 1px solid #ced4da; */
     border: 1px solid var(--ced4da-border);
     border-radius: 6px;
@@ -767,7 +767,7 @@ input[type="checkbox"] {
     justify-content: space-between;
     p {
       /* color: #92959858; */
-      color: var(--defaultBankP-color);
+      color: var(--_92959858-color);
       margin: 0;
     }
     .button {
@@ -837,7 +837,7 @@ input[type="checkbox"] {
   }
   .delete {
     /* background-color: #dc3545; */
-    background-color: var(--delete-background);
+    background-color: var(--dc3545-background);
     height: 20px;
     min-width: 20px;
     display: flex;
@@ -948,7 +948,7 @@ input[type="checkbox"] {
 .inputContainer:hover {
   scale: 1;
   /* background-color: rgba(82, 82, 82, 0.381); */
-  background-color: var(--inputContainerHover-background);
+  background-color: var(--_52525261-background);
   border-radius: 999px;
   transition: all 300ms;
 }
@@ -987,7 +987,7 @@ input[type="checkbox"] {
 
 .paginationButton {
   /* background-color: #10A37F; */
-  background-color: var(--paginationButton-background);
+  background-color: var(--_10A37F-background);
   /* color: white; */
   color: var(--white-color);
   border: none;
@@ -999,7 +999,7 @@ input[type="checkbox"] {
 
 .paginationButton:disabled {
   /* background-color: #cccccc; */
-  background-color: var(--paginationButtonDisabled-background);
+  background-color: var(--c-background);
   cursor: not-allowed;
 }
 

@@ -28,7 +28,7 @@
 }
 
 .buttonTemplateGreen {
-  background-color: #10a37f;
+  background-color: var(--_10a37f-background);
   transition: all 100ms;
   -webkit-transition: all 100ms;
   -moz-transition: all 100ms;
@@ -36,20 +36,20 @@
   -o-transition: all 100ms;
   &:hover
 {
-    background-color: #0b745a;
+    background-color: var(--_0b745a-background);
   }
-  color: white;
+  color: var(--white-color);
 }
 
 .buttonTemplateDiscard {
-  background-color: #b30634;
-  color: white;
+  background-color: var(--b30634-background);
+  color: var(--white-color);
   cursor: pointer;
 }
 .buttonTemplateWhite {
-  background-color: #ffffff;
-  border: 1px solid #cbcbcb;
-  color: #0d0d0d;
+  background-color: var(--white-background);
+  border: 1px solid var(--cb-border);
+  color: var(--_0d-color);
 }
 
 .buttonTemplateWhite:disabled {
@@ -61,13 +61,13 @@
 }
 
 .buttonTemplateGray {
-  background-color: #6f6f81;
-  border: 1px solid #6f6f81;
-  color: #ffffff;
+  background-color: var(--_6f6f81-background);
+  border: 1px solid var(--_6f6f81-border);
+  color: var(--white-color);
 }
 .buttonTemplateButton {
   text-decoration: underline;
-  color: #222222;
+  color: var(--_2-color);
   font-weight: 500;
   cursor: pointer;
   background-color: transparent;

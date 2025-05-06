@@ -15,14 +15,14 @@
   padding: 0;
 
   div {
-    color: #1f184b;
+    color: var(--_1f184b-color);
     font-size: 12px;
     font-weight: 500;
   }
 
   span {
     /* max-width: 360px; */
-    color: #1f184b;
+    color: var(--_1f184b-color);
     font-size: 12px;
     font-weight: 300;
 
@@ -60,14 +60,14 @@
   font-size: 14px;
   font-weight: 400;
   min-height: 21px !important;
-  background-color: #f4f4f4;
+  background-color: var(--f4-background);
   border-radius: 5px;
   box-sizing: border-box;
   width: 100%;
   padding: 12px;
 
   &::placeholder {
-    color: #757575;
+    color: var(--_75-color);
   }
 }
 
@@ -82,7 +82,7 @@
     gap: 9px;
     padding: 3px 12px;
     border-radius: 30px;
-    border: 1px solid #e0e3e6;
+    border: 1px solid var(--e0e3e6-border); 
     align-items: center;
   }
 }
@@ -99,12 +99,12 @@
   gap: 9px;
   padding: 3px 12px;
   border-radius: 30px;
-  border: 1px solid #e0e3e6;
+  border: 1px solid var(--e0e3e6-border) ;
 
   span {
     font-size: 12px;
     font-weight: 400;
-    color: #2a2e32;
+    color: var(--_2a2e32-color);
     user-select: none;
   }
 }
@@ -126,7 +126,7 @@
     gap: 9px;
     padding: 3px 12px;
     border-radius: 30px;
-    border: 1px solid #e0e3e6;
+    border: 1px solid var(--e0e3e6-border) ;
     align-items: center;
     width: fit-content;
   }
