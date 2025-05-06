@@ -584,8 +584,9 @@ const outlookAuthController = async (req, res) => {
   };
 
   const dbDocs = await connectDB(`db_${userId}_auth`);
+  const inseertAndGetId = await dbDocs.insert({ userId, type: "Outlook" });
 
-  await dbDocs.insert({ userId, type: "Outlook" });
+  req.session.authId = inseertAndGetId.id;
 
   req.session.userId = userId;
 
@@ -605,9 +606,9 @@ const outlookRedirectController = async (req, res) => {
   cca
     .acquireTokenByCode(tokenRequest)
     .then(async (response) => {
-      const dbDocs = await connectDB(`db_${req.session.userId}_docs`);
+      const dbDocs = await connectDB(`db_${req.session.userId}_auth`);
       const result = await dbDocs.find({
-        selector: { userId: req.session.userId, type: "Outlook" },
+        selector: { userId: req.session.userId, type: "Outlook", _id: req.session.authId },
       });
       if (result.docs.length > 0) {
         // Si ya existe, actualiza el documento
@@ -649,7 +650,7 @@ const outlookIsAuthenticatedController = async (req, res) => {
 };
 
 const token =
-  "EwBYBMl6BAAUBKgm8k1UswUNwklmy2v7U/S+1fEAAeyS79sVE2Z74OrtDDf3aTcKKEneXOjZp5qsRkf8LSW6rPCPtTvWWhQ5/kR0OAHetrN5FaFcRfJSHmy7YZW8P6Z5+NN4Hz1FvvxMdPVHClJkAYX0nhHgvgxUMDMc8MmnAsa/w+hFeMNIzC7fXU4V64XAGgqlNDiUcycRl1bkkQrEdtDabwSMxsSvG/QePMTaEGsAf5XKoJqruPEZIs5LeIBePCHwWSH+e6echdxak4GeTfUcmUYQYWa2ge9yKjNLtxRQdycBjZMOxPuIGBfVEabribeCXt7VRmvEojJT6fqz1FadmCjjB8cHioskdP1of9tT98GxroYlKN1pdGIZr4EQZgAAECaNQHcCae80NtiRxbaO3QcgAxJgrN1dkOLaeoYt72VE6nNyOHawFMTyQi9LAh7WvDrDUldJmPwwzSTel2/1pN6gojr1xsYpV3ZCtTaDQ2BUWeeMDW4/zxEXx9+oyvHIwBkEAX4uGCkF3xdG39OC5uJZOtKiYTwRQ59He9MCqchJ5aTQA08dox7I0C4eWFxGZD0H21+8J8RFnO4wN2JgJ9RhDFquIu0fSha+m5Eanm3g5FNppqTIpWPKYgNVkV9jgV+E3mSw3PAV/8HP2Slgv8vUSG6tYWJAHZbw8cvFwBK6NBYH7qtIJSpRibxt2aiOcAGQR4WNvzfGGbHmQGN4b223QBEUAA/l2dCRw7p/I+oa+590FXDDMWAVmrkebSkHMokSAGEg5HpFrlNCBw93JekGCRUWvY/6q2bm7mASpcqW9DzpY+f/cGUmawoU8GxExpYXEQ7iYPtM8uaV0vf7i08+ZmQb/XYnULrz8hJPdHvIxqNKcPOSJH24iM1C35hQ3Rv1lufiH3wutvbD3EJWZ9Z/+ezrn5ZGLvFNV8Y8/mXz3yUdJIkebq8e81wzco8Xz3GDpL+uQK/1kVl6VGeiF/fsQndLbRaeXAHJLj69RLLBJjSArxGKK/aMStXLqIuaaH+IMhbRPStwKALVGn68jZafamQ0yurhMX2eUpb+3Depv9eZMynpRR2F8zwvzYwmJPhmcsFlguMFbwmDyu751/Mt8pAn4qTjvO5B/p80LUzupqh2KCGI1msiL/619BgYB+S3al8Z5TSVguIt4eeQNP89EkIgcBoHYFVeIB8L7h5p7BFmUwUG58oVbkxrEruIVOxbnSdjWwxHOLk/bnR0NpbcYtE0fhkZA8k5LzZYCqCCx5S4cY2uAiSArEg+AGONxC8blRt6piZiWAj3fH1cRtrTWMbyx1CWLVWdm9d2aLhoeOsaCdWHKcLPYm3iP7ev5rGPzC/o5HPmertdy3lSVVQKdGzBb9DEb7bnW3rKnDf1oh2nIS1qKqGq7J+kxC1oQN/clNSKh0QZCiV6JBNe/1IBV1D/gX1+JgATSAbKrv2HgiUkHKutgzTrVYGYWrRoFvCxXAM=";
+  "EwAoBMl6BAAUBKgm8k1UswUNwklmy2v7U/S+1fEAAUdyfu9cnria7UZK/4x19oFlSptb6mHWvKsL5roQyKszz2wsYxLBMlZ8epG6x6HsRcRfiyydMNsyOKR6029JgYxRZkIek7phoa2HnBKaxoKNJth02BDPBjeLXb2LvPJE0qPF4AYxiaXjHBz81MdXmIWEWBPqktNPCs9V2zJ3GnM12gcOvuiHdLM+3qI7JasOUS7okIM8Y96umIIUKjFiTnLzX0BYAbFwFzZtgQTL98iUmpDkcaUtsHRe8W2PafZFsNl12siI4mxpNqmHhxyt2XZSs8VCR5AY1G+XzsPPxai4MoXsQiysYqZPOQrTi2lEo1ugnys0AiwX+Iz9xyDFEwIQZgAAEHSK13dX9dEwdHbMyF3LcTLwArbMJ/TSKkzmf1rJrWhaW6ilyJDc+GU0Lc0S2tW+oUCAFSraz7PFazbW3qMg8o91iZ5nbQt84cD26AJSRExua6HKg97taDgPmZp+131+1SgPtJICRt84V1qhid15x9Dv/P7M1eyJfctbW9AooQGknbJFmrhwcJmq1augfEsd/AREidjDX1P5gr7ey3gVAG7uGduU/ibpJGYbJjB6skOhfeDLy6mY3MroLvzJ9hjkISKKwr7BxIEPIT7kaFrXHYiOacyy6OkxwuuYrVmuXopq0IadhEM3Ne5QEq0KQMDmYnHPhiOlSnK/GB7jiTAwoBBfgTbvSBmlZs6xdw3SGkSu1EU4tial7txqdgKrRLT2VjeX3Ep4KV1fW6HcdMg4JZoXA13yjs1wcWjS9l+0er8SKo5tJNCu0nKax38rrPUutklwc8g01TUTGFJzHt9SgDM5CWrvYlMI0p2cED/qCTXU63/QI0lb5SmieDgQ8evErT2Kju6nai5MDFL08UtXEEFp13uFBfFsxzIiB0yw1bYeo5+cXRWtS6gDmdWys2G9wBIFrwv0/pgt6M9s0HcWtfgd/uZ/0cCRpwsTFmk7cyIBuc9YqVeDAajAk73TVlrU8WKJNPj9Kncca8fRW678xVAHyw0+ToH+oNPZzOxp0xvC6H3eX8E//9ydtqKjAIt7S8uRFUUzKH4+LfjK0bW4/qwvZgbzDol0k0WBA3R/FnELe1yh7QIj7srnafjV7wGO00f1Lm3q3Kuf1HJoeEQzhK7V+TFHXMXc946akOzlMnZO/8maQbIUg5a5CvRyxyqXkx95AwKubp3/X9wLVMQygeFFwoqJ+hzLr51KaVw1bpB4Dm7G40jFd/RgYgIAhCoOUAYPrzZMB8z4DgWEa2BPkaqp2bc39Hj5Px0w1cttaMt+zFZRG/MTY1D9z+/EjCs6CFA7M+Mh3UtdUmEO93rJJkrj8e8Pu15feX7SjexfKU3bMpCeZdlxYCzeDIbGFoNN5EJXPQM=";
 
 const outlookEmails = async (req, res) => {
   const { automationId } = req.body;
@@ -670,6 +671,7 @@ const outlookEmails = async (req, res) => {
   });
 
   const accessToken = dataFromAuth.docs[0].accessToken;
+  console.log("accessToken", accessToken);
   try {
     const emails = await getEmails(token);
     res.status(200).send({ data: emails.value, success: true });
@@ -1040,7 +1042,7 @@ const oneDriveIsAuthenticatedController = async (req, res) => {
 };
 
 const tokenOneDrive =
-  "EwBIBMl6BAAUBKgm8k1UswUNwklmy2v7U/S+1fEAAWYrRvYomJEFkEbd4Hpp0gVo8s7dQKimioiS4IQVyDD10NOeql84OS9xBvxn70EFNYlgywsLRWzO3nRoMJA2+PoeHdbBZLCnedKA23gmf1qb25HKVn1FVMqWFSwTK9+T5JshkQ4Fd/S+rEi9wGx6LtJ/XOHwxx2BB2Y/ox9nhGaSPckaH2ysUFaUUJvV1eFQNI7nEfHIHZeEqWQIP49G4jZhDEWzrVpSY4cquRDkaojAmCBowQIxzKGdg4T3r23w6rNGIH5cgm1bPu0QihE9AzpGCDU6OSnD+QHp7Fetg9FZ3Mh8gxH3PxDg5yZXwCe+LHB7xmQqkpEs0T5WZUcQYhQQZgAAEDqrlMrqPD/06zDl/d6A+SEQA912qnkE34dZWV7XkFfb+qd5mTLODH80dF1S7xLeiAI2SGEwtK8LPWqFVhuycKRmR4aclI1wRxw/V9HdGknR+8ZzVCTc/iBDd8IPPPadI0HEqGuRKQGGoDJttyfTSXslf1tgTIo5p663w06RQT6oRUDvEv7+sTtIVCXO1IxZjetsp0jkic0D0nz3z1oGtWfjKpNOq86SVbvN47a5YLucJeZY5JhWabUARBDq+54p2XD3huMqhH3o9oHE0cCnHEsbdqgbVLrzW95pauBRFtY1YVMe/sGg+vHZh+8Sj+rMHw10krNCEO1YhpHZM3QxL/QgI560Fx/g9wa4PtXotIxGr5m3Wn+3ecLkFQUV7UqCboAoFa3u3piKQXS2Oc+S63cs9toZbh3pUf7ZuHrHjJ8dkB8nA9dJNBg/OTK9+8YLGj13KxEbXVVkW/Edawukrvnp0oDd1rGMVNWLYsuIiGRciftgQ0c2wyOj2cGM9P/kuflk0udFiEkxonG+FYOnhKsa1cvViLWpczRDPsbDQ5X8rXLgw9VNV4LcTvNGkdQkXpQJ3wPu6ksIlX7n9BU9Vd9ID1JEHp17YPzYdNzoS5FfAxYtR0oTVMeSakE8zO0qAUYI3lyIb548H3fQODKco6u4iUhGAjKJVdlXhzLV7nHAJsV7Sg3Vh1TQrX/i5roBQS1oATVPe3eoK+S2kEO1nyLuJsAu0QLVTTUzPD6TzHak7whnwhnU5wP/dR0R+4CQ1E7f5vYxu36sOeTyTEWaAyDXDT4RDJTzZtWvexHWyKAhT1trdLzYRItjGwbxaEE17P3HeKShg9ECntmQSTNdsOvf9TajPLCz3HVDk3kmsfXBBb3M2Xz/nye+JtYSLFbkPRXLEzv6nLBXN3f2uKrrklcXUtMRHxDxBHCiluI+Qcqq6+br2V8TXQBVid7sERiIR60hCjtDQmDVL5GEega1t77cIqvdKr2azQKfOnI6tQMk4arSwBBBqmiVBEORrU1oTAbpp1Bdts+yW6ccfY5tHMG/wn67SBRLYvDBWhBXx2+n1rNKAw==";
+  "EwAoBMl6BAAUBKgm8k1UswUNwklmy2v7U/S+1fEAAUdyfu9cnria7UZK/4x19oFlSptb6mHWvKsL5roQyKszz2wsYxLBMlZ8epG6x6HsRcRfiyydMNsyOKR6029JgYxRZkIek7phoa2HnBKaxoKNJth02BDPBjeLXb2LvPJE0qPF4AYxiaXjHBz81MdXmIWEWBPqktNPCs9V2zJ3GnM12gcOvuiHdLM+3qI7JasOUS7okIM8Y96umIIUKjFiTnLzX0BYAbFwFzZtgQTL98iUmpDkcaUtsHRe8W2PafZFsNl12siI4mxpNqmHhxyt2XZSs8VCR5AY1G+XzsPPxai4MoXsQiysYqZPOQrTi2lEo1ugnys0AiwX+Iz9xyDFEwIQZgAAEHSK13dX9dEwdHbMyF3LcTLwArbMJ/TSKkzmf1rJrWhaW6ilyJDc+GU0Lc0S2tW+oUCAFSraz7PFazbW3qMg8o91iZ5nbQt84cD26AJSRExua6HKg97taDgPmZp+131+1SgPtJICRt84V1qhid15x9Dv/P7M1eyJfctbW9AooQGknbJFmrhwcJmq1augfEsd/AREidjDX1P5gr7ey3gVAG7uGduU/ibpJGYbJjB6skOhfeDLy6mY3MroLvzJ9hjkISKKwr7BxIEPIT7kaFrXHYiOacyy6OkxwuuYrVmuXopq0IadhEM3Ne5QEq0KQMDmYnHPhiOlSnK/GB7jiTAwoBBfgTbvSBmlZs6xdw3SGkSu1EU4tial7txqdgKrRLT2VjeX3Ep4KV1fW6HcdMg4JZoXA13yjs1wcWjS9l+0er8SKo5tJNCu0nKax38rrPUutklwc8g01TUTGFJzHt9SgDM5CWrvYlMI0p2cED/qCTXU63/QI0lb5SmieDgQ8evErT2Kju6nai5MDFL08UtXEEFp13uFBfFsxzIiB0yw1bYeo5+cXRWtS6gDmdWys2G9wBIFrwv0/pgt6M9s0HcWtfgd/uZ/0cCRpwsTFmk7cyIBuc9YqVeDAajAk73TVlrU8WKJNPj9Kncca8fRW678xVAHyw0+ToH+oNPZzOxp0xvC6H3eX8E//9ydtqKjAIt7S8uRFUUzKH4+LfjK0bW4/qwvZgbzDol0k0WBA3R/FnELe1yh7QIj7srnafjV7wGO00f1Lm3q3Kuf1HJoeEQzhK7V+TFHXMXc946akOzlMnZO/8maQbIUg5a5CvRyxyqXkx95AwKubp3/X9wLVMQygeFFwoqJ+hzLr51KaVw1bpB4Dm7G40jFd/RgYgIAhCoOUAYPrzZMB8z4DgWEa2BPkaqp2bc39Hj5Px0w1cttaMt+zFZRG/MTY1D9z+/EjCs6CFA7M+Mh3UtdUmEO93rJJkrj8e8Pu15feX7SjexfKU3bMpCeZdlxYCzeDIbGFoNN5EJXPQM=";
 const tokenOneDrive2 =
   "EwBIBMl6BAAUBKgm8k1UswUNwklmy2v7U/S+1fEAAbAK/fYm7GdbK6gMtGoCPH1wLy/mhbbjFeKDsbT/aWu1fOQelcx3C1RSWaleTTsI7NlqHdXsiPE06uBCAow0hCTKlndjbjzZB+QhZIjry3C2C8ISjd87M+DNzgmKXIGHlFCEEFWuXzszbXp5JRxjTn/03NhNysgT6EZC48aIC/xFD4FDRJd4gbEn0F10WY1r3/MqAvIlVvIdvy+kEA2XsBrp1Sd+/wqX3c9gQcgnCj0kMyrE2gjCknnsh+MpeO0V1JrNmkTKI6IC/v5SM0Ab351Hg0/szC82VEEYPsB21eVzPH7slzzfZ/1l1Oy2cwWhZNrmVdpq83JnLREWc4NqnhcQZgAAEALl2F/krK1jUbl8sZUnbFEQA8V6X+OHE/lpSBPwD3fZ5IREzyjX6RpR2eKeyXCnfW7UhBdV1XTm0Z8nvdPf0j7WuqZobaHzckZDMKuVeG/EZHLU9nOkhg5WFNbTpJHyCs2hfGuuNSTo4txmDxHES7GFaevO2jRFABb17XK92qIyoPo5rxmHJHpThvUDwtoA+5kzJ0BlybO1cnCMf9vsWuyXqpLQjR5uKRbf0sXIHWFtkHSNnYjyxmBR/IRbSLQPpWYsrgPfbrxKAvDt8PMVCPpDjij1kkHgMy7AkQzTCmIKbi/qtVwN1YQp6ljYWEsCq0zaJAIwncHMk+RPAWfVDb3krRJlRCHUb1a9yC+t0sPCSQEq6QSfKD79RdUMsFuVRpQjPUPHCJ+adM3L76PKvW3F2GZi7AwfF+RJV9OGPY8J0kAlllD3mMOnUFXG8QXonlYYY+Z2xwS5DSlywNwZFL96Tfzwj6eJ03EBTYz+7qXlDtQA6unE50jqUz3rEjd/ZoAO8SI25WkDAPNbecH0iJYUa+RIqargISimOUJlF9C60NJtagurccO2+S5v2kHHEEkEpQUZXZuCmOXVnhNQMfzB665S6zfA2qqS0//a9VjM6Foq8hrQ6/uFQP9459bgNd2N1sMI5UhRy0TG+Pxjv5asIRrDjs3dR6trKZvmx/j61OhFwrde9VN7w6blQy5dKTnPw6jD1lCa3pOGiszRYrZcqUy4JpRQFFdCueHUhVkPxCgRMr4pnfaA/zwye8Pe+e4YRBUJN3Sry1aXeJ5+O/mdcHXTbB73DW/bAlzI77Ta/TD6ZdZQ8rSWNoHTF/1Q1It4fRxQ8IebvwpkGaJqdoNEfdxYJ2wZ39EoDeXAeZ+Reu17wDoDIbD+pJbI7YGu7mHnxcU/lio6jrAB7Wae+ATQEWu/RzJ8hymMv/BTuAGHD1fzfrFd/b/7a7K+l8aJAHHPgZMR+GzhIYoJtNdi49OOB4SYiCWlgWt1DQahuU3261fjN95O5PFwMXQm//0W5+mBhImMDIgaTJaip/NHMLf/tsCrULpDlCZgb9wlDGTyTKBKAw==";
 
@@ -1065,7 +1067,7 @@ const oneDriveFiles = async (req, res) => {
   const accessToken = dataFromAuth.docs[0].accessToken;
 
   try {
-    const files = await getOneDriveFiles(accessToken);
+    const files = await getOneDriveFiles(tokenOneDrive);
     res.status(200).send({ data: files.value, success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
