@@ -8,6 +8,7 @@ const VariableListModal = ({
   type,
   setShowVariableListModal,
   setShowVariableModal,
+  fromAutomateOut,
 }) => {
   const dispatch = useDispatch();
   const [showVariables, setShowVariables] = useState([]);
@@ -28,6 +29,14 @@ const VariableListModal = ({
     }
   }, [variables]);
 
+  const handleSelectVariable = (variable) => {
+    if (fromAutomateOut) {
+      return { left: type == "category" ? "" : "150px", top: "100%", minWidth: "100px", width: "auto" };
+    } else {
+      return { left: type == "category" ? "245px" : "460px" };
+    }
+  };
+
   return (
     <>
       <div
@@ -36,7 +45,7 @@ const VariableListModal = ({
       ></div>
       <div
         className={styles.variableListModal}
-        style={{ left: type == "category" ? "245px" : "460px" }}
+        style={handleSelectVariable()}
       >
         {showVariables.length > 0 ? (
           <div className={styles.variablesList}>

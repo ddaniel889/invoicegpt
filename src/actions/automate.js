@@ -49,7 +49,6 @@ export const goAutomate = createAsyncThunk(
 export const createAutomation = createAsyncThunk(
   "automate/createAutomation",
   async ({ userId, email, automationData }) => {
-
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -77,7 +76,6 @@ export const getAllUserAutomations = createAsyncThunk(
   "automate/getAllUserAutomations",
   async ({ userId, token }) => {
     try {
-      
       const res = await apiBackend.get(
         `/automate/getAllUserAutomations/${userId}`,
         {
@@ -98,7 +96,15 @@ export const getAllUserAutomations = createAsyncThunk(
 
 export const getAllUserAutomationsWithFilter = createAsyncThunk(
   "automate/getAllUserAutomationsWithFilter",
-  async ({ search = "", limit = 20, skip = 0,sortAlpha, statusFilter, sortQuantity, userId  }) => {
+  async ({
+    search = "",
+    limit = 20,
+    skip = 0,
+    sortAlpha,
+    statusFilter,
+    sortQuantity,
+    userId,
+  }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -106,12 +112,11 @@ export const getAllUserAutomationsWithFilter = createAsyncThunk(
 
       const res = await apiBackend.post(
         `/automate/getAllUserAutomationsWithFilter/${userId}?search=${search}&limit=${limit}&skip=${skip}`,
-        { sortAlpha,statusFilter,sortQuantity},
+        { sortAlpha, statusFilter, sortQuantity },
         {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
-
 
       return res.data;
     } catch (error) {
@@ -209,11 +214,9 @@ export const getAuth = createAsyncThunk("automate/getAuth", async (type) => {
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
 
-
     const res = await apiBackend.get(`/automate/getAuth/${type}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
-
 
     return res.data;
   } catch (error) {
@@ -232,7 +235,6 @@ export const deleteAuth = createAsyncThunk(
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
-
 
       const res = await apiBackend.delete(`/automate/deleteAuth/${authId}`, {
         headers: {
@@ -268,7 +270,7 @@ export const getUserAutomatiosByInputSearch = createAsyncThunk(
           },
         }
       );
- 
+
       return res.data;
     } catch (error) {
       console.log("Error fetching user automations:", error);
@@ -426,7 +428,6 @@ export const createLabelTitleDescription = createAsyncThunk(
         }
       );
 
-
       return res.data;
     } catch (error) {
       console.log("Error creating label title description:", error);
@@ -485,7 +486,6 @@ export const importConnectionAttachment = createAsyncThunk(
         }
       );
 
-
       return res.data;
     } catch (error) {
       console.log("Error importConnectionAttachment:", error);
@@ -515,7 +515,6 @@ export const outlookIsAuthenticated = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-
       if (error.response.data) {
         return [error.response.data];
       }
@@ -628,7 +627,7 @@ export const oneDriveIsAuthenticated = createAsyncThunk(
           Authorization: `Bearer ${token}`,
         },
       });
-  
+
       return res.data;
     } catch (error) {
       console.log("Error addAuthOneDriveController.response", error?.response);
@@ -674,3 +673,35 @@ export const oneDriveFiles = createAsyncThunk(
   }
 );
 /* End OneDrive auth controllers */
+
+// ! Send Email Notify
+export const sendEmailNotify = createAsyncThunk(
+  "user/emailNotify",
+  async (formData, { rejectWithValue }) => {
+    console.log("Enviando correo con FormData...", formData);
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+
+    try {
+      // Realizar la petición con FormData, asegurando que los datos sean correctamente enviados
+      const res = await apiBackend.post("/user/emailNotify", formData, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      console.log("Correo enviado exitosamente", res.data);
+
+      return res.data;
+    } catch (error) {
+      console.error(
+        "Error enviando correo:",
+        error.response?.data || error.message
+      );
+      return rejectWithValue(
+        error.response?.data || "Error al enviar el correo"
+      );
+    }
+  }
+);

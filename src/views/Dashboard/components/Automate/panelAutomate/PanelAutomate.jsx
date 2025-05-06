@@ -338,6 +338,8 @@ const PanelAutomate = ({
                 setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
                 setSelectedCurrency={setSelectedCurrency}
                 selectedCurrency={selectedCurrency}
+                close={close}
+                setIsModalAutomate={setIsModalAutomate}
               />
               <AutomatesComponentIn
                 type={type}

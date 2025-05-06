@@ -476,9 +476,7 @@ const DataToSync = ({
                                       }}
                                       className={styles.option}
                                     >
-                                      <IoIosArrowBack
-                                        style={{ marginTop: 2 }}
-                                      />{" "}
+                                      {" "}
                                       {endpoint.module}
                                     </div>
                                     {endpoint.module === moduleSelected &&
@@ -898,9 +896,7 @@ const DataToSync = ({
                                                                     internoIndex
                                                                   ]?.data?.[
                                                                     varIndex
-                                                                  ]?.data[
-                                                                    index
-                                                                  ]
+                                                                  ]?.data[index]
                                                                 ) {
                                                                   updated[
                                                                     automateIndex
@@ -1198,7 +1194,9 @@ const DataToSync = ({
                                                                   return updated;
                                                                 }
                                                               );
-                                                              setIndexJson(null);
+                                                              setIndexJson(
+                                                                null
+                                                              );
                                                             }}
                                                           />
                                                         </span>

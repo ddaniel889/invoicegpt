@@ -38,9 +38,9 @@ const HeaderFormsComponent = ({
           type={type}
         />
       </div>
-      <p className={styles.addConnection} onClick={action}>
-        {t('addConnection')}
-      </p>
+      {<p className={styles.addConnection} onClick={() => type !== "XML" && action()}>
+        {type !== "XML" ? t('addConnection') : ""}
+      </p>}
     </div>
   );
 };

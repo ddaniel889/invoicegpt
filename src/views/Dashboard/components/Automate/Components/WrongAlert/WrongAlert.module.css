@@ -41,3 +41,11 @@
   line-height: 16px;
   color: #4F5660;
 }
+
+.buttonClose {
+  background-color: transparent;
+  border: none;
+  color: #0065f1;
+  text-decoration: underline;
+  padding: 0;
+}

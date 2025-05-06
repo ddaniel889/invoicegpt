@@ -14,6 +14,8 @@ import { ReactComponent as StarMagic } from "../../../../../assets/StarMagic.svg
 import { ReactComponent as A } from "../../../../../assets/A.svg";
 import { ReactComponent as ArrowDownGray } from "../../../../../assets/arrowDownGray.svg";
 import styles from "./MiniWordDocs.module.css";
+import { useDispatch } from "react-redux";
+import { sendEmailNotify } from "../../../../../../../actions/automate";
 
 function MiniWordDocs({
   configuration,
@@ -50,7 +52,7 @@ function MiniWordDocs({
     updateFormatState(command, value);
   };
 
-  console.log("formatState 222", formatState);
+  console.log("configuration MiniWordDocs", configuration);
 
   const updateFormatState = (command, value) => {
     console.log("tipo de fontFamily", command, value);
@@ -245,6 +247,20 @@ function MiniWordDocs({
   const [turnSize, setTurnSize] = useState(false);
   const [turnFont, setTurnFont] = useState(false);
   const [turnColor, setTurnColor] = useState(false);
+
+  const dispatch = useDispatch();
+
+  const handleSenEmail = () => {
+    dispatch(
+      sendEmailNotify({
+        senderEmail: configuration?.selectedEmailCustomNotify.email,
+        appPassword: configuration?.selectedEmailCustomNotify.appPassword,
+        recipientEmail: configuration?.gmailTo[0],
+        subject: configuration?.gmailSubject,
+        htmlContent: configuration?.gmailBody,
+      })
+    );
+  };
 
   return (
     <div className={styles.wordApp} style={{ position: "relative" }}>
@@ -515,7 +531,7 @@ function MiniWordDocs({
           </div>
         )}
         <button
-          onClick={saveDocument}
+          onClick={() => handleSenEmail()}
           className={styles.toolButton}
           title="Guardar"
         >

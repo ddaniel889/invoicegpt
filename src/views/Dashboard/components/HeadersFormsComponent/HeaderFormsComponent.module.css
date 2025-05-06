@@ -25,4 +25,5 @@
 .addConnection {
   color: #159b7c;
   cursor: pointer;
+  min-height: 20px;
 }
