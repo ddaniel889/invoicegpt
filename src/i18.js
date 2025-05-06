@@ -62,6 +62,7 @@ const getLanguageResources = (id) => {
           Español: DocGpt,
         };
       case "edugpt":
+        console.log("EduGpt", EduGpt);
         return {
           Español: EduGpt,
         };

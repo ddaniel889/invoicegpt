@@ -6,7 +6,7 @@
     <lines for-data="productList">
             <supplier_delivery_note_id>%productAlbaran%</supplier_delivery_note_id>
             <quantity>%productQuantity%</quantity>
-            <product_id>%productAlbaranRef%</product_id>
+            <product_id>%productId%</product_id>
             <brand_id>0</brand_id>
             <notification_id>0</notification_id>
             <price_quantity>%productImport%</price_quantity>
@@ -45,7 +45,7 @@
     <customer_vat_id>%clientCif%</customer_vat_id>
     <mean_payment></mean_payment>
     <branch_id></branch_id>
-    <company_id>%companyName%</company_id>
+    <company_id>%supplierId%</company_id>
     <supplier_id>%clientCif%</supplier_id>
     <protocol></protocol>
     <payment_description></payment_description>

@@ -46,9 +46,9 @@ Citas y equipo, con asesor legal y contabiliza ten un sas de gestión unica con 
 
 => Industria /hablar con panel de control
 
-=> Asesorgpt )chatactivo talkGPT
+=> asesor )chatactivo talkGPT
 
-Un chat activo para convertir los promopts en entradas de asesoramiento que permitan ligar tus ideas en situaciones clave.
+Un chat activo que estara hablandote para convertir los promopts es decir tus decisiones de contactos, activos, documentos en entradas de asesoramiento que permitan ligar tus ideas en situaciones clave  y mejorar tu productividad y tus objetivos de vida.
 
 => Automoción autoGPT
 

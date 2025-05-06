@@ -40,6 +40,8 @@ const telematelFilter = async ({
 }) => {
   try {
 
+    const host = '200.234.237.191'
+
     let xmlFile;
     let xmlData;
 
@@ -47,10 +49,10 @@ const telematelFilter = async ({
 
     if (processedData?.documentType === "factura") {
       xmlFile = facturaXML;
-      uploadType = "notificacion_fraC";
+      uploadType = "factura";
     } else if (processedData?.documentType === "albarán") {
       xmlFile = albaranXML;
-      uploadType = "notificacion_albC";
+      uploadType = "albaran";
     }
 
     console.log('processedData', processedData)
@@ -67,6 +69,133 @@ const telematelFilter = async ({
 
     const obj = processItems(xmlData, processedData);
 
+    let objFlatten = flattenTextNodes(obj)
+
+
+    const token = await axios.post(`http://${host}:8810/gomanage/static/auth/j_spring_security_check`, {
+      j_username: 'apirest',
+      j_password: 'yKWNA1996$'
+    }, {
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/x-www-form-urlencoded'
+      }
+    })
+
+
+
+
+
+    const supplier = await getSupplier({
+      token: token.data.access_token,
+      host: host,
+      id: "11111111h"
+      // id: processedData.clientCif
+    })  
+
+    console.log('supplier', processedData.clientCif, supplier)
+
+    if(!supplier.success) {
+      /* ¿Cómo se factura este caso? */
+      return {
+        success: true,
+        message: 'Supplier not found',
+        stopProcessing: true
+      }
+    }
+
+  
+    // supplier.supplier.user_character3 => anomalia
+    // supplier.supplier.user_character4 => servicios
+
+    objFlatten.supplierId = supplier.supplier.code
+  
+    if (processedData?.documentType === "factura") {
+      if(supplier.supplier.supplier_type) {
+        objFlatten.invoice.lines = [{
+          productId: supplier.supplier.user_character4,
+          productAlbaranRef: supplier.supplier.user_character4,
+          productAlbaran: '1234',
+          productDescription: "1234",
+          invoiceDate: '1/1/2025',
+          productQuantity: 1,
+          productImport: 0,
+          partialAmount: 0,
+          productDiscountAmount: 0,
+          productDiscountRate: 0,
+        }]
+      } else {
+        const products = []
+        for (let line of objFlatten.invoice.lines) {
+          const product = await getProduct({
+            token: token.data.access_token,
+            host: '200.234.237.191',
+            id: line.productRef
+          })
+
+          if(!product.success) {
+            line.product_id = supplier.supplier.user_character4
+          } else {
+            line.product_id = product.product_id
+          }
+          
+          products.push(line)
+        }
+
+        objFlatten.invoice.lines = products
+      }
+
+      
+      const api_factura = await axios.post(`http://${host}:8810/gomanage/web/data/apitmt-purchases-invoicenotifications/`, {
+        ...objFlatten
+      }, {
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `OECP ${token.data.access_token}`
+        }
+      })
+
+    } else if (processedData?.documentType === "albarán") {
+      
+      const products = []
+      for (let line of objFlatten.delivery.lines) {
+        // console.log('line pro delivery', line)
+        const product = await getProduct({
+          token: token.data.access_token,
+          host: host,
+          id: line.product_reference
+        })
+
+
+        if(!product.success) {
+          line.product_id = supplier.supplier.user_character3
+        } else {
+          line.product_id = product.product_id
+        }
+        
+        products.push(line)
+      }
+
+      objFlatten.delivery.lines = products
+
+
+      console.log('objFlatten', objFlatten)
+      console.log('objFlatten lines', objFlatten.delivery.lines)
+
+      const api_albaran = await axios.post(`http://${host}:8810/gomanage/web/data/apitmt-purchases-deliverynotifications/`, {
+        ...objFlatten.delivery
+      }, {
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `OECP ${token.data.access_token}`
+        }
+      })
+    }
+
+
+
+    // subir archivo xml
+    console.log('Subiendo archivo xml')
     let text = convert.json2xml(JSON.stringify(obj), {
       compact: true,
       spaces: 4,
@@ -80,7 +209,7 @@ const telematelFilter = async ({
     const tempFilePath = path.join(__dirname, "../temp/" + file_xml);
     await fs.promises.writeFile(tempFilePath, xmlFile.buffer);
     const userPath = `${user._id}/`;
-    const xmlPath = `${userPath}xml/`;
+    const xmlPath = `${userPath}${uploadType}/`;
     const bucketName = "factura-gpt";
 
     const params = {
@@ -92,177 +221,8 @@ const telematelFilter = async ({
 
     await s3.upload(params).promise();
 
-
-
-    const objFlatten = flattenTextNodes(obj)
-
-    const token = await axios.post('http://200.234.237.191:8810/gomanage/static/auth/j_spring_security_check', {
-      j_username: 'apirest',
-      j_password: 'yKWNA1996$'
-    }, {
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/x-www-form-urlencoded'
-      }
-    })
-
-    
-
-    const api_graphql = await axios.post('http://27.0.174.150:8810/gomanage/web/data/graphql/', {
-      query: `
-        query GetSupplier {
-          master_files {
-            suppliers(first: 1, where: {tax_identification_number: { equals: "11111111h" }}) {
-              totalCount
-              nodes {
-                tax_identification_number
-                code
-                supplier_type
-                name
-                user_character3
-                user_character4
-              }
-            }
-          }
-        }
-      `
-    }, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `OECP ${token.data.access_token}`
-      }
-    })
-    console.log('GraphQL response:', JSON.stringify(api_graphql.data, null, 2));
-
-    // Detectar cambio de tipo de documento
-    if (processedData?.attemptResult) {
-      const currentDocType = processedData.documentType;
-      const previousDocType = processedData.attemptResult.documentType;
-
-      // Si el tipo de documento cambió en este intento
-      if (previousDocType && currentDocType && previousDocType !== currentDocType) {
-        console.log(`Cambio de tipo de documento detectado en el mismo intento: de ${previousDocType} a ${currentDocType}`);
-        return {
-          success: true,
-          message: `Cambio de tipo de documento detectado en el mismo intento: de ${previousDocType} a ${currentDocType}`,
-          stopProcessing: true
-        };
-      }
-
-      // Si hay un tipo de documento en el intento actual pero no en el anterior
-      if (currentDocType && !previousDocType) {
-        console.log(`Nuevo tipo de documento detectado: ${currentDocType}`);
-        return {
-          success: true,
-          message: `Nuevo tipo de documento detectado: ${currentDocType}`,
-          stopProcessing: true
-        };
-      }
-
-      // Si el tipo de documento cambió entre intentos
-      if (processedData.previousAttemptResult?.documentType && 
-          currentDocType && 
-          processedData.previousAttemptResult.documentType !== currentDocType) {
-        console.log(`Cambio de tipo de documento entre intentos: de ${processedData.previousAttemptResult.documentType} a ${currentDocType}`);
-        return {
-          success: true,
-          message: `Cambio de tipo de documento entre intentos: de ${processedData.previousAttemptResult.documentType} a ${currentDocType}`,
-          stopProcessing: true
-        };
-      }
-    }
-
-    return false
-
-    // const api_graphql_product = await axios.post('http://27.0.174.150:8810/gomanage/web/data/graphql/', {
-    //   query: `
-    //   query GetProduct {
-    //     warehouse {
-    //       products(first: 20, where: { reference: { equals: "Artículo Marca 0008" }}) {
-    //         totalCount
-    //         nodes {
-    //           product_id
-    //           reference
-    //         }
-    //       }
-    //     }
-    //   }
-    // `
-    // }, {
-    //   headers: {
-    //     'Content-Type': 'application/json',
-    //     'Authorization': `OECP ${token.data.access_token}`
-    //   }
-    // })
-
-
-
-    return false
-
-    // if (processedData?.documentType === "factura") {
-    //   const api_factura = await axios.post('http://27.0.174.150:8810/gomanage/web/data/apitmt-purchases-invoicenotifications/', {
-    //     ...objFlatten
-    //   }, {
-    //     headers: {
-    //       'Content-Type': 'application/json',
-    //       'Authorization': `OECP ${token.data.access_token}`
-    //     }
-    //   })
-
-    // } else if (processedData?.documentType === "albarán") {
-
-    //   const api_graphql_product = await axios.post('http://27.0.174.150:8810/gomanage/web/data/graphql/', {
-    //     query: `
-    //     query GetProduct {
-    //       warehouse {
-    //         products(first: 1, where: {}) {
-    //           totalCount
-    //           nodes {
-    //             code
-    //             unique_id
-    //             telematel_code
-    //             subgroup_id
-    //             reference
-    //             product_id
-    //             id_art
-    //             group_id
-    //             brand_name
-    //             brand_id
-    //             brand
-    //           }
-    //         }
-    //       }
-    //     }
-    //   `
-    //   }, {
-    //     headers: {
-    //       'Content-Type': 'application/json',
-    //       'Authorization': `OECP ${token.data.access_token}`
-    //     }
-    //   })
-
-    //   console.log('GraphQL response:', JSON.stringify(api_graphql_product.data, null, 2));
-
-    //   for (const line of objFlatten.delivery.lines) {
-    //     console.log('line', line)
-    //   }
-
-
-
-    //   const api_albaran = await axios.post('http://27.0.174.150:8810/gomanage/web/data/apitmt-purchases-deliverynotifications/', {
-    //     ...objFlatten
-    //   }, {
-    //     headers: {
-    //       'Content-Type': 'application/json',
-    //       'Authorization': `OECP ${token.data.access_token}`
-    //     }
-    //   })
-    // }
-
-
-
   } catch (error) {
-    console.log("ERROR ON XML FILTER", error);
+    console.log("ERROR ON XML FILTER", error.response.data);
   }
 }
 
@@ -276,6 +236,188 @@ module.exports = {
 
 
 
+const getSupplier = async ({
+  token,
+  host,
+  // id = "11111111h"
+  id = "11111111rh"
+}) => {
+try {
+  const api_graphql = await axios.post(`http://${host}:8810/gomanage/web/data/graphql/`, {
+    query: `
+      query GetSupplier {
+        master_files {
+          suppliers(first: 1, where: {tax_identification_number: { equals: "${id}" }}) {
+            totalCount
+            nodes {
+              tax_identification_number
+              code
+              supplier_type
+              name
+              user_character3
+              user_character4
+            }
+          }
+        }
+      }
+    `
+  }, {
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `OECP ${token}`
+    }
+  })
+  
+  // const supplier = JSON.stringify(api_graphql.data, null, 2)
+  // console.log('GraphQL response ssuspp:', api_graphql.data.data);
+  const supplier = api_graphql.data.data.master_files.suppliers
+  // console.log('GraphQL response ssuspp:', supplier);
+
+  if(supplier.nodes.length === 0) {
+    return {
+      success: false,
+    }
+  }
+
+  return {
+    success: true,
+    supplier: supplier.nodes[0]
+  }
+    
+  } catch (error) {
+    console.log('ERROR ON GET SUPPLIER', error)
+}
+
+}   
+
+
+const getProduct = async ({
+  token,
+  host,
+  id
+}) => {
+  try{
+
+    
+  //   const api_graphql_company = await axios.post(`http://${host}:8810/gomanage/web/data/graphql/`, {
+  //     query: `
+  //     query GetProduct {
+  //         general {
+  //         company_branch(by: {key: {company_id: 1, branch_id: 0}}) {
+  //             customer_ambit
+  //             product_ambit
+  //           }
+  //         }
+  //     }
+  //   `
+  //   }, {
+  //     headers: {
+  //       'Content-Type': 'application/json',
+  //       'Authorization': `OECP ${token.data.access_token}`
+  //     }
+  //   })
+
+  // // console.log('GraphQL artii:', JSON.stringify(api_graphql_product.data.data, null, 2));
+  // console.log('GraphQL company:', JSON.stringify(api_graphql_company.data, null, 2));
+  //   const company = api_graphql_company.data.data.general.company_branch
+
+    const api_graphql_product = await axios.post(`http://${host}:8810/gomanage/web/data/graphql/`, {
+      query: `
+    query GetProduct {
+      warehouse {
+        product(by: {reference: {product_ambit: 0, brand_name: "", reference: "${id}"}}) {
+          product_id
+          reference
+        }
+      }
+    }
+    `
+    //   query: `
+    //   query GetProduct {
+    //     warehouse {
+    //       product(where: {reference: {equals: "1234"}}) {
+    //         reference
+    //         product_id
+    //       }
+    //     }
+    //   }
+    // `
+
+    //   query: `
+    //   query GetProduct {
+    //     warehouse {
+    //       product(by: {reference: "1234"}) {
+    //         reference
+    //         product_id
+    //       }
+    //     }
+    //   }
+    // `
+
+    // query: `
+    // query GetProductType {
+    //   __type(name: "product") {
+    //     name
+    //     fields {
+    //       name
+    //       type {
+    //         name
+    //         kind
+    //       }
+    //     }
+    //   }
+    // }`
+    }, {
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `OECP ${token}`
+      }
+    })
+
+  // console.log('GraphQL artii:', JSON.stringify(api_graphql_product.data.data, null, 2));
+  // console.log('GraphQL artii:', JSON.stringify(api_graphql_product.data, null, 2));
+
+    // console.log('eeee', )
+
+    const product = api_graphql_product.data.data.warehouse.product
+    
+      // const api_graphql_product = await axios.post(`http://${host}:8810/gomanage/web/data/graphql/`, {
+      //   query: `
+      //   query GetProduct {
+      //     warehouse {
+      //       product(by: {reference: "${id}"}) {
+      //         id_art
+      //         product_id
+      //       }
+      //     }
+      //   }
+      // `
+      // }, {
+      //   headers: {
+      //     'Content-Type': 'application/json',
+      //     'Authorization': `OECP ${token}`
+      //   }
+      // })
+
+      // console.log('GraphQL response:', JSON.stringify(api_graphql_product.data, null, 2));
+
+      // const product = api_graphql_product.data.data.warehouse.product
+
+      if(!product) {
+        return {
+          success: false,
+        }
+      }
+
+      return {
+        success: true,
+        product: product
+      }
+  }catch(error) {
+    console.log('ERROR ON GET PRODUCT', error)
+  }
+
+}
 
 
 
@@ -300,6 +442,44 @@ module.exports = {
 
 
 
+
+  // // Detectar cambio de tipo de documento
+  // if (processedData?.attemptResult) {
+  //   const currentDocType = processedData.documentType;
+  //   const previousDocType = processedData.attemptResult.documentType;
+
+  //   // Si el tipo de documento cambió en este intento
+  //   if (previousDocType && currentDocType && previousDocType !== currentDocType) {
+  //     console.log(`Cambio de tipo de documento detectado en el mismo intento: de ${previousDocType} a ${currentDocType}`);
+  //     return {
+  //       success: true,
+  //       message: `Cambio de tipo de documento detectado en el mismo intento: de ${previousDocType} a ${currentDocType}`,
+  //       stopProcessing: true
+  //     };
+  //   }
+
+  //   // Si hay un tipo de documento en el intento actual pero no en el anterior
+  //   if (currentDocType && !previousDocType) {
+  //     console.log(`Nuevo tipo de documento detectado: ${currentDocType}`);
+  //     return {
+  //       success: true,
+  //       message: `Nuevo tipo de documento detectado: ${currentDocType}`,
+  //       stopProcessing: true
+  //     };
+  //   }
+
+  //   // Si el tipo de documento cambió entre intentos
+  //   if (processedData.previousAttemptResult?.documentType && 
+  //       currentDocType && 
+  //       processedData.previousAttemptResult.documentType !== currentDocType) {
+  //     console.log(`Cambio de tipo de documento entre intentos: de ${processedData.previousAttemptResult.documentType} a ${currentDocType}`);
+  //     return {
+  //       success: true,
+  //       message: `Cambio de tipo de documento entre intentos: de ${processedData.previousAttemptResult.documentType} a ${currentDocType}`,
+  //       stopProcessing: true
+  //     };
+  //   }
+  // }
 
 
 
