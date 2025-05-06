@@ -146,5 +146,14 @@
   "logoutAllDevices": "Disconnetti da tutti i dispositivi",
   "logoutMayTake30Minutes": "La disconnessione da altri dispositivi può richiedere fino a 30 minuti.",
   "areYouSureLogout": "Sei sicuro di voler uscire?",
-  "automation": "Automazione"
+  "automation": "Automazione",
+  "codeRequired": "Il codice è richiesto" ,
+  "codeMustBeString": "Il codice deve essere una stringa di testo",
+  "codeMustHave6Numbers": "Il codice deve contenere esattamente 6 numeri",
+  "codeMustContainOnlyNumbers": "Il codice deve contenere solo numeri" ,
+  "invalidEmail": "Email non valido"  ,
+  "passwordRequired": "La password è obbligatoria" ,
+  "passwordMustHave6letters": "La password deve contenere almeno 6 caratteri",
+  "passwordsDoNotMatch": "Le password non corrispondono" ,
+  "passwordWeak": "La password deve contenere almeno una lettera maiuscola, una minuscola e un numero"
 }

@@ -146,5 +146,14 @@
   "logoutAllDevices": "在所有设备上退出登录",
   "logoutMayTake30Minutes": "将在所有设备上退出，包括当前设备。其他设备的退出可能需要长达30分钟。",
   "areYouSureLogout": "你确定要退出登录吗？",
-  "automation": "自动化"
+  "automation": "自动化",
+  "codeRequired": "代码是必需的" ,
+  "codeMustBeString": "代码必须是字符串" ,
+  "codeMustHave6Numbers": "代码必须正好有6位数字"  ,
+  "codeMustContainOnlyNumbers": "代码只能包含数字"  ,
+  "invalidEmail": "电子邮件无效"     ,
+  "passwordRequired": "密码是必需的" ,
+  "passwordMustHave6letters": "密码必须至少有6个字符"    ,
+  "passwordsDoNotMatch": "密码不匹配"  ,
+  "passwordWeak": "密码必须包含至少一个大写字母、小写字母和一个数字" 
 }

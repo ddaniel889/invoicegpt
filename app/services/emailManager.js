@@ -825,11 +825,10 @@ const generateAndSendRecoveryCodeService = async ({
 };
 
 const verifyRecoveryCodeService = async ({ email, recoveryCode }) => {
-
+console.log(`email, recoverycode, ${email} ${recoveryCode}`)
 
   const dbName = "db_emailmanager_recovery_codes";
   let db;
-
   try {
     const dbs = await nano.db.list();
     if (!dbs.includes(dbName)) {
@@ -848,7 +847,7 @@ const verifyRecoveryCodeService = async ({ email, recoveryCode }) => {
     const queryResponse = await db.find({
       selector: { email, recoveryCode },
     });
-
+console.log('queryResponse',queryResponse)
     if (queryResponse.docs.length === 0) {
       console.log(`No matching recovery code found for email: ${email}`);
       return { success: false, message: "Invalid or expired recovery code." };

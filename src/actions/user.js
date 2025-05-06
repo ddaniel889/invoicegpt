@@ -83,8 +83,8 @@ export const loginToManager = createAsyncThunk(
       );
       return res.data;
     } catch (error) {
-      console.log("Error during login:", error);
-      throw new Error("Login failed");
+      console.log("Error during login:", error.response.data);
+      throw new Error(error.response.data);
     }
   }
 );
@@ -288,18 +288,11 @@ export const updateAccountPassword = createAsyncThunk(
   "user/updateAccountPassword",
   async ({ email, newPassword }) => {
     try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
-
+      
       const res = await apiBackend.post(
         `/user/updateAccountPassword`,
         { email, newPassword },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
+      
       );
       return res.data;
     } catch (error) {

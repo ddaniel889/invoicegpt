@@ -57,7 +57,7 @@ export default function FileExplorer({
   swiped,
   setSelectedPdf,
   leftWidth,
-  setSelectedFileS3
+  setSelectedFileS3,
 }) {
   const { t } = useTranslation("PanelTemplate");
   const dispatch = useDispatch();
@@ -462,7 +462,7 @@ export default function FileExplorer({
     return finalFiltered;
   }, [userFiles, currentPath, searchTerm, userFilters]);
   const handleDropFiles = async (event) => {
-    console.log('ejecutando handleDropFiles')
+    console.log("ejecutando handleDropFiles");
     event.preventDefault();
     if (!draggedItem) {
       const files = Array.from(event.dataTransfer.files);
@@ -521,50 +521,52 @@ export default function FileExplorer({
         dispatch(setUserFiles(oldUserFiles));
       });
   };
-const handleDuplicateFolder= async (e,item) => {
+  const handleDuplicateFolder = async (e, item) => {
+    const coincidencias = userFiles.filter(
+      (file) => file.Key.includes(item.Key) && file.Key !== item.Key
+    );
 
+    const cleanItemKey = (key) => {
+      const index = key.indexOf("/");
+      if (index === -1) return key; // No hay "/", devolvemos el key original
 
-  const coincidencias = userFiles.filter(file => file.Key.includes(item.Key) && file.Key !== item.Key);
+      let cleaned = key.substring(index + 1); // Retornamos todo después del primer "/"
 
-  const cleanItemKey = (key) => {
-    const index = key.indexOf("/");
-    if (index === -1) return key; // No hay "/", devolvemos el key original
+      if (cleaned.endsWith("/")) {
+        cleaned = cleaned.slice(0, -1); // Eliminamos el "/" final si existe
+      }
 
-    let cleaned = key.substring(index + 1); // Retornamos todo después del primer "/"
+      return cleaned;
+    };
 
-    if (cleaned.endsWith("/")) {
-      cleaned = cleaned.slice(0, -1); // Eliminamos el "/" final si existe
-    }
+    const cleanFileName = (key) => {
+      const filename = key.split("/").pop(); // Tomamos solo la parte final
 
-    return cleaned;
+      // Buscamos el primer "_" después de FILE-uuid_
+      const index = filename.indexOf("_", filename.indexOf("-") + 1);
+
+      if (index === -1) return filename; // Si no hay guión bajo, devolvemos el filename completo
+
+      const cleanName = filename.substring(index + 1); // Tomamos todo después del primer "_"
+      return cleanName;
+    };
+    const cleaned = cleanItemKey(item.Key);
+    const archivosLimpios = coincidencias.map((file) =>
+      cleanFileName(file.Key)
+    );
+
+    // Aquí despachas tu acción para duplicar
+    const res = await dispatch(
+      duplicateFolderFiles({
+        userId: user?.id,
+        sourceFolder: cleaned,
+        destinationFolder: cleaned,
+      })
+    );
+
+    // dispatch(setUserFiles(res.payload));
+    console.log("resssss:", res);
   };
-
-  const cleanFileName = (key) => {
-    const filename = key.split("/").pop(); // Tomamos solo la parte final
-
-    // Buscamos el primer "_" después de FILE-uuid_
-    const index = filename.indexOf("_", filename.indexOf("-") + 1);
-
-    if (index === -1) return filename; // Si no hay guión bajo, devolvemos el filename completo
-
-    const cleanName = filename.substring(index + 1); // Tomamos todo después del primer "_"
-    return cleanName;
-  };
-  const cleaned = cleanItemKey(item.Key);
-  const archivosLimpios = coincidencias.map(file => cleanFileName(file.Key));
-
-
-  // Aquí despachas tu acción para duplicar
-  const res =await dispatch(duplicateFolderFiles({
-    userId: user?.id,
-    sourceFolder: cleaned,
-    destinationFolder: cleaned,
-
-  }))
-
-  // dispatch(setUserFiles(res.payload));
-  console.log('resssss:',res)
-}
   function removeItemLocally(userFiles, item) {
     console.log("userFiles, item", userFiles, item);
 
@@ -586,12 +588,12 @@ const handleDuplicateFolder= async (e,item) => {
     console.log(item.ETag);
     const fileUrl = `https://facturagpt.com/admin/panel/${encodeURIComponent(item.ETag)}`;
 
-    console.log(fileUrl)
+    console.log(fileUrl);
     if (navigator.share) {
       navigator
         .share({
-          title: t('checkoutThisFile'),
-          text: t('haveLookThisFile'),
+          title: t("checkoutThisFile"),
+          text: t("haveLookThisFile"),
           url: fileUrl,
         })
         .catch((err) => {
@@ -600,7 +602,7 @@ const handleDuplicateFolder= async (e,item) => {
     } else {
       navigator.clipboard.writeText(fileUrl).then(
         () => {
-          alert(t('linkCopied'));
+          alert(t("linkCopied"));
         },
         (err) => {
           console.error("Failed to copy link:", err);
@@ -659,16 +661,16 @@ const handleDuplicateFolder= async (e,item) => {
 
   const [renameFolder, setRenameFolder] = useState("");
   const [tempFileNames, setTempFileNames] = useState({});
-  const { id } = useParams()
+  const { id } = useParams();
   // Ref que guarda referencias para cada input, usando item.Key como clave
-const inputRefs = useRef({});
+  const inputRefs = useRef({});
 
-useEffect(() => {
-  // Hacemos focus solo si hay una ref para la carpeta activa
-  if (renameFolder && inputRefs.current[renameFolder]) {
-    inputRefs.current[renameFolder].focus();
-  }
-}, [renameFolder]);
+  useEffect(() => {
+    // Hacemos focus solo si hay una ref para la carpeta activa
+    if (renameFolder && inputRefs.current[renameFolder]) {
+      inputRefs.current[renameFolder].focus();
+    }
+  }, [renameFolder]);
   return (
     <>
       <div
@@ -687,15 +689,14 @@ useEffect(() => {
         onDragLeave={() => setDragingOverContainer(false)}
       >
         <div className={styles.searchContainer}>
-
           <SearchIconWithIcon
             ref={searchInputRef}
             searchTerm={searchTerm}
             setSearchTerm={setSearchTerm}
             iconRight={
               userFilters &&
-                Object.keys(userFilters).length > 0 &&
-                hasActiveFilters
+              Object.keys(userFilters).length > 0 &&
+              hasActiveFilters
                 ? filterIconGreen
                 : filterIcon
             }
@@ -703,8 +704,8 @@ useEffect(() => {
             onClickIconRight={() => setIsFilterOpen(true)}
           >
             {userFilters &&
-              Object.keys(userFilters).length > 0 &&
-              hasActiveFilters ? (
+            Object.keys(userFilters).length > 0 &&
+            hasActiveFilters ? (
               <img
                 src={l}
                 alt="filterIcon"
@@ -717,11 +718,9 @@ useEffect(() => {
                 className={styles.searchContainerIcon}
               />
             )}
-
           </SearchIconWithIcon>
         </div>
         <div className={styles.filesContainer}>
-
           <div className={styles.fileListt}>
             {getFilesLoading ? (
               <div className={styles.loaderContainer}>
@@ -739,10 +738,8 @@ useEffect(() => {
               (filteredFiles.length === 0 &&
                 (hasActiveFilters || searchTerm !== "") && (
                   <div className={styles.noFilesContainerMessage}>
-                    <h4>
-                      {t('noResultsFound')}
-                    </h4>
-                    <h4>{t('toAddDocumentDragHere')}</h4>
+                    <h4>{t("noResultsFound")}</h4>
+                    <h4>{t("toAddDocumentDragHere")}</h4>
                   </div>
                 )) ||
               (filteredFiles.length === 0 && (
@@ -750,7 +747,7 @@ useEffect(() => {
                   style={{ background: dragingOverContainer && "#ECECF1" }}
                   className={styles.noFilesContainer}
                 >
-                  <h3>{t('dragYourFilesHereToUpload')}</h3>
+                  <h3>{t("dragYourFilesHereToUpload")}</h3>
                   <DownloadIcon />
                 </div>
               )) ||
@@ -764,7 +761,7 @@ useEffect(() => {
                 const match = fileName.match(filePrefix);
                 const uuid = match ? match[1] : null;
                 if (id === uuid) {
-                  setSelectedFileS3(item)
+                  setSelectedFileS3(item);
                 }
 
                 // Quitar el "FILE-[uuid]" del nombre
@@ -803,7 +800,7 @@ useEffect(() => {
                     <div
                       className={styles.itemInner}
                       onClick={(e) => {
-                        e.stopPropagation()
+                        e.stopPropagation();
                         if (isFolder) {
                           dispatch(setCurrentPath(item.Key));
                         }
@@ -817,7 +814,7 @@ useEffect(() => {
                           navigate("/admin/panel/" + uuid);
                         } else {
                           navigate("/admin/panel/" + item.ETag);
-                          setSelectedFileS3(item)
+                          setSelectedFileS3(item);
                         }
                       }}
                     >
@@ -828,27 +825,26 @@ useEffect(() => {
                       />
                       {renameFolder == item.Key ? (
                         <input
-                        ref={(el) => {
-                          if (el) inputRefs.current[item.Key] = el;
-                        }}
-                        value={tempFileNames[item.Key]}   // Usamos el nombre temporal
-                        onChange={(e) => {
-                          setTempFileNames((prev) => ({
-                            ...prev,
-                            [item.Key]: e.target.value, // Actualizamos solo el nombre del archivo correspondiente
-                          }));
-                        }}
+                          ref={(el) => {
+                            if (el) inputRefs.current[item.Key] = el;
+                          }}
+                          value={tempFileNames[item.Key]} // Usamos el nombre temporal
+                          onChange={(e) => {
+                            setTempFileNames((prev) => ({
+                              ...prev,
+                              [item.Key]: e.target.value, // Actualizamos solo el nombre del archivo correspondiente
+                            }));
+                          }}
                           onKeyDown={async (e) => {
                             if (e.key === "Enter") {
                               const keyParts = item.Key.split("/");
-                              
-                              const userId = keyParts[0];             // account_xxx
-                              const oldFolder = keyParts[1];          // nombre de la carpeta
-                              const newFolder = tempFileNames[item.Key];     // el nuevo nombre desde el input
-                              
-                              
+
+                              const userId = keyParts[0]; // account_xxx
+                              const oldFolder = keyParts[1]; // nombre de la carpeta
+                              const newFolder = tempFileNames[item.Key]; // el nuevo nombre desde el input
+
                               setRenameFolder(null);
-                          
+
                               await dispatch(
                                 updateNameFolderS3({
                                   userId,
@@ -858,13 +854,32 @@ useEffect(() => {
                               );
                             }
                           }}
-                          
                           onClick={(e) => {
-                            e.stopPropagation()
-                          }} 
+                            e.stopPropagation();
+                          }}
+                          onBlur={() => {
+                            // Evento que se ejecuta cuando el input pierde el foco
+                            // Ejecutar la misma lógica que en onChange
+                            const keyParts = item.Key.split("/");
+                            const userId = keyParts[0]; // account_xxx
+                            const oldFolder = keyParts[1]; // nombre de la carpeta
+                            const newFolder = tempFileNames[item.Key]; // el nuevo nombre desde el input
+
+                            setRenameFolder(null);
+
+                            dispatch(
+                              updateNameFolderS3({
+                                userId,
+                                oldFolder,
+                                newFolder,
+                              })
+                            );
+                          }}
                         />
                       ) : (
-                        <span className={styles.itemText}>{tempFileNames[item.Key] || fileName}</span> 
+                        <span className={styles.itemText}>
+                          {tempFileNames[item.Key] || fileName}
+                        </span>
                       )}
                       <button
                         ref={(el) => (optionsButtonRefs.current[index] = el)}
@@ -887,14 +902,19 @@ useEffect(() => {
                               [item.Key]: tempFileNames[item.Key] || fileName, // Establecemos el nombre original cuando iniciamos el renombrado
                             }));
                           }}
-                          onDuplicate={(e) =>handleDuplicateFolder(e,item)}
-
+                          onDuplicate={(e) => handleDuplicateFolder(e, item)}
                           onDelete={() => handleDelete(item)}
                           // onClose={() => console.log("cerrar")}
                           style={{
                             position: "fixed",
-                            top: optionsButtonRefs.current[index].getBoundingClientRect().top + optionsButtonRefs.current[index].offsetHeight,
-                            left: optionsButtonRefs.current[index].getBoundingClientRect().left,
+                            top:
+                              optionsButtonRefs.current[
+                                index
+                              ].getBoundingClientRect().top +
+                              optionsButtonRefs.current[index].offsetHeight,
+                            left: optionsButtonRefs.current[
+                              index
+                            ].getBoundingClientRect().left,
                           }}
                         />
                       ) : (
@@ -903,12 +923,10 @@ useEffect(() => {
                           onDownload={() => handleDownload(item)}
                           onShare={() => handleShare(item)}
                           onDelete={() => {
-                            deletePDF(item.ETag)
-                            handleDelete(item)
+                            deletePDF(item.ETag);
+                            handleDelete(item);
                             navigate("/admin/panel");
-                          }
-
-                          }
+                          }}
                           onClose={() => setActivePopup(null)}
                           style={{
                             position: "fixed",

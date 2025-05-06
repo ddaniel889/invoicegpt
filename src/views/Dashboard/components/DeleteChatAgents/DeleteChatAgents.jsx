@@ -22,7 +22,7 @@ const DeleteChatAgents = ({ type, user, setDeleteChats, selectedOption, setChats
     const verifyPassword = async () => {
         if (btoa(deleteChatsPassword) === user?.password) {
             setPasswordError(false);
-
+console.log('se verifico y se procedera a eliminar')
             if (type == 'agents') {
                 console.log('eliminando agente')
                 try {
@@ -48,6 +48,8 @@ const DeleteChatAgents = ({ type, user, setDeleteChats, selectedOption, setChats
                     setChats(prevChats => prevChats.filter(chat => chat.id !== selectedOption.id));
                 }
             } else {
+                console.log('eliminando todo')
+                dispatch(getAgents({}));
                 await dispatch(deleteAllChatsAgent({ type: "all" }));
 
             }

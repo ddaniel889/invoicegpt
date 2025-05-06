@@ -52,7 +52,6 @@ const LoginButton = ({ setNombre, nombre, setStoredEmail,setEmail, storedEmail, 
   useEffect(() => {
     if (readyToSignup && nombre && storedEmail) {
         mode === "signin" ? handleSignin() : handleSignup()
-      
       setReadyToSignup(false); // Reset para evitar re-ejecuciones innecesarias
     }
   }, [readyToSignup, nombre, storedEmail, handleSignup]);
@@ -63,6 +62,7 @@ const LoginButton = ({ setNombre, nombre, setStoredEmail,setEmail, storedEmail, 
         e.preventDefault();
         login();
       }}
+      type='button'
       className={styles.buttonGoogle}>
           <GoogleLogo width="20" />
           <span>{ mode === "signin" ?  t("loginGoogle") : t('registerIAButton')}</span>

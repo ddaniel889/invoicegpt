@@ -442,7 +442,7 @@ const loginToManagerController = async (req, res) => {
     const { email, password, accessToken } = req.body;
 
     let db = await connectDB("db_accounts");
-
+console.log('logintomanagercontroller')
     try {
       let account;
 
@@ -452,7 +452,8 @@ const loginToManagerController = async (req, res) => {
         });
 
         if (tokenQuery.docs.length === 0) {
-          return { success: false, message: "Invalid access token." };
+          return res.status(401).send("Invalid access token.");
+          // return { success: false, message: "Invalid access token." };
         }
         account = tokenQuery.docs[0];
       } else {
@@ -461,7 +462,8 @@ const loginToManagerController = async (req, res) => {
         });
 
         if (queryResponse.docs.length === 0) {
-          return { success: false, message: "Invalid email or password." };
+          return res.status(401).send("Invalid email or password.");
+          // return { success: false, message: "Invalid email or password." };
         }
 
         account = queryResponse.docs[0];
@@ -471,8 +473,9 @@ const loginToManagerController = async (req, res) => {
           account.password !== hashedPassword
           // && account.password !== password
         ) {
-          console.log("Invalid password provided.");
-          return { success: false, message: "Invalid email or password." };
+          console.log("Invalid password provided. controller");
+          return res.status(401).send("Invalid email or password.");
+          // return { success: false, message: "Invalid email or password." };
         }
 
         const token = jwt.sign(
@@ -527,7 +530,7 @@ const loginToManagerController = async (req, res) => {
       return res.status(200).send(rest);
     } catch (error) {
       console.error("Error during login:", error);
-      throw new Error("Login process failed");
+      return res.status(500).send("Error during login process");
     }
   } catch (err) {
     console.log("Error in loginToManagerController:", err);
