@@ -5,7 +5,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0, 0, 0, 0.4);
+  background-color: var(--_00000066-background);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -16,9 +16,9 @@
 .modalContent {
   display: flex;
   flex-direction: column;
-  background-color: #ffffff;
+  background-color: var(--white-background);
   border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 10px var(--_0000001a-shadow);
   width: 515px;
   transform: scale(1);
   animation: scaleUp 300ms ease-out forwards;
@@ -73,13 +73,13 @@
   justify-content: space-between;
   padding: 0 24px;
   height: 64px;
-  border-bottom: 1px solid #e3e3e3;
+  border-bottom: 1px solid var(--e3-border);
 }
 .headerLeft {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  color: #222222;
+  color: var(--_2-color);
   font-size: 20px;
   font-weight: 600;
   gap: 10px;
@@ -92,7 +92,7 @@
   height: 31px;
   cursor: pointer;
   border-radius: 4px;
-  background: #f6f6f6;
+  background: var(--f6-background);
   user-select: none;
 }
 
@@ -103,7 +103,7 @@
   justify-content: flex-end;
   padding: 0 24px;
   height: 64px;
-  border-top: 1px solid #e3e3e3;
+  border-top: 1px solid var(--e3-border);
   gap: 16px;
 }
 
@@ -111,10 +111,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #232222;
+  color: var(--_232222-color);
   padding: 12.5px 24px;
   border-radius: 8px;
-  border: 1px solid #cbcbcb;
+  border: 1px solid var(--cb-border);
   font-size: 16px;
   font-weight: 500;
   cursor: pointer;
@@ -125,11 +125,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: var(--white-color);
   padding: 12.5px 24px;
   border-radius: 8px;
-  background: #10a37f;
-  border: 1px solid #10a37f;
+  background: var(--_10a37f-background);
+  border: 1px solid var(--_10a37f-border);
   font-size: 16px;
   font-weight: 500;
   cursor: pointer;
@@ -137,20 +137,20 @@
   min-width: 80px;
 }
 .disabledButton {
-  background: #c9c9c9;
-  border: 1px solid #c9c9c9;
+  background: var(--_c9-background);
+  border: 1px solid var(--_c9-border);
   cursor: not-allowed;
 }
 .contentContainer {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  background-color: #f5f5f5;
+  background-color: var(--f5-background);
   padding: 20px;
   .content {
     margin: 0 auto;
     width: 90%;
-    background-color: white;
+    background-color: var(--white-background);
     padding: 20px;
     gap: 20px;
     display: flex;
@@ -170,19 +170,19 @@
   span {
     font-size: 16px;
     font-weight: 500;
-    color: #222222;
+    color: var(--_2-color);
   }
 }
 .location {
   font-size: 13px;
   font-weight: 500;
-  color: #222222;
+  color: var(--_2-color);
 }
 
 .label {
   font-size: 14px;
   font-weight: 500;
-  color: #0c1421;
+  color: var(--_0c1421-color);
   margin-bottom: 8px;
   display: flex;
   flex-direction: column;
@@ -196,10 +196,10 @@
   border: none;
   border-radius: 12px;
   font-size: 14px;
-  color: #8897ad;
+  color: var(--_8897ad-color);
   border: none !important;
   outline: none !important;
-  background-color: #f4f4f4;
+  background-color: var(--f4-background);
   height: 48px;
   box-sizing: border-box;
 }
@@ -217,13 +217,13 @@
   gap: 0;
   padding: 0;
   div {
-    color: #1f184b;
+    color: var(--_1f184b-color);
     font-size: 14px;
     font-weight: 600;
   }
   span {
     /* max-width: 360px; */
-    color: #1f184b;
+    color: var(--_1f184b-color);
     font-size: 12px;
     font-weight: 300;
   }
@@ -233,7 +233,7 @@
   width: 100%;
   justify-content: space-between;
   align-items: center;
-  background-color: #f5f5f5;
+  background-color: var(--f5-background);
   padding: 0px 18px;
   height: 32px;
   box-sizing: border-box;
@@ -262,7 +262,7 @@
   }
 }
 .errorMessage {
-  color: red;
+  color: var(--red-color);
   font-size: 13px;
 }
 .emailList {
@@ -286,8 +286,8 @@
     align-items: center;
     justify-content: center;
     text-transform: uppercase;
-    color: #ffffff;
-    background-color: #233f39;
+    color: var(--white-color);
+    background-color: var(--_233f39-background);
     height: 40px;
     width: 40px;
     border-radius: 4px;

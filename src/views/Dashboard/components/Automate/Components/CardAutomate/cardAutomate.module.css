@@ -2,7 +2,7 @@
   display: flex;
   padding: 0 20px;
   align-items: center;
-  background: #fff;
+  background: var(--white-background);
   justify-content: space-between;
   height: 74px;
   user-select: none;
@@ -13,7 +13,7 @@
   display: flex;
   padding: 0px 10px;
   align-items: center;
-  background: #fff;
+  background: var(--white-background);
   justify-content: space-between;
   height: 74px;
   user-select: none;
@@ -23,18 +23,18 @@
 }
 
 .content:hover {
-  background-color: #fafafa;
+  background-color: var(--fa-background);
 }
 
 .contentTelematel:hover {
-  background-color: #fafafa;
+  background-color: var(--fa-background);
 }
 
 .content_active {
-  background-color: #ececf1;
+  background-color: var(--ececf1-background);
 }
 .content_disabled {
-  background-color: #f1f1f1 !important;
+  background-color: var(--f1-background) !important;
   opacity: 0.3;
   cursor: no-drop;
 }
@@ -51,7 +51,7 @@
   }
 }
 .content_panel:hover {
-  background-color: #ececf1;
+  background-color: var(--ececf1-background);
 }
 
 .data_contain {
@@ -67,7 +67,7 @@
 }
 
 .boxShadow {
-  border: 1px solid #efefef;
+  border: 1px solid var(--ef-border);
   height: 35px;
   width: 35px;
   display: flex;
@@ -97,7 +97,7 @@
 
 .contact {
   margin-top: 0;
-  color: #71717a;
+  color: var(--_71717a-color);
 }
 
 .buttons_contains {
@@ -151,7 +151,7 @@
   background-color: #4F5660;
   font-weight: 500;
   font-size: 12px;
-  color: #ffffff;
+  color: var(--white-color);
   padding: 3px 10px;
   border-radius: 8px;
   gap: 5px;

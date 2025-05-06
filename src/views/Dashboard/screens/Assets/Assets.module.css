@@ -11,7 +11,7 @@
   /* @media (width <= 768px) {
     padding: 0;
   } */
-   background-color: white;
+   background-color: var(--white-background);
 }
 
 .clientsHeader {
@@ -38,7 +38,7 @@
   .searchInput {
     padding: 10px 10px 10px 35px;
     /*Espacioparaelíconodentro*/
-    border: 1px solid #ccc;
+    border: 1px solid var(--ccc-border);
     border-radius: 10px;
     font-size: 16px;
     outline: none;
@@ -48,7 +48,7 @@
     -ms-border-radius: 10px;
     -o-border-radius: 10px;
     &::placeholder {
-      color: #aaa;
+      color: var(--aaa-color);
     }
   }
 }
@@ -61,7 +61,7 @@
   justify-content: center;
   padding: 10px 15px;
   box-sizing: border-box;
-  background-color: #233f39;
+  background-color: var(--_233f39-background);
   position: absolute;
   right: 0px;
   border-radius: 0 10px 10px 0;
@@ -74,7 +74,7 @@
     position: absolute;
     left: 10px; /* Ícono dentro del input */
     font-size: 16px;
-    color: #aaa;
+    color: var(--aaa-color);
   }
 }
 
@@ -83,8 +83,8 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background-color: #233f39;
-  color: white;
+  background-color: var(--_233f39-background);
+  color: var(--white-color);
   border: none;
   padding: 10px;
   cursor: pointer;
@@ -110,8 +110,8 @@
   gap: 10px;
   height: 40px;
   width: 40px;
-  background-color: #10a37f;
-  color: white;
+  background-color: var(--_10a37f-background);
+  color: var(--white-color);
   border: none;
   cursor: pointer;
   font-size: 16px;
@@ -125,7 +125,7 @@
     height: 15px;
   }
   &:hover {
-    background-color: #122521;
+    background-color: var(--_122521-background);
   }
 }
 .btnNewClient {
@@ -145,7 +145,7 @@
   -moz-border-radius: 10px;
   -ms-border-radius: 10px;
   -o-border-radius: 10px;
-  border: 1px solid #eaecf0;
+  border: 1px solid var(--eaecf0-border);
   -ms-overflow-style: none;
   scrollbar-width: none;
   &::-webkit-scrollbar {
@@ -154,7 +154,7 @@
 }
 
 .name {
-  color: #333333;
+  color: var(--_3-color);
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -171,14 +171,14 @@
 }
 .titleInfoTd {
   font-weight: 600;
-  color: #09090b;
+  color: var(--_09090b-color);
 }
 .table {
   text-align: start;
   border-collapse: collapse; /* Asegura que las celdas se vean uniformes */
   width: 100%;
   thead {
-    background-color: #f5f5f5;
+    background-color: var(--f5-background);
   }
 }
 
@@ -188,23 +188,23 @@
       margin: 0;
     }
     tr {
-      border-top: 1px solid #eaecf0;
-      border-bottom: 1px solid #eaecf0;
+      border-top: 1px solid var(--eaecf0-border);
+      border-bottom: 1px solid var(--eaecf0-border);
       height: 20px;
     }
   }
   th {
     text-align: start;
     padding: 10px; /* Añade espacio interno */
-    color: #333; /* Color del texto */
+    color: var(--_3-color); /* Color del texto */
     font-weight: 500; /* Asegura que los encabezados sean visibles */
     width: 150px; /* Ajusta la anchura según lo necesario */
-    color: #666666;
+    color: var(--_6-color);
   }
 
   td {
     padding: 10px; /* Espaciado interno para las celdas */
-    color: #666666;
+    color: var(--_6-color);
     font-size: 13px;
     height: 20px;
     p {
@@ -248,7 +248,7 @@
   }
   a,
   span {
-    color: #073f31;
+    color: var(--_073f31-color);
   }
 }
 
@@ -258,7 +258,7 @@ input[type="checkbox"] {
 }
 
 .bg {
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: var(--_00000080-background);
   position: fixed;
   top: 0;
   left: 0;
@@ -268,7 +268,7 @@ input[type="checkbox"] {
 
 .newClientContainer {
   position: fixed;
-  background-color: white;
+  background-color: var(--white-background);
   padding-bottom: 20px;
   top: 50%;
   left: 50%;
@@ -300,12 +300,12 @@ input[type="checkbox"] {
     align-items: center;
     justify-content: space-between;
     padding: 8px 30px;
-    border-bottom: 1px solid #ebebeb;
+    border-bottom: 1px solid var(--eb-border);
     h3 {
-      color: #222222;
+      color: var(--_2-color);
     }
     span {
-      background-color: #ededed;
+      background-color: var(--ed-background);
       width: 25px;
       height: 25px;
       display: flex;
@@ -335,14 +335,14 @@ input[type="checkbox"] {
   }
 
   p {
-    color: #000;
+    color: var(--black-color);
     font-weight: 500;
     margin: 0;
   }
   .plan {
     padding-right: 30px;
     span {
-      color: #000;
+      color: var(--black-color);
     }
   }
 
@@ -369,18 +369,18 @@ input[type="checkbox"] {
   label {
     display: flex;
     flex-direction: column;
-    color: #717171;
+    color: var(--_71-color);
     gap: 8px;
     margin-bottom: 30px;
     padding: 10px 0;
-    border-bottom: 1px solid #ebebeb;
+    border-bottom: 1px solid var(--eb-border);
     input,
     select,
     option {
       padding: 10px;
       border: none;
       outline: none;
-      background-color: #f5f5f5;
+      background-color: var(--f5-background);
       border-radius: 4px;
       -webkit-border-radius: 4px;
       -moz-border-radius: 4px;
@@ -390,7 +390,7 @@ input[type="checkbox"] {
 
     select,
     option {
-      color: #757575;
+      color: var(--_75-color);
     }
   }
 
@@ -416,13 +416,13 @@ input[type="checkbox"] {
       -o-border-radius: 8px;
     }
     .view {
-      background-color: white;
-      border: 1px solid #cbcbcb;
-      color: #232222;
+      background-color: var(--white-background);
+      border: 1px solid var(--cb-border);
+      color: var(--_232222-color); 
     }
     .new {
-      background-color: #233f39;
-      color: white;
+      background-color: var(--_233f39-background);
+      color: var(--white-color);
     }
   }
 
@@ -431,7 +431,7 @@ input[type="checkbox"] {
     border: none;
     outline: none;
     text-decoration: underline;
-    color: #000;
+    color: var(--black-color);
     font-weight: 600;
     cursor: pointer;
   }
@@ -445,7 +445,7 @@ input[type="checkbox"] {
 }
 
 .subHeader {
-  color: #71717a;
+  color: var(--_71717a-color);
   font-size: 12px;
   font-weight: normal;
 }
@@ -454,7 +454,7 @@ input[type="checkbox"] {
 .table th {
   padding: 16px 8px;
   vertical-align: middle;
-  color: #484848;
+  color: var(--_48-color);
 
   /* text-align: center; */
 }
@@ -468,7 +468,7 @@ input[type="checkbox"] {
   padding: 0;
   /* margin-right: 30%; */
   a {
-    color: #073f31;
+    color: var(--_073f31-color);
   }
   .dotsOptions {
     cursor: pointer;
@@ -486,7 +486,7 @@ input[type="checkbox"] {
 
 .allProductC {
   /* position: fixed; */
-  background-color: white;
+  background-color: var(--white-background);
   padding-bottom: 20px;
   height: 80vh;
   width: 80%;
@@ -515,7 +515,7 @@ input[type="checkbox"] {
 
 .typeClient {
   display: flex;
-  background-color: #f3f3f3;
+  background-color: var(--f3-background);
   border-radius: 6px;
   -webkit-border-radius: 6px;
   -moz-border-radius: 6px;
@@ -544,7 +544,7 @@ input[type="checkbox"] {
   input {
     border: none;
     outline: none;
-    background-color: #f4f4f4;
+    background-color: var(--f4-background);
     padding: 12px;
     box-sizing: border-box;
     resize: none;
@@ -558,8 +558,8 @@ input[type="checkbox"] {
 
   button {
     width: 100%;
-    border: 1px solid #ced4da;
-    background-color: #fafafa;
+    border: 1px solid var(--ced4da-border);
+    background-color: var(--fa-background);
     padding: 8px;
     display: flex;
     justify-content: start;
@@ -577,10 +577,10 @@ input[type="checkbox"] {
     display: flex;
     gap: 10px;
     span {
-      color: #71717a;
+      color: var(--_71717a-color);
     }
     div {
-      color: black;
+      color: var(--black-color);
       text-decoration: underline;
       font-weight: 600;
       cursor: pointer;
@@ -595,7 +595,7 @@ input[type="checkbox"] {
   gap: 8px;
   align-items: center;
   border-radius: 12px;
-  background-color: #073f31;
+  background-color: var(--_073f31-background);
   position: absolute;
   padding: 15px;
   bottom: 20px;
@@ -603,7 +603,7 @@ input[type="checkbox"] {
 
   .item_menu_actions {
     list-style-type: none;
-    color: white;
+    color: var(--white-color);
     cursor: pointer;
   }
 }
@@ -613,7 +613,7 @@ input[type="checkbox"] {
   justify-content: center;
   width: 18px;
   height: 18px;
-  background: #ececf1;
+  background: var(--ececf1-background);
   cursor: pointer;
   user-select: none;
   border-radius: 3px;
@@ -622,12 +622,12 @@ input[type="checkbox"] {
   button {
     background-color: transparent;
     cursor: pointer;
-    color: #999999;
+    color: var(--_9-color);
   }
   .selected {
-    background-color: white;
-    box-shadow: 0px 3px 8px rgb(172, 172, 172);
-    color: black;
+    background-color: var(--white-background);
+    box-shadow: 0px 3px 8px var(--ac-shadow);
+    color: var(--black-color);
   }
 }
 
@@ -658,7 +658,7 @@ textarea[disabled] {
 .inputWrapperHover input:hover + .inputContainer,
 .inputContainer:hover {
   scale: 1;
-  background-color: rgba(82, 82, 82, 0.381);
+  background-color: var(--_52525261-background);
   border-radius: 999px;
   transition: all 300ms;
 }

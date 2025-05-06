@@ -1,15 +1,15 @@
 .wrapper {
   width: 100%;
-  border: 1px solid #ececf1;
+  border: 1px solid var(--ececf1-border);
   border-radius: 10px;
   display: flex;
-  background: #fff;
+  background: var(--white-background);
   box-sizing: border-box;
   margin-top: 10px;
   cursor: pointer;
   &.open {
     > .leftContainer {
-      background-color: #10a37f !important;
+      background-color: var(--_10a37f-background) !important;
     }
   }
 }

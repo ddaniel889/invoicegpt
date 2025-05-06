@@ -45,14 +45,14 @@
 .infoClient {
   display: flex;
   /* flex-direction: column; */
-  color: #666666;
+  color: var(--_6-color);
   /* align-items: center; */
   gap: 10px;
 
   h3,
   p {
     margin: 0;
-    color: black;
+    color: var(--black-color);
   }
 
   h3 {
@@ -81,8 +81,8 @@
   border: 1px solid transparent;
   padding: 4px;
   display: flex;
-  background-color: #10a37f;
-  color: white;
+  background-color: var(--_10A37F-background);
+  color: var(--white-color);
   align-items: center;
   justify-content: center;
   height: fit-content;
@@ -119,7 +119,7 @@
   .button {
     text-decoration: underline;
     cursor: pointer;
-    color: #222222;
+    color: var(--_2-color);
     min-width: fit-content;
   }
 }

@@ -12,10 +12,10 @@
   font-family: "Inter", sans-serif;
   font-size: 12px;
   font-weight: 400;
-  color: #7e7e7e;
+  color: var(--_7e-color);
   height: 35px;
   min-width: 100px;
-  background: #f4f4f4;
+  background: var(--f4-background);
   padding: 0px 12px;
   display: flex;
   align-items: center;
@@ -29,14 +29,14 @@
   font-family: "Inter", sans-serif;
   font-size: 12px;
   font-weight: 400;
-  color: #7e7e7e;
+  color: var(--_7e-color);
   height: 20px;
-  background: #fff;
+  background: var(--white-background);
   padding: 0px 12px;
   min-width: 100px;
   display: flex;
   align-items: center;
-  border: 1px solid #e5e5e5;
+  border: 1px solid var(--e5-border);
   justify-content: flex-start;
   cursor: pointer;
   gap: 10px;
@@ -48,7 +48,7 @@
 .chevronIcon {
   margin-top: 1px;
   margin-left: auto;
-  color: #292d32;
+  color: var(--_292d32-color);
 }
 
 .dropdownOptions {
@@ -57,9 +57,9 @@
   left: 0;
   width: 100%;
   margin-top: 4px;
-  background: #f4f4f4;
+  background: var(--f4-background);
   border-radius: 4px;
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0px 4px 8px var(--_0000001a-shadow);
   z-index: 1000;
   overflow: hidden;
 }
@@ -70,9 +70,9 @@
   left: 0;
   width: 100%;
   margin-top: 4px;
-  background: #f4f4f4;
+  background: var(--f4-background);
   border-radius: 4px;
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0px 4px 8px var(--_0000001a-shadow);
   z-index: 1000;
   overflow: hidden;
   padding: 0px 0px 0px 0px;
@@ -106,7 +106,7 @@
 }
 
 .dropdownOption:hover {
-  background-color: #dbdbdb;
+  background-color: var(--db-background);
 }
 
 .dropdownOptionHover {
@@ -135,7 +135,7 @@
 }
 
 .dropdownOptionHover:hover {
-  background-color: #f4f4f4;
+  background-color: var(--f4-background);
   cursor: default;
 }
 
@@ -149,7 +149,7 @@
 .subcategoryTitle {
   font-size: 13px;
   padding: 6px;
-  color: #222222;
+  color: var(--_2-color);
   font-weight: 700;
   cursor: initial;
 }
@@ -169,7 +169,7 @@
   }
 }
 .acceptButton {
-  color: #222222;
+  color: var(--_2-color);
   font-size: 14px;
   font-family: Roboto;
   font-weight: 600;
@@ -189,7 +189,7 @@
 
 .disabledOptionAI {
   font-weight: 300;
-  color: #8e8eb7 !important;
+  color: var(--_8e8eb7-color) !important;
   font-size: 12px;
   font-weight: 500;
   cursor: default;
@@ -212,13 +212,13 @@
   cursor: pointer;
   font-size: 12px;
   font-weight: 500;
-  color: #929598;
+  color: var(--_929598-color);
   border-radius: 15px;
   min-width: 20px;
   min-height: 20px;
 }
 
 .deleteEmailFormHeader:hover {
-  background-color: #cfcfcf;
-  color: white;
+  background-color: var(--cf-background);
+  color: var(--white-color);
 }
