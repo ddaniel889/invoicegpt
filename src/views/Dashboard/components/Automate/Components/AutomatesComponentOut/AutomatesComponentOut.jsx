@@ -35,6 +35,8 @@ const AutomatesComponentOut = ({
   automationData,
   formAutomateContainerRef,
   saveConfiguration,
+  close,
+  setIsModalAutomate,
 }) => {
   const [t] = useTranslation("AutomatesComponent");
   const { user } = useSelector((state) => state.user);
@@ -513,6 +515,8 @@ const AutomatesComponentOut = ({
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<EsPublico height={25} width={25} />}
                 IconHeaderModAddConnection={EsPublico}
+                close={close}
+                setIsModalAutomate={setIsModalAutomate}
               />
             );
           case "Google Sheets":
@@ -526,6 +530,8 @@ const AutomatesComponentOut = ({
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<GoogleSheetsIcon height={25} width={25} />}
                 IconHeaderModAddConnection={GoogleSheetsIcon}
+                close={close}
+                setIsModalAutomate={setIsModalAutomate}
               />
             );
           case "XML":
@@ -539,6 +545,8 @@ const AutomatesComponentOut = ({
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<XMLIcon height={23} width={23} />}
                 IconHeaderModAddConnection={XMLIcon}
+                close={close}
+                setIsModalAutomate={setIsModalAutomate}
               />
             );
           case "Odoo":
@@ -552,6 +560,8 @@ const AutomatesComponentOut = ({
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<OdooIcon height={25} width={25} />}
                 IconHeaderModAddConnection={OdooIcon}
+                close={close}
+                setIsModalAutomate={setIsModalAutomate}
               />
             );
           case "Wolters":
@@ -565,6 +575,8 @@ const AutomatesComponentOut = ({
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<WoltersIcon height={25} width={25} />}
                 IconHeaderModAddConnection={WoltersIcon}
+                close={close}
+                setIsModalAutomate={setIsModalAutomate}
               />
             );
           case "Agencia Tributaria":
@@ -578,6 +590,8 @@ const AutomatesComponentOut = ({
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<AgencyIcon height={25} width={25} />}
                 IconHeaderModAddConnection={AgencyIcon}
+                close={close}
+                setIsModalAutomate={setIsModalAutomate}
               />
             );
           case "Notificaciones Whatsapp":
@@ -591,6 +605,8 @@ const AutomatesComponentOut = ({
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<WhatsAppIcon height={25} width={25} />}
                 IconHeaderModAddConnection={WhatsAppIcon}
+                close={close}
+                setIsModalAutomate={setIsModalAutomate}
               />
             );
           case "Holded":
@@ -604,6 +620,8 @@ const AutomatesComponentOut = ({
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<HoldedIcon height={25} width={25} />}
                 IconHeaderModAddConnection={HoldedIcon}
+                close={close}
+                setIsModalAutomate={setIsModalAutomate}
               />
             );
           case "FTP":
@@ -617,6 +635,8 @@ const AutomatesComponentOut = ({
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<FTPIcon height={25} width={25} />}
                 IconHeaderModAddConnection={FTPIcon}
+                close={close}
+                setIsModalAutomate={setIsModalAutomate}
               />
             );
           case "Telematel":
@@ -630,6 +650,8 @@ const AutomatesComponentOut = ({
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<TelematelIcon height={25} width={25} />}
                 IconHeaderModAddConnection={TelematelIcon}
+                close={close}
+                setIsModalAutomate={setIsModalAutomate}
               />
             );
           default:
@@ -649,7 +671,7 @@ const AutomatesComponentOut = ({
               <VariableModal
                 setShowVariableModal={setShowCategory}
                 VariableModal={showCategory}
-                type={'category'}
+                type={"category"}
                 configuration={esPublicoGestionaConfiguration}
                 setConfiguration={setEsPublicoGestionaConfiguration}
               />
@@ -665,7 +687,7 @@ const AutomatesComponentOut = ({
               <VariableModal
                 setShowVariableModal={setShowCategory}
                 VariableModal={showCategory}
-                type={'category'}
+                type={"category"}
                 configuration={googleSheetsConfiguration}
                 setConfiguration={setGoogleSheetsConfiguration}
               />
@@ -681,7 +703,7 @@ const AutomatesComponentOut = ({
               <VariableModal
                 setShowVariableModal={setShowCategory}
                 VariableModal={showCategory}
-                type={'category'}
+                type={"category"}
                 configuration={XMLConfiguration}
                 setConfiguration={setXMLConfiguration}
               />
@@ -691,7 +713,7 @@ const AutomatesComponentOut = ({
               <VariableModal
                 setShowVariableModal={setShowCategory}
                 VariableModal={showCategory}
-                type={'category'}
+                type={"category"}
                 configuration={odooConfiguration}
                 setConfiguration={setOdooConfiguration}
               />
@@ -707,7 +729,7 @@ const AutomatesComponentOut = ({
               <VariableModal
                 setShowVariableModal={setShowCategory}
                 VariableModal={showCategory}
-                type={'category'}
+                type={"category"}
                 configuration={woltersConfiguration}
                 setConfiguration={setWoltersConfiguration}
               />
@@ -723,7 +745,7 @@ const AutomatesComponentOut = ({
               <VariableModal
                 setShowVariableModal={setShowCategory}
                 VariableModal={showCategory}
-                type={'category'}
+                type={"category"}
                 configuration={agenciaConfiguration}
                 setConfiguration={setAgenciaConfiguration}
               />
@@ -739,7 +761,7 @@ const AutomatesComponentOut = ({
               <VariableModal
                 setShowVariableModal={setShowCategory}
                 VariableModal={showCategory}
-                type={'category'}
+                type={"category"}
                 configuration={whatsAppNotificationsConfiguration}
                 setConfiguration={setWhatsAppNotificationsConfiguration}
               />
@@ -755,7 +777,7 @@ const AutomatesComponentOut = ({
               <VariableModal
                 setShowVariableModal={setShowCategory}
                 VariableModal={showCategory}
-                type={'category'}
+                type={"category"}
                 configuration={holdedConfiguration}
                 setConfiguration={setHoldedConfiguration}
               />
@@ -771,7 +793,7 @@ const AutomatesComponentOut = ({
               <VariableModal
                 setShowVariableModal={setShowCategory}
                 VariableModal={showCategory}
-                type={'category'}
+                type={"category"}
                 configuration={ftpConfiguration}
                 setConfiguration={setFtpConfiguration}
               />
@@ -787,7 +809,7 @@ const AutomatesComponentOut = ({
               <VariableModal
                 setShowVariableModal={setShowCategory}
                 VariableModal={showCategory}
-                type={'category'}
+                type={"category"}
                 configuration={telematelConfiguration}
                 setConfiguration={setTelematelConfiguration}
               />

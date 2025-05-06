@@ -36,6 +36,7 @@ const AutomateCreateOut = ({
   iconType,
   IconHeaderModAddConnection,
   close,
+  setIsModalAutomate,
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
@@ -130,6 +131,7 @@ const AutomateCreateOut = ({
         )}
         action={() => setShowAddConnection(true)}
         icon={iconType}
+        type={type}
       />
       <EditableInput
         label={t("automationName")}
@@ -150,6 +152,8 @@ const AutomateCreateOut = ({
         typeContent={typeContent}
         type={type}
         formAutomateContainerRef={formAutomateContainerRef}
+        close={close}
+        setIsModalAutomate={setIsModalAutomate}
       />
       <DataToSync
         configuration={configuration}

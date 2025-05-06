@@ -25,6 +25,8 @@ import {
 import { deleteAutomation } from "../../../../../../../actions/automate";
 import ConfirmationPopup from "../../../../ConfirmationPopup/ConfirmationPopup";
 import { useTranslation } from "react-i18next";
+import WrongAlert from "../../WrongAlert/WrongAlert";
+import SelectCategoryAndConcept from "../../SelectCategoryAndConcept/SelectCategoryAndConcept";
 
 const ConfigDataKey = ({
   configuration,
@@ -33,6 +35,8 @@ const ConfigDataKey = ({
   typeContent,
   type,
   formAutomateContainerRef,
+  close,
+  setIsModalAutomate,
 }) => {
   const [t] = useTranslation("AutomatesComponent");
   const data = AutomateDataComponent();
@@ -286,42 +290,8 @@ const ConfigDataKey = ({
             />
           </div>
 
-          {/* Concepto */}
-          <React.Fragment>
-            {/* <div>
-              <label className={styles.formLabel}>{t("concept")}</label>
-              <CustomDropdown
-                options={[
-                  t("bill"),
-                  t("ordinary"),
-                  t("expensesOther"),
-                  t("pending"),
-                ]}
-                selectedOption={dataCategoryConcept?.firstSelected || ""}
-                height="31px"
-                textStyles={{
-                  fontWeight: 300,
-                  color: "#1E0045",
-                  fontSize: "13px",
-                  marginLeft: "6px",
-                  userSelect: "none",
-                }}
-                placeholder={t("bill")}
-                setSelectedOption={(selected) => {
-                  console.log("selected ==>", selected);
-                  setDataCategoryConcept({
-                    ...dataCategoryConcept,
-                    firstSelected: selected,
-                  });
-                  handleConfigurationChange("dataFacturaConcepto", {
-                    ...dataCategoryConcept,
-                    firstSelected: selected,
-                  });
-                }}
-                formAutomateContainerRef={formAutomateContainerRef}
-              />
-            </div> */}
-            {/* Selecciona una categoria y concepto */}
+          {/* Selecciona una categoria y concepto */}
+          {/* <React.Fragment>
             <div
               style={{
                 display: "flex",
@@ -407,81 +377,51 @@ const ConfigDataKey = ({
                   backgroundColor={"white"}
                 />
               </div>
-              {/* <div style={{ display: "flex", gap: "10px" }}>
-                <label
-                  style={{
-                    margin: "0px",
-                    display: "flex",
-                    alignItems: "center",
-                    color: "#1E0045",
-                  }}
-                >
-                  {t("state")}
-                </label>
-                <CustomDropdown
-                  options={[
-                    t("bill"),
-                    t("ordinary"),
-                    t("expensesOther"),
-                    t("pending"),
-                  ]}
-                  selectedOption={dataCategoryConcept?.fourthSelected || ""}
-                  height="31px"
-                  textStyles={{
-                    fontWeight: 300,
-                    color: "#1E0045",
-                    fontSize: "13px",
-                    marginLeft: "6px",
-                    userSelect: "none",
-                  }}
-                  setSelectedOption={(selected) => {
-                    console.log("selected ==>", selected);
-                    setDataCategoryConcept({
-                      ...dataCategoryConcept,
-                      fourthSelected: selected,
-                    });
-                    handleConfigurationChange("dataFacturaConcepto", {
-                      ...dataCategoryConcept,
-                      fourthSelected: selected,
-                    });
-                  }}
-                  placeholder={t("pending")}
-                  optionsSecond={true}
-                  formAutomateContainerRef={formAutomateContainerRef}
-                />
-              </div> */}
             </div>
-          </React.Fragment>
+          </React.Fragment> */}
+
+          {/* Seleccionar Example */}
+          <div>
+            <SelectCategoryAndConcept />
+          </div>
 
           {/* Seleccionar Automatizacion */}
           <div>
             <label className={styles.formLabel}>{t("selectAutomation")}</label>
-            <CustomDropdown
-              options={automateSelected}
-              textStyles={{
-                fontWeight: 300,
-                color: "#1E0045",
-                fontSize: "13px",
-                marginLeft: "6px",
-                userSelect: "none",
-              }}
-              placeholder={t("selectOneMoreFlows")}
-              contentTelematel={"contentTelematel"}
-              customOptions={"toComponent"}
-              type={type}
-              typeContent={typeContent}
-              configuration={configuration}
-              handleConfigurationChange={handleConfigurationChange}
-              formAutomateContainerRef={formAutomateContainerRef}
-            />
+            {configuration?.automateSelected?.length > 0 ? (
+              <CustomDropdown
+                options={automateSelected}
+                textStyles={{
+                  fontWeight: 300,
+                  color: "#1E0045",
+                  fontSize: "13px",
+                  marginLeft: "6px",
+                  userSelect: "none",
+                }}
+                placeholder={t("selectOneMoreFlows")}
+                contentTelematel={"contentTelematel"}
+                customOptions={"toComponent"}
+                type={type}
+                typeContent={typeContent}
+                configuration={configuration}
+                handleConfigurationChange={handleConfigurationChange}
+                formAutomateContainerRef={formAutomateContainerRef}
+              />
+            ) : (
+              <WrongAlert
+                message="No hay entradas, crea uno"
+                close={close}
+                setIsModalAutomate={setIsModalAutomate}
+              />
+            )}
           </div>
 
           {/* Output */}
-          <div className={styles.outputContainer}>
-            <label className={styles.formLabel}>{t("output")}</label>
-            <div className={styles.outputContent}>
-              {configuration?.automateSelected?.length > 0 &&
-                configuration?.automateSelected?.map((automate, index) => {
+          {configuration?.automateSelected?.length > 0 && (
+            <div className={styles.outputContainer}>
+              <label className={styles.formLabel}>{t("output")}</label>
+              <div className={styles.outputContent}>
+                {configuration?.automateSelected?.map((automate, index) => {
                   const filteredAutomates = data.filter(
                     (ele) => automate.type === ele.type
                   );
@@ -580,8 +520,9 @@ const ConfigDataKey = ({
                     </div>
                   ));
                 })}
+              </div>
             </div>
-          </div>
+          )}
           <CustomAutomationsWrapper
             Icon={<CircuitryIcon />}
             showContent={showContent.info9}

@@ -4,8 +4,14 @@ import styles from "./WrongAlert.module.css";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-const WrongAlert = ({ message, addConnection, customCss }) => {
-  const [t] = useTranslation('AutomatesComponent')
+const WrongAlert = ({
+  message,
+  addConnection,
+  customCss,
+  close,
+  setIsModalAutomate,
+}) => {
+  const [t] = useTranslation("AutomatesComponent");
 
   return (
     <div className={styles.wrongAlert} style={customCss}>
@@ -15,7 +21,22 @@ const WrongAlert = ({ message, addConnection, customCss }) => {
       </div>
       <div className={styles.messageContainer}>
         <span className={styles.message}>
-          {message} {addConnection && <Link to={addConnection}>{t('here')}</Link>}
+          {message}{" "}
+          {addConnection ? (
+            <Link to={addConnection}>{t("here")}</Link>
+          ) : close ? (
+            <button
+              onClick={() => {
+                close(false);
+                setTimeout(() => {
+                  setIsModalAutomate(true);
+                }, 300);
+              }}
+              className={styles.buttonClose}
+            >
+              {t("here")}
+            </button>
+          ) : null}
         </span>
       </div>
     </div>

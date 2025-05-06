@@ -113,7 +113,7 @@ userManagerRouter
   .put("/update-selectedVariable/:variableId", authenticateToken, updateVariableSelected)
   .delete("/delete-variable/:variableId", authenticateToken, deleteVariable)
 
-
+  .post("/emailNotify", authenticateToken, sendEmailUser)
   .post("/send-emailUser", upload.single("file"), sendEmailUser)
 
 module.exports = userManagerRouter;
