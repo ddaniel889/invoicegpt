@@ -27,8 +27,8 @@
   position: sticky;
   top: 0;
   /* background: linear-gradient(90deg, #11a380 0%, #063d30 100%); */
-  background: #f5f5f5;
-  color: black;
+  background: var(--f5-background);
+  color: var(--black-color);
   font-size: 13px;
   padding: 10px 8px;
   box-sizing: border-box;
@@ -48,8 +48,8 @@
     background: linear-gradient(
       90deg,
       transparent 0%,
-      #16c098 25%,
-      #16c098 75%,
+      var(--_16c098-background) 25%,
+      var(--_16c098-background) 75%,
       transparent 100%
     );
     background-size: 200% 100%;
@@ -90,16 +90,16 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #807d7d;
+  color: var(--_807d7d-color);
   outline: none;
   border: none;
   cursor: pointer;
-  background: #fff;
+  background: var(--white-background);
   font-weight: 550;
   padding: 5px 10px;
   border-radius: 16px;
   line-height: 12px;
-  border: 1px solid #cacaca;
+  border: 1px solid var(--ca-border);
 }
 
 .profileContainer {
@@ -123,7 +123,7 @@
 }
 
 .addIconGreen {
-  background-color: #10a37f;
+  background-color: var(--_10a37f-background);
 }
 
 .profile {
@@ -140,8 +140,8 @@
       position: absolute;
       top: -7px;
       right: -19px;
-      color: #223f39;
-      background-color: white;
+      color: var(--_223f39-color);
+      background-color: var(--white-background);
       padding: 2px;
       border-radius: 7px;
       -webkit-border-radius: 7px;
@@ -158,7 +158,7 @@
 
     &.active {
       svg {
-        fill: #16c098;
+        fill: var(--_16c098-background);
       }
     }
   }
@@ -193,8 +193,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #16c098;
-  color: white;
+  background: var(--_16c098-background);
+  color: var(--white-color);
   font-size: 20px;
   font-weight: 600;
 }
@@ -222,14 +222,14 @@
   max-width: 700px;
   height: 80vh;
   overflow: hidden;
-  background-color: white;
+  background-color: var(--white-background);
   z-index: 1000;
   transition:
     right 0.3s ease-in-out,
     opacity 0.3s ease-in-out;
-  color: black;
+  color: var(--black-color);
   scrollbar-width: none;
-  box-shadow: 6px 0px 44px -24px black;
+  box-shadow: 6px 0px 44px -24px var(--black-color);
   transform: translate(-50%, -50%);
   -webkit-transform: translate(-50%, -50%);
   -moz-transform: translate(-50%, -50%);
@@ -243,10 +243,10 @@
   position: fixed;
   top: 50px;
   right: 15px;
-  background-color: white;
-  background: white;
+  background-color: var(--white-background);
+  background: var(--white-background);
   border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 10px var(--_0000001a-shadow);
   z-index: 9999;
   padding: 4px;
   -webkit-border-radius: 8px;
@@ -265,7 +265,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      color: #333;
+      color: var(--_3-color);
       box-sizing: border-box;
       width: 100%;
       padding: 8px;
@@ -281,10 +281,10 @@
       -ms-transition: background-color 0.2s ease-in-out;
       -o-transition: background-color 0.2s ease-in-out;
       &.upgradePlan {
-        background: #e4fff9;
+        background: var(--e4fff9-background);
       }
       &:hover {
-        background-color: #f5f5f5;
+        background-color: var(--f5-background);
       }
     }
   }
@@ -367,7 +367,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: var(--_00000080-background);
   z-index: 998;
 }
 
@@ -382,11 +382,11 @@
   top: 0px;
   right: 0px;
   width: 240px;
-  background-color: #fff;
+  background-color: var(--white-background);
   z-index: 1000;
   height: 100vh;
   padding: 10px;
-  border-left: 1px solid #f5f5f5;
+  border-left: 1px solid var(--f5-border);
 
   button {
     display: flex;
@@ -435,7 +435,7 @@
 
 .deleteChatsContainer {
   width: 80%;
-  background-color: #fff;
+  background-color: var(--white-background);
   margin: 0 auto;
   padding: 8px;
   display: flex;
@@ -444,7 +444,7 @@
 
   p {
     margin: 0;
-    color: #38343d;
+    color: var(--_38343d-color);
   }
 
   .password {
@@ -462,9 +462,9 @@
         outline: none;
         font-size: 14px;
         font-weight: 400;
-        color: #757575;
+        color: var(--_75-color);
         min-height: 21px;
-        background-color: #f4f4f4;
+        background-color: var(--f4-background);
         border-radius: 5px;
         box-sizing: border-box;
         width: 100%;
@@ -472,7 +472,7 @@
       }
 
       span {
-        color: #b40e1b;
+        color: var(--b40e1b-color);
         font-size: 13px;
       }
     }

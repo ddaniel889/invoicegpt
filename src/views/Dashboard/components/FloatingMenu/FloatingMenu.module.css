@@ -13,13 +13,13 @@
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background-color: #fff;
+  background-color: var(--white-background);
   border: none;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 10px var(--_0000001a-shadow);
   transition: transform 0.2s ease;
 }
 
@@ -29,7 +29,7 @@
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background-color: #223f39;
+  background-color: var(--_223f39-background);
 }
 
 .fab:hover {
@@ -39,7 +39,7 @@
 .fabIcon {
   position: relative;
   z-index: 1;
-  color: #fff;
+  color: var(--white-color);
   width: 28px;
   height: 28px;
 }
@@ -50,7 +50,7 @@
   z-index: 50;
 
   @media (width<=768px) {
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: var(--_00000080-background);
   }
 }
 
@@ -60,9 +60,9 @@
   /*left: 320px;
   */
   right: 110px;
-  background-color: white;
+  background-color: var(--white-background);
   border-radius: 8px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 20px var(--_00000026-shadow);
   padding: 6px 0;
   min-width: 230px;
   opacity: 0;
@@ -104,14 +104,14 @@
   width: 100%;
   background: none;
   border: none;
-  color: #374151;
+  color: var(--_374151-color);
   cursor: pointer;
   text-align: left;
   /* width: fit-content; */
 }
 
 .menuItem:hover {
-  background-color: #f3f4f6;
+  background-color: var(--f3f4f6-background);
 }
 
 .menuIcon {
@@ -120,7 +120,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #10a37f;
+  background-color: var(--_10a37f-background);
   border-radius: 6px 0 0 6px;
   -webkit-border-radius: 6px 0 0 6px;
   -moz-border-radius: 6px 0 0 6px;
@@ -130,7 +130,7 @@
 .menuText {
   font-size: 16px;
   font-weight: 600;
-  color: #494e54;
+  color: var(--_494e54-color);
 }
 
 .icon {

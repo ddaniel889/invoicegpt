@@ -1,39 +1,148 @@
 
 :root  {
     --white-background: #ffffff;
-    --infoButton-background : #233f39;
-    --addButton-background:#10a37f;
-    --hoverAddButton-background: #122521;
-    --table-background:#f5f5f5;
-    --contentMenuActions-background:#073f31;
-    --bg-background:#00000080;
-    --span-background:#ededed;
-    --typeClient-background:#f3f3f3;
-    --textArea-background:#f4f4f4;
-    --delete-background:#dc3545;
-    --addParameter-background:#fafafa;
-    --inputContainerHover-background:#52525261;
-    --paginationButton-background:#10A37F;
-    --paginationButtonDisabled-background:#cccccc;
+    --_233f39-background : #233f39;
+    --_10a37f-background:#10a37f;
+    --_122521-background: #122521;
+    --f5-background:#f5f5f5;
+    --_073f31-background:#073f31;
+    --_00000080-background:#00000080; /*rgba(0, 0, 0, 0.5);*/
+    --ed-background:#ededed;
+    --f3-background:#f3f3f3;
+    --f4-background:#f4f4f4;
+    --dc3545-background:#dc3545;
+    --fa-background:#fafafa;
+    --_52525261-background:#52525261; /*rgba(82, 82, 82, 0.381)*/
+    --c-background:#cccccc;
     --ececf1-background:#ececf1;
+    --ffffffb3-background:#FFFFFFB3; /*rgba(255, 255, 255, 0.7)*/
+    --_0c8e6d-background:#0c8e6d;
+    --_6e6e80-background:#6e6e80;
+    --_5a5a67-background:#5a5a67;
+    --_0d8b6d-background: #0d8b6d;
+    --_16c098-background:#16c098;
+    --e4fff9-background:#e4fff9;
+    --ea-background:#eaeaea;
+    --e9e9e96d-background:#e9e9e96d;
+    --_0b745a-background:#0b745a;
+    --b30634-background:#b30634;
+    --_6f6f81-background:#6f6f81;
+    --_10a37e6a-background:#10a37e6a;
+    --f1-background:#f1f1f1;
+    --_000000cc-background:#000000cc;/*rgba(0, 0, 0, 0.8)*/
+    --_d7-background:#d7d7d7;
+    --_16c09821-background:#16c09821;
+    --fe-background:#fefefe;
+    --f1f1f145-background:#f1f1f145;
+    --_0a785d6d-background:#0a785d6d;
+    --e6fff9-background:#e6fff9;
+    --f9-background:#f9f9f9;
+    --_0000000a-background:#0000000a; /*rgba(0, 0, 0, 0.04)*/
+    --_00000001-background:#00000001; /*rgba(0, 0, 0, 0.004);*/
+    --_3a-background:#3a3a3a;
+    --db-background:#dbdbdb;
+    --cf-background:#cfcfcf;
+    --_223f39-background:#223f39;
+    --f3f4f6-background:#f3f4f6;
+    --f6-background:#f6f6f6;
+    --e2-background:#e2e2e2;
+    --_46-background:#464646;
+    --e7-background:#e7e7e7;
+    --e6-background:#e6e6e6;
+    --f8f9fa-background:#f8f9fa;
+    --_00000033-background:#00000033;/*rgba(0, 0, 0, 0.2)*/
+    --d9-background:#d9d9d9;
+    --_00000066-background:#00000066;/*rgba(0, 0, 0, 0.4)*/
+    --_c9-background:#c9c9c9;
+    --_11a380-background:#11a380;
+    --_0c6d56-background:#0c6d56;
+    --d8ffea-background:#d8ffea;
+    --effff6-background:#effff6;
+    --f9fbff-background:#f9fbff;
+    --f0f2f8-background:#f0f2f8;
+    --ff5c5c-background:#ff5c5c;
+    --_2b0e50-background:#2b0e50;
+    --_c2f2d3-background:#c2f2d3;
+    --_9bd8b1fd-background:#9bd8b1fd;
+    --f2c6c2-background:#f2c6c2;
+    --f2cfc2-background:#f2cfc2;
+    --f2e3c2-background:#f2e3c2;
+    --c2d8f2-background:#c2d8f2;
+    --d7c5f6-background:#d7c5f6;
+    --f0c2f2-background:#f0c2f2;
+    --ef0-background:#ef0;
+
+
+
 
     --aaa-color:#aaa;
     --white-color:white;
     --_3-color:#333333;
     --_6-color:#666666;
-    --span-color:#073f31;
+    --_073f31-color:#073f31;
     --_2-color:#222222;
     --_9-color:#999999;
     --black-color:black;
-    --button-color:#18181b;
+    --_18181b-color:#18181b;
     --_71-color:#717171;
     --_75-color: #757575;
     --_82-color:#828282;
-    --payMethodContainer-color:#1e0045;
-    --defaultBankP-color:#2ebc89;
+    --_1e0045-color:#1e0045;
+    --_2ebc89-color:#2ebc89;
     --_92959858-color:#92959858;
     --_9c9d9f-color:#9c9d9f;
-    --_073f31-color:#073f31;
+    --_1d-color:#1d1d1d;
+    --ec-color:#ececec;
+    --_4f5660-color:#4f5660;
+    --_807d7d-color:#807d7d;
+    --_223f39-color:#223f39;
+    --_38343d-color:#38343d;
+    --b40e1b-color:#b40e1b;
+    --_22222268-color:#22222268;
+    --_3a-color: #3a3a3a;
+    --_e6-color:#e6e6e6;
+    --_67-color:#676767;
+    --_2222226d-color:#2222226d;
+    --_0d-color:#0d0d0d;
+    --_09090b-color:#09090b;
+    --_232222-color:#232222;
+    --_71717a-color:#71717a;
+    --_48-color:#484848;
+    --_646e8a-color:#646e8a;
+    --_16c098-color:#16c098;
+    --_9b-color:#9b9b9b;
+    --_5d-color:#5d5d5d;
+    --_1e-color:#1e1e1e;
+    --_3c3a3a-color:#3c3a3a;
+    --_8a-color:#8a8a8a;
+    --_b4-color:#b4b4b4;
+    --_7e-color:#7e7e7e;
+    --_292d32-color:#292d32;
+    --_8e8eb7-color:#8e8eb7;
+    --_929598-color:#929598;
+    --_374151-color:#374151;
+    --_494e54-color:#494e54;
+    --_1f184b-color:#1f184b;
+    --_2a2e32-color:#2a2e32;
+    --_264f88-color:#264f88;
+    --_808487-color:#808487;
+    --_63-color:#636363;
+    --_5c6c74-color:#5c6c74;
+    --_0c1421-color:#0c1421;
+    --_8897ad-color:#8897ad;
+    --red-color:red;
+    --b5b7c0-color:#b5b7c0;
+    --_233f39-color : #233f39;
+    --d0004b-color:#d0004b;
+    --_3d3c42-color:#3d3c42;
+    --_838485-color:#838485;
+    --a6-color:#a6a6a6;
+    --_00000035-color:#00000035;
+    --_22024b-color:#22024b;
+    --ff4d4f-color:#ff4d4f;
+    --_084437-color:#084437;
+
+
     
     --eaecf0-border:#eaecf0;
     --ccc-border:#ccc;
@@ -41,56 +150,93 @@
     --_11a3812c-border:#11a3812c;
     --df-border:#dfdfdf;
     --ced4da-border:#ced4da;
+    --_10a37f-border: #10a37f;
+    --ca-border:#cacaca;
+    --f5-border:#f5f5f5;
+    --d9d9e3-border:#d9d9e3;
+    --ececf1-border:#ececf1;
+    --dc-boder:#dcdcdc;
+    --cb-border:#cbcbcb;
+    --_6f6f81-border:#6f6f81;
+    --_00000036-border:#00000036;
+    --_c1-border:#c1c1c1;
+    --_0000001a-border:#0000001a; /*rgba(0, 0, 0, 0.1);*/
+    --_00000008-border:#00000008; /*rgba(0, 0, 0, 0.03)*/
+    --_00000000-border:#00000000;/*rgba(0, 0, 0, 0)*/
+    --e5-border:#e5e5e5;
+    --e3-border:#e3e3e3;
+    --ef-border:#efefef;
+    --e0e3e6-border:#e0e3e6;
+    --e8-border:#e8e8e8;
+    --_264f88-border:#264f88;
+    --c3-border:#c3c3c3;
+    --e0-border:#e0e0e0;
+    --white-border:#ffffff;
+    --_c9-border:#c9c9c9;
+    --f0-border:#f0f0f0;
+    --d8-border:#d8d8d8;
+    --e-border:#eeeeee;
+    --_11a3813c-border:#11a3813c;
+    --_0000001d-border:#0000001d;
+    --_0000002b-border:#0000002b;
 
-    --_0000001A-shadow:#0000001A;
-    --ac-shadow:#acacac;
+
+
+    --_0000001a-shadow:#0000001a; /*rgba(0, 0, 0, 0.1);*/
+    --ac-shadow:#acacac; /*rgb(172, 172, 172)*/
+    --_00000008-shadow:#00000008; /*rgba(0, 0, 0, 0.03)*/
+    --_00000000-shadow:#00000000;/*rgba(0, 0, 0, 0)*/
+    --_00000026-shadow:#00000026;/*rgba(0, 0, 0, 0.15)*/
+    --_00000033-shadow:#00000033;/*rgba(0, 0, 0, 0.2)*/
+
+
+
   }
   
   /* 2. Dark theme overrides */
   [data-theme="dark"] {
-    --white-background:                      #000000;
-    --infoButton-background:                 #dcc0c6;
-    --addButton-background:                  #ef5d80;
-    --hoverAddButton-background:             #eddade;
-    --table-background:                      #0a0a0a;
-    --contentMenuActions-background:         #f8c0ce;
-    --bg-background:                         #ffffff80;
-    --span-background:                       #121212;
-    --typeClient-background:                 #0c0c0c;
-    --textArea-background:                   #0b0b0b;
-    --delete-background:                     #23c2ba;
-    --addParameter-background:               #050505;
-    --inputContainerHover-background:        #adadad9e; /* invertido de #52525261 */
-    --paginationButton-background:           #ef5d80;
-    --paginationButtonDisabled-background:   #333333;
-    --ececf1-background:                     #13130e; /* invertido de #ececf1 */
+    --white-background:              #000000;
+    --_233f39-background:           #dcc0c6;
+    --_10a37f-background:           #ef5d80;
+    --_122521-background:           #eddade;
+    --f5-background:                #0a0a0a;
+    --_073f31-background:           #f8c0ce;
+    --_00000080-background:         #ffffff80; /* invertido rgba(0,0,0,0.5) */
+    --ed-background:                #121212;
+    --f3-background:                #0c0c0c;
+    --f4-background:                #0b0b0b;
+    --dc3545-background:            #23c2ba;
+    --fa-background:                #050505;
+    --_52525261-background:         #adadad9e; /* invertido rgba(82,82,82,0.381) */
+    --c-background:                 #333333;
+    --ececf1-background:            #13130e;
   
-    --aaa-color:                             #555555; /* invertido de #aaa */
-    --white-color:                           #000000;
-    --_3-color:                              #cccccc; /* invertido de #333333 */
-    --_6-color:                              #999999; /* invertido de #666666 */
-    --span-color:                            #f8c0ce; /* invertido de #073f31 */
-    --_2-color:                              #dddddd; /* invertido de #222222 */
-    --_9-color:                              #666666; /* invertido de #999999 */
-    --black-color:                           #ffffff;
-    --button-color:                          #e7e7e4; /* invertido de #18181b */
-    --_71-color:                             #8e8e8e; /* invertido de #717171 */
-    --_75-color:                             #8a8a8a; /* invertido de #757575 */
-    --_82-color:                             #7d7d7d; /* invertido de #828282 */
-    --payMethodContainer-color:              #e1ffba; /* invertido de #1e0045 */
-    --defaultBankP-color:                    #d14776; /* invertido de #2ebc89 */
-    --_92959858-color:                       #6d6a6a; /* invertido de #92959858 */
-    --_9c9d9f-color:                         #636262; /* invertido de #9c9d9f */
-    --_073f31-color:                         #f8c0ce; /* invertido de #073f31 */
+    --aaa-color:                    #555555;
+    --white-color:                  #000000;
+    --_3-color:                     #cccccc;
+    --_6-color:                     #999999;
+    --_073f31-color:                #f8c0ce;
+    --_2-color:                     #dddddd;
+    --_9-color:                     #666666;
+    --black-color:                  #ffffff;
+    --_18181b-color:                #e7e7e4;
+    --_71-color:                    #8e8e8e;
+    --_75-color:                    #8a8a8a;
+    --_82-color:                    #7d7d7d;
+    --_1e0045-color:                #e1ffba;
+    --_2ebc89-color:                #d14776;
+    --_92959858-color:               #6d6a6a;
+    --_9c9d9f-color:                 #636262;
+    --_1d-color:                     #e2e2e2;
   
-    --eaecf0-border:                         #15130f; /* invertido de #eaecf0 */
-    --ccc-border:                            #333333; /* invertido de #ccc */
-    --eb-border:                             #141414; /* invertido de #ebebeb */
-    --_11a3812c-border:                      #ee5c7d; /* invertido de #11a3812c */
-    --df-border:                             #202020; /* invertido de #dfdfdf */
-    --ced4da-border:                         #312b25; /* invertido de #ced4da */
+    --eaecf0-border:                #15130f;
+    --ccc-border:                   #333333;
+    --eb-border:                    #141414;
+    --_11a3812c-border:             #ee5c7d;
+    --df-border:                    #202020;
+    --ced4da-border:                #312b25;
   
-    --_0000001A-shadow:                      #ffffffE5; /* invertido de #0000001A (alpha 0.1 → 0.9 ≈ E5) */
-    --ac-shadow:                             #535353; /* invertido de #acacac */
+    --_0000001a-shadow:             #ffffffE5; /* invertido alpha 0.1→0.9 */
+    --ac-shadow:                    #535353;
   }
   

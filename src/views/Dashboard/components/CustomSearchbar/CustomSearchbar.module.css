@@ -5,10 +5,10 @@
 .searchInputWrapper {
   display: flex;
   align-items: center;
-  background: #fff;
+  background: var(--white-background);
   width: 100%;
   min-height: 36px;
-  border: 1px solid #d9d9e3;
+  border: 1px solid var(--d9d9e3-border);
   border-radius: 8px;
 }
 .searchIconsWrappers {
@@ -17,7 +17,7 @@
   justify-content: center;
   width: 18px;
   height: 18px;
-  background: #ececf1;
+  background: var(--ececf1-background);
   cursor: pointer;
   user-select: none;
   border-radius: 3px;
@@ -33,5 +33,5 @@
 }
 
 .searchInput::placeholder {
-  color: #666;
+  color: var(--_6-color);
 }
