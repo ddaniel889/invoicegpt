@@ -652,6 +652,24 @@ const token =
   "EwBYBMl6BAAUBKgm8k1UswUNwklmy2v7U/S+1fEAAeyS79sVE2Z74OrtDDf3aTcKKEneXOjZp5qsRkf8LSW6rPCPtTvWWhQ5/kR0OAHetrN5FaFcRfJSHmy7YZW8P6Z5+NN4Hz1FvvxMdPVHClJkAYX0nhHgvgxUMDMc8MmnAsa/w+hFeMNIzC7fXU4V64XAGgqlNDiUcycRl1bkkQrEdtDabwSMxsSvG/QePMTaEGsAf5XKoJqruPEZIs5LeIBePCHwWSH+e6echdxak4GeTfUcmUYQYWa2ge9yKjNLtxRQdycBjZMOxPuIGBfVEabribeCXt7VRmvEojJT6fqz1FadmCjjB8cHioskdP1of9tT98GxroYlKN1pdGIZr4EQZgAAECaNQHcCae80NtiRxbaO3QcgAxJgrN1dkOLaeoYt72VE6nNyOHawFMTyQi9LAh7WvDrDUldJmPwwzSTel2/1pN6gojr1xsYpV3ZCtTaDQ2BUWeeMDW4/zxEXx9+oyvHIwBkEAX4uGCkF3xdG39OC5uJZOtKiYTwRQ59He9MCqchJ5aTQA08dox7I0C4eWFxGZD0H21+8J8RFnO4wN2JgJ9RhDFquIu0fSha+m5Eanm3g5FNppqTIpWPKYgNVkV9jgV+E3mSw3PAV/8HP2Slgv8vUSG6tYWJAHZbw8cvFwBK6NBYH7qtIJSpRibxt2aiOcAGQR4WNvzfGGbHmQGN4b223QBEUAA/l2dCRw7p/I+oa+590FXDDMWAVmrkebSkHMokSAGEg5HpFrlNCBw93JekGCRUWvY/6q2bm7mASpcqW9DzpY+f/cGUmawoU8GxExpYXEQ7iYPtM8uaV0vf7i08+ZmQb/XYnULrz8hJPdHvIxqNKcPOSJH24iM1C35hQ3Rv1lufiH3wutvbD3EJWZ9Z/+ezrn5ZGLvFNV8Y8/mXz3yUdJIkebq8e81wzco8Xz3GDpL+uQK/1kVl6VGeiF/fsQndLbRaeXAHJLj69RLLBJjSArxGKK/aMStXLqIuaaH+IMhbRPStwKALVGn68jZafamQ0yurhMX2eUpb+3Depv9eZMynpRR2F8zwvzYwmJPhmcsFlguMFbwmDyu751/Mt8pAn4qTjvO5B/p80LUzupqh2KCGI1msiL/619BgYB+S3al8Z5TSVguIt4eeQNP89EkIgcBoHYFVeIB8L7h5p7BFmUwUG58oVbkxrEruIVOxbnSdjWwxHOLk/bnR0NpbcYtE0fhkZA8k5LzZYCqCCx5S4cY2uAiSArEg+AGONxC8blRt6piZiWAj3fH1cRtrTWMbyx1CWLVWdm9d2aLhoeOsaCdWHKcLPYm3iP7ev5rGPzC/o5HPmertdy3lSVVQKdGzBb9DEb7bnW3rKnDf1oh2nIS1qKqGq7J+kxC1oQN/clNSKh0QZCiV6JBNe/1IBV1D/gX1+JgATSAbKrv2HgiUkHKutgzTrVYGYWrRoFvCxXAM=";
 
 const outlookEmails = async (req, res) => {
+  const { automationId } = req.body;
+  const user = req.user;
+  const id = user._id.split("_").pop();
+  const dbAuth = await connectDB(`db_${id}_auth`);
+  const dbAutomations = await connectDB(`db_automations`);
+  const selectedEmailConnection = await dbAutomations.find({
+    selector: { id: automationId },
+  });
+
+  const dataFromAuth = await dbAuth.find({
+    selector: {
+      userId: selectedEmailConnection.docs[0].selectedEmailConnection.userId,
+      type: selectedEmailConnection.docs[0].selectedEmailConnection.type,
+      _id: selectedEmailConnection.docs[0].selectedEmailConnection.id,
+    },
+  });
+
+  const accessToken = dataFromAuth.docs[0].accessToken;
   try {
     const emails = await getEmails(token);
     res.status(200).send({ data: emails.value, success: true });
@@ -1036,11 +1054,6 @@ const oneDriveFiles = async (req, res) => {
     selector: { id: automationId },
   });
 
-  console.log(
-    "selectedEmailConnection",
-    selectedEmailConnection.docs[0].selectedEmailConnection
-  );
-
   const dataFromAuth = await dbAuth.find({
     selector: {
       userId: selectedEmailConnection.docs[0].selectedEmailConnection.userId,
@@ -1049,21 +1062,7 @@ const oneDriveFiles = async (req, res) => {
     },
   });
 
-  console.log("dataFromAuth", dataFromAuth.docs[0].accessToken);
-
   const accessToken = dataFromAuth.docs[0].accessToken;
-
-  // console.log("tokenMicrosft", tokenMicrosft)
-  // const dataFromAuth = await dbAuth.find({
-  //   selector: {
-  //     userId: tokenMicrosft.selectedEmailConnection.email,
-  //     type: tokenMicrosft.selectedEmailConnection.type,
-  //     email: id,
-  //   },
-  // });
-  // const dataUser = await dbDocs.find({
-  //   selector: { id: automationId },
-  // });
 
   try {
     const files = await getOneDriveFiles(accessToken);
