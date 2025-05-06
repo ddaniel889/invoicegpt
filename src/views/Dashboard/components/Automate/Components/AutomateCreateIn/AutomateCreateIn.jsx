@@ -52,7 +52,8 @@ const AutomateCreateIn = ({
     useState(false);
 
   const { automate } = useSelector((state) => state);
-  const [showGmailModalAddConnection, setShowGmailModalAddConnection] = useState(false)
+  const [showGmailModalAddConnection, setShowGmailModalAddConnection] =
+    useState(false);
 
   const handleConfigurationChange = (key, value) => {
     setConfiguration((prev) => ({
@@ -115,12 +116,14 @@ const AutomateCreateIn = ({
     } else if (type === "Outlook") {
       if (automate.authOutlook?.success) {
         console.log("automate.authOutlook", automate.authOutlook);
-        const constructorEqualAuthData = {
-          email: automate.authOutlook?.data?.account?.username,
-          userId: automate.authOutlook?.data?.userId,
-          type: type,
-        };
-        setAuthOutlook([constructorEqualAuthData]);
+        const constructorEqualAuthData = automate.authOutlook?.data.map((ele) => {
+          return {
+            email: ele.account?.username,
+            userId: ele.userId,
+            type: type,
+          };
+        });
+        setAuthOutlook(constructorEqualAuthData);
       }
     } else if (type === "Google Drive") {
       if (automate.authDrive?.success) {
@@ -349,15 +352,15 @@ const AutomateCreateIn = ({
           }
         })()}
 
-        {showGmailModalAddConnection && (
-          <ModalAddConnection
+      {showGmailModalAddConnection && (
+        <ModalAddConnection
           type={type}
           IconHeader={Gmail}
           IconLogin={GmailEnG}
           textLogin={t("signinWithGoogle")}
           close={() => setShowGmailModalAddConnection(false)}
         />
-        )}
+      )}
     </div>
   );
 };

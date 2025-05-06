@@ -633,15 +633,17 @@ const outlookIsAuthenticatedController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
 
-  const dbDocs = await connectDB(`db_${id}_docs`);
+  const dbDocs = await connectDB(`db_${id}_auth`);
   const result = await dbDocs.find({
     selector: { userId: id, type: "Outlook" },
   });
 
+  console.log("result 123", result);
+
   if (result.docs.length > 0) {
     res.status(200).send({
       success: true,
-      data: result.docs[0],
+      data: result.docs,
       isAuthenticated: true,
     });
   } else {
