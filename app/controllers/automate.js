@@ -21,7 +21,6 @@ const addAuthController = async (req, res) => {
 
     const auth = req.body;
 
-
     if (!auth.type) {
       return res.status(400).send("Type is required");
     }
@@ -113,7 +112,6 @@ const addAuthController = async (req, res) => {
       },
     });
 
-
     return res.status(200).send(automations.docs);
   } catch (err) {
     console.log("err", err);
@@ -135,7 +133,6 @@ const getAuthController = async (req, res) => {
         type: type,
       },
     });
-
 
     return res.status(200).send(automations.docs);
   } catch (err) {
@@ -181,7 +178,6 @@ const deleteAuthController = async (req, res) => {
 const createAutomationController = async (req, res) => {
   try {
     const { userId, email, automationData } = req.body;
-
 
     // const resp = await createAutomation({ userId, email, automationData });
     // return res.status(200).send(resp);
@@ -239,8 +235,6 @@ const getAllUserAutomationsController = async (req, res) => {
         selector: { userId },
       });
 
-
-
       const data = automations.docs.length > 0 ? automations.docs : [];
       return res.status(200).send(data);
     } catch (error) {
@@ -254,7 +248,7 @@ const getAllUserAutomationsController = async (req, res) => {
 
 const getAllUserAutomationsControllerWithFilter = async (req, res) => {
   try {
-    const { user , userId} = req;
+    const { user, userId } = req;
     const { limit = 99999, skip, search } = req.query;
     const { sortAlpha, statusFilter } = req.body;
 
@@ -267,18 +261,17 @@ const getAllUserAutomationsControllerWithFilter = async (req, res) => {
     //   selector: { userId },
     // });
     // automations = automations.docs
-    let selector = {userId};
+    let selector = { userId };
 
     // Filtro de estado
 
     // Filtro de búsqueda con regex (insensible a mayúsculas)
     if (search) {
-      selector.type = 
-         {
-          $regex: `(?i)${search}`,
-        }
-      }
-    
+      selector.type = {
+        $regex: `(?i)${search}`,
+      };
+    }
+
     if (statusFilter && statusFilter !== "Todos") {
       selector.status = statusFilter;
     }
@@ -289,7 +282,7 @@ const getAllUserAutomationsControllerWithFilter = async (req, res) => {
     });
 
     const total = await dbAutomations.find({
-      selector: {userId},
+      selector: { userId },
       fields: ["_id"],
       limit: 10000,
     });
@@ -404,7 +397,6 @@ const deleteAutomationController = async (req, res) => {
 const getAllUserAutomationsByInputSeachController = async (req, res) => {
   try {
     const { userId, inputValue } = req.body;
-
 
     const dbAutomations = await connectDB("db_automations");
 
@@ -591,7 +583,7 @@ const outlookAuthController = async (req, res) => {
     redirectUri: "http://localhost:3006/api/automate/outlookRedirect",
   };
 
-  const dbDocs = await connectDB(`db_${userId}_docs`);
+  const dbDocs = await connectDB(`db_${userId}_auth`);
 
   await dbDocs.insert({ userId, type: "Outlook" });
 
@@ -741,10 +733,13 @@ const driveRedirectController = async (req, res) => {
     const userName = data.name;
     const userPicture = data.picture;
 
-
     const dbAuth = await connectDB(`db_${req.session.userId}_auth`);
     const result = await dbAuth.find({
-      selector: { userId: req.session.userId, type: "Google Drive", _id: req.session.authId },
+      selector: {
+        userId: req.session.userId,
+        type: "Google Drive",
+        _id: req.session.authId,
+      },
     });
     if (result.docs.length > 0) {
       const doc = result.docs[0];
@@ -765,7 +760,7 @@ const driveRedirectController = async (req, res) => {
 
     req.session.destroy((err) => {
       if (err) {
-        console.error('Error destroying session:', err);
+        console.error("Error destroying session:", err);
       }
       res.redirect("http://localhost:3005");
     });
@@ -797,7 +792,11 @@ const driveFiles = async (req, res) => {
 
   const dbAuth = await connectDB(`db_${id}_auth`);
   const result = await dbAuth.find({
-    selector: { userId: id, type: "Google Drive", _id: automation.docs[0].selectedEmailConnection.id },
+    selector: {
+      userId: id,
+      type: "Google Drive",
+      _id: automation.docs[0].selectedEmailConnection.id,
+    },
   });
 
   const doc = result.docs[0];
@@ -865,7 +864,6 @@ const driveFiles = async (req, res) => {
 
     const search = await Promise.all(checkIfWasInported);
 
-
     res.status(200).send({
       success: true,
       data: search,
@@ -899,7 +897,6 @@ const driveIsAuthenticatedController = async (req, res) => {
     selector: { userId: id, type: "Google Drive" },
   });
 
-  
   if (result.docs.length > 0) {
     res.status(200).send({
       success: true,
@@ -930,9 +927,12 @@ async function getOneDriveFiles(accessToken) {
   let response;
   try {
     // Obtener archivos en la raíz de OneDrive
-    response = await client.api("https://graph.microsoft.com/v1.0/me/drive/root/children").get();
+    response = await client
+      .api("https://graph.microsoft.com/v1.0/me/drive/root/children")
+      .get();
     return response; // Devuelve los archivos de OneDrive
   } catch (error) {
+    console.log("Error Graph:", error);
     console.log("Error Graph detallado:", {
       statusCode: error.statusCode,
       code: error.code,
@@ -976,7 +976,11 @@ const oneDriveRedirectController = async (req, res) => {
     .then(async (response) => {
       const dbDocs = await connectDB(`db_${req.session.userId}_auth`);
       const result = await dbDocs.find({
-        selector: { userId: req.session.userId, type: "OneDrive", _id: req.session.authId },
+        selector: {
+          userId: req.session.userId,
+          type: "OneDrive",
+          _id: req.session.authId,
+        },
       });
 
       if (result.docs.length > 0) {
@@ -1017,13 +1021,52 @@ const oneDriveIsAuthenticatedController = async (req, res) => {
   }
 };
 
-const tokenOneDrive = "EwBYBMl6BAAUBKgm8k1UswUNwklmy2v7U/S+1fEAARbZkgA5gliCBKQdU8ZSq0hotbOx86d6y5baR/Ak9uicIUSNeWLhuk7PPAqDsKw6iA8dieJ/3mvdt4TNFZzdEO6AQjpqFp487X2CInnIbcCd19vaLQlfNNEoEWO1ZDYv08rXmYELFtZon+qvrzSOkEa5XIju2c5Pt/w7EoDkYWkAYiew2p2aGMgDofh9rbrYIDDg7WqljMzEWLnCUYFy/O0DMLbOPFlFC3/XvKcVm0L0LS9ho8rZwI4T3qHTxAzabKZdQCI7yjdU/0L4IumdQy5ZbUJ53QykHFrBVYnhRuObuHGmcfU+JS+4HGXaTrvjj7QPDpRK/dezuIGtSZzmcj4QZgAAEIf5uiYxLpaXzyStQ5ZIsfAgAxSDqxApRlJA7yD0mJcRIb8CqlT/pzQuJJnkA7icBpJ2e3MutRb/FrEGQaXN5RTgohmMYJwYe6aFGJuH/SNyyVrRbZFfxjdqdB6rliRDGqrv9sD+rPg24JruqzXARnZeZnUv10NU79osHKO7iG/Up2jE9KTJYmPqFmQ0gaPa1Xtv/tmGYXiBeVRQTgzu9wVG/yql059OPwAXZrmBCu1EIxqjngRkp+SW5IrrHyhyOygZuE2KSZSyeTQ2e0lmS5BwKnT2lxOyzwFAZnCpxOHhCe6VO1+fs1fDsFLNEIzUw/yuZXod0+9Q0eUjFsMDHI769eMFgLjqtZFr3sXOSHN4XPtfsPOwllq8aZ/uLf/WKotF/7G8c9zAAe4TDT9IgYelqWBQ0xz1vM5JrquMcjOThh7FUYW28IqLOoXBvJxydFLMpjl8c5+p7YWLW+THsQu53L+px1opgIkVSPMhtryWBwIhpCUBZoPPcWs6puKpwTx7aPs8/UhV+2SzMK++ko+jV3UumjYOQ8sOJwmzSIp1guvggtoYdvLeQGnz/6+iZ0ebljeLtYEsGpNiFFHKahvJfu+L+ZpXREKK9sDQjtSnx6O1t2nWyqDqO9cL2XWtF2hBH9shb5tJ2pmQOQ3pb60oCQaFz6vu7mquoDxyOHvGgCrwdbMepCuqLsDOdzYhnD1ta2F2/mBtQisIbem2XUI7BdbsmhDcjTTjr8GKxeBSwY6bpPxaClxqVDtoYeymS7qb0oFtOQFkTxyxsKz560AzqfRmdf1GLXDYg6q0NrwbR/vcOMg1uvVUGHT6U8/ayguph4vGJ8HWUj08B3nTYqEVBmb+Kf6+4rHVoalncbnjaIdtFJmqkfNYrORVC9Ys1dMoN2mnDpHpLLoyN/Z7Ct29X9TF77+RV4XeiM13ZHBR/xega4NuBkDzcWPc34YATorOzIOeumYXV2MFFhxl6yrKft+o/6NED7LPclq2FHOI/sdqeDZDbKxbbwU7b+roURHNHWAHkSdWbNesMtbIiQ2v0XTp0it/4JXNQAX6ecvnpEYzERY1PzE64GqX2fpoItcnZAM=";
-const tokenOneDrive2 = "EwBIBMl6BAAUBKgm8k1UswUNwklmy2v7U/S+1fEAAbAK/fYm7GdbK6gMtGoCPH1wLy/mhbbjFeKDsbT/aWu1fOQelcx3C1RSWaleTTsI7NlqHdXsiPE06uBCAow0hCTKlndjbjzZB+QhZIjry3C2C8ISjd87M+DNzgmKXIGHlFCEEFWuXzszbXp5JRxjTn/03NhNysgT6EZC48aIC/xFD4FDRJd4gbEn0F10WY1r3/MqAvIlVvIdvy+kEA2XsBrp1Sd+/wqX3c9gQcgnCj0kMyrE2gjCknnsh+MpeO0V1JrNmkTKI6IC/v5SM0Ab351Hg0/szC82VEEYPsB21eVzPH7slzzfZ/1l1Oy2cwWhZNrmVdpq83JnLREWc4NqnhcQZgAAEALl2F/krK1jUbl8sZUnbFEQA8V6X+OHE/lpSBPwD3fZ5IREzyjX6RpR2eKeyXCnfW7UhBdV1XTm0Z8nvdPf0j7WuqZobaHzckZDMKuVeG/EZHLU9nOkhg5WFNbTpJHyCs2hfGuuNSTo4txmDxHES7GFaevO2jRFABb17XK92qIyoPo5rxmHJHpThvUDwtoA+5kzJ0BlybO1cnCMf9vsWuyXqpLQjR5uKRbf0sXIHWFtkHSNnYjyxmBR/IRbSLQPpWYsrgPfbrxKAvDt8PMVCPpDjij1kkHgMy7AkQzTCmIKbi/qtVwN1YQp6ljYWEsCq0zaJAIwncHMk+RPAWfVDb3krRJlRCHUb1a9yC+t0sPCSQEq6QSfKD79RdUMsFuVRpQjPUPHCJ+adM3L76PKvW3F2GZi7AwfF+RJV9OGPY8J0kAlllD3mMOnUFXG8QXonlYYY+Z2xwS5DSlywNwZFL96Tfzwj6eJ03EBTYz+7qXlDtQA6unE50jqUz3rEjd/ZoAO8SI25WkDAPNbecH0iJYUa+RIqargISimOUJlF9C60NJtagurccO2+S5v2kHHEEkEpQUZXZuCmOXVnhNQMfzB665S6zfA2qqS0//a9VjM6Foq8hrQ6/uFQP9459bgNd2N1sMI5UhRy0TG+Pxjv5asIRrDjs3dR6trKZvmx/j61OhFwrde9VN7w6blQy5dKTnPw6jD1lCa3pOGiszRYrZcqUy4JpRQFFdCueHUhVkPxCgRMr4pnfaA/zwye8Pe+e4YRBUJN3Sry1aXeJ5+O/mdcHXTbB73DW/bAlzI77Ta/TD6ZdZQ8rSWNoHTF/1Q1It4fRxQ8IebvwpkGaJqdoNEfdxYJ2wZ39EoDeXAeZ+Reu17wDoDIbD+pJbI7YGu7mHnxcU/lio6jrAB7Wae+ATQEWu/RzJ8hymMv/BTuAGHD1fzfrFd/b/7a7K+l8aJAHHPgZMR+GzhIYoJtNdi49OOB4SYiCWlgWt1DQahuU3261fjN95O5PFwMXQm//0W5+mBhImMDIgaTJaip/NHMLf/tsCrULpDlCZgb9wlDGTyTKBKAw=="
+const tokenOneDrive =
+  "EwBIBMl6BAAUBKgm8k1UswUNwklmy2v7U/S+1fEAAWYrRvYomJEFkEbd4Hpp0gVo8s7dQKimioiS4IQVyDD10NOeql84OS9xBvxn70EFNYlgywsLRWzO3nRoMJA2+PoeHdbBZLCnedKA23gmf1qb25HKVn1FVMqWFSwTK9+T5JshkQ4Fd/S+rEi9wGx6LtJ/XOHwxx2BB2Y/ox9nhGaSPckaH2ysUFaUUJvV1eFQNI7nEfHIHZeEqWQIP49G4jZhDEWzrVpSY4cquRDkaojAmCBowQIxzKGdg4T3r23w6rNGIH5cgm1bPu0QihE9AzpGCDU6OSnD+QHp7Fetg9FZ3Mh8gxH3PxDg5yZXwCe+LHB7xmQqkpEs0T5WZUcQYhQQZgAAEDqrlMrqPD/06zDl/d6A+SEQA912qnkE34dZWV7XkFfb+qd5mTLODH80dF1S7xLeiAI2SGEwtK8LPWqFVhuycKRmR4aclI1wRxw/V9HdGknR+8ZzVCTc/iBDd8IPPPadI0HEqGuRKQGGoDJttyfTSXslf1tgTIo5p663w06RQT6oRUDvEv7+sTtIVCXO1IxZjetsp0jkic0D0nz3z1oGtWfjKpNOq86SVbvN47a5YLucJeZY5JhWabUARBDq+54p2XD3huMqhH3o9oHE0cCnHEsbdqgbVLrzW95pauBRFtY1YVMe/sGg+vHZh+8Sj+rMHw10krNCEO1YhpHZM3QxL/QgI560Fx/g9wa4PtXotIxGr5m3Wn+3ecLkFQUV7UqCboAoFa3u3piKQXS2Oc+S63cs9toZbh3pUf7ZuHrHjJ8dkB8nA9dJNBg/OTK9+8YLGj13KxEbXVVkW/Edawukrvnp0oDd1rGMVNWLYsuIiGRciftgQ0c2wyOj2cGM9P/kuflk0udFiEkxonG+FYOnhKsa1cvViLWpczRDPsbDQ5X8rXLgw9VNV4LcTvNGkdQkXpQJ3wPu6ksIlX7n9BU9Vd9ID1JEHp17YPzYdNzoS5FfAxYtR0oTVMeSakE8zO0qAUYI3lyIb548H3fQODKco6u4iUhGAjKJVdlXhzLV7nHAJsV7Sg3Vh1TQrX/i5roBQS1oATVPe3eoK+S2kEO1nyLuJsAu0QLVTTUzPD6TzHak7whnwhnU5wP/dR0R+4CQ1E7f5vYxu36sOeTyTEWaAyDXDT4RDJTzZtWvexHWyKAhT1trdLzYRItjGwbxaEE17P3HeKShg9ECntmQSTNdsOvf9TajPLCz3HVDk3kmsfXBBb3M2Xz/nye+JtYSLFbkPRXLEzv6nLBXN3f2uKrrklcXUtMRHxDxBHCiluI+Qcqq6+br2V8TXQBVid7sERiIR60hCjtDQmDVL5GEega1t77cIqvdKr2azQKfOnI6tQMk4arSwBBBqmiVBEORrU1oTAbpp1Bdts+yW6ccfY5tHMG/wn67SBRLYvDBWhBXx2+n1rNKAw==";
+const tokenOneDrive2 =
+  "EwBIBMl6BAAUBKgm8k1UswUNwklmy2v7U/S+1fEAAbAK/fYm7GdbK6gMtGoCPH1wLy/mhbbjFeKDsbT/aWu1fOQelcx3C1RSWaleTTsI7NlqHdXsiPE06uBCAow0hCTKlndjbjzZB+QhZIjry3C2C8ISjd87M+DNzgmKXIGHlFCEEFWuXzszbXp5JRxjTn/03NhNysgT6EZC48aIC/xFD4FDRJd4gbEn0F10WY1r3/MqAvIlVvIdvy+kEA2XsBrp1Sd+/wqX3c9gQcgnCj0kMyrE2gjCknnsh+MpeO0V1JrNmkTKI6IC/v5SM0Ab351Hg0/szC82VEEYPsB21eVzPH7slzzfZ/1l1Oy2cwWhZNrmVdpq83JnLREWc4NqnhcQZgAAEALl2F/krK1jUbl8sZUnbFEQA8V6X+OHE/lpSBPwD3fZ5IREzyjX6RpR2eKeyXCnfW7UhBdV1XTm0Z8nvdPf0j7WuqZobaHzckZDMKuVeG/EZHLU9nOkhg5WFNbTpJHyCs2hfGuuNSTo4txmDxHES7GFaevO2jRFABb17XK92qIyoPo5rxmHJHpThvUDwtoA+5kzJ0BlybO1cnCMf9vsWuyXqpLQjR5uKRbf0sXIHWFtkHSNnYjyxmBR/IRbSLQPpWYsrgPfbrxKAvDt8PMVCPpDjij1kkHgMy7AkQzTCmIKbi/qtVwN1YQp6ljYWEsCq0zaJAIwncHMk+RPAWfVDb3krRJlRCHUb1a9yC+t0sPCSQEq6QSfKD79RdUMsFuVRpQjPUPHCJ+adM3L76PKvW3F2GZi7AwfF+RJV9OGPY8J0kAlllD3mMOnUFXG8QXonlYYY+Z2xwS5DSlywNwZFL96Tfzwj6eJ03EBTYz+7qXlDtQA6unE50jqUz3rEjd/ZoAO8SI25WkDAPNbecH0iJYUa+RIqargISimOUJlF9C60NJtagurccO2+S5v2kHHEEkEpQUZXZuCmOXVnhNQMfzB665S6zfA2qqS0//a9VjM6Foq8hrQ6/uFQP9459bgNd2N1sMI5UhRy0TG+Pxjv5asIRrDjs3dR6trKZvmx/j61OhFwrde9VN7w6blQy5dKTnPw6jD1lCa3pOGiszRYrZcqUy4JpRQFFdCueHUhVkPxCgRMr4pnfaA/zwye8Pe+e4YRBUJN3Sry1aXeJ5+O/mdcHXTbB73DW/bAlzI77Ta/TD6ZdZQ8rSWNoHTF/1Q1It4fRxQ8IebvwpkGaJqdoNEfdxYJ2wZ39EoDeXAeZ+Reu17wDoDIbD+pJbI7YGu7mHnxcU/lio6jrAB7Wae+ATQEWu/RzJ8hymMv/BTuAGHD1fzfrFd/b/7a7K+l8aJAHHPgZMR+GzhIYoJtNdi49OOB4SYiCWlgWt1DQahuU3261fjN95O5PFwMXQm//0W5+mBhImMDIgaTJaip/NHMLf/tsCrULpDlCZgb9wlDGTyTKBKAw==";
 
 const oneDriveFiles = async (req, res) => {
   const { automationId } = req.body;
+  const user = req.user;
+  const id = user._id.split("_").pop();
+  const dbAuth = await connectDB(`db_${id}_auth`);
+  const dbAutomations = await connectDB(`db_automations`);
+  const selectedEmailConnection = await dbAutomations.find({
+    selector: { id: automationId },
+  });
+
+  console.log(
+    "selectedEmailConnection",
+    selectedEmailConnection.docs[0].selectedEmailConnection
+  );
+
+  const dataFromAuth = await dbAuth.find({
+    selector: {
+      userId: selectedEmailConnection.docs[0].selectedEmailConnection.userId,
+      type: selectedEmailConnection.docs[0].selectedEmailConnection.type,
+      _id: selectedEmailConnection.docs[0].selectedEmailConnection.id,
+    },
+  });
+
+  console.log("dataFromAuth", dataFromAuth.docs[0].accessToken);
+
+  const accessToken = dataFromAuth.docs[0].accessToken;
+
+  // console.log("tokenMicrosft", tokenMicrosft)
+  // const dataFromAuth = await dbAuth.find({
+  //   selector: {
+  //     userId: tokenMicrosft.selectedEmailConnection.email,
+  //     type: tokenMicrosft.selectedEmailConnection.type,
+  //     email: id,
+  //   },
+  // });
+  // const dataUser = await dbDocs.find({
+  //   selector: { id: automationId },
+  // });
+
   try {
-    const files = await getOneDriveFiles(tokenOneDrive);
+    const files = await getOneDriveFiles(accessToken);
     res.status(200).send({ data: files.value, success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1057,8 +1100,9 @@ module.exports = {
   getAllUserAutomationsController: catchedAsync(
     getAllUserAutomationsController
   ),
-  getAllUserAutomationsControllerWithFilter: catchedAsync(getAllUserAutomationsControllerWithFilter),
-
+  getAllUserAutomationsControllerWithFilter: catchedAsync(
+    getAllUserAutomationsControllerWithFilter
+  ),
 
   outlookAuthController: catchedAsync(outlookAuthController),
   outlookRedirectController: catchedAsync(outlookRedirectController),
