@@ -7,7 +7,7 @@ import InfoBill from "../InfoBill/InfoBill";
 import InfoActivity from "../InfoActivity/InfoActivity";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { FaChevronDown } from "react-icons/fa";
-
+import { getOneDocsById } from "@src/actions/docs";
 import { ReactComponent as OptionDots } from "../../assets/optionDots.svg";
 import { ReactComponent as ArrowLeftTextBlack } from "../../assets/ArrowLeftTextBlack.svg";
 import { ReactComponent as AddnoteGray } from "../../assets/addNoteGray.svg";
@@ -21,6 +21,7 @@ import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { getUserFiles, updateNameFileS3 } from "../../../../actions/scaleway";
 import TalkWithAi from "./TalkWithAi/TalkWithAi";
+import {agoDateUtil} from "../../../../utils/agoDateUtil"
 
 export default function InvoiceForm({
   handleAddNote,
@@ -54,8 +55,34 @@ export default function InvoiceForm({
   const [sectionSelected, setSectionSelected] = useState(0);
   const [t] = useTranslation("InvoiceForm");
   const dispatch = useDispatch();
-
+  const { id, docsId } = useParams();
+  const [agoDate, setAgoDate] = useState()
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+
+
+   useEffect(() => {
+
+      const fn = async () => {
+     
+        const response = await dispatch(
+          getOneDocsById(id ? {docId: id} :{docId:docsId})
+        );
+        console.log("db", response);
+        if(response.payload.success){
+        // 1. Partir la cadena en día, mes y año
+        const [day, month, year] = response.payload.doc.date.split("/").map(Number);
+        // 2. Crear un objeto Date (ojo: el mes es 0‑indexado, por eso `month - 1`)
+        const date = new Date(year, month - 1, day);
+        // 3. Obtener el timestamp en milisegundos
+        const timestamp = date.getTime();
+        setAgoDate(agoDateUtil(timestamp))
+        }else setAgoDate(t('undated'))
+      };
+  
+      if (id || docsId) {
+        fn();
+      }
+    }, [id, docsId]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -187,6 +214,9 @@ export default function InvoiceForm({
                 <FaChevronDown className={styles.chevronIcon} />
               </div>
             </div>
+            <div>
+            <span>{agoDate}</span>
+              </div>
             <div className={styles.dropdown}>
               <CurrencyDropdownBtn
                 selectedCurrency={selectedCurrency}

@@ -32,11 +32,20 @@ const getAllAssets = async (req, res) => {
       ];
     }
     // Obtener los assets con los filtros aplicados
-    let assets = await dbAssets.find({
+    let assets
+    if(search){
+     assets = await dbAssets.find({
+      selector, 
+      limit: parseInt(limit),
+      skip: parseInt(0),
+    });
+  }else{
+     assets = await dbAssets.find({
       selector, 
       limit: parseInt(limit),
       skip: parseInt(skip),
     });
+  }
     
     // if (search && search.trim()) {
     //   const searchLower = search.toLowerCase();
@@ -100,12 +109,35 @@ if (sortQuantity) {
 
     // Aplicar paginación manual después de ordenar
 
+    let localSkip = skip
+    let localTotal = total.docs.length
+    // console.log('search',search)
+    // console.log('statusFilter', statusFilter)
+    if(statusFilter === "Todos" || statusFilter === null){
+      if(search){
+        if( filteredAssets.length < limit) {
+          // console.log('entra al if')
+          localSkip = 1
+          localTotal = filteredAssets.length
+        }
+      }
+    }
+      else {
+    if( filteredAssets.length < limit) {
+      // console.log('entra al if')
+      localSkip = 1
+      localTotal = filteredAssets.length
+    }}
+
+
+
+
     return res.status(200).send({
       success: true,
       assets: filteredAssets,
-      total: total.docs.length,
+      total: localTotal,
       limit: parseInt(limit),
-      skip: parseInt(skip),
+      skip: parseInt(localSkip),
       pages: Math.ceil(total / limit),
     });
 

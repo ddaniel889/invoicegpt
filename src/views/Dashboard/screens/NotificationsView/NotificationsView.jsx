@@ -75,6 +75,10 @@ const NotificationsView = () => {
   const [page, setPage] = useState(0);
   const [total, setTotal] = useState(0)
 
+  useEffect(()=>{
+    setPage(0)
+  },[limit])
+
   const toggleNotification = (id) => {
     setExpandedNotifications((prev) => ({
       ...prev,
@@ -209,7 +213,7 @@ const NotificationsView = () => {
       >
 
         <ClientsHeader
-          title={`${t('notificationManagement')} (${total.length})`}
+          title={`${t('notificationManagement')} (${notifications.length})`}
           ref={searchInputRef}
           additionalInfo={
                       <>

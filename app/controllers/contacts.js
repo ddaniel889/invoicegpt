@@ -121,7 +121,7 @@ const getAllContactsController = async (req, res) => {
     let selector = {};
 
     // Filtro de estado
- 
+    // console.log('esto es dbClients', dbClients)
 
     // Filtro de búsqueda con regex (insensible a mayúsculas)
     if (search) {
@@ -134,11 +134,24 @@ const getAllContactsController = async (req, res) => {
     if (statusFilter && statusFilter !== "Todos") {
       selector.status = statusFilter;
     }
-    const clients = await dbClients.find({
-      selector,
-      limit: parseInt(limit),
-      skip: parseInt(skip),
-    });
+    // console.log('esto es selector', selector)
+    // console.log('esto es limit', limit)
+    // console.log('esto es skip', skip)
+    let clients
+    if(search){
+       clients = await dbClients.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(0),
+      });
+    }else{
+       clients = await dbClients.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      });
+    }
+   
     const total = await dbClients.find({
       selector: {},
       fields: ["_id"],
@@ -146,6 +159,8 @@ const getAllContactsController = async (req, res) => {
     });
 
     let contacts = clients.docs;
+
+    // console.log('esto es contact despues de la busqueda con selector', contacts)
 
     // Ordenamiento alfabético si aplica
     if (sortAlpha) {
@@ -160,13 +175,32 @@ const getAllContactsController = async (req, res) => {
 
     // Eliminar solo el campo 'image' de cada contacto
     const cleanedContacts = contacts.map(({ image, ...rest }) => rest);
+    let localSkip = skip
+    let localTotal = total.docs.length
+    // console.log('search',search)
+    // console.log('statusFilter', statusFilter)
+    if(statusFilter === "Todos" || statusFilter === null){
+      if(search){
+        if( cleanedContacts.length < limit) {
+          // console.log('entra al if')
+          localSkip = 1
+          localTotal = cleanedContacts.length
+        }
+      }
+    }
+      else {
+    if( cleanedContacts.length < limit) {
+      // console.log('entra al if')
+      localSkip = 1
+      localTotal = cleanedContacts.length
+    }}
 
     return res.status(200).send({
       success: true,
       contacts: cleanedContacts,
-      total: total.docs.length,
+      total: localTotal,
       limit: parseInt(limit),
-      skip: parseInt(skip),
+      skip: parseInt(localSkip),
       pages: Math.ceil(total.docs.length / limit),
     });
   } catch (err) {
