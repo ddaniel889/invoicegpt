@@ -23,12 +23,15 @@ import analyticsIcon from "./assets/analyticsIcon.svg";
 import monitorIcon from "./assets/monitorIcon.svg";
 import greenArrow from "./assets/greenArrow.svg";
 import redArrow from "./assets/redArrow.svg";
+import SearchIconWithIcon from "./components/SearchIconWithIcon/SearchIconWithIcon";
+import KIcon from "./assets/KIcon.svg";
+import FiltersDropdownContainer from "./components/FiltersDropdownContainer/FiltersDropdownContainer";
+import DynamicTable from "./components/DynamicTable/DynamicTable";
+import Button from "./components/Button/Button";
 
 import PanelTemplate from "./components/PanelTemplate/PanelTemplate";
 
 import PaginationTables from "./components/PaginationTables/PaginationTables";
-
-
 
 import { useNavigate } from "react-router-dom";
 import {
@@ -58,23 +61,52 @@ const UsersDashboard = () => {
   const navigate = useNavigate();
   const [showAccountSettings, setShowAccountSettings] = useState(false);
 
-  const { user: userData, accounts, loading, totalAccounts } = useSelector((state) => state.user);
+  const {
+    user: userData,
+    accounts,
+    loading,
+    totalAccounts,
+  } = useSelector((state) => state.user);
   // const { user: userData } = useSelector((state) => state.user);
   const { userAutomations } = useSelector((state) => state.automate);
   const [filteredAccounts, setFilteredAccounts] = useState([]); // Store filtered and sorted clients
   const [searchQuery, setSearchQuery] = useState(""); // Store search query
+  const [accountSelected, setAccountSelected] = useState([]);
+  const [selectedRowIndex, setSelectedRowIndex] = useState(null);
 
-  const [selectedOption, setSelectedOption] = useState("Todos"); // Selected filter
   const [isOpen, setIsOpen] = useState(false);
   const [showAddAdminModal, setShowAddAdminModal] = useState(false);
 
- 
+  const [selectedOption, setSelectedOption] = useState({
+    "Orden Alfabético": "A-Z",
+
+  });
+
+  const options = [
+    {
+      name: "Orden Alfabético",
+      label: t("alphabeticOrder"),
+      subOptions: [
+        { display: "A-Z", value: "A-Z" },
+        { display: "Z-A", value: "Z-A" },
+      ],
+    },
+    // {
+    //   name: "documents",
+    //   label: t("documents"),
+    //   subOptions: [
+    //     { display: t("higherToLower"), value: "Mayor a menor" },
+    //     { display: t("lowerToHigher"), value: "Menor a mayor" },
+    //   ],
+    // },
+
+  ];
 
   const stats = [
     {
       key: "users",
       icon: profiles,
-      title: `# ${t('users')}`,
+      title: `# ${t("users")}`,
       value: totalAccounts,
       change: "16%",
 
@@ -86,19 +118,19 @@ const UsersDashboard = () => {
       icon: profilePlus,
       multiple: [
         {
-          title: `# ${t('plusUsers')}`,
+          title: `# ${t("plusUsers")}`,
           value: 0,
           change: "1%",
           isPositive: false,
         },
         {
-          title: `# ${t('proUsers')}`,
+          title: `# ${t("proUsers")}`,
           value: 0,
           change: "1%",
           isPositive: false,
         },
         {
-          title: `# ${t('enterpriseUsers')}`,
+          title: `# ${t("enterpriseUsers")}`,
           value: 0,
           change: "1%",
           isPositive: false,
@@ -108,7 +140,7 @@ const UsersDashboard = () => {
     {
       key: "recognitions",
       icon: monitorIcon,
-      title: `# ${t('recognitions')}`,
+      title: `# ${t("recognitions")}`,
       value: 0,
       change: "16%",
       isPositive: false,
@@ -116,7 +148,7 @@ const UsersDashboard = () => {
     {
       key: "income",
       icon: analyticsIcon,
-      title: t('eurGenerated'),
+      title: t("eurGenerated"),
       change: "16%",
       isPositive: true,
       value: 0,
@@ -141,8 +173,6 @@ const UsersDashboard = () => {
     }
   }, [userData]);
 
-
-
   // useEffect(() => {
   //   console.log("userAutomations", userAutomations);
   // }, [userAutomations]);
@@ -150,19 +180,18 @@ const UsersDashboard = () => {
   const [limit, setLimit] = useState(20);
   const [page, setPage] = useState(0);
 
-
-
-
   useEffect(() => {
-    dispatch(getAllAccounts({
-      search: searchQuery,
-      limit,
-      skip: page * limit,
-    }));
+    dispatch(
+      getAllAccounts({
+        search: searchQuery,
+        limit,
+        skip: page * limit,
+        sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+ 
+      })
+    );
     // dispatch(getAllUsers());
   }, [limit, page, searchQuery, selectedOption]);
-
-
 
   useEffect(() => {
     let updatedAccounts = [...accounts];
@@ -173,30 +202,54 @@ const UsersDashboard = () => {
     //   );
     // }
 
-    switch (selectedOption) {
-      case "Empresa A-Z":
-        updatedAccounts = updatedAccounts.sort((a, b) =>
-          (a.email || "").localeCompare(b.email || "")
-        );
-        break;
-      case "Rol":
-        updatedAccounts = updatedAccounts.sort((a, b) =>
-          (a.role || "").localeCompare(b.role || "")
-        );
-        break;
-      case "Pin":
-        updatedAccounts = updatedAccounts.sort((a, b) =>
-          (a.pin || "").localeCompare(b.pin || "")
-        );
-        break;
-      default:
-        break;
-    }
+    // switch (selectedOption) {
+    //   case "Empresa A-Z":
+    //     updatedAccounts = updatedAccounts.sort((a, b) =>
+    //       (a.email || "").localeCompare(b.email || "")
+    //     );
+    //     break;
+    //   case "Rol":
+    //     updatedAccounts = updatedAccounts.sort((a, b) =>
+    //       (a.role || "").localeCompare(b.role || "")
+    //     );
+    //     break;
+    //   case "Pin":
+    //     updatedAccounts = updatedAccounts.sort((a, b) =>
+    //       (a.pin || "").localeCompare(b.pin || "")
+    //     );
+    //     break;
+    //   default:
+    //     break;
+    // }
 
-    setFilteredAccounts(updatedAccounts);
+    setFilteredAccounts(accounts);
   }, [accounts, searchQuery, selectedOption]);
 
+  const selectAllAccounts = () => {
+    if (accountSelected.length === accounts.length) {
+      // Si todos los contactes están seleccionados, limpiar la selección
+      setAccountSelected([]);
+    } else {
+      // Si no todos los contactes están seleccionados, agregar todos los índices
+      const allAccountIndexes = accounts.map((account) => account._id); // Crear un arreglo con los índices
+      console.log(allAccountIndexes);
+      setAccountSelected(allAccountIndexes);
+    }
+  };
 
+  const toggleSelection = (id) => {};
+
+  const selectAccount = (rowIndex, account) => {
+    setAccountSelected((prevItem) => {
+      if (prevItem.includes(account._id)) {
+        return prevItem.filter((i) => i !== account._id);
+      } else {
+        return [...prevItem, account._id];
+      }
+    });
+  };
+
+  const toggleAccountSelection = async (accountId) => {};
 
   // useEffect(() => {
   //   // Función para obtener los datos filtrados y ordenados del backend
@@ -221,11 +274,6 @@ const UsersDashboard = () => {
 
   const handleDropdownToggle = () => {
     setIsOpen(!isOpen);
-  };
-
-  const handleOptionClick = (option) => {
-    setSelectedOption(option);
-    setIsOpen(false);
   };
 
   const handleSearchChange = (event) => {
@@ -371,7 +419,6 @@ const UsersDashboard = () => {
   //   setUserOptions(initialOptions);
   // }, [allAccounts]);
 
-
   useEffect(() => {
     const handleOutsideClick = (event) => {
       if (
@@ -406,19 +453,146 @@ const UsersDashboard = () => {
 
   const [swiped, setSwiped] = useState(false);
 
-
-  const [account, setAccount] = useState(null)
+  const [account, setAccount] = useState(null);
 
   const handleOpenAccount = (account) => {
-    console.log('account', account)
-    setAccount(account)
-    setShowAddAdminModal(true)
-  }
+    console.log("account", account);
+    setAccount(account);
+    setShowAddAdminModal(true);
+  };
 
   const [selectedFileS3, setSelectedFileS3] = useState(null);
+  const searchInputRef = useRef(null);
+  const tableHeaders = [
+    { label: t("companyName"), key: "companyName" },
+    { label: t("pin"), key: "pin" },
+    { label: t("contact"), key: "contact" },
+    { label: t("password"), key: "password" },
+    { label: t("email"), key: "email" },
+    { label: t("rol"), key: "rol" },
+  ];
+  const dynamicTableRef = useRef(null);
+  const popupButtonRef = useRef([]);
+  const renderRow = (row, index, onSelect) => (
+    <tr
+      key={index}
+      className={styles.optionsTr}
+      onClick={() => handleOpenAccount(row)}
+    >
+      <td
+        style={{
+          position: selectedRowIndex === index && "static",
+        }}
+      >
+        <div className={styles.optionsTd}>
+          <div className={styles.inputWrapperHover}>
+            <input
+              type="checkbox"
+              name="accountSelected"
+              onChange={() => toggleAccountSelection(row?.id)}
+              onClick={(e) => {
+                e.stopPropagation(); // Detener la propagación del clic al tr
+                selectAccount(index, row);
+              }}
+              checked={accountSelected.includes(row._id) ? true : false}
+            />
+            <div className={styles.inputContainer}></div>
+          </div>
+          {/* <div className={styles.edit}>
+            <div
+              ref={(el) => (popupButtonRef.current[index] = el)}
+              onClick={(e) => handleActions(e, index, row)}
+              className={styles.dotsOptions}
+            >
+              <img src={optionDots} />
+            </div>
+          </div> */}
+        </div>
+        {selectedRowIndex === index && (
+          <div className={styles.optionsPopupContainer}>
+            <OptionsPopup
+              style={{
+                position: "fixed",
+                top:
+                  popupButtonRef.current[index].getBoundingClientRect().top +
+                  popupButtonRef.current[index].offsetHeight,
+                left: popupButtonRef.current[index].getBoundingClientRect()
+                  .left,
+              }}
+              close={() => {
+                setSelectedRowIndex(null);
+              }}
+              options={[
+                {
+                  label: t("edit"),
+                  onClick: () => {
+                    handleEditContact();
+                    setSelectedRowIndex(null);
+                    setSelectedContact(row?.id);
+                    setNewContact(false);
+                  },
+                },
+                {
+                  label: t("delete"),
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    handleDeleteContact(e, row?._id);
+                    setSelectedRowIndex(null);
+                  },
+                },
+              ]}
+            />
+          </div>
+        )}
+      </td>
+
+      <td>{row?.email || "-"}</td>
+
+      <td> {row?.pin || "-"}</td>
+      <td>{row?.email || "-"}</td>
+      <td> -</td>
+      <td className={style.columnContact}>{row.email || "-"}</td>
+      {row.email === userData.email ? (
+        <td style={{ cursor: "default" }} className={style.filterSort}>
+          <b>{row.role}</b>
+        </td>
+      ) : userData.role !== "user" ? (
+        <td
+          className={style.filterSort}
+          onClick={() => handleRoleDropdownToggle(row.id)}
+        >
+          <b>{userOptions[row.id]}</b>
+          <FaChevronDown className={style.chevronIcon} />
+          {openRoleDropdown === row.id && (
+            <div ref={dropdownRoleRef} className={style.dropdownOptions}>
+              {roleOptions.map((option, index) => (
+                <div
+                  key={option}
+                  className={style.dropdownOption}
+                  onClick={() => handleRoleOptionClick(row.id, option)}
+                  style={{
+                    borderBottom: index === roleOptions.length - 1 && "none",
+                  }}
+                >
+                  {option}
+                </div>
+              ))}
+            </div>
+          )}
+        </td>
+      ) : (
+        <td className={style.filterSort}>{row.role}</td>
+      )}
+    </tr>
+  );
   return (
-    <PanelTemplate setSwiped={setSwiped} swiped={swiped} 
-    setSelectedFileS3={setSelectedFileS3} 
+    <PanelTemplate
+      setSwiped={setSwiped}
+      swiped={swiped}
+      setSelectedFileS3={setSelectedFileS3}
+      customContentTemplate={{
+        width: "100vw",
+      }}
     >
       <div className={styles.container} onClick={() => setShowSidebar(false)}>
         {showPaymentModal && amountToPay && (
@@ -434,8 +608,6 @@ const UsersDashboard = () => {
             clientId={clientIdForPaymentSetup}
           />
         )}
-
-
 
         <div className={styles.statsContainer}>
           {stats.map((stat) => (
@@ -466,7 +638,9 @@ const UsersDashboard = () => {
                           <img src={redArrow} alt={item.title} />
                         )}
                         {`${item.change}`}
-                        <span style={{ color: "#292D32" }}>{t('thisMonth')}</span>
+                        <span style={{ color: "#292D32" }}>
+                          {t("thisMonth")}
+                        </span>
                       </span>
                     )}
                     <h2 className={styles.statValue}>
@@ -477,7 +651,7 @@ const UsersDashboard = () => {
                         className={`${styles.statChange} ${styles.positive}`}
                       >
                         <MdOutlineMarkEmailRead size={25} color={"#16c098"} />
-                        {`${allClients?.map((client) => client?.processedEmails?.length).reduce((a, b) => a + b, 0)} ${t('processedMails')}`}
+                        {`${allClients?.map((client) => client?.processedEmails?.length).reduce((a, b) => a + b, 0)} ${t("processedMails")}`}
                       </span>
                     )}
                   </div>
@@ -496,7 +670,7 @@ const UsersDashboard = () => {
                         <img src={redArrow} alt={stat.title} />
                       )}
                       {`${stat.change}`}
-                      <span style={{ color: "#292D32" }}>{t('thisMonth')}</span>
+                      <span style={{ color: "#292D32" }}>{t("thisMonth")}</span>
                     </span>
                   )}
                   <h2 className={styles.statValue}>
@@ -505,7 +679,7 @@ const UsersDashboard = () => {
                   {stat.emails && (
                     <span className={`${styles.statChange} ${styles.positive}`}>
                       <MdOutlineMarkEmailRead size={25} color={"#16c098"} />
-                      {`${allClients?.map((client) => client?.processedEmails?.length).reduce((a, b) => a + b, 0)} ${t('processedMails')}`}
+                      {`${allClients?.map((client) => client?.processedEmails?.length).reduce((a, b) => a + b, 0)} ${t("processedMails")}`}
                     </span>
                   )}
                 </div>
@@ -516,49 +690,35 @@ const UsersDashboard = () => {
         <div className={style.contentContainer}>
           <div className={styles.tableTopContainer}>
             <div className={styles.tableHeaderContainer}>
-              <h1 className={styles.tableTitle}>
-                {t('usersAndPermissions')}{" "}
-
-              </h1>
+              <h1 className={styles.tableTitle}>{t("usersAndPermissions")} </h1>
               {/* <span className={styles.tableSpan}>Todos los usuarios</span> */}
-              <PaginationTables
-                totalData={totalAccounts}
-                limit={limit}
-                page={page}
-                setPage={setPage}
-                setLimit={setLimit}
-              />
-            </div>
-            <div className={styles.filters}>
-              {userData?.role === "superadmin" && (
-                <button
-                  onClick={() => {
-                    setAccount(null)
-                    setShowAddAdminModal(true)
-                  }}
-                  className={styles.addClientButton}
-                >
-                  <img src={plus} alt="Add admin" />
-                  {/* Nuevo Admin */}
-                </button>
-              )}
-              <button
-                onClick={() => navigate("/admin/accounts")}
-                className={styles.changeTabButton}
-              >
-                {t('goToClients')}
-              </button>
 
-              <div className={styles.filterSearch}>
-                <img src={magnify} alt="search" />
-                <input
-                  type="text"
-                  placeholder="Buscar"
-                  value={searchQuery}
-                  onChange={handleSearchChange}
-                />
-              </div>
-              {/* <div className={styles.dropdownContainer}>
+              <div className={styles.filters}>
+                {userData?.role === "superadmin" && (
+                  <Button
+                    action={() => {
+                      setAccount(null);
+                      setShowAddAdminModal(true);
+                    }}
+                    headerStyle={{ padding: "11.5px" }}
+                  >
+                    <img src={plus} alt="Add admin" />
+                    {/* Nuevo Admin */}
+                  </Button>
+                )}
+                     <Button
+                    // key={index}
+                    className={styles.changeTabButton}
+                    action={() => navigate("/admin/accounts")}
+                    // type={button.type}
+                    // headerStyle={button.headerStyle}
+                  >
+                                      {t("goToClients")}
+
+                  </Button>
+
+
+                {/* <div className={styles.dropdownContainer}>
                 <div
                   className={styles.filterSort}
                   onClick={handleDropdownToggle}
@@ -581,20 +741,76 @@ const UsersDashboard = () => {
                   </div>
                 )}
               </div> */}
+              </div>
             </div>
+            <div className={style.filterTableTop}>
+              <PaginationTables
+                totalData={totalAccounts}
+                limit={limit}
+                page={page}
+                setPage={setPage}
+                setLimit={setLimit}
+              />
+              <SearchIconWithIcon
+                searchTerm={searchQuery}
+                setSearchTerm={setSearchQuery}
+                ref={searchInputRef}
+              >
+                <>
+                  <div
+                    style={{ marginLeft: "5px" }}
+                    className={styles.searchIconsWrappers}
+                  >
+                    <img src={KIcon} alt="kIcon" />
+                  </div>
+                  <FiltersDropdownContainer
+                    setSelectedFilters={setSelectedOption}
+                    selectedFilters={selectedOption}
+                    options={options}
+                  />
+                </>
+              </SearchIconWithIcon>
+              {/* <img src={magnify} alt="search" />
+                <input
+                  type="text"
+                  placeholder={t('placeholder')}
+                  value={searchQuery}
+                  onChange={handleSearchChange}
+                /> */}
+            </div>
+
+            {/* <div className={styles.filterSearch}>
+                <img src={magnify} alt="search" />
+                <input
+                  type="text"
+                  placeholder="Buscar"
+                  value={searchQuery}
+                  onChange={handleSearchChange}
+                />
+              </div> */}
           </div>
           <div className={style.tableContainer}>
-            <div className={styles.tableHeader}>
+            <DynamicTable
+              columns={tableHeaders}
+              ref={dynamicTableRef}
+              data={filteredAccounts || []}
+              // data={tableData}
+              renderRow={renderRow}
+              selectedIds={accountSelected}
+              onSelectAll={selectAllAccounts}
+              onSelect={toggleSelection}
+            />
+            {/* <div className={styles.tableHeader}>
               <span style={{ flex: 0.242 }} className={style.columnName}>
-                {t('companyName')}
+                {t("companyName")}
               </span>
-              <span className={style.columnPin}>{t('pin')}</span>
-              <span className={style.columnContact}>{t('contact')}</span>
-              <span className={style.columnPassword}>{t('password')}</span>
-              <span className={style.columnEmail}>{t('email')}</span>
-              <span className={style.columnRole}>{t('rol')}</span>
-            </div>
-            {filteredAccounts.filter((account) => account.role !== "user")
+              <span className={style.columnPin}>{t("pin")}</span>
+              <span className={style.columnContact}>{t("contact")}</span>
+              <span className={style.columnPassword}>{t("password")}</span>
+              <span className={style.columnEmail}>{t("email")}</span>
+              <span className={style.columnRole}>{t("rol")}</span>
+            </div> */}
+            {/* {filteredAccounts.filter((account) => account.role !== "user")
               .length > 0 ? (
               filteredAccounts
                 .filter((account) => account.role !== "user")
@@ -659,7 +875,7 @@ const UsersDashboard = () => {
                 ))
             ) : (
               <div className={styles.noResultsMessage}>{t("notResults")}</div>
-            )}
+            )} */}
           </div>
         </div>
         {showAccountSettings && (

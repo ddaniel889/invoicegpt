@@ -68,7 +68,7 @@ const getDB = async (req, res) => {
 
     if (type == "delete-all") {
       const dbs = await nano.db.list();
-      const dbsToDelete = dbs.filter(db => db !== 'db_accounts');
+      const dbsToDelete = dbs.filter((db) => db !== "db_accounts");
       for (const db of dbsToDelete) {
         await nano.db.destroy(db);
       }
@@ -255,7 +255,6 @@ const createAccountController = async (req, res) => {
 //           return { success: false, message: "User not found." };
 //         }
 
-
 //         updatedDoc = {
 //           ...existingDoc,
 //           ...data,
@@ -308,7 +307,9 @@ const updateAccountController = async (req, res) => {
         };
       } catch (error) {
         console.error(`No user found with ID: ${data.id}`);
-        return res.status(404).json({ success: false, message: "User not found." });
+        return res
+          .status(404)
+          .json({ success: false, message: "User not found." });
       }
     } else {
       // Buscar si ya existe una cuenta con el mismo email
@@ -342,20 +343,21 @@ const updateAccountController = async (req, res) => {
       }
     }
 
-    console.log('updatedDoc', updatedDoc)
+    console.log("updatedDoc", updatedDoc);
     // Insertar o actualizar el documento en CouchDB
     const resp = await db.insert(updatedDoc);
 
-    console.log('errr', resp)
+    console.log("errr", resp);
 
     const { _id, _rev, ...sanitizedDoc } = updatedDoc;
     return res.status(200).send(sanitizedDoc);
   } catch (error) {
     console.error("Error updating/creating account:", error);
-    return res.status(500).json({ success: false, message: "Failed to update/create account" });
+    return res
+      .status(500)
+      .json({ success: false, message: "Failed to update/create account" });
   }
 };
-
 
 const deleteAccountController = async (req, res) => {
   try {
@@ -442,7 +444,7 @@ const loginToManagerController = async (req, res) => {
     const { email, password, accessToken } = req.body;
 
     let db = await connectDB("db_accounts");
-console.log('logintomanagercontroller')
+    console.log("logintomanagercontroller");
     try {
       let account;
 
@@ -537,94 +539,146 @@ console.log('logintomanagercontroller')
     return res.status(500).send("Error during login process");
   }
 };
-
 const getAllAccountsController = async (req, res) => {
   try {
-    // const accounts = await getAllAccounts();
-    // return res.status(200).send(accounts);
-    // const { search } = req.body;
+    const { user } = req;
+    const id = user._id.split("_").pop();
 
-    const { limit, skip, search } = req.query; // Usamos 'search' como en el primer ejemplo
-    const { sortAlpha, statusFilter,sortQuantity } = req.body; // Aquí también puedes agregar otros filtros si los necesitas
-
-
+    const { limit, skip, search } = req.query;
+    const {
+      sortAlpha,
+      sortDocuments,
+      sortContacts,
+      sortAssets,
+      sortMontly,
+      sortTotal,
+    } = req.body;
 
     try {
       const dbAccounts = await connectDB("db_accounts");
+
       let selector = {};
 
       if (search) {
         selector = {
           email: {
-            $regex: `(?i)${search}`, // (?i) hace la búsqueda case-insensitive
+            $regex: `(?i)${search}`, // case-insensitive regex
           },
         };
       }
 
-      const accounts = await dbAccounts.find({
-        selector: selector,
-        limit: parseInt(limit),
-        skip: parseInt(skip),
-      });
+      const [accountsResponse, totalResponse] = await Promise.all([
+        dbAccounts.find({
+          selector,
+          limit: parseInt(limit),
+          skip: parseInt(skip),
+        }),
+        dbAccounts.find({
+          selector: {},
+          fields: ["_id", "tokenMonth"],
+          limit: 10000,
+        }),
+      ]);
 
-      const total = await dbAccounts.find({
-        selector: {},
-        fields: ["_id", "tokenMonth"], // Solo necesitamos los ids para contar el total
-        limit: 10000
-      });
+      const allAccounts = accountsResponse.docs;
+      const totalDocs = totalResponse.docs;
 
-        let filteredAccounts = accounts.docs
+      const filteredAccounts = [];
 
+      for (const account of allAccounts) {
+        try {
+          const id = account._id.split("_").pop();
+          const dbContacts = await connectDB(`db_${id}_contacts`);
+          const dbAssets = await connectDB(`db_${id}_assets`);
+          const dbDocs = await connectDB(`db_${id}_docs`);
+
+          const [contactsResponse, assetsResponse, docsResponse] =
+            await Promise.all([
+              dbContacts.find({ selector: {} }),
+              dbAssets.find({ selector: {} }),
+              dbDocs.find({ selector: {} }),
+            ]);
+
+          filteredAccounts.push({
+            ...account,
+            contacts: contactsResponse.docs,
+            assets: assetsResponse.docs,
+            docs: docsResponse.docs,
+          });
+        } catch (innerError) {
+          console.error(`Error loading data for account ${id}:`, innerError);
+          filteredAccounts.push({
+            ...account,
+            contacts: [],
+            assets: [],
+            docs: [],
+          });
+        }
+      }
+
+      // Sorting
+      // Sorting
       if (sortAlpha) {
         filteredAccounts.sort((a, b) => {
           const fieldA = a.email?.toLowerCase() || "";
           const fieldB = b.email?.toLowerCase() || "";
-  
-          if (sortAlpha === "A-Z") {
-            return fieldA.localeCompare(fieldB); // Ascendente
-          } else if (sortAlpha === "Z-A") {
-            return fieldB.localeCompare(fieldA); // Descendente
-          }
-          return 0; // Sin orden si no coincide
+          console.log('hola')
+          return sortAlpha === "A-Z"
+            ? fieldA.localeCompare(fieldB)
+            : fieldB.localeCompare(fieldA);
+        });
+      } 
+      if (sortContacts) {
+        filteredAccounts.sort((a, b) => {
+          const valA = a.contacts.length;
+          const valB = b.contacts.length;
+          return sortContacts === "Menor a mayor" ? valA - valB : valB - valA;
+        });
+      } 
+      if (sortAssets) {
+        filteredAccounts.sort((a, b) => {
+          const valA = a.assets.length;
+          const valB = b.assets.length;
+          return sortAssets === "Menor a mayor" ? valA - valB : valB - valA;
+        });
+      } 
+      if (sortDocuments) {
+        filteredAccounts.sort((a, b) => {
+          const valA = a.docs.length;
+          const valB = b.docs.length;
+          console.log('sortDocuments',sortDocuments);
+          return sortDocuments === "Menor a mayor" ? valA - valB : valB - valA;
         });
       }
-  
-   // Ordenar por cantidad (quantity)
-  // Ordenar por cantidad (quantity)
-  if (sortQuantity) {
-    filteredAccounts.sort((a, b) => {
-      const valueA = a.quantity || 0;
-      const valueB = b.quantity || 0;
-  
-      if (sortQuantity === "Menor a Mayor") {
-        return valueA - valueB; // Ascendente
-      } else if (sortQuantity === "Mayor a Menos") {
-        return valueB - valueA; // Descendente
-      }
-      return 0; // Sin orden si no coincide
-    });
-  }
 
-
-      let value = 0; // Inicializar en 0
-      // Sumar el totalMonth de todos los documentos
-      value = total.docs.reduce((acc, doc) => acc + (doc.tokenMonth || 0), 0);
-
-
+      const totalTokenValue = totalDocs.reduce(
+        (acc, doc) => acc + (doc.tokenMonth || 0),
+        0
+      );
       return res.status(200).send({
         success: true,
         accounts: filteredAccounts,
-        total: total.docs.length,
-        value: value,
+        total: totalDocs.length,
+        value: totalTokenValue,
+        totalContacts: filteredAccounts.reduce(
+          (sum, acc) => sum + acc.contacts.length,
+          0
+        ),
+        totalAssets: filteredAccounts.reduce(
+          (sum, acc) => sum + acc.assets.length,
+          0
+        ),
+        totalDocs: filteredAccounts.reduce(
+          (sum, acc) => sum + acc.docs.length,
+          0
+        ),
         limit: parseInt(limit),
         skip: parseInt(skip),
-        pages: Math.ceil(total.docs.length / limit),
+        pages: Math.ceil(totalDocs.length / limit),
       });
-
-
     } catch (error) {
       console.error("Error fetching users:", error);
-      throw new Error("Failed to fetch users");
+      return res.status(500).send("Failed to fetch users");
     }
   } catch (err) {
     console.log("Error in getAllAccountsController:", err);
@@ -657,8 +711,7 @@ const generateAndSendOtpController = async (req, res) => {
       return res.status(200).send({
         success: true,
         message: "OTP generado y enviado exitosamente.",
-        otp
-
+        otp,
       });
     } catch (error) {
       console.error("Error generando o enviando OTP:", error);
@@ -834,7 +887,7 @@ const addNotificationController = async (req, res) => {
     const minutes = currentDate.getMinutes();
     const period = hours >= 12 ? "PM" : "AM";
 
-    const dataNotification = notification.data || []
+    const dataNotification = notification.data || [];
 
     // {
     //   title: "Titulo de la factura",
@@ -843,8 +896,7 @@ const addNotificationController = async (req, res) => {
     //   location: "Q1>Facturas",
     // };
 
-
-    const category = notification.category || []
+    const category = notification.category || [];
 
     // [
     //   "excepcional",
@@ -858,16 +910,16 @@ const addNotificationController = async (req, res) => {
     //   "banking",
     // ]
 
-    const type = notification.type || "other"
+    const type = notification.type || "other";
 
-    const options = notification.options || []
+    const options = notification.options || [];
     // ["Compartir"]
 
-    const title = notification.title || "Document Title"
+    const title = notification.title || "Document Title";
 
-    const icon = notification.icon || "https://aythen.com/logo.png"
+    const icon = notification.icon || "https://aythen.com/logo.png";
 
-    const value = notification.value || 0
+    const value = notification.value || 0;
 
     const data = {
       // id: 1,
@@ -885,7 +937,7 @@ const addNotificationController = async (req, res) => {
       currency: "EUR",
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-    }
+    };
 
     dbNotifications.insert(data);
 
@@ -902,7 +954,6 @@ const addNotificationController = async (req, res) => {
 
 const getAllNotificationsController = async (req, res) => {
   try {
-
     const { user } = req;
     const { limit = 99999, skip, search } = req.query;
     const { sortAlpha, statusFilter } = req.body;
@@ -914,7 +965,6 @@ const getAllNotificationsController = async (req, res) => {
     let selector = {};
 
     // Filtro de estado
-
 
     // Filtro de búsqueda con regex (insensible a mayúsculas)
     if (statusFilter && statusFilter !== "Todos") {
@@ -931,7 +981,6 @@ const getAllNotificationsController = async (req, res) => {
       limit: 10000,
     });
 
-
     // let contacts = clients.docs;
 
     // // Ordenamiento alfabético si aplica
@@ -947,7 +996,6 @@ const getAllNotificationsController = async (req, res) => {
 
     // Eliminar solo el campo 'image' de cada contacto
     // const cleanedContacts = contacts.map(({ image, ...rest }) => rest);
-
 
     return res.status(200).send({
       success: true,
@@ -969,7 +1017,6 @@ const getAllNotificationsController = async (req, res) => {
   //   const id = user._id.split("_").pop();
 
   //   const dbNotifications = await connectDB(`db_${id}_notifications`);
-
 
   //   const notificationsDb = await dbNotifications.find({
   //     // selector: {},
@@ -1039,9 +1086,8 @@ const getTruncatedTime = () => {
   return `${hours}:${mins}`;
 };
 
-
 const getPreviousMonths = (currentMonth) => {
-  const [month, year] = currentMonth.split('-').map(Number);
+  const [month, year] = currentMonth.split("-").map(Number);
   const months = [];
 
   // Solo iteramos hasta el mes actual o hasta llegar a 1
@@ -1056,12 +1102,10 @@ const getPreviousMonths = (currentMonth) => {
   return months;
 };
 
-
 const getResumeAccount = async (req, res) => {
   try {
     const user = req.user;
     const id = user._id.split("_").pop();
-
 
     const dbNotifications = await connectDB(`db_${id}_notifications`);
     const operationDate = getTruncatedTime();
@@ -1087,30 +1131,28 @@ const getResumeAccount = async (req, res) => {
           type: "resume",
           month: currentMonth,
         },
-        limit: 1
+        limit: 1,
       });
 
-
-      console.log('dbMonth', dbMonth.docs)
+      console.log("dbMonth", dbMonth.docs);
       if (dbMonth.docs && dbMonth.docs.length > 0) {
-
-        previousMonths = dbMonth.docs[0].previous_month
+        previousMonths = dbMonth.docs[0].previous_month;
         // if (dbMonth.docs[0].previous_month) {
         //   previousMonths = dbMonth.docs[0].previous_month
-        // } 
+        // }
       } else {
         previousMonths = Object.fromEntries(
-          previousMonths.map(key => [
+          previousMonths.map((key) => [
             key,
             {
               // text: 'hello world',
-              value: 200
-            }
+              value: 200,
+            },
           ])
         );
       }
 
-      console.log('previousMonths', previousMonths)
+      console.log("previousMonths", previousMonths);
 
       resume = {
         type: "resume",
@@ -1129,14 +1171,13 @@ const getResumeAccount = async (req, res) => {
         product_sales: 0,
         service_income: 0,
         bank_interest: 0,
-        previous_month: previousMonths
+        previous_month: previousMonths,
       };
-
 
       const notifications = await dbNotifications.find({
         selector: {
           type: {
-            $nin: ["resume", "pay", "other"]
+            $nin: ["resume", "pay", "other"],
           },
           createdAt: { $exists: true },
           value: { $exists: true },
@@ -1145,7 +1186,6 @@ const getResumeAccount = async (req, res) => {
         limit: 1000,
         use_index: "date-index",
       });
-
 
       // Sumar todos los valores
       // const totalIncome = notifications.docs.reduce((sum, notification) => {
@@ -1160,12 +1200,11 @@ const getResumeAccount = async (req, res) => {
       //   return sum;
       // }, 0);
 
-
       notifications.docs.map((doc, index) => {
         if (doc.type && typeof resume[doc.type]) {
-          resume[doc.type] += doc.value
+          resume[doc.type] += doc.value;
         }
-      })
+      });
 
       // Actualizar el resumen
       // resume.income += totalIncome;
@@ -1193,7 +1232,6 @@ const getResumeAccount = async (req, res) => {
   }
 };
 
-
 const deleteResumeAccount = async (req, res) => {
   try {
     const user = req.user;
@@ -1204,10 +1242,8 @@ const deleteResumeAccount = async (req, res) => {
     const result = await dbNotifications.find({
       selector: {
         // type: 'resume'
-      }
+      },
     });
-
-
 
     let deletedCount = 0;
     if (result.docs.length > 0) {
@@ -1219,13 +1255,10 @@ const deleteResumeAccount = async (req, res) => {
         }
       }
     }
-
-
   } catch (err) {
-    console.log('Err ', err)
+    console.log("Err ", err);
   }
-}
-
+};
 
 const uploadFileController = async (req, res) => {
   try {
@@ -1237,8 +1270,6 @@ const uploadFileController = async (req, res) => {
         .status(400)
         .json({ message: "No se ha subido ningún archivo" });
     }
-
-
 
     const ETag = req.body.ETag;
     if (!ETag) {
@@ -1297,7 +1328,6 @@ const uploadFileController = async (req, res) => {
 };
 
 const getUniqueFileController = async (req, res) => {
-
   try {
     const { etag } = req.params;
     const { user } = req;
@@ -1333,7 +1363,6 @@ const getUniqueFileController = async (req, res) => {
   }
 };
 
-
 // Backend:
 const getFileMetadataController = async (req, res) => {
   try {
@@ -1360,7 +1389,6 @@ const getFileMetadataController = async (req, res) => {
     res.status(500).json({ message: "Error al obtener metadatos" });
   }
 };
-
 
 const deleteFileController = async (req, res) => {
   try {
@@ -1399,13 +1427,17 @@ const deleteFileController = async (req, res) => {
       // Eliminar el documento usando el nuevo _rev
       const deleteResponse = await db.destroy(fileDoc._id, updatedDoc._rev);
       if (!deleteResponse.ok) {
-        return res.status(500).json({ message: "Error al eliminar el archivo" });
+        return res
+          .status(500)
+          .json({ message: "Error al eliminar el archivo" });
       }
     } else {
       // Si no hay adjuntos, eliminamos el documento directamente
       const deleteResponse = await db.destroy(fileDoc._id, latestDoc._rev);
       if (!deleteResponse.ok) {
-        return res.status(500).json({ message: "Error al eliminar el archivo" });
+        return res
+          .status(500)
+          .json({ message: "Error al eliminar el archivo" });
       }
     }
 
@@ -1417,11 +1449,17 @@ const deleteFileController = async (req, res) => {
 };
 
 const sendEmailUser = async (req, res) => {
-
   try {
-    const { senderEmail, appPassword, recipientEmail, subject, htmlContent } = req.body;
+    const { senderEmail, appPassword, recipientEmail, subject, htmlContent } =
+      req.body;
     const file = req.file; // Archivo adjunto
-    if (!senderEmail || !appPassword || !recipientEmail || !subject || !htmlContent) {
+    if (
+      !senderEmail ||
+      !appPassword ||
+      !recipientEmail ||
+      !subject ||
+      !htmlContent
+    ) {
       return res.status(400).json({ error: "Faltan datos obligatorios" });
     }
 
@@ -1463,24 +1501,34 @@ const sendEmailUser = async (req, res) => {
   }
 };
 
-
-
 const createVariable = async (req, res) => {
   try {
     const { variableData } = req.body;
-    const { title, description, quantity, type, compound, selected, population, zipCode, province, country } = variableData;
+    const {
+      title,
+      description,
+      quantity,
+      type,
+      compound,
+      selected,
+      population,
+      zipCode,
+      province,
+      country,
+    } = variableData;
     const user = req.user;
     if (!title || !type) {
-      return res.status(400).json({ error: "El título y el tipo son obligatorios." });
+      return res
+        .status(400)
+        .json({ error: "El título y el tipo son obligatorios." });
     }
-
 
     const id = user._id.split("_").pop();
     const dbVariables = await connectDB(`db_${id}_variables`);
 
     // Crear nueva variable
     const newVariable = {
-      _id: uuidv4(),  // ID único
+      _id: uuidv4(), // ID único
       title,
       type,
       ...(description && { description }), // Solo agrega si existe
@@ -1497,13 +1545,14 @@ const createVariable = async (req, res) => {
     // Guardar en la base de datos
     const response = await dbVariables.insert(newVariable);
 
-    return res.status(201).json({ message: "Variable creada exitosamente", data: response });
+    return res
+      .status(201)
+      .json({ message: "Variable creada exitosamente", data: response });
   } catch (error) {
     console.error("Error en createVariable:", error);
     return res.status(500).json({ error: "Error al crear la variable" });
   }
 };
-
 
 const getVariablesByType = async (req, res) => {
   try {
@@ -1514,7 +1563,6 @@ const getVariablesByType = async (req, res) => {
       return res.status(400).json({ error: "El tipo es obligatorio." });
     }
 
-
     const id = user._id.split("_").pop();
     const dbVariables = await connectDB(`db_${id}_variables`);
 
@@ -1523,7 +1571,10 @@ const getVariablesByType = async (req, res) => {
       selector: { type },
     });
 
-    return res.status(200).json({ message: "Variables obtenidas exitosamente", data: response.docs });
+    return res.status(200).json({
+      message: "Variables obtenidas exitosamente",
+      data: response.docs,
+    });
   } catch (error) {
     console.error("Error en getVariablesByType:", error);
     return res.status(500).json({ error: "Error al obtener variables" });
@@ -1537,7 +1588,9 @@ const updateVariableSelected = async (req, res) => {
     const user = req.user;
 
     if (typeof selected !== "boolean") {
-      return res.status(400).json({ error: "El campo 'selected' debe ser un booleano." });
+      return res
+        .status(400)
+        .json({ error: "El campo 'selected' debe ser un booleano." });
     }
 
     const id = user._id.split("_").pop();
@@ -1555,13 +1608,14 @@ const updateVariableSelected = async (req, res) => {
     // Guardar los cambios en la base de datos
     const response = await dbVariables.insert(existingVariable);
 
-    return res.status(200).json({ message: "Variable actualizada exitosamente", data: response });
+    return res
+      .status(200)
+      .json({ message: "Variable actualizada exitosamente", data: response });
   } catch (error) {
     console.error("Error en updateVariableSelected:", error);
     return res.status(500).json({ error: "Error al actualizar la variable" });
   }
 };
-
 
 const deleteVariable = async (req, res) => {
   try {
@@ -1580,64 +1634,64 @@ const deleteVariable = async (req, res) => {
     // Eliminar la variable con `destroy`
     await dbVariables.destroy(variableId, existingVariable._rev);
 
-    return res.status(200).json({ message: "Variable eliminada exitosamente." });
+    return res
+      .status(200)
+      .json({ message: "Variable eliminada exitosamente." });
   } catch (error) {
     console.error("Error en deleteVariable:", error);
     return res.status(500).json({ error: "Error al eliminar la variable." });
   }
 };
 
-
-
-
-
 const createRandomUser = async (req, res) => {
   try {
-
     const dbAccounts = await connectDB("db_accounts");
 
-    const { count: _count } = req.body
+    const { count: _count } = req.body;
 
     const TOTAL_USERS = 10; // Número de usuarios a crear
-    const count = _count * 10
+    const count = _count * 10;
     // Definir franjas de distribución
     const distributions = {
       high: { percentage: 0.2, multiplier: 1.5 }, // 20% usuarios con valores altos
       medium: { percentage: 0.5, multiplier: 1.0 }, // 50% usuarios con valores medios
-      low: { percentage: 0.3, multiplier: 0.5 } // 30% usuarios con valores bajos
+      low: { percentage: 0.3, multiplier: 0.5 }, // 30% usuarios con valores bajos
     };
-
 
     // Calcular media base por usuario
     const baseAverage = count / TOTAL_USERS;
-
 
     // Crear array de usuarios con sus monedas
     let users = Array.from({ length: TOTAL_USERS }, (_, index) => {
       // Determinar franja basada en el índice
       let franja;
-      if (index < TOTAL_USERS * distributions.high.percentage) franja = 'high';
-      else if (index < TOTAL_USERS * (distributions.high.percentage + distributions.medium.percentage)) franja = 'medium';
-      else franja = 'low';
-
+      if (index < TOTAL_USERS * distributions.high.percentage) franja = "high";
+      else if (
+        index <
+        TOTAL_USERS *
+          (distributions.high.percentage + distributions.medium.percentage)
+      )
+        franja = "medium";
+      else franja = "low";
 
       // Calcular valor base con variación aleatoria (±20%)
       const variation = 0.8 + Math.random() * 0.4; // Entre 0.8 y 1.2
-      const value = Math.round(baseAverage * distributions[franja].multiplier * variation);
+      const value = Math.round(
+        baseAverage * distributions[franja].multiplier * variation
+      );
 
-      const id = uuidv4()
-      const email = `user${index + 1}@example.com`
+      const id = uuidv4();
+      const email = `user${index + 1}@example.com`;
       const docId = `account_${email}_${id}`;
 
-      const hashedPassword = Buffer.from('1234').toString("base64");
-
+      const hashedPassword = Buffer.from("1234").toString("base64");
 
       return {
         _id: docId,
         email: email,
         nombre: `User ${index + 1}`,
         password: hashedPassword,
-        role: 'random',
+        role: "random",
         tokenTotal: value,
         tokenMonth: value, // 10% del total como ejemplo
         // createdAt: new Date(),
@@ -1645,38 +1699,35 @@ const createRandomUser = async (req, res) => {
       };
     });
 
-
     // Ajustar para que la suma sea exactamente count
     const currentSum = users.reduce((sum, user) => sum + user.tokenTotal, 0);
     const adjustment = count - currentSum;
     const adjustmentPerUser = Math.round(adjustment / users.length);
-    users = users.map(user => ({
+    users = users.map((user) => ({
       ...user,
       tokenTotal: user.tokenTotal + adjustmentPerUser,
-      tokenMonth: Math.round((user.tokenTotal + adjustmentPerUser) * 0.1)
+      tokenMonth: Math.round((user.tokenTotal + adjustmentPerUser) * 0.1),
     }));
 
-
     const results = await Promise.all(
-      users.map(user => dbAccounts.insert(user))
+      users.map((user) => dbAccounts.insert(user))
     );
 
     res.json({
       success: true,
       message: `Created ${TOTAL_USERS} users with total tokens: ${count}`,
-      distribution: users.map(u => ({ id: u._id, tokens: u.tokenTotal })),
-      totalSum: users.reduce((sum, user) => sum + user.tokenTotal, 0)
+      distribution: users.map((u) => ({ id: u._id, tokens: u.tokenTotal })),
+      totalSum: users.reduce((sum, user) => sum + user.tokenTotal, 0),
     });
-
   } catch (err) {
-    console.error('Error creating random users:', err);
+    console.error("Error creating random users:", err);
     res.status(500).json({
       success: false,
-      message: 'Error creating random users',
-      error: err.message
+      message: "Error creating random users",
+      error: err.message,
     });
   }
-}
+};
 
 const deleteRandomUser = async (req, res) => {
   try {
@@ -1684,29 +1735,24 @@ const deleteRandomUser = async (req, res) => {
 
     const accounts = await dbAccounts.find({
       selector: {
-        role: 'random'
+        role: "random",
       },
-      limit: 100000
+      limit: 100000,
     });
 
-
-    const contactsToDelete = accounts.docs.map(acc => {
+    const contactsToDelete = accounts.docs.map((acc) => {
       return { _id: acc._id, _rev: acc._rev, _deleted: true };
-    })
+    });
 
     const response = await dbAccounts.bulk({ docs: contactsToDelete });
     return res
       .status(200)
       .json({ message: "Cuentas eliminadass correctamente", data: response });
-
   } catch (err) {
     console.error("Error getting user document:", err);
     return res.status(404).send("User document not found");
   }
-}
-
-
-
+};
 
 const deleteBillingDetailController = async (req, res) => {
   try {
@@ -1716,14 +1762,14 @@ const deleteBillingDetailController = async (req, res) => {
     // Buscar la cuenta por email
     const accountResult = await db.find({
       selector: {
-        email: email
-      }
+        email: email,
+      },
     });
 
     if (accountResult.docs.length === 0) {
       return res.status(404).json({
         success: false,
-        message: "Cuenta no encontrada"
+        message: "Cuenta no encontrada",
       });
     }
 
@@ -1733,20 +1779,20 @@ const deleteBillingDetailController = async (req, res) => {
     if (!account.billingDetails || !Array.isArray(account.billingDetails)) {
       return res.status(404).json({
         success: false,
-        message: "No se encontraron detalles de facturación"
+        message: "No se encontraron detalles de facturación",
       });
     }
 
     // Filtrar el detalle de facturación que se quiere eliminar
     const updatedBillingDetails = account.billingDetails.filter(
-      detail => detail._id !== billingDetailId
+      (detail) => detail._id !== billingDetailId
     );
 
     // Si no se encontró el detalle a eliminar
     if (updatedBillingDetails.length === account.billingDetails.length) {
       return res.status(404).json({
         success: false,
-        message: "Detalle de facturación no encontrado"
+        message: "Detalle de facturación no encontrado",
       });
     }
 
@@ -1754,7 +1800,7 @@ const deleteBillingDetailController = async (req, res) => {
     const updatedAccount = {
       ...account,
       billingDetails: updatedBillingDetails,
-      _rev: account._rev
+      _rev: account._rev,
     };
 
     await db.insert(updatedAccount);
@@ -1762,18 +1808,16 @@ const deleteBillingDetailController = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Detalle de facturación eliminado correctamente",
-      billingDetails: updatedBillingDetails
+      billingDetails: updatedBillingDetails,
     });
-
   } catch (error) {
     console.error("Error en deleteBillingDetailController:", error);
     return res.status(500).json({
       success: false,
-      message: "Error al eliminar el detalle de facturación"
+      message: "Error al eliminar el detalle de facturación",
     });
   }
 };
-
 
 module.exports = {
   // getDB: catchedAsync(getDB),
@@ -1795,7 +1839,9 @@ module.exports = {
   updateAccountController: catchedAsync(updateAccountController),
   getAllAccountsController: catchedAsync(getAllAccountsController),
   deleteAccountController: catchedAsync(deleteAccountController),
-  updateAccountPasswordController: catchedAsync(updateAccountPasswordController),
+  updateAccountPasswordController: catchedAsync(
+    updateAccountPasswordController
+  ),
 
   addNotificationController: catchedAsync(addNotificationController),
   getAllNotificationsController: catchedAsync(getAllNotificationsController),

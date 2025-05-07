@@ -18,6 +18,9 @@ const userSlices = createSlice({
     showNotification: {},
     loading: false,
     totalAccounts: 0,
+    totalAssets: 0,
+    totalContacts: 0,
+    totalDocs: 0,
     totalValue: 0,
     profileImage:'',
     initials:''
@@ -60,6 +63,9 @@ const userSlices = createSlice({
         state.loading = false;
         state.accounts = action.payload.accounts;
         state.totalAccounts = action.payload.total;
+        state.totalContacts = action.payload.totalContacts;
+        state.totalAssets = action.payload.totalAssets;
+        state.totalDocs = action.payload.totalDocs;
         state.totalValue = action.payload.value;
       })
       .addCase(getAllAccounts.rejected, (state, action) => {
