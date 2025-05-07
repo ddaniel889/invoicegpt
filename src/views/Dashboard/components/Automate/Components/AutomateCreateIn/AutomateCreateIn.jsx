@@ -116,13 +116,15 @@ const AutomateCreateIn = ({
     } else if (type === "Outlook") {
       if (automate.authOutlook?.success) {
         console.log("automate.authOutlook", automate.authOutlook);
-        const constructorEqualAuthData = automate.authOutlook?.data.map((ele) => {
+        const constructorEqualAuthData = automate.authOutlook?.data?.map((ele) => {
           return {
             email: ele.account?.username,
             userId: ele.userId,
             type: type,
+            id: ele._id
           };
         });
+        console.log("constructorEqualAuthData", constructorEqualAuthData);
         setAuthOutlook(constructorEqualAuthData);
       }
     } else if (type === "Google Drive") {
@@ -230,7 +232,7 @@ const AutomateCreateIn = ({
         icon={iconType}
         handleConfigurationChange={handleConfigurationChange}
         placeholder={
-          authData.length > 0 || authOutlook.length > 0
+          authData?.length > 0 || authOutlook?.length > 0
             ? t("selectAnAccount")
             : t("notYetAdded")
         }

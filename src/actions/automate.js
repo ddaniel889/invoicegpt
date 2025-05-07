@@ -196,6 +196,8 @@ export const addAuth = createAsyncThunk("automate/addAuth", async (data) => {
       },
     });
 
+    console.log("res.data addAuth ==>", res.data);
+
     return res.data;
   } catch (error) {
     console.log("Error creating automation:", error?.response);
@@ -217,6 +219,8 @@ export const getAuth = createAsyncThunk("automate/getAuth", async (type) => {
     const res = await apiBackend.get(`/automate/getAuth/${type}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
+
+    console.log("res.data getAuth ==>", res.data);
 
     return res.data;
   } catch (error) {
@@ -513,6 +517,8 @@ export const outlookIsAuthenticated = createAsyncThunk(
         },
       });
 
+      console.log("res.data outlookIsAuthenticated ==>", res.data);
+
       return res.data;
     } catch (error) {
       if (error.response.data) {
@@ -526,17 +532,21 @@ export const outlookIsAuthenticated = createAsyncThunk(
 
 export const outlookEmails = createAsyncThunk(
   "automate/outlookEmails",
-  async () => {
+  async ({ automationId }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const res = await apiBackend.get("/automate/outlookEmails", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const res = await apiBackend.post(
+        "/automate/outlookEmails",
+        { automationId },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
       return res.data;
     } catch (error) {

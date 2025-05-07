@@ -59,6 +59,8 @@ const automationsSlices = createSlice({
     loadingWhatsAppFiles: false,
     authOneDrive: {},
     loadingOneDrive: false,
+    authTelematel: {},
+    loadingTelematel: false,
   },
   reducers: {
     setUserAutomations: (state, action) => {
@@ -199,15 +201,20 @@ const automationsSlices = createSlice({
       .addCase(createAutomation.fulfilled, (state, action) => {
         state.loading = false;
         const variables = [];
-        action.payload.forEach((automate) => {
-          if (automate.labels) {
-            automate?.labels.forEach((label) => {
-              label.conditions.forEach((condition) => {
-                variables.push(condition);
+        try {
+          action.payload.forEach((automate) => {
+            if (automate.labels) {
+              automate?.labels.forEach((label) => {
+                label.conditions.forEach((condition) => {
+                  variables.push(condition);
+                });
               });
-            });
-          }
-        });
+            }
+          });
+        } catch (error) {
+          console.log(error);
+          alert(error);
+        }
         state.allVariablesFromEnPointUse = variables;
         state.userAutomations = action.payload;
       })
@@ -223,15 +230,20 @@ const automationsSlices = createSlice({
       .addCase(getAllUserAutomations.fulfilled, (state, action) => {
         state.loading = false;
         const variables = [];
-        action.payload.forEach((automate) => {
-          if (automate.labels) {
-            automate?.labels.forEach((label) => {
-              label.conditions.forEach((condition) => {
-                variables.push(condition);
+        try {
+          action.payload.forEach((automate) => {
+            if (automate.labels) {
+              automate?.labels.forEach((label) => {
+                label.conditions.forEach((condition) => {
+                  variables.push(condition);
+                });
               });
-            });
-          }
-        });
+            }
+          });
+        } catch (error) {
+          console.log(error);
+          alert(error);
+        }
         state.allVariablesFromEnPointUse = variables;
         state.userAutomations = action.payload;
       })
@@ -260,15 +272,20 @@ const automationsSlices = createSlice({
       .addCase(updateAutomation.fulfilled, (state, action) => {
         state.loading = false;
         const variables = [];
-        action.payload.forEach((automate) => {
-          if (automate.labels) {
-            automate?.labels.forEach((label) => {
-              label.conditions.forEach((condition) => {
-                variables.push(condition);
+        try {
+          action.payload.forEach((automate) => {
+            if (automate.labels) {
+              automate?.labels.forEach((label) => {
+                label.conditions.forEach((condition) => {
+                  variables.push(condition);
+                });
               });
-            });
-          }
-        });
+            }
+          });
+        } catch (error) {
+          console.log(error);
+          alert(error);
+        }
         state.allVariablesFromEnPointUse = variables;
         state.userAutomations = action.payload;
       })
@@ -284,15 +301,20 @@ const automationsSlices = createSlice({
       .addCase(deleteAutomation.fulfilled, (state, action) => {
         state.loading = false;
         const variables = [];
-        action.payload.forEach((automate) => {
-          if (automate.labels) {
-            automate?.labels.forEach((label) => {
-              label.conditions.forEach((condition) => {
-                variables.push(condition);
+        try {
+          action.payload.forEach((automate) => {
+            if (automate.labels) {
+              automate?.labels.forEach((label) => {
+                label.conditions.forEach((condition) => {
+                  variables.push(condition);
+                });
               });
-            });
-          }
-        });
+            }
+          });
+        } catch (error) {
+          console.log(error);
+          alert(error);
+        }
         state.allVariablesFromEnPointUse = variables;
         state.userAutomations = action.payload;
       })
@@ -307,10 +329,14 @@ const automationsSlices = createSlice({
       })
       .addCase(addAuth.fulfilled, (state, action) => {
         state.loading = false;
-        state.addConnectionAutomationsByGmail = action.payload[0];
-        if (typeof action.payload[0] !== "string") {
-          const stateAuthData = [...state.authData, action.payload[0]];
-          state.authData = stateAuthData;
+        if (action.payload.type === "Telematel") {
+          state.authTelematel = action.payload;
+        } else {
+          state.addConnectionAutomationsByGmail = action.payload[0];
+          if (typeof action.payload[0] !== "string") {
+            const stateAuthData = [...state.authData, action.payload[0]];
+            state.authData = stateAuthData;
+          }
         }
       })
       .addCase(addAuth.rejected, (state, action) => {
@@ -352,24 +378,29 @@ const automationsSlices = createSlice({
         state.loadingTryConnectionAutomate = false;
         state.whatsappFiles = action.payload;
         const data = [];
-        action.payload.results?.forEach((userOrGroupChats) => {
-          userOrGroupChats.messages.forEach((message) => {
-            data.push({
-              attachments: [
-                {
-                  mimeType: message._data.mimetype,
-                  filename:
-                    message.body.length > 0
-                      ? message.body
-                      : `${message.id.id}${message._data.mimetype.split("/")[1]}`,
-                },
-              ],
-              emailId: message.id.id,
-              attrs: { date: message.timestamp },
-              wasImported: false,
+        try {
+          action.payload.results?.forEach((userOrGroupChats) => {
+            userOrGroupChats.messages.forEach((message) => {
+              data.push({
+                attachments: [
+                  {
+                    mimeType: message._data.mimetype,
+                    filename:
+                      message.body.length > 0
+                        ? message.body
+                        : `${message.id.id}${message._data.mimetype.split("/")[1]}`,
+                  },
+                ],
+                emailId: message.id.id,
+                attrs: { date: message.timestamp },
+                wasImported: false,
+              });
             });
           });
-        });
+        } catch (error) {
+          console.log(error);
+          alert(error);
+        }
 
         state.tryConnectionAutomate = { success: true, data };
       })
@@ -397,7 +428,11 @@ const automationsSlices = createSlice({
       })
       .addCase(getAuth.fulfilled, (state, action) => {
         state.loading = false;
-        state.authData = action.payload;
+        if (action.payload.type === "Telematel") {
+          state.authTelematel = action.payload;
+        } else {
+          state.authData = action.payload;
+        }
       })
       .addCase(getAuth.rejected, (state, action) => {
         state.error = action.payload;
@@ -513,21 +548,27 @@ const automationsSlices = createSlice({
         state.loadingImportConnectionAttachment = false;
         state.importConnectionAttachment = action.payload;
         const data = [];
-        action.payload.data.forEach((fileOrFolder) => {
-          if (fileOrFolder.file) {
-            data.push({
-              attachments: [
-                {
-                  mimeType: fileOrFolder.file.mimeType,
-                  filename: fileOrFolder.name,
-                },
-              ],
-              emailId: fileOrFolder.id,
-              attrs: { date: fileOrFolder.lastModifiedDateTime },
-              wasImported: false,
-            });
-          }
-        });
+
+        try {
+          action.payload.data.forEach((fileOrFolder) => {
+            if (fileOrFolder.file) {
+              data.push({
+                attachments: [
+                  {
+                    mimeType: fileOrFolder.file.mimeType,
+                    filename: fileOrFolder.name,
+                  },
+                ],
+                emailId: fileOrFolder.id,
+                attrs: { date: fileOrFolder.lastModifiedDateTime },
+                wasImported: false,
+              });
+            }
+          });
+        } catch (error) {
+          console.log(error);
+          alert(error);
+        }
         state.tryConnectionAutomate = { data, success: true };
       })
       .addCase(oneDriveFiles.rejected, (state, action) => {

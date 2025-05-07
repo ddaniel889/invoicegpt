@@ -120,7 +120,7 @@ const PanelAutomate = ({
         dispatch(tryConnectionAutomate({ id: automationData.id }));
       }
     } else if (type === "Outlook") {
-      dispatch(outlookEmails());
+      dispatch(outlookEmails({ automationId: automationData.id }));
     } else if (type === "Google Drive") {
       dispatch(driveFiles({ id: automationData.id }));
     } else if (type === "WhatsApp") {

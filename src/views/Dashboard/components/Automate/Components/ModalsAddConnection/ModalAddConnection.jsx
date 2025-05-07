@@ -59,7 +59,8 @@ const ModalAddConnection = ({
     const isEmailValid = testEmail(email);
     const isAppPasswordProvided = appPassword.trim() !== "";
     console.log("type en handleAddConnection 123", type);
-    if (type === "Gmail" || type === "Outlook") {
+    if (type === "Gmail" || type === "Outlook" || type === "Telematel") {
+      console.log("entro en if Telematel");
       if (!isEmailValid) {
         setErrorPopup(t("invalidEmailAddress"));
         dispatch(setAddConnectionAutomationsByGmail());

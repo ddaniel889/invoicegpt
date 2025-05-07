@@ -15,7 +15,9 @@ import SelectLocation from "../../../SelectLocation/SelectLocation";
 import GoogleSheetsModalAddConnection from "../ModalsAddConnection/GoogleSheetsModalAddConnection";
 import OutDefaultModalAddConnection from "../ModalsAddConnection/OutDefaultModalAddConnection";
 import {
+  cleanTryConnectionAutomate,
   setAutomateNameTitleOut,
+  setSelectedEmailConnection,
   setShowEndPointVariables,
   setVariableSelectedToEnpoint,
 } from "../../../../../../slices/automateSlices";
@@ -25,6 +27,7 @@ import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import FTPModalAddConnection from "../ModalsAddConnection/FTPModalAddConnection";
 import { useTranslation } from "react-i18next";
 import LeyAntifraudeModalAddConnection from "../ModalsAddConnection/LeyAntifraudeModalAddConnection";
+import { getAuth } from "../../../../../../actions/automate";
 
 const AutomateCreateOut = ({
   type,
@@ -44,6 +47,7 @@ const AutomateCreateOut = ({
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
   const [dataAddConnection, setDataAddConnection] = useState(null);
+  const [authDataTelametel, setAuthDataTelametel] = useState([]);
   const [showContent, setShowContent] = useState({
     info1: false,
     info2: false,
@@ -57,11 +61,31 @@ const AutomateCreateOut = ({
   });
 
   const [allVariablesFromEnPoint, setAllVariablesFromEnPoint] = useState([]);
-  const { showEndPointVariables, allVariablesFromEnPointUse } = useSelector(
+  const { showEndPointVariables, allVariablesFromEnPointUse, authTelematel } = useSelector(
     (state) => state.automate
   );
-
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    if (type === "Telematel") {
+      dispatch(getAuth("Telematel"));
+    }
+    return () => {
+      dispatch(cleanTryConnectionAutomate());
+    };
+  }, [type]);
+
+  useEffect(() => {
+    if (type === "Telematel") {
+      console.log("authTelematel", authTelematel);
+      if (authTelematel?.success) {
+        console.log("constructorEqualAuthData", authTelematel?.data);
+        setAuthDataTelametel(authTelematel?.data);
+      }
+    }
+  }, [authTelematel]);
+
+
 
   const handleConfigurationChange = (key, value) => {
     setConfiguration((prev) => ({
@@ -117,6 +141,17 @@ const AutomateCreateOut = ({
     setAllVariablesFromEnPoint(allVariablesFromEnPointUse);
   }, [allVariablesFromEnPointUse]);
 
+    useEffect(() => {
+      if (configuration.selectedEmailConnection) {
+        dispatch(
+          setSelectedEmailConnection(configuration.selectedEmailConnection || "")
+        );
+      }
+      return () => {
+        dispatch(setSelectedEmailConnection(""));
+      };
+    }, [configuration.selectedEmailConnection]);
+  
   console.log("IconHeaderModAddConnection ==>", type);
 
   return (
@@ -126,12 +161,13 @@ const AutomateCreateOut = ({
         setSelectedEmailConnection={(value) =>
           handleConfigurationChange("selectedEmailConnection", value)
         }
-        emailConnections={(configuration?.emailConnectionData || []).map(
+        emailConnections={(configuration?.emailConnectionData || authDataTelametel || []).map(
           (connection) => connection.email
         )}
         action={() => setShowAddConnection(true)}
         icon={iconType}
         type={type}
+        handleConfigurationChange={handleConfigurationChange}
       />
       <EditableInput
         label={t("automationName")}
