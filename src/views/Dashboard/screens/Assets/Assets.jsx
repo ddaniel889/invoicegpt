@@ -122,6 +122,12 @@ const Assets = () => {
   const [limit, setLimit] = useState((limitSlice && limitSlice) || 20);
   const [page, setPage] = useState((pageSlice && pageSlice) || 0);
   const [totalAssets, setTotalAssets] = useState(null);
+
+   useEffect(()=>{
+      setPage(0)
+    },[limit])
+
+    
   const fn = async () => {
     const response = await dispatch(
       getAllAssets({
@@ -492,7 +498,7 @@ const Assets = () => {
     setSelectedFileS3={setSelectedFileS3} >
       <div className={styles.container}>
         <ClientsHeader
-          title={`${t("assetManagement")} (${totalAssets})`}
+          title={`${t("assetManagement")} (${assets.length})`}
           ref={searchInputRef}
           additionalInfo={
             <>

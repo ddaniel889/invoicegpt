@@ -142,5 +142,6 @@
   "expired": "Vencido",
   "cancelled": "Anulados",
   "from": "Desde",
-  "askAi": "Preguntar AI"
+  "askAi": "Preguntar AI",
+  "undated":"Sin fecha"
 }

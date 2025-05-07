@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from "react-redux";
 import k from "../../assets/k.svg";
 import { ReactComponent as IconLock } from "./panelAutomate/assets/icon_lock.svg";
 import { ReactComponent as Automation } from "../../assets/automation.svg";
+import { ReactComponent as AutomationBlack } from "../../assets/automateBlack.svg";
 import { IoShareSocialSharp } from "react-icons/io5";
 import searchMagnify from "../../assets/searchMagnify.svg";
 
@@ -252,7 +253,8 @@ const Automate = ({
                   <div className={styles.noAutomations}>
                     <span>{t("noAutomationsAvailable")}</span>
                     <div className={styles.automationIcon}>
-                      <Automation height="35px" width="35px" />
+                      <AutomationBlack height="35px" width="35px" />
+
                     </div>
                   </div>
                 )}

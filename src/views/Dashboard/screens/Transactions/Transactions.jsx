@@ -144,7 +144,7 @@ const Docs = () => {
   const [limit, setLimit] = useState((limitSlice && limitSlice) || 20);
   const [page, setPage] = useState((pageSlice && pageSlice) || 0);
   const [searchTerm, setSearchTerm] = useState("");
-  const [totalAssets, setTotalTransactions] = useState(null);
+  const [totalTransactions, setTotalTransactions] = useState(null);
   const fn = async () => {
     const response = await dispatch(
       getAllDocsByContact({
@@ -509,7 +509,7 @@ const Docs = () => {
                   </div>
                 </div>
                 <PaginationTables
-                  totalData={totalAssets}
+                  totalData={totalTransactions}
                   limit={limit}
                   page={page}
                   setPage={setPage}

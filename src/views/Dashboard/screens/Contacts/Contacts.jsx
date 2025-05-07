@@ -37,6 +37,7 @@ import {
   sliceSetNewContact,
 } from "../../../../slices/contactsSlices";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
+import {agoDateUtil} from "../../../../utils/agoDateUtil"
 
 const Contacts = () => {
   const { t } = useTranslation("Contacts");
@@ -63,9 +64,42 @@ const Contacts = () => {
   const { allContacts } = useSelector((state) => state.user);
   const { sliceShowNewBill } = useSelector((state) => state.contacts);
 
-  const { contacts, loading, contact, totalContacts } = useSelector(
-    (state) => state.contacts
-  );
+  const { contacts, loading, contact, totalContacts } = useSelector((state) => state.contacts);
+
+  console.log('contactsssssssssssssssssss',contacts)
+  console.log('total contactssssssssssssss', totalContacts)
+  
+  // useEffect(() => {
+  //   const fetchAndCompute = async () => {
+  //     const promises = contacts.map(async (contact) => {
+  //       const allDocs = await dispatch(getAllDocsByContact({ contactId: contact._id }));
+  
+  //       if (allDocs.payload.success) {
+  //         const [day, month, year] = allDocs.payload.docs[0].date
+  //           .split("/")
+  //           .map(Number);
+  //         const date = new Date(year, month - 1, day);
+  //         const timestamp = date.getTime();
+  
+  //         return {
+  //           ...contact,
+  //           from: agoDateUtil(timestamp),
+  //         };
+  //       } else {
+  //         return {
+  //           ...contact,
+  //           from: t("undated"),
+  //         };
+  //       }
+  //     });
+  //     const resultArray = await Promise.all(promises);
+  
+  //     console.log("Resultado final:", resultArray);
+  //   };
+  
+  //   fetchAndCompute();
+  // }, [contacts, dispatch, t]);
+
 
   const [contactData, setContactData] = useState({
     contactName: "",
@@ -93,6 +127,10 @@ const Contacts = () => {
     (contactLimitSlice && contactLimitSlice) || 20
   );
   const [page, setPage] = useState((contactPageSlice && contactPageSlice) || 0);
+
+   useEffect(()=>{
+      setPage(0)
+    },[limit])
 
   const [selectedOption, setSelectedOption] = useState({
     "Orden Alfabético": "A-Z", // Subopción predeterminada
@@ -452,6 +490,24 @@ const popupButtonRef = useRef([]);
       });
   }, [selectedRowIndex]);
 
+  // const getAgoDate = (contactId) => {
+  //   const fn = async () =>{
+  //     const response = await dispatch(getAllDocsByContact({contactId}))
+  //     if(response.payload.success) {
+
+  //               // 1. Partir la cadena en día, mes y año
+  //               const [day, month, year] = response.payload.docs[0].date.split("/").map(Number);
+  //               // 2. Crear un objeto Date (ojo: el mes es 0‑indexado, por eso `month - 1`)
+  //               const date = new Date(year, month - 1, day);
+  //               // 3. Obtener el timestamp en milisegundos
+  //               const timestamp = date.getTime();
+        
+  //       setAgoDate(agoDateUtil(timestamp))}
+  //        else setAgoDate(t("undated"))
+  //   }
+  //   fn()
+  // }
+
 
   const renderRow = (row, index, onSelect) => (
     <tr
@@ -576,7 +632,9 @@ const popupButtonRef = useRef([]);
           ))}
       </td>
       <td>{user?.currency}</td>
-      <td>{user?.from}</td>
+      <td>
+          {row.from}
+        </td>
       <td className={styles.actions}>
         <div className={styles.transacciones}>
           <a
@@ -611,7 +669,7 @@ const popupButtonRef = useRef([]);
     setSelectedFileS3={setSelectedFileS3} >
       <div className={styles.container} onClick={() => setShowSidebar(false)}>
         <ContactsHeader
-          title={`${t("contactManagement")} (${totalContacts})`}
+          title={`${t("contactManagement")} (${contacts.length})`}
           ref={searchInputRef}
           additionalInfo={
             <>

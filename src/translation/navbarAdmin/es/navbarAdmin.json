@@ -97,6 +97,8 @@
   "selectLanguage":"Selecciona un",
   "logout":"Cerrar Sesion",
   "areYouSureLogout":"¿Estas seguro que quieres cerrar sesion?",
+  "AreYouSureYouWantToLogOut?":"¿ Seguro que desea cerrar sesion ?",
+  "YouWillNeedToLogInAgainToContinue.":"Deberás iniciar sesión nuevamente para continuar.",
   "noFound":"No Encontrado",
   "deleteAccount":"Borrar Cuenta",
   "selectColorAndEnterName":"Selecciona un color y escribe un nombre para la etiqueta.",

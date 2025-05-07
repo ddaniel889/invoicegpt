@@ -156,12 +156,13 @@ const CardAutomate = ({
       >
         <div className={styles.data_contain}>
           <div className={contentTelematel && `${styles.boxShadow}`}>
-            <img
+             <img
               className={styles.image}
               src={image}
               alt="logo"
               style={contentTelematel && { width: "34px", height: "34px" }}
-            />
+            /> 
+            <div style={image ?{opacity:"0"}: {opacity:"1"}} className={styles.loadingImage}></div> 
           </div>
           <div className={styles.title}>
             {nameTitle ? (
