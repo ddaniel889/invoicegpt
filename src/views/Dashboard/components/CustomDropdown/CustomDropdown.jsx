@@ -81,6 +81,7 @@ const CustomDropdown = ({
   };
 
   const handleOptionClick = (option) => {
+    console.log('entra a handle option click', option)
     if (fromHeader && option.email) {
       setSelectedOption(option);
       setIsOpen(false);
@@ -577,6 +578,8 @@ const CustomDropdown = ({
                         `}
                         onClick={() => {
                           if (!AIModels) {
+                            console.log('entra al primer if')
+                            
                             setSelectedOption &&
                               handleOptionClick(
                                 hasObject ? option.value : option
@@ -585,6 +588,7 @@ const CustomDropdown = ({
                               setSelectedColor(colorMap[option]);
                               setIcon && setIcon(index)
                           } else {
+                            console.log('entra al segundo if')
                             setSelectedOption &&
                               AIModels &&
                               // option == "GPT4O-Mini" &&

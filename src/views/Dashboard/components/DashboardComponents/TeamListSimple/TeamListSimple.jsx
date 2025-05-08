@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { setFatherNewAsset } from "../../../../../slices/assetsSlices";
 import { setContact, setFatherNewContact } from "../../../../../slices/contactsSlices";
+import { setTab } from "../../../../../slices/dashboardSlices";
 
 const TeamListSimple = ({ teams, type,setShowNewAsset }) => {
   const { t } = useTranslation("dashboard");
@@ -27,9 +28,12 @@ const TeamListSimple = ({ teams, type,setShowNewAsset }) => {
       if(type === 'asset'){
           dispatch(setFatherNewAsset('home'))
             dispatch(setAsset(team));
+            dispatch(setTab( t('assets')))
             navigate(`/admin/assets/${team._id}`)
+            
         } else if(type === 'contact'){
           dispatch(setContact(team));
+          dispatch(setTab(t('contacts')))
           dispatch(setFatherNewContact('home'))
           navigate(`/admin/contacts/${team._id}`)
         }

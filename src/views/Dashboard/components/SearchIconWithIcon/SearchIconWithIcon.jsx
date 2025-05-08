@@ -1,7 +1,10 @@
 import React, { forwardRef, memo } from "react";
 import styles from "./SearchIconWithIcon.module.css";
 import searchMagnify from "../../assets/searchMagnify.svg";
+import newChatIcon from "../../assets/newChatIcon.svg"
 import { useTranslation } from "react-i18next";
+import { useNavigate, useParams } from "react-router-dom";
+import { v4 as uuidv4 } from "uuid";
 
 const SearchIconWithIcon = memo(
   forwardRef(
@@ -16,11 +19,20 @@ const SearchIconWithIcon = memo(
         placeholder,
         stylesComponent = {},
         onFocusP,
-        onBlurP
+        onBlurP,
+        selectedAgent
       },
       ref
     ) => {
       const { t } = useTranslation("dashboard");
+      const {agentId} = useParams()
+      
+      const navigate = useNavigate()
+
+      const onClicNewChat = () => {
+        const new_id = uuidv4();
+      navigate(`/admin/chat/${agentId}/${new_id}`);
+      }
 
       return (
         <div className={styles.searchContainer} style={{ ...stylesComponent }}>
@@ -41,11 +53,13 @@ const SearchIconWithIcon = memo(
 
             {children}
           </div>
-          <img
+          {selectedAgent ? <img onClick={onClicNewChat} className={classNameIconRight} src={newChatIcon} alt="newChatIcon" />
+            : <img
             src={iconRight}
             className={classNameIconRight}
             onClick={onClickIconRight}
           />
+            }
         </div>
       );
     }

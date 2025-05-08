@@ -38,6 +38,7 @@ const CardAutomate = ({
   const [showDeletePopup, setShowDeletePopup] = useState(false);
   const [variables, setVariables] = useState([]);
   const { automateSelected } = useSelector((state) => state.automate);
+  const [iconSkeleton, setIconSkeleton] = useState(false)
   const handleDelete = async () => {
     console.log("Deleting automation...", automationData);
     const res = await dispatch(
@@ -155,14 +156,16 @@ const CardAutomate = ({
         }}
       >
         <div className={styles.data_contain}>
+          {console.log('imagen')}
           <div className={contentTelematel && `${styles.boxShadow}`}>
+            <div style={iconSkeleton ?{opacity:"0"}: {opacity:"1"}} className={styles.loadingImage}></div> 
              <img
               className={styles.image}
               src={image}
               alt="logo"
+              onLoad={()=> setIconSkeleton(true)}
               style={contentTelematel && { width: "34px", height: "34px" }}
             /> 
-            <div style={image ?{opacity:"0"}: {opacity:"1"}} className={styles.loadingImage}></div> 
           </div>
           <div className={styles.title}>
             {nameTitle ? (

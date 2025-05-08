@@ -409,6 +409,7 @@ const ChatMenu = ({
           iconRight={agentNewIcon}
           classNameIconRight={styles.searchContainerL}
           onClickIconRight={() => addMessage()}
+          selectedAgent={selectedAgent}
         >
           <div
             style={{ marginLeft: "5px" }}
@@ -1863,8 +1864,10 @@ const ChatView = () => {
   const [showNewContact, setShowNewContact] = useState(false);
 
   const handleChat = (action) => {
+    console.log('entra a handlechat')
     console.log("chataction", action);
     if (action.id == 0) {
+      console.log('0')
       // setShowNewAgent(true);
       navigate(`/admin/agent`);
       setUserData({
@@ -1885,15 +1888,20 @@ const ChatView = () => {
       setIdSelectedAgent(null);
       // navigate(`/admin/panel`);
     } else if (action.id == 1) {
+      console.log('1')
       navigate(`/admin/home`);
     } else if (action.id == 3 || action.id == 4 || action.id == 5) {
+      console.log('3 4 5')
       // setShowNewContact(true);
       handleSendMessage(action.message, selectedAgent?.name);
     } else if (action.id == 5) {
+      console.log('5')
       // navigate(`/contact`);
     } else if (action.id == 6) {
+      console.log('6')
       navigate(`/contact`);
     } else if (action.id !== 0) {
+      console.log('no 0')
       console.log("enviando mensaje:", action);
       handleSendMessage(action.text, action.agent, action.agentId, action.file);
     }

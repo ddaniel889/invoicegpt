@@ -491,7 +491,7 @@ const DocumentPreview = ({
     const [cancelDocument, setCancelDocument] = useState(false);
 
 
-   
+    console.log('esto es beforeApproveDocument', beforeApproveDocument)
 
     const documents = [
       {
@@ -623,6 +623,7 @@ console.log('a')
                   selectedColor={selectedColor}
                   setSelectedColor={setSelectedColor}
                   setIcon={setIcon}
+                  iconSelected={localIcon}
 
                 />
               </div>

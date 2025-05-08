@@ -13,6 +13,9 @@ const addDoc = async (req, res) => {
     const user = req.user
     const id = user._id.split('_').pop()
 
+    // console.log('esto es doc', doc)
+    // const now = new Date().toISOString();
+    // let newDoc = {...doc, createdAt: now, updatedAt: now}
 
     const db = await connectDB(`db_${id}_docs`)
     const response = await db.insert(doc);
@@ -35,16 +38,13 @@ const getAllDocsByContactController = async (req, res) => {
     const { limit = 99999, skip, search } = req.query;
     const id = user._id.split('_').pop()
 
-    const { contactId } = req.body;
+    const { contactId ,sortAlpha, statusFilter, sortQuantity} = req.body;
 
     if (!contactId) {
       return res
         .status(400)
         .json({ error: "Se requiere un id de cliente válido" });
     }
-
-
-
 
     const db = await connectDB(`db_${id}_docs`)
     let selector = {};
@@ -57,11 +57,21 @@ const getAllDocsByContactController = async (req, res) => {
         $regex: `(?i)${search}`
       };
     }
-    let doc = await db.find({
-      selector,
-      limit: parseInt(limit),
-      skip: parseInt(skip),
-    })
+    let doc
+    if(search){
+       doc = await db.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(0),
+      })
+    }else{
+       doc = await db.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      })
+    }
+   
 
     // if (search && search.trim()) {
     //   const searchLower = search.toLowerCase();
@@ -77,6 +87,17 @@ const getAllDocsByContactController = async (req, res) => {
         docs: []
       });
     }
+    console.log('esto es sortAlpha', sortAlpha)
+    if (sortAlpha) {
+      filteredDocs.sort((a, b) => {
+        const aName = a._id?.toLowerCase() || "";
+        const bName = b._id?.toLowerCase() || "";
+        return sortAlpha === "A-Z"
+          ? aName.localeCompare(bName)
+          : bName.localeCompare(aName);
+      });
+    }
+
         
 
     const total = await db.find({
@@ -85,37 +106,45 @@ const getAllDocsByContactController = async (req, res) => {
     });
 
 
+    let localSkip = skip
+    let localTotal = total.docs.length
+    // console.log('search',search)
+    // console.log('statusFilter', statusFilter)
+    if(statusFilter === "Todos" || statusFilter === null){
+      if(search){
+        if( filteredDocs.length < limit) {
+          // console.log('entra al if')
+          localSkip = 1
+          localTotal = filteredDocs.length
+        }
+      }
+    }
+      else {
+    if( filteredDocs.length < limit) {
+      // console.log('entra al if')
+      localSkip = 1
+      localTotal = filteredDocs.length
+    }}
+
     return res.status(200).json({
       success: true,
       docs: filteredDocs,
-      total: total.docs.length,
+      total: localTotal,
     });
 
 
     // const allDatabases = await nano.db.list();
-
     // const processedDbNames = allDatabases.filter((dbName) =>
     //   dbName.includes("_processedemails")
     // );
-
     // let matchingDocuments = [];
-
-
     // const processedEmails = await db.list({
     //   include_docs: true,
     // });
-
-
     // const matchingProcessedDocs = processedEmails.rows.filter(
     //   (processedEmailDoc) => idsEmails.includes(processedEmailDoc.doc._id)
     // );
-
     // matchingDocuments = [...matchingDocuments, ...matchingProcessedDocs];
-
-
-
-
-
 
 
   } catch (error) {

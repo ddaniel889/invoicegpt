@@ -34,6 +34,7 @@ import { setAsset } from "@src/slices/assetsSlices";
 import { deleteAssets } from "../../../../actions/assets";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
+import {agoDateUtil} from "../../../../utils/agoDateUtil"
 const Assets = () => {
   const { t } = useTranslation("Assets");
   const dispatch = useDispatch();
@@ -465,7 +466,7 @@ const Assets = () => {
         {row.minPrice} {""} {user?.currency || "EUR"}
       </td>
       <td>
-        {row.from}
+        {row.createdAt ? agoDateUtil(Date.parse(row.createdAt)):""}
       </td>
       <td>
         {row.averagePrice} {""} {user?.currency || "EUR"}

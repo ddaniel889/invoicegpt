@@ -69,16 +69,11 @@ export default function InvoiceForm({
         );
         console.log("db", response);
         if(response.payload.success){
-        // 1. Partir la cadena en día, mes y año
-        const [day, month, year] = response.payload.doc.date.split("/").map(Number);
-        // 2. Crear un objeto Date (ojo: el mes es 0‑indexado, por eso `month - 1`)
-        const date = new Date(year, month - 1, day);
-        // 3. Obtener el timestamp en milisegundos
-        const timestamp = date.getTime();
-        setAgoDate(agoDateUtil(timestamp))
-        }else setAgoDate(t('undated'))
-      };
-  
+          if (response.payload.doc.createdAt) {
+            setAgoDate(agoDateUtil(Date.parse(response.payload.doc.createdAt)))
+          }
+        }
+      }
       if (id || docsId) {
         fn();
       }

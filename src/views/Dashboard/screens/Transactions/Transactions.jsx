@@ -145,6 +145,21 @@ const Docs = () => {
   const [page, setPage] = useState((pageSlice && pageSlice) || 0);
   const [searchTerm, setSearchTerm] = useState("");
   const [totalTransactions, setTotalTransactions] = useState(null);
+
+  useEffect(()=>{
+    setPage(0)
+  },[limit])
+
+
+  const [selectedOption, setSelectedOption] = useState({
+    Categoria: "Gastos Operativos", // Valor predeterminado para la categoría, por ejemplo "Gasto"
+    "Moneda Preferida": "USD", // Valor predeterminado para la moneda preferida, por ejemplo "USD"
+    Estado: "Todos", // Valor predeterminado para el estado, puedes usar "Todos" o el estado que desees
+    Fecha: "Todos", // Valor predeterminado para la fecha, puedes usar cualquier fecha
+    "Fecha de Vencimiento": "Todos", // Valor predeterminado para la fecha de vencimiento
+    Activos: "Todos", // Valor predeterminado para los activos, puedes usar "Todos" o el estado que prefieras
+  });
+
   const fn = async () => {
     const response = await dispatch(
       getAllDocsByContact({
@@ -152,6 +167,9 @@ const Docs = () => {
         search: searchTerm,
         limit,
         skip: page * limit,
+        sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+        statusFilter: selectedOption.Estado,
+        sortQuantity: selectedOption.Generado,
       })
     );
     console.log("Resposnse", response);
@@ -163,7 +181,7 @@ const Docs = () => {
   };
   useEffect(() => {
     fn();
-  }, [loading, searchTerm, page, limit]);
+  }, [loading, searchTerm, page, limit,selectedOption]);
 
   const toggleSelection = (id) => {
     setSelectedIds((prev) =>
@@ -364,14 +382,7 @@ const Docs = () => {
   // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "k");
   // const [selectedOption, setSelectedOption] = useState({});
-  const [selectedOption, setSelectedOption] = useState({
-    Categoria: "Gastos Operativos", // Valor predeterminado para la categoría, por ejemplo "Gasto"
-    "Moneda Preferida": "USD", // Valor predeterminado para la moneda preferida, por ejemplo "USD"
-    Estado: "Todos", // Valor predeterminado para el estado, puedes usar "Todos" o el estado que desees
-    Fecha: "Todos", // Valor predeterminado para la fecha, puedes usar cualquier fecha
-    "Fecha de Vencimiento": "Todos", // Valor predeterminado para la fecha de vencimiento
-    Activos: "Todos", // Valor predeterminado para los activos, puedes usar "Todos" o el estado que prefieras
-  });
+ 
 
   const [swiped, setSwiped] = useState(false);
 
