@@ -48,6 +48,7 @@ const Dashboard = () => {
   const { assets } = useSelector((state) => state.assets);
   const [firstDatePicker, setFirstDatePicker] = useState(new Date().toISOString().split("T")[0])
   const [secondDatePicker, setSecondDatePicker] = useState()
+  const {tab} =  useSelector(state => state.dashboard)
 
   console.log('assets', assets)
   const getAssets = async () => {
@@ -314,6 +315,13 @@ const Dashboard = () => {
   }
 
   const [selectedTab, setSelectedTab] = useState(t('incomeAndExpenses'));
+
+
+
+  useEffect(() => {
+    console.log('entra en el useeffect del tab', tab)
+    tab && setSelectedTab(tab)
+  }, [tab]);
 
 
 

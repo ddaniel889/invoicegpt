@@ -17,7 +17,8 @@ const BeforeApprovingPopup = ({
   setSelectedOption,
   selectedColor,
   setSelectedColor,
-  setIcon
+  setIcon,
+  iconSelected
 }) => {
   const [t] = useTranslation('Preview')
   const close = () => {
@@ -28,6 +29,9 @@ const BeforeApprovingPopup = ({
 
   const [stateStripe, setStateStripe] = useState(selectedOption);
   const [selectedColorPopup, setSelectedColorPopup] = useState(selectedColor)
+  const [localIcon, setLocalIcon] = useState(null)
+
+  console.log('esto es local icon',localIcon)
 
   const options=[
     t("Paid"),
@@ -83,7 +87,7 @@ const BeforeApprovingPopup = ({
           <Button action={() => {setBeforeApproveDocument(false)
             setSelectedOption(stateStripe)
             setSelectedColor(selectedColorPopup)
-            // setIcon && setIcon(selectedColorPopup)
+            localIcon !== null && setIcon(localIcon)
           }}>{t('approve')}</Button>
         </HeaderCard>
         <div className={styles.BeforeApproving}>
@@ -113,7 +117,7 @@ const BeforeApprovingPopup = ({
               selectedColor={selectedColorPopup}
               setSelectedColor={setSelectedColorPopup}
               father={'BeforeApprovingPopup'}
-              setIcon={setIcon}
+              setIcon={setLocalIcon}
             />
           </div>
      

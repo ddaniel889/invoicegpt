@@ -213,11 +213,14 @@ const createAsset = async (req, res) => {
     // Generar un nuevo ID para el asset, por ejemplo usando un UUID
     const newAssetId = uuidv4();  // Usando uuid para crear un nuevo ID único
 
-    // Crear el documento para el nuevo asset
+    const now = new Date().toISOString();
+       // Crear el documento para el nuevo asset
     const newAsset = {
       _id: newAssetId,  // Nuevo ID generado
       ...assetData.assetData,  // Datos recibidos en la petición
       userId: user._id, // Agregar ID de usuario si es necesario
+      createdAt: now, 
+      updatedAt: now
     };
 
     // Guardar el nuevo documento en la base de datos

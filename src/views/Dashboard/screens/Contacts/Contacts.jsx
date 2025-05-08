@@ -66,41 +66,6 @@ const Contacts = () => {
 
   const { contacts, loading, contact, totalContacts } = useSelector((state) => state.contacts);
 
-  console.log('contactsssssssssssssssssss',contacts)
-  console.log('total contactssssssssssssss', totalContacts)
-  
-  // useEffect(() => {
-  //   const fetchAndCompute = async () => {
-  //     const promises = contacts.map(async (contact) => {
-  //       const allDocs = await dispatch(getAllDocsByContact({ contactId: contact._id }));
-  
-  //       if (allDocs.payload.success) {
-  //         const [day, month, year] = allDocs.payload.docs[0].date
-  //           .split("/")
-  //           .map(Number);
-  //         const date = new Date(year, month - 1, day);
-  //         const timestamp = date.getTime();
-  
-  //         return {
-  //           ...contact,
-  //           from: agoDateUtil(timestamp),
-  //         };
-  //       } else {
-  //         return {
-  //           ...contact,
-  //           from: t("undated"),
-  //         };
-  //       }
-  //     });
-  //     const resultArray = await Promise.all(promises);
-  
-  //     console.log("Resultado final:", resultArray);
-  //   };
-  
-  //   fetchAndCompute();
-  // }, [contacts, dispatch, t]);
-
-
   const [contactData, setContactData] = useState({
     contactName: "",
     companyEmail: "",
@@ -490,25 +455,6 @@ const popupButtonRef = useRef([]);
       });
   }, [selectedRowIndex]);
 
-  // const getAgoDate = (contactId) => {
-  //   const fn = async () =>{
-  //     const response = await dispatch(getAllDocsByContact({contactId}))
-  //     if(response.payload.success) {
-
-  //               // 1. Partir la cadena en día, mes y año
-  //               const [day, month, year] = response.payload.docs[0].date.split("/").map(Number);
-  //               // 2. Crear un objeto Date (ojo: el mes es 0‑indexado, por eso `month - 1`)
-  //               const date = new Date(year, month - 1, day);
-  //               // 3. Obtener el timestamp en milisegundos
-  //               const timestamp = date.getTime();
-        
-  //       setAgoDate(agoDateUtil(timestamp))}
-  //        else setAgoDate(t("undated"))
-  //   }
-  //   fn()
-  // }
-
-
   const renderRow = (row, index, onSelect) => (
     <tr
       key={index}
@@ -633,7 +579,7 @@ const popupButtonRef = useRef([]);
       </td>
       <td>{user?.currency}</td>
       <td>
-          {row.from}
+        {row.createdAt ? agoDateUtil(Date.parse(row.createdAt)):""}
         </td>
       <td className={styles.actions}>
         <div className={styles.transacciones}>

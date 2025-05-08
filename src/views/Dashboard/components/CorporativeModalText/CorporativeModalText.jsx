@@ -29,7 +29,7 @@ const CorporativeModalText = ({ title, message, setState,action,setAction }) => 
         </HeaderCard>
         <div className={styles.modalContainer}>
         <div className={styles.CorporativeModalText}>
-          <div className={styles.circleIcon}>
+          <div>
           <img src={circleLock} alt="Icon" />
           </div>
 

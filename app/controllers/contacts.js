@@ -9,7 +9,11 @@ const createContactController = async (req, res) => {
 
     const { data } = req.body;
     // Si clientsData no es un array, lo convertimos en un array de un solo elemento
-    const dataToProcess = Array.isArray(data) ? data : [data];
+
+    const now = new Date().toISOString();
+    const dataWithDate = {...data,createdAt: now, updatedAt: now,}
+
+    const dataToProcess = Array.isArray(dataWithDate) ? dataWithDate : [dataWithDate];
 
 
     // const resp = await createClient({ email, userId, clientData });
@@ -21,7 +25,7 @@ const createContactController = async (req, res) => {
     try {
       const clientDocs = [];
 
-      for (const clientDoc of dataToProcess) {
+      for (let clientDoc of dataToProcess) {
         // const { attachment, email, processedData, processedemails } =
         //   clientData;
 
@@ -53,7 +57,6 @@ const createContactController = async (req, res) => {
           //   processedemails,
           //   // clientData: processedData,
           // };
-
           try {
             const result = await dbClients.insert(clientDoc);
 
