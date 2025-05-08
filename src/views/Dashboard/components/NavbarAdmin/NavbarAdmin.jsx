@@ -1,4 +1,4 @@
-import React, { useEffect, useState,useMemo  } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import styles from "./NavbarAdmin.module.css";
 import star from "../../assets/starPlus.svg";
 import facturaGPT from "../../assets/FacturaGPTBlack.svg";
@@ -16,10 +16,16 @@ import { ReactComponent as GptsBlackIcon } from "../../assets/GptsBlackIcon.svg"
 import { ReactComponent as ClientIcon } from "../../assets/clientsIconGray.svg";
 import { ReactComponent as WhiteLock } from "../../assets/WhiteLock.svg";
 import { ReactComponent as MenuMobileIcon } from "../../assets/menuIconBlack.svg";
+
+import { ReactComponent as IconArrowDown } from "../PopUpNews/asset/icon-arrow-down.svg";
+import { ReactComponent as IconArrowUp } from "../PopUpNews/asset/icon-arrow-up.svg";
+import ImageLogoExample from "../PopUpNews/asset/example-logo.png";
+
+
 import FloatingMenu from "../FloatingMenu/FloatingMenu";
 import Automate from "../Automate/Automate";
 import PanelAutomate from "../Automate/panelAutomate/PanelAutomate";
-import { useSelector, useDispatch,shallowEqual } from "react-redux";
+import { useSelector, useDispatch, shallowEqual } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import UpgradePlanWrapper from "../../screens/UpgradePlan/UpgradePlan";
 import NewTag from "../NewTag/NewTag";
@@ -31,6 +37,7 @@ import NewAsset from "../NewAsset/NewAsset";
 import NewBIll from "../NewBIll/NewBIll";
 import Notification from "../Notification/Notification";
 import CreateFolderModal from "../CreateFolderModal/CreateFolderModal";
+import PopUpNews from "../PopUpNews/PopUpNews";
 import MobileAsidebarNavigation from "./MobileAsidebarNavigation/MobileAsidebarNavigation";
 import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import SeeHistory from "../SeeHistory/SeeHistory";
@@ -41,7 +48,7 @@ import Button from "../Button/Button";
 import ColorPicker from "../ColorPicker/ColorPicker";
 import SeeBill from "../Preview/SeeBill/SeeBill";
 import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
-import { MdDarkMode,MdLightMode } from "react-icons/md";
+import { MdDarkMode, MdLightMode } from "react-icons/md";
 
 import { div } from "@tensorflow/tfjs";
 
@@ -50,14 +57,14 @@ import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 import { setTheme } from "../../../../slices/themeSlices";
 
 
-const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
+const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search);
     const automationId = searchParams.get('automation');
-    
+
     if (automationId) {
       setIsModalAutomate(true);
       setSelectedAutomationData({
@@ -68,19 +75,19 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
 
   const [seeHistory, setSeeHistory] = useState(false);
 
-  const { user, showNotification } = useSelector((state) => state.user,shallowEqual);
-  const {profileImage} = useSelector((state) => state.user.user,shallowEqual);
-  const {theme} = useSelector(state => state.theme)
+  const { user, showNotification } = useSelector((state) => state.user, shallowEqual);
+  const { profileImage } = useSelector((state) => state.user.user, shallowEqual);
+  const { theme } = useSelector(state => state.theme)
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const { t } = useTranslation("navbarAdmin");
   const [imageError, setImageError] = useState(false);
   const [showCreateFolder, setShowCreateFolder] = useState(false);
   const [showLocationModal, setShowLocationModal] = useState(false);
-  const {initials} = useSelector((state) => state.user,shallowEqual);
+  const { initials } = useSelector((state) => state.user, shallowEqual);
 
 
-console.log('esto es imagen error', imageError)
+  console.log('esto es imagen error', imageError)
 
   const [showNewTagModal, setShowNewTagModal] = useState(false);
   const [showNewContact, setShowNewContact] = useState(false);
@@ -88,9 +95,9 @@ console.log('esto es imagen error', imageError)
   const [showNewBill, setShowNewBill] = useState(false);
   const [selectedAutomationData, setSelectedAutomationData] = useState(null);
   const [seeBill, setSeeBill] = useState(false);
-  
-  // const [showNotifications, setShowNotifications] = useState(true);
 
+  // const [showNotifications, setShowNotifications] = useState(true);
+  const [showPopUpNews, setShowPopUpNews] = useState(false);
   const [showPlusModal, setShowPlusModal] = useState(false);
   const [showSidebar, setShowSidebar] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -228,15 +235,15 @@ console.log('esto es imagen error', imageError)
   const [logout, setLogout] = useState(false)
 
   useEffect(() => {
-    
-  if(logout){
-    
-    localStorage.clear();
-    navigate("/login");
-  }
-    
+
+    if (logout) {
+
+      localStorage.clear();
+      navigate("/login");
+    }
+
   }, [logout])
-  
+
   const handleLogOut = () => {
     // const isConfirm = confirm(t("confirmLogout"));
     setShowCorporativeModal(true);
@@ -244,7 +251,7 @@ console.log('esto es imagen error', imageError)
     setCorporativeMessage(t('areYouSureLogout'));
 
 
-  
+
   };
   useEffect(() => {
     if (showNotification.id) {
@@ -290,6 +297,61 @@ console.log('esto es imagen error', imageError)
             <MenuMobileIcon />
           </div>
         </div>
+        <div className={styles.popUpNewsCarousel}>
+          <div className={styles.popUpNewsCarouselContent}>
+            {[{
+              title: "Noticias destacadas",
+              variation: "-0,10%",
+              image: ImageLogoExample,
+              prompt: 'Hello world',
+              time: 'Hace 5 horas',
+              description: 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, quos.',
+            }, {
+              title: "Noticias destacadas",
+              variation: "-0,10%",
+              image: ImageLogoExample,
+              prompt: 'Hello world',
+              time: 'Hace 5 horas',
+              description: 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, quos.',
+            },{
+              title: "Noticias destacadas",
+              variation: "-0,10%",
+              image: ImageLogoExample,
+              prompt: 'Hello world',
+              time: 'Hace 5 horas',
+              description: 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, quos.',
+            },{
+              title: "Noticias destacadas",
+              variation: "-0,10%",
+              image: ImageLogoExample,
+              prompt: 'Hello world',
+              time: 'Hace 5 horas',
+              description: 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, quos.',
+            }].map((item, index) => (
+              <div
+                key={index}
+                className={styles.popUpNewsCarouselItem}
+                onClick={() => setShowPopUpNews(true)}
+              >
+                <img src={item.image} alt={item.description} />
+                <div className={styles.popUpNewsCarouselItemContent}>
+                  <b>
+                    {item.title}
+                  </b>
+                  <span>
+                    {item.time}
+                  </span>
+                </div>
+                {item.variation.includes("-") ? (
+                  <IconArrowDown />
+                ) : item.variation.includes("+") ? (
+                  <IconArrowUp />
+                ) : null}
+              </div>
+            ))}
+       
+          </div>
+        </div>
 
         <div className={styles.hiddenMobile}>
           {" "}
@@ -300,18 +362,23 @@ console.log('esto es imagen error', imageError)
             {t("buttonGetPlus")} <img src={star} alt="Icon" />
           </button>
         </div>
+
         <div className={styles.hiddenMobile}>
           <div className={styles.profile}>
             {!isOpen ? (
               <a
                 onClick={() => setIsOpen((prev) => !prev)}
                 className={styles.addIcon}
+                style={{ marginBottom: '3px' }}
               >
                 <AddPlus />
-                
+
               </a>
             ) : (
-              <a className={`${styles.addIconGreen} ${styles.addIcon}`}>
+              <a
+                className={`${styles.addIconGreen} ${styles.addIcon}`}
+                style={{ marginBottom: '3px' }}
+              >
                 <AddPlusWhite />
               </a>
             )}
@@ -359,13 +426,13 @@ console.log('esto es imagen error', imageError)
 
               <div>
                 {user?.profileImage && !imageError ? (
-             
-                  <img 
+
+                  <img
                     className={styles.profileImage}
                     src={user.profileImage}
                     onError={() => setImageError(true)}
                   />
-                  
+
                 ) : (
                   <div className={styles.initials}>
                     {user?.nombre?.split(" ").map((word) => word[0] || "U")}
@@ -415,11 +482,11 @@ console.log('esto es imagen error', imageError)
               <StarPlus /> {t('upgradePlan')}
             </li>
             {theme ? <li onClick={() => dispatch(setTheme())}>
-      <MdLightMode size={18}/> {t('lightMode') }
-        </li>:
-        <li onClick={() => dispatch(setTheme())}>
-         <MdDarkMode size={18}/>{ t('darkMode') }
-        </li>}
+              <MdLightMode size={18} /> {t('lightMode')}
+            </li> :
+              <li onClick={() => dispatch(setTheme())}>
+                <MdDarkMode size={18} />{t('darkMode')}
+              </li>}
             <li onClick={handleLogOut}>
               <LogoutBlackIcon /> {t('LogOut')}
             </li>
@@ -451,6 +518,10 @@ console.log('esto es imagen error', imageError)
         </ModalBlackBgTemplate>
       )}
 
+      {showPopUpNews && (
+        <PopUpNews />
+      )}
+
       <MobileAsidebarNavigation
         menuOpen={menuOpen}
         setMenuOpen={setMenuOpen}
@@ -472,7 +543,7 @@ console.log('esto es imagen error', imageError)
         />
       )}
 
-{showCorporativeModal && (
+      {showCorporativeModal && (
         <CorporativeModalText
           title={corporativeTitle}
           message={corporativeMessage}
@@ -482,7 +553,7 @@ console.log('esto es imagen error', imageError)
         />
       )}
       {deleteChats && (
-     <DeleteChatAgents user={user} setDeleteChats={setDeleteChats}/>
+        <DeleteChatAgents user={user} setDeleteChats={setDeleteChats} />
       )}
 
       {showColorPicker && (
@@ -595,3 +666,5 @@ console.log('esto es imagen error', imageError)
 };
 
 export default NavbarAdmin;
+
+

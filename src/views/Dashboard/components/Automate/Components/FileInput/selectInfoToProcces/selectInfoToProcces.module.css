@@ -322,7 +322,8 @@
 .filtersLabelOptions {
   border-left: 1px solid var(--c3-border);
   display: flex;
-  padding-left: 22px;
+  padding-left: 12px;
+  margin-left: 10px;
   flex-direction: column;
   align-items: center;
   gap: 10px;

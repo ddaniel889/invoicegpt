@@ -31,6 +31,45 @@ const flattenTextNodes = (obj) => {
 
     if (obj._attributes?.type === 'string') {
       return value;
+    } else if (obj._attributes?.type === 'date') {
+      const mask = obj._attributes.mask || 'DD-MM-AAAA';
+      
+      const formatDate = (dateStr, mask) => {
+        let parts;
+        if (dateStr.includes('/')) {
+          parts = dateStr.split('/');
+        } else if (dateStr.includes('-')) {
+          parts = dateStr.split('-');
+        } else {
+          return dateStr;
+        }
+
+        let year, month, day;
+        if (mask.startsWith('AAAA')) {
+          day = parts[0];
+          month = parts[1];
+          year = parts[2];
+        } else {
+          year = parts[0];
+          month = parts[1];
+          day = parts[2];
+        }
+
+        if (year.length === 2) {
+          year = '20' + year;
+        }
+
+        month = month.padStart(2, '0');
+        day = day.padStart(2, '0');
+
+        if (mask.startsWith('AAAA')) {
+          return `${year}-${month}-${day}`;
+        } else {
+          return `${day}-${month}-${year}`;
+        }
+      };
+
+      return formatDate(value, mask);
     } else if (obj._attributes?.type === 'number' || obj._attributes?.type === 'integer') {
       const num = parseInt(value, 10);
       return isNaN(num) ? 0 : num;
@@ -38,9 +77,14 @@ const flattenTextNodes = (obj) => {
       const num = parseFloat(value);
       return isNaN(num) ? 0 : num;
     } else if (obj._attributes?.type === 'logical' || obj._attributes?.type === 'boolean') {
-      const num = parseFloat(value);
-      return isNaN(num) ? 0 : num;
-    } 
+      const val = value.toLowerCase().trim();
+      if (val === 'true' || val === 'yes' || val === '1') {
+        return true;
+      } else if (val === 'false' || val === 'no' || val === '0') {
+        return false;
+      }
+      return false;
+    }
 
     return value;
   }
@@ -51,7 +95,6 @@ const flattenTextNodes = (obj) => {
     if (Array.isArray(result)) {
       result.push(value);
     } else {
-      // Mantener la propiedad 'lines' sin importar si está vacía
       if (key === 'lines' || typeof value !== 'object' || Object.keys(value).length > 0) {
         result[key] = value;
       }
