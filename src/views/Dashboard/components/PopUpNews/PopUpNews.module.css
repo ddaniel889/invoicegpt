@@ -1,0 +1,474 @@
+.popUpNewsContainer {
+    position: fixed;
+    top: 50px;
+    left: 190px;
+    background: #ffffff;
+    width: 500px;
+    height: 500px;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    box-shadow: 0 0 20px -10px rgba(0, 0, 0, 0.5);
+    border-radius: 10px;
+    padding: 10px;
+    z-index: 3;
+    display: inline-flex;
+    flex-direction: column;
+    gap: 10px;
+
+    .popUpNewsContainerHeader {
+        gap: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        position: relative;
+
+        .popUpNewsContainerHeaderInfo {
+            display: flex;
+            gap: 4px;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+
+            b {
+                font-size: 20px;
+                font-weight: 600;
+            }
+
+            span {
+                font-size: 12px;
+                font-weight: 400;
+            }
+        }
+
+        .popUpNewsContainerHeaderWeather {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            background: #f4f4f4;
+            padding: 10px 0px 10px 10px;
+            border-radius: 10px;
+            gap: 20px;
+            width: 100%;
+
+            button {
+                border: none;
+                cursor: pointer;
+                background: #fff;
+                border-radius: 50px;
+                width: 30px;
+                height: 30px;
+                display: inline;
+                align-items: center;
+                justify-content: center;
+
+                svg {
+                    width: 14px;
+                    height: 14px;
+                    margin-top: 3px;
+                    margin-left: 2px;
+                }
+            }
+
+            .popUpNewsContainerHeaderWeatherToday {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+
+                span:first-child {
+                    font-size: 16px;
+                    font-weight: 600;
+                }
+
+                b {
+                    font-size: 30px;
+                    font-weight: 500;
+                }
+
+                span:last-child {
+                    font-size: 12px;
+                    font-weight: 500;
+                    color: #16c098;
+                    width: 116px;
+                }
+            }
+
+            .popUpNewsContainerHeaderWeatherDays {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                overflow-x: scroll;
+                width: 160px;
+                margin-left: auto;
+
+                &::-webkit-scrollbar {
+                    display: none;
+                }
+
+                .popUpNewsContainerHeaderWeatherDaysItem {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 2px;
+                    flex-direction: column;
+                    padding: 4px 10px;
+                    background: #fff;
+                    border-radius: 6px;
+
+                    img {
+                        width: 30px;
+                        height: 30px;
+                    }
+
+                    span {
+                        font-size: 8px !important;
+                        font-weight: 400 !important;
+
+                        .popUpNewsContainerHeaderWeatherDaysItemTemperatureMin {
+                            font-size: 10px !important;
+                            font-weight: 600 !important;
+                        }
+                    }
+
+                    div {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+
+
+                        span {
+                            font-size: 12px;
+                            font-weight: 400;
+                        }
+                    }
+                }
+
+                .popUpNewsContainerHeaderWeatherDaysItemTemperature {
+                    display: flex;
+                    gap: 2px;
+
+                    span {
+                        font-size: 12px;
+                        font-weight: 400;
+                    }
+                }
+            }
+        }
+    }
+
+    .popUpNewsContainerActionsContainer {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 6px 6px 10px;
+        background: #f4f4f4;
+        border-radius: 10px;
+
+        .popUpNewsContainerActions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            gap: 10px;
+
+
+            .popUpNewsContainerActionsButton {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                background: #16c09824;
+                border-radius: 10px;
+                border: none;
+                color: #16c098;
+                font-weight: 600;
+                font-size: 12px;
+                width: 180px;
+                padding: 4px 0px 4px 6px;
+
+                svg {
+                    width: 20px;
+                    height: 20px;
+                }
+            }
+
+            .popUpNewsContainerActionsButtons {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+
+                button {
+                    border: none;
+                    cursor: pointer;
+                    width: 36px;
+                    height: 36px;
+                    background: #ffffff;
+                    border-radius: 10px;
+
+                    svg {
+                        width: 16px;
+                        height: 16px;
+                    }
+                }
+            }
+        }
+
+        .popUpNewsContainerList {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px;
+            width: 100%;
+            padding: 10px 10px 0px;
+            border-top: 1px solid #ffff;
+
+
+            .popUpNewsContainerListSpot {
+                display: flex;
+                /* flex-direction: column; */
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                width: calc(100% - 100px);
+                overflow-x: scroll;
+
+                &::-webkit-scrollbar {
+                    display: none;
+                }
+
+                .popUpNewsContainerListSpotItem {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    width: 100%;
+                    height: 50px;
+                    gap: 20px;
+                    background: #fff;
+                    padding: 4px 10px;
+                    border-radius: 10px;
+
+
+                    .popUpNewsContainerListSpotItemLeft {
+                        display: inline-flex;
+                        flex-direction: column;
+
+                        b {
+                            font-size: 12px;
+                            font-weight: 600;
+                        }
+
+                        span {
+                            font-size: 12px;
+                            font-weight: 400;
+                        }
+                    }
+
+                    .popUpNewsContainerListSpotItemRight {
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 4px;
+
+                        b {
+                            font-size: 14px;
+                            font-weight: 700;
+                        }
+
+                        span {
+                            font-size: 12px;
+                            font-weight: 400;
+                        }
+
+                        div {
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            gap: 4px;
+
+                            font-size: 12px;
+                            font-weight: 400;
+
+                            &.down {
+                                color: red;
+                            }
+
+                            &.up {
+                                color: green;
+                            }
+
+                        }
+                    }
+                }
+            }
+
+            button {
+                border: none;
+                cursor: pointer;
+                width: 32px;
+                height: 32px;
+                display: inline-flex;
+                align-items: center;
+                background: #ffffff;
+                box-shadow: 0px 0px 10px -4px #c0c0c0;
+                justify-content: center;
+                border-radius: 50%;
+
+                svg {
+                    width: 12px;
+                    height: 12px;
+                }
+            }
+        }
+
+
+        .popUpNewsContainerActionsLinks {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px;
+            background: #f3f3f3;
+            border: none;
+            padding: 0px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            width: 50%;
+            gap: 10px;
+
+            &::-webkit-scrollbar {
+                display: none;
+            }
+
+            .popUpNewsContainerActionsLinksItem {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                border: 1px solid #d4d4d4;
+                padding: 6px 10px;
+                border-radius: 10px;
+                background: #fff;
+
+                span {
+                    display: block;
+                    position: relative;
+                    width: max-content;
+                }
+
+                svg {
+                    width: 11px;
+                    height: 11px;
+                }
+            }
+        }
+    }
+}
+
+
+
+.popUpNewsContainerItems {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+
+    .popUpNewsContainerItem {
+        border-radius: 10px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        background: #f4f4f4;
+        padding: 8px;
+        gap: 8px;
+
+        .content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+
+            .header {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+
+                img {
+                    width: 20px;
+                    height: 20px;
+                }
+
+                b {
+                    font-size: 12px;
+                    font-weight: 600;
+                }
+            }
+
+            p {
+                font-size: 12px;
+                font-weight: 400;
+            }
+
+            span {
+                font-size: 12px;
+                font-weight: 400;
+            }
+        }
+
+        .image {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            min-width: 80px;
+
+            img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                position: absolute;
+                top: 0;
+                left: 0;
+            }
+
+            div {
+                border: none;
+                cursor: pointer;
+                width: 30px;
+                height: 30px;
+                display: inline-flex;
+                align-items: center;
+                background: #ffffff;
+                box-shadow: 0px 0px 10px -4px #aaaaaa;
+                justify-content: center;
+                border-radius: 50%;
+
+                svg {
+                    width: 12px;
+                    height: 12px;
+                }
+            }
+        }
+    }
+
+    .popUpNewsContainerNone {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+
+        b {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        p {
+            font-size: 12px;
+            font-weight: 400;
+            color: #6d6d6d;
+            margin: 10px 0px;
+        }
+    }
+}

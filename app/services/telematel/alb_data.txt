@@ -56,7 +56,7 @@
   <vendor_external_id></vendor_external_id>
   <shipping_fax>%companyPhone%</shipping_fax>
   <customer_fax></customer_fax>
-  <delivery_date>%invoiceDate%</delivery_date>
+  <delivery_date type="date" mask="AAAA-MM-DD">%invoiceDate%</delivery_date>
   <expedition_fax></expedition_fax>
   <delivery_signed_by></delivery_signed_by>
   <delivery_place></delivery_place>
