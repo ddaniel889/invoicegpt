@@ -61,6 +61,7 @@ const automationsSlices = createSlice({
     loadingOneDrive: false,
     authTelematel: {},
     loadingTelematel: false,
+    filteredAutomateSelected: [],
   },
   reducers: {
     setUserAutomations: (state, action) => {
@@ -190,6 +191,9 @@ const automationsSlices = createSlice({
     },
     setWhatsappQr: (state) => {
       state.whatsappQr = "";
+    },
+    setFilteredAutomateSelected: (state, action) => {
+      state.filteredAutomateSelected = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -599,6 +603,7 @@ export const {
   setTryConnectionAutomate,
   cleanTryConnectionAutomate,
   setWhatsappQr,
+  setFilteredAutomateSelected
 } = automationsSlices.actions;
 
 export default automationsSlices.reducer;

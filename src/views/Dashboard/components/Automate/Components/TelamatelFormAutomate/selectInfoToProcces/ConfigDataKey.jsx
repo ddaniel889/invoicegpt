@@ -19,6 +19,7 @@ import CardAutomate from "../../CardAutomate/CardAutomate";
 import RulesFilterAvanced from "./RulesFilterAvanced/RulesFilterAvanced";
 import { useDispatch, useSelector } from "react-redux";
 import {
+  setFilteredAutomateSelected,
   setVariables,
   setVariablesSelectedToRenameFiles,
 } from "../../../../../../../slices/automateSlices";
@@ -235,6 +236,10 @@ const ConfigDataKey = ({
     }
   }, [configuration.dataFacturaConcepto]);
 
+  useEffect(() => {
+    dispatch(setFilteredAutomateSelected(configuration?.automateSelected));
+  }, [configuration.automateSelected]);
+
   return (
     <div>
       <CustomAutomationsWrapper
@@ -388,7 +393,7 @@ const ConfigDataKey = ({
           {/* Seleccionar Automatizacion */}
           <div>
             <label className={styles.formLabel}>{t("selectAutomation")}</label>
-            {configuration?.automateSelected?.length > 0 ? (
+            {automateSelected?.length > 0 ? (
               <CustomDropdown
                 options={automateSelected}
                 textStyles={{

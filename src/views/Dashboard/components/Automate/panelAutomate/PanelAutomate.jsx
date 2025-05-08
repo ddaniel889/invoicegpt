@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./panelAutomate.module.css";
 import CardAutomate from "../Components/CardAutomate/CardAutomate";
-import { AutomateDataComponent  } from "../utils/automatesJson";
+import { AutomateDataComponent } from "../utils/automatesJson";
 import { useDispatch, useSelector } from "react-redux";
 import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import automation from "../../../assets/automation.svg";
@@ -38,9 +38,10 @@ const PanelAutomate = ({
     automateSelected,
     automateNameTitleIn,
     automateNameTitleOut,
+    filteredAutomateSelected,
   } = useSelector((state) => state.automate); // Aca tenemos el array de automates del user (con toda la info dentro, no solo ids)
-  const data =AutomateDataComponent()
-  const [t] = useTranslation('Panelautomate')
+  const data = AutomateDataComponent();
+  const [t] = useTranslation("Panelautomate");
   const automate = useSelector((state) => state.automate);
   const [dataFilter, setDataFilter] = useState(data);
   const [filterType, setfilterType] = useState("Todas");
@@ -51,6 +52,9 @@ const PanelAutomate = ({
   const formAutomateContainerRef = useRef(null);
   const [saveConfiguration, setSaveConfiguration] = useState(false);
   const [renderKey, setRenderKey] = useState(0);
+  const [filterUserAutomations, setFilterUserAutomations] = useState([]);
+
+  const { userAutomations } = useSelector((state) => state.automate);
 
   const dispatch = useDispatch();
 
@@ -130,7 +134,66 @@ const PanelAutomate = ({
       dispatch(oneDriveFiles({ id: automationData.id }));
     }
   };
-  
+
+  console.log("automateSelected > 0", automateSelected);
+
+  useEffect(() => {
+    if (userAutomations.length > 0) {
+      const filterUserAutomations = userAutomations?.filter((automate) => {
+        const foundAutomate = data?.find((ele) => {
+          return ele.type === automate.type && ele.role === "input";
+        });
+
+        if (foundAutomate) {
+          return foundAutomate;
+        }
+
+        return null;
+      });
+      setFilterUserAutomations(filterUserAutomations);
+    }
+  }, [userAutomations]);
+
+  const handleTestConnectionOut = (automateType) => {
+    if (
+      automateType === "Gmail" ||
+      automateType === "Outlook" ||
+      automateType === "Google Drive" ||
+      automateType === "WhatsApp" ||
+      automateType === "One Drive" ||
+      automateType === "Sharepoint" ||
+      automateType === "Dropbox"
+    ) {
+      return {
+        height: "38px",
+        minWidth: "160px",
+        border: "1px solid gray",
+        backgroundColor: "white",
+        color: "gray",
+      };
+    } else if (filteredAutomateSelected.length === 0) {
+      
+      return {
+        height: "38px",
+        minWidth: "160px",
+        border: "1px solid #ced1e4",
+        backgroundColor: "white",
+        color: "#ced1e4",
+        cursor: "default",
+      };
+    } else {
+      return {
+        height: "38px",
+        minWidth: "160px",
+        border: "1px solid gray",
+        backgroundColor: "white",
+        color: "gray",
+      };
+    }
+  };
+
+  console.log("filteredAutomateSelected.length < 1", filteredAutomateSelected);
+
   return (
     <ModalBlackBgTemplate
       close={close}
@@ -141,28 +204,25 @@ const PanelAutomate = ({
       <div className={styles.container}>
         <div className={styles.content}>
           <HeaderCard
-            title={title || t('addAutomation')}
+            title={title || t("addAutomation")}
             setState={close}
             setIsModalAutomate={setIsModalAutomate}
           >
             {selectedEmailConnection && (
               <Button
                 action={() => {
-                  handleTestConnection();
+                  filterUserAutomations.length > 0
+                    ? handleTestConnection()
+                    : null;
                 }}
                 // fromWhere="testConection"
-                headerStyle={{
-                  height: "38px",
-                  minWidth: "160px",
-                  border: "1px solid gray",
-                  backgroundColor: "white",
-                  color: "gray",
-                }}
+                headerStyle={handleTestConnectionOut(type)}
+                filteredUserAutomationSelected={filteredAutomateSelected.length === 0}
               >
                 {automate.loadingTryConnectionAutomate ? (
                   <span className={styles.loaderTestConnection}></span>
                 ) : (
-                  t('testConnection')
+                  t("testConnection")
                 )}
               </Button>
             )}
@@ -177,7 +237,7 @@ const PanelAutomate = ({
             >
               {" "}
               <img src={automation} alt="automation" />
-              {t('save')}
+              {t("save")}
             </Button>
           </HeaderCard>
           <div className={styles.body}>
@@ -191,31 +251,31 @@ const PanelAutomate = ({
                   onClick={() => setfilterType("Todas")}
                   className={`${styles.button_header} ${filterType === "Todas" && styles.button_header_active}`}
                 >
-                  {t('all')}
+                  {t("all")}
                 </button>
                 <button
                   onClick={() => setfilterType("Entrada")}
                   className={`${styles.button_header} ${filterType === "Entrada" && styles.button_header_active}`}
                 >
-                  {t('input')}
+                  {t("input")}
                 </button>
                 <button
                   onClick={() => setfilterType("Salida")}
                   className={`${styles.button_header} ${filterType === "Salida" && styles.button_header_active}`}
                 >
-                  {t('output')}
+                  {t("output")}
                 </button>
               </div>
               {filterType === "Todas" ? (
                 <React.Fragment key={renderKey}>
                   <p style={{ fontWeight: "bold", fontSize: "14px" }}>
                     {`(${dataFilter.filter((card) => card.role === "input").length})`}{" "}
-                    {t('inputAutomations')}
+                    {t("inputAutomations")}
                   </p>
                   <div className={styles.cardsContainer}>
                     {dataFilter.filter((card) => card.role === "input")
                       .length === 0
-                      ? t('thereAreNoAutomationsAvailableInput')
+                      ? t("thereAreNoAutomationsAvailableInput")
                       : dataFilter
                           .filter((card) => card.role === "input")
                           .map((card, index) => (
@@ -242,12 +302,12 @@ const PanelAutomate = ({
 
                   <p style={{ fontWeight: "bold", fontSize: "14px" }}>
                     {`(${dataFilter.filter((card) => card.role === "output").length})`}{" "}
-                    {t('outpuAutomations')}
+                    {t("outpuAutomations")}
                   </p>
                   <div className={styles.cardsContainer}>
                     {dataFilter.filter((card) => card.role === "output")
                       .length == 0
-                      ? t('thereAreNoAutomationsAvailableOutput')
+                      ? t("thereAreNoAutomationsAvailableOutput")
                       : dataFilter
                           .filter((card) => card.role === "output")
                           .map((card, index) => (
@@ -278,18 +338,18 @@ const PanelAutomate = ({
                     {filterType === "Entrada" ? (
                       <p style={{ fontWeight: "bold", fontSize: "14px" }}>
                         {`(${dataFilter.filter((card) => card.role === "input").length})`}{" "}
-                        {t('inputAutomations')}
+                        {t("inputAutomations")}
                       </p>
                     ) : (
                       <p style={{ fontWeight: "bold", fontSize: "14px" }}>
                         {`(${dataFilter.filter((card) => card.role === "output").length})`}{" "}
-                        {t('outputAutomations')}
+                        {t("outputAutomations")}
                       </p>
                     )}
                   </p>
                   <div className={styles.cardsContainer}>
                     {dataFilter.length <= 0
-                      ? `${t('thereNoAutomationsAvailableType')} ${filterType}`
+                      ? `${t("thereNoAutomationsAvailableType")} ${filterType}`
                       : dataFilter
                           .filter(
                             (cardFilter) =>
@@ -354,9 +414,7 @@ const PanelAutomate = ({
               />
               <div className={styles.footer}>
                 <IconLock />
-                <span>
-                  {t('facturaWillAnalyzeData')}
-                </span>
+                <span>{t("facturaWillAnalyzeData")}</span>
               </div>
             </div>
           </div>

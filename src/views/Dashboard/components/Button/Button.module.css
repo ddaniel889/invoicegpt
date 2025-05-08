@@ -18,7 +18,6 @@
   min-width: fit-content;
   @media (width<=768px) {
     padding: 6px 10px;
-    
   }
 }
 
@@ -34,8 +33,7 @@
   -moz-transition: all 100ms;
   -ms-transition: all 100ms;
   -o-transition: all 100ms;
-  &:hover
-{
+  &:hover {
     background-color: var(--_0b745a-background);
   }
   color: var(--white-color);
@@ -74,4 +72,23 @@
   outline: none;
   border: none;
   padding: 0;
+  position: relative;
+}
+
+.buttonTemplate.filteredUserAutomationSelected {
+  position: relative;
+}
+
+.buttonTemplate.filteredUserAutomationSelected:hover::after {
+  content: "Crea y Selecciona un automata";
+  position: absolute;
+  top: 105%;
+  width: 200px;
+  color: var(--_0d-color);
+  padding: 2px 4px;
+  background: white;
+  border-radius: 6px;
+  font-size: 12px;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
+  z-index: 999999;
 }
