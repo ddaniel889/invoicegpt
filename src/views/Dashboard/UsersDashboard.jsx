@@ -1,11 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  FaArrowUp,
-  FaArrowDown,
-  FaChevronDown,
-  FaCheck,
-  FaPlus,
-} from "react-icons/fa";
+import * as XLSX from "xlsx";
+
 import styles from "./Dashboard.module.css";
 import style from "./UsersDashboard.module.css";
 import userTick from "./assets/profile-tick.svg";
@@ -20,8 +15,11 @@ import listIcon from "./assets/listIcon.svg";
 import profiles from "./assets/profiles.svg";
 import dbIcon from "./assets/dbIcon.svg";
 import analyticsIcon from "./assets/analyticsIcon.svg";
+import { ReactComponent as EyePassword } from "./assets/eyePassword.svg";
+import { ReactComponent as EyePasswordSlash } from "./assets/eyePasswordSlash.svg";
 import monitorIcon from "./assets/monitorIcon.svg";
 import greenArrow from "./assets/greenArrow.svg";
+import { ReactComponent as DownloadIcon } from "./assets/downloadIconGray.svg";
 import redArrow from "./assets/redArrow.svg";
 import SearchIconWithIcon from "./components/SearchIconWithIcon/SearchIconWithIcon";
 import KIcon from "./assets/KIcon.svg";
@@ -35,6 +33,7 @@ import PaginationTables from "./components/PaginationTables/PaginationTables";
 
 import { useNavigate } from "react-router-dom";
 import {
+  deleteAccount,
   // getAllClients,
   getAllAccounts,
   updateAccount,
@@ -73,6 +72,7 @@ const UsersDashboard = () => {
   const [searchQuery, setSearchQuery] = useState(""); // Store search query
   const [accountSelected, setAccountSelected] = useState([]);
   const [selectedRowIndex, setSelectedRowIndex] = useState(null);
+  const [accountsInfoSelecteds, setAccountsInfoSelecteds] = useState([]);
 
   const [isOpen, setIsOpen] = useState(false);
   const [showAddAdminModal, setShowAddAdminModal] = useState(false);
@@ -226,13 +226,16 @@ const UsersDashboard = () => {
   }, [accounts, searchQuery, selectedOption]);
 
   const selectAllAccounts = () => {
-    if (accountSelected.length === accounts.length) {
+    if (accountSelected.length === accounts.filter(account => account.role !== "user").length) {
       // Si todos los contactes están seleccionados, limpiar la selección
       setAccountSelected([]);
+      setAccountsInfoSelecteds([])
     } else {
+      
       // Si no todos los contactes están seleccionados, agregar todos los índices
-      const allAccountIndexes = accounts.map((account) => account._id); // Crear un arreglo con los índices
+      const allAccountIndexes = accounts.filter(account => account.role !== "user").map((account) => account._id); // Crear un arreglo con los índices
       console.log(allAccountIndexes);
+      setAccountsInfoSelecteds(accounts)
       setAccountSelected(allAccountIndexes);
     }
   };
@@ -247,7 +250,37 @@ const UsersDashboard = () => {
         return [...prevItem, account._id];
       }
     });
+    setAccountsInfoSelecteds([...accountsInfoSelecteds, account])
   };
+  const handleDeleteAccount = () => {
+    accountSelected.forEach(account => {
+      console.log(account)
+      dispatch(deleteAccount({ id: account }));
+    });
+    setAccountSelected([]);
+    setAccountsInfoSelecteds([])
+  };
+  
+  const handleExportAccount= () => {
+    if (!accountsInfoSelecteds || !accountsInfoSelecteds.length) return;
+
+    // const formattedData = accountsInfoSelecteds.map(acc => {
+    //   console.log('accaccacc',acc)
+    // })
+    const formattedData = accountsInfoSelecteds.map(acc => ({
+      Nombre: acc.email,
+      PIN: acc.PIN,
+      role: acc.role,
+ 
+      
+    }));
+  
+    const worksheet = XLSX.utils.json_to_sheet(formattedData);
+    const workbook = XLSX.utils.book_new();
+  
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Cuentas");
+    XLSX.writeFile(workbook, "cuentas.xlsx");
+  }
 
   const toggleAccountSelection = async (accountId) => {};
 
@@ -455,6 +488,24 @@ const UsersDashboard = () => {
 
   const [account, setAccount] = useState(null);
 
+useEffect(() => {
+  console.log('actualizando userData')
+  setAccount(account);
+  console.log(`accounts actualizados:`,accounts)
+  dispatch(
+    getAllAccounts({
+      search: searchQuery,
+      limit,
+      skip: page * limit,
+      sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+
+    })
+  );
+  setFilteredAccounts(accounts);
+}, [userData])
+
+
+
   const handleOpenAccount = (account) => {
     console.log("account", account);
     setAccount(account);
@@ -473,6 +524,27 @@ const UsersDashboard = () => {
   ];
   const dynamicTableRef = useRef(null);
   const popupButtonRef = useRef([]);
+  const PasswordCell = ({ password }) => {
+    const [show, setShow] = useState(false);
+  
+    if (!password) return <td>-</td>;
+  
+    return (
+      <td className={style.PasswordCell}>
+        {show ? password : "*".repeat(password.length)}
+        <button className={style.eyeButton} onClick={(e) => {
+          e.stopPropagation()
+          setShow(!show)
+        }} >
+           {show ? (
+              <EyePassword className={style.eye} />
+            ) : (
+              <EyePasswordSlash className={style.eye} />
+            )}
+        </button>
+      </td>
+    );
+  };
   const renderRow = (row, index, onSelect) => (
     <tr
       key={index}
@@ -550,9 +622,11 @@ const UsersDashboard = () => {
 
       <td> {row?.pin || "-"}</td>
       <td>{row?.email || "-"}</td>
-      <td> -</td>
+      <td>{row?.password || "-"}</td>
+      <PasswordCell password={row?.password}/>
       <td className={style.columnContact}>{row.email || "-"}</td>
-      {row.email === userData.email ? (
+      <td>{row?.role || "-"}</td>
+      {/* {row.email === userData.email ? (
         <td style={{ cursor: "default" }} className={style.filterSort}>
           <b>{row.role}</b>
         </td>
@@ -582,7 +656,7 @@ const UsersDashboard = () => {
         </td>
       ) : (
         <td className={style.filterSort}>{row.role}</td>
-      )}
+      )} */}
     </tr>
   );
   return (
@@ -718,6 +792,23 @@ const UsersDashboard = () => {
                   </Button>
 
 
+                  {accountSelected?.length >= 1 && (
+                <>
+                  <Button
+                    type="white"
+                    action={handleDeleteAccount}
+                    headerStyle={{ padding: "6px 10px" }}
+                  >
+                    {t("delete")}
+                  </Button>
+                  <Button
+                    type="white"
+                    action={handleExportAccount}
+                    headerStyle={{ padding: "6px 10px" }}
+                  >
+                     <DownloadIcon />
+                  </Button></>
+                )}
                 {/* <div className={styles.dropdownContainer}>
                 <div
                   className={styles.filterSort}
@@ -793,7 +884,7 @@ const UsersDashboard = () => {
             <DynamicTable
               columns={tableHeaders}
               ref={dynamicTableRef}
-              data={filteredAccounts || []}
+              data={(filteredAccounts || []).filter(account => account.role !== "user")}
               // data={tableData}
               renderRow={renderRow}
               selectedIds={accountSelected}

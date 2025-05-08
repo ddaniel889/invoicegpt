@@ -56,5 +56,6 @@
   "didntGetCode":"Didn't get the code?",
   "resend":"Resend",
   "next":"Next",
-  "yourSafetyMatters":"Your security matters to us"
+  "yourSafetyMatters":"Your security matters to us",
+  "role": "Role" 
 }

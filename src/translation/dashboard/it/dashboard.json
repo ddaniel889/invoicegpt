@@ -88,5 +88,9 @@
   "processing": "Elaborazione in corso...",
   "savePayMethods": "Salva metodo di pagamento",
   "errorOcurred": "Si è verificato un errore imprevisto.",
-  "setupIntentSuccessful": "Configurazione riuscita!"
+  "setupIntentSuccessful": "Configurazione riuscita!",
+  "referenceCode": "Codice di riferimento" ,
+  "delete": "Elimina",
+  "role": "Ruolo" ,
+  "alphabeticOrder": "Ordine alfabetico"
 }

@@ -11,6 +11,7 @@ import {
   updateAccount,
   createAccount 
 } from "../../../../actions/user";
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
 
 
 const AddAdminModal = ({
@@ -31,6 +32,7 @@ const AddAdminModal = ({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [PIN, setPIN] = useState("");
+  const [role, setRole] = useState("admin");
 
 
 
@@ -42,6 +44,7 @@ const AddAdminModal = ({
       setEmail(account.email)
       setPassword(account.password)
       setPIN(account.PIN)
+      setRole(account.role)
     }
   }, [account])
 
@@ -83,7 +86,7 @@ const AddAdminModal = ({
           email,
           password,
           PIN,
-          // role: "admin"
+          role: role
         }));
       }
     } catch (error) {
@@ -154,6 +157,27 @@ const AddAdminModal = ({
             </span>
           </label>
           <label className={styles.label}>
+            {t('role')}
+          <CustomDropdown
+              options={['user','admin','superadmin']}
+              selectedOption={role}
+              height="31px"
+              textStyles={{
+                display: "flex",
+                // align: "center",
+
+                gap: "5px",
+                fontWeight: 500,
+                color: "#3d3c42",
+                marginLeft: "6px",
+                userSelect: "none",
+              }}
+              setSelectedOption={(selected) =>
+                setRole(selected)
+              }
+            />
+          </label>
+          <label className={styles.label}>
             {t('pin')}
     
             <input
@@ -172,6 +196,7 @@ const AddAdminModal = ({
               {t('4Characters')}
             </span>
           </label>
+     
           <div
             onClick={handleAddAdmin}
             className={`${styles.signInButton} ${isLoading ? styles.loading : ""}`}

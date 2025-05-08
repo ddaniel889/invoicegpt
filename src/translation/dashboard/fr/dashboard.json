@@ -88,5 +88,9 @@
   "processing": "Traitement...",
   "savePayMethods": "Enregistrer la méthode de paiement",
   "errorOcurred": "Une erreur inattendue s'est produite.",
-  "setupIntentSuccessful": "Configuration réussie !"
+  "setupIntentSuccessful": "Configuration réussie !",
+  "referenceCode": "Code de référence",
+  "delete": "Supprimer" ,
+  "role": "Rôle" ,
+  "alphabeticOrder": "Ordre alphabétique"  
 }

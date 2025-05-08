@@ -121,6 +121,7 @@ export const reinitI18n = () => {
   i18n.init({
     interpolation: { escapeValue: false },
     lng: language,
+    fallbackLng: "Español", 
     resources: getLanguageResources(specificId),
   });
 };

@@ -88,5 +88,9 @@
   "processing": "処理中...",
   "savePayMethods": "支払い方法を保存",
   "errorOcurred": "予期しないエラーが発生しました。",
-  "setupIntentSuccessful": "設定の試みが成功しました！"
+  "setupIntentSuccessful": "設定の試みが成功しました！",
+  "referenceCode": "参照コード"     ,
+  "delete": "削除"  ,
+  "role": "役割",
+  "alphabeticOrder": "アルファベット順"  
 }

@@ -10,8 +10,11 @@ import { reinitI18n } from "../../../../i18";
 
 const Landing = () => {
   const params = useParams()
-  console.log(params)
+  console.log('params',params)
   localStorage.setItem('translationId', params.id)
+  if (params.referralCode) {
+    localStorage.setItem('referralCode', params.referralCode);
+  }
   reinitI18n(); 
   return (
     <div className={styles.landingContainer}>

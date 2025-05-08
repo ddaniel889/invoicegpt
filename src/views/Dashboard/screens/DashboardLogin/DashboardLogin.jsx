@@ -268,7 +268,7 @@ const DashboardLogin = () => {
       const language = await localStorage.getItem("language");
       console.log("language", language);
   
-      await dispatch(sendOTP({ nombre, email: storedEmail, language })).unwrap();
+      await dispatch(sendOTP({ nombre, email: storedEmail, language, })).unwrap();
   
       setMode("otp");
       navigate("/otp");
@@ -294,6 +294,7 @@ const DashboardLogin = () => {
             setError(res.message || t('errorVerifyingCode'));
             return;
           }
+          setIsLoading(false);
           setForgotPasswordStep(3);
         })
         .catch((error) => {
@@ -325,7 +326,8 @@ const DashboardLogin = () => {
           nombre,
           email: storedEmail,
           password: storedPassword,
-          PIN: localStorage.getItem('PIN') || undefined
+          PIN: localStorage.getItem('PIN') || undefined,
+          referralCode:localStorage.getItem('referralCode') || undefined
         })
       );
 
@@ -334,6 +336,7 @@ const DashboardLogin = () => {
         navigate("/login");
       }
     }
+    setIsLoading(false);
   };
 
   const handleResendOTP = () => {

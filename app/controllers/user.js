@@ -211,6 +211,7 @@ const createAccountController = async (req, res) => {
         email: clientData.email,
         password: hashedPassword,
         PIN: clientData.PIN,
+        referralCode: clientData.referralCode,
         role,
         bucketCreated: false,
       };

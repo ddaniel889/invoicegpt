@@ -115,14 +115,15 @@ console.log('billingDetailsbillingDetails',billingDetails)
           <div className={styles.validateContainer}>
             <input
               className={styles.validateInput}
-              type="number"
+              type="text"
               value={afiliatedCode}
               placeholder="0000"
               onChange={(e) => {
                 const value = e.target.value;
-                if (value.length <= 4) {
-                  setAfiliatedCode(value);
-                }
+                setAfiliatedCode(value);
+                // if (value.length <= 4) {
+                  // setAfiliatedCode(value);
+                // }
               }}
               onKeyDown={(e) => {
                 if (e.key === "e" || e.key === "+" || e.key === "-") {
@@ -361,7 +362,7 @@ const UpgradePlan = ({
   const [areaCode, setAreaCode] = useState(user?.areaCode || "");
   const [country, setCountry] = useState(user?.country || "");
   const [savePaymentInfo, setSavePaymentInfo] = useState(true);
-  const [afiliatedCode, setAfiliatedCode] = useState(user?.afiliatedCode || "");
+  const [afiliatedCode, setAfiliatedCode] = useState(user?.referralCode || localStorage.getItem('referralCode'));
   const [showUpdatedSuccessfully, setShowUpdatedSuccessfully] = useState(false);
   const [selectedPaymentOption, setSelectedPaymentOption] = useState(
     user?.payMethod?.paymentMethod || "creditCard"
@@ -370,6 +371,13 @@ const UpgradePlan = ({
     useState(user?.payMethod?.paymentMethod || "gPay");
   const [isClosing, setIsClosing] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+
+useEffect(() => {
+  
+  setAfiliatedCode(localStorage.getItem('referralCode'))
+}, [localStorage.getItem('referralCode')])
+
+
 
   useCloseOnEsc(onClose);
   const rates = {
@@ -562,7 +570,7 @@ const UpgradePlan = ({
         country,
         userPlan: selectedPlan,
         facturationEmail: email,
-        afiliatedCode,
+        referralCode:afiliatedCode,
         paymentMethod: {
           method: selectedPaymentOption,
           details: {
