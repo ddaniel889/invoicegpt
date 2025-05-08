@@ -88,5 +88,9 @@
   "processing": "Processing...",
   "savePayMethods": "Save Payment Method",
   "errorOcurred": "An unexpected error occurred.",
-  "setupIntentSuccessful": "Setup intent successful!"
+  "setupIntentSuccessful": "Setup intent successful!",
+  "referenceCode": "Reference code" ,
+  "delete": "Delete" ,
+  "role": "Role" ,
+  "alphabeticOrder": "Alphabetical order"
 }

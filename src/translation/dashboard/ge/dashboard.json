@@ -88,5 +88,9 @@
   "processing": "Wird bearbeitet...",
   "savePayMethods": "Zahlungsmethode speichern",
   "errorOcurred": "Ein unerwarteter Fehler ist aufgetreten.",
-  "setupIntentSuccessful": "Einrichtung erfolgreich!"
+  "setupIntentSuccessful": "Einrichtung erfolgreich!",
+  "referenceCode": "Referenzcode"   ,
+  "delete": "Löschen"  ,
+  "role": "Rolle" ,
+  "alphabeticOrder": "Alphabetische Reihenfolge"
 }

@@ -56,5 +56,6 @@
   "didntGetCode":"Não recebeu o código?",
   "resend":"Reenviar",
   "next":"Próximo",
-  "yourSafetyMatters":"Sua segurança é importante para nós"
+  "yourSafetyMatters":"Sua segurança é importante para nós",
+  "role": "Função" 
 }

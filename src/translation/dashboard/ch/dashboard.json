@@ -88,5 +88,9 @@
   "processing": "处理中...",
   "savePayMethods": "保存支付方式",
   "errorOcurred": "发生意外错误。",
-  "setupIntentSuccessful": "设置意向成功！"
+  "setupIntentSuccessful": "设置意向成功！",
+  "referenceCode": "参考代码",
+  "delete": "删除",
+  "role": "角色" ,
+  "alphabeticOrder": "字母顺序" 
 }

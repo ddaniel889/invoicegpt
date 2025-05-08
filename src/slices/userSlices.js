@@ -83,7 +83,7 @@ const userSlices = createSlice({
         if (action.payload?.id === state.user?.id) {
           state.user = action.payload;
         } else {
-          state.allAccounts = state.allAccounts.map((account) => {
+          state.accounts = state.accounts.map((account) => {
             if (account.id === action.payload.id) {
               return action.payload;
             }
@@ -103,7 +103,9 @@ const userSlices = createSlice({
       // })
 
       .addCase(deleteAccount.fulfilled, (state, action) => {
-        state.allAccounts = state.allAccounts.filter(account => account.id !== action.payload.id)
+        console.log('allAccounts',state.accounts)
+        console.log('action',action)
+        state.accounts = state.accounts.filter(account => account.id !== action.payload.id)
       })
   },
 });

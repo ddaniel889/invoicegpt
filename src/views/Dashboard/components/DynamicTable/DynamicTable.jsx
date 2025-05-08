@@ -40,7 +40,9 @@ const DynamicTable = ({
       isAscending: prev.key === key ? !prev.isAscending : true, // Si es la misma columna, invierte el orden; si no, inicia ascendente
     }));
   };
-
+console.log('test',selectedIds.length )
+console.log('test sin length',selectedIds )
+console.log('test222', data.length)
   console.log('esto es sortConfig de dynamic table', sortConfig)
 
   // Ordenar los datos según la columna seleccionada y el orden actual

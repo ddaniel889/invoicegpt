@@ -41,6 +41,23 @@
   font-size: 14px;
   border-bottom: 1px solid #eeeeee;
 }
+.PasswordCell:hover{
+  .eyeButton{
+    opacity: 1;
+  }
+}
+.eyeButton{
+background-color: transparent;
+border: none;
+outline: none;
+opacity:0;
+}
+.eye {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
 .filterTableTop {
   display: flex;
   flex-direction: column;

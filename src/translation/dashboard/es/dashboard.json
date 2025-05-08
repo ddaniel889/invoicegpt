@@ -90,5 +90,9 @@
   "errorOcurred":"Se produjo un error inesperado.",
   "setupIntentSuccessful":"¡Intento de configuración exitoso!",
   "TheSecondDateMustBeAfterTheFirst":"La segunda fecha debe ser posterior a la primera",
-  "TheFirstDateMustBeBeforeTheSecond": "La primera fecha debe ser anterior a la segunda"
+  "TheFirstDateMustBeBeforeTheSecond": "La primera fecha debe ser anterior a la segunda",
+  "referenceCode": "Código de referencia" ,
+  "delete": "Eliminar",
+  "role": "Rol"  ,
+  "alphabeticOrder": "Orden alfabético"  
 }

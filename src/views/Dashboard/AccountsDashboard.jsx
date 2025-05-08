@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./Dashboard.module.css";
+import * as XLSX from "xlsx";
 import profilePlus from "./assets/profilePlus.svg";
 import circuit from "./assets/circuit.svg";
 import magnify from "./assets/magnify.svg";
@@ -10,11 +11,12 @@ import analyticsIcon from "./assets/analyticsIcon.svg";
 import greenArrow from "./assets/greenArrow.svg";
 import redArrow from "./assets/redArrow.svg";
 import optionDots from "./assets/optionDots.svg";
-
+import { ReactComponent as DownloadIcon } from "./assets/downloadIconGray.svg";
 import KIcon from "./assets/KIcon.svg";
 import Button from "./components/Button/Button";
 import { useNavigate } from "react-router-dom";
 import {
+  deleteAccount,
   getAllAccounts,
   updateAccount,
   updateAcount,
@@ -65,7 +67,7 @@ const AccountsDashboard = () => {
   const [localTotalAccounts, setLocalTotalAccounts] = useState();
 
   useEffect(() => {
-    console.log('cuentas',accounts )
+    console.log("cuentas", accounts);
     setLocalAccounts(accounts);
   }, [accounts]);
   useEffect(() => {
@@ -73,12 +75,12 @@ const AccountsDashboard = () => {
   }, [totalAccounts]);
 
   const [selectedOption, setSelectedOption] = useState({
-    "Orden Alfabético": "A-Z", 
-    "documents": "Mayor a menor", 
-    "contacts": "Mayor a menor", 
-    "assets": "Mayor a menor", 
-    "monthly": "Mayor a menor", 
-    "total": "Mayor a menor", 
+    "Orden Alfabético": "A-Z",
+    documents: "Mayor a menor",
+    contacts: "Mayor a menor",
+    assets: "Mayor a menor",
+    monthly: "Mayor a menor",
+    total: "Mayor a menor",
   });
 
   const options = [
@@ -96,7 +98,7 @@ const AccountsDashboard = () => {
       subOptions: [
         { display: t("higherToLower"), value: "Mayor a menor" },
         { display: t("lowerToHigher"), value: "Menor a mayor" },
-      ]
+      ],
     },
     {
       name: "contacts",
@@ -104,7 +106,7 @@ const AccountsDashboard = () => {
       subOptions: [
         { display: t("higherToLower"), value: "Mayor a menor" },
         { display: t("lowerToHigher"), value: "Menor a mayor" },
-      ]
+      ],
     },
     {
       name: "assets",
@@ -112,7 +114,7 @@ const AccountsDashboard = () => {
       subOptions: [
         { display: t("higherToLower"), value: "Mayor a menor" },
         { display: t("lowerToHigher"), value: "Menor a mayor" },
-      ]
+      ],
     },
     // {
     //   name: "monthly",
@@ -130,7 +132,6 @@ const AccountsDashboard = () => {
     //     { display: t("lowerToHigher"), value: "Menor a mayor" },
     //   ]
     // },
-
   ];
 
   const fn = async () => {
@@ -145,22 +146,21 @@ const AccountsDashboard = () => {
         sortAssets: selectedOption.assets,
         sortMontly: selectedOption.monthly,
         sortTotal: selectedOption.total,
-        
       })
     );
-    console.log('selectedOption.documents',selectedOption.documents)
-    // "Orden Alfabético": "A-Z", 
-    // "documents": "Mayor a menor", 
-    // "contacts": "Mayor a menor", 
-    // "assets": "Mayor a menor", 
-    // "monthly": "Mayor a menos", 
-    // "total": "Mayor a menos", 
+    console.log("selectedOption.documents", selectedOption.documents);
+    // "Orden Alfabético": "A-Z",
+    // "documents": "Mayor a menor",
+    // "contacts": "Mayor a menor",
+    // "assets": "Mayor a menor",
+    // "monthly": "Mayor a menos",
+    // "total": "Mayor a menos",
     if (response.payload) {
       console.log("resp asset", response);
 
       setLocalAccounts(response.payload.accounts);
       setLocalTotalAccounts(response.payload.total);
-      setFilteredAccounts(response.payload.accounts)
+      setFilteredAccounts(response.payload.accounts);
     }
   };
   useEffect(() => {
@@ -221,7 +221,7 @@ const AccountsDashboard = () => {
 
   useEffect(() => {
     if (!localAccounts) return;
-    
+
     setFilteredAccounts(localAccounts);
   }, [localAccounts, searchQuery, selectedOption]);
 
@@ -283,6 +283,7 @@ const AccountsDashboard = () => {
   const [swiped, setSwiped] = useState(false);
   const [allAssetsInfo, setAllAssetsInfo] = useState([]);
   const [accountSelected, setAccountSelected] = useState([]);
+  const [accountsInfoSelecteds,setAccountsInfoSelecteds]= useState([])
   const dynamicTableRef = useRef(null);
   const popupButtonRef = useRef([]);
 
@@ -301,12 +302,13 @@ const AccountsDashboard = () => {
   const handlePay = async () => {
     // createPaymentIntent()
 
-   console.log('paying')
+    console.log("paying");
   };
 
   const tableHeaders = [
     { label: t("tableCol1"), key: "tableCol1" },
     { label: t("tableCol4"), key: "monthly" },
+    { label: t("referenceCode"), key: "referenceCode" },
     { label: t("documents"), key: "documents" },
     { label: t("contacts"), key: "contacts" },
     { label: t("assets"), key: "assets" },
@@ -319,30 +321,31 @@ const AccountsDashboard = () => {
     e.stopPropagation();
     setSelectedRowIndex(selectedRowIndex === rowIndex ? null : rowIndex);
   };
-
+  console.log("accountSelected", accountSelected);
   const selectAllAccounts = () => {
-    if (accountSelected.length === selectAllAccounts.length) {
+    if (accountSelected.length === filteredAccounts.length) {
+      console.log("no hay todos seleccionados", filteredAccounts);
       // Si todos los contactes están seleccionados, limpiar la selección
       setAccountSelected([]);
       setAllAssetsInfo([]);
+      setAccountsInfoSelecteds([])
     } else {
+      console.log("filteredAccounts", filteredAccounts);
       // Si no todos los contactes están seleccionados, agregar todos los índices
-      const allAccountIndexes = selectAllAccounts.map((account) => account._id); // Crear un arreglo con los índices
-      setAllAssetsInfo(selectAllAccounts);
+      const allAccountIndexes = filteredAccounts.map((account) => account._id); // Crear un arreglo con los índices
+      setAllAssetsInfo(filteredAccounts);
       console.log(allAccountIndexes);
+      setAccountsInfoSelecteds(filteredAccounts)
       setAccountSelected(allAccountIndexes);
     }
   };
 
-  const toggleSelection = (id) => {
-    
-  };
+  const toggleSelection = (id) => {};
 
   const handleClick = (row) => {
     dispatch(
       setPaginationSlice({ contactLimitSlice: limit, contactPageSlice: page })
     );
-    
   };
   const selectAccount = (rowIndex, account) => {
     setAccountSelected((prevItem) => {
@@ -352,12 +355,45 @@ const AccountsDashboard = () => {
         return [...prevItem, account._id];
       }
     });
+    setAccountsInfoSelecteds([...accountsInfoSelecteds, account])
   };
 
-  
-  const toggleAccountSelection = async (accountId) => {
-  
+  const toggleAccountSelection = async () => {};
+
+  const handleDeleteAccount = () => {
+    accountSelected.forEach(account => {
+      console.log(account)
+      dispatch(deleteAccount({ id: account }));
+    });
+    setAccountSelected([]);
+    setAccountsInfoSelecteds([])
   };
+  
+  const handleExportAccount= () => {
+    if (!accountsInfoSelecteds || !accountsInfoSelecteds.length) return;
+
+    // const formattedData = accountsInfoSelecteds.map(acc => {
+    //   console.log('accaccacc',acc)
+    // })
+    const formattedData = accountsInfoSelecteds.map(acc => ({
+      Nombre: acc.email,
+      tokenGPT: acc.tokenGPT,
+      referralCode: acc.referralCode,
+      documents: acc.docs.length,
+      contacts: acc.contacts.length,
+      assets: acc.assets.length,
+      tokenMonth: acc.tokenMonth,
+      tokenTotal: acc.tokenTotal,
+      
+    }));
+  
+    const worksheet = XLSX.utils.json_to_sheet(formattedData);
+    const workbook = XLSX.utils.book_new();
+  
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Cuentas");
+    XLSX.writeFile(workbook, "cuentas.xlsx");
+  }
+
   const renderRow = (row, index, onSelect) => (
     <tr
       key={index}
@@ -374,11 +410,10 @@ const AccountsDashboard = () => {
             <input
               type="checkbox"
               name="accountSelected"
-              onChange={() => toggleAccountSelection(row?.id)}
+              onChange={() => toggleAccountSelection()}
               onClick={(e) => {
                 e.stopPropagation(); // Detener la propagación del clic al tr
                 selectAccount(index, row);
-         
               }}
               checked={accountSelected.includes(row._id) ? true : false}
             />
@@ -437,29 +472,24 @@ const AccountsDashboard = () => {
             <span onClick={() => setShowAccountSettings(row)}>
               {row?.email}
             </span>
-           
           </div>
         </div>
       </td>
       <td>
-      <div className={styles.gapDiv}>
-             <img
-               src={openEmail}
-               alt="Email"
-               className={styles.icon}
-             />
-             {row.tokenEmail}
-           </div>
-           <div className={styles.gapDiv}>
-             <img
-               src={circuit}
-               alt="circuit"
-               className={styles.icon}
-             />
-             {row.tokenGPT}
-           </div>
+        <div className={styles.gapDiv}>
+          <img src={openEmail} alt="Email" className={styles.icon} />
+          {row.tokenEmail}
+        </div>
+        <div className={styles.gapDiv}>
+          <img src={circuit} alt="circuit" className={styles.icon} />
+          {row.tokenGPT}
+        </div>
       </td>
 
+      <td onClick={() => resetProcessedEmails(row)}>
+        {" "}
+        {row?.referralCode || ""}
+      </td>
       <td onClick={() => resetProcessedEmails(row)}>
         {" "}
         {row?.docs?.length || "0"}
@@ -684,6 +714,23 @@ const AccountsDashboard = () => {
                   <img src={plus} alt="Add client" />
                 </Button>
 
+                {accountSelected?.length >= 1 && (
+                <>
+                  <Button
+                    type="white"
+                    action={handleDeleteAccount}
+                    headerStyle={{ padding: "6px 10px" }}
+                  >
+                    {t("delete")}
+                  </Button>
+                  <Button
+                    type="white"
+                    action={handleExportAccount}
+                    headerStyle={{ padding: "6px 10px" }}
+                  >
+                     <DownloadIcon />
+                  </Button></>
+                )}
                 {/* <button
                 onClick={() => setShowAccountSettings(true)}
                 className={styles.addClientButton}

@@ -70,6 +70,13 @@ const Layout = () => {
 
       return () => clearTimeout(timer)
     }, [user])
+    useEffect(() => {
+      if (user?.language) {
+        localStorage.setItem('language', user.language);
+        console.log(`agregando idioma del usuario, ${user?.language}`)
+      }
+    }, [user?.language]);
+    
 
      useEffect(() => {
     document.documentElement.setAttribute(
@@ -127,6 +134,7 @@ const Layout = () => {
                 <BrowserRouter>
                   <Routes>
                     <Route path="/home" element={<LandingPage />} />
+                    <Route path="/:referralCode" element={<LandingPage />} />
                     <Route path="/go/:id" element={<LandingPage />} />
                     <Route path="/contact" element={<ContactForm />} />
                     <Route path="/pricing" element={<Pricing />} />
