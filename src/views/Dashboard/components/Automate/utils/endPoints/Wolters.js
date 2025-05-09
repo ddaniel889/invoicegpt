@@ -1,3 +1,5 @@
+// https://a3developers.wolterskluwer.es/doc/a3innuva-contabilidad/OAuth
+
 import Wolters from "../../../../assets/wolters-icon.svg";
 
 export const json = [

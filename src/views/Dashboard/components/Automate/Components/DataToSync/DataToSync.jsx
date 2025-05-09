@@ -10,7 +10,6 @@ import { ReactComponent as SearchIcon } from "../../../../assets/searchGray.svg"
 import { IoIosArrowDown, IoIosArrowBack } from "react-icons/io";
 import Button from "../../../Button/Button";
 import CardAutomate from "../CardAutomate/CardAutomate";
-import { data } from "../../utils/automatesJson";
 
 import { json as Telematel } from "../../utils/endPoints/Telematel";
 import { json as GoogleSheets } from "../../utils/endPoints/GoogleSheets";
@@ -20,7 +19,7 @@ import { json as EsPublico } from "../../utils/endPoints/EsPublicoGestiona";
 import { json as AgencyTribut } from "../../utils/endPoints/LeyAntifraude";
 import { json as Odoo } from "../../utils/endPoints/Odoo";
 import { json as Wolters } from "../../utils/endPoints/Wolters";
-import { json as WhatsApp } from "../../utils/endPoints/WhatsAppNotify";
+import { json as Whatsapp } from "../../utils/endPoints/Whatsapp";
 import { json as Holded } from "../../utils/endPoints/Holded";
 
 import { useDispatch, useSelector } from "react-redux";
@@ -40,7 +39,7 @@ const endpoints = [
   AgencyTribut,
   Odoo,
   Wolters,
-  WhatsApp,
+  Whatsapp,
   Holded,
 ];
 
@@ -89,11 +88,9 @@ const DataToSync = ({
       JSON.stringify(configuration.variablesEnpoints) !==
         JSON.stringify(variablesEnpoints)
     ) {
-      console.log("if endpoint 123 ==>", configuration.variablesEnpoints);
       setVariablesEnpoints(configuration.variablesEnpoints);
       setShowAllEndPoints(true);
     } else if (!configuration.variablesEnpoints) {
-      console.log("else endpoint 123 ==>", configuration.variablesEnpoints);
       setVariablesEnpoints([]);
     }
   }, [type, configuration.variablesEnpoints]);
@@ -337,10 +334,7 @@ const DataToSync = ({
                     type={"text"}
                     value={inputSearchEnpoints}
                     onChange={(e) => {
-                      console.log(
-                        "el input se esta reseteando",
-                        e.target.value
-                      );
+
                       if (
                         !configuration.showAllEndPoints ||
                         configuration.variablesEnpoints?.length === 0 ||
@@ -350,11 +344,6 @@ const DataToSync = ({
                         const findEndPoints = endpoints.find((endpoint) => {
                           return endpoint[0].type === type;
                         });
-                        console.log(
-                          "else fintEndPoint 123",
-                          findEndPoints,
-                          type
-                        );
                         if (moduleSelected === "Selecciona un Module") {
                           setVariablesEnpoints([findEndPoints]);
                         }
@@ -371,11 +360,6 @@ const DataToSync = ({
                     placeholder={t("searchEndpoints")}
                     className={styles.inputSearchEnpoints}
                     ref={inputSearchEnpointRef}
-                    /* onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          handleAddConnection();
-                        }
-                      }} */
                     id="endpoints"
                   />
                   <div className={styles.customSelector}>

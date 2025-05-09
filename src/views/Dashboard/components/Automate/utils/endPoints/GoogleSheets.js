@@ -2,52 +2,24 @@ import googleSheets from "../../../../assets/excelCircle.svg";
 
 export const json = [
   {
-    endpoint: "url1/url2",
+    endpoint: "https://graph.microsoft.com/v1.0/me/drive/items/{id}/workbook/",
     method: "POST",
-    name: "Crear un google sheets",
-    description: "Este método permite crear un google sheets. Proporciona acceso directo al archivo solicitado mediante una conexión google sheets segura.",
+    name: "Actualiza un google sheets",
+    description: "Este método permite actualizar un google sheets. Proporciona acceso directo al archivo solicitado mediante una conexión google sheets segura.",
     type: "Google Sheets",
     image: googleSheets,
     data: [
       {
-        type: "type 1",
+        type: "character",
         required: true,
-        description: "Description Variable 1",
-        title: "Title Variable 1",
-      }
-    ],
-  },
-  {
-    endpoint: "url1/url2",
-    method: "POST",
-    name: "Crear una nueva fila",
-    description: "Este método permite crear una nueva fila en un google sheets. Proporciona acceso directo al archivo solicitado mediante una conexión google sheets segura.",
-    type: "Google Sheets",
-    image: googleSheets,
-    data: [
-      {
-        type: "type 1",
+        title: "Nombre del documento",
+        description: "Inserte el nombre del documento que desea actualizar",
+      }, {
+        type: "uuid",
         required: true,
-        description: "Description Variable 1",
-        title: "Title Variable 1",
+        title: "Identificador del documento",
+        description: "Inserte el identificador del documento que desea actualizar",
       },
     ],
   },
-  {
-    endpoint: "url1/url2",
-    method: "PUT",
-    name: "Modificar una fila",
-    description: "Este método permite modificar una fila en un google sheets. Proporciona acceso directo al archivo solicitado mediante una conexión google sheets segura.",
-    type: "Google Sheets",
-    image: googleSheets,
-    data: [
-      {
-        type: "type 1",
-        required: true,
-        description: "Description Variable 1",
-        title: "Title Variable 1",
-      }
-    ],
-  },
-
 ];

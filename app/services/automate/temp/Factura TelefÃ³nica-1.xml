@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<invoice>
+    <vat_number></vat_number>
+    <date type="date" mask="AAAA-MM-DD">01/04/2025</date>
+    <reference></reference>
+    <lines id="1">
+        <supplier_delivery_note_id></supplier_delivery_note_id>
+        <quantity></quantity>
+        <product_id></product_id>
+        <brand_id>0</brand_id>
+        <notification_id>0</notification_id>
+        <price_quantity>22.38</price_quantity>
+        <description>Datos (18 Feb. a 17 Mar. 25)</description>
+        <discount_1></discount_1>
+        <discount_2>0</discount_2>
+        <discount_3>0</discount_3>
+        <notification_line_number>1</notification_line_number>
+        <notes/>
+        <line_order>1</line_order>
+        <price>22.38</price>
+        <product_reference></product_reference>
+        <line_type/>
+    </lines>
+    <lines id="2">
+        <supplier_delivery_note_id></supplier_delivery_note_id>
+        <quantity>3324</quantity>
+        <product_id></product_id>
+        <brand_id>0</brand_id>
+        <notification_id>0</notification_id>
+        <price_quantity>29.10</price_quantity>
+        <description>Llamadas (18 Feb. a 17 Mar. 25)</description>
+        <discount_1></discount_1>
+        <discount_2>0</discount_2>
+        <discount_3>0</discount_3>
+        <notification_line_number>2</notification_line_number>
+        <notes/>
+        <line_order>2</line_order>
+        <price>29.10</price>
+        <product_reference></product_reference>
+        <line_type/>
+    </lines>
+    <lines id="3">
+        <supplier_delivery_note_id></supplier_delivery_note_id>
+        <quantity></quantity>
+        <product_id></product_id>
+        <brand_id>0</brand_id>
+        <notification_id>0</notification_id>
+        <price_quantity>379.89</price_quantity>
+        <description>Otros conceptos</description>
+        <discount_1></discount_1>
+        <discount_2>0</discount_2>
+        <discount_3>0</discount_3>
+        <notification_line_number>3</notification_line_number>
+        <notes/>
+        <line_order>3</line_order>
+        <price>379.89</price>
+        <product_reference></product_reference>
+        <line_type/>
+    </lines>
+    <lines id="4">
+        <supplier_delivery_note_id></supplier_delivery_note_id>
+        <quantity></quantity>
+        <product_id></product_id>
+        <brand_id>0</brand_id>
+        <notification_id>0</notification_id>
+        <price_quantity>-32.42</price_quantity>
+        <description>Descuentos por cliente</description>
+        <discount_1></discount_1>
+        <discount_2>0</discount_2>
+        <discount_3>0</discount_3>
+        <notification_line_number>4</notification_line_number>
+        <notes/>
+        <line_order>4</line_order>
+        <price>-32.42</price>
+        <product_reference></product_reference>
+        <line_type/>
+    </lines>
+    <receipts id="1">
+        <invoice_receipt_date>01/04/2025</invoice_receipt_date>
+        <receipt_date/>
+        <invoice_receipt_amount>398.95</invoice_receipt_amount>
+        <receipt_amount/>
+        <tax_line>0</tax_line>
+    </receipts>
+    <receipts id="2">
+        <invoice_receipt_date>01/04/2025</invoice_receipt_date>
+        <receipt_date/>
+        <invoice_receipt_amount>398.95</invoice_receipt_amount>
+        <receipt_amount/>
+        <tax_line>0</tax_line>
+    </receipts>
+    <receipts id="3">
+        <invoice_receipt_date>01/04/2025</invoice_receipt_date>
+        <receipt_date/>
+        <invoice_receipt_amount>398.95</invoice_receipt_amount>
+        <receipt_amount/>
+        <tax_line>0</tax_line>
+    </receipts>
+    <receipts id="4">
+        <invoice_receipt_date>01/04/2025</invoice_receipt_date>
+        <receipt_date/>
+        <invoice_receipt_amount>398.95</invoice_receipt_amount>
+        <receipt_amount/>
+        <tax_line>0</tax_line>
+    </receipts>
+    <taxes id="1">
+        <invoice_tax_base></invoice_tax_base>
+        <tax_base></tax_base>
+        <tax_id/>
+        <tax_type/>
+        <description_type_tax/>
+        <invoice_tax_amount></invoice_tax_amount>
+        <tax_amount/>
+        <tax_line>9</tax_line>
+        <invoice_tax_rate></invoice_tax_rate>
+        <tax_rate/>
+        <type_tax/>
+    </taxes>
+    <taxes id="2">
+        <invoice_tax_base></invoice_tax_base>
+        <tax_base></tax_base>
+        <tax_id/>
+        <tax_type/>
+        <description_type_tax/>
+        <invoice_tax_amount></invoice_tax_amount>
+        <tax_amount/>
+        <tax_line>10</tax_line>
+        <invoice_tax_rate></invoice_tax_rate>
+        <tax_rate/>
+        <type_tax/>
+    </taxes>
+    <taxes id="3">
+        <invoice_tax_base></invoice_tax_base>
+        <tax_base></tax_base>
+        <tax_id/>
+        <tax_type/>
+        <description_type_tax/>
+        <invoice_tax_amount></invoice_tax_amount>
+        <tax_amount/>
+        <tax_line>11</tax_line>
+        <invoice_tax_rate></invoice_tax_rate>
+        <tax_rate/>
+        <type_tax/>
+    </taxes>
+    <taxes id="4">
+        <invoice_tax_base></invoice_tax_base>
+        <tax_base></tax_base>
+        <tax_id/>
+        <tax_type/>
+        <description_type_tax/>
+        <invoice_tax_amount></invoice_tax_amount>
+        <tax_amount/>
+        <tax_line>12</tax_line>
+        <invoice_tax_rate></invoice_tax_rate>
+        <tax_rate/>
+        <type_tax/>
+    </taxes>
+    <gross_amount type="float">398.95</gross_amount>
+    <customer_vat_id></customer_vat_id>
+    <mean_payment/>
+    <branch_id/>
+    <protocol/>
+    <payment_description/>
+    <invoice_type_description/>
+    <supplier_invoice_id>28-D5U1-007394</supplier_invoice_id>
+    <notification_image/>
+    <notes/>
+    <sale_point/>
+    <status/>
+    <applicant/>
+    <invoice_type/>
+    <amount type="float">398.95</amount>
+</invoice>

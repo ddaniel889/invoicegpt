@@ -63,9 +63,12 @@ const telematelFilter = async ({
       xmlData = JSON.parse(json);
     }
 
+    console.log('process data', processedData)
     const obj = processItems(xmlData, processedData);
 
     let objFlatten = flattenTextNodes(obj)
+
+
 
 
     const token = await axios.post(`http://${host}:8810/gomanage/static/auth/j_spring_security_check`, {
@@ -79,13 +82,43 @@ const telematelFilter = async ({
     })
 
 
+
+    /* */
+    // const ref_customer_1 = '516'
+    // const ref_product_1 = '9237CB' // 516
+    // const ref_product_2 = 'HR2230'
+    // const ref_product_3 = 'DLW140Z'
+
+    // const test = await axios.get(`http://${host}:8810/gomanage/web/data/apitmt-products/Get`, {
+    //   params: {
+    //     product_reference: ref_product_1,
+    //     customer_id: ref_customer_1
+    //   },
+    //   headers: {
+    //     'Content-Type': 'application/json',
+    //     'Authorization': `OECP ${token.data.access_token}`
+    //   }
+    // })
+
+    // console.log('12345 ref_product_1', test)
+
+    // return false
+    /* */
+    const ref_customer_0 = '11111111h' // 
+    const ref_customer_2 = 'A79057048' // Makita true
+    const ref_customer_3 = 'A78923125' // Telefonica false
+
+    // console.log('objFlatten.invoice.customer_id', objFlatten.invoice)
     const supplier = await getSupplier({
       token: token.data.access_token,
       host: host,
-      id: "11111111h"
-    })  
+      // id: "11111111h"
+      // id: objFlatten.invoice.customer_id
+      id: processedData.clientCif
+    })
 
-    if(!supplier.success) {
+    console.log('supplier', supplier)
+    if (!supplier.success) {
       /* ¿Cómo se factura este caso? */
       return {
         success: true,
@@ -94,50 +127,77 @@ const telematelFilter = async ({
       }
     }
 
-  
+
     // supplier.supplier.user_character3 => anomalia
     // supplier.supplier.user_character4 => servicios
 
+    // supplier.supplier.user_character5 => servicios
     objFlatten.supplierId = supplier.supplier.code
-  
+
     if (processedData?.documentType === "factura") {
-      if(supplier.supplier.supplier_type) {
+      if (!supplier.supplier.supplier_type) {
         objFlatten.invoice.lines = [{
-          productId: supplier.supplier.user_character4,
-          productAlbaranRef: supplier.supplier.user_character4,
-          productAlbaran: '1234',
-          productDescription: "1234",
-          invoiceDate: '1/1/2025',
-          productQuantity: 1,
-          productImport: 0,
-          partialAmount: 0,
-          productDiscountAmount: 0,
-          productDiscountRate: 0,
+          // supplier_delivery_note_id: '28-D5U1-007394',
+          supplier_delivery_note_id: '',
+          // notification_id: 520010,
+
+          quantity: 1.00,
+          product_id: supplier.supplier.user_character5,
+          description: supplier.supplier.user_character5,
+          // product_reference: supplier.supplier.user_character5,
+          price_quantity: 1.00,
+          discount_1: 0.00,
+          notification_line_number: 1,
+          line_order: 1,
+          price: 398.95,
+          line_type: 'S'
         }]
+
+        objFlatten.invoice.taxes = [{
+          tax_id: 1,
+          tax_type: 1,
+          tax_base: 398.95,
+          tax_amount: 83.77,
+          // invoice_tax_base: 83.00,
+          // invoice_tax_amount: 101.00,
+          description_type_tax: 'IVA',
+          tax_rate: 21,
+          type_tax: 'IVA'
+        }]
+
+        objFlatten.invoice.receipts = []
+        console.log('ref_customer_3', ref_customer_3)
+        objFlatten.invoice.vat_number = ref_customer_3
+        objFlatten.invoice.invoice_type = 'S'
       } else {
         const products = []
         for (let line of objFlatten.invoice.lines) {
           const product = await getProduct({
             token: token.data.access_token,
             host: '200.234.237.191',
-            id: line.productRef
+            id: line.productRef,
+            customer_id: "1234",
+            product_reference: "1234"
           })
 
-          if(!product.success) {
+          if (!product.success) {
             line.product_id = supplier.supplier.user_character4
           } else {
             line.product_id = product.product_id
           }
-          
+
           products.push(line)
         }
 
         objFlatten.invoice.lines = products
       }
+      console.log('1234')
 
-      
+
+      console.log('objFlatten', objFlatten)
+      console.log('objFlatten', objFlatten.invoice)
       const api_factura = await axios.post(`http://${host}:8810/gomanage/web/data/apitmt-purchases-invoicenotifications/`, {
-        ...objFlatten
+        ...objFlatten.invoice
       }, {
         headers: {
           'Content-Type': 'application/json',
@@ -145,23 +205,34 @@ const telematelFilter = async ({
         }
       })
 
+      console.log('api_factura', api_factura)
+
     } else if (processedData?.documentType === "albarán") {
-      
+
+      console.log('4444444')
       const products = []
       for (let line of objFlatten.delivery.lines) {
+        console.log('line', line)
         const product = await getProduct({
           token: token.data.access_token,
           host: host,
-          id: line.product_reference
+          // id: line.product_reference,
+          // customer_id: "1234",
+          // product_reference: line.product_reference
+
+          // id: processedData.clientCif,
+          id: supplier.supplier.code,
+          reference: line.product_reference
         })
 
+        console.log('444444444444444-----')
 
-        if(!product.success) {
+        if (!product.success) {
           line.product_id = supplier.supplier.user_character3
         } else {
           line.product_id = product.product_id
         }
-        
+
         products.push(line)
       }
 
@@ -210,6 +281,7 @@ const telematelFilter = async ({
 }
 
 
+
 module.exports = {
   telematelFilter: catchedAsync(telematelFilter),
 };
@@ -220,11 +292,11 @@ module.exports = {
 const getSupplier = async ({
   token,
   host,
-  id = "11111111rh"
+  id = "11111111h"
 }) => {
-try {
-  const api_graphql = await axios.post(`http://${host}:8810/gomanage/web/data/graphql/`, {
-    query: `
+  try {
+    const api_graphql = await axios.post(`http://${host}:8810/gomanage/web/data/graphql/`, {
+      query: `
       query GetSupplier {
         master_files {
           suppliers(first: 1, where: {tax_identification_number: { equals: "${id}" }}) {
@@ -236,56 +308,11 @@ try {
               name
               user_character3
               user_character4
+              user_character5
             }
           }
         }
       }
-    `
-  }, {
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `OECP ${token}`
-    }
-  })
-  
-  const supplier = api_graphql.data.data.master_files.suppliers
-
-  if(supplier.nodes.length === 0) {
-    return {
-      success: false,
-    }
-  }
-
-  return {
-    success: true,
-    supplier: supplier.nodes[0]
-  }
-    
-  } catch (error) {
-    console.log('ERROR ON GET SUPPLIER', error)
-}
-
-}   
-
-
-const getProduct = async ({
-  token,
-  host,
-  id
-}) => {
-  try{
-
-  
-    const api_graphql_product = await axios.post(`http://${host}:8810/gomanage/web/data/graphql/`, {
-      query: `
-    query GetProduct {
-      warehouse {
-        product(by: {reference: {product_ambit: 0, brand_name: "", reference: "${id}"}}) {
-          product_id
-          reference
-        }
-      }
-    }
     `
     }, {
       headers: {
@@ -294,21 +321,123 @@ const getProduct = async ({
       }
     })
 
+    const supplier = api_graphql.data.data.master_files.suppliers
 
-    const product = api_graphql_product.data.data.warehouse.product
-  
-      if(!product) {
-        return {
-          success: false,
-        }
-      }
-
+    if (supplier.nodes.length === 0) {
       return {
-        success: true,
-        product: product
+        success: false,
       }
-  }catch(error) {
+    }
+
+    return {
+      success: true,
+      supplier: supplier.nodes[0]
+    }
+
+  } catch (error) {
+    console.log('ERROR ON GET SUPPLIER', error)
+  }
+}
+
+
+const getProduct = async ({
+  token,
+  host,
+  // id,
+  // customer_id,
+  // product_reference
+  id,
+  reference
+}) => {
+  try {
+    console.log('frfrfujfnbjru id', id)
+    console.log('frfrfujfnbjru reference', reference)
+    const api_product = await axios.get(`http://${host}:8810/gomanage/web/data/apitmt-products/Get`, {
+      params: {
+        product_reference: reference,
+        customer_id: id
+      },
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `OECP ${token}`
+      }
+    })
+
+    console.log('api product', api_product)
+    const product = api_product.data
+
+    if (!product.id) {
+      return {
+        success: false,
+      }
+    }
+
+
+    return {
+      success: true,
+      product: api_product.data.data.product
+    }
+
+
+  } catch (error) {
     console.log('ERROR ON GET PRODUCT', error)
   }
 
 }
+
+
+
+// const getProduct = async ({
+//   token,
+//   host,
+//   id,
+//   customer_id,
+//   product_reference
+// }) => {
+//   try {
+
+
+//     const api_graphql_product = await axios.post(`http://${host}:8810/gomanage/web/data/graphql/`, {
+//       query: `
+//     query GetProduct {
+//       warehouse {
+//         product(by: {
+//           reference: {
+//             product_ambit: 0, 
+//             brand_name: "", 
+//             reference: "${id}",
+//             customer_id: "${customer_id}",
+//             product_reference: "${product_reference}"
+//           }
+//         }) {
+//           product_id
+//           reference
+//         }
+//       }
+//     }
+//     `
+//     }, {
+//       headers: {
+//         'Content-Type': 'application/json',
+//         'Authorization': `OECP ${token}`
+//       }
+//     })
+
+
+//     const product = api_graphql_product.data.data.warehouse.product
+
+//     if (!product) {
+//       return {
+//         success: false,
+//       }
+//     }
+
+//     return {
+//       success: true,
+//       product: product
+//     }
+//   } catch (error) {
+//     console.log('ERROR ON GET PRODUCT', error)
+//   }
+
+// }

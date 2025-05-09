@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
 <invoice>
     <vat_number>%clientCif%</vat_number>
-    <date>%invoiceDate%</date>
+    <date type="date" mask="AAAA-MM-DD">%invoiceDate%</date>
     <reference>%reference%</reference>
     <lines for-data="productList">
             <supplier_delivery_note_id>%productAlbaran%</supplier_delivery_note_id>
@@ -41,12 +41,10 @@
             <tax_rate></tax_rate>
             <type_tax></type_tax>
     </taxes>
-    <gross_amount>%partialAmount%</gross_amount>
+    <gross_amount type="float">%partialAmount%</gross_amount>
     <customer_vat_id>%clientCif%</customer_vat_id>
     <mean_payment></mean_payment>
     <branch_id></branch_id>
-    <company_id>%supplierId%</company_id>
-    <supplier_id>%clientCif%</supplier_id>
     <protocol></protocol>
     <payment_description></payment_description>
     <invoice_type_description></invoice_type_description>
@@ -57,5 +55,5 @@
     <status></status>
     <applicant></applicant>
     <invoice_type></invoice_type>
-    <amount>%partialAmount%</amount>
+    <amount type="float">%partialAmount%</amount>
 </invoice>

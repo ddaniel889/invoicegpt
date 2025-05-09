@@ -300,33 +300,33 @@ console.log('fromPathfromPath',fromPath)
         <div className={styles.popUpNewsCarousel}>
           <div className={styles.popUpNewsCarouselContent}>
             {[{
-              title: "Noticias destacadas",
-              variation: "-0,10%",
+              title: "Nuevas funcionalidades",
+              variation: "+15%",
               image: ImageLogoExample,
-              prompt: 'Hello world',
-              time: 'Hace 5 horas',
-              description: 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, quos.',
+              prompt: 'Actualización del sistema',
+              time: 'Hace 2 horas',
+              description: 'Hemos implementado nuevas características que mejorarán significativamente tu experiencia. Incluye mejoras en la interfaz y optimizaciones de rendimiento.',
             }, {
-              title: "Noticias destacadas",
+              title: "Mantenimiento programado",
               variation: "-0,10%",
               image: ImageLogoExample,
-              prompt: 'Hello world',
+              prompt: 'Sistema de facturación',
               time: 'Hace 5 horas',
-              description: 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, quos.',
+              description: 'Se realizará un mantenimiento programado del sistema de facturación para mejorar la estabilidad y seguridad de la plataforma.',
             },{
-              title: "Noticias destacadas",
-              variation: "-0,10%",
+              title: "Actualización de precios",
+              variation: "+5%",
               image: ImageLogoExample,
-              prompt: 'Hello world',
-              time: 'Hace 5 horas',
-              description: 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, quos.',
+              prompt: 'Cambios en tarifas',
+              time: 'Hace 1 día',
+              description: 'Informamos sobre los cambios en nuestras tarifas y planes de suscripción. Consulta las nuevas opciones disponibles para tu negocio.',
             },{
-              title: "Noticias destacadas",
-              variation: "-0,10%",
+              title: "Nuevo tutorial disponible",
+              variation: "+25%",
               image: ImageLogoExample,
-              prompt: 'Hello world',
-              time: 'Hace 5 horas',
-              description: 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, quos.',
+              prompt: 'Guía de usuario',
+              time: 'Hace 3 horas',
+              description: 'Hemos publicado una guía completa sobre cómo aprovechar al máximo todas las funcionalidades de nuestra plataforma de facturación.',
             }].map((item, index) => (
               <div
                 key={index}
@@ -349,7 +349,6 @@ console.log('fromPathfromPath',fromPath)
                 ) : null}
               </div>
             ))}
-       
           </div>
         </div>
 

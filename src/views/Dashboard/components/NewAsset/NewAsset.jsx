@@ -494,11 +494,11 @@ const [location,setLocation]= useState(null)
 
         <ModalTemplate
           text={
-            userData.category == t("other") ||
-              userData.category == 'other' ||
-              userData.category === t("selectAnOption")
+            userData?.category == t("other") ||
+              userData?.category == 'other' ||
+              userData?.category === t("selectAnOption")
               ? t("asset")
-              : userData.category
+              : userData?.category
           }
           typeTextHeader={
             asset && Object.keys(asset).length > 0 ? t("edit") : t("new")
@@ -523,7 +523,7 @@ const [location,setLocation]= useState(null)
                       `}
               >
                 <button
-                  className={userData.category == t("other") || userData.category == 'other' && styles.selected}
+                  className={userData?.category == t("other") || userData?.category == 'other' && styles.selected}
                   onClick={() => {
                     setUserData((prev) => ({ ...prev, category: t("other") }));
                     setCategory(t("other"));
