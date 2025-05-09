@@ -52,6 +52,7 @@ const NewAgentComponent = ({
   const [tempInstruction, setTempInstruction] = useState("");
   const [language, setlanguage] = useState("");
   const [inputCode, setInputCode] = useState("");
+  const { user } = useSelector((state) => state.user);
   const dispatch = useDispatch();
   const [isLoadBot, setIsLoadBot] = useState(false);
   const { id } = useParams();
@@ -258,8 +259,8 @@ const NewAgentComponent = ({
       }
 
       // const chatId = user._id.split('_').pop()
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
+      const userStorage = localStorage.getItem("user");
+      const userJson = JSON.parse(userStorage);
       const token = userJson.accessToken;
 
       await fetch(`${apiUrl}/api/chat/${chatAgentId}/messages`, {
@@ -269,6 +270,10 @@ const NewAgentComponent = ({
           agent: agent.name, // Agregando la variable agent
           typeChat: "agentConfiguration",
           file: file,
+          tone:agent.tone,
+          description:agent.description,
+          language: user?.language,
+          
         }),
         headers: {
           "Content-Type": "application/octet-stream",

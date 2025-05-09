@@ -128,5 +128,11 @@
   "12H": "12h",
   "1Day": "1 Tag",
   "random": "Zufällig",
-  "talkWithAi": "Mit KI sprechen"
+  "talkWithAi": "Mit KI sprechen",
+  "have": "Hast" ,
+  "conversations": "Gespräche" ,
+  "privacy": "Datenschutz",
+  "home": "Startseite" ,
+  "more": "Mehr"  ,
+  "cookies":"Cookies"
 }

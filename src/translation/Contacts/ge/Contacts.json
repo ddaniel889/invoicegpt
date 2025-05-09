@@ -141,5 +141,6 @@
   "defaulted": "Ausgefallen",
   "expired": "Abgelaufen",
   "cancelled": "Storniert",
-  "askAi": "KI fragen" 
+  "askAi": "KI fragen" ,
+  "from": "Von" 
 }

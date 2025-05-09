@@ -141,5 +141,6 @@
   "defaulted": "Défaillants",
   "expired": "Expiré",
   "cancelled": "Annulés",
-  "askAi": "Demander à l'IA" 
+  "askAi": "Demander à l'IA" ,
+  "from": "Depuis" 
 }

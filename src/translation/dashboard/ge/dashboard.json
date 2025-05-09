@@ -92,5 +92,6 @@
   "referenceCode": "Referenzcode"   ,
   "delete": "Löschen"  ,
   "role": "Rolle" ,
-  "alphabeticOrder": "Alphabetische Reihenfolge"
+  "alphabeticOrder": "Alphabetische Reihenfolge",
+  "gbPlatform": "GB der Plattform"
 }

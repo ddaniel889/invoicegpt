@@ -736,6 +736,13 @@
         white-space: nowrap;
         /* Evita que el texto pase a una nueva línea */
         text-overflow: ellipsis;
+        .agentNameQuantityConversations{
+          display: flex;
+          flex-direction: column;
+          span{
+            padding: 0;
+          }
+        }
       }
 
       .pinnedIcon {
@@ -748,8 +755,8 @@
       }
 
       img {
-        width: 26px;
-        height: 26px;
+        width: 32px;
+        height: 32px;
         border-radius: 999px;
         -webkit-border-radius: 999px;
         -moz-border-radius: 999px;

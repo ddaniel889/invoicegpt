@@ -296,6 +296,7 @@ const Automate = ({
                           id={card.id}
                           fromWhere={"selectedAutomate"}
                           searchTerm={searchTerm}
+                          handleCloseNewClient={handleCloseNewClient}
                         />
                       );
                     })}

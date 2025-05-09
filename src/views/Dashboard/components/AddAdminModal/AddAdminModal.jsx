@@ -82,11 +82,13 @@ const AddAdminModal = ({
         }));
       } else{
         await dispatch(updateAccount({
-          nombre,
-          email,
-          password,
-          PIN,
-          role: role
+          data:{
+            nombre,
+            email,
+            password,
+            PIN,
+            role: role
+          }
         }));
       }
     } catch (error) {

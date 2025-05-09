@@ -292,9 +292,9 @@ const createAccountController = async (req, res) => {
 
 const updateAccountController = async (req, res) => {
   try {
-    const { userData: data } = req.body;
+    const {  data } = req.body;
     const db = await connectDB("db_accounts");
-
+console.log('este es el usuario a actualizar',data)
     let updatedDoc;
 
     if (data?.id) {

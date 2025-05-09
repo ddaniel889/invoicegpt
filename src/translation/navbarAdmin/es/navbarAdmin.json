@@ -109,5 +109,16 @@
   "ifYouExceedYourCurrentPlan":"Si superas los límites de tu plan actual, solicitaremos tu autorización antes de realizar cualquier cargo adicional.",
   "saveCardInfo":"Guardar Metodo de Pago",
   "darkMode": "Modo oscuro",
-  "lightMode": "Modo claro"
+  "lightMode": "Modo claro",
+  "time": {
+    "just_now": "Hace un momento",
+    "minutes_ago": "Hace {{count}} minuto",
+    "minutes_ago_plural": "Hace {{count}} minutos",
+    "hours_ago": "Hace {{count}} hora",
+    "hours_ago_plural": "Hace {{count}} horas",
+    "days_ago": "Hace {{count}} día",
+    "days_ago_plural": "Hace {{count}} días",
+    "months_ago": "Hace {{count}} mes",
+    "months_ago_plural": "Hace {{count}} meses"
+  }
 }

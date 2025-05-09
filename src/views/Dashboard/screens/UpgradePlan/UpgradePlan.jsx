@@ -599,7 +599,7 @@ useEffect(() => {
 
       const _response = await dispatch(
         updateAccount({
-          afiliatedCode,
+          data:afiliatedCode,
         })
       );
 

@@ -141,5 +141,6 @@
   "defaulted": "Inadempienti",
   "expired": "Scaduto",
   "cancelled": "Annullati",
-  "askAi": "Chiedi all'IA"  
+  "askAi": "Chiedi all'IA"  ,
+  "from": "Da"
 }

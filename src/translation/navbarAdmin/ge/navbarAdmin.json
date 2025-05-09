@@ -105,5 +105,16 @@
   "viewHistory": "Verlauf anzeigen",
   "billingWillBeIssued": "Die Abrechnung erfolgt am ersten Tag jedes Monats unter Berücksichtigung der im Vormonat erkannten Dokumente.",
   "ifYouExceedYourCurrentPlan": "Wenn Sie die Grenzen Ihres aktuellen Plans überschreiten, werden wir vor zusätzlichen Gebühren um Ihre Zustimmung bitten.",
-  "saveCardInfo": "Zahlungsmethode speichern"
+  "saveCardInfo": "Zahlungsmethode speichern",
+  "time": {
+    "just_now": "Gerade eben",
+    "minutes_ago": "Vor {{count}} Minute",
+    "minutes_ago_plural": "Vor {{count}} Minuten",
+    "hours_ago": "Vor {{count}} Stunde",
+    "hours_ago_plural": "Vor {{count}} Stunden",
+    "days_ago": "Vor {{count}} Tag",
+    "days_ago_plural": "Vor {{count}} Tagen",
+    "months_ago": "Vor {{count}} Monat",
+    "months_ago_plural": "Vor {{count}} Monaten"
+  }
 }

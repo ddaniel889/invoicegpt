@@ -10,24 +10,22 @@ import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/
 import { useTranslation } from "react-i18next";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
-
-
+import { deleteNotification } from "../../../../actions/user";
+import Button from "../../components/Button/Button";
 
 const ButtonsOptions = ({ option, index }) => {
-  const {t} = useTranslation('ArticlesTransactions')
-
-   
+  const { t } = useTranslation("ArticlesTransactions");
 
   const shareOption = async () => {
     try {
       if (navigator.share) {
         await navigator.share({
-          title: t('shareDocument'),
-          text: t('lookThisDocument'),
+          title: t("shareDocument"),
+          text: t("lookThisDocument"),
           url: window.location.href,
         });
       } else {
-        alert(t('notAvailableThisDevice'));
+        alert(t("notAvailableThisDevice"));
       }
     } catch (error) {
       console.error("Error al compartir:", error);
@@ -65,7 +63,7 @@ const ButtonsOptions = ({ option, index }) => {
 };
 
 const NotificationsView = () => {
-  const {t} = useTranslation('ArticlesTransactions')
+  const { t } = useTranslation("ArticlesTransactions");
 
   const dispatch = useDispatch();
 
@@ -73,11 +71,11 @@ const NotificationsView = () => {
   const [expandedNotifications, setExpandedNotifications] = useState({});
   const [limit, setLimit] = useState(20);
   const [page, setPage] = useState(0);
-  const [total, setTotal] = useState(0)
+  const [total, setTotal] = useState(0);
 
-  useEffect(()=>{
-    setPage(0)
-  },[limit])
+  useEffect(() => {
+    setPage(0);
+  }, [limit]);
 
   const toggleNotification = (id) => {
     setExpandedNotifications((prev) => ({
@@ -88,8 +86,7 @@ const NotificationsView = () => {
 
   const [notifications, setNotifications] = useState([]);
 
-  console.log('estas son las notificaciones', notifications)
-
+  console.log("estas son las notificaciones", notifications);
 
   const [selectedOption, setSelectedOption] = useState({
     "Orden Alfabético": "A-Z", // Valor predeterminado para "Orden Alfabético"
@@ -140,42 +137,10 @@ const NotificationsView = () => {
   ];
 
   useEffect(() => {
-
-    console.log('entra al use effect')
+    console.log("entra al use effect");
     const fn = async () => {
-      console.log('entra al fn')
-      const response = await dispatch(getAllNotifications(
-        {
-                  // search: searchTerm,
-                  limit,
-                  skip: page * limit,
-                  sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
-                  statusFilter: selectedOption.Estado,
-                  sortQuantity: selectedOption.Generado,
-                }
-
-      ));
-      // setNotifications(notifications);
-      console.log("NOTIFICATIONS", response);
-      if (response.payload.success) {
-        setNotifications(response.payload.notification.docs);
-        setTotal(response.payload.total.docs)
-      }
-    };
-
-    fn();
-  }, []);
-  const [swiped, setSwiped] = useState(false);
-
-
-  const searchInputRef = useRef(null);
-
-
-  useEffect(() => {
-      // dispatch(getAllContacts({ search: searchTerm, limit, skip: page * limit }));
-
-      const fn = async () => {
-     const response = await dispatch(
+      console.log("entra al fn");
+      const response = await dispatch(
         getAllNotifications({
           // search: searchTerm,
           limit,
@@ -185,75 +150,102 @@ const NotificationsView = () => {
           sortQuantity: selectedOption.Generado,
         })
       );
+      // setNotifications(notifications);
       console.log("NOTIFICATIONS", response);
       if (response.payload.success) {
         setNotifications(response.payload.notification.docs);
+        setTotal(response.payload.total.docs);
       }
-
     };
 
     fn();
-  
-      // setContacts(data.contacts);
-      // setTotalPages(data.pages);
-    }, [ limit, page, selectedOption]);
+  }, []);
+  const [swiped, setSwiped] = useState(false);
 
+  const searchInputRef = useRef(null);
 
-    const [selectedFileS3, setSelectedFileS3] = useState(null);
+  const getAllNotificationsFn = async () => {
+    const response = await dispatch(
+      getAllNotifications({
+        // search: searchTerm,
+        limit,
+        skip: page * limit,
+        sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+        statusFilter: selectedOption.Estado,
+        sortQuantity: selectedOption.Generado,
+      })
+    );
+    console.log("NOTIFICATIONS", response);
+    if (response.payload.success) {
+      setNotifications(response.payload.notification.docs);
+    }
+  };
+  useEffect(() => {
+    // dispatch(getAllContacts({ search: searchTerm, limit, skip: page * limit }));
+
+    getAllNotificationsFn();
+
+    // setContacts(data.contacts);
+    // setTotalPages(data.pages);
+  }, [limit, page, selectedOption]);
+
+  const [selectedFileS3, setSelectedFileS3] = useState(null);
   return (
-    <PanelTemplate setSwiped={setSwiped} swiped={swiped}
-    setSelectedFileS3={setSelectedFileS3} >
-
+    <PanelTemplate
+      setSwiped={setSwiped}
+      swiped={swiped}
+      setSelectedFileS3={setSelectedFileS3}
+    >
       <div
         className={styles.container}
-      // style={{
-      //   display: 'flex',
-      //   flexDirection: 'column'
-      // }}
+        // style={{
+        //   display: 'flex',
+        //   flexDirection: 'column'
+        // }}
       >
-
         <ClientsHeader
-          title={`${t('notificationManagement')} (${notifications.length})`}
+          title={`${t("notificationManagement")} (${notifications.length})`}
           ref={searchInputRef}
           additionalInfo={
-                      <>
-                        <PaginationTables
-                          totalData={total.length}
-                          limit={limit}
-                          page={page}
-                          setPage={setPage}
-                          setLimit={setLimit}
-                        />
-                      </>
-                    }
+            <>
+              <PaginationTables
+                totalData={total.length}
+                limit={limit}
+                page={page}
+                setPage={setPage}
+                setLimit={setLimit}
+              />
+            </>
+          }
           buttons={
             [
-            // {
-            //   label: (
-            //     <>
-            //       <img src={plusIcon} alt="Nuevo cliente" />
-            //       Nuevo Activo
-            //     </>
-            //   ),
-            //   onClick: () => {
-            //     setCreatingBill(false);
-            //     setShowNewClient(true);
-            //     setNewContact(true);
-            //   },
-            // },
-            // {
-            //   label: <DownloadIcon />,
-            //   headerStyle: { padding: "6px 10px" },
-            //   type: "white",
-            //   onClick: () => setShowImportAssets(true),
-            // },
-            // {
-            //   label: <DownloadIcon />,
-            //   headerStyle: { padding: "6px 10px" },
-            //   type: "white",
-            //   onClick: () => console.log("Importar datos"),
-            // },
-          ]}
+              // {
+              //   label: (
+              //     <>
+              //       <img src={plusIcon} alt="Nuevo cliente" />
+              //       Nuevo Activo
+              //     </>
+              //   ),
+              //   onClick: () => {
+              //     setCreatingBill(false);
+              //     setShowNewClient(true);
+              //     setNewContact(true);
+              //   },
+              // },
+              // {
+              //   label: <DownloadIcon />,
+              //   headerStyle: { padding: "6px 10px" },
+              //   type: "white",
+              //   onClick: () => setShowImportAssets(true),
+              // },
+              // {
+              //   label: <DownloadIcon />,
+              //   headerStyle: { padding: "6px 10px" },
+              //   type: "white",
+              //   onClick: () => console.log("Importar datos"),
+              // },
+            ]
+          }
           searchProps={
             {
               // searchTerm={searchTerm}
@@ -265,6 +257,25 @@ const NotificationsView = () => {
           }
           searchChildren={
             <>
+                <Button
+                  // className={styles.delete}
+                  headerStyle={{ padding: "0px 10px" }}
+                  type="white"
+                  action={async (e) => {
+                    e.stopPropagation();
+                  
+                    const nonPayNotifications = notifications.filter(noti => noti.type !== "payNoti");
+                  
+                    for (const noti of nonPayNotifications) {
+                      await dispatch(deleteNotification({ notification: noti }));
+                    }
+                  
+                    getAllNotificationsFn();
+                  }}
+                  
+                >
+                  {t("delete")}
+                </Button>
               <div
                 style={{ marginLeft: "5px" }}
                 className={styles.searchIconsWrappers}
@@ -288,15 +299,16 @@ const NotificationsView = () => {
                 isActive={expandedNotifications[notification.id]}
                 data={notification}
                 type="document"
+                getAllNotificationsFn={getAllNotificationsFn}
               />
             ))}
           </div>
         )}
 
         {notifications.length === 0 && (
-            <SkeletonScreen
-            labelText={t('noNotification')}
-            helperText={t('configureYourNotification')}
+          <SkeletonScreen
+            labelText={t("noNotification")}
+            helperText={t("configureYourNotification")}
             showInput={true}
             enableLabelClick={false}
           />
@@ -308,8 +320,6 @@ const NotificationsView = () => {
           //   </span>
           // </div>
         )}
-
-        
       </div>
     </PanelTemplate>
   );

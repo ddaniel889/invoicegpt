@@ -149,7 +149,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
         },
       },
     };
-    dispatch(updateAccount({ ...userDataToSave }));
+    dispatch(updateAccount({ data:userDataToSave }));
   };
 
   const changeCountry = useCallback(
@@ -188,13 +188,9 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
               letters={userData?.nombre.split(" ").map((letter) => letter[0])}
             />
           </div>
-        </div>
-      )}
-
-      {userData && (
-        <div>
-          <div className={styles.form}>
-            <label>
+          <label style={{
+            width:"100%"
+          }}>
               <EditableInput
                 label={t("fullName")}
                 value={userData?.nombre}
@@ -205,6 +201,13 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                 customStyles={styles.noPadding}
               />
             </label>
+        </div>
+      )}
+
+      {userData && (
+        <div>
+          <div className={styles.form}>
+       
 
             <label className={styles.label}>
               <div className={styles.row}>

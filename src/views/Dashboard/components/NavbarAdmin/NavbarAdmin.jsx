@@ -261,7 +261,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     }
   }, [showNotification]);
   const [existCreateFolder, setExistCreateFolder] = useState(false);
-
+console.log('fromPathfromPath',fromPath)
   // const profileContent = useMemo(() => {
   //   console.log('esta entrando al use memo de image profile')
   //   if (user?.profileImage && !imageError) {
@@ -385,7 +385,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             <a
               // href="/admin/chat"
               onClick={() => setFromPath("chat")}
-              className={fromPath == "chat" ? styles.active : ""}
+              className={fromPath.includes("chat") ? styles.active : ""}
+
             >
               <ChatIcon />
             </a>

@@ -22,6 +22,27 @@
     display: none;
   }
 }
+.delete {
+  font-weight: 600;
+  cursor: pointer;
+  color: rgb(253, 71, 71);
+  text-decoration: underline;
+  background-color: transparent;
+  outline: none;
+  border: none;
+}
+
+.searchIconsWrappers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: var(--ececf1-background);
+  cursor: pointer;
+  user-select: none;
+  border-radius: 3px;
+}
 
 .noNotifications {
   display: flex;

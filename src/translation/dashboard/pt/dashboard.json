@@ -93,5 +93,6 @@
   "referenceCode": "Código de referência"  ,
   "delete": "Excluir" ,
   "role": "Função",
-  "alphabeticOrder": "Ordem alfabética" 
+  "alphabeticOrder": "Ordem alfabética" ,
+  "gbPlatform": "GB da plataforma" 
 }

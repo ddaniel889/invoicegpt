@@ -105,5 +105,16 @@
   "selectBoxAndPressSave": "Sélectionnez l'étiquette et enregistrez pour supprimer",
   "billingWillBeIssued": "La facturation sera effectuée le premier jour de chaque mois, en tenant compte des documents reconnus au cours du mois précédent.",
   "ifYouExceedYourCurrentPlan": "Si vous dépassez les limites de votre plan actuel, nous demanderons votre autorisation avant tout frais additionnel.",
-  "saveCardInfo": "Enregistrer le moyen de paiement"
+  "saveCardInfo": "Enregistrer le moyen de paiement",
+  "time": {
+    "just_now": "À l'instant",   
+    "minutes_ago": "Il y a {{count}} minute", 
+    "minutes_ago_plural": "Il y a {{count}} minutes",
+    "hours_ago": "Il y a {{count}} heure", 
+    "hours_ago_plural": "Il y a {{count}} heures", 
+    "days_ago": "Il y a {{count}} jour", 
+    "days_ago_plural": "Il y a {{count}} jours",  
+    "months_ago": "Il y a {{count}} mois", 
+    "months_ago_plural": "Il y a {{count}} mois"
+  }
 }

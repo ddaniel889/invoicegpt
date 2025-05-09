@@ -9,6 +9,8 @@ import { ReactComponent as FileDir } from "../../../../../assets/fileDir.svg";
 import { ReactComponent as CodeSimbol } from "../../../../../assets/CodeSimbol.svg";
 import { ReactComponent as ImageIcon } from "../../../../../assets/imageIcon.svg";
 import SelectCurrencyPopup from "../../../../SelectCurrencyPopup/SelectCurrencyPopup";
+import { ReactComponent as GreenBell } from "../../../../../assets/GreenBell.svg";
+import { ReactComponent as CampanaBordes } from "../../../../../assets/CampanaBordes.svg";
 import OptionsSwitchComponent from "../../../../OptionsSwichComponent/OptionsSwitchComponent";
 import { AutomateDataComponent  } from "../../../utils/automatesJson";
 import EmailConfiguration from "../EmailConfiguration/EmailConfiguration";
@@ -320,6 +322,43 @@ const CustomNotify = ({
           keyWordToSetShowCategory="qr"
         />}
       </CustomAutomationsWrapper>
+
+      {showContent.info1 && (
+          <div style={{ marginTop: "20px" }}>
+            <CustomAutomationsWrapper
+              Icon={<CampanaBordes />}
+              showContent={configuration.notificateErrors}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                }}
+              >
+                {configuration?.notificateErrors && (
+                  <GreenBell />
+                )}
+                <div className={styles.infoContainer}>
+                  <div>
+                    {t('activeNotificationsAdvanced')}
+                  </div>
+                  <span>
+                    {t('ensureTheAccuracy')}
+                  </span>
+                </div>
+                <OptionsSwitchComponent
+                  border={"none"}
+                  marginLeft={"auto"}
+                  isChecked={configuration?.notificateErrors || false}
+                  setIsChecked={(value) =>
+                    handleConfigurationChange("notificateErrors", value)
+                  }
+                />
+              </div>
+            </CustomAutomationsWrapper>
+          </div>
+        )}
     </div>
   );
 };

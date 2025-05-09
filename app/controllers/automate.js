@@ -230,6 +230,7 @@ const createAutomationController = async (req, res) => {
       userId,
       email,
       ...automationData,
+      createdAt: new Date().toISOString()
       // automationData: { ...automationData, id: automationId },
     };
 
@@ -371,6 +372,7 @@ const updateAutomationController = async (req, res) => {
       const updatedDoc = {
         ...automationDoc,
         ...toUpdate,
+        updatedAt: new Date().toISOString(),
       };
 
       await dbAutomations.insert(updatedDoc);

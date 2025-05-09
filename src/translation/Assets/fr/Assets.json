@@ -82,5 +82,6 @@
   "defaulted": "Défaillants",
   "expired": "Expiré",
   "cancelled": "Annulés",
-  "contact": "Contact"   
+  "contact": "Contact",
+  "from": "Depuis"
 }

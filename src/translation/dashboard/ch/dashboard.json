@@ -92,5 +92,6 @@
   "referenceCode": "参考代码",
   "delete": "删除",
   "role": "角色" ,
-  "alphabeticOrder": "字母顺序" 
+  "alphabeticOrder": "字母顺序" ,
+  "gbPlatform": "平台的GB" 
 }

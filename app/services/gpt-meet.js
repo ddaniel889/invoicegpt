@@ -41,7 +41,7 @@ bar
 };
 
 
-const meetGPT = async (res, prompt, token, userId, id,language) => {
+const meetGPT = async (res, prompt, token, userId, id,language,description,tone) => {
   return new Promise(async (resolve, reject) => {
 
     const skProjRegex = /^sk-proj-[A-Za-z0-9-_]{100,}$/;
@@ -109,7 +109,15 @@ const meetGPT = async (res, prompt, token, userId, id,language) => {
 
     let systemPrompt =
       `Eres un agente devuelveme la siguiente respuesta en JSON de la siguiente
-    pregunta: ${prompt}, necesito que me respondas en este lenguaje: ${language || "ingles"}
+    pregunta: ${prompt}, necesito que me respondas en este lenguaje: ${language || "ingles"}, 
+    
+    Adapta el **tono de la respuesta** según la siguiente escala:
+    - 0 = Muy coloquial
+    - 5 = Muy formal  
+    Utiliza un tono nivel: ${tone || 3}.
+
+    Ten en cuenta la siguiente configuración adicional para tu respuesta:
+    ${description}
     
 
     TYPE puede ser:

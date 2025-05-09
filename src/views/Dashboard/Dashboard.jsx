@@ -85,6 +85,11 @@ const Dashboard = () => {
       year: t('currentMonth'),
       total: "0,00",
     },
+    {
+      title: t('gbPlatform'),
+      year: t('currentMonth'),
+      total: "0,00",
+    },
   ];
 
   const [showNewAsset, setShowNewAsset] = useState(false)

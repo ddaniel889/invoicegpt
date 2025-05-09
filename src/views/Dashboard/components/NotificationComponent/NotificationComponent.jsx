@@ -2,6 +2,9 @@ import React, { useState } from "react";
 import styles from "./NotificationComponent.module.css";
 import SendEmailModal from "../SendEmailModal/SendEmailModal";
 import { useTranslation } from "react-i18next";
+import { deleteNotification } from "../../../../actions/user";
+import { useDispatch } from "react-redux";
+
 
 
 
@@ -31,12 +34,12 @@ const NotificationItem = ({ email, title, location, value, icon }) => {
   );
 };
 
-const NotificationComponent = ({ data, handleHeaderClick, isActive, type }) => {
+const NotificationComponent = ({ data, handleHeaderClick, isActive, type ,getAllNotificationsFn}) => {
   const [t] = useTranslation("InfoContact");
 
   const [showSendEmailPopup, setShowSendEmailPopup] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
-
+const dispatch = useDispatch()
   const handleShare = (item) => {
     console.log("Sharing item:", item);
     const fileUrl = item.Location;
@@ -81,6 +84,7 @@ const NotificationComponent = ({ data, handleHeaderClick, isActive, type }) => {
                 transition: "height 0.3s ease-out",
               }}
             >
+              
               <div className={styles.options}>
                 {data.options && data.options.map((option, index) => (
                   <p

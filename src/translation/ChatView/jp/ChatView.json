@@ -128,5 +128,11 @@
   "12H": "12時間",
   "1Day": "1日",
   "random": "ランダム",
-  "talkWithAi": "AIと話す"
+  "talkWithAi": "AIと話す",
+  "have": "持っている",
+  "conversations": "会話"  ,
+  "privacy": "プライバシー"  ,
+  "home": "ホーム" ,
+  "more": "もっと" ,
+  "cookies":"Cookies"
 }

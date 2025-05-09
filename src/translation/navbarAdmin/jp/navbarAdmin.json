@@ -105,5 +105,16 @@
   "selectBoxAndPressSave": "タグを選択して保存して削除",
   "billingWillBeIssued": "請求は各月の初日に行われ、前月に認識されたドキュメントが考慮されます。",
   "ifYouExceedYourCurrentPlan": "現在のプランの上限を超えた場合は、追加請求前に許可を求めます。",
-  "saveCardInfo": "支払方法を保存"
+  "saveCardInfo": "支払方法を保存",
+  "time": {
+    "just_now": "たった今",
+    "minutes_ago": "{{count}}分前",
+    "minutes_ago_plural": "{{count}}分前",
+    "hours_ago": "{{count}}時間前",
+    "hours_ago_plural": "{{count}}時間前",
+    "days_ago": "{{count}}日前",
+    "days_ago_plural": "{{count}}日前",
+    "months_ago": "{{count}}か月前",
+    "months_ago_plural": "{{count}}か月前"
+  }
 }

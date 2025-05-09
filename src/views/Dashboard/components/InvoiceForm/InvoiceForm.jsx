@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./InvoiceForm.module.css";
 import imageIcon from "../../assets/imageIcon.svg";
 
@@ -70,7 +70,12 @@ export default function InvoiceForm({
         console.log("db", response);
         if(response.payload.success){
           if (response.payload.doc.createdAt) {
-            setAgoDate(agoDateUtil(Date.parse(response.payload.doc.createdAt)))
+           
+            setAgoDate( <AgoDate
+              dateString={
+                response.payload.doc.createdAt
+              }
+            />)
           }
         }
       }
@@ -97,7 +102,7 @@ export default function InvoiceForm({
   const [typeVariableModal, setTypeVariableModal] = useState("category");
   const [showVariableListModal, setShowVariableListModal] = useState(false);
   const [styleFixed, setStyleFixed] = useState(false)
-
+const [editingName,setEditingName] = useState(false)
   const handleConfigurationChange = (key, value) => {
     setStateDoc((prev) => ({
       ...prev,
@@ -105,7 +110,13 @@ export default function InvoiceForm({
     }));
   };
   const { user } = useSelector((state) => state.user);
+  const inputRef = useRef(null);
 
+  useEffect(() => {
+    if (editingName && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [editingName]);
   return (
     <div
       className={`${styles.container} ${showInfoMobileBill && styles.showInfoMobileBill}`}
@@ -139,15 +150,45 @@ export default function InvoiceForm({
               {/* {selectedFileS3?.Key} */}
               <input
                 type="text"
+                ref={inputRef}
+                disabled={!editingName}
                 placeholder={fileNameS3 || t("titleDocument")}
                 className={styles.title}
+                onBlur={async()=> {
+                  setEditingName(false)
+
+                  const fullKey = selectedFileS3?.Key;
+                  const lastSlashIndex = fullKey?.lastIndexOf("/");
+                  const beforeLastSlash = fullKey?.substring(0, lastSlashIndex);
+                  setSelectedFileS3((prev) => ({
+                    ...prev,
+                    Key: `${beforeLastSlash}/${fileNameS3}`,
+                  }));
+                  console.log('cambiando nombre: ',{
+                    newName: fileNameS3,
+                    path: beforeLastSlash,
+                    oldKey: selectedFileS3?.Key,
+                  })
+                  
+                  await dispatch(
+                    updateNameFileS3({
+                      newName: fileNameS3,
+                      path: beforeLastSlash,
+                      oldKey: selectedFileS3?.Key,
+                    })
+                  );
+                  console.log("selecteds3", selectedFileS3);
+                  console.log("fileNameS3", fileNameS3);
+                  await dispatch(getUserFiles({ userId: user.id })).unwrap();
+                }}
                 value={fileNameS3}
                 onChange={(e) => setFileNameS3(e.target.value)} // actualiza el valor
                 onKeyDown={async (e) => {
-                  if (e.key === "Enter") {
-                    const fullKey = selectedFileS3.Key;
-                    const lastSlashIndex = fullKey.lastIndexOf("/");
-                    const beforeLastSlash = fullKey.substring(0, lastSlashIndex);
+                    setEditingName(false)
+                    if (e.key === "Enter") {
+                    const fullKey = selectedFileS3?.Key;
+                    const lastSlashIndex = fullKey?.lastIndexOf("/");
+                    const beforeLastSlash = fullKey?.substring(0, lastSlashIndex);
                     setSelectedFileS3((prev) => ({
                       ...prev,
                       Key: `${beforeLastSlash}/${fileNameS3}`,
@@ -155,32 +196,34 @@ export default function InvoiceForm({
                     console.log('cambiando nombre: ',{
                       newName: fileNameS3,
                       path: beforeLastSlash,
-                      oldKey: selectedFileS3.Key,
+                      oldKey: selectedFileS3?.Key,
                     })
                     
                     await dispatch(
                       updateNameFileS3({
                         newName: fileNameS3,
                         path: beforeLastSlash,
-                        oldKey: selectedFileS3.Key,
+                        oldKey: selectedFileS3?.Key,
                       })
                     );
                     console.log("selecteds3", selectedFileS3);
                     console.log("fileNameS3", fileNameS3);
                     await dispatch(getUserFiles({ userId: user.id })).unwrap();
+
                   }
                 }}
               />
             </div>
             <div className={styles.headerBillMobile}>
               <div className={styles.notesHeaderBillMobile}>
+                <button onClick={() => setEditingName(true)}> <AddnoteGray /></button>
                 <button
                   onClick={() => {
                     handleAddNote();
                     setEditingNote(false);
                   }}
                 >
-                  <AddnoteGray /> {t("addNote")}
+                  {t("addNote")}
                 </button>
               </div>
             </div>

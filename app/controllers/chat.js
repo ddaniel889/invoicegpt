@@ -203,11 +203,13 @@ const sendMessageController = async (req, res) => {
 
   // Extraer text y agent del JSON en newMessage.text
   const parsedText = JSON.parse(text);
-  const messageText = parsedText.text; // Extrae el texto
-  const agent = parsedText.agent; // Extrae el agente
-  const typeChat = parsedText.typeChat; // Extrae el agente
-  const file = parsedText.file; // Extrae el agente
-  const language = parsedText.language; // Extrae el agente
+  const messageText = parsedText.text; 
+  const agent = parsedText.agent; 
+  const tone = parsedText.tone; 
+  const description = parsedText.description; 
+  const typeChat = parsedText.typeChat; 
+  const file = parsedText.file; 
+  const language = parsedText.language; 
 console.log('parsedText',parsedText)
   const tokenGPT = user.tokenGPT;
 
@@ -218,7 +220,7 @@ console.log('parsedText',parsedText)
   //   });
   // }
 
-  const result_meet = await meetGPT(res, messageText, tokenGPT, id, user._id,language);
+  const result_meet = await meetGPT(res, messageText, tokenGPT, id, user._id,language,description,tone);
 
   // return false
 
@@ -412,23 +414,47 @@ const getAgentsController = async (req, res) => {
       selector: {}, // Selecciona todos los documentos
     });
 
-    // Si no se encuentran agentes, enviar un mensaje de no encontrado
-    if (!result.docs.length) {
-      return res.status(200).json([]); // Devuelve un array vacío en lugar de error
-    }
 
-    
-    // Remover el campo `image` de cada agente
-    const agentsWithoutImage = result.docs.map(agent => {
-      const cloned = { ...agent };
-      delete cloned.image;
-      return cloned;
-    });
-    // Devolver los agentes encontrados
+    const dbChat = await connectDB(`db_${id}_chat`);
+
+    const agentsWithTimestamps = await Promise.all(
+      result.docs.map(async (agent) => {
+        const cloned = { ...agent };
+        delete cloned.image;
+
+        // Buscar chats con el agente específico
+        const chatResult = await dbChat.find({
+          selector: { agent: agent.name },
+        });
+
+        // Buscar el mensaje más reciente entre todos los chats encontrados
+        let latestTimestamp = null;
+
+        for (const chat of chatResult.docs) {
+          if (Array.isArray(chat.messages)) {
+            const timestamps = chat.messages
+              .filter((msg) => msg.timestamp)
+              .map((msg) => new Date(msg.timestamp));
+
+            const maxTimestamp = timestamps.length
+              ? new Date(Math.max(...timestamps))
+              : null;
+
+            if (maxTimestamp && (!latestTimestamp || maxTimestamp > latestTimestamp)) {
+              latestTimestamp = maxTimestamp;
+            }
+          }
+        }
+
+        cloned.lastMessageTimestamp = latestTimestamp || null;
+        return cloned;
+      })
+    );
+
     res.status(200).json({
       success: true,
       message: "Agentes encontrados",
-      agents: agentsWithoutImage,
+      agents: agentsWithTimestamps,
     });
   } catch (error) {
     console.error("Error en getAgentsController:", error);
