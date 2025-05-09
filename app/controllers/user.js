@@ -623,7 +623,7 @@ const getAllAccountsController = async (req, res) => {
         filteredAccounts.sort((a, b) => {
           const fieldA = a.email?.toLowerCase() || "";
           const fieldB = b.email?.toLowerCase() || "";
-          console.log('hola')
+          // console.log('hola')
           return sortAlpha === "A-Z"
             ? fieldA.localeCompare(fieldB)
             : fieldB.localeCompare(fieldA);
@@ -647,7 +647,7 @@ const getAllAccountsController = async (req, res) => {
         filteredAccounts.sort((a, b) => {
           const valA = a.docs.length;
           const valB = b.docs.length;
-          console.log('sortDocuments',sortDocuments);
+          // console.log('sortDocuments',sortDocuments);
           return sortDocuments === "Menor a mayor" ? valA - valB : valB - valA;
         });
       }

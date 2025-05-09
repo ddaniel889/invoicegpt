@@ -69,7 +69,10 @@ const flattenTextNodes = (obj) => {
         }
       };
 
-      return formatDate(value, mask);
+      const date = formatDate(value, mask);
+      console.log('mask', value, mask)
+      console.log('date', date)
+      return date;
     } else if (obj._attributes?.type === 'number' || obj._attributes?.type === 'integer') {
       const num = parseInt(value, 10);
       return isNaN(num) ? 0 : num;
