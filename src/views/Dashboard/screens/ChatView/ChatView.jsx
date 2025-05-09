@@ -95,6 +95,7 @@ const ChatMenu = ({
   setSelectedChatAgentToDelete,
   setChats,
   chats,
+  handleSendMessage
 }) => {
   const [t] = useTranslation("ChatView");
   const navigate = useNavigate();
@@ -102,6 +103,8 @@ const ChatMenu = ({
   const { chatList, searchTerm: searchTermState } = useSelector(
     (state) => state.chat
   );
+
+  console.log('esto es chats', chats)
 
   useEffect(() => {
     dispatch(fetchByMenu({ query: searchTermState }));
@@ -410,6 +413,7 @@ const ChatMenu = ({
           classNameIconRight={styles.searchContainerL}
           onClickIconRight={() => addMessage()}
           selectedAgent={selectedAgent}
+          handleSendMessage={handleSendMessage}
         >
           <div
             style={{ marginLeft: "5px" }}
@@ -1699,7 +1703,7 @@ const ChatView = () => {
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
 
-  const handleSendMessage = async (text = false, agent, agentId, file) => {
+  const handleSendMessage = async (text = false, agent, agentId, file,newChat) => {
     if (agent == "" || agent == undefined) {
       setShowCorporativeModal(true);
       setCorporativeTitle(t("itIsNecessarySelectAgent"));
@@ -1726,13 +1730,20 @@ const ChatView = () => {
 
       // const chatId = user._id.split('_').pop()
       const userStorage = localStorage.getItem("user");
+
       const userJson = JSON.parse(userStorage);
       const token = userJson.accessToken;
       console.log("user?.language", user?.language);
       const new_id = uuidv4();
-      navigate(`/admin/chat/${agentId}/${chatId || new_id}`);
+      let selectedChat
+      if(newChat)selectedChat = new_id
+       else selectedChat = chatId
+
+      console.log('esto es el text', text)
+       console.log('esto es selectedChat', selectedChat)
+      navigate(`/admin/chat/${agentId}/${selectedChat}`);
       // action agent
-      await fetch(`${apiUrl}/api/chat/${chatId || new_id}/messages`, {
+      await fetch(`${apiUrl}/api/chat/${selectedChat}/messages`, {
         method: "POST",
         body: JSON.stringify({
           text: text, // Manteniendo la variable text
@@ -1746,7 +1757,7 @@ const ChatView = () => {
         },
       }).then((response) => {
         setIsLoadBot(false);
-
+        console.log('esto es response dentro de handleSendMessage',response)
         if (response.ok) {
           const reader = response.body.getReader();
           const decoder = new TextDecoder();
@@ -1758,7 +1769,8 @@ const ChatView = () => {
             isGraph = false,
             isApi = false,
           }) => {
-            setMessages((prevMessages) => {
+           if (newChat)  (setMessages(""))
+            else{ setMessages((prevMessages) => {
               const newMessages = [...prevMessages];
               // console.log('eeee', text)
               accumulatedText += text;
@@ -1781,6 +1793,7 @@ const ChatView = () => {
               }
               return newMessages;
             });
+          }
           };
 
           const processStream = async () => {
@@ -2006,6 +2019,7 @@ const ChatView = () => {
           selectedChatAgentToDelete={selectedChatAgentToDelete}
           setChats={setChats}
           chats={chats}
+          handleSendMessage={handleSendMessage}
         />
         {!isMobile && (
           <div

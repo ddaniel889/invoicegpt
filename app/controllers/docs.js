@@ -58,13 +58,28 @@ const getAllDocsByContactController = async (req, res) => {
       };
     }
     let doc
+    let totalDocs = []
     if(search){
+       totalDocs = await db.find({
+        selector,
+      })
        doc = await db.find({
         selector,
-        limit: parseInt(limit),
-        skip: parseInt(0),
+        limit:parseInt(limit),
+        skip: parseInt(skip),
       })
-    }else{
+    }
+    else if(selector.status){
+       totalDocs = await db.find({
+        selector,
+      })
+       doc = await db.find({
+        selector,
+        limit:parseInt(limit),
+        skip: parseInt(skip),
+      })
+    }
+    else{
        doc = await db.find({
         selector,
         limit: parseInt(limit),
@@ -81,13 +96,15 @@ const getAllDocsByContactController = async (req, res) => {
     //   );
     // }
     let filteredDocs = doc.docs;
+    console.log('estos son los totales de buscador', totalDocs.docs && totalDocs.docs.length)
+    console.log(filteredDocs.length)
+
     if(filteredDocs.length == 0) {
       return res.status(200).json({
         success: false,
         docs: []
       });
     }
-    console.log('esto es sortAlpha', sortAlpha)
     if (sortAlpha) {
       filteredDocs.sort((a, b) => {
         const aName = a._id?.toLowerCase() || "";
@@ -112,22 +129,23 @@ const getAllDocsByContactController = async (req, res) => {
     // console.log('statusFilter', statusFilter)
     if(statusFilter === "Todos" || statusFilter === null){
       if(search){
-        if( filteredDocs.length < limit) {
-          // console.log('entra al if')
+        if( totalDocs.docs.length) {
+          console.log('entra al if')
           localSkip = 1
-          localTotal = filteredDocs.length
+          localTotal = totalDocs.docs.length
         }
       }
     }
       else {
-    if( filteredDocs.length < limit) {
+    if( totalDocs.docs.length) {
       // console.log('entra al if')
       localSkip = 1
-      localTotal = filteredDocs.length
+      localTotal = totalDocs.docs.length
     }}
 
     return res.status(200).json({
       success: true,
+      skip: localSkip,
       docs: filteredDocs,
       total: localTotal,
     });

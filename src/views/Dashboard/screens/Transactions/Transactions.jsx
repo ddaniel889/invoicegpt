@@ -146,9 +146,7 @@ const Docs = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [totalTransactions, setTotalTransactions] = useState(null);
 
-  useEffect(()=>{
-    setPage(0)
-  },[limit])
+
 
 
   const [selectedOption, setSelectedOption] = useState({
@@ -177,11 +175,17 @@ const Docs = () => {
     if (response.payload) {
       setMockDocs(response.payload.docs);
       setTotalTransactions(response.payload.total);
+      console.log("esto son los mockdocssssssss", response.payload.docs)
+      console.log("estos son los total transacitions", response.payload.total)
     }
   };
   useEffect(() => {
     fn();
   }, [loading, searchTerm, page, limit,selectedOption]);
+
+    useEffect(()=>{
+    setPage(0)
+  },[limit, searchTerm, selectedOption])
 
   const toggleSelection = (id) => {
     setSelectedIds((prev) =>
@@ -511,7 +515,7 @@ const Docs = () => {
                     </div>
                     <div className={styles.info}>
                       <p>{t("#Transactions")}</p>
-                      <span>{mockDocs ? mockDocs.length : 0}</span>
+                      <span>{totalTransactions}</span>
                       <p>{t("total")}</p>
                       <span>
                         0,0 EUR {t("inThe")} 30 {t("days")}

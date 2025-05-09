@@ -222,7 +222,7 @@ const NewProduct = ({
   const [showVariableModal, setShowVariableModal] = useState(false);
 
   const { t } = useTranslation("Assets");
-  const { id } = useParams();
+  const { assetId } = useParams();
   const navigate = useNavigate();
   const [isAnimating, setIsAnimating] = useState(false);
   const [isAnimatingModal, setIsAnimatingModal] = useState(false);
@@ -266,13 +266,13 @@ const NewProduct = ({
   }, [selectedTags])
 
   useEffect(() => {
-    if (!asset && id) {
+    if (!asset && assetId) {
       const fn = async () => {
-        const response = await dispatch(getAsset({ id }));
+        const response = await dispatch(getAsset({ assetId }));
         console.log("esta es la respuesta del get asset", response);
 
         setUserData(response.payload.data);
-        response.payload.data.selectedTags && setSelectedTags([...response.payload.data.selectedTags])
+      response.payload.data &&   response.payload.data.selectedTags && setSelectedTags([...response.payload.data.selectedTags])
       };
       setAssetState(true);
       fn();

@@ -39,6 +39,7 @@ const ChangeImage = ({ rounded = false,imageAsset,setImageAsset,article }) => {
   const fileInputRef = useRef(null);
 
   const handleIconClick = () => {
+    
     fileInputRef.current.click();
   };
   return (
@@ -46,7 +47,9 @@ const ChangeImage = ({ rounded = false,imageAsset,setImageAsset,article }) => {
       <div className={`${styles.imageContainer} ${rounded && styles.rounded}`}>
         <img src={imageAsset || emptyImage} alt="" />
         <div className={styles.optionsImage}>
-          <CamIconBW onClick={handleIconClick} />
+          <CamIconBW onClick={(e) => {
+            e.stopPropagation()
+            handleIconClick()}} />
           {showImage ? (
             <Eye onClick={() => setShowImage(false)} />
           ) : (

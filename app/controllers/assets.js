@@ -33,13 +33,30 @@ const getAllAssets = async (req, res) => {
     }
     // Obtener los assets con los filtros aplicados
     let assets
+    let totalAssets
     if(search){
+    totalAssets = await dbAssets.find({
+      selector, 
+    });
+
      assets = await dbAssets.find({
       selector, 
       limit: parseInt(limit),
-      skip: parseInt(0),
+      skip: parseInt(skip),
     });
-  }else{
+  }
+  else if(selector.status){
+      totalAssets = await dbAssets.find({
+      selector, 
+    });
+
+     assets = await dbAssets.find({
+      selector, 
+      limit: parseInt(limit),
+      skip: parseInt(skip),
+    });
+  }
+  else{
      assets = await dbAssets.find({
       selector, 
       limit: parseInt(limit),
@@ -90,11 +107,11 @@ if (sortQuantity) {
 }
 
 
-
     // Obtener el total de registros que cumplen con el filtro
        const total = await dbAssets.find({
       selector: {},
-      fields: ['_id']  // Solo necesitamos los ids para contar el total
+      fields: ['_id'],  // Solo necesitamos los ids para contar el total
+      limit:1000
     });
 
     // Enviar la respuesta con los activos paginados
@@ -108,26 +125,23 @@ if (sortQuantity) {
     // });
 
     // Aplicar paginación manual después de ordenar
-
+    console.log('esto es el total', total)
     let localSkip = skip
     let localTotal = total.docs.length
     // console.log('search',search)
     // console.log('statusFilter', statusFilter)
     if(statusFilter === "Todos" || statusFilter === null){
       if(search){
-        if( filteredAssets.length < limit) {
           // console.log('entra al if')
           localSkip = 1
-          localTotal = filteredAssets.length
-        }
+          localTotal = totalAssets.docs.length  
       }
     }
       else {
-    if( filteredAssets.length < limit) {
       // console.log('entra al if')
       localSkip = 1
-      localTotal = filteredAssets.length
-    }}
+      localTotal = totalAssets.docs.length
+    }
 
 
 

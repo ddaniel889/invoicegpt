@@ -93,10 +93,6 @@ const Contacts = () => {
   );
   const [page, setPage] = useState((contactPageSlice && contactPageSlice) || 0);
 
-   useEffect(()=>{
-      setPage(0)
-    },[limit])
-
   const [selectedOption, setSelectedOption] = useState({
     "Orden Alfabético": "A-Z", // Subopción predeterminada
     Estado: "Todos", // Subopción predeterminada
@@ -174,6 +170,12 @@ const Contacts = () => {
     // setContacts(data.contacts);
     // setTotalPages(data.pages);
   }, [loading, user, limit, page, searchTerm, selectedOption]);
+
+  
+   useEffect(()=>{
+      setPage(0)
+    },[limit,  searchTerm, selectedOption])
+
 
   useEffect(() => {
     if (contact?.contactData) {
@@ -615,7 +617,7 @@ const popupButtonRef = useRef([]);
     setSelectedFileS3={setSelectedFileS3} >
       <div className={styles.container} onClick={() => setShowSidebar(false)}>
         <ContactsHeader
-          title={`${t("contactManagement")} (${contacts.length})`}
+          title={`${t("contactManagement")} (${totalContacts})`}
           ref={searchInputRef}
           additionalInfo={
             <>

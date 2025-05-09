@@ -1,3 +1,4 @@
+const { log } = require("@tensorflow/tfjs");
 const { catchedAsync } = require("../utils/err");
 const { connectDB } = require("./utils");
 
@@ -137,17 +138,34 @@ const getAllContactsController = async (req, res) => {
     if (statusFilter && statusFilter !== "Todos") {
       selector.status = statusFilter;
     }
-    // console.log('esto es selector', selector)
+    console.log('esto es selector', selector)
     // console.log('esto es limit', limit)
     // console.log('esto es skip', skip)
     let clients
+    let totalClients
     if(search){
+      totalClients = await dbClients.find({
+        selector,
+      });
+
        clients = await dbClients.find({
         selector,
         limit: parseInt(limit),
-        skip: parseInt(0),
+        skip: parseInt(skip),
       });
-    }else{
+     
+    }
+   else if(selector.status){
+      console.log('entra al selector status', selector.status)
+       clients = await dbClients.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      });
+       totalClients = await dbClients.find({
+        selector,
+      });
+    }    else{
        clients = await dbClients.find({
         selector,
         limit: parseInt(limit),
@@ -184,19 +202,19 @@ const getAllContactsController = async (req, res) => {
     // console.log('statusFilter', statusFilter)
     if(statusFilter === "Todos" || statusFilter === null){
       if(search){
-        if( cleanedContacts.length < limit) {
           // console.log('entra al if')
+           console.log('esto es totalClientes length',totalClients.docs.length)
           localSkip = 1
-          localTotal = cleanedContacts.length
-        }
+          localTotal = totalClients.docs.length
       }
-    }
-      else {
-    if( cleanedContacts.length < limit) {
-      // console.log('entra al if')
+    }else {
+      console.log('entra al if')
       localSkip = 1
-      localTotal = cleanedContacts.length
-    }}
+      localTotal = totalClients.docs.length
+    }
+
+     
+      console.log('esto es local total', localTotal)
 
     return res.status(200).send({
       success: true,

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef,useEffect } from "react";
 import styles from "./InfoClientBill.module.css";
 import emptyImage from "../../../assets/ImageEmpty.svg";
 import { ReactComponent as Lupa } from "../../../assets/searchGray.svg";
@@ -7,6 +7,8 @@ import { useDispatch } from "react-redux";
 import { getOneDocsById, updateContactId } from "../../../../../actions/docs";
 import { createAsset } from "../../../../../actions/assets";
 import { useTranslation } from "react-i18next";
+import NewAsset from "../../NewAsset/NewAsset"
+
 
 const InfoClientBill = ({
 
@@ -19,17 +21,19 @@ const InfoClientBill = ({
   contact,
   setStateContact,
   stateDoc,
-  setStateAsset
+  setStateAsset,
 }) => {
   const dispatch = useDispatch();
   const [t] = useTranslation("InfoBill");
 
+ const [newAsset, setNewAsset] = useState(false)
   const [editing, setEditing] = useState(true);
   const [isFocused, setIsFocused] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const [toggleInputs, setToggleInput] = useState(true);
   const [contacts, setContacts] = useState([]);
   const [showContact, setShowContact] = useState(true);
+
 
   const contactsRef = useRef(null);
 
@@ -208,6 +212,7 @@ const InfoClientBill = ({
               setShowNewContact={setShowNewContact}
               type={type}
               inputValue={inputValue}
+              setNewAsset={setNewAsset}
             />
           )}
         </div>
@@ -217,6 +222,7 @@ const InfoClientBill = ({
           disabled={!editing}
         ></textarea>
       )}
+      {newAsset && (<NewAsset/>)} 
     </div>
   );
 };
