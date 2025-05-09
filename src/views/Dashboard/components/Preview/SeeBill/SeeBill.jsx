@@ -3,6 +3,7 @@ import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplat
 import HeaderCard from "../../HeaderCard/HeaderCard";
 import styles from './SeeBill.module.css';
 import { useTranslation } from "react-i18next";
+import useCloseOnEsc from "../../../../../utils/useClose";
 
 const SeeBill = ({ pdfUrl, file, setSeeBill }) => {
   const { t } = useTranslation("navbarAdmin");
@@ -16,9 +17,11 @@ const SeeBill = ({ pdfUrl, file, setSeeBill }) => {
     if (pdfUrl) return `${pdfUrl}#toolbar=0`;
     return null;
   };
-
+const onClose=() => {
+  setSeeBill(false)
+}
   const pdfSrc = getPdfSrc();
-
+  useCloseOnEsc(onClose);
   return (
     <ModalBlackBgTemplate
       close={close}
@@ -28,7 +31,7 @@ const SeeBill = ({ pdfUrl, file, setSeeBill }) => {
         width: "70vw",
       }}
     >
-      <HeaderCard title={t('preview')} />
+      <HeaderCard title={t('preview')} setState={setSeeBill}/>
 
       <div className={styles.BeforeApproving}>
         {pdfSrc ? (

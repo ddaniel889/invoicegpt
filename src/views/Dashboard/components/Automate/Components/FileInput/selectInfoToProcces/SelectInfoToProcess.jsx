@@ -28,6 +28,7 @@ import { createLabelTitleDescription } from "../../../../../../../actions/automa
 import { setLabelTitleDescription } from "../../../../../../../slices/automateSlices";
 import WrongAlert from "../../WrongAlert/WrongAlert";
 import { useTranslation } from "react-i18next";
+import AgoDate from "../../../../../../../utils/agoDateUtil";
 
 const SelectInfoToProcess = ({
   configuration,
@@ -436,7 +437,7 @@ const SelectInfoToProcess = ({
       return `${day}/${month}/${year}`;
     }
   };
-
+console.log('labels',labels[0])
   const toTelematelAndOthers = (buttonValue) => (
     <>
       <div className={styles.contentInput}>
@@ -463,12 +464,24 @@ const SelectInfoToProcess = ({
                     ? styles.labelName
                     : styles.labelNameFromRulesFilter
                 }
+                data-tooltip={
+                  (() => {
+                    const conditions = labels[index].conditions || [];
+                    const titles = conditions.slice(0, 4).map(c => c.title);
+                    const extraCount = conditions.length - 4;
+                    return extraCount > 0
+                      ? `${titles.join("\n")}\n+${extraCount} ${t("moreVariables", { count: extraCount })}`
+                      : titles.join("\n");
+                  })()
+                }
+                
                 style={{ display: "flex", alignItems: "center" }}
               >
                 {editIndex === null || editIndex !== index ? (
                   <DragDrop />
                 ) : null}
                 <input
+                
                   type="text"
                   placeholder={t("filterName")}
                   value={label.name}
@@ -484,7 +497,13 @@ const SelectInfoToProcess = ({
                 />
               </div>
               {label.updateDate && editIndex === null && (
-                <div>{handleDateChange(label.updateDate)}</div>
+                <div>
+                  <AgoDate
+                    dateString={
+                      label.updateDate
+                    }/>
+                    {/* {handleDateChange(label.updateDate)} */}
+                    </div>
               )}
               {(editIndex === null || editIndex !== index) && (
                 <div className={styles.optionsContentInput}>

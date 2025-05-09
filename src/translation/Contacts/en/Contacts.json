@@ -141,5 +141,6 @@
   "defaulted": "Defaulted",
   "expired": "Expired",
   "cancelled": "Cancelled",
-  "askAi": "Ask AI"  
+  "askAi": "Ask AI"  ,
+  "from": "From" 
 }

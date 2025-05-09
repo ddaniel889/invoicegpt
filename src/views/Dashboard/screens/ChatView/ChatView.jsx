@@ -390,6 +390,7 @@ const ChatMenu = ({
     };
     fetchAgentImage();
   }, [agentId, dispatch]);
+  console.log('filteredChats',sortChat[0])
   return (
     <div
       className={styles.chatMenu}
@@ -608,7 +609,13 @@ const ChatMenu = ({
                       >
                         <div className={styles.agentInfo}>
                           <img src={agent.image || ImageEmpty} alt="" />
-                          {agent.name || t("newAgent")}
+                       <p className={styles.agentNameQuantityConversations}>
+                       {agent.name || t("newAgent")}
+                          
+                          <span>
+                       {t('have')} {sortChat[0]?.filter(chat => chat.agent === agent.name).length} {t('conversations')}
+                          </span>
+                       </p>
                         </div>
 
                         <div className={styles.pinnedIcon}>
@@ -785,6 +792,11 @@ export const ChatBody = ({
   isAgentModal,
   proptText
 }) => {
+  useEffect(() => {
+    if (!inputValue && proptText) {
+      setInputValue(proptText);
+    }
+  }, [proptText]);
   const [t] = useTranslation("ChatView");
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -1364,12 +1376,13 @@ export const ChatBody = ({
                   ? t("talkWith") + " " + selectedAgent?.name
                   : t("talkToFacturaGPT")
               }
-              value={inputValue || proptText}
+              value={inputValue}
               onFocus={() => setIsFocused(true)}
               onBlur={() => setIsFocused(false)}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
+                  setInputValue('')
                   // verifyToken(e.target.value);
                   e.preventDefault(); // Prevents newline
                   handleChat({
@@ -1592,6 +1605,8 @@ export const ChatBody = ({
         {!inputValue && messages?.length === 0 && !isAgentPopup && (
           <ChatTags handleChat={handleChat} />
         )}
+        {!isAgentPopup && (
+
         <div className={styles.footerChat}>
           <div className={styles.languageContainer}>
             {languageFlags.map((item) => (
@@ -1613,12 +1628,14 @@ export const ChatBody = ({
             ))}
           </div>
           <div className={styles.linksContainerFooterChat}>
-            <a href="#">Cookies</a>
-            <a href="#">Privacy</a>
-            <a href="#">Home</a>
-            <a href="#">More</a>
+            <a href="/terms">{t('cookies')}</a>
+            <a href="/terms">{t('privacy')}</a>
+            <a href="/">{t('home')}</a>
+            <a href="/contact">{t('more')}</a>
           </div>
         </div>
+        )}
+
       </div>
     </div>
   );

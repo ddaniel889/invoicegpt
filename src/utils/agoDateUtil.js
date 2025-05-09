@@ -1,37 +1,50 @@
-export const agoDateUtil = (dateString = 1746125310828) => {
-    const date = new Date(dateString);
-    const now = new Date();
+import React from "react";
+import { useTranslation } from "react-i18next";
 
-    // Diferencia en segundos
-    const diffInSeconds = Math.floor((now - date) / 1000);
+const AgoDate = ({dateString=1746125310828}) => {
+  const { t } = useTranslation('navbarAdmin');
 
-    // Diferencia en minutos
-    const diffInMinutes = Math.floor(diffInSeconds / 60);
+  const date = new Date(dateString);
+  const now = new Date();
 
-    // Diferencia en horas
-    const diffInHours = Math.floor(diffInMinutes / 60);
+  const diffInSeconds = Math.floor((now - date) / 1000);
+  const diffInMinutes = Math.floor(diffInSeconds / 60);
+  const diffInHours = Math.floor(diffInMinutes / 60);
+  const diffInDays = Math.floor(diffInHours / 24);
+  const diffInMonths = Math.floor(diffInDays / 30);
 
-    // Diferencia en días
-    const diffInDays = Math.floor(diffInHours / 24);
+  let result = "";
+console.log('diffInDays',diffInDays)
+  if (diffInSeconds < 60) {
+    result = t("time.just_now", "Hace un momento");
+  } else if (diffInMinutes < 60) {
+    result = t("time.minutes_ago", {
+      count: diffInMinutes,
+      defaultValue: `Hace ${diffInMinutes} minuto${diffInMinutes !== 1 ? "s" : ""}`
+    });
+  } else if (diffInHours < 24) {
+    result = t("time.hours_ago", {
+      count: diffInHours,
+      defaultValue: `Hace ${diffInHours} hora${diffInHours !== 1 ? "s" : ""}`
+    });
+  } else if (diffInDays < 30) {
+    result = t("time.days_ago", {
+      count: diffInDays,
+      defaultValue: `Hace ${diffInDays} día${diffInDays !== 1 ? "s" : ""}`
+    });
+  } else if (diffInMonths < 12) {
+    result = t("time.months_ago", {
+      count: diffInMonths,
+      defaultValue: `Hace ${diffInMonths} mes${diffInMonths !== 1 ? "es" : ""}`
+    });
+  } else {
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const year = date.getFullYear();
+    result = `${day}/${month}/${year}`;
+  }
 
-    // Diferencia en meses (aproximado)
-    const diffInMonths = Math.floor(diffInDays / 30);
+  return <span>{result}</span>;
+};
 
-    if (diffInSeconds < 60) {
-      return "Hace un momento";
-    } else if (diffInMinutes < 60) {
-      return `Hace ${diffInMinutes} minuto${diffInMinutes !== 1 ? "s" : ""}`;
-    } else if (diffInHours < 24) {
-      return `Hace ${diffInHours} hora${diffInHours !== 1 ? "s" : ""}`;
-    } else if (diffInDays < 30) {
-      return `Hace ${diffInDays} día${diffInDays !== 1 ? "s" : ""}`;
-    } else if (diffInMonths < 12) {
-      return `Hace ${diffInMonths} mes${diffInMonths !== 1 ? "es" : ""}`;
-    } else {
-      // Formato dd/mm/yyyy para fechas más antiguas
-      const day = String(date.getDate()).padStart(2, "0");
-      const month = String(date.getMonth() + 1).padStart(2, "0");
-      const year = date.getFullYear();
-      return `${day}/${month}/${year}`;
-    }
-  };
+export default AgoDate;

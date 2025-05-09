@@ -8,6 +8,8 @@ import { useTranslation } from "react-i18next";
 import ImageEmpty from "../../../assets/ImageEmpty.svg";
 import { getImagesAgents } from "../../../../../actions/chat";
 import { useNavigate } from "react-router-dom";
+import AgoDate from "../../../../../utils/agoDateUtil";
+import { getAgents } from "../../../../../actions/agents";
 
 const SelectAgentModal = ({ setState, setSelectedAgent }) => {
   const {
@@ -17,23 +19,23 @@ const SelectAgentModal = ({ setState, setSelectedAgent }) => {
   } = useSelector((state) => state.agents);
   const [filteredAgents, setFilteredAgents] = useState([]);
   const [t] = useTranslation("ChatView");
-  const dispatch = useDispatch()
-  const navigate = useNavigate()
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const close = () => {
     setState(false);
   };
   const fetchImages = async (agentIds) => {
     try {
       const response = await dispatch(getImagesAgents({ agentIds }));
-      const images = response.payload.images; 
+      const images = response.payload.images;
       console.log("imagenes de agentes", images);
 
       const updatedAgents = agents.agents.map((agent) => {
-        console.log('agente:',agent)
+        console.log("agente:", agent);
         const image = images.find((img) => img._id === agent._id)?.image;
         return {
           ...agent,
-          image, 
+          image,
         };
       });
 
@@ -44,12 +46,17 @@ const SelectAgentModal = ({ setState, setSelectedAgent }) => {
   };
 
   useEffect(() => {
+    dispatch(getAgents({}));
+    console.log("test");
+  }, []);
+
+  useEffect(() => {
     if (agents?.agents?.length) {
-      const agentIds = agents.agents.map((agent) => agent._id); 
+      const agentIds = agents.agents.map((agent) => agent._id);
       fetchImages(agentIds);
     }
   }, [agents]);
-console.log('filteredAgentsfilteredAgents',filteredAgents)
+  console.log("filteredAgentsfilteredAgents", filteredAgents);
   return (
     <ModalBlackBgTemplate
       close={close}
@@ -79,8 +86,14 @@ console.log('filteredAgentsfilteredAgents',filteredAgents)
                 setState(false);
               }}
             >
-              <img src={agent.image || ImageEmpty} alt="" />
-              {agent.name || t("newAgent")}
+              <div className={styles.leftSideSelectAgent}>
+                <img src={agent.image || ImageEmpty} alt="" />
+                <p>
+                  {agent.name || t("newAgent")}
+                  <span>{agent.description}</span>
+                </p>
+              </div>
+              <AgoDate dateString={agent.lastMessageTimestamp} />
             </div>
           ))}
         </div>

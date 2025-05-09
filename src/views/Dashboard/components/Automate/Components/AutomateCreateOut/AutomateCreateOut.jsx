@@ -204,7 +204,7 @@ const AutomateCreateOut = ({
         setShowCategory={setShowCategory}
         formAutomateContainerRef={formAutomateContainerRef}
       />
-
+{/* wrapper de notificaciones */}
       <CustomAutomationsWrapper
         Icon={<CampanaBordes />}
         showContent={showContent.info7}

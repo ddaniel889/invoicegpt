@@ -50,5 +50,6 @@
     "last6Months": "Últimos 6 meses",
     "lastYear": "Último año",
     "Custom": "Personalizado",
-    "expirationDate": "Vencimiento"
+    "expirationDate": "Vencimiento",
+    "delete": "Eliminar notificaciones" 
 }

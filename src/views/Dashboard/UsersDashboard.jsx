@@ -316,8 +316,10 @@ const UsersDashboard = () => {
   const toggleUserActive = (user) => {
     dispatch(
       updateAccount({
-        accountId: account.id,
-        toUpdate: { active: !account.active },
+        data:{
+          accountId: account.id,
+          toUpdate: { active: !account.active },
+        }
       })
     );
     if (!user.active) {
@@ -343,8 +345,10 @@ const UsersDashboard = () => {
   const resetProcessedEmails = (user) => {
     dispatch(
       updateAccount({
-        accountId: user.id,
-        toUpdate: { processedEmails: ["reset"] },
+        data:{
+          accountId: user.id,
+          toUpdate: { processedEmails: ["reset"] },
+        }
       })
     );
   };

@@ -15,6 +15,7 @@ import { FaCheckCircle } from "react-icons/fa";
 import { TbAlertTriangleFilled } from "react-icons/tb";
 import { GoXCircleFill } from "react-icons/go";
 import { LuTrash2 } from "react-icons/lu";
+import SendEmailModal from "../SendEmailModal/SendEmailModal";
 const company = {
   email: "coolmail@mail.com",
   phone: "341-59-15",
@@ -85,18 +86,19 @@ const NewBIll = ({ setShowNewBill }) => {
   const [noteColor, setNoteColor] = useState("tagGreen");
   const [fileUploaded, setFileUploaded] = useState(false);
   const [approveDocument, setApproveDocument] = useState(false);
-
+const [sendEmail,setSendEmail] = useState(false)
+const [isAnimating,setIsAnimating] = useState(false)
   useCloseOnEsc(setShowNewBill)
   return (
     <div>
       <div className={styles.bg} onClick={() => setShowNewBill(false)}></div>
       <div className={styles.newBillContainer}>
         <HeaderCard title={t('newInvoice')} setState={setShowNewBill} father={'newBill'}>
-          <Button type="gray">
+          <Button type="gray" action={() => setSendEmail(true)}>
             <input type="checkbox" name="sendEmail" className={styles.accent} />
             {t('sendByEmail')}
           </Button>
-          <Button>{t('sendByEmail')}</Button>
+          <Button >{t('sendByEmail')}</Button>
         </HeaderCard>
         <div className={styles.newBillContent}>
         
@@ -135,6 +137,35 @@ const NewBIll = ({ setShowNewBill }) => {
           />
         </div>
       </div>
+      {sendEmail && (
+
+      <div style={{
+        position: "fixed",
+        // top: 0,
+        // left: 0,
+        // width: "100vw",
+        // height: "100vh",
+        // backgroundColor: "rgba(0, 0, 0, 0.5)", // opcional: para dar un fondo semitransparente
+        // display: "flex",
+        // alignItems: "center",
+        // justifyContent: "center",
+        zIndex: 9999
+      }}>
+          <SendEmailModal
+        setMailModal={setSendEmail}
+        mailModal={sendEmail}
+        isAnimating={isAnimating}
+        setIsAnimating={setIsAnimating}
+        // currentId={currentId}
+        // pdfUrl={pdfUrl}
+        // setSeeBill={setSeeBill}
+        // file={file}
+        // setFile={setFile}
+        // pdfName={pdfName}
+        // pdfType={pdfType}
+        />
+      </div>
+      )}
     </div>
   );
 };

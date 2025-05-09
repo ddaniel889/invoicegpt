@@ -92,5 +92,6 @@
   "referenceCode": "Code de référence",
   "delete": "Supprimer" ,
   "role": "Rôle" ,
-  "alphabeticOrder": "Ordre alphabétique"  
+  "alphabeticOrder": "Ordre alphabétique" ,
+  "gbPlatform": "Go de la plateforme"  
 }

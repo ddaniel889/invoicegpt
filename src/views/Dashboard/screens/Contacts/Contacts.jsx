@@ -37,7 +37,7 @@ import {
   sliceSetNewContact,
 } from "../../../../slices/contactsSlices";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
-import {agoDateUtil} from "../../../../utils/agoDateUtil"
+import AgoDate, {agoDateUtil} from "../../../../utils/agoDateUtil"
 
 const Contacts = () => {
   const { t } = useTranslation("Contacts");
@@ -579,7 +579,12 @@ const popupButtonRef = useRef([]);
       </td>
       <td>{user?.currency}</td>
       <td>
-        {row.createdAt ? agoDateUtil(Date.parse(row.createdAt)):""}
+        
+        {row.createdAt ? <AgoDate
+                    dateString={
+                      row.createdAt
+                    }
+                  />:""}
         </td>
       <td className={styles.actions}>
         <div className={styles.transacciones}>

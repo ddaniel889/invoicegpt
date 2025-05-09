@@ -101,7 +101,14 @@
     align-items: center;
   }
 }
-
+.optionsDocumentsNotification{
+  display: flex;
+  width: 100%;
+  justify-content: end;
+  align-items: center;
+  padding: 0 10px;
+  box-sizing: border-box;
+}
 .seeMail {
   background-color: transparent;
   outline: none;

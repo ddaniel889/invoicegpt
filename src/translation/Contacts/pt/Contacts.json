@@ -141,5 +141,6 @@
   "defaulted": "Inadimplidos",
   "expired": "Vencido",
   "cancelled": "Cancelados",
-  "askAi": "Perguntar à IA" 
+  "askAi": "Perguntar à IA" ,
+  "from": "De" 
 }

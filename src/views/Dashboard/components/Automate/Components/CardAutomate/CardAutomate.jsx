@@ -7,6 +7,7 @@ import { ReactComponent as PencilEdit } from "../../../../assets/pencilEdit.svg"
 import { useDispatch, useSelector } from "react-redux";
 import { setAutomateSelected } from "../../../../../../slices/automateSlices";
 import { useTranslation } from "react-i18next";
+import AgoDate, { agoDateUtil } from "../../../../../../utils/agoDateUtil";
 
 const CardAutomate = ({
   name,
@@ -32,13 +33,14 @@ const CardAutomate = ({
   fromWhere,
   searchTerm,
   description,
+  handleCloseNewClient,
 }) => {
   const [t] = useTranslation("Preview");
   const dispatch = useDispatch();
   const [showDeletePopup, setShowDeletePopup] = useState(false);
   const [variables, setVariables] = useState([]);
   const { automateSelected } = useSelector((state) => state.automate);
-  const [iconSkeleton, setIconSkeleton] = useState(false)
+  const [iconSkeleton, setIconSkeleton] = useState(false);
   const handleDelete = async () => {
     console.log("Deleting automation...", automationData);
     const res = await dispatch(
@@ -138,7 +140,11 @@ const CardAutomate = ({
             if (fromWhere === "selectedAutomate") {
               console.log("entro en fromwhere");
               dispatch(setAutomateSelected(automationData));
-              window.history.pushState({}, '', `${window.location.pathname}?automation=${automationData.id}`);
+              window.history.pushState(
+                {},
+                "",
+                `${window.location.pathname}?automation=${automationData.id}`
+              );
             }
           }
 
@@ -156,16 +162,19 @@ const CardAutomate = ({
         }}
       >
         <div className={styles.data_contain}>
-          {console.log('imagen')}
+          {console.log("imagen")}
           <div className={contentTelematel && `${styles.boxShadow}`}>
-            <div style={iconSkeleton ?{opacity:"0"}: {opacity:"1"}} className={styles.loadingImage}></div> 
-             <img
+            <div
+              style={iconSkeleton ? { opacity: "0" } : { opacity: "1" }}
+              className={styles.loadingImage}
+            ></div>
+            <img
               className={styles.image}
               src={image}
               alt="logo"
-              onLoad={()=> setIconSkeleton(true)}
+              onLoad={() => setIconSkeleton(true)}
               style={contentTelematel && { width: "34px", height: "34px" }}
-            /> 
+            />
           </div>
           <div className={styles.title}>
             {nameTitle ? (
@@ -178,13 +187,33 @@ const CardAutomate = ({
                   color: searchTerm ? "gray" : "#1e1e20",
                 }}
               >
-                {searchTerm ? findTerm(nameTitle, searchTerm) : nameTitle }
+                {searchTerm ? findTerm(nameTitle, searchTerm) : nameTitle}{" "}
+                <span className={styles.dateAutomate}>
+                  {" "}
+                  <AgoDate
+                    dateString={
+                      automationData.updatedAt
+                        ? Date.parse(automationData.updatedAt)
+                        : Date.parse(automationData.createdAt)
+                    }
+                  />
+                </span>
               </div>
-            ): fullContent ? (
+            ) : fullContent ? (
               <div>
-               {t('noTitleIn')} {automationData?.type}
+                {t("noTitleIn")} {automationData?.type}{" "}
+                <span className={styles.dateAutomate}>
+                <AgoDate
+                    dateString={
+                      automationData.updatedAt
+                        ? Date.parse(automationData.updatedAt)
+                        : Date.parse(automationData.createdAt)
+                    }
+                  />
+                </span>
               </div>
-            ): null}
+            ) : null}
+
             {labelsNames ? (
               <div className={styles.labelsContainer} ref={carouselRef}>
                 {variables.map((variable) => {
@@ -249,8 +278,8 @@ const CardAutomate = ({
       {showDeletePopup && (
         <ConfirmationPopup
           onClose={() => setShowDeletePopup(false)}
-          message={t('wantToDeleteAutomation')}
-          titleMessage={t('deleteAutomation')}
+          message={t("wantToDeleteAutomation")}
+          titleMessage={t("deleteAutomation")}
           handleAccept={handleDelete}
           customStyles={{
             minHeight: "300px",
@@ -258,6 +287,7 @@ const CardAutomate = ({
           customStylesMessage={{
             textAlign: "center",
           }}
+          handleCloseNewClient={handleCloseNewClient}
         />
       )}
     </React.Fragment>

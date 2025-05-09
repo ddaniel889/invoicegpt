@@ -105,12 +105,14 @@ export const getAllAccounts = createAsyncThunk(
 
       const res = await apiBackend.post(
         `/user/getAllAccounts?search=${search}&limit=${limit}&skip=${skip}`,
-        {    sortAlpha,
+        {
+          sortAlpha,
           sortDocuments,
           sortContacts,
           sortAssets,
           sortMontly,
-          sortTotal, },
+          sortTotal,
+        },
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -212,28 +214,20 @@ export const getAllAccounts = createAsyncThunk(
 
 export const updateAccount = createAsyncThunk(
   "user/updateAccount",
-  async ({ nombre,
-    email,
-    password,
-    PIN,
-    role }) => {
+  async ({
+    data
+  }) => {
     try {
-      console.log("recibiendo informacion a actualizar:", nombre,
-        email,
-        password,
-        PIN,
-        role);
+    
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
-
+console.log('usuario a actualizar',data)
       const res = await apiBackend.put(
         `/user/updateAccount`,
-        { userData: {nombre,
-          email,
-          password,
-          PIN,
-          role} },
+        {
+            data
+        },
         {
           headers: {
             Authorization: `Bearer ${token}`,

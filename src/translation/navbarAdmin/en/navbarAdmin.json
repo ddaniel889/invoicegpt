@@ -1,7 +1,6 @@
 {
   "selectBoxAndPressSave": "Select tag and press save to delete",
   "buttonGetPlus": "Get Plus",
-  "buttonGetPlus": "Get Plus",
   "setting": "Settings",
   "dashboard": "Dashboard",
   "gpts": "GPTs",
@@ -102,13 +101,23 @@
   "noFound": "Not Found",
   "deleteAccount": "Delete Account",
   "selectColorAndEnterName": "Select a color and enter a name for the label.",
-  "selectBoxAndPressSave": "Select label and save to delete",
   "planUpdatedSuccessfully": "Plan updated successfully!",
   "viewHistory": "View History",
   "billingWillBeIssued": "Billing will be issued on the first day of each month, taking into account the documents recognized during the previous month.",
   "ifYouExceedYourCurrentPlan": "If you exceed the limits of your current plan, we will request your authorization before making any additional charges.",
   "saveCardInfo": "Save Payment Method",
     "darkMode": "Dark mode",
-  "lightMode": "Light mode"
+  "lightMode": "Light mode",
+  "time": {
+    "just_now": "Just now",  
+    "minutes_ago": "{{count}} minute ago",
+    "minutes_ago_plural": "{{count}} minutes ago", 
+    "hours_ago": "{{count}} hour ago", 
+    "hours_ago_plural": "{{count}} hours ago", 
+    "days_ago": "{{count}} day ago",   
+    "days_ago_plural": "{{count}} days ago", 
+    "months_ago": "{{count}} month ago",   
+    "months_ago_plural": "{{count}} months ago"
+  }
 }
 

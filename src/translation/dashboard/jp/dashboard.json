@@ -92,5 +92,6 @@
   "referenceCode": "参照コード"     ,
   "delete": "削除"  ,
   "role": "役割",
-  "alphabeticOrder": "アルファベット順"  
+  "alphabeticOrder": "アルファベット順"  ,
+  "gbPlatform": "プラットフォームのGB"
 }

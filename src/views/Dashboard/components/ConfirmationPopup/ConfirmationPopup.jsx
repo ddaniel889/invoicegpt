@@ -11,6 +11,7 @@ const ConfirmationPopup = ({
   customStyles,
   customStylesMessage,
   titleMessage,
+  handleCloseNewClient
 }) => {
   const [t] = useTranslation("Preview");
   const [isClosing, setIsClosing] = useState(false);
@@ -25,6 +26,7 @@ const ConfirmationPopup = ({
 
   const onAccept = async () => {
     setLoading(true);
+    handleCloseNewClient()
     handleAccept()
       .then(() => {})
       .catch((error) => console.log(error))

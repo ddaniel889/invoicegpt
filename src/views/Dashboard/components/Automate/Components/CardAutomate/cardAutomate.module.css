@@ -21,7 +21,10 @@
   max-width: 380px;
   width: 100%;
 }
-
+.dateAutomate{
+  font-size: 13px;
+  color: #4F5660;
+}
 .content:hover {
   background-color: var(--fa-background);
 }

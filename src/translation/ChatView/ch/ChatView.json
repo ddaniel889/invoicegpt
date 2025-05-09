@@ -128,5 +128,10 @@
   "12H": "12小时",
   "1Day": "1天",
   "random": "随机",
-  "talkWithAi": "与AI对话"
+  "talkWithAi": "与AI对话",
+  "have": "有",
+  "conversations": "对话" ,
+  "privacy": "隐私" ,
+  "home": "主页" ,
+  "more": "更多" 
 }

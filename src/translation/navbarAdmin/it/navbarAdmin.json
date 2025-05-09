@@ -105,5 +105,16 @@
   "selectBoxAndPressSave": "Seleziona l'etichetta e salva per eliminare",
   "billingWillBeIssued": "La fatturazione verrà effettuata il primo giorno di ogni mese, tenendo conto dei documenti riconosciuti durante il mese precedente.",
   "ifYouExceedYourCurrentPlan": "Se superi i limiti del tuo piano attuale, ti chiederemo l'autorizzazione prima di effettuare qualsiasi addebito aggiuntivo.",
-  "saveCardInfo": "Salva metodo di pagamento"
+  "saveCardInfo": "Salva metodo di pagamento",
+  "time": {
+    "just_now": "Proprio adesso",
+    "minutes_ago": "{{count}} minuto fa",
+    "minutes_ago_plural": "{{count}} minuti fa",
+    "hours_ago": "{{count}} ora fa",
+    "hours_ago_plural": "{{count}} ore fa",
+    "days_ago": "{{count}} giorno fa",
+    "days_ago_plural": "{{count}} giorni fa",
+    "months_ago": "{{count}} mese fa",
+    "months_ago_plural": "{{count}} mesi fa"
+  }
 }

@@ -128,5 +128,10 @@
   "12H": "12h",
   "1Day": "1 Jour",
   "random": "Aléatoire",
-  "talkWithAi": "Parlez avec l'IA"
+  "talkWithAi": "Parlez avec l'IA",
+  "have": "As"   ,
+  "conversations": "Conversations" ,
+  "privacy": "Confidentialité" ,
+  "home": "Accueil" ,
+  "more": "Plus"
 }

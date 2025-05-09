@@ -50,5 +50,6 @@
     "last6Months": "過去6か月間",
     "lastYear": "昨年",
     "Custom": "カスタム",
-    "expirationDate": "有効期限"
+    "expirationDate": "有効期限",
+    "delete": "通知を削除"  
 }

@@ -105,5 +105,16 @@
   "selectBoxAndPressSave": "选择标签并保存以删除",
   "billingWillBeIssued": "账单将于每月第一天根据上月识别的文件进行发出。",
   "ifYouExceedYourCurrentPlan": "若您超出当前方案的限制，任何额外费用将在征得您的同意后才会收取。",
-  "saveCardInfo": "保存支付方式"
+  "saveCardInfo": "保存支付方式",
+  "time": {
+    "just_now": "刚刚",
+    "minutes_ago": "{{count}}分钟前",
+    "minutes_ago_plural": "{{count}}分钟前",
+    "hours_ago": "{{count}}小时前",
+    "hours_ago_plural": "{{count}}小时前",
+    "days_ago": "{{count}}天前",
+    "days_ago_plural": "{{count}}天前",
+    "months_ago": "{{count}}个月前",
+    "months_ago_plural": "{{count}}个月前"
+  }
 }

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./InfoContact.module.css";
 import check from "../../assets/checkProgram.svg";
+import { ReactComponent as Phone } from "../../assets/paperMicrophone.svg";
 import PayMethod from "../PayMethod/PayMethod";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import DetailsBillInputs from "./DetailsBillInputs/DetailsBillInputs";
@@ -19,7 +20,28 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
 
   // Actualizar originalState cuando stateContact cambie
   useEffect(() => {
-    setOriginalState(stateContact);
+    const normalizedState = { ...stateContact };
+
+    if (
+      Array.isArray(stateContact.companyPhoneNumber) &&
+      typeof stateContact.companyPhoneNumber[0] === "string"
+    ) {
+      normalizedState.companyPhoneNumber = stateContact.companyPhoneNumber.map(
+        (phone) => {
+          const match = phone.match(/^(\+\d{1,4})(\d{6,})$/); // match "+cc...number"
+          if (match) {
+            return {
+              code: match[1],
+              number: match[2],
+            };
+          }
+          return { code: "", number: phone }; // fallback si no matchea
+        }
+      );
+    }
+
+    console.log("este es el contacto: ", normalizedState);
+    setOriginalState(normalizedState);
   }, [stateContact]);
 
   const [currentBill, setCurrentBill] = useState({
@@ -41,20 +63,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
     default: false,
   });
 
-
-  const addPhoneNumber = () => {
-    handleContactData("companyPhoneNumber", [
-      ...stateContact.companyPhoneNumber,
-      { number: "" }, // Por defecto con España, ajusta según tus necesidades
-    ]);
-  };
-
-  const removePhoneNumber = (index) => {
-    const updatedNumbers = contactData.companyPhoneNumber.filter(
-      (_, i) => i !== index
-    );
-    handleContactData("companyPhoneNumber", updatedNumbers);
-  };
+  console.log("originalState", originalState);
 
   const handlePayMethodChange = (field, value) => {
     setCurrentPayMethod((prev) => {
@@ -172,20 +181,49 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
       default: false,
     });
   };
-
+  const addPhoneNumber = () => {
+    handleContactData("companyPhoneNumber", (prev = []) => [
+      ...prev,
+      { code: "", number: "" }, // Objeto por defecto
+    ]);
+  };
+  const removePhoneNumber = (index) => {
+    handleContactData("companyPhoneNumber", (prev = []) => {
+      // Filtramos el arreglo, eliminando el número en el índice especificado
+      return prev.filter((_, i) => i !== index);
+    });
+  };
   const handleContactData = (field, value) => {
-    const formattedValue =
-      field === "cardNumber" ? formatCardNumber(value) : value;
-
     setOriginalState((prev) => ({
       ...prev,
-      [field]: formattedValue,
+      [field]:
+        typeof value === "function"
+          ? value(prev[field]) // permite pasar funciones (como en addPhoneNumber)
+          : field === "cardNumber"
+            ? formatCardNumber(value)
+            : value,
     }));
   };
+
   const handleChangePhoneNumbers = (index, field, value) => {
-    const updatedNumbers = [...stateContact.companyPhoneNumber];
-    updatedNumbers[index][field] = value;
-    handleContactData("companyPhoneNumber", updatedNumbers);
+    if (field === "number" && /[^0-9]/.test(value)) {
+      return; // Ignora la entrada si contiene algo que no sea un número
+    }
+
+    setOriginalState((prevState) => {
+      const updatedNumbers = [...(prevState.companyPhoneNumber || [])];
+      if (!updatedNumbers[index])
+        updatedNumbers[index] = { code: "", number: "" };
+      updatedNumbers[index] = {
+        ...updatedNumbers[index],
+        [field]: value,
+      };
+
+      return {
+        ...prevState,
+        companyPhoneNumber: updatedNumbers,
+      };
+    });
   };
 
   // Función para comparar estados
@@ -196,53 +234,95 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
   const handleSaveClick = () => {
     setStateContact(originalState);
     setShowSaved(true);
-    // setTimeout(() => setShowSaved(false), 3000); 
+    // setTimeout(() => setShowSaved(false), 3000);
   };
 
   return (
     <div>
       {hasChanges() && (
         <div className={styles.saveContact} onClick={handleSaveClick}>
-          {t('saveContactFutureTransaction')}
+          {t("saveContactFutureTransaction")}
         </div>
       )}
       {showSaved && (
         <div className={styles.seeTransactions}>
           <div>
-            {t('saved')} <img src={check} alt="" />
+            {t("saved")} <img src={check} alt="" />
           </div>
           <button onClick={() => navigate(`/admin/docs/${stateContact?._id}`)}>
-            {t('seeTransactions')}
+            {t("seeTransactions")}
           </button>
         </div>
       )}
-          
+
       <div className={styles.typeClient}>
         <ProfileImage />
         <div className={styles.btnSectionsSelector}>
-          <button
+          {/* <button
             className={`${originalState?.type === "worker" ? styles.sectionSelect : ""}`}
-            onClick={() => setOriginalState((prev) => ({ ...prev, type: "worker" }))}
+            onClick={() =>
+              setOriginalState((prev) => ({ ...prev, type: "worker" }))
+            }
           >
-            {t('worker')}
+            {t("worker")}
+          </button> */}
+          <button
+            className={originalState.type == "contact" && styles.selected}
+            onClick={() =>
+              setOriginalState((prev) => ({ ...prev, type: "contact" }))
+            }
+            type="button"
+            // disabled={!inputsEditing.name}
+          >
+            {t("contact")}
+          </button>
+
+          <button
+            className={originalState.type == "company" && styles.selected}
+            onClick={() =>
+              setOriginalState((prev) => ({ ...prev, type: "company" }))
+            }
+            type="button"
+            // disabled={!inputsEditing.name}
+          >
+            {t("company")}
+          </button>
+
+          <button
+            className={originalState.type == "client" && styles.selected}
+            onClick={() =>
+              setOriginalState((prev) => ({ ...prev, type: "client" }))
+            }
+            type="button"
+            // disabled={!inputsEditing.name}
+          >
+            {t("client")}
           </button>
           <button
-            className={`${originalState?.type === "cliente" ? styles.sectionSelect : ""}`}
-            onClick={() => setOriginalState((prev) => ({ ...prev, type: "cliente" }))}
+            className={originalState.type == "supplier" && styles.selected}
+            onClick={() =>
+              setOriginalState((prev) => ({ ...prev, type: "supplier" }))
+            }
+            type="button"
+            // disabled={!inputsEditing.name}
           >
-            {t('client')}
+            {t("supplier")}
           </button>
           <button
-            className={`${originalState?.type === "supplier" ? styles.sectionSelect : ""}`}
-            onClick={() => setOriginalState((prev) => ({ ...prev, type: "supplier" }))}
+            className={originalState.type == "worker" && styles.selected}
+            onClick={() =>
+              setOriginalState((prev) => ({ ...prev, type: "worker" }))
+            }
+            type="button"
+            // disabled={!inputsEditing.name}
           >
-            {t('supplier')}
+            {t("worker")}
           </button>
         </div>
       </div>
       <div className={styles.detailsContainer}>
         <EditableInput
-          label={t('fullName')}
+          label={t("fullName")}
           nameInput={"nombre"}
           placeholderInput={originalState?.contactName || "John Doe"}
           isEditing={inputsEditing.name}
@@ -277,7 +357,9 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
         <label className={styles.phoneNumber}>
           <div className={styles.headerPhoneNumer}>
             {" "}
-            <p><strong>{t('phone')}</strong></p>
+            <p>
+              <strong>{t("phone")}</strong>
+            </p>
             <div className={styles.buttonPhoneContainer}>
               <div
                 className={styles.button}
@@ -288,10 +370,10 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
                   }))
                 }
               >
-                {inputsEditing.phone ? t('save') : t('edit')}
+                {inputsEditing.phone ? t("save") : t("edit")}
               </div>
               <div className={styles.button} onClick={addPhoneNumber}>
-                {t('addNumberPhone')}
+                {t("addNumberPhone")}
               </div>
             </div>
           </div>
@@ -303,29 +385,29 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
             }
           >
             {originalState?.companyPhoneNumber?.length >= 1 ? (
-              originalState?.companyPhoneNumber.map((phone, index) => (
+              originalState.companyPhoneNumber.map((phone, index) => (
                 <div key={index} className={styles.phoneRow}>
+               
+
                   <FlagPhoneDropdown
-                    options={
-                      originalState?.companyPhoneNumber[index]
-                        ?.companyPhoneNumber
-                    }
+                    options={phone.code} // Puedes ajustar esto si `options` requiere otro formato
                     setSelectedOptionProp={(option) => {
-                      handleChangePhoneNumbers(
-                        index,
-                        "companyPhoneNumber",
-                        option
-                      );
+                      handleChangePhoneNumbers(index, "code", option);
                     }}
                     editing={inputsEditing.phone}
                   />
-
+   <a
+                    href={`tel:${phone.code || ""}${phone.number || ""}`}
+                    style={{ cursor: "pointer" }}
+                  >
+                    <Phone />
+                  </a>
                   <input
-                    type="text"
+                    type="number"
                     disabled={!inputsEditing.phone}
-                    placeholder={t('phoneNumber')}
+                    placeholder={t("phoneNumber")}
                     className={styles.inputEdit}
-                    value={phone}
+                    value={phone.number || ""} // Asegura que no sea undefined
                     onChange={(e) =>
                       handleChangePhoneNumbers(index, "number", e.target.value)
                     }
@@ -334,13 +416,13 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
                 </div>
               ))
             ) : (
-              <div className={styles.unknown}>{t('unknow')}</div>
+              <div className={styles.unknown}>{t("unknow")}</div>
             )}
           </div>
         </label>
 
         <EditableInput
-          label={t('corporateWebsite')}
+          label={t("corporateWebsite")}
           nameInput={"web"}
           placeholderInput={"www.web.com"}
           isEditing={inputsEditing.web}
@@ -355,17 +437,19 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
         <label>
           <div>
             <div className={styles.detailsBill}>
-              <p><strong>{t('billingDetails')}</strong></p>
+              <p>
+                <strong>{t("billingDetails")}</strong>
+              </p>
               <div className={styles.optionsDetailsBill}>
                 <div className={styles.button} onClick={handleAddBillingDetail}>
-                  {t('addBillingDetails')}
+                  {t("addBillingDetails")}
                 </div>
 
                 <div
                   className={styles.button}
                   onClick={handleSaveBillingDetail}
                 >
-                  {t('saveBillingDetails')}
+                  {t("saveBillingDetails")}
                 </div>
               </div>
             </div>
@@ -384,12 +468,10 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
                         <div className={styles.info}>
                           <p>
                             {" "}
-                            <span> {bill?.direccion || t('address')},</span>
-                            <span> {bill?.poblacion || t('population')},</span>
-                            <span> {bill?.provincia || t('province')},</span>
-                            <span>
-                              {bill?.codigoPostal || t('zipCode')},
-                            </span>
+                            <span> {bill?.direccion || t("address")},</span>
+                            <span> {bill?.poblacion || t("population")},</span>
+                            <span> {bill?.provincia || t("province")},</span>
+                            <span>{bill?.codigoPostal || t("zipCode")},</span>
                             <span> {bill?.pais || t("country")}</span>
                           </p>
 
@@ -402,7 +484,9 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
                             }}
                             className={styles.button}
                           >
-                            {selectedBillIndex === index ? t('save') : t('edit')}
+                            {selectedBillIndex === index
+                              ? t("save")
+                              : t("edit")}
                           </button>
                         </div>
                         <DeleteButton
@@ -428,18 +512,16 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
                     </div>
                   ))
               ) : (
-                <span>{t('noBillingDetails')}</span>
+                <span>{t("noBillingDetails")}</span>
               )}
             </div>
           </div>
         </label>
 
         <EditableInput
-          label={t('identityDocument')}
+          label={t("identityDocument")}
           nameInput={"DNI"}
-          placeholderInput={
-            originalState?.dni || t('identityNumber')
-          }
+          placeholderInput={originalState?.dni || t("identityNumber")}
           isEditing={inputsEditing.dni}
           value={originalState?.dni}
           onChange={(e) => {
@@ -454,9 +536,9 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
         />
 
         <EditableInput
-          label={t('taxNumber')}
+          label={t("taxNumber")}
           nameInput={"taxNumber"}
-          placeholderInput={originalState?.taxNumber || t('cifOther')}
+          placeholderInput={originalState?.taxNumber || t("cifOther")}
           isEditing={inputsEditing.taxNumber}
           value={originalState?.taxNumber}
           onChange={(e) => {
@@ -472,10 +554,10 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
         <label>
           <div style={{ marginBottom: "20px" }}>
             <div className={styles.detailsBill}>
-              <p>{t('paymentMethods')}</p>
+              <p>{t("paymentMethods")}</p>
               <div className={styles.optionsDetailsBill}>
                 <div className={styles.button} onClick={addPayMethod}>
-                 {t('addPaymentMethod')}
+                  {t("addPaymentMethod")}
                 </div>
                 <div
                   onClick={() => {
@@ -503,7 +585,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
                   }}
                   className={styles.button}
                 >
-                  {t('savePaymentMethod')}
+                  {t("savePaymentMethod")}
                 </div>
               </div>
             </div>
@@ -515,15 +597,15 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
                   <div key={index} className={styles.infoBillContainer}>
                     <div className={styles.info}>
                       <p>
-                        <span>{method.bank || t('bank')}, </span>
+                        <span>{method.bank || t("bank")}, </span>
                         <span>
-                          {method.accountNumber || t('accountNumber')},{" "}
+                          {method.accountNumber || t("accountNumber")},{" "}
                         </span>
-                        <span> {method.swift || t('swiftBic')}, </span>
+                        <span> {method.swift || t("swiftBic")}, </span>
                         <span>
-                          {method.routingNumber || t('routingNumber')},{" "}
+                          {method.routingNumber || t("routingNumber")},{" "}
                         </span>
-                        <span> {method.currency || t('currency')}</span>
+                        <span> {method.currency || t("currency")}</span>
                       </p>
                       <DeleteButton />
                     </div>
@@ -558,7 +640,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
                         }
                       }}
                     >
-                      {editingIndexPayMethod == index ? t('save') : t('edit')}
+                      {editingIndexPayMethod == index ? t("save") : t("edit")}
                     </div>
                     {editingIndexPayMethod == index && (
                       <PayMethod
