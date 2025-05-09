@@ -124,9 +124,7 @@ const Assets = () => {
   const [page, setPage] = useState((pageSlice && pageSlice) || 0);
   const [totalAssets, setTotalAssets] = useState(null);
 
-   useEffect(()=>{
-      setPage(0)
-    },[limit])
+
 
     
   const fn = async () => {
@@ -150,6 +148,10 @@ const Assets = () => {
   useEffect(() => {
     fn();
   }, [user, limit, page, searchTerm, selectedOption]);
+
+     useEffect(()=>{
+      setPage(0)
+    },[limit, searchTerm, selectedOption])
 
   const selectClient = (rowIndex) => {
     setClientSelected((prevItem) => {
@@ -504,7 +506,7 @@ const Assets = () => {
     setSelectedFileS3={setSelectedFileS3} >
       <div className={styles.container}>
         <ClientsHeader
-          title={`${t("assetManagement")} (${assets.length})`}
+          title={`${t("assetManagement")} (${totalAssets})`}
           ref={searchInputRef}
           additionalInfo={
             <>

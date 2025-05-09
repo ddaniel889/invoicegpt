@@ -20,7 +20,8 @@ const SearchIconWithIcon = memo(
         stylesComponent = {},
         onFocusP,
         onBlurP,
-        selectedAgent
+        selectedAgent,
+        handleSendMessage
       },
       ref
     ) => {
@@ -29,9 +30,14 @@ const SearchIconWithIcon = memo(
       
       const navigate = useNavigate()
 
+      console.log('esto es agent selected', selectedAgent)
+
       const onClicNewChat = () => {
-        const new_id = uuidv4();
-      navigate(`/admin/chat/${agentId}/${new_id}`);
+        //const handleSendMessage = async (text = false, agent, agentId, file) => {
+        handleSendMessage("", selectedAgent.name,agentId,"",true )
+        // const new_id = uuidv4();
+        // localStorage.setItem("selectedChatId", "");
+      // navigate(`/admin/chat/${agentId}/${new_id}`);
       }
 
       return (

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import styles from "./InfoBill.module.css";
 import arrowDown from "../../assets/arrowDownBold.svg";
-
+import NewAsset from "../NewAsset/NewAsset"
 import InfoClientBill from "./InfoClientBill/InfoClientBill";
 import profileImage from "../../assets/profileIcon.svg";
 import AddTax from "../AddTax/AddTax";
@@ -25,6 +25,7 @@ const InfoBill = ({
   const dispatch = useDispatch();
   const [t] = useTranslation("InfoBill");
 
+  const [newAsset, setNewAsset] = useState(false)
   const [parametersEditing, setParametersEditing] = useState({});
   const [articlesEditing, setArticlesEditing] = useState({});
   const [editBaseImport, setEditBaseImport] = useState({});
@@ -37,6 +38,7 @@ const InfoBill = ({
   const [showTaxModal, setShowTaxModal] = useState(false);
   const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [showNewContactPopup, setShowNewContactPopup] = useState(false);
+
   const toggleEditing = (id) => {
     setParametersEditing((prev) => ({
       ...prev,
@@ -143,6 +145,7 @@ const InfoBill = ({
           stateDoc={stateDoc}
           textHeader={t('textHeader')}
           type="contact"
+          setNewAssetFather={setNewAsset}
         />
       </div>
       <div className={styles.parameters}>
@@ -230,7 +233,7 @@ const InfoBill = ({
                   borderBottom: !seeArticles && "1px solid transparent",
                 }}
               >
-                <div className={styles.articleBill}>
+                <div className={styles.articleBill} >
                   {stateAsset.map((item) => (
                     <AssetLine
                       key={item._id}
@@ -245,6 +248,7 @@ const InfoBill = ({
                       handleEditBaseImport={handleEditBaseImport}
                       handleInputChange={handleInputChange}
                       handleDeleteAsset={handleDeleteAsset}
+                      setNewAsset={setNewAsset}
                     />
                   ))}
                 </div>
@@ -271,6 +275,7 @@ const InfoBill = ({
           <NewContact setShowNewContact={setShowNewContactPopup} />
         )}
       </div>
+      {newAsset && (<NewAsset/>)} 
     </div>
   );
 };

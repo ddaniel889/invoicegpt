@@ -6,12 +6,15 @@ import { useDispatch, useSelector } from "react-redux";
 import { getAllContacts, getContactImage } from "../../../../actions/contacts";
 import { getAllAssets } from "../../../../actions/assets";
 import { useTranslation } from "react-i18next";
+import { setAsset } from "@src/slices/assetsSlices";
+
 
 const ContactsPopup = forwardRef(
-  ({ handleContactClick,handleAssetClick, setShowNewContact, type, inputValue }, ref) => {
+  ({ handleContactClick,handleAssetClick, setShowNewContact, type, inputValue,setNewAsset }, ref) => {
     const dispatch = useDispatch();
     const { contacts, loading } = useSelector((state) => state.contacts);
-    const { t } = useTranslation("Contacts");
+   
+    const { t } = useTranslation("Assets");
 
     const { assets } = useSelector((state) => state.assets);
 
@@ -101,11 +104,11 @@ const ContactsPopup = forwardRef(
         <div
           className={styles.newContactInfoClient}
           onClick={() => {
-            setShowNewContact(true);
-            dispatch(setSliceSetShowNewContact(true))
+           dispatch(setAsset(null))
+            setNewAsset(true)
           }}
         >
-          <PlusIconGray /> {t('newContact')}
+          <PlusIconGray /> {t('newAsset')}
         </div>
       </div>
     );

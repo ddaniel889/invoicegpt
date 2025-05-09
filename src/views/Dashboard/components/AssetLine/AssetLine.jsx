@@ -9,7 +9,7 @@ import { CSS } from "@dnd-kit/utilities";
 import Button from "../Button/Button";
 import { resizeImage } from "../../../../utils/resizeImage";
 import ChangeImage from "../ChangeImage/ChangeImage";
-
+import { setAsset } from "@src/slices/assetsSlices";
 import { updateAsset } from "../../../../actions/assets";
 import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -24,7 +24,8 @@ const AssetLine = ({
   setShowDiscountModal,
   handleEditBaseImport,
   handleInputChange,
-  handleDeleteAsset
+  handleDeleteAsset,
+  setNewAsset
 }) => {
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({
@@ -39,6 +40,9 @@ const AssetLine = ({
   };
 
 const [imageAsset, setImageAsset] = useState(null);
+const [editing, setEditing] = useState(false)
+
+console.log('esto es editinggggggggggggggggggggggg', editing)
 
 useEffect(() => {
   article.image && setImageAsset(article.image)
@@ -74,6 +78,10 @@ useEffect(() => {
 
   return (
     <div ref={setNodeRef} style={style} className={styles.AssetLine}>
+      <div style={{width:"100%", height:"100%", background:"transparent",cursor: "pointer",backgroundColor: "rgba(0, 0, 0, 0.001)"}}   onClick={(e) => {
+      !editing && dispatch(setAsset(null))
+      !editing && setNewAsset(true)
+    }}>
       <div className={styles.articleTitle}>
         <span></span>
         <div
@@ -85,9 +93,10 @@ useEffect(() => {
         >
           <Button
             type="button"
-            action={() => {
+            action={(e) => {
+              e.stopPropagation()
+              setEditing(!editing)
               if(articlesEditing[id]) {
-
                 dispatch(
                   updateAsset({
                     id: id,
@@ -104,7 +113,8 @@ useEffect(() => {
             src={minus}
             alt="Icon"
             className={styles.delete}
-            onClick={() => {
+            onClick={(e) => {
+              e.stopPropagation()
               handleDeleteAsset(id)
               handleDeleteActivo(id)
             }}
@@ -116,7 +126,9 @@ useEffect(() => {
           <button {...attributes} {...listeners}>
             <GrabIcon className={styles.icon} {...attributes} {...listeners} />
           </button>
-          <ChangeImage imageAsset={imageAsset} setImageAsset={setImageAsset} article={article}/>
+          <div onClick={(e) =>{e.stopPropagation()}}>
+          <ChangeImage  imageAsset={imageAsset} setImageAsset={setImageAsset} article={article}/>
+          </div>
         </div>
         <div className={styles.info}>
           <div className={styles.test}>
@@ -227,6 +239,7 @@ useEffect(() => {
             </div>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );
