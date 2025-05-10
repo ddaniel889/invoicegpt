@@ -16,7 +16,7 @@ const {
 
 const { catchedAsync } = require("../utils/err");
 const stripe = require("stripe")(
-  "sk_test_51NvRJUHKWJC5Rfvv8wADU6cg5vUJZ8uE7UGLMrM8lM2R2SbAKxpUCQb133YmBSoLA398sNXXHT6ETaeLLyIBEzqi00uGjLvJnZ"
+  "sk_test_51RN35zQ4aaP8AJy7lQ2w0c8ZGr4hsI1q7S8ERbq68OegYNLUxz9xH2izcT6X4xV3Nb1CChQj4lxXJ969QKY1FBnD00227UTR9F"
 );
 
 const createAccountController = async (req, res) => {

@@ -12,23 +12,20 @@ import SetupPayment from "./StripeComponents/SetupPayment";
 import { getNextPaymentDate } from "../../utils/constants";
 import { useTranslation } from "react-i18next";
 import Button from "../../components/Button/Button";
+import EditableInput from "../AccountSettings/../../components/AccountSettings/EditableInput/EditableInput";
+import PayMethod from "../AccountSettings/../../components/AccountSettings/PayMethod/PayMethod";
 
 const stripePromise = loadStripe(
-  "pk_live_51QUTjnJrDWENnRIxIm6EQ1yy5vckKRurXT3yYO9DcnzXI3hBB38LNtvILX2UgG1pvWcWcO00OCNs1laMyATAl320000RoIx74j"
+  "pk_test_51RN35zQ4aaP8AJy7HHcwnhM2EqrDNRyPWIohL4cTCQTV7xdeDcKjkYNrcY1yXZeDdcRaUIyupOujuQCgigStxkXZ001iU32eOG"
 );
 import { ReactComponent as IconGmail } from "../../assets/gmailwithoutbg.svg";
-import {
-  updateAccount,
-  deleteAccount
-} from "@src/actions/user";
-import {
-  getAllUserAutomations
-} from "@src/actions/automate";
+import { updateAccount, deleteAccount } from "@src/actions/user";
+import { getAllUserAutomations } from "@src/actions/automate";
 
 const AccountSettings = ({
-  // id, 
+  // id,
   showAccountSettings,
-  setShowAccountSettings
+  setShowAccountSettings,
 }) => {
   const { t } = useTranslation("userSetting");
   const dispatch = useDispatch();
@@ -60,20 +57,20 @@ const AccountSettings = ({
     companyName: t("name"),
     email: t("email"),
     phoneNumber: t("phone"),
-    VatId: t('vatId'),
+    VatId: t("vatId"),
     address: t("address"),
     emergencyContact: t("emergencyContact"),
-    tokenGPT: t('tokenGpt'),
+    tokenGPT: t("tokenGpt"),
   };
 
   const placeholdersValues = {
     companyName: t("placeholderName"),
     email: t("placeholderEmail"),
     phoneNumber: t("placeholderPhone"),
-    VatId: t('placeholderVatId'),
+    VatId: t("placeholderVatId"),
     address: t("placeholderAddress"),
     emergencyContact: t("placeholderEmergencyNumer"),
-    tokenGPT: t('tokenGpt'),
+    tokenGPT: t("tokenGpt"),
   };
 
   const { user } = useSelector((state) => state.user);
@@ -108,9 +105,8 @@ const AccountSettings = ({
       return newState;
     });
   };
-
-  const handleChange = (field, value) => {
-    setFieldValues((prev) => ({ ...prev, [field]: value }));
+  const handleChange = ({ name, newValue }) => {
+    setFieldValues((prev) => ({ ...prev, [name]: newValue }));
   };
 
   const handleAddAccount = () => {
@@ -129,11 +125,10 @@ const AccountSettings = ({
       selectedOption,
       accountId: formattIdAccount,
       // id: showAccountSettings?.id
-      ...(showAccountSettings?.id && { id: showAccountSettings.id })
+      ...(showAccountSettings?.id && { id: showAccountSettings.id }),
     };
 
-    console.log('required', requiredFields)
-
+    console.log("required", requiredFields);
 
     const emailQueries = [firstTag, secondTag, thirdTag, fourthTag].filter(
       (item) => item && item.length > 0
@@ -152,7 +147,7 @@ const AccountSettings = ({
     const nextPaymentDate = getNextPaymentDate();
     finalData.nextPaymentDate = nextPaymentDate;
 
-    dispatch(updateAccount(finalData));
+    dispatch(updateAccount({data:finalData}));
 
     // =================================================
     // const defaultClient = {
@@ -178,16 +173,16 @@ const AccountSettings = ({
     alert("Cliente agregado satisfactoriamente!");
   };
 
-
   const handleDeleteAccount = async () => {
-    const res = await dispatch(deleteAccount({
-      id: showAccountSettings.id
-    }));
-    console.log("res", res)
+    const res = await dispatch(
+      deleteAccount({
+        id: showAccountSettings.id,
+      })
+    );
+    console.log("res", res);
 
-    setShowAccountSettings(false)
-  }
-
+    setShowAccountSettings(false);
+  };
 
   const handleTogglePayment = (e) => {
     setIsPaymentConfigured(e.target.checked);
@@ -200,36 +195,36 @@ const AccountSettings = ({
   //   console.log("Payment id changed to", paymentId);
   // }, [paymentId]);
 
-
-  const [automations, setAutomations] = useState([])
+  const [automations, setAutomations] = useState([]);
 
   const fnAutomations = async () => {
-    const resp = await dispatch(getAllUserAutomations({ userId: showAccountSettings.id }))
-    console.log('automations', resp)
+    const resp = await dispatch(
+      getAllUserAutomations({ userId: showAccountSettings.id })
+    );
+    console.log("automations", resp);
     if (resp.payload) {
-      setAutomations(resp.payload)
+      setAutomations(resp.payload);
     }
-  }
-
+  };
 
   useEffect(() => {
-    console.log('!!!! showUserSettings', showAccountSettings)
+    console.log("!!!! showUserSettings", showAccountSettings);
     if (showAccountSettings) {
-
-      fnAutomations()
+      fnAutomations();
       // console.log('automations', automations)
 
       // dispatch()
       setFieldValues({
-        companyName: showAccountSettings.companyName || "",
+        nombre: showAccountSettings.nombre || "",
         email: showAccountSettings.email || "",
         phoneNumber: showAccountSettings.phoneNumber || "",
         VatId: showAccountSettings.VatId || "",
         address: showAccountSettings.address || "",
         emergencyContact: showAccountSettings.emergencyContact || "",
-        tokenGPT: showAccountSettings.tokenGPT || ""
-      })
-
+        tokenGPT: showAccountSettings.tokenGPT || "",
+        referralCode: showAccountSettings.referralCode || "",
+        payMethod: showAccountSettings.payMethod || "",
+      });
 
       // setTokenEmail(showAccountSettings.tokenEmail || "")
       // setTokenPassword(showAccountSettings.tokenPassword || "")
@@ -246,11 +241,11 @@ const AccountSettings = ({
       //   setFourthTag(showAccountSettings.emailQueries[3] || "")
       // }
     }
-  }, [showAccountSettings])
+  }, [showAccountSettings]);
 
   const handleTestingButton = () => {
-    console.log("showAccountSettings", showAccountSettings)
-  }
+    console.log("showAccountSettings", showAccountSettings);
+  };
 
   return (
     <div>
@@ -270,7 +265,8 @@ const AccountSettings = ({
               >
                 <ArrowLeft className={styles.arrowGreenIcon} />
               </div>
-              {t('admin')} <ArrowGray className={styles.arrowHeaderGray} /> {t('newRegistration')}
+              {t("admin")} <ArrowGray className={styles.arrowHeaderGray} />{" "}
+              {t("newRegistration")}
             </div>
 
             <div style={{ display: "flex", gap: "10px" }}>
@@ -278,20 +274,14 @@ const AccountSettings = ({
                 type={"white"}
                 action={() => setShowAccountSettings(false)}
               >
-                {t('cancel')}
+                {t("cancel")}
               </Button>
-              <Button
-                action={handleAddAccount}
-              >
-                {showAccountSettings?.id ? t('update') : t('buttonActive')}
+              <Button action={handleAddAccount}>
+                {showAccountSettings?.id ? t("update") : t("buttonActive")}
                 {/* Dar de alta */}
               </Button>
               {showAccountSettings?.id && (
-                <Button
-                  action={handleDeleteAccount}
-                >
-                  {t('delete')}
-                </Button>
+                <Button action={handleDeleteAccount}>{t("delete")}</Button>
               )}
             </div>
           </div>
@@ -317,7 +307,7 @@ const AccountSettings = ({
                       <span className={styles.switchText}>
                         {t("payConfig")}
                       </span>
-                      <div className={styles.button}>{t('addCard')}</div>
+                      <div className={styles.button}>{t("addCard")}</div>
                     </div>
                   </div>
                   {paymentId && <span>{paymentId}</span>}
@@ -329,14 +319,108 @@ const AccountSettings = ({
                   <p>{t("titleRight2")}</p>
                   <span>{t("subTitle2")}</span>
                 </div>
-
               </div>
             </div>
+
             {/* Right Side */}
             <div className={styles.rightSection}>
-
               <div className={styles.detailsContainer}>
-                {Object.keys(fieldValues).map((field) => (
+        
+                <div className={styles.detailItem}>
+                  <EditableInput
+                    label={t("name")}
+                    value={fieldValues?.nombre}
+                    name="nombre"
+                    onSave={handleChange}
+                    placeholder={t("placeholderName")}
+                    // oneRow={true}
+                    customStyles={styles.noPadding}
+                  />
+                </div>
+                <div className={styles.detailItem}>
+                  <EditableInput
+                    label={t("email")}
+                    value={fieldValues?.email}
+                    name="email"
+                    onSave={handleChange}
+                    placeholder={t("placeholderEmail")}
+                    // oneRow={true}
+                    customStyles={styles.noPadding}
+                  />
+                </div>
+                <PayMethod userData={fieldValues} setUserData={setFieldValues}/>
+                <div className={styles.detailItem}>
+                  <EditableInput
+                    label={t("referralCode")}
+                    value={fieldValues?.referralCode}
+                    name="referralCode"
+                    onSave={handleChange}
+                    placeholder={t("placeholderReferralCode")}
+                    // oneRow={true}
+                    customStyles={styles.noPadding}
+                  />
+                </div>
+
+                <div className={styles.detailItem}>
+                  <EditableInput
+                    label={t("phone")}
+                    value={fieldValues?.phoneNumber}
+                    name="phoneNumber"
+                    onSave={handleChange}
+                    placeholder={t("placeholderPhone")}
+                    // oneRow={true}
+                    customStyles={styles.noPadding}
+                  />
+                </div>
+
+                <div className={styles.detailItem}>
+                  <EditableInput
+                    label={t("vatId")}
+                    value={fieldValues?.VatId}
+                    name="VatId"
+                    onSave={handleChange}
+                    placeholder={t("placeholderVatId")}
+                    // oneRow={true}
+                    customStyles={styles.noPadding}
+                  />
+                </div>
+
+                <div className={styles.detailItem}>
+                  <EditableInput
+                    label={t("address")}
+                    value={fieldValues?.address}
+                    name="address"
+                    onSave={handleChange}
+                    placeholder={t("placeholderAddress")}
+                    // oneRow={true}
+                    customStyles={styles.noPadding}
+                  />
+                </div>
+
+                <div className={styles.detailItem}>
+                  <EditableInput
+                    label={t("emergencyContact")}
+                    value={fieldValues?.emergencyContact}
+                    name="emergencyContact"
+                    onSave={handleChange}
+                    placeholder={t("placeholderEmergencyNumer")}
+                    // oneRow={true}
+                    customStyles={styles.noPadding}
+                  />
+                </div>
+
+                <div className={styles.detailItem}>
+                  <EditableInput
+                    label={t("tokenGPT")}
+                    value={fieldValues?.tokenGPT}
+                    name="tokenGPT"
+                    onSave={handleChange}
+                    placeholder={t("tokenGpt")}
+                    // oneRow={true}
+                    customStyles={styles.noPadding}
+                  />
+                </div>
+                {/* {Object.keys(fieldValues).map((field) => (
                   <div key={field} className={styles.detailItem}>
                     <div className={styles.rowSpaced}>
                       <span className={styles.detailTitle}>
@@ -361,46 +445,37 @@ const AccountSettings = ({
                         />
                       ) : (
                         <span className={styles.fieldSpan}>
-                          {fieldValues[field].length
+                          {fieldValues[field]?.length
                             ? fieldValues[field]
                             : placeholdersValues[field]}
                         </span>
                       )}
                     </div>
                   </div>
-                ))}
+                ))} */}
               </div>
-     
+
               {/* Automations Section */}
 
               {automations.length > 0 && (
                 <div className={styles.automationsContainer}>
-                  <h2 className={styles.title}>{t('automations')}</h2>
+                  <h2 className={styles.title}>{t("automations")}</h2>
                   <div className={styles.automationsWrapper}>
                     {automations.map((automation, index) => (
                       <div className={styles.automationItem} key={index}>
-                
                         <div>
-                          {automation.type === "Gmail" && (
-                            <IconGmail />
-                          )}
+                          {automation.type === "Gmail" && <IconGmail />}
                         </div>
                         <div>
-                          <b>
-                            {automation.inputValue}
-                          </b>
-                          <p>
-                            {automation.type}
-                          </p>
+                          <b>{automation.inputValue}</b>
+                          <p>{automation.type}</p>
                         </div>
-                        <button>{t('delete')}</button>
+                        <button>{t("delete")}</button>
                       </div>
                     ))}
                   </div>
                 </div>
               )}
-
-
             </div>
           </div>
         </div>

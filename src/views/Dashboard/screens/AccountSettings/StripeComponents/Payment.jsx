@@ -6,10 +6,9 @@ import { loadStripe } from "@stripe/stripe-js";
 // import { createPaymentIntent } from "../../../../../actions/user";
 import { useDispatch } from "react-redux";
 import styles from "./Payment.module.css";
-import { dispatch } from "d3";
 import PaymentSuccess from "./PaymentSuccess";
 const publicKey =
-  "pk_live_51QUTjnJrDWENnRIxIm6EQ1yy5vckKRurXT3yYO9DcnzXI3hBB38LNtvILX2UgG1pvWcWcO00OCNs1laMyATAl320000RoIx74j";
+  "pk_test_51RN35zQ4aaP8AJy7HHcwnhM2EqrDNRyPWIohL4cTCQTV7xdeDcKjkYNrcY1yXZeDdcRaUIyupOujuQCgigStxkXZ001iU32eOG";
 function Payment({ onClose, clientId, amountToPay }) {
   const dispatch = useDispatch();
   const [stripePromise, setStripePromise] = useState(null);
