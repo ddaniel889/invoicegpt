@@ -118,7 +118,7 @@ const AutomateCreateIn = ({
         console.log("automate.authOutlook", automate.authOutlook);
         const constructorEqualAuthData = automate.authOutlook?.data?.map((ele) => {
           return {
-            email: ele.account?.username,
+            email: ele.account?.mail,
             userId: ele.userId,
             type: type,
             id: ele._id

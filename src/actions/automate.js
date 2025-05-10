@@ -548,6 +548,8 @@ export const outlookEmails = createAsyncThunk(
         }
       );
 
+      console.log("res.data outlookEmails ==>", res.data);
+
       return res.data;
     } catch (error) {
       console.log("Error outlookEmails:", error?.response);
