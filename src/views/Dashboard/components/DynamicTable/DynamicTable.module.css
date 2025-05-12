@@ -930,3 +930,11 @@ input[type="checkbox"] {
   justify-content: center;
   align-items: center;
 }
+
+
+.seeMoreContainer{
+display: flex;
+justify-content: end;
+color: var(--_6-color);
+cursor: pointer;
+}

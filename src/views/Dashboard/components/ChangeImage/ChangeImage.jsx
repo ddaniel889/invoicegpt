@@ -7,7 +7,7 @@ import { resizeImage } from "../../../../utils/resizeImage";
 import styles from "./ChangeImage.module.css";
 import { round } from "@tensorflow/tfjs";
 import { useDispatch } from "react-redux";
-import { updateAsset } from "../../../../actions/assets";
+import { createAsset, getAsset, updateAsset } from "../../../../actions/assets";
 const ChangeImage = ({ rounded = false,imageAsset,setImageAsset,article }) => {
   // const [imageAsset, setImageAsset] = useState(null);
   const [showImage, setShowImage] = useState(true);
@@ -18,17 +18,36 @@ const ChangeImage = ({ rounded = false,imageAsset,setImageAsset,article }) => {
     if (!file) return;
 
     try {
-      const resizedImage = await resizeImage(file);
-      const imageUrl = URL.createObjectURL(resizedImage); // Convertimos la imagen redimensionada en una URL
-      const fileNew = URL.createObjectURL(file); // Convertimos la imagen redimensionada en una URL
 
+         const isSvg = file.type === "image/svg+xml";
+
+    let imageUrl;
+
+    if (isSvg) {
+      // Para SVG simplemente lo convertís a URL
+      imageUrl = URL.createObjectURL(file);
+    } else {
+
+
+      const resizedImage = await resizeImage(file);
+       imageUrl = URL.createObjectURL(resizedImage); // Convertimos la imagen redimensionada en una URL
+      const fileNew = URL.createObjectURL(file); // Convertimos la imagen redimensionada en una URL
+    }
       //   setImageAsset(imageUrl);
-      dispatch(updateAsset({
+
+     const response =  await dispatch(getAsset({id:article?._id}))
+
+      if(response.payload.message === "Asset encontrado"){
+            dispatch(updateAsset({
             id: article?._id,
             assetData: {...article, image:imageUrl},
           }))
+      }else{
+        dispatch(createAsset({assetData:{image:imageUrl}}))
+      }
+  
       setImageAsset(imageUrl);
-      console.log("Imagen redimensionada:", resizedImage);
+      console.log("Imagen redimensionada:", imageUrl);
 
       // Puedes subirla al servidor o mostrarla en la app
     } catch (error) {

@@ -96,8 +96,6 @@ const getAllDocsByContactController = async (req, res) => {
     //   );
     // }
     let filteredDocs = doc.docs;
-    console.log('estos son los totales de buscador', totalDocs.docs && totalDocs.docs.length)
-    console.log(filteredDocs.length)
 
     if(filteredDocs.length == 0) {
       return res.status(200).json({
@@ -105,6 +103,7 @@ const getAllDocsByContactController = async (req, res) => {
         docs: []
       });
     }
+    console.log('esto es sortAlpha', sortAlpha)
     if (sortAlpha) {
       filteredDocs.sort((a, b) => {
         const aName = a._id?.toLowerCase() || "";
@@ -118,7 +117,7 @@ const getAllDocsByContactController = async (req, res) => {
         
 
     const total = await db.find({
-      selector: {},
+      selector: {contactId :contactId},
       fields: ['_id']  // Solo necesitamos los ids para contar el total
     });
 
@@ -130,18 +129,18 @@ const getAllDocsByContactController = async (req, res) => {
     if(statusFilter === "Todos" || statusFilter === null){
       if(search){
         if( totalDocs.docs.length) {
-          console.log('entra al if')
           localSkip = 1
           localTotal = totalDocs.docs.length
         }
       }
     }
       else {
+        if(statusFilter){
     if( totalDocs.docs.length) {
       // console.log('entra al if')
       localSkip = 1
       localTotal = totalDocs.docs.length
-    }}
+    }}}
 
     return res.status(200).json({
       success: true,

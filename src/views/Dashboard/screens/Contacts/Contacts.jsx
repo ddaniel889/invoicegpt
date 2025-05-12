@@ -38,6 +38,8 @@ import {
 } from "../../../../slices/contactsSlices";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
 import AgoDate, {agoDateUtil} from "../../../../utils/agoDateUtil"
+import AmountTransaction from "../../components/AmountTransaction/AmountTransaction";
+
 
 const Contacts = () => {
   const { t } = useTranslation("Contacts");
@@ -65,6 +67,8 @@ const Contacts = () => {
   const { sliceShowNewBill } = useSelector((state) => state.contacts);
 
   const { contacts, loading, contact, totalContacts } = useSelector((state) => state.contacts);
+
+  console.log('esto son todos los contacts' , contacts)
 
   const [contactData, setContactData] = useState({
     contactName: "",
@@ -396,29 +400,29 @@ const Contacts = () => {
     navigate(`/admin/contacts/${row._id}`);
   };
 
-  const [contactImages, setContactImages] = useState({});
+  // const [contactImages, setContactImages] = useState({});
 
   // UseEffect para obtener las imágenes de contacto
-  useEffect(() => {
-    const fetchImages = async () => {
-      const imageMap = {};
-      for (const row of contacts) {
-        try {
-          const response = await dispatch(
-            getContactImage({ contactId: row._id })
-          );
-          imageMap[row._id] = response.payload.image; // Guardar la imagen en el map
-        } catch (err) {
-          console.error(`Error al cargar imagen del contacto ${row._id}:`, err);
-        }
-      }
-      setContactImages(imageMap); // Establecer las imágenes
-    };
+  // useEffect(() => {
+  //   const fetchImages = async () => {
+  //     const imageMap = {};
+  //     for (const row of contacts) {
+  //       try {
+  //         const response = await dispatch(
+  //           getContactImage({ contactId: row._id })
+  //         );
+  //         imageMap[row._id] = response.payload.image; // Guardar la imagen en el map
+  //       } catch (err) {
+  //         console.error(`Error al cargar imagen del contacto ${row._id}:`, err);
+  //       }
+  //     }
+  //     setContactImages(imageMap); // Establecer las imágenes
+  //   };
 
-    if (contacts.length > 0) {
-      fetchImages(); // Solo se ejecuta si hay filas (contactos) para procesar
-    }
-  }, [dispatch]);
+  //   if (contacts.length > 0) {
+  //     fetchImages(); // Solo se ejecuta si hay filas (contactos) para procesar
+  //   }
+  // }, [dispatch]);
 
   useEffect(() => {
     dispatch(sliceSetNewContact(newContactProp));
@@ -559,7 +563,7 @@ const popupButtonRef = useRef([]);
       </td>
       <td>
         <div className={styles.name}>
-          <img src={contactImages[row._id] || emptyImage} alt="" />
+          <img src={row.image || emptyImage} alt="" />
           <div>
             <span>{row?.contactName}</span>
             <span>{row?.type}</span>
@@ -606,7 +610,9 @@ const popupButtonRef = useRef([]);
           >
             {t("see")}
           </a>
-          <span>(2.345)</span>
+          <AmountTransaction
+          row={row}
+          />
         </div>
       </td>
     </tr>

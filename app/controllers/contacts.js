@@ -193,9 +193,8 @@ const getAllContactsController = async (req, res) => {
           : bName.localeCompare(aName);
       });
     }
-
     // Eliminar solo el campo 'image' de cada contacto
-    const cleanedContacts = contacts.map(({ image, ...rest }) => rest);
+    const cleanedContacts = contacts
     let localSkip = skip
     let localTotal = total.docs.length
     // console.log('search',search)
@@ -214,7 +213,7 @@ const getAllContactsController = async (req, res) => {
     }
 
      
-      console.log('esto es local total', localTotal)
+      
 
     return res.status(200).send({
       success: true,
