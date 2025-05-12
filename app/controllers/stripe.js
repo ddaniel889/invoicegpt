@@ -6,7 +6,7 @@ const { connectDB } = require("./utils");
 const { catchedAsync } = require("../utils/err");
 const { updateAccount } = require("../services/emailManager");
 const stripe = require("stripe")(
-  "sk_test_51QUTjnJrDWENnRIx5AgnTo1sIyDvsMppmfOH7FsHC2SScYM3ibITPi5YtR1CMVv0JJ22Iyoov7OYaEpLxSROfS7A00yLdFumqy"
+  "sk_test_51RN35zQ4aaP8AJy7lQ2w0c8ZGr4hsI1q7S8ERbq68OegYNLUxz9xH2izcT6X4xV3Nb1CChQj4lxXJ969QKY1FBnD00227UTR9F"
 );
 
 // ================================ STRIPE ======================================
@@ -190,7 +190,7 @@ const createSetupIntentController = async (req, res) => {
     const setupIntent = await stripe.setupIntents.create({
       payment_method_types: ["card"],
     });
-
+console.log('setupIntent:::::::::::::',setupIntent.client_secret)
     return res.status(200).send({
       clientSecret: setupIntent.client_secret,
     });

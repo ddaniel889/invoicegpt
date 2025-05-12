@@ -29,7 +29,7 @@ import SetupPayment from "./screens/AccountSettings/StripeComponents/SetupPaymen
 import { loadStripe } from "@stripe/stripe-js";
 import AccountSettings from "./screens/AccountSettings/AccountSettings";
 const stripePromise = loadStripe(
-  "pk_live_51QUTjnJrDWENnRIxIm6EQ1yy5vckKRurXT3yYO9DcnzXI3hBB38LNtvILX2UgG1pvWcWcO00OCNs1laMyATAl320000RoIx74j"
+  "pk_test_51RN35zQ4aaP8AJy7HHcwnhM2EqrDNRyPWIohL4cTCQTV7xdeDcKjkYNrcY1yXZeDdcRaUIyupOujuQCgigStxkXZ001iU32eOG"
 );
 import { useTranslation } from "react-i18next";
 import PanelTemplate from "./components/PanelTemplate/PanelTemplate";

@@ -23,6 +23,17 @@ import { updateAccount } from "@src/actions/user";
 import { attachCustomPaymentMethod } from "@src/actions/stripe";
 import { useTranslation } from "react-i18next";
 import Button from "../../components/Button/Button";
+import {
+  CardCvcElement,
+  CardElement,
+  CardExpiryElement,
+  CardNumberElement,
+  Elements,
+  useElements,
+  useStripe,
+} from "@stripe/react-stripe-js";
+import { createSetupIntent } from "../../../../actions/stripe";
+import { loadStripe } from "@stripe/stripe-js";
 
 const UpgradePlanModal = ({
   user,
@@ -44,18 +55,23 @@ const UpgradePlanModal = ({
   savePaymentInfo,
   setSavePaymentInfo,
   setSecurityCode,
+  setExpirationDate
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
+  const stripe = useStripe();
+  const elements = useElements();
 
   const [billingDetails, setBillingDetails] = useState([]);
-console.log('billingDetailsbillingDetails',billingDetails)
+
+  console.log("billingDetailsbillingDetails", billingDetails);
+
   useEffect(() => {
     if (user?.billingDetails) {
       setBillingDetails([...user.billingDetails]);
     }
   }, [user]);
-
+const [message,setMessage] = useState('')
   const handleSaveUpgrade = async () => {
     const userDataToSave = {
       payMethod: {
@@ -66,11 +82,52 @@ console.log('billingDetailsbillingDetails',billingDetails)
       },
       billingDetails: billingDetails,
     };
+
     console.log("saving user data 2", userDataToSave);
-    // dispatch(updateUser({ userId: user.id, toUpdate: userDataToSave }));
+
     dispatch(updateAccount({ data: userDataToSave }));
+
+    // Crea el SetupIntent
+    const response = await dispatch(createSetupIntent());
+    console.log("respuesta al crear", response);
+    const clientSecret = response.payload.clientSecret;
+    console.log("responseSetupIntent", clientSecret);
+
+    const cardElement = elements.getElement(CardNumberElement);
+    if (!cardElement || !stripe) {
+      throw new Error("Stripe.js not initialized properly.");
+    }
+
+    // Confirma el SetupIntent
+    const result = await stripe.confirmCardSetup(clientSecret, {
+      payment_method: {
+        card: cardElement,
+        billing_details: {
+          name: "Jenny Rosen", // puedes cambiar esto por billingDetails.name si es dinámico
+        },
+      },
+    });
+
+    console.log("Resultado del setup intent:", result );
+    if( result?.setupIntent?.status  === "succeeded"){
+      setMessage('Se valido el metodo de pago correctamente')
+    }else{
+      setMessage(result?.error?.message)
+
+    }
   };
 
+  const handleCardNumberChange = (event) => {
+    setCardNumber(event.complete);
+  };
+
+  const handleExpiryChange = (event) => {
+    setExpirationDate(event.complete);
+  };
+
+  const handleCvcChange = (event) => {
+    setSecurityCode(event.complete);
+  };
   return (
     <div
       onClick={(e) => e.stopPropagation()}
@@ -122,7 +179,7 @@ console.log('billingDetailsbillingDetails',billingDetails)
                 const value = e.target.value;
                 setAfiliatedCode(value);
                 // if (value.length <= 4) {
-                  // setAfiliatedCode(value);
+                // setAfiliatedCode(value);
                 // }
               }}
               onKeyDown={(e) => {
@@ -171,6 +228,88 @@ console.log('billingDetailsbillingDetails',billingDetails)
         {/* ================ RIGHT ================ */}
         <div className={styles.leftContainer}>
           <h2 className={styles.upgradePlanTitle}>{t("pay")}</h2>
+          <CardNumberElement
+            options={{
+              style: {
+                base: {
+                  fontSize: "16px",
+                  color: "#424770",
+                  "::placeholder": {
+                    color: "#aab7c4",
+                  },
+                },
+                invalid: {
+                  color: "#9e2146",
+                },
+              },
+              // 👇 Esto desactiva el botón "Guardar con Link"
+              disableLink: true,
+            }}
+            onChange={handleCardNumberChange}
+          />
+          <CardExpiryElement
+            options={{
+              style: {
+                base: {
+                  fontSize: "16px",
+                  color: "#424770",
+                  "::placeholder": {
+                    color: "#aab7c4",
+                  },
+                },
+                invalid: {
+                  color: "#9e2146",
+                },
+              },
+              // 👇 Esto desactiva el botón "Guardar con Link"
+              disableLink: true,
+            }}
+            onChange={handleExpiryChange}
+          />
+          <CardCvcElement
+            options={{
+              style: {
+                base: {
+                  fontSize: "16px",
+                  color: "#424770",
+                  "::placeholder": {
+                    color: "#aab7c4",
+                  },
+                },
+                invalid: {
+                  color: "#9e2146",
+                },
+              },
+              // 👇 Esto desactiva el botón "Guardar con Link"
+              disableLink: true,
+            }}
+            onChange={handleCvcChange}
+          />
+          <span style={{
+            color:message == 'Se valido el metodo de pago correctamente' ?"green":"red"
+          }}>
+          {message}
+          </span>
+          {/* <CardElement
+            id="card"
+            options={{
+              style: {
+                base: {
+                  fontSize: "16px",
+                  color: "#424770",
+                  "::placeholder": {
+                    color: "#aab7c4",
+                  },
+                },
+                invalid: {
+                  color: "#9e2146",
+                },
+              },
+              // 👇 Esto desactiva el botón "Guardar con Link"
+              disableLink: true,
+            }}
+          /> */}
+
           <Button
             action={handleSaveUpgrade}
             type="button"
@@ -178,7 +317,7 @@ console.log('billingDetailsbillingDetails',billingDetails)
           >
             {t("saveCardInfo")}
           </Button>
-          <InputWithTitle
+          {/* <InputWithTitle
             title={t("cardNumber")}
             value={cardNumber}
             onChange={(e) => {
@@ -230,7 +369,7 @@ console.log('billingDetailsbillingDetails',billingDetails)
                 }
               }}
             />
-          </div>
+          </div> */}
           <CheckboxWithText
             state={savePaymentInfo}
             setState={setSavePaymentInfo}
@@ -257,12 +396,12 @@ const ShowPaymentMethodsModal = ({
   currentPaymentMethods,
   setSelectedCurrentPaymentMethod,
   handleSave,
-  billingDetails, setBillingDetails
-  
+  billingDetails,
+  setBillingDetails,
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
-  
+
   return (
     <div
       onClick={(e) => e.stopPropagation()}
@@ -337,15 +476,12 @@ const UpgradePlan = ({
   const [billingDetails, setBillingDetails] = useState([]);
   const [selectedPlan, setSelectedPlan] = useState(user?.userPlan || "Plus");
 
-
-  console.log('billingDetailsbillingDetails',billingDetails)
-    useEffect(() => {
-      if (user?.billingDetails) {
-        setBillingDetails([...user.billingDetails]);
-      }
-    }, [user]);
-
-
+  console.log("billingDetailsbillingDetails", billingDetails);
+  useEffect(() => {
+    if (user?.billingDetails) {
+      setBillingDetails([...user.billingDetails]);
+    }
+  }, [user]);
 
   const [cardNumber, setCardNumber] = useState(
     user?.payMethod?.cardNumber || ""
@@ -362,7 +498,9 @@ const UpgradePlan = ({
   const [areaCode, setAreaCode] = useState(user?.areaCode || "");
   const [country, setCountry] = useState(user?.country || "");
   const [savePaymentInfo, setSavePaymentInfo] = useState(true);
-  const [afiliatedCode, setAfiliatedCode] = useState(user?.referralCode || localStorage.getItem('referralCode'));
+  const [afiliatedCode, setAfiliatedCode] = useState(
+    user?.referralCode || localStorage.getItem("referralCode")
+  );
   const [showUpdatedSuccessfully, setShowUpdatedSuccessfully] = useState(false);
   const [selectedPaymentOption, setSelectedPaymentOption] = useState(
     user?.payMethod?.paymentMethod || "creditCard"
@@ -372,12 +510,9 @@ const UpgradePlan = ({
   const [isClosing, setIsClosing] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
 
-useEffect(() => {
-  
-  setAfiliatedCode(localStorage.getItem('referralCode'))
-}, [localStorage.getItem('referralCode')])
-
-
+  useEffect(() => {
+    setAfiliatedCode(localStorage.getItem("referralCode"));
+  }, [localStorage.getItem("referralCode")]);
 
   useCloseOnEsc(onClose);
   const rates = {
@@ -570,7 +705,7 @@ useEffect(() => {
         country,
         userPlan: selectedPlan,
         facturationEmail: email,
-        referralCode:afiliatedCode,
+        referralCode: afiliatedCode,
         paymentMethod: {
           method: selectedPaymentOption,
           details: {
@@ -593,13 +728,9 @@ useEffect(() => {
         })
       );
 
-      console.log("response update card", response);
-
-      // return false
-
       const _response = await dispatch(
         updateAccount({
-          data:afiliatedCode,
+          data: afiliatedCode,
         })
       );
 
@@ -674,9 +805,16 @@ useEffect(() => {
     };
     console.log("saving user data", userDataToSave);
     // dispatch(updateUser({ userId: user.id, toUpdate: userDataToSave }));
-   dispatch(updateAccount({ data: userDataToSave }));
+    dispatch(updateAccount({ data: userDataToSave }));
   };
 
+  const publicKey =
+    "pk_test_51RN35zQ4aaP8AJy7HHcwnhM2EqrDNRyPWIohL4cTCQTV7xdeDcKjkYNrcY1yXZeDdcRaUIyupOujuQCgigStxkXZ001iU32eOG";
+  const [stripePromise, setStripePromise] = useState(null);
+
+  useEffect(() => {
+    setStripePromise(loadStripe(publicKey));
+  }, []);
   return (
     <div
       onClick={handleClose}
@@ -685,37 +823,41 @@ useEffect(() => {
       {!user?.payMethod?.cardNumber &&
       !user?.payMethod?.expirationDate &&
       !user?.payMethod?.securityCode ? (
-        <UpgradePlanModal
+        <Elements stripe={stripePromise}>
+          <UpgradePlanModal
+            user={user}
+            isClosing={isClosing}
+            handleClose={handleClose}
+            selectedPaymentOption={selectedPaymentOption}
+            setSelectedPaymentOption={setSelectedPaymentOption}
+            afiliatedCode={afiliatedCode}
+            setAfiliatedCode={setAfiliatedCode}
+            handleSaveData={handleSaveData}
+            selectedPlan={selectedPlan}
+            setCardNumber={setCardNumber}
+            setExpirationDate={setExpirationDate}
+            isProcessing={isProcessing}
+            expirationDate={expirationDate}
+            selectedCurrentPaymentMethond={selectedCurrentPaymentMethond}
+            cardNumber={cardNumber}
+            securityCode={securityCode}
+            handleExpirationChange={handleExpirationChange}
+            savePaymentInfo={savePaymentInfo}
+            setSavePaymentInfo={setSavePaymentInfo}
+            setSecurityCode={setSecurityCode}
+          />
+        </Elements>
+      ) : (
+        <ShowPaymentMethodsModal
           user={user}
           isClosing={isClosing}
           handleClose={handleClose}
-          selectedPaymentOption={selectedPaymentOption}
-          setSelectedPaymentOption={setSelectedPaymentOption}
-          afiliatedCode={afiliatedCode}
-          setAfiliatedCode={setAfiliatedCode}
-          handleSaveData={handleSaveData}
-          selectedPlan={selectedPlan}
-          setCardNumber={setCardNumber}
-          isProcessing={isProcessing}
-          expirationDate={expirationDate}
           selectedCurrentPaymentMethond={selectedCurrentPaymentMethond}
-          cardNumber={cardNumber}
-          securityCode={securityCode}
-          handleExpirationChange={handleExpirationChange}
-          savePaymentInfo={savePaymentInfo}
-          setSavePaymentInfo={setSavePaymentInfo}
-          setSecurityCode={setSecurityCode}
-        />
-      ) : (
-        <ShowPaymentMethodsModal
-        user={user}
-        isClosing={isClosing}
-        handleClose={handleClose}
-        selectedCurrentPaymentMethond={selectedCurrentPaymentMethond}
-        currentPaymentMethods={currentPaymentMethods}
-        setSelectedCurrentPaymentMethod={setSelectedCurrentPaymentMethod}
-        handleSave={handleSave}
-        billingDetails={billingDetails} setBillingDetails={setBillingDetails}
+          currentPaymentMethods={currentPaymentMethods}
+          setSelectedCurrentPaymentMethod={setSelectedCurrentPaymentMethod}
+          handleSave={handleSave}
+          billingDetails={billingDetails}
+          setBillingDetails={setBillingDetails}
         />
       )}
 

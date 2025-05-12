@@ -72,7 +72,7 @@ export const createSetupIntent = createAsyncThunk(
           },
         }
       );
-      return res.data;
+      return { clientSecret: res.data.clientSecret };
     } catch (error) {
       console.error(
         "Error creating setup intent:",

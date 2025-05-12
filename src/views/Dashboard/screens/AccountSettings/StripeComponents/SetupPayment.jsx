@@ -7,7 +7,7 @@ import styles from "./Payment.module.css";
 import { createSetupIntent } from "../../../../../actions/stripe";
 
 const publicKey =
-  "pk_test_51NvRJUHKWJC5RfvvoOE7wUiZjv964Jo6tn0UqYFz7wbgrJC8rwQWU2zmF58VtbYyxRaAtsE8hfTQNwtjgZz0UXj000vIoR0J70";
+  "pk_test_51RN35zQ4aaP8AJy7HHcwnhM2EqrDNRyPWIohL4cTCQTV7xdeDcKjkYNrcY1yXZeDdcRaUIyupOujuQCgigStxkXZ001iU32eOG";
 
 function SetupPayment({ setPaymentId, onClose, clientId }) {
   const dispatch = useDispatch();
