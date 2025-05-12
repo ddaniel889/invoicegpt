@@ -124,6 +124,7 @@ const PanelAutomate = ({
         dispatch(tryConnectionAutomate({ id: automationData.id }));
       }
     } else if (type === "Outlook") {
+      console.log("dispatching outlookEmails", automationData.id);
       dispatch(outlookEmails({ automationId: automationData.id }));
     } else if (type === "Google Drive") {
       dispatch(driveFiles({ id: automationData.id }));
@@ -192,7 +193,7 @@ const PanelAutomate = ({
     }
   };
 
-  console.log("filteredAutomateSelected.length < 1", filteredAutomateSelected);
+  console.log("filterUserAutomations.length < 1", filterUserAutomations);
 
   return (
     <ModalBlackBgTemplate

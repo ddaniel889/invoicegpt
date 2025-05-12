@@ -11,6 +11,7 @@ require("isomorphic-fetch");
 const { filterGpt } = require("../services/automate/gpt");
 
 const { searchGmail } = require("../services/automate/api/gmail");
+const axios = require("axios");
 
 const addAuthController = async (req, res) => {
   try {
@@ -230,7 +231,7 @@ const createAutomationController = async (req, res) => {
       userId,
       email,
       ...automationData,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
       // automationData: { ...automationData, id: automationId },
     };
 
@@ -569,49 +570,55 @@ const importConnectionAttachmentController = async (req, res) => {
 };
 
 // ! <======> Start outlook auth controllers <======> */
-const msalConfig = {
-  auth: {
-    clientId: "e0e4034a-b833-47f3-bf09-ad710802c396",
-    authority:
-      "https://login.microsoftonline.com/6885f260-9453-4875-b049-d99ecfed6c82",
-    clientSecret: "HeP8Q~5ssMzYkynnefzwdn7Ak-vAVLRRVOh0JcYg",
-  },
-};
+const CLIENT_ID_MICROSOFT = "e0e4034a-b833-47f3-bf09-ad710802c396";
+const CLIENT_SECRET_MICROSOFT = "HeP8Q~5ssMzYkynnefzwdn7Ak-vAVLRRVOh0JcYg";
+const REDIRECT_URI_MICROSOFT =
+  "http://localhost:3006/api/automate/outlookRedirect";
 
-const cca = new msal.ConfidentialClientApplication(msalConfig);
+// const REDIRECT_URI_MICROSOFT =
+// "https://facturagpt.com/api/automate/outlookRedirect";
 
 async function getEmails(accessToken) {
-  const client = Client.init({
-    authProvider: (done) => done(null, accessToken),
-  });
-
-  let response;
   try {
-    // Consulta los correos con archivos adjuntos
-    response = await client
-      .api("https://graph.microsoft.com/v1.0/me/messages")
-      .get();
+    const graphResponse = await axios.get(
+      "https://graph.microsoft.com/v1.0/me/messages?$select=id,createdDateTime,bodyPreview,subject,hasAttachments&$filter=hasAttachments eq true&$top=6",
+      {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      }
+    );
 
-    // Filtrar correos que contengan adjuntos con extensiones .pdf o .png
-    const filteredEmails = response.value.filter((email) => {
-      if (!email.attachments || email.attachments.length === 0) return false;
+    const emailsWithAttachments = await Promise.all(
+      graphResponse.data.value.map(async (email) => {
+        try {
+          // Obtener los archivos adjuntos para este correo
+          const attachmentsResponse = await axios.get(
+            `https://graph.microsoft.com/v1.0/me/messages/${email.id}/attachments`,
+            {
+              headers: { Authorization: `Bearer ${accessToken}` },
+            }
+          );
 
-      // Verificar si algún adjunto tiene extensión .pdf o .png
-      return email.attachments.some((attachment) => {
-        const fileName = attachment.name.toLowerCase();
-        return fileName.endsWith(".pdf") || fileName.endsWith(".png");
-      });
-    });
-
-    return response; // Devuelve solo los correos filtrados
+          // Añadir la información de los archivos adjuntos al objeto del correo
+          return {
+            ...email,
+            attachments: attachmentsResponse.data.value,
+          };
+        } catch (error) {
+          console.error(
+            `Error al obtener adjuntos para el correo ${email.id}:`,
+            error.message
+          );
+          return {
+            ...email,
+            attachments: [],
+            error: "No se pudieron obtener los archivos adjuntos",
+          };
+        }
+      })
+    );
+    return emailsWithAttachments;
   } catch (error) {
-    console.log("Error Graph:", error);
-    console.log("Error Graph detallado:", {
-      statusCode: error.statusCode,
-      code: error.code,
-      message: error.message,
-      requestId: error.requestId,
-    });
+    console.error("Error al obtener correos con adjuntos:", error);
     throw error;
   }
 }
@@ -619,59 +626,87 @@ async function getEmails(accessToken) {
 const outlookAuthController = async (req, res) => {
   const { id } = req.params;
   const userId = id.split("_").pop();
-  const authCodeUrlParams = {
-    scopes: ["user.read", "mail.read", "offline_access"],
-    redirectUri: "http://localhost:3006/api/automate/outlookRedirect",
-  };
 
   const dbDocs = await connectDB(`db_${userId}_auth`);
   const inseertAndGetId = await dbDocs.insert({ userId, type: "Outlook" });
 
+  req.session.userId = userId;
   req.session.authId = inseertAndGetId.id;
 
-  req.session.userId = userId;
-
-  cca
-    .getAuthCodeUrl(authCodeUrlParams)
-    .then((url) => res.redirect(url))
-    .catch((err) => res.status(500).send(err.message));
+  const authUrl = `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=${CLIENT_ID_MICROSOFT}&response_type=code&redirect_uri=${REDIRECT_URI_MICROSOFT}&scope=https://graph.microsoft.com/Mail.Read https://graph.microsoft.com/User.Read offline_access&prompt=select_account`;
+  res.redirect(authUrl);
 };
 
 const outlookRedirectController = async (req, res) => {
-  const tokenRequest = {
-    code: req.query.code,
-    scopes: ["user.read", "mail.read"],
-    redirectUri: "http://localhost:3006/api/automate/outlookRedirect",
-  };
+  const code = req.query.code;
+  if (!code)
+    return res.status(400).send("Código de autorización no encontrado");
 
-  cca
-    .acquireTokenByCode(tokenRequest)
-    .then(async (response) => {
-      const dbDocs = await connectDB(`db_${req.session.userId}_auth`);
-      const result = await dbDocs.find({
-        selector: {
-          userId: req.session.userId,
-          type: "Outlook",
-          _id: req.session.authId,
-        },
-      });
-      if (result.docs.length > 0) {
-        // Si ya existe, actualiza el documento
-        const doc = result.docs[0];
-        doc.accessToken = response.accessToken;
-        doc.account = response.account;
-        await dbDocs.insert(doc); // insert actúa como upsert si incluyes _id y _rev
-      } else {
-        // Si no existe, crea uno nuevo
-        await dbDocs.insert({
-          userId: req.session.userId,
-          accessToken: response.accessToken,
-          account: response.account,
-        });
+  try {
+    const dbDocs = await connectDB(`db_${req.session.userId}_auth`);
+    const result = await dbDocs.find({
+      selector: {
+        userId: req.session.userId,
+        type: "Outlook",
+        _id: req.session.authId,
+      },
+    });
+
+    const tokenResponse = await axios.post(
+      "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+      new URLSearchParams({
+        client_id: CLIENT_ID_MICROSOFT,
+        client_secret: CLIENT_SECRET_MICROSOFT,
+        redirect_uri: REDIRECT_URI_MICROSOFT,
+        grant_type: "authorization_code",
+        code: code,
+        scope:
+          "https://graph.microsoft.com/Mail.Read https://graph.microsoft.com/User.Read offline_access",
+      }).toString(),
+      {
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
       }
-      res.redirect("http://localhost:3005"); // Redirige al frontend
-    })
-    .catch((err) => res.status(500).send(err.message));
+    );
+
+    const accessToken = tokenResponse.data.access_token;
+    const refreshToken = tokenResponse.data.refresh_token;
+    const expiresIn = tokenResponse.data.expires_in * 1000 + Date.now();
+
+    const userResponse = await axios.get(
+      "https://graph.microsoft.com/v1.0/me",
+      {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      }
+    );
+
+    if (result.docs.length > 0) {
+      // Si ya existe, actualiza el documento
+      const doc = result.docs[0];
+      doc.accessToken = accessToken;
+      doc.refreshToken = refreshToken;
+      doc.expiresIn = expiresIn;
+      doc.account = userResponse.data;
+      await dbDocs.insert(doc); // insert actúa como upsert si incluyes _id y _rev
+    } else {
+      // Si no existe, crea uno nuevo
+      await dbDocs.insert({
+        userId: req.session.userId,
+        accessToken: accessToken,
+        refreshToken: refreshToken,
+        expiresIn: expiresIn,
+        account: userResponse.data,
+      });
+    }
+
+    // Redirigir al frontend con el token en la URL
+    res.redirect("http://localhost:3005");
+  } catch (error) {
+    console.error(
+      "Error al obtener el token:",
+      error.response?.data || error.message
+    );
+    res.status(500).send("Error al obtener el token");
+  }
 };
 
 const outlookIsAuthenticatedController = async (req, res) => {
@@ -682,8 +717,6 @@ const outlookIsAuthenticatedController = async (req, res) => {
   const result = await dbDocs.find({
     selector: { userId: id, type: "Outlook" },
   });
-
-  console.log("result 123", result);
 
   if (result.docs.length > 0) {
     res.status(200).send({
@@ -700,25 +733,74 @@ const outlookEmails = async (req, res) => {
   const { automationId } = req.body;
   const user = req.user;
   const id = user._id.split("_").pop();
-  const dbAuth = await connectDB(`db_${id}_auth`);
-  const dbAutomations = await connectDB(`db_automations`);
-  const selectedEmailConnection = await dbAutomations.find({
-    selector: { id: automationId },
-  });
-
-  const dataFromAuth = await dbAuth.find({
-    selector: {
-      userId: selectedEmailConnection.docs[0].selectedEmailConnection.userId,
-      type: selectedEmailConnection.docs[0].selectedEmailConnection.type,
-      _id: selectedEmailConnection.docs[0].selectedEmailConnection.id,
-    },
-  });
-
-  const accessToken = dataFromAuth.docs[0].accessToken;
-  console.log("accessToken", accessToken);
   try {
+    const dbAuth = await connectDB(`db_${id}_auth`);
+    const dbAutomations = await connectDB(`db_automations`);
+    const selectedEmailConnection = await dbAutomations.find({
+      selector: { id: automationId },
+    });
+
+    const dataFromAuth = await dbAuth.find({
+      selector: {
+        userId: selectedEmailConnection.docs[0].selectedEmailConnection.userId,
+        type: selectedEmailConnection.docs[0].selectedEmailConnection.type,
+        _id: selectedEmailConnection.docs[0].selectedEmailConnection.id,
+      },
+    });
+
+    let accessToken = dataFromAuth.docs[0].accessToken;
+    let refreshToken = dataFromAuth.docs[0].refreshToken;
+    let expiresIn = dataFromAuth.docs[0].expiresIn;
+    console.log("expiresIn 11 =>", Date.now() - (expiresIn - 5 * 60 * 1000));
+
+    if (Date.now() > expiresIn - 5 * 60 * 1000) {
+      console.log("refreshing token", expiresIn - 5 * 60 * 1000, Date.now());
+      const tokenResponse = await axios.post(
+        "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+        new URLSearchParams({
+          client_id: CLIENT_ID_MICROSOFT,
+          client_secret: CLIENT_SECRET_MICROSOFT,
+          refresh_token: refreshToken,
+          grant_type: "refresh_token",
+          scope:
+            "https://graph.microsoft.com/Mail.Read https://graph.microsoft.com/User.Read offline_access",
+        }).toString(),
+        {
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        }
+      );
+
+      accessToken = tokenResponse.data.access_token;
+
+      // Paso 1: Obtener el documento completo
+      const docToUpdate = await dbAuth.get(dataFromAuth.docs[0]._id);
+
+      // Paso 2: Actualizar los campos necesarios
+      docToUpdate.accessToken = tokenResponse.data.access_token;
+      docToUpdate.refreshToken = tokenResponse.data.refresh_token;
+      docToUpdate.expiresIn = tokenResponse.data.expires_in * 1000 + Date.now();
+
+      // Paso 3: Guardar el documento modificado (PUT)
+      await dbAuth.insert(docToUpdate);
+    }
+
     const emails = await getEmails(accessToken);
-    res.status(200).send({ data: emails.value, success: true });
+    const dbDocs = await connectDB(`db_${id}_docs`);
+    const checkIfWasInported = emails.map(async (email) => {
+      const doc = await dbDocs.find({
+        selector: { emailId: email.id },
+      });
+      return {
+        ...email,
+        wasImported: doc.docs.length > 0,
+      };
+    });
+
+    const search = await Promise.all(checkIfWasInported);
+
+    console.log("search 11 =>", search);
+
+    res.status(200).send({ data: search, success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

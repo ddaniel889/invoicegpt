@@ -180,6 +180,8 @@ const automationsSlices = createSlice({
           (item) => {
             if (item.emailId === action.payload) {
               return { ...item, wasImported: true };
+            } else if (item.id === action.payload) {
+              return { ...item, wasImported: true };
             }
             return item;
           }

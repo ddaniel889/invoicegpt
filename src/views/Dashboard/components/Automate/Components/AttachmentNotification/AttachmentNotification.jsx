@@ -93,17 +93,18 @@ const AttachmentNotification = ({ attachments, type, automationId }) => {
   return (
     <div className={styles.AttachmentNotification}>
       {displayAttachments.map((attachment, index) => {
+        console.log("attachment 987 ==>", attachment);
         if (type === "Outlook") {
           return (
             <div className={styles.attachment} key={index}>
-              <div className={styles.icon}>{getIcon("application/pdf")}</div>
+              <div className={styles.icon}>{getIcon(attachment.attachments[0]?.contentType || "application/pdf")}</div>
               <div className={styles.content}>
                 <div>
-                  <b> {attachment.subject}</b>
-                  {!attachment.subject ? (
+                  <b> {attachment.attachments[0]?.name}</b>
+                  {!attachment.wasImported ? (
                     <button
                       onClick={() =>
-                        handleImportAttachments(attachment.emailId)
+                        handleImportAttachments(attachment.id)
                       }
                     >
                       {t("import")}
