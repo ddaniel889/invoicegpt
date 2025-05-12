@@ -125,7 +125,7 @@ if (sortQuantity) {
     // });
 
     // Aplicar paginación manual después de ordenar
-    console.log('esto es el total', total)
+    // console.log('esto es el total', total)
     let localSkip = skip
     let localTotal = total.docs.length
     // console.log('search',search)

@@ -33,45 +33,8 @@ const flattenTextNodes = (obj) => {
       return value;
     } else if (obj._attributes?.type === 'date') {
       const mask = obj._attributes.mask || 'DD-MM-AAAA';
-      
-      const formatDate = (dateStr, mask) => {
-        let parts;
-        if (dateStr.includes('/')) {
-          parts = dateStr.split('/');
-        } else if (dateStr.includes('-')) {
-          parts = dateStr.split('-');
-        } else {
-          return dateStr;
-        }
-
-        let year, month, day;
-        if (mask.startsWith('AAAA')) {
-          day = parts[0];
-          month = parts[1];
-          year = parts[2];
-        } else {
-          year = parts[0];
-          month = parts[1];
-          day = parts[2];
-        }
-
-        if (year.length === 2) {
-          year = '20' + year;
-        }
-
-        month = month.padStart(2, '0');
-        day = day.padStart(2, '0');
-
-        if (mask.startsWith('AAAA')) {
-          return `${year}-${month}-${day}`;
-        } else {
-          return `${day}-${month}-${year}`;
-        }
-      };
-
+    
       const date = formatDate(value, mask);
-      console.log('mask', value, mask)
-      console.log('date', date)
       return date;
     } else if (obj._attributes?.type === 'number' || obj._attributes?.type === 'integer') {
       const num = parseInt(value, 10);
@@ -94,6 +57,8 @@ const flattenTextNodes = (obj) => {
 
   const result = Array.isArray(obj) ? [] : {};
   for (const key in obj) {
+    if (key === '_attributes') continue;
+    
     const value = flattenTextNodes(obj[key]);
     if (Array.isArray(result)) {
       result.push(value);
@@ -110,4 +75,42 @@ const flattenTextNodes = (obj) => {
 module.exports = {
   connectDB,
   flattenTextNodes
+};
+
+
+
+
+const formatDate = (dateStr, mask) => {
+  let parts;
+  if (dateStr.includes('/')) {
+    parts = dateStr.split('/');
+  } else if (dateStr.includes('-')) {
+    parts = dateStr.split('-');
+  } else {
+    return dateStr;
+  }
+
+  let year, month, day;
+  if (mask.startsWith('AAAA')) {
+    day = parts[0];
+    month = parts[1];
+    year = parts[2];
+  } else {
+    year = parts[0];
+    month = parts[1];
+    day = parts[2];
+  }
+
+  if (year.length === 2) {
+    year = '20' + year;
+  }
+
+  month = month.padStart(2, '0');
+  day = day.padStart(2, '0');
+
+  if (mask.startsWith('AAAA')) {
+    return `${year}-${month}-${day}`;
+  } else {
+    return `${day}-${month}-${year}`;
+  }
 };
