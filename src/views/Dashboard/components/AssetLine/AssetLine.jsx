@@ -42,8 +42,6 @@ const AssetLine = ({
 const [imageAsset, setImageAsset] = useState(null);
 const [editing, setEditing] = useState(false)
 
-console.log('esto es editinggggggggggggggggggggggg', editing)
-
 useEffect(() => {
   article.image && setImageAsset(article.image)
 },[])

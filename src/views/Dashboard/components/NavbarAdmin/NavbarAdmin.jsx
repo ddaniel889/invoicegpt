@@ -109,6 +109,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [deleteChats, setDeleteChats] = useState(false);
   const [showColorPicker, setShowColorPicker] = useState(null);
   const [showOptions, setShowOptions] = useState(false);
+  
   // =======================
   const [typeContentAutomate, setTypeContentAutomate] = useState("");
 
@@ -365,7 +366,7 @@ console.log('fromPathfromPath',fromPath)
         <div className={styles.hiddenMobile}>
           <div className={styles.profile}>
             {!isOpen ? (
-              <a
+              <a  data-tooltip={t('deployOptions')}
                 onClick={() => setIsOpen((prev) => !prev)}
                 className={styles.addIcon}
                 style={{ marginBottom: '3px' }}
@@ -385,23 +386,24 @@ console.log('fromPathfromPath',fromPath)
               // href="/admin/chat"
               onClick={() => setFromPath("chat")}
               className={fromPath.includes("chat") ? styles.active : ""}
+              data-tooltip={t('chat')}
 
             >
               <ChatIcon />
             </a>
-            <a
+            <a data-tooltip={t('contacts')}
               onClick={() => setFromPath("contacts")}
               className={fromPath?.startsWith("contacts") ? styles.active : ""}
             >
               <ClientIcon />
             </a>
-            <a
+            <a data-tooltip={t('assets')}
               onClick={() => setFromPath("assets")}
               className={fromPath == "assets" ? styles.active : ""}
             >
               <BoxIcon />
             </a>
-            <a
+            <a data-tooltip={t('notifications')}
               className={`${styles.number} 
                 ${fromPath == "notification" ? styles.active : ""}`}
               onClick={() => setFromPath("notification")}

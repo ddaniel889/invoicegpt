@@ -52,7 +52,7 @@ const PaginationTables = ({
   };
 
   return (
-    <div className={styles.paginationContainer}>
+    <div className={styles.paginationContainer}  style={father === 'automate' ? {width:"100%", maxWidth:"100%", justifyContent:"space-between"}:{}}>
       {totalData > limit && (
         <div className={styles.paginationContainer}>
           <Button
@@ -149,6 +149,7 @@ const PaginationTables = ({
         options={["20", "50", "100", "250", "500"]}
         selectedOption={limit}
         setSelectedOption={(option) => setLimit(Number(option))}
+        father={father}
       />
     </div>
   );

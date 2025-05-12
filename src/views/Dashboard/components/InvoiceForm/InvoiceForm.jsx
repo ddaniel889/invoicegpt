@@ -21,7 +21,7 @@ import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { getUserFiles, updateNameFileS3 } from "../../../../actions/scaleway";
 import TalkWithAi from "./TalkWithAi/TalkWithAi";
-import {agoDateUtil} from "../../../../utils/agoDateUtil"
+import AgoDate, {agoDateUtil} from "../../../../utils/agoDateUtil"
 
 export default function InvoiceForm({
   handleAddNote,
