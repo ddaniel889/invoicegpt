@@ -219,13 +219,7 @@ const Automate = ({
                 </div>
               </div>
             </div>
-            <PaginationTables
-              totalData={filteredData.length}
-              limit={limit}
-              page={page}
-              setPage={setPage}
-              setLimit={setLimit}
-            />
+          
 
             <div className={styles.buttonsTypeContainer}>
               <button
@@ -302,6 +296,17 @@ const Automate = ({
                     })}
               </div>
             </div>
+           { filteredData.length > 20 && <div className={styles.paginationTableContainer}>
+      <PaginationTables
+              totalData={filteredData.length}
+              limit={limit}
+              page={page}
+              setPage={setPage}
+              setLimit={setLimit}
+              father={'automate'}
+            />
+            </div>}
+          
           </div>
         )}
 

@@ -58,6 +58,8 @@ import { FaCheckCircle } from "react-icons/fa";
 import { TbAlertTriangleFilled } from "react-icons/tb";
 import { GoXCircleFill } from "react-icons/go";
 import { LuTrash2 } from "react-icons/lu";
+import DynamicTable from "../DynamicTable/DynamicTable";
+import AgoDate, {agoDateUtil} from "../../../../utils/agoDateUtil"
 
 import {
   fetchFiles,
@@ -602,6 +604,50 @@ console.log('a')
       }
     };
 
+    const tableHeaders = [
+    { label: t("Logo"), key: "Logo" },
+    { label: t("state"), key: "state" },
+    { label: t("date"), key: "date" },
+  ];
+
+    const icons = [<FaCheckCircle color="#009F7A"/>
+    ,<FaClock color="#FF9D00" />
+    ,<TbAlertTriangleFilled color="#FF5500" />
+    ,<GoXCircleFill color="#C5221F" />
+    ,<LuTrash2 color="#8A0300" />]
+  
+  const data = [{ logo: icons[0],state:optionsName[0], createdAt: "2025-05-09T10:25:10.315Z"},
+{ logo: icons[1],state:optionsName[1], createdAt: "2025-05-08T10:25:10.315Z"},
+{ logo: icons[0],state:optionsName[0], createdAt: "2025-05-07T10:25:10.315Z"},
+{ logo: icons[2],state:optionsName[2], createdAt: "2025-05-06T10:25:10.315Z"},
+{ logo: icons[4],state:optionsName[4], createdAt: "2025-05-05T10:25:10.315Z"}]
+
+const renderRow = (row, index) => (
+    <tr
+      key={index}
+      className={styles.optionsTr}
+      // onClick={() => {
+      //   setCreatingBill(false);
+      //   // setShowNewClient(true);
+      //   setNewContact(true);
+      //   dispatch(setAsset(row));
+      //   dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
+      //   dispatch(setFatherNewAsset('assets'))
+      //   navigate(`/admin/assets/${row._id}`);
+      // }}
+    >
+      <td>{row.logo}</td>
+      <td>{row.state}</td>
+      <td>{row.createdAt ? <AgoDate
+                    dateString={
+                      row.createdAt
+                    }
+                  />:""}
+      </td>
+    </tr>
+  );
+
+
     return (
       <div className={styles.detailsContainer}>
         <div className={styles.detailsContent}>
@@ -628,6 +674,19 @@ console.log('a')
                 />
               </div>
             </div>
+
+            <DynamicTable 
+             columns={tableHeaders}
+            // data={docByClient?.doc?.totalData?.assetList || assets}
+            data={data}
+            renderRow={renderRow}
+            hideCheckbox={true}
+            limit={2}
+            // selectedIds={clientSelected}
+            // onSelectAll={selectAllClients}
+            // onSelect={toggleSelection}
+            />
+            
             <Button action={() => setBeforeApproveDocument(true)}>
               <LockIcon /> {t("approveDocument")}
             </Button>

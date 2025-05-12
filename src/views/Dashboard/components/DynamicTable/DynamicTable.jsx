@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState,useEffect } from "react";
 import styles from "./DynamicTable.module.css"; // Archivo de estilos
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
@@ -12,14 +12,21 @@ const DynamicTable = ({
   onSelect,
   hideCheckbox = false,
   path = "",
-  ref
+  ref,
+  limit
 }) => {
   const [t] = useTranslation('Contacts')
   const [sortConfig, setSortConfig] = useState({
     key: null,
     isAscending: true,
   });
+  const [localLimit, setLocalLimit] = useState(limit)
 
+  useEffect(() =>{
+    console.log('entra en el use effect de dynamic table', limit)
+    setLocalLimit(limit)
+  },[])
+  console.log('esto es local limit', localLimit)
   console.log('esto es data', data)
 
   // Función para obtener el valor correcto basado en la clave
@@ -135,9 +142,13 @@ const DynamicTable = ({
           </tr>
         </thead>
         <tbody>
-          {sortedData.map((item, index) => renderRow(item, index, onSelect))}
+          {localLimit ? sortedData.slice(0,localLimit).map((item, index) => renderRow(item, index, onSelect)) :
+          sortedData.map((item, index) => renderRow(item, index, onSelect))}
         </tbody>
       </table>
+          {localLimit && <div className={styles.seeMoreContainer}>
+            <span onClick={() => setLocalLimit(null)}>{t('seeMore')}</span>
+            </div>}
     </div>
   );
 };

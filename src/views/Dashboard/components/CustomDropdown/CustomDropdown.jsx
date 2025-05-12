@@ -15,6 +15,7 @@ import {
   setDeleteAuthDrive,
   setSelectedEmailConnection,
 } from "../../../../slices/automateSlices";
+import FlexApi from "twilio/lib/rest/FlexApi";
 
 const CustomDropdown = ({
   editing = true,
@@ -58,7 +59,8 @@ const CustomDropdown = ({
   selectedColor,
   setSelectedColor,
   backgroundColor,
-  setIcon
+  setIcon,
+  father
 }) => {
   const [t] = useTranslation("Preview");
   const data = AutomateDataComponent();
@@ -73,6 +75,7 @@ const CustomDropdown = ({
   const dispatch = useDispatch();
   const userId = useSelector((state) => state.user.user.id);
 
+
   const handleToggle = (e) => {
     if (editable) {
       e.stopPropagation();
@@ -81,7 +84,6 @@ const CustomDropdown = ({
   };
 
   const handleOptionClick = (option) => {
-    console.log('entra a handle option click', option)
     if (fromHeader && option.email) {
       setSelectedOption(option);
       setIsOpen(false);
@@ -163,6 +165,8 @@ const CustomDropdown = ({
   const [popupPosition, setPopupPosition] = useState("bottom");
 
   const updatePopupPosition = () => {
+
+    if(father === 'automate') setPopupPosition("top");
     if (
       isOpen &&
       selectorRef.current &&
@@ -184,12 +188,12 @@ const CustomDropdown = ({
         selectorRect.top,
         parentRect.bottom - parentRect.top
       );
-
       // Determinar la posición del popup
-      if (spaceBelow >= popupRect.height) {
+      if(father === 'automate') setPopupPosition("top");
+      else if (spaceBelow >= popupRect.height) {
         setPopupPosition("bottom");
       } else if (spaceAbove >= popupRect.height) {
-        setPopupPosition("top");
+       setPopupPosition("top");
       } else {
         // Si no hay suficiente espacio, priorizar la parte inferior
         setPopupPosition("bottom");
@@ -230,6 +234,7 @@ const CustomDropdown = ({
     <div
       onClick={(e) => e.stopPropagation()}
       className={styles.dropdownContainer}
+      style={father === 'automate' ? {width:"30%", flex:"none"}:{}}
       ref={dropdownRef}
     >
       <div
@@ -577,9 +582,7 @@ const CustomDropdown = ({
                         className={`${styles.dropdownOption} ${CustomDropdownOptionStyles} 
                         `}
                         onClick={() => {
-                          if (!AIModels) {
-                            console.log('entra al primer if')
-                            
+                          if (!AIModels) {                            
                             setSelectedOption &&
                               handleOptionClick(
                                 hasObject ? option.value : option
@@ -588,7 +591,6 @@ const CustomDropdown = ({
                               setSelectedColor(colorMap[option]);
                               setIcon && setIcon(index)
                           } else {
-                            console.log('entra al segundo if')
                             setSelectedOption &&
                               AIModels &&
                               // option == "GPT4O-Mini" &&
