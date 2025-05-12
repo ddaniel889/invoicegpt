@@ -138,7 +138,7 @@ const getAllContactsController = async (req, res) => {
     if (statusFilter && statusFilter !== "Todos") {
       selector.status = statusFilter;
     }
-    console.log('esto es selector', selector)
+    // console.log('esto es selector', selector)
     // console.log('esto es limit', limit)
     // console.log('esto es skip', skip)
     let clients
@@ -212,8 +212,6 @@ const getAllContactsController = async (req, res) => {
       localTotal = totalClients.docs.length
     }
 
-     
-      
 
     return res.status(200).send({
       success: true,
