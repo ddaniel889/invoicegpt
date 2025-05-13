@@ -174,6 +174,63 @@ const deleteChatController = async (req, res) => {
   }
 };
 
+const restartLastMessageController = async (req, res) => {
+  const user = req.user;
+  const { chatId } = req.params;
+
+  const id = user._id.split("_").pop();
+
+  try {
+    const dbName = `db_${id}_chat`;
+    const db = await connectDB(dbName);
+
+    const result = await db.find({
+      selector: {
+        _id: chatId,
+      },
+      limit: 1,
+    });
+
+    if (!result.docs || result.docs.length === 0) {
+      return res.status(404).json({
+        success: false,
+        error: "Chat no encontrado",
+      });
+    }
+
+    const chat = result.docs[0];
+
+    if (!Array.isArray(chat.messages) || chat.messages.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: "El chat no contiene mensajes para eliminar",
+      });
+    }
+
+    // Eliminar el último mensaje
+    chat.messages.pop();
+
+    // Guardar el documento actualizado
+    await db.insert(chat);
+
+    const lastMessage = chat.messages[chat.messages.length - 1] || null;
+
+    return res.json({
+      success: true,
+      message: "Último mensaje eliminado",
+      lastMessage,
+    });
+
+  } catch (error) {
+    console.error("Error en popLastMessageController:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Error al procesar el chat",
+    });
+  }
+};
+
+
 const validateTokenGPT = async (req, res) => {
   const user = req?.user;
 
@@ -204,8 +261,9 @@ const sendMessageController = async (req, res) => {
   // Extraer text y agent del JSON en newMessage.text
   const parsedText = JSON.parse(text);
   const messageText = parsedText.text; 
-  const agent = parsedText.agent; 
+  const agentName = parsedText.agentName; 
   const tone = parsedText.tone; 
+  const answer = parsedText.answer; 
   const description = parsedText.description; 
   const typeChat = parsedText.typeChat; 
   const file = parsedText.file; 
@@ -220,7 +278,7 @@ console.log('parsedText',parsedText)
   //   });
   // }
 
-  const result_meet = await meetGPT(res, messageText, tokenGPT, id, user._id,language,description,tone);
+  const result_meet = await meetGPT(res, messageText, tokenGPT, id, user._id,language,description,tone,answer);
 
   // return false
 
@@ -259,7 +317,7 @@ console.log('parsedText',parsedText)
       chat = {
         _id: chatId,
         name: "Nuevo Chat",
-        agent: agent,
+        agent: agentName,
         messages: [],
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -270,7 +328,7 @@ console.log('parsedText',parsedText)
       type: "me",
       userId: id,
       text: messageText,
-      agent: agent,
+      agent: agentName,
       timestamp: new Date().toISOString(),
       fileName: file?.name,
       fileType: file?.extension,
@@ -1049,5 +1107,6 @@ module.exports = {
   updateMessagePinLikeController,
   deleteMessageController,
   deleteAllChatsAgentsController,
-  getAgentImagesController
+  getAgentImagesController,
+  restartLastMessageController
 };

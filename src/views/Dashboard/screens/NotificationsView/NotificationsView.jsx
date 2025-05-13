@@ -89,10 +89,9 @@ const NotificationsView = () => {
   console.log("estas son las notificaciones", notifications);
 
   const [selectedOption, setSelectedOption] = useState({
-    "Orden Alfabético": "A-Z", // Valor predeterminado para "Orden Alfabético"
-    Estado: "Todos", // Valor predeterminado para "Estado"
-    Generado: "Todos", // Valor predeterminado para "Generado"
-    Contacto: "Contacto 1", // Valor predeterminado para "Contacto"
+    "Orden Alfabético": "A-Z",
+    "date": t('1month'), // Valor predeterminado para "Orden Alfabético"
+
   });
 
   const options = [
@@ -105,79 +104,60 @@ const NotificationsView = () => {
       ],
     },
     {
-      name: "Estado",
-      label: t("status"),
+      name: "date",
+      label: t("date"),
       subOptions: [
-        { display: t("all"), value: "Todos" },
-        { display: t("approved"), value: "Aprobados" },
-        { display: t("notApproved"), value: "No aprobados" },
-        { display: t("paid"), value: "Pagados" },
-        { display: t("pending"), value: "Pendiente" },
-        { display: t("defaulted"), value: "Incumplidos" },
-        { display: t("expired"), value: "Vencido" },
-        { display: t("cancelled"), value: "Anulados" },
+        { display: t('1month'), value: "1month" },
+        { display: t('3month'), value: "3month" },
+        { display: t('6month'), value: "6month" },
+        { display: t('1year'), value: "1year" },
+        
       ],
     },
-    {
-      name: "Generado",
-      label: t("generated"),
-      subOptions: [
-        { display: t("higherToLower"), value: "Mayor a menos" },
-        { display: t("lowerToHigher"), value: "Menor a mayor" },
-      ],
-    },
-    {
-      name: "Contacto",
-      label: t("contact"),
-      subOptions: [
-        { display: t("higherToLower"), value: "Mayor a menos" },
-        { display: t("lowerToHigher"), value: "Menor a mayor" },
-      ],
-    },
+ 
   ];
 
-  useEffect(() => {
-    console.log("entra al use effect");
-    const fn = async () => {
-      console.log("entra al fn");
-      const response = await dispatch(
-        getAllNotifications({
-          // search: searchTerm,
-          limit,
-          skip: page * limit,
-          sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
-          statusFilter: selectedOption.Estado,
-          sortQuantity: selectedOption.Generado,
-        })
-      );
-      // setNotifications(notifications);
-      console.log("NOTIFICATIONS", response);
-      if (response.payload.success) {
-        setNotifications(response.payload.notification.docs);
-        setTotal(response.payload.total.docs);
-      }
-    };
+  // useEffect(() => {
+  //   console.log("entra al use effect");
+  //   const fn = async () => {
+  //     console.log("entra al fn",selectedOption);
+  //     const response = await dispatch(
+  //       getAllNotifications({
+  //         // search: searchTerm,
+  //         limit,
+  //         skip: page * limit,
+  //         sortDate: selectedOption.fecha,
+  //       })
+  //     );
+  //     // setNotifications(notifications);
+  //     console.log("NOTIFICATIONS", response);
+  //     if (response.payload.success) {
+  //       setNotifications(response.payload.notification.docs);
+  //       setTotal(response.payload.total.docs);
+  //     }
+  //   };
 
-    fn();
-  }, []);
+  //   fn();
+  // }, []);
   const [swiped, setSwiped] = useState(false);
 
   const searchInputRef = useRef(null);
 
   const getAllNotificationsFn = async () => {
+    console.log("entra al fn",selectedOption.date);
     const response = await dispatch(
       getAllNotifications({
         // search: searchTerm,
         limit,
         skip: page * limit,
-        sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
-        statusFilter: selectedOption.Estado,
-        sortQuantity: selectedOption.Generado,
+        sortAlpha: selectedOption["Orden Alfabético"],
+        sortDate: selectedOption.date,
       })
     );
     console.log("NOTIFICATIONS", response);
     if (response.payload.success) {
-      setNotifications(response.payload.notification.docs);
+      setNotifications(response.payload.notification);
+      setTotal(response.payload.total);
     }
   };
   useEffect(() => {
@@ -204,12 +184,12 @@ const NotificationsView = () => {
         // }}
       >
         <ClientsHeader
-          title={`${t("notificationManagement")} (${notifications.length})`}
+          title={`${t("notificationManagement")} (${notifications?.length})`}
           ref={searchInputRef}
           additionalInfo={
             <>
               <PaginationTables
-                totalData={total.length}
+                totalData={total?.length}
                 limit={limit}
                 page={page}
                 setPage={setPage}
@@ -290,7 +270,7 @@ const NotificationsView = () => {
             </>
           }
         />
-        {notifications.length > 0 && (
+        {notifications?.length > 0 && (
           <div className={styles.notificationCoontainer}>
             {notifications.map((notification) => (
               <NotificationComponent
@@ -305,7 +285,7 @@ const NotificationsView = () => {
           </div>
         )}
 
-        {notifications.length === 0 && (
+        {notifications?.length === 0 && (
           <SkeletonScreen
             labelText={t("noNotification")}
             helperText={t("configureYourNotification")}

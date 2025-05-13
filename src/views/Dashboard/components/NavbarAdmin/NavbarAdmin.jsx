@@ -14,13 +14,12 @@ import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
 import { ReactComponent as LogoutBlackIcon } from "../../assets/LogoutBlackIcon.svg";
 import { ReactComponent as GptsBlackIcon } from "../../assets/GptsBlackIcon.svg";
 import { ReactComponent as ClientIcon } from "../../assets/clientsIconGray.svg";
-import { ReactComponent as WhiteLock } from "../../assets/WhiteLock.svg";
+import { ReactComponent as PaperMicrophone } from "../../assets/paperMicrophone.svg";
 import { ReactComponent as MenuMobileIcon } from "../../assets/menuIconBlack.svg";
 
 import { ReactComponent as IconArrowDown } from "../PopUpNews/asset/icon-arrow-down.svg";
 import { ReactComponent as IconArrowUp } from "../PopUpNews/asset/icon-arrow-up.svg";
 import ImageLogoExample from "../PopUpNews/asset/example-logo.png";
-
 
 import FloatingMenu from "../FloatingMenu/FloatingMenu";
 import Automate from "../Automate/Automate";
@@ -52,32 +51,39 @@ import { MdDarkMode, MdLightMode } from "react-icons/md";
 
 import { div } from "@tensorflow/tfjs";
 
-
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 import { setTheme } from "../../../../slices/themeSlices";
+import ConfirmationPopup from "../ConfirmationPopup/ConfirmationPopup";
+import { deleteAutomation } from "../../../../actions/automate";
+import ChatVoice from "./ChatVoice/ChatVoice";
 
-
-const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
+const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search);
-    const automationId = searchParams.get('automation');
+    const automationId = searchParams.get("automation");
 
     if (automationId) {
       setIsModalAutomate(true);
       setSelectedAutomationData({
-        id: automationId
+        id: automationId,
       });
     }
   }, []);
 
   const [seeHistory, setSeeHistory] = useState(false);
 
-  const { user, showNotification } = useSelector((state) => state.user, shallowEqual);
-  const { profileImage } = useSelector((state) => state.user.user, shallowEqual);
-  const { theme } = useSelector(state => state.theme)
+  const { user, showNotification } = useSelector(
+    (state) => state.user,
+    shallowEqual
+  );
+  const { profileImage } = useSelector(
+    (state) => state.user.user,
+    shallowEqual
+  );
+  const { theme } = useSelector((state) => state.theme);
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const { t } = useTranslation("navbarAdmin");
@@ -86,8 +92,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [showLocationModal, setShowLocationModal] = useState(false);
   const { initials } = useSelector((state) => state.user, shallowEqual);
 
-
-  console.log('esto es imagen error', imageError)
+  console.log("esto es imagen error", imageError);
 
   const [showNewTagModal, setShowNewTagModal] = useState(false);
   const [showNewContact, setShowNewContact] = useState(false);
@@ -109,10 +114,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [deleteChats, setDeleteChats] = useState(false);
   const [showColorPicker, setShowColorPicker] = useState(null);
   const [showOptions, setShowOptions] = useState(false);
-  
+
   // =======================
   const [typeContentAutomate, setTypeContentAutomate] = useState("");
-
 
   const handleCloseNewClient = () => {
     setIsAnimating(true);
@@ -233,26 +237,21 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [showCorporativeModal, setShowCorporativeModal] = useState(false);
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
-  const [logout, setLogout] = useState(false)
+  const [logout, setLogout] = useState(false);
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
 
   useEffect(() => {
-
     if (logout) {
-
       localStorage.clear();
       navigate("/login");
     }
-
-  }, [logout])
+  }, [logout]);
 
   const handleLogOut = () => {
     // const isConfirm = confirm(t("confirmLogout"));
     setShowCorporativeModal(true);
-    setCorporativeTitle(t('logout'));
-    setCorporativeMessage(t('areYouSureLogout'));
-
-
-
+    setCorporativeTitle(t("logout"));
+    setCorporativeMessage(t("areYouSureLogout"));
   };
   useEffect(() => {
     if (showNotification.id) {
@@ -262,7 +261,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     }
   }, [showNotification]);
   const [existCreateFolder, setExistCreateFolder] = useState(false);
-console.log('fromPathfromPath',fromPath)
+  console.log("fromPathfromPath", fromPath);
   // const profileContent = useMemo(() => {
   //   console.log('esta entrando al use memo de image profile')
   //   if (user?.profileImage && !imageError) {
@@ -273,13 +272,29 @@ console.log('fromPathfromPath',fromPath)
   //         onError={() => setImageError(true)}
   //       />
   //     );
-  //   } 
+  //   }
   //   return (
   //     <div className={styles.initials}>
   //       {user?.nombre?.split(" ").map((word) => word[0] || "U")}
   //     </div>
   //   );
   // }, [profileImage, nombre, imageError]);
+
+  const [selectedAutomateToDelete, setSelectedAutomateToDelete] = useState(null);
+console.log('selectedAutomateToDelete',selectedAutomateToDelete)
+
+const [voiceChat,setVoicechat] = useState(false)
+
+  const handleDelete = async () => {
+    console.log("Deleting automation...", selectedAutomateToDelete);
+    const res = await dispatch(
+      deleteAutomation({
+        automationId: selectedAutomateToDelete.id,
+        userId: selectedAutomateToDelete.userId,
+      })
+    );
+    return res;
+  };
 
   return (
     <>
@@ -300,35 +315,44 @@ console.log('fromPathfromPath',fromPath)
         </div>
         <div className={styles.popUpNewsCarousel}>
           <div className={styles.popUpNewsCarouselContent}>
-            {[{
-              title: "Nuevas funcionalidades",
-              variation: "+15%",
-              image: ImageLogoExample,
-              prompt: 'Actualización del sistema',
-              time: 'Hace 2 horas',
-              description: 'Hemos implementado nuevas características que mejorarán significativamente tu experiencia. Incluye mejoras en la interfaz y optimizaciones de rendimiento.',
-            }, {
-              title: "Mantenimiento programado",
-              variation: "-0,10%",
-              image: ImageLogoExample,
-              prompt: 'Sistema de facturación',
-              time: 'Hace 5 horas',
-              description: 'Se realizará un mantenimiento programado del sistema de facturación para mejorar la estabilidad y seguridad de la plataforma.',
-            },{
-              title: "Actualización de precios",
-              variation: "+5%",
-              image: ImageLogoExample,
-              prompt: 'Cambios en tarifas',
-              time: 'Hace 1 día',
-              description: 'Informamos sobre los cambios en nuestras tarifas y planes de suscripción. Consulta las nuevas opciones disponibles para tu negocio.',
-            },{
-              title: "Nuevo tutorial disponible",
-              variation: "+25%",
-              image: ImageLogoExample,
-              prompt: 'Guía de usuario',
-              time: 'Hace 3 horas',
-              description: 'Hemos publicado una guía completa sobre cómo aprovechar al máximo todas las funcionalidades de nuestra plataforma de facturación.',
-            }].map((item, index) => (
+            {[
+              {
+                title: "Nuevas funcionalidades",
+                variation: "+15%",
+                image: ImageLogoExample,
+                prompt: "Actualización del sistema",
+                time: "Hace 2 horas",
+                description:
+                  "Hemos implementado nuevas características que mejorarán significativamente tu experiencia. Incluye mejoras en la interfaz y optimizaciones de rendimiento.",
+              },
+              {
+                title: "Mantenimiento programado",
+                variation: "-0,10%",
+                image: ImageLogoExample,
+                prompt: "Sistema de facturación",
+                time: "Hace 5 horas",
+                description:
+                  "Se realizará un mantenimiento programado del sistema de facturación para mejorar la estabilidad y seguridad de la plataforma.",
+              },
+              {
+                title: "Actualización de precios",
+                variation: "+5%",
+                image: ImageLogoExample,
+                prompt: "Cambios en tarifas",
+                time: "Hace 1 día",
+                description:
+                  "Informamos sobre los cambios en nuestras tarifas y planes de suscripción. Consulta las nuevas opciones disponibles para tu negocio.",
+              },
+              {
+                title: "Nuevo tutorial disponible",
+                variation: "+25%",
+                image: ImageLogoExample,
+                prompt: "Guía de usuario",
+                time: "Hace 3 horas",
+                description:
+                  "Hemos publicado una guía completa sobre cómo aprovechar al máximo todas las funcionalidades de nuestra plataforma de facturación.",
+              },
+            ].map((item, index) => (
               <div
                 key={index}
                 className={styles.popUpNewsCarouselItem}
@@ -336,12 +360,8 @@ console.log('fromPathfromPath',fromPath)
               >
                 <img src={item.image} alt={item.description} />
                 <div className={styles.popUpNewsCarouselItemContent}>
-                  <b>
-                    {item.title}
-                  </b>
-                  <span>
-                    {item.time}
-                  </span>
+                  <b>{item.title}</b>
+                  <span>{item.time}</span>
                 </div>
                 {item.variation.includes("-") ? (
                   <IconArrowDown />
@@ -366,18 +386,18 @@ console.log('fromPathfromPath',fromPath)
         <div className={styles.hiddenMobile}>
           <div className={styles.profile}>
             {!isOpen ? (
-              <a  data-tooltip={t('deployOptions')}
+              <a
+                data-tooltip={t("deployOptions")}
                 onClick={() => setIsOpen((prev) => !prev)}
                 className={styles.addIcon}
-                style={{ marginBottom: '3px' }}
+                style={{ marginBottom: "3px" }}
               >
                 <AddPlus />
-
               </a>
             ) : (
               <a
                 className={`${styles.addIconGreen} ${styles.addIcon}`}
-                style={{ marginBottom: '3px' }}
+                style={{ marginBottom: "3px" }}
               >
                 <AddPlusWhite />
               </a>
@@ -386,24 +406,34 @@ console.log('fromPathfromPath',fromPath)
               // href="/admin/chat"
               onClick={() => setFromPath("chat")}
               className={fromPath.includes("chat") ? styles.active : ""}
-              data-tooltip={t('chat')}
-
+              data-tooltip={t("chat")}
             >
               <ChatIcon />
             </a>
-            <a data-tooltip={t('contacts')}
+            <a
+              // href="/admin/chat"
+              onClick={() => setVoicechat(true)}
+              className={voiceChat ? styles.active : ""}
+              data-tooltip={t("voiceChat")}
+            >
+              <PaperMicrophone />
+            </a>
+            <a
+              data-tooltip={t("contacts")}
               onClick={() => setFromPath("contacts")}
               className={fromPath?.startsWith("contacts") ? styles.active : ""}
             >
               <ClientIcon />
             </a>
-            <a data-tooltip={t('assets')}
+            <a
+              data-tooltip={t("assets")}
               onClick={() => setFromPath("assets")}
               className={fromPath == "assets" ? styles.active : ""}
             >
               <BoxIcon />
             </a>
-            <a data-tooltip={t('notifications')}
+            <a
+              data-tooltip={t("notifications")}
               className={`${styles.number} 
                 ${fromPath == "notification" ? styles.active : ""}`}
               onClick={() => setFromPath("notification")}
@@ -417,9 +447,9 @@ console.log('fromPathfromPath',fromPath)
               className={styles.profileContainer}
             >
               <div className={styles.profileText}>
-                <p>{user?.nombre || t('noFound')}</p>
+                <p>{user?.nombre || t("noFound")}</p>
                 <span onClick={(e) => handleClickRole(e)}>
-                  {user?.role || t('noFound')}
+                  {user?.role || t("noFound")}
                 </span>
               </div>
 
@@ -428,13 +458,11 @@ console.log('fromPathfromPath',fromPath)
 
               <div>
                 {user?.profileImage && !imageError ? (
-
                   <img
                     className={styles.profileImage}
                     src={user.profileImage}
                     onError={() => setImageError(true)}
                   />
-
                 ) : (
                   <div className={styles.initials}>
                     {user?.nombre?.split(" ").map((word) => word[0] || "U")}
@@ -461,10 +489,10 @@ console.log('fromPathfromPath',fromPath)
                 setShowSidebar(true);
               }}
             >
-              <SettingBlackIcon /> {t('setting')}
+              <SettingBlackIcon /> {t("setting")}
             </li>
             <li onClick={() => navigate("/admin/home")}>
-              <DashboardBlackIcon /> {t('dashboard')}
+              <DashboardBlackIcon /> {t("dashboard")}
             </li>
             <li
               onClick={() =>
@@ -472,7 +500,7 @@ console.log('fromPathfromPath',fromPath)
                 navigate(`/admin/agent`)
               }
             >
-              <GptsBlackIcon /> {t('gpts')}
+              <GptsBlackIcon /> {t("gpts")}
             </li>
             <li
               className={styles.upgradePlan}
@@ -481,16 +509,20 @@ console.log('fromPathfromPath',fromPath)
                 setShowPlusModal(true);
               }}
             >
-              <StarPlus /> {t('upgradePlan')}
+              <StarPlus /> {t("upgradePlan")}
             </li>
-            {theme ? <li onClick={() => dispatch(setTheme())}>
-              <MdLightMode size={18} /> {t('lightMode')}
-            </li> :
+            {theme ? (
               <li onClick={() => dispatch(setTheme())}>
-                <MdDarkMode size={18} />{t('darkMode')}
-              </li>}
+                <MdLightMode size={18} /> {t("lightMode")}
+              </li>
+            ) : (
+              <li onClick={() => dispatch(setTheme())}>
+                <MdDarkMode size={18} />
+                {t("darkMode")}
+              </li>
+            )}
             <li onClick={handleLogOut}>
-              <LogoutBlackIcon /> {t('LogOut')}
+              <LogoutBlackIcon /> {t("LogOut")}
             </li>
           </ul>
         </div>
@@ -520,9 +552,7 @@ console.log('fromPathfromPath',fromPath)
         </ModalBlackBgTemplate>
       )}
 
-      {showPopUpNews && (
-        <PopUpNews />
-      )}
+      {showPopUpNews && <PopUpNews />}
 
       <MobileAsidebarNavigation
         menuOpen={menuOpen}
@@ -605,6 +635,11 @@ console.log('fromPathfromPath',fromPath)
           setExistCreateFolder={setExistCreateFolder}
         />
       )}
+
+{voiceChat && (
+  <ChatVoice setVoicechat={setVoicechat} voiceChat={voiceChat}/>
+)}
+
       {isModalAutomate && (
         <Automate
           typeContent={handleShowContentAutomate}
@@ -614,6 +649,27 @@ console.log('fromPathfromPath',fromPath)
           isAnimating={isAnimating}
           setIsAnimating={setIsAnimating}
           type={typeContentAutomate}
+          showDeletePopup={showDeletePopup}
+          setShowDeletePopup={setShowDeletePopup}
+          setSelectedAutomateToDelete={setSelectedAutomateToDelete}
+          
+        />
+      )}
+
+      {showDeletePopup && (
+        <ConfirmationPopup
+          onClose={() => setShowDeletePopup(false)}
+          message={t("wantToDeleteAutomation")}
+          titleMessage={t("deleteAutomation")}
+          handleAccept={handleDelete}
+          customStyles={{
+            minHeight: "200px",
+          }}
+          customStylesMessage={{
+            textAlign: "center",
+          }}
+          handleCloseNewClient={handleCloseNewClient}
+          openModalAutomate={openModalAutomate}
         />
       )}
       {showNewTagModal && <NewTag setShowNewTagModal={setShowNewTagModal} />}
@@ -668,5 +724,3 @@ console.log('fromPathfromPath',fromPath)
 };
 
 export default NavbarAdmin;
-
-

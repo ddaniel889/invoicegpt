@@ -52,7 +52,7 @@ import AccountSettings from "./screens/AccountSettings/AccountSettings";
 
 import { useTranslation } from "react-i18next";
 import AddAdminModal from "./components/AddAdminModal/AddAdminModal";
-
+import DeleteAccountModal from "./components/DeleteAccountModal/DeleteAccountModal";
 const UsersDashboard = () => {
   const { t } = useTranslation("dashboard");
 
@@ -252,9 +252,12 @@ const UsersDashboard = () => {
     });
     setAccountsInfoSelecteds([...accountsInfoSelecteds, account])
   };
+
+  const [showDeleteAccounts,setShowDeleteAccounts] = useState(false)
+
   const handleDeleteAccount = () => {
     accountSelected.forEach(account => {
-      console.log(account)
+      console.log('cuentas a eliminar',account)
       dispatch(deleteAccount({ id: account }));
     });
     setAccountSelected([]);
@@ -800,7 +803,7 @@ useEffect(() => {
                 <>
                   <Button
                     type="white"
-                    action={handleDeleteAccount}
+                    action={() => setShowDeleteAccounts(true)}
                     headerStyle={{ padding: "6px 10px" }}
                   >
                     {t("delete")}
@@ -980,6 +983,16 @@ useEffect(() => {
           />
         )}
       </div>
+
+      {showDeleteAccounts && (
+          <DeleteAccountModal
+          setShowDeleteAccounts={setShowDeleteAccounts}
+          accountSelected={accountSelected}
+          user={userData}
+          setAccountSelected={setAccountSelected}
+          setAccountsInfoSelecteds={setAccountsInfoSelecteds}
+          />
+        )}
       {showAddAdminModal && (
         <AddAdminModal
           onClose={() => setShowAddAdminModal(false)}

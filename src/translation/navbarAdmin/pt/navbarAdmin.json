@@ -116,5 +116,8 @@
     "days_ago_plural": "Há {{count}} dias",
     "months_ago": "Há {{count}} mês", 
     "months_ago_plural": "Há {{count}} meses" 
-  }
+  },
+  "incorrectPassword": "A senha está incorreta",
+  "wantToDeleteAutomation": "Tem certeza de que deseja excluir esta automação?",
+  "deleteAutomation": "Excluir Automação"  
 }

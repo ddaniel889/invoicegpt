@@ -21,6 +21,9 @@
   background-color: white;
   height: 100%;
   z-index: 99;
+  border-bottom: 1px solid #ebebeb;
+  padding-bottom: 20px;
+  margin-bottom: 20px;
   p {
     color: black;
     margin: 0;
@@ -29,7 +32,7 @@
   }
 
   span {
-    color: #71717a;
+    /* color: #71717a; */
     margin: 4px 0;
     font-size: 14px;
   }

@@ -116,5 +116,8 @@
     "days_ago_plural": "{{count}}日前",
     "months_ago": "{{count}}か月前",
     "months_ago_plural": "{{count}}か月前"
-  }
+  },
+  "incorrectPassword": "パスワードが間違っています" ,
+  "wantToDeleteAutomation": "この自動化を削除してもよろしいですか？"  ,
+  "deleteAutomation": "自動化を削除"   
 }

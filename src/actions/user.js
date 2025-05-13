@@ -594,9 +594,8 @@ export const getAllNotifications = createAsyncThunk(
       search = "",
       limit = 20,
       skip = 0,
-      sortAlpha,
-      statusFilter,
-      sortQuantity,
+      sortDate,
+      sortAlpha
     },
     { rejectWithValue }
   ) => {
@@ -607,12 +606,12 @@ export const getAllNotifications = createAsyncThunk(
 
       const res = await apiBackend.post(
         `/user/getAllNotifications?search=${search}&limit=${limit}&skip=${skip}`,
-        { sortAlpha, statusFilter, sortQuantity },
+        { sortDate,sortAlpha },
         {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
-
+console.log('notificaciones ordenadas:', res.data)
       return res.data;
     } catch (error) {
       console.log("Error fetching user automations:", error);

@@ -39,6 +39,7 @@ import FiltersDropdownContainer from "./components/FiltersDropdownContainer/Filt
 import DynamicTable from "./components/DynamicTable/DynamicTable";
 import OptionsPopup from "./components/OptionsPopup/OptionsPopup";
 import { setPaginationSlice } from "../../slices/paginationSlices";
+import DeleteAccountModal from "./components/DeleteAccountModal/DeleteAccountModal";
 
 const AccountsDashboard = () => {
   const { t } = useTranslation("dashboard");
@@ -359,6 +360,9 @@ const AccountsDashboard = () => {
   };
 
   const toggleAccountSelection = async () => {};
+
+const [showDeleteAccounts,setShowDeleteAccounts] = useState(false)
+
 
   const handleDeleteAccount = () => {
     accountSelected.forEach(account => {
@@ -718,7 +722,7 @@ const AccountsDashboard = () => {
                 <>
                   <Button
                     type="white"
-                    action={handleDeleteAccount}
+                    action={() => setShowDeleteAccounts(true)}
                     headerStyle={{ padding: "6px 10px" }}
                   >
                     {t("delete")}
@@ -884,6 +888,16 @@ const AccountsDashboard = () => {
             onSelect={toggleSelection}
           />
         </div>
+
+        {showDeleteAccounts && (
+          <DeleteAccountModal
+          setShowDeleteAccounts={setShowDeleteAccounts}
+          accountSelected={accountSelected}
+          user={userRedux}
+          setAccountSelected={setAccountSelected}
+          setAccountsInfoSelecteds={setAccountsInfoSelecteds}
+          />
+        )}
         {showAccountSettings && (
           <AccountSettings
             showAccountSettings={showAccountSettings}

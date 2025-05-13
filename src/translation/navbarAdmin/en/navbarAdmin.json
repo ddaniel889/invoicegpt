@@ -118,6 +118,9 @@
     "days_ago_plural": "{{count}} days ago", 
     "months_ago": "{{count}} month ago",   
     "months_ago_plural": "{{count}} months ago"
-  }
+  },
+  "incorrectPassword": "The password is incorrect",
+  "wantToDeleteAutomation": "Are you sure you want to delete this automation?" ,
+  "deleteAutomation": "Delete Automation"  
 }
 
