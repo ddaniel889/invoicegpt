@@ -10,12 +10,13 @@ import Button from "../Button/Button";
 import { getOneDocsById } from "@src/actions/docs";
 import useCloseOnEsc from "../../../../utils/useClose";
 import { useTranslation } from "react-i18next";
-import { FaClock} from "react-icons/fa";
+import { FaClock } from "react-icons/fa";
 import { FaCheckCircle } from "react-icons/fa";
 import { TbAlertTriangleFilled } from "react-icons/tb";
 import { GoXCircleFill } from "react-icons/go";
 import { LuTrash2 } from "react-icons/lu";
 import SendEmailModal from "../SendEmailModal/SendEmailModal";
+import { getOneContact } from "../../../../actions/contacts";
 const company = {
   email: "coolmail@mail.com",
   phone: "341-59-15",
@@ -27,6 +28,7 @@ const company = {
 
 const NewBIll = ({ setShowNewBill }) => {
   const { t } = useTranslation("navbarAdmin");
+  const { contact, fatherNewContact } = useSelector((state) => state.contacts);
 
   const { user } = useSelector((state) => state.user);
   const [hasNote, setHasNote] = useState(false);
@@ -34,6 +36,42 @@ const NewBIll = ({ setShowNewBill }) => {
   const [isEditingNote, setIsEditingNote] = useState(false);
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [showInfoMobileBill, setShowInfoMobileBill] = useState(false);
+  const [stateContact, setStateContact] = useState({});
+  const { id } = useParams();
+
+  useEffect(() => {
+    if (id) {
+      const fn = async () => {
+        console.log("id desde newcontact", id);
+        const response = await dispatch(getOneContact({ clientId: id }));
+        setStateContact({
+          contactName: response.payload.contactName,
+          companyEmail: response.payload.companyEmai,
+          companyPhoneNumber: response.payload.companyPhoneNumber,
+          codeCountry: response.payload.codeCountry,
+          type: response.payload.type || "company",
+          webSite: response.payload.webSite,
+          billingEmail: response.payload.billingEmail,
+          contactZip: response.payload.contactZip,
+          country: response.payload.country,
+          contactCif: response.payload.contactCif,
+          preferredCurrency: response.payload.preferredCurrency,
+          cardNumber: response.payload.cardNumber,
+          dni: response.payload.dni,
+          taxNumber: response.payload.taxNumber,
+          companyAddress: response.payload.companyAddress,
+          companyCity: response.payload.companyCity,
+          companyProvince: response.payload.companyProvince,
+          companyCountry: response.payload.companyCountry,
+          infoBill: response.payload.infoBill,
+          paymethod: response.payload.paymethod,
+          parameters: response.payload.parameters || [],
+          image: response.payload.image, // Inicializamos la imagen como un valor vacío
+        });
+      };
+      fn();
+    }
+  }, [contact]);
 
   console.log(`usuario: ${user}`);
 
@@ -61,14 +99,10 @@ const NewBIll = ({ setShowNewBill }) => {
 
   console.log(`usuario: ${user}`);
 
-  const { id } = useParams();
-
   useEffect(() => {
-
-
     const fn = async () => {
       setFileUploaded(true);
-   
+
       const response = await dispatch(
         getOneDocsById({
           docId: id,
@@ -86,22 +120,25 @@ const NewBIll = ({ setShowNewBill }) => {
   const [noteColor, setNoteColor] = useState("tagGreen");
   const [fileUploaded, setFileUploaded] = useState(false);
   const [approveDocument, setApproveDocument] = useState(false);
-const [sendEmail,setSendEmail] = useState(false)
-const [isAnimating,setIsAnimating] = useState(false)
-  useCloseOnEsc(setShowNewBill)
+  const [sendEmail, setSendEmail] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
+  useCloseOnEsc(setShowNewBill);
   return (
     <div>
       <div className={styles.bg} onClick={() => setShowNewBill(false)}></div>
       <div className={styles.newBillContainer}>
-        <HeaderCard title={t('newInvoice')} setState={setShowNewBill} father={'newBill'}>
+        <HeaderCard
+          title={t("newInvoice")}
+          setState={setShowNewBill}
+          father={"newBill"}
+        >
           <Button type="gray" action={() => setSendEmail(true)}>
             <input type="checkbox" name="sendEmail" className={styles.accent} />
-            {t('sendByEmail')}
+            {t("sendByEmail")}
           </Button>
-          <Button >{t('sendByEmail')}</Button>
+          <Button>{t("sendByEmail")}</Button>
         </HeaderCard>
         <div className={styles.newBillContent}>
-        
           <InvoiceForm
             hasNote={hasNote}
             setHasNote={setHasNote}
@@ -113,9 +150,16 @@ const [isAnimating,setIsAnimating] = useState(false)
             handleEditNote={handleEditNote}
             showInfoMobileBill={showInfoMobileBill}
             setShowInfoMobileBill={setShowInfoMobileBill}
+            stateContact={stateContact}
           />
           <Preview
-            icons = {[<FaCheckCircle />,<FaClock />,<TbAlertTriangleFilled />,<GoXCircleFill />,<LuTrash2 />]}
+            icons={[
+              <FaCheckCircle />,
+              <FaClock />,
+              <TbAlertTriangleFilled />,
+              <GoXCircleFill />,
+              <LuTrash2 />,
+            ]}
             companyInfo={company}
             document={Factura}
             handleAddNote={handleAddNote}
@@ -138,33 +182,34 @@ const [isAnimating,setIsAnimating] = useState(false)
         </div>
       </div>
       {sendEmail && (
-
-      <div style={{
-        position: "fixed",
-        // top: 0,
-        // left: 0,
-        // width: "100vw",
-        // height: "100vh",
-        // backgroundColor: "rgba(0, 0, 0, 0.5)", // opcional: para dar un fondo semitransparente
-        // display: "flex",
-        // alignItems: "center",
-        // justifyContent: "center",
-        zIndex: 9999
-      }}>
+        <div
+          style={{
+            position: "fixed",
+            // top: 0,
+            // left: 0,
+            // width: "100vw",
+            // height: "100vh",
+            // backgroundColor: "rgba(0, 0, 0, 0.5)", // opcional: para dar un fondo semitransparente
+            // display: "flex",
+            // alignItems: "center",
+            // justifyContent: "center",
+            zIndex: 9999,
+          }}
+        >
           <SendEmailModal
-        setMailModal={setSendEmail}
-        mailModal={sendEmail}
-        isAnimating={isAnimating}
-        setIsAnimating={setIsAnimating}
-        // currentId={currentId}
-        // pdfUrl={pdfUrl}
-        // setSeeBill={setSeeBill}
-        // file={file}
-        // setFile={setFile}
-        // pdfName={pdfName}
-        // pdfType={pdfType}
-        />
-      </div>
+            setMailModal={setSendEmail}
+            mailModal={sendEmail}
+            isAnimating={isAnimating}
+            setIsAnimating={setIsAnimating}
+            // currentId={currentId}
+            // pdfUrl={pdfUrl}
+            // setSeeBill={setSeeBill}
+            // file={file}
+            // setFile={setFile}
+            // pdfName={pdfName}
+            // pdfType={pdfType}
+          />
+        </div>
       )}
     </div>
   );

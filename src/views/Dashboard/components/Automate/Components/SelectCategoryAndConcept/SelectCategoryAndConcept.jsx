@@ -16,7 +16,7 @@ import {
 // import { getUserFiles, updateNameFileS3 } from "../../../../actions/scaleway";
 
 const SelectCategoryAndConcept = () => {
-  const { t } = useTranslation();
+  const { t } = useTranslation('InvoiceForm');
   const dispatch = useDispatch();
   const [showVariableModal, setShowVariableModal] = useState(false);
   const [typeVariableModal, setTypeVariableModal] = useState("category");
@@ -41,8 +41,10 @@ const SelectCategoryAndConcept = () => {
               setShowVariableListModal(true);
             }}
           >
+            <p>
             {t("selectCategory")}{" "}
             <img src={AiIcon2} alt="Icono" height={"15px"} />{" "}
+            </p>
             <FaChevronDown className={styles.chevronIcon} />
           </div>
           <div

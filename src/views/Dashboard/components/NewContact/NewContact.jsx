@@ -44,6 +44,7 @@ const NewContact = ({
     useEffect(()=> {
       if(!showNewContact && id){
         const fn = async () => {
+          console.log('id desde newcontact',id)
      const response = await dispatch(getOneContact({clientId: id}))
      setContactData({
       contactName: response.payload.contactName,
@@ -156,6 +157,7 @@ const NewContact = ({
   }, [contact]);
   useEffect(() => {
     if (contact) {
+      console.log('contact desde newcontact',contact)
       // Primero actualizamos los datos del contacto (sin la imagen)
       setContactData({
         contactName: contact.contactName || "",

@@ -11,7 +11,8 @@ const ConfirmationPopup = ({
   customStyles,
   customStylesMessage,
   titleMessage,
-  handleCloseNewClient
+  handleCloseNewClient,
+  openModalAutomate
 }) => {
   const [t] = useTranslation("Preview");
   const [isClosing, setIsClosing] = useState(false);
@@ -21,6 +22,7 @@ const ConfirmationPopup = ({
     setIsClosing(true);
     setTimeout(() => {
       onClose();
+      openModalAutomate()
     }, 300);
   };
 

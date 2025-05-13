@@ -155,5 +155,6 @@
   "passwordRequired": "Password required"  ,
   "passwordMustHave6letters": "The password must have at least 6 characters",
   "passwordsDoNotMatch": "Passwords do not match"  ,
-  "passwordWeak": "The password must contain at least one uppercase letter, one lowercase letter, and one number" 
+  "passwordWeak": "The password must contain at least one uppercase letter, one lowercase letter, and one number" ,
+  "succesfullyPasswordChanged": "Password was successfully changed"
 }

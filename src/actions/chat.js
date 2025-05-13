@@ -140,6 +140,37 @@ export const sendMessage = createAsyncThunk(
   }
 );
 
+export const restartLastMessage = createAsyncThunk(
+  "chat/sendMessage",
+  async ({ chatId }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        `/chat/${chatId}/restart-messages`,
+        {  },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      return res.data
+        
+
+    } catch (error) {
+      console.error("Error sending message:", error);
+
+      if (error.response.status === 501) logout();
+
+      return rejectWithValue(
+        error.response ? error.response.data : error.message
+      );
+    }
+  }
+);
+
 export const validateTokenGPT = createAsyncThunk(
   "chat/validateTokenGPT",
   async (id, { rejectWithValue }) => {

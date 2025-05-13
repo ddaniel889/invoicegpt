@@ -51,6 +51,10 @@
     "lastYear": "L'anno scorso",
     "Custom": "Personalizzato",
     "expirationDate": "Data di scadenza",
-    "delete": "Elimina le notifiche"
+    "delete": "Elimina le notifiche",
+    "1month": "1 mese"  ,
+    "3month": "3 mese"  ,
+    "6month": "6 mese"  ,
+    "1year": "1 anno"
   }
   

@@ -193,7 +193,7 @@ async function sendOtpEmail(nombre, email, otp, language = "Español") {
   });
 
   
-  const templatePath = path.join(__dirname, `translations/${language}`, `sendOtp.html`);
+  const templatePath = path.join(__dirname, `translations/${language||'Español'}`, `sendOtp.html`);
   let htmlTemplate = fs.readFileSync(templatePath, "utf8");
 
   // Reemplazar los placeholders {{nombre}}, {{otp}}

@@ -155,5 +155,6 @@
   "passwordRequired": "密码是必需的" ,
   "passwordMustHave6letters": "密码必须至少有6个字符"    ,
   "passwordsDoNotMatch": "密码不匹配"  ,
-  "passwordWeak": "密码必须包含至少一个大写字母、小写字母和一个数字" 
+  "passwordWeak": "密码必须包含至少一个大写字母、小写字母和一个数字" ,
+  "succesfullyPasswordChanged": "密码已成功更改"    
 }

@@ -116,5 +116,8 @@
     "days_ago_plural": "{{count}}天前",
     "months_ago": "{{count}}个月前",
     "months_ago_plural": "{{count}}个月前"
-  }
+  },
+  "incorrectPassword": "密码不正确"   ,
+  "wantToDeleteAutomation": "您确定要删除此自动化吗？"  ,
+  "deleteAutomation": "删除自动化"   
 }

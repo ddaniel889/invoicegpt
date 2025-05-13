@@ -195,7 +195,7 @@ const automationsSlices = createSlice({
       state.whatsappQr = "";
     },
     setFilteredAutomateSelected: (state, action) => {
-      state.filteredAutomateSelected = action.payload;
+      state.filteredAutomateSelected = action.payload || [];
     },
   },
   extraReducers: (builder) => {
@@ -528,19 +528,16 @@ const automationsSlices = createSlice({
         state.loadingImportConnectionAttachment = false;
       })
 
-      // * ONE DRIVE IS AUTHENTICATED
+      // * ONEDRIVE IS AUTHENTICATED
       .addCase(oneDriveIsAuthenticated.pending, (state) => {
-        state.loading = true;
         state.loadingOneDrive = true;
       })
       .addCase(oneDriveIsAuthenticated.fulfilled, (state, action) => {
-        state.loading = false;
         state.authOneDrive = action.payload;
         state.loadingOneDrive = false;
       })
       .addCase(oneDriveIsAuthenticated.rejected, (state, action) => {
         state.error = action.payload;
-        state.loading = false;
         state.loadingOneDrive = false;
       })
 

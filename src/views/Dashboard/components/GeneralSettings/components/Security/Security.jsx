@@ -14,11 +14,12 @@ import i18n from "../../../../../../i18";
 import { useTranslation } from "react-i18next";
 import CorporativeModalText from "../../../CorporativeModalText/CorporativeModalText";
 import { useNavigate } from "react-router-dom";
+import { ReactComponent as EyePassword } from "../../../../assets/eyePassword.svg";
+import { ReactComponent as EyePasswordSlash } from "../../../../assets/eyePasswordSlash.svg";
 
 const Security = () => {
   const { t } = useTranslation("accountSetting");
   const navigate = useNavigate();
-
   const { user } = useSelector((state) => state.user);
   const [forgotPasswordStep, setForgotPasswordStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
@@ -36,7 +37,9 @@ const Security = () => {
   const [passwordChanged, setPasswordChanged] = useState(false);
   // Estado para controlar qué inputs están habilitados
   const [enabledInputs, setEnabledInputs] = useState({});
-
+  const [showNewPasswordRepited, setShowNewPasswordRepited] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showPassword,setShowPassword] = useState(false)
   // Función para alternar la habilitación de los inputs
   const toggleInput = (key) => {
     setEnabledInputs((prev) => ({
@@ -91,28 +94,27 @@ const Security = () => {
 
   const handleVerifyRecoveryCode = async (receivedCode) => {
     console.log("Verificando código");
-    
 
-  // Validaciones previas
-  if (!receivedCode) {
-    setMessage(t("codeRequired")); 
-    return;
-  }
+    // Validaciones previas
+    if (!receivedCode) {
+      setMessage(t("codeRequired"));
+      return;
+    }
 
-  if (typeof receivedCode !== "string") {
-    setMessage(t("codeMustBeString")); 
-    return;
-  }
+    if (typeof receivedCode !== "string") {
+      setMessage(t("codeMustBeString"));
+      return;
+    }
 
-  if (receivedCode.length !== 6) {
-    setMessage(t("codeMustHave6Numbers")); 
-    return;
-  }
+    if (receivedCode.length !== 6) {
+      setMessage(t("codeMustHave6Numbers"));
+      return;
+    }
 
-  if (!/^\d{6}$/.test(receivedCode)) {
-    setMessage(t("codeMustContainOnlyNumbers")); 
-    return;
-  }
+    if (!/^\d{6}$/.test(receivedCode)) {
+      setMessage(t("codeMustContainOnlyNumbers"));
+      return;
+    }
 
     if (receivedCode?.length === 6) {
       setIsLoading(true);
@@ -156,66 +158,63 @@ const Security = () => {
         }, 1000);
       }
       setMessage();
-    }else{
-      setMessage( t("codeMustHave6Numbers"));
+    } else {
+      setMessage(t("codeMustHave6Numbers"));
     }
   };
 
   const handleResetPassword = async () => {
     console.log("reiniciando");
     setIsLoading(true);
-  
 
-    
-  const { email, newPassword, newPasswordRepited } = newUser;
+    const { email, newPassword, newPasswordRepited } = newUser;
 
-  // Validación del email
-  if (!email || email.length < 5 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    setMessage(t("invalidEmail")); 
-    setIsLoading(false);
-    return;
-  }
+    // Validación del email
+    if (
+      !email ||
+      email.length < 5 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ) {
+      setMessage(t("invalidEmail"));
+      setIsLoading(false);
+      return;
+    }
 
-  // Validación de presencia
-  if (!newPassword || !newPasswordRepited) {
-    setMessage(t("passwordRequired")); 
-    setIsLoading(false);
-    return;
-  }
+    // Validación de presencia
+    if (!newPassword || !newPasswordRepited) {
+      setMessage(t("passwordRequired"));
+      setIsLoading(false);
+      return;
+    }
 
-  // Validación de longitud mínima
-  if (newPassword.length < 6 || newPasswordRepited.length < 6) {
-    setMessage(t("passwordMustHave6letters")); 
-    setIsLoading(false);
-    return;
-  }
+    // Validación de longitud mínima
+    if (newPassword.length < 6 || newPasswordRepited.length < 6) {
+      setMessage(t("passwordMustHave6letters"));
+      setIsLoading(false);
+      return;
+    }
 
-  // Validación de coincidencia
-  if (newPassword !== newPasswordRepited) {
-    setMessage(t("passwordsDoNotMatch")); 
-    setIsLoading(false);
-    return;
-  }
+    // Validación de coincidencia
+    if (newPassword !== newPasswordRepited) {
+      setMessage(t("passwordsDoNotMatch"));
+      setIsLoading(false);
+      return;
+    }
 
-  // Validación de complejidad: al menos una letra, un número y una mayúscula
-  const passwordRegex = /^(?=.*[a-zA-Z])(?=.*[A-Z])(?=.*\d).{6,}$/;
-  if (!passwordRegex.test(newPassword)) {
-    setMessage(t("passwordWeak"));
-    setIsLoading(false);
-    return;
-  }
-
+    // Validación de complejidad: al menos una letra, un número y una mayúscula
+    const passwordRegex = /^(?=.*[a-zA-Z])(?=.*[A-Z])(?=.*\d).{6,}$/;
+    if (!passwordRegex.test(newPassword)) {
+      setMessage(t("passwordWeak"));
+      setIsLoading(false);
+      return;
+    }
 
     if (newUser.email.length > 1) {
-    
-
       if (
         newUser.newPassword.length > 1 &&
         newUser.newPasswordRepited.length > 1
       ) {
-        
         if (newUser.newPasswordRepited === newUser.newPassword) {
-         
           // console.log(`cambiando contraseña3 ${newUser.newPasswordRepited} ${newUser.newPassword} ${newUser.email}`)
           const resp = await dispatch(
             updateAccountPassword({
@@ -242,8 +241,8 @@ const Security = () => {
           //   });
         }
         setIsLoading(false);
-      }else{
-        setMessage(t('passwordMustHave6letters'))
+      } else {
+        setMessage(t("passwordMustHave6letters"));
       }
     }
   };
@@ -271,10 +270,13 @@ const Security = () => {
   }, [codeSent]);
   return (
     <div className={styles.SecurityContainer}>
+      {message && (
+        <Advertency text={message}  type={message == t("succesfullyPasswordChanged") ? "succesfully" : 'error'}/>
+      )}
       {passwordChanged && (
         <Advertency text={t("passwordChangedSuccessfully")} />
       )}
-      {codeSent && <Advertency text={t("emailWithCodeBeenSent")} />}
+      {codeSent && !message && <Advertency text={t("emailWithCodeBeenSent")} />}
 
       <div className={styles.securityLabel}>
         <p>{t("email")}</p>
@@ -308,13 +310,16 @@ const Security = () => {
                 className={`${styles.inputWrapper} ${forgotPasswordStep !== 3 ? styles.disabled : ""}`}
               >
                 <input
-                  type="text"
+                  type={showPassword ? "text" : "password"}
                   name="password"
                   placeholder={t("password")}
-                  value={"*".repeat(newUser.password.length)}
+                  value={newUser.password}
                   onChange={handleChange}
                   disabled={forgotPasswordStep !== 3}
                 />
+                  <div onClick={() => setShowPassword((prev) => !prev)}>
+                  {showPassword ? <EyePasswordSlash/>:   <EyePassword/> }
+                </div>
                 <Button
                   headerStyle={{ background: "#4F5660", fontSize: "10px" }}
                   action={() => {
@@ -338,6 +343,7 @@ const Security = () => {
                   onChange={handleChange}
                   ref={inputCodeRef}
                 />
+              
                 <Button
                   headerStyle={{ background: "#4F5660", fontSize: "10px" }}
                   action={() => {
@@ -353,24 +359,27 @@ const Security = () => {
           </div>
         </div>
       )}
-  
+
       {verifiedPassword && (
         <>
           <div className={styles.securityLabel}>
-          <p>{t("newPassword")}</p>
+            <p>{t("newPassword")}</p>
 
             <div className={styles.rightSide}>
               <div
                 className={`${styles.inputWrapper} ${forgotPasswordStep !== 3 ? styles.disabled : ""}`}
               >
                 <input
-                  type="text"
+                  type={showNewPassword ? "text" : "password"}
                   name="newPassword"
                   placeholder={t("newPassword")}
                   value={newUser.newPassword}
                   onChange={handleChange}
                   disabled={forgotPasswordStep !== 3}
                 />
+                <div onClick={() => setShowNewPassword((prev) => !prev)}>
+                {showNewPassword ? <EyePasswordSlash/>:   <EyePassword/> }
+                </div>
               </div>
             </div>
           </div>
@@ -382,37 +391,44 @@ const Security = () => {
                 className={`${styles.inputWrapper} ${forgotPasswordStep !== 3 ? styles.disabled : ""}`}
               >
                 <input
-                  type="text"
+                  type={showNewPasswordRepited ? "text" : "password"}
                   name="newPasswordRepited"
                   placeholder={t("repeatNewPassword")}
                   value={newUser.newPasswordRepited}
                   onChange={handleChange}
                   disabled={forgotPasswordStep !== 3}
                 />
+                <div onClick={() => setShowNewPasswordRepited((prev) => !prev)}>
+                {showNewPasswordRepited ? <EyePasswordSlash/>:   <EyePassword/> }
+                </div>
               </div>
             </div>
           </div>
           <Button
-            headerStyle={{ background: "#4F5660", fontSize: "10px",width:"100%",margin:"10px 0" }}
+            headerStyle={{
+              fontSize: "13px",
+              width: "100%",
+              margin: "10px 0",
+              padding: "10px 0",
+            }}
             action={() => {
               handleResetPassword();
 
               setCodeSent(true);
             }}
           >
-            
             {forgotPasswordStep == 3 ? t("saveNewPassword") : t("change")}
           </Button>
         </>
       )}
-          <div
+      {/* <div
         style={{
-          color: message == t('succesfullyPasswordChanged') ? "green" : "red",
-          margin:"10px 0"
+          color: message == t("succesfullyPasswordChanged") ? "green" : "red",
+          margin: "10px 0",
         }}
       >
         {message}
-      </div>
+      </div> */}
       <div className={`${styles.securityLabel} ${styles.infolabel}`}>
         <div className={styles.title}>
           <p>{t("multiFactorAuthentication")}</p>
