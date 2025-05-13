@@ -982,7 +982,7 @@ const getAllNotificationsController = async (req, res) => {
   try {
     const { user } = req;
     const { limit = 99999, skip = 0, search } = req.query;
-    const { sortDate, sortAlpha } = req.body;
+    const { sortDate, sortAlpha,statusFilter } = req.body;
 
     console.log('Orden alfabético:', sortAlpha);
     console.log('Filtro por fecha:', sortDate);
@@ -992,7 +992,7 @@ const getAllNotificationsController = async (req, res) => {
 
     let selector = {};
 
-    // 🗓️ Filtro por fecha (createdAt o updatedAt)
+        // 🗓️ Filtro por fecha (createdAt o updatedAt)
     if (sortDate) {
       const now = new Date();
       let limitDate = new Date();
@@ -1024,14 +1024,56 @@ const getAllNotificationsController = async (req, res) => {
       }
     }
 
-    // 📦 Obtener notificaciones
-    const notificationResult = await dbNotifications.find({
+     if (search) {
+      selector = {
+        title: {
+          $regex: `(?i)${search}`,
+        },
+      };
+    }
+    if (statusFilter && statusFilter !== "Todos") {
+      selector.status = statusFilter;
+    }
+    // console.log('esto es selector', selector)
+    // console.log('esto es limit', limit)
+    // console.log('esto es skip', skip)
+    let notificationResult
+    let totalNotificationsFiltered
+    if(search){
+      totalNotificationsFiltered = await dbNotifications.find({
+        selector,
+      });
+
+       notificationResult = await dbNotifications.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      });
+     
+    }
+   else if(selector.status){
+      console.log('entra al selector status', selector.status)
+       notificationResult = await dbNotifications.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      });
+       totalNotificationsFiltered = await dbNotifications.find({
+        selector,
+      });
+    } else{
+         // 📦 Obtener notificaciones
+     notificationResult = await dbNotifications.find({
       selector,
       limit: parseInt(limit),
       skip: parseInt(skip),
     });
+    }
+
 
     let notifications = notificationResult.docs;
+
+
 
     // 🔤 Orden alfabético por "title"
     if (sortAlpha) {
@@ -1044,13 +1086,40 @@ const getAllNotificationsController = async (req, res) => {
       });
     }
 
+
+
+
+
+
+
+
     // 📊 Total de notificaciones (sin paginar)
     const total = await dbNotifications.find({
       selector: {},
       fields: ["_id"],
       limit: 10000,
     });
-console.log('notificaciones ordenadas:',notifications)
+// console.log('notificaciones ordenadas:',notifications)
+
+
+    let localSkip = skip
+    let localTotal = total.docs.length
+    // console.log('search',search)
+    // console.log('statusFilter', statusFilter)
+      if(search){
+          // console.log('entra al if')
+           console.log('esto es totalClientes length',totalNotificationsFiltered.docs.length)
+          localSkip = 1
+          localTotal = totalNotificationsFiltered.docs.length
+      }
+    
+ 
+
+    console.log('esto es total',total)
+    console.log('esto es localTotal', localTotal)
+
+
+
     return res.status(200).send({
       success: true,
       notification: notifications,

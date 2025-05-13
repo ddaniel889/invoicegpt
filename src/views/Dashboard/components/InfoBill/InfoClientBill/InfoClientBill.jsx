@@ -8,6 +8,7 @@ import { getOneDocsById, updateContactId } from "../../../../../actions/docs";
 import { createAsset } from "../../../../../actions/assets";
 import { useTranslation } from "react-i18next";
 import NewAsset from "../../NewAsset/NewAsset"
+import NewContact from "../../NewContact/NewContact";
 
 
 const InfoClientBill = ({
@@ -27,6 +28,7 @@ const InfoClientBill = ({
   const [t] = useTranslation("InfoBill");
 
  const [newAsset, setNewAsset] = useState(false)
+  const [newContact, setNewContact]= useState(false)
   const [editing, setEditing] = useState(true);
   const [isFocused, setIsFocused] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -212,6 +214,7 @@ const InfoClientBill = ({
               setShowNewContact={setShowNewContact}
               type={type}
               inputValue={inputValue}
+              setNewContact={setNewContact}
               setNewAsset={setNewAsset}
             />
           )}
@@ -222,6 +225,7 @@ const InfoClientBill = ({
           disabled={!editing}
         ></textarea>
       )}
+      {newContact && <NewContact/>}
       {newAsset && (<NewAsset/>)} 
     </div>
   );

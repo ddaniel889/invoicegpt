@@ -77,6 +77,23 @@ const SelectInfoToProcess = ({
   const dispatch = useDispatch();
   const { tokenGPT } = useSelector((state) => state.user.user);
   const automate = useSelector((state) => state.automate);
+  const MAX_LENGTH = 300;
+   const [text, setText] = useState("");
+    const textareaRef = useRef(null);
+
+    const handleChange = (e,readyValue) => {
+      let value
+      readyValue ? value = e.slice(0, MAX_LENGTH):
+     value = e.target.value.slice(0, MAX_LENGTH);
+    setText(value);
+  };
+
+  useEffect(() => {
+      if (textareaRef.current) {
+        textareaRef.current.style.height = "auto";
+        textareaRef.current.style.height = textareaRef.current.scrollHeight + "px";
+      }
+    }, [text]);
 
   useEffect(() => {
     if (
@@ -521,43 +538,54 @@ console.log('labels',labels[0])
             </div>
             {editIndex === index && (
               <div className={styles.labelOptions}>
-                <input
+                <div className={styles.wrapper}>
+                <textarea
+                   ref={textareaRef}
                   type="text"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className={styles.descriptionInput}
+                  value={text}
+                  onChange={handleChange}
+                   maxLength={MAX_LENGTH}
+                  // value={description}
+                  // onChange={(e) => setDescription(e.target.value)}
+                  className={`${styles.descriptionInput} ${styles.textarea}`}
                   style={{
                     display: showDescription ? "block" : "none",
                   }}
                   placeholder={t("addDescription")}
                   onBlur={() => setShowDescription(false)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      const updatedLabels = labels.map((label, idx) => {
-                        if (idx === index) {
-                          return {
-                            ...label,
-                            conditions: label.conditions.map(
-                              (condition, conditionIdx) => {
-                                if (conditionIdx === editConditionIndex) {
-                                  return {
-                                    ...condition,
-                                    description: description,
-                                  };
-                                }
-                                return condition;
-                              }
-                            ),
-                          };
-                        }
-                        return label;
-                      });
-                      setLabels(updatedLabels);
-                      setShowDescription(false);
-                      setDescription("");
-                    }
-                  }}
+                  // onKeyDown={(e) => {
+                  //   if (e.key === "Enter") {
+                  //     const updatedLabels = labels.map((label, idx) => {
+                  //       if (idx === index) {
+                  //         return {
+                  //           ...label,
+                  //           conditions: label.conditions.map(
+                  //             (condition, conditionIdx) => {
+                  //               if (conditionIdx === editConditionIndex) {
+                  //                 return {
+                  //                   ...condition,
+                  //                   description: description,
+                  //                 };
+                  //               }
+                  //               return condition;
+                  //             }
+                  //           ),
+                  //         };
+                  //       }
+                  //       return label;
+                  //     });
+                  //     setLabels(updatedLabels);
+                  //     setShowDescription(false);
+                  //     setDescription("");
+                  //   }
+                  // }}
                 />
+                <div className={styles.counter} style={{
+                    display: showDescription ? "block" : "none",
+                  }}>
+                {text && text.length}/{MAX_LENGTH}
+                 </div>
+                 </div>
                 <div className={styles.conditionsContainer}>
                   <div className={styles.conditions}>
                     {label.conditions.map((condition, i) => {
@@ -619,9 +647,10 @@ console.log('labels',labels[0])
                                 onClick={() => {
                                   setEditConditionIndex(i);
                                   setShowDescription(true);
-                                  setDescription(
-                                    labels[index].conditions[i].description
-                                  );
+                                  handleChange(labels[index].conditions[i].description, true)
+                                  // setDescription(
+                                  //   labels[index].conditions[i].description
+                                  // );
                                 }}
                               >
                                 {condition.title}
