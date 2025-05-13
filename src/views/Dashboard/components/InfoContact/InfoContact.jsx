@@ -267,7 +267,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
             {t("worker")}
           </button> */}
           <button
-            className={originalState.type == "contact" && styles.selected}
+            className={originalState?.type == "contact" && styles.selected}
             onClick={() =>
               setOriginalState((prev) => ({ ...prev, type: "contact" }))
             }

@@ -110,7 +110,7 @@
   "saveCardInfo":"Guardar Metodo de Pago",
   "darkMode": "Modo oscuro",
   "lightMode": "Modo claro",
-  "deployOptions": "Desplegar opciones",
+  "deployOptions": "Más opciones",
   "time": {
     "just_now": "Hace un momento",
     "minutes_ago": "Hace {{count}} minuto",
