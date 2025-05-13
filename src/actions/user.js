@@ -595,7 +595,8 @@ export const getAllNotifications = createAsyncThunk(
       limit = 20,
       skip = 0,
       sortDate,
-      sortAlpha
+      sortAlpha,
+      statusFilter
     },
     { rejectWithValue }
   ) => {

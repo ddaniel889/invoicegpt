@@ -77,6 +77,23 @@ const SelectInfoToProcess = ({
   const dispatch = useDispatch();
   const { tokenGPT } = useSelector((state) => state.user.user);
   const automate = useSelector((state) => state.automate);
+  const MAX_LENGTH = 300;
+   const [text, setText] = useState("");
+    const textareaRef = useRef(null);
+
+    const handleChange = (e,readyValue) => {
+      let value
+      readyValue ? value = e.slice(0, MAX_LENGTH):
+     value = e.target.value.slice(0, MAX_LENGTH);
+    setText(value);
+  };
+
+  useEffect(() => {
+      if (textareaRef.current) {
+        textareaRef.current.style.height = "auto";
+        textareaRef.current.style.height = textareaRef.current.scrollHeight + "px";
+      }
+    }, [text]);
 
   useEffect(() => {
     if (
@@ -521,43 +538,54 @@ console.log('labels',labels[0])
             </div>
             {editIndex === index && (
               <div className={styles.labelOptions}>
-                <input
+                <div className={styles.wrapper}>
+                <textarea
+                   ref={textareaRef}
                   type="text"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className={styles.descriptionInput}
+                  value={text}
+                  onChange={handleChange}
+                   maxLength={MAX_LENGTH}
+                  // value={description}
+                  // onChange={(e) => setDescription(e.target.value)}
+                  className={`${styles.descriptionInput} ${styles.textarea}`}
                   style={{
                     display: showDescription ? "block" : "none",
                   }}
                   placeholder={t("addDescription")}
                   onBlur={() => setShowDescription(false)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      const updatedLabels = labels.map((label, idx) => {
-                        if (idx === index) {
-                          return {
-                            ...label,
-                            conditions: label.conditions.map(
-                              (condition, conditionIdx) => {
-                                if (conditionIdx === editConditionIndex) {
-                                  return {
-                                    ...condition,
-                                    description: description,
-                                  };
-                                }
-                                return condition;
-                              }
-                            ),
-                          };
-                        }
-                        return label;
-                      });
-                      setLabels(updatedLabels);
-                      setShowDescription(false);
-                      setDescription("");
-                    }
-                  }}
+                  // onKeyDown={(e) => {
+                  //   if (e.key === "Enter") {
+                  //     const updatedLabels = labels.map((label, idx) => {
+                  //       if (idx === index) {
+                  //         return {
+                  //           ...label,
+                  //           conditions: label.conditions.map(
+                  //             (condition, conditionIdx) => {
+                  //               if (conditionIdx === editConditionIndex) {
+                  //                 return {
+                  //                   ...condition,
+                  //                   description: description,
+                  //                 };
+                  //               }
+                  //               return condition;
+                  //             }
+                  //           ),
+                  //         };
+                  //       }
+                  //       return label;
+                  //     });
+                  //     setLabels(updatedLabels);
+                  //     setShowDescription(false);
+                  //     setDescription("");
+                  //   }
+                  // }}
                 />
+                <div className={styles.counter} style={{
+                    display: showDescription ? "block" : "none",
+                  }}>
+                {text && text.length}/{MAX_LENGTH}
+                 </div>
+                 </div>
                 <div className={styles.conditionsContainer}>
                   <div className={styles.conditions}>
                     {label.conditions.map((condition, i) => {
@@ -619,9 +647,10 @@ console.log('labels',labels[0])
                                 onClick={() => {
                                   setEditConditionIndex(i);
                                   setShowDescription(true);
-                                  setDescription(
-                                    labels[index].conditions[i].description
-                                  );
+                                  handleChange(labels[index].conditions[i].description, true)
+                                  // setDescription(
+                                  //   labels[index].conditions[i].description
+                                  // );
                                 }}
                               >
                                 {condition.title}
@@ -933,7 +962,7 @@ console.log('labels',labels[0])
         <div
           className={`${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
         >
-          <CustomAutomationsWrapper
+          {/* <CustomAutomationsWrapper
             Icon={<SearchWhite />}
             showContent={showContent.info8}
           >
@@ -967,7 +996,6 @@ console.log('labels',labels[0])
             <div
               className={`${styles.contentContainer} ${showContent.info8 ? styles.active : styles.disabled}`}
             >
-              {/* Remitentes */}
               {type !== "Google Drive" &&
                 type !== "One Drive" &&
                 type !== "WhatsApp" && (
@@ -1045,7 +1073,6 @@ console.log('labels',labels[0])
                   </div>
                 )}
 
-              {/* Contacto / Numero */}
               {type === "WhatsApp" && (
                 <div className={styles.contentInput}>
                   <p
@@ -1120,7 +1147,6 @@ console.log('labels',labels[0])
                 </div>
               )}
 
-              {/* Path */}
               {(type === "Google Drive" || type === "One Drive") && (
                 <div className={styles.contentInput}>
                   <p
@@ -1201,7 +1227,6 @@ console.log('labels',labels[0])
                 </div>
               )}
 
-              {/* Asunto Contiene || Nombre de Archivos */}
               {type !== "WhatsApp" && (
                 <div className={styles.contentInput}>
                   <p className={styles.titleContentInput}>
@@ -1265,7 +1290,6 @@ console.log('labels',labels[0])
                 </div>
               )}
 
-              {/* Body Contiene */}
               {type !== "Google Drive" && (
                 <div className={styles.contentInput}>
                   <p className={styles.titleContentInput}>
@@ -1320,7 +1344,6 @@ console.log('labels',labels[0])
                 </div>
               )}
 
-              {/* Tipos de Archivos */}
               <div className={styles.contentInput}>
                 <p
                   className={styles.titleContentInput}
@@ -1397,7 +1420,6 @@ console.log('labels',labels[0])
                 />
               </div>
 
-              {/* Fechas de envio */}
               <>
                 <p
                   className={styles.titleContentInput}
@@ -1534,10 +1556,9 @@ console.log('labels',labels[0])
                     formAutomateContainerRef={formAutomateContainerRef}
                   />
                 )}
-                {/* {configuration?.date} */}
               </>
             </div>
-          </CustomAutomationsWrapper>
+          </CustomAutomationsWrapper> */}
           <CustomAutomationsWrapper
             Icon={<CircuitryIcon />}
             showContent={showContent.info9}

@@ -116,8 +116,6 @@ const PanelAutomate = ({
     title = automateNameTitleOut;
   }
 
-  console.log("filterType 234", dataFilter);
-
   const handleTestConnection = async () => {
     if (type === "Gmail") {
       if (automationData.selectedEmailConnection.email) {
@@ -135,8 +133,6 @@ const PanelAutomate = ({
       dispatch(oneDriveFiles({ id: automationData.id }));
     }
   };
-
-  console.log("automateSelected > 0", automateSelected);
 
   useEffect(() => {
     if (userAutomations.length > 0) {
@@ -192,8 +188,6 @@ const PanelAutomate = ({
       };
     }
   };
-
-  console.log("filterUserAutomations.length < 1", filterUserAutomations);
 
   return (
     <ModalBlackBgTemplate
