@@ -27,6 +27,7 @@ import { ReactComponent as OneDrive } from "../../../../assets/oneDriveCircle.sv
 
 import AttachmentNotification from "../AttachmentNotification/AttachmentNotification";
 import { useTranslation } from "react-i18next";
+import FilterInfoDateKey from "../FilterInfoDateKey/FilterInfoDateKey";
 
 const AutomateCreateIn = ({
   type,
@@ -116,14 +117,16 @@ const AutomateCreateIn = ({
     } else if (type === "Outlook") {
       if (automate.authOutlook?.success) {
         console.log("automate.authOutlook", automate.authOutlook);
-        const constructorEqualAuthData = automate.authOutlook?.data?.map((ele) => {
-          return {
-            email: ele.account?.mail,
-            userId: ele.userId,
-            type: type,
-            id: ele._id
-          };
-        });
+        const constructorEqualAuthData = automate.authOutlook?.data?.map(
+          (ele) => {
+            return {
+              email: ele.account?.mail,
+              userId: ele.userId,
+              type: type,
+              id: ele._id,
+            };
+          }
+        );
         console.log("constructorEqualAuthData", constructorEqualAuthData);
         setAuthOutlook(constructorEqualAuthData);
       }
@@ -158,17 +161,27 @@ const AutomateCreateIn = ({
     } else if (type === "One Drive") {
       if (automate.authOneDrive?.success) {
         console.log("automate.authOneDrive", automate.authOneDrive);
-        const constructorEqualAuthData = automate.authOneDrive.data?.map(
-          (account) => {
+        // const constructorEqualAuthData = automate.authOneDrive.data?.map(
+        //   (account) => {
+        //     return {
+        //       email: account.account.username,
+        //       userId: account.userId,
+        //       type: account.type,
+        //       id: account._id,
+        //     };
+        //   }
+        // );
+        const constructorEqualAuthDataOneDrive = automate.authOneDrive?.data?.map(
+          (ele) => {
             return {
-              email: account.account.username,
-              userId: account.userId,
-              type: account.type,
-              id: account._id,
+              email: ele.account?.mail,
+              userId: ele.userId,
+              type: type,
+              id: ele._id,
             };
           }
         );
-        setAuthOneDrive(constructorEqualAuthData);
+        setAuthOneDrive(constructorEqualAuthDataOneDrive);
       }
     } else {
       setAuthData([]);
@@ -191,7 +204,7 @@ const AutomateCreateIn = ({
     }
   }, [type, configuration.id]);
 
-  console.log("automate.authData", authData);
+  console.log("automate.tryConnectionAutomate", automate.tryConnectionAutomate);
 
   return (
     <div>
@@ -244,6 +257,13 @@ const AutomateCreateIn = ({
           configuration={configuration}
           handleConfigurationChange={handleConfigurationChange}
           formAutomateContainerRef={formAutomateContainerRef}
+        />
+
+        <FilterInfoDateKey
+          configuration={configuration}
+          handleConfigurationChange={handleConfigurationChange}
+          formAutomateContainerRef={formAutomateContainerRef}
+          type={type}
         />
 
         <SelectInfoToProcess
