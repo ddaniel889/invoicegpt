@@ -36,9 +36,8 @@ const onClose=() => {
       <div className={styles.BeforeApproving}>
         {pdfSrc ? (
           <embed
-            src={pdfSrc}
+          src={`${pdfSrc}#zoom=20`}
             type="application/pdf"
-            height="400px"
             width="100%"
           />
         ) : (

@@ -34,10 +34,14 @@ const CardAutomate = ({
   searchTerm,
   description,
   handleCloseNewClient,
+  showDeletePopup, 
+  setShowDeletePopup,
+  setSelectedAutomateToDelete,
+  close
 }) => {
   const [t] = useTranslation("Preview");
   const dispatch = useDispatch();
-  const [showDeletePopup, setShowDeletePopup] = useState(false);
+  // const [showDeletePopup, setShowDeletePopup] = useState(false);
   const [variables, setVariables] = useState([]);
   const { automateSelected } = useSelector((state) => state.automate);
   const [iconSkeleton, setIconSkeleton] = useState(false);
@@ -268,6 +272,9 @@ const CardAutomate = ({
               onClick={(e) => {
                 e.stopPropagation();
                 setShowDeletePopup(true);
+                close()
+                console.log('seleccionando la vaina para eliminar',automationData)
+                setSelectedAutomateToDelete(automationData)
               }}
             >
               <CircleDeleteSVG />
@@ -275,7 +282,7 @@ const CardAutomate = ({
           </div>
         )}
       </div>
-      {showDeletePopup && (
+      {/* {showDeletePopup && (
         <ConfirmationPopup
           onClose={() => setShowDeletePopup(false)}
           message={t("wantToDeleteAutomation")}
@@ -289,7 +296,7 @@ const CardAutomate = ({
           }}
           handleCloseNewClient={handleCloseNewClient}
         />
-      )}
+      )} */}
     </React.Fragment>
   );
 };

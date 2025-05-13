@@ -36,6 +36,8 @@ const Automate = ({
   isAnimating,
   setIsAnimating,
   type,
+  showDeletePopup, setShowDeletePopup,
+  setSelectedAutomateToDelete
 }) => {
   const data = AutomateDataComponent();
   const [t] = useTranslation("Automate");
@@ -291,6 +293,9 @@ const Automate = ({
                           fromWhere={"selectedAutomate"}
                           searchTerm={searchTerm}
                           handleCloseNewClient={handleCloseNewClient}
+                          showDeletePopup={showDeletePopup} setShowDeletePopup={setShowDeletePopup}
+                          setSelectedAutomateToDelete={setSelectedAutomateToDelete}
+                          close={close}
                         />
                       );
                     })}

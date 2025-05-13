@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./InfoContact.module.css";
 import check from "../../assets/checkProgram.svg";
-import { ReactComponent as Phone } from "../../assets/paperMicrophone.svg";
+import { ReactComponent as Phone } from "../../assets/phoneIcon.svg";
 import PayMethod from "../PayMethod/PayMethod";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import DetailsBillInputs from "./DetailsBillInputs/DetailsBillInputs";
@@ -23,10 +23,10 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
     const normalizedState = { ...stateContact };
 
     if (
-      Array.isArray(stateContact.companyPhoneNumber) &&
-      typeof stateContact.companyPhoneNumber[0] === "string"
+      Array.isArray(stateContact?.companyPhoneNumber) &&
+      typeof stateContact?.companyPhoneNumber[0] === "string"
     ) {
-      normalizedState.companyPhoneNumber = stateContact.companyPhoneNumber.map(
+      normalizedState.companyPhoneNumber = stateContact?.companyPhoneNumber.map(
         (phone) => {
           const match = phone.match(/^(\+\d{1,4})(\d{6,})$/); // match "+cc...number"
           if (match) {
@@ -63,7 +63,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
     default: false,
   });
 
-  console.log("originalState", originalState);
+  console.log("originalState", originalState?.type);
 
   const handlePayMethodChange = (field, value) => {
     setCurrentPayMethod((prev) => {
@@ -256,7 +256,12 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
       )}
 
       <div className={styles.typeClient}>
-        <ProfileImage />
+        <ProfileImage
+          customStyles={{
+            minWidth: "150px",
+            height: "150px",
+          }}
+        />
         <div className={styles.btnSectionsSelector}>
           {/* <button
             className={`${originalState?.type === "worker" ? styles.sectionSelect : ""}`}
@@ -267,7 +272,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
             {t("worker")}
           </button> */}
           <button
-            className={originalState.type == "contact" && styles.selected}
+            className={originalState?.type === "contact" && styles.selected}
             onClick={() =>
               setOriginalState((prev) => ({ ...prev, type: "contact" }))
             }
@@ -278,7 +283,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
           </button>
 
           <button
-            className={originalState.type == "company" && styles.selected}
+            className={originalState?.type == "company" && styles.selected}
             onClick={() =>
               setOriginalState((prev) => ({ ...prev, type: "company" }))
             }
@@ -289,7 +294,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
           </button>
 
           <button
-            className={originalState.type == "client" && styles.selected}
+            className={originalState?.type == "client" && styles.selected}
             onClick={() =>
               setOriginalState((prev) => ({ ...prev, type: "client" }))
             }
@@ -299,7 +304,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
             {t("client")}
           </button>
           <button
-            className={originalState.type == "supplier" && styles.selected}
+            className={originalState?.type == "supplier" && styles.selected}
             onClick={() =>
               setOriginalState((prev) => ({ ...prev, type: "supplier" }))
             }
@@ -309,7 +314,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
             {t("supplier")}
           </button>
           <button
-            className={originalState.type == "worker" && styles.selected}
+            className={originalState?.type == "worker" && styles.selected}
             onClick={() =>
               setOriginalState((prev) => ({ ...prev, type: "worker" }))
             }
@@ -387,8 +392,6 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
             {originalState?.companyPhoneNumber?.length >= 1 ? (
               originalState.companyPhoneNumber.map((phone, index) => (
                 <div key={index} className={styles.phoneRow}>
-               
-
                   <FlagPhoneDropdown
                     options={phone.code} // Puedes ajustar esto si `options` requiere otro formato
                     setSelectedOptionProp={(option) => {
@@ -396,7 +399,7 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
                     }}
                     editing={inputsEditing.phone}
                   />
-   <a
+                  <a
                     href={`tel:${phone.code || ""}${phone.number || ""}`}
                     style={{ cursor: "pointer" }}
                   >

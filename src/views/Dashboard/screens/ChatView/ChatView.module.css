@@ -268,7 +268,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: transparent;
+      /* background: transparent;   */
       outline: none;
       border: none;
       position: relative;
@@ -280,6 +280,7 @@
       min-width: 30px;
       height: 30px;
       font-weight: 500;
+  
 
       &:last-child {
         border: none;
@@ -323,9 +324,9 @@
         visibility: visible;
       }
 
-      svg {
-        width: 15px;
-        height: 15px;
+      svg,img {
+        width: 18px;
+        height: 18px;
       }
     }
   }
@@ -350,7 +351,13 @@
   textarea::placeholder {
     font-family: "Inter", serif;
   }
-
+.restartButton{
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--_9b-color);
+}
   .sendMessageBtn {
     background-color: var(--_073f31-background);
     height: 40px;
@@ -359,7 +366,7 @@
     justify-content: center;
     align-items: center;
     border-radius: 50%;
-    margin-left: auto;
+    /* margin-left: auto; */
     -webkit-border-radius: 50%;
     -moz-border-radius: 50%;
     -ms-border-radius: 50%;
@@ -370,7 +377,7 @@
   }
 
   .sendMessageBtn[disabled] {
-    background: var(--_d7-backgroud);
+    background: var(--_d7-background);
     cursor: not-allowed;
   }
 }

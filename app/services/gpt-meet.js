@@ -41,7 +41,7 @@ bar
 };
 
 
-const meetGPT = async (res, prompt, token, userId, id,language,description,tone) => {
+const meetGPT = async (res, prompt, token, userId, id,language,description,tone,answer) => {
   return new Promise(async (resolve, reject) => {
 
     const skProjRegex = /^sk-proj-[A-Za-z0-9-_]{100,}$/;
@@ -115,6 +115,11 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone)
     - 0 = Muy coloquial
     - 5 = Muy formal  
     Utiliza un tono nivel: ${tone || 3}.
+
+- **Extensión de la respuesta** (escala del 1 al 5):
+  - 1 = Muy corta (una o dos frases)
+  - 5 = Muy larga (respuesta detallada, varios párrafos si es necesario)
+   Nivel de extensión solicitado: ${answer || 3}
 
     Ten en cuenta la siguiente configuración adicional para tu respuesta:
     ${description}

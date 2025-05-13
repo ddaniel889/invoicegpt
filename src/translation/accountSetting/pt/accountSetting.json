@@ -155,5 +155,6 @@
   "passwordRequired": "A senha é obrigatória" ,
   "passwordMustHave6letters": "A senha deve ter pelo menos 6 caracteres"    ,
   "passwordsDoNotMatch": "As senhas não coincidem"  ,
-  "passwordWeak": "A senha deve conter pelo menos uma letra maiúscula, uma minúscula e um número" 
+  "passwordWeak": "A senha deve conter pelo menos uma letra maiúscula, uma minúscula e um número" ,
+  "succesfullyPasswordChanged": "A senha foi alterada com sucesso" 
 }

@@ -271,6 +271,7 @@ const NewAgentComponent = ({
           typeChat: "agentConfiguration",
           file: file,
           tone:agent.tone,
+          answer:agent.answer,
           description:agent.description,
           language: user?.language,
           

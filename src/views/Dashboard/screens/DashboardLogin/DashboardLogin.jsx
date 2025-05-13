@@ -268,8 +268,10 @@ const DashboardLogin = () => {
       const language = await localStorage.getItem("language");
       console.log("language", language);
   
+        // setMode("otp");
+        // navigate("/otp");
+        // setResendTimer(45);
       await dispatch(sendOTP({ nombre, email: storedEmail, language, })).unwrap();
-  
       setMode("otp");
       navigate("/otp");
       setResendTimer(45);

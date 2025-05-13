@@ -156,5 +156,6 @@
   "passwordRequired": "Debes ingresar una contraseña" ,
   "passwordMustHave6letters": "La contraseña debe tener al menos 6 caracteres" ,
   "passwordsDoNotMatch": "Las contraseñas no coinciden"   ,
-  "passwordWeak": "La contraseña debe contener al menos una letra mayúscula, una minúscula y un número" 
+  "passwordWeak": "La contraseña debe contener al menos una letra mayúscula, una minúscula y un número" ,
+  "succesfullyPasswordChanged": "La contraseña fue cambiada exitosamente"
 }

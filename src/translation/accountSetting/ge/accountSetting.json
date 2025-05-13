@@ -155,5 +155,6 @@
   "passwordRequired": "Passwort erforderlich"   ,
   "passwordMustHave6letters": "Das Passwort muss mindestens 6 Zeichen enthalten",
   "passwordsDoNotMatch": "Passwörter stimmen nicht überein"   ,
-  "passwordWeak": "Das Passwort muss mindestens einen Großbuchstaben, einen Kleinbuchstaben und eine Zahl enthalten" 
+  "passwordWeak": "Das Passwort muss mindestens einen Großbuchstaben, einen Kleinbuchstaben und eine Zahl enthalten" ,
+  "succesfullyPasswordChanged": "Das Passwort wurde erfolgreich geändert"
 }

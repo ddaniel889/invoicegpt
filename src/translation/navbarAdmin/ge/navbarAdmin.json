@@ -116,5 +116,8 @@
     "days_ago_plural": "Vor {{count}} Tagen",
     "months_ago": "Vor {{count}} Monat",
     "months_ago_plural": "Vor {{count}} Monaten"
-  }
+  },
+  "incorrectPassword": "Das Passwort ist falsch" ,
+  "wantToDeleteAutomation": "Sind Sie sicher, dass Sie diese Automatisierung löschen möchten?" ,
+  "deleteAutomation": "Automatisierung löschen" 
 }

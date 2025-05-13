@@ -155,5 +155,6 @@
   "passwordRequired": "Le mot de passe est requis" ,
   "passwordMustHave6letters": "Le mot de passe doit comporter au moins 6 caractères",
   "passwordsDoNotMatch": "Les mots de passe ne correspondent pas" ,
-  "passwordWeak": "Le mot de passe doit contenir au moins une lettre majuscule, une minuscule et un chiffre" 
+  "passwordWeak": "Le mot de passe doit contenir au moins une lettre majuscule, une minuscule et un chiffre" ,
+  "succesfullyPasswordChanged": "Le mot de passe a été modifié avec succès"
 }
