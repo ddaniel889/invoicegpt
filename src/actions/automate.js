@@ -640,6 +640,8 @@ export const oneDriveIsAuthenticated = createAsyncThunk(
         },
       });
 
+      console.log("res.data oneDriveIsAuthenticated ==>", res.data);
+
       return res.data;
     } catch (error) {
       console.log("Error addAuthOneDriveController.response", error?.response);
@@ -670,6 +672,8 @@ export const oneDriveFiles = createAsyncThunk(
           },
         }
       );
+
+      console.log("res.data oneDriveFiles ==>", res.data);
 
       return res.data;
     } catch (error) {

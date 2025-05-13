@@ -627,11 +627,7 @@ const outlookAuthController = async (req, res) => {
   const { id } = req.params;
   const userId = id.split("_").pop();
 
-  const dbDocs = await connectDB(`db_${userId}_auth`);
-  const inseertAndGetId = await dbDocs.insert({ userId, type: "Outlook" });
-
   req.session.userId = userId;
-  req.session.authId = inseertAndGetId.id;
 
   const authUrl = `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=${CLIENT_ID_MICROSOFT}&response_type=code&redirect_uri=${REDIRECT_URI_MICROSOFT}&scope=https://graph.microsoft.com/Mail.Read https://graph.microsoft.com/User.Read offline_access&prompt=select_account`;
   res.redirect(authUrl);
@@ -643,14 +639,7 @@ const outlookRedirectController = async (req, res) => {
     return res.status(400).send("Código de autorización no encontrado");
 
   try {
-    const dbDocs = await connectDB(`db_${req.session.userId}_auth`);
-    const result = await dbDocs.find({
-      selector: {
-        userId: req.session.userId,
-        type: "Outlook",
-        _id: req.session.authId,
-      },
-    });
+    const dbAuth = await connectDB(`db_${req.session.userId}_auth`);
 
     const tokenResponse = await axios.post(
       "https://login.microsoftonline.com/common/oauth2/v2.0/token",
@@ -679,22 +668,32 @@ const outlookRedirectController = async (req, res) => {
       }
     );
 
-    if (result.docs.length > 0) {
+    const resultDbAuth = await dbAuth.find({
+      selector: {
+        userId: req.session.userId,
+        type: "Outlook",
+        account: { mail: userResponse.data.mail },
+      },
+    });
+
+    if (resultDbAuth.docs.length > 0) {
       // Si ya existe, actualiza el documento
-      const doc = result.docs[0];
+      const doc = resultDbAuth.docs[0];
       doc.accessToken = accessToken;
       doc.refreshToken = refreshToken;
       doc.expiresIn = expiresIn;
       doc.account = userResponse.data;
-      await dbDocs.insert(doc); // insert actúa como upsert si incluyes _id y _rev
+      await dbAuth.insert(doc); // insert actúa como upsert si incluyes _id y _rev
+      return res.redirect("http://localhost:3005");
     } else {
       // Si no existe, crea uno nuevo
-      await dbDocs.insert({
+      await dbAuth.insert({
         userId: req.session.userId,
         accessToken: accessToken,
         refreshToken: refreshToken,
         expiresIn: expiresIn,
         account: userResponse.data,
+        type: "Outlook",
       });
     }
 
@@ -1064,27 +1063,122 @@ const driveLogOutController = async (req, res) => {
 };
 /* =================== End Drive auth controllers =================== */
 
-/* <================> Start OneDrive auth controllers <================> */
-async function getOneDriveFiles(accessToken) {
-  const client = Client.init({
-    authProvider: (done) => done(null, accessToken),
-  });
+// ! <================> Start OneDrive auth controllers <================> */
+const REDIRECT_URI_MICROSOFT_ONEDRIVE =
+  "http://localhost:3006/api/automate/oneDriveRedirect";
 
-  let response;
+async function getOneDriveFiles(accessToken, options = {}) {
   try {
-    // Obtener archivos en la raíz de OneDrive
-    response = await client
-      .api("https://graph.microsoft.com/v1.0/me/drive/root/children")
-      .get();
-    return response; // Devuelve los archivos de OneDrive
+    const {
+      ruta = [],
+      nombre = [],
+      tipos = [],
+      startDate = "",
+      endDate = "",
+    } = options;
+
+    // Si todas las propiedades están vacías, no hacer nada
+    const noRuta = ruta.length === 0;
+    const noNombre = nombre.length === 0;
+    const noTipos = tipos.length === 0;
+    const noFechas = !startDate || !endDate;
+
+    if (noRuta && noNombre && noTipos && noFechas) {
+      return [];
+    }
+
+    let todosArchivos = [];
+
+    // Función para obtener archivos de una ruta
+    const obtenerArchivosDesdeRuta = async (rutaActual) => {
+      let url = "https://graph.microsoft.com/v1.0/me/drive/root";
+      if (rutaActual) {
+        url += `:/${encodeURIComponent(rutaActual)}`;
+      }
+
+      if (rutaActual) {
+        url += ":/children";
+      } else {
+        url += "/children";
+      }
+
+      const graphResponse = await axios.get(url, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+
+      return graphResponse.data.value || [];
+    };
+
+    if (!noRuta) {
+      // Buscar por cada ruta
+      for (const rutaActual of ruta) {
+        let archivos = await obtenerArchivosDesdeRuta(rutaActual);
+
+        if (!noNombre) {
+          archivos = archivos.filter((item) =>
+            nombre.some((n) =>
+              item.name.toLowerCase().startsWith(n.toLowerCase())
+            )
+          );
+        } else if (!noTipos) {
+          archivos = archivos.filter(
+            (item) =>
+              item.file &&
+              tipos.includes(
+                item.file.mimeType.split("/").pop().toLowerCase() ||
+                  item.file.mimeType.split("/").pop().toUpperCase()
+              )
+          );
+        } else if (!noFechas) {
+          const start = new Date(startDate);
+          const end = new Date(endDate);
+          archivos = archivos.filter((item) => {
+            const modifiedDate = new Date(item.lastModifiedDateTime);
+            return modifiedDate >= start && modifiedDate <= end;
+          });
+        }
+
+        todosArchivos.push(...archivos);
+      }
+    } else {
+      // Buscar en la raíz
+      let archivos = await obtenerArchivosDesdeRuta();
+
+      if (!noNombre) {
+        console.log("entro en nombre", archivos);
+        archivos = archivos.filter((item) =>
+          nombre.some((n) =>
+            item.name.toLowerCase().startsWith(n.toLowerCase())
+          )
+        );
+      } else if (!noTipos) {
+        console.log("entro en tipos", archivos);
+        archivos = archivos.filter(
+          (item) =>
+            item.file &&
+            (tipos.includes(item.name.split(".").pop().toLowerCase()) ||
+              tipos.includes(item.name.split(".").pop().toUpperCase()))
+        );
+      } else if (!noFechas) {
+        console.log("entro en fechas", archivos);
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+        archivos = archivos.filter((item) => {
+          const modifiedDate = new Date(item.lastModifiedDateTime);
+          return modifiedDate >= start && modifiedDate <= end;
+        });
+      } else {
+        console.log("entro en else", archivos);
+        archivos = archivos.filter((item) => item.file);
+        console.log("archivos filtrados", archivos);
+      }
+
+      todosArchivos = archivos;
+    }
+
+    return todosArchivos;
   } catch (error) {
-    console.log("Error Graph:", error);
-    console.log("Error Graph detallado:", {
-      statusCode: error.statusCode,
-      code: error.code,
-      message: error.message,
-      requestId: error.requestId,
-    });
+    console.error("Error Graph:", error.response?.data || error.message);
     throw error;
   }
 }
@@ -1092,59 +1186,88 @@ async function getOneDriveFiles(accessToken) {
 const oneDriveAuthController = async (req, res) => {
   const { id } = req.params;
   const userId = id.split("_").pop();
-  const authCodeUrlParams = {
-    scopes: ["Files.Read", "Files.ReadWrite"],
-    redirectUri: "http://localhost:3006/api/automate/oneDriveRedirect",
-  };
-
-  const dbDocs = await connectDB(`db_${userId}_auth`);
-
-  const inseertAndGetId = await dbDocs.insert({ userId, type: "OneDrive" });
-  req.session.authId = inseertAndGetId.id;
 
   req.session.userId = userId;
 
-  cca
-    .getAuthCodeUrl(authCodeUrlParams)
-    .then((url) => res.redirect(url))
-    .catch((err) => res.status(500).send(err.message));
+  const authUrl = `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=${CLIENT_ID_MICROSOFT}&response_type=code&redirect_uri=${REDIRECT_URI_MICROSOFT_ONEDRIVE}&scope=https://graph.microsoft.com/Files.Read https://graph.microsoft.com/Files.Read.All https://graph.microsoft.com/User.Read offline_access&prompt=select_account`;
+  res.redirect(authUrl);
 };
 
 const oneDriveRedirectController = async (req, res) => {
-  const tokenRequest = {
-    code: req.query.code,
-    scopes: ["Files.Read", "Files.ReadWrite"],
-    redirectUri: "http://localhost:3006/api/automate/oneDriveRedirect",
-  };
+  const code = req.query.code;
+  if (!code)
+    return res.status(400).send("Código de autorización no encontrado");
 
-  cca
-    .acquireTokenByCode(tokenRequest)
-    .then(async (response) => {
-      const dbDocs = await connectDB(`db_${req.session.userId}_auth`);
-      const result = await dbDocs.find({
-        selector: {
-          userId: req.session.userId,
-          type: "OneDrive",
-          _id: req.session.authId,
-        },
-      });
+  try {
+    const dbAuth = await connectDB(`db_${req.session.userId}_auth`);
 
-      if (result.docs.length > 0) {
-        const doc = result.docs[0];
-        doc.accessToken = response.accessToken;
-        doc.account = response.account;
-        await dbDocs.insert(doc);
-      } else {
-        await dbDocs.insert({
-          userId: req.session.userId,
-          accessToken: response.accessToken,
-          account: response.account,
-        });
+    const tokenResponse = await axios.post(
+      "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+      new URLSearchParams({
+        client_id: CLIENT_ID_MICROSOFT,
+        client_secret: CLIENT_SECRET_MICROSOFT,
+        redirect_uri: REDIRECT_URI_MICROSOFT_ONEDRIVE,
+        grant_type: "authorization_code",
+        code: code,
+        scope:
+          "https://graph.microsoft.com/Files.Read https://graph.microsoft.com/Files.Read.All https://graph.microsoft.com/User.Read offline_access",
+      }).toString(),
+      {
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
       }
+    );
 
-      res.redirect("http://localhost:3005");
-    })
-    .catch((err) => res.status(500).send(err.message));
+    const accessToken = tokenResponse.data.access_token;
+    const refreshToken = tokenResponse.data.refresh_token;
+    const expiresIn = tokenResponse.data.expires_in * 1000 + Date.now();
+
+    const userResponse = await axios.get(
+      "https://graph.microsoft.com/v1.0/me",
+      {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      }
+    );
+
+    console.log("userResponse", userResponse.data);
+
+    const resultDbAuth = await dbAuth.find({
+      selector: {
+        userId: req.session.userId,
+        type: "OneDrive",
+        account: { mail: userResponse.data.mail },
+      },
+    });
+
+    if (resultDbAuth.docs.length > 0) {
+      // Si ya existe, actualiza el documento
+      const doc = resultDbAuth.docs[0];
+      doc.accessToken = accessToken;
+      doc.refreshToken = refreshToken;
+      doc.expiresIn = expiresIn;
+      doc.account = userResponse.data;
+      await dbAuth.insert(doc); // insert actúa como upsert si incluyes _id y _rev
+      return res.redirect("http://localhost:3005");
+    } else {
+      // Si no existe, crea uno nuevo
+      await dbAuth.insert({
+        userId: req.session.userId,
+        accessToken: accessToken,
+        refreshToken: refreshToken,
+        expiresIn: expiresIn,
+        account: userResponse.data,
+        type: "OneDrive",
+      });
+    }
+
+    // Redirigir al frontend con el token en la URL
+    res.redirect("http://localhost:3005");
+  } catch (error) {
+    console.error(
+      "Error al obtener el token:",
+      error.response?.data || error.message
+    );
+    res.status(500).send("Error al obtener el token");
+  }
 };
 
 const oneDriveIsAuthenticatedController = async (req, res) => {
@@ -1167,11 +1290,6 @@ const oneDriveIsAuthenticatedController = async (req, res) => {
   }
 };
 
-const tokenOneDrive =
-  "EwAoBMl6BAAUBKgm8k1UswUNwklmy2v7U/S+1fEAAUdyfu9cnria7UZK/4x19oFlSptb6mHWvKsL5roQyKszz2wsYxLBMlZ8epG6x6HsRcRfiyydMNsyOKR6029JgYxRZkIek7phoa2HnBKaxoKNJth02BDPBjeLXb2LvPJE0qPF4AYxiaXjHBz81MdXmIWEWBPqktNPCs9V2zJ3GnM12gcOvuiHdLM+3qI7JasOUS7okIM8Y96umIIUKjFiTnLzX0BYAbFwFzZtgQTL98iUmpDkcaUtsHRe8W2PafZFsNl12siI4mxpNqmHhxyt2XZSs8VCR5AY1G+XzsPPxai4MoXsQiysYqZPOQrTi2lEo1ugnys0AiwX+Iz9xyDFEwIQZgAAEHSK13dX9dEwdHbMyF3LcTLwArbMJ/TSKkzmf1rJrWhaW6ilyJDc+GU0Lc0S2tW+oUCAFSraz7PFazbW3qMg8o91iZ5nbQt84cD26AJSRExua6HKg97taDgPmZp+131+1SgPtJICRt84V1qhid15x9Dv/P7M1eyJfctbW9AooQGknbJFmrhwcJmq1augfEsd/AREidjDX1P5gr7ey3gVAG7uGduU/ibpJGYbJjB6skOhfeDLy6mY3MroLvzJ9hjkISKKwr7BxIEPIT7kaFrXHYiOacyy6OkxwuuYrVmuXopq0IadhEM3Ne5QEq0KQMDmYnHPhiOlSnK/GB7jiTAwoBBfgTbvSBmlZs6xdw3SGkSu1EU4tial7txqdgKrRLT2VjeX3Ep4KV1fW6HcdMg4JZoXA13yjs1wcWjS9l+0er8SKo5tJNCu0nKax38rrPUutklwc8g01TUTGFJzHt9SgDM5CWrvYlMI0p2cED/qCTXU63/QI0lb5SmieDgQ8evErT2Kju6nai5MDFL08UtXEEFp13uFBfFsxzIiB0yw1bYeo5+cXRWtS6gDmdWys2G9wBIFrwv0/pgt6M9s0HcWtfgd/uZ/0cCRpwsTFmk7cyIBuc9YqVeDAajAk73TVlrU8WKJNPj9Kncca8fRW678xVAHyw0+ToH+oNPZzOxp0xvC6H3eX8E//9ydtqKjAIt7S8uRFUUzKH4+LfjK0bW4/qwvZgbzDol0k0WBA3R/FnELe1yh7QIj7srnafjV7wGO00f1Lm3q3Kuf1HJoeEQzhK7V+TFHXMXc946akOzlMnZO/8maQbIUg5a5CvRyxyqXkx95AwKubp3/X9wLVMQygeFFwoqJ+hzLr51KaVw1bpB4Dm7G40jFd/RgYgIAhCoOUAYPrzZMB8z4DgWEa2BPkaqp2bc39Hj5Px0w1cttaMt+zFZRG/MTY1D9z+/EjCs6CFA7M+Mh3UtdUmEO93rJJkrj8e8Pu15feX7SjexfKU3bMpCeZdlxYCzeDIbGFoNN5EJXPQ";
-const tokenOneDrive2 =
-  "EwBIBMl6BAAUBKgm8k1UswUNwklmy2v7U/S+1fEAAbAK/fYm7GdbK6gMtGoCPH1wLy/mhbbjFeKDsbT/aWu1fOQelcx3C1RSWaleTTsI7NlqHdXsiPE06uBCAow0hCTKlndjbjzZB+QhZIjry3C2C8ISjd87M+DNzgmKXIGHlFCEEFWuXzszbXp5JRxjTn/03NhNysgT6EZC48aIC/xFD4FDRJd4gbEn0F10WY1r3/MqAvIlVvIdvy+kEA2XsBrp1Sd+/wqX3c9gQcgnCj0kMyrE2gjCknnsh+MpeO0V1JrNmkTKI6IC/v5SM0Ab351Hg0/szC82VEEYPsB21eVzPH7slzzfZ/1l1Oy2cwWhZNrmVdpq83JnLREWc4NqnhcQZgAAEALl2F/krK1jUbl8sZUnbFEQA8V6X+OHE/lpSBPwD3fZ5IREzyjX6RpR2eKeyXCnfW7UhBdV1XTm0Z8nvdPf0j7WuqZobaHzckZDMKuVeG/EZHLU9nOkhg5WFNbTpJHyCs2hfGuuNSTo4txmDxHES7GFaevO2jRFABb17XK92qIyoPo5rxmHJHpThvUDwtoA+5kzJ0BlybO1cnCMf9vsWuyXqpLQjR5uKRbf0sXIHWFtkHSNnYjyxmBR/IRbSLQPpWYsrgPfbrxKAvDt8PMVCPpDjij1kkHgMy7AkQzTCmIKbi/qtVwN1YQp6ljYWEsCq0zaJAIwncHMk+RPAWfVDb3krRJlRCHUb1a9yC+t0sPCSQEq6QSfKD79RdUMsFuVRpQjPUPHCJ+adM3L76PKvW3F2GZi7AwfF+RJV9OGPY8J0kAlllD3mMOnUFXG8QXonlYYY+Z2xwS5DSlywNwZFL96Tfzwj6eJ03EBTYz+7qXlDtQA6unE50jqUz3rEjd/ZoAO8SI25WkDAPNbecH0iJYUa+RIqargISimOUJlF9C60NJtagurccO2+S5v2kHHEEkEpQUZXZuCmOXVnhNQMfzB665S6zfA2qqS0//a9VjM6Foq8hrQ6/uFQP9459bgNd2N1sMI5UhRy0TG+Pxjv5asIRrDjs3dR6trKZvmx/j61OhFwrde9VN7w6blQy5dKTnPw6jD1lCa3pOGiszRYrZcqUy4JpRQFFdCueHUhVkPxCgRMr4pnfaA/zwye8Pe+e4YRBUJN3Sry1aXeJ5+O/mdcHXTbB73DW/bAlzI77Ta/TD6ZdZQ8rSWNoHTF/1Q1It4fRxQ8IebvwpkGaJqdoNEfdxYJ2wZ39EoDeXAeZ+Reu17wDoDIbD+pJbI7YGu7mHnxcU/lio6jrAB7Wae+ATQEWu/RzJ8hymMv/BTuAGHD1fzfrFd/b/7a7K+l8aJAHHPgZMR+GzhIYoJtNdi49OOB4SYiCWlgWt1DQahuU3261fjN95O5PFwMXQm//0W5+mBhImMDIgaTJaip/NHMLf/tsCrULpDlCZgb9wlDGTyTKBKAw==";
-
 const oneDriveFiles = async (req, res) => {
   const { automationId } = req.body;
   const user = req.user;
@@ -1185,18 +1303,72 @@ const oneDriveFiles = async (req, res) => {
   const dataFromAuth = await dbAuth.find({
     selector: {
       userId: selectedEmailConnection.docs[0].selectedEmailConnection.userId,
-      type: selectedEmailConnection.docs[0].selectedEmailConnection.type,
+      type: "OneDrive",
       _id: selectedEmailConnection.docs[0].selectedEmailConnection.id,
     },
   });
 
-  const accessToken = dataFromAuth.docs[0].accessToken;
+  let accessToken = dataFromAuth.docs[0].accessToken;
+  let refreshToken = dataFromAuth.docs[0].refreshToken;
+  let expiresIn = dataFromAuth.docs[0].expiresIn;
+
+  if (Date.now() > expiresIn - 5 * 60 * 1000) {
+    console.log("refreshing token", expiresIn - 5 * 60 * 1000, Date.now());
+    const tokenResponse = await axios.post(
+      "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+      new URLSearchParams({
+        client_id: CLIENT_ID_MICROSOFT,
+        client_secret: CLIENT_SECRET_MICROSOFT,
+        refresh_token: refreshToken,
+        grant_type: "refresh_token",
+        scope:
+          "https://graph.microsoft.com/Files.Read https://graph.microsoft.com/Files.Read.All https://graph.microsoft.com/User.Read offline_access",
+      }).toString(),
+      {
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      }
+    );
+
+    accessToken = tokenResponse.data.access_token;
+
+    // Paso 1: Obtener el documento completo
+    const docToUpdate = await dbAuth.get(dataFromAuth.docs[0]._id);
+
+    // Paso 2: Actualizar los campos necesarios
+    docToUpdate.accessToken = tokenResponse.data.access_token;
+    docToUpdate.refreshToken = tokenResponse.data.refresh_token;
+    docToUpdate.expiresIn = tokenResponse.data.expires_in * 1000 + Date.now();
+
+    // Paso 3: Guardar el documento modificado (PUT)
+    await dbAuth.insert(docToUpdate);
+  }
+
+  const options = {
+    ruta: selectedEmailConnection.docs[0].filesArrayEmails
+      ? selectedEmailConnection.docs[0].filesArrayEmails
+      : [],
+    nombre: selectedEmailConnection.docs[0].filesArrayKeyWords
+      ? selectedEmailConnection.docs[0].filesArrayKeyWords
+      : [],
+    tipos: selectedEmailConnection.docs[0].selectedFileTypes
+      ? selectedEmailConnection.docs[0].selectedFileTypes
+      : [],
+    startDate:
+      (selectedEmailConnection.docs[0].filterByPeriod &&
+        selectedEmailConnection.docs[0].startDate) ||
+      "",
+    endDate:
+      (selectedEmailConnection.docs[0].filterByPeriod &&
+        selectedEmailConnection.docs[0].endDate) ||
+      "",
+  };
 
   try {
-    const files = await getOneDriveFiles(accessToken);
-    res.status(200).send({ data: files.value, success: true });
+    const files = await getOneDriveFiles(accessToken, options);
+    console.log("files 111 ==>", files);
+    res.status(200).send({ data: files, success: true });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: err.message, success: false });
   }
 };
 

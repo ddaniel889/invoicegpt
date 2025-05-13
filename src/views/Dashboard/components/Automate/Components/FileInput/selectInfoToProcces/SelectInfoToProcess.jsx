@@ -933,7 +933,7 @@ console.log('labels',labels[0])
         <div
           className={`${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
         >
-          <CustomAutomationsWrapper
+          {/* <CustomAutomationsWrapper
             Icon={<SearchWhite />}
             showContent={showContent.info8}
           >
@@ -967,7 +967,6 @@ console.log('labels',labels[0])
             <div
               className={`${styles.contentContainer} ${showContent.info8 ? styles.active : styles.disabled}`}
             >
-              {/* Remitentes */}
               {type !== "Google Drive" &&
                 type !== "One Drive" &&
                 type !== "WhatsApp" && (
@@ -1045,7 +1044,6 @@ console.log('labels',labels[0])
                   </div>
                 )}
 
-              {/* Contacto / Numero */}
               {type === "WhatsApp" && (
                 <div className={styles.contentInput}>
                   <p
@@ -1120,7 +1118,6 @@ console.log('labels',labels[0])
                 </div>
               )}
 
-              {/* Path */}
               {(type === "Google Drive" || type === "One Drive") && (
                 <div className={styles.contentInput}>
                   <p
@@ -1201,7 +1198,6 @@ console.log('labels',labels[0])
                 </div>
               )}
 
-              {/* Asunto Contiene || Nombre de Archivos */}
               {type !== "WhatsApp" && (
                 <div className={styles.contentInput}>
                   <p className={styles.titleContentInput}>
@@ -1265,7 +1261,6 @@ console.log('labels',labels[0])
                 </div>
               )}
 
-              {/* Body Contiene */}
               {type !== "Google Drive" && (
                 <div className={styles.contentInput}>
                   <p className={styles.titleContentInput}>
@@ -1320,7 +1315,6 @@ console.log('labels',labels[0])
                 </div>
               )}
 
-              {/* Tipos de Archivos */}
               <div className={styles.contentInput}>
                 <p
                   className={styles.titleContentInput}
@@ -1397,7 +1391,6 @@ console.log('labels',labels[0])
                 />
               </div>
 
-              {/* Fechas de envio */}
               <>
                 <p
                   className={styles.titleContentInput}
@@ -1534,10 +1527,9 @@ console.log('labels',labels[0])
                     formAutomateContainerRef={formAutomateContainerRef}
                   />
                 )}
-                {/* {configuration?.date} */}
               </>
             </div>
-          </CustomAutomationsWrapper>
+          </CustomAutomationsWrapper> */}
           <CustomAutomationsWrapper
             Icon={<CircuitryIcon />}
             showContent={showContent.info9}
