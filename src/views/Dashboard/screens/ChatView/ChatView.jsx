@@ -1452,6 +1452,7 @@ export const ChatBody = ({
               </div>
             )}
             <div className={styles.optionsChat}>
+              <div>
               {inputValue && !isAgentPopup && (
                 <>
                   <button
@@ -1519,7 +1520,9 @@ export const ChatBody = ({
               >
                 <BlackMicrophone />
               </button>
-              {messages?.length >= 1 && (
+              </div>
+           <div>
+           {messages?.length >= 1 && (
                 <div onClick={restartLastMessageFn} className={styles.restartButton}>Auto-clear</div>
               )}
               <button
@@ -1543,6 +1546,7 @@ export const ChatBody = ({
                   <img src={pauseIcon} alt="icon" />
                 )}
               </button>
+           </div>
             </div>
             {messages?.length === 0 &&
               inputValue &&
