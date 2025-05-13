@@ -1797,7 +1797,13 @@ const ChatView = () => {
         "este es el agente que se esta enviando en el chat",
         agentName
       );
+      console.log('esto es agentId', agentId)
       navigate(`/admin/chat/${agentId}/${selectedChat}`);
+      if(newChat){
+        setIsLoadBot(false);
+         setMessages("");
+      }
+      else{
       // action agent
       await fetch(`${apiUrl}/api/chat/${selectedChat}/messages`, {
         method: "POST",
@@ -1816,7 +1822,6 @@ const ChatView = () => {
         },
       }).then((response) => {
         setIsLoadBot(false);
-        console.log("esto es response dentro de handleSendMessage", response);
         if (response.ok) {
           const reader = response.body.getReader();
           const decoder = new TextDecoder();
@@ -1828,8 +1833,8 @@ const ChatView = () => {
             isGraph = false,
             isApi = false,
           }) => {
-            if (newChat) setMessages("");
-            else {
+            // if (newChat) setMessages("");
+            // else {
               setMessages((prevMessages) => {
                 const newMessages = [...prevMessages];
                 // console.log('eeee', text)
@@ -1853,7 +1858,7 @@ const ChatView = () => {
                 }
                 return newMessages;
               });
-            }
+            // }
           };
 
           const processStream = async () => {
@@ -1929,7 +1934,7 @@ const ChatView = () => {
             .then(() => {})
             .catch(console.error);
         }
-      });
+      });}
     } catch (error) {
       console.log("error handleSendMessage", error);
     }

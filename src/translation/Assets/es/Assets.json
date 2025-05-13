@@ -83,5 +83,6 @@
   "expired": "Vencido",
   "cancelled": "Anulados",
   "contact": "Contacto",
-  "from": "Desde"
+  "from": "Desde",
+  "newContact":"Nuevo contacto"
 }

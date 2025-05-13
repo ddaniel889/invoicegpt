@@ -303,7 +303,7 @@ const [voiceChat,setVoicechat] = useState(false)
           className={`${styles.loading} ${isLoading ? styles.active : ""}`}
         />
         <div className={styles.navbarAdminIcons}>
-          <a href={user ? "/admin/chat" : "/"}>
+          <a className={styles.noTooltip} href={user ? "/admin/chat" : "/"}>
             <img src={facturaGPT} alt="Icon" />
           </a>
           <div
