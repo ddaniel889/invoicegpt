@@ -10,7 +10,7 @@ import InputComponent from "../../../InputComponent/InputComponent";
 import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 
 import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
-import {AutomateDataComponent } from "../../utils/automatesJson";
+import { AutomateDataComponent } from "../../utils/automatesJson";
 
 import { ReactComponent as WhiteBolt } from "../../../../assets/whiteBolt.svg";
 import { ReactComponent as WhiteBell } from "../../../../assets/whiteBell.svg";
@@ -30,20 +30,31 @@ const FileInputNotification = ({
   emailConnections = [],
   selectedEmailConnection,
   setSelectedEmailConnection,
-  placeholder ,
+  placeholder,
   setShowCategory,
-  setShowGmailModalAddConnection
+  setShowGmailModalAddConnection,
 }) => {
   const [t] = useTranslation("AutomatesComponent");
-  const data =AutomateDataComponent()
+  const data = AutomateDataComponent();
   const [inputFor, setInputFor] = useState("");
+  const [inputForOutlook, setInputForOutlook] = useState("");
   const [subjectUpdated, setSubjectUpdated] = useState(true);
+  const [subjectUpdatedOutlook, setSubjectUpdatedOutlook] = useState(true);
   const [forToMessage, setForToMessage] = useState({
     for: [],
     to: "",
     message: "",
   });
+  const [forToMessageOutlook, setForToMessageOutlook] = useState({
+    for: [],
+    to: "",
+    message: "",
+  });
   const [mailBox, setMailBox] = useState({
+    box1: false,
+    box2: false,
+  });
+  const [mailBoxOutlook, setMailBoxOutlook] = useState({
     box1: false,
     box2: false,
   });
@@ -163,14 +174,10 @@ const FileInputNotification = ({
             gap: "10px",
           }}
         >
-          {showContent.info4 && (
-            <GreenBell />
-          )}
+          {showContent.info4 && <GreenBell />}
           <div className={styles.infoContainer}>
-            <div>{t('setupCustomNotifications')}</div>
-            <span>
-              {t('receiveAlertsRealtime')}
-            </span>
+            <div>{t("setupCustomNotifications")}</div>
+            <span>{t("receiveAlertsRealtime")}</span>
           </div>
         </div>
         <OptionsSwitchComponent
@@ -179,7 +186,7 @@ const FileInputNotification = ({
           isChecked={showContent.info4}
           setIsChecked={(value) => {
             console.log("info4444 ==>");
-            handleSetShowContent("info4")
+            handleSetShowContent("info4");
           }}
         />
       </div>
@@ -187,15 +194,40 @@ const FileInputNotification = ({
         className={`${styles.contentContainer} ${showContent.info4 ? styles.active : styles.disabled}`}
       >
         <div className={styles.messageConfigurationContainer}>
+          {/* Outlook Configuration */}
+          <EmailConfiguration
+            showContent={showContent.info4}
+            mailBox={mailBoxOutlook}
+            setMailBox={setMailBoxOutlook}
+            data={data}
+            emailConnections={emailConnections}
+            placeholder={placeholder || t("addAnEmailAccount")}
+            selectedEmailConnection={
+              selectedEmailConnection || t("exampleMail")
+            }
+            setSelectedEmailConnection={setSelectedEmailConnection}
+            forToMessage={forToMessageOutlook}
+            setForToMessage={setForToMessageOutlook}
+            inputFor={inputForOutlook}
+            setInputFor={setInputForOutlook}
+            setSubjectUpdated={setSubjectUpdatedOutlook}
+            icon={"Outlook"}
+            cssGmail={showContent.info4 ? styles.cssGmail : ""}
+            handleConfigurationChange={handleConfigurationChange}
+            configuration={configuration}
+            setShowGmailModalAddConnection={setShowGmailModalAddConnection}
+          />
+
+          {/* Gmail Configuration */}
           <EmailConfiguration
             showContent={showContent.info4}
             mailBox={mailBox}
             setMailBox={setMailBox}
             data={data}
             emailConnections={emailConnections}
-            placeholder={placeholder || t('addAnEmailAccount')}
+            placeholder={placeholder || t("addAnEmailAccount")}
             selectedEmailConnection={
-              selectedEmailConnection || t('exampleMail')
+              selectedEmailConnection || t("exampleMail")
             }
             setSelectedEmailConnection={setSelectedEmailConnection}
             forToMessage={forToMessage}
@@ -218,7 +250,7 @@ const FileInputNotification = ({
             handleConfigurationChange={handleConfigurationChange}
             data={data}
             emailConnections={emailConnections}
-            placeholder={placeholder || t('addAnEmailAccount')}
+            placeholder={placeholder || t("addAnEmailAccount")}
             selectedEmailConnection={selectedEmailConnection || "+987654321"}
             setSelectedEmailConnection={setSelectedEmailConnection}
             forToMessage={forToMessageWhatsapp}
@@ -247,16 +279,10 @@ const FileInputNotification = ({
                   gap: "10px",
                 }}
               >
-                {configuration?.notificateErrors && (
-                  <GreenBell />
-                )}
+                {configuration?.notificateErrors && <GreenBell />}
                 <div className={styles.infoContainer}>
-                  <div>
-                    {t('activeNotificationsAdvanced')}
-                  </div>
-                  <span>
-                    {t('ensureTheAccuracy')}
-                  </span>
+                  <div>{t("activeNotificationsAdvanced")}</div>
+                  <span>{t("ensureTheAccuracy")}</span>
                 </div>
                 <OptionsSwitchComponent
                   border={"none"}

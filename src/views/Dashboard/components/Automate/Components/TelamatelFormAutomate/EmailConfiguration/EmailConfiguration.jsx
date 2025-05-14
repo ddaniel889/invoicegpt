@@ -6,6 +6,7 @@ import CheckboxWithText from "../../../../CheckboxWithText/CheckboxWithText";
 import { ReactComponent as Search } from "../../../../../assets/searchGray.svg";
 import { ReactComponent as Whatsaap } from "../../../../../assets/whatsapp-icon-green.svg";
 import { ReactComponent as GmailIcon } from "../../../../../assets/gmailwithoutbg.svg";
+import { ReactComponent as OutlookIcon } from "../../../../../assets/outlookCircle.svg";
 import CustomDropdown from "../../../../CustomDropdown/CustomDropdown";
 import MiniWordDocs from "../MiniWordDocs/MiniWordDocs";
 import InputComponent from "../../../../InputComponent/InputComponent";
@@ -38,7 +39,9 @@ const EmailConfiguration = ({
   const [showMailBox, setShowMailBox] = useState(false);
   const [userDevices, setUserDevices] = useState([]);
   const [authData, setAuthData] = useState([]);
+  const [authOutlook, setAuthOutlook] = useState([]);
   const [selectedEmailConnection, setSelectedEmailConnection] = useState("");
+  const [selectedOutlookConnection, setSelectedOutlookConnection] = useState("");
   const [selectedNumberConnection, setSelectedNumberConnection] = useState("");
 
   const dispatch = useDispatch();
@@ -71,7 +74,22 @@ const EmailConfiguration = ({
     if (automates.authData) {
       setAuthData(automates.authData);
     }
-  }, [automates.userDevices, automates.authData]);
+    if (automates.authOutlook?.success) {
+      console.log("automate.authOutlook", automates.authOutlook);
+      const constructorEqualAuthData = automates.authOutlook?.data?.map(
+        (ele) => {
+          return {
+            email: ele.account?.mail,
+            userId: ele.userId,
+            type: "Outlook",
+            id: ele._id,
+          };
+        }
+      );
+      console.log("constructorEqualAuthData", constructorEqualAuthData);
+      setAuthOutlook(constructorEqualAuthData);
+    }
+  }, [automates.userDevices, automates.authData, automates.authOutlook]);
 
   useEffect(() => {
     if (
@@ -102,6 +120,14 @@ const EmailConfiguration = ({
       ) {
         setShowMailBox(configuration?.mailBoxWhatsapp);
       }
+    } else if (icon === "Outlook") {
+      if (
+        configuration?.mailBoxOutlook &&
+        JSON.stringify(configuration?.mailBoxOutlook) !==
+          JSON.stringify(showMailBox)
+      ) {
+        setShowMailBox(configuration?.mailBoxOutlook);
+      }
     } else {
       if (
         configuration?.mailBox &&
@@ -110,7 +136,11 @@ const EmailConfiguration = ({
         setShowMailBox(configuration?.mailBox);
       }
     }
-  }, [configuration?.mailBox, configuration?.mailBoxWhatsapp]);
+  }, [
+    configuration?.mailBox,
+    configuration?.mailBoxWhatsapp,
+    configuration?.mailBoxOutlook,
+  ]);
 
   console.log("setSelectedEmailConnection 123 ==>", setSelectedEmailConnection);
 
@@ -124,7 +154,11 @@ const EmailConfiguration = ({
           setState={(newState) => {
             setShowMailBox((prev) => {
               handleConfigurationChange(
-                whatsappConfiguration ? "mailBoxWhatsapp" : "mailBox",
+                whatsappConfiguration
+                  ? "mailBoxWhatsapp"
+                  : icon === "Outlook"
+                    ? "mailBoxOutlook"
+                    : "mailBox",
                 !prev
               );
               return !prev;
@@ -133,7 +167,13 @@ const EmailConfiguration = ({
         />
 
         <div className={styles.iconContainer2}>
-          {whatsappConfiguration ? <Whatsaap /> : <GmailIcon />}
+          {whatsappConfiguration ? (
+            <Whatsaap />
+          ) : icon === "Outlook" ? (
+            <OutlookIcon style={{ width: "34px", height: "34px" }} />
+          ) : (
+            <GmailIcon />
+          )}
         </div>
 
         <span
@@ -151,7 +191,9 @@ const EmailConfiguration = ({
               onClick={() => {
                 fromWhatsApp
                   ? setShowCategory(keyWordToSetShowCategory)
-                  : setShowGmailModalAddConnection(true);
+                  : icon === "Outlook"
+                    ? setShowGmailModalAddConnection("Outlook")
+                    : setShowGmailModalAddConnection("Gmail");
               }}
             >
               {t("newConnection")}
@@ -171,7 +213,7 @@ const EmailConfiguration = ({
               />
             </div>
             <CustomDropdown
-              options={fromWhatsApp ? userDevices : authData}
+              options={fromWhatsApp ? userDevices : icon === "Outlook" ? authOutlook : authData}
               isEmail={true}
               height="27px"
               borderRadius="0px 8px 8px 0px"
@@ -190,12 +232,14 @@ const EmailConfiguration = ({
                       value
                     )
                   : handleConfigurationChange(
-                      "selectedEmailCustomNotify",
+                      icon === "Outlook" ? "selectedOutlookCustomNotify" : "selectedEmailCustomNotify",
                       value
                     );
                 fromWhatsApp
                   ? setSelectedNumberConnection(value)
-                  : setSelectedEmailConnection(value);
+                  : icon === "Outlook"
+                    ? setSelectedOutlookConnection(value)
+                    : setSelectedEmailConnection(value);
               }}
               emailsDropdown={true}
               fromHeader={true}
@@ -293,7 +337,7 @@ const EmailConfiguration = ({
                         setForToMessage((prev) => {
                           const pre = [...prev.for];
                           pre.push(inputFor);
-                          handleConfigurationChange("gmailTo", pre);
+                          handleConfigurationChange(icon === "Outlook" ? "outlookTo" : "gmailTo", pre);
                           return {
                             ...prev,
                             for: pre,
@@ -343,7 +387,7 @@ const EmailConfiguration = ({
                       ...prev,
                       to: e.target.value,
                     }));
-                    handleConfigurationChange("gmailSubject", e.target.value);
+                    handleConfigurationChange(icon === "Outlook" ? "outlookSubject" : "gmailSubject", e.target.value);
                   }}
                   value={forToMessage.to}
                   onClick={() => setSubjectUpdated(false)}

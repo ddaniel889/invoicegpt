@@ -52,6 +52,9 @@ const AutomateCreateIn = ({
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
 
+  const [showOutlookModalAddConnection, setShowOutlookModalAddConnection] =
+    useState(false);
+
   const { automate } = useSelector((state) => state);
   const [showGmailModalAddConnection, setShowGmailModalAddConnection] =
     useState(false);
@@ -204,7 +207,13 @@ const AutomateCreateIn = ({
     }
   }, [type, configuration.id]);
 
-  console.log("automate.tryConnectionAutomate", automate.tryConnectionAutomate);
+  const handleModalAddConnection = (modalType) => {
+    if (modalType === "Gmail") {
+      setShowGmailModalAddConnection(true);
+    } else if (modalType === "Outlook") {
+      setShowOutlookModalAddConnection(true);
+    } 
+  };
 
   return (
     <div>
@@ -287,7 +296,7 @@ const AutomateCreateIn = ({
           handleConfigurationChange={handleConfigurationChange}
           formAutomateContainerRef={formAutomateContainerRef}
           setShowCategory={setShowCategory}
-          setShowGmailModalAddConnection={setShowGmailModalAddConnection}
+          setShowGmailModalAddConnection={handleModalAddConnection}
         />
       </div>
 
@@ -376,11 +385,23 @@ const AutomateCreateIn = ({
 
       {showGmailModalAddConnection && (
         <ModalAddConnection
-          type={type}
+          type={"Gmail"}
           IconHeader={Gmail}
           IconLogin={GmailEnG}
           textLogin={t("signinWithGoogle")}
           close={() => setShowGmailModalAddConnection(false)}
+        />
+      )}
+      {showOutlookModalAddConnection && (
+        <ModalAddConnection
+          type={"Outlook"}
+          IconHeader={CircleOutlook}
+          IconLogin={MicrosoftLogo}
+          textLogin={t("signinWithMicrosoft")}
+          IconLogin2={EmailGray}
+          TextLogin2={t("emailConnectionImapSmtp")}
+          close={() => setShowOutlookModalAddConnection(false)}
+          addType={t("imapSmtp")}
         />
       )}
     </div>
