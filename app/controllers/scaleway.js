@@ -165,6 +165,8 @@ const getUserFilesController = async (req, res) => {
     try {
       const data = await s3.listObjectsV2(params).promise();
       const userData = data.Contents.filter((item) => item.Key !== userPrefix);
+
+      console.log('esto es userData',userData)
       return res.status(200).send(userData);
     } catch (error) {
       console.error("Error fetching user data:", error);

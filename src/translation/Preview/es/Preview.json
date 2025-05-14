@@ -95,5 +95,6 @@
   "notAddedYet":"Todavía no se ha añadido",
   "selectOneMoreFlows":"Selecciona uno o varios fliujos",
   "selectAnOption":"Selecciona una opcion",
-  "logo": "Logo"
+  "logo": "Logo",
+  "stateHistory": "Historial de estados"
 }
