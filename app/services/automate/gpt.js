@@ -877,7 +877,7 @@ const filterGpt = async (prompt, token) => {
           "description": "descripcion de la informacion",
           "value": "valor de la informacion",
         }
-      
+
       **Atributos a detectar**:
         ${prompt}
       `;

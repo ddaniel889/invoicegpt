@@ -32,7 +32,6 @@ const SearchIconWithIcon = memo(
       
       const navigate = useNavigate()
 
-      console.log('esto es agent selected', selectedAgent)
 
       const onClicNewChat = () => {
         //const handleSendMessage = async (text = false, agent, agentId, file) => {

@@ -17,7 +17,7 @@ import { ReactComponent as ResumeGreenIcon } from "../../assets/ResumeGreenIcon.
 import { ReactComponent as DetailGreenIcon } from "../../assets/DetailGreenIcon.svg";
 import { ReactComponent as ConnectedAppsSettingIcon } from "../../assets/ConnectedAppsSettingIcon.svg";
 import { ChatBody } from "../../screens/ChatView/ChatView";
-import { useNavigate,useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { getAgents } from "../../../../actions/agents";
 import {
@@ -57,32 +57,38 @@ const NewAgentComponent = ({
   const [isLoadBot, setIsLoadBot] = useState(false);
   const { id } = useParams();
   const [localAgentId, setLocalAgentId] = useState(idSelectedAgent)
-  const [localAgent, setLocalAgent] = useState(userData?userData:{
+  const [localAgent, setLocalAgent] = useState(userData ? userData : {
     Capabilities: [],
     pinned: false,
     tone: 3,
     answer: 3,
- } )
-    const {agents, fatherNewAgent} = useSelector((state) => state.agents);
+  })
+  const { agents, fatherNewAgent } = useSelector((state) => state.agents);
 
-    console.log('esto es agents', agents)
-    console.log('esto es local agent', localAgent)
+  console.log('esto es agents', agents)
+  console.log('esto es local agent', localAgent)
 
-    useEffect(()=>{
-      idSelectedAgent ? setLocalAgentId(idSelectedAgent):setLocalAgentId(id)
-      // const fn = async () =>{
-      //   let agents = await dispatch(getAgents)
-      //   console.log('estos son los agentes', agents.agents)
+  useEffect(() => {
+    idSelectedAgent ? setLocalAgentId(idSelectedAgent) : setLocalAgentId(id)
+    // const fn = async () =>{
+    //   let agents = await dispatch(getAgents)
+    //   console.log('estos son los agentes', agents.agents)
 
-      // }
-      // fn()
-      if(agents){
-      if(idSelectedAgent || id){
-      idSelectedAgent ? setLocalAgent(agents?.agents?.filter(agent => agent._id === idSelectedAgent )[0]) :
-      setLocalAgent(agents.agents.filter(agent => agent._id === id )[0])
-      }}
-    },[])
-  
+    // }
+    // fn()
+    if (agents && agents.agents && Array.isArray(agents.agents)) {
+      if (idSelectedAgent || id) {
+        const selectedAgent = idSelectedAgent
+          ? agents.agents.find(agent => agent._id === idSelectedAgent)
+          : agents.agents.find(agent => agent._id === id);
+        
+        if (selectedAgent) {
+          setLocalAgent(selectedAgent);
+        }
+      }
+    }
+  }, [])
+
 
   const [searchStatus, setSearchStatus] = useState(null);
 
@@ -190,7 +196,7 @@ const NewAgentComponent = ({
       // Verifica si la instrucción ya existe en userData.instructions
       const instructionExists =
         localAgent.instructions?.includes(tempInstruction);
-        // userData.instructions?.includes(tempInstruction);
+      // userData.instructions?.includes(tempInstruction);
 
       if (!instructionExists) {
         // setUserData((prev) => ({
@@ -266,11 +272,11 @@ const NewAgentComponent = ({
           agent: agent.name, // Agregando la variable agent
           typeChat: "agentConfiguration",
           file: file,
-          tone:agent.tone,
-          answer:agent.answer,
-          description:agent.description,
+          tone: agent.tone,
+          answer: agent.answer,
+          description: agent.description,
           language: user?.language,
-          
+
         }),
         headers: {
           "Content-Type": "application/octet-stream",
@@ -340,11 +346,11 @@ const NewAgentComponent = ({
                       const mermaidCode = `pie
                       title ${text.title || "Distribución"}
                   ${text.slices
-                    .map(
-                      (slice) =>
-                        `    "${slice.name || slice.label}" : ${slice.value || slice.count}`
-                    )
-                    .join("\n")}`;
+                          .map(
+                            (slice) =>
+                              `    "${slice.name || slice.label}" : ${slice.value || slice.count}`
+                          )
+                          .join("\n")}`;
 
                       console.log("Mermaid code generado:", mermaidCode); // Para depurar
 
@@ -385,7 +391,7 @@ const NewAgentComponent = ({
             }
           };
           processStream()
-            .then(() => {})
+            .then(() => { })
             .catch(console.error);
         }
       });
@@ -511,9 +517,9 @@ const NewAgentComponent = ({
 
       fetchAgentData(); // Llama la función async
     }
-  }, 
-  // [localAgentId, userData._id]
-  [localAgentId, localAgent._id]
+  },
+    // [localAgentId, userData._id]
+    [localAgentId, localAgent._id]
   );
   // Solo se ejecuta cuando idSelectedAgent cambia
   const { userAutomations } = useSelector((state) => state.automate);
@@ -549,9 +555,9 @@ const NewAgentComponent = ({
       setMessages(res.payload.messages || []);
     };
     search();
-  }, 
-  // [userData]
-  [localAgent]
+  },
+    // [userData]
+    [localAgent]
   );
 
   useEffect(() => {
@@ -571,7 +577,7 @@ const NewAgentComponent = ({
       })
     );
 
-    setShowNewAgent ? setShowNewAgent(false): fatherNewAgent === 'chat' ? navigate(`/admin/chat`):navigate(`/admin/chat/${id}`)
+    setShowNewAgent ? setShowNewAgent(false) : fatherNewAgent === 'chat' ? navigate(`/admin/chat`) : navigate(`/admin/chat/${id}`)
     setSelectedAgent && setSelectedAgent(null)
     dispatch(getAgents({}))
   };
@@ -628,43 +634,43 @@ const NewAgentComponent = ({
   };
 
   const [initialAgent, setInitialAgent] = useState(null);
-const [hasAgentChanged, setHasAgentChanged] = useState(false);
-// Guarda el valor inicial solo cuando localAgent cambia por primera vez (o si quieres resetear)
-// Guarda el agente inicial una sola vez cuando llega por primera vez
-useEffect(() => {
-  if (localAgent?.name && !initialAgent) {
-    console.log('Estableciendo initialAgent con', localAgent);
-    setInitialAgent(localAgent);
-  }
-}, [localAgent, initialAgent]);
+  const [hasAgentChanged, setHasAgentChanged] = useState(false);
+  // Guarda el valor inicial solo cuando localAgent cambia por primera vez (o si quieres resetear)
+  // Guarda el agente inicial una sola vez cuando llega por primera vez
+  useEffect(() => {
+    if (localAgent?.name && !initialAgent) {
+      console.log('Estableciendo initialAgent con', localAgent);
+      setInitialAgent(localAgent);
+    }
+  }, [localAgent, initialAgent]);
 
-// Compara cambios solo si initialAgent ya fue seteado
-useEffect(() => {
-  if (initialAgent && localAgent) {
-    const hasChanged = JSON.stringify(localAgent) !== JSON.stringify(initialAgent);
-    setHasAgentChanged(hasChanged);
-    console.log('JSON.stringify(localAgent)',JSON.stringify(localAgent))
-    console.log('JSON.stringify(initialAgent)',JSON.stringify(initialAgent))
-    console.log(hasChanged ? 'hay cambios' : 'no hay cambios');
-  }
-}, [localAgent, initialAgent]);
-
-
-
-const close = () => {
- 
-  setShowNewAgent ? setShowNewAgent(false): fatherNewAgent === 'chat' ? navigate(`/admin/chat`):navigate(`/admin/chat/${id}`)
-  setInitialAgent(null)
-};
+  // Compara cambios solo si initialAgent ya fue seteado
+  useEffect(() => {
+    if (initialAgent && localAgent) {
+      const hasChanged = JSON.stringify(localAgent) !== JSON.stringify(initialAgent);
+      setHasAgentChanged(hasChanged);
+      console.log('JSON.stringify(localAgent)', JSON.stringify(localAgent))
+      console.log('JSON.stringify(initialAgent)', JSON.stringify(initialAgent))
+      console.log(hasChanged ? 'hay cambios' : 'no hay cambios');
+    }
+  }, [localAgent, initialAgent]);
 
 
-  console.log('userDatauserData',userData)
+
+  const close = () => {
+
+    setShowNewAgent ? setShowNewAgent(false) : fatherNewAgent === 'chat' ? navigate(`/admin/chat`) : navigate(`/admin/chat/${id}`)
+    setInitialAgent(null)
+  };
+
+
+  console.log('userDatauserData', userData)
   return (
     <ModalBlackBgTemplate close={close}>
-      <HeaderCard  fatherNewAgent={fatherNewAgent} father={'newAgent'} setState={close} title={t("newAgent")}>
+      <HeaderCard fatherNewAgent={fatherNewAgent} father={'newAgent'} setState={close} title={t("newAgent")}>
         <Button action={() => {
           setInitialAgent(null)
-          setShowNewAgent ? setShowNewAgent(false): fatherNewAgent === 'chat' ? navigate(`/admin/chat`):navigate(`/admin/chat/${id}`)
+          setShowNewAgent ? setShowNewAgent(false) : fatherNewAgent === 'chat' ? navigate(`/admin/chat`) : navigate(`/admin/chat/${id}`)
         }} type="white">
           {t("cancel")}
         </Button>
@@ -673,13 +679,13 @@ const close = () => {
           // Mostrar si se está editando un agente y ha habido cambios
           (localAgentId && hasAgentChanged)
         ) && (
-          <Button action={() => {
-            handleCreateAgent()
-            setInitialAgent(null)
-          }}>
-            {localAgentId ? t("update") : t("save")}
-          </Button>
-        )}
+            <Button action={() => {
+              handleCreateAgent()
+              setInitialAgent(null)
+            }}>
+              {localAgentId ? t("update") : t("save")}
+            </Button>
+          )}
 
       </HeaderCard>
       <div className={styles.agentOptions}>
@@ -780,13 +786,13 @@ const close = () => {
                         {instruction}
                       </div>
                     ))} */}
-                     {localAgent?.instructions &&
+                  {localAgent?.instructions &&
                     localAgent?.instructions.map((instruction, index) => (
                       <div key={index} className={styles.instructionTag}>
                         {instruction}
                       </div>
                     ))}
-                  </div>
+                </div>
               </div>
             </div>
 
@@ -807,7 +813,7 @@ const close = () => {
                 ""
               ) : (
                 <>
-                 {Array.isArray(localAgent?.aiModel) && localAgent.aiModel.length >= 1 && (
+                  {Array.isArray(localAgent?.aiModel) && localAgent.aiModel.length >= 1 && (
                     <div className={styles.flagsAiModelContainer}>
                       {localAgent?.aiModel && localAgent.aiModel.map((ai) => (
                         <div className={styles.flagsAiModel}>
@@ -885,10 +891,10 @@ const close = () => {
                     AIModels={true}
                     editable={editAIModel}
                     setSelectedColor={() => console.log("hola")}
-                    // textStyles={{
-                    //   fontWeight: 300,
-                    //   color: "#1E0045",
-                    // }}
+                  // textStyles={{
+                  //   fontWeight: 300,
+                  //   color: "#1E0045",
+                  // }}
                   />
                 </>
               )}
@@ -913,7 +919,7 @@ const close = () => {
                   ))}
                 </div>
               )} */}
-                {localAgent?.instructions && (
+              {localAgent?.instructions && (
                 <div className={styles.instructionsWrapper}>
                   {localAgent?.instructions.map((instruction, index) => (
                     <div key={index}>{instruction}</div>
@@ -922,53 +928,53 @@ const close = () => {
               )}
             </div>
             <div className={styles.sectionContainer}>
-      <div className={styles.headerSectionOption}>
-        <p>{t("editCode")}</p>
+              <div className={styles.headerSectionOption}>
+                <p>{t("editCode")}</p>
 
-        <Button
-          type="button"
-          action={() => {
-            setEditCode((prev) => !prev);
+                <Button
+                  type="button"
+                  action={() => {
+                    setEditCode((prev) => !prev);
 
-            if (editCode) {
-              verifyCode();
-            }
-          }}
-        >
-          {editCode ? t("verify") : t("edit")}
-        </Button>
-      </div>
+                    if (editCode) {
+                      verifyCode();
+                    }
+                  }}
+                >
+                  {editCode ? t("verify") : t("edit")}
+                </Button>
+              </div>
 
-      <input
-        type="text"
-        value={inputCode}
-        onChange={(e) => setInputCode(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && editCode) {
-            verifyCode();
-          }
-        }}
-        disabled={!editCode}
-        style={{ marginRight: "8px" }}
-      />
+              <input
+                type="text"
+                value={inputCode}
+                onChange={(e) => setInputCode(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && editCode) {
+                    verifyCode();
+                  }
+                }}
+                disabled={!editCode}
+                style={{ marginRight: "8px" }}
+              />
 
-      {/* Mensajes de resultado */}
-      {searchStatus === "success" && (
-        <p style={{ color: "green" }}>{t('codeFounded')}</p>
-      )}
-      {searchStatus === "error" && (
-        <p style={{ color: "red" }}>{t('codeNotFounded')}</p>
-      )}
+              {/* Mensajes de resultado */}
+              {searchStatus === "success" && (
+                <p style={{ color: "green" }}>{t('codeFounded')}</p>
+              )}
+              {searchStatus === "error" && (
+                <p style={{ color: "red" }}>{t('codeNotFounded')}</p>
+              )}
 
-      {/* Información del código si fue encontrado */}
-      {userData?.inputCode && (
-        <div>
-          <p><strong>{t('code')}:</strong> {userData.inputCode.code}</p>
-          <p><strong>{t('title')}:</strong> {userData.inputCode.title}</p>
-          <p><strong>{t('description')}:</strong> {userData.inputCode.description}</p>
-        </div>
-      )}
-    </div>
+              {/* Información del código si fue encontrado */}
+              {userData?.inputCode && (
+                <div>
+                  <p><strong>{t('code')}:</strong> {userData.inputCode.code}</p>
+                  <p><strong>{t('title')}:</strong> {userData.inputCode.title}</p>
+                  <p><strong>{t('description')}:</strong> {userData.inputCode.description}</p>
+                </div>
+              )}
+            </div>
             <div>
               <div>
                 <p>{t("tone")} (1-5)</p>
@@ -1091,7 +1097,7 @@ const close = () => {
             </div>
           </div>
           {/* <ScheduledResponses setUserData={setUserData} userData={userData}/> */}
-          <ScheduledResponses setUserData={setLocalAgent} userData={localAgent}/>
+          <ScheduledResponses setUserData={setLocalAgent} userData={localAgent} />
 
           <div className={styles.newAgentSection}>
             <div className={styles.rowHeaderCapacities}>
