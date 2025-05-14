@@ -302,7 +302,8 @@ console.log('statisticsstatisticsstatistics',statistics)
         category: ["supplies"],
         options: ["Compartir"],
         value: 100,
-        type: type || "product_sales"
+        type: "pay",
+        subcategory: type || "product_sales"
       })
     );
 
@@ -423,7 +424,7 @@ console.log('statisticsstatisticsstatistics',statistics)
     <PanelTemplate setSwiped={setSwiped} swiped={swiped} setSelectedFileS3={setSelectedFileS3} >
  
       <div className={styles.homeContainer}>
-      {/*
+      
       
         <div>
           <button onClick={() => handleDeleteResume()} >
@@ -442,7 +443,7 @@ console.log('statisticsstatisticsstatistics',statistics)
             {t('deleteRandom')}
           </button>
         </div>
-      */}
+     
         <div className={styles.analitycsHeader}>
           <span className={styles.data}>
             <ChatIcon />

@@ -258,8 +258,8 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
       <div className={styles.typeClient}>
         <ProfileImage
           customStyles={{
-            minWidth: "150px",
-            height: "150px",
+            minWidth: "110px",
+            height: "110px",
           }}
         />
         <div className={styles.btnSectionsSelector}>

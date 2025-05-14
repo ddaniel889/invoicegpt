@@ -301,10 +301,10 @@ const goAutomate = async (req, res) => {
           });
         }
 
-        // const attachmentData = await getGPTData({
-        //   attach: file,
-        //   token: user.tokenGPT,
-        // });
+        const attachmentData = await getGPTData({
+          attach: file,
+          token: user.tokenGPT,
+        });
 
         // return false
 
@@ -312,19 +312,19 @@ const goAutomate = async (req, res) => {
           userId: id
         })
 
-        // await saveAttachmentData({
-        //   userId: id,
-        //   docId: docId,
-        //   data: attachmentData,
-        // });
+        await saveAttachmentData({
+          userId: id,
+          docId: docId,
+          data: attachmentData,
+        });
 
         // console.log("file uploaded successfully", attachmentData);
 
         await telematelFilter({
           user: user,
           attach: file,
-          // processedData: attachmentData,
-          processedData: {},
+          processedData: attachmentData,
+          // processedData: {},
         });
 
         // await xmlFilter({
