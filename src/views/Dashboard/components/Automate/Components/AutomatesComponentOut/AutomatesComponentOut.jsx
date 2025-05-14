@@ -37,6 +37,9 @@ const AutomatesComponentOut = ({
   saveConfiguration,
   close,
   setIsModalAutomate,
+  typeVariableModal, setTypeVariableModal,
+  showVariableListModal, setShowVariableListModal,
+  showVariableModal, setShowVariableModal
 }) => {
   const [t] = useTranslation("AutomatesComponent");
   const { user } = useSelector((state) => state.user);
@@ -517,6 +520,12 @@ const AutomatesComponentOut = ({
                 IconHeaderModAddConnection={EsPublico}
                 close={close}
                 setIsModalAutomate={setIsModalAutomate}
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModal}
+                setShowVariableModal={setShowVariableModal}
               />
             );
           case "Google Sheets":
@@ -532,6 +541,12 @@ const AutomatesComponentOut = ({
                 IconHeaderModAddConnection={GoogleSheetsIcon}
                 close={close}
                 setIsModalAutomate={setIsModalAutomate}
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModal}
+                setShowVariableModal={setShowVariableModal}
               />
             );
           case "XML":
@@ -546,7 +561,12 @@ const AutomatesComponentOut = ({
                 iconType={<XMLIcon height={23} width={23} />}
                 IconHeaderModAddConnection={XMLIcon}
                 close={close}
-                setIsModalAutomate={setIsModalAutomate}
+                setIsModalAutomate={setIsModalAutomate}    typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModal}
+                setShowVariableModal={setShowVariableModal}
               />
             );
           case "Odoo":
@@ -562,6 +582,12 @@ const AutomatesComponentOut = ({
                 IconHeaderModAddConnection={OdooIcon}
                 close={close}
                 setIsModalAutomate={setIsModalAutomate}
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModal}
+                setShowVariableModal={setShowVariableModal}
               />
             );
           case "Wolters":
@@ -577,6 +603,12 @@ const AutomatesComponentOut = ({
                 IconHeaderModAddConnection={WoltersIcon}
                 close={close}
                 setIsModalAutomate={setIsModalAutomate}
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModal}
+                setShowVariableModal={setShowVariableModal}
               />
             );
           case "Agencia Tributaria":
@@ -592,6 +624,12 @@ const AutomatesComponentOut = ({
                 IconHeaderModAddConnection={AgencyIcon}
                 close={close}
                 setIsModalAutomate={setIsModalAutomate}
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModal}
+                setShowVariableModal={setShowVariableModal}
               />
             );
           case "Notificaciones Whatsapp":
@@ -607,6 +645,12 @@ const AutomatesComponentOut = ({
                 IconHeaderModAddConnection={WhatsAppIcon}
                 close={close}
                 setIsModalAutomate={setIsModalAutomate}
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModal}
+                setShowVariableModal={setShowVariableModal}
               />
             );
           case "Holded":
@@ -622,6 +666,12 @@ const AutomatesComponentOut = ({
                 IconHeaderModAddConnection={HoldedIcon}
                 close={close}
                 setIsModalAutomate={setIsModalAutomate}
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModal}
+                setShowVariableModal={setShowVariableModal}
               />
             );
           case "FTP":
@@ -637,6 +687,12 @@ const AutomatesComponentOut = ({
                 IconHeaderModAddConnection={FTPIcon}
                 close={close}
                 setIsModalAutomate={setIsModalAutomate}
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModal}
+                setShowVariableModal={setShowVariableModal}
               />
             );
           case "Telematel":
@@ -652,6 +708,12 @@ const AutomatesComponentOut = ({
                 IconHeaderModAddConnection={TelematelIcon}
                 close={close}
                 setIsModalAutomate={setIsModalAutomate}
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModal}
+                setShowVariableModal={setShowVariableModal}
               />
             );
           default:

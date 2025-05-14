@@ -4,8 +4,9 @@ import HeaderCard from "../../HeaderCard/HeaderCard";
 import styles from './SeeBill.module.css';
 import { useTranslation } from "react-i18next";
 import useCloseOnEsc from "../../../../../utils/useClose";
+import Button from "../../Button/Button";
 
-const SeeBill = ({ pdfUrl, file, setSeeBill }) => {
+const SeeBill = ({ pdfUrl, file, setSeeBill ,setMailModal}) => {
   const { t } = useTranslation("navbarAdmin");
 
   const close = () => {
@@ -31,7 +32,12 @@ const onClose=() => {
         width: "70vw",
       }}
     >
-      <HeaderCard title={t('preview')} setState={setSeeBill}/>
+      <HeaderCard title={t('preview')} setState={setSeeBill}>
+
+        <Button action={() => setMailModal(true)}>
+          {t('sendByEmail')}
+        </Button>
+      </HeaderCard>
 
       <div className={styles.BeforeApproving}>
         {pdfSrc ? (

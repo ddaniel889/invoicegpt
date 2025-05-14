@@ -134,5 +134,6 @@
   "privacy": "プライバシー"  ,
   "home": "ホーム" ,
   "more": "もっと" ,
-  "cookies":"Cookies"
+  "cookies":"Cookies",
+  "pauseChat": "チャットを一時停止" 
 }

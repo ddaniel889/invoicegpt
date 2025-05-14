@@ -260,7 +260,6 @@ const createFolderController = async (req, res) => {
 
 const renameFolderController = async (req, res) => {
   try {
-
     const { userId } = req.params;
     const { oldFolder, newFolder } = req.body;
 
@@ -268,46 +267,72 @@ const renameFolderController = async (req, res) => {
     const oldPrefix = `${userId}/${oldFolder}/`;
     const newPrefix = `${userId}/${newFolder}/`;
 
-    // 1. Listar todos los objetos bajo el prefijo viejo
-    const listedObjects = await s3
-      .listObjectsV2({
+    // 1. Listar todos los objetos bajo el prefijo viejo (paginado)
+    let isTruncated = true;
+    let continuationToken = null;
+    let allObjects = [];
+
+    while (isTruncated) {
+      const params = {
         Bucket: bucket,
         Prefix: oldPrefix,
-      })
-      .promise();
+        ContinuationToken: continuationToken,
+      };
+      const response = await s3.listObjectsV2(params).promise();
+      allObjects.push(...response.Contents);
+      isTruncated = response.IsTruncated;
+      continuationToken = response.NextContinuationToken;
+    }
 
-    if (!listedObjects.Contents || listedObjects.Contents.length === 0) {
+    if (allObjects.length === 0) {
       return res.status(404).json({ message: "No se encontraron archivos en la carpeta original." });
     }
 
     // 2. Copiar todos los objetos al nuevo prefijo
-    const copyPromises = listedObjects.Contents.map(async (object) => {
-      const oldKey = object.Key;
-      const relativePath = oldKey.slice(oldPrefix.length); // lo que sigue después del viejo prefijo
-      const newKey = `${newPrefix}${relativePath}`;
+    await Promise.all(
+      allObjects.map(async (object) => {
+        const oldKey = object.Key;
+        const relativePath = oldKey.slice(oldPrefix.length);
+        const newKey = `${newPrefix}${relativePath}`;
 
-      await s3
-        .copyObject({
+        await s3.copyObject({
           Bucket: bucket,
           CopySource: `${bucket}/${oldKey}`,
           Key: newKey,
-        })
-        .promise();
-    });
+        }).promise();
+      })
+    );
 
-    await Promise.all(copyPromises);
+    // 3. Eliminar objetos en lotes de 1000
+    const deleteInChunks = async (objects) => {
+      const chunkSize = 1000;
+      for (let i = 0; i < objects.length; i += chunkSize) {
+        const chunk = objects.slice(i, i + chunkSize).map((obj) => ({ Key: obj.Key }));
+        const deleteParams = {
+          Bucket: bucket,
+          Delete: {
+            Objects: chunk,
+          },
+        };
 
-    // 3. Eliminar los objetos del viejo prefijo
-    const deleteParams = {
-      Bucket: bucket,
-      Delete: {
-        Objects: listedObjects.Contents.map((object) => ({ Key: object.Key })),
-      },
+        const deleteResponse = await s3.deleteObjects(deleteParams).promise();
+
+        if (deleteResponse.Errors && deleteResponse.Errors.length > 0) {
+          console.warn("Errores al eliminar objetos:", deleteResponse.Errors);
+          return res.status(500).json({
+            message: "Error al eliminar algunos archivos de la carpeta antigua.",
+            errors: deleteResponse.Errors,
+          });
+        }
+      }
     };
 
-    await s3.deleteObjects(deleteParams).promise();
+    await deleteInChunks(allObjects);
 
-    return res.status(200).json({ message: "Carpeta renombrada correctamente", newPrefix });
+    return res.status(200).json({
+      message: "Carpeta renombrada correctamente",
+      newPrefix,
+    });
   } catch (err) {
     console.error("Error renombrando carpeta:", err);
     return res.status(500).send("Error renombrando carpeta");

@@ -285,8 +285,8 @@
     }
   }
 }
-.labelName{
-  position: relative;
+
+.hasTooltip{
   &::before {
     content: attr(data-tooltip);
     position: absolute;
@@ -306,6 +306,15 @@
     white-space: pre-line;
     text-align: center;
     line-height: 20px;
+
+      /* Limita ancho del tooltip */
+  max-width: 200px;
+  overflow-wrap: break-word;
+
+  /* Truncamiento de líneas largas */
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
   }
 
   /* Flecha del tooltip */
@@ -330,6 +339,10 @@
     opacity: 1;
     visibility: visible;
   }
+}
+.labelName{
+  position: relative;
+  
 }
 .labelName input {
   display: flex;

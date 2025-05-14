@@ -476,21 +476,42 @@ console.log('labels',labels[0])
               }
             >
               <div
-                className={
-                  editIndex === null || editIndex !== index
-                    ? styles.labelName
-                    : styles.labelNameFromRulesFilter
-                }
-                data-tooltip={
-                  (() => {
-                    const conditions = labels[index].conditions || [];
-                    const titles = conditions.slice(0, 4).map(c => c.title);
-                    const extraCount = conditions.length - 4;
-                    return extraCount > 0
-                      ? `${titles.join("\n")}\n+${extraCount} ${t("moreVariables", { count: extraCount })}`
-                      : titles.join("\n");
-                  })()
-                }
+              className={`${editIndex === null || editIndex !== index
+                ? styles.labelName
+                : styles.labelNameFromRulesFilter
+              } ${
+                (() => {
+                  const conditions = labels[index].conditions || [];
+                  const validConditions = conditions.filter(
+                    (c) => c.title && c.title.trim() !== ""
+                  );
+                  return validConditions.length > 0 ? styles.hasTooltip : "";
+                })()
+              }`}
+                {...(() => {
+                  const conditions = labels[index].conditions || [];
+              
+                  // Filtramos condiciones que tengan título no vacío
+                  const validConditions = conditions.filter(c => c.title && c.title.trim() !== "");
+                  if (validConditions.length === 0) return {}; // No tooltip si no hay títulos válidos
+              
+                  const titles = validConditions
+                    .slice(0, 4)
+                    .map((c) =>
+                      c.title.length > 10 ? c.title.slice(0, 10) + "..." : c.title
+                    );
+                  const extraCount = validConditions.length - 4;
+              
+                  return {
+                    'data-tooltip':
+                      extraCount > 0
+                        ? `${titles.join("\n")}\n+${extraCount} ${t("moreVariables", {
+                            count: extraCount,
+                          })}`
+                        : titles.join("\n"),
+                  };
+                })()}
+                
                 
                 style={{ display: "flex", alignItems: "center" }}
               >

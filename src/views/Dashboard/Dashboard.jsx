@@ -64,33 +64,10 @@ const Dashboard = () => {
     }
   };
 
-  const statistics = [
-    {
-      title: t('tokens'),
-      year: t('currentMonth'),
-      total: "0,00",
-    },
-    {
-      title: t('sales'),
-      year: t('currentMonth'),
-      total: "0,00",
-    },
-    {
-      title: t('bills'),
-      year: t('currentMonth'),
-      total: "0,00",
-    },
-    {
-      title: t('benefits'),
-      year: t('currentMonth'),
-      total: "0,00",
-    },
-    {
-      title: t('gbPlatform'),
-      year: t('currentMonth'),
-      total: "0,00",
-    },
-  ];
+  const [statistics, setStatistics] = useState([]);
+console.log('statisticsstatisticsstatistics',statistics)
+
+  
 
   const [showNewAsset, setShowNewAsset] = useState(false)
   const [salesSummaries, setSalesSummaries] = useState([
@@ -115,84 +92,96 @@ const Dashboard = () => {
       title: t('exceptionalExpenses'),
       amount: "0,00€",
       percentage: "0%",
-      type: "expense",
+      subCategory: "expense",
+      type:"pay",
       category: "expense"
     },
     {
       title: t('otherLosses'),
       amount: "0,00€",
       percentage: "0%",
-      type: "other_management_losses",
+      subCategory: "other_management_losses",
+      type:"pay",
       category: "expense"
     },
     {
       title: t('socialSecurity'),
       amount: "0,00€",
       percentage: "0%",
-      type: "company_social_security",
+      subCategory: "company_social_security",
+      type:"pay",
       category: "expense"
     },
     {
       title: t('compensations'),
       amount: "0,00€",
       percentage: "0%",
-      type: "compensations",
+      subCategory: "compensations",
+      type:"pay",
       category: "expense"
     },
     {
       title: t('salareisAndWages'),
       amount: "0,00€",
       percentage: "0%",
-      type: "wages_and_salaries",
+      subCategory: "wages_and_salaries",
+      type:"pay",
       category: "expense"
     },
     {
       title: t('otherServices'),
       amount: "0,00€",
       percentage: "0%",
-      type: "other_services",
+      subCategory: "other_services",
+      type:"pay",
       category: "expense"
     },
     {
       title: t('supplies'),
       amount: "0,00€",
       percentage: "0%",
-      type: "utilities",
+      subCategory: "utilities",
+      type:"pay",
       category: "expense"
     },
     {
       title: t('publicRelations'),
       amount: "0,00€",
       percentage: "0%",
-      type: "advertising_and_pr",
+      subCategory: "advertising_and_pr",
+      type:"pay",
       category: "expense"
     },
     {
       title: t('bankingAndSimilarServices'),
       amount: "0,00€",
       percentage: "0%",
-      type: "banking_services",
+      subCategory: "banking_services",
+      type:"pay",
       category: "expense"
     },
     {
       title: t('productSales'),
       amount: "0,00€",
       percentage: "0%",
-      type: "product_sales",
+      subCategory: "product_sales",
+      type:"pay",
       category: "expense"
     },
     {
       title:t('incomeFromServices'),
       amount: "0,00€",
       percentage: "0%",
-      type: "service_income",
+      subCategory: "service_income",
+      type:"pay",
       category: "expense"
     },
     {
       title: t('bankInterest'),
       amount: "0,00€",
       percentage: "0%",
-      type: "bank_interest",
+      subCategory: "bank_interest",
+      type:"pay",
       category: "expense"
     },
   ];
@@ -208,12 +197,41 @@ const Dashboard = () => {
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   useEffect(() => {
     const fn = async () => {
-      const response = await dispatch(getResumeAccount());
+      console.log('id del usuario en dashboard',user)
+      const response = await dispatch(getResumeAccount({userId: user.id }));
 
       console.log("response account resume", response);
       if (response.payload && response.payload.success) {
         console.log("RESUME ACCOUNT", response.payload.resume);
+        
+  const updatedStatistics = [
+    {
+      title: t('tokens'),
+      key: 'tokens',
+    },
+    {
+      title: t('sales'),
+      key: 'sales',
+    },
+    {
+      title: t('bills'),
+      key: 'bills',
+    },
+    {
+      title: t('benefits'),
+      key: 'benefits',
+    },
+    {
+      title: t('gbPlatform'),
+      key: 's3_usage_gb', // este es el nombre real en el backend
+    },
+  ].map((item) => ({
+    title: item.title,
+    year: t('currentMonth'),
+    total: response.payload.resume[item.key] ? response.payload.resume[item.key] : "0.00",
+  }));
 
+  setStatistics(updatedStatistics);
         const keys = Object.keys(response.payload.resume)
         console.log('keys', keys)
 
@@ -455,7 +473,7 @@ const Dashboard = () => {
                     <p>{statistic.title}</p>
                   </div>
                   <span>{statistic.year}</span>
-                  <p className={styles.statisticTotal}>{statistic.total}€</p>
+                  <p className={styles.statisticTotal}>{statistic.total}{statistic.title !== t('gbPlatform') ? '€' :'GB'}</p>
                 </div>
               ))}
             </div>

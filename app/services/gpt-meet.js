@@ -174,12 +174,13 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
     console.log('pre_response', json_response)
 
     if(json_response.type == 'api') {
+      console.log('es de tipo api')
       for (let i = 0; i < 2; i++) {
         res.write(
           JSON.stringify({
             type: 'info',
             // timestamp: '',
-            timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
+            timestamp: Date.now(),
             data: {
               id: '123',
               type: 'api',
@@ -248,7 +249,7 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
       const tokenOutput = enc.encode(text).length
       const tokenOutputCost = (tokenOutput / 1000000) * outputTokenPricePerThousand
 
-      for (let i = 0; i < 2; i++) {
+      // for (let i = 0; i < 2; i++) {
         res.write(
           JSON.stringify({
             type: 'info',
@@ -268,7 +269,7 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
             },
           }) + '\n'
         )
-      }
+      // }
 
       resolve({
         success: true,

@@ -3,6 +3,18 @@ const path = require("path");
 const fs = require("fs");
 // const nano = require('nano')('http://localhost:5984')
 // DELETE
+
+
+const AWS = require("aws-sdk");
+
+const s3 = new AWS.S3({
+  accessKeyId: "SCW8EPCVF1YTQXK0AC7P",
+  secretAccessKey: "cd4ea464-15e8-4baf-848d-8db28cd880cf",
+  endpoint: "https://s3.fr-par.scw.cloud",
+  s3ForcePathStyle: true,
+});
+
+
 const nodemailer = require("nodemailer");
 const nano = require("nano")("http://admin:1234@127.0.0.1:5984");
 
@@ -1192,11 +1204,38 @@ const getPreviousMonths = (currentMonth) => {
   return months;
 };
 
+
+
+
+async function getTotalS3Usage(bucket, prefix) {
+  let totalSize = 0;
+  let continuationToken = null;
+
+  do {
+    const params = {
+      Bucket: bucket,
+      Prefix: prefix, // Por ejemplo: `${userId}/`
+      ContinuationToken: continuationToken,
+    };
+
+    const response = await s3.listObjectsV2(params).promise();
+
+    if (response.Contents) {
+      totalSize += response.Contents.reduce((sum, obj) => sum + obj.Size, 0);
+    }
+
+    continuationToken = response.IsTruncated ? response.NextContinuationToken : null;
+  } while (continuationToken);
+
+  return totalSize;
+}
+
 const getResumeAccount = async (req, res) => {
   try {
     const user = req.user;
     const id = user._id.split("_").pop();
-
+    const {userId} = req.params
+    console.log('userId',userId)
     const dbNotifications = await connectDB(`db_${id}_notifications`);
     const operationDate = getTruncatedTime();
 
@@ -1208,8 +1247,20 @@ const getResumeAccount = async (req, res) => {
     });
 
     let resume = {};
-
+    let s3_usage_gb
     if (true) {
+
+      const bucket = "factura-gpt";
+      const prefix = `${userId}/`; // Esto depende de cómo estés guardando archivos
+      const totalBytes = await getTotalS3Usage(bucket, prefix);
+      const totalGigabytes = totalBytes / (1024 ** 3);
+      s3_usage_gb = parseFloat(totalGigabytes.toFixed(2));
+      // s3_usage_gb = totalBytes; 
+      // s3_usage_gb = 18; 
+      console.log('total de gigas: ',parseFloat(totalGigabytes.toFixed(2)))
+
+
+
       // if (notificationResume.docs && notificationResume.docs.length == 0) {
       const currentDate = new Date();
       const currentMonth = `${currentDate.getMonth() + 1}-${currentDate.getFullYear()}`;
@@ -1261,6 +1312,7 @@ const getResumeAccount = async (req, res) => {
         product_sales: 0,
         service_income: 0,
         bank_interest: 0,
+        s3_usage_gb: s3_usage_gb,
         previous_month: previousMonths,
       };
 
