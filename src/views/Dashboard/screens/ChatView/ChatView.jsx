@@ -122,15 +122,15 @@ const ChatMenu = ({
     chats.length === 0
       ? []
       : Object.values(
-          chats.reduce((acc, chat) => {
-            if (chat.typeChat === "agentConfiguration") return acc;
+        chats.reduce((acc, chat) => {
+          if (chat.typeChat === "agentConfiguration") return acc;
 
-            const olderGroup = chat.older || 0;
-            if (!acc[olderGroup]) acc[olderGroup] = [];
-            acc[olderGroup].push(chat);
-            return acc;
-          }, {})
-        );
+          const olderGroup = chat.older || 0;
+          if (!acc[olderGroup]) acc[olderGroup] = [];
+          acc[olderGroup].push(chat);
+          return acc;
+        }, {})
+      );
 
   const searchInputRef = useRef(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -246,8 +246,8 @@ const ChatMenu = ({
       searchTerm.trim() === ""
         ? agents.agents
         : agents.agents.filter((agent) =>
-            agent.name.toLowerCase().includes(searchTerm.toLowerCase())
-          );
+          agent.name.toLowerCase().includes(searchTerm.toLowerCase())
+        );
 
     // Extraer los ids de los agentes filtrados
     const agentIds = filtered?.map((agent) => agent._id);
@@ -258,7 +258,6 @@ const ChatMenu = ({
         try {
           const response = await dispatch(getImagesAgents({ agentIds }));
           const images = response.payload.images; // Suponiendo que la respuesta tiene un campo `images`
-          console.log("imagenes de agentes", images);
           // Combina las imágenes con los agentes
           const updatedAgents = filtered.map((agent) => {
             // Encuentra la imagen correspondiente para el agente
@@ -438,7 +437,7 @@ const ChatMenu = ({
                     localStorage.removeItem("selectedAgentId");
                     localStorage.removeItem("selectedChatId");
                   }}
-                  headerStyle={{ padding: "8px 12px" }}
+                  headerStyle={{ padding: "4px 5px" }}
                 >
                   <ArrowLeft />
                 </Button>
@@ -801,7 +800,7 @@ export const ChatBody = ({
   chatId,
   setChatAgentId,
   isAgentModal,
-  proptText,autoClear,setAutoClear
+  proptText, autoClear, setAutoClear
 }) => {
   useEffect(() => {
     if (!inputValue && proptText) {
@@ -814,12 +813,9 @@ export const ChatBody = ({
   const [isFocused, setIsFocused] = useState(false);
   const messageContainerRef = useRef(null);
   // Efecto para hacer scroll cuando cambian los mensajes
-  useEffect(() => {
-    if (messageContainerRef.current) {
-      messageContainerRef.current.scrollTop =
-        messageContainerRef.current.scrollHeight;
-    }
-  }, [messages]);
+
+
+
 
   const actions = [
     {
@@ -1067,6 +1063,10 @@ export const ChatBody = ({
     fn();
   }, []);
 
+
+
+
+
   // const verifyToken = (token) => {
   //   if (!token) {
   //     setHasToken(false);
@@ -1141,6 +1141,8 @@ export const ChatBody = ({
   const imageExtensions = ["png", "jpg", "jpeg", "gif", "bmp", "svg", "webp"];
   const [groupedMessages, setGroupedMessages] = useState({});
 
+
+
   useEffect(() => {
     // Agrupar los mensajes siempre que cambie el estado de `messages`
     const grouped = messages.reduce((acc, message) => {
@@ -1149,17 +1151,32 @@ export const ChatBody = ({
         date = new Date(); // Establecer la fecha a "Hoy" si es inválida
       }
       const dayKey = date.toDateString(); // Agrupa por día (e.g., "Fri Apr 11 2025")
-  
+
       if (!acc[dayKey]) {
         acc[dayKey] = [];
       }
       acc[dayKey].push(message);
       return acc;
     }, {});
-  
+
+    if (messageContainerRef.current) {
+      messageContainerRef.current.scrollTop =
+        messageContainerRef.current.scrollHeight;
+    }
+    
     setGroupedMessages(grouped); // Actualizar el estado de los mensajes agrupados
   }, [messages]); // Solo se ejecuta cuando cambian los mensajes
-  
+
+
+  useEffect(() => {
+    console.log('loading scroll message', messageContainerRef.current)
+    if (messageContainerRef.current) {
+      messageContainerRef.current.scrollTop =
+        messageContainerRef.current.scrollHeight;
+    }
+  }, [groupedMessages]);
+
+
   const restartLastMessageFn = async () => {
     setAutoClear((prev) => !prev)
     // chatId
@@ -1216,7 +1233,6 @@ export const ChatBody = ({
           )}
           {Object.entries(groupedMessages).map(([dayKey, messagesForDay]) => {
             let dateObj;
-            console.log("mensajes", messagesForDay);
             try {
               dateObj = new Date(messagesForDay[0]?.timestamp);
               if (isNaN(dateObj.getTime())) throw new Error("Invalid date");
@@ -1306,7 +1322,7 @@ export const ChatBody = ({
                         <div className={styles.message}>
                           <img
                             src={facturaGPTBlack}
-                            className={styles.avatar}
+                            className={styles.avatarBot}
                           />
                           {message.isGraph ? (
                             <div
@@ -1368,13 +1384,13 @@ export const ChatBody = ({
         )}
         {isAgentPopup
           ? userData?.instructions &&
-            messages?.length === 0 && (
-              <div className={styles.buttonContainer}>
-                {userData?.instructions.map((instruction, index) => (
-                  <button key={index}>{instruction}</button>
-                ))}
-              </div>
-            )
+          messages?.length === 0 && (
+            <div className={styles.buttonContainer}>
+              {userData?.instructions.map((instruction, index) => (
+                <button key={index}>{instruction}</button>
+              ))}
+            </div>
+          )
           : null}
 
         <div
@@ -1457,102 +1473,102 @@ export const ChatBody = ({
             )}
             <div className={styles.optionsChat}>
               <div>
-              {inputValue && !isAgentPopup && (
-                <>
-                  <button
-                    data-tooltip={t("moreOptionsHere")}
-                    onClick={() => setIsOpen((prev) => !prev)}
-                  >
-                    <AddPlus />
-                  </button>
+                {inputValue && !isAgentPopup && (
+                  <>
+                    <button
+                      data-tooltip={t("moreOptionsHere")}
+                      onClick={() => setIsOpen((prev) => !prev)}
+                    >
+                      <AddPlus />
+                    </button>
 
-                  {isOpen && (
-                    <FloatingMenu
-                      isOpen={isOpen}
-                      setIsOpen={setIsOpen}
-                      openModalAutomate={openModalAutomate}
-                      closeModalAutomate={closeModalAutomate}
-                      showCreateFolder={showCreateFolder}
-                      setShowCreateFolder={setShowCreateFolder}
-                      showNewTagModal={showNewTagModal}
-                      setShowNewTagModal={setShowNewTagModal}
-                      showNewContact={showNewContact}
-                      setShowNewContact={setShowNewContact}
-                      showNewProduct={showNewProduct}
-                      setShowNewProduct={setShowNewProduct}
-                      setShowNewBill={setShowNewBill}
-                      setShowUplaodFile={setShowUplaodFile}
-                      setShowLocationModal={setShowLocationModal}
-                      // setExistCreateFolder={setExistCreateFolder}
-                      customPosition={{
-                        top: "initial",
-                        bottom: "80px",
-                        left: "450px",
-                        height: "fit-content",
-                        width: "fit-content",
-                        flexDirection: "column-reverse",
-                      }}
-                    />
-                  )}
+                    {isOpen && (
+                      <FloatingMenu
+                        isOpen={isOpen}
+                        setIsOpen={setIsOpen}
+                        openModalAutomate={openModalAutomate}
+                        closeModalAutomate={closeModalAutomate}
+                        showCreateFolder={showCreateFolder}
+                        setShowCreateFolder={setShowCreateFolder}
+                        showNewTagModal={showNewTagModal}
+                        setShowNewTagModal={setShowNewTagModal}
+                        showNewContact={showNewContact}
+                        setShowNewContact={setShowNewContact}
+                        showNewProduct={showNewProduct}
+                        setShowNewProduct={setShowNewProduct}
+                        setShowNewBill={setShowNewBill}
+                        setShowUplaodFile={setShowUplaodFile}
+                        setShowLocationModal={setShowLocationModal}
+                        // setExistCreateFolder={setExistCreateFolder}
+                        customPosition={{
+                          top: "initial",
+                          bottom: "80px",
+                          left: "450px",
+                          height: "fit-content",
+                          width: "fit-content",
+                          flexDirection: "column-reverse",
+                        }}
+                      />
+                    )}
 
-                  <button
-                    data-tooltip={t("helpCenter")}
-                    onClick={() => navigate("/help")}
-                  >
-                    <HelpIconChat /> {t("help")}
-                  </button>
-                </>
-              )}
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".pdf, .jpg, .jpeg, .xlsx,.png, .jpg, j.peg, .gif, .bmp, .svg, .webp"
-                style={{ display: "none" }} // Lo hace invisible
-                onChange={handleFileChange}
-              />
-
-              <button
-                data-tooltip={t("attachFile")}
-                onClick={handleButtonClick}
-              >
-                <BlackClip />
-              </button>
-              <button
-                data-tooltip={!isListening ? t("speakByVoice") : t("stopVoice")}
-                onClick={handleButtonMicrophone}
-                style={{ opacity: !isListening ? 1 : 0.6 }}
-              >
-                <BlackMicrophone />
-              </button>
-              </div>
-           <div>
-           {messages?.length >= 1 && (
-                <div onClick={() => setAutoClear((prev) => !prev)} className={styles.restartButton} style={{
-                  color:autoClear&& 'black'
-                }}>Auto-clear</div>
-              )}
-              <button
-                data-tooltip={!isLoadBot ?t("sendMessage") : t('pauseChat')}
-                className={`${styles.sendMessageBtn} `}
-                onClick={() => {
-                  handleChat({
-                    text: inputValue,
-                    agent: selectedAgent?.name,
-                    agentId: selectedAgent?._id,
-                    file: filePayload,
-                  });
-                  setFilePayload(null);
-                  setFileInfo(null);
-                }}
-                disabled={!inputValue}
-              >
-                {!isLoadBot ? (
-                  <img src={arrowUp} alt="Icon" />
-                ) : (
-                  <img src={pauseIcon} alt="icon" />
+                    <button
+                      data-tooltip={t("helpCenter")}
+                      onClick={() => navigate("/help")}
+                    >
+                      <HelpIconChat /> {t("help")}
+                    </button>
+                  </>
                 )}
-              </button>
-           </div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".pdf, .jpg, .jpeg, .xlsx,.png, .jpg, j.peg, .gif, .bmp, .svg, .webp"
+                  style={{ display: "none" }} // Lo hace invisible
+                  onChange={handleFileChange}
+                />
+
+                <button
+                  data-tooltip={t("attachFile")}
+                  onClick={handleButtonClick}
+                >
+                  <BlackClip />
+                </button>
+                <button
+                  data-tooltip={!isListening ? t("speakByVoice") : t("stopVoice")}
+                  onClick={handleButtonMicrophone}
+                  style={{ opacity: !isListening ? 1 : 0.6 }}
+                >
+                  <BlackMicrophone />
+                </button>
+              </div>
+              <div>
+                {messages?.length >= 1 && (
+                  <div onClick={() => setAutoClear((prev) => !prev)} className={styles.restartButton} style={{
+                    color: autoClear && 'black'
+                  }}>Auto-clear</div>
+                )}
+                <button
+                  data-tooltip={!isLoadBot ? t("sendMessage") : t('pauseChat')}
+                  className={`${styles.sendMessageBtn} `}
+                  onClick={() => {
+                    handleChat({
+                      text: inputValue,
+                      agent: selectedAgent?.name,
+                      agentId: selectedAgent?._id,
+                      file: filePayload,
+                    });
+                    setFilePayload(null);
+                    setFileInfo(null);
+                  }}
+                  disabled={!inputValue}
+                >
+                  {!isLoadBot ? (
+                    <img src={arrowUp} alt="Icon" />
+                  ) : (
+                    <img src={pauseIcon} alt="icon" />
+                  )}
+                </button>
+              </div>
             </div>
             {messages?.length === 0 &&
               inputValue &&
@@ -1740,7 +1756,6 @@ const ChatView = () => {
   // }, [chatId]);
 
   useEffect(() => {
-    console.log("currentChat!1", currentChat);
     if (currentChat.messages?.length > 0) {
       setMessages(currentChat.messages);
     } else {
@@ -1759,8 +1774,8 @@ const ChatView = () => {
   const [showCorporativeModal, setShowCorporativeModal] = useState(false);
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
-  const [autoClear,setAutoClear] = useState(false)
-const [groupedMessages,setGroupedMessages]= useState([])
+  const [autoClear, setAutoClear] = useState(false)
+  const [groupedMessages, setGroupedMessages] = useState([])
 
 
   const handleSendMessage = async (
@@ -1780,13 +1795,12 @@ const [groupedMessages,setGroupedMessages]= useState([])
     }
     try {
       setIsLoadBot(true);
-      if(autoClear) {
+      if (autoClear) {
         console.log('eliminando todos los mensajes')
         setMessages([])
         const res = await dispatch(restartLastMessage({ chatId }));
-        console.log('respuesta eliminar todos autoclear',res)
+        console.log('respuesta eliminar todos autoclear', res)
       }
-      console.log("archivooooo", file);
       if (text) {
         setMessages((prevMessages) => {
           const newMessages = [
@@ -1799,7 +1813,7 @@ const [groupedMessages,setGroupedMessages]= useState([])
               fileType: file?.type,
             },
           ];
-  
+
           // Recalcular los mensajes agrupados aquí
           const groupedMessages = newMessages.reduce((acc, message) => {
             let date = new Date(message.timestamp);
@@ -1807,19 +1821,18 @@ const [groupedMessages,setGroupedMessages]= useState([])
               date = new Date(); // Establecer la fecha a "Hoy" si es inválida
             }
             const dayKey = date.toDateString(); // Agrupa por día (e.g., "Fri Apr 11 2025")
-  
+
             if (!acc[dayKey]) {
               acc[dayKey] = [];
             }
             acc[dayKey].push(message);
             return acc;
           }, {});
-  
-          console.log("mensajes agrupados:", groupedMessages);
-  
+
+
           return newMessages; // Devolver los nuevos mensajes
         });
-        
+
         setInputValue("");
       }
 
@@ -1828,54 +1841,49 @@ const [groupedMessages,setGroupedMessages]= useState([])
 
       const userJson = JSON.parse(userStorage);
       const token = userJson.accessToken;
-      console.log("user?.language", user?.language);
       const new_id = uuidv4();
       let selectedChat;
       if (!chatId) selectedChat = new_id;
       else selectedChat = chatId;
-console.log('selectedChatselectedChatselectedChat',selectedChat)
-      console.log(
-        "este es el agente que se esta enviando en el chat",
-        agentName
-      );
-      console.log('esto es agentId', agentId)
-      navigate(`/admin/chat/${agentId}/${selectedChat}`);
-      if(newChat){
-        setIsLoadBot(false);
-         setMessages("");
-      }
-      else{
-      // action agent
-      await fetch(`${apiUrl}/api/chat/${selectedChat}/messages`, {
-        method: "POST",
-        body: JSON.stringify({
-          text: text, // Manteniendo la variable text
-          agent: agentName, // Agregando la variable agent
-          tone: agentInfo.tone,
-          answer: agentInfo.answer,
-          description: agentInfo.description,
-          file: file,
-          language: user?.language,
-        }),
-        headers: {
-          "Content-Type": "application/octet-stream",
-          Authorization: `Bearer ${token}`,
-        },
-      }).then((response) => {
-        setIsLoadBot(false);
-        if (response.ok) {
-          const reader = response.body.getReader();
-          const decoder = new TextDecoder();
-          let accumulatedChunks = "";
-          let accumulatedText = "";
 
-          const insertMessageBot = ({
-            text,
-            isGraph = false,
-            isApi = false,
-          }) => {
-            // if (newChat) setMessages("");
-            // else {
+      navigate(`/admin/chat/${agentId}/${selectedChat}`);
+
+      if (newChat) {
+        setIsLoadBot(false);
+        setMessages("");
+      } else {
+        // action agent
+        await fetch(`${apiUrl}/api/chat/${selectedChat}/messages`, {
+          method: "POST",
+          body: JSON.stringify({
+            text: text, // Manteniendo la variable text
+            agent: agentName, // Agregando la variable agent
+            tone: agentInfo.tone,
+            answer: agentInfo.answer,
+            description: agentInfo.description,
+            file: file,
+            language: user?.language,
+          }),
+          headers: {
+            "Content-Type": "application/octet-stream",
+            Authorization: `Bearer ${token}`,
+          },
+        }).then((response) => {
+          setIsLoadBot(false);
+          console.log('response chat', response)
+          if (response.ok) {
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let accumulatedChunks = "";
+            let accumulatedText = "";
+
+            const insertMessageBot = ({
+              text,
+              isGraph = false,
+              isApi = false,
+            }) => {
+              // if (newChat) setMessages("");
+              // else {
               setMessages((prevMessages) => {
                 const newMessages = [...prevMessages];
                 // console.log('eeee', text)
@@ -1899,84 +1907,86 @@ console.log('selectedChatselectedChatselectedChat',selectedChat)
                 }
                 return newMessages;
               });
-            // }
-          };
+              // }
+            };
 
-          const processStream = async () => {
-            while (true) {
-              const { done, value } = await reader.read();
-              if (done) break;
+            const processStream = async () => {
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
 
-              const chunk = decoder.decode(value, { stream: true });
-              accumulatedChunks += chunk;
+                const chunk = decoder.decode(value, { stream: true });
+                accumulatedChunks += chunk;
 
-              let lines = accumulatedChunks.split("\n");
-              accumulatedChunks = lines.pop();
+                let lines = accumulatedChunks.split("\n");
+                accumulatedChunks = lines.pop();
 
-              for (const line of lines) {
-                if (line.trim()) {
-                  try {
-                    const chunk = JSON.parse(line);
-                    // const text = chunk.data.text;
-                    const { text, type } = chunk.data;
-                    console.log("data de chuck", chunk);
+                for (const line of lines) {
+                  if (line.trim()) {
+                    try {
+                      const chunk = JSON.parse(line);
+                      // const text = chunk.data.text;
+                      const { text, type } = chunk.data;
+                      console.log("data de chuck", chunk);
 
-                    // Verificar si es un gráfico
-                    if (type === "graph") {
-                      console.log("chunk type", text, type);
-                      const mermaidCode = `pie
+                      // Verificar si es un gráfico
+                      if (type === "graph") {
+                        console.log("chunk type", text, type);
+                        const mermaidCode = `pie
                       title ${text.title || "Distribución"}
                   ${text.slices
-                    .map(
-                      (slice) =>
-                        `    "${slice.name || slice.label}" : ${slice.value || slice.count}`
-                    )
-                    .join("\n")}`;
+                            .map(
+                              (slice) =>
+                                `    "${slice.name || slice.label}" : ${slice.value || slice.count}`
+                            )
+                            .join("\n")}`;
 
-                      console.log("Mermaid code generado:", mermaidCode); // Para depurar
+                        console.log("Mermaid code generado:", mermaidCode); // Para depurar
 
-                      // Crear un ID único para el div del gráfico
-                      const graphId = `mermaid-${Date.now()}`;
+                        // Crear un ID único para el div del gráfico
+                        const graphId = `mermaid-${Date.now()}`;
 
-                      try {
-                        // Renderizar el gráfico
-                        const { svg } = await mermaid.render(
-                          graphId,
-                          mermaidCode
-                        );
-                        insertMessageBot({
-                          text: `<div class="${styles.mermaidGraph}">${svg}</div>`,
-                          isGraph: true,
-                        });
-                      } catch (mermaidError) {
-                        console.error(
-                          "Error renderizando gráfico:",
-                          mermaidError
-                        );
-                        console.log("Código Mermaid:", mermaidCode);
-                        insertMessageBot({
-                          text: `Error en el gráfico`,
-                        });
+                        try {
+                          // Renderizar el gráfico
+                          const { svg } = await mermaid.render(
+                            graphId,
+                            mermaidCode
+                          );
+                          insertMessageBot({
+                            text: `<div class="${styles.mermaidGraph}">${svg}</div>`,
+                            isGraph: true,
+                          });
+                        } catch (mermaidError) {
+                          console.error(
+                            "Error renderizando gráfico:",
+                            mermaidError
+                          );
+                          console.log("Código Mermaid:", mermaidCode);
+                          insertMessageBot({
+                            text: `Error en el gráfico`,
+                          });
+                        }
+                      } else if (type === "api") {
+                        insertMessageBot({ text, isApi: true });
+                      } else {
+                        // Mensaje normal de texto
+                        console.log('este es el del mensaje', text)
+                        insertMessageBot({ text });
                       }
-                    } else if (type === "api") {
-                      insertMessageBot({ text, isApi: true });
-                    } else {
-                      // Mensaje normal de texto
-                      console.log('este es el del mensaje',text)
-                      insertMessageBot({ text });
+                    } catch (error) {
+                      console.error("Failed to parse JSON:", error);
                     }
-                  } catch (error) {
-                    console.error("Failed to parse JSON:", error);
                   }
                 }
               }
-            }
-          };
-          processStream()
-            .then(() => {})
-            .catch(console.error);
-        }
-      });}
+            };
+
+            processStream()
+              .then(() => { })
+              .catch(console.error);
+          }
+        });
+      }
     } catch (error) {
       console.log("error handleSendMessage", error);
     }

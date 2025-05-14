@@ -28,7 +28,6 @@ const SelectAgentModal = ({ setState, setSelectedAgent }) => {
     try {
       const response = await dispatch(getImagesAgents({ agentIds }));
       const images = response.payload.images;
-      console.log("imagenes de agentes", images);
 
       const updatedAgents = agents.agents.map((agent) => {
         console.log("agente:", agent);

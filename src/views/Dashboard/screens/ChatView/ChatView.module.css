@@ -461,6 +461,14 @@
     font-size: 22px;
     font-weight: 600;
   }
+  .avatarBot {
+    min-width: 26px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    padding: 7px;
+    background: var(--_0000000a-background);
+  }
 }
 
 .isApi {
@@ -600,15 +608,17 @@
   align-items: start;
 
   /* Mensajes del bot a la izquierda */
-  >p {
-    font-size: 12px;
-    background: var(--f9-background);
-    padding: 20px 10px;
-    line-height: 20px;
-    border-radius: 20px;
-    color: var(--_3c3a3a-color);
-    white-space: pre-wrap;
-    word-wrap: break-word;
+  .message {
+    >p {
+      font-size: 12px;
+      background: var(--f9-background);
+      padding: 20px 10px;
+      line-height: 20px;
+      border-radius: 20px;
+      color: var(--_3c3a3a-color);
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
   }
 }
 
