@@ -18,7 +18,8 @@ const BeforeApprovingPopup = ({
   selectedColor,
   setSelectedColor,
   setIcon,
-  iconSelected
+  iconSelected,
+  fnUpDateDoc
 }) => {
   const [t] = useTranslation('Preview')
   const close = () => {
@@ -30,6 +31,7 @@ const BeforeApprovingPopup = ({
   const [stateStripe, setStateStripe] = useState(selectedOption);
   const [selectedColorPopup, setSelectedColorPopup] = useState(selectedColor)
   const [localIcon, setLocalIcon] = useState(null)
+  const [intermediateFunction, setIntermediateFunction] = useState()
 
   console.log('esto es local icon',localIcon)
 
@@ -60,13 +62,6 @@ const BeforeApprovingPopup = ({
   <line x1="20" x2="20" y1="22" y2="34"/>
   <line x1="28" x2="28" y1="22" y2="34"/>
 </svg>
-
-
-
-
-
-  
-  
   ]
 
   console.log('esto es state stripe en before approving popup', options.indexOf(selectedOption) )
@@ -87,6 +82,7 @@ const BeforeApprovingPopup = ({
           <Button action={() => {setBeforeApproveDocument(false)
             setSelectedOption(stateStripe)
             setSelectedColor(selectedColorPopup)
+            fnUpDateDoc(intermediateFunction)
             localIcon !== null && setIcon(localIcon)
           }}>{t('approve')}</Button>
         </HeaderCard>
@@ -118,6 +114,7 @@ const BeforeApprovingPopup = ({
               setSelectedColor={setSelectedColorPopup}
               father={'BeforeApprovingPopup'}
               setIcon={setLocalIcon}
+              fnUpDateDoc={setIntermediateFunction}
             />
           </div>
      

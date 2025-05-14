@@ -1,0 +1,12 @@
+.BeforeApproving {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 90%;
+  /* max-width: 400px; */
+  margin: 20px auto;
+  background: #f9f9f9;
+  border-radius: 10px;
+
+}

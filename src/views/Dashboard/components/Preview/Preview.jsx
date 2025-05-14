@@ -27,6 +27,10 @@ import { ReactComponent as ArrowLeftTextBlack } from "../../assets/ArrowLeftText
 import { ReactComponent as LockIcon } from "../../assets/WhiteLock.svg";
 import { ReactComponent as CheckedIconGreen } from "../../assets/checkGreenIcon.svg";
 import { ReactComponent as EditCodeRays } from "../../assets/editCodeRays.svg";
+import { ReactComponent as CheckedGreenLockBlackIcon } from "../../assets/checkedGreenLockBlackIcon.svg";
+import { ReactComponent as LittleIconStateStripePaid } from "../../assets/littleIconStateStripePaid.svg";
+import { ReactComponent as LittleIconStateStripeDefaulted } from "../../assets/littleIconStateStripeDefaulted.svg";
+import { ReactComponent as LittleIconStateStripeVoided } from "../../assets/littleIconStateStripeVoided.svg";
 import wolters from "../../assets/wolters-icon.svg";
 import qrCodeExample from "../../assets/qrCodeExample.png";
 import agenciaTributaria from "../../assets/agenciaTributariaCircle.svg";
@@ -70,6 +74,7 @@ import {
 import { getOneDocsById, updateDoc } from "../../../../actions/docs.js";
 import { useTranslation } from "react-i18next";
 import { setCurrentPath } from "../../../../slices/scalewaySlices.js";
+import ModalStatesStripe from "../modalStatesStripe/ModalStatesStripe.jsx";
 let documentoPDF;
 
 try {
@@ -120,8 +125,9 @@ const DocumentPreview = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const [seeBill, setSeeBill] = useState(false);
   const { user } = useSelector((state) => state.user);
-
+  const [statesStripe, setStatesStripe] = useState([])
   const [stateStripe, setStateStripe] = useState("Pagado");
+  const [showStatesStripes,setShowStatesStripes] = useState(false)
 
   const colorMap = {
     [t("Paid")]: "#009F7A",
@@ -139,13 +145,15 @@ const DocumentPreview = ({
     t("voided"),
   ]
 
-  const [selectedColor, setSelectedColor] = useState(colorMap[optionsName[0]])
 
-  const icons = [<FaCheckCircle color="#009F7A"/>
-    ,<FaClock color="#FF9D00" />
-    ,<TbAlertTriangleFilled color="#FF5500" />
-    ,<GoXCircleFill color="#C5221F" />
-    ,<LuTrash2 color="#8A0300" />]
+  const [selectedColor, setSelectedColor] = useState(colorMap[optionsName[0]])
+  
+
+  // const icons = [<FaCheckCircle color="#009F7A"/>
+  //   ,<FaClock color="#FF9D00" />
+  //   ,<TbAlertTriangleFilled color="#FF5500" />
+  //   ,<GoXCircleFill color="#C5221F" />
+  //   ,<LuTrash2 color="#8A0300" />]
 
   const [localIcon, setIcon] = useState(0)
 
@@ -207,6 +215,7 @@ const DocumentPreview = ({
 
   const { id } = useParams();
   // ========================
+
 
   const [XMLConfiguration, setXMLConfiguration] = useState({
     filesSource: currentPath + "Inicio/",
@@ -610,17 +619,64 @@ console.log('a')
     { label: t("date"), key: "date" },
   ];
 
-    const icons = [<FaCheckCircle color="#009F7A"/>
-    ,<FaClock color="#FF9D00" />
-    ,<TbAlertTriangleFilled color="#FF5500" />
-    ,<GoXCircleFill color="#C5221F" />
-    ,<LuTrash2 color="#8A0300" />]
+    const icons = [<LittleIconStateStripePaid/>,<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 88 88" fill="none" stroke="#FF9D00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock3-icon lucide-clock-3"><circle style={{ stroke: '#FF9D00' }} cx="44" cy="44" r="37"/><polyline points="44 22 44 44 60 44"/></svg>
+    ,<LittleIconStateStripeDefaulted/>,
+  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 88 88" fill="none" stroke="#c5221f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-x-icon lucide-circle-x">
+    <circle style={{ stroke: '#c5221f' }} cx="44" cy="44" r="37"/>
+    <path d="M58 30 L30 58"/>
+    <path d="M30 30 L58 58"/>
+  </svg>,<LittleIconStateStripeVoided/>
+    ]
+
+    const colorsIndex = ["#009F7A","#FF9D00","#FF5500","#C5221F","#8A0300",]
+
+    // const icons = [<FaCheckCircle color="#009F7A"/>
+    // ,<FaClock color="#FF9D00" />
+    // ,<TbAlertTriangleFilled color="#FF5500" />
+    // ,<GoXCircleFill color="#C5221F" />
+    // ,<LuTrash2 color="#8A0300" />]
   
   const data = [{ logo: icons[0],state:optionsName[0], createdAt: "2025-05-09T10:25:10.315Z"},
 { logo: icons[1],state:optionsName[1], createdAt: "2025-05-08T10:25:10.315Z"},
 { logo: icons[0],state:optionsName[0], createdAt: "2025-05-07T10:25:10.315Z"},
 { logo: icons[2],state:optionsName[2], createdAt: "2025-05-06T10:25:10.315Z"},
 { logo: icons[4],state:optionsName[4], createdAt: "2025-05-05T10:25:10.315Z"}]
+
+  const fnUpDateDoc = async (index) => {
+    const response = await dispatch(getOneDocsById({ docId: id }));
+    const state = response?.payload?.doc?.statesStripe || [];
+        setStatesStripe([{
+          logo: index,
+          state: index,
+          createdAt: new Date().toISOString()
+        },...state]);
+    
+   await dispatch(updateDoc({
+      docId: id,
+      updates: {
+        statesStripe: [{
+          logo: index,
+          state: index,
+          createdAt: new Date().toISOString()
+        },...state,]
+      }
+    }));
+
+  };
+
+
+ useEffect(()=>{
+  const fn = async () => {
+    const response = await dispatch(getOneDocsById({ docId: id }));
+      const state = response?.payload?.doc?.statesStripe
+    if(state?.length > 0) {setStatesStripe(state)
+      setSelectedColor(colorMap[optionsName[state[0].state]])
+      setStateStripe(optionsName[state[0].state])
+      setIcon(state[0].logo)
+    }
+  }
+  if(statesStripe.length === 0) fn()
+  },[])
 
 const renderRow = (row, index) => (
     <tr
@@ -636,8 +692,8 @@ const renderRow = (row, index) => (
       //   navigate(`/admin/assets/${row._id}`);
       // }}
     >
-      <td>{row.logo}</td>
-      <td>{row.state}</td>
+      <td>{icons[row.logo]}</td>
+      <td style={{color:`${colorsIndex[row.state]}`}}>{optionsName[row.state]}</td>
       <td>{row.createdAt ? <AgoDate
                     dateString={
                       row.createdAt
@@ -670,7 +726,7 @@ const renderRow = (row, index) => (
                   setSelectedColor={setSelectedColor}
                   setIcon={setIcon}
                   iconSelected={localIcon}
-
+                  fnUpDateDoc={fnUpDateDoc}
                 />
               </div>
             </div>
@@ -678,10 +734,13 @@ const renderRow = (row, index) => (
             <DynamicTable 
              columns={tableHeaders}
             // data={docByClient?.doc?.totalData?.assetList || assets}
-            data={data}
+            data={statesStripe}
             renderRow={renderRow}
             hideCheckbox={true}
             limit={2}
+            icons={icons}
+            setShowStatesStripes={setShowStatesStripes}
+            states={optionsName}
             // selectedIds={clientSelected}
             // onSelectAll={selectAllClients}
             // onSelect={toggleSelection}
@@ -867,9 +926,19 @@ const renderRow = (row, index) => (
                   selectedColor={selectedColor}
                   setSelectedColor={setSelectedColor}
                   setIcon={setIcon}
+                  fnUpDateDoc={fnUpDateDoc}
          
               />
             )}
+
+             {showStatesStripes && <ModalStatesStripe
+              tableHeaders={tableHeaders}
+              statesStripe={statesStripe}
+              renderRow={renderRow}
+              icons={icons}
+              setShowStatesStripes={setShowStatesStripes}
+              optionsName={optionsName}/>}
+
             {approveDocument && (
               <ApproveDocument
                 approveDocument={approveDocument}
@@ -1241,6 +1310,7 @@ const renderRow = (row, index) => (
           selectedCurrency={selectedCurrency}
         />
       )}
+     
     </div>
   );
 };

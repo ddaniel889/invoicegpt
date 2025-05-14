@@ -98,6 +98,7 @@ const ChatMenu = ({
   setChats,
   chats,
   handleSendMessage,
+  setNewChat
 }) => {
   const [t] = useTranslation("ChatView");
   const navigate = useNavigate();
@@ -416,6 +417,7 @@ const ChatMenu = ({
           onClickIconRight={() => addMessage()}
           selectedAgent={selectedAgent}
           handleSendMessage={handleSendMessage}
+          setNewChat={setNewChat}
         >
           <div
             style={{ marginLeft: "5px" }}
@@ -800,7 +802,11 @@ export const ChatBody = ({
   chatId,
   setChatAgentId,
   isAgentModal,
-  proptText, autoClear, setAutoClear
+  proptText,
+  autoClear,
+  setAutoClear,
+  newChat,
+  setNewChat
 }) => {
   useEffect(() => {
     if (!inputValue && proptText) {
@@ -1144,6 +1150,10 @@ export const ChatBody = ({
 
 
   useEffect(() => {
+      if(newChat){
+        setNewChat(false)
+        setGroupedMessages("")
+      }else{
     // Agrupar los mensajes siempre que cambie el estado de `messages`
     const grouped = messages.reduce((acc, message) => {
       let date = new Date(message.timestamp);
@@ -1158,13 +1168,13 @@ export const ChatBody = ({
       acc[dayKey].push(message);
       return acc;
     }, {});
-
     if (messageContainerRef.current) {
       messageContainerRef.current.scrollTop =
         messageContainerRef.current.scrollHeight;
     }
-    
+
     setGroupedMessages(grouped); // Actualizar el estado de los mensajes agrupados
+  }
   }, [messages]); // Solo se ejecuta cuando cambian los mensajes
 
 
@@ -1720,6 +1730,7 @@ const ChatView = () => {
   const [chats, setChats] = useState([]);
   const { user } = useSelector((state) => state.user);
   const location = useLocation();
+  const [newChat, setNewChat] = useState()
 
   const { rowId } = location.state || {}; // Obtener la variable que pasaste
   console.log("enviando el id por contacts", rowId);
@@ -2146,6 +2157,7 @@ const ChatView = () => {
           setChats={setChats}
           chats={chats}
           handleSendMessage={handleSendMessage}
+          setNewChat={setNewChat}
         />
         {!isMobile && (
           <div
@@ -2175,6 +2187,8 @@ const ChatView = () => {
           chatId={chatId}
           autoClear={autoClear}
           setAutoClear={setAutoClear}
+          newChat={newChat}
+          setNewChat={setNewChat}
         />
         {showNewAgent && (
           <NewAgentComponent

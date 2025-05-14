@@ -14,19 +14,28 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 20px;
+    @media (width<=933px) {
+      flex-direction: column;
+      gap: 0px;
+      align-items: start;
+    }
     @media (width<=768px) {
       justify-content: center;
       /* margin: 20px 0; */
       margin-bottom: 10px;
       gap: 0px;
       flex-direction: column;
+      align-items: center;
     }
     .additionalInfo{
-      /* padding: 10px 0; */
+      padding: 10px 0;
       box-sizing: border-box;
       width: 100%;
       flex: 1;
       max-width: fit-content;
+        @media (width<=933px) {
+      padding: 0px 0 10px 0;
+    }
     }
   }
   /* >div {
