@@ -56,6 +56,8 @@ import { setTheme } from "../../../../slices/themeSlices";
 import ConfirmationPopup from "../ConfirmationPopup/ConfirmationPopup";
 import { deleteAutomation } from "../../../../actions/automate";
 import ChatVoice from "./ChatVoice/ChatVoice";
+import VariableListModal from "../VariableListModal/VariableListModal";
+import VariableModal from "../VariableModal/VariableModal";
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const dispatch = useDispatch();
@@ -91,6 +93,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [showCreateFolder, setShowCreateFolder] = useState(false);
   const [showLocationModal, setShowLocationModal] = useState(false);
   const { initials } = useSelector((state) => state.user, shallowEqual);
+
+
+  const [typeVariableModal, setTypeVariableModal] = useState("category");
+  const [showVariableListModal, setShowVariableListModal] = useState(false);
+  const [showVariableModal, setShowVariableModal] = useState(false);
+
 
   console.log("esto es imagen error", imageError);
 
@@ -303,7 +311,7 @@ const [voiceChat,setVoicechat] = useState(false)
           className={`${styles.loading} ${isLoading ? styles.active : ""}`}
         />
         <div className={styles.navbarAdminIcons}>
-          <a href={user ? "/admin/chat" : "/"}>
+          <a className={styles.noTooltip} href={user ? "/admin/chat" : "/"}>
             <img src={facturaGPT} alt="Icon" />
           </a>
           <div
@@ -700,7 +708,14 @@ const [voiceChat,setVoicechat] = useState(false)
           close={handleCloseNewClient}
           type={typeContentAutomate}
           isAnimating={isAnimating}
-        />
+
+          typeVariableModal={typeVariableModal}
+          setTypeVariableModal={setTypeVariableModal}
+          showVariableListModal={showVariableListModal}
+          setShowVariableListModal={setShowVariableListModal}
+          showVariableModal={showVariableModal}
+          setShowVariableModal={setShowVariableModal}
+/>
       )}
       {seeBill && <SeeBill setSeeBill={setSeeBill} />}
       {showNewContact && (
@@ -715,6 +730,24 @@ const [voiceChat,setVoicechat] = useState(false)
           showNewProduct={showNewProduct}
           setShowNewContact={setShowNewContact}
           showNewContact={showNewContact}
+        />
+      )}
+
+{/* {true && (
+        <VariableListModal
+          type={typeVariableModal}
+          setShowVariableListModal={setShowVariableListModal}
+          setShowVariableModal={setShowVariableModal}
+          fromAutomateOut={"SelectCategoryAndConcept"}
+        />
+      )} */}
+      
+      {showVariableModal && (
+        <VariableModal
+          setShowVariableModal={setShowVariableModal}
+          VariableModal={showVariableModal}
+          type={typeVariableModal}
+          fromAutomateOut={"SelectCategoryAndConcept"}
         />
       )}
       {showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}

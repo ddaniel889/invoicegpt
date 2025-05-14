@@ -11,6 +11,7 @@ import { createAsset, getAsset, updateAsset } from "../../../../actions/assets";
 const ChangeImage = ({ rounded = false,imageAsset,setImageAsset,article }) => {
   // const [imageAsset, setImageAsset] = useState(null);
   const [showImage, setShowImage] = useState(true);
+  const [currentImageId, setCurrentImageId] = useState(false)
   const dispatch = useDispatch()
   const handleImageUpload = async (event) => {
 
@@ -29,7 +30,8 @@ const ChangeImage = ({ rounded = false,imageAsset,setImageAsset,article }) => {
     } else {
 
 
-      const resizedImage = await resizeImage(file);
+      // const resizedImage = await resizeImage(file);
+      const resizedImage = await resizeImage(file, 500, 500, 0.7);
        imageUrl = URL.createObjectURL(resizedImage); // Convertimos la imagen redimensionada en una URL
       const fileNew = URL.createObjectURL(file); // Convertimos la imagen redimensionada en una URL
     }
@@ -42,8 +44,25 @@ const ChangeImage = ({ rounded = false,imageAsset,setImageAsset,article }) => {
             id: article?._id,
             assetData: {...article, image:imageUrl},
           }))
-      }else{
-        dispatch(createAsset({assetData:{image:imageUrl}}))
+      }else if(currentImageId){
+        const response =  await dispatch(getAsset({id:currentImageId}))
+        console.log('esta es la respuesta de fet asset por currentimageid de image', response)
+           dispatch(updateAsset({
+            id: currentImageId,
+            assetData: {...response.payload.data, image:imageUrl},
+          }))
+      }
+      else{
+       const response = await dispatch(createAsset({assetData:{
+        category: "Selecciona una opción",
+        parameters: [],
+        tags: [],
+        selectedTags: [],
+        suppliesData: [],
+        alternateData: [],
+        name: "",
+        image:imageUrl}}))
+        if(response.payload.message === "Activo creado exitosamente")setCurrentImageId(response.payload.data.id)
       }
   
       setImageAsset(imageUrl);

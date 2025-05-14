@@ -134,5 +134,6 @@
   "privacy": "Privacidade" ,
   "home": "Início",
   "more": "Mais"  ,
-  "cookies":"Cookies"
+  "cookies":"Cookies",
+  "pauseChat": "Pausar resposta" 
 }

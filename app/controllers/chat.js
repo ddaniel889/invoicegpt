@@ -176,6 +176,7 @@ const deleteChatController = async (req, res) => {
 
 const restartLastMessageController = async (req, res) => {
   const user = req.user;
+  console.log('eliminando todos los mensajes por el auto clear')
   const { chatId } = req.params;
 
   const id = user._id.split("_").pop();
@@ -208,17 +209,17 @@ const restartLastMessageController = async (req, res) => {
     }
 
     // Eliminar el último mensaje
-    chat.messages.pop();
+    chat.messages = [];
 
     // Guardar el documento actualizado
     await db.insert(chat);
 
-    const lastMessage = chat.messages[chat.messages.length - 1] || null;
+    // const lastMessage = chat.messages[chat.messages.length - 1] || null;
 
     return res.json({
       success: true,
       message: "Último mensaje eliminado",
-      lastMessage,
+      lastMessage:null,
     });
 
   } catch (error) {
@@ -682,6 +683,35 @@ const updateAgentController = async (req, res) => {
           console.error("Error al guardar la imagen como adjunto:", err);
         }
       }}
+
+
+      const previousAgentName = agent.name;
+
+
+      
+    // ---- ACTUALIZAR LOS CHATS RELACIONADOS ----
+    const dbChat = await connectDB(`db_${id}_chat`);
+    
+    const chatDocs = await dbChat.find({
+      selector: {
+        agent: previousAgentName
+      }
+    });
+
+    const updatedChats = chatDocs.docs.map(chat => ({
+      ...chat,
+      agent: updatedAgent.name,
+      updatedAt: new Date().toISOString()
+    }));
+
+    if (updatedChats.length > 0) {
+      await dbChat.bulk({ docs: updatedChats });
+    }
+
+    // -------------------------------------------
+
+
+
     // Enviar respuesta exitosa con los datos del agente actualizado
     res.status(200).json({
       success: true,

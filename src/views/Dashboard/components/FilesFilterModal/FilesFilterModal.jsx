@@ -324,7 +324,7 @@ const FilesFilterModal = ({
               </>
             )}
           </div>
-          <div className={styles.filterSection}>
+          {/* <div className={styles.filterSection}>
             <div className={styles.searchAmount}>
               <label className={styles.inputTitle}>{t('searchByQuantity')}</label>
               <div className={styles.currencyContainer}>
@@ -371,7 +371,7 @@ const FilesFilterModal = ({
                 />
               </div>
             </div>
-          </div>
+          </div> */}
           <div>
             <h2 className={styles.inputTitle}>{t('searchByTag')}</h2>
             <div

@@ -1232,7 +1232,7 @@ const renderRow = (row, index) => (
         />
       )}
       {seeBill && (
-        <SeeBill pdfUrl={pdfUrl} file={file} setSeeBill={setSeeBill} />
+        <SeeBill pdfUrl={pdfUrl} file={file} setSeeBill={setSeeBill} setMailModal={setMailModal}/>
       )}
       {showSelectCurrencyPopup && (
         <SelectCurrencyPopup

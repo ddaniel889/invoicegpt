@@ -72,6 +72,7 @@ const NotificationsView = () => {
   const [limit, setLimit] = useState(20);
   const [page, setPage] = useState(0);
   const [total, setTotal] = useState(0);
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     setPage(0);
@@ -147,7 +148,7 @@ const NotificationsView = () => {
     console.log("entra al fn",selectedOption.date);
     const response = await dispatch(
       getAllNotifications({
-        // search: searchTerm,
+        search: searchTerm,
         limit,
         skip: page * limit,
         sortAlpha: selectedOption["Orden Alfabético"],
@@ -167,7 +168,7 @@ const NotificationsView = () => {
 
     // setContacts(data.contacts);
     // setTotalPages(data.pages);
-  }, [limit, page, selectedOption]);
+  }, [limit, page, selectedOption,searchTerm]);
 
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   return (
@@ -224,17 +225,14 @@ const NotificationsView = () => {
               //   type: "white",
               //   onClick: () => console.log("Importar datos"),
               // },
-            ]
-          }
-          searchProps={
-            {
-              // searchTerm={searchTerm}
-              // setSearchTerm={setSearchTerm}
+            ]}
+          searchProps={{
+              searchTerm:searchTerm,
+              setSearchTerm:setSearchTerm
               // iconRight={pencilSquareIcon}
               // classNameIconRight={styles.searchContainerL}
               // onClickIconRight={() => setIsFilterOpen(true)}
-            }
-          }
+            }}
           searchChildren={
             <>
                 <Button
@@ -244,7 +242,7 @@ const NotificationsView = () => {
                   action={async (e) => {
                     e.stopPropagation();
                   
-                    const nonPayNotifications = notifications.filter(noti => noti.type !== "payNoti");
+                    const nonPayNotifications = notifications.filter(noti => noti.type !== "pay");
                   
                     for (const noti of nonPayNotifications) {
                       await dispatch(deleteNotification({ notification: noti }));

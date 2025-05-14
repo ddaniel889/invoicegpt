@@ -7,10 +7,11 @@ import { getAllContacts, getContactImage } from "../../../../actions/contacts";
 import { getAllAssets } from "../../../../actions/assets";
 import { useTranslation } from "react-i18next";
 import { setAsset } from "@src/slices/assetsSlices";
+import { clearContact, setFatherNewContact } from "../../../../slices/contactsSlices";
 
 
 const ContactsPopup = forwardRef(
-  ({ handleContactClick,handleAssetClick, setShowNewContact, type, inputValue,setNewAsset }, ref) => {
+  ({ handleContactClick,handleAssetClick, setShowNewContact, type, inputValue,setNewContact, setNewAsset }, ref) => {
     const dispatch = useDispatch();
     const { contacts, loading } = useSelector((state) => state.contacts);
    
@@ -103,12 +104,20 @@ const ContactsPopup = forwardRef(
 
         <div
           className={styles.newContactInfoClient}
-          onClick={() => {
-           dispatch(setAsset(null))
+          onClick={() => { 
+            if(type === 'contact'){
+            dispatch(clearContact());
+            dispatch(setFatherNewContact('contacts'))
+            setNewContact(true)
+            } else if (type === 'asset'){
+            dispatch(setAsset(null))
             setNewAsset(true)
+            }
           }}
         >
-          <PlusIconGray /> {t('newAsset')}
+          {type === 'asset'? <PlusIconGray />: <PlusIconGray />}
+          {type === 'asset'? t('newAsset'): t('newContact')}
+          {/* <PlusIconGray /> {t('newAsset')} */}
         </div>
       </div>
     );

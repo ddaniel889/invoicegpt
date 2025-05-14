@@ -474,7 +474,7 @@ export const tryConnectionAutomate = createAsyncThunk(
 
 export const importConnectionAttachment = createAsyncThunk(
   "automate/importConnectionAttachment",
-  async ({ attachmentId, automationId }) => {
+  async ({ attachmentId, automationId, emailId }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -482,7 +482,7 @@ export const importConnectionAttachment = createAsyncThunk(
 
       const res = await apiBackend.post(
         "/automate/importConnectionAttachment",
-        { attachmentId, automationId },
+        { attachmentId, automationId, emailId },
         {
           headers: {
             Authorization: `Bearer ${token}`,

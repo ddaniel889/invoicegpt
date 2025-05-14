@@ -28,7 +28,7 @@
   height: calc(100vh - 50px);
   box-sizing: border-box;
   top: 0;
-  z-index: 2;
+  z-index: 4;
   transition: left 0.3s ease;
   -webkit-transition: left 0.3s ease;
   -moz-transition: left 0.3s ease;
@@ -525,7 +525,7 @@
   left: 0%;
 }
 .offAsideBar {
-  z-index: 1;
+  z-index: 3;
   left: -100%;
 }
 .panel {

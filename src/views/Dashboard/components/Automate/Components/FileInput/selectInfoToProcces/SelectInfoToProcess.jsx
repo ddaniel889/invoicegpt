@@ -77,6 +77,23 @@ const SelectInfoToProcess = ({
   const dispatch = useDispatch();
   const { tokenGPT } = useSelector((state) => state.user.user);
   const automate = useSelector((state) => state.automate);
+  const MAX_LENGTH = 300;
+   const [text, setText] = useState("");
+    const textareaRef = useRef(null);
+
+    const handleChange = (e,readyValue) => {
+      let value
+      readyValue ? value = e.slice(0, MAX_LENGTH):
+     value = e.target.value.slice(0, MAX_LENGTH);
+    setText(value);
+  };
+
+  useEffect(() => {
+      if (textareaRef.current) {
+        textareaRef.current.style.height = "auto";
+        textareaRef.current.style.height = textareaRef.current.scrollHeight + "px";
+      }
+    }, [text]);
 
   useEffect(() => {
     if (
@@ -459,21 +476,42 @@ console.log('labels',labels[0])
               }
             >
               <div
-                className={
-                  editIndex === null || editIndex !== index
-                    ? styles.labelName
-                    : styles.labelNameFromRulesFilter
-                }
-                data-tooltip={
-                  (() => {
-                    const conditions = labels[index].conditions || [];
-                    const titles = conditions.slice(0, 4).map(c => c.title);
-                    const extraCount = conditions.length - 4;
-                    return extraCount > 0
-                      ? `${titles.join("\n")}\n+${extraCount} ${t("moreVariables", { count: extraCount })}`
-                      : titles.join("\n");
-                  })()
-                }
+              className={`${editIndex === null || editIndex !== index
+                ? styles.labelName
+                : styles.labelNameFromRulesFilter
+              } ${
+                (() => {
+                  const conditions = labels[index].conditions || [];
+                  const validConditions = conditions.filter(
+                    (c) => c.title && c.title.trim() !== ""
+                  );
+                  return validConditions.length > 0 ? styles.hasTooltip : "";
+                })()
+              }`}
+                {...(() => {
+                  const conditions = labels[index].conditions || [];
+              
+                  // Filtramos condiciones que tengan título no vacío
+                  const validConditions = conditions.filter(c => c.title && c.title.trim() !== "");
+                  if (validConditions.length === 0) return {}; // No tooltip si no hay títulos válidos
+              
+                  const titles = validConditions
+                    .slice(0, 4)
+                    .map((c) =>
+                      c.title.length > 10 ? c.title.slice(0, 10) + "..." : c.title
+                    );
+                  const extraCount = validConditions.length - 4;
+              
+                  return {
+                    'data-tooltip':
+                      extraCount > 0
+                        ? `${titles.join("\n")}\n+${extraCount} ${t("moreVariables", {
+                            count: extraCount,
+                          })}`
+                        : titles.join("\n"),
+                  };
+                })()}
+                
                 
                 style={{ display: "flex", alignItems: "center" }}
               >
@@ -521,43 +559,54 @@ console.log('labels',labels[0])
             </div>
             {editIndex === index && (
               <div className={styles.labelOptions}>
-                <input
+                <div className={styles.wrapper}>
+                <textarea
+                   ref={textareaRef}
                   type="text"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className={styles.descriptionInput}
+                  value={text}
+                  onChange={handleChange}
+                   maxLength={MAX_LENGTH}
+                  // value={description}
+                  // onChange={(e) => setDescription(e.target.value)}
+                  className={`${styles.descriptionInput} ${styles.textarea}`}
                   style={{
                     display: showDescription ? "block" : "none",
                   }}
                   placeholder={t("addDescription")}
                   onBlur={() => setShowDescription(false)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      const updatedLabels = labels.map((label, idx) => {
-                        if (idx === index) {
-                          return {
-                            ...label,
-                            conditions: label.conditions.map(
-                              (condition, conditionIdx) => {
-                                if (conditionIdx === editConditionIndex) {
-                                  return {
-                                    ...condition,
-                                    description: description,
-                                  };
-                                }
-                                return condition;
-                              }
-                            ),
-                          };
-                        }
-                        return label;
-                      });
-                      setLabels(updatedLabels);
-                      setShowDescription(false);
-                      setDescription("");
-                    }
-                  }}
+                  // onKeyDown={(e) => {
+                  //   if (e.key === "Enter") {
+                  //     const updatedLabels = labels.map((label, idx) => {
+                  //       if (idx === index) {
+                  //         return {
+                  //           ...label,
+                  //           conditions: label.conditions.map(
+                  //             (condition, conditionIdx) => {
+                  //               if (conditionIdx === editConditionIndex) {
+                  //                 return {
+                  //                   ...condition,
+                  //                   description: description,
+                  //                 };
+                  //               }
+                  //               return condition;
+                  //             }
+                  //           ),
+                  //         };
+                  //       }
+                  //       return label;
+                  //     });
+                  //     setLabels(updatedLabels);
+                  //     setShowDescription(false);
+                  //     setDescription("");
+                  //   }
+                  // }}
                 />
+                <div className={styles.counter} style={{
+                    display: showDescription ? "block" : "none",
+                  }}>
+                {text && text.length}/{MAX_LENGTH}
+                 </div>
+                 </div>
                 <div className={styles.conditionsContainer}>
                   <div className={styles.conditions}>
                     {label.conditions.map((condition, i) => {
@@ -619,9 +668,10 @@ console.log('labels',labels[0])
                                 onClick={() => {
                                   setEditConditionIndex(i);
                                   setShowDescription(true);
-                                  setDescription(
-                                    labels[index].conditions[i].description
-                                  );
+                                  handleChange(labels[index].conditions[i].description, true)
+                                  // setDescription(
+                                  //   labels[index].conditions[i].description
+                                  // );
                                 }}
                               >
                                 {condition.title}

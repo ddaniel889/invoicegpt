@@ -34,7 +34,7 @@ const SearchIconWithIcon = memo(
 
       const onClicNewChat = () => {
         //const handleSendMessage = async (text = false, agent, agentId, file) => {
-        handleSendMessage("", selectedAgent.name,agentId,"",true )
+        handleSendMessage("","", selectedAgent.name,agentId,"",true )
         // const new_id = uuidv4();
         // localStorage.setItem("selectedChatId", "");
       // navigate(`/admin/chat/${agentId}/${new_id}`);

@@ -31,7 +31,7 @@ const VariableListModal = ({
 
   const handleSelectVariable = (variable) => {
     if (fromAutomateOut) {
-      return { left: type == "category" ? "" : "150px", top: "100%", minWidth: "100px", width: "auto" };
+      return { left: type == "category" ? "" : "", top: "100%", minWidth: "100px", width: "100%" };
     } else {
       return { left: type == "category" ? "245px" : "460px" };
     }

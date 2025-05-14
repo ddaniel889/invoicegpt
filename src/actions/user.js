@@ -595,7 +595,8 @@ export const getAllNotifications = createAsyncThunk(
       limit = 20,
       skip = 0,
       sortDate,
-      sortAlpha
+      sortAlpha,
+      statusFilter
     },
     { rejectWithValue }
   ) => {
@@ -678,14 +679,14 @@ export const deleteNotification = createAsyncThunk(
 
 export const getResumeAccount = createAsyncThunk(
   "user/getResumeAccount",
-  async (_, { rejectWithValue }) => {
+  async ({userId}, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const res = await apiBackend.post(
-        `/user/resume`,
+        `/user/resume/${userId}`,
         {},
         {
           headers: {

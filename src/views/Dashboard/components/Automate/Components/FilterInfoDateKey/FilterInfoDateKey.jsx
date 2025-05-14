@@ -101,6 +101,16 @@ const FilterInfoDateKey = ({
     }
   }, [configuration.startDate, configuration.endDate]);
 
+  useEffect(() => {
+    if (
+      configuration.bodyArrayKeyWords &&
+      JSON.stringify(configuration.bodyArrayKeyWords) !==
+        JSON.stringify(bodyArrayKeywords)
+    ) {
+      setBodyArrayKeywords(configuration.bodyArrayKeyWords);
+    }
+  }, [configuration.bodyArrayKeyWords]);
+
   return (
     <CustomAutomationsWrapper
       Icon={<SearchWhite />}
@@ -444,9 +454,16 @@ const FilterInfoDateKey = ({
                   {keyword}
                   <DeleteButton
                     action={() => {
-                      setBodyArrayKeywords((prevKeywords) =>
-                        prevKeywords.filter((_, i) => i !== index)
-                      );
+                      setBodyArrayKeywords((prevKeywords) => {
+                        const updatePrev = prevKeywords.filter(
+                          (_, i) => i !== index
+                        );
+                        handleConfigurationChange(
+                          "bodyArrayKeyWords",
+                          updatePrev
+                        );
+                        return updatePrev;
+                      });
                     }}
                   />
                 </div>
@@ -568,9 +585,13 @@ const FilterInfoDateKey = ({
             marginTop="10px"
             color="#10A37F"
             state={configuration?.filterByPeriod || false}
-            setState={(value) =>
+            setState={(value) => {
+              setShowStartDate(false);
+              setShowEndDate(false);
+              handleConfigurationChange("startDate", "");
+              handleConfigurationChange("endDate", "");
               handleConfigurationChange("filterByPeriod", value)
-            }
+            }}
             text={t("filterByPeriod")}
           />
           {configuration?.filterByPeriod ? (

@@ -38,14 +38,14 @@ const NewContact = ({
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
-    const {id} = useParams();
+    const {contactId} = useParams();
 
 
     useEffect(()=> {
-      if(!showNewContact && id){
+      if(!showNewContact && contactId){
         const fn = async () => {
-          console.log('id desde newcontact',id)
-     const response = await dispatch(getOneContact({clientId: id}))
+          console.log('contactId desde newcontact',contactId)
+     const response = await dispatch(getOneContact({clientId: contactId}))
      setContactData({
       contactName: response.payload.contactName,
       companyEmail: response.payload.companyEmai,
@@ -256,10 +256,10 @@ const NewContact = ({
         .catch((error) => {
           console.error("Unexpected error:", error);
         });
-    } if (id){ 
+    } if (contactId){ 
         dispatch(
           updateContact({
-            id: id,
+            id: contactId,
             contactData: contactData,
           })
         )

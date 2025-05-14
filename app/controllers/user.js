@@ -3,6 +3,18 @@ const path = require("path");
 const fs = require("fs");
 // const nano = require('nano')('http://localhost:5984')
 // DELETE
+
+
+const AWS = require("aws-sdk");
+
+const s3 = new AWS.S3({
+  accessKeyId: "SCW8EPCVF1YTQXK0AC7P",
+  secretAccessKey: "cd4ea464-15e8-4baf-848d-8db28cd880cf",
+  endpoint: "https://s3.fr-par.scw.cloud",
+  s3ForcePathStyle: true,
+});
+
+
 const nodemailer = require("nodemailer");
 const nano = require("nano")("http://admin:1234@127.0.0.1:5984");
 
@@ -982,7 +994,7 @@ const getAllNotificationsController = async (req, res) => {
   try {
     const { user } = req;
     const { limit = 99999, skip = 0, search } = req.query;
-    const { sortDate, sortAlpha } = req.body;
+    const { sortDate, sortAlpha,statusFilter } = req.body;
 
     console.log('Orden alfabético:', sortAlpha);
     console.log('Filtro por fecha:', sortDate);
@@ -992,7 +1004,7 @@ const getAllNotificationsController = async (req, res) => {
 
     let selector = {};
 
-    // 🗓️ Filtro por fecha (createdAt o updatedAt)
+        // 🗓️ Filtro por fecha (createdAt o updatedAt)
     if (sortDate) {
       const now = new Date();
       let limitDate = new Date();
@@ -1024,14 +1036,56 @@ const getAllNotificationsController = async (req, res) => {
       }
     }
 
-    // 📦 Obtener notificaciones
-    const notificationResult = await dbNotifications.find({
+     if (search) {
+      selector = {
+        title: {
+          $regex: `(?i)${search}`,
+        },
+      };
+    }
+    if (statusFilter && statusFilter !== "Todos") {
+      selector.status = statusFilter;
+    }
+    // console.log('esto es selector', selector)
+    // console.log('esto es limit', limit)
+    // console.log('esto es skip', skip)
+    let notificationResult
+    let totalNotificationsFiltered
+    if(search){
+      totalNotificationsFiltered = await dbNotifications.find({
+        selector,
+      });
+
+       notificationResult = await dbNotifications.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      });
+     
+    }
+   else if(selector.status){
+      console.log('entra al selector status', selector.status)
+       notificationResult = await dbNotifications.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      });
+       totalNotificationsFiltered = await dbNotifications.find({
+        selector,
+      });
+    } else{
+         // 📦 Obtener notificaciones
+     notificationResult = await dbNotifications.find({
       selector,
       limit: parseInt(limit),
       skip: parseInt(skip),
     });
+    }
+
 
     let notifications = notificationResult.docs;
+
+
 
     // 🔤 Orden alfabético por "title"
     if (sortAlpha) {
@@ -1044,13 +1098,40 @@ const getAllNotificationsController = async (req, res) => {
       });
     }
 
+
+
+
+
+
+
+
     // 📊 Total de notificaciones (sin paginar)
     const total = await dbNotifications.find({
       selector: {},
       fields: ["_id"],
       limit: 10000,
     });
-console.log('notificaciones ordenadas:',notifications)
+// console.log('notificaciones ordenadas:',notifications)
+
+
+    let localSkip = skip
+    let localTotal = total.docs.length
+    // console.log('search',search)
+    // console.log('statusFilter', statusFilter)
+      if(search){
+          // console.log('entra al if')
+           console.log('esto es totalClientes length',totalNotificationsFiltered.docs.length)
+          localSkip = 1
+          localTotal = totalNotificationsFiltered.docs.length
+      }
+    
+ 
+
+    console.log('esto es total',total)
+    console.log('esto es localTotal', localTotal)
+
+
+
     return res.status(200).send({
       success: true,
       notification: notifications,
@@ -1123,11 +1204,38 @@ const getPreviousMonths = (currentMonth) => {
   return months;
 };
 
+
+
+
+async function getTotalS3Usage(bucket, prefix) {
+  let totalSize = 0;
+  let continuationToken = null;
+
+  do {
+    const params = {
+      Bucket: bucket,
+      Prefix: prefix, // Por ejemplo: `${userId}/`
+      ContinuationToken: continuationToken,
+    };
+
+    const response = await s3.listObjectsV2(params).promise();
+
+    if (response.Contents) {
+      totalSize += response.Contents.reduce((sum, obj) => sum + obj.Size, 0);
+    }
+
+    continuationToken = response.IsTruncated ? response.NextContinuationToken : null;
+  } while (continuationToken);
+
+  return totalSize;
+}
+
 const getResumeAccount = async (req, res) => {
   try {
     const user = req.user;
     const id = user._id.split("_").pop();
-
+    const {userId} = req.params
+    console.log('userId',userId)
     const dbNotifications = await connectDB(`db_${id}_notifications`);
     const operationDate = getTruncatedTime();
 
@@ -1139,8 +1247,20 @@ const getResumeAccount = async (req, res) => {
     });
 
     let resume = {};
-
+    let s3_usage_gb
     if (true) {
+
+      const bucket = "factura-gpt";
+      const prefix = `${userId}/`; // Esto depende de cómo estés guardando archivos
+      const totalBytes = await getTotalS3Usage(bucket, prefix);
+      const totalGigabytes = totalBytes / (1024 ** 3);
+      s3_usage_gb = parseFloat(totalGigabytes.toFixed(2));
+      // s3_usage_gb = totalBytes; 
+      // s3_usage_gb = 18; 
+      console.log('total de gigas: ',parseFloat(totalGigabytes.toFixed(2)))
+
+
+
       // if (notificationResume.docs && notificationResume.docs.length == 0) {
       const currentDate = new Date();
       const currentMonth = `${currentDate.getMonth() + 1}-${currentDate.getFullYear()}`;
@@ -1194,6 +1314,7 @@ const getResumeAccount = async (req, res) => {
         product_sales: 0,
         service_income: 0,
         bank_interest: 0,
+        s3_usage_gb: s3_usage_gb,
         previous_month: previousMonths,
       };
 

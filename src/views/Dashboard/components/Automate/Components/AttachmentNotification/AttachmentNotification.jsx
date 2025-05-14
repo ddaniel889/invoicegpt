@@ -41,15 +41,17 @@ const AttachmentNotification = ({ attachments, type, automationId }) => {
   );
   const dispatch = useDispatch();
 
+  console.log("attachments 987 ==>", attachments);
+
   // Inicializar el estado local con los attachments recibidos por props
   useEffect(() => {
     setLocalAttachments(attachments);
   }, [attachments]);
 
-  const handleImportAttachments = (attachmentId) => {
+  const handleImportAttachments = (attachmentId, emailId) => {
     setLoading(true);
     dispatch(setTryConnectionAutomate(attachmentId));
-    dispatch(importConnectionAttachment({ attachmentId, automationId }));
+    dispatch(importConnectionAttachment({ attachmentId, automationId, emailId }));
   };
 
   useEffect(() => {
@@ -96,16 +98,16 @@ const AttachmentNotification = ({ attachments, type, automationId }) => {
         console.log("attachment 987 ==>", attachment);
         if (type === "Outlook") {
           return (
-            <div className={styles.attachment} key={index}>
-              <div className={styles.icon}>{getIcon(attachment.attachments[0]?.contentType || "application/pdf")}</div>
+            <div className={styles.attachment} key={attachment.id}>
+              <div className={styles.icon}>
+                {getIcon(attachment.contentType || "application/pdf")}
+              </div>
               <div className={styles.content}>
                 <div>
-                  <b> {attachment.attachments[0]?.name}</b>
+                  <b> {attachment.name}</b>
                   {!attachment.wasImported ? (
                     <button
-                      onClick={() =>
-                        handleImportAttachments(attachment.id)
-                      }
+                      onClick={() => handleImportAttachments(attachment.id, attachment.emailId)}
                     >
                       {t("import")}
                     </button>

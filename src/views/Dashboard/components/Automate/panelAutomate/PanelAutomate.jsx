@@ -32,6 +32,9 @@ const PanelAutomate = ({
   isAnimating,
   automationData,
   setIsModalAutomate,
+  typeVariableModal, setTypeVariableModal,
+  showVariableListModal, setShowVariableListModal,
+  showVariableModal, setShowVariableModal
 }) => {
   const {
     selectedEmailConnection,
@@ -395,6 +398,14 @@ const PanelAutomate = ({
                 selectedCurrency={selectedCurrency}
                 close={close}
                 setIsModalAutomate={setIsModalAutomate}
+
+                   
+          typeVariableModal={typeVariableModal}
+          setTypeVariableModal={setTypeVariableModal}
+          showVariableListModal={showVariableListModal}
+          setShowVariableListModal={setShowVariableListModal}
+          showVariableModal={showVariableModal}
+          setShowVariableModal={setShowVariableModal}
               />
               <AutomatesComponentIn
                 type={type}

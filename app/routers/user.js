@@ -74,7 +74,7 @@ userManagerRouter
   .post("/user/addRandom", createRandomUser)
   .post("/user/deleteRandom", deleteRandomUser)
   
-  .post("/resume", authenticateToken, getResumeAccount)
+  .post("/resume/:userId", authenticateToken, getResumeAccount)
   .post("/deleteResume", authenticateToken, deleteResumeAccount)
 
   .post("/addNotification", authenticateToken, addNotificationController)
