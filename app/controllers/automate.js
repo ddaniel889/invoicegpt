@@ -533,7 +533,7 @@ const tryConnectionAutomateController = async (req, res) => {
 
 const importConnectionAttachmentController = async (req, res) => {
   try {
-    const { attachmentId, automationId } = req.body;
+    const { attachmentId, automationId, emailId } = req.body;
     const user = req.user;
     const id = user._id.split("_").pop();
 
@@ -547,7 +547,8 @@ const importConnectionAttachmentController = async (req, res) => {
     const automationBody = automation.docs[0];
 
     const importedAttachment = {
-      emailId: attachmentId,
+      attachmentId,
+      emailId,
       userId: id,
       renameFile: automationBody.renameFile,
       folderLocation: automationBody.folderLocation,
@@ -578,48 +579,188 @@ const REDIRECT_URI_MICROSOFT =
 // const REDIRECT_URI_MICROSOFT =
 // "https://facturagpt.com/api/automate/outlookRedirect";
 
-async function getEmails(accessToken) {
-  try {
-    const graphResponse = await axios.get(
-      "https://graph.microsoft.com/v1.0/me/messages?$select=id,createdDateTime,bodyPreview,subject,hasAttachments&$filter=hasAttachments eq true&$top=6",
-      {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      }
+async function getEmails(accessToken, filtros) {
+  if (
+    !filtros ||
+    (!filtros.remitentes?.length &&
+      !filtros.asunto?.length &&
+      !filtros.body?.length &&
+      !filtros.tiposArchivo?.length &&
+      !filtros.fecha?.length)
+  ) {
+    console.warn(
+      "No se especificó ningún filtro. No se realizará la petición."
     );
+    return [];
+  }
 
-    const emailsWithAttachments = await Promise.all(
-      graphResponse.data.value.map(async (email) => {
-        try {
-          // Obtener los archivos adjuntos para este correo
-          const attachmentsResponse = await axios.get(
-            `https://graph.microsoft.com/v1.0/me/messages/${email.id}/attachments`,
+  console.log("filtros", filtros);
+
+  const queryParts = [];
+
+  // Filtro por remitentes
+  if (filtros.remitentes?.length) {
+    const remitenteQuery = filtros.remitentes
+      .map((email) => `from/emailAddress/address eq '${email}'`)
+      .join(" or ");
+    queryParts.push(`(${remitenteQuery})`);
+  }
+
+  // Filtro por asunto
+  if (filtros.asunto?.length) {
+    const asuntoQuery = filtros.asunto
+      .map((text) => `contains(subject, '${text}')`)
+      .join(" or ");
+    queryParts.push(`(${asuntoQuery})`);
+  }
+
+  // Filtro por body
+  if (filtros.body?.length) {
+    const bodyQuery = filtros.body
+      .map((text) => `contains(body/content, '${text}')`)
+      .join(" or ");
+    queryParts.push(`(${bodyQuery})`);
+  }
+
+  // Filtro por fecha
+  if (filtros.fecha?.length === 2) {
+    const [inicio, fin] = filtros.fecha;
+    queryParts.push(
+      `(receivedDateTime ge ${inicio}T00:00:00Z and receivedDateTime le ${fin}T23:59:59Z)`
+    );
+  }
+
+  // Solo correos con adjuntos
+  queryParts.push(`hasAttachments eq true`);
+
+  const query = queryParts.join(" and ");
+
+  let url = "";
+
+  const functionSearchBody = async (emailList) => {
+    let emails = emailList;
+    emails = await Promise.all(
+      emails.map(async (email) => {
+        const adjuntosRes = await fetch(
+          `https://graph.microsoft.com/v1.0/me/messages/${email.id}/attachments`,
+          {
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+              Accept: "application/json",
+            },
+          }
+        );
+
+        const adjuntosData = await adjuntosRes.json();
+
+        return {
+          ...email,
+          adjuntos: adjuntosRes.ok ? adjuntosData.value : [],
+        };
+      })
+    );
+    return emails;
+  }
+
+  try {
+    if (
+      filtros.body.length &&
+      !filtros.remitentes.length &&
+      !filtros.asunto.length &&
+      !filtros.fecha.length &&
+      !filtros.tiposArchivo.length
+    ) {
+      console.log("filtros.body 111 =>", filtros.body);
+      let emails = [];
+      for (let i = 0; i < filtros.body.length; i++) {
+        url = `https://graph.microsoft.com/v1.0/me/messages?$search="body:${filtros.body[i]}"&$top=50`;
+        const response = await fetch(url, {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            Accept: "application/json",
+          },
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error?.message || "Error en la petición");
+        }
+
+        const filterByAttachment = data.value.filter(
+          (item) => item.hasAttachments === true
+        );
+
+        emails = [...emails, ...filterByAttachment];
+      }
+
+      emails = await functionSearchBody(emails);
+
+      return emails;
+    } else {
+      url = `https://graph.microsoft.com/v1.0/me/messages?$filter=${encodeURIComponent(query)}&$top=50`;
+    }
+
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        Accept: "application/json",
+      },
+    });
+
+    const data = await response.json();
+
+    if (!response.ok)
+      throw new Error(data.error?.message || "Error en la petición");
+
+    let mensajesFiltrados = data.value;
+
+    // Filtrar por tipo de archivo (ya que no se puede con $filter directamente)
+    if (filtros.tiposArchivo?.length) {
+      mensajesFiltrados = await Promise.all(
+        mensajesFiltrados.map(async (mensaje) => {
+          const adjuntosRes = await fetch(
+            `https://graph.microsoft.com/v1.0/me/messages/${mensaje.id}/attachments`,
             {
-              headers: { Authorization: `Bearer ${accessToken}` },
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+                Accept: "application/json",
+              },
             }
           );
 
-          // Añadir la información de los archivos adjuntos al objeto del correo
-          return {
-            ...email,
-            attachments: attachmentsResponse.data.value,
-          };
-        } catch (error) {
-          console.error(
-            `Error al obtener adjuntos para el correo ${email.id}:`,
-            error.message
-          );
-          return {
-            ...email,
-            attachments: [],
-            error: "No se pudieron obtener los archivos adjuntos",
-          };
-        }
-      })
-    );
-    return emailsWithAttachments;
+          const adjuntosData = await adjuntosRes.json();
+
+          console.log("adjuntosData 111 ==>", adjuntosData);
+
+          if (adjuntosRes.ok && Array.isArray(adjuntosData.value)) {
+            // Filtrar solo los adjuntos con tipos de archivo permitidos
+            const adjuntosPermitidos = adjuntosData.value.filter((adjunto) =>
+              filtros.tiposArchivo.some((ext) =>
+                adjunto.name?.toLowerCase().endsWith(ext.toLowerCase())
+              )
+            );
+
+            if (adjuntosPermitidos.length > 0) {
+              return {
+                ...mensaje,
+                adjuntosFiltrados: adjuntosPermitidos, // añadimos los adjuntos permitidos
+              };
+            }
+          }
+
+          return null;
+        })
+      );
+
+      // Eliminamos los null y dejamos solo los mensajes con adjuntos permitidos
+      mensajesFiltrados = mensajesFiltrados.filter((m) => m !== null);
+    } else {
+      mensajesFiltrados = await functionSearchBody(mensajesFiltrados);
+    }
+
+    return mensajesFiltrados;
   } catch (error) {
-    console.error("Error al obtener correos con adjuntos:", error);
-    throw error;
+    console.error("Error al obtener correos:", error.message);
+    return [];
   }
 }
 
@@ -783,23 +924,60 @@ const outlookEmails = async (req, res) => {
       await dbAuth.insert(docToUpdate);
     }
 
-    const emails = await getEmails(accessToken);
+    let date = [];
+    if (
+      selectedEmailConnection.docs[0].startDate &&
+      selectedEmailConnection.docs[0].endDate
+    ) {
+      date = [
+        selectedEmailConnection.docs[0].startDate,
+        selectedEmailConnection.docs[0].endDate,
+      ];
+    }
+
+    const filtros = {
+      remitentes:
+        (selectedEmailConnection.docs[0].filesArrayEmails &&
+          selectedEmailConnection.docs[0].filesArrayEmails) ||
+        [],
+      asunto:
+        (selectedEmailConnection.docs[0].filesArrayKeyWords &&
+          selectedEmailConnection.docs[0].filesArrayKeyWords) ||
+        [],
+      body:
+        (selectedEmailConnection.docs[0].bodyArrayKeyWords &&
+          selectedEmailConnection.docs[0].bodyArrayKeyWords) ||
+        [],
+      tiposArchivo:
+        (selectedEmailConnection.docs[0].selectedFileTypes &&
+          selectedEmailConnection.docs[0].selectedFileTypes) ||
+        [],
+      fecha: date,
+    };
+
+    const emails = await getEmails(accessToken, filtros);
     const dbDocs = await connectDB(`db_${id}_docs`);
-    const checkIfWasInported = emails.map(async (email) => {
-      const doc = await dbDocs.find({
-        selector: { emailId: email.id },
-      });
-      return {
-        ...email,
-        wasImported: doc.docs.length > 0,
-      };
-    });
+    const promises = emails.flatMap((email) =>
+      email.adjuntos.map(async (adjunto) => {
+        const doc = await dbDocs.find({
+          selector: { attachmentId: adjunto.id },
+        });
 
-    const search = await Promise.all(checkIfWasInported);
+        return {
+          ...adjunto,
+          emailId: email.id,
+          createdDateTime: email.createdDateTime,
+          wasImported: doc.docs.length > 0,
+        };
+      })
+    );
 
-    console.log("search 11 =>", search);
+    
+    // Aquí se espera a que todas las promesas se resuelvan
+    const arrayWasImported = await Promise.all(promises);
+    console.log("arrayWasImported 123 ==>", arrayWasImported);
 
-    res.status(200).send({ data: search, success: true });
+    res.status(200).send({ data: arrayWasImported, success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
