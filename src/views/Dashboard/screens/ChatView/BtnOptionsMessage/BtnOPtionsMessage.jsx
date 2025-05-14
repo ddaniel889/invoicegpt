@@ -15,7 +15,6 @@ import {
 import { useDispatch } from "react-redux";
 
 const BtnOPtionsMessage = ({ isBotMessage, message, chatId }) => {
-  console.log(message?.timestamp);
   const [t] = useTranslation("ChatView");
   const dispatch = useDispatch();
   const [isLiked, setIsLiked] = useState(message?.liked || false);

@@ -180,7 +180,7 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
           JSON.stringify({
             type: 'info',
             // timestamp: '',
-            timestamp: Date.now(),
+            timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
             data: {
               id: '123',
               type: 'api',
@@ -249,11 +249,20 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
       const tokenOutput = enc.encode(text).length
       const tokenOutputCost = (tokenOutput / 1000000) * outputTokenPricePerThousand
 
-      // for (let i = 0; i < 2; i++) {
+      // Split text into smaller chunks
+      const chunkSize = 100; // characters per chunk
+      const textChunks = [];
+      
+      for (let i = 0; i < text.length; i += chunkSize) {
+        textChunks.push(text.slice(i, i + chunkSize));
+      }
+
+      // Send each chunk with a small delay
+      for (let i = 0; i < textChunks.length; i++) {
+        console.log('textChunks', textChunks[i])
         res.write(
           JSON.stringify({
             type: 'info',
-            // timestamp: '',
             timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
             data: {
               id: '123',
@@ -265,11 +274,15 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
                 token: tokenOutput,
                 price: tokenOutputCost,
               },
-              text: text,
+              text: textChunks[i],
+              isLastChunk: i === textChunks.length - 1
             },
           }) + '\n'
-        )
-      // }
+        );
+
+        // Add a small delay between chunks
+        await new Promise(resolve => setTimeout(resolve, 50));
+      }
 
       resolve({
         success: true,
