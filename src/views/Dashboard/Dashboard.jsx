@@ -115,70 +115,70 @@ const Dashboard = () => {
       title: t('exceptionalExpenses'),
       amount: "0,00€",
       percentage: "0%",
-      type: "expense",
+      subcategory: "expense",
       category: "expense"
     },
     {
       title: t('otherLosses'),
       amount: "0,00€",
       percentage: "0%",
-      type: "other_management_losses",
+      subcategory: "other_management_losses",
       category: "expense"
     },
     {
       title: t('socialSecurity'),
       amount: "0,00€",
       percentage: "0%",
-      type: "company_social_security",
+      subcategory: "company_social_security",
       category: "expense"
     },
     {
       title: t('compensations'),
       amount: "0,00€",
       percentage: "0%",
-      type: "compensations",
+      subcategory: "compensations",
       category: "expense"
     },
     {
       title: t('salareisAndWages'),
       amount: "0,00€",
       percentage: "0%",
-      type: "wages_and_salaries",
+      subcategory: "wages_and_salaries",
       category: "expense"
     },
     {
       title: t('otherServices'),
       amount: "0,00€",
       percentage: "0%",
-      type: "other_services",
+      subcategory: "other_services",
       category: "expense"
     },
     {
       title: t('supplies'),
       amount: "0,00€",
       percentage: "0%",
-      type: "utilities",
+      subcategory: "utilities",
       category: "expense"
     },
     {
       title: t('publicRelations'),
       amount: "0,00€",
       percentage: "0%",
-      type: "advertising_and_pr",
+      subcategory: "advertising_and_pr",
       category: "expense"
     },
     {
       title: t('bankingAndSimilarServices'),
       amount: "0,00€",
       percentage: "0%",
-      type: "banking_services",
+      subcategory: "banking_services",
       category: "expense"
     },
     {
       title: t('productSales'),
       amount: "0,00€",
       percentage: "0%",
-      type: "product_sales",
+      subcategory: "product_sales",
       category: "expense"
     },
     {
@@ -284,7 +284,8 @@ const Dashboard = () => {
         category: ["supplies"],
         options: ["Compartir"],
         value: 100,
-        type: type || "product_sales"
+        type: "pay",
+        subcategory: type || "product_sales"
       })
     );
 
@@ -405,7 +406,7 @@ const Dashboard = () => {
     <PanelTemplate setSwiped={setSwiped} swiped={swiped} setSelectedFileS3={setSelectedFileS3} >
  
       <div className={styles.homeContainer}>
-      {/*
+      
       
         <div>
           <button onClick={() => handleDeleteResume()} >
@@ -424,7 +425,7 @@ const Dashboard = () => {
             {t('deleteRandom')}
           </button>
         </div>
-      */}
+     
         <div className={styles.analitycsHeader}>
           <span className={styles.data}>
             <ChatIcon />

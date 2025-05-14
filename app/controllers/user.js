@@ -1173,6 +1173,8 @@ const getResumeAccount = async (req, res) => {
         );
       }
 
+      // scaleway /INICO gb
+
       console.log("previousMonths", previousMonths);
 
       resume = {

@@ -37,9 +37,17 @@ const telematelFilter = async ({
 }) => {
   try {
 
-    const host = '200.234.237.191'
-    const username = 'apirest'
-    const password = 'yKWNA1996$'
+    // PALAU
+    // const host = '200.234.237.191'
+    // const port = '8810'
+    // const username = 'apirest'
+    // const password = 'yKWNA1996$'
+
+    // OTRO
+    const host = '27.0.174.150'
+    const port = '8810'
+    const username = 'distri'
+    const password = 'GOtmt%'
 
     let xmlFile;
     let xmlData;
@@ -65,13 +73,10 @@ const telematelFilter = async ({
 
     console.log('process data', processedData)
     const obj = processItems(xmlData, processedData);
-
     let objFlatten = flattenTextNodes(obj)
 
 
-
-
-    const token = await axios.post(`http://${host}:8810/gomanage/static/auth/j_spring_security_check`, {
+    const token = await axios.post(`http://${host}:${port}/gomanage/static/auth/j_spring_security_check`, {
       j_username: username,
       j_password: password
     }, {
@@ -80,52 +85,40 @@ const telematelFilter = async ({
         'Content-Type': 'application/x-www-form-urlencoded'
       }
     })
-
-    // console.log('token', token)
-
-    console.log('1234')
-    // console.log('objFlatten.invoice.customer_id', objFlatten.invoice)
-    // const supplier = {}
    
 
     const supplier = await getSupplier({
       token: token.data.access_token,
       host: host,
-      // id: "11111111h"
-      // id: objFlatten.invoice.customer_id
-      // id: processedData.clientCif
-      // id: 'A78923125'
-      id: 'A79057048'
+      port: port,
+      // id: 'A79057048'
+      id: 'B58009176'
     })
 
-    console.log('supplier', supplier)
+    console.log('1234345', supplier)
 
-    return false
-    // if (!supplier.success) {
-    //   /* ¿Cómo se factura este caso? */
-    //   return {
-    //     success: true,
-    //     message: 'Supplier not found',
-    //     stopProcessing: true
-    //   }
-    // }
+    if (!supplier.success) {
+      /* ¿Cómo se factura este caso? */
+      return {
+        success: true,
+        message: 'Supplier not found',
+        stopProcessing: true
+      }
+    }
 
 
-    // supplier.supplier.user_character3 => anomalia
-    // supplier.supplier.user_character4 => servicios
+    // supplier.supplier.user_character4 => anomalia
     // supplier.supplier.user_character5 => servicios
     
-    // objFlatten.supplierId = supplier?.supplier?.code
     // objFlatten.supplierId = 'A79057048'
     
-    console.log('1234345')
+    // objFlatten.supplierId = supplier?.supplier?.code
 
     const documentType = processedData?.documentType || 'albarán'
     const supplierType = supplier?.supplier?.supplier_type || false
 
-    console.log('documentType', documentType)
     if (documentType === "factura") {
-      objFlatten.invoice.vendor_id = 516
+      objFlatten.invoice.vendor_id = supplier?.supplier?.code
 
       if (!supplierType) {
         objFlatten.invoice.lines = [{
@@ -190,7 +183,7 @@ const telematelFilter = async ({
       console.log('objFlatten invoice', objFlatten.invoice)
       objFlatten.invoice.vat_number = 'A79057048'
 
-      const api_factura = await axios.post(`http://${host}:8810/gomanage/web/data/apitmt-purchases-invoicenotifications/`, {
+      const api_factura = await axios.post(`http://${host}:${port}/gomanage/web/data/apitmt-purchases-invoicenotifications/`, {
         ...objFlatten.invoice
       }, {
         headers: {
@@ -202,15 +195,18 @@ const telematelFilter = async ({
       console.log('api_factura', api_factura)
 
     } else if (documentType === "albarán") {
-      objFlatten.delivery.vendor_id = 516
+      console.log('13556', supplier?.supplier?.code)
+      console.log('135566666', objFlatten)
+      objFlatten.delivery.vendor_id = supplier?.supplier?.code
   
-      console.log('4444444', objFlatten)
+      console.log('4444444 objflatten', objFlatten)
       const products = []
       for (let line of objFlatten.delivery.lines) {
         console.log('line', line)
         const product = await getProduct({
           token: token.data.access_token,
           host: host,
+          port: port,
           // id: line.product_reference,
           // customer_id: "1234",
           // product_reference: line.product_reference
@@ -232,13 +228,10 @@ const telematelFilter = async ({
       }
 
       objFlatten.delivery.lines = products
-      // objFlatten.delivery.lines = products
 
       console.log('objFlatten.delivery', objFlatten.delivery)
 
-      // objFlatten.delivery.vendor_id = 516
-
-      const api_albaran = await axios.post(`http://${host}:8810/gomanage/web/data/apitmt-purchases-deliverynotifications/`, {
+      const api_albaran = await axios.post(`http://${host}:${port}/gomanage/web/data/apitmt-purchases-deliverynotifications/`, {
         ...objFlatten.delivery
       }, {
         headers: {
@@ -294,6 +287,7 @@ module.exports = {
 const getSupplier = async ({
   token,
   host,
+  port,
   id = "11111111h"
 }) => {
   try {
@@ -302,9 +296,9 @@ const getSupplier = async ({
     console.log('host', host)
     console.log('id', id)
 
-    const query1 = `query GetSupplier {
+    const query = `query GetSupplier {
         master_files {
-          suppliers(first: 1) {
+          suppliers(first: 1, where: {tax_identification_number: { equals: "${id}" }}) {
             totalCount
             nodes {
               tax_identification_number
@@ -319,30 +313,8 @@ const getSupplier = async ({
         }
       }`
 
-    const query = `query GetTotalCustomers {
-  master_files {
-    customers(where: {key: {customer_ambit: {equals: 0}}}) {
-      totalCount
-    }
-  }
-}`
-    const api_graphql = await axios.post(`http://${host}:8810/gomanage/web/data/graphql/`, {
+    const api_graphql = await axios.post(`http://${host}:${port}/gomanage/web/data/graphql/`, {
       query
-    //   query: `
-    //   query GetSupplier {
-    //     master_files {
-    //       suppliers(first: 1, where: {tax_identification_number: { equals: "${id}" }}) {
-    //         totalCount
-    //         nodes {
-    //           tax_identification_number
-    //           code
-    //           supplier_type
-             
-    //         }
-    //       }
-    //     }
-    //   }
-    // `
     }, {
       headers: {
         'Content-Type': 'application/json',
@@ -350,14 +322,9 @@ const getSupplier = async ({
       }
     })
 
-    // name
-    // user_character3
-    // user_character4
-    // user_character5
-
-    console.log('api_graphql', api_graphql)
-
+    
     const supplier = api_graphql.data.data.master_files.suppliers
+    // console.log('api_graphql', supplier)
 
     if (supplier.nodes.length === 0) {
       return {
@@ -379,6 +346,7 @@ const getSupplier = async ({
 const getProduct = async ({
   token,
   host,
+  port,
   // id,
   // customer_id,
   // product_reference
@@ -388,7 +356,7 @@ const getProduct = async ({
   console.log('id', id)
   console.log('reference', reference)
   try {
-    const api_product = await axios.get(`http://${host}:8810/gomanage/web/data/apitmt-products/Get`, {
+    const api_product = await axios.get(`http://${host}:${port}/gomanage/web/data/apitmt-products/Get`, {
       params: {
         product_reference: reference,
         customer_id: parseInt(id)
