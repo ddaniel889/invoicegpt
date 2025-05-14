@@ -38,6 +38,9 @@ const ConfigDataKey = ({
   formAutomateContainerRef,
   close,
   setIsModalAutomate,
+  typeVariableModal, setTypeVariableModal,
+  showVariableListModal, setShowVariableListModal,
+  showVariableModal, setShowVariableModal
 }) => {
   const [t] = useTranslation("AutomatesComponent");
   const data = AutomateDataComponent();
@@ -387,7 +390,12 @@ const ConfigDataKey = ({
 
           {/* Seleccionar Example */}
           <div>
-            <SelectCategoryAndConcept />
+            <SelectCategoryAndConcept typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModal}
+                setShowVariableModal={setShowVariableModal}/>
           </div>
 
           {/* Seleccionar Automatizacion */}

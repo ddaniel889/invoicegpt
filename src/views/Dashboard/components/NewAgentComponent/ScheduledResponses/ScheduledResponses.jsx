@@ -30,7 +30,7 @@ const ScheduledResponses = ({ userData, setUserData }) => {
       title: "",
       whenuseraskabout: "",
       responses: [""],
-      frequency: ""
+      frequency: t("30Min")
     };
     setUserData((prev) => ({
       ...prev,

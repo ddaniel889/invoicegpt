@@ -242,7 +242,7 @@ const NotificationsView = () => {
                   action={async (e) => {
                     e.stopPropagation();
                   
-                    const nonPayNotifications = notifications.filter(noti => noti.type !== "payNoti");
+                    const nonPayNotifications = notifications.filter(noti => noti.type !== "pay");
                   
                     for (const noti of nonPayNotifications) {
                       await dispatch(deleteNotification({ notification: noti }));

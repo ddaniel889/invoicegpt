@@ -801,7 +801,7 @@ export const ChatBody = ({
   chatId,
   setChatAgentId,
   isAgentModal,
-  proptText,
+  proptText,autoClear,setAutoClear
 }) => {
   useEffect(() => {
     if (!inputValue && proptText) {
@@ -1139,38 +1139,42 @@ export const ChatBody = ({
   ];
 
   const imageExtensions = ["png", "jpg", "jpeg", "gif", "bmp", "svg", "webp"];
+  const [groupedMessages, setGroupedMessages] = useState({});
 
-  const groupedMessages = (messages || []).reduce((acc, message) => {
-    let date = new Date(message.timestamp);
-
-    // Si la fecha no es válida, agruparla como "Hoy"
-    if (isNaN(date.getTime())) {
-      date = new Date(); // Establecer la fecha a "Hoy" si es inválida
-    }
-
-    const dayKey = date.toDateString(); // Agrupa por día (e.g., "Fri Apr 11 2025")
-
-    if (!acc[dayKey]) {
-      acc[dayKey] = [];
-    }
-    acc[dayKey].push(message);
-    return acc;
-  }, {});
-
+  useEffect(() => {
+    // Agrupar los mensajes siempre que cambie el estado de `messages`
+    const grouped = messages.reduce((acc, message) => {
+      let date = new Date(message.timestamp);
+      if (isNaN(date.getTime())) {
+        date = new Date(); // Establecer la fecha a "Hoy" si es inválida
+      }
+      const dayKey = date.toDateString(); // Agrupa por día (e.g., "Fri Apr 11 2025")
+  
+      if (!acc[dayKey]) {
+        acc[dayKey] = [];
+      }
+      acc[dayKey].push(message);
+      return acc;
+    }, {});
+  
+    setGroupedMessages(grouped); // Actualizar el estado de los mensajes agrupados
+  }, [messages]); // Solo se ejecuta cuando cambian los mensajes
+  
   const restartLastMessageFn = async () => {
+    setAutoClear((prev) => !prev)
     // chatId
-    console.log(chatId);
-    const res = await dispatch(restartLastMessage({ chatId }));
-    if (res.meta.requestStatus == 'fulfilled') {
-      setMessages(prev => prev.slice(0, -1));
-      console.log("reiniciando ulitmo mensaje", res);
-      handleChat({
-        text: res?.payload?.lastMessage?.text,
-        agent: selectedAgent?.name,
-        agentId: selectedAgent?._id,
-        file: filePayload,
-      });
-    }
+    // console.log(chatId);
+    // const res = await dispatch(restartLastMessage({ chatId }));
+    // if (res.meta.requestStatus == 'fulfilled') {
+    //   setMessages(prev => prev.slice(0, -1));
+    //   console.log("reiniciando ulitmo mensaje", res);
+    //   handleChat({
+    //     text: res?.payload?.lastMessage?.text,
+    //     agent: selectedAgent?.name,
+    //     agentId: selectedAgent?._id,
+    //     file: filePayload,
+    //   });
+    // }
   };
 
   return (
@@ -1452,6 +1456,7 @@ export const ChatBody = ({
               </div>
             )}
             <div className={styles.optionsChat}>
+              <div>
               {inputValue && !isAgentPopup && (
                 <>
                   <button
@@ -1519,11 +1524,15 @@ export const ChatBody = ({
               >
                 <BlackMicrophone />
               </button>
-              {messages?.length >= 1 && (
-                <div onClick={restartLastMessageFn} className={styles.restartButton}>Auto-clear</div>
+              </div>
+           <div>
+           {messages?.length >= 1 && (
+                <div onClick={() => setAutoClear((prev) => !prev)} className={styles.restartButton} style={{
+                  color:autoClear&& 'black'
+                }}>Auto-clear</div>
               )}
               <button
-                data-tooltip={t("sendMessage")}
+                data-tooltip={!isLoadBot ?t("sendMessage") : t('pauseChat')}
                 className={`${styles.sendMessageBtn} `}
                 onClick={() => {
                   handleChat({
@@ -1543,6 +1552,7 @@ export const ChatBody = ({
                   <img src={pauseIcon} alt="icon" />
                 )}
               </button>
+           </div>
             </div>
             {messages?.length === 0 &&
               inputValue &&
@@ -1749,6 +1759,9 @@ const ChatView = () => {
   const [showCorporativeModal, setShowCorporativeModal] = useState(false);
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
+  const [autoClear,setAutoClear] = useState(false)
+const [groupedMessages,setGroupedMessages]= useState([])
+
 
   const handleSendMessage = async (
     text = false,
@@ -1767,18 +1780,46 @@ const ChatView = () => {
     }
     try {
       setIsLoadBot(true);
+      if(autoClear) {
+        console.log('eliminando todos los mensajes')
+        setMessages([])
+        const res = await dispatch(restartLastMessage({ chatId }));
+        console.log('respuesta eliminar todos autoclear',res)
+      }
       console.log("archivooooo", file);
       if (text) {
-        setMessages([
-          ...messages,
-          {
-            text: text,
-            type: "me",
-            agent: agentName,
-            fileName: file?.name,
-            fileType: file?.type,
-          },
-        ]);
+        setMessages((prevMessages) => {
+          const newMessages = [
+            ...prevMessages,
+            {
+              text: text,
+              type: "me",
+              agent: agentName,
+              fileName: file?.name,
+              fileType: file?.type,
+            },
+          ];
+  
+          // Recalcular los mensajes agrupados aquí
+          const groupedMessages = newMessages.reduce((acc, message) => {
+            let date = new Date(message.timestamp);
+            if (isNaN(date.getTime())) {
+              date = new Date(); // Establecer la fecha a "Hoy" si es inválida
+            }
+            const dayKey = date.toDateString(); // Agrupa por día (e.g., "Fri Apr 11 2025")
+  
+            if (!acc[dayKey]) {
+              acc[dayKey] = [];
+            }
+            acc[dayKey].push(message);
+            return acc;
+          }, {});
+  
+          console.log("mensajes agrupados:", groupedMessages);
+  
+          return newMessages; // Devolver los nuevos mensajes
+        });
+        
         setInputValue("");
       }
 
@@ -1790,9 +1831,9 @@ const ChatView = () => {
       console.log("user?.language", user?.language);
       const new_id = uuidv4();
       let selectedChat;
-      if (newChat) selectedChat = new_id;
+      if (!chatId) selectedChat = new_id;
       else selectedChat = chatId;
-
+console.log('selectedChatselectedChatselectedChat',selectedChat)
       console.log(
         "este es el agente que se esta enviando en el chat",
         agentName
@@ -1878,7 +1919,7 @@ const ChatView = () => {
                     const chunk = JSON.parse(line);
                     // const text = chunk.data.text;
                     const { text, type } = chunk.data;
-                    console.log("data", chunk);
+                    console.log("data de chuck", chunk);
 
                     // Verificar si es un gráfico
                     if (type === "graph") {
@@ -1921,6 +1962,7 @@ const ChatView = () => {
                       insertMessageBot({ text, isApi: true });
                     } else {
                       // Mensaje normal de texto
+                      console.log('este es el del mensaje',text)
                       insertMessageBot({ text });
                     }
                   } catch (error) {
@@ -1939,6 +1981,8 @@ const ChatView = () => {
       console.log("error handleSendMessage", error);
     }
   };
+
+
   const [showNewContact, setShowNewContact] = useState(false);
 
   const handleChat = (action) => {
@@ -2119,6 +2163,8 @@ const ChatView = () => {
           userData={userData}
           setChatAgentId={setChatAgentId}
           chatId={chatId}
+          autoClear={autoClear}
+          setAutoClear={setAutoClear}
         />
         {showNewAgent && (
           <NewAgentComponent

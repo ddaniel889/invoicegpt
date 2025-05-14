@@ -151,6 +151,7 @@ const NewBIll = ({ setShowNewBill }) => {
             showInfoMobileBill={showInfoMobileBill}
             setShowInfoMobileBill={setShowInfoMobileBill}
             stateContact={stateContact}
+            setStateContact={setStateContact}
           />
           <Preview
             icons={[

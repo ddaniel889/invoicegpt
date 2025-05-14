@@ -40,6 +40,9 @@ const AutomateCreateOut = ({
   IconHeaderModAddConnection,
   close,
   setIsModalAutomate,
+  typeVariableModal, setTypeVariableModal,
+  showVariableListModal, setShowVariableListModal,
+  showVariableModal, setShowVariableModal
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
@@ -189,7 +192,14 @@ const AutomateCreateOut = ({
         type={type}
         formAutomateContainerRef={formAutomateContainerRef}
         close={close}
+        
         setIsModalAutomate={setIsModalAutomate}
+        typeVariableModal={typeVariableModal}
+        setTypeVariableModal={setTypeVariableModal}
+        showVariableListModal={showVariableListModal}
+        setShowVariableListModal={setShowVariableListModal}
+        showVariableModal={showVariableModal}
+        setShowVariableModal={setShowVariableModal}
       />
       <DataToSync
         configuration={configuration}

@@ -32,8 +32,11 @@
     margin: 0 auto;
   }
 }
-
+.AdvertencyContainerError.AdvertencyContainer{
+  background-color: #c0161616;
+}
 .AdvertencyContainerError {
+
   .AdvertencyIconContainer {
     background-color: #dc3545;
   }

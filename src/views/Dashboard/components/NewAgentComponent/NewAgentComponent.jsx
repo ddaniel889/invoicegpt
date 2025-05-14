@@ -91,10 +91,6 @@ const NewAgentComponent = ({
   //   dispatch(fetchByChat({ chatId: userData._id }));
   // }, [ dispatch]);
 
-  const close = () => {
- 
-    setShowNewAgent ? setShowNewAgent(false): fatherNewAgent === 'chat' ? navigate(`/admin/chat`):navigate(`/admin/chat/${id}`)
-  };
 
   const [tempCapabilities, setTempCapabilities] = useState({
     webSearch: false,
@@ -462,7 +458,7 @@ const NewAgentComponent = ({
       );
       console.log('esta entrando en el primer iffffffffffffffffffffffffff')
       console.log(fatherNewAgent)
-      setShowNewAgent ? setShowNewAgent(false): fatherNewAgent === 'chat' ? navigate(`/admin/chat`):navigate(`/admin/chat/${id}`)
+      // setShowNewAgent ? setShowNewAgent(false): fatherNewAgent === 'chat' ? navigate(`/admin/chat`):navigate(`/admin/chat/${id}`)
     } else {
 
       console.log('creando con esta informacion: ', updatedUserData)
@@ -630,17 +626,61 @@ const NewAgentComponent = ({
       setSearchStatus("error");
     }
   };
+
+  const [initialAgent, setInitialAgent] = useState(null);
+const [hasAgentChanged, setHasAgentChanged] = useState(false);
+// Guarda el valor inicial solo cuando localAgent cambia por primera vez (o si quieres resetear)
+// Guarda el agente inicial una sola vez cuando llega por primera vez
+useEffect(() => {
+  if (localAgent?.name && !initialAgent) {
+    console.log('Estableciendo initialAgent con', localAgent);
+    setInitialAgent(localAgent);
+  }
+}, [localAgent, initialAgent]);
+
+// Compara cambios solo si initialAgent ya fue seteado
+useEffect(() => {
+  if (initialAgent && localAgent) {
+    const hasChanged = JSON.stringify(localAgent) !== JSON.stringify(initialAgent);
+    setHasAgentChanged(hasChanged);
+    console.log('JSON.stringify(localAgent)',JSON.stringify(localAgent))
+    console.log('JSON.stringify(initialAgent)',JSON.stringify(initialAgent))
+    console.log(hasChanged ? 'hay cambios' : 'no hay cambios');
+  }
+}, [localAgent, initialAgent]);
+
+
+
+const close = () => {
+ 
+  setShowNewAgent ? setShowNewAgent(false): fatherNewAgent === 'chat' ? navigate(`/admin/chat`):navigate(`/admin/chat/${id}`)
+  setInitialAgent(null)
+};
+
+
   console.log('userDatauserData',userData)
   return (
     <ModalBlackBgTemplate close={close}>
-      <HeaderCard  fatherNewAgent={fatherNewAgent} father={'newAgent'} setState={setShowNewAgent} title={t("newAgent")}>
-        <Button action={() => setShowNewAgent ? setShowNewAgent(false): fatherNewAgent === 'chat' ? navigate(`/admin/chat`):navigate(`/admin/chat/${id}`)} type="white">
+      <HeaderCard  fatherNewAgent={fatherNewAgent} father={'newAgent'} setState={close} title={t("newAgent")}>
+        <Button action={() => {
+          setInitialAgent(null)
+          setShowNewAgent ? setShowNewAgent(false): fatherNewAgent === 'chat' ? navigate(`/admin/chat`):navigate(`/admin/chat/${id}`)
+        }} type="white">
           {t("cancel")}
         </Button>
+        {(// Mostrar si se está creando un nuevo agente (no hay localAgentId)
+          !localAgentId ||
+          // Mostrar si se está editando un agente y ha habido cambios
+          (localAgentId && hasAgentChanged)
+        ) && (
+          <Button action={() => {
+            handleCreateAgent()
+            setInitialAgent(null)
+          }}>
+            {localAgentId ? t("update") : t("save")}
+          </Button>
+        )}
 
-        <Button action={handleCreateAgent}>
-          {localAgentId ? t("update") : t("save")}
-        </Button>
       </HeaderCard>
       <div className={styles.agentOptions}>
         {messages.length > 0 && localAgentId && (

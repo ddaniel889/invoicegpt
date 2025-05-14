@@ -30,6 +30,7 @@ const Security = () => {
   const [logout, setLogout] = useState(false);
   const [otp, setOtp] = useState(null);
   const [message, setMessage] = useState("");
+  const [showAlert,setShowAlert] = useState('')
   const dispatch = useDispatch();
   // Estado local para manejar los datos editables del usuario
   const [newUser, setNewUser] = useState({ ...user });
@@ -80,12 +81,15 @@ const Security = () => {
           console.log("Setting step to 2");
           setForgotPasswordStep(2);
         } else {
+          setShowAlert('password')
           setMessage(response.message || t("errorSendingRecoveryCode"));
         }
       } catch (error) {
         console.error("Error al enviar el OTP:", error);
+        setShowAlert('password')
         setMessage(error.message || t("errorSendingRecoveryCode"));
       } finally {
+        
         setMessage("");
         setIsLoading(false);
       }
@@ -97,22 +101,29 @@ const Security = () => {
 
     // Validaciones previas
     if (!receivedCode) {
+        setShowAlert('password')
       setMessage(t("codeRequired"));
+      console.log('test')
       return;
     }
 
     if (typeof receivedCode !== "string") {
+        setShowAlert('password')
       setMessage(t("codeMustBeString"));
+      console.log('test')
       return;
     }
 
     if (receivedCode.length !== 6) {
+        setShowAlert('password')
       setMessage(t("codeMustHave6Numbers"));
+      console.log('test')
       return;
     }
 
     if (!/^\d{6}$/.test(receivedCode)) {
-      setMessage(t("codeMustContainOnlyNumbers"));
+        setShowAlert('password')
+      setMessage(t("codeMustContainOnlyNumbers"));console.log('test')
       return;
     }
 
@@ -143,6 +154,8 @@ const Security = () => {
         console.log("Esto se obtuvo al verificar OTP:", respOTP);
 
         if (!respOTP.success) {
+        setShowAlert('password')
+        console.log('test')
           setMessage(respOTP.message || t("errorVerifyingCode"));
           return;
         }
@@ -151,6 +164,8 @@ const Security = () => {
         setForgotPasswordStep(3);
       } catch (error) {
         console.error("Error verificando OTP:", error);
+        setShowAlert('password')
+        console.log('test')
         setMessage(error.message || t("errorVerifyingCode"));
       } finally {
         setTimeout(() => {
@@ -159,6 +174,8 @@ const Security = () => {
       }
       setMessage();
     } else {
+      setShowAlert('password')
+      console.log('test')
       setMessage(t("codeMustHave6Numbers"));
     }
   };
@@ -166,7 +183,6 @@ const Security = () => {
   const handleResetPassword = async () => {
     console.log("reiniciando");
     setIsLoading(true);
-
     const { email, newPassword, newPasswordRepited } = newUser;
 
     // Validación del email
@@ -176,28 +192,36 @@ const Security = () => {
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
     ) {
       setMessage(t("invalidEmail"));
+        setShowAlert('password')
       setIsLoading(false);
+      console.log('test')
       return;
     }
 
     // Validación de presencia
     if (!newPassword || !newPasswordRepited) {
       setMessage(t("passwordRequired"));
+        setShowAlert('password')
       setIsLoading(false);
+      console.log('test')
       return;
     }
 
     // Validación de longitud mínima
     if (newPassword.length < 6 || newPasswordRepited.length < 6) {
       setMessage(t("passwordMustHave6letters"));
+        setShowAlert('password')
       setIsLoading(false);
+      console.log('test')
       return;
     }
 
     // Validación de coincidencia
     if (newPassword !== newPasswordRepited) {
       setMessage(t("passwordsDoNotMatch"));
+        setShowAlert('password')
       setIsLoading(false);
+      console.log('test')
       return;
     }
 
@@ -205,7 +229,9 @@ const Security = () => {
     const passwordRegex = /^(?=.*[a-zA-Z])(?=.*[A-Z])(?=.*\d).{6,}$/;
     if (!passwordRegex.test(newPassword)) {
       setMessage(t("passwordWeak"));
+        setShowAlert('password')
       setIsLoading(false);
+      console.log('test')
       return;
     }
 
@@ -226,6 +252,8 @@ const Security = () => {
           console.log("resp", resp);
           if (resp.payload.success) {
             setMessage(t("succesfullyPasswordChanged"));
+        setShowAlert('password')
+        console.log('test')
           }
           // dispatch(updateUserPassword({ email, newPassword: password }))
           //   .unwrap()
@@ -243,6 +271,8 @@ const Security = () => {
         setIsLoading(false);
       } else {
         setMessage(t("passwordMustHave6letters"));
+        setShowAlert('password')
+        console.log('test')
       }
     }
   };
@@ -268,15 +298,28 @@ const Security = () => {
       inputCodeRef.current.focus();
     }
   }, [codeSent]);
+
+  
+useEffect(() => {
+  console.log('useeffect para cambiar alerta')
+  if (message || passwordChanged || codeSent) {
+    const timer = setTimeout(() => {
+      setShowAlert('')
+
+    }, 10000); // 10 segundos
+
+    return () => clearTimeout(timer); // Limpieza del timer si se desmonta antes
+  }
+}, [message, passwordChanged, codeSent]);
   return (
     <div className={styles.SecurityContainer}>
-      {message && (
+      {showAlert== 'password' && (
         <Advertency text={message}  type={message == t("succesfullyPasswordChanged") ? "succesfully" : 'error'}/>
       )}
-      {passwordChanged && (
+      {/* {passwordChanged && (
         <Advertency text={t("passwordChangedSuccessfully")} />
-      )}
-      {codeSent && !message && <Advertency text={t("emailWithCodeBeenSent")} />}
+      )} */}
+      {showAlert== 'codesent' && !message && <Advertency text={t("emailWithCodeBeenSent")} />}
 
       <div className={styles.securityLabel}>
         <p>{t("email")}</p>
@@ -313,13 +356,14 @@ const Security = () => {
                   type={showPassword ? "text" : "password"}
                   name="password"
                   placeholder={t("password")}
-                  value={newUser.password}
+                  value={'*'.repeat(newUser.password.length)}
+
                   onChange={handleChange}
                   disabled={forgotPasswordStep !== 3}
                 />
-                  <div onClick={() => setShowPassword((prev) => !prev)}>
+                  {/* <div onClick={() => setShowPassword((prev) => !prev)}>
                   {showPassword ? <EyePasswordSlash/>:   <EyePassword/> }
-                </div>
+                </div> */}
                 <Button
                   headerStyle={{ background: "#4F5660", fontSize: "10px" }}
                   action={() => {
@@ -327,6 +371,7 @@ const Security = () => {
                       ? !isLoading && handleResetPassword()
                       : !isLoading && handleForgotPassword();
                     setCodeSent(true);
+                    setShowAlert('codesent')
                   }}
                 >
                   {forgotPasswordStep == 3 ? t("saveNewPassword") : t("change")}
@@ -415,6 +460,7 @@ const Security = () => {
               handleResetPassword();
 
               setCodeSent(true);
+              setShowAlert('password')
             }}
           >
             {forgotPasswordStep == 3 ? t("saveNewPassword") : t("change")}
