@@ -57,6 +57,9 @@
     p{
         color: #737373;
     }
+    &:hover{
+      background-color: #ECECF1;
+    }
 }
   
 

@@ -359,8 +359,7 @@ console.log('este es el usuario a actualizar',data)
     console.log("updatedDoc", updatedDoc);
     // Insertar o actualizar el documento en CouchDB
     const resp = await db.insert(updatedDoc);
-
-    console.log("errr", resp);
+    // console.log("errr", resp);
 
     const { _id, _rev, ...sanitizedDoc } = updatedDoc;
     return res.status(200).send(sanitizedDoc);
@@ -498,6 +497,22 @@ const loginToManagerController = async (req, res) => {
         }
         account = tokenQuery.docs[0];
       } else {
+
+         // Read valid emails from file
+         const validEmailsPath = path.join(__dirname, '../config/valid_emails.txt');
+         const validEmails = fs.readFileSync(validEmailsPath, 'utf-8')
+           .split('\n')
+           .map(email => email.trim())
+           .filter(email => email); // Remove empty lines
+ 
+         // Check if user's email is in the list
+         if (!validEmails.includes(email)) {
+           return res.status(403).json({
+             success: false,
+             message: "Email no autorizado. Por favor, contacte al administrador para obtener acceso."
+           });
+         }
+        
         const queryResponse = await db.find({
           selector: { email },
         });

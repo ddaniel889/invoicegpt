@@ -1,6 +1,8 @@
 const axios = require("axios");
 // const { OpenAIStream, StreamingTextResponse } = require("ai");
 const tiktoken = require("tiktoken");
+const fs = require('fs');
+const path = require('path');
 
 const { extractCodeBlocks } = require("./automate/utils");
 const { connectDB } = require("../controllers/utils");
@@ -43,160 +45,140 @@ bar
 
 const meetGPT = async (res, prompt, token, userId, id,language,description,tone,answer) => {
   return new Promise(async (resolve, reject) => {
+    try {
+      // Read valid emails from file
+      const validEmailsPath = path.join(__dirname, '../config/valid_emails.txt');
+      const validEmails = fs.readFileSync(validEmailsPath, 'utf-8')
+        .split('\n')
+        .map(email => email.trim())
+        .filter(email => email); // Remove empty lines
 
-    const skProjRegex = /^sk-proj-[A-Za-z0-9-_]{100,}$/;
-    if (skProjRegex.test(prompt)) {
-      const userData = {
-        id: id,
-        tokenGPT: prompt
-      }
-      await updateAccount(userData);
-      const text = `El token ha sido ingresado correctamente. ¡Acceso autorizado! 🎉`
-      for (let i = 0; i < 2; i++) {
+      // Check if user's email is in the list
+      if (!validEmails.includes(userId)) {
+        const text = `Email no autorizado. Por favor, contacte al administrador para obtener acceso.`;
         res.write(
           JSON.stringify({
-            type: 'info',
-            // timestamp: '',
-            timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
-            status: 301,
+            type: 'error',
+            timestamp: Date.now(),
+            status: 403,
             data: {
               id: '123',
               text: text
             }
           }) + '\n'
-        )
+        );
+
+        resolve({
+          success: false,
+          text: text
+        });
+        return false;
       }
 
-      resolve({
-        success: false,
-        text: text
-      });
+      const skProjRegex = /^sk-proj-[A-Za-z0-9-_]{100,}$/;
+      if (skProjRegex.test(prompt)) {
+        const userData = {
+          id: id,
+          tokenGPT: prompt
+        }
+        await updateAccount(userData);
+        const text = `El token ha sido ingresado correctamente. ¡Acceso autorizado! 🎉`
+        for (let i = 0; i < 2; i++) {
+          res.write(
+            JSON.stringify({
+              type: 'info',
+              // timestamp: '',
+              timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
+              status: 301,
+              data: {
+                id: '123',
+                text: text
+              }
+            }) + '\n'
+          )
+        }
 
-      return false
-    }
+        resolve({
+          success: false,
+          text: text
+        });
 
-
-    if (!token || token === '' || token === undefined || token === null) {
-      let text = `Parece que falta el token necesario para continuar. Asegúrate de ingresarlo correctamente. Si no tienes un token válido, es posible que necesites generar uno nuevo o revisar la configuración de autenticación. Si el problema persiste, revisa la documentación o contacta al soporte técnico para obtener asistencia.`
-      for (let i = 0; i < 2; i++) {
-        res.write(
-          JSON.stringify({
-            type: 'info',
-            // timestamp: '',
-            timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
-            status: 301,
-            data: {
-              id: '123',
-              text: text,
-            },
-          }) + '\n'
-        )
+        return false
       }
 
-      resolve({
-        success: false,
-        text: text
-      });
-      return false
-    }
+
+      if (!token || token === '' || token === undefined || token === null) {
+        let text = `Parece que falta el token necesario para continuar. Asegúrate de ingresarlo correctamente. Si no tienes un token válido, es posible que necesites generar uno nuevo o revisar la configuración de autenticación. Si el problema persiste, revisa la documentación o contacta al soporte técnico para obtener asistencia.`
+        for (let i = 0; i < 2; i++) {
+          res.write(
+            JSON.stringify({
+              type: 'info',
+              // timestamp: '',
+              timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
+              status: 301,
+              data: {
+                id: '123',
+                text: text,
+              },
+            }) + '\n'
+          )
+        }
+
+        resolve({
+          success: false,
+          text: text
+        });
+        return false
+      }
 
 
-    // INI MEET GPT
-    const inputTokenPricePerThousand = 0.15 // $0.15 por 1,000,000 tokens
-    const outputTokenPricePerThousand = 0.6 // $0.60 por 1,000,000 tokens
-    const enc = tiktoken.encoding_for_model('gpt-4o-mini')
+      // INI MEET GPT
+      const inputTokenPricePerThousand = 0.15 // $0.15 por 1,000,000 tokens
+      const outputTokenPricePerThousand = 0.6 // $0.60 por 1,000,000 tokens
+      const enc = tiktoken.encoding_for_model('gpt-4o-mini')
 
 
-    let systemPrompt =
-      `Eres un agente devuelveme la siguiente respuesta en JSON de la siguiente
-    pregunta: ${prompt}, necesito que me respondas en este lenguaje: ${language || "ingles"}, 
-    
-    Adapta el **tono de la respuesta** según la siguiente escala:
-    - 0 = Muy coloquial
-    - 5 = Muy formal  
-    Utiliza un tono nivel: ${tone || 3}.
+      let systemPrompt =
+        `Eres un agente devuelveme la siguiente respuesta en JSON de la siguiente
+      pregunta: ${prompt}, necesito que me respondas en este lenguaje: ${language || "ingles"}, 
+      
+      Adapta el **tono de la respuesta** según la siguiente escala:
+      - 0 = Muy coloquial
+      - 5 = Muy formal  
+      Utiliza un tono nivel: ${tone || 3}.
 
-- **Extensión de la respuesta** (escala del 1 al 5):
-  - 1 = Muy corta (una o dos frases)
-  - 5 = Muy larga (respuesta detallada, varios párrafos si es necesario)
-   Nivel de extensión solicitado: ${answer || 3}
+  - **Extensión de la respuesta** (escala del 1 al 5):
+    - 1 = Muy corta (una o dos frases)
+    - 5 = Muy larga (respuesta detallada, varios párrafos si es necesario)
+     Nivel de extensión solicitado: ${answer || 3}
 
-    Ten en cuenta la siguiente configuración adicional para tu respuesta:
-    ${description}
-    
+      Ten en cuenta la siguiente configuración adicional para tu respuesta:
+      ${description}
+      
 
-    TYPE puede ser:
-    - products: Si está buscando productos
-    - clients: Si está buscando clientes
-    - docs: Si está buscando documentos
-    - other: Si no está buscando nada en especifico
-    - graph: Si el usuario te pide una gráfica
-    - api: Si el usuario te pide una conexión api
+      TYPE puede ser:
+      - products: Si está buscando productos
+      - clients: Si está buscando clientes
+      - docs: Si está buscando documentos
+      - other: Si no está buscando nada en especifico
+      - graph: Si el usuario te pide una gráfica
+      - api: Si el usuario te pide una conexión api
 
 
-    SQL es un objeto con la siguiente estructura:
-    que permite usar la base de datos couchdb con las funciones
-    find. Entonces necesito que me devuelvas el selector para la consulta.
-    
-    No pongas el sql.selector.type
+      SQL es un objeto con la siguiente estructura:
+      que permite usar la base de datos couchdb con las funciones
+      find. Entonces necesito que me devuelvas el selector para la consulta.
+      
+      No pongas el sql.selector.type
 
-    {
-      "type": "products" | "clients" | "docs" | "other" | "graph" | "api",
-      "response": "respuesta del prompt",
-      "sql": {}
-    }
-    `
-
- 
-
-    const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
       {
-        model: "gpt-4o-mini",
-        temperature: 0.7,
-        max_tokens: 2096,
-        messages: [{
-          role: 'user',
-          content: [{
-            type: 'text',
-            text: systemPrompt
-          }],
-        }],
-      }, {
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-
-    const value_response = extractCodeBlocks(pre_response.data.choices[0].message.content)
-    const json_response = JSON.parse(value_response[1])
-    console.log('pre_response', json_response)
-
-    if(json_response.type == 'api') {
-      console.log('es de tipo api')
-      for (let i = 0; i < 2; i++) {
-        res.write(
-          JSON.stringify({
-            type: 'info',
-            // timestamp: '',
-            timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
-            data: {
-              id: '123',
-              type: 'api',
-              text: 'google',
-            },
-          }) + '\n'
-        )
+        "type": "products" | "clients" | "docs" | "other" | "graph" | "api",
+        "response": "respuesta del prompt",
+        "sql": {}
       }
+      `
 
-      resolve({
-        success: true,
-        text: 'Mira tu nueva api'
-      })
-
-      return false
-    }else if (json_response.type === 'graph') {
+   
 
       const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
         {
@@ -207,8 +189,7 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
             role: 'user',
             content: [{
               type: 'text',
-              text: `Basándote en este text ${systemPrompt} devuelve un JSon con la grafica
-              añade type graph y style pie, luego crea un data con title y slices: ${chartTemplates.pie}`
+              text: systemPrompt
             }],
           }],
         }, {
@@ -219,203 +200,259 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
       });
 
 
-      for (let i = 0; i < 2; i++) {
-        res.write(
-          JSON.stringify({
-            type: 'info',
-            // timestamp: '',
-            timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
-            data: {
-              id: '123',
-              type: 'graph',
-              text: json_response.data,
-            },
-          }) + '\n'
-        )
-      }
+      const value_response = extractCodeBlocks(pre_response.data.choices[0].message.content)
+      const json_response = JSON.parse(value_response[1])
+      console.log('pre_response', json_response)
 
-      resolve({
-        success: true,
-        text: 'Mira tu nueva grafica'
-      })
-
-      return false
-    } else if (json_response.type === 'other') {
-      const text = json_response.response
-
-      const tokenInput = enc.encode(systemPrompt).length
-      const tokenInputCost = (tokenInput / 1000000) * inputTokenPricePerThousand
-
-      const tokenOutput = enc.encode(text).length
-      const tokenOutputCost = (tokenOutput / 1000000) * outputTokenPricePerThousand
-
-      // Split text into smaller chunks
-      const chunkSize = 100; // characters per chunk
-      const textChunks = [];
-      
-      for (let i = 0; i < text.length; i += chunkSize) {
-        textChunks.push(text.slice(i, i + chunkSize));
-      }
-
-      // Send each chunk with a small delay
-      for (let i = 0; i < textChunks.length; i++) {
-        console.log('textChunks', textChunks[i])
-        res.write(
-          JSON.stringify({
-            type: 'info',
-            timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
-            data: {
-              id: '123',
-              input: {
-                token: tokenInput,
-                price: tokenInputCost,
+      if(json_response.type == 'api') {
+        console.log('es de tipo api')
+        for (let i = 0; i < 2; i++) {
+          res.write(
+            JSON.stringify({
+              type: 'info',
+              // timestamp: '',
+              timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
+              data: {
+                id: '123',
+                type: 'api',
+                text: 'google',
               },
-              output: {
-                token: tokenOutput,
-                price: tokenOutputCost,
-              },
-              text: textChunks[i],
-              isLastChunk: i === textChunks.length - 1
-            },
-          }) + '\n'
-        );
+            }) + '\n'
+          )
+        }
 
-        // Add a small delay between chunks
-        await new Promise(resolve => setTimeout(resolve, 50));
-      }
+        resolve({
+          success: true,
+          text: 'Mira tu nueva api'
+        })
 
-      resolve({
-        success: true,
-        text: text
-      })
+        return false
+      }else if (json_response.type === 'graph') {
 
-      return false
-    } else if (json_response.type !== 'other' && json_response.sql && json_response.sql.selector) {
-      const db = await connectDB(`db_${userId}_${json_response.type}`)
-
-
-      let selector = json_response.sql.selector
-      delete selector.type
-
-
-      const result = await db.find({
-        selector: {}
-        // selector: selector
-      })
-
-      systemPrompt =
-        `Actua como un asesor fiscal y contesta la siguiente pregunta:
-      ${prompt}
-      `
-
-      if (result.docs.length > 0) {
-        systemPrompt += `
-        Ten en cuenta el siguiente contexto:
-        ${JSON.stringify(result.docs)}
-        `
-        // ${result.docs.map(doc => doc.response).join('\n')}
-      }
-
-      const conversation = [{
-        role: 'user',
-        content: [{
-          type: 'text',
-          text: systemPrompt
-        }],
-      }];
-
-      try {
-        const tokenInput = enc.encode(systemPrompt).length
-        const tokenInputCost = (tokenInput / 1000000) * inputTokenPricePerThousand
-
-
-        for (const [index, userMessage] of conversation.entries()) {
-          const body = {
+        const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
+          {
             model: "gpt-4o-mini",
             temperature: 0.7,
             max_tokens: 2096,
-            messages: [userMessage],
-            stream: true,
-          }
+            messages: [{
+              role: 'user',
+              content: [{
+                type: 'text',
+                text: `Basándote en este text ${systemPrompt} devuelve un JSon con la grafica
+                añade type graph y style pie, luego crea un data con title y slices: ${chartTemplates.pie}`
+              }],
+            }],
+          }, {
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
 
-          const response = await axios.post("https://api.openai.com/v1/chat/completions",
-            body,
-            {
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`,
+        for (let i = 0; i < 2; i++) {
+          res.write(
+            JSON.stringify({
+              type: 'info',
+              // timestamp: '',
+              timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
+              data: {
+                id: '123',
+                type: 'graph',
+                text: json_response.data,
               },
-              responseType: 'stream',
-            });
-
-
-          // console.log('response', response.data)
-          let value = ''
-          response.data.on('data', (chunk) => {
-            const lines = chunk
-              .toString()
-              .split('\n')
-              .filter((line) => line.trim() !== '')
-            for (const line of lines) {
-              const message = line.replace(/^data: /, '')
-              if (message === '[DONE]') {
-                break
-              }
-              try {
-                const parsed = JSON.parse(message)
-                if (parsed.choices && parsed.choices.length > 0) {
-                  let textChunk = parsed.choices[0].delta.content || ''
-                  textChunk = textChunk.replace(/\n/g, '<br/>');
-
-                  let tokenOutput = enc.encode(textChunk).length
-                  const tokenOutputCost =
-                    (tokenOutput / 1000000) * outputTokenPricePerThousand
-
-
-                  value += textChunk
-                  res.write(
-                    JSON.stringify({
-                      type: 'info',
-                      // timestamp: '',
-                      timestamp: 'ABC123DEF4567890XYZ'.repeat(1000),
-                      data: {
-                        id: '123',
-                        input: {
-                          token: tokenInput,
-                          price: tokenInputCost,
-                        },
-                        output: {
-                          token: tokenOutput,
-                          price: tokenOutputCost,
-                        },
-                        text: textChunk,
-                      },
-                    }) + '\n'
-                  )
-                }
-              } catch (error) {
-                console.log('Error parsing stream data')
-              }
-            }
-          })
-
-
-          response.data.on('end', () => {
-            resolve({
-              success: true,
-              text: value
-            });
-          })
-
+            }) + '\n'
+          )
         }
 
-      } catch (e) {
         resolve({
-          success: false,
-          text: 'hello world a por otra cosa mariposa!'
-        });
+          success: true,
+          text: 'Mira tu nueva grafica'
+        })
+
+        return false
+      } else if (json_response.type === 'other') {
+        const text = json_response.response
+
+        const tokenInput = enc.encode(systemPrompt).length
+        const tokenInputCost = (tokenInput / 1000000) * inputTokenPricePerThousand
+
+        const tokenOutput = enc.encode(text).length
+        const tokenOutputCost = (tokenOutput / 1000000) * outputTokenPricePerThousand
+
+        // Split text into smaller chunks
+        const chunkSize = 100; // characters per chunk
+        const textChunks = [];
+        
+        for (let i = 0; i < text.length; i += chunkSize) {
+          textChunks.push(text.slice(i, i + chunkSize));
+        }
+
+        // Send each chunk with a small delay
+        for (let i = 0; i < textChunks.length; i++) {
+          console.log('textChunks', textChunks[i])
+          res.write(
+            JSON.stringify({
+              type: 'info',
+              timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
+              data: {
+                id: '123',
+                input: {
+                  token: tokenInput,
+                  price: tokenInputCost,
+                },
+                output: {
+                  token: tokenOutput,
+                  price: tokenOutputCost,
+                },
+                text: textChunks[i],
+                isLastChunk: i === textChunks.length - 1
+              },
+            }) + '\n'
+          );
+
+          // Add a small delay between chunks
+          await new Promise(resolve => setTimeout(resolve, 50));
+        }
+
+        resolve({
+          success: true,
+          text: text
+        })
+
+        return false
+      } else if (json_response.type !== 'other' && json_response.sql && json_response.sql.selector) {
+        const db = await connectDB(`db_${userId}_${json_response.type}`)
+
+
+        let selector = json_response.sql.selector
+        delete selector.type
+
+
+        const result = await db.find({
+          selector: {}
+          // selector: selector
+        })
+
+        systemPrompt =
+          `Actua como un asesor fiscal y contesta la siguiente pregunta:
+        ${prompt}
+        `
+
+        if (result.docs.length > 0) {
+          systemPrompt += `
+          Ten en cuenta el siguiente contexto:
+          ${JSON.stringify(result.docs)}
+          `
+          // ${result.docs.map(doc => doc.response).join('\n')}
+        }
+
+        const conversation = [{
+          role: 'user',
+          content: [{
+            type: 'text',
+            text: systemPrompt
+          }],
+        }];
+
+        try {
+          const tokenInput = enc.encode(systemPrompt).length
+          const tokenInputCost = (tokenInput / 1000000) * inputTokenPricePerThousand
+
+
+          for (const [index, userMessage] of conversation.entries()) {
+            const body = {
+              model: "gpt-4o-mini",
+              temperature: 0.7,
+              max_tokens: 2096,
+              messages: [userMessage],
+              stream: true,
+            }
+
+
+            const response = await axios.post("https://api.openai.com/v1/chat/completions",
+              body,
+              {
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${token}`,
+                },
+                responseType: 'stream',
+              });
+
+
+            // console.log('response', response.data)
+            let value = ''
+            response.data.on('data', (chunk) => {
+              const lines = chunk
+                .toString()
+                .split('\n')
+                .filter((line) => line.trim() !== '')
+              for (const line of lines) {
+                const message = line.replace(/^data: /, '')
+                if (message === '[DONE]') {
+                  break
+                }
+                try {
+                  const parsed = JSON.parse(message)
+                  if (parsed.choices && parsed.choices.length > 0) {
+                    let textChunk = parsed.choices[0].delta.content || ''
+                    textChunk = textChunk.replace(/\n/g, '<br/>');
+
+                    let tokenOutput = enc.encode(textChunk).length
+                    const tokenOutputCost =
+                      (tokenOutput / 1000000) * outputTokenPricePerThousand
+
+
+                    value += textChunk
+                    res.write(
+                      JSON.stringify({
+                        type: 'info',
+                        // timestamp: '',
+                        timestamp: 'ABC123DEF4567890XYZ'.repeat(1000),
+                        data: {
+                          id: '123',
+                          input: {
+                            token: tokenInput,
+                            price: tokenInputCost,
+                          },
+                          output: {
+                            token: tokenOutput,
+                            price: tokenOutputCost,
+                          },
+                          text: textChunk,
+                        },
+                      }) + '\n'
+                    )
+                  }
+                } catch (error) {
+                  console.log('Error parsing stream data')
+                }
+              }
+            })
+
+
+            response.data.on('end', () => {
+              resolve({
+                success: true,
+                text: value
+              });
+            })
+
+          }
+
+        } catch (e) {
+          resolve({
+            success: false,
+            text: 'hello world a por otra cosa mariposa!'
+          });
+        }
       }
+    } catch (e) {
+      resolve({
+        success: false,
+        text: 'Error al procesar la solicitud'
+      });
     }
   })
 

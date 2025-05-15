@@ -306,179 +306,170 @@ const documentGPT = async ({
   }
 };
 
-const getProductsGPT = async ({
-  token,
-  image,
-  imageSize = "1536x2048",
-  previousData = null,
-}) => {
-  let systemPrompt;
+// const getProductsGPT = async ({
+//   token,
+//   image,
+//   imageSize = "1536x2048",
+//   previousData = null,
+// }) => {
+//   let systemPrompt;
 
-  if (previousData) {
-    systemPrompt = `Obtuve esta informacion en la iteracion anterior: ${JSON.stringify(previousData)}. Por favor, revisa estos datos, REALIZA UNA BUSQUEDA INTENSIVA PARA ASEGURAR DE QUE NO HAYA MAS PRODUCTOS. Mejora la precisión de los campos si ves inconsistencias, este es el prompt anterior: 
+//   if (previousData) {
+//     console.log('111111111111111111111111111111111111111')
+//     systemPrompt = `Obtuve esta informacion en la iteracion anterior: ${JSON.stringify(previousData)}. Por favor, revisa estos datos, REALIZA UNA BUSQUEDA INTENSIVA PARA ASEGURAR DE QUE NO HAYA MAS PRODUCTOS. Mejora la precisión de los campos si ves inconsistencias, este es el prompt anterior: 
       
-  Analiza el contenido del documento e identifica las filas que correspondan a productos individuales. Un producto se caracteriza por tener al menos:
-  - Una descripción que no contenga la palabra "albaran".
-  - Una cantidad (un valor numérico).
-  - Un precio unitario o parcial.
-  - Una referencia del producto (Se muestra en una columna o campo separado de la descripción, hay casos en los que puede no aparecer).
-  - Un importe final.
+//   Analiza el contenido del documento e identifica las filas que correspondan a productos individuales. Un producto se caracteriza por tener al menos:
+//   - Una referencia exacta a la del documento
+//   - Una cantidad (un valor numérico).
+//   - Un precio unitario o parcial.
+//   - Una referencia del producto (Se muestra en una columna o campo separado de la descripción, hay casos en los que puede no aparecer).
+//   - Un importe final.
     
-  Pueden existir cabeceras o filas con información que no corresponde a productos (como líneas que contienen la palabra "albaran" o encabezados de columnas). Ignora esas líneas que no representen un producto individual.
+//   Pueden existir cabeceras o filas con información que no corresponde a productos (como líneas que contienen la palabra "albaran" o encabezados de columnas). Ignora esas líneas que no representen un producto individual.
   
-  Propiedades a extraer para cada producto:
-  - "productRef": Referencia del producto (Ejemplos: "ABC123", 'REF. XXX', '66200', '180.180','625').
-  - "productDescription": Descripción del producto (texto que identifica el producto, sin incluir la palabra "albaran").
-  - "productQuantity": Cantidad del producto (un valor numérico).
-  - "productUnit": Unidad de medida (si aplica, si no se encuentra dejar "UN").
-  - "productPartial": Importe parcial o precio unitario antes de descuento (si se identifica, en caso contrario "").
-  - "productDiscountRate": Porcentaje de descuento aplicado, (Ej: 50, 10%, 35.00) (si aparece, por ejemplo en una columna 'Dto.'), de lo contrario "".
-  - "productDiscount": Valor absoluto del descuento (si puede inferirse o se muestra, en caso contrario "").
-  - "productImport": Importe final del producto tras aplicar descuentos (si se identifica, caso contrario "").
-  - "productAlbaranDate": Fecha del albarán (si existe alguna referencia previa a un albarán con fecha arriba de los productos, extraer esa fecha; si no se encuentra, dejar "").
-  - "productAlbaran": Numero del albarán (si existe alguna referencia previa del tipo "R-XXXXXXXXXX" u "OBRA XXX" u otra en la fila de cabecera del bloque al que pertenece el producto (PRIORIZAR EL NUMERO DEL ALBARAN), si no se encuentra, dejar "").
-  - "productAlbaranRef": Referencia del albarán, suele estar a la derecha del numero del albarán (si existe alguna referencia previa del tipo "OBRA XXX" u otra en la fila de cabecera del bloque al que pertenece el producto, si no se encuentra, dejar "").
-  Reglas:
-  - Todas las referencias deberian aparecer en la misma columna en cada producto. Si encontramos una, la referencia del producto siguiente, debe estar justo debajo de la anterior.
-  - No confundir productRef con productPartial o productImport o productDiscountRate o productDiscount.
-  - No devuelvas texto adicional ni explicaciones, solo un array JSON con los productos.
-  - Si no encuentras una propiedad, déjala como una cadena vacía ("").
-  - Si existen líneas que sirven como título o contienen la palabra "albaran" y no corresponden a un producto, ignóralas. No las incluyas como producto.
-  - Puede haber casos donde no haya referencia a un albarán ni fecha asociada, en ese caso "productAlbaranDate" , "productAlbaran" y "productAlbaranRef"  serán "".
-  - Puede haber casos en que el producto aparezca sin descuento, entonces "productDiscountRate" y "productDiscount" serán "".
-  - Puede haber casos en que solo haya productos sin ningún encabezado, simplemente extrae la información de cada fila que parezca un producto.
+//   Propiedades a extraer para cada producto:
+//   - "productRef": Referencia del producto, obten todos los caracteres sin saltarse ni inventarse ninguno ni 0 ni guiones, etc..
+//   - "productQuantity": Cantidad del producto (un valor numérico).
+//   - "productUnit": Unidad de medida (si aplica, si no se encuentra dejar "UN").
+//   - "productPartial": Importe parcial o precio unitario antes de descuento (si se identifica, en caso contrario "").
+//   - "productDiscountRate": Porcentaje de descuento aplicado, (Ej: 50, 10%, 35.00) (si aparece, por ejemplo en una columna 'Dto.'), de lo contrario "".
+//   - "productDiscount": Valor absoluto del descuento (si puede inferirse o se muestra, en caso contrario "").
+//   - "productImport": Importe final del producto tras aplicar descuentos (si se identifica, caso contrario "").
+//   - "productAlbaran": Numero del albarán (si existe alguna referencia previa del tipo "R-XXXXXXXXXX" u "OBRA XXX" u otra en la fila de cabecera del bloque al que pertenece el producto (PRIORIZAR EL NUMERO DEL ALBARAN), si no se encuentra, dejar "").
+//   - "productAlbaranRef": Referencia del albarán, suele estar a la derecha del numero del albarán (si existe alguna referencia previa del tipo "OBRA XXX" u otra en la fila de cabecera del bloque al que pertenece el producto, si no se encuentra, dejar "").
+//   Reglas:
+//   - Todas las referencias deberian aparecer en la misma columna en cada producto. Si encontramos una, la referencia del producto siguiente, debe estar justo debajo de la anterior.
+//   - No confundir productRef con productPartial o productImport o productDiscountRate o productDiscount.
+//   - No devuelvas texto adicional ni explicaciones, solo un array JSON con los productos.
+//   - Si no encuentras una propiedad, déjala como una cadena vacía ("").
+//   - Si existen líneas que sirven como título o contienen la palabra "albaran" y no corresponden a un producto, ignóralas. No las incluyas como producto.
+//   - Puede haber casos donde no haya referencia a un albarán ni fecha asociada, en ese caso "productAlbaranDate" , "productAlbaran" y "productAlbaranRef"  serán "".
+//   - Puede haber casos en que el producto aparezca sin descuento, entonces "productDiscountRate" y "productDiscount" serán "".
+//   - Puede haber casos en que solo haya productos sin ningún encabezado, simplemente extrae la información de cada fila que parezca un producto.
   
-  Devuelve la respuesta en el siguiente formato (ejemplo con posibles datos, pero tú debes usar los datos reales extraídos):
-  [
-    {
-      "productRef": "ABC123",
-      "productDescription": "Bombilla LED 60W",
-      "productQuantity": "10",
-      "productUnit": "UN",
-      "productPartial": "2.50",
-      "productDiscountRate": "10",
-      "productDiscount": "2.50",
-      "productImport": "22.50",
-      "productAlbaranDate": "16/12/2024",
-      "productAlbaran": "R-12345678",
-      "productAlbaranRef": "OBRA XXX"
-    }
-  ]
-  * IMPORTANTE *
-  Si hay 10 filas con cantidad/unidades deben haber 10 productos en el array. Las propiedades que no se encuentren en la fila, deben ser "".
-  Agregar TODOS los productos, sin importar si no se encuentra alguna referencia, si esta la cantidad y la descripcion, esa fila debe ser agregada al array de productos.
-  Convierte TODOS los numeros a numeros con 2 decimales, por mas que sea entero. Eliminar tipo de moneda y simbolo. (2,000.24€ -> 2000.24, 12.770 -> 12.77)
-  No incluyas explicación ni texto adicional afuera del array.
-  `;
-  } else {
-    systemPrompt = `Analiza el contenido del documento e identifica las filas que correspondan a productos individuales. Un producto se caracteriza por tener al menos:
-      - Una descripción que no contenga la palabra "albaran".
-      - Una cantidad (un valor numérico).
-      - Un precio unitario o parcial.
-      - Una referencia del producto (Se muestra en una columna o campo separado de la descripción, hay casos en los que puede no aparecer).
-      - Un importe final.
+//   Devuelve la respuesta en el siguiente formato (ejemplo con posibles datos, pero tú debes usar los datos reales extraídos):
+//   [
+//     {
+//       "productRef": "0ABC123",
+//       "productQuantity": "10",
+//       "productUnit": "UN",
+//       "productPartial": "2.50",
+//       "productDiscountRate": "10",
+//       "productDiscount": "2.50",
+//       "productImport": "22.50",
+//       "productAlbaran": "R-12345678",
+//       "productAlbaranRef": "OBRA XXX"
+//     }
+//   ]
+//   * IMPORTANTE *
+//   Si hay 10 filas con cantidad/unidades deben haber 10 productos en el array. Las propiedades que no se encuentren en la fila, deben ser "".
+//   Agregar TODOS los productos, sin importar si no se encuentra alguna referencia, si esta la cantidad y la descripcion, esa fila debe ser agregada al array de productos.
+//   Convierte TODOS los numeros a numeros con 2 decimales, por mas que sea entero. Eliminar tipo de moneda y simbolo. (2,000.24€ -> 2000.24, 12.770 -> 12.77)
+//   No incluyas explicación ni texto adicional afuera del array.
+//   `;
+//   } else {
+//     console.log('222222222222222222222222222222222222222222222222')
+//     systemPrompt = `Analiza el contenido del documento e identifica las filas que correspondan a productos individuales. Un producto se caracteriza por tener al menos:
+//       - Una cantidad (un valor numérico).
+//       - Un precio unitario o parcial.
+//       - Una referencia del producto sin borrar ningun caracter precisa en esto (Se muestra en una columna o campo separado de la descripción, hay casos en los que puede no aparecer).
+//       - Un importe final.
         
-      Pueden existir cabeceras o filas con información que no corresponde a productos (como líneas que contienen la palabra "albaran" o encabezados de columnas). Ignora esas líneas que no representen un producto individual.
+//       Pueden existir cabeceras o filas con información que no corresponde a productos (como líneas que contienen la palabra "albaran" o encabezados de columnas). Ignora esas líneas que no representen un producto individual.
       
-      Propiedades a extraer para cada producto:
-      - "productRef": Referencia del producto (Ejemplos: "ABC123", 'REF. XXX', '66200', '180.180','625').
-      - "productDescription": Descripción del producto (texto que identifica el producto, sin incluir la palabra "albaran").
-      - "productQuantity": Cantidad del producto (un valor numérico).
-      - "productUnit": Unidad de medida (si aplica, si no se encuentra dejar "UN").
-      - "productPartial": Importe parcial o precio unitario antes de descuento (si se identifica, en caso contrario "").
-      - "productDiscountRate": Porcentaje de descuento aplicado, (Ej: 50, 10%, 35.00) (si aparece, por ejemplo en una columna 'Dto.'), de lo contrario "".
-      - "productDiscount": Valor absoluto del descuento (si puede inferirse o se muestra, en caso contrario "").
-      - "productImport": Importe final del producto tras aplicar descuentos (si se identifica, caso contrario "").
-      - "productAlbaranDate": Fecha del albarán (si existe alguna referencia previa a un albarán con fecha arriba de los productos, extraer esa fecha; si no se encuentra, dejar "").
-      - "productAlbaran": Numero del albarán (si existe alguna referencia previa del tipo "R-XXXXXXXXXX" u "OBRA XXX" u otra en la fila de cabecera del bloque al que pertenece el producto (PRIORIZAR EL NUMERO DEL ALBARAN), si no se encuentra, dejar "").
-      - "productAlbaranRef": Referencia del albarán (si existe alguna referencia previa del tipo "OBRA XXX" u otra en la fila de cabecera del bloque al que pertenece el producto, si no se encuentra, dejar "").
+//       Propiedades a extraer para cada producto:
+//       - "productRef": Referencia del producto. Sin saltarse ni inventarse ningun caracter.
+//       - "productQuantity": Cantidad del producto (un valor numérico).
+//       - "productUnit": Unidad de medida (si aplica, si no se encuentra dejar "UN").
+//       - "productPartial": Importe parcial o precio unitario antes de descuento (si se identifica, en caso contrario "").
+//       - "productDiscountRate": Porcentaje de descuento aplicado, (Ej: 50, 10%, 35.00) (si aparece, por ejemplo en una columna 'Dto.'), de lo contrario "".
+//       - "productDiscount": Valor absoluto del descuento (si puede inferirse o se muestra, en caso contrario "").
+//       - "productImport": Importe final del producto tras aplicar descuentos (si se identifica, caso contrario "").
+//       - "productAlbaran": Numero del albarán (si existe alguna referencia previa del tipo "R-XXXXXXXXXX" u "OBRA XXX" u otra en la fila de cabecera del bloque al que pertenece el producto (PRIORIZAR EL NUMERO DEL ALBARAN), si no se encuentra, dejar "").
       
-      Reglas:
-      - Todas las referencias deberian aparecer en la misma columna en cada producto. Si encontramos una, la referencia del producto siguiente, debe estar justo debajo de la anterior.
-      - No confundir productRef con productPartial o productImport o productDiscountRate o productDiscount.
-      - No devuelvas texto adicional ni explicaciones, solo un array JSON con los productos.
-      - Si no encuentras una propiedad, déjala como una cadena vacía ("").
-      - Si existen líneas que sirven como título o contienen la palabra "albaran" y no corresponden a un producto, ignóralas. No las incluyas como producto.
-      - Puede haber casos donde no haya referencia a un albarán ni fecha asociada, en ese caso "productAlbaranDate" , "productAlbaran" y "productAlbaranRef"  serán "".
-      - Puede haber casos en que el producto aparezca sin descuento, entonces "productDiscountRate" y "productDiscount" serán "".
-      - Puede haber casos en que solo haya productos sin ningún encabezado, simplemente extrae la información de cada fila que parezca un producto.
+//       Reglas:
+//       - Todas las referencias deberian aparecer en la misma columna en cada producto. Si encontramos una, la referencia del producto siguiente, debe estar justo debajo de la anterior.
+//       - No confundir productRef con productPartial o productImport o productDiscountRate o productDiscount.
+//       - No devuelvas texto adicional ni explicaciones, solo un array JSON con los productos.
+//       - Si no encuentras una propiedad, déjala como una cadena vacía ("").
+//       - Si existen líneas que sirven como título o contienen la palabra "albaran" y no corresponden a un producto, ignóralas. No las incluyas como producto.
+//       - Puede haber casos donde no haya referencia a un albarán ni fecha asociada, en ese caso "productAlbaranDate" , "productAlbaran" y "productAlbaranRef"  serán "".
+//       - Puede haber casos en que el producto aparezca sin descuento, entonces "productDiscountRate" y "productDiscount" serán "".
+//       - Puede haber casos en que solo haya productos sin ningún encabezado, simplemente extrae la información de cada fila que parezca un producto.
       
-      Devuelve la respuesta en el siguiente formato (ejemplo con posibles datos, pero tú debes usar los datos reales extraídos):
-      [
-        {
-          "productRef": "ABC123",
-          "productDescription": "Bombilla LED 60W",
-          "productQuantity": "10",
-          "productUnit": "UN",
-          "productPartial": "2.50",
-          "productDiscountRate": "10",
-          "productDiscount": "2.50",
-          "productImport": "22.50",
-          "productAlbaranDate": "16/12/2024",
-          "productAlbaran": "R-12345678"
-          "productAlbaranRef": "OBRA XXX"
-        }
-      ]
+//       Devuelve la respuesta en el siguiente formato (ejemplo con posibles datos, pero tú debes usar los datos reales extraídos):
+//       [
+//         {
+//           "productRef": "ABC123",
+//           "productQuantity": "10",
+//           "productUnit": "UN",
+//           "productPartial": "2.50",
+//           "productDiscountRate": "10",
+//           "productDiscount": "2.50",
+//           "productImport": "22.50",
+//           "productAlbaran": "R-12345678"
+//         }
+//       ]
       
-      * IMPORTANTE *
-      Si hay 10 filas con cantidad/unidades deben haber 10 productos en el array. Las propiedades que no se encuentren en la fila, deben ser "".
-      Agregar TODOS los productos, sin importar si no se encuentra alguna referencia, si esta la cantidad y la descripcion, esa fila debe ser agregada al array de productos.
-      No incluyas explicación ni texto adicional afuera del array.
-      `;
-  }
+//       * IMPORTANTE *
+//       Si hay 10 filas con cantidad/unidades deben haber 10 productos en el array. Las propiedades que no se encuentren en la fila, deben ser "".
+//       Agregar TODOS los productos, sin importar si no se encuentra alguna referencia, si esta la cantidad y la descripcion, esa fila debe ser agregada al array de productos.
+//       No incluyas explicación ni texto adicional afuera del array.
+//       `;
+//   }
 
-  const conversation = [
-    {
-      role: "user",
-      content: [
-        {
-          type: "image_url",
-          image_url: {
-            url: image,
-            detail: "high",
-            size: imageSize,
-          },
-        },
-        {
-          type: "text",
-          text: systemPrompt,
-        },
-      ],
-    },
-  ];
+//   const conversation = [
+//     {
+//       role: "user",
+//       content: [
+//         {
+//           type: "image_url",
+//           image_url: {
+//             url: image,
+//             detail: "high",
+//             size: imageSize,
+//           },
+//         },
+//         {
+//           type: "text",
+//           text: systemPrompt,
+//         },
+//       ],
+//     },
+//   ];
 
-  try {
-    const body = {
-      model: "gpt-4o-mini",
-      temperature: 0.7,
-      max_tokens: 12096,
-      messages: conversation,
-    };
+//   try {
+//     const body = {
+//       model: "gpt-4o-mini",
+//       temperature: 0.9,
+//       max_tokens: 12096,
+//       messages: conversation,
+//     };
 
-    const response = await axios.post(
-      "https://api.openai.com/v1/chat/completions",
-      body,
-      {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
+//     const response = await axios.post(
+//       "https://api.openai.com/v1/chat/completions",
+//       body,
+//       {
+//         headers: {
+//           "Content-Type": "application/json",
+//           Authorization: `Bearer ${token}`,
+//         },
+//       }
+//     );
 
-    let [codeType, cleanedCode] = await extractCodeBlocks(
-      response.data.choices[0].message.content
-    );
-    return cleanedCode;
-  } catch (e) {
-    console.error("Error in documentGPT:", e);
-    return {
-      error: e.message || "An error occurred in documentGPT",
-      totalTokens: 0,
-      totalPrice: 0,
-    };
-  }
-};
+//     let [codeType, cleanedCode] = await extractCodeBlocks(
+//       response.data.choices[0].message.content
+//     );
+//     return cleanedCode;
+//   } catch (e) {
+//     console.error("Error in documentGPT:", e);
+//     return {
+//       error: e.message || "An error occurred in documentGPT",
+//       totalTokens: 0,
+//       totalPrice: 0,
+//     };
+//   }
+// };
 
 const processItems = (obj, gpt) => {
   let forLines = {};
@@ -919,7 +910,7 @@ const filterGpt = async (prompt, token) => {
 
 module.exports = {
   documentGPT,
-  getProductsGPT,
+  // getProductsGPT,
   processItems,
   getGPTData,
   filterGpt,

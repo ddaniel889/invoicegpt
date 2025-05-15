@@ -192,6 +192,11 @@ const DashboardLogin = () => {
         const response = await dispatch(loginToManager({ email, password }));
         console.log("response", response);
   
+        if(response.payload && response.payload.success === false){
+          setError(response.payload.message || "Failed to sign in");
+          setIsLoading(false);
+          return;
+        }
         
   
         if (response.payload && response.payload.token) {
