@@ -593,6 +593,7 @@ const [voiceChat,setVoicechat] = useState(false)
           setState={setShowCorporativeModal}
           action={true}
           setAction={setLogout}
+          father={'logout'}
         />
       )}
       {deleteChats && (

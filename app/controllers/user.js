@@ -1049,8 +1049,30 @@ const getAllNotificationsController = async (req, res) => {
     const { limit = 99999, skip = 0, search } = req.query;
     const { sortDate, sortAlpha,statusFilter } = req.body;
 
-    console.log('Orden alfabético:', sortAlpha);
-    console.log('Filtro por fecha:', sortDate);
+    // console.log('Orden alfabético:', sortAlpha);
+    // console.log('Filtro por fecha:', sortDate);
+
+     let notificationResult
+    let totalNotificationsFiltered
+    let filtered
+
+    const mergeArraysById = (arr1, arr2) => {
+  const map = new Map();
+
+  // Primero agregamos todos los del primer array
+  for (const item of arr1) {
+    map.set(item._id, item);
+  }
+
+  // Luego agregamos los del segundo array (sobrescriben si hay coincidencias)
+  for (const item of arr2) {
+    map.set(item._id, item);
+  }
+  console.log('esto es map', map)
+  // Devolvemos los valores únicos
+  return Array.from(map.values());
+;
+};
 
     const extractedId = user._id.split("_").pop();
     const dbNotifications = await connectDB(`db_${extractedId}_notifications`);
@@ -1090,10 +1112,9 @@ const getAllNotificationsController = async (req, res) => {
     }
 
      if (search) {
-      selector = {
+      selector = {...selector,
         title: {
-          $regex: `(?i)${search}`,
-        },
+          $regex: `(?i)${search}`},        
       };
     }
     if (statusFilter && statusFilter !== "Todos") {
@@ -1102,22 +1123,36 @@ const getAllNotificationsController = async (req, res) => {
     // console.log('esto es selector', selector)
     // console.log('esto es limit', limit)
     // console.log('esto es skip', skip)
-    let notificationResult
-    let totalNotificationsFiltered
+   
     if(search){
-      totalNotificationsFiltered = await dbNotifications.find({
+        let notifications = await dbNotifications.find({selector: {},});
+         filtered = notifications.docs.filter(doc =>
+          doc.notifications?.some(n =>
+                     n.text.toLowerCase().includes(search.toLowerCase())
+                      )
+                        );
+
+     }
+    if(search || sortDate){
+      const total = await dbNotifications.find({
         selector,
       });
 
-       notificationResult = await dbNotifications.find({
+      const notificationfiltered = await dbNotifications.find({
         selector,
         limit: parseInt(limit),
         skip: parseInt(skip),
       });
-     
+      if(search){
+      totalNotificationsFiltered = mergeArraysById(total.docs,filtered)
+       notificationResult = mergeArraysById(notificationfiltered.docs,filtered)
+      }else {
+        totalNotificationsFiltered = total.docs 
+        notificationResult = notificationfiltered.docs
+      }
+
     }
    else if(selector.status){
-      console.log('entra al selector status', selector.status)
        notificationResult = await dbNotifications.find({
         selector,
         limit: parseInt(limit),
@@ -1133,10 +1168,11 @@ const getAllNotificationsController = async (req, res) => {
       limit: parseInt(limit),
       skip: parseInt(skip),
     });
+    notificationResult = notificationResult.docs
     }
+    let notifications = notificationResult;
 
 
-    let notifications = notificationResult.docs;
 
 
 
@@ -1153,11 +1189,6 @@ const getAllNotificationsController = async (req, res) => {
 
 
 
-
-
-
-
-
     // 📊 Total de notificaciones (sin paginar)
     const total = await dbNotifications.find({
       selector: {},
@@ -1165,30 +1196,20 @@ const getAllNotificationsController = async (req, res) => {
       limit: 10000,
     });
 // console.log('notificaciones ordenadas:',notifications)
-
+    console.log('esto es total',total.docs.length )
 
     let localSkip = skip
     let localTotal = total.docs.length
-    // console.log('search',search)
-    // console.log('statusFilter', statusFilter)
-      if(search){
-          // console.log('entra al if')
-           console.log('esto es totalClientes length',totalNotificationsFiltered.docs.length)
+      if(search || sortDate){
+           console.log('esto es totalClientes length',totalNotificationsFiltered.length)
           localSkip = 1
-          localTotal = totalNotificationsFiltered.docs.length
+          localTotal = totalNotificationsFiltered.length
       }
-    
- 
-
-    console.log('esto es total',total)
-    console.log('esto es localTotal', localTotal)
-
-
 
     return res.status(200).send({
       success: true,
       notification: notifications,
-      total,
+      total:localTotal,
       limit: parseInt(limit),
       skip: parseInt(skip),
       pages: Math.ceil(total.docs.length / limit),

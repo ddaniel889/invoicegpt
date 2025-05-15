@@ -877,8 +877,9 @@ export const ChatBody = ({
 
   proptText, autoClear, setAutoClear,
   filePayload,
-  setFilePayload
-
+  setFilePayload,
+  newChat,
+  setNewChat
 }) => {
   useEffect(() => {
     if (!inputValue && proptText) {
@@ -1221,8 +1222,7 @@ export const ChatBody = ({
 
 
   useEffect(() => {
-      if(false){
-      // if(newChat){
+      if(newChat){
         setNewChat(false)
         setGroupedMessages("")
       }else{
@@ -2256,6 +2256,7 @@ const ChatView = () => {
           chats={chats}
           handleSendMessage={handleSendMessage}
           setNewChat={setNewChat}
+          newChat={newChat}
         />
         {!isMobile && (
           <div
@@ -2285,7 +2286,8 @@ const ChatView = () => {
           chatId={chatId}
           autoClear={autoClear}
           setAutoClear={setAutoClear}
-
+          newChat={newChat}
+          setNewChat={setNewChat}
           filePayload={filePayload} setFilePayload={setFilePayload}
 
         />

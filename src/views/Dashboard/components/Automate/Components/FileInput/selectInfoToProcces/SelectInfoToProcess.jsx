@@ -80,6 +80,28 @@ const SelectInfoToProcess = ({
   const MAX_LENGTH = 300;
    const [text, setText] = useState("");
     const textareaRef = useRef(null);
+    const [promptIncorrect,setPromptIncorrect] = useState(false)
+
+    // let promptIncorrect = false
+    const setPromptIncorrectFunction = () =>{
+      promptIncorrect = true
+      setTimeout(()=>{
+        promptIncorrect = false
+    },1000)
+    }
+
+    useEffect(() => {
+      if(labels[0]?.conditions[labels[0]?.conditions?.length - 1]?.description === "Prompt enviado incorrecto"){
+        labels[0]?.conditions.pop()
+        setPromptIncorrect(true)
+      setTimeout(()=>{
+        setPromptIncorrect(false)
+    },2000)
+      }
+    },[labels])
+
+  console.log('esto es labelssssssssssssssssssssssss', labels)
+
 
     const handleChange = (e,readyValue) => {
       let value
@@ -619,6 +641,13 @@ console.log('labels',labels[0])
                         setLabels(updatedLabels);
                         return null;
                       }
+                       if (
+                        condition.description === 'Prompt enviado incorrecto'
+                      ) {
+                        // setPromptIncorrectFunction()
+                        return null
+
+                      }
                       return (
                         <div key={i} className={styles.condition}>
                           {editIndex === index && editConditionIndex === i ? (
@@ -671,7 +700,7 @@ console.log('labels',labels[0])
                                   handleChange(labels[index].conditions[i].description, true)
                                   // setDescription(
                                   //   labels[index].conditions[i].description
-                                  // );
+                                  // ); 
                                 }}
                               >
                                 {condition.title}
@@ -695,6 +724,7 @@ console.log('labels',labels[0])
                         </div>
                       );
                     })}
+                   
                   </div>
                   <input
                     type="text"
@@ -736,6 +766,9 @@ console.log('labels',labels[0])
                     }}
                     value={inputPrompt}
                   />
+                   {promptIncorrect && 
+                      <div style={{margin:"20% 0 0 0", padding:"0", position:"absolute"}} ><span>Promp enviado incorrecto</span></div>
+                    }
                   {inputPrompt.split(" ").length >= 3 &&
                   inputPrompt.split(" ")[2] !== "" ? (
                     <div className={styles.buttonsAddFilter}>

@@ -1,12 +1,12 @@
 
 import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import HeaderCard from "../HeaderCard/HeaderCard";
-import styles from "./ModalStatesStripe.module.css";
+import styles from "./ModalStatesDoc.module.css";
 import useCloseOnEsc from "../../../../utils/useClose";
 import { useTranslation } from "react-i18next";
 import DynamicTable from "../DynamicTable/DynamicTable";
 
-const ModalStatesStripe = ({
+const ModalStatesDoc = ({
   icons,
   tableHeaders,
   statesStripe,
@@ -52,4 +52,4 @@ const ModalStatesStripe = ({
   );
 };
 
-export default ModalStatesStripe;
+export default ModalStatesDoc;
