@@ -5,9 +5,18 @@ import { ReactComponent as CameraIcon } from "../../assets/camIconBW.svg";
 import { getContactImage } from "../../../../actions/contacts";
 import { useDispatch } from "react-redux";
 
-const ProfileModalTemplate = ({id,image,handleContactData, handleAssetData}) => {
+const ProfileModalTemplate = ({
+  id,
+  image,
+  handleContactData,
+  handleAssetData,
+  initials,
+  letters,
+  customStyle={},
+  camStyles={}
+}) => {
   const fileInputRef = useRef(null);
-  const dispatch = useDispatch()
+  const dispatch = useDispatch();
   // Función para redimensionar la imagen a 500x500px
   const resizeImage = (
     file,
@@ -17,16 +26,16 @@ const ProfileModalTemplate = ({id,image,handleContactData, handleAssetData}) => 
   ) => {
     return new Promise((resolve) => {
       const reader = new FileReader();
-  
+
       reader.readAsDataURL(file);
       reader.onload = (event) => {
         const img = new Image();
         img.src = event.target.result;
-  
+
         img.onload = () => {
           let width = img.width;
           let height = img.height;
-  
+
           const aspectRatio = width / height;
           if (width > height) {
             width = maxWidth;
@@ -35,15 +44,15 @@ const ProfileModalTemplate = ({id,image,handleContactData, handleAssetData}) => 
             height = maxHeight;
             width = maxHeight * aspectRatio;
           }
-  
+
           const canvas = document.createElement("canvas");
           const ctx = canvas.getContext("2d");
-  
+
           canvas.width = width;
           canvas.height = height;
-  
+
           ctx.drawImage(img, 0, 0, width, height);
-  
+
           // Convertir canvas a base64 (dataURL)
           const base64Image = canvas.toDataURL("image/jpeg", quality);
           resolve(base64Image);
@@ -51,30 +60,39 @@ const ProfileModalTemplate = ({id,image,handleContactData, handleAssetData}) => 
       };
     });
   };
-  
 
   // Maneja la subida y redimensionamiento de la imagen
   const handleImageUpload = async (event) => {
     const file = event.target.files[0];
+    console.log("cambiando la imagen del profile");
     if (file) {
       const base64Image = await resizeImage(file, 500, 500, 0.7);
-      if (handleContactData) handleContactData("image", base64Image); // Aquí ya tienes el base64
-      if(handleAssetData) handleAssetData("image", base64Image);
+      if (handleContactData) {
+        initials
+          ? handleContactData({ name: "profileImage", newValue: base64Image })
+          : handleContactData("image", base64Image);
+      } // Aquí ya tienes el base64
+      if (handleAssetData) handleAssetData("image", base64Image);
     }
   };
-  
+
   // Simula el clic en el input file oculto
   const triggerFileInput = () => {
     fileInputRef.current.click();
   };
 
-
   return (
     <div className={styles.profileModalContainer}>
-      <div className={styles.profileModalTemplate}>
-        <img src={image || emptyImage} alt="Profile" />
+      <div className={styles.profileModalTemplate} style={customStyle}>
+        {initials && !image ? (
+          <div className={styles.initials}>
+            {letters}
+          </div>
+        ) : (
+          <img src={image || emptyImage} alt="Profile" />
+        )}
 
-        <div className={styles.camContainer} onClick={triggerFileInput}>
+        <div className={styles.camContainer} style={camStyles} onClick={triggerFileInput}>
           <CameraIcon className={styles.icon} />
         </div>
 

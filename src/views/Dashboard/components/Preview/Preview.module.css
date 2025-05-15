@@ -769,6 +769,12 @@
 
 .seeBillContainer{
   position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  embed{
+    border-radius: 8px;
+    overflow: hidden;
+  }
 
   &:hover{
     .seeBillContent{

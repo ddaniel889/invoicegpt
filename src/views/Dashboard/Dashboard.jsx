@@ -420,8 +420,10 @@ console.log('statisticsstatisticsstatistics',statistics)
 
   const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
 
+  const [fileNameS3, setFileNameS3] = useState(null);
   return (
-    <PanelTemplate setSwiped={setSwiped} swiped={swiped} setSelectedFileS3={setSelectedFileS3} >
+    <PanelTemplate setSwiped={setSwiped} swiped={swiped} setSelectedFileS3={setSelectedFileS3} 
+    setFileNameS3={setFileNameS3}>
  
       <div className={styles.homeContainer}>
       

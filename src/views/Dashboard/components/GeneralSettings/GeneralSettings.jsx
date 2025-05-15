@@ -18,6 +18,7 @@ import { updateAccount } from "../../../../actions/user";
 import { useDispatch, useSelector } from "react-redux";
 import i18n from "../../../../i18";
 import { useTranslation } from "react-i18next";
+import GetPlus from "./components/GetPlus/GetPlus";
 
 // Objeto con los componentes asociados a cada opción
 
@@ -58,6 +59,7 @@ const GeneralSettings = ({
       const newUserData = {
         nombre: user?.nombre || "",
         email: user?.email || "",
+        profileImage: user?.profileImage || "",
         password: user?.password || "",
         phone: user?.phone || "",
         profileImage: user?.profileImage || "",
@@ -113,6 +115,7 @@ console.log('userDatauserDatauserDatauserDatauserDatauserData',userData)
     { id: "general", icon: <GeneralIcon />, label: t("general") },
     { id: "account", icon: <AccountSettingIcon />, label: t("account") },
     { id: "team", icon: <TeamSettingIcon />, label: t("team") },
+    { id: "getPlus", icon: <TeamSettingIcon />, label: t("getPlus") },
     {
       id: "dataControls",
       icon: <DataControlsSettingIcon />,
@@ -148,6 +151,7 @@ console.log('userDatauserDatauserDatauserDatauserDatauserData',userData)
       />
     ),
     team: () => <Team />,
+    getPlus: () => <GetPlus />,
     dataControls: () => <DataControls />,
     connectedApps: () => (
       <ConnectedApps openModalAutomate={openModalAutomate} />
@@ -161,7 +165,7 @@ console.log('userDatauserDatauserDatauserDatauserDatauserData',userData)
         <li
           key={id}
           onClick={() => id !== "team" && handleClick(id)}
-          className={`${selectedOption === id ? styles.selected : ""} ${id === "team" && styles.disabledOption}`}
+          className={`${selectedOption === id ? styles.selected : ""} ${id === "team" && styles.disabledOption} ${id == 'getPlus' && styles.getPlusOption}`}
         >
           {icon} {label}
         </li>

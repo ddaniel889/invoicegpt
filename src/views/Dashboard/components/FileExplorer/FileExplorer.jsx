@@ -46,6 +46,7 @@ import useSwipe from "../../../../utils/useSwipe";
 import { deletePDF, handleFileUpload } from "../../../../utils/pdfUtils";
 import { useTranslation } from "react-i18next";
 import { goAutomate } from "../../../../actions/automate";
+import { selectDocument } from "../../../../slices/userSlices";
 export default function FileExplorer({
   isOpen,
   setIsOpen,
@@ -58,6 +59,7 @@ export default function FileExplorer({
   setSelectedPdf,
   leftWidth,
   setSelectedFileS3,
+  setFileNameS3
 }) {
   const { t } = useTranslation("PanelTemplate");
   const dispatch = useDispatch();
@@ -811,10 +813,16 @@ export default function FileExplorer({
                           if (typeof setSelectedFileS3 === "function") {
                             setSelectedFileS3(item);
                           }
+                          setFileNameS3(item.Key.split("/").pop())
+                          console.log('este es el item a seleccionar',item)
+                          dispatch(selectDocument({ item }));
                           navigate("/admin/panel/" + uuid);
                         } else {
                           navigate("/admin/panel/" + item.ETag);
                           setSelectedFileS3(item);
+                          dispatch(selectDocument({ item }));
+                          setFileNameS3(item.Key.split("/").pop())
+                          console.log('este es el item a seleccionar',item)
                         }
                       }}
                     >

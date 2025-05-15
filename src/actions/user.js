@@ -80,7 +80,7 @@ export const loginToManager = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.log("Error during login:", error.response.data);
-      throw new Error(error.response.data);
+      throw new Error(error.response.data.message);
     }
   }
 );
@@ -112,6 +112,35 @@ export const getAllAccounts = createAsyncThunk(
           sortAssets,
           sortMontly,
           sortTotal,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return res.data;
+    } catch (error) {
+      console.log("Error fetching accounts:", error);
+      throw new Error("Failed to fetch accounts");
+    }
+  }
+);
+export const getImageAccunt = createAsyncThunk(
+  "user/getImageAccounts",
+  async ({
+    id
+  }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+console.log('buscando imagen de',id)
+      const res = await apiBackend.post(
+        `/user/getImageAccount/${id}/avatar`,
+        {
+       
         },
         {
           headers: {

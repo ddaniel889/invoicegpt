@@ -12,6 +12,7 @@ import { importConnectionAttachment } from "../../../../../../actions/automate";
 import { setTryConnectionAutomate } from "../../../../../../slices/automateSlices";
 import { useTranslation } from "react-i18next";
 import DeleteButton from "../../../DeleteButton/DeleteButton";
+import { getUserFiles } from "../../../../../../actions/scaleway";
 
 const getIcon = (value) => {
   if (value === "application/pdf") {
@@ -41,17 +42,20 @@ const AttachmentNotification = ({ attachments, type, automationId }) => {
   );
   const dispatch = useDispatch();
 
-  console.log("attachments 987 ==>", attachments);
+  const { user } = useSelector((state) => state.user);
+  const userLocalStorage = localStorage.getItem("user");
+  const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
 
   // Inicializar el estado local con los attachments recibidos por props
   useEffect(() => {
     setLocalAttachments(attachments);
   }, [attachments]);
 
-  const handleImportAttachments = (attachmentId, emailId) => {
+  const handleImportAttachments = async (attachmentId, emailId) => {
     setLoading(true);
     dispatch(setTryConnectionAutomate(attachmentId));
-    dispatch(importConnectionAttachment({ attachmentId, automationId, emailId }));
+    await dispatch(importConnectionAttachment({ attachmentId, automationId, emailId })).unwrap();
+    dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken }));
   };
 
   useEffect(() => {
@@ -95,7 +99,6 @@ const AttachmentNotification = ({ attachments, type, automationId }) => {
   return (
     <div className={styles.AttachmentNotification}>
       {displayAttachments.map((attachment, index) => {
-        console.log("attachment 987 ==>", attachment);
         if (type === "Outlook") {
           return (
             <div className={styles.attachment} key={attachment.id}>

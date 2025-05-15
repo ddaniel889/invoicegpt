@@ -180,6 +180,8 @@ const ConnectedApps = ({ openModalAutomate }) => {
                         />
                       </>
         </SearchIconWithIcon>
+      {totalAutomations > 20 && (
+
         <div style={{marginTop:"3%"}} >
         <PaginationTables totalData={totalAutomations}
                 limit={limit}
@@ -188,6 +190,7 @@ const ConnectedApps = ({ openModalAutomate }) => {
                 setLimit={setLimit}
                 father={"connectedApps"} />
         </div>
+              )}
       </div>
       </div>
       {filteredData.length == 0 ? (

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import styles from "./ParameterGrab.module.css";
 import minus from "../../assets/minus.svg";
 import { ReactComponent as GrabIcon } from "../../assets/grabIcon.svg";
@@ -14,7 +14,6 @@ const ParameterGrab = ({
 }) => {
   const [t] = useTranslation("InfoBill");
 
-  console.log(article.id);
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({
       id: article.id,
@@ -24,6 +23,12 @@ const ParameterGrab = ({
     transform: CSS.Transform.toString(transform),
     transition,
   };
+  const inputNameRef= useRef()
+  useEffect(() => {
+    inputNameRef.current?.focus();
+  
+  }, [parametersEditing[article.id]])
+  
   return (
     <div
       ref={setNodeRef}
@@ -46,7 +51,10 @@ const ParameterGrab = ({
             cursor:"pointer"
           }}
         >
-          <p onClick={() => toggleEditing(article.id)}>
+          <p onClick={() => {
+            toggleEditing(article.id)
+            
+          }}>
             {!parametersEditing[article.id] ? t('save') : t('edit')}
           </p>
           {!parametersEditing[article.id] && (
@@ -63,6 +71,7 @@ const ParameterGrab = ({
         <div className={styles.column}>
           {/* {!parametersEditing[article.id] && <p>{t('parameterName')}</p>} */}
           <input
+            ref={inputNameRef}
             type="text"
             placeholder={article.name}
             disabled={parametersEditing[article.id]}

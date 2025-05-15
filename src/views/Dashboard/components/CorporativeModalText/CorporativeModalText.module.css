@@ -62,3 +62,10 @@
     display: flex;
     justify-content: center;
   }
+
+  .textContainerGeneral{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 70%;
+  }

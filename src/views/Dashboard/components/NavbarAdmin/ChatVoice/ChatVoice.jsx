@@ -21,6 +21,7 @@ const ChatVoice = ({ voiceChat, setVoicechat, customPosition }) => {
         navigate(`/admin/chat/${selectedAgent._id}`, {
           state: {
             rowId: finalTranscript,
+            selectedAgentState:selectedAgent
           },
         });
       }

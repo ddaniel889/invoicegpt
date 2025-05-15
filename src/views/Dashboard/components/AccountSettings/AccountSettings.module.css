@@ -54,7 +54,7 @@
       padding: 0;
     }
   }
-
+/* 
   img {
     height: 99px;
     width: 99px;
@@ -63,7 +63,7 @@
     -moz-border-radius: 22px;
     -ms-border-radius: 22px;
     -o-border-radius: 22px;
-  }
+  } */
 
   .profileImageContainer {
     position: relative;

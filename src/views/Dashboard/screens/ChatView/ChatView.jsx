@@ -63,6 +63,7 @@ import {
   deleteAgent,
   getAgentById,
   getImagesAgents,
+  getPublicAgents,
   restartLastMessage,
 } from "../../../../actions/chat.js";
 
@@ -222,7 +223,9 @@ const ChatMenu = ({
   const user = localStorage.getItem("user");
   const userJson = JSON.parse(user);
   const token = userJson.accessToken;
-  const [filteredAgents, setFilteredAgents] = useState([]);
+  const [privateAgentsFiltered, setPrivateAgentsFiltered] = useState([]);
+const [publicAgentsFiltered, setPublicAgentsFiltered] = useState([]);
+const [filteredAgents, setFilteredAgents] = useState([]);
 
   const [optionsSelectedAgent, setOptionsSelectedAgent] = useState(false);
 
@@ -238,50 +241,68 @@ const ChatMenu = ({
     console.log(agents.agents);
   }, [dispatch, token]);
 
-  // Filtrar agentes cuando `searchTerm` cambie
-  useEffect(() => {
-    console.log(agents.agents);
 
-    // Filtrar los agentes según el término de búsqueda
-    const filtered =
-      searchTerm.trim() === ""
-        ? agents.agents
-        : agents.agents.filter((agent) =>
+
+// Agentes privados
+useEffect(() => {
+  const filtered =
+    searchTerm.trim() === ""
+      ? agents.agents
+      : agents.agents.filter((agent) =>
           agent.name.toLowerCase().includes(searchTerm.toLowerCase())
         );
 
-    // Extraer los ids de los agentes filtrados
-    const agentIds = filtered?.map((agent) => agent._id);
+  const agentIds = filtered?.map((agent) => agent._id);
 
-    // Si hay agentes, obtener sus imágenes
-    if (agentIds?.length > 0) {
-      const fetchImages = async () => {
-        try {
-          const response = await dispatch(getImagesAgents({ agentIds }));
-          const images = response.payload.images; // Suponiendo que la respuesta tiene un campo `images`
-          // Combina las imágenes con los agentes
-          const updatedAgents = filtered.map((agent) => {
-            // Encuentra la imagen correspondiente para el agente
-            const image = images.find((img) => img._id === agent._id)?.image;
-            return {
-              ...agent,
-              image, // Añadir la imagen al agente
-            };
-          });
+  if (agentIds?.length > 0) {
+    const fetchImages = async () => {
+      try {
+        const response = await dispatch(getImagesAgents({ agentIds }));
+        const images = response.payload.images;
 
-          // Actualiza el estado con los agentes filtrados y con sus imágenes
-          setFilteredAgents(updatedAgents);
-        } catch (error) {
-          console.error("Error al obtener las imágenes de los agentes:", error);
-        }
-      };
+        const updatedAgents = filtered.map((agent) => {
+          const image = images.find((img) => img._id === agent._id)?.image;
+          return {
+            ...agent,
+            image,
+          };
+        });
+console.log('updatedAgentsupdatedAgents',agents.agents)
+        setPrivateAgentsFiltered(updatedAgents);
+      } catch (error) {
+        console.error("Error al obtener las imágenes de los agentes:", error);
+      }
+    };
 
-      fetchImages();
+    fetchImages();
+  } else {
+    setPrivateAgentsFiltered(filtered);
+  }
+}, [searchTerm, agents, dispatch]);
+
+// Agentes públicos
+useEffect(() => {
+  const searchPublicAgent = async () => {
+    const response = await dispatch(getPublicAgents({ searchTerm }));
+
+    if (response.payload.success && response.payload.agents.length > 0) {
+      setPublicAgentsFiltered(response.payload.agents);
     } else {
-      // Si no hay agentes para los ids proporcionados, solo actualizar el estado con los filtrados
-      setFilteredAgents(filtered);
+      setPublicAgentsFiltered([]);
     }
-  }, [searchTerm, agents, dispatch]);
+  };
+
+  searchPublicAgent();
+}, [searchTerm]);
+
+// Combinar ambos
+useEffect(() => {
+  setFilteredAgents([
+    ...(privateAgentsFiltered || []),
+    ...(publicAgentsFiltered || [])
+  ]);
+}, [privateAgentsFiltered, publicAgentsFiltered]);
+console.log('filteredAgentsfilteredAgentsfilteredAgents',filteredAgents)
 
   const handleTogglePinned = async (agentId, currentPinned = false) => {
     if (!token) {
@@ -592,70 +613,121 @@ const ChatMenu = ({
 
           {!selectedAgent && (
             <div className={styles.agentsContainer}>
-              {filteredAgents?.length > 0 ? (
-                <ul>
-                  {[...filteredAgents] // Hacemos una copia del array antes de ordenar
-                    .sort((a, b) => b.pinned - a.pinned) // Ordena por "pinned", primero los true
-                    .map((agent) => (
-                      <li
-                        key={agent._id}
-                        onClick={() => {
-                          setSelectedAgent(agent);
-                          setImage(agent.image);
-                          console.log("seleccionando agente:", agent);
-                          console.log(`/admin/chat/${agent._id}/${chatId}`);
-                          localStorage.setItem("selectedAgentId", agent._id);
-                          localStorage.removeItem("selectedChatId");
-                          // navigate(`/admin/chat/${chatId}/${agent._id}`);
-                          // navigate(`/admin/agent/${agent._id}`)
+            {filteredAgents?.length > 0 ? (
+  <ul>
+    {/* Primero: Agentes privados */}
+    {[...filteredAgents]
+      .filter((agent) => agent.type !== "public")
+      .sort((a, b) => b.pinned - a.pinned)
+      .map((agent) => (
+        <li
+          key={agent._id}
+          onClick={() => {
+            setSelectedAgent(agent);
+            setImage(agent.image);
+            localStorage.setItem("selectedAgentId", agent._id);
+            localStorage.removeItem("selectedChatId");
+            navigate(`/admin/chat/${agent._id}`);
+          }}
+        >
+          <div className={styles.agentInfo}>
+            <img src={agent?.image || ImageEmpty} alt="" />
+            <p className={styles.agentNameQuantityConversations}>
+              {agent?.name || t("newAgent")}
+              <span>
+                {t("have")}{" "}
+                {
+                  sortChat[0]?.filter((chat) => chat.agent === agent?.name)
+                    .length || 0
+                }{" "}
+                {t("conversations")}
+              </span>
+            </p>
+          </div>
+          <div className={styles.pinnedIcon}>
+            {agent?.pinned ? <Pinned /> : <NotPinned />}
+          </div>
+          <div className={styles.chatMenuSettings}>
+            <button
+              className={styles.moreButton}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedOption({
+                  agent,
+                  x: e.clientX,
+                  y: e.clientY,
+                });
+              }}
+            >
+              <img src={horizontalDots} alt="options" />
+            </button>
+          </div>
+        </li>
+      ))}
 
-                          navigate(`/admin/chat/${agent._id}`);
-                        }}
-                      >
-                        <div className={styles.agentInfo}>
-                          <img src={agent.image || ImageEmpty} alt="" />
-                          <p className={styles.agentNameQuantityConversations}>
-                            {agent.name || t("newAgent")}
+    {/* Texto separador */}
+    {[...filteredAgents].some((agent) => agent.type === "public") && (
+      <li className={styles.publicAgentsLabel}>
+        <strong>{t("publicAgents")}</strong>
+      </li>
+    )}
 
-                            <span>
-                              {t("have")}{" "}
-                              {
-                                sortChat[0]?.filter(
-                                  (chat) => chat.agent === agent.name
-                                ).length
-                              }{" "}
-                              {t("conversations")}
-                            </span>
-                          </p>
-                        </div>
+    {/* Luego: Agentes públicos */}
+    {[...filteredAgents]
+      .filter((agent) => agent.type === "public")
+      .sort((a, b) => b.pinned - a.pinned)
+      .map((agent) => (
+        <li
+          key={agent._id}
+          onClick={() => {
+            setSelectedAgent(agent);
+            setImage(agent.image);
+            localStorage.setItem("selectedAgentId", agent._id);
+            localStorage.removeItem("selectedChatId");
+            navigate(`/admin/chat/${agent._id}`);
+          }}
+        >
+          <div className={styles.agentInfo}>
+            <img src={agent?.image || ImageEmpty} alt="" />
+            <p className={styles.agentNameQuantityConversations}>
+              {agent?.name || t("newAgent")}
+              <span>
+                {t("have")}{" "}
+                {
+                  sortChat[0]?.filter((chat) => chat.agent === agent?.name)
+                    .length || 0
+                }{" "}
+                {t("conversations")}
+              </span>
+            </p>
+          </div>
+          <div className={styles.pinnedIcon}>
+            {agent?.pinned ? <Pinned /> : <NotPinned />}
+          </div>
+          <div className={styles.chatMenuSettings}>
+            <button
+              className={styles.moreButton}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedOption({
+                  agent,
+                  x: e.clientX,
+                  y: e.clientY,
+                });
+              }}
+            >
+              <img src={horizontalDots} alt="options" />
+            </button>
+          </div>
+        </li>
+      ))}
+  </ul>
+) : (
+  <div className={styles.noFilesContainer}>
+    <h3>{t("noAgentsfound")}</h3>
+  </div>
+)}
 
-                        <div className={styles.pinnedIcon}>
-                          {agent.pinned ? <Pinned /> : <NotPinned />}
-                        </div>
-                        <div className={styles.chatMenuSettings}>
-                          <button
-                            className={styles.moreButton}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedOption({
-                                agent,
-                                x: e.clientX,
-                                y: e.clientY,
-                              });
-                            }}
-                          >
-                            <img src={horizontalDots} alt="horizontalDots" />{" "}
-                            {/* <HorizontalDots className={styles.icon} /> */}
-                          </button>
-                        </div>
-                      </li>
-                    ))}
-                </ul>
-              ) : (
-                <div className={styles.noFilesContainer}>
-                  <h3>{t("noAgentsfound")}</h3>
-                </div>
-              )}
             </div>
           )}
         </div>
@@ -802,9 +874,10 @@ export const ChatBody = ({
   chatId,
   setChatAgentId,
   isAgentModal,
-  proptText,
-  autoClear,
-  setAutoClear,
+
+  proptText, autoClear, setAutoClear,
+  filePayload,
+  setFilePayload,
   newChat,
   setNewChat
 }) => {
@@ -895,7 +968,6 @@ export const ChatBody = ({
 
   const fileInputRef = useRef(null);
   const [fileInfo, setFileInfo] = useState(null);
-  const [filePayload, setFilePayload] = useState(null);
 
   const buildChatGptPayload = (info) => {
     return {
@@ -1406,6 +1478,7 @@ export const ChatBody = ({
         <div
           className={`${styles.chatTextContainer} ${messages?.length >= 1 && styles.chatTextContainerEnd}`}
         >
+          <div className={`${styles.loading} ${isLoadBot ? styles.active : ""}`}></div>
           <div
             className={styles.chat}
             onDragOver={(e) => e.preventDefault()} // Necesario para permitir el drop
@@ -1552,6 +1625,8 @@ export const ChatBody = ({
                 </button>
               </div>
               <div>
+                
+                
                 {messages?.length >= 1 && (
                   <div onClick={() => setAutoClear((prev) => !prev)} className={styles.restartButton} style={{
                     color: autoClear && 'black'
@@ -1732,14 +1807,10 @@ const ChatView = () => {
   const location = useLocation();
   const [newChat, setNewChat] = useState()
 
-  const { rowId } = location.state || {}; // Obtener la variable que pasaste
+  const { rowId ,selectedAgentState} = location.state || {}; // Obtener la variable que pasaste
   console.log("enviando el id por contacts", rowId);
 
-  useEffect(() => {
-    if (rowId) {
-      setInputValue(rowId);
-    }
-  }, [rowId]);
+
 
   useEffect(() => {
     console.log("id del agente", agentId);
@@ -1787,6 +1858,7 @@ const ChatView = () => {
   const [corporativeMessage, setCorporativeMessage] = useState("");
   const [autoClear, setAutoClear] = useState(false)
   const [groupedMessages, setGroupedMessages] = useState([])
+  const [filePayload, setFilePayload] = useState(null);
 
 
   const handleSendMessage = async (
@@ -2057,6 +2129,30 @@ const ChatView = () => {
     }
   };
 
+  const [initialChatTriggered, setInitialChatTriggered] = useState(false);
+
+  // Actualiza los estados cuando llega location.state
+  useEffect(() => {
+    if (location?.state?.rowId && location?.state?.selectedAgentState) {
+      setInputValue(location.state.rowId);
+      setSelectedAgent(location.state.selectedAgentState);
+      setInitialChatTriggered(true);
+    }
+  }, [location.state]);
+  
+  // Ejecuta handleChat una vez, después de que los estados estén listos
+  useEffect(() => {
+    if (inputValue && selectedAgent && initialChatTriggered ) {
+      handleChat({
+        text: inputValue,
+        agent: selectedAgent.name,
+        agentId: selectedAgent._id,
+        file: filePayload,
+      });
+      setInitialChatTriggered(false); // Para evitar múltiples ejecuciones
+    }
+  }, [inputValue, selectedAgent, filePayload, initialChatTriggered]);
+
   const [leftWidth, setLeftWidth] = useState(200); // Establecer el ancho inicial al 50%
   const isResizing = useRef(false); // Para detectar cuando el usuario está arrastrando
   const startX = useRef(0); // Almacenar la posición inicial del ratón
@@ -2126,6 +2222,7 @@ const ChatView = () => {
     answer: 3,
   });
   const [selectedFileS3, setSelectedFileS3] = useState(null);
+  const [fileNameS3, setFileNameS3] = useState(null);
   return (
     <PanelTemplate
       menuOpenChat={menuOpenChat}
@@ -2136,6 +2233,7 @@ const ChatView = () => {
         width: "100vw",
       }}
       setSelectedFileS3={setSelectedFileS3}
+      setFileNameS3={setFileNameS3}
     >
       <div className={styles.chatSection}>
         <ChatMenu
@@ -2158,6 +2256,7 @@ const ChatView = () => {
           chats={chats}
           handleSendMessage={handleSendMessage}
           setNewChat={setNewChat}
+          newChat={newChat}
         />
         {!isMobile && (
           <div
@@ -2189,6 +2288,8 @@ const ChatView = () => {
           setAutoClear={setAutoClear}
           newChat={newChat}
           setNewChat={setNewChat}
+          filePayload={filePayload} setFilePayload={setFilePayload}
+
         />
         {showNewAgent && (
           <NewAgentComponent

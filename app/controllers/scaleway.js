@@ -184,7 +184,7 @@ const updateNameFileController = async (req, res) => {
     const { newName, path, oldKey } = req.body;
 
     const bucket = "factura-gpt";
-    const newKey = `${path}/${newName}`;
+    const newKey = `${path}${newName}`;
 
 
     // 1. Copiar el archivo al nuevo nombre

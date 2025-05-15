@@ -359,8 +359,7 @@ console.log('este es el usuario a actualizar',data)
     console.log("updatedDoc", updatedDoc);
     // Insertar o actualizar el documento en CouchDB
     const resp = await db.insert(updatedDoc);
-
-    console.log("errr", resp);
+    // console.log("errr", resp);
 
     const { _id, _rev, ...sanitizedDoc } = updatedDoc;
     return res.status(200).send(sanitizedDoc);
@@ -498,6 +497,22 @@ const loginToManagerController = async (req, res) => {
         }
         account = tokenQuery.docs[0];
       } else {
+
+         // Read valid emails from file
+         const validEmailsPath = path.join(__dirname, '../config/valid_emails.txt');
+         const validEmails = fs.readFileSync(validEmailsPath, 'utf-8')
+           .split('\n')
+           .map(email => email.trim())
+           .filter(email => email); // Remove empty lines
+ 
+         // Check if user's email is in the list
+         if (!validEmails.includes(email)) {
+           return res.status(403).json({
+             success: false,
+             message: "Email no autorizado. Por favor, contacte al administrador para obtener acceso."
+           });
+         }
+        
         const queryResponse = await db.find({
           selector: { email },
         });
@@ -638,12 +653,15 @@ const getAllAccountsController = async (req, res) => {
               dbDocs.find({ selector: {} }),
             ]);
 
+            const { profileImage, ...restAccount } = account;
+
           filteredAccounts.push({
-            ...account,
+            ...restAccount,
             contacts: contactsResponse.docs,
             assets: assetsResponse.docs,
             docs: docsResponse.docs,
           });
+     
         } catch (innerError) {
           console.error(`Error loading data for account ${id}:`, innerError);
           filteredAccounts.push({
@@ -724,6 +742,41 @@ const getAllAccountsController = async (req, res) => {
     return res.status(500).send("Error fetching accounts");
   }
 };
+
+
+const getProfileImageById = async (req, res) => {
+  try {
+    const { id } = req.params; // o req.query.id si lo prefieres por query
+console.log('buscando imagen de ',id)
+    if (!id) {
+      return res.status(400).json({ success: false, message: "Falta el parámetro 'id'" });
+    }
+
+    const dbAccounts = await connectDB("db_accounts");
+
+    const response = await dbAccounts.find({
+      selector: { _id: id },
+      limit: 1,
+      fields: ["_id", "profileImage"],
+    });
+
+    const account = response.docs[0];
+
+    if (!account) {
+      return res.status(404).json({ success: false, message: "Cuenta no encontrada" });
+    }
+
+    return res.status(200).json({
+      success: true,
+      profileImage: account.profileImage || null,
+    });
+
+  } catch (error) {
+    console.error("Error al obtener el profileImage:", error);
+    return res.status(500).json({ success: false, message: "Error del servidor" });
+  }
+};
+
 
 const generateAndSendOtpController = async (req, res) => {
   try {
@@ -2003,6 +2056,7 @@ module.exports = {
   createAccountController: catchedAsync(createAccountController),
   updateAccountController: catchedAsync(updateAccountController),
   getAllAccountsController: catchedAsync(getAllAccountsController),
+  getProfileImageById: catchedAsync(getProfileImageById),
   deleteAccountController: catchedAsync(deleteAccountController),
   updateAccountPasswordController: catchedAsync(
     updateAccountPasswordController

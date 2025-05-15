@@ -12,6 +12,7 @@ import PaginationTables from "../../components/PaginationTables/PaginationTables
 import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
 import { deleteNotification } from "../../../../actions/user";
 import Button from "../../components/Button/Button";
+import useFocusShortcut from "../../../../utils/useFocusShortcut";
 
 const ButtonsOptions = ({ option, index }) => {
   const { t } = useTranslation("ArticlesTransactions");
@@ -144,6 +145,9 @@ const NotificationsView = () => {
 
   const searchInputRef = useRef(null);
 
+  useFocusShortcut(searchInputRef, "k");
+
+
   const getAllNotificationsFn = async () => {
     console.log("entra al fn",selectedOption.date);
     const response = await dispatch(
@@ -171,11 +175,13 @@ const NotificationsView = () => {
   }, [limit, page, selectedOption,searchTerm]);
 
   const [selectedFileS3, setSelectedFileS3] = useState(null);
+  const [fileNameS3, setFileNameS3] = useState(null);
   return (
     <PanelTemplate
       setSwiped={setSwiped}
       swiped={swiped}
       setSelectedFileS3={setSelectedFileS3}
+      setFileNameS3={setFileNameS3}
     >
       <div
         className={styles.container}
@@ -189,6 +195,8 @@ const NotificationsView = () => {
           ref={searchInputRef}
           additionalInfo={
             <>
+            {total?.length > 20 && (
+
               <PaginationTables
                 totalData={total}
                 limit={limit}
@@ -196,6 +204,7 @@ const NotificationsView = () => {
                 setPage={setPage}
                 setLimit={setLimit}
               />
+            )}
             </>
           }
           buttons={
