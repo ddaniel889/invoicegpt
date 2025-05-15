@@ -60,7 +60,8 @@ const CustomDropdown = ({
   setSelectedColor,
   backgroundColor,
   setIcon,
-  father
+  father,
+  fnUpDateDoc
 }) => {
   const [t] = useTranslation("Preview");
   const data = AutomateDataComponent();
@@ -83,10 +84,14 @@ const CustomDropdown = ({
     }
   };
 
-  const handleOptionClick = (option) => {
+  const handleOptionClick = (option,index) => {
+
+   fnUpDateDoc && fnUpDateDoc(index) 
+
     if (fromHeader && option.email) {
       setSelectedOption(option);
       setIsOpen(false);
+
     } else {
       setSelectedOption(option);
       setIsOpen(false);
@@ -585,7 +590,7 @@ const CustomDropdown = ({
                           if (!AIModels) {                            
                             setSelectedOption &&
                               handleOptionClick(
-                                hasObject ? option.value : option
+                                hasObject ? option.value : option,index
                               );
                             setSelectedColor &&
                               setSelectedColor(colorMap[option]);

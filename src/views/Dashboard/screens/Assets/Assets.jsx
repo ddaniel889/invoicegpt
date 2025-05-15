@@ -417,7 +417,10 @@ const Assets = () => {
           }}
         >
           {" "}
-          <img
+          <img onError={(e) => {
+      e.target.onerror = null; 
+      e.target.src = imageEmpty; 
+    }}
             src={row.image || imageEmpty}
             alt="Asset"
             width="50"

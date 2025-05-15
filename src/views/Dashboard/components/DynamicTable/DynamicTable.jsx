@@ -13,7 +13,8 @@ const DynamicTable = ({
   hideCheckbox = false,
   path = "",
   ref,
-  limit
+  limit,
+  setShowStatesStripes
 }) => {
   const [t] = useTranslation('Contacts')
   const [sortConfig, setSortConfig] = useState({
@@ -23,10 +24,8 @@ const DynamicTable = ({
   const [localLimit, setLocalLimit] = useState(limit)
 
   useEffect(() =>{
-    console.log('entra en el use effect de dynamic table', limit)
     setLocalLimit(limit)
   },[])
-  console.log('esto es local limit', localLimit)
   console.log('esto es data', data)
 
   // Función para obtener el valor correcto basado en la clave
@@ -146,8 +145,14 @@ const DynamicTable = ({
           sortedData.map((item, index) => renderRow(item, index, onSelect))}
         </tbody>
       </table>
-          {localLimit && <div className={styles.seeMoreContainer}>
-            <span onClick={() => setLocalLimit(null)}>{t('seeMore')}</span>
+          {localLimit === 2 && <div className={styles.seeMoreContainer}>
+            <span onClick={() => setLocalLimit(5)}>{t('seeMore')}</span>
+            </div>}
+            {localLimit === 5 && <div className={styles.seeMoreContainer}>
+            <span onClick={() => setLocalLimit(2)}>{t('seeLess')}</span>
+            </div>}
+             {localLimit === 5 && <div className={styles.seeMoreContainer}>
+            <span onClick={() => setShowStatesStripes(true)}>{t('seeMore')}</span>
             </div>}
     </div>
   );

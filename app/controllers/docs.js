@@ -539,7 +539,7 @@ const updateDoc = async (req, res) => {
     const { docId, updates } = req.body;  // Recibe un objeto con múltiples campos
     const user = req.user;
     const id = user._id.split("_").pop();
-    
+    console.log('entra en el controlador para actualizar docs', updates)
     // Validación de los datos necesarios
     if (!docId || !updates || typeof updates !== 'object' || Object.keys(updates).length === 0) {
       return res.status(400).json({

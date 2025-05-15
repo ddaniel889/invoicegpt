@@ -166,6 +166,8 @@ const FilesFilterModal = ({
           </Button>
         </HeaderCard>
         {/* Content */}
+        <div style={{padding:"0px 20px 10px 20px"}}>
+
         <div className={styles.contentContainer}>
           <div>
             {" "}
@@ -423,6 +425,7 @@ const FilesFilterModal = ({
               ))}
             </div>
           </div>
+        </div>
         </div>
       </div>
     </div>

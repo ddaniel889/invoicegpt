@@ -59,6 +59,7 @@ export default function InvoiceForm({
   const [agoDate, setAgoDate] = useState()
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
+    console.log('filemaneS3', fileNameS3)
 
    useEffect(() => {
 
@@ -186,6 +187,7 @@ const [editingName,setEditingName] = useState(false)
                     oldKey: selectedFileS3?.Key,
                   })
                   
+
                   // await dispatch(
                   //   updateNameFileS3({
                   //     newName: fileNameS3,
@@ -196,6 +198,7 @@ const [editingName,setEditingName] = useState(false)
                   // console.log("selecteds3", selectedFileS3);
                   // console.log("fileNameS3", fileNameS3);
                   // await dispatch(getUserFiles({ userId: user.id })).unwrap();
+
                 }}
                 value={fileNameS3}
                 onChange={(e) => setFileNameS3(e.target.value)} // actualiza el valor
