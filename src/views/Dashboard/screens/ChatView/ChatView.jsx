@@ -1221,7 +1221,8 @@ export const ChatBody = ({
 
 
   useEffect(() => {
-      if(newChat){
+      if(false){
+      // if(newChat){
         setNewChat(false)
         setGroupedMessages("")
       }else{
