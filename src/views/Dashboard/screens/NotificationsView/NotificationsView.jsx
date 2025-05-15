@@ -69,14 +69,14 @@ const NotificationsView = () => {
 
   // const [unreadEmails, setUnreadEmails] = useState(true);
   const [expandedNotifications, setExpandedNotifications] = useState({});
-  const [limit, setLimit] = useState(20);
+  const [limit, setLimit] = useState(5);
   const [page, setPage] = useState(0);
   const [total, setTotal] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     setPage(0);
-  }, [limit]);
+  }, [limit,searchTerm]);
 
   const toggleNotification = (id) => {
     setExpandedNotifications((prev) => ({
@@ -185,12 +185,12 @@ const NotificationsView = () => {
         // }}
       >
         <ClientsHeader
-          title={`${t("notificationManagement")} (${notifications?.length})`}
+          title={`${t("notificationManagement")} (${total})`}
           ref={searchInputRef}
           additionalInfo={
             <>
               <PaginationTables
-                totalData={total?.length}
+                totalData={total}
                 limit={limit}
                 page={page}
                 setPage={setPage}
