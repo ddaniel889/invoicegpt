@@ -24,28 +24,32 @@
     display: none;
   }
 }
-.infoProfilesContainer{
+
+.infoProfilesContainer {
   display: flex;
   align-items: center;
   gap: 5px;
 }
-.initials,.profileImage{
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
+
+.initials,
+.profileImage {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
   border-radius: 50%;
-  display: flex
-;
+  display: flex;
   align-items: center;
   justify-content: center;
   background: var(--_16c098-background);
   color: var(--white-color);
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 600;
 }
-.profileImage{
+
+.profileImage {
   object-fit: cover;
 }
+
 .listRight {
   background: linear-gradient(90deg, var(--_11a380-background) 0%, var(--_0c6d56-background) 100%);
   width: 38px;
@@ -324,7 +328,8 @@
   flex: 0.20;
   /* color: var(--_16c098-color); */
   text-align: center;
-  button{
+
+  button {
     background-color: var(--red-color);
     color: var(--white-color);
     font-size: 14px;
@@ -333,7 +338,8 @@
     border: none;
     padding: 2px 6px;
     cursor: pointer;
-    &.active{
+
+    &.active {
       background-color: var(--_16c098-background);
     }
   }
@@ -386,11 +392,11 @@
   transition: 0.4s;
 }
 
-input:checked + .slider {
+input:checked+.slider {
   background-color: var(--_16c098-background);
 }
 
-input:checked + .slider:before {
+input:checked+.slider:before {
   transform: translateX(14px);
 }
 
@@ -610,13 +616,16 @@ input:checked + .slider:before {
   padding: 0px 10px;
   box-sizing: border-box;
   gap: 20px;
-  > div {
+
+  >div {
     width: 100%;
   }
+
   .staticsContainer {
     display: flex;
     flex-wrap: wrap;
   }
+
   p {
     margin: 0;
   }
@@ -661,6 +670,7 @@ input:checked + .slider:before {
 }
 
 @media screen and (max-width: 1024px) {
+
   .statisticsHeader,
   .homeContent {
     flex-direction: column;
@@ -677,6 +687,7 @@ input:checked + .slider:before {
   -ms-border-radius: 99px;
   -o-border-radius: 99px;
 }
+
 .analitycsHeader {
   display: flex;
   justify-content: space-between;
@@ -684,32 +695,38 @@ input:checked + .slider:before {
   flex-wrap: wrap;
   gap: 10px;
   padding: 10px;
+
   .data {
     display: flex;
     align-items: center;
     margin-left: 10px;
     gap: 10px;
+
     svg {
       width: 30px;
       height: 30px;
     }
   }
 }
+
 .analitycsHeaderRight {
   display: flex;
   align-items: center;
   gap: 20px;
   flex-wrap: wrap;
-  @media (width <= 768px) {
+
+  @media (width <=768px) {
     padding: 0 10px;
   }
 }
+
 .timerContainer {
   display: flex;
   align-items: center;
   flex: 1;
   gap: 10px;
 }
+
 .talkWithFacturaGPT {
   display: flex;
   height: 38px;
@@ -845,6 +862,7 @@ input:checked + .slider:before {
     flex-direction: column;
     gap: 10px;
     margin-bottom: 10px;
+
     .row {
       display: flex;
       align-items: center;
@@ -888,6 +906,7 @@ input:checked + .slider:before {
 .expenseAccountsHeader {
   display: flex;
   gap: 10px;
+
   button {
     flex: 1;
     background-color: transparent;
@@ -907,6 +926,7 @@ input:checked + .slider:before {
     align-items: center;
     gap: 10px;
   }
+
   .selectedTabBtn {
     color: var(--_0d-color);
     border: 1px solid var(--_0000001a-border);
@@ -917,7 +937,7 @@ input:checked + .slider:before {
   }
 }
 
-.buttonContainerTableTop{
+.buttonContainerTableTop {
   display: flex;
   align-items: center;
   /* justify-content: space-between; */

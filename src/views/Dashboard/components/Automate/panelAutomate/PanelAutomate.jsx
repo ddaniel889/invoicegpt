@@ -263,7 +263,7 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
               }}
             >
               {" "}
-              <img src={automation} alt="automation" />
+              {/* <img src={automation} alt="automation" /> */}
               {t("save")}
             </Button>
           </HeaderCard>
