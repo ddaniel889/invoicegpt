@@ -1,22 +1,28 @@
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./Dashboard.module.css";
+import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+
 import * as XLSX from "xlsx";
 import profilePlus from "./assets/profilePlus.svg";
 import circuit from "./assets/circuit.svg";
-import magnify from "./assets/magnify.svg";
+// import magnify from "./assets/magnify.svg";
 import openEmail from "./assets/openEmail.svg";
-import plus from "./assets/plus.svg";
+// import plus from "./assets/plus.svg";
 import profiles from "./assets/profiles.svg";
 import analyticsIcon from "./assets/analyticsIcon.svg";
 import greenArrow from "./assets/greenArrow.svg";
 import redArrow from "./assets/redArrow.svg";
-import optionDots from "./assets/optionDots.svg";
+// import optionDots from "./assets/optionDots.svg";
 import { ReactComponent as DownloadIcon } from "./assets/downloadIconGray.svg";
 import KIcon from "./assets/KIcon.svg";
 import Button from "./components/Button/Button";
-import emptyImage from "./assets/ImageEmpty.svg";
+// import emptyImage from "./assets/ImageEmpty.svg";
 
-import { useNavigate } from "react-router-dom";
+import { createSetupIntent } from "../../actions/stripe";
+
+
+
 import {
   deleteAccount,
   getAllAccounts,
@@ -25,23 +31,24 @@ import {
   updateAcount,
   // createPaymentIntent
 } from "../../actions/user";
+
 import { useDispatch, useSelector } from "react-redux";
 import { MdOutlineMarkEmailRead } from "react-icons/md";
 import Payment from "./screens/AccountSettings/StripeComponents/Payment";
 import SetupPayment from "./screens/AccountSettings/StripeComponents/SetupPayment";
-import { loadStripe } from "@stripe/stripe-js";
 import AccountSettings from "./screens/AccountSettings/AccountSettings";
-const stripePromise = loadStripe(
-  "pk_test_51RN35zQ4aaP8AJy7HHcwnhM2EqrDNRyPWIohL4cTCQTV7xdeDcKjkYNrcY1yXZeDdcRaUIyupOujuQCgigStxkXZ001iU32eOG"
-);
-import { useTranslation } from "react-i18next";
+// import { loadStripe } from "@stripe/stripe-js";
+// const stripePromise = loadStripe(
+//   "pk_test_51RN35zQ4aaP8AJy7HHcwnhM2EqrDNRyPWIohL4cTCQTV7xdeDcKjkYNrcY1yXZeDdcRaUIyupOujuQCgigStxkXZ001iU32eOG"
+// );
+
+import { setPaginationSlice } from "../../slices/paginationSlices";
 import PanelTemplate from "./components/PanelTemplate/PanelTemplate";
 import PaginationTables from "./components/PaginationTables/PaginationTables";
 import SearchIconWithIcon from "./components/SearchIconWithIcon/SearchIconWithIcon";
 import FiltersDropdownContainer from "./components/FiltersDropdownContainer/FiltersDropdownContainer";
 import DynamicTable from "./components/DynamicTable/DynamicTable";
 import OptionsPopup from "./components/OptionsPopup/OptionsPopup";
-import { setPaginationSlice } from "../../slices/paginationSlices";
 import DeleteAccountModal from "./components/DeleteAccountModal/DeleteAccountModal";
 
 const AccountsDashboard = () => {
@@ -73,7 +80,7 @@ const AccountsDashboard = () => {
   useEffect(() => {
     const fetchImages = async () => {
       if (!accounts?.length) return;
-  console.log('imagenes desde front')
+      console.log('imagenes desde front')
       const accountsWithImages = await Promise.all(
         accounts.map(async (account) => {
           try {
@@ -86,13 +93,13 @@ const AccountsDashboard = () => {
           }
         })
       );
-  
+
       setLocalAccounts(accountsWithImages);
     };
-  
+
     fetchImages();
   }, [accounts]);
-  
+
   useEffect(() => {
     setLocalTotalAccounts(totalAccounts);
   }, [totalAccounts]);
@@ -182,13 +189,14 @@ const AccountsDashboard = () => {
       console.log("resp asset", response);
 
 
-    
+
       setLocalAccounts(response.payload.accounts);
       setLocalTotalAccounts(response.payload.total);
       setFilteredAccounts(response.payload.accounts);
-      
+
     }
   };
+
   useEffect(() => {
     fn();
   }, [limit, page, searchTerm, selectedOption]);
@@ -309,7 +317,7 @@ const AccountsDashboard = () => {
   const [swiped, setSwiped] = useState(false);
   const [allAssetsInfo, setAllAssetsInfo] = useState([]);
   const [accountSelected, setAccountSelected] = useState([]);
-  const [accountsInfoSelecteds,setAccountsInfoSelecteds]= useState([])
+  const [accountsInfoSelecteds, setAccountsInfoSelecteds] = useState([])
   const dynamicTableRef = useRef(null);
   const popupButtonRef = useRef([]);
 
@@ -327,8 +335,9 @@ const AccountsDashboard = () => {
 
   const handlePay = async () => {
     // createPaymentIntent()
-
-    console.log("paying");
+    // alert(2)
+    // console.log("paying");
+    dispatch(createSetupIntent())
   };
 
   const tableHeaders = [
@@ -366,7 +375,7 @@ const AccountsDashboard = () => {
     }
   };
 
-  const toggleSelection = (id) => {};
+  const toggleSelection = (id) => { };
 
   const handleClick = (row) => {
     dispatch(
@@ -384,9 +393,9 @@ const AccountsDashboard = () => {
     setAccountsInfoSelecteds([...accountsInfoSelecteds, account])
   };
 
-  const toggleAccountSelection = async () => {};
+  const toggleAccountSelection = async () => { };
 
-const [showDeleteAccounts,setShowDeleteAccounts] = useState(false)
+  const [showDeleteAccounts, setShowDeleteAccounts] = useState(false)
 
 
   const handleDeleteAccount = () => {
@@ -397,8 +406,8 @@ const [showDeleteAccounts,setShowDeleteAccounts] = useState(false)
     setAccountSelected([]);
     setAccountsInfoSelecteds([])
   };
-  
-  const handleExportAccount= () => {
+
+  const handleExportAccount = () => {
     if (!accountsInfoSelecteds || !accountsInfoSelecteds.length) return;
 
     // const formattedData = accountsInfoSelecteds.map(acc => {
@@ -413,12 +422,12 @@ const [showDeleteAccounts,setShowDeleteAccounts] = useState(false)
       assets: acc.assets.length,
       tokenMonth: acc.tokenMonth,
       tokenTotal: acc.tokenTotal,
-      
+
     }));
-  
+
     const worksheet = XLSX.utils.json_to_sheet(formattedData);
     const workbook = XLSX.utils.book_new();
-  
+
     XLSX.utils.book_append_sheet(workbook, worksheet, "Cuentas");
     XLSX.writeFile(workbook, "cuentas.xlsx");
   }
@@ -502,19 +511,19 @@ const [showDeleteAccounts,setShowDeleteAccounts] = useState(false)
       <td>
         <div className={styles.name}>
           <div className={styles.infoProfilesContainer}>
-          <div>
-                {row?.profileImage && !imageError ? (
-                  <img
-                    className={styles.profileImage}
-                    src={row.profileImage}
-                    onError={() => setImageError(true)}
-                  />
-                ) : (
-                  <div className={styles.initials}>
-                    {row?.nombre?.split(" ").map((word) => word[0] || "U")}
-                  </div>
-                )}
-              </div>
+            <div>
+              {row?.profileImage && !imageError ? (
+                <img
+                  className={styles.profileImage}
+                  src={row.profileImage}
+                  onError={() => setImageError(true)}
+                />
+              ) : (
+                <div className={styles.initials}>
+                  {row?.nombre?.split(" ").map((word) => word[0] || "U")}
+                </div>
+              )}
+            </div>
             <span onClick={() => setShowAccountSettings(row)}>
               {row?.email}
             </span>
@@ -718,66 +727,48 @@ const [showDeleteAccounts,setShowDeleteAccounts] = useState(false)
               <h1 className={styles.tableTitle}>{t("trackingAndStatuses")} </h1>
               {/* <span className={styles.tableSpan}>Asocidos y sus cuentas</span> */}
               <div className={styles.buttonContainerTableTop}>
-                {/* <Button
-                  // key={index}
-                  className={styles.changeTabButton}
-                  action={() => navigate("/admin/users")}
-                  // type={button.type}
-                  // headerStyle={button.headerStyle}
-                >
-                  {t("charge")}
-                </Button> */}
-                {/* <button
-                  onClick={() => navigate("/admin/users")}
-                  className={styles.changeTabButton}
-                >
-                  {t('charge')}
-                </button> */}
+
                 {userRedux?.role !== "user" && (
                   <Button
                     // key={index}
                     className={styles.changeTabButton}
                     action={() => navigate("/admin/users")}
-                    // type={button.type}
-                    // headerStyle={button.headerStyle}
+                  // type={button.type}
+                  // headerStyle={button.headerStyle}
                   >
                     {t("goToUsers")}
                   </Button>
-
-                  // <button
-                  //   onClick={() => navigate("/admin/users")}
-                  //   className={styles.changeTabButton}
-                  // >
-                  //   {t('goToUsers')}
-                  // </button>
                 )}
 
-                <Button
-                  // key={index}
-                  className={styles.addClientButton}
-                  action={() => setShowAccountSettings(true)}
-                  // type={button.type}
-                  headerStyle={{ padding: "11.5px" }}
-                >
-                  <img src={plus} alt="Add client" />
-                </Button>
+                {userRedux?.role === "superadmin" && (
+                  <Button
+                    // key={index}
+                    // action={() => setShowAccountSettings(true)}
+                    // type={button.type}
+                    className={styles.addClientButton}
+                    action={() => handlePay()}
+                    headerStyle={{ padding: "11.5px" }}
+                  >
+                    Cobrar
+                  </Button>
+                )}
 
                 {accountSelected?.length >= 1 && (
-                <>
-                  <Button
-                    type="white"
-                    action={() => setShowDeleteAccounts(true)}
-                    headerStyle={{ padding: "6px 10px" }}
-                  >
-                    {t("delete")}
-                  </Button>
-                  <Button
-                    type="white"
-                    action={handleExportAccount}
-                    headerStyle={{ padding: "6px 10px" }}
-                  >
-                     <DownloadIcon />
-                  </Button></>
+                  <>
+                    <Button
+                      type="white"
+                      action={() => setShowDeleteAccounts(true)}
+                      headerStyle={{ padding: "6px 10px" }}
+                    >
+                      {t("delete")}
+                    </Button>
+                    <Button
+                      type="white"
+                      action={handleExportAccount}
+                      headerStyle={{ padding: "6px 10px" }}
+                    >
+                      <DownloadIcon />
+                    </Button></>
                 )}
                 {/* <button
                 onClick={() => setShowAccountSettings(true)}
@@ -790,14 +781,14 @@ const [showDeleteAccounts,setShowDeleteAccounts] = useState(false)
             </div>
             <div></div>
             <div className={styles.filtersTableTop}>
-              {localTotalAccounts > 20&&(
+              {localTotalAccounts > 20 && (
 
                 <PaginationTables
-                totalData={localTotalAccounts}
-                limit={limit}
-                page={page}
-                setPage={setPage}
-                setLimit={setLimit}
+                  totalData={localTotalAccounts}
+                  limit={limit}
+                  page={page}
+                  setPage={setPage}
+                  setLimit={setLimit}
                 />
               )}
 
@@ -938,11 +929,11 @@ const [showDeleteAccounts,setShowDeleteAccounts] = useState(false)
 
         {showDeleteAccounts && (
           <DeleteAccountModal
-          setShowDeleteAccounts={setShowDeleteAccounts}
-          accountSelected={accountSelected}
-          user={userRedux}
-          setAccountSelected={setAccountSelected}
-          setAccountsInfoSelecteds={setAccountsInfoSelecteds}
+            setShowDeleteAccounts={setShowDeleteAccounts}
+            accountSelected={accountSelected}
+            user={userRedux}
+            setAccountSelected={setAccountSelected}
+            setAccountsInfoSelecteds={setAccountsInfoSelecteds}
           />
         )}
         {showAccountSettings && (

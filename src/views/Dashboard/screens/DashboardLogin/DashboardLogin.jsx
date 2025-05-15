@@ -240,9 +240,6 @@ const DashboardLogin = () => {
     }
   };
   const handleSignup = async () => {
-    console.log(storedEmail);
-    console.log(storedPassword);
-  
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const hasUppercase = /[A-Z]/.test(storedPassword);
     const hasNumber = /[0-9]/.test(storedPassword);
@@ -271,15 +268,18 @@ const DashboardLogin = () => {
       setIsLoading(true);
       setError('')
       const language = await localStorage.getItem("language");
-      console.log("language", language);
   
-        // setMode("otp");
-        // navigate("/otp");
-        // setResendTimer(45);
-      await dispatch(sendOTP({ nombre, email: storedEmail, language, })).unwrap();
-      setMode("otp");
-      navigate("/otp");
-      setResendTimer(45);
+
+      const resp = await dispatch(sendOTP({ nombre, email: storedEmail, language, })).unwrap();
+      console.log('resp', resp)
+
+      if(resp.payload && resp.payload.success){
+        setMode("otp");
+        navigate("/otp");
+        setResendTimer(45);
+      } 
+      
+
     } catch (error) {
       console.error("Error sending OTP:", error);
       setError(error.message || t("errorSendingVerificationCode"));

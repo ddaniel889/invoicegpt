@@ -2,6 +2,7 @@ import apiBackend from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
 // -------------------------------
+
 export const goAutomate = createAsyncThunk(
   "automate/goAutomate",
   async ({
@@ -45,6 +46,35 @@ export const goAutomate = createAsyncThunk(
     }
   }
 );
+
+
+export const iniAutomate = createAsyncThunk(
+  "automate/iniAutomate",
+  async (_, { rejectWithValue }) => {
+    try {
+      
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post("/automate/ini", {}, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      console.log('res.data iniAutomate ==>', res.data)
+      return res.data;
+    } catch (error) {
+      console.error("Error in iniAutomate action:", error);
+      return rejectWithValue(error.response?.data || "Failed to fetch emails");
+    }
+  }
+);
+
+// -------------------------------
+// -------------------------------
+
 
 export const createAutomation = createAsyncThunk(
   "automate/createAutomation",

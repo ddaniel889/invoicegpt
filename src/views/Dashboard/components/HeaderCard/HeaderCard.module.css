@@ -1,4 +1,5 @@
 .newTagHeader {
+  height: 40px;
   display: flex;
   justify-content: space-between;
   flex-direction: row;

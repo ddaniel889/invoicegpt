@@ -9,7 +9,8 @@ export const addDoc = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      console.log('esto es doc en addDoc', doc)
+      // console.log('esto es doc en addDoc', doc)
+      
 
       const res = await apiBackend.post(
         "/docs/addDocs",

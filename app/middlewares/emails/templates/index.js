@@ -4,10 +4,10 @@ const dataConfirmEmail = require("./confirm-email");
 const dataRecoverPassword = require("./recover-password");
 const dataConfirmAccess = require("./confirm-access");
 const dataEndedPremium = require("./ended-premium");
-const dataInviteFriends = require("./invite-friends");
+// const dataInviteFriends = require("./invite-friends");
 const dataPremiumConfirm = require("./premium-confirm");
 const dataStartPremium = require("./start-premium");
-const dataShareForm = require("./share-form");
+// const dataShareForm = require("./share-form");
 
 // const config = require('../../../config')
 // const dataLeadForm = require("./lead-form");

@@ -1,9 +1,14 @@
 const { catchedAsync, response } = require("../../utils/err");
 const { connectDB } = require("../../controllers/utils");
 const { v4: uuidv4 } = require("uuid");
-const Imap = require('imap');
 
-const nodemailer = require('nodemailer');
+const schedule = require('node-schedule');
+
+const { sendEmail } = require("../email");
+
+
+// const Imap = require('imap');
+// const nodemailer = require('nodemailer');
 
 const AWS = require("aws-sdk");
 
@@ -24,235 +29,14 @@ const {
   getGPTData,
 } = require("./gpt");
 
-
-const saveNotificationData = async ({ userId }) => {
-  try {
-    const dbNotifications = await connectDB(`db_${userId}_notifications`);
-
-    let price = 0
-    let dataCategory = []
-    let dataOptions = []
-    let icon = "https://facturagpt.com/assets/icon/logo.svg"
-    let location = 'path>subpath'
-    let email = 'me'
-
-    const notifications = [{
-      // icon,
-      email,
-      type: 'file',
-      text: "Archivo encontrado",
-      value: 10,
-      location,
-      category: [
-        "excepcional",
-        "current_lost",
-        "social_security",
-        "compensations"
-      ],
-      options: ["Compartir"]
-    }, {
-      // icon,
-      email,
-      type: 'data',
-      text: "Datos procesados",
-      value: 10,
-      location,
-      category: [
-        "salary",
-        "services",
-        "supplies",
-        "publicity",
-        "banking",
-      ],
-      options: ["Compartir"]
-    }, {
-      // icon,
-      email,
-      type: 'auto',
-      text: "Automatización procesada",
-      value: 2,
-      location,
-      category: [],
-      options: ["Compartir"]
-    }]
-
-
-    const dataNotification = notifications.map((item, index) => {
-      price += item.value
-
-      dataCategory = [...new Set([...dataCategory, item.category])];
-      dataOptions = [...new Set([...dataOptions, item.options])];
-
-      let icon = ''
-
-      if (item.type == 'file') {
-        icon = 'https://facturagpt.com/assets/icon/file.svg'
-      } else if (item.type == 'data') {
-        icon = 'https://facturagpt.com/assets/icon/data.svg'
-      } else if (item.type == 'auto') {
-        icon = 'https://facturagpt.com/assets/icon/auto.svg'
-      }
-
-      return {
-        email,
-        location,
-        icon,
-        text: item.text,
-        value: item.value,
-        category: item.category,
-        options: item.options,
-      }
-    });
-
-
-    const currentMonth = new Date().getMonth();
-    const currentYear = new Date().getFullYear();
-    const currentDate = new Date();
-    const day = currentDate.getDate().toString().padStart(2, "0");
-    const month = currentDate.toLocaleString("en-US", { month: "short" });
-    const year = currentDate.getFullYear();
-    const hours = currentDate.getHours();
-    const minutes = currentDate.getMinutes();
-    const period = hours >= 12 ? "PM" : "AM";
-
-    const notificationId = uuidv4();
-    // const docId = uuidv4()
-
-    await dbNotifications.createIndex({
-      index: {
-        fields: ["createdAt"],
-      },
-    });
+const {
+  saveNotificationData,
+  saveAttachmentData,
+} = require("./utils");
 
 
 
-    dbNotifications.insert({
-      // id: 1,
-      id: notificationId,
-      title: "Document procesado con éxito",
-      date: `${day} ${month} ${year}`,
-      time: `${hours}:${minutes} ${period}`,
-      month: `${currentMonth}-${currentYear}`,
-      icon: icon,
-      notifications: dataNotification,
-      options: dataOptions, // Solo 2 opciones
-      category: dataCategory,
-      type: "pay",
-      value: price,
-      currency: "EUR",
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    });
 
-  } catch (err) {
-
-  }
-}
-
-const saveAttachmentData = async ({ userId, docId, data }) => {
-  try {
-    const dbDocs = await connectDB(`db_${userId}_docs`);
-    const dbContacts = await connectDB(`db_${userId}_contacts`);
-    const dbAssets = await connectDB(`db_${userId}_assets`);
-
-
-    if (data?.documentType == "factura") {
-      console.log("EXITO ES UNA FACTURA");
-    } else {
-      console.log("IS DIGITAL TRASH!!");
-    }
-
-    let contactId = uuidv4();
-    // let docId = uuidv4();
-
-    let doc = {
-      _id: docId,
-      //ref: gmailId de ese attachment
-      contactId: contactId,
-      date: data.invoiceDate,
-      year: data.invoiceDate,
-      month: data.invoiceDate,
-      day: data.invoiceDate,
-      number: data.numberDocument,
-      total: data.totalAmount,
-      discount: data.discountAmount,
-      partial: data.partialAmount,
-    };
-
-    let contact = {
-      _id: contactId,
-      // name: data.clientName,
-      // cif: data.clientCif,
-      // nif: data.clientCif,
-      // email: '',
-      // phone: data.clientPhoneNumber,
-      // // address: data.clientAddress,
-      contactName: data.clientName || "",
-      companyEmail: "",
-      type: data.type || "",
-      companyPhoneNumber: data.clientPhoneNumber ? [data.clientPhoneNumber] : [],
-      codeCountry: "",
-      webSite: "",
-      billingEmail: "",
-      contactZip: "",
-      country: "",
-      contactCif: data.clientCif || "",
-      preferredCurrency: "",
-      cardNumber: "",
-      companyAddress: data.clientAddress || "",
-      companyCity: "",
-      companyProvince: "",
-      companyCountry: "",
-      infoBill: [],
-      paymethod: [],
-
-    };
-
-    data.productList?.map(async (asset, index) => {
-      let assetId = uuidv4();
-      let assetDoc = {
-        _id: assetId,
-        docId: docId,
-        contactId: contactId,
-        ref: asset.productRef,
-        name: "",
-        type: "other",
-        category: "other",
-        taxe: "",
-        provider_default: "",
-        cost_production: "",
-        retail_price: "",
-        supplement: "",
-        name_store: "",
-        sku: "",
-        tags: [],
-        parameters: [],
-        description: asset.productDescription,
-        code: asset.code,
-        generated: asset.generated,
-        maxPrice: asset.maxPrice,
-        minPrice: asset.minPrice,
-        averagePrice: asset.averagePrice,
-        supplier_name: asset.supplier_name,
-        supplier_address: asset.supplier_address,
-        quantity: asset.productQuantity,
-        unit: asset.productUnit,
-        partial: asset.productPartial,
-        import: asset.productImport,
-        discount: asset.productDiscount,
-        rate: asset.productDiscountRate,
-        partial: asset.productPartial,
-      };
-
-      await dbAssets.insert(assetDoc);
-    });
-
-    await dbDocs.insert(doc);
-    await dbContacts.insert(contact);
-  } catch (err) {
-    console.log("err", err);
-  }
-};
 
 const goAutomate = async (req, res) => {
   try {
@@ -434,6 +218,229 @@ const goAutomate = async (req, res) => {
 
 
 
+const getCronExpression = (interval) => {
+  switch (interval) {
+    case '10s':
+      return '*/10 * * * * *';
+    case '30s':
+      return '*/30 * * * * *';
+    case '1m':
+      return '0 */1 * * * *';
+    case '5m':
+      return '0 */5 * * * *';
+    case '15m':
+      return '0 */15 * * * *';
+    case '30m':
+      return '0 */30 * * * *';
+    case '1h':
+      return '0 0 */1 * * *';
+    case '3h':
+      return '0 0 */3 * * *';
+    case '6h':
+      return '0 0 */6 * * *';
+    case '12h':
+      return '0 0 */12 * * *';
+    case '1d':
+      return '0 0 0 */1 * *';
+    case '6d':
+      return '0 0 0 */6 * *';
+    case '14d':
+      return '0 0 0 */14 * *';
+    case '1m':
+      return '0 0 0 1 */1 *';
+    default:
+      return '*/30 * * * * *'; // default a 30 segundos
+  }
+};
+
+
+
+const sendEmailWarning = async () => {
+  try {
+    console.log('ended-premium', account.email)
+    sendEmail("info@aythen.com", "ended-premium", {
+      from: `Descubre el potencial de Aythen <info@aythen.com>`,
+      subject: `🚀 Inteligencia artificial al alcance de tu negocio`,
+    });
+    // Save payment warning status and date
+    const warningDate = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
+
+    console.log('!account', account)
+
+    account.paymentWarningDate = warningDate
+
+    const updateAccount = await dbAccounts.get(account._id)
+
+    await dbAccounts.insert({
+      ...updateAccount,
+      paymentWarningDate: warningDate
+    });
+  } catch (error) {
+    console.log('error sendEmailWarning', error)
+  }
+}
+
+
+const iniAutomate = async (req, res) => {
+  try {
+
+    // if (false) {
+    //   const dbAccounts = await connectDB('db_accounts');
+    //   try {
+    //     const result = await dbAccounts.find({
+    //       selector: {
+    //         email: 'info@aythen.com'
+    //       }
+    //     });
+
+    //     if (result.docs.length > 0) {
+    //       const doc = result.docs[0];
+    //       await dbAccounts.destroy(doc._id, doc._rev);
+    //       console.log('Successfully deleted info@aythen.com account');
+    //     }
+    //   } catch (error) {
+    //     console.error('Error deleting account:', error);
+    //   }
+
+    //   return res.status(200).json({
+    //     success: true,
+    //     message: "Deleted info@aythen.com account",
+    //   });
+    // }
+
+    if (!global.automationActive) {
+      console.log('Iniciando automatización global')
+      global.automationActive = true
+      global.automationActiveTime = new Date().toISOString()
+
+      const dbAccounts = await connectDB('db_accounts');
+
+      const batchSize = 100;
+      let currentPage = 0;
+      let accounts = [];
+
+      try {
+        const result = await dbAccounts.find({
+          selector: {},
+          limit: batchSize,
+          skip: currentPage * batchSize,
+          fields: ['_id', 'email', 'automations']
+        });
+
+        accounts = result.docs;
+      } catch (error) {
+        console.error('Error al obtener documentos:', error);
+        throw error;
+      }
+
+      // console.log('accounts', accounts)
+      const dbAutomations = await connectDB(`db_automations`);
+      const cronExpression = getCronExpression('10s');
+
+      global.automationJob = schedule.scheduleJob({ rule: cronExpression }, async () => {
+        try {
+          for (let account of accounts) {
+            if (!account.paymentStatus) {
+              const today = new Date();
+              const currentYearMonth = `${today.getFullYear()}-${(today.getMonth() + 1).toString().padStart(2, '0')}`;
+
+              const lastWarningDate = account.paymentWarningDate ? account.paymentWarningDate.substring(0, 7) : null;
+
+              if (!lastWarningDate || lastWarningDate !== currentYearMonth) {
+                sendEmailWarning()
+              }
+            } else if (account.paymentStatus === "unpaid") {
+              continue;
+            }
+
+            const notExistAutomations = []
+
+            if (account && account.automations && account.automations.length > 0) {
+              for (const automation of account.automations) {
+                try {
+                  const id = account._id.split("_").pop();
+                  let automationData = await dbAutomations.find({
+                    selector: {
+                      _id: automation
+                    }
+                  });
+
+
+                  if (automationData.docs.length == 0) {
+                    notExistAutomations.push(automation)
+                  } else {
+                    automationData = automationData.docs[0];
+
+                    const now = new Date();
+                    const timeStr = `${(now.getHours() + 2).toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+                    console.log(`[${timeStr}] 🚀 Iniciando automatización para: ${account.email} | Tipo: \x1b[36m${automationData.type}\x1b[0m | ID: \x1b[33m${automation}\x1b[0m`);
+
+                    if (automationData.type === "Gmail") {
+                      // console.log('Gmail', )
+                    } else if (automationData.type === "Outlook") {
+                      // console.log('Outlook')
+                      /*
+                      detectamos nuevos emails en la cuenta de outlook 
+                      hay que usar el filtro para detectar filterGmail?
+                      comprobamos que no han sido subidos
+                      eniamos una notificacion, guardamos
+                      pasamos a telematel con un if(true) => sera condicional
+                      */
+
+                    }
+                  }
+                } catch (error) {
+                  console.error('Error en la automatización programada:', error);
+                }
+              }
+
+              // Filter out non-existent automations and update account with valid ones
+              if (notExistAutomations.length > 0) {
+                const validAutomations = account.automations.filter(
+                  automation => !notExistAutomations.includes(automation)
+                );
+
+                account.automations = validAutomations;
+
+                const docToUpdate = await dbAccounts.get(account._id);
+                // docToUpdate.automations = validAutomations;
+                await dbAccounts.insert({
+                  ...docToUpdate,
+                  automations: validAutomations
+                });
+              }
+            }
+          }
+        } catch (error) {
+          console.error('Error en la automatización programada:', error);
+        }
+      });
+
+      return res.status(200).json({
+        success: true,
+        message: "Automating docs",
+      });
+
+    } else {
+      if (global.automationJob) {
+        global.automationJob.cancel();
+        global.automationJob = null;
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: "Already active automate",
+        time: global.automationActiveTime
+      });
+    }
+
+  } catch (error) {
+    console.log("error automation", error);
+  }
+}
+
+
 module.exports = {
   goAutomate: catchedAsync(goAutomate),
+  iniAutomate: catchedAsync(iniAutomate),
 };

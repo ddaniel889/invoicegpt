@@ -136,7 +136,7 @@ export const getImageAccunt = createAsyncThunk(
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
-console.log('buscando imagen de',id)
+// console.log('buscando imagen de',id)
       const res = await apiBackend.post(
         `/user/getImageAccount/${id}/avatar`,
         {
