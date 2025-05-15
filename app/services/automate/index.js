@@ -25,7 +25,7 @@ const {
 } = require("./gpt");
 
 
-const saveNotificationData = async ({userId}) => {
+const saveNotificationData = async ({ userId }) => {
   try {
     const dbNotifications = await connectDB(`db_${userId}_notifications`);
 
@@ -247,8 +247,8 @@ const saveAttachmentData = async ({ userId, docId, data }) => {
       await dbAssets.insert(assetDoc);
     });
 
-    const doc_resp = await dbDocs.insert(doc);
-    const contact_resp = await dbContacts.insert(contact);
+    await dbDocs.insert(doc);
+    await dbContacts.insert(contact);
   } catch (err) {
     console.log("err", err);
   }
@@ -261,7 +261,7 @@ const goAutomate = async (req, res) => {
     const { pathKey } = req.body;
     const user = req.user;
     const id = user._id.split("_").pop();
-    
+
     const docId = uuidv4()
 
     const dbAccounts = await connectDB("db_accounts");
@@ -292,7 +292,7 @@ const goAutomate = async (req, res) => {
           ContentType: file.mimetype,
         };
 
-       const respuesta =  await s3.upload(params).promise();
+        const respuesta = await s3.upload(params).promise();
 
         if (!user.tokenGPT) {
           return res.status(200).json({
@@ -305,8 +305,6 @@ const goAutomate = async (req, res) => {
           attach: file,
           token: user.tokenGPT,
         });
-
-        // return false
 
         await saveNotificationData({
           userId: id
@@ -327,12 +325,14 @@ const goAutomate = async (req, res) => {
           // processedData: {},
         });
 
+
+
+
         // await xmlFilter({
         //   user: user,
         //   attach: file,
         //   processedData: attachmentData,
         // });
-
 
         // const params_filter = {
         //   // Key: `${path}${file.originalname}`,
@@ -341,10 +341,8 @@ const goAutomate = async (req, res) => {
         //   Body: file.buffer,
         //   ContentType: file.mimetype,
         // };
-    
+
         // await s3.upload(params_filter).promise();
-  
-        
 
 
         return res.status(200).json({
