@@ -10,5 +10,7 @@
   "thereAreNoAutomationsAvailableInput": "没有可用的输入类型自动化",
   "thereAreNoAutomationsAvailableOutput": "没有可用的输出类型自动化",
   "thereNoAutomationsAvailableType": "没有可用的此类型自动化",
-  "facturaWillAnalyzeData": "FacturaGPT将自动安全地分析数据"
+  "facturaWillAnalyzeData": "FacturaGPT将自动安全地分析数据",
+  "help": "帮助" ,
+  "automationQuestion": "自动化 {{type}} 有什么用？" 
 }

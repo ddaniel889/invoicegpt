@@ -22,7 +22,8 @@ const {
   deleteMessageController,
   deleteAllChatsAgentsController,
   getAgentImagesController,
-  restartLastMessageController
+  restartLastMessageController,
+  getPublicAgentsController
 } = require("../controllers/chat");
 
 const chatByClientRouter = Router();
@@ -45,6 +46,7 @@ chatByClientRouter
   
   .post("/create-agent", authenticateToken, createAgentController)
   .get("/get-agents", authenticateToken, getAgentsController)
+  .get("/get-public-agents/:searchTerm", authenticateToken, getPublicAgentsController)
   .put("/pin-agents/:agentId", authenticateToken, updateAgentPinnedController)
   .get("/search-agent/:agentId", authenticateToken, getAgentByIdController)
   .put("/update-agent/:agentId", authenticateToken, updateAgentController)

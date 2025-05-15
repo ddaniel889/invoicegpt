@@ -623,23 +623,30 @@ const popupButtonRef = useRef([]);
   const [swiped, setSwiped] = useState(false);
 
   const [selectedFileS3, setSelectedFileS3] = useState(null);
+  const [fileNameS3, setFileNameS3] = useState(null);
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}
-    setSelectedFileS3={setSelectedFileS3} >
+    setSelectedFileS3={setSelectedFileS3} 
+    setFileNameS3={setFileNameS3}>
       <div className={styles.container} onClick={() => setShowSidebar(false)}>
         <ContactsHeader
-          title={`${t("contactManagement")} (${totalContacts})`}
+          // title={`${t("contactManagement")} (${totalContacts })`}
+          title={`${t("contactManagement")}${totalContacts ? ` (${totalContacts})` : ''}`}
+
           ref={searchInputRef}
           additionalInfo={
             <>
+            {totalContacts > 20 && (
+
               <PaginationTables
-                totalData={totalContacts}
-                limit={limit}
-                page={page}
-                setPage={setPage}
-                setLimit={setLimit}
-                father={"contact"}
+              totalData={totalContacts}
+              limit={limit}
+              page={page}
+              setPage={setPage}
+              setLimit={setLimit}
+              father={"contact"}
               />
+            )}
             </>
           }
           // additionalInfoStyles={{

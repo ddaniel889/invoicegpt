@@ -14,10 +14,13 @@ import optionDots from "./assets/optionDots.svg";
 import { ReactComponent as DownloadIcon } from "./assets/downloadIconGray.svg";
 import KIcon from "./assets/KIcon.svg";
 import Button from "./components/Button/Button";
+import emptyImage from "./assets/ImageEmpty.svg";
+
 import { useNavigate } from "react-router-dom";
 import {
   deleteAccount,
   getAllAccounts,
+  getImageAccunt,
   updateAccount,
   updateAcount,
   // createPaymentIntent
@@ -68,9 +71,28 @@ const AccountsDashboard = () => {
   const [localTotalAccounts, setLocalTotalAccounts] = useState();
 
   useEffect(() => {
-    console.log("cuentas", accounts);
-    setLocalAccounts(accounts);
+    const fetchImages = async () => {
+      if (!accounts?.length) return;
+  console.log('imagenes desde front')
+      const accountsWithImages = await Promise.all(
+        accounts.map(async (account) => {
+          try {
+            const res = await dispatch(getImageAccunt({ id: account._id }));
+            const profileImage = res.payload?.profileImage ?? null;
+            return { ...account, profileImage };
+          } catch (err) {
+            console.error(`Error cargando imagen para ${account._id}`, err);
+            return { ...account, profileImage: null };
+          }
+        })
+      );
+  
+      setLocalAccounts(accountsWithImages);
+    };
+  
+    fetchImages();
   }, [accounts]);
+  
   useEffect(() => {
     setLocalTotalAccounts(totalAccounts);
   }, [totalAccounts]);
@@ -159,9 +181,12 @@ const AccountsDashboard = () => {
     if (response.payload) {
       console.log("resp asset", response);
 
+
+    
       setLocalAccounts(response.payload.accounts);
       setLocalTotalAccounts(response.payload.total);
       setFilteredAccounts(response.payload.accounts);
+      
     }
   };
   useEffect(() => {
@@ -398,6 +423,10 @@ const [showDeleteAccounts,setShowDeleteAccounts] = useState(false)
     XLSX.writeFile(workbook, "cuentas.xlsx");
   }
 
+
+  const [imageError, setImageError] = useState(false);
+
+
   const renderRow = (row, index, onSelect) => (
     <tr
       key={index}
@@ -472,7 +501,20 @@ const [showDeleteAccounts,setShowDeleteAccounts] = useState(false)
       </td>
       <td>
         <div className={styles.name}>
+          <div className={styles.infoProfilesContainer}>
           <div>
+                {row?.profileImage && !imageError ? (
+                  <img
+                    className={styles.profileImage}
+                    src={row.profileImage}
+                    onError={() => setImageError(true)}
+                  />
+                ) : (
+                  <div className={styles.initials}>
+                    {row?.nombre?.split(" ").map((word) => word[0] || "U")}
+                  </div>
+                )}
+              </div>
             <span onClick={() => setShowAccountSettings(row)}>
               {row?.email}
             </span>
@@ -560,6 +602,7 @@ const [showDeleteAccounts,setShowDeleteAccounts] = useState(false)
   //       </span>
   //     </div>
   //   ))
+  const [fileNameS3, setFileNameS3] = useState(null);
   return (
     <PanelTemplate
       setSwiped={setSwiped}
@@ -568,6 +611,7 @@ const [showDeleteAccounts,setShowDeleteAccounts] = useState(false)
       customContentTemplate={{
         width: "100vw",
       }}
+      setFileNameS3={setFileNameS3}
     >
       <div className={styles.container}>
         {showPaymentModal && amountToPay && (
@@ -746,13 +790,16 @@ const [showDeleteAccounts,setShowDeleteAccounts] = useState(false)
             </div>
             <div></div>
             <div className={styles.filtersTableTop}>
-              <PaginationTables
+              {localTotalAccounts > 20&&(
+
+                <PaginationTables
                 totalData={localTotalAccounts}
                 limit={limit}
                 page={page}
                 setPage={setPage}
                 setLimit={setLimit}
-              />
+                />
+              )}
 
               <div>
                 <SearchIconWithIcon

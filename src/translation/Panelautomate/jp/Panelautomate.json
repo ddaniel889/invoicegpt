@@ -10,5 +10,7 @@
   "thereAreNoAutomationsAvailableInput": "入力タイプの自動化はありません",
   "thereAreNoAutomationsAvailableOutput": "出力タイプの自動化はありません",
   "thereNoAutomationsAvailableType": "このタイプの自動化はありません",
-  "facturaWillAnalyzeData": "FacturaGPTがデータを自動的かつ安全に分析します"
+  "facturaWillAnalyzeData": "FacturaGPTがデータを自動的かつ安全に分析します",
+  "help": "ヘルプ" ,
+  "automationQuestion": "{{type}} の自動化は何に役立ちますか？"
 }

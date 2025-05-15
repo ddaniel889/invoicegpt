@@ -36,6 +36,7 @@ import {
   deleteAccount,
   // getAllClients,
   getAllAccounts,
+  getImageAccunt,
   updateAccount,
   // goAutomate,
   // updateAccount,
@@ -222,7 +223,27 @@ const UsersDashboard = () => {
     //     break;
     // }
 
-    setFilteredAccounts(accounts);
+    const fetchImages = async () => {
+      if (!accounts?.length) return;
+  console.log('imagenes desde front')
+      const accountsWithImages = await Promise.all(
+        accounts.map(async (account) => {
+          try {
+            const res = await dispatch(getImageAccunt({ id: account._id }));
+            const profileImage = res.payload?.profileImage ?? null;
+            return { ...account, profileImage };
+          } catch (err) {
+            console.error(`Error cargando imagen para ${account._id}`, err);
+            return { ...account, profileImage: null };
+          }
+        })
+      );
+  
+      setFilteredAccounts(accountsWithImages);
+    };
+  
+    fetchImages();
+    // setFilteredAccounts(accounts);
   }, [accounts, searchQuery, selectedOption]);
 
   const selectAllAccounts = () => {
@@ -552,6 +573,11 @@ useEffect(() => {
       </td>
     );
   };
+
+
+  const [imageError, setImageError] = useState(false);
+
+
   const renderRow = (row, index, onSelect) => (
     <tr
       key={index}
@@ -625,7 +651,26 @@ useEffect(() => {
         )}
       </td>
 
-      <td>{row?.email || "-"}</td>
+      <td>    <div className={styles.name}>
+          <div className={styles.infoProfilesContainer}>
+          <div>
+                {row?.profileImage && !imageError ? (
+                  <img
+                    className={styles.profileImage}
+                    src={row.profileImage}
+                    onError={() => setImageError(true)}
+                  />
+                ) : (
+                  <div className={styles.initials}>
+                    {row?.nombre?.split(" ").map((word) => word[0] || "U")}
+                  </div>
+                )}
+              </div>
+            <span onClick={() => setShowAccountSettings(row)}>
+              {row?.email}
+            </span>
+          </div>
+        </div></td>
 
       <td> {row?.pin || "-"}</td>
       <td>{row?.email || "-"}</td>
@@ -666,6 +711,7 @@ useEffect(() => {
       )} */}
     </tr>
   );
+  const [fileNameS3, setFileNameS3] = useState(null);
   return (
     <PanelTemplate
       setSwiped={setSwiped}
@@ -674,6 +720,7 @@ useEffect(() => {
       customContentTemplate={{
         width: "100vw",
       }}
+      setFileNameS3={setFileNameS3}
     >
       <div className={styles.container} onClick={() => setShowSidebar(false)}>
         {showPaymentModal && amountToPay && (
@@ -842,13 +889,16 @@ useEffect(() => {
               </div>
             </div>
             <div className={style.filterTableTop}>
-              <PaginationTables
+              {totalAccounts >20&& (
+
+                <PaginationTables
                 totalData={totalAccounts}
                 limit={limit}
                 page={page}
                 setPage={setPage}
                 setLimit={setLimit}
-              />
+                />
+              )}
               <SearchIconWithIcon
                 searchTerm={searchQuery}
                 setSearchTerm={setSearchQuery}

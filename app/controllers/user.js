@@ -638,12 +638,15 @@ const getAllAccountsController = async (req, res) => {
               dbDocs.find({ selector: {} }),
             ]);
 
+            const { profileImage, ...restAccount } = account;
+
           filteredAccounts.push({
-            ...account,
+            ...restAccount,
             contacts: contactsResponse.docs,
             assets: assetsResponse.docs,
             docs: docsResponse.docs,
           });
+     
         } catch (innerError) {
           console.error(`Error loading data for account ${id}:`, innerError);
           filteredAccounts.push({
@@ -724,6 +727,41 @@ const getAllAccountsController = async (req, res) => {
     return res.status(500).send("Error fetching accounts");
   }
 };
+
+
+const getProfileImageById = async (req, res) => {
+  try {
+    const { id } = req.params; // o req.query.id si lo prefieres por query
+console.log('buscando imagen de ',id)
+    if (!id) {
+      return res.status(400).json({ success: false, message: "Falta el parámetro 'id'" });
+    }
+
+    const dbAccounts = await connectDB("db_accounts");
+
+    const response = await dbAccounts.find({
+      selector: { _id: id },
+      limit: 1,
+      fields: ["_id", "profileImage"],
+    });
+
+    const account = response.docs[0];
+
+    if (!account) {
+      return res.status(404).json({ success: false, message: "Cuenta no encontrada" });
+    }
+
+    return res.status(200).json({
+      success: true,
+      profileImage: account.profileImage || null,
+    });
+
+  } catch (error) {
+    console.error("Error al obtener el profileImage:", error);
+    return res.status(500).json({ success: false, message: "Error del servidor" });
+  }
+};
+
 
 const generateAndSendOtpController = async (req, res) => {
   try {
@@ -1982,6 +2020,7 @@ module.exports = {
   createAccountController: catchedAsync(createAccountController),
   updateAccountController: catchedAsync(updateAccountController),
   getAllAccountsController: catchedAsync(getAllAccountsController),
+  getProfileImageById: catchedAsync(getProfileImageById),
   deleteAccountController: catchedAsync(deleteAccountController),
   updateAccountPasswordController: catchedAsync(
     updateAccountPasswordController

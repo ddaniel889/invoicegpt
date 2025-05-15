@@ -135,5 +135,6 @@
   "home": "Accueil" ,
   "more": "Plus",
   "cookies":"Cookies",
-  "pauseChat": "Mettre en pause la réponse" 
+  "pauseChat": "Mettre en pause la réponse" ,
+  "publicAgents": "Agents publics" 
 }

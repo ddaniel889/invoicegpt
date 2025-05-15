@@ -262,7 +262,7 @@ const sendMessageController = async (req, res) => {
   // Extraer text y agent del JSON en newMessage.text
   const parsedText = JSON.parse(text);
   const messageText = parsedText.text; 
-  const agentName = parsedText.agentName; 
+  const agentName = parsedText.agent; 
   const tone = parsedText.tone; 
   const answer = parsedText.answer; 
   const description = parsedText.description; 
@@ -384,6 +384,7 @@ const createAgentController = async (req, res) => {
     description,
     selectedLanguage,
     instructions,
+    type,
     aiModel,
     tone,
     answer,
@@ -395,6 +396,7 @@ const createAgentController = async (req, res) => {
   try {
     // Conexión a la base de datos específica del usuario
     const dbAgent = await connectDB(`db_${id}_agents`);
+    const dbPlubicAgent = await connectDB(`db_agents`);
 
     // Crear el nuevo agente con los datos recibidos
     const newAgent = {
@@ -403,6 +405,7 @@ const createAgentController = async (req, res) => {
       description: description || "", // Descripción por defecto
       selectedLanguage: selectedLanguage || "", // Lenguaje por defecto
       instructions: instructions || [], // Instrucciones por defecto
+      type: type || [], // Instrucciones por defecto
       scheduledResponses: scheduledResponses || [], // Instrucciones por defecto
       aiModel: aiModel || "GPT40-Mini", // Modelo de AI por defecto
       tone: tone || 1, // Tono por defecto
@@ -422,6 +425,9 @@ const createAgentController = async (req, res) => {
 
     // Insertar el nuevo agente en la base de datos
     await dbAgent.insert(newAgent);
+    if(type == 'public'||type== 'key'){
+      await dbPlubicAgent.insert(newAgent);
+    }
 // crear imagen
 if (image && image.startsWith("data:image")) {
   const matches = image.match(/^data:(.+);base64,(.+)$/);
@@ -432,6 +438,13 @@ if (image && image.startsWith("data:image")) {
 
     try {
       await dbAgent.attachment.insert(
+        result.id,
+        "profile.jpg",
+        buffer,
+        contentType,
+        { rev: result.rev }
+      );
+      await dbPlubicAgent.attachment.insert(
         result.id,
         "profile.jpg",
         buffer,
@@ -525,6 +538,51 @@ const getAgentsController = async (req, res) => {
     });
   }
 };
+
+
+const getPublicAgentsController = async (req, res) => {
+  const { searchTerm } = req.params; // Término de búsqueda recibido en los parámetros
+  try {
+    console.log('este es el searchterm:',searchTerm)
+    // Conexión a la base de datos "db_agents"
+    const dbAgent = await connectDB("db_agents");
+
+    // Si el término de búsqueda está vacío, devolver respuesta vacía
+    if (!searchTerm || searchTerm.trim() === "") {
+      return res.status(200).json({
+        success: true,
+        message: "No se encontraron agentes, el término de búsqueda está vacío",
+        agents: [],
+      });
+    }
+
+    // Buscar los agentes que coincidan con el término de búsqueda (en el nombre del agente)
+    const result = await dbAgent.find({
+      selector: {
+        name: {
+          $regex: `(?i)${searchTerm}`, // Búsqueda insensible a mayúsculas
+        },
+      },
+    });
+
+    // Devolver los agentes encontrados
+    res.status(200).json({
+      success: true,
+      message: "Agentes encontrados",
+      agents: result.docs,
+    });
+  } catch (error) {
+    console.error("Error en getAgentsController:", error);
+
+    // Enviar respuesta de error si algo salió mal
+    res.status(500).json({
+      success: false,
+      error: "Error al obtener los agentes",
+    });
+  }
+};
+
+
 
 const getAgentByIdController = async (req, res) => {
   const user = req.user;
@@ -624,6 +682,7 @@ const updateAgentController = async (req, res) => {
     instructions,
     aiModel,
     tone,
+    type,
     answer,
     scheduledResponses,
     image,
@@ -634,11 +693,13 @@ const updateAgentController = async (req, res) => {
   try {
     // Conexión a la base de datos específica del usuario
     const dbAgent = await connectDB(`db_${id}_agents`);
+    const dbPlubicAgent = await connectDB(`db_agents`);
 
     // Buscar el agente existente por su _id
     const agent = await dbAgent.get(agentId);
+    
 
-    if (!agent) {
+    if (!agent ) {
       return res.status(404).json({
         success: false,
         message: "Agente no encontrado",
@@ -655,6 +716,7 @@ const updateAgentController = async (req, res) => {
       scheduledResponses: scheduledResponses || agent.scheduledResponses,
       aiModel: aiModel || agent.aiModel,
       tone: tone || agent.tone,
+      type: type || agent.type,
       image: image ,
       answer: answer || agent.answer,
       Capabilities: Capabilities || agent.Capabilities,
@@ -664,6 +726,7 @@ const updateAgentController = async (req, res) => {
 
     // Guardar los cambios en la base de datos
     const result = await dbAgent.insert(updatedAgent);
+    const resultPublic = await dbPlubicAgent.insert(updatedAgent);
     if (image && image.startsWith("data:image")) {
       const matches = image.match(/^data:(.+);base64,(.+)$/);
       if (matches) {
@@ -673,6 +736,13 @@ const updateAgentController = async (req, res) => {
     
         try {
           await dbAgent.attachment.insert(
+            result.id,
+            "profile.jpg",
+            buffer,
+            contentType,
+            { rev: result.rev }
+          );
+          await dbPlubicAgent.attachment.insert(
             result.id,
             "profile.jpg",
             buffer,
@@ -1127,6 +1197,7 @@ module.exports = {
   validateTokenGPT,
   createAgentController,
   getAgentsController,
+  getPublicAgentsController,
   updateAgentPinnedController,
   getAgentByIdController,
   updateAgentController,

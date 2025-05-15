@@ -152,6 +152,7 @@ export default function InvoicePanel() {
       swiped={swiped}
       setSelectedPdf={setSelectedPdf}
       setSelectedFileS3={setSelectedFileS3}
+      setFileNameS3={setFileNameS3}
     >
       {!fileUploaded ? (
         <SkeletonScreen

@@ -713,6 +713,45 @@ const NewAgentComponent = ({
         </div>
         <div className={styles.infoAgentSection}>
           <div className={styles.newAgentSection}>
+        <div
+                className={`
+                    ${styles.typeContact}
+
+                      `}
+              >
+                <button
+                  className={localAgent.type == "public" && styles.selected}
+                  onClick={() =>
+                    setLocalAgent((prev) => ({ ...prev, type: "public" }))
+                  }
+                  type="button"
+                  // disabled={!inputsEditing.name}
+                >
+                  {t("public")}
+                </button>
+                <button
+                  className={localAgent.type == "private" && styles.selected}
+                  onClick={() =>
+                    setLocalAgent((prev) => ({ ...prev, type: "private" }))
+                  }
+                  type="button"
+                  // disabled={!inputsEditing.name}
+                >
+                  {t("private")}
+                </button>
+                <button
+                  className={localAgent.type == "key" && styles.selected}
+                  onClick={() =>
+                    setLocalAgent((prev) => ({ ...prev, type: "key" }))
+                  }
+                  type="button"
+                  // disabled={!inputsEditing.name}
+                >
+                  {t("key")}
+                </button>
+
+       
+              </div>
             <EditableInput
               label={t("name")}
               // value={userData.name}

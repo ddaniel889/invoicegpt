@@ -473,11 +473,13 @@ const Docs = () => {
     }, 300);
   };
 
+  const [fileNameS3, setFileNameS3] = useState(null);
   return (
     <PanelTemplate
       setSwiped={setSwiped}
       swiped={swiped}
       setSelectedFileS3={setSelectedFileS3}
+      setFileNameS3={setFileNameS3}
     >
       <div className={styles.container}>
         <ClientsHeader
@@ -515,7 +517,7 @@ const Docs = () => {
                     </div>
                     <div className={styles.info}>
                       <p>{t("#Transactions")}</p>
-                      <span>{totalTransactions}</span>
+                      <span>{totalTransactions ? ` (${totalTransactions})` : ''}</span>
                       <p>{t("total")}</p>
                       <span>
                         0,0 EUR {t("inThe")} 30 {t("days")}
@@ -523,13 +525,16 @@ const Docs = () => {
                     </div>
                   </div>
                 </div>
-                <PaginationTables
+                {totalTransactions > 20 &&(
+
+                  <PaginationTables
                   totalData={totalTransactions}
                   limit={limit}
                   page={page}
                   setPage={setPage}
                   setLimit={setLimit}
-                />
+                  />
+                )}
               </div>
             </>
           }

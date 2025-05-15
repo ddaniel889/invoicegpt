@@ -3,7 +3,8 @@ import {
   fetchByMenu,
   fetchByChat,
   deleteChat,
-  sendMessage
+  sendMessage,
+  getPublicAgents
 } from "../actions/chat";
 
 const chatSlice = createSlice({
@@ -64,6 +65,7 @@ const chatSlice = createSlice({
         state.loading = false;
         state.chatList = action.payload.chats;
       })
+   
       .addCase(fetchByMenu.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;

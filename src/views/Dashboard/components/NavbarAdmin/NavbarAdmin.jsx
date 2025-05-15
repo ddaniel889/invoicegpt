@@ -58,10 +58,13 @@ import { deleteAutomation } from "../../../../actions/automate";
 import ChatVoice from "./ChatVoice/ChatVoice";
 import VariableListModal from "../VariableListModal/VariableListModal";
 import VariableModal from "../VariableModal/VariableModal";
+import SelectAgentModal from "../../screens/ChatView/SelectAgentModal/SelectAgentModal";
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [selectedAgent, setSelectedAgent] = useState({});
+  const [showSelectAgent, setShowSelectAgent] = useState(false);
 
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search);
@@ -708,7 +711,11 @@ const [voiceChat,setVoicechat] = useState(false)
           close={handleCloseNewClient}
           type={typeContentAutomate}
           isAnimating={isAnimating}
-
+          selectedAgent={selectedAgent} 
+          setSelectedAgent={setSelectedAgent}
+          showSelectAgent={showSelectAgent} 
+          setShowSelectAgent={setShowSelectAgent}
+          
           typeVariableModal={typeVariableModal}
           setTypeVariableModal={setTypeVariableModal}
           showVariableListModal={showVariableListModal}
@@ -742,6 +749,14 @@ const [voiceChat,setVoicechat] = useState(false)
         />
       )} */}
       
+
+      {showSelectAgent && (
+          <SelectAgentModal
+            setState={setShowSelectAgent}
+            setSelectedAgent={setSelectedAgent}
+          />
+        )}
+
       {showVariableModal && (
         <VariableModal
           setShowVariableModal={setShowVariableModal}
