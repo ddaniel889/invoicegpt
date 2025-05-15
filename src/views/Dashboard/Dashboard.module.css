@@ -24,7 +24,28 @@
     display: none;
   }
 }
-
+.infoProfilesContainer{
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.initials,.profileImage{
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 50%;
+  display: flex
+;
+  align-items: center;
+  justify-content: center;
+  background: var(--_16c098-background);
+  color: var(--white-color);
+  font-size: 20px;
+  font-weight: 600;
+}
+.profileImage{
+  object-fit: cover;
+}
 .listRight {
   background: linear-gradient(90deg, var(--_11a380-background) 0%, var(--_0c6d56-background) 100%);
   width: 38px;

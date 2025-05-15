@@ -271,7 +271,7 @@ const telematelFilter = async ({
     await s3.upload(params).promise();
 
   } catch (error) {
-    console.log("ERROR ON XML FILTER", error.response.data);
+    console.log("ERROR ON XML FILTER", error);
   }
 }
 

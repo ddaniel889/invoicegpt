@@ -18,7 +18,8 @@ const EditableInput = ({
   typeclient = false,
   info,
   onEnter,
-  oneRow=false
+  oneRow=false,
+  limit = null
 }) => {
   const { t } = useTranslation("accountSetting");
   const [sectionSelected, setSectionSelected] = useState(0);
@@ -113,7 +114,13 @@ console.log(newValue)
             name={name}
             value={newValue}
             onKeyDown={handleKeyDown} 
-            onChange={(e) => setNewValue(e.target.value)}
+            onChange={(e) => {
+              const value = e.target.value;
+            
+              if (value?.length <= newValue?.length || value?.length <= limit) {
+                setNewValue(value);
+              }
+            }}
             readOnly={readOnly !== undefined ? readOnly : !editable}
             className={styles.textarea} // Agrega estilos específicos si es necesario
           />
@@ -126,7 +133,13 @@ console.log(newValue)
               placeholder={placeholder}
               name={name}
               value={newValue}
-              onChange={(e) => setNewValue(e.target.value)}
+              onChange={(e) => {
+                const value = e.target.value;
+              
+                if (value?.length <= newValue?.length || value?.length <= limit) {
+                  setNewValue(value);
+                }
+              }}
               readOnly={readOnly !== undefined ? readOnly : !editable}
               className={styles.inputTypeClient}
             />
@@ -164,6 +177,11 @@ console.log(newValue)
           </span>
         )}
       </div>
+      {limit && (
+        <span className={styles.limit}>
+          {newValue?.length || 0}/{limit}
+        </span>
+      )}
       {emailError && <span className={styles.error}>{emailError}</span>}
       {passwordError && <span className={styles.error}>{passwordError}</span>}
     </div>

@@ -178,11 +178,12 @@ const Automate = ({
                 }}
                 action={() => setShowIniAutomate((prev) => !prev)}
               >
-                <IoShareSocialSharp size={24} />
+                <img src={automation} alt="automation" />
+
+                {/* <IoShareSocialSharp size={24} /> */}
               </Button>
               <Button action={() => typeContent("Gmail")}>
                 {" "}
-                <img src={automation} alt="automation" />
                 {t("newAutomate")}
               </Button>
             </>

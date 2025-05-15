@@ -135,5 +135,6 @@
   "home": "Startseite" ,
   "more": "Mehr"  ,
   "cookies":"Cookies",
-  "pauseChat": "Antwort pausieren"  
+  "pauseChat": "Antwort pausieren"  ,
+  "publicAgents": "Öffentliche Agenten"
 }

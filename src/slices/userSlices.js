@@ -3,7 +3,7 @@ import {
   loginToManager,
   updateAccount,
   getAllAccounts,
-  deleteAccount
+  deleteAccount,
 } from "../actions/user";
 
 const userSlices = createSlice({
@@ -23,7 +23,8 @@ const userSlices = createSlice({
     totalDocs: 0,
     totalValue: 0,
     profileImage:'',
-    initials:''
+    initials:'',
+    selectedDocument :null
   },
   reducers: {
     setuser: (state, action) => {
@@ -34,6 +35,10 @@ const userSlices = createSlice({
     },
     setNotification: (state, action) => {
       state.showNotification = action.payload;
+    },
+    selectDocument: (state, action) => {
+      console.log('seleccionando documento desde el slice', action)
+      state.selectedDocument = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -107,10 +112,11 @@ const userSlices = createSlice({
         console.log('action',action)
         state.accounts = state.accounts.filter(account => account.id !== action.payload.id)
       })
+
   },
 });
 
-export const { setuser, setNotification } = userSlices.actions;
+export const { setuser, setNotification,selectDocument } = userSlices.actions;
 
 export default userSlices.reducer;
 

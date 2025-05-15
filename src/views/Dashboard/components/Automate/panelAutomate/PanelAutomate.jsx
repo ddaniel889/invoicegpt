@@ -24,6 +24,9 @@ import {
 } from "../../../../../actions/automate";
 import { setAddConnectionAutomationsByGmail } from "../../../../../slices/automateSlices";
 import { useTranslation } from "react-i18next";
+import SelectAgentModal from "../../../screens/ChatView/SelectAgentModal/SelectAgentModal";
+import { useNavigate } from "react-router-dom";
+import i18next from "i18next";
 
 const PanelAutomate = ({
   type,
@@ -34,7 +37,9 @@ const PanelAutomate = ({
   setIsModalAutomate,
   typeVariableModal, setTypeVariableModal,
   showVariableListModal, setShowVariableListModal,
-  showVariableModal, setShowVariableModal
+  showVariableModal, setShowVariableModal,
+  setShowSelectAgent,
+  selectedAgent
 }) => {
   const {
     selectedEmailConnection,
@@ -58,7 +63,7 @@ const PanelAutomate = ({
   const [filterUserAutomations, setFilterUserAutomations] = useState([]);
 
   const { userAutomations } = useSelector((state) => state.automate);
-
+const navigate = useNavigate()
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -191,7 +196,21 @@ const PanelAutomate = ({
       };
     }
   };
-
+  
+const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQuestion', { type })}?`;
+  useEffect(() => {
+    if(selectedAgent._id) {
+        navigate(`/admin/chat/${selectedAgent._id}`, {
+                  state: {
+                    rowId: question,
+                    selectedAgentState:selectedAgent
+                  },
+                });
+    }
+  
+    
+  }, [selectedAgent])
+  
   return (
     <ModalBlackBgTemplate
       close={close}
@@ -224,6 +243,16 @@ const PanelAutomate = ({
                 )}
               </Button>
             )}
+            <Button action={() => {
+              setShowSelectAgent(true)
+                // navigate(`/admin/chat/${selectedAgent._id}`, {
+                //   state: {
+                //     rowId: finalTranscript,
+                //   },
+                // });
+            }}>
+              {t('help')}
+            </Button>
             <Button
               action={async () => {
                 await handleAddAutomation();
@@ -434,6 +463,7 @@ const PanelAutomate = ({
             />
           )}
         </div>
+      
       </div>
     </ModalBlackBgTemplate>
   );

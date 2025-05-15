@@ -230,6 +230,33 @@ export const createAgent = createAsyncThunk(
   }
 );
 
+
+export const getPublicAgents = createAsyncThunk(
+  "/chat/getPublicAgents",
+  async ( {searchTerm},{ rejectWithValue }) => {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+console.log('este es el searchterm',searchTerm)
+    try {
+      // Realizar solicitud GET para obtener los agentes según searchTerm
+      const res = await apiBackend.get(`/chat/get-public-agents/${searchTerm}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        
+
+      return res.data;  // Devolver los datos de la respuesta
+    } catch (error) {
+      console.error("Error fetching agents:", error);
+      return rejectWithValue(
+        error.response?.data || "Failed to fetch agents"
+      );
+    }
+  }
+);
+
 export const updateAgent = createAsyncThunk(
   "/chat/updateAgent", // Acción única
   async ({ agentId, agentData }, { rejectWithValue }) => {

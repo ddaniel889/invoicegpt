@@ -106,9 +106,11 @@ const ArticlesTransactions = () => {
   );
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [swiped, setSwiped] = useState(false);
+  const [fileNameS3, setFileNameS3] = useState(null);
   return (
     <PanelTemplate setSwiped={setSwiped} swiped={swiped}
-    setSelectedFileS3={setSelectedFileS3} >
+    setSelectedFileS3={setSelectedFileS3} 
+    setFileNameS3={setFileNameS3}>
       <div className={styles.container}>
         <ClientsHeader
           additionalInfo={

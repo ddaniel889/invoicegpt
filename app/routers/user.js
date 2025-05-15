@@ -49,6 +49,7 @@ const {
   deleteVariable,
   getFileMetadataController,
   deleteBillingDetailController,
+  getProfileImageById,
   // upload,
   // deleteAllDB,
   // getDB
@@ -82,6 +83,7 @@ userManagerRouter
   .post("/deleteNotification", authenticateToken, deleteNotificationController)
 
   .post("/getAllAccounts", authenticateToken, getAllAccountsController)
+  .post(`/getImageAccount/:id/avatar`, authenticateToken, getProfileImageById)
   .put("/updateAccount", authenticateToken, updateAccountController)
   .post("/deleteAccount", authenticateToken, deleteAccountController)
   .delete("/deleteBillingDetail/:email/:billingDetailId", authenticateToken, deleteBillingDetailController)

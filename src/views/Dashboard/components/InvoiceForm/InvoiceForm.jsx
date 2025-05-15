@@ -104,13 +104,29 @@ export default function InvoiceForm({
   const [showVariableListModal, setShowVariableListModal] = useState(false);
   const [styleFixed, setStyleFixed] = useState(false)
 const [editingName,setEditingName] = useState(false)
+
   const handleConfigurationChange = (key, value) => {
     setStateDoc((prev) => ({
       ...prev,
       [key]: value,
     }));
   };
-  const { user } = useSelector((state) => state.user);
+  const { user,selectedDocument } = useSelector((state) => state.user);
+
+  useEffect(() => {
+    if (selectedDocument) {
+      let fullKey = selectedDocument?.item?.Key.split("/").pop(); // Obtiene solo el nombre del archivo
+  
+      // Si empieza con "FILE-<uuid>_", lo removemos
+      const filePattern = /^FILE-[^_]+_(.+)$/;
+  
+      const match = fullKey.match(filePattern);
+      const fileName = match ? match[1] : fullKey;
+  
+      setFileNameS3(fileName);
+    }
+  }, [selectedDocument]);
+  
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -161,58 +177,66 @@ const [editingName,setEditingName] = useState(false)
                   const fullKey = selectedFileS3?.Key;
                   const lastSlashIndex = fullKey?.lastIndexOf("/");
                   const beforeLastSlash = fullKey?.substring(0, lastSlashIndex);
-                  setSelectedFileS3((prev) => ({
-                    ...prev,
-                    Key: `${beforeLastSlash}/${fileNameS3}`,
-                  }));
+                  // setSelectedFileS3((prev) => ({
+                  //   ...prev,
+                  //   Key: `${beforeLastSlash}/${fileNameS3}`,
+                  // }));
                   console.log('cambiando nombre: ',{
                     newName: fileNameS3,
                     path: beforeLastSlash,
                     oldKey: selectedFileS3?.Key,
                   })
                   
-                  await dispatch(
-                    updateNameFileS3({
-                      newName: fileNameS3,
-                      path: beforeLastSlash,
-                      oldKey: selectedFileS3?.Key,
-                    })
-                  );
-                  console.log("selecteds3", selectedFileS3);
-                  console.log("fileNameS3", fileNameS3);
 
-                  await dispatch(getUserFiles({ userId: user.id })).unwrap();
+                  // await dispatch(
+                  //   updateNameFileS3({
+                  //     newName: fileNameS3,
+                  //     path: beforeLastSlash,
+                  //     oldKey: selectedFileS3?.Key,
+                  //   })
+                  // );
+                  // console.log("selecteds3", selectedFileS3);
+                  // console.log("fileNameS3", fileNameS3);
+                  // await dispatch(getUserFiles({ userId: user.id })).unwrap();
+
                 }}
                 value={fileNameS3}
                 onChange={(e) => setFileNameS3(e.target.value)} // actualiza el valor
                 onKeyDown={async (e) => {
-                    setEditingName(false)
-                    if (e.key === "Enter") {
-                    const fullKey = selectedFileS3?.Key;
-                    const lastSlashIndex = fullKey?.lastIndexOf("/");
-                    const beforeLastSlash = fullKey?.substring(0, lastSlashIndex);
-                    setSelectedFileS3((prev) => ({
-                      ...prev,
-                      Key: `${beforeLastSlash}/${fileNameS3}`,
-                    }));
+                  if (e.key === "Enter") {
+                      setEditingName(false)
+                      const fullKey = selectedFileS3?.Key;
+
+                      if (fullKey) {
+                        const lastSlashIndex = fullKey.lastIndexOf("/");
+
+                        // basePath incluye todo hasta la última barra (sin el archivo)
+                        const basePath = fullKey.substring(0, lastSlashIndex + 1);
+                      
+                    // setSelectedFileS3((prev) => ({
+                    //   ...prev,
+                    //   Key: `${beforeLastSlash}/${fileNameS3}`,
+                    // }));
                     console.log('cambiando nombre: ',{
                       newName: fileNameS3,
-                      path: beforeLastSlash,
-                      oldKey: selectedFileS3?.Key,
+                      path: basePath,
+                      oldKey: fullKey,
+                      fullname: `${basePath}${fileNameS3}`
                     })
-                    
-                    await dispatch(
-                      updateNameFileS3({
-                        newName: fileNameS3,
-                        path: beforeLastSlash,
-                        oldKey: selectedFileS3?.Key,
-                      })
-                    );
-                    console.log("selecteds3", selectedFileS3);
-                    console.log("fileNameS3", fileNameS3);
-                    await dispatch(getUserFiles({ userId: user.id })).unwrap();
+                    // await dispatch(
+                    //   updateNameFileS3({
+                    //     newName: fileNameS3,
+                    //     path: beforeLastSlash,
+                    //     oldKey: selectedFileS3?.Key,
+                    //   })
+                    // );
+                    // console.log("selecteds3", selectedFileS3);
+                    // console.log("fileNameS3", fileNameS3);
+                    // await dispatch(getUserFiles({ userId: user.id })).unwrap();
 
                   }
+                }
+
                 }}
               />
             </div>

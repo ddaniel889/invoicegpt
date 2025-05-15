@@ -24,6 +24,7 @@ import ProfileImage from "../ProfileImage/ProfileImage";
 import DropdownFlags from "../GeneralSettings/components/DropdownFlags/DropdownFlags";
 import PayMethod from "./PayMethod/PayMethod";
 import BillingDetails from "./BillingDetails/BillingDetails";
+import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
 
 const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
   const { t } = useTranslation("accountSetting");
@@ -128,6 +129,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
 
   const handleChange = ({ name, newValue }) => {
     const updatedData = { ...userData, [name]: newValue };
+    console.log('cambiando',name,newValue)
     setUserData(updatedData);
 
     // Verificamos si hay diferencias con el estado inicial
@@ -182,11 +184,25 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
       )}
       {userData && (
         <div className={styles.profile}>
-          <div className={styles.profileImageContainer}>
-            <ProfileImage
+          <div >
+          <ProfileModalTemplate
+            image={userData.profileImage}
+            handleContactData={handleChange}
+            id={userData._id}
+            initials={true}
+              letters={userData?.nombre.split(" ").map((letter) => letter[0])}
+              customStyle={{
+                height:"100px",
+                width:"100px"
+              }}
+              camStyles={{
+                padding:"0"
+              }}
+          />
+            {/* <ProfileImage
               initials={true}
               letters={userData?.nombre.split(" ").map((letter) => letter[0])}
-            />
+            /> */}
           </div>
           <label style={{
             width:"100%"

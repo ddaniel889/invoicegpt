@@ -10,5 +10,7 @@
   "thereAreNoAutomationsAvailableInput": "Não há automações do tipo entrada",
   "thereAreNoAutomationsAvailableOutput": "Não há automações do tipo saída",
   "thereNoAutomationsAvailableType": "Não há automações deste tipo",
-  "facturaWillAnalyzeData": "O FacturaGPT irá analisar os dados de forma automática e segura"
+  "facturaWillAnalyzeData": "O FacturaGPT irá analisar os dados de forma automática e segura",
+  "help": "Ajuda"  ,
+  "automationQuestion": "Para que serve a automação de {{type}}?" 
 }

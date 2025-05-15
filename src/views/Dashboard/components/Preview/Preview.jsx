@@ -835,7 +835,19 @@ const renderRow = (row, index) => (
               label={t("termsAndMethodsPayment")}
               placeholder={t("exampleTermsAndMethod")}
               isTextarea={true}
+              value={stateDoc.termsAndMethodsPayment}
+              name={'termsAndMethodsPayment'}
+              onSave={(value) => {
+                console.log('newvalue de terms',value.newValue)
+                setStateDoc((prev) => ({
+                  ...prev,
+                  termsAndMethodsPayment: value.newValue,
+                }));
+              }}
+              limit={500}
             />
+
+            {/* {stateDoc?.termsAndMethodsPayment?.length} */}
           </div>
           <div className={styles.logoSelectorContainer}>
             <LogoSelector
@@ -1300,6 +1312,10 @@ const renderRow = (row, index) => (
           pdfType={pdfType}
         />
       )}
+
+
+
+
       {seeBill && (
         <SeeBill pdfUrl={pdfUrl} file={file} setSeeBill={setSeeBill} setMailModal={setMailModal}/>
       )}

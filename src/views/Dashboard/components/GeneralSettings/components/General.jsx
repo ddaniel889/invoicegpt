@@ -213,6 +213,74 @@ const General = ({
           </Button>
         </div>
       </div>
+
+      {/* <div className={styles.labelGeneral}>
+        <div className={styles.row}>
+          <p>{t('deleteAllContacts')}</p>
+          <Button
+            action={() => setDeleteChats(true)}
+            type="discard"
+            headerStyle={{
+              background: "#DC3545",
+              borderRadius: " 9999px",
+            }}
+          >
+            {t('deleteAll')}
+          </Button>
+        </div>
+      </div>
+
+      <div className={styles.labelGeneral}>
+        <div className={styles.row}>
+          <p>{t('deleteAllAssets')}</p>
+          <Button
+            action={() => setDeleteChats(true)}
+            type="discard"
+            headerStyle={{
+              background: "#DC3545",
+              borderRadius: " 9999px",
+            }}
+          >
+            {t('deleteAll')}
+          </Button>
+        </div>
+      </div>
+
+
+      <div className={styles.labelGeneral}>
+        <div className={styles.row}>
+          <p>{t('deleteAllNotifications')}</p>
+          <Button
+            action={() => setDeleteChats(true)}
+            type="discard"
+            headerStyle={{
+              background: "#DC3545",
+              borderRadius: " 9999px",
+            }}
+          >
+            {t('deleteAll')}
+          </Button>
+        </div>
+      </div>
+
+
+      <div className={styles.labelGeneral}>
+        <div className={styles.row}>
+          <p>{t('deleteAll')}</p>
+          <Button
+            action={() => setDeleteChats(true)}
+            type="discard"
+            headerStyle={{
+              background: "#DC3545",
+              borderRadius: " 9999px",
+            }}
+          >
+            {t('deleteAll')}
+          </Button>
+        </div>
+      </div> */}
+
+
       <div className={styles.labelGeneral}>
         <div className={styles.row}>
           <p>{t('logoutOnThisDevice')}</p>
