@@ -4,6 +4,10 @@ import { ReactComponent as GreenBell } from "../../../../assets/GreenBell.svg";
 import { ReactComponent as CampanaBordes } from "../../../../assets/CampanaBordes.svg";
 import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
 import { ReactComponent as GmailEnG } from "../../../../assets/GmailEnG.svg";
+import { ReactComponent as Gmail } from "../../../../assets/gmailCircle.svg";
+import { ReactComponent as MicrosoftLogo } from "../../../../assets/MicrosoftLogo.svg";
+import { ReactComponent as CircleOutlook } from "../../../../assets/outlookCircle.svg";
+import { ReactComponent as EmailGray } from "../../../../assets/EmailGray.svg";
 import EditableInput from "../FileInput/Input";
 import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
 import ConfigDataKey from "../TelamatelFormAutomate/selectInfoToProcces/ConfigDataKey";
@@ -64,6 +68,8 @@ const AutomateCreateOut = ({
   });
 
   const [allVariablesFromEnPoint, setAllVariablesFromEnPoint] = useState([]);
+  const [showGmailModalAddConnection, setShowGmailModalAddConnection] = useState(false);
+  const [showOutlookModalAddConnection, setShowOutlookModalAddConnection] = useState(false);
   const { showEndPointVariables, allVariablesFromEnPointUse, authTelematel } = useSelector(
     (state) => state.automate
   );
@@ -156,6 +162,14 @@ const AutomateCreateOut = ({
     }, [configuration.selectedEmailConnection]);
   
   console.log("IconHeaderModAddConnection ==>", type);
+
+  const handleModalAddConnection = (modalType) => {
+    if (modalType === "Gmail") {
+      setShowGmailModalAddConnection(true);
+    } else if (modalType === "Outlook") {
+      setShowOutlookModalAddConnection(true);
+    } 
+  };
 
   return (
     <div>
@@ -261,6 +275,7 @@ const AutomateCreateOut = ({
             configuration={configuration}
             formAutomateContainerRef={formAutomateContainerRef}
             setShowCategory={setShowCategory}
+            setShowGmailModalAddConnection={handleModalAddConnection}
           />
         </div>
       </CustomAutomationsWrapper>
@@ -423,6 +438,28 @@ const AutomateCreateOut = ({
             )}
           </div>
         </AddConnectionModal>
+      )}
+
+      {showGmailModalAddConnection && (
+        <ModalAddConnection
+          type={"Gmail"}
+          IconHeader={Gmail}
+          IconLogin={GmailEnG}
+          textLogin={t("signinWithGoogle")}
+          close={() => setShowGmailModalAddConnection(false)}
+        />
+      )}
+      {showOutlookModalAddConnection && (
+        <ModalAddConnection
+          type={"Outlook"}
+          IconHeader={CircleOutlook}
+          IconLogin={MicrosoftLogo}
+          textLogin={t("signinWithMicrosoft")}
+          IconLogin2={EmailGray}
+          TextLogin2={t("emailConnectionImapSmtp")}
+          close={() => setShowOutlookModalAddConnection(false)}
+          addType={t("imapSmtp")}
+        />
       )}
     </div>
   );

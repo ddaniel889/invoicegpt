@@ -179,7 +179,7 @@ const EmailConfiguration = ({
         <span
           style={{ color: "#222222", fontSize: "14px", marginLeft: "10px" }}
         >
-          {whatsappConfiguration ? "Whatsapp" : "Email"}
+          {whatsappConfiguration ? "Whatsapp" : icon === "Outlook" ? "Outlook" : "Gmail"}
         </span>
 
         {showMailBox && (

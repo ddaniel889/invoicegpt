@@ -490,6 +490,8 @@ export const importConnectionAttachment = createAsyncThunk(
         }
       );
 
+      console.log("res.data importConnectionAttachment ==>", res.data);
+
       return res.data;
     } catch (error) {
       console.log("Error importConnectionAttachment:", error);

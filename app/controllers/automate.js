@@ -12,6 +12,11 @@ const { filterGpt } = require("../services/automate/gpt");
 
 const { searchGmail } = require("../services/automate/api/gmail");
 const axios = require("axios");
+const {
+  getAttachmentFromEmail,
+  getOneDriveFileData,
+} = require("../services/getAttachmentFromGraph");
+const uploadToScalewayS3FromBuffer = require("../services/upFileToS3");
 
 const addAuthController = async (req, res) => {
   try {
@@ -539,19 +544,61 @@ const importConnectionAttachmentController = async (req, res) => {
 
     const dbDocs = await connectDB(`db_${id}_docs`);
     const dbAutomations = await connectDB("db_automations");
+    const dbAuth = await connectDB(`db_${id}_auth`);
 
     const automation = await dbAutomations.find({
       selector: { _id: automationId },
     });
 
     const automationBody = automation.docs[0];
+    let dataFromAuth;
+    let attachmentData;
+    if (automationBody.type === "Outlook") {
+      dataFromAuth = await dbAuth.find({
+        selector: {
+          userId: automationBody.selectedEmailConnection.userId,
+          type: "Outlook",
+          _id: automationBody.selectedEmailConnection.id,
+        },
+      });
+      attachmentData = await getAttachmentFromEmail(
+        emailId,
+        attachmentId,
+        dataFromAuth.docs[0].accessToken
+      );
+    } else if (automationBody.type === "One Drive") {
+      dataFromAuth = await dbAuth.find({
+        selector: {
+          userId: automationBody.selectedEmailConnection.userId,
+          type: "OneDrive",
+          _id: automationBody.selectedEmailConnection.id,
+        },
+      });
+      attachmentData = await getOneDriveFileData(
+        attachmentId,
+        dataFromAuth.docs[0].accessToken
+      );
+    }
+
+    const buffer = attachmentData.buffer;
+    const originalName = attachmentData.originalName;
+    const mimeType = attachmentData.mimeType;
+
+    const uploadToS3 = await uploadToScalewayS3FromBuffer(
+      buffer,
+      originalName,
+      mimeType,
+      user._id,
+      automationBody.folderLocation
+    );
 
     const importedAttachment = {
       attachmentId,
       emailId,
       userId: id,
       renameFile: automationBody.renameFile,
-      folderLocation: automationBody.folderLocation,
+      folderLocation: automationBody.folderLocation || uploadToS3.Key,
+      dataFromS3: uploadToS3,
     };
 
     const data = await dbDocs.insert(importedAttachment);
@@ -560,6 +607,7 @@ const importConnectionAttachmentController = async (req, res) => {
       success: true,
       message: "Attachment imported successfully",
       data,
+      uploadToS3,
     });
   } catch (err) {
     console.log("err", err);
@@ -660,7 +708,7 @@ async function getEmails(accessToken, filtros) {
       })
     );
     return emails;
-  }
+  };
 
   try {
     if (
@@ -972,7 +1020,6 @@ const outlookEmails = async (req, res) => {
       })
     );
 
-    
     // Aquí se espera a que todas las promesas se resuelvan
     const arrayWasImported = await Promise.all(promises);
     console.log("arrayWasImported 123 ==>", arrayWasImported);
