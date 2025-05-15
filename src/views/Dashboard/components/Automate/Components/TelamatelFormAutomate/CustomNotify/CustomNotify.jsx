@@ -12,7 +12,7 @@ import SelectCurrencyPopup from "../../../../SelectCurrencyPopup/SelectCurrencyP
 import { ReactComponent as GreenBell } from "../../../../../assets/GreenBell.svg";
 import { ReactComponent as CampanaBordes } from "../../../../../assets/CampanaBordes.svg";
 import OptionsSwitchComponent from "../../../../OptionsSwichComponent/OptionsSwitchComponent";
-import { AutomateDataComponent  } from "../../../utils/automatesJson";
+import { AutomateDataComponent } from "../../../utils/automatesJson";
 import EmailConfiguration from "../EmailConfiguration/EmailConfiguration";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
 import { useTranslation } from "react-i18next";
@@ -51,10 +51,11 @@ const CustomNotify = ({
   placeholder,
   headerStyle = {},
   setShowCategory,
+  setShowGmailModalAddConnection,
 }) => {
-  const [t] = useTranslation('AutomatesComponent')
+  const [t] = useTranslation("AutomatesComponent");
 
-  const data =AutomateDataComponent()
+  const data = AutomateDataComponent();
   const [selectFileFromGmail, setSelectFileFromGmail] = useState("");
   const [inputFor, setInputFor] = useState("");
   const [subjectUpdated, setSubjectUpdated] = useState(true);
@@ -85,6 +86,18 @@ const CustomNotify = ({
     box1: false,
     box2: false,
   });
+
+  const [mailBoxOutlook, setMailBoxOutlook] = useState({
+    box1: false,
+    box2: false,
+  });
+  const [forToMessageOutlook, setForToMessageOutlook] = useState({
+    for: [],
+    to: "",
+    message: "",
+  });
+  const [inputForOutlook, setInputForOutlook] = useState("");
+  const [subjectUpdatedOutlook, setSubjectUpdatedOutlook] = useState(true);
 
   const handleSetShowContent = (infoNumber) => {
     setShowContent((prev) => ({ ...prev, [infoNumber]: !prev[infoNumber] }));
@@ -169,12 +182,10 @@ const CustomNotify = ({
           // onClick={() => handleSetShowContent("info1")}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            {showContent.info1 && (
-              <GreenCheck />
-            )}
+            {showContent.info1 && <GreenCheck />}
             <div className={styles.infoContainer}>
-              <div>{t('notifyAfterDataProcessing')}</div>
-              <span>{t('configureWhereWantReiciveNotification')}</span>
+              <div>{t("notifyAfterDataProcessing")}</div>
+              <span>{t("configureWhereWantReiciveNotification")}</span>
             </div>
           </div>
           <OptionsSwitchComponent
@@ -189,7 +200,28 @@ const CustomNotify = ({
           />
         </div>
 
-        {/* Email Configuration */}
+        {/* Outlook Configuration */}
+        {showContent.info1 && <EmailConfiguration
+          showContent={showContent}
+          mailBox={mailBoxOutlook}
+          setMailBox={setMailBoxOutlook}
+          data={data}
+          emailConnections={emailConnections}
+          placeholder={placeholder || t("addAnEmailAccount")}
+          selectedEmailConnection={selectedEmailConnection || t("exampleMail")}
+          setSelectedEmailConnection={setSelectedEmailConnection}
+          forToMessage={forToMessageOutlook}
+          setForToMessage={setForToMessageOutlook}
+          inputFor={inputForOutlook}
+          setInputFor={setInputForOutlook}
+          setSubjectUpdated={setSubjectUpdatedOutlook}
+          icon={"Outlook"}
+          handleConfigurationChange={handleConfigurationChange}
+          configuration={configuration}
+          setShowGmailModalAddConnection={setShowGmailModalAddConnection}
+        />}
+
+        {/* Gmail Configuration */}
         <div
           className={showContent.info1 ? styles.cssGmail : ""}
           style={{ display: showContent.info1 ? "block" : "none" }}
@@ -201,7 +233,7 @@ const CustomNotify = ({
             handleConfigurationChange={handleConfigurationChange}
             data={data}
             emailConnections={emailConnections}
-            placeholder={placeholder || t('addAnEmailAccount')}
+            placeholder={placeholder || t("addAnEmailAccount")}
             selectedEmailConnection={
               selectedEmailConnection || "ejemplo@email.com"
             }
@@ -214,8 +246,9 @@ const CustomNotify = ({
             setSubjectUpdated={setSubjectUpdated}
             icon={"Gmail"}
             cssGmail={showContent.info1 ? styles.cssGmail : ""}
+            setShowGmailModalAddConnection={setShowGmailModalAddConnection}
           />
-          {(showContent.info1 && configuration.mailBox) && (
+          {showContent.info1 && configuration.mailBox && (
             <CustomAutomationsWrapper
               Icon={<FileSelect />}
               showContent={selectFileFromGmail?.name ? true : false}
@@ -249,7 +282,7 @@ const CustomNotify = ({
                         htmlFor="fileCustomNotify"
                         className={styles.labelFile}
                       >
-                        {t('addAttachment')}
+                        {t("addAttachment")}
                       </label>
                     </div>
                     <input
@@ -299,66 +332,62 @@ const CustomNotify = ({
         </div>
 
         {/* Whatsapp Configuration */}
-        {showContent.info1 && <EmailConfiguration
-          showContent={showContent}
-          mailBox={mailBoxWhatsapp}
-          setMailBox={setMailBoxWhatsapp}
-          handleConfigurationChange={handleConfigurationChange}
-          data={data}
-          emailConnections={emailConnections}
-          placeholder={placeholder || t('addAnEmailAccount')}
-          selectedEmailConnection={selectedEmailConnection || "+987654321"}
-          setSelectedEmailConnection={setSelectedEmailConnection}
-          forToMessage={forToMessageWhatsapp}
-          setForToMessage={setForToMessageWhatsapp}
-          inputFor={inputForWhatsapp}
-          setInputFor={setInputForWhatsapp}
-          configuration={configuration}
-          setSubjectUpdated={setSubjectUpdatedWhatsapp}
-          whatsappConfiguration={"whatsapp"}
-          icon={"WhatsApp"}
-          fromWhatsApp={true}
-          setShowCategory={setShowCategory}
-          keyWordToSetShowCategory="qr"
-        />}
+        {showContent.info1 && (
+          <EmailConfiguration
+            showContent={showContent}
+            mailBox={mailBoxWhatsapp}
+            setMailBox={setMailBoxWhatsapp}
+            handleConfigurationChange={handleConfigurationChange}
+            data={data}
+            emailConnections={emailConnections}
+            placeholder={placeholder || t("addAnEmailAccount")}
+            selectedEmailConnection={selectedEmailConnection || "+987654321"}
+            setSelectedEmailConnection={setSelectedEmailConnection}
+            forToMessage={forToMessageWhatsapp}
+            setForToMessage={setForToMessageWhatsapp}
+            inputFor={inputForWhatsapp}
+            setInputFor={setInputForWhatsapp}
+            configuration={configuration}
+            setSubjectUpdated={setSubjectUpdatedWhatsapp}
+            whatsappConfiguration={"whatsapp"}
+            icon={"WhatsApp"}
+            fromWhatsApp={true}
+            setShowCategory={setShowCategory}
+            keyWordToSetShowCategory="qr"
+          />
+        )}
       </CustomAutomationsWrapper>
 
       {showContent.info1 && (
-          <div style={{ marginTop: "20px" }}>
-            <CustomAutomationsWrapper
-              Icon={<CampanaBordes />}
-              showContent={configuration.notificateErrors}
+        <div style={{ marginTop: "20px" }}>
+          <CustomAutomationsWrapper
+            Icon={<CampanaBordes />}
+            showContent={configuration.notificateErrors}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+              }}
             >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                }}
-              >
-                {configuration?.notificateErrors && (
-                  <GreenBell />
-                )}
-                <div className={styles.infoContainer}>
-                  <div>
-                    {t('activeNotificationsAdvanced')}
-                  </div>
-                  <span>
-                    {t('ensureTheAccuracy')}
-                  </span>
-                </div>
-                <OptionsSwitchComponent
-                  border={"none"}
-                  marginLeft={"auto"}
-                  isChecked={configuration?.notificateErrors || false}
-                  setIsChecked={(value) =>
-                    handleConfigurationChange("notificateErrors", value)
-                  }
-                />
+              {configuration?.notificateErrors && <GreenBell />}
+              <div className={styles.infoContainer}>
+                <div>{t("activeNotificationsAdvanced")}</div>
+                <span>{t("ensureTheAccuracy")}</span>
               </div>
-            </CustomAutomationsWrapper>
-          </div>
-        )}
+              <OptionsSwitchComponent
+                border={"none"}
+                marginLeft={"auto"}
+                isChecked={configuration?.notificateErrors || false}
+                setIsChecked={(value) =>
+                  handleConfigurationChange("notificateErrors", value)
+                }
+              />
+            </div>
+          </CustomAutomationsWrapper>
+        </div>
+      )}
     </div>
   );
 };
