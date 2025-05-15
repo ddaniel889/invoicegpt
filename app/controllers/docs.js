@@ -1,6 +1,5 @@
 
 
-const schedule = require('node-schedule');
 const { catchedAsync } = require("../utils/err");
 
 const { connectDB } = require("./utils");
@@ -103,7 +102,7 @@ const getAllDocsByContactController = async (req, res) => {
         docs: []
       });
     }
-    console.log('esto es sortAlpha', sortAlpha)
+    // console.log('esto es sortAlpha', sortAlpha)
     if (sortAlpha) {
       filteredDocs.sort((a, b) => {
         const aName = a._id?.toLowerCase() || "";
@@ -435,64 +434,64 @@ const deleteAssetFromDocsController = async (req, res) => {
   }
 };
 
-const automateDocsController = async (req, res) => {
-  try {
-    // const { docId } = req.body;
+// const automateDocsController = async (req, res) => {
+//   try {
+//     // const { docId } = req.body;
 
-    if (global.automationJob) {
-      global.automationJob.cancel();
-    }
-
-
-    const db = await connectDB('db_accounts');
-
-    if (true) {
-
-      // Configurar la paginación
-      const batchSize = 100;
-      let currentPage = 0;
-      let accounts = [];
-
-      // Obtener todos los documentos con paginación en CouchDB usando Nano
-      try {
-        const result = await db.find({
-          selector: {},
-          limit: batchSize,
-          skip: currentPage * batchSize,
-          fields: ['_id', 'email', 'automations']
-        });
+//     if (global.automationJob) {
+//       global.automationJob.cancel();
+//     }
 
 
-        accounts = result.docs;
-      } catch (error) {
-        console.error('Error al obtener documentos:', error);
-        throw error;
-      }
+//     const db = await connectDB('db_accounts');
+
+//     if (true) {
+
+//       // Configurar la paginación
+//       const batchSize = 100;
+//       let currentPage = 0;
+//       let accounts = [];
+
+//       // Obtener todos los documentos con paginación en CouchDB usando Nano
+//       try {
+//         const result = await db.find({
+//           selector: {},
+//           limit: batchSize,
+//           skip: currentPage * batchSize,
+//           fields: ['_id', 'email', 'automations']
+//         });
 
 
-      global.automationJob = schedule.scheduleJob({ rule: '*/10 * * * * *' }, async () => {
-        try {
-          // await automateTransactions();
-          try {
-          } catch (error) {
-            console.error("Error en automateTransactions:", error);
-          }
-        } catch (error) {
-          console.error('Error en la automatización programada:', error);
-        }
-      });
-    }
+//         accounts = result.docs;
+//       } catch (error) {
+//         console.error('Error al obtener documentos:', error);
+//         throw error;
+//       }
+
+
+//       global.automationJob = schedule.scheduleJob({ rule: '*/10 * * * * *' }, async () => {
+//         try {
+//           // await automateTransactions();
+//           try {
+//           } catch (error) {
+//             console.error("Error en automateTransactions:", error);
+//           }
+//         } catch (error) {
+//           console.error('Error en la automatización programada:', error);
+//         }
+//       });
+//     }
 
 
 
-    return res.status(200).json({
-      success: true,
-      message: "Automating docs",
-    });
-  } catch (error) {
-    console.error("Error en automateTransactionsController:", error);
-  }
-};
+//     return res.status(200).json({
+//       success: true,
+//       message: "Automating docs",
+//     });
+//   } catch (error) {
+//     console.error("Error en automateTransactionsController:", error);
+//   }
+// };
 
 
 
@@ -539,7 +538,7 @@ const updateDoc = async (req, res) => {
     const { docId, updates } = req.body;  // Recibe un objeto con múltiples campos
     const user = req.user;
     const id = user._id.split("_").pop();
-    console.log('entra en el controlador para actualizar docs', updates)
+    // console.log('entra en el controlador para actualizar docs', updates)
     // Validación de los datos necesarios
     if (!docId || !updates || typeof updates !== 'object' || Object.keys(updates).length === 0) {
       return res.status(400).json({
@@ -591,6 +590,6 @@ module.exports = {
   deleteAssetFromDocsController: catchedAsync(deleteAssetFromDocsController),
   // getAllProducts: catchedAsync(getAllProducts),
 
-  automateDocsController: catchedAsync(automateDocsController),
+  // automateDocsController: catchedAsync(automateDocsController),
 
 };
