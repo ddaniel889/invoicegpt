@@ -548,10 +548,28 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  max-width: 300px;
+  /* max-width: 300px; */
   overflow-x: hidden;
   position: relative;
   padding: 5px 0;
+  flex: 1; 
+  margin: 0 1vw; 
+  -webkit-mask-image: linear-gradient(to right, transparent, black 20%, black 80%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 20%, black 80%, transparent);
+  
+@media (width<=850px ) {
+    display: none;
+    }
+   @media (1000px<= width) {
+    flex: 2;
+    }
+  @media (1100px<= width) {
+    flex: 3;
+    }
+    @media (1300px<= width) {
+    flex: 4;
+    margin: 0 -3vw 0 -1vw;
+    }
 
   .popUpNewsCarouselContent {
     display: flex;
