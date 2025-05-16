@@ -460,7 +460,13 @@ const popupButtonRef = useRef([]);
         capture: true,
       });
   }, [selectedRowIndex]);
+  const inputRef = useRef(null);
 
+  const handleDivClick = () => {
+    if (inputRef.current) {
+      inputRef.current.click();
+    }
+  };
   const renderRow = (row, index, onSelect) => (
     <tr
       key={index}
@@ -473,6 +479,7 @@ const popupButtonRef = useRef([]);
         <div className={styles.optionsTd}>
           <div className={styles.inputWrapperHover}>
             <input
+              ref={inputRef}
               type="checkbox"
               name="contactSelected"
               onChange={() => toggleContactSelection(row?.id)}
@@ -495,7 +502,10 @@ const popupButtonRef = useRef([]);
               }}
               checked={contactSelected.includes(row._id) ? true : false}
             />
-            <div className={styles.inputContainer}></div>
+            <div className={styles.inputContainer} onClick={(e) => {
+              e.stopPropagation();
+              handleDivClick()
+            }}></div>
           </div>
           <div className={styles.edit}>
             <div

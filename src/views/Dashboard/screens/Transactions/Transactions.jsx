@@ -201,6 +201,15 @@ const Docs = () => {
     navigate(`/admin/docs/${id}/${row._id}`);
   };
   const popupButtonRef = useRef([]);
+
+  const inputRef = useRef(null);
+
+  const handleDivClick = () => {
+    if (inputRef.current) {
+      inputRef.current.click();
+    }
+  };
+
   const renderRow = (row, index, onSelect) => (
     <tr
       key={index}
@@ -211,6 +220,7 @@ const Docs = () => {
         <div className={styles.optionsTd}>
           <div className={styles.inputWrapperHover}>
             <input
+              ref={inputRef}
               type="checkbox"
               name="transactionSelected"
               onChange={() => toggleTransactionSelection(row.id)}
@@ -233,7 +243,10 @@ const Docs = () => {
               }}
               checked={transactionSelected.includes(row._id)}
             />
-            <div className={styles.inputContainer}></div>
+                <div className={styles.inputContainer} onClick={(e) => {
+              e.stopPropagation();
+              handleDivClick()
+            }}></div>
           </div>
 
           <div className={styles.edit}>

@@ -237,10 +237,11 @@ console.log(folderName)
             path: location
           })
         );
-        
+        const userLocalStorage = localStorage.getItem("user");
+                  const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
         // Ejecutar getUserFiles solo si goAutomate fue exitoso
         if (response && response.payload) {
-          dispatch(getUserFiles({ userId: user.id }));
+          dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken }));
         }
         const key = response?.payload?.data?.Key;
         const fileId = key?.split('FILE-')[1]?.split('_')[0];

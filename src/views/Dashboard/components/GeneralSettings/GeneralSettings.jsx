@@ -30,6 +30,7 @@ const GeneralSettings = ({
   colors,
   openModalAutomate,
   setSeeBill,
+  setTypeDelete
 }) => {
   const [t] = useTranslation("accountSetting");
   const dispatch = useDispatch();
@@ -141,6 +142,7 @@ console.log('userDatauserDatauserDatauserDatauserDatauserData',userData)
         selectedCurrency={selectedCurrency}
         setSeeBill={setSeeBill}
         setSelectedLanguage={setSelectedLanguage}
+        setTypeDelete={setTypeDelete}
       />
     ),
     account: () => (

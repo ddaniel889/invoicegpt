@@ -16,6 +16,9 @@
   display: flex;
   flex-wrap: nowrap;
   width: max-content;
+  svg{
+    fill: #222222;
+  }
 }
 
 .scroller.scrollLeft .scrollerInner {

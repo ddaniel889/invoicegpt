@@ -122,6 +122,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [selectedCurrency, setSelectedCurrency] = useState(
     user?.currency || "EUR"
   );
+
+  const [typeDelete,setTypeDelete] = useState('')
+
   const [deleteChats, setDeleteChats] = useState(false);
   const [showColorPicker, setShowColorPicker] = useState(null);
   const [showOptions, setShowOptions] = useState(false);
@@ -558,6 +561,7 @@ const [voiceChat,setVoicechat] = useState(false)
               colors={colors}
               openModalAutomate={openModalAutomate}
               setSeeBill={setSeeBill}
+              setTypeDelete={setTypeDelete}
             />
           </div>
         </ModalBlackBgTemplate>
@@ -597,7 +601,7 @@ const [voiceChat,setVoicechat] = useState(false)
         />
       )}
       {deleteChats && (
-        <DeleteChatAgents user={user} setDeleteChats={setDeleteChats} />
+        <DeleteChatAgents user={user} setDeleteChats={setDeleteChats} type={typeDelete} />
       )}
 
       {showColorPicker && (

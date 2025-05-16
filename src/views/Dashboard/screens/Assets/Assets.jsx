@@ -305,6 +305,14 @@ const Assets = () => {
 
   console.log(allAssetsInfo);
   const popupButtonRef = useRef([]);
+
+  const inputRef = useRef(null);
+
+  const handleDivClick = () => {
+    if (inputRef.current) {
+      inputRef.current.click();
+    }
+  };
   const renderRow = (row, index) => (
     <tr
       key={index}
@@ -323,6 +331,7 @@ const Assets = () => {
         <div className={styles.optionsTd}>
           <div className={styles.inputWrapperHover}>
             <input
+            ref={inputRef}
               type="checkbox"
               name="clientSelected"
               onChange={() => toggleClientSelection(row?.id)}
@@ -345,7 +354,10 @@ const Assets = () => {
               }}
               checked={clientSelected.includes(row._id)}
             />
-            <div className={styles.inputContainer}></div>
+                <div className={styles.inputContainer} onClick={(e) => {
+              e.stopPropagation();
+              handleDivClick()
+            }}></div>
           </div>
 
           <div className={styles.edit}>

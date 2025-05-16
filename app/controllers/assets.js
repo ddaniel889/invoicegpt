@@ -140,7 +140,7 @@ if (sortQuantity) {
       else {
       // console.log('entra al if')
       localSkip = 1
-      localTotal = totalAssets.docs.length
+      localTotal = totalAssets?.docs?.length || 0
     }
 
 
@@ -286,11 +286,48 @@ const deleteAsset = async (req, res) => {
   }
 };
 
+const deleteAllAssets = async (req, res) => {
+  
+  try {
+    const user = req.user;
+    const id = user._id.split("_").pop();
+
+    const dbAssets = await connectDB(`db_${id}_assets`);
+
+    // Obtener todos los documentos
+    const result = await dbAssets.find({
+      selector: {}, // Trae todos los assets
+    });
+
+    if (!result.docs.length) {
+      return res.status(200).json({ message: "No hay assets para eliminar" });
+    }
+
+    // Preparar los documentos para ser eliminados
+    const assetsToDelete = result.docs.map((doc) => ({
+      _id: doc._id,
+      _rev: doc._rev,
+      _deleted: true,
+    }));
+
+    // Eliminar todos los documentos
+    const response = await dbAssets.bulk({ docs: assetsToDelete });
+
+    return res.status(200).json({
+      message: "Todos los assets han sido eliminados correctamente",
+      data: response,
+    });
+  } catch (err) {
+    console.error("Error en deleteAllAssets:", err);
+    return res.status(500).send("Error eliminando todos los assets");
+  }
+};
 
   module.exports = {
     getAllAssets: catchedAsync(getAllAssets),
     updateAsset: catchedAsync(updateAsset),
     createAsset: catchedAsync(createAsset),
     deleteAsset: catchedAsync(deleteAsset),
+    deleteAllAssets: catchedAsync(deleteAllAssets),
     getAsset: catchedAsync(getAsset)
   };

@@ -130,8 +130,9 @@ const Layout = () => {
         <Route path="/chat/:agentId/:chatId" element={<ChatView />} />
         <Route path="/articlestransactions" element={<ArticlesTransactions />} />
         <Route path="/notification" element={<NotificationsView />} />
-        <Route path="/panel" element={<InvoicePanel />} />
+        <Route path="/panel/path/:path" element={<InvoicePanel />} />
         <Route path="/panel/:id" element={<InvoicePanel />} />
+        <Route path="/panel" element={<InvoicePanel />} />
         <Route path="*" element={<ChatView />} />
       </Routes>
     );

@@ -209,7 +209,7 @@ const getAllContactsController = async (req, res) => {
     }else {
       console.log('entra al if')
       localSkip = 1
-      localTotal = totalClients.docs.length
+      localTotal = totalClients?.docs?.length || 0
     }
 
 
@@ -374,6 +374,43 @@ const deleteContactController = async (req, res) => {
   }
 };
 
+const deleteAllContactsController = async (req, res) => {
+  try {
+    const user = req.user;
+    const id = user._id.split("_").pop();
+
+    const dbClients = await connectDB(`db_${id}_contacts`);
+
+    // Obtener todos los documentos
+    const result = await dbClients.find({
+      selector: {}, // Selecciona todos los documentos
+    });
+
+    if (!result.docs.length) {
+      return res.status(200).json({ message: "No hay contactos para eliminar" });
+    }
+
+    // Preparar documentos para eliminación
+    const contactsToDelete = result.docs.map(doc => ({
+      _id: doc._id,
+      _rev: doc._rev,
+      _deleted: true,
+    }));
+
+    // Eliminar todos los documentos
+    const response = await dbClients.bulk({ docs: contactsToDelete });
+
+    res.status(200).json({
+      message: "Todos los contactos han sido eliminados correctamente",
+      data: response,
+    });
+  } catch (err) {
+    console.error("Error en deleteAllContactsController:", err);
+    res.status(500).send("Error eliminando todos los contactos");
+  }
+};
+
+
 const getContactImageController = async (req, res) => {
   try {
     const { user } = req;
@@ -401,6 +438,7 @@ module.exports = {
   createContactController: catchedAsync(createContactController),
   getAllContactsController: catchedAsync(getAllContactsController),
   deleteContactController: catchedAsync(deleteContactController),
+  deleteAllContactsController: catchedAsync(deleteAllContactsController),
   updateContactController: catchedAsync(updateContactController),
   getOneContactController: catchedAsync(getOneContactController),
   getContactImageController: catchedAsync(getContactImageController),

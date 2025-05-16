@@ -269,9 +269,8 @@ const sendMessageController = async (req, res) => {
   const typeChat = parsedText.typeChat; 
   const file = parsedText.file; 
   const language = parsedText.language; 
-console.log('parsedText',parsedText)
   const tokenGPT = user.tokenGPT;
-
+console.log('email',id)
   // if (!tokenGPT) {
   //   return res.json({
   //     success: false,
