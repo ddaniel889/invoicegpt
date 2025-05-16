@@ -6,6 +6,7 @@ import grayCard from "../../assets/grayCard.svg";
 import InputWithTitle from "../../components/InputWithTitle/InputWithTitle";
 import CheckboxWithText from "../../components/CheckboxWithText/CheckboxWithText";
 import greenTagIcon from "../../assets/greenTagIcon.svg";
+import MoreInfoIcon from "../../assets/moreInfoIcon.svg";
 import PaymentSingleOption from "../../components/PaymentSingleOption/PaymentSingleOption";
 // import SelectPlanModal from "./SelectPlanModal/SelectPlanModal";
 import PlanUpdatedModal from "../../components/PlanUpdatedModal/PlanUpdatedModal";
@@ -141,6 +142,9 @@ const [message,setMessage] = useState('')
           </div>
         }
         setState={handleClose}
+        children={
+          <div style={{width:"100%", height:"100%"}}></div>
+        }
       ></HeaderCard>
       {/* ================ CONTENT ================ */}
       <div className={styles.content}>

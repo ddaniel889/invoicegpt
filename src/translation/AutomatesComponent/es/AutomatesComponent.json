@@ -183,5 +183,6 @@
     "4Days":"4 Días",
     "5Days":"5 Días",
     "selectCategoryAndConcept":"Selecciona una categoria y concepto",
-    "moreVariables": "Variables" 
+    "moreVariables": "Variables",
+    "IncorrectPromptSent":"Prompt enviado incorrecto"
 }
