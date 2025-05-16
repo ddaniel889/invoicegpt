@@ -15,7 +15,8 @@ const AddTax = ({
   isAnimating,
   setTaxQuantity,
   setIsAnimating,
-  handlePercentageChange
+  handlePercentageChange,
+  setEditingTax
 }) => {
   const [t] = useTranslation("InfoBill");
   const [selectedRow, setSelectedRow] = useState(null);
@@ -71,6 +72,7 @@ const AddTax = ({
   const [showDiscardChange, setShowDiscardChange] = useState(false);
   const handleCloseNewClient = () => {
     setIsAnimating(true);
+    setEditingTax && setEditingTax(true)
     setTimeout(() => {
       setShowTaxModal(false);
       setIsAnimating(false);

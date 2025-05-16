@@ -6,7 +6,7 @@ import grayCard from "../../assets/grayCard.svg";
 import InputWithTitle from "../../components/InputWithTitle/InputWithTitle";
 import CheckboxWithText from "../../components/CheckboxWithText/CheckboxWithText";
 import greenTagIcon from "../../assets/greenTagIcon.svg";
-import MoreInfoIcon from "../../assets/moreInfoIcon.svg";
+import moreInfoIcon from "../../assets/moreInfoIcon.svg";
 import PaymentSingleOption from "../../components/PaymentSingleOption/PaymentSingleOption";
 // import SelectPlanModal from "./SelectPlanModal/SelectPlanModal";
 import PlanUpdatedModal from "../../components/PlanUpdatedModal/PlanUpdatedModal";
@@ -35,6 +35,7 @@ import {
 } from "@stripe/react-stripe-js";
 import { createSetupIntent } from "../../../../actions/stripe";
 import { loadStripe } from "@stripe/stripe-js";
+import { useNavigate } from "react-router-dom";
 
 const UpgradePlanModal = ({
   user,
@@ -62,6 +63,7 @@ const UpgradePlanModal = ({
   const dispatch = useDispatch();
   const stripe = useStripe();
   const elements = useElements();
+  const navigate = useNavigate()
 
   const [billingDetails, setBillingDetails] = useState([]);
 
@@ -142,10 +144,11 @@ const [message,setMessage] = useState('')
           </div>
         }
         setState={handleClose}
-        children={
-          <div style={{width:"100%", height:"100%"}}></div>
-        }
-      ></HeaderCard>
+      >
+        <Button headerStyle={{padding: "4px 4px"}} action={() =>navigate("/contact")}>
+                <img className={styles.iconIfno} src={moreInfoIcon} alt="moreInfoIcon" />  </Button>
+
+      </HeaderCard>
       {/* ================ CONTENT ================ */}
       <div className={styles.content}>
         {/* ================ LEFT ================ */}

@@ -9,7 +9,7 @@ import { CSS } from "@dnd-kit/utilities";
 import Button from "../Button/Button";
 import { resizeImage } from "../../../../utils/resizeImage";
 import ChangeImage from "../ChangeImage/ChangeImage";
-import { setAsset } from "@src/slices/assetsSlices";
+import { setAsset,setFatherNewAsset } from "@src/slices/assetsSlices";
 import { updateAsset } from "../../../../actions/assets";
 import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -25,7 +25,12 @@ const AssetLine = ({
   handleEditBaseImport,
   handleInputChange,
   handleDeleteAsset,
-  setNewAsset
+  setNewAsset,
+  taxQuantity,
+  editingTax,
+  handleInputChangeDiscount,
+  editingDiscount,
+  discountQuantity
 }) => {
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({
@@ -34,6 +39,8 @@ const AssetLine = ({
   const dispatch = useDispatch();
   const [t] = useTranslation("InfoBill");
 
+    
+
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -41,6 +48,17 @@ const AssetLine = ({
 
 const [imageAsset, setImageAsset] = useState(null);
 const [editing, setEditing] = useState(false)
+
+
+
+useEffect(() => {
+  editingTax && handleInputChange(id, "taxQuantity", taxQuantity)
+},[taxQuantity])
+
+useEffect(() => {
+  // editingDiscount && console.log('esto es discountQuantity', discountQuantity)
+  editingDiscount && handleInputChange(id, "DiscountQuantity", discountQuantity)
+},[discountQuantity])
 
 useEffect(() => {
   article.image && setImageAsset(article.image)
@@ -76,9 +94,13 @@ useEffect(() => {
 
   return (
     <div ref={setNodeRef} style={style} className={styles.AssetLine}>
-      <div style={{width:"100%", height:"100%", background:"transparent",cursor: "pointer",backgroundColor: "rgba(0, 0, 0, 0.001)"}}   onClick={(e) => {
-      !editing && dispatch(setAsset(null))
-      !editing && setNewAsset(true)
+      <div style={{width:"100%", height:"100%", background:"transparent",cursor: "pointer",backgroundColor: "rgba(0, 0, 0, 0.001)"}}   
+      onClick={(e) => {
+        if(!editing){
+          dispatch(setFatherNewAsset('panel'))
+          dispatch(setAsset(null))
+          setNewAsset(true)
+        }
     }}>
       <div className={styles.articleTitle}>
         <span></span>
@@ -200,7 +222,7 @@ useEffect(() => {
             disabled={!articlesEditing[id]}
             onClick={() => setShowTaxModal(true)}
           >
-            {t('addTax')}
+            {article.taxQuantity ? `${article.taxQuantity}%`: t('addTax')}
           </button>
         </div>
         <div className={styles.column}>
@@ -208,9 +230,10 @@ useEffect(() => {
           <button
             className={styles.addTax}
             disabled={!articlesEditing[id]}
-            onClick={() => setShowDiscountModal(true)}
+            onClick={() => {
+              setShowDiscountModal(true)}}
           >
-            {t('addDiscount')}
+            { article.DiscountQuantity?.quantity ? `${article.DiscountQuantity.quantity}%`: t('addDiscount')}
           </button>
         </div>
 

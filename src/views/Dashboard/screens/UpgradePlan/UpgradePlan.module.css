@@ -399,3 +399,10 @@ flex-wrap: wrap;
     font-weight: 400;
   }
 }
+
+.iconInfoContainer{
+  background-color: var(--_10a37f-background);
+  padding: 3px 4px 1px 4px ;
+  cursor: pointer;
+  border-radius: 6px;
+}
