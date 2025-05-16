@@ -1201,23 +1201,44 @@ const getAllNotificationsController = async (req, res) => {
 
 const deleteNotificationController = async (req, res) => {
   try {
-    const { notification } = req.body;
-
     const user = req.user;
     const id = user._id.split("_").pop();
 
     const dbNotifications = await connectDB(`db_${id}_notifications`);
 
-    await dbNotifications.destroy(notification._id, notification._rev);
+    // Obtener todas las notificaciones
+    const result = await dbNotifications.find({
+      selector: {
+        type: { "$ne": "pay" } // Selecciona todas menos las que son "pay"
+      }
+    });
+
+    if (!result.docs.length) {
+      return res.status(200).send({
+        success: true,
+        message: "No hay notificaciones para eliminar",
+        deleted: [],
+      });
+    }
+
+    // Preparar para eliminación
+    const notificationsToDelete = result.docs.map((doc) => ({
+      _id: doc._id,
+      _rev: doc._rev,
+      _deleted: true,
+    }));
+
+    // Eliminar notificaciones
+    const response = await dbNotifications.bulk({ docs: notificationsToDelete });
 
     return res.status(200).send({
       success: true,
-      message: "Notification deleted successfully",
-      notification: notification,
+      message: "Notificaciones eliminadas (excepto las de tipo 'pay')",
+      deleted: response,
     });
   } catch (err) {
-    console.log("Error in deleteNotificationController:", err);
-    return res.status(500).send("Error deleting notification");
+    console.error("Error in deleteNotificationController:", err);
+    return res.status(500).send("Error eliminando notificaciones");
   }
 };
 

@@ -166,10 +166,12 @@ const NewAgentComponent = ({
         ],
         [name]: newValue, // Actualizamos el nombre en el estado
       };
+      console.log('actualizando agente',updatedData)
       setLocalAgent(updatedData);
     } else {
       // Si no es uno de esos valores especiales, solo actualizamos el valor normal
       const updatedData = { ...localAgent, [name]: newValue };
+      console.log('actualizando agente',updatedData)
       setLocalAgent(updatedData);
     }
   };
@@ -439,6 +441,7 @@ const NewAgentComponent = ({
 
     //   return;
     // }
+    console.log('localAgentlocalAgent',localAgent)
     if (localAgent.name == "" || localAgent.name == undefined) {
       setShowCorporativeModal(true);
       setCorporativeTitle(t("nameIsRequiredForAgent"));

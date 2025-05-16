@@ -12,6 +12,9 @@ import {
   deleteChat,
 } from "../../../../actions/chat";
 import { getAgents } from "../../../../actions/agents";
+import { deleteAllContacts, getAllContacts } from "../../../../actions/contacts";
+import { deleteAllAssets, getAllAssets } from "../../../../actions/assets";
+import { deleteNotification } from "../../../../actions/user";
 const DeleteChatAgents = ({
   type,
   user,
@@ -57,7 +60,7 @@ const DeleteChatAgents = ({
 
       } else if (type == "chats") {
         const res = await dispatch(deleteChat({ chatId: selectedOption.id }));
-
+        
         if (res?.payload?.success) {
           console.log("eliminado correctamente");
           // setChats(chatList);
@@ -67,7 +70,40 @@ const DeleteChatAgents = ({
         }
 
 
-      } else {
+      } 
+      else if (type == "contacts"){
+        console.log('eliminando contactos')
+        const res = await dispatch(deleteAllContacts({}));
+       await dispatch(
+          getAllContacts({
+            search: '',
+            limit:20,
+            skip: 0 * 20,
+          })
+        );
+
+      }
+      else if (type == "assets"){
+        
+        const res = await dispatch(deleteAllAssets({}));
+        const response = await dispatch(
+          getAllAssets({
+            search: '',
+            limit:20,
+            skip: 0 * 20,
+          })
+        );
+        
+      }
+      else if (type == "notifications"){
+ 
+          await dispatch(deleteNotification({ }));
+      
+      }
+      else if (type == "allUserInformation"){
+
+      }
+      else {
         dispatch(getAgents({}));
         await dispatch(deleteAllChatsAgent({ type: "all" }));
 

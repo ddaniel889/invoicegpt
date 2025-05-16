@@ -874,7 +874,9 @@ export const ChatBody = ({
   chatId,
   setChatAgentId,
   isAgentModal,
-
+  tokenInput,
+  tokenOutput,
+  timeToFinishResponse,
   proptText, autoClear, setAutoClear,
   filePayload,
   setFilePayload
@@ -1227,7 +1229,7 @@ export const ChatBody = ({
         setGroupedMessages("")
       }else{
     // Agrupar los mensajes siempre que cambie el estado de `messages`
-    const grouped = messages.reduce((acc, message) => {
+    const grouped = messages?.reduce((acc, message) => {
       let date = new Date(message.timestamp);
       if (isNaN(date.getTime())) {
         date = new Date(); // Establecer la fecha a "Hoy" si es inválida
@@ -1283,6 +1285,7 @@ export const ChatBody = ({
       <div
         className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}`}
       >
+       
         <div
           className={`${styles.messageContainer} `}
           ref={messageContainerRef}
@@ -1478,8 +1481,29 @@ export const ChatBody = ({
         <div
           className={`${styles.chatTextContainer} ${messages?.length >= 1 && styles.chatTextContainerEnd}`}
         >
-          <div className={`${styles.loading} ${isLoadBot ? styles.active : ""}`}></div>
-          <div
+          {/* <div className={`${styles.loading} ${isLoadBot ? styles.active : ""}`}></div> */}
+          {/* <div className={`${styles.loading} ${true ? styles.active : ""}`}></div> */}
+          <div className={styles.infoChunck}>
+          {timeToFinishResponse  >0&& (
+            <span>
+              {timeToFinishResponse < 1000
+                ? `${timeToFinishResponse.toFixed(2)} ms`
+                : `${(timeToFinishResponse / 1000).toFixed(2)} s`}
+            </span>
+          )}
+       
+
+            {tokenInput >0&& (
+                <span> <Arrow className={styles.upArrow}/>{tokenInput} </span>
+              )}
+            {tokenOutput >0&& (
+                <span> <Arrow className={styles.downArrow}/>{tokenOutput} </span>
+              )}
+                 
+               </div>
+      <div className={`${styles.chatContainerBorder} ${isLoadBot && styles.chatContainerBorderAnimation}`}>
+   
+      <div
             className={styles.chat}
             onDragOver={(e) => e.preventDefault()} // Necesario para permitir el drop
             onDrop={(e) => {
@@ -1500,6 +1524,7 @@ export const ChatBody = ({
               }
             }}
           >
+              
             <textarea
               spellCheck="false"
               type="text"
@@ -1724,6 +1749,7 @@ export const ChatBody = ({
                 </div>
               )}
           </div>
+      </div>
 
           {!isAgentPopup && renderMessage()}
 
@@ -1859,7 +1885,14 @@ const ChatView = () => {
   const [autoClear, setAutoClear] = useState(false)
   const [groupedMessages, setGroupedMessages] = useState([])
   const [filePayload, setFilePayload] = useState(null);
-
+  const [tokenInput,setTokenInput] = useState(0)
+  const [tokenOutput,setTokenOutput] = useState(0)
+  const [timeToFinishResponse,setTimeToFinishResponse] = useState(0)
+useEffect(() => {
+  setTokenInput(0)
+  setTokenOutput(0)
+  setTimeToFinishResponse(0)
+}, [chatId])
 
   const handleSendMessage = async (
     text = false,
@@ -1936,6 +1969,7 @@ const ChatView = () => {
         setMessages("");
       } else {
         // action agent
+        const frontendTime = Date.now();
         await fetch(`${apiUrl}/api/chat/${selectedChat}/messages`, {
           method: "POST",
           body: JSON.stringify({
@@ -2011,7 +2045,11 @@ const ChatView = () => {
                       // const text = chunk.data.text;
                       const { text, type } = chunk.data;
                       console.log("data de chuck", chunk);
-
+                      setTokenInput(chunk?.data?.input.token)
+                      setTokenOutput(chunk?.data?.output.token)
+                      const backendTime = chunk?.data.finishedAt;
+                      const diff = frontendTime - backendTime;
+                      setTimeToFinishResponse(backendTime)
                       // Verificar si es un gráfico
                       if (type === "graph") {
                         console.log("chunk type", text, type);
@@ -2285,6 +2323,9 @@ const ChatView = () => {
           chatId={chatId}
           autoClear={autoClear}
           setAutoClear={setAutoClear}
+          tokenInput={tokenInput}
+          tokenOutput={tokenOutput}
+          timeToFinishResponse={timeToFinishResponse}
 
           filePayload={filePayload} setFilePayload={setFilePayload}
 

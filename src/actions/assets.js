@@ -147,3 +147,30 @@ export const getAllAssets = createAsyncThunk(
     }
   }
 );
+  
+ export const deleteAllAssets = createAsyncThunk(
+  "assets/deleteAllAssets",
+  async ({  }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.delete(
+        `/assets/deleteAllAssets`,
+        {  
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.log("Error updating client:", error);
+
+      if (error.response.status === 501) logout();
+      throw error;
+    }
+  }
+);

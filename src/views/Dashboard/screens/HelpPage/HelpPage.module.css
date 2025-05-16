@@ -133,6 +133,9 @@
     border-bottom: 1px solid #D9D9E3;
     padding: 10px;
     box-sizing: border-box;
+    svg{
+      fill: #222222;
+    }
     >div{
       text-align: start;
       display: flex;

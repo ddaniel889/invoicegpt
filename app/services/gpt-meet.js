@@ -46,6 +46,7 @@ bar
 const meetGPT = async (res, prompt, token, userId, id,language,description,tone,answer) => {
   return new Promise(async (resolve, reject) => {
     try {
+      const start = performance.now()
       // Read valid emails from file
       const validEmailsPath = path.join(__dirname, '../config/valid_emails.txt');
       const validEmails = fs.readFileSync(validEmailsPath, 'utf-8')
@@ -287,7 +288,8 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
         for (let i = 0; i < text.length; i += chunkSize) {
           textChunks.push(text.slice(i, i + chunkSize));
         }
-
+        const finish = performance.now()
+        const finishedAt = finish - start 
         // Send each chunk with a small delay
         for (let i = 0; i < textChunks.length; i++) {
           console.log('textChunks', textChunks[i])
@@ -305,6 +307,7 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
                   token: tokenOutput,
                   price: tokenOutputCost,
                 },
+                finishedAt:finishedAt,
                 text: textChunks[i],
                 isLastChunk: i === textChunks.length - 1
               },

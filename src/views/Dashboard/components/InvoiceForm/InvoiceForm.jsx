@@ -115,6 +115,7 @@ const [editingName,setEditingName] = useState(false)
 
   useEffect(() => {
     if (selectedDocument) {
+    console.log('selectedDocumentselectedDocument',selectedDocument)
       let fullKey = selectedDocument?.item?.Key.split("/").pop(); // Obtiene solo el nombre del archivo
   
       // Si empieza con "FILE-<uuid>_", lo removemos
@@ -124,6 +125,8 @@ const [editingName,setEditingName] = useState(false)
       const fileName = match ? match[1] : fullKey;
   
       setFileNameS3(fileName);
+
+  
     }
   }, [selectedDocument]);
   
@@ -175,31 +178,45 @@ const [editingName,setEditingName] = useState(false)
                   setEditingName(false)
 
                   const fullKey = selectedFileS3?.Key;
-                  const lastSlashIndex = fullKey?.lastIndexOf("/");
-                  const beforeLastSlash = fullKey?.substring(0, lastSlashIndex);
-                  // setSelectedFileS3((prev) => ({
-                  //   ...prev,
-                  //   Key: `${beforeLastSlash}/${fileNameS3}`,
-                  // }));
-                  console.log('cambiando nombre: ',{
-                    newName: fileNameS3,
-                    path: beforeLastSlash,
-                    oldKey: selectedFileS3?.Key,
+
+                  if (fullKey) {
+                    const lastSlashIndex = fullKey.lastIndexOf("/");
+
+                    // basePath incluye todo hasta la última barra (sin el archivo)
+                    const basePath = fullKey.substring(0, lastSlashIndex + 1);
+              const path =  selectedDocument?.item?.Key
+
+                  let prefix;
+
+                  const matchWithFile = path?.match(/^(.*?\/FILE-[^_]+_)/);
+                  if (matchWithFile) {
+                    prefix = matchWithFile[1];
+                  } else {
+                    const matchWithoutFile = path?.match(/^(.*?\/)/);
+                    prefix = matchWithoutFile ? matchWithoutFile[1] : null;
+                  }
+
+                  console.log('prefixprefixprefix',prefix)
+
+              console.log('cambiando nombre: ',{
+                newName: fileNameS3,
+                path: prefix,
+                oldKey: selectedFileS3?.Key,
+              })
+              const userLocalStorage = localStorage.getItem("user");
+              const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
+                await dispatch(
+                  updateNameFileS3({
+                     newName: fileNameS3,
+                      path: prefix,
+                      oldKey: selectedFileS3?.Key,
                   })
-                  
+                );
+                // console.log("selecteds3", selectedFileS3);
+                // console.log("fileNameS3", fileNameS3);
+                await dispatch(getUserFiles({ userId: user.id ,token: parsedUser.accessToken })).unwrap();
 
-                  // await dispatch(
-                  //   updateNameFileS3({
-                  //     newName: fileNameS3,
-                  //     path: beforeLastSlash,
-                  //     oldKey: selectedFileS3?.Key,
-                  //   })
-                  // );
-                  // console.log("selecteds3", selectedFileS3);
-                  // console.log("fileNameS3", fileNameS3);
-                  // await dispatch(getUserFiles({ userId: user.id })).unwrap();
-
-                }}
+                }}}
                 value={fileNameS3}
                 onChange={(e) => setFileNameS3(e.target.value)} // actualiza el valor
                 onKeyDown={async (e) => {
@@ -212,27 +229,37 @@ const [editingName,setEditingName] = useState(false)
 
                         // basePath incluye todo hasta la última barra (sin el archivo)
                         const basePath = fullKey.substring(0, lastSlashIndex + 1);
-                      
-                    // setSelectedFileS3((prev) => ({
-                    //   ...prev,
-                    //   Key: `${beforeLastSlash}/${fileNameS3}`,
-                    // }));
-                    console.log('cambiando nombre: ',{
-                      newName: fileNameS3,
-                      path: basePath,
-                      oldKey: fullKey,
-                      fullname: `${basePath}${fileNameS3}`
-                    })
-                    // await dispatch(
-                    //   updateNameFileS3({
-                    //     newName: fileNameS3,
-                    //     path: beforeLastSlash,
-                    //     oldKey: selectedFileS3?.Key,
-                    //   })
-                    // );
+                  const path =  selectedDocument?.item?.Key
+
+                      let prefix;
+
+                      const matchWithFile = path?.match(/^(.*?\/FILE-[^_]+_)/);
+                      if (matchWithFile) {
+                        prefix = matchWithFile[1];
+                      } else {
+                        const matchWithoutFile = path?.match(/^(.*?\/)/);
+                        prefix = matchWithoutFile ? matchWithoutFile[1] : null;
+                      }
+
+                      console.log('prefixprefixprefix',prefix)
+
+                  console.log('cambiando nombre: ',{
+                    newName: fileNameS3,
+                    path: prefix,
+                    oldKey: selectedFileS3?.Key,
+                  })
+                  const userLocalStorage = localStorage.getItem("user");
+                  const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
+                    await dispatch(
+                      updateNameFileS3({
+                         newName: fileNameS3,
+                          path: prefix,
+                          oldKey: selectedFileS3?.Key,
+                      })
+                    );
                     // console.log("selecteds3", selectedFileS3);
                     // console.log("fileNameS3", fileNameS3);
-                    // await dispatch(getUserFiles({ userId: user.id })).unwrap();
+                    await dispatch(getUserFiles({ userId: user.id ,token: parsedUser.accessToken })).unwrap();
 
                   }
                 }

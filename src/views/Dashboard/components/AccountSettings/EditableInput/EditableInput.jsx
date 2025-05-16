@@ -19,7 +19,8 @@ const EditableInput = ({
   info,
   onEnter,
   oneRow=false,
-  limit = null
+  limit = 10000000000,
+  showLimit
 }) => {
   const { t } = useTranslation("accountSetting");
   const [sectionSelected, setSectionSelected] = useState(0);
@@ -66,6 +67,7 @@ console.log(newValue)
 
   const handleEditClick = () => {
     if (editable) {
+      console.log('guardando desde editableinput',newValue)
       onSave({ name, newValue });
     }
     setEditable(!editable);
@@ -177,7 +179,7 @@ console.log(newValue)
           </span>
         )}
       </div>
-      {limit && (
+      {limit && showLimit&& (
         <span className={styles.limit}>
           {newValue?.length || 0}/{limit}
         </span>

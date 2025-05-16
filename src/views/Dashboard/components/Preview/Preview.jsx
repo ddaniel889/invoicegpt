@@ -845,6 +845,7 @@ const renderRow = (row, index) => (
                 }));
               }}
               limit={500}
+              showLimit={true}
             />
 
             {/* {stateDoc?.termsAndMethodsPayment?.length} */}

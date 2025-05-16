@@ -29,6 +29,7 @@ export const getUserFiles = createAsyncThunk(
   async ({ userId,token }) => {
     try {
       const user = localStorage.getItem("user");
+      console.log('getuserfiles desde el action',userId)
       const userJson = JSON.parse(user);
       // const token = userJson.accessToken;
 

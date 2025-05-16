@@ -1,4 +1,4 @@
-import React, { useState,useEffect } from "react";
+import React, { useState,useEffect, useRef } from "react";
 import styles from "./DynamicTable.module.css"; // Archivo de estilos
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
@@ -71,7 +71,13 @@ const DynamicTable = ({
       ? valueA.toString().localeCompare(valueB.toString())
       : valueB.toString().localeCompare(valueA.toString());
   });
+  const inputRef = useRef(null);
 
+  const handleDivClick = () => {
+    if (inputRef.current) {
+      inputRef.current.click();
+    }
+  };
   return (
     <div ref={ref} className={styles.clientsTable}>
       <table className={styles.table}>
@@ -81,11 +87,15 @@ const DynamicTable = ({
               <th style={{ minWidth: "20px", padding:"4px 0px 4px 18px" }}>
                 <div className={styles.inputWrapperHover}>
                   <input
+                    ref={inputRef}
                     type="checkbox"
                     checked={selectedIds && selectedIds.length === data.length}
                     onChange={onSelectAll}
                   />
-                  <div className={styles.inputContainer}></div>
+              <div className={styles.inputContainer} onClick={(e) => {
+              e.stopPropagation();
+              handleDivClick()
+            }}></div>
                 </div>
               </th>
             )}

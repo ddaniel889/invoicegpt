@@ -84,6 +84,33 @@ export default function FileExplorer({
     element.startX = e.pageX - element.offsetLeft;
     element.scrollLeft = element.scrollLeft;
   };
+console.log('userFilesuserFilesuserFilesuserFiles',userFiles)
+    const { path } = useParams();
+    const [tempPath,setTempPath] = useState('')
+
+  useEffect(() => {
+    if (currentPath) {
+      const encodedPath = encodeURIComponent(currentPath);
+      const trimmed = encodedPath.split('%2F').slice(1).join('%2F'); 
+
+      if (trimmed && path !== trimmed) {
+        navigate(`/admin/panel/path/${trimmed}`, { replace: true });
+      }
+    }
+  }, [currentPath]);
+
+  useEffect(() => {
+    if (path) {
+      console.log(`🔍 Path encontrado en la URL al cargar:${user.id}/${decodeURIComponent(path)}`);
+      setTempPath(`${user.id}/${decodeURIComponent(path)}`)
+      dispatch(setCurrentPath(`${user.id}/${decodeURIComponent(path)}`));
+    }
+  }, [dispatch, path]); 
+
+useEffect(() => {
+  dispatch(setCurrentPath(tempPath));
+}, [tempPath])
+
 
   const handleMouseMove = (e) => {
     const element = breadCrumbsRef.current;
@@ -691,6 +718,7 @@ export default function FileExplorer({
         onDragLeave={() => setDragingOverContainer(false)}
       >
         <div className={styles.searchContainer}>
+       
           <SearchIconWithIcon
             ref={searchInputRef}
             searchTerm={searchTerm}
@@ -808,7 +836,7 @@ export default function FileExplorer({
                         }
 
                         if (isFolder) {
-                          navigate("/admin/panel");
+                          // navigate("/admin/panel");
                         } else if (uuid) {
                           if (typeof setSelectedFileS3 === "function") {
                             setSelectedFileS3(item);
@@ -993,10 +1021,16 @@ export default function FileExplorer({
             <div className={styles.bottomMenu}>
               <div
                 className={styles.houseContainer}
-                onClick={() => dispatch(setCurrentPath(user.id + "/"))}
+                onClick={() => {
+                  navigate('/admin/panel/')
+                  dispatch(setCurrentPath(user.id + "/"))
+                }}
               >
                 <HouseIcon
-                  onClick={() => dispatch(setCurrentPath(user.id + "/"))}
+                     onClick={() => {
+                      navigate('/admin/panel/')
+                      dispatch(setCurrentPath(user.id + "/"))
+                    }}
                   className={`${styles.icon} ${styles.house}`}
                 />
               </div>

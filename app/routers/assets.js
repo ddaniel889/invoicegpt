@@ -7,7 +7,8 @@ const {
   updateAsset,
   createAsset,
   deleteAsset,
-  getAsset
+  getAsset,
+  deleteAllAssets
 } = require("../controllers/assets");
 
 // const { get } = require("jquery");
@@ -18,6 +19,7 @@ assetsRouter
   .post("/getAsset", authenticateToken, getAsset)
   .put("/updateAsset/:assetId", authenticateToken, updateAsset)
   .post("/createAsset", authenticateToken, createAsset)
-  .delete("/deleteAsset", authenticateToken, deleteAsset);
+  .delete("/deleteAsset", authenticateToken, deleteAsset)
+  .delete("/deleteAllAssets", authenticateToken, deleteAllAssets);
 
 module.exports = assetsRouter;
