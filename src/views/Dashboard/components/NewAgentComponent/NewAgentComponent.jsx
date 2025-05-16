@@ -81,7 +81,7 @@ const NewAgentComponent = ({
         const selectedAgent = idSelectedAgent
           ? agents.agents.find(agent => agent._id === idSelectedAgent)
           : agents.agents.find(agent => agent._id === id);
-        
+
         if (selectedAgent) {
           setLocalAgent(selectedAgent);
         }
@@ -166,12 +166,12 @@ const NewAgentComponent = ({
         ],
         [name]: newValue, // Actualizamos el nombre en el estado
       };
-      console.log('actualizando agente',updatedData)
+      console.log('actualizando agente', updatedData)
       setLocalAgent(updatedData);
     } else {
       // Si no es uno de esos valores especiales, solo actualizamos el valor normal
       const updatedData = { ...localAgent, [name]: newValue };
-      console.log('actualizando agente',updatedData)
+      console.log('actualizando agente', updatedData)
       setLocalAgent(updatedData);
     }
   };
@@ -441,7 +441,7 @@ const NewAgentComponent = ({
 
     //   return;
     // }
-    console.log('localAgentlocalAgent',localAgent)
+    console.log('localAgentlocalAgent', localAgent)
     if (localAgent.name == "" || localAgent.name == undefined) {
       setShowCorporativeModal(true);
       setCorporativeTitle(t("nameIsRequiredForAgent"));
@@ -716,45 +716,45 @@ const NewAgentComponent = ({
         </div>
         <div className={styles.infoAgentSection}>
           <div className={styles.newAgentSection}>
-        <div
-                className={`
+            <div
+              className={`
                     ${styles.typeContact}
 
                       `}
+            >
+              <button
+                className={localAgent.type == "public" && styles.selected}
+                onClick={() =>
+                  setLocalAgent((prev) => ({ ...prev, type: "public" }))
+                }
+                type="button"
+              // disabled={!inputsEditing.name}
               >
-                <button
-                  className={localAgent.type == "public" && styles.selected}
-                  onClick={() =>
-                    setLocalAgent((prev) => ({ ...prev, type: "public" }))
-                  }
-                  type="button"
-                  // disabled={!inputsEditing.name}
-                >
-                  {t("public")}
-                </button>
-                <button
-                  className={localAgent.type == "private" && styles.selected}
-                  onClick={() =>
-                    setLocalAgent((prev) => ({ ...prev, type: "private" }))
-                  }
-                  type="button"
-                  // disabled={!inputsEditing.name}
-                >
-                  {t("private")}
-                </button>
-                <button
-                  className={localAgent.type == "key" && styles.selected}
-                  onClick={() =>
-                    setLocalAgent((prev) => ({ ...prev, type: "key" }))
-                  }
-                  type="button"
-                  // disabled={!inputsEditing.name}
-                >
-                  {t("key")}
-                </button>
+                {t("public")}
+              </button>
+              <button
+                className={localAgent.type == "private" && styles.selected}
+                onClick={() =>
+                  setLocalAgent((prev) => ({ ...prev, type: "private" }))
+                }
+                type="button"
+              // disabled={!inputsEditing.name}
+              >
+                {t("private")}
+              </button>
+              <button
+                className={localAgent.type == "key" && styles.selected}
+                onClick={() =>
+                  setLocalAgent((prev) => ({ ...prev, type: "key" }))
+                }
+                type="button"
+              // disabled={!inputsEditing.name}
+              >
+                {t("key")}
+              </button>
 
-       
-              </div>
+
+            </div>
             <EditableInput
               label={t("name")}
               // value={userData.name}

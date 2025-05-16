@@ -745,7 +745,7 @@ const renderRow = (row, index) => (
               <LockIcon /> {t("approveDocument")}
             </Button>
 
-            <div className={styles.documentsContainer}>
+            {/* <div className={styles.documentsContainer}>
               {documents.map((doc, index) => (
                 <div key={index} className={styles.document}>
                   <img src={doc.img} alt="" />
@@ -769,7 +769,7 @@ const renderRow = (row, index) => (
                   )}
                 </div>
               ))}
-            </div>
+            </div> */}
 
             <div
               className={styles.documentCanceledTag}

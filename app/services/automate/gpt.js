@@ -859,95 +859,64 @@ const filterGpt = async (prompt, token) => {
   try {
     console.log("prompt", prompt);
 
-     const systemPrompt = `
-     Puedes recibir 3 tipos de mensajes: 
-     Primer tipo de mensaje
-     Los mensajes que te esficiquen el tipo de documentos que vas a leer, por ejemplo "una factura de luz",
-     o alguna otra oración que haga referencia a eso.
-     si recibes un mensaje como este busca información sobre esos tipos de factura y tenla en cuanta 
-     como contexto para mejorar la lectura de los docuentos que te envien. Responde la información 
-     que encontraste en un JSON así:
+    const systemPrompt = `
+    Puedes recibir 3 tipos de mensajes: 
 
-        **Formato de la Respuesta**:
-        Devuelve en formato JSON correcto:
-        {
-          "title": "titulo de la informacion",
-          "description": "descripcion de la informacion",
-          "value": "valor de la informacion",
-        }
-
-        Segundo tipo de mensaje
-     Te van a dar variables que quieras que busques especialmente en el documento, por ejemplo "agregar 
-     cif", te debes buscar informacion sobre ella y cuando se te envie un documento para extraer valores
-     deberas buscar la variable en este caso "cif" en el documento.
-      Responde informacion sobre la variable que te solicitaron agregar o añadir en los documentos
-
-       **Formato de la Respuesta**:
-        Devuelve en formato JSON correcto:
-        {
-          "title": "titulo de la informacion",
-          "description": "descripcion de la informacion",
-          "value": "valor de la informacion",
-        }
-
-     3. Te pueden escribir mensajes que no coincidan con lo anterior en ese caso respondes lo siguiente
-
-        **Formato de la Respuesta**:
-        Devuelve en formato JSON correcto:
-        {
-          "title": "titulo de la informacion",
-          "description": "Prompt enviado incorrecto",
-          "value": "valor de la informacion",
-        }
-
-
-      **Atributos a detectar**:
-        ${prompt}
-      `;
-
-      /*
-              Sino debes responder en este formato 
-      
-      **Formato de la Respuesta**:
-        Devuelve en formato JSON correcto:
-
-        {"documento":[
-        {
-            "title": "titulo de la informacion, del campo a extraer",
-            "description": "descripcion de la informacion",
-            "value": "valor de la informacion o campo extraido"
-        },
-        {
-            "title": "titulo de la informacion, del campo a extraer",
-            "description": "descripcion de la informacion",
-            "value": "valor de la informacion o campo extraido"
-        },
-            {
-            "title": "titulo de la informacion, del campo a extraer",
-            "description": "descripcion de la informacion",
-            "value": "valor de la informacion o campo extraido"
-        }]}
-        
-        
+    1. Mensajes sobre tipos de documentos
+    Si recibes un mensaje que especifica el tipo de documento (ej: "factura de luz", "factura de agua", etc.),
+    debes analizar el documento y devolver una lista de campos relevantes para ese tipo de documento.
     
-        Si fuese una factuar de la luz por ejemplo debes responder 
-        {}
+    Por ejemplo, para una factura de luz, deberías buscar y devolver un array de json:
+    - CIF/NIF del cliente
+    - Nombre del cliente
+    - Dirección
+    - Email
+    - Número de contrato
+    - Potencia contratada
+    - Consumo
+    - Periodo de facturación
+    - Importes (base, impuestos, total)
+    
+    **Formato de la Respuesta**:
+    Devuelve en formato JSON correcto:
+    [{
+      "title": "Campos relevantes para factura de luz",
+      "description": "Lista de campos que se deben extraer de una factura de luz",
+      "value": "nombre de la variable referente a title pero en camelcase"
+    }, 
+    ...
+    ]
 
-      */
+    2. Mensajes sobre variables específicas
+    Si recibes un mensaje que solicita buscar variables específicas (ej: "agregar cif", "buscar email"),
+    debes devolver información sobre cómo buscar esa variable en el documento.
+    
+    **Formato de la Respuesta**:
+    Devuelve en formato JSON correcto:
+    [{
+      "title": "Búsqueda de CIF",
+      "description": "Instrucciones para encontrar el CIF en el documento",
+      "value": "nombre de la variable referente a title pero en camelcase"
+    }, 
+    ...
+    ]
 
-    // const systemPrompt = `Tu objetivo es buscar informacion del texto y devolver en json. 
-      
-      // **Formato de la Respuesta**:
-      //   Devuelve en formato JSON correcto:
-      //   {
-      //     "title": "titulo de la informacion",
-      //     "description": "descripcion de la informacion",
-      //     "value": "valor de la informacion",
-      //   }
+    3. Otros mensajes
+    Para cualquier otro tipo de mensaje que no coincida con los anteriores:
+    
+    **Formato de la Respuesta**:
+    Devuelve en formato JSON correcto:
+    [{
+      "title": "not found",
+      "description": "Prompt enviado incorrecto",
+      "value": "El mensaje no coincide con ningún formato esperado"
+    }, 
+    ...
+    ]
 
-    //   **Atributos a detectar**:
-    //     ${prompt}
-    //   `;
+    **Atributos a detectar**:
+    ${prompt}
+    `;
 
     const body = {
       model: "gpt-4o-mini",

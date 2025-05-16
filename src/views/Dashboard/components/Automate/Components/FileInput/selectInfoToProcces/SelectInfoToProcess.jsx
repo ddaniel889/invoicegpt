@@ -78,50 +78,50 @@ const SelectInfoToProcess = ({
   const { tokenGPT } = useSelector((state) => state.user.user);
   const automate = useSelector((state) => state.automate);
   const MAX_LENGTH = 300;
-   const [text, setText] = useState("");
-    const textareaRef = useRef(null);
-    const [promptIncorrect,setPromptIncorrect] = useState(false)
+  const [text, setText] = useState("");
+  const textareaRef = useRef(null);
+  const [promptIncorrect, setPromptIncorrect] = useState(false)
 
-    // let promptIncorrect = false
-    const setPromptIncorrectFunction = () =>{
-      promptIncorrect = true
-      setTimeout(()=>{
-        promptIncorrect = false
-    },1000)
-    }
+  // let promptIncorrect = false
+  const setPromptIncorrectFunction = () => {
+    promptIncorrect = true
+    setTimeout(() => {
+      promptIncorrect = false
+    }, 1000)
+  }
 
-    useEffect(() => {
-      if(labels[0]?.conditions[labels[0]?.conditions?.length - 1]?.description === "Prompt enviado incorrecto"){
-        labels[0]?.conditions.pop()
-        setPromptIncorrect(true)
-      setTimeout(()=>{
+  useEffect(() => {
+    if (labels[0]?.conditions[labels[0]?.conditions?.length - 1]?.description === "Prompt enviado incorrecto") {
+      labels[0]?.conditions.pop()
+      setPromptIncorrect(true)
+      setTimeout(() => {
         setPromptIncorrect(false)
-    },2000)
-      }
-    },[labels])
+      }, 2000)
+    }
+  }, [labels])
 
   console.log('esto es labelssssssssssssssssssssssss', labels)
 
 
-    const handleChange = (e,readyValue) => {
-      let value
-      readyValue ? value = e.slice(0, MAX_LENGTH):
-     value = e.target.value.slice(0, MAX_LENGTH);
+  const handleChange = (e, readyValue) => {
+    let value
+    readyValue ? value = e.slice(0, MAX_LENGTH) :
+      value = e.target.value.slice(0, MAX_LENGTH);
     setText(value);
   };
 
   useEffect(() => {
-      if (textareaRef.current) {
-        textareaRef.current.style.height = "auto";
-        textareaRef.current.style.height = textareaRef.current.scrollHeight + "px";
-      }
-    }, [text]);
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "auto";
+      textareaRef.current.style.height = textareaRef.current.scrollHeight + "px";
+    }
+  }, [text]);
 
   useEffect(() => {
     if (
       configuration?.showContentSelectInfoToProcess &&
       JSON.stringify(configuration?.showContentSelectInfoToProcess) !==
-        JSON.stringify(showContent)
+      JSON.stringify(showContent)
     ) {
       setShowContent(configuration?.showContentSelectInfoToProcess);
     } else if (
@@ -293,7 +293,7 @@ const SelectInfoToProcess = ({
     if (
       configuration?.filesArrayKeyWords &&
       JSON.stringify(configuration?.filesArrayKeyWords) !==
-        JSON.stringify(fileKeywords)
+      JSON.stringify(fileKeywords)
     ) {
       setFileKeywords(configuration?.filesArrayKeyWords);
     } else if (
@@ -308,7 +308,7 @@ const SelectInfoToProcess = ({
     if (
       configuration?.filesArrayEmails &&
       JSON.stringify(configuration?.filesArrayEmails) !==
-        JSON.stringify(inputFileEmails)
+      JSON.stringify(inputFileEmails)
     ) {
       setFileArrayEmails(configuration?.filesArrayEmails);
     } else {
@@ -320,7 +320,7 @@ const SelectInfoToProcess = ({
     if (
       configuration?.bodyArrayKeyWords &&
       JSON.stringify(configuration?.bodyArrayKeyWords) !==
-        JSON.stringify(bodyArrayKeywords)
+      JSON.stringify(bodyArrayKeywords)
     ) {
       setBodyArrayKeywords(configuration?.bodyArrayKeyWords);
     } else if (
@@ -476,7 +476,7 @@ const SelectInfoToProcess = ({
       return `${day}/${month}/${year}`;
     }
   };
-console.log('labels',labels[0])
+  console.log('labels', labels[0])
   const toTelematelAndOthers = (buttonValue) => (
     <>
       <div className={styles.contentInput}>
@@ -498,50 +498,49 @@ console.log('labels',labels[0])
               }
             >
               <div
-              className={`${editIndex === null || editIndex !== index
-                ? styles.labelName
-                : styles.labelNameFromRulesFilter
-              } ${
-                (() => {
-                  const conditions = labels[index].conditions || [];
-                  const validConditions = conditions.filter(
-                    (c) => c.title && c.title.trim() !== ""
-                  );
-                  return validConditions.length > 0 ? styles.hasTooltip : "";
-                })()
-              }`}
+                className={`${editIndex === null || editIndex !== index
+                  ? styles.labelName
+                  : styles.labelNameFromRulesFilter
+                  } ${(() => {
+                    const conditions = labels[index].conditions || [];
+                    const validConditions = conditions.filter(
+                      (c) => c.title && c.title.trim() !== ""
+                    );
+                    return validConditions.length > 0 ? styles.hasTooltip : "";
+                  })()
+                  }`}
                 {...(() => {
                   const conditions = labels[index].conditions || [];
-              
+
                   // Filtramos condiciones que tengan título no vacío
                   const validConditions = conditions.filter(c => c.title && c.title.trim() !== "");
                   if (validConditions.length === 0) return {}; // No tooltip si no hay títulos válidos
-              
+
                   const titles = validConditions
                     .slice(0, 4)
                     .map((c) =>
                       c.title.length > 10 ? c.title.slice(0, 10) + "..." : c.title
                     );
                   const extraCount = validConditions.length - 4;
-              
+
                   return {
                     'data-tooltip':
                       extraCount > 0
                         ? `${titles.join("\n")}\n+${extraCount} ${t("moreVariables", {
-                            count: extraCount,
-                          })}`
+                          count: extraCount,
+                        })}`
                         : titles.join("\n"),
                   };
                 })()}
-                
-                
+
+
                 style={{ display: "flex", alignItems: "center" }}
               >
                 {editIndex === null || editIndex !== index ? (
                   <DragDrop />
                 ) : null}
                 <input
-                
+
                   type="text"
                   placeholder={t("filterName")}
                   value={label.name}
@@ -561,9 +560,9 @@ console.log('labels',labels[0])
                   <AgoDate
                     dateString={
                       label.updateDate
-                    }/>
-                    {/* {handleDateChange(label.updateDate)} */}
-                    </div>
+                    } />
+                  {/* {handleDateChange(label.updateDate)} */}
+                </div>
               )}
               {(editIndex === null || editIndex !== index) && (
                 <div className={styles.optionsContentInput}>
@@ -582,20 +581,20 @@ console.log('labels',labels[0])
             {editIndex === index && (
               <div className={styles.labelOptions}>
                 <div className={styles.wrapper}>
-                <textarea
-                   ref={textareaRef}
-                  type="text"
-                  value={text}
-                  onChange={handleChange}
-                   maxLength={MAX_LENGTH}
-                  // value={description}
-                  // onChange={(e) => setDescription(e.target.value)}
-                  className={`${styles.descriptionInput} ${styles.textarea}`}
-                  style={{
-                    display: showDescription ? "block" : "none",
-                  }}
-                  placeholder={t("addDescription")}
-                  onBlur={() => setShowDescription(false)}
+                  <textarea
+                    ref={textareaRef}
+                    type="text"
+                    value={text}
+                    onChange={handleChange}
+                    maxLength={MAX_LENGTH}
+                    // value={description}
+                    // onChange={(e) => setDescription(e.target.value)}
+                    className={`${styles.descriptionInput} ${styles.textarea}`}
+                    style={{
+                      display: showDescription ? "block" : "none",
+                    }}
+                    placeholder={t("addDescription")}
+                    onBlur={() => setShowDescription(false)}
                   // onKeyDown={(e) => {
                   //   if (e.key === "Enter") {
                   //     const updatedLabels = labels.map((label, idx) => {
@@ -622,13 +621,13 @@ console.log('labels',labels[0])
                   //     setDescription("");
                   //   }
                   // }}
-                />
-                <div className={styles.counter} style={{
+                  />
+                  <div className={styles.counter} style={{
                     display: showDescription ? "block" : "none",
                   }}>
-                {text && text.length}/{MAX_LENGTH}
-                 </div>
-                 </div>
+                    {text && text.length}/{MAX_LENGTH}
+                  </div>
+                </div>
                 <div className={styles.conditionsContainer}>
                   <div className={styles.conditions}>
                     {label.conditions.map((condition, i) => {
@@ -641,7 +640,7 @@ console.log('labels',labels[0])
                         setLabels(updatedLabels);
                         return null;
                       }
-                       if (
+                      if (
                         condition.description === 'Prompt enviado incorrecto'
                       ) {
                         // setPromptIncorrectFunction()
@@ -724,7 +723,7 @@ console.log('labels',labels[0])
                         </div>
                       );
                     })}
-                   
+
                   </div>
                   <input
                     type="text"
@@ -766,11 +765,11 @@ console.log('labels',labels[0])
                     }}
                     value={inputPrompt}
                   />
-                   {promptIncorrect && 
-                      <div style={{margin:"20% 0 0 0", padding:"0", position:"absolute"}} ><span>Promp enviado incorrecto</span></div>
-                    }
+                  {promptIncorrect &&
+                    <div style={{ margin: "20% 0 0 0", padding: "0", position: "absolute" }} ><span>Promp enviado incorrecto</span></div>
+                  }
                   {inputPrompt.split(" ").length >= 3 &&
-                  inputPrompt.split(" ")[2] !== "" ? (
+                    inputPrompt.split(" ")[2] !== "" ? (
                     <div className={styles.buttonsAddFilter}>
                       <Button
                         action={async () => {
@@ -928,7 +927,7 @@ console.log('labels',labels[0])
                         formAutomateContainerRef={formAutomateContainerRef}
                         placeholder1={
                           getFilterOptions(label)[0] !==
-                          "No hay opciones disponibles"
+                            "No hay opciones disponibles"
                             ? t("selectAnOption")
                             : t("filtersNeededBeAdded")
                         }
@@ -1643,9 +1642,8 @@ console.log('labels',labels[0])
               />
             </div>
             <div
-              className={`${styles.contentContainer} ${
-                showContent.info9 ? styles.active : styles.disabled
-              }`}
+              className={`${styles.contentContainer} ${showContent.info9 ? styles.active : styles.disabled
+                }`}
             >
               {toTelematelAndOthers("Generar")}
             </div>
