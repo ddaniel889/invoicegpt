@@ -84,26 +84,33 @@ const SelectInfoToProcess = ({
 
   // let promptIncorrect = false
   const setPromptIncorrectFunction = () => {
-    promptIncorrect = true
+    console.log('esto es entra en el funcion para prompt incorrectos')
+    if (labels[indexLabelToTitleDescription]?.conditions[labels[0]?.conditions?.length - 1]?.description === "Prompt enviado incorrecto") {
+    setPromptIncorrect(true)
+    labels[indexLabelToTitleDescription]?.conditions.pop()
     setTimeout(() => {
-      promptIncorrect = false
+      setPromptIncorrect(false)
     }, 1000)
   }
+  }
 
-  useEffect(() => {
-    if (labels[0]?.conditions[labels[0]?.conditions?.length - 1]?.description === "Prompt enviado incorrecto") {
-      labels[0]?.conditions.pop()
-      setPromptIncorrect(true)
-      setTimeout(() => {
-        setPromptIncorrect(false)
-      }, 2000)
-    }
-  }, [labels])
+  // useEffect(() => {
+  //   console.log('esto entra en el useeffect para prompt incorrectos')
+  //   if (labels[indexLabelToTitleDescription]?.conditions[labels[0]?.conditions?.length - 1] && labels[indexLabelToTitleDescription]?.conditions[labels[0]?.conditions?.length - 1][0]?.description === "Prompt enviado incorrecto") {
+  //     labels[indexLabelToTitleDescription]?.conditions.pop()
+  //     setPromptIncorrect(true)
+  //     setTimeout(() => {
+  //       setPromptIncorrect(false)
+  //     }, 2000)
+  //   }
+  // }, [labels])
 
-  console.log('esto es labelssssssssssssssssssssssss', labels)
+  // console.log('esto es labels', labels)
 
 
   const handleChange = (e, readyValue) => {
+    console.log('esto es handleChange', e)
+    
     let value
     readyValue ? value = e.slice(0, MAX_LENGTH) :
       value = e.target.value.slice(0, MAX_LENGTH);
@@ -235,6 +242,7 @@ const SelectInfoToProcess = ({
   };
 
   useEffect(() => {
+    console.log('esto es title description',titleDescription )
     if (titleDescription.title) {
       const updatedLabels = JSON.parse(JSON.stringify(labels));
 
@@ -258,9 +266,34 @@ const SelectInfoToProcess = ({
   }, [titleDescription]);
 
   useEffect(() => {
+    console.log('esto es useEffect donde se setea titledescription',automate.labelTitleDescription)
     if (automate.labelTitleDescription.title) {
       setTitleDescription(automate.labelTitleDescription);
       dispatch(setLabelTitleDescription());
+    }
+    if(automate.labelTitleDescription.length > 0){
+
+      const updatedLabels = JSON.parse(JSON.stringify(labels));
+
+      console.log('esto es updatedLabels',updatedLabels)
+      // Add the new condition
+      if(updatedLabels[indexLabelToTitleDescription]){
+      updatedLabels[indexLabelToTitleDescription].conditions = [
+        ...updatedLabels[indexLabelToTitleDescription].conditions,
+        ...automate.labelTitleDescription,
+      ];
+
+      updatedLabels[indexLabelToTitleDescription].conditionCurrency =
+        updatedLabels[indexLabelToTitleDescription].conditions[0];
+      setLabels(updatedLabels);
+      setTitleDescription({
+        title: "",
+        description: "",
+        value: "",
+      });
+      setInputPrompt("");
+      setEditConditionIndex(null)
+    }
     }
   }, [automate.labelTitleDescription]);
 
@@ -522,7 +555,7 @@ const SelectInfoToProcess = ({
                       c.title.length > 10 ? c.title.slice(0, 10) + "..." : c.title
                     );
                   const extraCount = validConditions.length - 4;
-
+                    console.log('esto es titles',titles)
                   return {
                     'data-tooltip':
                       extraCount > 0
@@ -584,6 +617,7 @@ const SelectInfoToProcess = ({
                   <textarea
                     ref={textareaRef}
                     type="text"
+                    // value={JSON.stringify(text, null, 2)}
                     value={text}
                     onChange={handleChange}
                     maxLength={MAX_LENGTH}
@@ -631,10 +665,12 @@ const SelectInfoToProcess = ({
                 <div className={styles.conditionsContainer}>
                   <div className={styles.conditions}>
                     {label.conditions.map((condition, i) => {
+                      console.log('esto es contition', condition)
                       if (
                         condition.title === "" &&
                         editConditionIndex === null
                       ) {
+                        console.log('esto es el primer condicional')
                         const updatedLabels = [...labels];
                         updatedLabels[index].conditions.splice(i, 1);
                         setLabels(updatedLabels);
@@ -643,7 +679,8 @@ const SelectInfoToProcess = ({
                       if (
                         condition.description === 'Prompt enviado incorrecto'
                       ) {
-                        // setPromptIncorrectFunction()
+                         console.log('esto es el segundo condicional')
+                        setPromptIncorrectFunction()
                         return null
 
                       }
@@ -765,9 +802,7 @@ const SelectInfoToProcess = ({
                     }}
                     value={inputPrompt}
                   />
-                  {promptIncorrect &&
-                    <div style={{ margin: "20% 0 0 0", padding: "0", position: "absolute" }} ><span>Promp enviado incorrecto</span></div>
-                  }
+                  
                   {inputPrompt.split(" ").length >= 3 &&
                     inputPrompt.split(" ")[2] !== "" ? (
                     <div className={styles.buttonsAddFilter}>
@@ -841,9 +876,13 @@ const SelectInfoToProcess = ({
                   ) : (
                     <p></p>
                   )}
+                
                 </div>
 
                 <div className={styles.filtersLabelOptions}>
+                    {promptIncorrect &&
+                    <div style={{ margin: "-5% 0% 0% 40%", position: "absolute" }} ><span>{t("IncorrectPromptSent")}</span></div>
+                  }
                   {label.filters.map((filter, filterIndex) => (
                     <React.Fragment key={`${filter.id}-${filterIndex}`}>
                       {filter.type !== "Condition" ? (
