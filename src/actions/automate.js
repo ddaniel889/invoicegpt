@@ -462,6 +462,8 @@ export const createLabelTitleDescription = createAsyncThunk(
         }
       );
 
+      console.log("res.data createLabelTitleDescription ==>", res.data);
+
       return res.data;
     } catch (error) {
       console.log("Error creating label title description:", error);

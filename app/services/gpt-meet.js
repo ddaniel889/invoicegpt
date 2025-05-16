@@ -47,34 +47,35 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
   return new Promise(async (resolve, reject) => {
     try {
       const start = performance.now()
-      // Read valid emails from file
-      const validEmailsPath = path.join(__dirname, '../config/valid_emails.txt');
-      const validEmails = fs.readFileSync(validEmailsPath, 'utf-8')
-        .split('\n')
-        .map(email => email.trim())
-        .filter(email => email); // Remove empty lines
+      // // Read valid emails from file
+      // const validEmailsPath = path.join(__dirname, '../config/valid_emails.txt');
+      // const validEmails = fs.readFileSync(validEmailsPath, 'utf-8')
+      //   .split('\n')
+      //   .map(email => email.trim())
+      //   .filter(email => email); // Remove empty lines
 
-      // Check if user's email is in the list
-      if (!validEmails.includes(userId)) {
-        const text = `Email no autorizado. Por favor, contacte al administrador para obtener acceso.`;
-        res.write(
-          JSON.stringify({
-            type: 'error',
-            timestamp: Date.now(),
-            status: 403,
-            data: {
-              id: '123',
-              text: text
-            }
-          }) + '\n'
-        );
+      // // Check if user's email is in the list
+      // if (!validEmails.includes(userId)) {
+      //   const text = `Email no autorizado. Por favor, contacte al administrador para obtener acceso.`;
+      //   res.write(
+      //     JSON.stringify({
+      //       type: 'error',
+      //       timestamp: Date.now(),
+      //       status: 403,
+      //       data: {
+      //         id: '123',
+      //         text: text
+      //       }
+      //     }) + '\n'
+      //   );
 
-        resolve({
-          success: false,
-          text: text
-        });
-        return false;
-      }
+      //   resolve({
+      //     success: false,
+      //     text: text
+      //   });
+      //   return false;
+      // }
+      console.log('prompt', prompt)
 
       const skProjRegex = /^sk-proj-[A-Za-z0-9-_]{100,}$/;
       if (skProjRegex.test(prompt)) {
@@ -203,10 +204,10 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
 
       const value_response = extractCodeBlocks(pre_response.data.choices[0].message.content)
       const json_response = JSON.parse(value_response[1])
-      console.log('pre_response', json_response)
+      // console.log('pre_response', json_response)
 
       if(json_response.type == 'api') {
-        console.log('es de tipo api')
+        // console.log('es de tipo api')
         for (let i = 0; i < 2; i++) {
           res.write(
             JSON.stringify({
@@ -274,6 +275,7 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
         return false
       } else if (json_response.type === 'other') {
         const text = json_response.response
+        // console.log('text', text)
 
         const tokenInput = enc.encode(systemPrompt).length
         const tokenInputCost = (tokenInput / 1000000) * inputTokenPricePerThousand
@@ -281,6 +283,7 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
         const tokenOutput = enc.encode(text).length
         const tokenOutputCost = (tokenOutput / 1000000) * outputTokenPricePerThousand
 
+        // console.log('text11')
         // Split text into smaller chunks
         const chunkSize = 100; // characters per chunk
         const textChunks = [];
@@ -288,11 +291,16 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
         for (let i = 0; i < text.length; i += chunkSize) {
           textChunks.push(text.slice(i, i + chunkSize));
         }
+
+        // console.log('text22', textChunks)
+
         const finish = performance.now()
         const finishedAt = finish - start 
+
+        // console.log('textChunks', textChunks)
         // Send each chunk with a small delay
         for (let i = 0; i < textChunks.length; i++) {
-          console.log('textChunks', textChunks[i])
+          // console.log('textChunks', textChunks[i])
           res.write(
             JSON.stringify({
               type: 'info',
