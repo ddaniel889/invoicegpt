@@ -38,6 +38,10 @@ const InfoBill = ({
   const [showTaxModal, setShowTaxModal] = useState(false);
   const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [showNewContactPopup, setShowNewContactPopup] = useState(false);
+  const [taxQuantity,setTaxQuantity] = useState();
+  const [editingTax,setEditingTax] = useState(false)
+  const [discountQuantity,setDiscountQuantity] = useState()
+  const [editingDiscount,setEditingDiscount] = useState(false)
 
   const toggleEditing = (id) => {
     setParametersEditing((prev) => ({
@@ -115,6 +119,13 @@ const InfoBill = ({
     setStateAsset((prev) =>
       prev.map((article) =>
         article._id === id ? { ...article, [field]: value } : article
+      )
+    );
+  };
+  const handleInputChangeDiscount = (id, value) => {
+    setStateAsset((prev) =>
+      prev.map((article) =>
+        article._id === id ? { ...article, DiscountQuantity: {quantity: value} } : article
       )
     );
   };
@@ -249,6 +260,12 @@ const InfoBill = ({
                       handleInputChange={handleInputChange}
                       handleDeleteAsset={handleDeleteAsset}
                       setNewAsset={setNewAsset}
+                      taxQuantity={taxQuantity}
+                      setEditingTax={setEditingTax}
+                      editingTax={editingTax}
+                      handleInputChangeDiscount={handleInputChangeDiscount}
+                      discountQuantity={discountQuantity}
+                      editingDiscount={editingDiscount}
                     />
                   ))}
                 </div>
@@ -262,6 +279,8 @@ const InfoBill = ({
             setShowDiscountModal={setShowDiscountModal}
             isAnimating={isAnimating}
             setIsAnimating={setIsAnimating}
+            setEditingDiscount={setEditingDiscount}
+            setDiscountQuantity={setDiscountQuantity}
           />
         )}
         {showTaxModal && (
@@ -269,13 +288,15 @@ const InfoBill = ({
             setShowTaxModal={setShowTaxModal}
             isAnimating={isAnimating}
             setIsAnimating={setIsAnimating}
+            setTaxQuantity={setTaxQuantity}
+            setEditingTax={setEditingTax}
           />
         )}
         {showNewContactPopup && (
           <NewContact setShowNewContact={setShowNewContactPopup} />
         )}
       </div>
-      {newAsset && (<NewAsset/>)} 
+      {newAsset && (<NewAsset setNewAsset={setNewAsset}/>)} 
     </div>
   );
 };

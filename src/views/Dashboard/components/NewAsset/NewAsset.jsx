@@ -218,6 +218,7 @@ const NewProduct = ({
   // showAddTags, // variable condicional para mostrar newtag
   // limit,// trae los limites del paginado de assets, y no se puede modificar, con lo que condiciona limite de docs asociados al asset, no le encuentro logica
   fn, // esta funcion llama a get all assets y set la variable assets y todos, sirve cuando se crea un nuevo activo
+  setNewAsset
 }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
 
@@ -325,12 +326,14 @@ const NewProduct = ({
 
   const handleCloseNewClient = () => {
     setIsAnimating(true);
+    console.log('esto es fatherNewAsset de new asset', fatherNewAsset)
+    setNewAsset && setNewAsset(false)
     setTimeout(() => {
       setShowNewClient && setShowNewClient(false);
       // setShowNewAsset && setShowNewAsset(false);
-      fatherNewAsset === 'home' ?
-        navigate(`/admin/home`) :
-        fatherNewAsset === 'assets' ? navigate(`/admin/assets`) : navigate(`/admin/assets`)
+      fatherNewAsset === 'home' ? navigate(`/admin/home`) :
+        fatherNewAsset === 'assets' ? navigate(`/admin/assets`) :  
+        fatherNewAsset === 'panel' ? navigate(`/admin/panel`) : navigate(`/admin/assets`)
       dispatch(setFatherNewAsset(''))
       setIsAnimating(false);
     }, 300);
@@ -338,18 +341,19 @@ const NewProduct = ({
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      console.log("entra al evento de boton escape");
+      console.log('esto es fatherNewAsset de new asset', fatherNewAsset)
       if (event.key === "Escape") {
         setIsAnimating(true);
+         setNewAsset && setNewAsset(false)
         setTimeout(() => {
           setShowNewClient && setShowNewClient(false);
 
           // setShowNewAsset && setShowNewAsset(false);
 
           setIsAnimating(false);
-          fatherNewAsset === 'home' ?
-            navigate(`/admin/home`) :
-            fatherNewAsset === 'assets' ? navigate(`/admin/assets`) : navigate(`/admin/assets`)
+          fatherNewAsset === 'home' ? navigate(`/admin/home`) :
+            fatherNewAsset === 'assets' ? navigate(`/admin/assets`) :
+             fatherNewAsset === 'panel' ? navigate(`/admin/panel`) : navigate(`/admin/assets`)
           dispatch(setFatherNewAsset(''))
           // navigate(`/admin/assets`);
         }, 250);

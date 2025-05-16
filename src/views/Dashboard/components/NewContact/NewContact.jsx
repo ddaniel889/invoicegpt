@@ -28,6 +28,7 @@ const NewContact = ({
   showNewContact,
   newContactProp,
   setShowNewBill,
+  setNewContact
 }) => {
 
 
@@ -79,11 +80,12 @@ const NewContact = ({
     const handleKeyDown = (event) => {
       if (event.key === "Escape" && showNewContact) {
         setIsAnimating(true);
+        setNewContact && setNewContact(false)
         setTimeout(() => {
           dispatch(clearContact());
-          fatherNewContact === 'home' ?
-      navigate('/admin/home'): fatherNewContact === 'contacts' ?
-       navigate('/admin/contacts'): setShowNewContact(false);
+          fatherNewContact === 'home' ? navigate('/admin/home'): 
+          fatherNewContact === 'contacts' ? navigate('/admin/contacts'): 
+          fatherNewContact === 'panel' ? navigate('/admin/panel'): setShowNewContact(false);
       dispatch(setFatherNewContact(''))
          
           setIsAnimating(false);
@@ -243,9 +245,10 @@ const NewContact = ({
         .then((result) => {
           if (result.meta.requestStatus === "fulfilled") {
             console.log('estamos en el if del contact')
-            fatherNewContact === 'home' ?
-      navigate('/admin/home'): fatherNewContact === 'contacts' ?
-       navigate('/admin/contacts'):  setShowNewContact(false);
+            setNewContact && setNewContact(false)
+            fatherNewContact === 'home' ? navigate('/admin/home'): 
+            fatherNewContact === 'contacts' ? navigate('/admin/contacts'): 
+            fatherNewContact === 'panel' ? navigate('/admin/panel'): setShowNewContact(false);
       dispatch(setFatherNewContact(''))
           
             
@@ -266,9 +269,9 @@ const NewContact = ({
           .then((result) => {
             if (result.meta.requestStatus === "fulfilled") {
               console.log('estamos en el if del id')
-              fatherNewContact === 'home' ?
-      navigate('/admin/home'): fatherNewContact === 'contacts' ?
-       navigate('/admin/contacts'): setShowNewContact(false);
+              fatherNewContact === 'home' ? navigate('/admin/home'): 
+              fatherNewContact === 'contacts' ? navigate('/admin/contacts'): 
+              fatherNewContact === 'panel' ? navigate('/admin/panel'): setShowNewContact(false);
       dispatch(setFatherNewContact(''))
              
             } else {
@@ -289,9 +292,10 @@ const NewContact = ({
       )
         .then((result) => {
           if (result.meta.requestStatus === "fulfilled") {
-            fatherNewContact === 'home' ?
-      navigate('/admin/home'): fatherNewContact === 'contacts' ?
-       navigate('/admin/contacts'): setShowNewContact(false);
+            setNewContact && setNewContact(false)
+            fatherNewContact === 'home' ? navigate('/admin/home'): 
+            fatherNewContact === 'contacts' ? navigate('/admin/contacts'): 
+            fatherNewContact === 'panel' ? navigate('/admin/panel'): setShowNewContact(false);
       dispatch(setFatherNewContact(''))
            
             dispatch(setContact(null));
@@ -308,12 +312,13 @@ const NewContact = ({
 
   const handleCloseNewContact = () => {
     setIsAnimating(true);
+    setNewContact && setNewContact(false)
     setTimeout(() => {
       dispatch(clearContact());
       setShowNewContact && setShowNewContact(false);
-      fatherNewContact === 'home' ?
-      navigate('/admin/home'): fatherNewContact === 'contacts' ?
-       navigate('/admin/contacts'):navigate('/admin/contacts')
+      fatherNewContact === 'home' ? navigate('/admin/home'): 
+      fatherNewContact === 'contacts' ? navigate('/admin/contacts'):
+      fatherNewContact === 'panel' ? navigate('/admin/panel'): navigate('/admin/contacts')
       dispatch(setFatherNewContact(''))
       setShowImportContacts(false);
       setIsAnimating(false);
@@ -324,13 +329,14 @@ const NewContact = ({
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         setIsAnimating(true);
+        setNewContact && setNewContact(false)
         setTimeout(() => {
           dispatch(clearContact());
           setShowNewContact && setShowNewContact(false);
           setShowImportContacts(false);
-          fatherNewContact === 'home' ?
-          navigate('/admin/home'): fatherNewContact === 'contacts' ?
-           navigate('/admin/contacts'):navigate('/admin/contacts')
+          fatherNewContact === 'home' ? navigate('/admin/home'): 
+          fatherNewContact === 'contacts' ? navigate('/admin/contacts'): 
+          fatherNewContact === 'panel' ? navigate('/admin/panel'): navigate('/admin/contacts')
           dispatch(setFatherNewContact(''))
           setShowImportContacts(false);
           setIsAnimating(false);
