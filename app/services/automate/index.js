@@ -255,9 +255,10 @@ const getCronExpression = (interval) => {
 
 
 
-const sendEmailWarning = async () => {
+const sendEmailWarning = async ({account}) => {
   try {
-    console.log('ended-premium', account.email)
+    const dbAccounts = await connectDB('db_accounts');
+    // console.log('ended-premium', account.email)
     sendEmail("info@aythen.com", "ended-premium", {
       from: `Descubre el potencial de Aythen <info@aythen.com>`,
       subject: `🚀 Inteligencia artificial al alcance de tu negocio`,
@@ -265,7 +266,7 @@ const sendEmailWarning = async () => {
     // Save payment warning status and date
     const warningDate = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
 
-    console.log('!account', account)
+    // console.log('!account', account)
 
     account.paymentWarningDate = warningDate
 
@@ -347,7 +348,7 @@ const iniAutomate = async (req, res) => {
               const lastWarningDate = account.paymentWarningDate ? account.paymentWarningDate.substring(0, 7) : null;
 
               if (!lastWarningDate || lastWarningDate !== currentYearMonth) {
-                sendEmailWarning()
+                sendEmailWarning({account})
               }
             } else if (account.paymentStatus === "unpaid") {
               continue;

@@ -270,7 +270,7 @@ const sendMessageController = async (req, res) => {
   const file = parsedText.file; 
   const language = parsedText.language; 
   const tokenGPT = user.tokenGPT;
-console.log('email',id)
+// console.log('email',id)
   // if (!tokenGPT) {
   //   return res.json({
   //     success: false,

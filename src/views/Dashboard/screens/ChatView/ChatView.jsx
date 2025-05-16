@@ -224,8 +224,8 @@ const ChatMenu = ({
   const userJson = JSON.parse(user);
   const token = userJson.accessToken;
   const [privateAgentsFiltered, setPrivateAgentsFiltered] = useState([]);
-const [publicAgentsFiltered, setPublicAgentsFiltered] = useState([]);
-const [filteredAgents, setFilteredAgents] = useState([]);
+  const [publicAgentsFiltered, setPublicAgentsFiltered] = useState([]);
+  const [filteredAgents, setFilteredAgents] = useState([]);
 
   const [optionsSelectedAgent, setOptionsSelectedAgent] = useState(false);
 
@@ -243,66 +243,66 @@ const [filteredAgents, setFilteredAgents] = useState([]);
 
 
 
-// Agentes privados
-useEffect(() => {
-  const filtered =
-    searchTerm.trim() === ""
-      ? agents.agents
-      : agents.agents.filter((agent) =>
+  // Agentes privados
+  useEffect(() => {
+    const filtered =
+      searchTerm.trim() === ""
+        ? agents.agents
+        : agents.agents.filter((agent) =>
           agent.name.toLowerCase().includes(searchTerm.toLowerCase())
         );
 
-  const agentIds = filtered?.map((agent) => agent._id);
+    const agentIds = filtered?.map((agent) => agent._id);
 
-  if (agentIds?.length > 0) {
-    const fetchImages = async () => {
-      try {
-        const response = await dispatch(getImagesAgents({ agentIds }));
-        const images = response.payload.images;
+    if (agentIds?.length > 0) {
+      const fetchImages = async () => {
+        try {
+          const response = await dispatch(getImagesAgents({ agentIds }));
+          const images = response.payload.images;
 
-        const updatedAgents = filtered.map((agent) => {
-          const image = images.find((img) => img._id === agent._id)?.image;
-          return {
-            ...agent,
-            image,
-          };
-        });
-console.log('updatedAgentsupdatedAgents',agents.agents)
-        setPrivateAgentsFiltered(updatedAgents);
-      } catch (error) {
-        console.error("Error al obtener las imágenes de los agentes:", error);
+          const updatedAgents = filtered.map((agent) => {
+            const image = images.find((img) => img._id === agent._id)?.image;
+            return {
+              ...agent,
+              image,
+            };
+          });
+          console.log('updatedAgentsupdatedAgents', agents.agents)
+          setPrivateAgentsFiltered(updatedAgents);
+        } catch (error) {
+          console.error("Error al obtener las imágenes de los agentes:", error);
+        }
+      };
+
+      fetchImages();
+    } else {
+      setPrivateAgentsFiltered(filtered);
+    }
+  }, [searchTerm, agents, dispatch]);
+
+  // Agentes públicos
+  useEffect(() => {
+    const searchPublicAgent = async () => {
+      const response = await dispatch(getPublicAgents({ searchTerm }));
+
+      if (response.payload.success && response.payload.agents.length > 0) {
+        setPublicAgentsFiltered(response.payload.agents);
+      } else {
+        setPublicAgentsFiltered([]);
       }
     };
 
-    fetchImages();
-  } else {
-    setPrivateAgentsFiltered(filtered);
-  }
-}, [searchTerm, agents, dispatch]);
+    searchPublicAgent();
+  }, [searchTerm]);
 
-// Agentes públicos
-useEffect(() => {
-  const searchPublicAgent = async () => {
-    const response = await dispatch(getPublicAgents({ searchTerm }));
-
-    if (response.payload.success && response.payload.agents.length > 0) {
-      setPublicAgentsFiltered(response.payload.agents);
-    } else {
-      setPublicAgentsFiltered([]);
-    }
-  };
-
-  searchPublicAgent();
-}, [searchTerm]);
-
-// Combinar ambos
-useEffect(() => {
-  setFilteredAgents([
-    ...(privateAgentsFiltered || []),
-    ...(publicAgentsFiltered || [])
-  ]);
-}, [privateAgentsFiltered, publicAgentsFiltered]);
-console.log('filteredAgentsfilteredAgentsfilteredAgents',filteredAgents)
+  // Combinar ambos
+  useEffect(() => {
+    setFilteredAgents([
+      ...(privateAgentsFiltered || []),
+      ...(publicAgentsFiltered || [])
+    ]);
+  }, [privateAgentsFiltered, publicAgentsFiltered]);
+  console.log('filteredAgentsfilteredAgentsfilteredAgents', filteredAgents)
 
   const handleTogglePinned = async (agentId, currentPinned = false) => {
     if (!token) {
@@ -613,120 +613,120 @@ console.log('filteredAgentsfilteredAgentsfilteredAgents',filteredAgents)
 
           {!selectedAgent && (
             <div className={styles.agentsContainer}>
-            {filteredAgents?.length > 0 ? (
-  <ul>
-    {/* Primero: Agentes privados */}
-    {[...filteredAgents]
-      .filter((agent) => agent.type !== "public")
-      .sort((a, b) => b.pinned - a.pinned)
-      .map((agent) => (
-        <li
-          key={agent._id}
-          onClick={() => {
-            setSelectedAgent(agent);
-            setImage(agent.image);
-            localStorage.setItem("selectedAgentId", agent._id);
-            localStorage.removeItem("selectedChatId");
-            navigate(`/admin/chat/${agent._id}`);
-          }}
-        >
-          <div className={styles.agentInfo}>
-            <img src={agent?.image || ImageEmpty} alt="" />
-            <p className={styles.agentNameQuantityConversations}>
-              {agent?.name || t("newAgent")}
-              <span>
-                {t("have")}{" "}
-                {
-                  sortChat[0]?.filter((chat) => chat.agent === agent?.name)
-                    .length || 0
-                }{" "}
-                {t("conversations")}
-              </span>
-            </p>
-          </div>
-          <div className={styles.pinnedIcon}>
-            {agent?.pinned ? <Pinned /> : <NotPinned />}
-          </div>
-          <div className={styles.chatMenuSettings}>
-            <button
-              className={styles.moreButton}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedOption({
-                  agent,
-                  x: e.clientX,
-                  y: e.clientY,
-                });
-              }}
-            >
-              <img src={horizontalDots} alt="options" />
-            </button>
-          </div>
-        </li>
-      ))}
+              {filteredAgents?.length > 0 ? (
+                <ul>
+                  {/* Primero: Agentes privados */}
+                  {[...filteredAgents]
+                    .filter((agent) => agent.type !== "public")
+                    .sort((a, b) => b.pinned - a.pinned)
+                    .map((agent) => (
+                      <li
+                        key={agent._id}
+                        onClick={() => {
+                          setSelectedAgent(agent);
+                          setImage(agent.image);
+                          localStorage.setItem("selectedAgentId", agent._id);
+                          localStorage.removeItem("selectedChatId");
+                          navigate(`/admin/chat/${agent._id}`);
+                        }}
+                      >
+                        <div className={styles.agentInfo}>
+                          <img src={agent?.image || ImageEmpty} alt="" />
+                          <p className={styles.agentNameQuantityConversations}>
+                            {agent?.name || t("newAgent")}
+                            <span>
+                              {t("have")}{" "}
+                              {
+                                sortChat[0]?.filter((chat) => chat.agent === agent?.name)
+                                  .length || 0
+                              }{" "}
+                              {t("conversations")}
+                            </span>
+                          </p>
+                        </div>
+                        <div className={styles.pinnedIcon}>
+                          {agent?.pinned ? <Pinned /> : <NotPinned />}
+                        </div>
+                        <div className={styles.chatMenuSettings}>
+                          <button
+                            className={styles.moreButton}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedOption({
+                                agent,
+                                x: e.clientX,
+                                y: e.clientY,
+                              });
+                            }}
+                          >
+                            <img src={horizontalDots} alt="options" />
+                          </button>
+                        </div>
+                      </li>
+                    ))}
 
-    {/* Texto separador */}
-    {[...filteredAgents].some((agent) => agent.type === "public") && (
-      <li className={styles.publicAgentsLabel}>
-        <strong>{t("publicAgents")}</strong>
-      </li>
-    )}
+                  {/* Texto separador */}
+                  {[...filteredAgents].some((agent) => agent.type === "public") && (
+                    <li className={styles.publicAgentsLabel}>
+                      <strong>{t("publicAgents")}</strong>
+                    </li>
+                  )}
 
-    {/* Luego: Agentes públicos */}
-    {[...filteredAgents]
-      .filter((agent) => agent.type === "public")
-      .sort((a, b) => b.pinned - a.pinned)
-      .map((agent) => (
-        <li
-          key={agent._id}
-          onClick={() => {
-            setSelectedAgent(agent);
-            setImage(agent.image);
-            localStorage.setItem("selectedAgentId", agent._id);
-            localStorage.removeItem("selectedChatId");
-            navigate(`/admin/chat/${agent._id}`);
-          }}
-        >
-          <div className={styles.agentInfo}>
-            <img src={agent?.image || ImageEmpty} alt="" />
-            <p className={styles.agentNameQuantityConversations}>
-              {agent?.name || t("newAgent")}
-              <span>
-                {t("have")}{" "}
-                {
-                  sortChat[0]?.filter((chat) => chat.agent === agent?.name)
-                    .length || 0
-                }{" "}
-                {t("conversations")}
-              </span>
-            </p>
-          </div>
-          <div className={styles.pinnedIcon}>
-            {agent?.pinned ? <Pinned /> : <NotPinned />}
-          </div>
-          <div className={styles.chatMenuSettings}>
-            <button
-              className={styles.moreButton}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedOption({
-                  agent,
-                  x: e.clientX,
-                  y: e.clientY,
-                });
-              }}
-            >
-              <img src={horizontalDots} alt="options" />
-            </button>
-          </div>
-        </li>
-      ))}
-  </ul>
-) : (
-  <div className={styles.noFilesContainer}>
-    <h3>{t("noAgentsfound")}</h3>
-  </div>
-)}
+                  {/* Luego: Agentes públicos */}
+                  {[...filteredAgents]
+                    .filter((agent) => agent.type === "public")
+                    .sort((a, b) => b.pinned - a.pinned)
+                    .map((agent) => (
+                      <li
+                        key={agent._id}
+                        onClick={() => {
+                          setSelectedAgent(agent);
+                          setImage(agent.image);
+                          localStorage.setItem("selectedAgentId", agent._id);
+                          localStorage.removeItem("selectedChatId");
+                          navigate(`/admin/chat/${agent._id}`);
+                        }}
+                      >
+                        <div className={styles.agentInfo}>
+                          <img src={agent?.image || ImageEmpty} alt="" />
+                          <p className={styles.agentNameQuantityConversations}>
+                            {agent?.name || t("newAgent")}
+                            <span>
+                              {t("have")}{" "}
+                              {
+                                sortChat[0]?.filter((chat) => chat.agent === agent?.name)
+                                  .length || 0
+                              }{" "}
+                              {t("conversations")}
+                            </span>
+                          </p>
+                        </div>
+                        <div className={styles.pinnedIcon}>
+                          {agent?.pinned ? <Pinned /> : <NotPinned />}
+                        </div>
+                        <div className={styles.chatMenuSettings}>
+                          <button
+                            className={styles.moreButton}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedOption({
+                                agent,
+                                x: e.clientX,
+                                y: e.clientY,
+                              });
+                            }}
+                          >
+                            <img src={horizontalDots} alt="options" />
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                </ul>
+              ) : (
+                <div className={styles.noFilesContainer}>
+                  <h3>{t("noAgentsfound")}</h3>
+                </div>
+              )}
 
             </div>
           )}
@@ -1224,31 +1224,31 @@ export const ChatBody = ({
 
 
   useEffect(() => {
-      if(newChat){
-        setNewChat(false)
-        setGroupedMessages("")
-      }else{
-    // Agrupar los mensajes siempre que cambie el estado de `messages`
-    const grouped = messages?.reduce((acc, message) => {
-      let date = new Date(message.timestamp);
-      if (isNaN(date.getTime())) {
-        date = new Date(); // Establecer la fecha a "Hoy" si es inválida
-      }
-      const dayKey = date.toDateString(); // Agrupa por día (e.g., "Fri Apr 11 2025")
+    if (newChat) {
+      setNewChat(false)
+      setGroupedMessages("")
+    } else {
+      // Agrupar los mensajes siempre que cambie el estado de `messages`
+      const grouped = messages?.reduce((acc, message) => {
+        let date = new Date(message.timestamp);
+        if (isNaN(date.getTime())) {
+          date = new Date(); // Establecer la fecha a "Hoy" si es inválida
+        }
+        const dayKey = date.toDateString(); // Agrupa por día (e.g., "Fri Apr 11 2025")
 
-      if (!acc[dayKey]) {
-        acc[dayKey] = [];
+        if (!acc[dayKey]) {
+          acc[dayKey] = [];
+        }
+        acc[dayKey].push(message);
+        return acc;
+      }, {});
+      if (messageContainerRef.current) {
+        messageContainerRef.current.scrollTop =
+          messageContainerRef.current.scrollHeight;
       }
-      acc[dayKey].push(message);
-      return acc;
-    }, {});
-    if (messageContainerRef.current) {
-      messageContainerRef.current.scrollTop =
-        messageContainerRef.current.scrollHeight;
+
+      setGroupedMessages(grouped); // Actualizar el estado de los mensajes agrupados
     }
-
-    setGroupedMessages(grouped); // Actualizar el estado de los mensajes agrupados
-  }
   }, [messages]); // Solo se ejecuta cuando cambian los mensajes
 
 
@@ -1285,7 +1285,7 @@ export const ChatBody = ({
       <div
         className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}`}
       >
-       
+
         <div
           className={`${styles.messageContainer} `}
           ref={messageContainerRef}
@@ -1484,183 +1484,64 @@ export const ChatBody = ({
           {/* <div className={`${styles.loading} ${isLoadBot ? styles.active : ""}`}></div> */}
           {/* <div className={`${styles.loading} ${true ? styles.active : ""}`}></div> */}
           <div className={styles.infoChunck}>
-          {timeToFinishResponse  >0&& (
-            <span>
-              {timeToFinishResponse < 1000
-                ? `${timeToFinishResponse.toFixed(2)} ms`
-                : `${(timeToFinishResponse / 1000).toFixed(2)} s`}
-            </span>
-          )}
-       
+            <div>
 
-            {tokenInput >0&& (
-                <span> <Arrow className={styles.upArrow}/>{tokenInput} </span>
+              {timeToFinishResponse > 0 && (
+                <span>
+                  {timeToFinishResponse < 1000
+                    ? `${timeToFinishResponse.toFixed(2)} ms`
+                    : `${(timeToFinishResponse / 1000).toFixed(2)} s`}
+                </span>
               )}
-            {tokenOutput >0&& (
-                <span> <Arrow className={styles.downArrow}/>{tokenOutput} </span>
+              {tokenInput > 0 && (
+                <span> <Arrow className={styles.upArrow} />{tokenInput} </span>
               )}
-                 
-               </div>
-      <div className={`${styles.chatContainerBorder} ${isLoadBot && styles.chatContainerBorderAnimation}`}>
-   
-      <div
-            className={styles.chat}
-            onDragOver={(e) => e.preventDefault()} // Necesario para permitir el drop
-            onDrop={(e) => {
-              e.preventDefault();
-              const files = e.dataTransfer.files;
-              if (files && files.length > 0) {
-                const file = files[0];
-                const isPDF =
-                  file.type === "application/pdf" ||
-                  file.name.toLowerCase().endsWith(".pdf");
+              {tokenOutput > 0 && (
+                <span> <Arrow className={styles.downArrow} />{tokenOutput} </span>
+              )}
+            </div>
+          </div>
+          <div className={`${styles.chatContainerBorder} ${isLoadBot && styles.chatContainerBorderAnimation}`}>
 
-                if (!isPDF) {
-                  alert("Solo se permiten archivos PDF.");
-                  return;
-                }
+            <div
+              className={styles.chat}
+              onDragOver={(e) => e.preventDefault()} // Necesario para permitir el drop
+              onDrop={(e) => {
+                e.preventDefault();
+                const files = e.dataTransfer.files;
+                if (files && files.length > 0) {
+                  const file = files[0];
+                  const isPDF =
+                    file.type === "application/pdf" ||
+                    file.name.toLowerCase().endsWith(".pdf");
 
-                handleFileChange({ target: { files } }); // Simula el input
-              }
-            }}
-          >
-              
-            <textarea
-              spellCheck="false"
-              type="text"
-              placeholder={
-                selectedAgent
-                  ? t("talkWith") + " " + selectedAgent?.name
-                  : t("talkToFacturaGPT")
-              }
-              value={inputValue}
-              onFocus={() => setIsFocused(true)}
-              onBlur={() => setIsFocused(false)}
-              onChange={(e) => setInputValue(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  setInputValue("");
-                  // verifyToken(e.target.value);
-                  e.preventDefault(); // Prevents newline
-                  handleChat({
-                    text: inputValue,
-                    agent: selectedAgent?.name,
-                    agentId: selectedAgent?._id,
-                    file: filePayload,
-                  });
-                  setFilePayload(null);
-                  setFileInfo(null);
+                  if (!isPDF) {
+                    alert("Solo se permiten archivos PDF.");
+                    return;
+                  }
+
+                  handleFileChange({ target: { files } }); // Simula el input
                 }
               }}
-            />
-            {fileInfo && (
-              <div className={styles.fileContainer}>
-                <div
-                  className={styles.deleteFileButton}
-                  onClick={() => {
-                    setFilePayload(null);
-                    setFileInfo(null);
-                  }}
-                >
-                  X
-                </div>
-                <div className={styles.iconFileContainer}>
-                  {imageExtensions.includes(
-                    fileInfo.name.split(".").pop().toLowerCase()
-                  ) ? (
-                    <ImageIcon />
-                  ) : (
-                    <FileIcon />
-                  )}
-                </div>
-                <div>
-                  <p>{fileInfo.name}</p>
-                  <span>{fileInfo.name.split(".").pop()}</span>
-                </div>
-              </div>
-            )}
-            <div className={styles.optionsChat}>
-              <div>
-                {inputValue && !isAgentPopup && (
-                  <>
-                    <button
-                      data-tooltip={t("moreOptionsHere")}
-                      onClick={() => setIsOpen((prev) => !prev)}
-                    >
-                      <AddPlus />
-                    </button>
+            >
 
-                    {isOpen && (
-                      <FloatingMenu
-                        isOpen={isOpen}
-                        setIsOpen={setIsOpen}
-                        openModalAutomate={openModalAutomate}
-                        closeModalAutomate={closeModalAutomate}
-                        showCreateFolder={showCreateFolder}
-                        setShowCreateFolder={setShowCreateFolder}
-                        showNewTagModal={showNewTagModal}
-                        setShowNewTagModal={setShowNewTagModal}
-                        showNewContact={showNewContact}
-                        setShowNewContact={setShowNewContact}
-                        showNewProduct={showNewProduct}
-                        setShowNewProduct={setShowNewProduct}
-                        setShowNewBill={setShowNewBill}
-                        setShowUplaodFile={setShowUplaodFile}
-                        setShowLocationModal={setShowLocationModal}
-                        // setExistCreateFolder={setExistCreateFolder}
-                        customPosition={{
-                          top: "initial",
-                          bottom: "80px",
-                          left: "450px",
-                          height: "fit-content",
-                          width: "fit-content",
-                          flexDirection: "column-reverse",
-                        }}
-                      />
-                    )}
-
-                    <button
-                      data-tooltip={t("helpCenter")}
-                      onClick={() => navigate("/help")}
-                    >
-                      <HelpIconChat /> {t("help")}
-                    </button>
-                  </>
-                )}
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".pdf, .jpg, .jpeg, .xlsx,.png, .jpg, j.peg, .gif, .bmp, .svg, .webp"
-                  style={{ display: "none" }} // Lo hace invisible
-                  onChange={handleFileChange}
-                />
-
-                <button
-                  data-tooltip={t("attachFile")}
-                  onClick={handleButtonClick}
-                >
-                  <BlackClip />
-                </button>
-                <button
-                  data-tooltip={!isListening ? t("speakByVoice") : t("stopVoice")}
-                  onClick={handleButtonMicrophone}
-                  style={{ opacity: !isListening ? 1 : 0.6 }}
-                >
-                  <BlackMicrophone />
-                </button>
-              </div>
-              <div>
-                
-                
-                {messages?.length >= 1 && (
-                  <div onClick={() => setAutoClear((prev) => !prev)} className={styles.restartButton} style={{
-                    color: autoClear && 'black'
-                  }}>Auto-clear</div>
-                )}
-                <button
-                  data-tooltip={!isLoadBot ? t("sendMessage") : t('pauseChat')}
-                  className={`${styles.sendMessageBtn} `}
-                  onClick={() => {
+              <textarea
+                spellCheck="false"
+                type="text"
+                placeholder={
+                  selectedAgent
+                    ? t("talkWith") + " " + selectedAgent?.name
+                    : t("talkToFacturaGPT")
+                }
+                value={inputValue}
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                onChange={(e) => setInputValue(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    setInputValue("");
+                    // verifyToken(e.target.value);
+                    e.preventDefault(); // Prevents newline
                     handleChat({
                       text: inputValue,
                       agent: selectedAgent?.name,
@@ -1669,87 +1550,206 @@ export const ChatBody = ({
                     });
                     setFilePayload(null);
                     setFileInfo(null);
-                  }}
-                  disabled={!inputValue}
-                >
-                  {!isLoadBot ? (
-                    <img src={arrowUp} alt="Icon" />
-                  ) : (
-                    <img src={pauseIcon} alt="icon" />
-                  )}
-                </button>
-              </div>
-            </div>
-            {messages?.length === 0 &&
-              inputValue &&
-              isFocused &&
-              !isAgentPopup && (
-                <div className={styles.recommendesQuestionsContainer}>
-                  <div className={styles.recomendQuestions}>
-                    {recommendedQuestions.map((text, index) => {
-                      // Normalizar y eliminar acentos, pero mantener los espacios
-                      const normalizedText = text
-                        .normalize("NFD")
-                        .replace(/[\u0300-\u036f]/g, "")
-                        .toLowerCase();
-
-                      const normalizedInputValue = inputValue
-                        .normalize("NFD")
-                        .replace(/[\u0300-\u036f]/g, "")
-                        .toLowerCase();
-
-                      // Verificar si el inputValue está contenido en el texto (hacia adelante)
-                      const forwardMatchIndex =
-                        normalizedText.indexOf(normalizedInputValue);
-
-                      // Verificar si el inputValue está contenido en el texto (hacia atrás)
-                      const backwardMatchIndex =
-                        normalizedText.lastIndexOf(normalizedInputValue);
-
-                      // Si no hay coincidencia, no mostrar nada
-                      if (
-                        forwardMatchIndex === -1 &&
-                        backwardMatchIndex === -1
-                      ) {
-                        return null; // No renderizar nada si no hay coincidencia
-                      }
-
-                      const matchIndex =
-                        forwardMatchIndex !== -1
-                          ? forwardMatchIndex
-                          : backwardMatchIndex;
-                      const matchLength = inputValue.length;
-
-                      return (
-                        <div
-                          key={index}
-                          onMouseDown={() =>
-                            handleChat({
-                              text: text,
-                              agent: selectedAgent?.name,
-                            })
-                          }
-                        >
-                          <p>
-                            <span style={{ color: "black" }}>
-                              {text.slice(0, matchIndex)}
-                            </span>
-
-                            <span style={{ color: "black" }}>
-                              {text.slice(matchIndex, matchIndex + matchLength)}
-                            </span>
-
-                            {text.slice(matchIndex + matchLength)}
-                          </p>
-                          <Arrow />
-                        </div>
-                      );
-                    })}
+                  }
+                }}
+              />
+              {fileInfo && (
+                <div className={styles.fileContainer}>
+                  <div
+                    className={styles.deleteFileButton}
+                    onClick={() => {
+                      setFilePayload(null);
+                      setFileInfo(null);
+                    }}
+                  >
+                    X
+                  </div>
+                  <div className={styles.iconFileContainer}>
+                    {imageExtensions.includes(
+                      fileInfo.name.split(".").pop().toLowerCase()
+                    ) ? (
+                      <ImageIcon />
+                    ) : (
+                      <FileIcon />
+                    )}
+                  </div>
+                  <div>
+                    <p>{fileInfo.name}</p>
+                    <span>{fileInfo.name.split(".").pop()}</span>
                   </div>
                 </div>
               )}
+              <div className={styles.optionsChat}>
+                <div>
+                  {inputValue && !isAgentPopup && (
+                    <>
+                      <button
+                        data-tooltip={t("moreOptionsHere")}
+                        onClick={() => setIsOpen((prev) => !prev)}
+                      >
+                        <AddPlus />
+                      </button>
+
+                      {isOpen && (
+                        <FloatingMenu
+                          isOpen={isOpen}
+                          setIsOpen={setIsOpen}
+                          openModalAutomate={openModalAutomate}
+                          closeModalAutomate={closeModalAutomate}
+                          showCreateFolder={showCreateFolder}
+                          setShowCreateFolder={setShowCreateFolder}
+                          showNewTagModal={showNewTagModal}
+                          setShowNewTagModal={setShowNewTagModal}
+                          showNewContact={showNewContact}
+                          setShowNewContact={setShowNewContact}
+                          showNewProduct={showNewProduct}
+                          setShowNewProduct={setShowNewProduct}
+                          setShowNewBill={setShowNewBill}
+                          setShowUplaodFile={setShowUplaodFile}
+                          setShowLocationModal={setShowLocationModal}
+                          // setExistCreateFolder={setExistCreateFolder}
+                          customPosition={{
+                            top: "initial",
+                            bottom: "80px",
+                            left: "450px",
+                            height: "fit-content",
+                            width: "fit-content",
+                            flexDirection: "column-reverse",
+                          }}
+                        />
+                      )}
+
+                      <button
+                        data-tooltip={t("helpCenter")}
+                        onClick={() => navigate("/help")}
+                      >
+                        <HelpIconChat /> {t("help")}
+                      </button>
+                    </>
+                  )}
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".pdf, .jpg, .jpeg, .xlsx,.png, .jpg, j.peg, .gif, .bmp, .svg, .webp"
+                    style={{ display: "none" }} // Lo hace invisible
+                    onChange={handleFileChange}
+                  />
+
+                  <button
+                    data-tooltip={t("attachFile")}
+                    onClick={handleButtonClick}
+                  >
+                    <BlackClip />
+                  </button>
+                  <button
+                    data-tooltip={!isListening ? t("speakByVoice") : t("stopVoice")}
+                    onClick={handleButtonMicrophone}
+                    style={{ opacity: !isListening ? 1 : 0.6 }}
+                  >
+                    <BlackMicrophone />
+                  </button>
+                </div>
+                <div>
+
+
+                  {messages?.length >= 1 && (
+                    <div onClick={() => setAutoClear((prev) => !prev)} className={styles.restartButton} style={{
+                      color: autoClear && 'black'
+                    }}>Auto-clear</div>
+                  )}
+                  <button
+                    data-tooltip={!isLoadBot ? t("sendMessage") : t('pauseChat')}
+                    className={`${styles.sendMessageBtn} `}
+                    onClick={() => {
+                      handleChat({
+                        text: inputValue,
+                        agent: selectedAgent?.name,
+                        agentId: selectedAgent?._id,
+                        file: filePayload,
+                      });
+                      setFilePayload(null);
+                      setFileInfo(null);
+                    }}
+                    disabled={!inputValue}
+                  >
+                    {!isLoadBot ? (
+                      <img src={arrowUp} alt="Icon" />
+                    ) : (
+                      <img src={pauseIcon} alt="icon" />
+                    )}
+                  </button>
+                </div>
+              </div>
+              {messages?.length === 0 &&
+                inputValue &&
+                isFocused &&
+                !isAgentPopup && (
+                  <div className={styles.recommendesQuestionsContainer}>
+                    <div className={styles.recomendQuestions}>
+                      {recommendedQuestions.map((text, index) => {
+                        // Normalizar y eliminar acentos, pero mantener los espacios
+                        const normalizedText = text
+                          .normalize("NFD")
+                          .replace(/[\u0300-\u036f]/g, "")
+                          .toLowerCase();
+
+                        const normalizedInputValue = inputValue
+                          .normalize("NFD")
+                          .replace(/[\u0300-\u036f]/g, "")
+                          .toLowerCase();
+
+                        // Verificar si el inputValue está contenido en el texto (hacia adelante)
+                        const forwardMatchIndex =
+                          normalizedText.indexOf(normalizedInputValue);
+
+                        // Verificar si el inputValue está contenido en el texto (hacia atrás)
+                        const backwardMatchIndex =
+                          normalizedText.lastIndexOf(normalizedInputValue);
+
+                        // Si no hay coincidencia, no mostrar nada
+                        if (
+                          forwardMatchIndex === -1 &&
+                          backwardMatchIndex === -1
+                        ) {
+                          return null; // No renderizar nada si no hay coincidencia
+                        }
+
+                        const matchIndex =
+                          forwardMatchIndex !== -1
+                            ? forwardMatchIndex
+                            : backwardMatchIndex;
+                        const matchLength = inputValue.length;
+
+                        return (
+                          <div
+                            key={index}
+                            onMouseDown={() =>
+                              handleChat({
+                                text: text,
+                                agent: selectedAgent?.name,
+                              })
+                            }
+                          >
+                            <p>
+                              <span style={{ color: "black" }}>
+                                {text.slice(0, matchIndex)}
+                              </span>
+
+                              <span style={{ color: "black" }}>
+                                {text.slice(matchIndex, matchIndex + matchLength)}
+                              </span>
+
+                              {text.slice(matchIndex + matchLength)}
+                            </p>
+                            <Arrow />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+            </div>
           </div>
-      </div>
 
           {!isAgentPopup && renderMessage()}
 
@@ -1833,7 +1833,7 @@ const ChatView = () => {
   const location = useLocation();
   const [newChat, setNewChat] = useState()
 
-  const { rowId ,selectedAgentState} = location.state || {}; // Obtener la variable que pasaste
+  const { rowId, selectedAgentState } = location.state || {}; // Obtener la variable que pasaste
   console.log("enviando el id por contacts", rowId);
 
 
@@ -1885,14 +1885,14 @@ const ChatView = () => {
   const [autoClear, setAutoClear] = useState(false)
   const [groupedMessages, setGroupedMessages] = useState([])
   const [filePayload, setFilePayload] = useState(null);
-  const [tokenInput,setTokenInput] = useState(0)
-  const [tokenOutput,setTokenOutput] = useState(0)
-  const [timeToFinishResponse,setTimeToFinishResponse] = useState(0)
-useEffect(() => {
-  setTokenInput(0)
-  setTokenOutput(0)
-  setTimeToFinishResponse(0)
-}, [chatId])
+  const [tokenInput, setTokenInput] = useState(0)
+  const [tokenOutput, setTokenOutput] = useState(0)
+  const [timeToFinishResponse, setTimeToFinishResponse] = useState(0)
+  useEffect(() => {
+    setTokenInput(0)
+    setTokenOutput(0)
+    setTimeToFinishResponse(0)
+  }, [chatId])
 
   const handleSendMessage = async (
     text = false,
@@ -2177,10 +2177,10 @@ useEffect(() => {
       setInitialChatTriggered(true);
     }
   }, [location.state]);
-  
+
   // Ejecuta handleChat una vez, después de que los estados estén listos
   useEffect(() => {
-    if (inputValue && selectedAgent && initialChatTriggered ) {
+    if (inputValue && selectedAgent && initialChatTriggered) {
       handleChat({
         text: inputValue,
         agent: selectedAgent.name,

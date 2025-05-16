@@ -21,13 +21,13 @@ const CorporativeModalText = ({ title, message, setState,action,setAction,father
           minHeight: "fit-content",
           width: "40%",
           height:"60%",
-          padding:"2% 0 2% 0"
+          // padding:"2% 0 2% 0"
         }: {
           // maxHeight: "fit-content",
           minHeight: "fit-content",
           width: "40%",
           height:"20%",
-          padding:"2% 0 2% 0"
+          // padding:"2% 0 2% 0"
         }}
       >
         <HeaderCard title={title} setState={setState}>

@@ -224,6 +224,7 @@
 .chatTextContainerEnd {
   justify-content: end;
 }
+
 .loading {
   display: none;
   position: absolute;
@@ -262,30 +263,50 @@
 
 }
 
-.infoChunck{
+.infoChunck {
   position: absolute;
-  top: -40px;
+  top: -30px;
   left: 0;
   display: flex;
   align-items: center;
-  gap: 15px;
-  width: 100%;
   justify-content: center;
-  span{
+  width: 100%;
+
+  >div {
     display: flex;
     align-items: center;
-    gap: 5px;
+    justify-content: center;
+    gap: 15px;
+    background-color: #ffffff;
+    padding: 5px 12px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.1);
+
+    span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+
+      svg {
+        width: 10px;
+        height: 10px;
+      }
+    }
   }
-  .upArrow{
+
+  .upArrow {
     transform: rotate(-45deg);
     fill: var(--_8a-color);
   }
-  .downArrow{
+
+  .downArrow {
     fill: var(--_8a-color);
     transform: rotate(135deg);
   }
 }
-.chatContainerBorder{
+
+.chatContainerBorder {
   width: fit-content;
   position: relative;
   height: fit-content;
@@ -298,7 +319,7 @@
   margin: 0 auto;
 }
 
-.chatContainerBorderAnimation{
+.chatContainerBorderAnimation {
 
   &::before {
     content: '';
@@ -313,7 +334,7 @@
     border-radius: 20px;
   }
 
-  &::after{
+  &::after {
     content: '';
     position: absolute;
     inset: 5px;
@@ -321,8 +342,9 @@
     width: 130%;
     background-color: transparent;
   }
-  
+
 }
+
 .chat {
   width: 100%;
   background-color: var(--f4-background);
@@ -331,7 +353,7 @@
   flex-direction: column;
   padding-right: 4px;
   margin: 0 auto;
-  z-index: 4;
+  z-index: 3;
   justify-content: center;
   border-radius: 20px;
   -moz-border-radius: 20px;
@@ -357,13 +379,15 @@
     justify-content: space-between;
     gap: 10px;
     position: relative;
->div{
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
+
+    >div {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
     /* align-items: center; */
-   div >button:nth-of-type(2) {
+    div>button:nth-of-type(2) {
       gap: 5px;
       border-radius: 30px;
       -webkit-border-radius: 30px;
@@ -372,7 +396,7 @@
       -o-border-radius: 30px;
     }
 
- div   >button {
+    div>button {
       cursor: pointer;
       border-radius: 50%;
       display: inline-flex;
@@ -390,9 +414,9 @@
       min-width: 30px;
       height: 30px;
       font-weight: 500;
-  
 
-  
+
+
 
       &::before {
         content: attr(data-tooltip);
@@ -409,7 +433,7 @@
         opacity: 0;
         visibility: hidden;
         transition: all 0.3s ease;
-        
+
       }
 
       /* Flecha del tooltip */
@@ -433,7 +457,8 @@
         visibility: visible;
       }
 
-      svg,img {
+      svg,
+      img {
         width: 18px;
         height: 18px;
       }
@@ -460,13 +485,15 @@
   textarea::placeholder {
     font-family: "Inter", serif;
   }
-.restartButton{
-  /* margin-left: auto; */
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  color: var(--_9b-color);
-}
+
+  .restartButton {
+    /* margin-left: auto; */
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    color: var(--_9b-color);
+  }
+
   .sendMessageBtn {
     background-color: var(--_073f31-background);
     height: 40px;
@@ -490,23 +517,27 @@
     cursor: not-allowed;
   }
 }
+
 @keyframes rogBgImg {
   0% {
     transform: rotate(0deg);
     opacity: 1;
     scale: 1;
-    
+
   }
+
   50% {
     opacity: 0;
     scale: 0;
   }
+
   100% {
     transform: rotate(180deg);
     opacity: 1;
     scale: 1;
   }
 }
+
 .errorAlert,
 .loading {
   color: var(--_5d-color);
@@ -582,6 +613,7 @@
     font-size: 22px;
     font-weight: 600;
   }
+
   .avatarBot {
     min-width: 26px;
     width: 26px;
