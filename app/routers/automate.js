@@ -41,11 +41,16 @@ const {
   oneDriveFiles,
 } = require("../controllers/automate");
 
-const { goAutomate } = require("../services/automate/index");
+const { 
+  goAutomate,
+  iniAutomate
+ } = require("../services/automate/index");
 
 // -------------------------------
 automationsRouter
 .post("/go", authenticateToken, upload.single("file"), goAutomate)
+.post("/ini", authenticateToken, iniAutomate)
+.get("/refresh", iniAutomate)
 
 .post("/tryConnectionAutomate", authenticateToken, tryConnectionAutomateController)
 .post("/importConnectionAttachment", authenticateToken, importConnectionAttachmentController)

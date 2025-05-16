@@ -203,7 +203,7 @@ useEffect(() => {
       e.preventDefault();
     }
     if (!targetItem.Key.endsWith("/")) {
-      console.log("Dropped on a file, no action taken.");
+      // console.log("Dropped on a file, no action taken.");
       setDraggedItem(null);
       setDropTarget(null);
       return;
@@ -213,8 +213,8 @@ useEffect(() => {
     const sourceKey = draggedItem.Key;
     const isFolder = sourceKey.endsWith("/");
 
-    console.log("Dropping item onto folder:", destinationKey);
-    console.log("Moving", isFolder ? "folder" : "file", draggedItem);
+    // console.log("Dropping item onto folder:", destinationKey);
+    // console.log("Moving", isFolder ? "folder" : "file", draggedItem);
 
     dispatchLocalMove(sourceKey, destinationKey, isFolder);
 
@@ -238,7 +238,7 @@ useEffect(() => {
   // ==================================================================================================================
 
   const handleOptionsClick = (index, event) => {
-    console.log("index", index);
+    // console.log("index", index);
     event.stopPropagation();
     if (activePopup !== index) {
       setActivePopup(index);
@@ -328,13 +328,13 @@ useEffect(() => {
   };
 
   const handleBreadcrumbClick = (path) => {
-    console.log("clicking on breadcrumb", path);
+    // console.log("clicking on breadcrumb", path);
     dispatch(setCurrentPath(path));
   };
 
-  useEffect(() => {
-    console.log("userFiles CHANGED", userFiles);
-  }, [userFiles]);
+  // useEffect(() => {
+  //   console.log("userFiles CHANGED", userFiles);
+  // }, [userFiles]);
   const filteredFiles = useMemo(() => {
     if (!userFiles) return [];
 

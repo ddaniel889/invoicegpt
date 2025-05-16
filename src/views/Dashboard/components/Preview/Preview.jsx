@@ -28,9 +28,11 @@ import { ReactComponent as LockIcon } from "../../assets/WhiteLock.svg";
 import { ReactComponent as CheckedIconGreen } from "../../assets/checkGreenIcon.svg";
 import { ReactComponent as EditCodeRays } from "../../assets/editCodeRays.svg";
 import { ReactComponent as CheckedGreenLockBlackIcon } from "../../assets/checkedGreenLockBlackIcon.svg";
-import { ReactComponent as LittleIconStateStripePaid } from "../../assets/littleIconStateStripePaid.svg";
-import { ReactComponent as LittleIconStateStripeDefaulted } from "../../assets/littleIconStateStripeDefaulted.svg";
-import { ReactComponent as LittleIconStateStripeVoided } from "../../assets/littleIconStateStripeVoided.svg";
+import { ReactComponent as LittleIconStateStripePending } from "../../assets/littleIconStateStripePending.svg";
+import { ReactComponent as LittleIconStateStripeDue } from "../../assets/littleIconStateStripeDue.svg";
+import { ReactComponent as LittleIconStateStripePaid2 } from "../../assets/littleIconStateStripePaid2.svg";
+import { ReactComponent as LittleIconStateStripeDefaulted2 } from "../../assets/littleIconStateStripeDefaulted2.svg";
+import { ReactComponent as LittleIconStateStripeVoided2 } from "../../assets/littleIconStateStripeVoided2.svg";
 import wolters from "../../assets/wolters-icon.svg";
 import qrCodeExample from "../../assets/qrCodeExample.png";
 import agenciaTributaria from "../../assets/agenciaTributariaCircle.svg";
@@ -74,7 +76,7 @@ import {
 import { getOneDocsById, updateDoc } from "../../../../actions/docs.js";
 import { useTranslation } from "react-i18next";
 import { setCurrentPath } from "../../../../slices/scalewaySlices.js";
-import ModalStatesStripe from "../modalStatesStripe/ModalStatesStripe.jsx";
+import ModalStatesDoc from "../modalStatesDoc/ModalStatesDoc.jsx";
 let documentoPDF;
 
 try {
@@ -128,6 +130,7 @@ const DocumentPreview = ({
   const [statesStripe, setStatesStripe] = useState([])
   const [stateStripe, setStateStripe] = useState("Pagado");
   const [showStatesStripes,setShowStatesStripes] = useState(false)
+  const [currentIdDoc, setCurrentIdDoc] = useState()
 
   const colorMap = {
     [t("Paid")]: "#009F7A",
@@ -619,13 +622,11 @@ console.log('a')
     { label: t("date"), key: "date" },
   ];
 
-    const icons = [<LittleIconStateStripePaid/>,<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 88 88" fill="none" stroke="#FF9D00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock3-icon lucide-clock-3"><circle style={{ stroke: '#FF9D00' }} cx="44" cy="44" r="37"/><polyline points="44 22 44 44 60 44"/></svg>
-    ,<LittleIconStateStripeDefaulted/>,
-  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 88 88" fill="none" stroke="#c5221f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-x-icon lucide-circle-x">
-    <circle style={{ stroke: '#c5221f' }} cx="44" cy="44" r="37"/>
-    <path d="M58 30 L30 58"/>
-    <path d="M30 30 L58 58"/>
-  </svg>,<LittleIconStateStripeVoided/>
+    const icons = [<LittleIconStateStripePaid2/>,
+      <LittleIconStateStripePending/>,
+    <LittleIconStateStripeDefaulted2/>,
+      <LittleIconStateStripeDue/>,
+    <LittleIconStateStripeVoided2/>
     ]
 
     const colorsIndex = ["#009F7A","#FF9D00","#FF5500","#C5221F","#8A0300",]
@@ -635,16 +636,11 @@ console.log('a')
     // ,<TbAlertTriangleFilled color="#FF5500" />
     // ,<GoXCircleFill color="#C5221F" />
     // ,<LuTrash2 color="#8A0300" />]
-  
-  const data = [{ logo: icons[0],state:optionsName[0], createdAt: "2025-05-09T10:25:10.315Z"},
-{ logo: icons[1],state:optionsName[1], createdAt: "2025-05-08T10:25:10.315Z"},
-{ logo: icons[0],state:optionsName[0], createdAt: "2025-05-07T10:25:10.315Z"},
-{ logo: icons[2],state:optionsName[2], createdAt: "2025-05-06T10:25:10.315Z"},
-{ logo: icons[4],state:optionsName[4], createdAt: "2025-05-05T10:25:10.315Z"}]
+
 
   const fnUpDateDoc = async (index) => {
     const response = await dispatch(getOneDocsById({ docId: id }));
-    const state = response?.payload?.doc?.statesStripe || [];
+    const state = response?.payload?.doc?.statesDoc || [];
         setStatesStripe([{
           logo: index,
           state: index,
@@ -654,7 +650,7 @@ console.log('a')
    await dispatch(updateDoc({
       docId: id,
       updates: {
-        statesStripe: [{
+        statesDoc: [{
           logo: index,
           state: index,
           createdAt: new Date().toISOString()
@@ -668,29 +664,32 @@ console.log('a')
  useEffect(()=>{
   const fn = async () => {
     const response = await dispatch(getOneDocsById({ docId: id }));
-      const state = response?.payload?.doc?.statesStripe
-    if(state?.length > 0) {setStatesStripe(state)
+      const state = response?.payload?.doc?.statesDoc
+          if(currentIdDoc !== response?.payload?.doc?._id){
+    if(state?.length > 0) {
+      setStatesStripe(state)
       setSelectedColor(colorMap[optionsName[state[0].state]])
       setStateStripe(optionsName[state[0].state])
       setIcon(state[0].logo)
+       setCurrentIdDoc(response?.payload?.doc?._id)
+    }else{
+    setCurrentIdDoc(response?.payload?.doc?._id)
+    setStatesStripe([])
+    setSelectedColor(colorMap[optionsName[0]])
+      setStateStripe(optionsName[0])
+      setIcon(0)
     }
   }
-  if(statesStripe.length === 0) fn()
+  }
+fn()
+  //    return () => {
+  //  setStatesStripe([])
+  // };
   },[])
 
 const renderRow = (row, index) => (
     <tr
       key={index}
-      className={styles.optionsTr}
-      // onClick={() => {
-      //   setCreatingBill(false);
-      //   // setShowNewClient(true);
-      //   setNewContact(true);
-      //   dispatch(setAsset(row));
-      //   dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
-      //   dispatch(setFatherNewAsset('assets'))
-      //   navigate(`/admin/assets/${row._id}`);
-      // }}
     >
       <td>{icons[row.logo]}</td>
       <td style={{color:`${colorsIndex[row.state]}`}}>{optionsName[row.state]}</td>
@@ -730,10 +729,9 @@ const renderRow = (row, index) => (
                 />
               </div>
             </div>
-
+            {statesStripe.length > 0 &&
             <DynamicTable 
              columns={tableHeaders}
-            // data={docByClient?.doc?.totalData?.assetList || assets}
             data={statesStripe}
             renderRow={renderRow}
             hideCheckbox={true}
@@ -741,10 +739,7 @@ const renderRow = (row, index) => (
             icons={icons}
             setShowStatesStripes={setShowStatesStripes}
             states={optionsName}
-            // selectedIds={clientSelected}
-            // onSelectAll={selectAllClients}
-            // onSelect={toggleSelection}
-            />
+            />}
             
             <Button action={() => setBeforeApproveDocument(true)}>
               <LockIcon /> {t("approveDocument")}
@@ -835,6 +830,7 @@ const renderRow = (row, index) => (
               label={t("termsAndMethodsPayment")}
               placeholder={t("exampleTermsAndMethod")}
               isTextarea={true}
+
               value={stateDoc?.termsAndMethodsPayment}
               name={'termsAndMethodsPayment'}
               onSave={(value) => {
@@ -846,9 +842,8 @@ const renderRow = (row, index) => (
               }}
               limit={500}
               showLimit={true}
-            />
 
-            {/* {stateDoc?.termsAndMethodsPayment?.length} */}
+            />
           </div>
           <div className={styles.logoSelectorContainer}>
             <LogoSelector
@@ -944,7 +939,7 @@ const renderRow = (row, index) => (
               />
             )}
 
-             {showStatesStripes && <ModalStatesStripe
+             {showStatesStripes && <ModalStatesDoc
               tableHeaders={tableHeaders}
               statesStripe={statesStripe}
               renderRow={renderRow}
@@ -1313,10 +1308,6 @@ const renderRow = (row, index) => (
           pdfType={pdfType}
         />
       )}
-
-
-
-
       {seeBill && (
         <SeeBill pdfUrl={pdfUrl} file={file} setSeeBill={setSeeBill} setMailModal={setMailModal}/>
       )}

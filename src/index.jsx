@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
@@ -13,6 +13,8 @@ import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
 import i18n from "./i18.js";
 
+import { iniAutomate } from "./actions/automate";
+
 import { AppProvider } from "./context/AppContext.js";
 
 import store from "./utils/store";
@@ -25,6 +27,7 @@ import FreeTrial from "./views/Dashboard/screens/FreeTrial/FreeTrial.jsx";
 import DashboardLogin from "./views/Dashboard/screens/DashboardLogin/DashboardLogin.jsx";
 
 import Transactions from "./views/Dashboard/screens/Transactions/Transactions.jsx";
+import UnPayment from "./views/Dashboard/screens/UnPayment/UnPayment.jsx";
 import ArticlesTransactions from "./views/Dashboard/screens/ArticlesTransactions/ArticlesTransactions.jsx";
 import Assets from "./views/Dashboard/screens/Assets/Assets.jsx";
 import NewAsset from "./views/Dashboard/components/NewAsset/NewAsset.jsx"
@@ -47,20 +50,27 @@ import "./index.css";
 
 const Layout = () => {
 
- 
+
 
 
 
   const ComponentPrivate = () => {
     const { user } = useSelector((state) => state.user);
-    const {theme} = useSelector(state => state.theme)
+    const { theme } = useSelector(state => state.theme)
     const navigate = useNavigate()
     const [init, setInit] = useState(false)
     const [isLoading, setIsLoading] = useState(true)
 
+    const dispatch = useDispatch()
+
+    useEffect(() => {
+      console.log('ini automate')
+      dispatch(iniAutomate())
+    }, [])
+
     useEffect(() => {
       setInit(true)
-      
+
       const timer = setTimeout(() => {
         setIsLoading(false)
         if (user && user.success == false) {
@@ -70,27 +80,28 @@ const Layout = () => {
 
       return () => clearTimeout(timer)
     }, [user])
+    
     useEffect(() => {
       if (user?.language) {
         localStorage.setItem('language', user.language);
         console.log(`agregando idioma del usuario, ${user?.language}`)
       }
     }, [user?.language]);
-    
 
-     useEffect(() => {
-    document.documentElement.setAttribute(
-      "data-theme",
-      theme ? "dark" : "light"
-    );
-  }, [theme]);
+
+    useEffect(() => {
+      document.documentElement.setAttribute(
+        "data-theme",
+        theme ? "dark" : "light"
+      );
+    }, [theme]);
 
     if (!init || isLoading) {
       return (
         <Loading />
       )
     }
-    
+
     if (!user) {
       return (
         <Routes>
@@ -100,7 +111,8 @@ const Layout = () => {
     }
     return (
       <Routes>
-        
+
+        <Route path="/un-payment" element={<UnPayment />} />
         <Route path="/home" element={<Dashboard />} />
         <Route path="/accounts" element={<AccountsDashboard />} />
         <Route path="/users" element={<UsersDashboard />} />
@@ -128,40 +140,40 @@ const Layout = () => {
 
   return (
     <>
-        <I18nextProvider i18n={i18n}>
-          <DndProvider backend={HTML5Backend}>
-            <Provider store={store}>
-              <AppProvider>
-                <BrowserRouter>
-                  <Routes>
-                    <Route path="/home" element={<LandingPage />} />
-                    <Route path="/:referralCode" element={<LandingPage />} />
-                    <Route path="/go/:id" element={<LandingPage />} />
-                    <Route path="/contact" element={<ContactForm />} />
-                    <Route path="/pricing" element={<Pricing />} />
-                    <Route path="/help" element={<HelpPage />} />
-                    <Route path="/terms" element={<Terms />} />
+      <I18nextProvider i18n={i18n}>
+        <DndProvider backend={HTML5Backend}>
+          <Provider store={store}>
+            <AppProvider>
+              <BrowserRouter>
+                <Routes>
+                  <Route path="/home" element={<LandingPage />} />
+                  <Route path="/:referralCode" element={<LandingPage />} />
+                  <Route path="/go/:id" element={<LandingPage />} />
+                  <Route path="/contact" element={<ContactForm />} />
+                  <Route path="/pricing" element={<Pricing />} />
+                  <Route path="/help" element={<HelpPage />} />
+                  <Route path="/terms" element={<Terms />} />
 
-                    <Route path="/freetrial" element={<FreeTrial />} />
-                    <Route path="/login" element={<DashboardLogin />} />
-                    <Route path="/register" element={<DashboardLogin />} />
-                    <Route path="/recover" element={<DashboardLogin />} />
-                    <Route path="/otp" element={<DashboardLogin />} />
+                  <Route path="/freetrial" element={<FreeTrial />} />
+                  <Route path="/login" element={<DashboardLogin />} />
+                  <Route path="/register" element={<DashboardLogin />} />
+                  <Route path="/recover" element={<DashboardLogin />} />
+                  <Route path="/otp" element={<DashboardLogin />} />
 
-                    <Route path="/share/:id" element={<ContactForm />} />
+                  <Route path="/share/:id" element={<ContactForm />} />
 
 
-                    <Route path="/view/:id" element={<SharePDF />} />
+                  <Route path="/view/:id" element={<SharePDF />} />
 
-                    <Route path="/admin/*" element={<ComponentPrivate />} />
+                  <Route path="/admin/*" element={<ComponentPrivate />} />
 
-                    <Route path="*" element={<ComponentPrivate />} />
-                  </Routes>
-                </BrowserRouter>
-              </AppProvider>
-            </Provider>
-          </DndProvider>
-        </I18nextProvider>
+                  <Route path="*" element={<ComponentPrivate />} />
+                </Routes>
+              </BrowserRouter>
+            </AppProvider>
+          </Provider>
+        </DndProvider>
+      </I18nextProvider>
     </>
   );
 };

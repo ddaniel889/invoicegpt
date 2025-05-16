@@ -12,7 +12,7 @@ const token = generateUniqueToken();
 const expiration = calculateExpirationDateForOneDay();
 
 const { getData } = require("../middlewares/emails/templates");
-const dataEventInvitation = require("../middlewares/emails/templates/event-invitation");
+// const dataEventInvitation = require("../middlewares/emails/templates/event-invitation");
 const {
   templateHtml,
 } = require("../middlewares/emails/templates/templateHtml.js");
@@ -80,7 +80,7 @@ async function sendEmail(email, template, data) {
     },
   });
 
-  console.log('SELECT TEMPLATE', template)
+  // console.log('SELECT TEMPLATE', template)
   let mailOptions = {
     from: data.from || `info@aythen.com`,
     to: email,
@@ -109,7 +109,7 @@ async function sendEmail(email, template, data) {
       if (error) {
         console.error("Error al enviar el correo electrónico:", error);
       } else {
-        console.log("Correo electrónico enviado exitosamente");
+        // console.log("Correo electrónico enviado exitosamente");
       }
     });
   } catch (error) {
@@ -117,64 +117,65 @@ async function sendEmail(email, template, data) {
   }
 }
 
-const setCalendarEmail = async (template, data) => {
-  const resp = await getTemplate(template);
-  if (resp.status === 404) {
-    return false;
-  }
+// const setCalendarEmail = async (template, data) => {
+//   const resp = await getTemplate(template);
+//   if (resp.status === 404) {
+//     return false;
+//   }
 
-  const participantsList = data.participants
-    ? data.participants.map((participant) => `<li>${participant}</li>`).join("")
-    : "";
+//   const participantsList = data.participants
+//     ? data.participants.map((participant) => `<li>${participant}</li>`).join("")
+//     : "";
 
-  const translations = dataEventInvitation[data.lan || "es"];
+//   // const translations = dataEventInvitation[data.lan || "es"];
+//   const translations = {}
 
-  const emailData = {
-    ...translations,
-    ...data,
-    participantsList,
-  };
+//   const emailData = {
+//     ...translations,
+//     ...data,
+//     participantsList,
+//   };
 
-  const html = insertData(resp.html, emailData);
-  return html;
-};
+//   const html = insertData(resp.html, emailData);
+//   return html;
+// };
 
-async function sendInvitationEmail({ email, data }) {
-  const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-      user: "info@aythen.com",
-      pass: "azyx mpfz fveg bqlr",
-    },
-  });
+// async function sendInvitationEmail({ email, data }) {
+//   const transporter = nodemailer.createTransport({
+//     service: "gmail",
+//     auth: {
+//       user: "info@aythen.com",
+//       pass: "azyx mpfz fveg bqlr",
+//     },
+//   });
 
-  const html = await setCalendarEmail("event-invitation", data);
+//   const html = await setCalendarEmail("event-invitation", data);
 
-  const translations = dataEventInvitation[data.lan || "es"]; // Get translations for the email subject
-  const mailOptions = {
-    from: data.from || "info@aythen.com",
-    to: email,
-    subject: data.subject || translations.title,
-    html,
-  };
+//   const translations = dataEventInvitation[data.lan || "es"]; // Get translations for the email subject
+//   const mailOptions = {
+//     from: data.from || "info@aythen.com",
+//     to: email,
+//     subject: data.subject || translations.title,
+//     html,
+//   };
 
-  try {
-    await transporter.sendMail(mailOptions);
-  } catch (error) {
-    console.error("Error sending invitation email:", error);
-  }
-}
+//   try {
+//     await transporter.sendMail(mailOptions);
+//   } catch (error) {
+//     console.error("Error sending invitation email:", error);
+//   }
+// }
 
-const sendGoEmail = async (req, res) => {
-  const { id } = req.params;
-  sendEmail("info@aythen.com", id, {
-    from: `Descubre el potencial de Aythen <info@aythen.com>`,
-    subject: `🚀 Inteligencia artificial al alcance de tu negocio`,
-  });
+// const sendGoEmail = async (req, res) => {
+//   const { id } = req.params;
+//   sendEmail("info@aythen.com", id, {
+//     from: `Descubre el potencial de Aythen <info@aythen.com>`,
+//     subject: `🚀 Inteligencia artificial al alcance de tu negocio`,
+//   });
 
-  const html = await setEmail(id);
-  return res.send(html);
-};
+//   const html = await setEmail(id);
+//   return res.send(html);
+// };
 
 const getEmail = async (req, res) => {
   const { id } = req.params;
@@ -306,9 +307,9 @@ const sendRecoveryCode = async (email, recoveryCode, language = "es", name) => {
 module.exports = {
   getTemplate: getTemplate,
   getEmail: getEmail,
-  sendGoEmail: sendGoEmail,
+  // sendGoEmail: sendGoEmail,
   sendEmail: sendEmail,
-  sendInvitationEmail: sendInvitationEmail,
+  // sendInvitationEmail: sendInvitationEmail,
   sendOtpEmail: sendOtpEmail,
   sendRecoveryCode: sendRecoveryCode,
 };

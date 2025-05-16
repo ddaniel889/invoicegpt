@@ -8,7 +8,7 @@ const {
   deleteDocsController,
   deleteAssetFromDocsController,
   getDocByIdController,
-  automateDocsController,
+  // automateDocsController,
   addDoc,
   updateContactId,
   updateDoc,
@@ -19,7 +19,7 @@ const {
 const docsByClientRouter = Router();
 
 docsByClientRouter
-  .get("/active", authenticateToken, automateDocsController)
+  // .get("/active", authenticateToken, automateDocsController)
   .post("/alldocsByContact", authenticateToken, getAllDocsByContactController)
   .post("/deleteDocs", authenticateToken, deleteDocsController)
   .post("/deleteAssetFromDocs", authenticateToken, deleteAssetFromDocsController)

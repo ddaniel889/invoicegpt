@@ -248,65 +248,13 @@ const createAccountController = async (req, res) => {
   }
 };
 
-// const updateAccountController = async (req, res) => {
-//   try {
-//     const { userData: data } = req.body;
-//     // console.log("User update data received:", { userId, toUpdate });
 
-//     // const response = await updateAccount(userData);
-//     // console.log("response", response);
-//     // return res.status(200).send(response);
-
-//     try {
-//       const db = await connectDB("db_accounts");
-//       let updatedDoc;
-
-//       if (data.id) {
-//         const existingDoc = await db.get(data.id);
-
-//         if (!existingDoc) {
-//           return { success: false, message: "User not found." };
-//         }
-
-//         updatedDoc = {
-//           ...existingDoc,
-//           ...data,
-//           _rev: existingDoc._rev,
-//         };
-//       } else {
-//         const accountId = uuidv4();
-//         const docId = `account_${data.email}_${accountId}`;
-
-//         updatedDoc = {
-//           ...data,
-//           _id: docId,
-//           id: docId,
-//           role: data.email === "info@aythen.com" ? "superadmin" : "user",
-//           bucketCreated: false,
-//         };
-//       }
-
-//       const response = await db.insert(updatedDoc);
-
-//       const { _id, _rev, ...sanitizedDoc } = updatedDoc;
-//       // return sanitizedDoc;
-
-//       return res.status(200).send(sanitizedDoc);
-//     } catch (error) {
-//       console.error("Error updating/creating account:", error);
-//       throw new Error("Failed to update/create account");
-//     }
-//   } catch (err) {
-//     console.log("Error in updateAccountController:", err);
-//     return res.status(500).send("Error updating user");
-//   }
-// };
 
 const updateAccountController = async (req, res) => {
   try {
-    const {  data } = req.body;
+    const { data } = req.body;
     const db = await connectDB("db_accounts");
-console.log('este es el usuario a actualizar',data)
+    console.log('este es el usuario a actualizar', data)
     let updatedDoc;
 
     if (data?.id) {
@@ -376,39 +324,39 @@ const deleteAccountController = async (req, res) => {
     const { id } = req.body;
     // const response = await deleteAccount(id);
     // return res.status(200).send(response);
-console.log('eliminando esta cuenta:',id)
+    console.log('eliminando esta cuenta:', id)
     try {
-      
 
-      
-    // 1. Limpiar el ID
-    const parts = id.split("_");
-    const idLimpio = parts[parts.length - 1]; // Extrae el UUID
-    console.log("ID limpio extraído:", idLimpio);
+
+
+      // 1. Limpiar el ID
+      const parts = id.split("_");
+      const idLimpio = parts[parts.length - 1]; // Extrae el UUID
+      console.log("ID limpio extraído:", idLimpio);
 
 
       const db = await connectDB("db_accounts");
       const doc = await db.find({ selector: { id: id } });
-      console.log('doc',doc)
+      console.log('doc', doc)
 
 
       await db.destroy(doc.docs[0]._id, doc.docs[0]._rev);
 
-    // 3. Buscar bases de datos relacionadas al usuario
-    const dbs = await nano.db.list();
-    const filteredDbs = dbs.filter((dbName) => dbName.startsWith(`db_${idLimpio}`));
-    console.log("Bases de datos del usuario a eliminar:", filteredDbs);
+      // 3. Buscar bases de datos relacionadas al usuario
+      const dbs = await nano.db.list();
+      const filteredDbs = dbs.filter((dbName) => dbName.startsWith(`db_${idLimpio}`));
+      console.log("Bases de datos del usuario a eliminar:", filteredDbs);
 
-    // 4. (Opcional) Eliminar las bases de datos del usuario
-    for (const dbName of filteredDbs) {
-      try {
-        await nano.db.destroy(dbName);
-        console.log(`Base de datos eliminada: ${dbName}`);
-      } catch (err) {
-        console.error(`Error al eliminar la base de datos ${dbName}:`, err);
+      // 4. (Opcional) Eliminar las bases de datos del usuario
+      for (const dbName of filteredDbs) {
+        try {
+          await nano.db.destroy(dbName);
+          console.log(`Base de datos eliminada: ${dbName}`);
+        } catch (err) {
+          console.error(`Error al eliminar la base de datos ${dbName}:`, err);
+        }
       }
-    }
-    
+
       return res.status(200).send({
         id,
         success: true,
@@ -498,21 +446,21 @@ const loginToManagerController = async (req, res) => {
         account = tokenQuery.docs[0];
       } else {
 
-         // Read valid emails from file
-         const validEmailsPath = path.join(__dirname, '../config/valid_emails.txt');
-         const validEmails = fs.readFileSync(validEmailsPath, 'utf-8')
-           .split('\n')
-           .map(email => email.trim())
-           .filter(email => email); // Remove empty lines
- 
-         // Check if user's email is in the list
-         if (!validEmails.includes(email)) {
-           return res.status(403).json({
-             success: false,
-             message: "Email no autorizado. Por favor, contacte al administrador para obtener acceso."
-           });
-         }
-        
+        // Read valid emails from file
+        const validEmailsPath = path.join(__dirname, '../config/valid_emails.txt');
+        const validEmails = fs.readFileSync(validEmailsPath, 'utf-8')
+          .split('\n')
+          .map(email => email.trim())
+          .filter(email => email); // Remove empty lines
+
+        // Check if user's email is in the list
+        if (!validEmails.includes(email)) {
+          return res.status(403).json({
+            success: false,
+            message: "Email no autorizado. Por favor, contacte al administrador para obtener acceso."
+          });
+        }
+
         const queryResponse = await db.find({
           selector: { email },
         });
@@ -653,7 +601,7 @@ const getAllAccountsController = async (req, res) => {
               dbDocs.find({ selector: {} }),
             ]);
 
-            const { profileImage, ...restAccount } = account;
+          const { profileImage, ...restAccount } = account;
 
           filteredAccounts.push({
             ...restAccount,
@@ -661,7 +609,7 @@ const getAllAccountsController = async (req, res) => {
             assets: assetsResponse.docs,
             docs: docsResponse.docs,
           });
-     
+
         } catch (innerError) {
           console.error(`Error loading data for account ${id}:`, innerError);
           filteredAccounts.push({
@@ -684,21 +632,21 @@ const getAllAccountsController = async (req, res) => {
             ? fieldA.localeCompare(fieldB)
             : fieldB.localeCompare(fieldA);
         });
-      } 
+      }
       if (sortContacts) {
         filteredAccounts.sort((a, b) => {
           const valA = a.contacts.length;
           const valB = b.contacts.length;
           return sortContacts === "Menor a mayor" ? valA - valB : valB - valA;
         });
-      } 
+      }
       if (sortAssets) {
         filteredAccounts.sort((a, b) => {
           const valA = a.assets.length;
           const valB = b.assets.length;
           return sortAssets === "Menor a mayor" ? valA - valB : valB - valA;
         });
-      } 
+      }
       if (sortDocuments) {
         filteredAccounts.sort((a, b) => {
           const valA = a.docs.length;
@@ -747,7 +695,8 @@ const getAllAccountsController = async (req, res) => {
 const getProfileImageById = async (req, res) => {
   try {
     const { id } = req.params; // o req.query.id si lo prefieres por query
-console.log('buscando imagen de ',id)
+    // console.log('buscando imagen de ',id)
+
     if (!id) {
       return res.status(400).json({ success: false, message: "Falta el parámetro 'id'" });
     }
@@ -783,6 +732,24 @@ const generateAndSendOtpController = async (req, res) => {
     const { nombre, email, language } = req.body;
 
     try {
+      const existingDb = await connectDB("db_otp");
+      const existingOtpResponse = await existingDb.find({
+        selector: {
+          email: email,
+          expirationTime: { $gt: Date.now() } // Only check non-expired OTPs
+        },
+        limit: 1
+      });
+
+      if (existingOtpResponse.docs.length > 0) {
+        return res.status(500).send({
+          success: false,
+          message: "An active OTP already exists for this email. Please wait before requesting a new one."
+        });
+      }
+
+
+
       const db = await connectDB("db_otp");
       const otp = String(Math.floor(100000 + Math.random() * 900000));
 
@@ -1047,17 +1014,39 @@ const getAllNotificationsController = async (req, res) => {
   try {
     const { user } = req;
     const { limit = 99999, skip = 0, search } = req.query;
-    const { sortDate, sortAlpha,statusFilter } = req.body;
+    const { sortDate, sortAlpha, statusFilter } = req.body;
 
-    console.log('Orden alfabético:', sortAlpha);
-    console.log('Filtro por fecha:', sortDate);
+    // console.log('Orden alfabético:', sortAlpha);
+    // console.log('Filtro por fecha:', sortDate);
+
+     let notificationResult
+    let totalNotificationsFiltered
+    let filtered
+
+    const mergeArraysById = (arr1, arr2) => {
+  const map = new Map();
+
+  // Primero agregamos todos los del primer array
+  for (const item of arr1) {
+    map.set(item._id, item);
+  }
+
+  // Luego agregamos los del segundo array (sobrescriben si hay coincidencias)
+  for (const item of arr2) {
+    map.set(item._id, item);
+  }
+  console.log('esto es map', map)
+  // Devolvemos los valores únicos
+  return Array.from(map.values());
+;
+};
 
     const extractedId = user._id.split("_").pop();
     const dbNotifications = await connectDB(`db_${extractedId}_notifications`);
 
     let selector = {};
 
-        // 🗓️ Filtro por fecha (createdAt o updatedAt)
+    // 🗓️ Filtro por fecha (createdAt o updatedAt)
     if (sortDate) {
       const now = new Date();
       let limitDate = new Date();
@@ -1089,11 +1078,12 @@ const getAllNotificationsController = async (req, res) => {
       }
     }
 
+
      if (search) {
-      selector = {
+      selector = {...selector,
+
         title: {
-          $regex: `(?i)${search}`,
-        },
+          $regex: `(?i)${search}`},        
       };
     }
     if (statusFilter && statusFilter !== "Todos") {
@@ -1102,30 +1092,48 @@ const getAllNotificationsController = async (req, res) => {
     // console.log('esto es selector', selector)
     // console.log('esto es limit', limit)
     // console.log('esto es skip', skip)
-    let notificationResult
-    let totalNotificationsFiltered
+
     if(search){
+        let notifications = await dbNotifications.find({selector: {},});
+         filtered = notifications.docs.filter(doc =>
+          doc.notifications?.some(n =>
+                     n.text.toLowerCase().includes(search.toLowerCase())
+                      )
+                        );
+
+     }
+    if(search || sortDate){
+      const total = await dbNotifications.find({
+        selector,
+      });
+
+      const notificationfiltered = await dbNotifications.find({
+
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      });
+
+      if(search){
+      totalNotificationsFiltered = mergeArraysById(total.docs,filtered)
+       notificationResult = mergeArraysById(notificationfiltered.docs,filtered)
+      }else {
+        totalNotificationsFiltered = total.docs 
+        notificationResult = notificationfiltered.docs
+      }
+
+    }
+   else if(selector.status){
+       notificationResult = await dbNotifications.find({
+
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      });
       totalNotificationsFiltered = await dbNotifications.find({
         selector,
       });
 
-       notificationResult = await dbNotifications.find({
-        selector,
-        limit: parseInt(limit),
-        skip: parseInt(skip),
-      });
-     
-    }
-   else if(selector.status){
-      console.log('entra al selector status', selector.status)
-       notificationResult = await dbNotifications.find({
-        selector,
-        limit: parseInt(limit),
-        skip: parseInt(skip),
-      });
-       totalNotificationsFiltered = await dbNotifications.find({
-        selector,
-      });
     } else{
          // 📦 Obtener notificaciones
      notificationResult = await dbNotifications.find({
@@ -1133,10 +1141,12 @@ const getAllNotificationsController = async (req, res) => {
       limit: parseInt(limit),
       skip: parseInt(skip),
     });
+    notificationResult = notificationResult.docs
+
     }
+    let notifications = notificationResult;
 
 
-    let notifications = notificationResult.docs;
 
 
 
@@ -1153,42 +1163,29 @@ const getAllNotificationsController = async (req, res) => {
 
 
 
-
-
-
-
-
     // 📊 Total de notificaciones (sin paginar)
     const total = await dbNotifications.find({
       selector: {},
       fields: ["_id"],
       limit: 10000,
     });
-// console.log('notificaciones ordenadas:',notifications)
 
+// console.log('notificaciones ordenadas:',notifications)
+    console.log('esto es total',total.docs.length )
 
     let localSkip = skip
     let localTotal = total.docs.length
-    // console.log('search',search)
-    // console.log('statusFilter', statusFilter)
-      if(search){
-          // console.log('entra al if')
-           console.log('esto es totalClientes length',totalNotificationsFiltered.docs.length)
+      if(search || sortDate){
+           console.log('esto es totalClientes length',totalNotificationsFiltered.length)
           localSkip = 1
-          localTotal = totalNotificationsFiltered.docs.length
+          localTotal = totalNotificationsFiltered.length
       }
-    
- 
-
-    console.log('esto es total',total)
-    console.log('esto es localTotal', localTotal)
-
 
 
     return res.status(200).send({
       success: true,
       notification: notifications,
-      total,
+      total:localTotal,
       limit: parseInt(limit),
       skip: parseInt(skip),
       pages: Math.ceil(total.docs.length / limit),
@@ -1308,8 +1305,8 @@ const getResumeAccount = async (req, res) => {
   try {
     const user = req.user;
     const id = user._id.split("_").pop();
-    const {userId} = req.params
-    console.log('userId',userId)
+    const { userId } = req.params
+    console.log('userId', userId)
     const dbNotifications = await connectDB(`db_${id}_notifications`);
     const operationDate = getTruncatedTime();
 
@@ -1331,7 +1328,7 @@ const getResumeAccount = async (req, res) => {
       s3_usage_gb = parseFloat(totalGigabytes.toFixed(2));
       // s3_usage_gb = totalBytes; 
       // s3_usage_gb = 18; 
-      console.log('total de gigas: ',parseFloat(totalGigabytes.toFixed(2)))
+      console.log('total de gigas: ', parseFloat(totalGigabytes.toFixed(2)))
 
 
 
@@ -1887,7 +1884,7 @@ const createRandomUser = async (req, res) => {
       else if (
         index <
         TOTAL_USERS *
-          (distributions.high.percentage + distributions.medium.percentage)
+        (distributions.high.percentage + distributions.medium.percentage)
       )
         franja = "medium";
       else franja = "low";

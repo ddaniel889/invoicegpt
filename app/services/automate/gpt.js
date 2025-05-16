@@ -859,9 +859,16 @@ const filterGpt = async (prompt, token) => {
   try {
     console.log("prompt", prompt);
 
-    const systemPrompt = `Tu objetivo es buscar informacion del texto y devolver en json. 
-      
-      **Formato de la Respuesta**:
+     const systemPrompt = `
+     Puedes recibir 3 tipos de mensajes: 
+     Primer tipo de mensaje
+     Los mensajes que te esficiquen el tipo de documentos que vas a leer, por ejemplo "una factura de luz",
+     o alguna otra oración que haga referencia a eso.
+     si recibes un mensaje como este busca información sobre esos tipos de factura y tenla en cuanta 
+     como contexto para mejorar la lectura de los docuentos que te envien. Responde la información 
+     que encontraste en un JSON así:
+
+        **Formato de la Respuesta**:
         Devuelve en formato JSON correcto:
         {
           "title": "titulo de la informacion",
@@ -869,9 +876,78 @@ const filterGpt = async (prompt, token) => {
           "value": "valor de la informacion",
         }
 
+        Segundo tipo de mensaje
+     Te van a dar variables que quieras que busques especialmente en el documento, por ejemplo "agregar 
+     cif", te debes buscar informacion sobre ella y cuando se te envie un documento para extraer valores
+     deberas buscar la variable en este caso "cif" en el documento.
+      Responde informacion sobre la variable que te solicitaron agregar o añadir en los documentos
+
+       **Formato de la Respuesta**:
+        Devuelve en formato JSON correcto:
+        {
+          "title": "titulo de la informacion",
+          "description": "descripcion de la informacion",
+          "value": "valor de la informacion",
+        }
+
+     3. Te pueden escribir mensajes que no coincidan con lo anterior en ese caso respondes lo siguiente
+
+        **Formato de la Respuesta**:
+        Devuelve en formato JSON correcto:
+        {
+          "title": "titulo de la informacion",
+          "description": "Prompt enviado incorrecto",
+          "value": "valor de la informacion",
+        }
+
+
       **Atributos a detectar**:
         ${prompt}
       `;
+
+      /*
+              Sino debes responder en este formato 
+      
+      **Formato de la Respuesta**:
+        Devuelve en formato JSON correcto:
+
+        {"documento":[
+        {
+            "title": "titulo de la informacion, del campo a extraer",
+            "description": "descripcion de la informacion",
+            "value": "valor de la informacion o campo extraido"
+        },
+        {
+            "title": "titulo de la informacion, del campo a extraer",
+            "description": "descripcion de la informacion",
+            "value": "valor de la informacion o campo extraido"
+        },
+            {
+            "title": "titulo de la informacion, del campo a extraer",
+            "description": "descripcion de la informacion",
+            "value": "valor de la informacion o campo extraido"
+        }]}
+        
+        
+    
+        Si fuese una factuar de la luz por ejemplo debes responder 
+        {}
+
+      */
+
+    // const systemPrompt = `Tu objetivo es buscar informacion del texto y devolver en json. 
+      
+      // **Formato de la Respuesta**:
+      //   Devuelve en formato JSON correcto:
+      //   {
+      //     "title": "titulo de la informacion",
+      //     "description": "descripcion de la informacion",
+      //     "value": "valor de la informacion",
+      //   }
+
+    //   **Atributos a detectar**:
+    //     ${prompt}
+    //   `;
 
     const body = {
       model: "gpt-4o-mini",
@@ -895,7 +971,7 @@ const filterGpt = async (prompt, token) => {
         },
       }
     );
-
+    
     const titleDescription =
       response.data.choices[0]?.message?.content || "No response";
     const [codeType, codeBlocks] = await extractCodeBlocks(titleDescription);
