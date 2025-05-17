@@ -436,8 +436,8 @@ const Assets = () => {
     }}
             src={row.image || imageEmpty}
             alt="Asset"
-            width="50"
-            height="50"
+            width="30"
+            height="30"
           />
           <div>
             {row.name}

@@ -863,8 +863,8 @@ const filterGpt = async (prompt, token) => {
     Puedes recibir 3 tipos de mensajes: 
 
     1. Mensajes sobre tipos de documentos
-    Si recibes un mensaje que especifica el tipo de documento (ej: "factura de luz", "factura de agua", etc.),
-    debes analizar el documento y devolver una lista de campos relevantes para ese tipo de documento.
+    Si recibes un mensaje que especifica cualquier tipo de documento (ej: "factura de luz", "factura de agua", "certificado medico",  etc.),
+    debes entender el tipo de documento y devolver una lista de campos relevantes o variables que se usan para ese tipo de documento.
     
     Por ejemplo, para una factura de luz, deberías buscar y devolver un array de json:
     - CIF/NIF del cliente

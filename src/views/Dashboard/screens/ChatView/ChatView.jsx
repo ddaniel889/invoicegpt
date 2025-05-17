@@ -108,7 +108,7 @@ const ChatMenu = ({
     (state) => state.chat
   );
 
-  console.log("esto es chats", chats);
+  // console.log("esto es chats", chats);
 
   useEffect(() => {
     dispatch(fetchByMenu({ query: searchTermState }));
@@ -302,7 +302,7 @@ const ChatMenu = ({
       ...(publicAgentsFiltered || [])
     ]);
   }, [privateAgentsFiltered, publicAgentsFiltered]);
-  console.log('filteredAgentsfilteredAgentsfilteredAgents', filteredAgents)
+  // console.log('filteredAgentsfilteredAgentsfilteredAgents', filteredAgents)
 
   const handleTogglePinned = async (agentId, currentPinned = false) => {
     if (!token) {
@@ -381,22 +381,22 @@ const ChatMenu = ({
     }
   };
 
-  console.log("sortChatsortChatsortChat", sortChat);
-  console.log("selectedAgentselectedAgentselectedAgent", selectedAgent);
+  // console.log("sortChatsortChatsortChat", sortChat);
+  // console.log("selectedAgentselectedAgentselectedAgent", selectedAgent);
   const hasMatchingChats = Object.values(sortChat)
     .flat()
     .filter((chat) => chat?.agent === selectedAgent?.name)
     .some((chat) =>
       (chat.name || "").toLowerCase().includes(searchTerm.toLowerCase())
     );
-  console.log(
-    "hasMatchingChatshasMatchingChatshasMatchingChats",
-    hasMatchingChats
-  );
+  // console.log(
+  //   "hasMatchingChatshasMatchingChatshasMatchingChats",
+  //   hasMatchingChats
+  // );
   const [image, setImage] = useState(null);
   useEffect(() => {
     const fetchAgentImage = async () => {
-      console.log("fetchAgentImage", agentId);
+      // console.log("fetchAgentImage", agentId);
       if (!agentId) return;
       try {
         const responseImage = await dispatch(
@@ -416,7 +416,7 @@ const ChatMenu = ({
     };
     fetchAgentImage();
   }, [agentId, dispatch]);
-  console.log("filteredChats", sortChat[0]);
+  // console.log("filteredChats", sortChat[0]);
   return (
     <div
       className={styles.chatMenu}
@@ -1834,12 +1834,12 @@ const ChatView = () => {
   const [newChat, setNewChat] = useState()
 
   const { rowId, selectedAgentState } = location.state || {}; // Obtener la variable que pasaste
-  console.log("enviando el id por contacts", rowId);
+  // console.log("enviando el id por contacts", rowId);
 
 
 
   useEffect(() => {
-    console.log("id del agente", agentId);
+    // console.log("id del agente", agentId);
     dispatch(
       getAgentById({
         idSelectedAgent: agentId,
@@ -1902,6 +1902,15 @@ const ChatView = () => {
     file,
     newChat
   ) => {
+
+    // if(true){
+    //   const texto = new SpeechSynthesisUtterance("Hola, este es un ejemplo de texto a voz desde el navegador.");
+    //   texto.lang = "es-ES"; // Español
+    //   window.speechSynthesis.speak(texto);
+    // }
+
+
+
     if (agentName == "" || agentName == undefined) {
       setShowCorporativeModal(true);
       setCorporativeTitle(t("itIsNecessarySelectAgent"));
@@ -2050,7 +2059,8 @@ const ChatView = () => {
                       const backendTime = chunk?.data.finishedAt;
                       const diff = frontendTime - backendTime;
                       setTimeToFinishResponse(backendTime)
-                      // Verificar si es un gráfico
+                      // Verificar si es un 
+                      console.log('type!!!!!!!!', type)
                       if (type === "graph") {
                         console.log("chunk type", text, type);
                         const mermaidCode = `pie
@@ -2089,7 +2099,26 @@ const ChatView = () => {
                         }
                       } else if (type === "api") {
                         insertMessageBot({ text, isApi: true });
+                      } else if (type == "voice") {
+                        console.log('444type voice')
+                        accumulatedText = ""
+                        insertMessageBot({ text, isVoice: true });
+                        const texto = new SpeechSynthesisUtterance(text);
+                        texto.lang = "es-ES";
+                        window.speechSynthesis.speak(texto);
+                      } else if (type == "action") {
+                        accumulatedText = ""
+                        insertMessageBot({ text: "Aqui ira un action", isAction: true });
+                      } else if (type == "pause") {
+                        accumulatedText = ""
+                        setMessages((prevMessages) => {
+                          const newMessages = [...prevMessages];
+                          newMessages.push({ text: "parar el mensaje", type: "pause" });
+                          return newMessages;
+                        });
+                        // insertMessageBot({ text, isPause: true });
                       } else {
+
                         // Mensaje normal de texto
                         console.log('este es el del mensaje', text)
                         insertMessageBot({ text });
