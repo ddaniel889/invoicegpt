@@ -17,6 +17,15 @@ const {
   getOneDriveFileData,
 } = require("../services/getAttachmentFromGraph");
 const uploadToScalewayS3FromBuffer = require("../services/upFileToS3");
+const {
+  getEmailsFromOutlook,
+  accessTokenOutlook,
+  getFiltersFromAutomationOutlook,
+} = require("../services/automate/api/outlook");
+const {
+  getOneDriveFiles,
+  getTokenOnedrive,
+} = require("../services/automate/api/onedrive");
 
 const addAuthController = async (req, res) => {
   try {
@@ -477,7 +486,7 @@ const filterGptController = async (req, res) => {
   const { prompt, token } = req.body;
 
   const reponseGPT = await filterGpt(prompt, token);
-  console.log('esto es reponseGPT',reponseGPT)
+  console.log("esto es reponseGPT", reponseGPT);
   // const reponseGPT = await filterGpt(body.prompt, body.token);
   return res.status(200).send(reponseGPT);
 };
@@ -551,6 +560,8 @@ const importConnectionAttachmentController = async (req, res) => {
       selector: { _id: automationId },
     });
 
+    console.log("automation", automation);
+
     const automationBody = automation.docs[0];
     let dataFromAuth;
     let attachmentData;
@@ -622,204 +633,24 @@ const importConnectionAttachmentController = async (req, res) => {
 // ! <======> Start outlook auth controllers <======> */
 const CLIENT_ID_MICROSOFT = "e0e4034a-b833-47f3-bf09-ad710802c396";
 const CLIENT_SECRET_MICROSOFT = "HeP8Q~5ssMzYkynnefzwdn7Ak-vAVLRRVOh0JcYg";
-const REDIRECT_URI_MICROSOFT =
+const REDIRECT_URI_MICROSOFT_DEV =
   "http://localhost:3006/api/automate/outlookRedirect";
 
-// const REDIRECT_URI_MICROSOFT =
-// "https://facturagpt.com/api/automate/outlookRedirect";
-
-async function getEmails(accessToken, filtros) {
-  if (
-    !filtros ||
-    (!filtros.remitentes?.length &&
-      !filtros.asunto?.length &&
-      !filtros.body?.length &&
-      !filtros.tiposArchivo?.length &&
-      !filtros.fecha?.length)
-  ) {
-    console.warn(
-      "No se especificó ningún filtro. No se realizará la petición."
-    );
-    return [];
-  }
-
-  console.log("filtros", filtros);
-
-  const queryParts = [];
-
-  // Filtro por remitentes
-  if (filtros.remitentes?.length) {
-    const remitenteQuery = filtros.remitentes
-      .map((email) => `from/emailAddress/address eq '${email}'`)
-      .join(" or ");
-    queryParts.push(`(${remitenteQuery})`);
-  }
-
-  // Filtro por asunto
-  if (filtros.asunto?.length) {
-    const asuntoQuery = filtros.asunto
-      .map((text) => `contains(subject, '${text}')`)
-      .join(" or ");
-    queryParts.push(`(${asuntoQuery})`);
-  }
-
-  // Filtro por body
-  if (filtros.body?.length) {
-    const bodyQuery = filtros.body
-      .map((text) => `contains(body/content, '${text}')`)
-      .join(" or ");
-    queryParts.push(`(${bodyQuery})`);
-  }
-
-  // Filtro por fecha
-  if (filtros.fecha?.length === 2) {
-    const [inicio, fin] = filtros.fecha;
-    queryParts.push(
-      `(receivedDateTime ge ${inicio}T00:00:00Z and receivedDateTime le ${fin}T23:59:59Z)`
-    );
-  }
-
-  // Solo correos con adjuntos
-  queryParts.push(`hasAttachments eq true`);
-
-  const query = queryParts.join(" and ");
-
-  let url = "";
-
-  const functionSearchBody = async (emailList) => {
-    let emails = emailList;
-    emails = await Promise.all(
-      emails.map(async (email) => {
-        const adjuntosRes = await fetch(
-          `https://graph.microsoft.com/v1.0/me/messages/${email.id}/attachments`,
-          {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-              Accept: "application/json",
-            },
-          }
-        );
-
-        const adjuntosData = await adjuntosRes.json();
-
-        return {
-          ...email,
-          adjuntos: adjuntosRes.ok ? adjuntosData.value : [],
-        };
-      })
-    );
-    return emails;
-  };
-
-  try {
-    if (
-      filtros.body.length &&
-      !filtros.remitentes.length &&
-      !filtros.asunto.length &&
-      !filtros.fecha.length &&
-      !filtros.tiposArchivo.length
-    ) {
-      console.log("filtros.body 111 =>", filtros.body);
-      let emails = [];
-      for (let i = 0; i < filtros.body.length; i++) {
-        url = `https://graph.microsoft.com/v1.0/me/messages?$search="body:${filtros.body[i]}"&$top=50`;
-        const response = await fetch(url, {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            Accept: "application/json",
-          },
-        });
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error?.message || "Error en la petición");
-        }
-
-        const filterByAttachment = data.value.filter(
-          (item) => item.hasAttachments === true
-        );
-
-        emails = [...emails, ...filterByAttachment];
-      }
-
-      emails = await functionSearchBody(emails);
-
-      return emails;
-    } else {
-      url = `https://graph.microsoft.com/v1.0/me/messages?$filter=${encodeURIComponent(query)}&$top=50`;
-    }
-
-    const response = await fetch(url, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        Accept: "application/json",
-      },
-    });
-
-    const data = await response.json();
-
-    if (!response.ok)
-      throw new Error(data.error?.message || "Error en la petición");
-
-    let mensajesFiltrados = data.value;
-
-    // Filtrar por tipo de archivo (ya que no se puede con $filter directamente)
-    if (filtros.tiposArchivo?.length) {
-      mensajesFiltrados = await Promise.all(
-        mensajesFiltrados.map(async (mensaje) => {
-          const adjuntosRes = await fetch(
-            `https://graph.microsoft.com/v1.0/me/messages/${mensaje.id}/attachments`,
-            {
-              headers: {
-                Authorization: `Bearer ${accessToken}`,
-                Accept: "application/json",
-              },
-            }
-          );
-
-          const adjuntosData = await adjuntosRes.json();
-
-          console.log("adjuntosData 111 ==>", adjuntosData);
-
-          if (adjuntosRes.ok && Array.isArray(adjuntosData.value)) {
-            // Filtrar solo los adjuntos con tipos de archivo permitidos
-            const adjuntosPermitidos = adjuntosData.value.filter((adjunto) =>
-              filtros.tiposArchivo.some((ext) =>
-                adjunto.name?.toLowerCase().endsWith(ext.toLowerCase())
-              )
-            );
-
-            if (adjuntosPermitidos.length > 0) {
-              return {
-                ...mensaje,
-                adjuntosFiltrados: adjuntosPermitidos, // añadimos los adjuntos permitidos
-              };
-            }
-          }
-
-          return null;
-        })
-      );
-
-      // Eliminamos los null y dejamos solo los mensajes con adjuntos permitidos
-      mensajesFiltrados = mensajesFiltrados.filter((m) => m !== null);
-    } else {
-      mensajesFiltrados = await functionSearchBody(mensajesFiltrados);
-    }
-
-    return mensajesFiltrados;
-  } catch (error) {
-    console.error("Error al obtener correos:", error.message);
-    return [];
-  }
-}
+const REDIRECT_URI_MICROSOFT_PROD =
+  "https://facturagpt.com/api/automate/outlookRedirect";
 
 const outlookAuthController = async (req, res) => {
-  const { id } = req.params;
+  const { id, from } = req.params;
   const userId = id.split("_").pop();
 
-  req.session.userId = userId;
+  const origin = from === "dev" ? REDIRECT_URI_MICROSOFT_DEV : REDIRECT_URI_MICROSOFT_PROD;
 
-  const authUrl = `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=${CLIENT_ID_MICROSOFT}&response_type=code&redirect_uri=${REDIRECT_URI_MICROSOFT}&scope=https://graph.microsoft.com/Mail.Read https://graph.microsoft.com/User.Read offline_access&prompt=select_account`;
+  req.session.userId = userId;
+  req.session.origin = origin;
+  req.session.from =
+    from === "dev" ? "http://localhost:3005" : "https://facturagpt.com";
+
+  const authUrl = `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=${CLIENT_ID_MICROSOFT}&response_type=code&redirect_uri=${origin}&scope=https://graph.microsoft.com/Mail.Read https://graph.microsoft.com/User.Read offline_access&prompt=select_account`;
   res.redirect(authUrl);
 };
 
@@ -836,7 +667,7 @@ const outlookRedirectController = async (req, res) => {
       new URLSearchParams({
         client_id: CLIENT_ID_MICROSOFT,
         client_secret: CLIENT_SECRET_MICROSOFT,
-        redirect_uri: REDIRECT_URI_MICROSOFT,
+        redirect_uri: req.session.origin,
         grant_type: "authorization_code",
         code: code,
         scope:
@@ -874,7 +705,7 @@ const outlookRedirectController = async (req, res) => {
       doc.expiresIn = expiresIn;
       doc.account = userResponse.data;
       await dbAuth.insert(doc); // insert actúa como upsert si incluyes _id y _rev
-      return res.redirect("http://localhost:3005");
+      return res.redirect(req.session.from);
     } else {
       // Si no existe, crea uno nuevo
       await dbAuth.insert({
@@ -887,13 +718,14 @@ const outlookRedirectController = async (req, res) => {
       });
     }
 
-    // Redirigir al frontend con el token en la URL
-    res.redirect("http://localhost:3005");
+    res.redirect(req.session.from);
   } catch (error) {
     console.error(
       "Error al obtener el token:",
       error.response?.data || error.message
     );
+    delete req.session.userId;
+    delete req.session.origin;
     res.status(500).send("Error al obtener el token");
   }
 };
@@ -923,88 +755,13 @@ const outlookEmails = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
   try {
-    const dbAuth = await connectDB(`db_${id}_auth`);
     const dbAutomations = await connectDB(`db_automations`);
-    const selectedEmailConnection = await dbAutomations.find({
+    const automate = await dbAutomations.find({
       selector: { id: automationId },
     });
 
-    const dataFromAuth = await dbAuth.find({
-      selector: {
-        userId: selectedEmailConnection.docs[0].selectedEmailConnection.userId,
-        type: selectedEmailConnection.docs[0].selectedEmailConnection.type,
-        _id: selectedEmailConnection.docs[0].selectedEmailConnection.id,
-      },
-    });
-
-    let accessToken = dataFromAuth.docs[0].accessToken;
-    let refreshToken = dataFromAuth.docs[0].refreshToken;
-    let expiresIn = dataFromAuth.docs[0].expiresIn;
-    console.log("expiresIn 11 =>", Date.now() - (expiresIn - 5 * 60 * 1000));
-
-    if (Date.now() > expiresIn - 5 * 60 * 1000) {
-      console.log("refreshing token", expiresIn - 5 * 60 * 1000, Date.now());
-      const tokenResponse = await axios.post(
-        "https://login.microsoftonline.com/common/oauth2/v2.0/token",
-        new URLSearchParams({
-          client_id: CLIENT_ID_MICROSOFT,
-          client_secret: CLIENT_SECRET_MICROSOFT,
-          refresh_token: refreshToken,
-          grant_type: "refresh_token",
-          scope:
-            "https://graph.microsoft.com/Mail.Read https://graph.microsoft.com/User.Read offline_access",
-        }).toString(),
-        {
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        }
-      );
-
-      accessToken = tokenResponse.data.access_token;
-
-      // Paso 1: Obtener el documento completo
-      const docToUpdate = await dbAuth.get(dataFromAuth.docs[0]._id);
-
-      // Paso 2: Actualizar los campos necesarios
-      docToUpdate.accessToken = tokenResponse.data.access_token;
-      docToUpdate.refreshToken = tokenResponse.data.refresh_token;
-      docToUpdate.expiresIn = tokenResponse.data.expires_in * 1000 + Date.now();
-
-      // Paso 3: Guardar el documento modificado (PUT)
-      await dbAuth.insert(docToUpdate);
-    }
-
-    let date = [];
-    if (
-      selectedEmailConnection.docs[0].startDate &&
-      selectedEmailConnection.docs[0].endDate
-    ) {
-      date = [
-        selectedEmailConnection.docs[0].startDate,
-        selectedEmailConnection.docs[0].endDate,
-      ];
-    }
-
-    const filtros = {
-      remitentes:
-        (selectedEmailConnection.docs[0].filesArrayEmails &&
-          selectedEmailConnection.docs[0].filesArrayEmails) ||
-        [],
-      asunto:
-        (selectedEmailConnection.docs[0].filesArrayKeyWords &&
-          selectedEmailConnection.docs[0].filesArrayKeyWords) ||
-        [],
-      body:
-        (selectedEmailConnection.docs[0].bodyArrayKeyWords &&
-          selectedEmailConnection.docs[0].bodyArrayKeyWords) ||
-        [],
-      tiposArchivo:
-        (selectedEmailConnection.docs[0].selectedFileTypes &&
-          selectedEmailConnection.docs[0].selectedFileTypes) ||
-        [],
-      fecha: date,
-    };
-
-    const emails = await getEmails(accessToken, filtros);
+    // Obtenemos los emails
+    const emails = await getEmailsFromOutlook(automate);
     const dbDocs = await connectDB(`db_${id}_docs`);
     const promises = emails.flatMap((email) =>
       email.adjuntos.map(async (adjunto) => {
@@ -1290,139 +1047,35 @@ const driveLogOutController = async (req, res) => {
 /* =================== End Drive auth controllers =================== */
 
 // ! <================> Start OneDrive auth controllers <================> */
-const REDIRECT_URI_MICROSOFT_ONEDRIVE =
+const REDIRECT_URI_MICROSOFT_ONEDRIVE_DEV =
   "http://localhost:3006/api/automate/oneDriveRedirect";
-
-async function getOneDriveFiles(accessToken, options = {}) {
-  try {
-    const {
-      ruta = [],
-      nombre = [],
-      tipos = [],
-      startDate = "",
-      endDate = "",
-    } = options;
-
-    // Si todas las propiedades están vacías, no hacer nada
-    const noRuta = ruta.length === 0;
-    const noNombre = nombre.length === 0;
-    const noTipos = tipos.length === 0;
-    const noFechas = !startDate || !endDate;
-
-    if (noRuta && noNombre && noTipos && noFechas) {
-      return [];
-    }
-
-    let todosArchivos = [];
-
-    // Función para obtener archivos de una ruta
-    const obtenerArchivosDesdeRuta = async (rutaActual) => {
-      let url = "https://graph.microsoft.com/v1.0/me/drive/root";
-      if (rutaActual) {
-        url += `:/${encodeURIComponent(rutaActual)}`;
-      }
-
-      if (rutaActual) {
-        url += ":/children";
-      } else {
-        url += "/children";
-      }
-
-      const graphResponse = await axios.get(url, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
-
-      return graphResponse.data.value || [];
-    };
-
-    if (!noRuta) {
-      // Buscar por cada ruta
-      for (const rutaActual of ruta) {
-        let archivos = await obtenerArchivosDesdeRuta(rutaActual);
-
-        if (!noNombre) {
-          archivos = archivos.filter((item) =>
-            nombre.some((n) =>
-              item.name.toLowerCase().startsWith(n.toLowerCase())
-            )
-          );
-        } else if (!noTipos) {
-          archivos = archivos.filter(
-            (item) =>
-              item.file &&
-              tipos.includes(
-                item.file.mimeType.split("/").pop().toLowerCase() ||
-                  item.file.mimeType.split("/").pop().toUpperCase()
-              )
-          );
-        } else if (!noFechas) {
-          const start = new Date(startDate);
-          const end = new Date(endDate);
-          archivos = archivos.filter((item) => {
-            const modifiedDate = new Date(item.lastModifiedDateTime);
-            return modifiedDate >= start && modifiedDate <= end;
-          });
-        }
-
-        todosArchivos.push(...archivos);
-      }
-    } else {
-      // Buscar en la raíz
-      let archivos = await obtenerArchivosDesdeRuta();
-
-      if (!noNombre) {
-        console.log("entro en nombre", archivos);
-        archivos = archivos.filter((item) =>
-          nombre.some((n) =>
-            item.name.toLowerCase().startsWith(n.toLowerCase())
-          )
-        );
-      } else if (!noTipos) {
-        console.log("entro en tipos", archivos);
-        archivos = archivos.filter(
-          (item) =>
-            item.file &&
-            (tipos.includes(item.name.split(".").pop().toLowerCase()) ||
-              tipos.includes(item.name.split(".").pop().toUpperCase()))
-        );
-      } else if (!noFechas) {
-        console.log("entro en fechas", archivos);
-        const start = new Date(startDate);
-        const end = new Date(endDate);
-        archivos = archivos.filter((item) => {
-          const modifiedDate = new Date(item.lastModifiedDateTime);
-          return modifiedDate >= start && modifiedDate <= end;
-        });
-      } else {
-        console.log("entro en else", archivos);
-        archivos = archivos.filter((item) => item.file);
-        console.log("archivos filtrados", archivos);
-      }
-
-      todosArchivos = archivos;
-    }
-
-    return todosArchivos;
-  } catch (error) {
-    console.error("Error Graph:", error.response?.data || error.message);
-    throw error;
-  }
-}
-
+const REDIRECT_URI_MICROSOFT_ONEDRIVE_PROD =
+  "https://facturagpt.com/api/automate/oneDriveRedirect";
 const oneDriveAuthController = async (req, res) => {
-  const { id } = req.params;
+  const { id, from } = req.params;
   const userId = id.split("_").pop();
 
-  req.session.userId = userId;
+  const origin =
+    from === "dev"
+      ? REDIRECT_URI_MICROSOFT_ONEDRIVE_DEV
+      : REDIRECT_URI_MICROSOFT_ONEDRIVE_PROD;
 
-  const authUrl = `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=${CLIENT_ID_MICROSOFT}&response_type=code&redirect_uri=${REDIRECT_URI_MICROSOFT_ONEDRIVE}&scope=https://graph.microsoft.com/Files.Read https://graph.microsoft.com/Files.Read.All https://graph.microsoft.com/User.Read offline_access&prompt=select_account`;
+  req.session.userId = userId;
+  req.session.origin = origin;
+  req.session.from =
+    from === "dev" ? "http://localhost:3005" : "https://facturagpt.com";
+
+  console.log("origin 333 =>", origin);
+
+  const authUrl = `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=${CLIENT_ID_MICROSOFT}&response_type=code&redirect_uri=${REDIRECT_URI_MICROSOFT_ONEDRIVE_DEV}&scope=https://graph.microsoft.com/Files.Read https://graph.microsoft.com/Files.Read.All https://graph.microsoft.com/User.Read offline_access&prompt=select_account`;
   res.redirect(authUrl);
 };
 
 const oneDriveRedirectController = async (req, res) => {
   const code = req.query.code;
-  if (!code)
+  if (!code) {
     return res.status(400).send("Código de autorización no encontrado");
+  }
 
   try {
     const dbAuth = await connectDB(`db_${req.session.userId}_auth`);
@@ -1432,7 +1085,7 @@ const oneDriveRedirectController = async (req, res) => {
       new URLSearchParams({
         client_id: CLIENT_ID_MICROSOFT,
         client_secret: CLIENT_SECRET_MICROSOFT,
-        redirect_uri: REDIRECT_URI_MICROSOFT_ONEDRIVE,
+        redirect_uri: req.session.origin,
         grant_type: "authorization_code",
         code: code,
         scope:
@@ -1454,7 +1107,7 @@ const oneDriveRedirectController = async (req, res) => {
       }
     );
 
-    console.log("userResponse", userResponse.data);
+    console.log("userResponse 123 ==>", userResponse.data);
 
     const resultDbAuth = await dbAuth.find({
       selector: {
@@ -1472,7 +1125,7 @@ const oneDriveRedirectController = async (req, res) => {
       doc.expiresIn = expiresIn;
       doc.account = userResponse.data;
       await dbAuth.insert(doc); // insert actúa como upsert si incluyes _id y _rev
-      return res.redirect("http://localhost:3005");
+      return res.redirect(req.session.from);
     } else {
       // Si no existe, crea uno nuevo
       await dbAuth.insert({
@@ -1486,7 +1139,7 @@ const oneDriveRedirectController = async (req, res) => {
     }
 
     // Redirigir al frontend con el token en la URL
-    res.redirect("http://localhost:3005");
+    res.redirect(req.session.from);
   } catch (error) {
     console.error(
       "Error al obtener el token:",
@@ -1518,81 +1171,15 @@ const oneDriveIsAuthenticatedController = async (req, res) => {
 
 const oneDriveFiles = async (req, res) => {
   const { automationId } = req.body;
-  const user = req.user;
-  const id = user._id.split("_").pop();
-  const dbAuth = await connectDB(`db_${id}_auth`);
   const dbAutomations = await connectDB(`db_automations`);
-  const selectedEmailConnection = await dbAutomations.find({
+  const automate = await dbAutomations.find({
     selector: { id: automationId },
   });
 
-  const dataFromAuth = await dbAuth.find({
-    selector: {
-      userId: selectedEmailConnection.docs[0].selectedEmailConnection.userId,
-      type: "OneDrive",
-      _id: selectedEmailConnection.docs[0].selectedEmailConnection.id,
-    },
-  });
-
-  let accessToken = dataFromAuth.docs[0].accessToken;
-  let refreshToken = dataFromAuth.docs[0].refreshToken;
-  let expiresIn = dataFromAuth.docs[0].expiresIn;
-
-  if (Date.now() > expiresIn - 5 * 60 * 1000) {
-    console.log("refreshing token", expiresIn - 5 * 60 * 1000, Date.now());
-    const tokenResponse = await axios.post(
-      "https://login.microsoftonline.com/common/oauth2/v2.0/token",
-      new URLSearchParams({
-        client_id: CLIENT_ID_MICROSOFT,
-        client_secret: CLIENT_SECRET_MICROSOFT,
-        refresh_token: refreshToken,
-        grant_type: "refresh_token",
-        scope:
-          "https://graph.microsoft.com/Files.Read https://graph.microsoft.com/Files.Read.All https://graph.microsoft.com/User.Read offline_access",
-      }).toString(),
-      {
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      }
-    );
-
-    accessToken = tokenResponse.data.access_token;
-
-    // Paso 1: Obtener el documento completo
-    const docToUpdate = await dbAuth.get(dataFromAuth.docs[0]._id);
-
-    // Paso 2: Actualizar los campos necesarios
-    docToUpdate.accessToken = tokenResponse.data.access_token;
-    docToUpdate.refreshToken = tokenResponse.data.refresh_token;
-    docToUpdate.expiresIn = tokenResponse.data.expires_in * 1000 + Date.now();
-
-    // Paso 3: Guardar el documento modificado (PUT)
-    await dbAuth.insert(docToUpdate);
-  }
-
-  const options = {
-    ruta: selectedEmailConnection.docs[0].filesArrayEmails
-      ? selectedEmailConnection.docs[0].filesArrayEmails
-      : [],
-    nombre: selectedEmailConnection.docs[0].filesArrayKeyWords
-      ? selectedEmailConnection.docs[0].filesArrayKeyWords
-      : [],
-    tipos: selectedEmailConnection.docs[0].selectedFileTypes
-      ? selectedEmailConnection.docs[0].selectedFileTypes
-      : [],
-    startDate:
-      (selectedEmailConnection.docs[0].filterByPeriod &&
-        selectedEmailConnection.docs[0].startDate) ||
-      "",
-    endDate:
-      (selectedEmailConnection.docs[0].filterByPeriod &&
-        selectedEmailConnection.docs[0].endDate) ||
-      "",
-  };
-
   try {
-    const files = await getOneDriveFiles(accessToken, options);
-    console.log("files 111 ==>", files);
-    res.status(200).send({ data: files, success: true });
+    // obtenemos archivos (attachments)
+    const attachments = await getOneDriveFiles(automate);
+    res.status(200).send({ data: attachments, success: true });
   } catch (err) {
     res.status(500).json({ error: err.message, success: false });
   }
@@ -1603,10 +1190,75 @@ const oneDriveLogOutController = async (req, res) => {
     if (err) {
       return res.status(500).send("Error al cerrar sesión");
     }
-    res.redirect("http://localhost:3005");
+    res.redirect(
+      req.session.from === "http://localhost:3005"
+        ? REDIRECT_URI_MICROSOFT_ONEDRIVE_DEV
+        : REDIRECT_URI_MICROSOFT_ONEDRIVE_PROD
+    );
   });
 };
 /* <=================> End OneDrive auth controllers <=================> */
+
+const getTelematelTokenController = async (req, res) => {
+  const { host, port, j_username, j_password } = req.body;
+  const user = req.user;
+  const id = user._id.split("_").pop();
+
+  try {
+    const dbAuth = await connectDB(`db_${id}_auth`);
+
+    const existingAuth = await dbAuth.find({
+      selector: {
+        j_username,
+        j_password,
+      },
+    });
+
+    if (existingAuth.docs.length > 0) {
+      return res.status(400).send({
+        success: false,
+        message: "Auth with this email already exists",
+      });
+    }
+
+    const response = await axios.post(
+      `http://${host}:${port}/gomanage/static/auth/j_spring_security_check`,
+      {
+        j_username: j_username,
+        j_password: j_password,
+      },
+      {
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+      }
+    );
+
+    const authData = {
+      j_username,
+      j_password,
+      host,
+      port,
+      telematelData: response.data,
+      type: "Telematel",
+    };
+
+    await dbAuth.insert(authData);
+
+    return res.status(200).send({
+      data: response.data,
+      success: true,
+      message: "Connection successful",
+      type: "Telematel",
+    });
+  } catch (error) {
+    console.log("error", error);
+    return res
+      .status(500)
+      .send({ message: "Error al obtener el token", success: false });
+  }
+};
 
 module.exports = {
   addAuthController: catchedAsync(addAuthController),
@@ -1659,4 +1311,8 @@ module.exports = {
   oneDriveLogOutController: catchedAsync(oneDriveLogOutController),
   oneDriveFiles: catchedAsync(oneDriveFiles),
   /* <=================> End OneDrive controllers <=================> */
+
+  /* <=================> Start Telmatel controllers <=================> */
+  getTelematelTokenController: catchedAsync(getTelematelTokenController),
+  /* <=================> End Telmatel controllers <=================> */
 };

@@ -28,6 +28,8 @@ const ModalAddConnection = ({
   const [t] = useTranslation("AutomatesComponent");
   const [email, setEmail] = useState("");
   const [appPassword, setAppPassword] = useState("");
+  const [host, setHost] = useState("");
+  const [port, setPort] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errorPopup, setErrorPopup] = useState(""); // New state for error messages
   const globalState = useSelector((state) => state.automate);
@@ -59,7 +61,7 @@ const ModalAddConnection = ({
     const isEmailValid = testEmail(email);
     const isAppPasswordProvided = appPassword.trim() !== "";
     console.log("type en handleAddConnection 123", type);
-    if (type === "Gmail" || type === "Outlook" || type === "Telematel") {
+    if (type === "Gmail" || type === "Outlook") {
       console.log("entro en if Telematel");
       if (!isEmailValid) {
         setErrorPopup(t("invalidEmailAddress"));
@@ -84,7 +86,7 @@ const ModalAddConnection = ({
       dispatch(setAddConnectionAutomationsByGmail(connection));
       const resp = await dispatch(addAuth(connection));
       console.log("resp add connection", resp);
-    } else {
+    } else if (type === "Telematel") {
       if (!isEmailValid) {
         setErrorPopup(t("invalidEmailAddress"));
         return;
@@ -94,19 +96,39 @@ const ModalAddConnection = ({
         setErrorPopup(t("appPasswordRequired"));
         return;
       }
+
+      const connection = {
+        type: type,
+        j_username: email,
+        j_password: appPassword,
+        host,
+        port,
+      };
+
+      console.log("Adding connection with values:", connection);
+      // dispatch(addConnectionAutomationsByGmail(connection));
+      dispatch(setAddConnectionAutomationsByGmail(connection));
+      const resp = await dispatch(getTelematelToken(connection));
+      console.log("resp add connection", resp);
+    } else {
+      console.log("entro en else");
     }
     // close();
   };
 
+  console.log("origin ruta", window.location.origin);
+
   const handleAuth = async () => {
     console.log("entro en handle auth");
+    const currentHost = window.location.origin; // Obtiene el host actual (ej: http://localhost:3006)
+    console.log("currentHost 000 =>", currentHost);
     if (type === "Outlook") {
       console.log("entro en window");
-      window.location.href = `http://localhost:3006/api/automate/outlookAuth/${userId}`;
+      window.location.href = `${currentHost === "http://localhost:3005" ? "http://localhost:3006" : "https://facturagpt.com"}/api/automate/outlookAuth/${userId}/${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
     } else if (type === "Google Drive") {
-      window.location.href = `http://localhost:3006/api/automate/driveAuth/${userId}`;
+      window.location.href = `${currentHost === "http://localhost:3005" ? "http://localhost:3006" : "https://facturagpt.com"}/api/automate/driveAuth/${userId}/${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
     } else if (type === "One Drive") {
-      window.location.href = `http://localhost:3006/api/automate/oneDriveAuth/${userId}`;
+      window.location.href = `${currentHost === "http://localhost:3005" ? "http://localhost:3006" : "https://facturagpt.com"}/api/automate/oneDriveAuth/${userId}/${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
     }
   };
 
@@ -166,64 +188,125 @@ const ModalAddConnection = ({
             </HeaderCard>
             <div className={styles.children_content}>
               <div className={styles.gridContainer}>
-                <div>
-                  <label htmlFor="contraseña" className={styles.labelInput}>
-                    {t("user")}
-                  </label>
-                  <div className={styles.inputContainer}>
-                    <input
-                      type={"email"}
-                      value={email}
-                      onChange={(e) => {
-                        console.log("e.target.value email", e.target.value);
-                        setEmail(e.target.value);
-                      }}
-                      placeholder={t("yourEmailAddress")}
-                      className={styles.input}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          handleAddConnection();
-                        }
-                      }}
-                    />
-                  </div>
-                </div>
-
-                <div
-                  style={{ position: "relative" }}
-                  onClick={() => setErrorPopup("")}
-                >
+                {type !== "Outlook" && type !== "One Drive" && (
                   <div>
-                    <label htmlFor="contraseña" className={styles.labelInput}>
-                      {t("password")}
+                    <label htmlFor="email" className={styles.labelInput}>
+                      {t("user")}
                     </label>
                     <div className={styles.inputContainer}>
                       <input
-                        type={showPassword ? "text" : "password"}
-                        value={appPassword}
-                        onChange={(e) => setAppPassword(e.target.value)}
-                        placeholder={t("yourAccountPassword")}
+                        type={"email"}
+                        value={email}
+                        onChange={(e) => {
+                          console.log("e.target.value email", e.target.value);
+                          setEmail(e.target.value);
+                        }}
+                        placeholder={t("yourEmailAddress")}
                         className={styles.input}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
                             handleAddConnection();
                           }
                         }}
+                        id="email"
                       />
-                      {showPassword ? (
-                        <EyePassword
-                          className={styles.eye}
-                          onClick={() => setShowPassword(!showPassword)}
-                        />
-                      ) : (
-                        <EyePasswordSlash
-                          className={styles.eye}
-                          onClick={() => setShowPassword(!showPassword)}
-                        />
-                      )}
                     </div>
                   </div>
-                </div>
+                )}
+
+                {type !== "Outlook" && type !== "One Drive" && (
+                  <div
+                    style={{ position: "relative" }}
+                    onClick={() => setErrorPopup("")}
+                  >
+                    <div>
+                      <label
+                        htmlFor="appPassword"
+                        className={styles.labelInput}
+                      >
+                        {t("password")}
+                      </label>
+                      <div className={styles.inputContainer}>
+                        <input
+                          type={showPassword ? "text" : "password"}
+                          value={appPassword}
+                          onChange={(e) => setAppPassword(e.target.value)}
+                          placeholder={t("yourAccountPassword")}
+                          className={styles.input}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              handleAddConnection();
+                            }
+                          }}
+                          id="appPassword"
+                        />
+                        {showPassword ? (
+                          <EyePassword
+                            className={styles.eye}
+                            onClick={() => setShowPassword(!showPassword)}
+                          />
+                        ) : (
+                          <EyePasswordSlash
+                            className={styles.eye}
+                            onClick={() => setShowPassword(!showPassword)}
+                          />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {type === "Telematel" && (
+                  <div className={styles.telematelHostPortContainer}>
+                    <div>
+                      <label htmlFor="host" className={styles.labelInput}>
+                        {t("Host")}
+                      </label>
+                      <div className={styles.inputContainer}>
+                        <input
+                          type={"text"}
+                          value={host}
+                          onChange={(e) => {
+                            console.log("e.target.value email", e.target.value);
+                            setHost(e.target.value);
+                          }}
+                          placeholder={t("host")}
+                          className={styles.input}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              handleAddConnection();
+                            }
+                          }}
+                          id="host"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="port" className={styles.labelInput}>
+                        {t("Port")}
+                      </label>
+                      <div className={styles.inputContainer}>
+                        <input
+                          type={"number"}
+                          value={port}
+                          onChange={(e) => {
+                            console.log("e.target.value email", e.target.value);
+                            setPort(e.target.value);
+                          }}
+                          placeholder={t("port")}
+                          className={styles.input}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              handleAddConnection();
+                            }
+                          }}
+                          id="port"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 {IconLogin && (
                   <button

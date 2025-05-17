@@ -265,3 +265,10 @@
     }
   }
 }
+
+.telematelHostPortContainer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  column-gap: 24px;
+}

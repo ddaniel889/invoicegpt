@@ -494,6 +494,8 @@ export const tryConnectionAutomate = createAsyncThunk(
         }
       );
 
+      console.log("res.data tryConnectionAutomate ==>", res.data);
+
       return res.data;
     } catch (error) {
       console.log("Error tryConnectionAutomate:", error);
@@ -752,6 +754,37 @@ export const sendEmailNotify = createAsyncThunk(
       return rejectWithValue(
         error.response?.data || "Error al enviar el correo"
       );
+    }
+  }
+);
+
+/* Telmatel auth actions */
+export const getTelematelToken = createAsyncThunk(
+  "automate/getTelematelToken",
+  async (data) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post("/automate/getTelematelToken", data, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      console.log("res.data getTelematelToken ==>", res.data);
+
+      return res.data;
+    } catch (error) {
+      console.log("Error getTelematelToken:", error);
+      console.log("Error getTelematelToken:", error?.response);
+
+      if (error.response.data) {
+        return [error.response.data];
+      }
+      if (error.response.status === 501) logout();
+      return ["Error on getTelematelToken"];
     }
   }
 );

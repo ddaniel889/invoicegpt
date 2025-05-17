@@ -39,6 +39,8 @@ const {
   oneDriveIsAuthenticatedController,
   oneDriveLogOutController,
   oneDriveFiles,
+
+  getTelematelTokenController,
 } = require("../controllers/automate");
 
 const { 
@@ -61,13 +63,13 @@ automationsRouter
 .put("/updateAutomation/:automationId", authenticateToken, updateAutomationController)
 .delete("/deleteAutomation/:automationId", authenticateToken, deleteAutomationController)
 
-.get("/outlookAuth/:id", outlookAuthController)
+.get("/outlookAuth/:id/:from", outlookAuthController)
 .get("/outlookRedirect", outlookRedirectController)
 .get("/outlookIsAuthenticated", authenticateToken, outlookIsAuthenticatedController)
 .get("/outlookLogOut", outlookLogOutController)
 .post("/outlookEmails", authenticateToken, outlookEmails)
 
-.get("/driveAuth/:id", driveAuthController)
+.get("/driveAuth/:id/:from", driveAuthController)
 .get("/driveRedirect", driveRedirectController)
 .get("/driveIsAuthenticated", authenticateToken, driveIsAuthenticatedController)
 .get("/driveLogOut", driveLogOutController)
@@ -79,10 +81,11 @@ automationsRouter
 .post("/getAllUserAutomations", authenticateToken, getAllUserAutomationsByInputSeachController)
 .post("/filtergpt", authenticateToken, filterGptController)
 
-.get("/oneDriveAuth/:id", oneDriveAuthController)
+.get("/oneDriveAuth/:id/:from", oneDriveAuthController)
 .get("/oneDriveRedirect", oneDriveRedirectController)
 .get("/oneDriveIsAuthenticated", authenticateToken, oneDriveIsAuthenticatedController)
 .get("/oneDriveLogOut", oneDriveLogOutController)
 .post("/oneDriveFiles", authenticateToken, oneDriveFiles)
 
+.get("/getTelematelToken", authenticateToken, getTelematelTokenController)
 module.exports = automationsRouter;
