@@ -13,7 +13,7 @@ import {
 import DeleteButton from "../DeleteButton/DeleteButton";
 import { useTranslation } from "react-i18next";
 
-const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,setConfiguration }) => {
+const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,setConfiguration,uniqueVariable }) => {
   const dispatch = useDispatch();
   const [t] = useTranslation("InvoiceForm");
 
@@ -61,18 +61,24 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
 
   // Seleccionar/deseleccionar una variable
   const toggleSelected = (id, variable) => {
-    setSelectedIds((prev) => {
-      const newSet = new Set(prev);
-      if (newSet.has(id)) {
-        newSet.delete(id);
-        setSelectedVariables(prev => prev.filter(v => v._id !== id));
-      } else {
-        newSet.add(id);
-        setSelectedVariables(prev => [...prev, variable]);
-      }
-      return newSet;
-    });
+    if (uniqueVariable) {
+      setSelectedIds(new Set([id]));
+      setSelectedVariables([variable]);
+    } else {
+      setSelectedIds((prev) => {
+        const newSet = new Set(prev);
+        if (newSet.has(id)) {
+          newSet.delete(id);
+          setSelectedVariables((prev) => prev.filter((v) => v._id !== id));
+        } else {
+          newSet.add(id);
+          setSelectedVariables((prev) => [...prev, variable]);
+        }
+        return newSet;
+      });
+    }
   };
+  
 
   // Eliminar una variable de la base de datos
   const handleDeleteVariable = async (variable) => {
@@ -92,6 +98,7 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
   };
   // Guardar todos los cambios (crear locales y actualizar selección)
   const handleSave = async () => {
+    console.log('guardando variable',selectedVariables)
     if(configuration){
       setConfiguration((prev) => ({
         ...prev,
@@ -140,9 +147,9 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
     return null;
   }
   return (
-    <>
+    <div className={styles.overlay}>
       <div
-        className={styles.overlay}
+         className={styles.bg}
         onClick={() => setShowVariableModal(false)}
       ></div>
 
@@ -230,7 +237,7 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

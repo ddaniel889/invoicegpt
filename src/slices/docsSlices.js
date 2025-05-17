@@ -69,7 +69,7 @@ const docsSlices = createSlice({
       // GET ONE DOCUMENT BY ID
       .addCase(getOneDocsById.pending, (state) => {})
       .addCase(getOneDocsById.fulfilled, (state, action) => {
-        state.docByContact = action.payload?.matchingDocuments?.[0];
+        // state.docByContact = action.payload?.matchingDocuments?.[0];
       })
       .addCase(getOneDocsById.rejected, (state, action) => {
         state.error = action.payload;

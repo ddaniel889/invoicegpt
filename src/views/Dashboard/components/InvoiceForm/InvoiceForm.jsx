@@ -50,6 +50,7 @@ export default function InvoiceForm({
   selectedFileS3,
   setFileNameS3,
   fileNameS3,
+  isNewBill
 }) {
 
   const [sectionSelected, setSectionSelected] = useState(0);
@@ -64,7 +65,7 @@ export default function InvoiceForm({
    useEffect(() => {
 
       const fn = async () => {
-     
+        console.log('=======================')
         const response = await dispatch(
           getOneDocsById(id ? {docId: id} :{docId:docsId})
         );
@@ -121,7 +122,7 @@ const [editingName,setEditingName] = useState(false)
       // Si empieza con "FILE-<uuid>_", lo removemos
       const filePattern = /^FILE-[^_]+_(.+)$/;
   
-      const match = fullKey.match(filePattern);
+      const match = fullKey?.match(filePattern);
       const fileName = match ? match[1] : fullKey;
   
       setFileNameS3(fileName);
@@ -398,6 +399,7 @@ const [editingName,setEditingName] = useState(false)
           stateContact={stateContact}
           setStateContact={setStateContact}
           stateDoc={stateDoc}
+          isNewBill={isNewBill}
         />
       ) : sectionSelected == 1 ? (
         <InfoContact

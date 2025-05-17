@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 const DetailsBillInputs = ({
   email,
+  address,
   population,
   province,
   zipCode,
@@ -11,9 +12,10 @@ const DetailsBillInputs = ({
   handleChange,
   defaultInput,
   compressed = false,
+  selectedBillIndex,
+  selectedBillId
 }) => {
   const [t] = useTranslation("InfoContact");
-
   return (
     <div className={styles.DetailsBillInputs}>
       {!compressed && (
@@ -26,6 +28,17 @@ const DetailsBillInputs = ({
                 value={email}
                 placeholder={t("address")}
                 onChange={(e) => handleChange("email", e.target.value)}
+              />
+            </div>
+          )}
+          {address !== undefined && (
+            <div className={styles.row}>
+              {t("address")}
+              <input
+                type="text"
+                value={address}
+                placeholder={t("address")}
+                onChange={(e) => handleChange("address", e.target.value)}
               />
             </div>
           )}
@@ -90,7 +103,7 @@ const DetailsBillInputs = ({
               type="checkbox"
               value={defaultInput}
               checked={defaultInput}
-              onChange={(e) => handleChange("default", e.target.checked)}
+              onChange={(e) => handleChange("default", e.target.checked,selectedBillIndex,selectedBillId)}
             />
             <span>{t('defaultAddress')}</span>
           </div>

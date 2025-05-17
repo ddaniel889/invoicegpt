@@ -142,5 +142,6 @@
   "expired": "期限切れ",
   "cancelled": "キャンセル済み",
   "askAi": "AIに質問する"  ,
-  "from": "から"
+  "from": "から",
+  "other": "その他"  
 }

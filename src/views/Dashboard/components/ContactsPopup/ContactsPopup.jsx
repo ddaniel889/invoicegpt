@@ -77,7 +77,7 @@ const ContactsPopup = forwardRef(
               <div>
                 <p>{contact.contactName}</p>
                 <span>
-                  {contact.email}, {contact.companyAddress}
+                  {contact.companyEmail}
                 </span>
               </div>
             </div>

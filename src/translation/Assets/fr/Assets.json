@@ -83,5 +83,10 @@
   "expired": "Expiré",
   "cancelled": "Annulés",
   "contact": "Contact",
-  "from": "Depuis"
+  "from": "Depuis",
+  "type": "Type" ,
+  "tags": "Étiquettes",
+  "addTag": "Ajouter une étiquette",
+  "noDocumentsFound": "Aucun document trouvé pour cet actif" ,
+  "allTransactionsListedHere": "Tous les documents avec cet actif seront listés ici"
 }

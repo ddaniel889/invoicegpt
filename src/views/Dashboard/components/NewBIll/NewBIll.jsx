@@ -37,7 +37,31 @@ const NewBIll = ({ setShowNewBill }) => {
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [showInfoMobileBill, setShowInfoMobileBill] = useState(false);
   const [stateContact, setStateContact] = useState({});
+
+
+
+  const [showSelectLocation, setShowSelectLocation] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+
+
   const { id } = useParams();
+
+
+
+
+  const [stateDoc, setStateDoc] = useState({});
+  const [stateAsset, setStateAsset] = useState({});
+
+
+
+  const [mobileSelectedDocument, setMobileSelectedDocument] = useState(false);
+  const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
+  const [symbolSelected, setSymbolSelected] = useState("$");
+  const [selectedFileS3, setSelectedFileS3] = useState(null);
+  const [swiped, setSwiped] = useState(false);
+
+
+
 
   useEffect(() => {
     if (id) {
@@ -99,22 +123,22 @@ const NewBIll = ({ setShowNewBill }) => {
 
   console.log(`usuario: ${user}`);
 
-  useEffect(() => {
-    const fn = async () => {
-      setFileUploaded(true);
+  // useEffect(() => {
+  //   const fn = async () => {
+  //     setFileUploaded(true);
 
-      const response = await dispatch(
-        getOneDocsById({
-          docId: id,
-        })
-      );
-      console.log("db", response);
-    };
+  //     const response = await dispatch(
+  //       getOneDocsById({
+  //         docId: id,
+  //       })
+  //     );
+  //     console.log("db", response);
+  //   };
 
-    if (id) {
-      fn();
-    }
-  }, [id]);
+  //   if (id) {
+  //     fn();
+  //   }
+  // }, [id]);
 
   const [createdNote, setCreatedNote] = useState(false);
   const [noteColor, setNoteColor] = useState("tagGreen");
@@ -122,7 +146,27 @@ const NewBIll = ({ setShowNewBill }) => {
   const [approveDocument, setApproveDocument] = useState(false);
   const [sendEmail, setSendEmail] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [fileNameS3, setFileNameS3] = useState(null);
+
+
+
   useCloseOnEsc(setShowNewBill);
+
+
+
+
+  const [initialSubTotal, setInitialSubTotal] = useState(
+    isNaN(Number(stateDoc?.total)) ? 0 : Number(stateDoc?.total)
+  );
+  useEffect(() => {
+    setInitialSubTotal(
+      isNaN(Number(stateDoc?.total)) ? 0 : Number(stateDoc?.total)
+    );
+  }, [stateDoc?.total]); // Dependencia de stateDoc.total
+
+  const [pdfUrl, setPdfUrl] = useState(null);
+
+  const [selectedPdf, setSelectedPdf] = useState(null);
   return (
     <div>
       <div className={styles.bg} onClick={() => setShowNewBill(false)}></div>
@@ -132,11 +176,14 @@ const NewBIll = ({ setShowNewBill }) => {
           setState={setShowNewBill}
           father={"newBill"}
         >
+          <Button>
+            {t('seeMail')}
+          </Button>
           <Button type="gray" action={() => setSendEmail(true)}>
             <input type="checkbox" name="sendEmail" className={styles.accent} />
             {t("sendByEmail")}
           </Button>
-          <Button>{t("sendByEmail")}</Button>
+          <Button>{t("save")}</Button>
         </HeaderCard>
         <div className={styles.newBillContent}>
           <InvoiceForm
@@ -152,6 +199,30 @@ const NewBIll = ({ setShowNewBill }) => {
             setShowInfoMobileBill={setShowInfoMobileBill}
             stateContact={stateContact}
             setStateContact={setStateContact}
+            setFileNameS3={setFileNameS3}
+            fileNameS3={fileNameS3}
+
+
+            isNewBill={true}
+            noteColor={noteColor}
+            setEditingNote={setEditingNote}
+            idFile={id}
+            createdNote={createdNote}
+            editorContentFinal={editorContentFinal}
+            isEditing={isEditing}
+            setIsEditing={setIsEditing}
+            stateAsset={stateAsset}
+            setStateAsset={setStateAsset}
+            stateDoc={stateDoc}
+            setStateDoc={setStateDoc}
+            setSelectedCurrency={setSelectedCurrency}
+            selectedCurrency={selectedCurrency}
+            setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+            showSelectCurrencyPopup={showSelectCurrencyPopup}
+            setSymbolSelected={setSymbolSelected}
+            selectedFileS3={selectedFileS3}
+            setSelectedFileS3={setSelectedFileS3}
+
           />
           <Preview
             icons={[
@@ -179,6 +250,20 @@ const NewBIll = ({ setShowNewBill }) => {
             setApproveDocument={setApproveDocument}
 
             // customStyles={{ paddingBottom: "230px" }}
+
+
+
+            setSwiped={setSwiped}
+            swiped={swiped}
+            setHasNote={setHasNote}
+            setSelectedPdf={setSelectedPdf}
+            selectedPdf={selectedPdf}
+            pdfUrl={pdfUrl}
+            stateDoc={stateDoc}
+            setStateDoc={setStateDoc}
+            initialSubTotal={initialSubTotal}
+            setInitialSubTotal={setInitialSubTotal}
+            selectedFileS3={selectedFileS3}
           />
         </div>
       </div>

@@ -142,5 +142,6 @@
   "expired": "Vencido",
   "cancelled": "Cancelados",
   "askAi": "Perguntar à IA" ,
-  "from": "De" 
+  "from": "De" ,
+  "other": "Outro" 
 }

@@ -43,5 +43,11 @@
     "selectLocation": "場所を選択",
     "cancel": "キャンセル"   ,
     "LocationName": "場所の名前",
-    "addLocation": "場所を追加" 
+    "addLocation": "場所を追加" ,
+    "wantSaveRecurrentDoc": "これから繰り返しのドキュメントを作成しますか？" ,
+    "selectFrequencyRecurrentDoc": "繰り返しのドキュメントを生成する頻度を選択してください",
+    "automaticallyRenameFiles": "ファイルの名前を自動で変更します",
+    "setClearCustomNames": "すべてを整理するために、明確でカスタムな名前を設定してください。" ,
+    "write[id][title]toCustomDocuments": "[id]、[title]、[date]、[totalamount]、[contactid]、[category] を記入して、アップロードされたドキュメントをカスタマイズします。",
+    "firtsDayMonth": "毎月1日に、作成された請求書は更新された日付で選択した場所に保存されます。" 
 }

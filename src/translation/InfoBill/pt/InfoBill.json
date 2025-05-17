@@ -43,5 +43,11 @@
     "selectLocation": "Selecionar Localização" ,
     "cancel": "Cancelar"  ,
     "LocationName": "Nome da Localização"  ,
-    "addLocation": "Adicionar Localização" 
+    "addLocation": "Adicionar Localização" ,
+    "wantSaveRecurrentDoc": "Você deseja criar um documento recorrente a partir disso?"  ,
+    "selectFrequencyRecurrentDoc": "Escolha com que frequência o documento recorrente deve ser gerado"  ,
+    "automaticallyRenameFiles": "Renomeie automaticamente seus arquivos",
+    "setClearCustomNames": "Defina nomes claros e personalizados para manter tudo organizado.",
+    "write[id][title]toCustomDocuments": "Escreva [id], [title], [date], [totalamount], [contactid], [category] para personalizar os documentos enviados." ,
+    "firtsDayMonth": "No primeiro dia de cada mês, a fatura criada será salva com a data atualizada no local selecionado." 
 }

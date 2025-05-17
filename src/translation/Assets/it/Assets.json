@@ -83,5 +83,10 @@
   "expired": "Scaduto",
   "cancelled": "Annullati",
   "contact": "Contatto",
-  "from": "Da"
+  "from": "Da",
+  "type": "Tipo" ,
+  "tags": "Etichette",
+  "addTag": "Aggiungi etichetta",
+  "noDocumentsFound": "Nessun documento trovato per questo asset" ,
+  "allTransactionsListedHere": "Tutti i documenti con questo asset saranno elencati qui"
 }

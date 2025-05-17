@@ -43,5 +43,11 @@
     "selectLocation": "Seleziona posizione"  ,
     "cancel": "Annulla"   ,
     "LocationName": "Nome della Posizione"  ,
-    "addLocation": "Aggiungi Posizione"  
+    "addLocation": "Aggiungi Posizione"  ,
+    "wantSaveRecurrentDoc": "Vuoi creare un documento ricorrente da questo?",
+    "selectFrequencyRecurrentDoc": "Scegli la frequenza con cui generare il documento ricorrente",
+    "automaticallyRenameFiles": "Rinomina automaticamente i tuoi file" ,
+    "setClearCustomNames": "Imposta nomi chiari e personalizzati per mantenere tutto organizzato." ,
+    "write[id][title]toCustomDocuments": "Scrivi [id], [title], [date], [totalamount], [contactid], [category] per personalizzare i documenti caricati.",
+    "firtsDayMonth": "Il primo giorno di ogni mese, la fattura creata verrà salvata con la data aggiornata nella posizione selezionata." 
 }

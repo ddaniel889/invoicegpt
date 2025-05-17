@@ -24,6 +24,7 @@ import ImportContactsAndProducts from "../../components/ImportContactsAndProduct
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import { useTranslation } from "react-i18next";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
+import { selectDocument } from "../../../../slices/userSlices";
 
 const Docs = () => {
   const [t] = useTranslation("Transctions");
@@ -564,7 +565,9 @@ const Docs = () => {
                   {t("newTransaction")}
                 </>
               ),
-              onClick: () => setShowNewContact(true),
+              onClick: () => {
+                dispatch(selectDocument({ item:null }));
+                setShowNewContact(true)},
             },
 
             ...(transactionSelected.length >= 1

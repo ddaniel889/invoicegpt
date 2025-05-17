@@ -180,5 +180,6 @@
     "3Days": "3 Jours",
     "4Days": "4 Jours",
     "5Days": "5 Jours",
-    "moreVariables": "Variables" 
+    "moreVariables": "Variables" ,
+    "firtsDayMonth": "Le premier jour de chaque mois, la facture créée sera enregistrée avec la date mise à jour à l'emplacement sélectionné." 
 }
