@@ -1,6 +1,7 @@
 {
     "parameter": "Parametro",
     "parameters": "Parametri",
+      "ClickOnDiscountAndThenSelect": "Fai clic sullo sconto e poi su seleziona",
     "parameterValue": "Valore parametro",
     "AddNewParameter": "Aggiungi nuovo parametro",
     "parameterName": "Nome del parametro",

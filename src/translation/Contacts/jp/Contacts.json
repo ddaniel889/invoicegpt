@@ -143,5 +143,8 @@
   "cancelled": "キャンセル済み",
   "askAi": "AIに質問する"  ,
   "from": "から",
+  "undated": "日付なし",
+  "seeMore": "もっと見る",
+  "seeLess": "表示を減らす",
   "other": "その他"  
 }

@@ -143,5 +143,8 @@
   "cancelled": "已取消",
   "askAi": "询问AI"  ,
   "from": "从" ,
+  "undated": "无日期",
+  "seeMore": "查看更多",
+  "seeLess": "收起",
   "other": "其他" 
 }

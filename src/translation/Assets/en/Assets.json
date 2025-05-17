@@ -88,5 +88,6 @@
   "tags": "Tags"  ,
   "addTag": "Add Tag"   ,
   "noDocumentsFound": "No documents found for this Asset",
+  "newContact": "New contact",
   "allTransactionsListedHere": "All documents with this asset will be listed here"
 }

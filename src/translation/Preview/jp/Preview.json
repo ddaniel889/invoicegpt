@@ -94,5 +94,7 @@
   "noAutomations": "自動化はありません",
   "notAddedYet": "まだ追加されていません",
   "selectOneMoreFlows": "1つまたは複数のフローを選択",
+    "logo": "ロゴ",
+  "stateHistory": "ステータス履歴",
   "selectAnOption": "オプションを選択"
 }

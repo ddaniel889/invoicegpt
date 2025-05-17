@@ -5,6 +5,7 @@
   "addNote": "Adicionar Nota",
   "editNote": "Editar Nota",
   "newNote": "Nova Nota",
+    "undated": "Sem data",
   "deleteNote": "Excluir Nota",
   "selectCategory": "Selecionar Categoria",
   "concept": "Conceito",

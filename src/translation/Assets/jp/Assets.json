@@ -88,5 +88,6 @@
   "tags": "タグ" ,
   "addTag": "タグを追加"  ,
   "noDocumentsFound": "この資産に関するドキュメントが見つかりませんでした",
+  "newContact": "新しい連絡先",
   "allTransactionsListedHere": "この資産を含むすべてのドキュメントがここに一覧表示されます"
 }

@@ -94,5 +94,7 @@
   "noAutomations": "没有自动化",
   "notAddedYet": "尚未添加",
   "selectOneMoreFlows": "请选择一个或多个流程",
+    "logo": "标志",
+  "stateHistory": "状态历史",
   "selectAnOption": "请选择一个选项"
 }

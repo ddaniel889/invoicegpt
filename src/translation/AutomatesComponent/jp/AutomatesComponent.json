@@ -2,6 +2,7 @@
     "cancel":"キャンセル",
     "save":"保存",
     "add":"追加",
+    "IncorrectPromptSent": "不正なプロンプトが送信されました",
     "delete":"削除",
     "automation":"自動化",
     "automationName":"自動化の名前",

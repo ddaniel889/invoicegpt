@@ -143,5 +143,8 @@
   "cancelled": "Annulés",
   "askAi": "Demander à l'IA" ,
   "from": "Depuis" ,
+    "undated": "Sans date",
+  "seeMore": "Voir plus",
+  "seeLess": "Voir moins",
   "other": "Autre" 
 }
