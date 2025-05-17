@@ -2,6 +2,7 @@
     "cancel": "Abbrechen",
     "save": "Speichern",
     "add": "Hinzufügen",
+    "IncorrectPromptSent": "Falsches Prompt gesendet",
     "delete": "Löschen",
     "automation": "Automatisierung",
     "automationName": "Name der Automatisierung",

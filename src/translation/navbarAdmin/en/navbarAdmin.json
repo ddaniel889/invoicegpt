@@ -108,6 +108,9 @@
   "saveCardInfo": "Save Payment Method",
     "darkMode": "Dark mode",
   "lightMode": "Light mode",
+  "AreYouSureYouWantToLogOut?": "Are you sure you want to log out?",
+  "YouWillNeedToLogInAgainToContinue.": "You will need to log in again to continue.",
+  "deployOptions": "More options",
   "time": {
     "just_now": "Just now",  
     "minutes_ago": "{{count}} minute ago",

@@ -182,5 +182,6 @@
     "4Days": "4 Days",
     "5Days": "5 Days",
     "moreVariables": "Variables",
+    "IncorrectPromptSent": "Incorrect prompt sent",
     "firtsDayMonth": "On the first day of each month, the created invoice will be saved with the updated date in the selected location." 
 }

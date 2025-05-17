@@ -3,6 +3,7 @@
     "save": "Salva",
     "add": "Aggiungi",
     "delete": "Elimina",
+    "IncorrectPromptSent": "Prompt inviato non corretto",
     "automation": "Automazione",
     "automationName": "Nome dell'Automazione",
     "setupCustomNotifications": "Configura le tue notifiche personalizzate",

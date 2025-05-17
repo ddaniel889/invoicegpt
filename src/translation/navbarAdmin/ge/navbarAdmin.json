@@ -119,5 +119,10 @@
   },
   "incorrectPassword": "Das Passwort ist falsch" ,
   "wantToDeleteAutomation": "Sind Sie sicher, dass Sie diese Automatisierung löschen möchten?" ,
-  "deleteAutomation": "Automatisierung löschen" 
+  "deleteAutomation": "Automatisierung löschen",
+    "darkMode": "Dunkelmodus",
+  "lightMode": "Hellmodus",
+  "AreYouSureYouWantToLogOut?": "Sind Sie sicher, dass Sie sich abmelden möchten?",
+  "YouWillNeedToLogInAgainToContinue.": "Sie müssen sich erneut anmelden, um fortzufahren.",
+  "deployOptions": "Weitere Optionen"
 }

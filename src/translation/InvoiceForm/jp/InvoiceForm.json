@@ -5,6 +5,7 @@
   "addNote": "ノートを追加",
   "editNote": "ノートを編集",
   "newNote": "新しいノート",
+    "undated": "日付なし",
   "deleteNote": "ノートを削除",
   "selectCategory": "カテゴリを選択",
   "concept": "コンセプト",

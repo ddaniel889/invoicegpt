@@ -119,5 +119,10 @@
   },
   "incorrectPassword": "Le mot de passe est incorrect",
   "wantToDeleteAutomation": "Êtes-vous sûr de vouloir supprimer cette automatisation ?",
-  "deleteAutomation": "Supprimer l'automatisation"
+  "deleteAutomation": "Supprimer l'automatisation",
+    "darkMode": "Mode sombre",
+  "lightMode": "Mode clair",
+  "AreYouSureYouWantToLogOut?": "Êtes-vous sûr de vouloir vous déconnecter ?",
+  "YouWillNeedToLogInAgainToContinue.": "Vous devrez vous reconnecter pour continuer.",
+  "deployOptions": "Plus d'options"
 }

@@ -94,5 +94,7 @@
   "noAutomations": "Keine Automatisierungen vorhanden",
   "notAddedYet": "Noch nicht hinzugefügt",
   "selectOneMoreFlows": "Wählen Sie einen oder mehrere Flows aus",
+    "logo": "Logo",
+  "stateHistory": "Statusverlauf",
   "selectAnOption": "Option auswählen"
 }

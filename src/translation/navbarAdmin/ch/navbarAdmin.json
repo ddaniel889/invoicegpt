@@ -119,5 +119,10 @@
   },
   "incorrectPassword": "密码不正确"   ,
   "wantToDeleteAutomation": "您确定要删除此自动化吗？"  ,
-  "deleteAutomation": "删除自动化"   
+  "deleteAutomation": "删除自动化",
+    "darkMode": "深色模式",
+  "lightMode": "浅色模式",
+  "AreYouSureYouWantToLogOut?": "您确定要退出登录吗？",
+  "YouWillNeedToLogInAgainToContinue.": "您需要重新登录才能继续。",
+  "deployOptions": "更多选项"
 }

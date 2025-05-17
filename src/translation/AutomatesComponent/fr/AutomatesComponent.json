@@ -3,6 +3,7 @@
     "save": "Enregistrer",
     "add": "Ajouter",
     "delete": "Supprimer",
+    "IncorrectPromptSent": "Invite incorrect envoyé",
     "automation": "Automatisation",
     "automationName": "Nom de l'automatisation",
     "setupCustomNotifications": "Configurez vos notifications personnalisées",

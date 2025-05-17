@@ -119,5 +119,10 @@
   },
   "incorrectPassword": "La password è errata" ,
   "wantToDeleteAutomation": "Sei sicuro di voler eliminare questa automazione?",
+    "darkMode": "Modalità scura",
+  "lightMode": "Modalità chiara",
+  "AreYouSureYouWantToLogOut?": "Sei sicuro di voler uscire?",
+  "YouWillNeedToLogInAgainToContinue.": "Dovrai accedere di nuovo per continuare.",
+  "deployOptions": "Altre opzioni",
   "deleteAutomation": "Elimina l'automazione" 
 }

@@ -143,5 +143,8 @@
   "cancelled": "Storniert",
   "askAi": "KI fragen" ,
   "from": "Von" ,
+    "undated": "Ohne Datum",
+  "seeMore": "Mehr anzeigen",
+  "seeLess": "Weniger anzeigen",
   "other": "Andere"
 }

@@ -94,5 +94,7 @@
   "noAutomations": "Aucune automatisation",
   "notAddedYet": "Pas encore ajouté",
   "selectOneMoreFlows": "Sélectionner un ou plusieurs flux",
+    "logo": "Logo",
+  "stateHistory": "Historique des états",
   "selectAnOption": "Sélectionnez une option"
 }

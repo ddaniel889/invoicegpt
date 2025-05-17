@@ -119,5 +119,10 @@
   },
   "incorrectPassword": "A senha está incorreta",
   "wantToDeleteAutomation": "Tem certeza de que deseja excluir esta automação?",
-  "deleteAutomation": "Excluir Automação"  
+  "deleteAutomation": "Excluir Automação",
+    "darkMode": "Modo escuro",
+  "lightMode": "Modo claro",
+  "AreYouSureYouWantToLogOut?": "Tem certeza de que deseja sair?",
+  "YouWillNeedToLogInAgainToContinue.": "Você precisará fazer login novamente para continuar.",
+  "deployOptions": "Mais opções"
 }
