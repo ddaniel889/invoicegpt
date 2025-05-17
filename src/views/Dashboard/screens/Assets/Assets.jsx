@@ -188,6 +188,7 @@ const Assets = () => {
         assetRef,
       })
     );
+    console.log('=======================')
     await dispatch(
       getOneDocsById({
         docId: docByClient?.id || docByClient?.doc?._id,

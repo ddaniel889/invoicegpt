@@ -142,5 +142,6 @@
   "expired": "Scaduto",
   "cancelled": "Annullati",
   "askAi": "Chiedi all'IA"  ,
-  "from": "Da"
+  "from": "Da",
+  "other": "Altro"  
 }

@@ -83,5 +83,10 @@
   "expired": "期限切れ",
   "cancelled": "キャンセル済み",
   "contact": "連絡先",
-  "from": "から"
+  "from": "から",
+  "type": "タイプ" ,
+  "tags": "タグ" ,
+  "addTag": "タグを追加"  ,
+  "noDocumentsFound": "この資産に関するドキュメントが見つかりませんでした",
+  "allTransactionsListedHere": "この資産を含むすべてのドキュメントがここに一覧表示されます"
 }

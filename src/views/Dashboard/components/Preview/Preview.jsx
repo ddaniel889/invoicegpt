@@ -661,31 +661,33 @@ console.log('a')
   };
 
 
- useEffect(()=>{
-  const fn = async () => {
-    const response = await dispatch(getOneDocsById({ docId: id }));
-      const state = response?.payload?.doc?.statesDoc
-          if(currentIdDoc !== response?.payload?.doc?._id){
-    if(state?.length > 0) {
-      setStatesStripe(state)
-      setSelectedColor(colorMap[optionsName[state[0].state]])
-      setStateStripe(optionsName[state[0].state])
-      setIcon(state[0].logo)
-       setCurrentIdDoc(response?.payload?.doc?._id)
-    }else{
-    setCurrentIdDoc(response?.payload?.doc?._id)
-    setStatesStripe([])
-    setSelectedColor(colorMap[optionsName[0]])
-      setStateStripe(optionsName[0])
-      setIcon(0)
+  useEffect(() => {
+    const fn = async () => {
+      console.log('=======================')
+      if(!isNewBill) {
+console.log('este se el id',id)
+        const response = await dispatch(getOneDocsById({ docId: id }));
+            const state = response?.payload?.doc?.statesDoc
+                if(currentIdDoc !== response?.payload?.doc?._id){
+            if(state?.length > 0) {
+                setStatesStripe(state)
+                setSelectedColor(colorMap[optionsName[state[0].state]])
+        setStateStripe(optionsName[state[0].state])
+        setIcon(state[0].logo)
+         setCurrentIdDoc(response?.payload?.doc?._id)
+      }else{
+      setCurrentIdDoc(response?.payload?.doc?._id)
+      setStatesStripe([])
+      setSelectedColor(colorMap[optionsName[0]])
+        setStateStripe(optionsName[0])
+        setIcon(0)
+      }
     }
   }
-  }
-fn()
-  //    return () => {
-  //  setStatesStripe([])
-  // };
-  },[])
+    }
+  fn()
+  }, [])
+  
 
 const renderRow = (row, index) => (
     <tr

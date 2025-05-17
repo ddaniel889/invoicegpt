@@ -43,5 +43,11 @@
     "selectLocation": "选择位置"  ,
     "cancel": "取消"       ,
     "LocationName": "位置名称" ,
-    "addLocation": "添加位置" 
+    "addLocation": "添加位置" ,
+    "wantSaveRecurrentDoc": "您想基于此创建一个重复的文档吗？" ,
+    "selectFrequencyRecurrentDoc": "选择生成重复文档的频率" ,
+    "automaticallyRenameFiles": "自动重命名你的文件"  ,
+    "setClearCustomNames": "设置清晰且自定义的名称以保持井然有序。" ,
+    "write[id][title]toCustomDocuments": "写入 [id], [title], [date], [totalamount], [contactid], [category] 以自定义上传的文档。"  ,
+    "firtsDayMonth": "每月的第一天，创建的发票将以更新的日期保存在所选位置。" 
 }

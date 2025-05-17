@@ -225,8 +225,8 @@ const InfoClientBill = ({
           disabled={!editing}
         ></textarea>
       )}
-      {newContact && <NewContact/>}
-      {newAsset && (<NewAsset/>)} 
+      {newContact && <NewContact setNewContact={setNewContact}/>}
+      {newAsset && (<NewAsset  setNewAsset={setNewAsset}/>)} 
     </div>
   );
 };

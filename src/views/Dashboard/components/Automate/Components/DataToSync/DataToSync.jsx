@@ -334,7 +334,6 @@ const DataToSync = ({
                     type={"text"}
                     value={inputSearchEnpoints}
                     onChange={(e) => {
-
                       if (
                         !configuration.showAllEndPoints ||
                         configuration.variablesEnpoints?.length === 0 ||
@@ -1199,7 +1198,9 @@ const DataToSync = ({
                                                     )}
                                                 </div>
                                                 <div
-                                                  style={{ fontSize: "12px" }}
+                                                  className={
+                                                    styles.infoDescription
+                                                  }
                                                 >
                                                   {findTerm(
                                                     variable.description,
@@ -1388,7 +1389,7 @@ const DataToSync = ({
                                                             </div>
                                                           )}
                                                         </div>
-                                                        <div>
+                                                        <div className={styles.infoDescription}>
                                                           {item.description}
                                                         </div>
                                                       </div>

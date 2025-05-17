@@ -8,6 +8,7 @@ import { getAllAssets } from "../../../../actions/assets";
 import { useTranslation } from "react-i18next";
 import { setAsset } from "@src/slices/assetsSlices";
 import { clearContact, setFatherNewContact } from "../../../../slices/contactsSlices";
+import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 
 
 const ContactsPopup = forwardRef(
@@ -76,7 +77,7 @@ const ContactsPopup = forwardRef(
               <div>
                 <p>{contact.contactName}</p>
                 <span>
-                  {contact.email}, {contact.companyAddress}
+                  {contact.companyEmail}
                 </span>
               </div>
             </div>
@@ -107,10 +108,11 @@ const ContactsPopup = forwardRef(
           onClick={() => { 
             if(type === 'contact'){
             dispatch(clearContact());
-            dispatch(setFatherNewContact('contacts'))
+            dispatch(setFatherNewContact('panel'))
             setNewContact(true)
             } else if (type === 'asset'){
             dispatch(setAsset(null))
+            dispatch(setFatherNewAsset('panel'))
             setNewAsset(true)
             }
           }}

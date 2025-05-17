@@ -263,7 +263,6 @@ const updateContactController = async (req, res) => {
       infoBill: clientData.contactData.infoBill,
       paymethod: clientData.contactData.paymethod,
     };
-
     // Si hay imagen, la guardamos en el campo image
     if (
       clientData.contactData.image &&

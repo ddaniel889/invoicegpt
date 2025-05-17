@@ -16,7 +16,8 @@ const AddDiscount = ({
   setIsAnimating,
   setDiscountQuantity,
   // handlePercentageChange,
-  fatherSelectedDiscount
+  fatherSelectedDiscount,
+  setEditingDiscount
 }) => {
   const [t] = useTranslation("InfoBill");
   const [selectedRow, setSelectedRow] = useState(null);
@@ -68,6 +69,7 @@ const AddDiscount = ({
 
   const handleCloseNewClient = () => {
     setIsAnimating(true);
+    setEditingDiscount && setEditingDiscount(true)
     setTimeout(() => {
       setShowDiscountModal(false);
       setIsAnimating(false);

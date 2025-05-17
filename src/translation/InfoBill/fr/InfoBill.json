@@ -43,5 +43,11 @@
     "selectLocation": "Sélectionner l'emplacement",
     "cancel": "Annuler"    ,
     "LocationName": "Nom de l'emplacement" ,
-    "addLocation": "Ajouter un emplacement"
+    "addLocation": "Ajouter un emplacement",
+    "wantSaveRecurrentDoc": "Souhaitez-vous créer un document récurrent à partir de celui-ci ?" ,
+    "selectFrequencyRecurrentDoc": "Choisissez la fréquence à laquelle le document récurrent doit être généré" ,
+    "automaticallyRenameFiles": "Renomme automatiquement vos fichiers"  ,
+    "setClearCustomNames": "Définissez des noms clairs et personnalisés pour tout organiser."  ,
+    "write[id][title]toCustomDocuments": "Écrivez [id], [title], [date], [totalamount], [contactid], [category] pour personnaliser les documents téléchargés.",
+    "firtsDayMonth": "Le premier jour de chaque mois, la facture créée sera enregistrée avec la date mise à jour à l'emplacement sélectionné."
 }

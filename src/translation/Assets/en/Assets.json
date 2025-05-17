@@ -83,5 +83,10 @@
   "expired": "Expired",
   "cancelled": "Cancelled",
   "contact": "Contact",
-  "from": "From"
+  "from": "From",
+  "type": "Type" ,
+  "tags": "Tags"  ,
+  "addTag": "Add Tag"   ,
+  "noDocumentsFound": "No documents found for this Asset",
+  "allTransactionsListedHere": "All documents with this asset will be listed here"
 }

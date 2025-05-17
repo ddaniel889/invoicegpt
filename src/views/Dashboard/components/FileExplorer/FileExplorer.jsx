@@ -8,13 +8,19 @@ import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.sv
 import horizontalDots from "../../assets/S3/horizontalDots.svg";
 import filterIcon from "../../assets/S3/filterIconBars.svg";
 import filterIconGreen from "../../assets/filtersIconBarGreen.svg";
-import { ReactComponent as Plusgreen } from "../../assets/plusIconGreen2.svg";
+import Image from "../../assets/image-icon.svg";
 import { MutatingDots } from "react-loader-spinner";
-import Filter from "./Filters";
+import pdfIcon from "../../assets/PdfCircle.svg";
+import xmlIcon from "../../assets/XmlsCircle.svg";
+import htmlIcon from "../../assets/htmlIcon.svg";
+import jsonIcon from "../../assets/jsonIcon.svg";
+import pngIcon from "../../assets/pngIcon.svg";
 import { ReactComponent as HouseIcon } from "../../assets/HouseIcon.svg";
 import { ReactComponent as ArrowRightText } from "../../assets/arrowRightText.svg";
 import menuIcon from "../../assets/menuIconBlack.svg"; // Ícono de menú
 import ImageEmpty from "../../assets/ImageEmpty.svg";
+import { FaRegFilePdf } from "react-icons/fa";
+import { TbFileTypeXml, TbFileTypeHtml } from "react-icons/tb";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -59,7 +65,7 @@ export default function FileExplorer({
   setSelectedPdf,
   leftWidth,
   setSelectedFileS3,
-  setFileNameS3
+  setFileNameS3,
 }) {
   const { t } = useTranslation("PanelTemplate");
   const dispatch = useDispatch();
@@ -84,14 +90,14 @@ export default function FileExplorer({
     element.startX = e.pageX - element.offsetLeft;
     element.scrollLeft = element.scrollLeft;
   };
-console.log('userFilesuserFilesuserFilesuserFiles',userFiles)
-    const { path } = useParams();
-    const [tempPath,setTempPath] = useState('')
+  console.log("userFilesuserFilesuserFilesuserFiles", userFiles);
+  const { path } = useParams();
+  const [tempPath, setTempPath] = useState("");
 
   useEffect(() => {
     if (currentPath) {
       const encodedPath = encodeURIComponent(currentPath);
-      const trimmed = encodedPath.split('%2F').slice(1).join('%2F'); 
+      const trimmed = encodedPath.split("%2F").slice(1).join("%2F");
 
       if (trimmed && path !== trimmed) {
         navigate(`/admin/panel/path/${trimmed}`, { replace: true });
@@ -101,16 +107,17 @@ console.log('userFilesuserFilesuserFilesuserFiles',userFiles)
 
   useEffect(() => {
     if (path) {
-      console.log(`🔍 Path encontrado en la URL al cargar:${user.id}/${decodeURIComponent(path)}`);
-      setTempPath(`${user.id}/${decodeURIComponent(path)}`)
+      console.log(
+        `🔍 Path encontrado en la URL al cargar:${user.id}/${decodeURIComponent(path)}`
+      );
+      setTempPath(`${user.id}/${decodeURIComponent(path)}`);
       dispatch(setCurrentPath(`${user.id}/${decodeURIComponent(path)}`));
     }
-  }, [dispatch, path]); 
+  }, [dispatch, path]);
 
-useEffect(() => {
-  dispatch(setCurrentPath(tempPath));
-}, [tempPath])
-
+  useEffect(() => {
+    dispatch(setCurrentPath(tempPath));
+  }, [tempPath]);
 
   const handleMouseMove = (e) => {
     const element = breadCrumbsRef.current;
@@ -260,12 +267,36 @@ useEffect(() => {
 
     const extension = key.split(".").pop().toLowerCase();
 
-    if (["png", "jpg", "svg", "jpeg", "gif"].includes(extension)) {
+    if (["svg", "gif"].includes(extension)) {
       return imageIcon;
     }
 
-    if (["js", "html", "css", "json", "java"].includes(extension)) {
+    if (["jpg", "jpeg", "JPG", "JPEG"].includes(extension)) {
+      return Image;
+    }
+
+    if (["js", "css", "java"].includes(extension)) {
       return codeIcon;
+    }
+
+    if (["pdf", "PDF"].includes(extension)) {
+      return pdfIcon;
+    }
+
+    if (["xml", "XML"].includes(extension)) {
+      return xmlIcon;
+    }
+
+    if (["html", "HTML"].includes(extension)) {
+      return htmlIcon;
+    }
+
+    if (["json", "JSON"].includes(extension)) {
+      return jsonIcon;
+    }
+
+    if (["png", "PNG"].includes(extension)) {
+      return pngIcon;
     }
 
     return fileIcon;
@@ -700,6 +731,31 @@ useEffect(() => {
       inputRefs.current[renameFolder].focus();
     }
   }, [renameFolder]);
+
+  const iconToUserFiles = (key) => {
+    // if (key.includes(".pdf") || key.includes(".PDF")) {
+    //   return (
+    //     <div style={{ width: "24px" }}>
+    //       <FaRegFilePdf style={{ width: "100%" }} />
+    //     </div>
+    //   );
+    // } else if (key.includes(".xml") || key.includes(".XML")) {
+    //   return (
+    //     <div style={{ width: "16px" }}>
+    //       <TbFileTypeXml style={{ width: "100%" }} />
+    //     </div>
+    //   );
+    // } else if (key.includes(".html") || key.includes(".HTML")) {
+    //   return (
+    //     <div style={{ width: "16px" }}>
+    //       <TbFileTypeHtml style={{ width: "100%" }} />
+    //     </div>
+    //   );
+    // } else {
+    return <img src={getFileIcon(key)} alt="file-icon" className={styles.iconImages} />;
+    // }
+  };
+
   return (
     <>
       <div
@@ -718,7 +774,6 @@ useEffect(() => {
         onDragLeave={() => setDragingOverContainer(false)}
       >
         <div className={styles.searchContainer}>
-       
           <SearchIconWithIcon
             ref={searchInputRef}
             searchTerm={searchTerm}
@@ -841,24 +896,20 @@ useEffect(() => {
                           if (typeof setSelectedFileS3 === "function") {
                             setSelectedFileS3(item);
                           }
-                          setFileNameS3(item.Key.split("/").pop())
-                          console.log('este es el item a seleccionar',item)
+                          setFileNameS3(item.Key.split("/").pop());
+                          console.log("este es el item a seleccionar", item);
                           dispatch(selectDocument({ item }));
                           navigate("/admin/panel/" + uuid);
                         } else {
                           navigate("/admin/panel/" + item.ETag);
                           setSelectedFileS3(item);
                           dispatch(selectDocument({ item }));
-                          setFileNameS3(item.Key.split("/").pop())
-                          console.log('este es el item a seleccionar',item)
+                          setFileNameS3(item.Key.split("/").pop());
+                          console.log("este es el item a seleccionar", item);
                         }
                       }}
                     >
-                      <img
-                        src={getFileIcon(item.Key)}
-                        alt="file-icon"
-                        className={styles.fileIcon}
-                      />
+                      {iconToUserFiles(item.Key)}
                       {renameFolder == item.Key ? (
                         <input
                           ref={(el) => {
@@ -1022,15 +1073,15 @@ useEffect(() => {
               <div
                 className={styles.houseContainer}
                 onClick={() => {
-                  navigate('/admin/panel/')
-                  dispatch(setCurrentPath(user.id + "/"))
+                  navigate("/admin/panel/");
+                  dispatch(setCurrentPath(user.id + "/"));
                 }}
               >
                 <HouseIcon
-                     onClick={() => {
-                      navigate('/admin/panel/')
-                      dispatch(setCurrentPath(user.id + "/"))
-                    }}
+                  onClick={() => {
+                    navigate("/admin/panel/");
+                    dispatch(setCurrentPath(user.id + "/"));
+                  }}
                   className={`${styles.icon} ${styles.house}`}
                 />
               </div>

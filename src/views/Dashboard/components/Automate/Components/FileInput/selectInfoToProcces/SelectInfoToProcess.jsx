@@ -84,7 +84,7 @@ const SelectInfoToProcess = ({
 
   // let promptIncorrect = false
   const setPromptIncorrectFunction = () => {
-    console.log('esto es entra en el funcion para prompt incorrectos')
+    // console.log('esto es entra en el funcion para prompt incorrectos')
     if (labels[indexLabelToTitleDescription]?.conditions[labels[0]?.conditions?.length - 1]?.description === "Prompt enviado incorrecto") {
     setPromptIncorrect(true)
     labels[indexLabelToTitleDescription]?.conditions.pop()
@@ -109,7 +109,7 @@ const SelectInfoToProcess = ({
 
 
   const handleChange = (e, readyValue) => {
-    console.log('esto es handleChange', e)
+    // console.log('esto es handleChange', e)
     
     let value
     readyValue ? value = e.slice(0, MAX_LENGTH) :
@@ -242,7 +242,7 @@ const SelectInfoToProcess = ({
   };
 
   useEffect(() => {
-    console.log('esto es title description',titleDescription )
+    // console.log('esto es title description',titleDescription )
     if (titleDescription.title) {
       const updatedLabels = JSON.parse(JSON.stringify(labels));
 
@@ -266,7 +266,7 @@ const SelectInfoToProcess = ({
   }, [titleDescription]);
 
   useEffect(() => {
-    console.log('esto es useEffect donde se setea titledescription',automate.labelTitleDescription)
+    // console.log('esto es useEffect donde se setea titledescription',automate.labelTitleDescription)
     if (automate.labelTitleDescription.title) {
       setTitleDescription(automate.labelTitleDescription);
       dispatch(setLabelTitleDescription());
@@ -275,7 +275,7 @@ const SelectInfoToProcess = ({
 
       const updatedLabels = JSON.parse(JSON.stringify(labels));
 
-      console.log('esto es updatedLabels',updatedLabels)
+      // console.log('esto es updatedLabels',updatedLabels)
       // Add the new condition
       if(updatedLabels[indexLabelToTitleDescription]){
       updatedLabels[indexLabelToTitleDescription].conditions = [
@@ -555,7 +555,7 @@ const SelectInfoToProcess = ({
                       c.title.length > 10 ? c.title.slice(0, 10) + "..." : c.title
                     );
                   const extraCount = validConditions.length - 4;
-                    console.log('esto es titles',titles)
+                    // console.log('esto es titles',titles)
                   return {
                     'data-tooltip':
                       extraCount > 0
@@ -668,12 +668,12 @@ const SelectInfoToProcess = ({
                 <div className={styles.conditionsContainer}>
                   <div className={styles.conditions}>
                     {label.conditions.map((condition, i) => {
-                      console.log('esto es contition', condition)
+                      // console.log('esto es contition', condition)
                       if (
                         condition.title === "" &&
                         editConditionIndex === null
                       ) {
-                        console.log('esto es el primer condicional')
+                        // console.log('esto es el primer condicional')
                         const updatedLabels = [...labels];
                         updatedLabels[index].conditions.splice(i, 1);
                         setLabels(updatedLabels);
@@ -682,7 +682,7 @@ const SelectInfoToProcess = ({
                       if (
                         condition.description === 'Prompt enviado incorrecto'
                       ) {
-                         console.log('esto es el segundo condicional')
+                        //  console.log('esto es el segundo condicional')
                         setPromptIncorrectFunction()
                         return null
 
