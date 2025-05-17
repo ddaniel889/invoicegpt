@@ -19,11 +19,6 @@ const uploadToScalewayS3FromBuffer = async (
 ) => {
   if (!buffer) throw new Error("No se recibió un archivo válido");
 
-  console.log("userId", userId);
-  console.log("originalName", originalName);
-  console.log("mimeType", mimeType);
-  console.log("pathKey", pathKey);
-
   const docId = uuidv4();
   const path = `${userId}/`;
   const newPath = (pathKey === "/Inicio/" || pathKey === "") ? path : pathKey;

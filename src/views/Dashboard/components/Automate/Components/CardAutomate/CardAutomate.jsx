@@ -196,9 +196,11 @@ const CardAutomate = ({
                   {" "}
                   <AgoDate
                     dateString={
-                      automationData.updatedAt
+                      automationData?.updatedAt
                         ? Date.parse(automationData.updatedAt)
-                        : Date.parse(automationData.createdAt)
+                        : automationData?.createdAt
+                        ? Date.parse(automationData.createdAt)
+                        : null
                     }
                   />
                 </span>
@@ -209,9 +211,11 @@ const CardAutomate = ({
                 <span className={styles.dateAutomate}>
                 <AgoDate
                     dateString={
-                      automationData.updatedAt
+                      automationData?.updatedAt
                         ? Date.parse(automationData.updatedAt)
-                        : Date.parse(automationData.createdAt)
+                        : automationData?.createdAt
+                        ? Date.parse(automationData.createdAt)
+                        : null
                     }
                   />
                 </span>

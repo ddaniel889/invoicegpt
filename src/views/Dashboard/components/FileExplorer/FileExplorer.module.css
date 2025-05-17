@@ -531,3 +531,9 @@
 .panel {
   left: 0%;
 }
+
+
+.iconImages {
+  min-width: 22px;
+  min-height: 22px;
+}

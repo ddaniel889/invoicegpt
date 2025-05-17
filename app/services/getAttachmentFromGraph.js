@@ -31,6 +31,8 @@ const getAttachmentFromEmail = async (emailId, attachmentId, accessToken) => {
   }
 };
 
+console.log("getAttachmentFromEmail", getAttachmentFromEmail);
+
 const getOneDriveFileData = async (fileId, accessToken) => {
   try {
     // Obtener detalles del archivo (nombre y tipo MIME)
