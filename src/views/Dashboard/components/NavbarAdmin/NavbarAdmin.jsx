@@ -103,7 +103,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
 
 
-  console.log("esto es imagen error", imageError);
+  // console.log("esto es imagen error", imageError);
 
   const [showNewTagModal, setShowNewTagModal] = useState(false);
   const [showNewContact, setShowNewContact] = useState(false);
@@ -275,7 +275,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
     }
   }, [showNotification]);
   const [existCreateFolder, setExistCreateFolder] = useState(false);
-  console.log("fromPathfromPath", fromPath);
+  // console.log("fromPathfromPath", fromPath);
   // const profileContent = useMemo(() => {
   //   console.log('esta entrando al use memo de image profile')
   //   if (user?.profileImage && !imageError) {
@@ -295,7 +295,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   // }, [profileImage, nombre, imageError]);
 
   const [selectedAutomateToDelete, setSelectedAutomateToDelete] = useState(null);
-console.log('selectedAutomateToDelete',selectedAutomateToDelete)
+// console.log('selectedAutomateToDelete',selectedAutomateToDelete)
 
 const [voiceChat,setVoicechat] = useState(false)
 

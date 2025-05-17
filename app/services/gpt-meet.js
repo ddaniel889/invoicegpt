@@ -43,7 +43,7 @@ bar
 };
 
 
-const meetGPT = async (res, prompt, token, userId, id,language,description,tone,answer) => {
+const meetGPT = async (res, prompt, token, userId, id, language, description, tone, answer) => {
   return new Promise(async (resolve, reject) => {
     try {
       const start = performance.now()
@@ -142,7 +142,7 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
 
       let systemPrompt =
         `Eres un agente devuelveme la siguiente respuesta en JSON de la siguiente
-      pregunta: ${prompt}, necesito que me respondas en este lenguaje: ${language || "ingles"}, 
+      pregunta: ${prompt}, necesito que me respondas en este lenguaje: ${language || "español"}, 
       
       Adapta el **tono de la respuesta** según la siguiente escala:
       - 0 = Muy coloquial
@@ -159,28 +159,28 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
       
 
       TYPE puede ser:
-      - products: Si está buscando productos
-      - clients: Si está buscando clientes
+      - assets: Si está buscando productos o activos
+      - contacts: Si está buscando contactos de clientes, proveedores, etc.
       - docs: Si está buscando documentos
-      - other: Si no está buscando nada en especifico
       - graph: Si el usuario te pide una gráfica
       - api: Si el usuario te pide una conexión api
-
-
-      SQL es un objeto con la siguiente estructura:
-      que permite usar la base de datos couchdb con las funciones
-      find. Entonces necesito que me devuelvas el selector para la consulta.
-      
-      No pongas el sql.selector.type
+      - other: Si no está buscando nada en especifico
 
       {
-        "type": "products" | "clients" | "docs" | "other" | "graph" | "api",
+        "type": "assets" | "contacts" | "docs" | "other" | "graph" | "api",
         "response": "respuesta del prompt",
-        "sql": {}
+        "sql": [
+          "Preguntas especificas y de interes para la base de datos couchdb"
+        ]
       }
+
+      ** Reglas importantes **
+      Nunca añadir la variable sql.selector.type, solo usa el type que te da el usuario
+      El type solo puede ser: assets, contacts, docs, other, graph, api
       `
 
-   
+      console.log('systemPrompt', '23')
+
 
       const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
         {
@@ -204,9 +204,11 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
 
       const value_response = extractCodeBlocks(pre_response.data.choices[0].message.content)
       const json_response = JSON.parse(value_response[1])
-      // console.log('pre_response', json_response)
 
-      if(json_response.type == 'api') {
+      json_response.sql.push(prompt)
+      console.log('pre_response', json_response)
+
+      if (json_response.type == 'api') {
         // console.log('es de tipo api')
         for (let i = 0; i < 2; i++) {
           res.write(
@@ -229,7 +231,7 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
         })
 
         return false
-      }else if (json_response.type === 'graph') {
+      } else if (json_response.type === 'graph') {
 
         const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
           {
@@ -287,7 +289,7 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
         // Split text into smaller chunks
         const chunkSize = 100; // characters per chunk
         const textChunks = [];
-        
+
         for (let i = 0; i < text.length; i += chunkSize) {
           textChunks.push(text.slice(i, i + chunkSize));
         }
@@ -295,7 +297,7 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
         // console.log('text22', textChunks)
 
         const finish = performance.now()
-        const finishedAt = finish - start 
+        const finishedAt = finish - start
 
         // console.log('textChunks', textChunks)
         // Send each chunk with a small delay
@@ -315,7 +317,7 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
                   token: tokenOutput,
                   price: tokenOutputCost,
                 },
-                finishedAt:finishedAt,
+                finishedAt: finishedAt,
                 text: textChunks[i],
                 isLastChunk: i === textChunks.length - 1
               },
@@ -332,31 +334,107 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
         })
 
         return false
-      } else if (json_response.type !== 'other' && json_response.sql && json_response.sql.selector) {
-        const db = await connectDB(`db_${userId}_${json_response.type}`)
+      } else if (json_response.type !== 'other' && json_response.sql) {
 
+        // ===================>
+        sendTextData(res, json_response.response, 'voice')
+        sendTextData(res, '', 'pause')
+        sendTextData(res, 'Buscando información en la base de datos...', 'text')
+        sendTextData(res, '', 'pause')
+        sendTextData(res,
+          JSON.stringify({
+            type: 'info',
+            timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
+            data: {
+              id: '123',
+              text: 'Buscando información en la base de datos...'
+            }
+          }), 'action')
+        sendTextData(res, '', 'pause')
+        sendTextData(res, 'Voy a hacer algo sorprendente...', 'text')
+        // sendTextData(res, 'Jajaja woow, no te lo crees.. todavía no lo he hecho...', 'text')
+        console.log('123456')
+        return false
+        const sql_knowledge = [];
+        for (const query of json_response.sql) {
+          const prompt = `
+          De la siguiente pregunta: 
+          ${query}
 
-        let selector = json_response.sql.selector
-        delete selector.type
+          Creame un selector para la consulta de la base de datos couchdb que tenga parecido a lo que querremos
+          devuelveme el selector en JSON
 
-
-        const result = await db.find({
-          selector: {}
-          // selector: selector
-        })
-
-        systemPrompt =
-          `Actua como un asesor fiscal y contesta la siguiente pregunta:
-        ${prompt}
-        `
-
-        if (result.docs.length > 0) {
-          systemPrompt += `
-          Ten en cuenta el siguiente contexto:
-          ${JSON.stringify(result.docs)}
+          {
+            text: "texto de la pregunta",
+            sql: {
+              selector: "codigo del selector couchdb"
+            }
+          }
           `
-          // ${result.docs.map(doc => doc.response).join('\n')}
+
+          const know_response = await axios.post("https://api.openai.com/v1/chat/completions",
+            {
+              model: "gpt-4o-mini",
+              temperature: 0.7,
+              max_tokens: 2096,
+              messages: [{
+                role: 'user',
+                content: [{
+                  type: 'text',
+                  text: prompt
+                }],
+              }],
+            }, {
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          const know_value = extractCodeBlocks(know_response.data.choices[0].message.content)
+          const know_json = JSON.parse(know_value[1])
+          console.log('know_json', know_json)
+          // console.log('pre_response', json_response.sql.selector)
+
+          const db = await connectDB(`db_${userId}_${json_response.type}`)
+          const result = await db.find({
+            selector: know_json.sql.selector
+          })
+          console.log('result', result)
+
+
+          if (result.docs.length > 0) {
+            // return false
+            // sql_knowledge.push(result.docs)
+            sql_knowledge.push(result.docs)
+          }
+
+          // return false
         }
+
+        console.log('sql_knowledge', sql_knowledge)
+
+
+        return false
+        // const db = await connectDB(`db_${userId}_${json_response.type}`)
+        // console.log('selector', json_response.type)
+        // console.log('selector', json_response.sql.selector)  
+        // let selector = json_response.sql.selector
+        // delete selector.type
+        // const result = await db.find({
+        //   selector: {}
+        //   // selector: selector
+        // })
+        // systemPrompt =
+        //   `Actua como un asesor fiscal y contesta la siguiente pregunta:
+        // ${prompt}
+        // `
+        // if (result.docs.length > 0) {
+        //   systemPrompt += `
+        //   Ten en cuenta el siguiente contexto:
+        //   ${JSON.stringify(result.docs)}          `
+        //   // ${result.docs.map(doc => doc.response).join('\n')}
+        // }
 
         const conversation = [{
           role: 'user',
@@ -370,29 +448,22 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
           const tokenInput = enc.encode(systemPrompt).length
           const tokenInputCost = (tokenInput / 1000000) * inputTokenPricePerThousand
 
-
           for (const [index, userMessage] of conversation.entries()) {
-            const body = {
+            const response = await axios.post("https://api.openai.com/v1/chat/completions", {
               model: "gpt-4o-mini",
               temperature: 0.7,
               max_tokens: 2096,
               messages: [userMessage],
               stream: true,
-            }
+            }, {
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+              },
+              responseType: 'stream',
+            });
 
 
-            const response = await axios.post("https://api.openai.com/v1/chat/completions",
-              body,
-              {
-                headers: {
-                  'Content-Type': 'application/json',
-                  Authorization: `Bearer ${token}`,
-                },
-                responseType: 'stream',
-              });
-
-
-            // console.log('response', response.data)
             let value = ''
             response.data.on('data', (chunk) => {
               const lines = chunk
@@ -413,7 +484,6 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
                     let tokenOutput = enc.encode(textChunk).length
                     const tokenOutputCost =
                       (tokenOutput / 1000000) * outputTokenPricePerThousand
-
 
                     value += textChunk
                     res.write(
@@ -466,23 +536,53 @@ const meetGPT = async (res, prompt, token, userId, id,language,description,tone,
       });
     }
   })
-
-
-
-
-  ///////////////////////////////
-  ///////////////////////////////
-
 }
 
 
 
 
+const sendTextData = async (res, text, type) => {
+  try {
+    const enc = tiktoken.encoding_for_model('gpt-4o-mini')
+    const outputTokenPricePerThousand = 0.6
+
+    const textChunk = text.replace(/\n/g, '<br/>');
+    const tokenOutput = enc.encode(textChunk).length;
+    const tokenOutputCost = (tokenOutput / 1000000) * outputTokenPricePerThousand;
+
+    for (let i = 0; i < 1; i++) {
+    res.write(
+      JSON.stringify({
+        type: 'info',
+        timestamp: 'ABC123DEF4567890XYZ'.repeat(1000),
+        data: {
+          id: '1234',
+          type: type,
+          input: {
+            token: 0,
+            price: 0,
+          },
+          output: {
+            token: tokenOutput,
+            price: tokenOutputCost,
+          },
+          text: textChunk,
+        },
+      }) + '\n'
+    );
+    }
+    // Add a 2 second delay
+    await new Promise(resolve => setTimeout(resolve, 2000));
+  } catch (error) {
+    console.log('Error sending text data:', error);
+  }
+};
+
+
 
 const validateToken = async (token) => {
   try {
-
-    const response = await axios.get("https://api.openai.com/v1/models", {
+    await axios.get("https://api.openai.com/v1/models", {
       headers: {
         Authorization: `Bearer ${token}`,
       },

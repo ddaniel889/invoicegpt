@@ -93,7 +93,7 @@ const PanelTemplate = ({
 
     return path;
   });
-console.log('path del la pagina',pagePath)
+// console.log('path del la pagina',pagePath)
   const agentId = localStorage.getItem("selectedAgentId");
   const chatId = localStorage.getItem("selectedChatId");
   useEffect(() => {

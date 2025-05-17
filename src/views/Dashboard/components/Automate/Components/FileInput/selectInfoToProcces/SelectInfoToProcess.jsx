@@ -662,6 +662,9 @@ const SelectInfoToProcess = ({
                     {text && text.length}/{MAX_LENGTH}
                   </div>
                 </div>
+                <div>
+                  icono laura
+                </div>
                 <div className={styles.conditionsContainer}>
                   <div className={styles.conditions}>
                     {label.conditions.map((condition, i) => {
