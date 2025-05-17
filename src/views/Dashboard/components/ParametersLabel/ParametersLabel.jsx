@@ -104,24 +104,27 @@ export const ParametersLabel = ({
           collisionDetection={closestCenter}
           onDragEnd={handleDragEnd}
         >
-          <SortableContext items={parameters?.map((item) => item.id)}>
+          {Array.isArray(parameters) && (
+
+            <SortableContext items={parameters?.map((item) => item.id)}>
             <div className="space-y-2">
               {parameters?.map((item, index) => (
                 <SortableItem
-                  key={item.id}
-                  item={item}
-                  editingIndices={editingIndices}
-                  index={index}
-                  addUnit={addUnit}
-                  isCategory={isCategory}
-                  deleteParameter={deleteParameter}
-                  setContactDataInputs={setContactDataInputs}
-                  setEditingIndices={setEditingIndices}
-                  parameters={parameters}
+                key={item.id}
+                item={item}
+                editingIndices={editingIndices}
+                index={index}
+                addUnit={addUnit}
+                isCategory={isCategory}
+                deleteParameter={deleteParameter}
+                setContactDataInputs={setContactDataInputs}
+                setEditingIndices={setEditingIndices}
+                parameters={parameters}
                 />
               ))}
             </div>
           </SortableContext>
+            )}
         </DndContext>
       </div>
     </label>

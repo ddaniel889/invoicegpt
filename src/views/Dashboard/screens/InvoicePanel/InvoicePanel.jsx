@@ -79,6 +79,7 @@ export default function InvoicePanel() {
       // console.log('automation', automation)
 
       console.log("id", id);
+      console.log('=======================')
       const response = await dispatch(
         getOneDocsById({
           docId: id,

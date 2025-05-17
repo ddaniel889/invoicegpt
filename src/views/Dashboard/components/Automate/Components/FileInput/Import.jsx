@@ -33,6 +33,7 @@ const FileInputImport = ({
   setShowSelectOutputLocation,
   setShowCategory,
   formAutomateContainerRef,
+  renderedInBillComponent
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
@@ -118,7 +119,7 @@ const FileInputImport = ({
 
           <InputComponent
             readOnly={true}
-            value={configuration?.folderLocation}
+            value={configuration?.folderLocation || ''}
             setValue={(value) =>
               handleConfigurationChange("folderLocation", value)
             }
@@ -127,9 +128,15 @@ const FileInputImport = ({
             icon={<SearchSVG />}
             action={() => setShowSelectOutputLocation(true)}
             fromImport={"fromImport"}
-          />
+            />
+            {renderedInBillComponent && (
+              <Advertency
+            text={t('firtsDayMonth')}
+            />
+            )}
         </div>
-
+        {!renderedInBillComponent && (
+          <>
         <div className={styles.contentInput}>
           <p
             className={styles.titleContentInput}
@@ -180,7 +187,8 @@ const FileInputImport = ({
           </div>
         </div>
 
-        <CustomAutomationsWrapper
+
+<CustomAutomationsWrapper
           Icon={<ArrowSquare />}
           showContent={configuration?.selectStandardExport}
         >
@@ -500,6 +508,10 @@ const FileInputImport = ({
               ))}
           </div>
         </CustomAutomationsWrapper>
+        </>
+
+)}
+
       </div>
     </CustomAutomationsWrapper>
   );

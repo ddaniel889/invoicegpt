@@ -537,7 +537,8 @@ const popupButtonRef = useRef([]);
                     handleEditContact();
                     setSelectedRowIndex(null);
                     setSelectedContact(row?.id);
-                    setNewContact(false);
+                    setNewContact(true);
+                    
                   },
                 },
                 {
@@ -582,7 +583,8 @@ const popupButtonRef = useRef([]);
       </td>
       <td>{row?.companyEmail || row?.email}</td>
 
-      <td>{row?.companyPhoneNumber}</td>
+      <td> {row?.companyPhoneNumber[0]?.code}
+        {row?.companyPhoneNumber[0]?.number}</td>
       <td>{row?.companyAddress}</td>
       <td>{row?.taxNumber}</td>
       <td>

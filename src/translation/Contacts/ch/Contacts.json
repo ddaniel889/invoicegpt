@@ -142,5 +142,6 @@
   "expired": "过期",
   "cancelled": "已取消",
   "askAi": "询问AI"  ,
-  "from": "从" 
+  "from": "从" ,
+  "other": "其他" 
 }

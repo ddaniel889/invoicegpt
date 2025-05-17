@@ -180,5 +180,6 @@
     "3Days": "3 Dias",
     "4Days": "4 Dias",
     "5Days": "5 Dias",
-    "moreVariables": "Variáveis"
+    "moreVariables": "Variáveis",
+    "firtsDayMonth": "No primeiro dia de cada mês, a fatura criada será salva com a data atualizada no local selecionado." 
 }

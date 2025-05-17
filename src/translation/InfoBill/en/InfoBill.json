@@ -44,5 +44,11 @@
     "selectLocation": "Select Location"   ,
     "cancel": "Cancel" ,
     "LocationName": "Location Name"    ,
-    "addLocation": "Add Location"  
+    "addLocation": "Add Location"  ,
+    "wantSaveRecurrentDoc": "Do you want to create a recurring document from this?",
+    "selectFrequencyRecurrentDoc": "Choose how often the recurring document should be generated" ,
+    "automaticallyRenameFiles": "Automatically rename your files",
+    "setClearCustomNames": "Set clear and custom names to keep everything organized.",
+    "write[id][title]toCustomDocuments": "Type [id], [title], [date], [totalamount], [contactid], [category] to customize the uploaded documents",
+    "firtsDayMonth": "On the first day of each month, the created invoice will be saved with the updated date in the selected location."
 }

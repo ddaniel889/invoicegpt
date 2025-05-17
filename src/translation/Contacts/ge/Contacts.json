@@ -142,5 +142,6 @@
   "expired": "Abgelaufen",
   "cancelled": "Storniert",
   "askAi": "KI fragen" ,
-  "from": "Von" 
+  "from": "Von" ,
+  "other": "Andere"
 }

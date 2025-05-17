@@ -142,5 +142,6 @@
   "expired": "Expiré",
   "cancelled": "Annulés",
   "askAi": "Demander à l'IA" ,
-  "from": "Depuis" 
+  "from": "Depuis" ,
+  "other": "Autre" 
 }

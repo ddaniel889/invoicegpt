@@ -83,5 +83,10 @@
   "expired": "过期",
   "cancelled": "已取消",
   "contact": "联系人",
-  "from": "从"
+  "from": "从",
+  "type": "类型" ,
+  "tags": "标签"  ,
+  "addTag": "添加标签" ,
+  "noDocumentsFound": "未找到与此资产相关的文件"  ,
+  "allTransactionsListedHere": "所有包含此资产的文件将显示在这里"  
 }

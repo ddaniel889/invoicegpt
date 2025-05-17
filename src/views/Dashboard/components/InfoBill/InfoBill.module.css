@@ -516,3 +516,148 @@
   -ms-border-radius: 50%;
   -o-border-radius: 50%;
 }
+
+.quantityContainer{
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  >div{
+    flex: 1;
+  }
+}
+
+
+.infoContainerWrapper {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 0;
+  /* height: 45px; */
+  justify-content: space-between;
+}
+
+.infoContainer {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+
+  div {
+    color: var(--_1f184b-color);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  span {
+    /* max-width: 360px; */
+    color: var(--_1f184b-color);
+    font-size: 12px;
+    font-weight: 300;
+
+    @media (width<=768px) {
+
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      /* Limitar a 3 líneas */
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+}
+
+.editableInputHeader {
+  p {
+    margin: 0;
+  }
+}
+
+.contentContainer {
+  &.active {
+    display: block;
+  }
+
+  &.disabled {
+    display: none;
+  }
+}
+
+.inputTypeClient {
+  border: none;
+  outline: none;
+  font-size: 14px;
+  font-weight: 400;
+  min-height: 21px !important;
+  background-color: var(--f4-background);
+  border-radius: 5px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+
+  &::placeholder {
+    color: var(--_75-color);
+  }
+}
+
+.keywordContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 9px 0;
+
+  .keyword {
+    display: flex;
+    gap: 9px;
+    padding: 3px 12px;
+    border-radius: 30px;
+    border: 1px solid var(--e0e3e6-border); 
+    align-items: center;
+  }
+}
+
+.cardTypesContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 9px 0;
+}
+
+.singleTypeCard {
+  display: flex;
+  gap: 9px;
+  padding: 3px 12px;
+  border-radius: 30px;
+  border: 1px solid var(--e0e3e6-border) ;
+
+  span {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--_2a2e32-color);
+    user-select: none;
+  }
+}
+
+.messageConfigurationContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.selectedVariablesContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0;
+
+  .selectedVariables {
+    display: flex;
+    gap: 9px;
+    padding: 3px 12px;
+    border-radius: 30px;
+    border: 1px solid var(--e0e3e6-border) ;
+    align-items: center;
+    width: fit-content;
+  }
+}

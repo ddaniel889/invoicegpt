@@ -21,7 +21,9 @@ const ModalTemplate = ({
   handleDelete,
   setShowNewBill,
   assets,
-  contact
+  contact,
+  profileImageCenter,
+  setShowNewContact
 }) => {
   const [t] = useTranslation("Contacts");
   const navigate = useNavigate();
@@ -65,11 +67,12 @@ const ModalTemplate = ({
               <ArrowDown className={styles.icon} />
             </div> */}
             <h3>
-              {typeTextHeader} {text}
+            {newContact ? t('new') : t('update')} {text}
+              {/* {typeTextHeader} {text} */}
             </h3>
           </div>
           <div className={styles.buttonContainer}>
-            {(!sliceNewContactProp && assets) && (
+            {(!newContact && assets) && (
               <>
                 <Button
                   type={"white"}
@@ -81,28 +84,38 @@ const ModalTemplate = ({
                   {t('seeTransactions')}
                 </Button>
                 {/* <Button action={() => setShowNewBill(true)}>{t('newInvoice')}</Button> */}
-                <Button action={() =>  dispatch(sliceSetShowNewBill())}>{t('newInvoice')}</Button>
+                {/* <Button action={() =>  dispatch(sliceSetShowNewBill())}>{t('newInvoice')}</Button> */}
               </>
             )}
 
+            <Button action={() => handleCloseNewClient()} type="white">
+              {t('cancel')}
+            </Button>
+            {(!newContact && assets) && (
+              <>
+            
+                {/* <Button action={() => setShowNewBill(true)}>{t('newInvoice')}</Button> */}
+                <Button action={() =>  dispatch(sliceSetShowNewBill())}>{t('newInvoice')}</Button>
+              </>
+            )}
             <Button action={(e) => handleActionSave(e)}>
-              {sliceNewContactProp ? t('save') : t('update')}
+              {newContact ? t('save') : t('update')}
             </Button>
           </div>
         </div>
         <div>
-          {!sliceNewContactProp && (
+        </div>
+        <div
+          className={`${styles.contentContainer} ${reverseMobile && styles.reverseMobile} ${profileImageCenter && styles.profileImageCenter}`}
+          >
+          {children}
+          </div>
+    
+          {!newContact && (
             <div className={styles.deleteContact} onClick={handleDelete}>
               <RedTrash className={styles.icon} /> {t('delete')} {text}
             </div>
           )}
-        </div>
-        <div
-          className={`${styles.contentContainer} ${reverseMobile && styles.reverseMobile}`}
-        >
-          {children}
-        </div>
-    
       </div>
     </>
   );

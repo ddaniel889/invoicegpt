@@ -31,11 +31,11 @@ import { getAllDocsByContact } from "../../../../actions/docs";
 import { useTranslation } from "react-i18next";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 
-
 import VariableModal from "../VariableModal/VariableModal";
 
 import { useNavigate, useParams } from "react-router-dom";
 import AddLocation from "../AddLocation/AddLocation";
+import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
 
 const ButtonLabelCommponentWithButton = ({
   textHeader,
@@ -143,18 +143,28 @@ const CheckedInput = ({
   setValueState,
   fieldName,
   value,
+  valueChecked,
+  valueCheckedName
 }) => {
   const { t } = useTranslation("Assets");
-  const [isChecked, setIsChecked] = useState(false);
+  const [isChecked, setIsChecked] = useState(valueChecked);
   const [inputValue, setInputValue] = useState("");
   const [isFocused, setIsFocused] = useState(false);
   const [selectedContact, setSelectedContact] = useState(null);
   const contactsRef = useRef(null);
 
+  useEffect(() => {
+    setIsChecked(valueChecked)
+  
+    
+  }, [valueChecked])
+  
+
   console.log(showNewContact);
   const handleContactClick = (contact) => {
+    console.log('seleccionando contacto: ', contact)
     setSelectedContact(contact);
-    setValueState(fieldName, contact.name);
+    setValueState(fieldName, contact?.contactName);
     // setInputValue(contact.name);
     setIsFocused(false); // Cierra el dropdown después de seleccionar
   };
@@ -177,7 +187,10 @@ const CheckedInput = ({
         <input
           type="checkbox"
           checked={isChecked}
-          onChange={() => setIsChecked((prev) => !prev)}
+          onChange={() => {
+            setValueState(valueCheckedName, !valueChecked)
+            setIsChecked((prev) => !prev)
+          }}
         />
         <span>{text}</span>
       </div>
@@ -199,6 +212,8 @@ const CheckedInput = ({
           ref={contactsRef}
           handleContactClick={handleContactClick}
           setShowNewContact={setShowNewContact}
+          type="contact"
+          inputValue={value}
         />
       )}
     </div>
@@ -218,7 +233,7 @@ const NewProduct = ({
   // showAddTags, // variable condicional para mostrar newtag
   // limit,// trae los limites del paginado de assets, y no se puede modificar, con lo que condiciona limite de docs asociados al asset, no le encuentro logica
   fn, // esta funcion llama a get all assets y set la variable assets y todos, sirve cuando se crea un nuevo activo
-  setNewAsset
+  setNewAsset,
 }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
 
@@ -234,9 +249,7 @@ const NewProduct = ({
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
 
-
-
-  console.log('esto es father new asset', fatherNewAsset)
+  console.log("esto es father new asset", fatherNewAsset);
 
   const [userData, setUserData] = useState({
     category: t("selectAnOption"),
@@ -249,22 +262,20 @@ const NewProduct = ({
 
   const [image, setImage] = useState({});
 
-
   const tableHeaders = [
     { label: t("date"), key: "date" },
     { label: t("discount"), key: "discount" },
     { label: t("number"), key: "number" },
-    { label: t("total"), key: "total" }
+    { label: t("total"), key: "total" },
   ];
 
   console.log("asset", asset);
 
-
   useEffect(() => {
-    userData.selectedTags && userData.selectedTags.length > 0 ?
-      setUserData({ ...userData, selectedTags: [...selectedTags] }) :
-      setUserData({ ...userData, selectedTags: [...selectedTags] })
-  }, [selectedTags])
+    userData.selectedTags && userData.selectedTags.length > 0
+      ? setUserData({ ...userData, selectedTags: [...selectedTags] })
+      : setUserData({ ...userData, selectedTags: [...selectedTags] });
+  }, [selectedTags]);
 
   useEffect(() => {
     if (!asset && assetId) {
@@ -273,7 +284,9 @@ const NewProduct = ({
         console.log("esta es la respuesta del get asset", response);
 
         setUserData(response.payload.data);
-      response.payload.data &&   response.payload.data.selectedTags && setSelectedTags([...response.payload.data.selectedTags])
+        response.payload.data &&
+          response.payload.data.selectedTags &&
+          setSelectedTags([...response.payload.data.selectedTags]);
       };
       setAssetState(true);
       fn();
@@ -284,7 +297,7 @@ const NewProduct = ({
     if (asset && Object.keys(asset).length > 0) {
       setUserData(asset);
     }
-    asset && asset.selectedTags && setSelectedTags([...asset.selectedTags])
+    asset && asset.selectedTags && setSelectedTags([...asset.selectedTags]);
   }, [asset]); // Se ejecuta cuando `asset` cambia
 
   console.log("esto es user data", userData);
@@ -323,38 +336,45 @@ const NewProduct = ({
 
   console.log("editando asset", asset);
 
-
   const handleCloseNewClient = () => {
     setIsAnimating(true);
-    console.log('esto es fatherNewAsset de new asset', fatherNewAsset)
-    setNewAsset && setNewAsset(false)
+    console.log("esto es fatherNewAsset de new asset", fatherNewAsset);
+    setNewAsset && setNewAsset(false);
     setTimeout(() => {
       setShowNewClient && setShowNewClient(false);
       // setShowNewAsset && setShowNewAsset(false);
-      fatherNewAsset === 'home' ? navigate(`/admin/home`) :
-        fatherNewAsset === 'assets' ? navigate(`/admin/assets`) :  
-        fatherNewAsset === 'panel' ? navigate(`/admin/panel`) : navigate(`/admin/assets`)
-      dispatch(setFatherNewAsset(''))
+      fatherNewAsset === "home"
+        ? navigate(`/admin/home`)
+        : fatherNewAsset === "assets"
+          ? navigate(`/admin/assets`)
+          : fatherNewAsset === "panel"
+            ? navigate(`/admin/panel`)
+            : navigate(`/admin/assets`);
+      dispatch(setFatherNewAsset(""));
       setIsAnimating(false);
     }, 300);
   };
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      console.log('esto es fatherNewAsset de new asset', fatherNewAsset)
+      console.log("esto es fatherNewAsset de new asset", fatherNewAsset);
       if (event.key === "Escape") {
         setIsAnimating(true);
-         setNewAsset && setNewAsset(false)
+        setNewAsset && setNewAsset(false);
         setTimeout(() => {
           setShowNewClient && setShowNewClient(false);
 
           // setShowNewAsset && setShowNewAsset(false);
 
           setIsAnimating(false);
-          fatherNewAsset === 'home' ? navigate(`/admin/home`) :
-            fatherNewAsset === 'assets' ? navigate(`/admin/assets`) :
-             fatherNewAsset === 'panel' ? navigate(`/admin/panel`) : navigate(`/admin/assets`)
-          dispatch(setFatherNewAsset(''))
+          fatherNewAsset === "home"
+            ? navigate(`/admin/home`)
+            : fatherNewAsset === "assets"
+              ? navigate(`/admin/assets`)
+              : fatherNewAsset === "panel"
+                ? navigate(`/admin/panel`)
+                : navigate(`/admin/assets`);
+          dispatch(setFatherNewAsset(""));
           // navigate(`/admin/assets`);
         }, 250);
       }
@@ -384,8 +404,8 @@ const NewProduct = ({
   const [taxState, setTaxState] = useState(false);
   const [discountState, setDiscountState] = useState(false);
   const [locationState, setLocationState] = useState(false);
-  const [category, setCategory] = useState(t("selectAnOption"));
-const [location,setLocation]= useState(null)
+  const [type, setType] = useState(t("selectAnOption"));
+  const [location, setLocation] = useState(null);
 
   const [editingTax, setEditingTax] = useState(false);
   const [editingDiscount, setEditingDiscount] = useState(false);
@@ -395,7 +415,7 @@ const [location,setLocation]= useState(null)
     setUserData((prev) => ({ ...prev, taxQuantity: newTaxQuantity }));
   };
   const handleDiscountQuantityChange = (newDiscountQuantity) => {
-    console.log('esto es newDiscountQuantity en newasset', newDiscountQuantity)
+    console.log("esto es newDiscountQuantity en newasset", newDiscountQuantity);
     setUserData((prev) => ({ ...prev, DiscountQuantity: newDiscountQuantity }));
   };
   const handleCheckedInputs = (field, value) => {
@@ -473,37 +493,27 @@ const [location,setLocation]= useState(null)
   }, [asset]);
   console.log("docs de un asset:", mockDocs);
 
-
-
   const renderRow = (row, index) => (
-      <tr
-        key={index}
-        className={styles.optionsTr}
-      >
-        <td>
-          {row.date}
-        </td>
-        <td>{row.discount}</td>
-        <td>
-          {row.number}
-        </td>
-         <td>{row.total}</td>
-      </tr>
-    );
+    <tr key={index} className={styles.optionsTr}>
+      <td>{row.date}</td>
+      <td>{row.discount}</td>
+      <td>{row.number}</td>
+      <td>{row.total}</td>
+    </tr>
+  );
 
+  useEffect(() => {
+    
+    setType(userData?.type)
+  }, [userData?.type])
+  
+console.log('userDatauserDatauserDatauserData',userData)
   return (
     <div className={styles.overlay}>
       <div className={styles.bg} onClick={() => handleCloseNewClient()}></div>
       <div className={styles.newProductContainer}>
-
         <ModalTemplate
-          text={
-            userData?.category == t("other") ||
-              userData?.category == 'other' ||
-              userData?.category === t("selectAnOption")
-              ? t("asset")
-              : userData?.category
-          }
+          text={type}
           typeTextHeader={
             asset && Object.keys(asset).length > 0 ? t("edit") : t("new")
           }
@@ -515,6 +525,7 @@ const [location,setLocation]= useState(null)
           actionSave={handleCreateAsset}
           handleDelete={handleDelete}
           assets={true}
+          profileImageCenter={true}
         >
           <div
             className={`${styles.newClientContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
@@ -527,10 +538,10 @@ const [location,setLocation]= useState(null)
                       `}
               >
                 <button
-                  className={userData?.category == t("other") || userData?.category == 'other' && styles.selected}
+                  className={type == t("other") && styles.selected}
                   onClick={() => {
-                    setUserData((prev) => ({ ...prev, category: t("other") }));
-                    setCategory(t("other"));
+                    setUserData((prev) => ({ ...prev, type: t("other") }));
+                    setType(t("other"));
                   }}
                   type="button"
                 >
@@ -538,30 +549,26 @@ const [location,setLocation]= useState(null)
                 </button>
 
                 <button
-                  className={
-                    userData.category == t("service") && styles.selected
-                  }
+                  className={type == t("service") && styles.selected}
                   onClick={() => {
                     setUserData((prev) => ({
                       ...prev,
-                      category: t("service"),
+                      type: t("service"),
                     }));
-                    setCategory(t("service"));
+                    setType(t("service"));
                   }}
                   type="button"
                 >
                   {t("service")}
                 </button>
                 <button
-                  className={
-                    userData.category == t("product") && styles.selected
-                  }
+                  className={type == t("product") && styles.selected}
                   onClick={() => {
                     setUserData((prev) => ({
                       ...prev,
-                      category: t("product"),
+                      type: t("product"),
                     }));
-                    setCategory(t("product"));
+                    setType(t("product"));
                   }}
                   type="button"
                 >
@@ -597,57 +604,52 @@ const [location,setLocation]= useState(null)
                       </p>
                       <div
                         className={styles.selectCategory}
-                        onClick={() => setShowVariableModal(true)}
+                        onClick={() => setShowVariableModal((prev) => !prev)}
                       >
-                        {t("selectAnOption")}
+                        { userData?.selectedVariables?.[0]?.title ?userData?.selectedVariables?.[0]?.title :t("selectAnOption")}
                       </div>
                     </div>
-                    {showVariableModal && (
-                      <VariableModal
-                        setShowVariableModal={setShowVariableModal}
-                        type={"category"}
-                      />
-                    )}
+
                     <div className={styles.categoryContainer}>
                       <p>
-                        <strong>{t("concept")}</strong>
+                        <strong>{t("type")}</strong>
                       </p>
                       <CustomDropdown
                         options={
-                          category == t("product")
+                          type == t("product")
                             ? [
-                              t("buys"),
-                              t("sale"),
-                              t("inventory"),
-                              t("production"),
-                              t("domesticConsumption"),
-                            ]
-                            : category == t("service")
-                              ? [
-                                t("recurringServices"),
-                                t("uniqueServices"),
-                                t("workHours"),
-                                t("projects"),
-                                t("consulting"),
-                              ]
-                              : [
                                 t("buys"),
                                 t("sale"),
                                 t("inventory"),
                                 t("production"),
                                 t("domesticConsumption"),
-                                t("recurringServices"),
-                                t("uniqueServices"),
-                                t("workHours"),
-                                t("projects"),
-                                t("consulting"),
                               ]
+                            : type == t("service")
+                              ? [
+                                  t("recurringServices"),
+                                  t("uniqueServices"),
+                                  t("workHours"),
+                                  t("projects"),
+                                  t("consulting"),
+                                ]
+                              : [
+                                  t("buys"),
+                                  t("sale"),
+                                  t("inventory"),
+                                  t("production"),
+                                  t("domesticConsumption"),
+                                  t("recurringServices"),
+                                  t("uniqueServices"),
+                                  t("workHours"),
+                                  t("projects"),
+                                  t("consulting"),
+                                ]
                         }
                         selectedOption={userData?.category}
                         setSelectedOption={(selected) =>
                           setUserData({
                             ...userData,
-                            category: selected,
+                            concept: selected,
                           })
                         }
                       />
@@ -718,7 +720,7 @@ const [location,setLocation]= useState(null)
                     <div className={styles.infoCustomLabel}>
                       <input
                         type="number"
-                        value={userData.taxQuantity}
+                        value={userData?.taxQuantity}
                         onChange={(e) => {
                           if (e.target.value >= 0 && e.target.value <= 100) {
                             setUserData({
@@ -752,18 +754,22 @@ const [location,setLocation]= useState(null)
                       text={t("checkIfYourAreOwner")}
                       inputPlaceholder={t("searchAndSelectSuppliers")}
                       type={"supplier"}
-                      value={userData.provider_default}
+                      value={userData?.provider_default}
+                      valueChecked={userData?.provider_default_checked}
                       setShowNewContact={setShowNewContact}
                       showNewContact={showNewContact}
                       setValueState={handleCheckedInputs}
                       fieldName="provider_default"
+                      valueCheckedName={'provider_default_checked'}
                     />
                     <CheckedInput
                       title={t("productionCost")}
                       text={t("checkIfWantAddAcquisitionCost")}
                       setValueState={handleCheckedInputs}
                       fieldName="cost_production"
-                      value={userData.cost_production}
+                      value={userData?.cost_production}
+                      valueChecked={userData?.cost_production_checked}
+                      valueCheckedName={'cost_production_checked'}
                     />
                   </div>
                 </div>
@@ -775,14 +781,18 @@ const [location,setLocation]= useState(null)
                       text={t("checkIfYouwWantAddRecommendedPrice")}
                       setValueState={handleCheckedInputs}
                       fieldName="retail_price"
-                      value={userData.retail_price}
+                      value={userData?.retail_price}
+                      valueChecked={userData?.retail_price_checked}
+                      valueCheckedName={'retail_price_checked'}
                     />
                     <CheckedInput
                       title={t("supplement")}
                       text={t("checkIfYouWantAddSurchage")}
                       setValueState={handleCheckedInputs}
                       fieldName="supplement"
-                      value={userData.supplement}
+                      value={userData?.supplement}
+                      valueChecked={userData?.supplement_checked}
+                      valueCheckedName={'supplement_checked'}
                     />
                   </div>
                 </div>
@@ -827,14 +837,13 @@ const [location,setLocation]= useState(null)
                       <div className={styles.infoCustomLabel}>
                         <input
                           type="text"
-                          value={userData.name_store}
+                          value={userData?.name_store}
                           onChange={(e) => {
-                              setUserData({
-                                ...userData,
-                                name_store: e.target.value,
-                              });
+                            setUserData({
+                              ...userData,
+                              name_store: e.target.value,
+                            });
                           }}
-                        
                           disabled={!editingLocation}
                         />
                         <div className={styles.btnContainer}>
@@ -860,7 +869,7 @@ const [location,setLocation]= useState(null)
                 <div className={styles.label}>
                   {" "}
                   <ParametersLabel
-                    parameters={userData.parameters}
+                    parameters={userData?.parameters}
                     setContactDataInputs={setUserData}
                     editingIndices={editingIndices}
                     setEditingIndices={setEditingIndices}
@@ -889,7 +898,11 @@ const [location,setLocation]= useState(null)
                       <div className={styles.infoCustomLabel}>
                         <input
                           type="number"
-                          value={userData.DiscountQuantity ? userData.DiscountQuantity.quantity : ""}
+                          value={
+                            userData?.DiscountQuantity
+                              ? userData?.DiscountQuantity.quantity
+                              : ""
+                          }
                           onChange={(e) => {
                             if (e.target.value >= 0 && e.target.value <= 100) {
                               setUserData({
@@ -897,7 +910,8 @@ const [location,setLocation]= useState(null)
                                 DiscountQuantity: {
                                   title: "emty",
                                   type: "discount",
-                                  quantity:  e.target.value,}
+                                  quantity: e.target.value,
+                                },
                               });
                             }
                           }}
@@ -924,26 +938,30 @@ const [location,setLocation]= useState(null)
                     setSelectedTags={setSelectedTags}
                     selectedTags={selectedTags}
                     setTags={userData}
-
                     tags={
-                      // asset && asset.tags && asset.tags.length > 0? asset.tags : 
-                      userData.tags}
+                      // asset && asset.tags && asset.tags.length > 0? asset.tags :
+                      userData?.tags
+                    }
                     setShowAddTags={setShowAddTags}
                   />
                 </div>
                 <div className={`${styles.label} ${styles.docsContainer}`}>
                   {mockDocs?.length === 0 || !mockDocs ? (
-                    <h3>{t("doesNotContainDocs")}</h3>
+                     <SkeletonScreen
+                     labelText={t("noDocumentsFound")}
+                     helperText={t("allTransactionsListedHere")}
+                     showInput={true}
+                     enableLabelClick={false}/>
                   ) : (
                     <DynamicTable
-                                columns={tableHeaders}
-                                // data={docByClient?.doc?.totalData?.assetList || assets}
-                                data={mockDocs}
-                                renderRow={renderRow}
-                                // selectedIds={clientSelected}
-                                // onSelectAll={selectAllClients}
-                                // onSelect={toggleSelection}
-                              />
+                      columns={tableHeaders}
+                      // data={docByClient?.doc?.totalData?.assetList || assets}
+                      data={mockDocs}
+                      renderRow={renderRow}
+                      // selectedIds={clientSelected}
+                      // onSelectAll={selectAllClients}
+                      // onSelect={toggleSelection}
+                    />
                     // <>
                     //   <h3>{t("docsContainingThisProduct")}</h3>
                     //   {mockDocs?.map((doc) => (
@@ -974,6 +992,7 @@ const [location,setLocation]= useState(null)
           <ProfileModalTemplate
             image={userData?.image}
             handleAssetData={handleAssetData}
+            sticky={true}
           />
         </ModalTemplate>
       </div>
@@ -984,7 +1003,6 @@ const [location,setLocation]= useState(null)
           isAnimating={isAnimatingModal}
           setIsAnimating={setIsAnimatingModal}
           setTaxQuantity={handleTaxQuantityChange}
-
         />
       )}
       {locationState && (
@@ -1013,6 +1031,16 @@ const [location,setLocation]= useState(null)
           setIsAnimating={setIsAnimatingModal}
           setDiscountQuantity={handleDiscountQuantityChange}
           fatherSelectedDiscount={userData.DiscountQuantity}
+        />
+      )}
+      {showVariableModal && (
+        <VariableModal
+          VariableModal={showVariableModal}
+          setShowVariableModal={setShowVariableModal}
+          type={"category"}
+          uniqueVariable={true}
+          setConfiguration={setUserData}
+          configuration={userData}
         />
       )}
     </div>

@@ -83,5 +83,10 @@
   "expired": "Abgelaufen",
   "cancelled": "Storniert",
   "contact": "Kontakt",
-  "from": "Von"
+  "from": "Von",
+  "type": "Typ" ,
+  "tags": "Stichworte",
+  "addTag": "Tag hinzufügen" ,
+  "noDocumentsFound": "Keine Dokumente für dieses Asset gefunden" ,
+  "allTransactionsListedHere": "Alle Dokumente mit diesem Asset werden hier aufgeführt" 
 }
