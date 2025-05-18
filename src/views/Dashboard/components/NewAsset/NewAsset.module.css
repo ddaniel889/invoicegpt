@@ -10,8 +10,136 @@
   top: 0;
   left: 0;
 }
+.contactinfo{
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+.fileInfo{
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  input{
+    background-color: transparent;
+    width: 50%;
+    /* background-color: red; */
+    padding: 8px;
+    outline: none;
+    border: none;
+  }
+
+}
+
+  .columnRightContactInfo{
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+    overflow: hidden;
+    gap: 10px;
+    padding-left: 20px;
+    width: 100%;
+
+    .btnContactInfoContainer{
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      svg{
+        width: 20px;
+        height: 20px;
+      }
+    }
+.tagsContainer{
+display: flex;
+align-items: center;
+gap: 10px;
+width: 100%;
+overflow-x: auto;
+/* justify-content: end; */
+  .tag{
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    span{
+      min-width: 60px;
+    }
+  }
+}
+  }
+
+}
+
+.popupNewContaier{
+  display: flex;
+  width: 100%;
+  .leftSide{
+    height: 100%;
+    width: 100%;
+    max-width: 300px;
+
+  }
+}
+.taxRetentionContainer{
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.infoInsumo{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  img{
+    width: 30px;
+    height: 30px;
+  }
+  >div{
+    display: flex;
+    flex-direction: column;
+    span{
+      font-size: 14px;
+      color: #71717a;
+    }
+    p{
+      margin: 0;
+      color: #222222;
+      font-weight: 500;
+    }
+  }
+}
+.sectionContact{
+  h3{
+    color: var(--_10a37f-background);
+    margin: 10px 0;
+  }
+
+  .infoLabel,.infoLabelIdentification{
+    background-color: white;
+    padding: 10px 20px;
+    border: 1px solid #ECECF1;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 50px;
+    >div{
+      /* border-bottom: 1px solid red; */
+      /* padding-bottom: 40px; */
+
+   
+    }
+
+    .row{
+      display: flex;
+      gap: 10px;
+      box-sizing: border-box;
+      
+    }
+  }
+  .infoLabelIdentification{
+    gap: 10px;
+  }
+}
+
 .newClientContainer {
-  background-color: white;
+  /* background-color: white; */
   box-sizing: border-box;
   width: 75%;
   padding: 10px;
@@ -193,8 +321,9 @@
 }
 
 .formNewProduct .label {
-  border-bottom: 1px solid #11a3811f;
+  /* border-bottom: 1px solid #11a3811f; */
   padding: 30px 0;
+  /* background-color: red; */
 }
 
 .baseImportContainer {
@@ -341,12 +470,40 @@
     font-family: "Inter", sans-serif;
   }
 }
+.btnInsumoinfo{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.insumoRow{
+  input{
+
+    border: none;
+    outline: none;
+    background-color: #f4f4f4;
+    padding: 12px;
+    box-sizing: border-box;
+    font-family: "Inter", sans-serif;
+  }
+}
+.editBtn{
+  border: 1px solid #CBCBCB;
+  height: 30px;
+  min-width: 30px;
+  display: flex
+;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  cursor: pointer;
+
+}
 .btnContainer {
-  display: none;
+  opacity: 0;
 }
 .customLabel:hover {
   .btnContainer {
-    display: block;
+    opacity: 1;
   }
 }
 

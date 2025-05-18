@@ -7,7 +7,6 @@
     background-color: transparent;
   }
 
-  button,
   input,
   select,
   option,
@@ -18,7 +17,6 @@
     padding: 12px;
     box-sizing: border-box;
   }
-  button,
   input::placeholder,
   textarea::placeholder,
   select,
@@ -42,9 +40,14 @@ input {
   -ms-border-radius: 4px;
   -o-border-radius: 4px;
 }
-
+.parametersHeaderLabel{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0;
+}
 .addParameter {
-  width: 100%;
+  /* width: 100%; */
   background-color: #fafafa;
   border: 1px solid #ced4da;
   border-radius: 6px;
@@ -61,11 +64,37 @@ input {
   color: #222222;
   font-weight: 500;
 }
+.parameterNameValue{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  div:first-child{
+
+    input{
+      font-size: 18px;
+      width: 100%;
+    }
+  }
+}
+.searchIconsWrappers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: #ececf1;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 3px;
+}
+
 .parametersCounter {
   margin: 20px 0;
   display: flex;
   align-items: center;
   gap: 5px;
+  color: var(--_10a37f-background);
   .icon {
     height: 10px;
     width: 10px;
@@ -91,24 +120,41 @@ input {
     color: #92959858;
     margin: 0;
   }
-  .button {
-    background-color: transparent;
-    border: none;
-    outline: none;
-    text-decoration: underline;
-  }
+
   .icon {
     height: 10px;
     width: 10px;
   }
 }
+
+.editPencilContainer{
+  border: 1px solid #CBCBCB;
+  height: 30px;
+  min-width: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.grabInfoparameter{
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+}
 .parameter {
   display: flex;
   gap: 10px;
   align-items: center;
-  div {
+  background-color: white;
+  border: 1px solid #ECECF1;
+  padding: 8px 16px;
+  border-radius: 8px;
+  justify-content: space-between;
+  /* div {
     flex: 1;
-  }
+  } */
   .grabIcon {
     cursor: grab;
     outline: none;

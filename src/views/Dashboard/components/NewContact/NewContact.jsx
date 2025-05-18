@@ -9,8 +9,20 @@ import { useDispatch, useSelector } from "react-redux";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import { ReactComponent as Phone } from "../../assets/phoneIcon.svg";
+import { ReactComponent as GreenMailIcon } from "../../assets/greenMailIcon.svg";
+import { ReactComponent as GreenWebIcon } from "../../assets/greenWebIcon.svg";
+import { ReactComponent as GreenPhoneIcon } from "../../assets/greenPhoneIcon.svg";
+import { ReactComponent as GrayTagIcon } from "../../assets/grayTagIcon.svg";
+import { ReactComponent as GreenCopyIcon } from "../../assets/greenCopyIcon.svg";
+import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
+import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
+import { ReactComponent as BlackCheckboxIcon} from "../../assets/blackCheckboxIcon.svg";
 import PayMethod from "../PayMethod/PayMethod";
-import { clearContact, setContact, setFatherNewContact } from "../../../../slices/contactsSlices";
+import {
+  clearContact,
+  setContact,
+  setFatherNewContact,
+} from "../../../../slices/contactsSlices";
 import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
 import {
   createContact,
@@ -23,72 +35,83 @@ import DetailsBillInputs from "../InfoContact/DetailsBillInputs/DetailsBillInput
 import FlagPhoneDropdown from "../FlagPhoneDropdown/FlagPhoneDropdown";
 import useCloseOnEsc from "../../../../utils/useClose";
 import { useTranslation } from "react-i18next";
+import Button from "../Button/Button";
+import NewTag from "../NewTag/NewTag";
+import NavigationPopups from "../NavigationPopups/NavigationPopups";
 
 const NewContact = ({
   setShowNewContact,
   showNewContact,
   newContactProp,
   setShowNewBill,
-  setNewContact
+  setNewContact,
 }) => {
-
-
   const [t] = useTranslation("Contacts");
   const [selectTypeContact, setSelectTypeContact] = useState(t("contacts"));
   const [isAnimating, setIsAnimating] = useState(false);
   const [showImportContacts, setShowImportContacts] = useState(false);
-
+  const [showAddTags, setShowAddTags] = useState(false);
+  const [selectedTags, setSelectedTags] = useState([]);
+  const [tags, setTags] = useState([]);
   const navigate = useNavigate();
   const dispatch = useDispatch();
-    const {contactId} = useParams();
+  const { contactId } = useParams();
 
-
-    useEffect(()=> {
-      if(!showNewContact && contactId){
-        const fn = async () => {
-          console.log('contactId desde newcontact',contactId)
-     const response = await dispatch(getOneContact({clientId: contactId}))
-     setContactData({
-      contactName: response.payload.contactName,
-      companyEmail: response.payload.companyEmail,
-      companyPhoneNumber: response.payload.companyPhoneNumber,
-      codeCountry: response.payload.codeCountry,
-      type: response.payload.type || "company",
-      webSite: response.payload.webSite,
-      billingEmail: response.payload.billingEmail,
-      contactZip: response.payload.contactZip,
-      country: response.payload.country,
-      contactCif: response.payload.contactCif,
-      preferredCurrency: response.payload.preferredCurrency,
-      cardNumber: response.payload.cardNumber,
-      dni: response.payload.dni,
-      taxNumber: response.payload.taxNumber,
-      companyAddress: response.payload.companyAddress,
-      companyCity: response.payload.companyCity,
-      companyProvince: response.payload.companyProvince,
-      companyCountry: response.payload.companyCountry,
-      infoBill: response.payload.infoBill,
-      paymethod: response.payload.paymethod,
-      parameters: response.payload.parameters || [],
-      image: response.payload.image, // Inicializamos la imagen como un valor vacío
-    })
-        }
-        fn()
-      }
-    },[])
+  useEffect(() => {
+    if (!showNewContact && contactId) {
+      const fn = async () => {
+        console.log("contactId desde newcontact", contactId);
+        const response = await dispatch(getOneContact({ clientId: contactId }));
+        setContactData({
+          contactName: response.payload.contactName,
+          companyEmail: response.payload.companyEmail,
+          companyPhoneNumber: response.payload.companyPhoneNumber,
+          codeCountry: response.payload.codeCountry,
+          type: response.payload.type || "company",
+          webSite: response.payload.webSite,
+          selectedtags: response.payload.selectedtags,
+          tags: response.payload.tags,
+          billingEmail: response.payload.billingEmail,
+          contactZip: response.payload.contactZip,
+          country: response.payload.country,
+          contactCif: response.payload.contactCif,
+          preferredCurrency: response.payload.preferredCurrency,
+          cardNumber: response.payload.cardNumber,
+          dni: response.payload.dni,
+          taxNumber: response.payload.taxNumber,
+          companyAddress: response.payload.companyAddress,
+          companyCity: response.payload.companyCity,
+          companyProvince: response.payload.companyProvince,
+          fileTitle: response.payload.fileTitle,
+          companyCountry: response.payload.companyCountry,
+          infoBill: response.payload.infoBill,
+          paymethod: response.payload.paymethod,
+          parameters: response.payload.parameters || [],
+          image: response.payload.image, // Inicializamos la imagen como un valor vacío
+        });
+        setTags(response.payload.tags || []);
+        setSelectedTags(response.payload.selectedtags || []);
+      };
+      fn();
+    }
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key === "Escape" && showNewContact) {
         setIsAnimating(true);
-        setNewContact && setNewContact(false)
+        setNewContact && setNewContact(false);
         setTimeout(() => {
           dispatch(clearContact());
-          fatherNewContact === 'home' ? navigate('/admin/home'): 
-          fatherNewContact === 'contacts' ? navigate('/admin/contacts'): 
-          fatherNewContact === 'panel' ? navigate('/admin/panel'): setShowNewContact(false);
-      dispatch(setFatherNewContact(''))
-         
+          fatherNewContact === "home"
+            ? navigate("/admin/home")
+            : fatherNewContact === "contacts"
+              ? navigate("/admin/contacts")
+              : fatherNewContact === "panel"
+                ? navigate("/admin/panel")
+                : setShowNewContact(false);
+          dispatch(setFatherNewContact(""));
+
           setIsAnimating(false);
         }, 300);
       }
@@ -122,6 +145,7 @@ const NewContact = ({
     infoBill: [],
     paymethod: [],
     parameters: [],
+    selectedtags: [],
     image: "",
   });
   const handleContactData = (field, value) => {
@@ -160,7 +184,7 @@ const NewContact = ({
   }, [contact]);
   useEffect(() => {
     if (contact) {
-      console.log('contact desde newcontact',contact)
+      console.log("contact desde newcontact", contact);
       // Primero actualizamos los datos del contacto (sin la imagen)
       setContactData({
         contactName: contact.contactName || "",
@@ -176,17 +200,21 @@ const NewContact = ({
         preferredCurrency: contact.preferredCurrency || "",
         cardNumber: contact.cardNumber || "",
         dni: contact.dni || "",
+        selectedtags: contact.selectedtags || [],
+        tags: contact.tags || [],
         taxNumber: contact.taxNumber || "",
         companyAddress: contact.companyAddress || "",
         companyCity: contact.companyCity || "",
         companyProvince: contact.companyProvince || "",
+        fileTitle: contact.fileTitle || "",
         companyCountry: contact.companyCountry || "",
         infoBill: contact.infoBill || [],
         paymethod: contact.paymethod || [],
         parameters: contact.parameters || [],
         image: "", // Inicializamos la imagen como un valor vacío
       });
-
+      setTags(contact.tags || []);
+      setSelectedTags(contact.selectedtags || []);
     } else {
       setContactData({
         contactName: "",
@@ -206,11 +234,13 @@ const NewContact = ({
         companyCountry: "",
         infoBill: [],
         paymethod: [],
+        selectedtags: [],
         parameters: [],
         image: "", // Asegúrate de resetear la imagen a un valor vacío
       });
     }
   }, [contact]); // Dependencia sobre "contact"
+  console.log("contactDatacontactDatacontactData", contactData);
 
   useEffect(() => {
     // const fetchImages = async () => {
@@ -238,14 +268,14 @@ const NewContact = ({
 
     if (contact || contactId) {
       const id = contact?._id || contactId;
-    
+
       dispatch(updateContact({ id, contactData }))
         .then((result) => {
           if (result.meta.requestStatus === "fulfilled") {
             console.log("Contacto actualizado correctamente");
-    
+
             if (setNewContact) setNewContact(false);
-    
+
             if (fatherNewContact === "home") {
               navigate("/admin/home");
             } else if (fatherNewContact === "contacts") {
@@ -255,7 +285,7 @@ const NewContact = ({
             } else {
               setShowNewContact(false);
             }
-    
+
             dispatch(setFatherNewContact(""));
           } else {
             console.error("Error actualizando el contacto:", result.error);
@@ -264,9 +294,7 @@ const NewContact = ({
         .catch((error) => {
           console.error("Error inesperado:", error);
         });
-    }
-    
-    else {
+    } else {
       dispatch(
         createContact({
           // userId,
@@ -276,12 +304,16 @@ const NewContact = ({
       )
         .then((result) => {
           if (result.meta.requestStatus === "fulfilled") {
-            setNewContact && setNewContact(false)
-            fatherNewContact === 'home' ? navigate('/admin/home'): 
-            fatherNewContact === 'contacts' ? navigate('/admin/contacts'): 
-            fatherNewContact === 'panel' ? navigate('/admin/panel'): setShowNewContact(false);
-      dispatch(setFatherNewContact(''))
-           
+            setNewContact && setNewContact(false);
+            fatherNewContact === "home"
+              ? navigate("/admin/home")
+              : fatherNewContact === "contacts"
+                ? navigate("/admin/contacts")
+                : fatherNewContact === "panel"
+                  ? navigate("/admin/panel")
+                  : setShowNewContact(false);
+            dispatch(setFatherNewContact(""));
+
             dispatch(setContact(null));
           } else {
             console.error("Error creating contact:", result.error);
@@ -291,19 +323,22 @@ const NewContact = ({
           console.error("Unexpected error:", error);
         });
     }
-    
   };
 
   const handleCloseNewContact = () => {
     setIsAnimating(true);
-    setNewContact && setNewContact(false)
+    setNewContact && setNewContact(false);
     setTimeout(() => {
       dispatch(clearContact());
       setShowNewContact && setShowNewContact(false);
-      fatherNewContact === 'home' ? navigate('/admin/home'): 
-      fatherNewContact === 'contacts' ? navigate('/admin/contacts'):
-      fatherNewContact === 'panel' ? navigate('/admin/panel'): navigate('/admin/contacts')
-      dispatch(setFatherNewContact(''))
+      fatherNewContact === "home"
+        ? navigate("/admin/home")
+        : fatherNewContact === "contacts"
+          ? navigate("/admin/contacts")
+          : fatherNewContact === "panel"
+            ? navigate("/admin/panel")
+            : navigate("/admin/contacts");
+      dispatch(setFatherNewContact(""));
       setShowImportContacts(false);
       setIsAnimating(false);
     }, 300);
@@ -313,15 +348,19 @@ const NewContact = ({
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         setIsAnimating(true);
-        setNewContact && setNewContact(false)
+        setNewContact && setNewContact(false);
         setTimeout(() => {
           dispatch(clearContact());
           setShowNewContact && setShowNewContact(false);
           setShowImportContacts(false);
-          fatherNewContact === 'home' ? navigate('/admin/home'): 
-          fatherNewContact === 'contacts' ? navigate('/admin/contacts'): 
-          fatherNewContact === 'panel' ? navigate('/admin/panel'): navigate('/admin/contacts')
-          dispatch(setFatherNewContact(''))
+          fatherNewContact === "home"
+            ? navigate("/admin/home")
+            : fatherNewContact === "contacts"
+              ? navigate("/admin/contacts")
+              : fatherNewContact === "panel"
+                ? navigate("/admin/panel")
+                : navigate("/admin/contacts");
+          dispatch(setFatherNewContact(""));
           setShowImportContacts(false);
           setIsAnimating(false);
         }, 300);
@@ -366,7 +405,7 @@ const NewContact = ({
           default: false,
           dni: "",
           taxNumber: "",
-          id:Date.now()
+          id: Date.now(),
         },
       ],
     }));
@@ -388,18 +427,17 @@ const NewContact = ({
       const updatedInfoBill = prev.infoBill.filter((bill) => bill.id !== id); // Elimina por ID
       return { ...prev, infoBill: updatedInfoBill };
     });
-  
+
     // Si se está editando el mismo detalle que se eliminó, restablece la edición
     if (selectedBillIndex === id) {
       setSelectedBillIndex(null);
       setInputsEditing((prev) => ({ ...prev, info: false }));
     }
   };
-  
 
   const handleEditBillingDetail = (id) => {
     const selectedBill = contactData.infoBill.find((bill) => bill.id === id);
-  
+
     if (selectedBill) {
       setSelectedBillIndex(id); // Ahora usamos id en lugar de index
       setCurrentBill({ ...selectedBill }); // Carga los datos del billing con el id dado
@@ -408,11 +446,10 @@ const NewContact = ({
       console.warn(`No se encontró infoBill con id: ${id}`);
     }
   };
-  
 
-  const handleBillingDetailChange = (field, value, index,id) => {
-    console.log('recibiendo index',index)
-    console.log('contactData',contactData)
+  const handleBillingDetailChange = (field, value, index, id) => {
+    console.log("recibiendo index", index);
+    console.log("contactData", contactData);
     setCurrentBill((prev) => {
       const updatedBill = { ...prev, [field]: value };
 
@@ -446,16 +483,35 @@ const NewContact = ({
     }
   };
 
-  const handleChangePhoneNumbers = (index, field, value) => {
+  const handleChangePhoneNumbers = (id, field, value) => {
     const updatedNumbers = [...contactData.companyPhoneNumber];
-    updatedNumbers[index][field] = value;
+  
+    if (field === "default") {
+      if (value === true) {
+        // Solo un número puede tener default: true
+        updatedNumbers.forEach((phone) => {
+          phone.default = phone.id === id;
+        });
+      } else {
+        // Si se desactiva el default de este número
+        const target = updatedNumbers.find((phone) => phone.id === id);
+        if (target) target.default = false;
+      }
+    } else {
+      const target = updatedNumbers.find((phone) => phone.id === id);
+      if (target) target[field] = value;
+    }
+  
     handleContactData("companyPhoneNumber", updatedNumbers);
   };
+  
+  
 
-  const addPhoneNumber = () => {
+  const addPhoneNumber = (e) => {
+    e.stopPropagation()
     handleContactData("companyPhoneNumber", [
       ...contactData.companyPhoneNumber,
-      { number: "" }, // Por defecto con España, ajusta según tus necesidades
+      { number: "" ,id: Date.now()}, // Por defecto con España, ajusta según tus necesidades
     ]);
   };
 
@@ -522,6 +578,25 @@ const NewContact = ({
     await dispatch(deleteContacts({ contactsSelected: contact._id })).unwrap();
     handleCloseNewContact();
   };
+
+  useEffect(() => {
+    setContactData((prev) => ({
+      ...prev,
+      selectedtags: selectedTags,
+      tags: tags,
+    }));
+  }, [selectedTags, tags]);
+
+  useEffect(() => {
+    if (!inputsEditing.phone) {
+      // Solo ordena al salir del modo edición
+      const orderedPhones = [...contactData.companyPhoneNumber].sort(
+        (a, b) => (b.default === true ? 1 : 0) - (a.default === true ? 1 : 0)
+      );
+      handleContactData("companyPhoneNumber", orderedPhones);
+    }
+  }, [inputsEditing.phone]);
+  
   return (
     <div>
       <div className={styles.bg} onClick={() => handleCloseNewContact()}></div>
@@ -539,121 +614,210 @@ const NewContact = ({
           handleDelete={handleDelete}
           setShowNewBill={setShowNewBill}
           contact={true}
-          profileImageCenter={true}
+          // profileImageCenter={true}
           setShowNewContact={setShowNewContact}
         >
-          <div className={styles.containerNewContactForm}>
+        <div className={styles.popupNewContaier}>
+        <div className={styles.leftSide}>
+     <NavigationPopups type={'contact'} setParameters={setContactData} parameters={contactData.parameters} newContact={newContactProp} handleDelete={handleDelete} text={t("contact")}/>
+         </div>
+         <div className={styles.containerNewContactForm}>
             <form
               className={styles.newContactForm}
               // onSubmit={handleCreateContact}
             >
-              <div
-                className={`
+              <div className={styles.contactinfo}>
+                <ProfileModalTemplate
+                  image={contactData.image}
+                  handleContactData={handleContactData}
+                  id={contactData._id}
+                  sticky={true}
+                  customStyle={{
+                    width: "150px",
+                    height: "150px",
+                  }}
+                />
+
+                <div className={styles.columnRightContactInfo}>
+                  <div className={styles.btnContactInfoContainer}>
+                    <div className={styles.fileInfo}>
+                      <input
+                        type="text"
+                        placeholder={t("fileTitle")}
+                        value={contactData.fileTitle}
+                        onChange={(e) => {
+                          setContactData((prev) => ({
+                            ...prev,
+                            fileTitle: e.target.value,
+                          }));
+                        }}
+                      />
+                      <FileIcon />
+                    </div>
+                    <Button type="border">
+                      <GreenCopyIcon />
+                    </Button>
+                    <Button type="border" action={() => setShowAddTags(true)}>
+                      <GrayTagIcon />
+                    </Button>
+                    <Button type="border">
+                      <GreenPhoneIcon />
+                    </Button>
+                    <Button type="border">
+                      <GreenWebIcon />
+                    </Button>
+                    <Button type="border">
+                      <GreenMailIcon />
+                    </Button>
+                  </div>
+                  <div className={styles.tagsContainer}>
+                    {contactData?.selectedtags?.map((tag) => (
+                      <div className={styles.tag}>
+                        <span
+                          style={{
+                            background: tag.color,
+                          }}
+                        >
+                          {tag.name}
+                        </span>
+                        <DeleteButton
+                          action={() =>
+                            setSelectedTags((prevSelected) =>
+                              prevSelected.filter((tags) => tags.id !== tag.id)
+                            )
+                          }
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  <div
+                    className={`
                     ${styles.typeContact}
 
                       `}
-              >
-                <button
-                  className={contactData.type == "other" && styles.selected}
-                  onClick={() =>
-                    setContactData((prev) => ({ ...prev, type: "other" }))
-                  }
-                  type="button"
-                  // disabled={!inputsEditing.name}
-                >
-                  {t("other")}
-                </button>
-                <button
-                  className={contactData.type == "contact" && styles.selected}
-                  onClick={() =>
-                    setContactData((prev) => ({ ...prev, type: "contact" }))
-                  }
-                  type="button"
-                  // disabled={!inputsEditing.name}
-                >
-                  {t("contact")}
-                </button>
+                  >
+                    <button
+                      className={contactData.type == "other" && styles.selected}
+                      onClick={() =>
+                        setContactData((prev) => ({ ...prev, type: "other" }))
+                      }
+                      type="button"
+                      // disabled={!inputsEditing.name}
+                    >
+                      {t("other")}
+                    </button>
+                    <button
+                      className={
+                        contactData.type == "contact" && styles.selected
+                      }
+                      onClick={() =>
+                        setContactData((prev) => ({ ...prev, type: "contact" }))
+                      }
+                      type="button"
+                      // disabled={!inputsEditing.name}
+                    >
+                      {t("contact")}
+                    </button>
 
-                <button
-                  className={contactData.type == "company" && styles.selected}
-                  onClick={() =>
-                    setContactData((prev) => ({ ...prev, type: "company" }))
-                  }
-                  type="button"
-                  // disabled={!inputsEditing.name}
-                >
-                  {t("company")}
-                </button>
-                <button
-                  className={contactData.type == "worker" && styles.selected}
-                  onClick={() =>
-                    setContactData((prev) => ({ ...prev, type: "worker" }))
-                  }
-                  type="button"
-                  // disabled={!inputsEditing.name}
-                >
-                  {t('worker')}
-                </button>
-                <button
-                  className={contactData.type == "client" && styles.selected}
-                  onClick={() =>
-                    setContactData((prev) => ({ ...prev, type: "client" }))
-                  }
-                  type="button"
-                  // disabled={!inputsEditing.name}
-                >
-                  {t('client')}
-                </button>
-                <button
-                  className={contactData.type == "supplier" && styles.selected}
-                  onClick={() =>
-                    setContactData((prev) => ({ ...prev, type: "supplier" }))
-                  }
-                  type="button"
-                  // disabled={!inputsEditing.name}
-                >
-                  {t('supplier')}
-                </button>
-           
+                    <button
+                      className={
+                        contactData.type == "company" && styles.selected
+                      }
+                      onClick={() =>
+                        setContactData((prev) => ({ ...prev, type: "company" }))
+                      }
+                      type="button"
+                      // disabled={!inputsEditing.name}
+                    >
+                      {t("company")}
+                    </button>
+                    <button
+                      className={
+                        contactData.type == "worker" && styles.selected
+                      }
+                      onClick={() =>
+                        setContactData((prev) => ({ ...prev, type: "worker" }))
+                      }
+                      type="button"
+                      // disabled={!inputsEditing.name}
+                    >
+                      {t("worker")}
+                    </button>
+                    <button
+                      className={
+                        contactData.type == "client" && styles.selected
+                      }
+                      onClick={() =>
+                        setContactData((prev) => ({ ...prev, type: "client" }))
+                      }
+                      type="button"
+                      // disabled={!inputsEditing.name}
+                    >
+                      {t("client")}
+                    </button>
+                    <button
+                      className={
+                        contactData.type == "supplier" && styles.selected
+                      }
+                      onClick={() =>
+                        setContactData((prev) => ({
+                          ...prev,
+                          type: "supplier",
+                        }))
+                      }
+                      type="button"
+                      // disabled={!inputsEditing.name}
+                    >
+                      {t("supplier")}
+                    </button>
+                  </div>
+                </div>
               </div>
-              <EditableInput
-                label={t('fullName')}
-                nameInput={"nombre"}
-                placeholderInput={
-                  contactData.contactName || t('enterAName')
-                }
-                isEditing={inputsEditing.name}
-                value={contactData.contactName}
-                onChange={(e) => {
-                  handleContactData("contactName", e.target.value);
-                }}
-                onClick={() =>
-                  setInputsEditing((prev) => ({
-                    ...prev,
-                    name: !prev.name,
-                  }))
-                }
-              ></EditableInput>
-              <EditableInput
-                label={t('email')}
-                nameInput={"email"}
-                placeholderInput={
-                  contactData.companyEmail || t('enterAMail')
-                }
-                isEditing={inputsEditing.email}
-                value={contactData.companyEmail}
-                onChange={(e) => {
-                  handleContactData("companyEmail", e.target.value);
-                }}
-                onClick={() =>
-                  setInputsEditing((prev) => ({
-                    ...prev,
-                    email: !prev.email,
-                  }))
-                }
-              />
 
-              {/* <label className={styles.phoneNumber}>
+              <div className={styles.sectionContact}>
+                <h3 id="contactIdentification">{t("contactIdentification")}</h3>
+                <div className={styles.infoLabelIdentification}>
+                  <EditableInput
+                    label={t("fullName")}
+                    nameInput={"nombre"}
+                    placeholderInput={
+                      contactData.contactName || t("enterAName")
+                    }
+                    isEditing={inputsEditing.name}
+                    value={contactData.contactName}
+                    onChange={(e) => {
+                      handleContactData("contactName", e.target.value);
+                    }}
+                    onClick={() =>
+                      setInputsEditing((prev) => ({
+                        ...prev,
+                        name: !prev.name,
+                      }))
+                    }
+                    newFormat={true}
+                  ></EditableInput>
+                  <EditableInput
+                    label={t("email")}
+                    nameInput={"email"}
+                    placeholderInput={
+                      contactData.companyEmail || t("enterAMail")
+                    }
+                    isEditing={inputsEditing.email}
+                    value={contactData.companyEmail}
+                    onChange={(e) => {
+                      handleContactData("companyEmail", e.target.value);
+                    }}
+                    onClick={() =>
+                      setInputsEditing((prev) => ({
+                        ...prev,
+                        email: !prev.email,
+                      }))
+                    }
+                    newFormat={true}
+                  />
+
+                  {/* <label className={styles.phoneNumber}>
                 <div className={styles.headerPhoneNumer}>
                   {" "}
                   <p>
@@ -723,106 +887,190 @@ const NewContact = ({
                   )}
                 </div>
               </label> */}
-  <label className={styles.phoneNumber}>
-          <div className={styles.headerPhoneNumer}>
-            {" "}
-            <p>
-              <strong>{t("phone")}</strong>
-            </p>
-            <div className={styles.buttonPhoneContainer}>
-              <div
-                className={styles.button}
-                onClick={() =>
-                  setInputsEditing((prev) => ({
-                    ...prev,
-                    phone: !prev.phone,
-                  }))
-                }
-              >
-                {inputsEditing.phone ? t("save") : t("edit")}
-              </div>
-              <div className={styles.button} onClick={addPhoneNumber}>
-                {t("addNumberPhone")}
-              </div>
-            </div>
-          </div>
-          <div
-            className={
-              contactData?.companyPhoneNumber?.length >= 1
-                ? styles.phoneContainer
-                : styles.phoneContainerUnknown
-            }
-          >
-            {contactData?.companyPhoneNumber?.length >= 1 ? (
-              contactData.companyPhoneNumber.map((phone, index) => (
-                <div key={index} className={styles.phoneRow}>
-                  <FlagPhoneDropdown
-                    options={phone.code} // Puedes ajustar esto si `options` requiere otro formato
-                    setSelectedOptionProp={(option) => {
-                      handleChangePhoneNumbers(index, "code", option);
-                    }}
-                    editing={inputsEditing.phone}
-                  />
-                  <a
-                    href={`tel:${phone.code || ""}${phone.number || ""}`}
-                    style={{ cursor: "pointer" }}
-                  >
-                    <Phone />
-                  </a>
-                  <input
-                    type="number"
-                    disabled={!inputsEditing.phone}
-                    placeholder={t("phoneNumber")}
-                    className={styles.inputEdit}
-                    value={phone.number || ""} // Asegura que no sea undefined
-                    onChange={(e) =>
-                      handleChangePhoneNumbers(index, "number", e.target.value)
-                    }
-                  />
-                  <DeleteButton action={() => removePhoneNumber(index)} />
-                </div>
-              ))
-            ) : (
-              <div className={styles.unknown}>{t("unknow")}</div>
-            )}
-          </div>
-        </label>
+                  <div className={styles.phoneNumber} onClick={(e) => {
+                    e.stopPropagation()
+                    e.preventDefault()
+                  }}>
+                    <div className={styles.headerPhoneNumer}>
+                      {" "}
+                      <p>
+                        <strong>{t("phone")}</strong>
+                      </p>
+                      <div className={styles.buttonPhoneContainer}>
+                        <Button type="white" headerStyle={{
+                          borderRadius:"999px"
+                        }} action={(e) => addPhoneNumber(e)}>
+                          {t("addNumberPhone")}
+                        </Button>
+                          <Button
+                            className={styles.button}
+                            action={() =>
+                              setInputsEditing((prev) => ({
+                                ...prev,
+                                phone: !prev.phone,
+                              }))
+                            }
+                          >
+                            {inputsEditing.phone ? t("save") : t("edit")}
+                            {/* <Pencil/> */}
+                          </Button>
+                      </div>
+                    </div>
+                    <div
+                      className={
+                        contactData?.companyPhoneNumber?.length >= 1
+                          ? styles.phoneContainer
+                          : styles.phoneContainerUnknown
+                      }
+                    >
+                   {contactData?.companyPhoneNumber?.length >= 1 ? (
+                      contactData.companyPhoneNumber.map((phone, index)  => (
+                         <>
+                         
+                         <div key={index} className={styles.phoneRow}>
+                            <FlagPhoneDropdown
+                              options={phone.code} // Puedes ajustar esto si `options` requiere otro formato
+                              setSelectedOptionProp={(option) => {
+                                handleChangePhoneNumbers(phone.id, "code", option);
+                              }}
+                              editing={inputsEditing.phone}
+                            />
+                            <a
+                              href={`tel:${phone.code || ""}${phone.number || ""}`}
+                              style={{ cursor: "pointer" }}
+                            >
+                              <Phone />
+                            </a>
+                            <input
+                              type="number"
+                              disabled={!inputsEditing.phone}
+                              placeholder={t("phoneNumber")}
+                              className={styles.inputEdit}
+                              value={phone.number || ""} // Asegura que no sea undefined
+                              onChange={(e) =>
+                                handleChangePhoneNumbers(
+                                  phone.id,
+                                  "number",
+                                  e.target.value
+                                )
+                              }
+                            />
+                            <DeleteButton
+                              action={() => removePhoneNumber(index)}
+                            />
+                          </div>
+                          <div
+                            className={styles.defaultPhoneNumber}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                            }}
+                          >
+                            <input
+                              type="checkbox"
+                              disabled={!inputsEditing.phone}
+                              checked={phone.default || false}
+                              onChange={(e) =>
+                                handleChangePhoneNumbers(phone.id, "default", e.target.checked)
+                              }
+                            />
+                            {t("defaultPhoneNumber")}
+                          </div>
 
-              <EditableInput
-                label={t('corporativeWebsite')}
-                nameInput={"web"}
-                placeholderInput={
-                  contactData.webSite || t('enterACorporativeWebsite')
-                }
-                isEditing={inputsEditing.web}
-                value={contactData.webSite}
-                onChange={(e) => {
-                  handleContactData("webSite", e.target.value);
-                }}
-                onClick={() =>
-                  setInputsEditing((prev) => ({ ...prev, web: !prev.web }))
-                }
-              />
-              <label>
+                          </>
+
+                        ))
+                      ) : (
+                        <div className={styles.unknown}>{t("unknow")}</div>
+                      )}
+                    </div>
+                  </div>
+
+                  <EditableInput
+                    label={t("corporativeWebsite")}
+                    nameInput={"web"}
+                    placeholderInput={
+                      contactData.webSite || t("enterACorporativeWebsite")
+                    }
+                    isEditing={inputsEditing.web}
+                    value={contactData.webSite}
+                    onChange={(e) => {
+                      handleContactData("webSite", e.target.value);
+                    }}
+                    onClick={() =>
+                      setInputsEditing((prev) => ({ ...prev, web: !prev.web }))
+                    }
+                    newFormat={true}
+                  />
+
+                  <EditableInput
+                    label={t("identityDocument")}
+                    nameInput={"DNI"}
+                    placeholderInput={
+                      contactData.dni || t("enterAIdentityDocument")
+                    }
+                    isEditing={inputsEditing.dni}
+                    value={contactData.dni}
+                    onChange={(e) => {
+                      handleContactData("dni", e.target.value);
+                    }}
+                    onClick={() =>
+                      setInputsEditing((prev) => ({
+                        ...prev,
+                        dni: !prev.dni,
+                      }))
+                    }
+                    newFormat={true}
+                  />
+
+                  <EditableInput
+                    label={t("taxNumber")}
+                    nameInput={"taxNumber"}
+                    placeholderInput={contactData.taxNumber || t("enterACif")}
+                    isEditing={inputsEditing.taxNumber}
+                    value={contactData.taxNumber}
+                    onChange={(e) => {
+                      handleContactData("taxNumber", e.target.value);
+                    }}
+                    onClick={() =>
+                      setInputsEditing((prev) => ({
+                        ...prev,
+                        taxNumber: !prev.taxNumber,
+                      }))
+                    }
+                    newFormat={true}
+                  />
+                </div>
+              </div>
+
+
+              <div className={styles.sectionContact}>
+                <h3 id="billingDetails">{t("billingDetails")}</h3>
+                <div className={styles.infoLabel}>
+                  
+                  
                 <div>
                   <div className={styles.detailsBill}>
                     <p>
-                      <strong>{t('billingDetails')}</strong>
+                      <strong>{t("address")}</strong>
                     </p>
                     <div className={styles.optionsDetailsBill}>
-                      <div
-                        className={styles.button}
-                        onClick={handleAddBillingDetail}
+                      <Button
+                      type="white"
+                        action={handleAddBillingDetail}
+                        headerStyle={{
+                          borderRadius:"999px"
+                        }}
                       >
-                       {t('addBillingDetails')}
-                      </div>
+                        {t("addAddress")}
+                      </Button>
 
-                      <div
-                        className={styles.button}
-                        onClick={handleSaveBillingDetail}
+                      <Button
+                      type="green"
+                        action={handleSaveBillingDetail}
                       >
-                        {t('saveBillingDetails')}
-                      </div>
+                        {t("save")}
+                      </Button>
+                      
                     </div>
                   </div>
                   <div className={styles.infoBill}>
@@ -832,7 +1080,7 @@ const NewContact = ({
                           (a, b) => (b.default === true) - (a.default === true)
                         )
                         .map((bill, index) => (
-                          <div style={{ width: "100%" }}>
+                          <div className={styles.billingDetailsContainer}>
                             {" "}
                             <div
                               key={index}
@@ -842,15 +1090,25 @@ const NewContact = ({
                               <div className={styles.info}>
                                 <p>
                                   {" "}
-                                  <span> {bill.address || t('address')},</span>
-                                  <span> {bill.population || t('population')},</span>
-                                  <span> {bill.province || t('province')},</span>
-                                  <span> {bill.zipCode || t('zipCode')},</span>
-                                  <span> {bill.country || t('country')}</span>
-                                  <span> {bill.default ? 'true':'false'}</span>
+                                  {bill.default && <BlackCheckboxIcon/>}
+                                  <span> {bill.address || t("address")},</span>
+                                  <span>
+                                    {" "}
+                                    {bill.population || t("population")},
+                                  </span>
+                                  <span>
+                                    {" "}
+                                    {bill.province || t("province")},
+                                  </span>
+                                  <span> {bill.zipCode || t("zipCode")},</span>
+                                  <span> {bill.country || t("country")}</span>
+                                  {/* <span>
+                                    {" "}
+                                    {bill.default ? "true" : "false"}
+                                  </span> */}
                                 </p>
 
-                                <button
+                                {/* <button
                                   type="button"
                                   onClick={() => {
                                     selectedBillIndex === bill.id
@@ -860,12 +1118,24 @@ const NewContact = ({
                                   className={styles.button}
                                 >
                                   {selectedBillIndex === bill.id
-                                    ? t('save')
-                                    : t('edit')}
-                                </button>
+                                    ? t("save")
+                                    : t("edit")}
+                                </button> */}
+                              </div>
+                              <div  
+                              onClick={() => {
+                                    selectedBillIndex === bill.id
+                                      ? handleSaveBillingDetail()
+                                      : handleEditBillingDetail(bill.id);
+                                  }}
+                                  className={styles.editPencilContainer}
+                                  >
+                              <Pencil/>
                               </div>
                               <DeleteButton
-                                action={() => handleDeleteBillingDetail(currentBill.id)}
+                                action={() =>
+                                  handleDeleteBillingDetail(currentBill.id)
+                                }
                               />
                             </div>
                             {selectedBillIndex === bill.id && (
@@ -879,9 +1149,13 @@ const NewContact = ({
                                   defaultInput={currentBill.default}
                                   selectedBillIndex={index}
                                   selectedBillId={currentBill.id}
-                                  
                                   handleChange={(key, value) =>
-                                    handleBillingDetailChange(key, value,index,currentBill.id)
+                                    handleBillingDetailChange(
+                                      key,
+                                      value,
+                                      index,
+                                      currentBill.id
+                                    )
                                   }
                                   showCheckbox={true}
                                 />
@@ -890,60 +1164,23 @@ const NewContact = ({
                           </div>
                         ))
                     ) : (
-                      <span>{t('noBillingDetails')}</span>
+                      <span>{t("noBillingDetails")}</span>
                     )}
                   </div>
-                </div>
-              </label>
+              </div>
 
-              <EditableInput
-                label={t('identityDocument')}
-                nameInput={"DNI"}
-                placeholderInput={
-                  contactData.dni ||
-                  t('enterAIdentityDocument')
-                }
-                isEditing={inputsEditing.dni}
-                value={contactData.dni}
-                onChange={(e) => {
-                  handleContactData("dni", e.target.value);
-                }}
-                onClick={() =>
-                  setInputsEditing((prev) => ({
-                    ...prev,
-                    dni: !prev.dni,
-                  }))
-                }
-              />
-
-              <EditableInput
-                label={t('taxNumber')}
-                nameInput={"taxNumber"}
-                placeholderInput={
-                  contactData.taxNumber || t('enterACif')
-                }
-                isEditing={inputsEditing.taxNumber}
-                value={contactData.taxNumber}
-                onChange={(e) => {
-                  handleContactData("taxNumber", e.target.value);
-                }}
-                onClick={() =>
-                  setInputsEditing((prev) => ({
-                    ...prev,
-                    taxNumber: !prev.taxNumber,
-                  }))
-                }
-              />
-              <label>
-                <div style={{ marginBottom: "30px" }}>
+              <div>
+                <div className={styles.payMethodInfoBill} >
                   <div className={styles.detailsBill}>
-                    <p>{t('payMethod')}</p>
+                    <p>{t("payMethod")}</p>
                     <div className={styles.optionsDetailsBill}>
-                      <div className={styles.button} onClick={addPayMethod}>
-                        {t('addPayMethod')}
-                      </div>
-                      <div
-                        onClick={() => {
+                      <Button type="white" action={addPayMethod} headerStyle={{
+                        borderRadius:"999px"
+                      }}>
+                        {t("addPayMethod")}
+                      </Button>
+                      <Button
+                        action={() => {
                           setContactData((prev) => {
                             const updatedPayMethods = [...prev.paymethod];
                             if (editingIndexPayMethod !== null) {
@@ -966,10 +1203,9 @@ const NewContact = ({
                             default: false,
                           });
                         }}
-                        className={styles.button}
                       >
-                        {t('savePayMethod')}
-                      </div>
+                        {t("save")}
+                      </Button>
                     </div>
                   </div>
 
@@ -981,21 +1217,59 @@ const NewContact = ({
                       .map((method, index) => (
                         <div key={index} className={styles.infoBillContainer}>
                           <div className={styles.info}>
-                            <p>
-                              <span>{method.bank || t('bank')}, </span>
+                            <p className={styles.infoPayMethod}>
+                              {method.default && (
+                                <BlackCheckboxIcon/>
+                              )}
+
+                              <span>{method.bank || t("bank")}, </span>
                               <span>
-                                {method.accountNumber || t('accountNumber')}
+                                {method.accountNumber || t("accountNumber")}
                                 ,{" "}
                               </span>
-                              <span> {method.swift || t('swiftBic')}, </span>
+                              <span> {method.swift || t("swiftBic")}, </span>
                               <span>
-                                {method.routingNumber || t('routingNumber')},{" "}
+                                {method.routingNumber || t("routingNumber")}
+                                ,{" "}
                               </span>
-                              <span> {method.currency || t('currency')}</span>
+                              <span> {method.currency || t("currency")}</span>
                             </p>
+                            <div  
+                             onClick={() => {
+                              if (editingIndexPayMethod === index) {
+                                // Si ya estamos editando este índice, guarda los cambios
+                                setContactData((prev) => {
+                                  const updatedPayMethods = [...prev.paymethod];
+                                  updatedPayMethods[editingIndexPayMethod] =
+                                    currentPayMethod;
+                                  return {
+                                    ...prev,
+                                    paymethod: updatedPayMethods,
+                                  };
+                                });
+
+                                setEditingIndexPayMethod(null); // Reset al índice después de guardar
+                                setCurrentPayMethod({
+                                  bank: "",
+                                  accountNumber: "",
+                                  swift: "",
+                                  routingNumber: "",
+                                  currency: "",
+                                  default: false,
+                                });
+                              } else {
+                                // Si no estamos editando este índice, entonces pasamos a modo edición
+                                setCurrentPayMethod(method);
+                                setEditingIndexPayMethod(index);
+                              }
+                            }}
+                                  className={styles.editPencilContainer}
+                                  >
+                              <Pencil/>
+                              </div>
                             <DeleteButton />
                           </div>
-                          <div
+                          {/* <div
                             className={styles.button}
                             onClick={() => {
                               if (editingIndexPayMethod === index) {
@@ -1029,7 +1303,7 @@ const NewContact = ({
                             {editingIndexPayMethod == index
                               ? "Guardar"
                               : "Editar"}
-                          </div>
+                          </div> */}
                           {editingIndexPayMethod == index && (
                             <PayMethod
                               method={currentPayMethod}
@@ -1039,7 +1313,11 @@ const NewContact = ({
                         </div>
                       ))}
                 </div>
-              </label>
+              </div>
+                   </div>
+                </div>
+
+             
 
               <ParametersLabel
                 parameters={contactData.parameters}
@@ -1049,13 +1327,17 @@ const NewContact = ({
               />
             </form>
           </div>
-          <ProfileModalTemplate
-            image={contactData.image}
-            handleContactData={handleContactData}
-            id={contactData._id}
-            sticky={true}
-          />
+        </div>
         </ModalTemplate>
+        {showAddTags && (
+          <NewTag
+            setShowNewTagModal={setShowAddTags}
+            setSelectedTags={setSelectedTags}
+            selectedTags={selectedTags}
+            setTags={setTags}
+            tags={tags}
+          />
+        )}
       </div>
     </div>
   );

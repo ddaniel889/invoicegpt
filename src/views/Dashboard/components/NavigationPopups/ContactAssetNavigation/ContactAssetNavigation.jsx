@@ -1,0 +1,127 @@
+import React, { useRef, useState } from "react";
+import styles from "./ContactAssetNavigation.module.css";
+import Button from "../../Button/Button";
+import { useTranslation } from "react-i18next";
+import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
+import useFocusShortcut from "../../../../../utils/useFocusShortcut";
+import KIcon from "../../../assets/KIcon.svg";
+import { ReactComponent as RedTrash } from "../../../assets/redTrash.svg";
+
+import { ReactComponent as ArrowDown } from "../../../assets/arrowDownGray.svg";
+const ContactAssetNavigation = ({ type, setParameters, parameters,newContact,handleDelete,text }) => {
+  const [t] = useTranslation("Contacts");
+  const [isParametersVisible, setIsParameterVisible] = useState(true);
+  const [activeId, setActiveId] = useState(null);
+
+  const handleClick = (id) => {
+    setActiveId(id);
+  };
+
+  const renderLinks = (items) =>
+    items.map(({ id, label }) => (
+      <li
+        key={id}
+        onClick={() => handleClick(id)}
+        className={activeId === id ? styles.active : ""}
+      >
+        <a href={`#${id}`}>{label}</a>
+      </li>
+    ));
+
+  const contactItems = [
+    { id: "contactIdentification", label: "contactIdentification" },
+    { id: "billingDetails", label: "billingDetails" },
+  ];
+
+  const assetItems = [
+    { id: "assetIdentification", label: "assetIdentification" },
+    { id: "financialInformation", label: "financialInformation" },
+    { id: "complementaryAndSubstitute", label: "complementaryAndSubstitute" },
+  ];
+
+  const addParameter = () => {
+    setParameters((prev) => ({
+      ...prev,
+      parameters: [
+        ...prev.parameters,
+        { name: "", value: "", title: "", id: Date.now() }, // Asegúrate de tener un id único
+      ],
+    }));
+  };
+
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const searchInputRef = useRef(null);
+  // Llama a la función y pasa la referencia
+  useFocusShortcut(searchInputRef, "k");
+
+  return (
+    <div className={styles.ContactAssetNavigation}>
+      <ul>{renderLinks(type === "contact" ? contactItems : assetItems)}</ul>
+      <Button
+        action={addParameter}
+        type="white"
+        headerStyle={{
+          borderRadius: "999px",
+          width:"fit-content"
+        }}
+      >
+        {t("addParameter")}
+      </Button>
+
+      <div
+      className={styles.parameters}
+        onClick={() => {
+          setIsParameterVisible((prev) => !prev);
+        }}
+      >
+        <ArrowDown style={{
+            transform:isParametersVisible && 'rotate(180deg)',
+            transition:"all 300ms",
+            
+        }}/>
+        {t("parameters")} <span>{parameters?.length > 1 && `(${parameters?.length})`}</span>
+      </div>
+
+      <SearchIconWithIcon
+        ref={searchInputRef}
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        classNameIconRight={styles.searchContainerL}
+        onClickIconRight={() => setIsFilterOpen(true)}
+        placeholder={t("searchAutomations")}
+        stylesComponent={{ padding: "0" }}
+      >
+        <>
+          <div
+            style={{ marginLeft: "5px" }}
+            className={styles.searchIconsWrappers}
+          >
+            <img src={KIcon} alt="kIcon" />
+          </div>
+        </>
+      </SearchIconWithIcon>
+      <div
+        className={styles.parametersContainer}
+        style={{
+          height: isParametersVisible ? "auto" : "0px",
+          overflow: "hidden",
+        }}
+      >
+        <ul>
+          {parameters?.map((parameter) => (
+            <li>{parameter.name || t('parameterName')}</li>
+          ))}
+        </ul>
+      </div>
+      
+      {!newContact && (
+            <div className={styles.deleteContact} onClick={handleDelete}>
+              <RedTrash className={styles.icon} /> {t('delete')} {text}
+            </div>
+          )}
+    </div>
+  );
+};
+
+export default ContactAssetNavigation;

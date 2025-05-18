@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 import styles from "./EditableInput.module.css";
 import { ReactComponent as Minus } from "../../../assets/minus.svg";
+import { ReactComponent as Pencil } from "../../../assets/pencilEdit.svg";
 import { useTranslation } from "react-i18next";
+import CustomDropdown from "../../../components/CustomDropdown/CustomDropdown";
 const PhoneNumberInput = ({ isEditing, onDelete, onChange }) => {
   return (
     <div className={styles.phoneContainer}>
@@ -56,10 +58,11 @@ const EditableInput = ({
   options = true,
   phone = false,
   rigthText,
+  newFormat,
+  optionsDropdown
 }) => {
   const [phoneInputs, setPhoneInputs] = useState([]);
   const [t] = useTranslation("InfoContact");
-  
 
   const toggleEditing = () => {
     onClick();
@@ -82,7 +85,6 @@ const EditableInput = ({
       setPhoneInputs((prevInputs) => prevInputs.filter((_, i) => i !== index));
   };
 
-
   return (
     <label className={styles.labelEditableInput}>
       <div className={styles.row}>
@@ -91,14 +93,14 @@ const EditableInput = ({
           {rigthText && rigthText}
         </p>
         <div style={{ display: "flex", gap: "10px" }}>
-          {options && (
+          {options && !newFormat && (
             <div className={styles.button} onClick={toggleEditing}>
-              {isEditing ? t('save') : t('edit')}
+              {isEditing ? t("save") : t("edit")}
             </div>
           )}
           {phone && (
             <div className={styles.button} onClick={addPhoneNumberInput}>
-              {t('addNew')}
+              {t("addNew")}
             </div>
           )}
         </div>
@@ -109,6 +111,7 @@ const EditableInput = ({
           gap: "20px",
           flexDirection: phone && "column",
         }}
+        // className={newFormat && styles.row}
       >
         {type === "categories" ? (
           <Categories onChange={onChange} isEditing={isEditing} />
@@ -126,24 +129,78 @@ const EditableInput = ({
               onDelete={() => removePhoneNumberInput(phoneInputs.length)}
             />
           </>
-        ) : type == "textarea" ? (
-          <textarea
-            type={type}
-            placeholder={placeholderInput}
-            value={value}
-            disabled={!isEditing}
-            name={nameInput}
-            onChange={onChange}
-          ></textarea>
-        ) : (
-          <input
-            type={type}
-            placeholder={placeholderInput}
-            value={value}
-            disabled={!isEditing}
-            name={nameInput}
-            onChange={onChange}
+        ) : type == "dropdown" ? (
+          <>
+          {!isEditing ? (
+            <span>{value || t('purchaseSale')}</span>
+          ) : (
+            <CustomDropdown
+            // editable={editingLanguage}
+            // editing={editingLanguage}
+            options={optionsDropdown}
+            customStyles={styles.noPadding}
+            selectedOption={value || t('selectAnOption')}
+            setSelectedOption={(option) =>
+              onChange(option)
+            }
           />
+          )}
+          {newFormat && (
+            <div className={styles.buttonEdit} onClick={toggleEditing}>
+              {/* {isEditing ? t('save') : t('edit')} */}
+              <Pencil />
+            </div>
+          )}
+        </>
+        ) : type == "textarea" ? (
+          <>
+            {!isEditing ? (
+              <span>{value || placeholderInput}</span>
+            ) : (
+              <textarea
+                type={type}
+                placeholder={placeholderInput}
+                value={value}
+                disabled={!isEditing}
+                name={nameInput}
+                onChange={onChange}
+                className={newFormat && styles.newFormatInputTextarea}
+              ></textarea>
+            )}
+            {newFormat && (
+              <div className={styles.buttonEdit} onClick={toggleEditing}>
+                {/* {isEditing ? t('save') : t('edit')} */}
+                <Pencil />
+              </div>
+            )}
+          </>
+        ) : (
+          <div
+            className={newFormat && styles.inputTextareaContainer}
+            style={{
+              width: isEditing && "100%",
+            }}
+          >
+            {!isEditing ? (
+              <span>{value || placeholderInput}</span>
+            ) : (
+              <input
+                type={type}
+                placeholder={placeholderInput}
+                value={value}
+                disabled={!isEditing}
+                name={nameInput}
+                onChange={onChange}
+                className={newFormat && styles.newFormatInputTextarea}
+              />
+            )}
+            {newFormat && (
+              <div className={styles.buttonEdit} onClick={toggleEditing}>
+                {/* {isEditing ? t('save') : t('edit')} */}
+                <Pencil />
+              </div>
+            )}
+          </div>
         )}
         {children}
       </div>

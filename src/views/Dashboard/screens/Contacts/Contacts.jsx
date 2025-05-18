@@ -196,6 +196,7 @@ const Contacts = () => {
         preferredCurrency: contact.contactData.preferredCurrency || "",
         cardNumber: contact.contactData.cardNumber || "",
         companyAddress: contact.contactData.companyAddress || "",
+        tags: contact.contactData.tags || "",
         dni: contact.contactData.dni || "",
         taxNumber: contact.contactData.taxNumber || "",
         companyCity: contact.contactData.companyCity || "",

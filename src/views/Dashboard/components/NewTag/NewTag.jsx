@@ -34,7 +34,15 @@ const NewTag = ({
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [colorPk, setColor] = useState("");
   const [presetColors, setPresetColors] = useState([]);
-  const [localSelectedTags, setLocalSelectedTags] = useState([])
+  const [localSelectedTags, setLocalSelectedTags] = useState(selectedTags)
+  // const [tags,setTags] = useState([])
+  console.log('tagstags',tags?.tags)
+  useEffect(() => {
+    if (localSelectedTags?.length === 0) {
+      setLocalSelectedTags(selectedTags);
+    }
+  }, [selectedTags]);
+  
 
   const handleColorSelect = useCallback((color) => {
     setSelectedColor(color);
@@ -48,73 +56,100 @@ const NewTag = ({
     const newTag = { id: Date.now(), name: tagName, color: selectedColor };
   
     console.log('esto es agregar tag en new tag', newTag)
-    setTags((prevTags) => ({
-      ...prevTags,
-      tags: [...prevTags.tags, newTag]
-    }));
+    setTags((prevTags) => [...prevTags, newTag]);
+
+    
     setTagName("");
     setSelectedColor("");
   }, [tagName, selectedColor, setTags]);
 
-  const handleSelectTag = 
-    (tags) => {
-      
-    tags.length > 0 && setSelectedTags ((prev) => {
-      if( tags.length > 0){
-        if(tags.length === 1 && prev.includes(tags[0])){
-         return prev.filter((tagId) => tagId !== tags[0])
-        } else if(tags.length === 1)  {
-         return [...prev, tags[0]]
-        } else if(tags.length > 1){
-          let out =[] 
-          let inside = []
-          tags.forEach((tag) => {
-              if(prev.includes(tag)){
-                out = [...out,tag]
-              }else{
-                inside = [...inside, tag]
-              }
-          });
-         const tagOnlyFiltered = prev.filter((tagId) => !out.includes(tagId)
-          )
-          return [...tagOnlyFiltered,...inside]
-        }
-      }
-      }
+  const handleSelectTag = (tags) => {
+    setSelectedTags(tags);
+    setShowNewTagModal(false);
+  };
+  
+  
+  // const handleSelectTag = (tags) => {
+  //   if (tags.length === 0) return;
+  
+  //   setSelectedTags((prev) => {
+  //     if (tags.length === 1) {
+  //       const tag = tags[0];
+  //       const exists = prev.some((t) => t._id === tag._id);
+  
+  //       if (exists) {
+  //         // Quitar la etiqueta si ya está seleccionada
+  //         return prev.filter((t) => t._id !== tag._id);
+  //       } else {
+  //         // Agregar la etiqueta
+  //         return [...prev, tag];
+  //       }
+  //     } else {
+  //       // Selección múltiple: agregar los nuevos y quitar los que se repiten
+  //       const out = [];
+  //       const inside = [];
+  
+  //       tags.forEach((tag) => {
+  //         const exists = prev.some((t) => t._id === tag._id);
+  //         if (exists) {
+  //           out.push(tag);
+  //         } else {
+  //           inside.push(tag);
+  //         }
+  //       });
+  
+  //       const filteredPrev = prev.filter(
+  //         (t) => !out.some((outTag) => outTag._id === t._id)
+  //       );
+  
+  //       return [...filteredPrev, ...inside];
+  //     }
+  //   });
+  
+  //   setShowNewTagModal(false);
+  // };
+  
+
+    const handleLocalSelectTag = useCallback(
+      (tagObj) => {
+        setLocalSelectedTags((prev) => {
+          const exists = prev.some((t) => t.id === tagObj.id);
+          if (exists) {
+            console.log('ya existe',tagObj)
+            // Si ya estaba, eliminarlo
+            return prev.filter((t) => t.id !== tagObj.id);
+          } else {
+            console.log('no existe',tagObj)
+            // Si no estaba, agregarlo
+            return [...prev, tagObj];
+          }
+        });
+      },
+      [setLocalSelectedTags]
     );
-    setShowNewTagModal(false)
-    }
-
-
-  const handleLocalSelectTag = useCallback(
-    (id) => {
-      setLocalSelectedTags((prev) =>
-        prev.includes(id) ? prev.filter((tagId) => tagId !== id) : [...prev, id]
-      );
-    },
-    [setLocalSelectedTags]
-  );
-
-  const handleDeleteTag = useCallback(
-    (id) => {
-      if(selectedTags.includes(id)) alert(t('selectBoxAndPressSave'));
-      else {
-        setTags((prevTags) => {
-        const newTags = prevTags.tags.filter((tag) => tag.id !== id)
-        return {...prevTags, tags:[...newTags]}
-      });
+    
+    const handleDeleteTag = useCallback(
+      (id) => {
+        setTags((prevSelected) =>
+          prevSelected.filter(tag => tag.id !== id)
+        );
+    
         setSelectedTags((prevSelected) =>
-        prevSelected.filter((tagId) => tagId !== id)
-      );}
-    },
-    [setTags, setSelectedTags]
-  );
+          prevSelected.filter(tag => tag.id !== id)
+        );
+        setLocalSelectedTags((prevSelected) =>
+          prevSelected.filter(tag => tag.id !== id)
+        );
+      },
+      [setTags, setSelectedTags]
+    );
+    
+    
+    
   useEffect(() => {
     handleColorSelect(colorPk);
-    console.log(selectedColor);
   }, [colorPk]);
 
-  console.log(colorPk);
   return (
     <div className={styles.tagsContent}>
       <div
@@ -176,12 +211,13 @@ const NewTag = ({
 
           {/* Lista de etiquetas */}
           <div className={styles.tagsContainer}>
-            {tags.map((tag) => (
+            {Array.isArray(tags) && tags?.map((tag) => (
               <div key={tag.id} className={styles.tagWrapper}>
                 <input
                   type="checkbox"
-                  checked={localSelectedTags.includes(tag.id)}
-                  onChange={() => handleLocalSelectTag(tag.id)}
+                  checked={localSelectedTags.some(selected => selected.id === tag.id)}
+
+                  onChange={() => handleLocalSelectTag(tag)}
                 />
                 <div
                   className={styles.tag}

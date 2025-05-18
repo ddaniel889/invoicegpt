@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { DndContext, closestCenter } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -7,12 +7,17 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import KIcon from "../../assets/KIcon.svg";
 
 import { ReactComponent as GrabIcon } from "../../assets/grabIcon.svg";
 import { ReactComponent as ArrowDown } from "../../assets/arrowDownGray.svg";
 import { ReactComponent as Minus } from "../../assets/minus.svg";
 import styles from "./ParametersLabel.module.css";
+import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { useTranslation } from "react-i18next";
+import Button from "../Button/Button";
+import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
+import useFocusShortcut from "../../../../utils/useFocusShortcut";
 
 // Componente principal
 export const ParametersLabel = ({
@@ -23,14 +28,14 @@ export const ParametersLabel = ({
   addUnit,
   isCategory = false,
 }) => {
-  const [t] = useTranslation('Contacts')
+  const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParametersVisible] = useState(true);
   const addParameter = () => {
     setContactDataInputs((prev) => ({
       ...prev,
       parameters: [
         ...prev.parameters,
-        { name: "1", value: "2", title: "3", id: Date.now() }, // Asegúrate de tener un id único
+        { name: "", value: "", title: "", id: Date.now() }, // Asegúrate de tener un id único
       ],
     }));
   };
@@ -45,7 +50,7 @@ export const ParametersLabel = ({
   const toggleParametersVisibility = () => {
     setIsParametersVisible((prev) => !prev);
   };
-  
+
   const handleDragEnd = (event) => {
     const { active, over } = event;
 
@@ -78,19 +83,31 @@ export const ParametersLabel = ({
       console.log("Moved item with ID:", active.id);
     }
   };
+
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const searchInputRef = useRef(null);
+  // Llama a la función y pasa la referencia
+  useFocusShortcut(searchInputRef, "k");
+
   return (
-    <label className={styles.parametersLabel}>
-      <div className={styles.addParameter} onClick={addParameter}>
-        {t('addParameter')}
-      </div>
-      <div
-        className={styles.parametersCounter}
-        onClick={toggleParametersVisibility}
-      >
-        <ArrowDown
-          className={`${styles.icon} ${isParametersVisible ? styles.rotated : ""}`}
-        />
-        {t('parameters')} ({parameters?.length})
+    <div className={styles.parametersLabel}>
+      <div className={styles.parametersHeaderLabel}>
+        <h3 id="parameters"
+          className={styles.parametersCounter}
+          // onClick={toggleParametersVisibility}
+        >
+          {t("parameters")} ({parameters?.length})
+        </h3>
+        <Button
+          type="white"
+          headerStyle={{
+            borderRadius: "999px",
+          }}
+          action={addParameter}
+        >
+          {t("addParameter")}
+        </Button>
       </div>
       <div
         className={styles.parametersContainer}
@@ -99,35 +116,51 @@ export const ParametersLabel = ({
           overflow: "hidden",
         }}
       >
-       
+        <SearchIconWithIcon
+          ref={searchInputRef}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          classNameIconRight={styles.searchContainerL}
+          onClickIconRight={() => setIsFilterOpen(true)}
+          placeholder={t("searchAutomations")}
+          stylesComponent={{ padding: "0" }}
+        >
+          <>
+            <div
+              style={{ marginLeft: "5px" }}
+              className={styles.searchIconsWrappers}
+            >
+              <img src={KIcon} alt="kIcon" />
+            </div>
+          </>
+        </SearchIconWithIcon>
         <DndContext
           collisionDetection={closestCenter}
           onDragEnd={handleDragEnd}
         >
           {Array.isArray(parameters) && (
-
             <SortableContext items={parameters?.map((item) => item.id)}>
-            <div className="space-y-2">
-              {parameters?.map((item, index) => (
-                <SortableItem
-                key={item.id}
-                item={item}
-                editingIndices={editingIndices}
-                index={index}
-                addUnit={addUnit}
-                isCategory={isCategory}
-                deleteParameter={deleteParameter}
-                setContactDataInputs={setContactDataInputs}
-                setEditingIndices={setEditingIndices}
-                parameters={parameters}
-                />
-              ))}
-            </div>
-          </SortableContext>
-            )}
+              <div className={styles.parametersContainer}>
+                {parameters?.map((item, index) => (
+                  <SortableItem
+                    key={item.id}
+                    item={item}
+                    editingIndices={editingIndices}
+                    index={index}
+                    addUnit={addUnit}
+                    isCategory={isCategory}
+                    deleteParameter={deleteParameter}
+                    setContactDataInputs={setContactDataInputs}
+                    setEditingIndices={setEditingIndices}
+                    parameters={parameters}
+                  />
+                ))}
+              </div>
+            </SortableContext>
+          )}
         </DndContext>
       </div>
-    </label>
+    </div>
   );
 };
 function SortableItem({
@@ -141,7 +174,7 @@ function SortableItem({
   addUnit,
   setEditingIndices,
 }) {
-  const [t] = useTranslation('Contacts')
+  const [t] = useTranslation("Contacts");
   const isEditing = editingIndices.includes(index);
 
   const { attributes, listeners, setNodeRef, transform, transition } =
@@ -157,10 +190,97 @@ function SortableItem({
 
   return (
     <div ref={setNodeRef} style={style} className={styles.parameterContent}>
-      <div className={styles.parametersHeader}>
+      {/* <div className={styles.parametersHeader}></div> */}
+      <div className={styles.parameter}>
+        <div className={styles.grabInfoparameter}>
+          <GrabIcon
+            className={styles.grabIcon}
+            {...listeners}
+            {...attributes}
+          />
+          {isCategory && (
+            <div>
+              <span>{t("category")}</span>
+              <select
+                value={item.category || ""}
+                onChange={(e) => {
+                  const newParameters = [...parameters];
+                  newParameters[index].category = e.target.value;
+                  setContactDataInputs((prev) => ({
+                    ...prev,
+                    parameters: newParameters,
+                  }));
+                }}
+                disabled={!isEditing}
+              >
+                <option value="">{t("selectACategory")}</option>
+                <option value={t("assetIdentification")}>
+                  {t("assetIdentification")}
+                </option>
+                <option value={t("assetClassification")}>
+                  {t("assetClassification")}
+                </option>
+                <option value={t("financialInformation")}>
+                  {t("financialInformation")}
+                </option>
+                <option value={t("maintenance")}>{t("maintenance")}</option>
+                <option value={t("operations")}>{t("operations")}</option>
+                <option value={t("inventoryManagement")}>
+                  {t("inventoryManagement")}
+                </option>
+                <option value={t("risksAndCompliance")}>
+                  {t("risksAndCompliance")}
+                </option>
+                <option value={t("iotDataAndMonitoring")}>
+                  {t("iotDataAndMonitoring")}
+                </option>
+                <option value={t("removalOrReplacement")}>
+                  {t("removalOrReplacement")}
+                </option>
+                <option value={t("keyIndicators")}>{t("keyIndicators")}</option>
+              </select>
+            </div>
+          )}
+          <div className={styles.parameterNameValue}>
+            <div>
+              {/* <span>{t('parameterName')}</span> */}
+              <input
+                type="text"
+                placeholder={`${t("parameterTitle")} `}
+                value={item.name}
+                onChange={(e) => {
+                  const newParameters = [...parameters];
+                  newParameters[index].name = e.target.value;
+                  setContactDataInputs((prev) => ({
+                    ...prev,
+                    parameters: newParameters,
+                  }));
+                }}
+                disabled={!isEditing}
+              />
+            </div>
+            <div>
+              {/* <span>{t('parameterValue')}</span> */}
+              <input
+                type="text"
+                placeholder={t("parameterValue")}
+                value={item.value}
+                onChange={(e) => {
+                  const newParameters = [...parameters];
+                  newParameters[index].value = e.target.value;
+                  setContactDataInputs((prev) => ({
+                    ...prev,
+                    parameters: newParameters,
+                  }));
+                }}
+                disabled={!isEditing}
+              />
+            </div>
+          </div>
+        </div>
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
           <div
-            className={styles.button}
+             className={styles.editPencilContainer}
             onClick={() => {
               if (isEditing) {
                 setEditingIndices((prev) => prev.filter((i) => i !== index));
@@ -175,77 +295,12 @@ function SortableItem({
               }
             }}
           >
-            {isEditing ? t('save') : t('edit')}
+            <Pencil/>
           </div>
+          
           <div className={styles.delete} onClick={() => deleteParameter(index)}>
             <Minus className={styles.icon} />
           </div>
-        </div>
-      </div>
-      <div className={styles.parameter}>
-        <GrabIcon className={styles.grabIcon} {...listeners} {...attributes} />
-        {isCategory && (
-          <div>
-            <span>{t('category')}</span>
-            <select
-              value={item.category || ""}
-              onChange={(e) => {
-                const newParameters = [...parameters];
-                newParameters[index].category = e.target.value;
-                setContactDataInputs((prev) => ({
-                  ...prev,
-                  parameters: newParameters,
-                }));
-              }}
-              disabled={!isEditing}
-            >
-              <option value="">{t('selectACategory')}</option>
-              <option value={t('assetIdentification')}>{t('assetIdentification')}</option>
-              <option value={t('assetClassification')}>{t('assetClassification')}</option>
-              <option value={t('financialInformation')}>{t('financialInformation')}</option>
-              <option value={t('maintenance')}>{t('maintenance')}</option>
-              <option value={t('operations')}>{t('operations')}</option>
-              <option value={t('inventoryManagement')}>{t('inventoryManagement')}</option>
-              <option value={t('risksAndCompliance')}>{t('risksAndCompliance')}</option>
-              <option value={t('iotDataAndMonitoring')}>{t('iotDataAndMonitoring')}</option>
-              <option value={t('removalOrReplacement')}>{t('removalOrReplacement')}</option>
-              <option value={t('keyIndicators')}>{t('keyIndicators')}</option>
-            </select>
-          </div>
-        )}
-        <div>
-          <span>{t('parameterName')}</span>
-          <input
-            type="text"
-            placeholder={`${t('parameter')} ${index + 1}`}
-            value={item.name}
-            onChange={(e) => {
-              const newParameters = [...parameters];
-              newParameters[index].name = e.target.value;
-              setContactDataInputs((prev) => ({
-                ...prev,
-                parameters: newParameters,
-              }));
-            }}
-            disabled={!isEditing}
-          />
-        </div>
-        <div>
-          <span>{t('parameterValue')}</span>
-          <input
-            type="text"
-            placeholder={t('parameterValue')}
-            value={item.value}
-            onChange={(e) => {
-              const newParameters = [...parameters];
-              newParameters[index].value = e.target.value;
-              setContactDataInputs((prev) => ({
-                ...prev,
-                parameters: newParameters,
-              }));
-            }}
-            disabled={!isEditing}
-          />
         </div>
       </div>
       {addUnit && (
@@ -259,12 +314,12 @@ function SortableItem({
                 setAddUnitMeasurement(e.target.checked);
               }}
             />
-            <p>{t('addUnitMeasurement')}</p>
+            <p>{t("addUnitMeasurement")}</p>
           </div>
           {addUnitMeasurement && (
             <input
               type="text"
-              placeholder={t('unitMeasurement')}
+              placeholder={t("unitMeasurement")}
               value={item.UnitMeasurement}
               onChange={(e) => {
                 const newParameters = [...parameters];
