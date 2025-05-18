@@ -19,7 +19,12 @@
   -ms-border-radius: 8px;
   -o-border-radius: 8px;
   width: 100%;
+  input{
+    padding: 8px !important;
+    background-color: transparent !important;
+  }
 }
+
 .searchIconsWrappers {
   display: flex;
   align-items: center;

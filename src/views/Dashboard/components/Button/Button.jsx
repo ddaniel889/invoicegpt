@@ -17,6 +17,7 @@ const Button = ({
     gray: styles.buttonTemplateGray,
     discard: styles.buttonTemplateDiscard,
     button: styles.buttonTemplateButton,
+    border: styles.buttonTemplateBorder,
   };
 
   return (

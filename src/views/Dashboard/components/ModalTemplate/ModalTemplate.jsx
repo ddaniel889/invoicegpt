@@ -111,11 +111,11 @@ const ModalTemplate = ({
           {children}
           </div>
     
-          {!newContact && (
+          {/* {!newContact && (
             <div className={styles.deleteContact} onClick={handleDelete}>
               <RedTrash className={styles.icon} /> {t('delete')} {text}
             </div>
-          )}
+          )} */}
       </div>
     </>
   );

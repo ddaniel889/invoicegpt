@@ -17,6 +17,8 @@
 }
 .row {
   width: 100%;
+  font-weight: 500;
+  color: #222222;
 }
 .containerColumn {
   display: flex;
@@ -26,6 +28,8 @@
   > div {
     flex: 1;
     box-sizing: border-box;
+    font-weight: 500;
+  color: #222222;
   }
 }
 .defaultAddress {
