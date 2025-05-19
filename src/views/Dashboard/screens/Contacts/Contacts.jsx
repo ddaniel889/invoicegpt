@@ -68,7 +68,6 @@ const Contacts = () => {
 
   const { contacts, loading, contact, totalContacts } = useSelector((state) => state.contacts);
 
-  console.log('esto son todos los contacts' , contacts)
 
   const [contactData, setContactData] = useState({
     contactName: "",
@@ -395,10 +394,10 @@ const Contacts = () => {
     dispatch(
       setPaginationSlice({ contactLimitSlice: limit, contactPageSlice: page })
     );
-    setShowNewContact(true);
+    // setShowNewContact(true);
     setNewContact(false);
     dispatch(setFatherNewContact("contacts"));
-    navigate(`/admin/contacts/${row._id}`);
+    navigate(`/admin/contacts/${row._id}`,{ state: { backgroundLocation: location } });
   };
 
   // const [contactImages, setContactImages] = useState({});
@@ -559,7 +558,8 @@ const popupButtonRef = useRef([]);
                   askAi: true,
                   onClick: (e) => {
                     e.stopPropagation();
-                    navigate("/admin/chat", {
+                    navigate("/admin/chat", 
+                      {
                       state: {
                         rowId: `Cómo ves el cliente ${row?.contactName}`,
                       }, // Aquí pasas la variable rowId en el estado

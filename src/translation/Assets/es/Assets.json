@@ -89,5 +89,9 @@
   "tags": "Etiquetas"  ,
   "addTag": "Añadir Etiqueta",
   "noDocumentsFound": "No se han encontrado documentos con este Activo",
-  "allTransactionsListedHere": "Todos los documentos con este activo estarán listadas aquí"
+  "allTransactionsListedHere": "Todos los documentos con este activo estarán listadas aquí",
+  "share":"Compartir",
+  "open":"Abrir",
+  "talkToAI":"Hablar con AI",
+  "double":"Duplicar"
 }

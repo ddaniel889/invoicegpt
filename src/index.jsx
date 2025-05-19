@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useLocation , useNavigate } from "react-router-dom";
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
@@ -60,6 +60,8 @@ const Layout = () => {
     const navigate = useNavigate()
     const [init, setInit] = useState(false)
     const [isLoading, setIsLoading] = useState(true)
+    const location = useLocation();
+    const state = location.state;
 
     const dispatch = useDispatch()
 
@@ -109,8 +111,10 @@ const Layout = () => {
         </Routes>
       )
     }
+
     return (
-      <Routes>
+      <>
+      <Routes location={state?.backgroundLocation || location} >
 
         <Route path="/un-payment" element={<UnPayment />} />
         <Route path="/home" element={<Dashboard />} />
@@ -119,13 +123,13 @@ const Layout = () => {
         <Route path="/contacts" element={<Contacts />} />
         <Route path="/docs/:id" element={<Transactions />} />
         <Route path="/docs/:contactId/:docsId" element={<NewBIll />} />
-        <Route path="/contacts/:contactId" element={<NewContact />} />
+        {/* <Route path="/contacts/:contactId" element={<NewContact />} /> */}
         <Route path="/assets" element={<Assets />} />
-        <Route path="/assets/:assetId" element={<NewAsset />} />
+        {/* <Route path="/assets/:assetId" element={<NewAsset />} /> */}
         <Route path="/chat" element={<ChatView />} />
         <Route path="/chat/agent/:id" element={<ChatView />} />
-        <Route path="/agent" element={<NewAgentComponent />} />
-        <Route path="/agent/:id" element={<NewAgentComponent />} />
+        {/* <Route path="/agent" element={<NewAgentComponent />} />
+        <Route path="/agent/:id" element={<NewAgentComponent />} /> */}
         <Route path="/chat/:agentId" element={<ChatView />} />
         <Route path="/chat/:agentId/:chatId" element={<ChatView />} />
         <Route path="/articlestransactions" element={<ArticlesTransactions />} />
@@ -135,8 +139,21 @@ const Layout = () => {
         <Route path="/panel" element={<InvoicePanel />} />
         <Route path="*" element={<ChatView />} />
       </Routes>
+      
+         {state?.backgroundLocation && (
+        <Routes>
+          <Route path="/agent" element={<NewAgentComponent />} />
+          <Route path="/contacts/:contactId" element={<NewContact />} />
+          <Route path="/assets/:assetId" element={<NewAsset />} />
+          <Route path="/agent/:id" element={<NewAgentComponent />} />
+        </Routes>
+      )}
+
+      </>
     );
+
   }
+
 
   return (
     <>

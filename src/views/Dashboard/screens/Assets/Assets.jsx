@@ -28,7 +28,7 @@ import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import NewContact from "../../components/NewContact/NewContact";
-import { useLocation, useNavigate } from "react-router-dom";
+import {useLocation, useNavigate } from "react-router-dom";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import { setAsset } from "@src/slices/assetsSlices";
 import { deleteAssets } from "../../../../actions/assets";
@@ -325,10 +325,12 @@ const Assets = () => {
         dispatch(setAsset(row));
         dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
         dispatch(setFatherNewAsset('assets'))
-        navigate(`/admin/assets/${row._id}`);
+        navigate(`/admin/assets/${row._id}`,{ state: { backgroundLocation: location } });
       }}
-    >
-      <td>
+     >
+      <td style={{
+        position:selectedRowIndex === index  && 'static'
+      }}>
         <div className={styles.optionsTd}>
           <div className={styles.inputWrapperHover}>
             <input
@@ -377,33 +379,28 @@ const Assets = () => {
         {selectedRowIndex === index && (
           <div className={styles.optionsPopupContainer}>
             <OptionsPopup
-               style={{
+               style={
+                 {
                 position: "fixed",
                 top:
-                  popupButtonRef.current[index].getBoundingClientRect().top +
-                  popupButtonRef.current[index].offsetHeight,
+                  (popupButtonRef.current[index].getBoundingClientRect().top +
+                    (popupButtonRef.current[index].offsetHeight)),
                 left: popupButtonRef.current[index].getBoundingClientRect().left,
-              }}
+              }
+            }
               close={setSelectedRowIndex}
               options={[
-                {
-                  label: `${t("seeParameters")}  (1828)`,
-                  onClick: () => {
-                    setCreatingBill(false);
-                    setShowNewClient(true);
-                    setNewContact(true);
-                  },
-                },
-                {
-                  label: `${t("seeTransactions")} (1828)`,
-                },
-                {
-                  label: t("delete"),
-                  onClick: () => {
-                    handleDelete(row.assetRef);
-                    setSelectedRowIndex(null);
-                  },
-                },
+                // {
+                //   label: `${t("seeParameters")}  (1828)`,
+                //   onClick: () => {
+                //     setCreatingBill(false);
+                //     setShowNewClient(true);
+                //     setNewContact(true);
+                //   },
+                // },
+                // {
+                //   label: `${t("seeTransactions")} (1828)`,
+                // },
                 {
                   label: t("edit"),
                   onClick: () => {
@@ -412,6 +409,25 @@ const Assets = () => {
                     setNewContact(false);
                     setSelectedRowIndex(null);
                   },
+                },
+                {
+                  label: t("delete"),
+                  onClick: () => {
+                    handleDelete(row.assetRef);
+                    setSelectedRowIndex(null);
+                  },
+                },
+                   {
+                  label: `${t("share")}`,
+                },
+                {
+                  label: `${t("open")}`,
+                },
+                 {
+                  label: `${t("talkToAI")}`,
+                },
+                 {
+                  label: `${t("double")}`,
                 },
               ]}
             />
@@ -433,7 +449,7 @@ const Assets = () => {
           <img onError={(e) => {
       e.target.onerror = null; 
       e.target.src = imageEmpty; 
-    }}
+     }}
             src={row.image || imageEmpty}
             alt="Asset"
             width="30"
@@ -509,8 +525,9 @@ const Assets = () => {
 
   const [swiped, setSwiped] = useState(false);
   const { sliceSetShowNewContact } = useSelector((state) => state.assets);
-  console.log("esto es slice SetShowNewContact", sliceSetShowNewContact);
+
   useEffect(() => {
+
     if (sliceSetShowNewContact) setShowNewContact(true);
   }, [sliceSetShowNewContact]);
   const [showNewContact, setShowNewContact] = useState(false);

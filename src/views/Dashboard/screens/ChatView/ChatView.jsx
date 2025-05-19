@@ -144,7 +144,7 @@ const ChatMenu = ({
     console.log("addMessage");
     dispatch(clearCurrentChat());
     // navigate(`/admin/chat/${agentId}/${uuidv4()}`);
-    navigate(`/admin/agent`);
+    navigate(`/admin/agent`,{ state: { backgroundLocation: location } });
   };
 
   const handleDeleteMessage = async (chatId) => {
@@ -226,7 +226,7 @@ const ChatMenu = ({
   const [privateAgentsFiltered, setPrivateAgentsFiltered] = useState([]);
   const [publicAgentsFiltered, setPublicAgentsFiltered] = useState([]);
   const [filteredAgents, setFilteredAgents] = useState([]);
-
+  const location = useLocation()
   const [optionsSelectedAgent, setOptionsSelectedAgent] = useState(false);
 
   useEffect(() => {
@@ -891,6 +891,7 @@ export const ChatBody = ({
   const [t] = useTranslation("ChatView");
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const location = useLocation()
   const [isFocused, setIsFocused] = useState(false);
   const messageContainerRef = useRef(null);
   // Efecto para hacer scroll cuando cambian los mensajes
@@ -909,7 +910,7 @@ export const ChatBody = ({
         // setChatAgentId(new_id);
         setIdSelectedAgent(null);
         // setShowNewAgent && setShowNewAgent(true);
-        navigate(`/admin/agent`);
+        navigate(`/admin/agent`,{ state: { backgroundLocation: location } });
       },
     },
     {
@@ -2152,7 +2153,7 @@ const ChatView = () => {
     if (action.id == 0) {
       console.log("0");
       // setShowNewAgent(true);
-      navigate(`/admin/agent`);
+      navigate(`/admin/agent`,{ state: { backgroundLocation: location } });
       setUserData({
         Capabilities: [
           {

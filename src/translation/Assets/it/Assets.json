@@ -89,5 +89,9 @@
   "addTag": "Aggiungi etichetta",
   "noDocumentsFound": "Nessun documento trovato per questo asset" ,
   "newContact": "Nuovo contatto",
+  "share": "Condividi",
+  "open": "Apri",
+  "talkToAI": "Parla con l'IA",
+  "double": "Duplica",
   "allTransactionsListedHere": "Tutti i documenti con questo asset saranno elencati qui"
 }

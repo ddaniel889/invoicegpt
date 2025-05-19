@@ -5,7 +5,7 @@ import EmptyImage from "../../../assets/ImageEmpty.svg";
 import { useDispatch } from "react-redux";
 import {  setAsset } from "@src/slices/assetsSlices";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate,useLocation } from "react-router-dom";
 import { setFatherNewAsset } from "../../../../../slices/assetsSlices";
 import { setContact, setFatherNewContact } from "../../../../../slices/contactsSlices";
 import { setTab } from "../../../../../slices/dashboardSlices";
@@ -15,6 +15,7 @@ const TeamListSimple = ({ teams, type,setShowNewAsset }) => {
 
   const [selectedTeam, setSelectedTeam] = useState(null);
 
+  const location = useLocation();
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
@@ -29,13 +30,13 @@ const TeamListSimple = ({ teams, type,setShowNewAsset }) => {
           dispatch(setFatherNewAsset('home'))
             dispatch(setAsset(team));
             dispatch(setTab( t('assets')))
-            navigate(`/admin/assets/${team._id}`)
+            navigate(`/admin/assets/${team._id}`,{ state: { backgroundLocation: location } })
             
         } else if(type === 'contact'){
           dispatch(setContact(team));
           dispatch(setTab(t('contacts')))
           dispatch(setFatherNewContact('home'))
-          navigate(`/admin/contacts/${team._id}`)
+          navigate(`/admin/contacts/${team._id}`,{ state: { backgroundLocation: location } })
         }
 
       console.log('esto es selected team', team)

@@ -9,8 +9,6 @@ const AmountTransaction = ({ row }) => {
   useEffect(() => {
       const fetchData = async () => {
           const result = await dispatch(getAllDocsByContact({contactId:row._id}));
-          console.log('esto es row en amountTransactions', row._id)
-      console.log('esto es amount Transactions', result.payload?.total)
       if (result?.payload) {
         setDetail(result.payload.total);
       }

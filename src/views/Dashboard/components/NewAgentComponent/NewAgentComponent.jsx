@@ -65,9 +65,6 @@ const NewAgentComponent = ({
   })
   const { agents, fatherNewAgent } = useSelector((state) => state.agents);
 
-  console.log('esto es agents', agents)
-  console.log('esto es local agent', localAgent)
-
   useEffect(() => {
     idSelectedAgent ? setLocalAgentId(idSelectedAgent) : setLocalAgentId(id)
     // const fn = async () =>{
@@ -117,7 +114,6 @@ const NewAgentComponent = ({
   // }, [userData]);
 
   useEffect(() => {
-    console.log('esto es local agent despues que cambia', localAgent)
     if (localAgent.Capabilities && localAgent.Capabilities.length > 0) {
       setTempCapabilities({
         webSearch: localAgent.Capabilities[0]?.webSearch || false,
@@ -661,8 +657,11 @@ const NewAgentComponent = ({
 
 
   const close = () => {
-
-    setShowNewAgent ? setShowNewAgent(false) : fatherNewAgent === 'chat' ? navigate(`/admin/chat`) : navigate(`/admin/chat/${id}`)
+    setShowNewAgent ? setShowNewAgent(false) : 
+    fatherNewAgent === 'chat' ? navigate(`/admin/chat`) :
+    fatherNewAgent === 'contacts' ? navigate(`/admin/contacts`) :
+    fatherNewAgent === 'assets' ? navigate(`/admin/assets`) :
+    fatherNewAgent === 'notification' ? navigate(`/admin/notification`) : navigate(`/admin/chat/${id}`)
     setInitialAgent(null)
   };
 
