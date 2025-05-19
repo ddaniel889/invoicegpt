@@ -124,5 +124,7 @@
   "lightMode": "ライトモード",
   "AreYouSureYouWantToLogOut?": "ログアウトしてもよろしいですか？",
   "YouWillNeedToLogInAgainToContinue.": "続行するには再度ログインする必要があります。",
-  "deployOptions": "その他のオプション"
+  "deployOptions": "その他のオプション",
+  "Paid": "支払済み" ,
+  "pending": "保留中"
 }

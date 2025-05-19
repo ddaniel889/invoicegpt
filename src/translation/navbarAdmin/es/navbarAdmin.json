@@ -124,5 +124,7 @@
   },
   "incorrectPassword": "La contraseña es incorrecta",
   "wantToDeleteAutomation": "¿Estás seguro de que deseas eliminar esta automatización?",
-  "deleteAutomation": "Eliminar Automatización"  
+  "deleteAutomation": "Eliminar Automatización" ,
+  "Paid": "Pagado" ,
+  "pending": "Pendiente"
 }

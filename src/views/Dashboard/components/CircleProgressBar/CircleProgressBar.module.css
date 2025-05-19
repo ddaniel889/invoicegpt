@@ -86,13 +86,15 @@
   font-size: 30px;
   color: black;
 }
+.CircleProgressSection{
 
-circle {
-  fill: none;
-  stroke: #10a37f;
-  stroke-width: 10px;
-  stroke-dasharray: 472;
-  stroke-dashoffset: 165;
+  circle {
+    fill: none;
+    stroke: #10a37f;
+    stroke-width: 10px;
+    stroke-dasharray: 472;
+    stroke-dashoffset: 165;
+  }
 }
 #ProgressBarCircle {
   position: absolute;

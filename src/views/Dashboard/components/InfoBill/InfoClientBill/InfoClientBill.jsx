@@ -148,6 +148,9 @@ const InfoClientBill = ({
                 setStateContact({ ...contact, contactName: e.target.value })
               }
             />
+               <span className={styles.infoSpan}>
+                        {t("typeContactName")}
+                      </span>
             <textarea
               disabled={!editing}
               value={contact?.address}

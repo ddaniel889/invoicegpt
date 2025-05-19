@@ -124,5 +124,7 @@
   "lightMode": "Mode clair",
   "AreYouSureYouWantToLogOut?": "Êtes-vous sûr de vouloir vous déconnecter ?",
   "YouWillNeedToLogInAgainToContinue.": "Vous devrez vous reconnecter pour continuer.",
-  "deployOptions": "Plus d'options"
+  "deployOptions": "Plus d'options",
+  "Paid": "Payé" ,
+  "pending": "En attente" 
 }

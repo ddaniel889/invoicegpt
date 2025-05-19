@@ -124,5 +124,7 @@
   "lightMode": "Hellmodus",
   "AreYouSureYouWantToLogOut?": "Sind Sie sicher, dass Sie sich abmelden möchten?",
   "YouWillNeedToLogInAgainToContinue.": "Sie müssen sich erneut anmelden, um fortzufahren.",
-  "deployOptions": "Weitere Optionen"
+  "deployOptions": "Weitere Optionen",
+  "Paid": "Bezahlt"  ,
+  "pending": "Ausstehend"  
 }

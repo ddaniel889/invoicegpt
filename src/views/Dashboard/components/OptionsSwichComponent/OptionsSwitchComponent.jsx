@@ -10,6 +10,7 @@ const OptionsSwitchComponent = ({
   border = "1px solid #E5E5E5",
   marginLeft,
   subtitle,
+  blackBg
 }) => {
   const handleToggle = () => {
     setIsChecked(!isChecked);
@@ -66,7 +67,7 @@ const OptionsSwitchComponent = ({
       {!notSwitch && (
         <label className={styles.switch}>
           <input type="checkbox" checked={isChecked} onChange={handleToggle} />
-          <span className={styles.slider}></span>
+          <span className={`${styles.slider} ${blackBg && styles.bgBlack}`}></span>
         </label>
       )}
     </div>
