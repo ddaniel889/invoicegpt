@@ -517,6 +517,18 @@
   flex-direction: column;
   gap: 20px;
 }
+.inputTextCheckbox{
+  margin: 0;
+        width: 100%;
+        border-radius: 6px;
+        padding: 6px;
+        border: none;
+        
+        background-color: #f4f4f4;
+        outline: none;
+        width: 30%;
+        max-width: 100px;
+}
 .documentTitle{
   display: flex;
   align-items: center;

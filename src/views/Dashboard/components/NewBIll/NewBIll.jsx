@@ -1042,7 +1042,9 @@ const addAssetsLine =() => {
                               ...prev,
                               amountAlreadyPaidQuantity: e.target.checked,
                             }));
-                          }}
+                          }} 
+                          className={styles.inputTextCheckbox}
+                          placeholder='0.0 €'
                         />
                       )}
                     </div>
@@ -1172,6 +1174,8 @@ const addAssetsLine =() => {
                               includePersonalIncomeTaxQuantity: e.target.checked,
                             }));
                           }}
+                          className={styles.inputTextCheckbox}
+                          placeholder='0.0 €'
                         />
                       )}
                     </div>

@@ -117,6 +117,25 @@
       }
     }
   }
+  .leftInfo{
+
+    input {
+      background-color: #f4f4f4;
+      color: #75757575;
+      border: none;
+      outline: none;
+      border-radius: 8px;
+    -webkit-border-radius: 8px;
+    -moz-border-radius: 8px;
+    -ms-border-radius: 8px;
+    -o-border-radius: 8px;
+    div,
+    span {
+      height: 40px;
+      background-color: red;
+    }
+    }
+  }
   .articleTaxs {
     display: flex;
     width: 100%;

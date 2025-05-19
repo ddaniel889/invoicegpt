@@ -21,7 +21,31 @@
     align-items: center;
     gap: 10px;
   }
-
+  .parametersContainer {
+    transition: all 300ms;
+    -webkit-transition: all 300ms;
+    -moz-transition: all 300ms;
+    -ms-transition: all 300ms;
+    -o-transition: all 300ms;
+    overflow: hidden;
+    interpolate-size: allow-keywords;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    ul {
+      padding: 0;
+      margin: 0;
+      li {
+        text-decoration: none;
+        color: #333333;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        padding: 5px;
+      }
+    }
+  }
   .infoBill {
     background-color: white;
     padding: 10px 20px;
