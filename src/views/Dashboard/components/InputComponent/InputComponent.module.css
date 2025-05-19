@@ -63,6 +63,14 @@
   font-weight: 700;
 }
 
+.graySelectLocationBtn{
+  background-color: #4F5660;
+  color: #FFFFFF;
+  border-radius: 12px;
+  font-weight: 400;
+  padding: 6px 12px;
+}
+
 .remitenteOption {
   font-size: 12px;
   white-space: nowrap;

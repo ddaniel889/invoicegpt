@@ -124,5 +124,7 @@
   "AreYouSureYouWantToLogOut?": "Sei sicuro di voler uscire?",
   "YouWillNeedToLogInAgainToContinue.": "Dovrai accedere di nuovo per continuare.",
   "deployOptions": "Altre opzioni",
-  "deleteAutomation": "Elimina l'automazione" 
+  "deleteAutomation": "Elimina l'automazione" ,
+  "Paid": "Pagato",
+  "pending": "In sospeso" 
 }

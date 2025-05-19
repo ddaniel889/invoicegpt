@@ -124,5 +124,7 @@
   "lightMode": "Modo claro",
   "AreYouSureYouWantToLogOut?": "Tem certeza de que deseja sair?",
   "YouWillNeedToLogInAgainToContinue.": "Você precisará fazer login novamente para continuar.",
-  "deployOptions": "Mais opções"
+  "deployOptions": "Mais opções",
+  "Paid": "Pago"  ,
+  "pending": "保留中"
 }

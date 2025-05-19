@@ -23,7 +23,8 @@ const ModalTemplate = ({
   assets,
   contact,
   profileImageCenter,
-  setShowNewContact
+  setShowNewContact,
+  bill
 }) => {
   const [t] = useTranslation("Contacts");
   const navigate = useNavigate();
@@ -87,10 +88,24 @@ const ModalTemplate = ({
                 {/* <Button action={() =>  dispatch(sliceSetShowNewBill())}>{t('newInvoice')}</Button> */}
               </>
             )}
+{bill ? (
+<>
+<Button type="white">
+  {t('saveDraft')}
+</Button>
+<Button>
+  {t('previewData')}
+</Button>
+<Button>
+  {t('saveAndSend')}
+</Button>
+</>
+) : (
 
-            <Button action={() => handleCloseNewClient()} type="white">
+  <Button action={() => handleCloseNewClient()} type="white">
               {t('cancel')}
             </Button>
+            )}
             {(!newContact && assets) && (
               <>
             
@@ -98,9 +113,11 @@ const ModalTemplate = ({
                 <Button action={() =>  dispatch(sliceSetShowNewBill())}>{t('newInvoice')}</Button>
               </>
             )}
-            <Button action={(e) => handleActionSave(e)}>
-              {newContact ? t('save') : t('update')}
-            </Button>
+         {!bill && (
+             <Button action={(e) => handleActionSave(e)}>
+             {newContact ? t('save') : t('update')}
+           </Button>
+         )}
           </div>
         </div>
         <div>

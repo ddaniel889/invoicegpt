@@ -8,6 +8,7 @@ import KIcon from "../../../assets/KIcon.svg";
 import { ReactComponent as RedTrash } from "../../../assets/redTrash.svg";
 
 import { ReactComponent as ArrowDown } from "../../../assets/arrowDownGray.svg";
+import ItemNavigation from "../ItemNavigation/ItemNavigation";
 const ContactAssetNavigation = ({ type, setParameters, parameters,newContact,handleDelete,text }) => {
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParameterVisible] = useState(true);
@@ -57,7 +58,8 @@ const ContactAssetNavigation = ({ type, setParameters, parameters,newContact,han
 
   return (
     <div className={styles.ContactAssetNavigation}>
-      <ul>{renderLinks(type === "contact" ? contactItems : assetItems)}</ul>
+      {/* <ul>{renderLinks(type === "contact" ? contactItems : assetItems)}</ul> */}
+      <ItemNavigation items={type === "contact" ? contactItems : assetItems}/>
       <Button
         action={addParameter}
         type="white"

@@ -38,10 +38,10 @@ const CreateNotePopup = ({
   );
 
   const handleCloseNewClient = () => {
-    setIsAnimating(true);
+    // setIsAnimating(true);
+    setHasNote(false);
     setTimeout(() => {
-      setHasNote(false);
-      setIsAnimating(false);
+      // setIsAnimating(false);
     }, 300);
   };
 

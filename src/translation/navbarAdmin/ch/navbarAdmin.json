@@ -124,5 +124,7 @@
   "lightMode": "浅色模式",
   "AreYouSureYouWantToLogOut?": "您确定要退出登录吗？",
   "YouWillNeedToLogInAgainToContinue.": "您需要重新登录才能继续。",
-  "deployOptions": "更多选项"
+  "deployOptions": "更多选项",
+  "Paid": "已付款"  ,
+  "pending": "待处理" 
 }

@@ -572,7 +572,7 @@ const CustomDropdown = ({
                     );
                   })
                 : options.map((option, index) => {
-                  console.log('esta entrando en el map de la linea 566')
+                  console.log('esta entrando en el map de la linea 566',option,colorMap)
 
                     return (
                       <div
@@ -595,6 +595,7 @@ const CustomDropdown = ({
                             setSelectedColor &&
                               setSelectedColor(colorMap[option]);
                               setIcon && setIcon(index)
+                              console.log('selecionando opcion',option)
                           } else {
                             setSelectedOption &&
                               AIModels &&

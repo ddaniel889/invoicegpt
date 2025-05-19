@@ -67,6 +67,11 @@
       textarea {
         max-height: 100px;
       }
+
+      .infoSpan{
+        font-size: 13px;
+        color: #8C90A2;
+      }
     }
   }
 

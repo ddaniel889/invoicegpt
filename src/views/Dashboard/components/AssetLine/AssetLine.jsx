@@ -158,6 +158,7 @@ useEffect(() => {
                 disabled={!articlesEditing[id]}
                 onChange={(e) => handleInputChange(id, "name", e.target.value)}
                 placeholder={t('article')}
+                
               ></input>
               <textarea
                 className={styles.light}

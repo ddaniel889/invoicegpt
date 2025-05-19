@@ -16,6 +16,7 @@ const InputComponent = ({
   onKeyDown,
   fromImport,
   fromRemitentes,
+  graySelectLocationBtn
 }) => {
 
   return (
@@ -63,7 +64,7 @@ const InputComponent = ({
         )}
       </div>
       {textButton && (
-        <p onClick={action} className={styles.actionText}>
+        <p onClick={action} className={`${styles.actionText} ${graySelectLocationBtn && styles.graySelectLocationBtn}`}>
           {textButton}
         </p>
       )}
