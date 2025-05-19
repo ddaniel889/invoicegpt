@@ -2,7 +2,8 @@ const { Router } = require("express");
 
 const { authenticateToken } = require('../middlewares/auth/auth')
 
-
+const multer = require("multer");
+const upload = multer();
 const {
   getAllDocsByContactController,
   deleteDocsController,
@@ -24,7 +25,7 @@ docsByClientRouter
   .post("/deleteDocs", authenticateToken, deleteDocsController)
   .post("/deleteAssetFromDocs", authenticateToken, deleteAssetFromDocsController)
   .get("/getOneDocs/:docId", authenticateToken, getDocByIdController)
-  .post("/addDocs", authenticateToken, addDoc)
+  .post("/addDocs",  upload.array("files"),authenticateToken, addDoc)
   .put("/updateContactId", authenticateToken, updateContactId)
   .put("/updateDoc", authenticateToken, updateDoc)
 

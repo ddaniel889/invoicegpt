@@ -901,7 +901,8 @@ export default function FileExplorer({
                           dispatch(selectDocument({ item }));
                           navigate("/admin/panel/" + uuid);
                         } else {
-                          navigate("/admin/panel/" + item.ETag);
+                          navigate("/admin/panel/" + item.ETag.replace(/"/g, ""));
+
                           setSelectedFileS3(item);
                           dispatch(selectDocument({ item }));
                           setFileNameS3(item.Key.split("/").pop());

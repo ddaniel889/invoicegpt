@@ -24,7 +24,8 @@ const ModalTemplate = ({
   contact,
   profileImageCenter,
   setShowNewContact,
-  bill
+  bill,
+  saveDocument
 }) => {
   const [t] = useTranslation("Contacts");
   const navigate = useNavigate();
@@ -96,7 +97,7 @@ const ModalTemplate = ({
 <Button>
   {t('previewData')}
 </Button>
-<Button>
+<Button action={saveDocument}>
   {t('saveAndSend')}
 </Button>
 </>

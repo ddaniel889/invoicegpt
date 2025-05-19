@@ -118,7 +118,14 @@
     }
   }
   .leftInfo{
-
+    input[disabled],
+    textarea[disabled],
+    select[disabled] {
+      background-color: transparent;
+      /* background-color: rgb(250, 159, 159); */
+      border: none;
+      outline: none;
+    }
     input {
       background-color: #f4f4f4;
       color: #75757575;

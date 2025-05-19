@@ -27,10 +27,16 @@ import AddDiscount from "../../AddDiscount/AddDiscount";
 import AddTax from "../../AddTax/AddTax";
 import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";
-const BillNavigation = ({assets,setInfoBill,infoBill,addAssetsLine}) => {
+import { fetchMetadataPDF, fetchPDF, handleFileUpload } from "../../../../../utils/pdfUtils";
+import { getUserFiles } from "../../../../../actions/scaleway";
+import { useDispatch, useSelector } from "react-redux";
+import { languageFlags } from "../../../../../utils/flags";
+const BillNavigation = ({assets,setInfoBill,infoBill,addAssetsLine,setShowNewBill,setShowDiscountModalNavigation,setShowTaxModalNavigation}) => {
+  const dispatch = useDispatch()
+  const { user } = useSelector((state) => state.user);
+
+
   const { t } = useTranslation("navbarAdmin");
-console.log('infoBillinfoBill',infoBill)
-  const [currentId, setCurrentId] = useState(); // Limpia las comillas al inicializar
   const [pdfUrl, setPdfUrl] = useState(null);
   const [pdfName, setPdfName] = useState(null);
   const [pdfType, setPdfType] = useState(null);
@@ -40,6 +46,7 @@ console.log('infoBillinfoBill',infoBill)
   const [stateStripe, setStateStripe] = useState(t("Paid"));
   const [isAnimating, setIsAnimating] = useState(false);
   const [isParametersVisible, setIsParameterVisible] = useState(true);
+  const [pendingFile, setPendingFile] = useState(null);
 
   const [showTaxModal, setShowTaxModal] = useState(false);
   const [showDiscountModal, setShowDiscountModal] = useState(false);
@@ -79,28 +86,105 @@ console.log('infoBillinfoBill',infoBill)
     }
   };
 
-  const handleDropFiles = async (event, ETag) => {
+const [currentId,setCurrentId] = useState(null)
+
+useEffect(() => {
+  
+  setCurrentId(infoBill._id)
+console.log('actualizando el id: ',infoBill._id)
+}, [infoBill._id])
+
+  const fetchPdfAndSetId = async (file) => {
+    console.log('fetching')
+    setLoadingPdf(false);
+    setErrorLoadingPdf(false);
+    setInfoBill((prev) => ({
+      ...prev,
+      pdfUrl:null
+    }))
+    setPdfName(null);
+    setPdfType(null);
+    console.log('test',currentId)
+    if (currentId) {
+      const cleanId = currentId; // Elimina comillas al inicio y al final
+      console.log("cleanid", cleanId);
+      const url = await fetchPDF(cleanId); // Cargar el PDF con el id limpio
+      const metadataFiles = await fetchMetadataPDF(cleanId); // Cargar el PDF con el id limpio
+      const originalFilename = metadataFiles?.filename;
+      const parts = originalFilename?.split("-");
+      const realFilename = parts?.slice(1).join("-");
+      console.log("metadataFiles", metadataFiles);
+      if (!url) {
+        setErrorLoadingPdf(true);
+      }
+      setLoadingPdf(true);
+      setTimeout(() => {
+        console.log('url',url)
+     
+  setInfoBill((prev) => ({
+    ...prev,
+    pdfFile: file, // ✅ Guardamos el archivo real
+    pdfUrl:url, // solo para previsualizar
+  }));
+        setPdfUrl(url);
+        setPdfName(realFilename);
+        setPdfType(metadataFiles?.type);
+        setLoadingPdf(false);
+      }, 200);
+    }
+  };
+
+  const handleDropFiles = async (event) => {
     event.preventDefault();
     const files = event.dataTransfer
       ? Array.from(event.dataTransfer.files)
       : Array.from(event.target.files);
-    console.log(files);
-
+  
     const pdfFiles = files.filter((file) => file.type === "application/pdf");
-
+  
     if (pdfFiles.length > 0) {
-      try {
-        for (const file of pdfFiles) {
-          await handleFileUpload(file, ETag);
-        }
-        fetchPdfAndSetId();
-      } catch (error) {
-        console.error("Error al subir archivo(s):", error);
-      }
-    } else {
-      console.warn("No se ha soltado un archivo PDF");
+      const file = pdfFiles[0];
+  
+      // Previsualización inmediata (sin subir todavía)
+      const previewUrl = URL.createObjectURL(file);
+  console.log('actualizando pendingfile',file)
+      setPendingFile(file); // Guardamos archivo para subir después
+  
+      setInfoBill((prev) => ({
+        ...prev,
+        pdfUrl: previewUrl, // Se puede ver el embed
+        pdfFile: file,
+      }));
+  
+      setPdfUrl(previewUrl);
+      setPdfName(file.name);
+      setPdfType(file.type);
     }
   };
+  
+  useEffect(() => {
+    const maybeUpload = async () => {
+      console.log('testinggg',infoBill.ETag)
+      if (infoBill.ETag && pendingFile) {
+        console.log('subiendo pdf')
+        try {
+          await handleFileUpload(pendingFile, infoBill.ETag); // Ahora subimos
+          console.log("Archivo subido correctamente.");
+          setPendingFile(null); // Limpiamos
+
+          const userLocalStorage = localStorage.getItem("user");
+      const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
+      await dispatch(getUserFiles({ userId: user.id ,token: parsedUser.accessToken })).unwrap();
+      setShowNewBill(false)
+        } catch (err) {
+          console.error("Error al subir el archivo:", err);
+        }
+      }
+    };
+  
+    maybeUpload();
+  }, [infoBill.ETag, pendingFile]);
+  
   const handleDragOver = (event) => {
     event.preventDefault(); // Necesario para permitir el "drop"
   };
@@ -123,80 +207,101 @@ console.log('infoBillinfoBill',infoBill)
     console.log("opción stripe:", stateStripe);
   }, [stateStripe]);
 
-  console.log("seleccionando este color", selectedColor);
-
   const handlePercentageChange = async (value, field, isPercentage = false) => {
-    console.log("actualizando");
-    console.log(infoBill);
+    console.log("actualizando", value, field);
+  
     setInfoBill((prev) => {
-      const subtotal = prev.subtotal || 0;
+      const subtotal = prev.subtotal;
       const parsedValue = parseFloat(value);
-
-      // Si el subtotal es 0, evitamos divisiones y simplemente asignamos
+  
       if (!value || isNaN(parsedValue)) {
-        console.log(value);
-        console.log(parsedValue);
-        console.log(subtotal);
-        console.log("Valor inválido o subtotal es 0. No se actualiza.");
+        console.log("Valor inválido");
         return prev;
       }
-
+  
       const updatedDoc = { ...prev };
       let computedValue;
       let computedPercentage;
-
+  
       if (isPercentage) {
-        computedValue = Number(((parsedValue / 100) * subtotal).toFixed(2)); // cantidad a partir del %
-        computedPercentage = Number(parsedValue.toFixed(2)); // el mismo %
+        computedValue = Number(((parsedValue / 100) * (subtotal || 0)).toFixed(2));
+        computedPercentage = Number(parsedValue.toFixed(2));
       } else {
-        computedValue = Number(parsedValue.toFixed(2)); // cantidad fija
-        computedPercentage = Number(
-          ((parsedValue / subtotal) * 100).toFixed(2)
-        ); // % respecto al subtotal
+        computedValue = Number(parsedValue.toFixed(2));
+  
+        if (!subtotal || subtotal === 0) {
+          console.warn("No se puede calcular el porcentaje: subtotal es 0");
+          computedPercentage = 0;
+        } else {
+          computedPercentage = Number(((parsedValue / subtotal) * 100).toFixed(2));
+        }
       }
-      console.log("b");
+  
       updatedDoc[field] = computedValue;
-
-      // Guardar también el porcentaje correspondiente
+  
       if (field === "discount") {
         updatedDoc.discountPercentage = computedPercentage;
       } else if (field === "tax") {
         updatedDoc.taxPercentage = computedPercentage;
       }
-
-      // Recalcular total
-      const discount =
-        field === "discount" ? computedValue : prev.discount || 0;
+  
+      const discount = field === "discount" ? computedValue : prev.discount || 0;
       const tax = field === "tax" ? computedValue : prev.tax || 0;
-      const effectiveSubtotal = field === "subtotal" ? computedValue : subtotal;
+      const effectiveSubtotal = field === "subtotal" ? computedValue : subtotal || 0;
       const total = field === "total" ? computedValue : prev.total || 0;
-      console.log("c");
+  
       if (field === "total") {
         updatedDoc.subtotal = Number((total + discount - tax).toFixed(2));
       } else if (["discount", "tax", "subtotal"].includes(field)) {
-        updatedDoc.total = Number(
-          (effectiveSubtotal - discount + tax).toFixed(2)
-        );
+        updatedDoc.total = Number((effectiveSubtotal - discount + tax).toFixed(2));
       }
+  
       console.log("updatedDoc", updatedDoc);
-      //   saveToBackend(updatedDoc);
-      console.log("d");
       return updatedDoc;
     });
   };
+  
   const [searchTerm, setSearchTerm] = useState("");
 
   const searchInputRef = useRef(null);
   // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "k");
+
+
+  const currenciesOptions = [
+    { name: "United States Dollar", code: "USD", symbol: "US$" },
+    { name: "Euro", code: "EUR", symbol: "€" },
+    { name: "British Pound", code: "GBP", symbol: "£" },
+    { name: "Australian Dollar", code: "AUD", symbol: "A$" },
+    { name: "Canadian Dollar", code: "CAD", symbol: "CA$" },
+    { name: "Israeli Shekel", code: "ILS", symbol: "₪" },
+    { name: "Brazilian Real", code: "BRL", symbol: "R$" },
+    { name: "Hong Kong Dollar", code: "HKD", symbol: "HK$" },
+    { name: "Swedish Krona", code: "SEK", symbol: "SEK" },
+    { name: "New Zealand Dollar", code: "NZD", symbol: "NZ$" },
+    { name: "Singapore Dollar", code: "SGD", symbol: "SGD" },
+    { name: "Swiss Franc", code: "CHF", symbol: "CHF" },
+    { name: "South African Rand", code: "ZAR", symbol: "ZAR" },
+    { name: "Chinese Renminbi Yuan", code: "CNY", symbol: "CN¥" },
+    { name: "Indian Rupee", code: "INR", symbol: "₹" },
+    { name: "Malaysian Ringgit", code: "MYR", symbol: "MYR" },
+    { name: "Mexican Peso", code: "MXN", symbol: "MX$" },
+    { name: "Pakistani Rupee", code: "PKR", symbol: "PKR" },
+    { name: "Philippine Peso", code: "PHP", symbol: "₱" },
+    { name: "New Taiwan Dollar", code: "TWD", symbol: "NT$" },
+    { name: "Thai Baht", code: "THB", symbol: "THB" },
+    { name: "Turkish New Lira", code: "TRY", symbol: "TRY" },
+    { name: "United Arab Emirates Dirham", code: "AED", symbol: "AED" },
+  ];
+
   return (
     <div className={styles.BillNavigation}>
       <div>
         {" "}
-        {pdfUrl ? (
+        {infoBill?.pdfUrl ? (
           <div className={styles.seeBillContainer}>
             <embed
-              src={`${pdfUrl}#toolbar=0`}
+              src={`${infoBill?.pdfUrl}#toolbar=0`}
               type="application/pdf"
               height="300px"
               width="100%"
@@ -232,13 +337,12 @@ console.log('infoBillinfoBill',infoBill)
                 type="file"
                 ref={fileInputRef}
                 style={{ display: "none" }}
-                onChange={(event) => handleDropFiles(event, "id")}
+                onChange={(event) => handleDropFiles(event, currentId)}
               />
             </div>
           )
         )}
       </div>
-
       <div className={styles.btnTemplate}>
     
 
@@ -289,7 +393,8 @@ console.log('infoBillinfoBill',infoBill)
             <CustomDropdown
               editable={true}
               editing={true}
-              options={["espanion", "english"]}
+              options={languageFlags.map(flag => flag.text)}
+
               //   icons={icons}
               //   stateStripe={true}
               selectedOption={infoBill.language}
@@ -316,7 +421,7 @@ console.log('infoBillinfoBill',infoBill)
             <CustomDropdown
               editable={true}
               editing={true}
-              options={["usd", "eur"]}
+              options={currenciesOptions.map(currency => currency.code)}
               //   icons={icons}
               //   stateStripe={true}
               selectedOption={infoBill.currency}
@@ -342,7 +447,7 @@ console.log('infoBillinfoBill',infoBill)
           isReadOnly={false}
           isPercentage={true}
           percentValue={infoBill?.discountPercentage}
-          action={() => setShowDiscountModal(true)}
+          action={() => setShowDiscountModalNavigation(true)}
         />
         <EditableRow
           name={t("tax")}
@@ -352,7 +457,7 @@ console.log('infoBillinfoBill',infoBill)
           isReadOnly={false}
           isPercentage={true}
           percentValue={infoBill?.taxPercentage}
-          action={() => setShowTaxModal(true)}
+          action={() => setShowTaxModalNavigation(true)}
         />
       </div>
       <div className={`${styles.infoBill} ${styles.payInfo}`}>
