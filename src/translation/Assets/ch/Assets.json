@@ -89,5 +89,9 @@
   "addTag": "添加标签" ,
   "noDocumentsFound": "未找到与此资产相关的文件"  ,
   "newContact": "新联系人",
+  "share": "分享",
+  "open": "打开",
+  "talkToAI": "与AI对话",
+  "double": "复制",
   "allTransactionsListedHere": "所有包含此资产的文件将显示在这里"  
 }

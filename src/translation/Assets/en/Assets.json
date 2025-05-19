@@ -89,5 +89,9 @@
   "addTag": "Add Tag"   ,
   "noDocumentsFound": "No documents found for this Asset",
   "newContact": "New contact",
+  "share": "Share",
+  "open": "Open",
+  "talkToAI": "Talk to AI",
+  "double": "Duplicate",
   "allTransactionsListedHere": "All documents with this asset will be listed here"
 }

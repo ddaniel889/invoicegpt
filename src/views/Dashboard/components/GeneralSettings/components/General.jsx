@@ -75,6 +75,8 @@ const General = ({
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
   const [logout, setLogout] = useState(false);
+  const [date, setDate] = useState("YYYY-MM-DD")
+  const [hour, setHour] = useState("AM-PM/24HS")
 
   useEffect(() => {
     if (logout) {
@@ -172,6 +174,32 @@ const General = ({
             editing={editingLabel.language}
             type="language"
           />
+        </div>
+      </div>
+       <div className={styles.labelGeneral} style={{border:"none"}}>
+        <div className={styles.row}>
+          <p>{t('date')}</p>
+<select value={date}
+  onChange={(e) => setDate(e.target.value)} className={styles.customSelect} id="date" name="date">
+  <option value="YYYY-MM-DD">AAAA-MM-DD</option>
+  <option value="DD-MM-YYYY">DD-MM-AAAA</option>
+  <option value="MM-DD-YYYY">MM-DD-AAAA</option>
+</select>
+        </div>
+      </div>
+
+       <div className={styles.labelGeneral}>
+        <div className={styles.row}>
+          <p>{t('hour')}</p>
+<select   value={hour}
+  onChange={(e) => setHour(e.target.value)}  className={styles.customSelect} id="hour" name="hour">
+   <option value="AM-PM/24HS" disabled >
+  AM-PM/24HS
+  </option>
+  <option value="24">24 hs </option>
+  <option value="12">12 hs AM/PM </option>
+</select>
+          
         </div>
       </div>
       <div className={styles.labelGeneral}>

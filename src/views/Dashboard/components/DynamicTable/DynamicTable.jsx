@@ -20,13 +20,14 @@ const DynamicTable = ({
   const [sortConfig, setSortConfig] = useState({
     key: null,
     isAscending: true,
+    count:2
   });
   const [localLimit, setLocalLimit] = useState(limit)
 
   useEffect(() =>{
     setLocalLimit(limit)
   },[])
-  console.log('esto es data', data)
+
 
   // Función para obtener el valor correcto basado en la clave
   const getValue = (item, key) => {
@@ -38,14 +39,20 @@ const DynamicTable = ({
     // Si la clave pertenece a doc.totalData
     return key.split(".").reduce((acc, part) => acc?.[part], item) || "";
   };
+  
+//  const [sortConfigCount,setSortConfigCount] = useState(0)
 
   // Función para alternar el orden de clasificación según la columna seleccionada
+
+
   const toggleSortOrder = (key) => {
-    setSortConfig((prev) => ({
-      key,
-      isAscending: prev.key === key ? !prev.isAscending : true, // Si es la misma columna, invierte el orden; si no, inicia ascendente
-    }));
-  };
+      setSortConfig((prev) => ({
+        key,
+        isAscending: prev.key === key ? !prev.isAscending : prev.count === 2 ? true: true , // Si es la misma columna, invierte el orden; si no, inicia ascendente
+        count: prev.key === key ? prev.count === 2 ? -1 : prev.count +1 :0
+      }));
+    // };
+    }
 // console.log('test',selectedIds.length )
 // console.log('test sin length',selectedIds )
 // console.log('test222', data.length)
@@ -133,17 +140,22 @@ const DynamicTable = ({
                 >
                   {label}{" "}
                   {/* Verifica si el label es "articulos" o t('transactions') */}
-                  {label !== t('articles') &&
+                  {     label !== t('articles') &&
+                    label !== t('transactions') &&
+                    key != undefined && sortConfig.key === sortKey && sortConfig.count === 2 ?
+                       <FaChevronDown size={12} className={styles.chevronIcon} style={{opacity:0}}/> :
+                  label !== t('articles') &&
                     label !== t('transactions') &&
                     key != undefined &&
-                    (sortConfig.key === sortKey ? (
+                    (sortConfig.key === sortKey ? 
+                      (
                       sortConfig.isAscending ? (
-                        <FaChevronUp className={styles.chevronIcon} style={{opacity:1}}/>
+                        <FaChevronUp size={12} className={styles.chevronIcon} style={{opacity:1}}/>
                       ) : (
-                        <FaChevronDown className={styles.chevronIcon} style={{opacity:1}}/>
+                        <FaChevronDown size={12} className={styles.chevronIcon} style={{opacity:1}}/>
                       )
                     ) : (
-                      <FaChevronDown className={styles.chevronIcon} />
+                      <FaChevronDown size={12} className={styles.chevronIcon} />
                     ))}
                 </th>
               );

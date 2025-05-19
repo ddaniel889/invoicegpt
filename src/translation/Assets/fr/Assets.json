@@ -89,5 +89,9 @@
   "addTag": "Ajouter une étiquette",
   "noDocumentsFound": "Aucun document trouvé pour cet actif" ,
   "newContact": "Nouveau contact",
+  "share": "Partager",
+  "open": "Ouvrir",
+  "talkToAI": "Parler à l'IA",
+  "double": "Dupliquer",
   "allTransactionsListedHere": "Tous les documents avec cet actif seront listés ici"
 }

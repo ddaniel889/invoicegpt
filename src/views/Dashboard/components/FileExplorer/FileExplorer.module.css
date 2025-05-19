@@ -504,7 +504,7 @@
     -moz-border-radius: 99px;
     -ms-border-radius: 99px;
     -o-border-radius: 99px;
-    border: 1px solid var(--dc-boder);
+    /* border: 1px solid var(--dc-boder); */
     background-color: var(--f5-background);
     cursor: pointer;
     z-index: 1;

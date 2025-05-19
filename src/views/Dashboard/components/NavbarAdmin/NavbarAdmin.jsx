@@ -25,7 +25,7 @@ import FloatingMenu from "../FloatingMenu/FloatingMenu";
 import Automate from "../Automate/Automate";
 import PanelAutomate from "../Automate/panelAutomate/PanelAutomate";
 import { useSelector, useDispatch, shallowEqual } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useNavigate,useLocation } from "react-router-dom";
 import UpgradePlanWrapper from "../../screens/UpgradePlan/UpgradePlan";
 import NewTag from "../NewTag/NewTag";
 import SelectLocation from "../SelectLocation/SelectLocation";
@@ -59,10 +59,13 @@ import ChatVoice from "./ChatVoice/ChatVoice";
 import VariableListModal from "../VariableListModal/VariableListModal";
 import VariableModal from "../VariableModal/VariableModal";
 import SelectAgentModal from "../../screens/ChatView/SelectAgentModal/SelectAgentModal";
+import { setFatherNewAgent } from "../../../../slices/agentSlices";
+import { ConversationRelay } from "twilio/lib/twiml/VoiceResponse";
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const [selectedAgent, setSelectedAgent] = useState({});
   const [showSelectAgent, setShowSelectAgent] = useState(false);
 
@@ -418,7 +421,9 @@ const [voiceChat,setVoicechat] = useState(false)
             )}
             <a
               // href="/admin/chat"
-              onClick={() => setFromPath("chat")}
+              onClick={() => {
+                setFromPath("chat")
+                dispatch(setFatherNewAgent('chat'))}}
               className={fromPath.includes("chat") ? styles.active : ""}
               data-tooltip={t("chat")}
             >
@@ -434,14 +439,16 @@ const [voiceChat,setVoicechat] = useState(false)
             </a>
             <a
               data-tooltip={t("contacts")}
-              onClick={() => setFromPath("contacts")}
+              onClick={() => {setFromPath("contacts")
+                dispatch(setFatherNewAgent('contacts'))}}
               className={fromPath?.startsWith("contacts") ? styles.active : ""}
             >
               <ClientIcon />
             </a>
             <a
               data-tooltip={t("assets")}
-              onClick={() => setFromPath("assets")}
+              onClick={() => {setFromPath("assets")
+                dispatch(setFatherNewAgent('assets'))}}
               className={fromPath == "assets" ? styles.active : ""}
             >
               <BoxIcon />
@@ -450,7 +457,9 @@ const [voiceChat,setVoicechat] = useState(false)
               data-tooltip={t("notifications")}
               className={`${styles.number} 
                 ${fromPath == "notification" ? styles.active : ""}`}
-              onClick={() => setFromPath("notification")}
+              onClick={() => {
+                dispatch(setFatherNewAgent('notification'))
+                setFromPath("notification")}}
             >
               <DotsNotification />
               {numNotification !== 0 && <span>{numNotification}</span>}
@@ -509,9 +518,10 @@ const [voiceChat,setVoicechat] = useState(false)
               <DashboardBlackIcon /> {t("dashboard")}
             </li>
             <li
-              onClick={() =>
+              onClick={() =>{
                 // navigate("/admin/chat", { state: { showAgent: true } })
-                navigate(`/admin/agent`)
+                navigate(`/admin/agent`,{ state: { backgroundLocation: location } })
+                }
               }
             >
               <GptsBlackIcon /> {t("gpts")}

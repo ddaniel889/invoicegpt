@@ -89,5 +89,9 @@
   "addTag": "タグを追加"  ,
   "noDocumentsFound": "この資産に関するドキュメントが見つかりませんでした",
   "newContact": "新しい連絡先",
+  "share": "共有する",
+  "open": "開く",
+  "talkToAI": "AIと話す",
+  "double": "複製する",
   "allTransactionsListedHere": "この資産を含むすべてのドキュメントがここに一覧表示されます"
 }
