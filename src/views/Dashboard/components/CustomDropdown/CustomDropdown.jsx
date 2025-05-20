@@ -71,8 +71,11 @@ const CustomDropdown = ({
   const [isOpen, setIsOpen] = useState(false);
   const [markRender, setMarkRender] = useState(false);
   const [selectedAutomations, setSelectedAutomations] = useState([]);
-  
+  const [pagination, setPagination] = useState(false)
 
+
+  
+  console.log('esto es pagination', pagination)
   const dispatch = useDispatch();
   const userId = useSelector((state) => state.user.user.id);
 
@@ -105,6 +108,7 @@ const CustomDropdown = ({
         setMarkRender(telematel);
       }
     }
+    if(options.includes("100")){setPagination(true)}
   }, []);
 
   useEffect(() => {
@@ -238,8 +242,8 @@ const CustomDropdown = ({
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className={styles.dropdownContainer}
-      style={father === 'automate' ? {width:"30%", flex:"none"}:{}}
+      className={ pagination ? `${styles.dropdownContainer} ` : `${styles.dropdownContainer}`}
+      style={father === 'automate' ? pagination ? {width:"auto", flex:"none"}: father === 'automate' ? {width:"auto", flex:"none"}: {}: {}}
       ref={dropdownRef}
     >
       <div
@@ -248,6 +252,8 @@ const CustomDropdown = ({
           height,
           borderRadius,
           background: backgroundColor || stateStripe && "transparent",
+          minWidth: pagination ? "30px" : "100px",
+          padding: pagination ? "0px 6px 0px 0px" : "0px 12px"
         }}
         className={`${emailsDropdown ? styles.emailsFilterSort : styles.filterSort} ${!editable && styles.disabledBtn} ${customStyles}`}
         onClick={(e) => {
@@ -322,6 +328,7 @@ const CustomDropdown = ({
               style={{
                 transform: isOpen ? "rotate(180deg)" : "",
                 transition: "transform 0.3s ease-in-out",
+                marginLeft: pagination ? "0" : "auto"
               }}
             />
           )
@@ -338,7 +345,7 @@ const CustomDropdown = ({
               : styles.dropdownOptions
           }
           style={{
-            width: biggerWidth && "150%",
+            width: biggerWidth ?"150%": pagination ?  "auto" :"",
             top: popupPosition === "bottom" ? "100%" : "auto",
             bottom: popupPosition === "top" ? "100%" : "auto",
             ...customStylesOptions
@@ -572,7 +579,7 @@ const CustomDropdown = ({
                     );
                   })
                 : options.map((option, index) => {
-                  console.log('esta entrando en el map de la linea 566',option,colorMap)
+                  console.log('esta entrando en el map de la linea 566',option == selectedOption )
 
                     return (
                       <div
@@ -582,6 +589,8 @@ const CustomDropdown = ({
                           color: stateStripe
                             ? colorMap[option]
                             : textStyles.color,
+                            backgroundColor: pagination && option == selectedOption ? "#e4fff9" :"",
+                            width: pagination &&  "auto" 
                         }}
                         // ${AIModels && option !== "GPT4O-Mini" && styles.disabledOptionAI}
                         className={`${styles.dropdownOption} ${CustomDropdownOptionStyles} 

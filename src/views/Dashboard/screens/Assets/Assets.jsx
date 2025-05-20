@@ -28,10 +28,10 @@ import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import NewContact from "../../components/NewContact/NewContact";
-import {useLocation, useNavigate } from "react-router-dom";
+import {useLocation, useNavigate, useParams } from "react-router-dom";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import { setAsset } from "@src/slices/assetsSlices";
-import { deleteAssets } from "../../../../actions/assets";
+import { createAsset, deleteAssets } from "../../../../actions/assets";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 import AgoDate, {agoDateUtil} from "../../../../utils/agoDateUtil"
@@ -40,6 +40,7 @@ const Assets = () => {
   const dispatch = useDispatch();
   const location = useLocation();
   const navigate = useNavigate();
+  const params = useParams()
   const [clientSelected, setClientSelected] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [showImportAssets, setShowImportAssets] = useState(
@@ -195,6 +196,35 @@ const Assets = () => {
       })
     );
   };
+
+  const handleDeleteAssets = async (clientSelected) => {
+                      try {
+                        await dispatch(
+                          deleteAssets({ clientSelected })
+                        ).unwrap(); // Espera a que la acción se complete
+                        fn(); // Se ejecuta solo después de que deleteAssets termine correctamente
+                        setClientSelected([]);
+                      } catch (error) {
+                        console.error("Error eliminando assets:", error);
+                      }
+  }
+
+  const handleDoubleAsset =  async (assetData) => {
+      let newasset = {...assetData}
+                delete newasset._id
+                delete newasset.userId
+                delete newasset._rev
+                delete newasset.createdAt
+                delete newasset.updatedAt
+                      try {
+                        await dispatch(
+                          createAsset({ assetData: newasset })
+                        ).unwrap(); // Espera a que la acción se complete
+                        fn(); // Se ejecuta solo después de que deleteAssets termine correctamente
+                      } catch (error) {
+                        console.error("Error creando assets:", error);
+                      }
+  }
 
   const [selectedRowIndex, setSelectedRowIndex] = useState(null);
   const handleActions = (rowIndex, transaction) => {
@@ -403,31 +433,43 @@ const Assets = () => {
                 // },
                 {
                   label: t("edit"),
-                  onClick: () => {
+                  onClick: (e) => {
+                    e.stopPropagation();
                     setCreatingBill(false);
-                    setShowNewClient(true);
+                    // setShowNewClient(true);
                     setNewContact(false);
                     setSelectedRowIndex(null);
+                    dispatch(setFatherNewAsset('assets'))
+        navigate(`/admin/assets/${row._id}`,{ state: { backgroundLocation: location } });
                   },
                 },
                 {
                   label: t("delete"),
-                  onClick: () => {
+                  onClick: (e) => {
+                    e.stopPropagation();
                     handleDelete(row.assetRef);
+                    handleDeleteAssets(row._id)
                     setSelectedRowIndex(null);
                   },
                 },
                    {
                   label: `${t("share")}`,
-                },
-                {
-                  label: `${t("open")}`,
+                   onClick: (e) => {
+                    e.stopPropagation();
+                    navigator.clipboard.writeText(`${window.location.href}/${row._id}`);
+                    setSelectedRowIndex(null);
+                  },
                 },
                  {
                   label: `${t("talkToAI")}`,
                 },
                  {
                   label: `${t("double")}`,
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    handleDoubleAsset(row)
+                    setSelectedRowIndex(null);
+                  },
                 },
               ]}
             />
@@ -554,6 +596,7 @@ const Assets = () => {
                 page={page}
                 setPage={setPage}
                 setLimit={setLimit}
+                father={'assets'}
                 />
               )}
             </>

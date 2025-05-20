@@ -70,7 +70,7 @@ const NotificationsView = () => {
 
   // const [unreadEmails, setUnreadEmails] = useState(true);
   const [expandedNotifications, setExpandedNotifications] = useState({});
-  const [limit, setLimit] = useState(5);
+  const [limit, setLimit] = useState(20);
   const [page, setPage] = useState(0);
   const [total, setTotal] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
@@ -195,7 +195,7 @@ const NotificationsView = () => {
           ref={searchInputRef}
           additionalInfo={
             <>
-            {total?.length > 20 && (
+            {total > 20 && (
 
               <PaginationTables
                 totalData={total}
@@ -203,6 +203,7 @@ const NotificationsView = () => {
                 page={page}
                 setPage={setPage}
                 setLimit={setLimit}
+                father={'notification'}
               />
             )}
             </>

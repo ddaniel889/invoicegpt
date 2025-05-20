@@ -315,7 +315,6 @@ export default function FileExplorer({
       <span key="inicio" className={styles.breadcrumb}>
         {pathSegments.length > 0 && (
           <span className={styles.breadcrumbSeparator}>
-            {" "}
             <ArrowRightText />{" "}
           </span>
         )}
@@ -975,7 +974,11 @@ export default function FileExplorer({
                         aria-label="More options"
                         onClick={(e) => handleOptionsClick(index, e)}
                       >
-                        <img src={horizontalDots} alt="horizontalDots" />{" "}
+                        <div className={styles.dotsWrapperHoverHorizontal}>
+                                           <img src={horizontalDots} alt="horizontalDots" />{" "}
+                                              <div className={styles.shadowContainerHorizontal} ></div>
+                                                </div>
+                     
                       </button>
                     </div>
                     {activePopup === index &&
@@ -1070,7 +1073,11 @@ export default function FileExplorer({
             )}
           </div>
           {currentPath?.split("/").filter(Boolean).length >= 2 && (
-            <div className={styles.bottomMenu}>
+            <div         onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseUpOrLeave}
+        onMouseUp={handleMouseUpOrLeave}
+        ref={breadCrumbsRef} className={styles.bottomMenu}>
               <div
                 className={styles.houseContainer}
                 onClick={() => {
