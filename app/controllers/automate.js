@@ -530,6 +530,20 @@ const tryConnectionAutomateController = async (req, res) => {
       });
 
       search = await Promise.all(checkIfWasInported);
+      search = search.filter((email, index) => {
+        // aqui filtramos por el array de keywords
+        const filterEmailfromfilesArrayKeyWords =
+          automationBody.filesArrayKeyWords.some((keyword) =>
+            email.subject.includes(keyword)
+          );
+        console.log("automationBody 110", automationBody.filesArrayKeyWords);
+        console.log("email.subject", email.subject);
+        console.log(
+          "filterEmailfromfilesArrayKeyWords",
+          filterEmailfromfilesArrayKeyWords
+        );
+        return filterEmailfromfilesArrayKeyWords;
+      });
     }
 
     return res.status(200).send({
@@ -643,7 +657,8 @@ const outlookAuthController = async (req, res) => {
   const { id, from } = req.params;
   const userId = id.split("_").pop();
 
-  const origin = from === "dev" ? REDIRECT_URI_MICROSOFT_DEV : REDIRECT_URI_MICROSOFT_PROD;
+  const origin =
+    from === "dev" ? REDIRECT_URI_MICROSOFT_DEV : REDIRECT_URI_MICROSOFT_PROD;
 
   req.session.userId = userId;
   req.session.origin = origin;
@@ -780,7 +795,6 @@ const outlookEmails = async (req, res) => {
 
     // Aquí se espera a que todas las promesas se resuelvan
     const arrayWasImported = await Promise.all(promises);
-    console.log("arrayWasImported 123 ==>", arrayWasImported);
 
     res.status(200).send({ data: arrayWasImported, success: true });
   } catch (err) {
@@ -804,6 +818,7 @@ const CLIENT_ID =
   "275497663350-adjhh8ito7s8d6ie632oeo5ig3kq72ba.apps.googleusercontent.com";
 const CLIENT_SECRET = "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";
 const REDIRECT_URI = "http://localhost:3006/api/automate/driveRedirect";
+const REDIRECT_URI_PROD = "https://facturagpt.com/api/automate/driveRedirect";
 
 const oauth2Client = new google.auth.OAuth2(
   CLIENT_ID,
@@ -1067,7 +1082,7 @@ const oneDriveAuthController = async (req, res) => {
 
   console.log("origin 333 =>", origin);
 
-  const authUrl = `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=${CLIENT_ID_MICROSOFT}&response_type=code&redirect_uri=${REDIRECT_URI_MICROSOFT_ONEDRIVE_DEV}&scope=https://graph.microsoft.com/Files.Read https://graph.microsoft.com/Files.Read.All https://graph.microsoft.com/User.Read offline_access&prompt=select_account`;
+  const authUrl = `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=${CLIENT_ID_MICROSOFT}&response_type=code&redirect_uri=${origin}&scope=https://graph.microsoft.com/Files.Read https://graph.microsoft.com/Files.Read.All https://graph.microsoft.com/User.Read offline_access&prompt=select_account`;
   res.redirect(authUrl);
 };
 

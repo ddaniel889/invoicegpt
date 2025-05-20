@@ -87,9 +87,9 @@ async function getOneDriveFiles(automate) {
     const noTipos = tipos.length === 0;
     const noFechas = !startDate || !endDate;
 
-    if (noRuta && noNombre && noTipos && noFechas) {
-      return [];
-    }
+    // if (noRuta && noNombre && noTipos && noFechas) {
+    //   return [];
+    // }
 
     let todosArchivos = [];
 
@@ -115,6 +115,7 @@ async function getOneDriveFiles(automate) {
 
     if (!noRuta) {
       console.log("entro en noRuta");
+      console.log("", noTipos);
       // Buscar por cada ruta
       for (const rutaActual of ruta) {
         let archivos = await obtenerArchivosDesdeRuta(rutaActual);
@@ -125,16 +126,18 @@ async function getOneDriveFiles(automate) {
               item.name.toLowerCase().startsWith(n.toLowerCase())
             )
           );
-        } else if (!noTipos) {
-          archivos = archivos.filter(
-            (item) =>
+        }
+        if (!noTipos) {
+          archivos = archivos.filter((item) => {
+            console.log("item.file", item.file);
+            console.log("tipos file", tipos);
+            return (
               item.file &&
-              tipos.includes(
-                item.file.mimeType.split("/").pop().toLowerCase() ||
-                  item.file.mimeType.split("/").pop().toUpperCase()
-              )
-          );
-        } else if (!noFechas) {
+              tipos.includes(item.file.mimeType.split("/").pop().toUpperCase())
+            );
+          });
+        }
+        if (!noFechas) {
           const start = new Date(startDate);
           const end = new Date(endDate);
           archivos = archivos.filter((item) => {
@@ -142,6 +145,8 @@ async function getOneDriveFiles(automate) {
             return modifiedDate >= start && modifiedDate <= end;
           });
         }
+
+        console.log("archivos 102", archivos);
 
         todosArchivos.push(...archivos);
       }
@@ -158,7 +163,6 @@ async function getOneDriveFiles(automate) {
           )
         );
       } else if (!noTipos) {
-        console.log("entro en tipos", archivos);
         archivos = archivos.filter(
           (item) =>
             item.file &&
