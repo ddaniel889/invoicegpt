@@ -501,15 +501,18 @@ const automationsSlices = createSlice({
       // EMAILS OUTLOOK FILTERED
       .addCase(outlookEmails.pending, (state) => {
         state.loadingImportConnectionAttachment = true;
+        state.loadingTryConnectionAutomate = true;
       })
       .addCase(outlookEmails.fulfilled, (state, action) => {
         state.loadingImportConnectionAttachment = false;
         state.importConnectionAttachment = action.payload;
         state.tryConnectionAutomate = action.payload;
+        state.loadingTryConnectionAutomate = false;
       })
       .addCase(outlookEmails.rejected, (state, action) => {
         state.error = action.payload;
         state.loadingImportConnectionAttachment = false;
+        state.loadingTryConnectionAutomate = false;
       })
 
       // DRIVE IS AUTHENTICATED
@@ -529,10 +532,12 @@ const automationsSlices = createSlice({
       .addCase(driveFiles.pending, (state) => {
         state.loading = true;
         state.loadingImportConnectionAttachment = true;
+        state.loadingTryConnectionAutomate = true;
       })
       .addCase(driveFiles.fulfilled, (state, action) => {
         state.loading = false;
         state.loadingImportConnectionAttachment = false;
+        state.loadingTryConnectionAutomate = false;
         state.importConnectionAttachment = action.payload;
         state.tryConnectionAutomate = action.payload;
       })
@@ -559,6 +564,7 @@ const automationsSlices = createSlice({
       .addCase(oneDriveFiles.pending, (state) => {
         state.loading = true;
         state.loadingImportConnectionAttachment = true;
+        state.loadingTryConnectionAutomate = true;
       })
       .addCase(oneDriveFiles.fulfilled, (state, action) => {
         state.loading = false;
@@ -587,11 +593,13 @@ const automationsSlices = createSlice({
           alert(error);
         }
         state.tryConnectionAutomate = { data, success: true };
+        state.loadingTryConnectionAutomate = false;
       })
       .addCase(oneDriveFiles.rejected, (state, action) => {
         state.error = action.payload;
         state.loading = false;
         state.loadingImportConnectionAttachment = false;
+        state.loadingTryConnectionAutomate = false;
       });
   },
 });

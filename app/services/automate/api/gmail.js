@@ -137,6 +137,8 @@ const searchEmails = (imap, searchStrings) => {
                                     parsed.messageId
                                 )}`;
 
+                                console.log("email 140 =>", email);
+
                                 /*
                                 vamos a guardar el id del email que contiene ese attachment
 
@@ -213,9 +215,12 @@ const searchGmail = async (automation) => {
     const searchStrings = [
         ...(Array.isArray(automation.filesArrayEmails) ? automation.filesArrayEmails : []),
         ...(Array.isArray(automation.filesArrayKeyWords) ? automation.filesArrayKeyWords : []),
-        ...(Array.isArray(automation.selectedFileTypes) ? automation.selectedFileTypes : [])
+        ...(Array.isArray(automation.selectedFileTypes) ? automation.selectedFileTypes : []),
+        ...(Array.isArray(automation.bodyArrayKeyWords) ? automation.bodyArrayKeyWords : []),
     ]
 
+    console.log("searchStrings 121 =>", searchStrings)
+    
     const emails = await searchEmails(imap, searchStrings)
 
     return emails
