@@ -491,6 +491,15 @@ const filterGptController = async (req, res) => {
   return res.status(200).send(reponseGPT);
 };
 
+// const filterGptImageController = async (req, res) => {
+//   const { prompt, token } = req.body;
+
+//   const reponseGPT = await filterGptImage(prompt, token);
+//   console.log("esto es reponseGPT", reponseGPT);
+//   // const reponseGPT = await filterGpt(body.prompt, body.token);
+//   return res.status(200).send(reponseGPT);
+// };
+
 const tryConnectionAutomateController = async (req, res) => {
   try {
     const { id: automationId } = req.body;

@@ -521,10 +521,10 @@ const ConfigDataKey = ({
                               })
                             )
                           }
-                          customStyles={{
-                            minHeight: "300px",
-                            padding: "20px 0px",
-                          }}
+                          // customStyles={{
+                          //   // minHeight: "300px",
+                          //   // padding: "20px 0px",
+                          // }}
                           customStylesMessage={{
                             textAlign: "center",
                           }}

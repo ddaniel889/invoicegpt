@@ -1,8 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./selectInfoToProcces.module.css";
 import OptionsSwitchComponent from "../../../../OptionsSwichComponent/OptionsSwitchComponent";
-import InputComponent from "../../../../InputComponent/InputComponent";
-import CheckboxWithText from "../../../../CheckboxWithText/CheckboxWithText";
 import CustomDropdown from "../../../../CustomDropdown/CustomDropdown";
 import CustomAutomationsWrapper from "../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import { ReactComponent as ArrowSquare } from "../../../../../assets/whiteArrowSquareIn.svg";
@@ -10,15 +8,13 @@ import { ReactComponent as GrayChevron } from "../../../../../assets/grayChevron
 import { ReactComponent as ArrowSquareInGreen } from "../../../../../assets/ArrowSquareInGreen.svg";
 import { ReactComponent as WhiteClock } from "../../../../../assets/whiteClock.svg";
 import { ReactComponent as GreenClock } from "../../../../../assets/WachtGreen.svg";
-import { ReactComponent as GrayArrow } from "../../../../../assets/arrowDownBold.svg";
-import { ReactComponent as SearchWhite } from "../../../../../assets/searchWhite.svg";
-import { ReactComponent as SearchGreen } from "../../../../../assets/SearchIconGreen.svg";
 import { ReactComponent as CircuitryIcon } from "../../../../../assets/CircuitryIcon.svg";
 import { ReactComponent as CircuitryGreen } from "../../../../../assets/CircuitryGreen.svg";
 import { ReactComponent as WindMagic } from "../../../../../assets/WindMagic.svg";
 import { ReactComponent as Editor } from "../../../../../assets/editor.svg";
 import { ReactComponent as Retry } from "../../../../../assets/Retryvetor.svg";
 import { ReactComponent as DragDrop } from "../../../../../assets/DragAndDrop3.svg";
+import { ReactComponent as IconCamera } from "../../../../../assets/camera-solid.svg";
 import Button from "../../../../Button/Button";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
 import FiltersLabelOptionsTemplate from "../../FiltersLabelOptionsTemplate/FiltersLabelOptionsTemplate";
@@ -26,9 +22,14 @@ import SelectCurrencyPopup from "../../../../SelectCurrencyPopup/SelectCurrencyP
 import { useDispatch, useSelector } from "react-redux";
 import { createLabelTitleDescription } from "../../../../../../../actions/automate";
 import { setLabelTitleDescription } from "../../../../../../../slices/automateSlices";
-import WrongAlert from "../../WrongAlert/WrongAlert";
 import { useTranslation } from "react-i18next";
 import AgoDate from "../../../../../../../utils/agoDateUtil";
+
+
+import { setNotification } from "@src/actions/user";
+// import { goFilterAutomate } from "../../../../../../../slices/automateSlices";
+// import { getUserFiles } from "../../../../../../../slices/userSlices";
+import { goFilterAutomate } from "@src/actions/automate";
 
 const SelectInfoToProcess = ({
   configuration,
@@ -86,12 +87,12 @@ const SelectInfoToProcess = ({
   const setPromptIncorrectFunction = () => {
     // console.log('esto es entra en el funcion para prompt incorrectos')
     if (labels[indexLabelToTitleDescription]?.conditions[labels[0]?.conditions?.length - 1]?.description === "Prompt enviado incorrecto") {
-    setPromptIncorrect(true)
-    labels[indexLabelToTitleDescription]?.conditions.pop()
-    setTimeout(() => {
-      setPromptIncorrect(false)
-    }, 1000)
-  }
+      setPromptIncorrect(true)
+      labels[indexLabelToTitleDescription]?.conditions.pop()
+      setTimeout(() => {
+        setPromptIncorrect(false)
+      }, 1000)
+    }
   }
 
   // useEffect(() => {
@@ -110,7 +111,7 @@ const SelectInfoToProcess = ({
 
   const handleChange = (e, readyValue) => {
     // console.log('esto es handleChange', e)
-    
+
     let value
     readyValue ? value = e.slice(0, MAX_LENGTH) :
       value = e.target.value.slice(0, MAX_LENGTH);
@@ -241,6 +242,53 @@ const SelectInfoToProcess = ({
     setEditIndex(index);
   };
 
+
+  const [isLoading, setIsLoading] = useState(false)
+
+  const handleUploadFile = async (location) => {
+    try {
+      setIsLoading(true)
+      // Create file input element
+      const fileInput = document.createElement("input");
+      fileInput.type = "file";
+      fileInput.accept = ".pdf,.jpg,.jpeg,.png";
+
+      fileInput.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        // alert(1)
+
+        dispatch(setNotification({
+          id: 'is-loading',
+          type: 'folder',
+          text: 'notification #1'
+        }));
+
+        // Convert to PNG if needed
+
+        const response = await dispatch(
+          goFilterAutomate({
+            // userId: user?.id || "randomId",
+            file: file,
+            // path: location
+          })
+        );
+        // alert(3)
+
+        console.log('response goautomate', response)
+        dispatch(setNotification({
+          id: 'is-completed',
+          type: 'folder',
+          text: 'notification #1'
+        }));
+      };
+
+      fileInput.click();
+    } catch (error) {
+      console.error("Error in handleUploadFile:", error);
+    }
+  };
+
   useEffect(() => {
     // console.log('esto es title description',titleDescription )
     if (titleDescription.title) {
@@ -271,29 +319,29 @@ const SelectInfoToProcess = ({
       setTitleDescription(automate.labelTitleDescription);
       dispatch(setLabelTitleDescription());
     }
-    if(automate.labelTitleDescription.length > 0){
+    if (automate.labelTitleDescription.length > 0) {
 
       const updatedLabels = JSON.parse(JSON.stringify(labels));
 
       // console.log('esto es updatedLabels',updatedLabels)
       // Add the new condition
-      if(updatedLabels[indexLabelToTitleDescription]){
-      updatedLabels[indexLabelToTitleDescription].conditions = [
-        ...updatedLabels[indexLabelToTitleDescription].conditions,
-        ...automate.labelTitleDescription,
-      ];
+      if (updatedLabels[indexLabelToTitleDescription]) {
+        updatedLabels[indexLabelToTitleDescription].conditions = [
+          ...updatedLabels[indexLabelToTitleDescription].conditions,
+          ...automate.labelTitleDescription,
+        ];
 
-      updatedLabels[indexLabelToTitleDescription].conditionCurrency =
-        updatedLabels[indexLabelToTitleDescription].conditions[0];
-      setLabels(updatedLabels);
-      setTitleDescription({
-        title: "",
-        description: "",
-        value: "",
-      });
-      setInputPrompt("");
-      setEditConditionIndex(null)
-    }
+        updatedLabels[indexLabelToTitleDescription].conditionCurrency =
+          updatedLabels[indexLabelToTitleDescription].conditions[0];
+        setLabels(updatedLabels);
+        setTitleDescription({
+          title: "",
+          description: "",
+          value: "",
+        });
+        setInputPrompt("");
+        setEditConditionIndex(null)
+      }
     }
   }, [automate.labelTitleDescription]);
 
@@ -555,7 +603,7 @@ const SelectInfoToProcess = ({
                       c.title.length > 10 ? c.title.slice(0, 10) + "..." : c.title
                     );
                   const extraCount = validConditions.length - 4;
-                    // console.log('esto es titles',titles)
+                  // console.log('esto es titles',titles)
                   return {
                     'data-tooltip':
                       extraCount > 0
@@ -662,9 +710,7 @@ const SelectInfoToProcess = ({
                     {text && text.length}/{MAX_LENGTH}
                   </div>
                 </div>
-                <div>
-                  icono laura
-                </div>
+
                 <div className={styles.conditionsContainer}>
                   <div className={styles.conditions}>
                     {label.conditions.map((condition, i) => {
@@ -805,7 +851,9 @@ const SelectInfoToProcess = ({
                     }}
                     value={inputPrompt}
                   />
-                  
+
+
+
                   {inputPrompt.split(" ").length >= 3 &&
                     inputPrompt.split(" ")[2] !== "" ? (
                     <div className={styles.buttonsAddFilter}>
@@ -877,13 +925,21 @@ const SelectInfoToProcess = ({
                       </button>
                     </div>
                   ) : (
-                    <p></p>
+                    <div className={styles.buttonsCameraContainer}>
+
+                      <div
+                        onClick={(e) => handleUploadFile(e)}
+
+                      >
+                        <IconCamera />
+                      </div>
+                    </div>
                   )}
-                
+
                 </div>
 
                 <div className={styles.filtersLabelOptions}>
-                    {promptIncorrect &&
+                  {promptIncorrect &&
                     <div style={{ margin: "-5% 0% 0% 40%", position: "absolute" }} ><span>{t("IncorrectPromptSent")}</span></div>
                   }
                   {label.filters.map((filter, filterIndex) => (

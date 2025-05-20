@@ -169,13 +169,22 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
       {
         "type": "assets" | "contacts" | "docs" | "other" | "graph" | "api",
         "response": "respuesta del prompt",
-        "sql": [
-          "Preguntas especificas y de interes para la base de datos couchdb"
-        ]
+        "sql": JSONSQL
       }
 
+      ** OBJETO JSONSQL Entre 3 y 10 elementos**
+
+      [{
+         icon: '🔍',
+         title: "titulo de la pregunta",
+         text: "texto de la pregunta",
+         sql: {
+           selector: "codigo del selector couchdb"
+         }
+      },
+      ...]
+
       ** Reglas importantes **
-      Nunca añadir la variable sql.selector.type, solo usa el type que te da el usuario
       El type solo puede ser: assets, contacts, docs, other, graph, api
       `
 
@@ -205,8 +214,7 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
       const value_response = extractCodeBlocks(pre_response.data.choices[0].message.content)
       const json_response = JSON.parse(value_response[1])
 
-      json_response.sql.push(prompt)
-      console.log('pre_response', json_response)
+      // json_response.sql.push(prompt)
 
       if (json_response.type == 'api') {
         // console.log('es de tipo api')
@@ -336,86 +344,103 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
         return false
       } else if (json_response.type !== 'other' && json_response.sql) {
 
+        console.log('json_response', json_response)
         // ===================>
-        sendTextData(res, json_response.response, 'voice')
+        sendTextData(res, json_response.response, 'text')
         sendTextData(res, '', 'pause')
-        sendTextData(res, 'Buscando información en la base de datos...', 'text')
+        
+        sendTextData(res, json_response.sql, 'action')
         sendTextData(res, '', 'pause')
-        sendTextData(res,
-          JSON.stringify({
-            type: 'info',
-            timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
-            data: {
-              id: '123',
-              text: 'Buscando información en la base de datos...'
-            }
-          }), 'action')
-        sendTextData(res, '', 'pause')
-        sendTextData(res, 'Voy a hacer algo sorprendente...', 'text')
+        sendTextData(res, '3552456433456', 'text')
+        // sendTextData(res, 'Buscando información en la base de datos...', 'text')
+        // sendTextData(res, '', 'pause')
+        // sendTextData(res, [{
+        //   icon: '🔍',
+        //   title: 'Buscar productos',
+        //   sql: {
+        //     selector: { text: '435' }
+        //   }
+        // }, {
+        //   icon: '🔍',
+        //   title: 'Buscar contactos',
+        //   sql: {
+        //     selector: { text: '435' }
+        //   }
+        // }], 'action')
+
+        // sendTextData(res, '', 'pause')
+        // sendTextData(res, 'Voy a hacer algo sorprendente...', 'text')
         // sendTextData(res, 'Jajaja woow, no te lo crees.. todavía no lo he hecho...', 'text')
-        console.log('123456')
-        return false
-        const sql_knowledge = [];
-        for (const query of json_response.sql) {
-          const prompt = `
-          De la siguiente pregunta: 
-          ${query}
+        // console.log('123456')
+        // return false
+        // const sql_knowledge = [];
+        // for (const query of json_response.sql) {
+        //   const prompt = `
+        //   De la siguiente pregunta: 
+        //   ${query}
 
-          Creame un selector para la consulta de la base de datos couchdb que tenga parecido a lo que querremos
-          devuelveme el selector en JSON
+        //   Creame un selector para la consulta de la base de datos couchdb que tenga parecido a lo que querremos
+        //   devuelveme el selector en JSON
 
-          {
-            text: "texto de la pregunta",
-            sql: {
-              selector: "codigo del selector couchdb"
-            }
-          }
-          `
+        //   {
+        //     icon: '🔍',
+        //     title: "titulo de la pregunta",
+        //     text: "texto de la pregunta",
+        //     sql: {
+        //       selector: "codigo del selector couchdb"
+        //     }
+        //   }
+        //   `
 
-          const know_response = await axios.post("https://api.openai.com/v1/chat/completions",
-            {
-              model: "gpt-4o-mini",
-              temperature: 0.7,
-              max_tokens: 2096,
-              messages: [{
-                role: 'user',
-                content: [{
-                  type: 'text',
-                  text: prompt
-                }],
-              }],
-            }, {
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`,
-            },
-          });
+        //   const know_response = await axios.post("https://api.openai.com/v1/chat/completions",
+        //     {
+        //       model: "gpt-4o-mini",
+        //       temperature: 0.7,
+        //       max_tokens: 2096,
+        //       messages: [{
+        //         role: 'user',
+        //         content: [{
+        //           type: 'text',
+        //           text: prompt
+        //         }],
+        //       }],
+        //     }, {
+        //     headers: {
+        //       'Content-Type': 'application/json',
+        //       Authorization: `Bearer ${token}`,
+        //     },
+        //   });
 
-          const know_value = extractCodeBlocks(know_response.data.choices[0].message.content)
-          const know_json = JSON.parse(know_value[1])
-          console.log('know_json', know_json)
-          // console.log('pre_response', json_response.sql.selector)
+        //   const know_value = extractCodeBlocks(know_response.data.choices[0].message.content)
+        //   const know_json = JSON.parse(know_value[1])
+        //   // console.log('know_json', know_json)
+        //   // console.log('pre_response', json_response.sql.selector)
 
-          const db = await connectDB(`db_${userId}_${json_response.type}`)
-          const result = await db.find({
-            selector: know_json.sql.selector
-          })
-          console.log('result', result)
-
-
-          if (result.docs.length > 0) {
-            // return false
-            // sql_knowledge.push(result.docs)
-            sql_knowledge.push(result.docs)
-          }
-
-          // return false
-        }
-
-        console.log('sql_knowledge', sql_knowledge)
+        //   // const db = await connectDB(`db_${userId}_${json_response.type}`)
+        //   // const result = await db.find({
+        //   //   selector: know_json.sql.selector
+        //   // })
+        //   // console.log('result', result)
 
 
-        return false
+        //   if (result.docs.length > 0) {
+        //     // return false
+        //     // sql_knowledge.push(result.docs)
+        //     sql_knowledge.push(result.docs)
+        //   }
+
+        //   // return false
+        // }
+
+        // console.log('sql_knowledge', sql_knowledge)
+
+
+
+
+
+
+
+        // return false
         // const db = await connectDB(`db_${userId}_${json_response.type}`)
         // console.log('selector', json_response.type)
         // console.log('selector', json_response.sql.selector)  
@@ -436,98 +461,98 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
         //   // ${result.docs.map(doc => doc.response).join('\n')}
         // }
 
-        const conversation = [{
-          role: 'user',
-          content: [{
-            type: 'text',
-            text: systemPrompt
-          }],
-        }];
+        // const conversation = [{
+        //   role: 'user',
+        //   content: [{
+        //     type: 'text',
+        //     text: systemPrompt
+        //   }],
+        // }];
 
-        try {
-          const tokenInput = enc.encode(systemPrompt).length
-          const tokenInputCost = (tokenInput / 1000000) * inputTokenPricePerThousand
+        // try {
+        //   const tokenInput = enc.encode(systemPrompt).length
+        //   const tokenInputCost = (tokenInput / 1000000) * inputTokenPricePerThousand
 
-          for (const [index, userMessage] of conversation.entries()) {
-            const response = await axios.post("https://api.openai.com/v1/chat/completions", {
-              model: "gpt-4o-mini",
-              temperature: 0.7,
-              max_tokens: 2096,
-              messages: [userMessage],
-              stream: true,
-            }, {
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`,
-              },
-              responseType: 'stream',
-            });
-
-
-            let value = ''
-            response.data.on('data', (chunk) => {
-              const lines = chunk
-                .toString()
-                .split('\n')
-                .filter((line) => line.trim() !== '')
-              for (const line of lines) {
-                const message = line.replace(/^data: /, '')
-                if (message === '[DONE]') {
-                  break
-                }
-                try {
-                  const parsed = JSON.parse(message)
-                  if (parsed.choices && parsed.choices.length > 0) {
-                    let textChunk = parsed.choices[0].delta.content || ''
-                    textChunk = textChunk.replace(/\n/g, '<br/>');
-
-                    let tokenOutput = enc.encode(textChunk).length
-                    const tokenOutputCost =
-                      (tokenOutput / 1000000) * outputTokenPricePerThousand
-
-                    value += textChunk
-                    res.write(
-                      JSON.stringify({
-                        type: 'info',
-                        // timestamp: '',
-                        timestamp: 'ABC123DEF4567890XYZ'.repeat(1000),
-                        data: {
-                          id: '123',
-                          input: {
-                            token: tokenInput,
-                            price: tokenInputCost,
-                          },
-                          output: {
-                            token: tokenOutput,
-                            price: tokenOutputCost,
-                          },
-                          text: textChunk,
-                        },
-                      }) + '\n'
-                    )
-                  }
-                } catch (error) {
-                  console.log('Error parsing stream data')
-                }
-              }
-            })
+        //   for (const [index, userMessage] of conversation.entries()) {
+        //     const response = await axios.post("https://api.openai.com/v1/chat/completions", {
+        //       model: "gpt-4o-mini",
+        //       temperature: 0.7,
+        //       max_tokens: 2096,
+        //       messages: [userMessage],
+        //       stream: true,
+        //     }, {
+        //       headers: {
+        //         'Content-Type': 'application/json',
+        //         Authorization: `Bearer ${token}`,
+        //       },
+        //       responseType: 'stream',
+        //     });
 
 
-            response.data.on('end', () => {
-              resolve({
-                success: true,
-                text: value
-              });
-            })
+        //     let value = ''
+        //     response.data.on('data', (chunk) => {
+        //       const lines = chunk
+        //         .toString()
+        //         .split('\n')
+        //         .filter((line) => line.trim() !== '')
+        //       for (const line of lines) {
+        //         const message = line.replace(/^data: /, '')
+        //         if (message === '[DONE]') {
+        //           break
+        //         }
+        //         try {
+        //           const parsed = JSON.parse(message)
+        //           if (parsed.choices && parsed.choices.length > 0) {
+        //             let textChunk = parsed.choices[0].delta.content || ''
+        //             textChunk = textChunk.replace(/\n/g, '<br/>');
 
-          }
+        //             let tokenOutput = enc.encode(textChunk).length
+        //             const tokenOutputCost =
+        //               (tokenOutput / 1000000) * outputTokenPricePerThousand
 
-        } catch (e) {
-          resolve({
-            success: false,
-            text: 'hello world a por otra cosa mariposa!'
-          });
-        }
+        //             value += textChunk
+        //             res.write(
+        //               JSON.stringify({
+        //                 type: 'info',
+        //                 // timestamp: '',
+        //                 timestamp: 'ABC123DEF4567890XYZ'.repeat(1000),
+        //                 data: {
+        //                   id: '123',
+        //                   input: {
+        //                     token: tokenInput,
+        //                     price: tokenInputCost,
+        //                   },
+        //                   output: {
+        //                     token: tokenOutput,
+        //                     price: tokenOutputCost,
+        //                   },
+        //                   text: textChunk,
+        //                 },
+        //               }) + '\n'
+        //             )
+        //           }
+        //         } catch (error) {
+        //           console.log('Error parsing stream data')
+        //         }
+        //       }
+        //     })
+
+
+        //     response.data.on('end', () => {
+        //       resolve({
+        //         success: true,
+        //         text: value
+        //       });
+        //     })
+
+        //   }
+
+        // } catch (e) {
+        //   resolve({
+        //     success: false,
+        //     text: 'hello world a por otra cosa mariposa!'
+        //   });
+        // }
       }
     } catch (e) {
       resolve({
@@ -546,30 +571,39 @@ const sendTextData = async (res, text, type) => {
     const enc = tiktoken.encoding_for_model('gpt-4o-mini')
     const outputTokenPricePerThousand = 0.6
 
-    const textChunk = text.replace(/\n/g, '<br/>');
+    let textChunk = ''
+
+    if (type === 'action') {
+      textChunk = JSON.stringify(text)
+    } else {
+      textChunk = text.replace(/\n/g, '<br/>');
+    }
+
     const tokenOutput = enc.encode(textChunk).length;
     const tokenOutputCost = (tokenOutput / 1000000) * outputTokenPricePerThousand;
 
+
+
     for (let i = 0; i < 1; i++) {
-    res.write(
-      JSON.stringify({
-        type: 'info',
-        timestamp: 'ABC123DEF4567890XYZ'.repeat(1000),
-        data: {
-          id: '1234',
-          type: type,
-          input: {
-            token: 0,
-            price: 0,
+      res.write(
+        JSON.stringify({
+          type: 'info',
+          timestamp: 'ABC123DEF4567890XYZ'.repeat(1000),
+          data: {
+            id: '1234',
+            type: type,
+            input: {
+              token: 0,
+              price: 0,
+            },
+            output: {
+              token: tokenOutput,
+              price: tokenOutputCost,
+            },
+            text: textChunk,
           },
-          output: {
-            token: tokenOutput,
-            price: tokenOutputCost,
-          },
-          text: textChunk,
-        },
-      }) + '\n'
-    );
+        }) + '\n'
+      );
     }
     // Add a 2 second delay
     await new Promise(resolve => setTimeout(resolve, 2000));

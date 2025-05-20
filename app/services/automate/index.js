@@ -29,6 +29,7 @@ const { telematelFilter } = require("./api/telematel");
 
 const {
   getGPTData,
+  getGPTImageData,
 } = require("./gpt");
 
 const {
@@ -219,6 +220,37 @@ const goAutomate = async (req, res) => {
 };
 
 
+const goFilterAutomate = async (req, res) => {
+  try {
+    // const { pathKey } = req.body;
+    // const user = req.user;
+    // const id = user._id.split("_").pop();
+
+    // const dbAccounts = await connectDB("db_accounts");
+    // const dbAutomations = await connectDB("db_automations");
+    // const dbAuth = await connectDB(`db_${id}_auth`);
+
+    // const account = await dbAccounts.get(user._id);
+
+    const file = req.file;
+    const user = req.user;
+
+    const attachmentData = await getGPTImageData({
+      attach: file,
+      token: user.tokenGPT,
+    });
+
+    console.log("filter image", attachmentData.data);
+
+    // return res.status(200).json({ message: "ok", data: attachmentData }); 
+    return res.status(200).send(attachmentData.data); 
+
+  } catch (error) {
+    console.log("error", error);
+    return res.status(200).json({ message: "error uploading file" });
+  }
+}
+
 
 const getCronExpression = (interval) => {
   switch (interval) {
@@ -312,7 +344,7 @@ const iniAutomate = async (req, res) => {
     // }
 
     if (!global.automationActive) {
-      console.log('Iniciando automatización global')
+      // console.log('Iniciando automatización global')
       global.automationActive = true
       global.automationActiveTime = new Date().toISOString()
 
@@ -376,7 +408,7 @@ const iniAutomate = async (req, res) => {
 
                     const now = new Date();
                     const timeStr = `${(now.getHours() + 2).toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
-                    console.log(`[${timeStr}] 🚀 Iniciando automatización para: ${account.email} | Tipo: \x1b[36m${automationData.type}\x1b[0m | ID: \x1b[33m${automation}\x1b[0m`);
+                    // console.log(`[${timeStr}] 🚀 Iniciando automatización para: ${account.email} | Tipo: \x1b[36m${automationData.type}\x1b[0m | ID: \x1b[33m${automation}\x1b[0m`);
 
                     if (automationData.type === "Gmail") {
                       // console.log('Gmail', )
@@ -445,5 +477,6 @@ const iniAutomate = async (req, res) => {
 
 module.exports = {
   goAutomate: catchedAsync(goAutomate),
+  goFilterAutomate: catchedAsync(goFilterAutomate),
   iniAutomate: catchedAsync(iniAutomate),
 };
