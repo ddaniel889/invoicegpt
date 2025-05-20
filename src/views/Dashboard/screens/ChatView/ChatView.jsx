@@ -1423,6 +1423,37 @@ export const ChatBody = ({
                               </div>
                               {renderApi(message.text)}
                             </div>
+                          ) : message.isAction ? (
+                            <div className={`${styles.isAction} ${message.text.length >= 4 ? styles.big : ''}`}>
+                              {/* <p>{JSON.stringify(message.text)}</p> */}
+                              {message.text.map((item, index) => (
+                                <div 
+                                key={index}
+                                onMouseEnter={() => {
+                                  // Detener cualquier síntesis de voz en curso
+                                  window.speechSynthesis.cancel();
+                                  
+                                  // Crear y reproducir el nuevo texto
+                                  const utterance = new SpeechSynthesisUtterance(item.text);
+                                  utterance.lang = 'es-ES'; // Configurar el idioma a español
+                                  window.speechSynthesis.speak(utterance);
+                                }}
+                                onMouseLeave={() => {
+                                  // Detener la síntesis de voz cuando el mouse sale
+                                  window.speechSynthesis.cancel();
+                                }}
+                                >
+                                  <div>
+                                    {item.icon}
+                                  </div>
+                                  <span>{item.title}</span>
+                                  <p>{item.text}</p>
+                                  {/* <code>
+                                    {JSON.stringify(item.sql)}
+                                  </code> */}
+                                </div>
+                              ))}
+                            </div>
                           ) : (
                             <p
                               dangerouslySetInnerHTML={{ __html: message.text }}
@@ -2008,13 +2039,21 @@ const ChatView = () => {
               text,
               isGraph = false,
               isApi = false,
+              isAction = false,
             }) => {
               // if (newChat) setMessages("");
               // else {
               setMessages((prevMessages) => {
                 const newMessages = [...prevMessages];
                 // console.log('eeee', text)
-                accumulatedText += text;
+
+                if (isAction) {
+                  accumulatedText = JSON.parse(text);
+                  console.log('isAction', accumulatedText)
+                } else {
+                  // console.log('no es action', text)
+                  accumulatedText += text;
+                }
 
                 if (
                   newMessages.length > 0 &&
@@ -2023,6 +2062,7 @@ const ChatView = () => {
                   newMessages[newMessages.length - 1].text = accumulatedText;
                   newMessages[newMessages.length - 1].isGraph = isGraph;
                   newMessages[newMessages.length - 1].isApi = isApi;
+                  newMessages[newMessages.length - 1].isAction = isAction;
                 } else {
                   newMessages.push({
                     // text: content,
@@ -2030,6 +2070,7 @@ const ChatView = () => {
                     type: "bot",
                     isGraph: isGraph,
                     isApi: isApi,
+                    isAction: isAction,
                   });
                 }
                 return newMessages;
@@ -2109,7 +2150,8 @@ const ChatView = () => {
                         window.speechSynthesis.speak(texto);
                       } else if (type == "action") {
                         accumulatedText = ""
-                        insertMessageBot({ text: "Aqui ira un action", isAction: true });
+                        console.log('text action', text)
+                        insertMessageBot({ text, isAction: true });
                       } else if (type == "pause") {
                         accumulatedText = ""
                         setMessages((prevMessages) => {

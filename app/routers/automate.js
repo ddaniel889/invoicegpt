@@ -45,12 +45,15 @@ const {
 
 const { 
   goAutomate,
+  goFilterAutomate,
   iniAutomate
  } = require("../services/automate/index");
 
 // -------------------------------
 automationsRouter
 .post("/go", authenticateToken, upload.single("file"), goAutomate)
+.post("/goFilter", authenticateToken, upload.single("file"), goFilterAutomate)
+
 .post("/ini", authenticateToken, iniAutomate)
 .get("/refresh", iniAutomate)
 

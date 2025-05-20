@@ -64,30 +64,13 @@ const ini_document = {
       - "expirationDateMonth": Mes de vencimiento de la factura.
       - "expirationDateDay": Día de vencimiento de la factura.
       - "numberDocument": Número de la factura / albaran.
-      
-      - "clientPhoneNumber": Número de telefono del cliente.
-      - "clientEmail": Correo electrónico del cliente.
-      - "clientName": Nombre del cliente.
-      - "clientAddress": Dirección completa del cliente.
-      - "clientAddressNumber": Número de la dirección del cliente.
-      - "clientAddressStreet": Calle de la dirección del cliente.
-      - "clientAddressFloor": Piso de la dirección del cliente.
-      - "clientCity": Ciudad del cliente.
-      - "clientProvince": Provincia del cliente.
-      - "clientZip": Código postal del cliente.
       - "companyCif": CIF de la empresa.
-      - "companyPhoneNumber": Número de telefono de la empresa.
-      - "companyEmail": Correo electrónico de la empresa.
-      - "companyName": Nombre de la empresa.
-      - "companyAddress": Dirección completa de la empresa.
-      - "companyCity": Ciudad de la empresa.
-      - "companyProvince": Provincia de la empresa.
-      - "companyZip": Código postal de la empresa.
-      - "conditionPay": Condición de pago.
+      - "taxesRate": Valor de los impuestos e.g 21, es un entero.
       - Totales:
       - "totalAmount": Importe total de la factura.
       - "partialAmount": Importe parcial de la factura.
       - "discountAmount": Descuento aplicado en la factura.
+      - "taxesAmount": Importe de los impuestos.
     
     5. **Formato de Respuesta Ejemplo**
   
@@ -97,7 +80,6 @@ const ini_document = {
       "numberDocument": "404302292",
       "clientCif": "B12345678",
       "companyCif": "12345678B",
-      "clientName": "APOLO SOLIS, JOSE LUIS",
       ...
     }
     
@@ -306,170 +288,7 @@ const documentGPT = async ({
   }
 };
 
-// const getProductsGPT = async ({
-//   token,
-//   image,
-//   imageSize = "1536x2048",
-//   previousData = null,
-// }) => {
-//   let systemPrompt;
 
-//   if (previousData) {
-//     console.log('111111111111111111111111111111111111111')
-//     systemPrompt = `Obtuve esta informacion en la iteracion anterior: ${JSON.stringify(previousData)}. Por favor, revisa estos datos, REALIZA UNA BUSQUEDA INTENSIVA PARA ASEGURAR DE QUE NO HAYA MAS PRODUCTOS. Mejora la precisión de los campos si ves inconsistencias, este es el prompt anterior: 
-      
-//   Analiza el contenido del documento e identifica las filas que correspondan a productos individuales. Un producto se caracteriza por tener al menos:
-//   - Una referencia exacta a la del documento
-//   - Una cantidad (un valor numérico).
-//   - Un precio unitario o parcial.
-//   - Una referencia del producto (Se muestra en una columna o campo separado de la descripción, hay casos en los que puede no aparecer).
-//   - Un importe final.
-    
-//   Pueden existir cabeceras o filas con información que no corresponde a productos (como líneas que contienen la palabra "albaran" o encabezados de columnas). Ignora esas líneas que no representen un producto individual.
-  
-//   Propiedades a extraer para cada producto:
-//   - "productRef": Referencia del producto, obten todos los caracteres sin saltarse ni inventarse ninguno ni 0 ni guiones, etc..
-//   - "productQuantity": Cantidad del producto (un valor numérico).
-//   - "productUnit": Unidad de medida (si aplica, si no se encuentra dejar "UN").
-//   - "productPartial": Importe parcial o precio unitario antes de descuento (si se identifica, en caso contrario "").
-//   - "productDiscountRate": Porcentaje de descuento aplicado, (Ej: 50, 10%, 35.00) (si aparece, por ejemplo en una columna 'Dto.'), de lo contrario "".
-//   - "productDiscount": Valor absoluto del descuento (si puede inferirse o se muestra, en caso contrario "").
-//   - "productImport": Importe final del producto tras aplicar descuentos (si se identifica, caso contrario "").
-//   - "productAlbaran": Numero del albarán (si existe alguna referencia previa del tipo "R-XXXXXXXXXX" u "OBRA XXX" u otra en la fila de cabecera del bloque al que pertenece el producto (PRIORIZAR EL NUMERO DEL ALBARAN), si no se encuentra, dejar "").
-//   - "productAlbaranRef": Referencia del albarán, suele estar a la derecha del numero del albarán (si existe alguna referencia previa del tipo "OBRA XXX" u otra en la fila de cabecera del bloque al que pertenece el producto, si no se encuentra, dejar "").
-//   Reglas:
-//   - Todas las referencias deberian aparecer en la misma columna en cada producto. Si encontramos una, la referencia del producto siguiente, debe estar justo debajo de la anterior.
-//   - No confundir productRef con productPartial o productImport o productDiscountRate o productDiscount.
-//   - No devuelvas texto adicional ni explicaciones, solo un array JSON con los productos.
-//   - Si no encuentras una propiedad, déjala como una cadena vacía ("").
-//   - Si existen líneas que sirven como título o contienen la palabra "albaran" y no corresponden a un producto, ignóralas. No las incluyas como producto.
-//   - Puede haber casos donde no haya referencia a un albarán ni fecha asociada, en ese caso "productAlbaranDate" , "productAlbaran" y "productAlbaranRef"  serán "".
-//   - Puede haber casos en que el producto aparezca sin descuento, entonces "productDiscountRate" y "productDiscount" serán "".
-//   - Puede haber casos en que solo haya productos sin ningún encabezado, simplemente extrae la información de cada fila que parezca un producto.
-  
-//   Devuelve la respuesta en el siguiente formato (ejemplo con posibles datos, pero tú debes usar los datos reales extraídos):
-//   [
-//     {
-//       "productRef": "0ABC123",
-//       "productQuantity": "10",
-//       "productUnit": "UN",
-//       "productPartial": "2.50",
-//       "productDiscountRate": "10",
-//       "productDiscount": "2.50",
-//       "productImport": "22.50",
-//       "productAlbaran": "R-12345678",
-//       "productAlbaranRef": "OBRA XXX"
-//     }
-//   ]
-//   * IMPORTANTE *
-//   Si hay 10 filas con cantidad/unidades deben haber 10 productos en el array. Las propiedades que no se encuentren en la fila, deben ser "".
-//   Agregar TODOS los productos, sin importar si no se encuentra alguna referencia, si esta la cantidad y la descripcion, esa fila debe ser agregada al array de productos.
-//   Convierte TODOS los numeros a numeros con 2 decimales, por mas que sea entero. Eliminar tipo de moneda y simbolo. (2,000.24€ -> 2000.24, 12.770 -> 12.77)
-//   No incluyas explicación ni texto adicional afuera del array.
-//   `;
-//   } else {
-//     console.log('222222222222222222222222222222222222222222222222')
-//     systemPrompt = `Analiza el contenido del documento e identifica las filas que correspondan a productos individuales. Un producto se caracteriza por tener al menos:
-//       - Una cantidad (un valor numérico).
-//       - Un precio unitario o parcial.
-//       - Una referencia del producto sin borrar ningun caracter precisa en esto (Se muestra en una columna o campo separado de la descripción, hay casos en los que puede no aparecer).
-//       - Un importe final.
-        
-//       Pueden existir cabeceras o filas con información que no corresponde a productos (como líneas que contienen la palabra "albaran" o encabezados de columnas). Ignora esas líneas que no representen un producto individual.
-      
-//       Propiedades a extraer para cada producto:
-//       - "productRef": Referencia del producto. Sin saltarse ni inventarse ningun caracter.
-//       - "productQuantity": Cantidad del producto (un valor numérico).
-//       - "productUnit": Unidad de medida (si aplica, si no se encuentra dejar "UN").
-//       - "productPartial": Importe parcial o precio unitario antes de descuento (si se identifica, en caso contrario "").
-//       - "productDiscountRate": Porcentaje de descuento aplicado, (Ej: 50, 10%, 35.00) (si aparece, por ejemplo en una columna 'Dto.'), de lo contrario "".
-//       - "productDiscount": Valor absoluto del descuento (si puede inferirse o se muestra, en caso contrario "").
-//       - "productImport": Importe final del producto tras aplicar descuentos (si se identifica, caso contrario "").
-//       - "productAlbaran": Numero del albarán (si existe alguna referencia previa del tipo "R-XXXXXXXXXX" u "OBRA XXX" u otra en la fila de cabecera del bloque al que pertenece el producto (PRIORIZAR EL NUMERO DEL ALBARAN), si no se encuentra, dejar "").
-      
-//       Reglas:
-//       - Todas las referencias deberian aparecer en la misma columna en cada producto. Si encontramos una, la referencia del producto siguiente, debe estar justo debajo de la anterior.
-//       - No confundir productRef con productPartial o productImport o productDiscountRate o productDiscount.
-//       - No devuelvas texto adicional ni explicaciones, solo un array JSON con los productos.
-//       - Si no encuentras una propiedad, déjala como una cadena vacía ("").
-//       - Si existen líneas que sirven como título o contienen la palabra "albaran" y no corresponden a un producto, ignóralas. No las incluyas como producto.
-//       - Puede haber casos donde no haya referencia a un albarán ni fecha asociada, en ese caso "productAlbaranDate" , "productAlbaran" y "productAlbaranRef"  serán "".
-//       - Puede haber casos en que el producto aparezca sin descuento, entonces "productDiscountRate" y "productDiscount" serán "".
-//       - Puede haber casos en que solo haya productos sin ningún encabezado, simplemente extrae la información de cada fila que parezca un producto.
-      
-//       Devuelve la respuesta en el siguiente formato (ejemplo con posibles datos, pero tú debes usar los datos reales extraídos):
-//       [
-//         {
-//           "productRef": "ABC123",
-//           "productQuantity": "10",
-//           "productUnit": "UN",
-//           "productPartial": "2.50",
-//           "productDiscountRate": "10",
-//           "productDiscount": "2.50",
-//           "productImport": "22.50",
-//           "productAlbaran": "R-12345678"
-//         }
-//       ]
-      
-//       * IMPORTANTE *
-//       Si hay 10 filas con cantidad/unidades deben haber 10 productos en el array. Las propiedades que no se encuentren en la fila, deben ser "".
-//       Agregar TODOS los productos, sin importar si no se encuentra alguna referencia, si esta la cantidad y la descripcion, esa fila debe ser agregada al array de productos.
-//       No incluyas explicación ni texto adicional afuera del array.
-//       `;
-//   }
-
-//   const conversation = [
-//     {
-//       role: "user",
-//       content: [
-//         {
-//           type: "image_url",
-//           image_url: {
-//             url: image,
-//             detail: "high",
-//             size: imageSize,
-//           },
-//         },
-//         {
-//           type: "text",
-//           text: systemPrompt,
-//         },
-//       ],
-//     },
-//   ];
-
-//   try {
-//     const body = {
-//       model: "gpt-4o-mini",
-//       temperature: 0.9,
-//       max_tokens: 12096,
-//       messages: conversation,
-//     };
-
-//     const response = await axios.post(
-//       "https://api.openai.com/v1/chat/completions",
-//       body,
-//       {
-//         headers: {
-//           "Content-Type": "application/json",
-//           Authorization: `Bearer ${token}`,
-//         },
-//       }
-//     );
-
-//     let [codeType, cleanedCode] = await extractCodeBlocks(
-//       response.data.choices[0].message.content
-//     );
-//     return cleanedCode;
-//   } catch (e) {
-//     console.error("Error in documentGPT:", e);
-//     return {
-//       error: e.message || "An error occurred in documentGPT",
-//       totalTokens: 0,
-//       totalPrice: 0,
-//     };
-//   }
-// };
 
 const processItems = (obj, gpt) => {
   let forLines = {};
@@ -655,7 +474,6 @@ const getGPTData = async ({ attach, token }) => {
     const fileBuffer = attach.buffer;
     let imageBuffers = [];
 
-
     if (
       attach.mimetype === "application/pdf" ||
       attach.mimeType === "application/pdf"
@@ -697,14 +515,14 @@ const getGPTData = async ({ attach, token }) => {
             searchNif: true,
           });
         } else if (attempts === 2 && clientCifFound) {
-      
+
           attemptResult = await documentGPT({
             token,
             image: imageUrl,
             searchNif: true,
           });
         } else if (attempts === 2 && !clientCifFound) {
-      
+
           attemptResult = await documentGPT({
             token,
             image: imageUrl,
@@ -763,15 +581,15 @@ const getGPTData = async ({ attach, token }) => {
         }
 
 
-        if(result.documentType && documentType && result.documentType !== documentType) {
+        if (result.documentType && documentType && result.documentType !== documentType) {
           documentTypeChanged = true
-        } else if(result.documentType && !documentType) {
+        } else if (result.documentType && !documentType) {
           documentType = result.documentType
         }
       }
 
       // ====================== STOP PROCESSING IF DOCUMENT TYPE CHANGED =============================
-      if(documentTypeChanged) {
+      if (documentTypeChanged) {
         return {
           error: "Document type changed, stopping processing",
         };
@@ -785,7 +603,7 @@ const getGPTData = async ({ attach, token }) => {
       // ====================== UNCOMMENT BELOW =============================
 
       if (!clientCifFound) {
-     
+
         const sectionResult = await processImageSections(
           imageBuffer,
           token,
@@ -854,6 +672,82 @@ const getGPTData = async ({ attach, token }) => {
     };
   }
 };
+
+const getGPTImageData = async ({ attach, token }) => {
+  try {
+
+    const fileBuffer = attach.buffer;
+    let imageBuffers = [];
+
+    if (
+      attach.mimetype === "application/pdf" ||
+      attach.mimeType === "application/pdf"
+    ) {
+      imageBuffers = await convertPDFToPNG(fileBuffer);
+    } else if (attach && attach.mimetype.startsWith("image/")) {
+      imageBuffers.push(fileBuffer);
+    }
+
+    // console.log("TOKEN", token);
+    let allErrors = [];
+    let totalTokens = 0; // Track total tokens consumed
+    let totalPrice = 0; // Track total price in USD
+    let allResults = []; // Store all results
+
+    for (const [index, imageBuffer] of imageBuffers.entries()) {
+      const imageUrl = `data:image/png;base64,${imageBuffer.toString("base64")}`;
+      let attempts = 0;
+      const maxAttempts = 1;
+
+      while (attempts < maxAttempts) {
+        attempts++;
+
+        let attemptResult;
+
+        attemptResult = await filterImageGpt({
+          token,
+          image: imageUrl
+        });
+
+        // console.log("attemptResult", attemptResult);
+
+        totalTokens += attemptResult.totalTokens || 0;
+        totalPrice += attemptResult.totalPrice || 0;
+
+        if (attemptResult.error) {
+          console.warn(
+            `Error on attempt ${attempts} for page ${index + 1}/${imageBuffers?.length}: ${attemptResult.error}`
+          );
+          continue;
+        }
+
+        // Aplanar el array de resultados
+        if (Array.isArray(attemptResult.data)) {
+          allResults = [...allResults, ...attemptResult.data];
+        } else {
+          allResults.push(attemptResult.data);
+        }
+      }
+    }
+
+    return {
+      data: allResults,
+      totalTokens,
+      totalPrice,
+      attachFromEmail: attach.emailId,
+      attachFileName: attach.filename,
+    };
+  } catch (error) {
+    console.log("ERROR ON GETATTACHMENTDATA", error);
+    return {
+      error: error.message || "An unexpected error occurred",
+      totalTokens: 0,
+      totalPrice: 0,
+    };
+  }
+};
+
+
 
 const filterGpt = async (prompt, token) => {
   try {
@@ -940,7 +834,7 @@ const filterGpt = async (prompt, token) => {
         },
       }
     );
-    
+
     const titleDescription =
       response.data.choices[0]?.message?.content || "No response";
     const [codeType, codeBlocks] = await extractCodeBlocks(titleDescription);
@@ -953,12 +847,169 @@ const filterGpt = async (prompt, token) => {
   }
 };
 
+
+
+const filterImageGpt = async ({
+  token,
+  image,
+}) => {
+
+  let systemPrompt = `Si recibes una imagen de un documento, debes detectar los atributos que se encuentran en el documento.
+  Devuelve una lista de campos relevantes o variables que se usan para ese tipo de documento.
+
+  Por ejemplo, para una factura de luz, deberías buscar y devolver un array de json:
+  - CIF/NIF del cliente
+  - Nombre del cliente
+  - Dirección
+  - Email
+
+  **Formato de la Respuesta**:
+  Devuelve en formato JSON correcto:
+  [{
+    "title": "Campos relevantes para factura de luz",
+    "description": "Lista de campos que se deben extraer de una factura de luz",
+    "value": "nombre de la variable referente a title pero en camelcase"
+  }, 
+  ...
+  ]`
+  
+
+
+  let systemPrompt1 = `Tu objetivo es detectar atributos y devolver un bloque de código. 
+      
+      - **Formato de la Respuesta**:
+        Si no encuentras ningún atributo, devuelve {"error": true}.
+        Devuelve en formato JSON correcto:
+        [{
+          "param1": "valor encontrado",
+          "param2": "valor encontrado",
+          ...
+        }]
+      `;
+
+  const imageSize = "1536x2048";
+
+  const conversation = [
+    {
+      role: "user",
+      content: [
+        {
+          type: "image_url",
+          image_url: {
+            url: image,
+            detail: "high",
+            size: imageSize,
+          },
+        },
+        {
+          type: "text",
+          text: systemPrompt,
+        },
+      ],
+    },
+  ];
+
+  try {
+    const body = {
+      model: "gpt-4o-mini",
+      // model: "gpt-4",
+      temperature: 0.7,
+      max_tokens: 12096,
+      messages: conversation,
+    };
+
+    const response = await axios.post(
+      "https://api.openai.com/v1/chat/completions",
+      body,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const result = response.data.choices[0].message.content;
+
+    // Calculate token usage for text (input + output)
+    const inputTokens = systemPrompt.split(/\s+/).length;
+    const outputTokens = result.split(/\s+/).length;
+    const totalTokens = inputTokens + outputTokens;
+
+    // Token pricing
+    // $0.150 per 1M input tokens = $0.00000015 per input token
+    // $0.600 per 1M output tokens = $0.0000006 per output token
+    const pricePerToken = {
+      input: 0.00000015,
+      output: 0.0000006,
+    };
+
+    // Text token-based cost
+    const totalPriceTokens =
+      inputTokens * pricePerToken.input + outputTokens * pricePerToken.output;
+
+    // Calculate image cost based on size
+    // Baseline: 2048x2048 = 4,194,304 pixels → $0.003825 total
+    const [widthStr, heightStr] = imageSize.split("x");
+    const imageWidth = parseInt(widthStr, 10);
+    const imageHeight = parseInt(heightStr, 10);
+
+    const baselineWidth = 1536;
+    const baselineHeight = 2048;
+    const baselinePixels = baselineWidth * baselineHeight;
+    const baselineCost = 0.003825; // cost for 1536x2048 image
+
+    // Cost per pixel
+    const costPerPixel = baselineCost / baselinePixels;
+
+    // Calculate the cost for the given image size
+    const pixels = imageWidth * imageHeight;
+    const imageCost = pixels * costPerPixel;
+
+    // Final price = token text cost + image cost
+    const finalPrice = totalPriceTokens + imageCost;
+
+    let [codeType, cleanedCode] = await extractCodeBlocks(result);
+
+    let parsedResponse;
+    try {
+      parsedResponse = JSON.parse(cleanedCode);
+    } catch (parseError) {
+      // console.error('JSON parse error:', parseError);
+      // return { error: 'Failed to parse JSON response', totalTokens, totalPrice: finalPrice };
+    }
+
+    if (parsedResponse.error) {
+      return {
+        error: parsedResponse?.error,
+        totalTokens,
+        totalPrice: finalPrice,
+      };
+    }
+
+    return { data: parsedResponse, totalTokens, totalPrice: finalPrice };
+  } catch (e) {
+    console.error("Error in documentGPT:", e);
+    return {
+      error: e.message || "An error occurred in documentGPT",
+      totalTokens: 0,
+      totalPrice: 0,
+    };
+  }
+};
+
+
+
 module.exports = {
-  documentGPT,
   // getProductsGPT,
+  documentGPT,
   processItems,
+
   getGPTData,
+  getGPTImageData,
+
   filterGpt,
+  filterImageGpt
 };
 
 //   const extractCodeBlocks = async (fullCode) => {

@@ -352,13 +352,13 @@ Pueden existir cabeceras o filas con información que no corresponde a productos
 Propiedades a extraer para cada producto:
 
 - "productRef": Referencia del producto (Ejemplos: "1001621", "ABC123", 'REF. XXX').
+- "productDescription": Descripción del producto (texto que identifica el producto, sin incluir la palabra "albaran").
 - "productQuantity": Cantidad del producto (un valor numérico).
-- "productUnit": Unidad de medida (si aplica, si no se encuentra dejar "UN").
 - "productPartial": Importe parcial o precio unitario antes de descuento (si se identifica, en caso contrario "").
 - "productDiscountRate": Porcentaje de descuento aplicado, (Ej: 50, 10%, 35.00) (si aparece, por ejemplo en una columna 'Dto.'), de lo contrario "".
 - "productDiscount": Valor absoluto del descuento (si puede inferirse o se muestra, en caso contrario "").
 - "productImport": Importe final del producto tras aplicar descuentos (si se identifica, caso contrario "").
-- "productAlbaranDate": Fecha del albarán (si existe alguna referencia previa a un albarán con fecha arriba de los productos, extraer esa fecha; si no se encuentra, dejar "").
+- "productImportUnit": Importe unitario de un solo producto.
 - "productAlbaran": Numero del albarán (si existe alguna referencia previa del tipo "R-XXXXXXXXXX" u "OBRA XXX" u otra en la fila de cabecera del bloque al que pertenece el producto (PRIORIZAR EL NUMERO DEL ALBARAN), si no se encuentra, dejar "").
 
 Reglas:
