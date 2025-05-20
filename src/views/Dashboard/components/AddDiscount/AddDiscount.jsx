@@ -68,11 +68,9 @@ const AddDiscount = ({
   const [showDiscardChange, setShowDiscardChange] = useState(false);
 
   const handleCloseNewClient = () => {
-    setIsAnimating(true);
     setEditingDiscount && setEditingDiscount(true)
+    setShowDiscountModal(false);
     setTimeout(() => {
-      setShowDiscountModal(false);
-      setIsAnimating(false);
     }, 300);
   };
 

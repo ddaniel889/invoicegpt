@@ -112,6 +112,7 @@ const InfoClientBill = ({
                   onClick={() => {
                     setEditing(true);
                     setShowContact(false);
+                    setStateContact({  })
                   }}
                 >
                   {t('deleteContact')}

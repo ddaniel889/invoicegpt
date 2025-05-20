@@ -71,11 +71,9 @@ const AddTax = ({
   };
   const [showDiscardChange, setShowDiscardChange] = useState(false);
   const handleCloseNewClient = () => {
-    setIsAnimating(true);
     setEditingTax && setEditingTax(true)
+    setShowTaxModal(false);
     setTimeout(() => {
-      setShowTaxModal(false);
-      setIsAnimating(false);
     }, 300);
   };
 

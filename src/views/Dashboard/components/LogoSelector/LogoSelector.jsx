@@ -16,18 +16,18 @@ const LogoSelector = ({
 }) => {
   const [t] = useTranslation("Preview");
   return (
-    <label className={styles.labelLogoSelector}>
+    <div className={styles.labelLogoSelector}>
       <div className={styles.row}>
         <p>{text}</p>
         {!buttonDown && <div className={styles.editButton}>{t('add')}</div>}
       </div>
       <div className={styles.logoCorporativo}>
-        {logos.length === 0 && (
+        {logos?.length === 0 && (
           <div className={styles.container}>
             <span>{t('notYetAddedLogo')}</span>
           </div>
         )}
-        {logos.map((logo) => (
+        {logos?.map((logo) => (
           <div className={styles.container} key={logo}>
             <input
               checked={selectedLogo === logo}
@@ -54,7 +54,7 @@ const LogoSelector = ({
           {t('addYour')} {text}
         </Button>
       )}
-    </label>
+    </div>
   );
 };
 

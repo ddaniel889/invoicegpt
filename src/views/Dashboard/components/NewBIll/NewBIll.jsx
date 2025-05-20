@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { v4 as uuidv4 } from 'uuid';
 import styles from "./NewBIll.module.css";
 import InvoiceForm from "../InvoiceForm/InvoiceForm";
 import Preview from "../Preview/Preview";
@@ -51,6 +52,13 @@ import PayMethod from "../PayMethod/PayMethod";
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import AssetLine from "../AssetLine/AssetLine";
+import VariableListModal from "../VariableListModal/VariableListModal";
+import VariableModal from "../VariableModal/VariableModal";
+import SelectLocation from "../SelectLocation/SelectLocation";
+import AddDiscount from "../AddDiscount/AddDiscount";
+import AddTax from "../AddTax/AddTax";
+import { addDoc } from "../../../../actions/docs";
+import { getUserFiles } from "../../../../actions/scaleway";
 const company = {
   email: "coolmail@mail.com",
   phone: "341-59-15",
@@ -73,8 +81,13 @@ const NewBIll = ({ setShowNewBill }) => {
   const [stateContact, setStateContact] = useState({});
   const [showVariableModal, setShowVariableModal] = useState(false);
   const [typeVariableModal, setTypeVariableModal] = useState("category");
+  const [showVariableListModal, setShowVariableListModal] = useState(false);
   const [showSelectLocation, setShowSelectLocation] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [selectedLocationNew, setSelectedLocationNew] = useState(
+    user?.id + "/"
+  );
+  const [isLoading, setIsLoading] = useState(false);
 
   const { id } = useParams();
 
@@ -121,8 +134,6 @@ const NewBIll = ({ setShowNewBill }) => {
     }
   }, [contact]);
 
-  console.log(`usuario: ${user}`);
-
   const handleAddNote = () => {
     setHasNote(true);
     setNoteText("");
@@ -144,8 +155,6 @@ const NewBIll = ({ setShowNewBill }) => {
 
   const [editingNote, setEditingNote] = useState(false);
   const [editorContentFinal, setEditorContentFinal] = useState("");
-
-  console.log(`usuario: ${user}`);
 
   // useEffect(() => {
   //   const fn = async () => {
@@ -172,9 +181,13 @@ const NewBIll = ({ setShowNewBill }) => {
   const [isAnimating, setIsAnimating] = useState(false);
   const [fileNameS3, setFileNameS3] = useState(null);
   const [showNewContactPopup, setShowNewContactPopup] = useState(false);
+  const [showLocationModal, setShowLocationModal] = useState(false);
   useCloseOnEsc(setShowNewBill);
   const [infoBill, setInfoBill] = useState({
+    _id: uuidv4(),
     stateStripe: t("Paid"),
+    location:user.id,
+    contactId: id
   });
   // const [initialSubTotal, setInitialSubTotal] = useState(
   //   isNaN(Number(stateDoc?.total)) ? 0 : Number(stateDoc?.total)
@@ -241,7 +254,39 @@ const NewBIll = ({ setShowNewBill }) => {
   const handleFileChange = (e, type) => {
     const file = e.target.files[0];
     if (!file) return;
+
+    const imageUrl = URL.createObjectURL(file);
+
+    setInfoBill((prev) => ({
+      ...prev,
+      ...(type === "corporativeLogos"
+        ? {
+            corporativeLogos: [...(prev.corporativeLogos || []), imageUrl],
+          }
+        : {
+            signatureImages: [...(prev.signatureImages || []), imageUrl],
+          }),
+    }));
   };
+
+  const handleDeleteLogo = (urlToRemove, type) => {
+    console.log("eliminand", urlToRemove);
+    setInfoBill((prev) => ({
+      ...prev,
+      ...(type === "corporativeLogos"
+        ? {
+            corporativeLogos: prev.corporativeLogos?.filter(
+              (url) => url !== urlToRemove
+            ),
+          }
+        : {
+            signatureImages: prev.signatureImages?.filter(
+              (url) => url !== urlToRemove
+            ),
+          }),
+    }));
+  };
+
   const handleChange = ({ name, newValue }) => {
     console.log(`Setting ${name} to ${newValue}`);
     setInfoBill({ ...infoBill, [name]: newValue });
@@ -349,6 +394,8 @@ const NewBIll = ({ setShowNewBill }) => {
   const [parametersEditing, setParametersEditing] = useState({});
   const [articlesEditing, setArticlesEditing] = useState({});
   const [editBaseImport, setEditBaseImport] = useState({});
+  const [editQuantity, setEditQuantity] = useState({});
+  const [editTotal, setEditTotal] = useState({});
   const [seeParameters, setSeeParameters] = useState(true);
   const [seeArticles, setSeeArticles] = useState(true);
   const [articlesTags, setArticlesTags] = useState({});
@@ -356,11 +403,13 @@ const NewBIll = ({ setShowNewBill }) => {
   const [articles, setArticles] = useState([]);
   const [showTaxModal, setShowTaxModal] = useState(false);
   const [showDiscountModal, setShowDiscountModal] = useState(false);
+  const [showTaxModalNavigation, setShowTaxModalNavigation] = useState(false);
+  const [showDiscountModalNavigation, setShowDiscountModalNavigation] = useState(false);
   const [taxQuantity, setTaxQuantity] = useState();
   const [editingTax, setEditingTax] = useState(false);
   const [discountQuantity, setDiscountQuantity] = useState();
   const [editingDiscount, setEditingDiscount] = useState(false);
-
+  const [existCreateFolder, setExistCreateFolder] = useState(false);
   const toggleEditing = (id) => {
     setParametersEditing((prev) => ({
       ...prev,
@@ -381,20 +430,35 @@ const NewBIll = ({ setShowNewBill }) => {
       [id]: !prev[id],
     }));
   };
+  const handleEditQuantity = (id) => {
+    setEditQuantity((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+  };
+  const handleEditTotal = (id) => {
+    setEditTotal((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+  };
 
   const handleDeleteActivo = (id) => {
     setInfoBill((prev) => prev.filter((param) => param.id !== id));
   };
 
   const handleInputChange = (id, field, value) => {
-    setStateAsset((prev) =>
-      prev.map((article) =>
-        article._id === id ? { ...article, [field]: value } : article
-      )
-    );
+    console.log("cambiando assetLine", id, field, value);
+    setInfoBill((prev) => ({
+      ...prev,
+      assetLines: prev.assetLines.map((article) =>
+        article.id === id ? { ...article, [field]: value } : article
+      ),
+    }));
   };
+
   const handleInputChangeDiscount = (id, value) => {
-    setStateAsset((prev) =>
+    setInfoBill((prev) =>
       prev.map((article) =>
         article._id === id
           ? { ...article, DiscountQuantity: { quantity: value } }
@@ -405,12 +469,13 @@ const NewBIll = ({ setShowNewBill }) => {
 
   const handleDeleteAsset = async (id) => {};
 
-const addAssetsLine =() => {
+  const addAssetsLine = () => {
     setInfoBill((prev) => ({
       ...prev,
       assetLines: [
         ...(prev.assetLines || []),
         {
+          id: Date.now(),
           name: "",
           description: "",
           image: "",
@@ -423,14 +488,100 @@ const addAssetsLine =() => {
         },
       ],
     }));
-}
+  };
+
+  const [selectedAssetLine, setSelectedAssetLine] = useState();
+
+  const saveDocument = async () => {
+    console.log("guardando");
+    if(infoBill.documentTitle && infoBill.pdfFile){
+      const res = await dispatch(addDoc({ doc: infoBill,files: [infoBill.pdfFile] }));
+      console.log("guandando documento", res);
+      console.log('etag',res.payload.etag)
+      setInfoBill((prev) => ({
+        ...prev,
+        ETag: res?.payload?.etag?.replace(/"/g, ""),
+        uploaded:true
+      }));
+      
+      if(!infoBill.pdfFile ){
+        const userLocalStorage = localStorage.getItem("user");
+        const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
+        await dispatch(getUserFiles({ userId: user.id ,token: parsedUser.accessToken })).unwrap();
+        setShowNewBill(false)
+      }
+    }
+  };
+
+
+  const handlePercentageChange = async (value, field, isPercentage = false) => {
+    console.log("actualizando",value,field);
+    setInfoBill((prev) => {
+      const subtotal = prev.subtotal || 0;
+      const parsedValue = parseFloat(value) ;
+
+      // Si el subtotal es 0, evitamos divisiones y simplemente asignamos
+      if (!value || isNaN(parsedValue)) {
+        console.log(value);
+        console.log(parsedValue);
+        console.log(subtotal);
+        console.log("Valor inválido o subtotal es 0. No se actualiza.");
+        return prev;
+      }
+
+      const updatedDoc = { ...prev };
+      let computedValue;
+      let computedPercentage;
+
+      if (isPercentage) {
+        computedValue = Number(((parsedValue / 100) * subtotal).toFixed(2)); // cantidad a partir del %
+        computedPercentage = Number(parsedValue.toFixed(2)); // el mismo %
+      } else {
+        computedValue = Number(parsedValue.toFixed(2)); // cantidad fija
+        computedPercentage = Number(
+          ((parsedValue / subtotal) * 100).toFixed(2)
+        ); // % respecto al subtotal
+      }
+      console.log("b");
+      updatedDoc[field] = computedValue;
+
+      // Guardar también el porcentaje correspondiente
+      if (field === "discount") {
+        updatedDoc.discountPercentage = computedPercentage;
+      } else if (field === "tax") {
+        updatedDoc.taxPercentage = computedPercentage;
+      }
+
+      // Recalcular total
+      const discount =
+        field === "discount" ? computedValue : prev.discount || 0;
+      const tax = field === "tax" ? computedValue : prev.tax || 0;
+      const effectiveSubtotal = field === "subtotal" ? computedValue : subtotal;
+      const total = field === "total" ? computedValue : prev.total || 0;
+      console.log("c");
+      if (field === "total") {
+        updatedDoc.subtotal = Number((total + discount - tax).toFixed(2));
+      } else if (["discount", "tax", "subtotal"].includes(field)) {
+        updatedDoc.total = Number(
+          (effectiveSubtotal - discount + tax).toFixed(2)
+        );
+      }
+      console.log("updatedDoc", updatedDoc);
+      //   saveToBackend(updatedDoc);
+      console.log("d");
+      return updatedDoc;
+    });
+  };
+
   return (
     <div>
       <div className={styles.bg} onClick={() => setShowNewBill(false)}></div>
       <div className={styles.newContactContainer}>
         <ModalTemplate
           actionSave={handleCreateBill}
-          onClick={setShowNewBill}
+          onClick={() => {
+            setShowNewBill(false)
+          }}
           typeTextHeader={t("new")}
           text={t("bill")}
           isAnimating={isAnimating}
@@ -441,6 +592,7 @@ const addAssetsLine =() => {
           handleDelete={handleDelete}
           setShowNewBill={setShowNewBill}
           bill={true}
+          saveDocument={saveDocument}
           // profileImageCenter={true}
         >
           <div className={styles.popupNewContaier}>
@@ -455,6 +607,9 @@ const addAssetsLine =() => {
                 setInfoBill={setInfoBill}
                 infoBill={infoBill}
                 addAssetsLine={addAssetsLine}
+                setShowNewBill={setShowNewBill}
+                setShowDiscountModalNavigation={setShowDiscountModalNavigation}
+                setShowTaxModalNavigation={setShowTaxModalNavigation}
               />
             </div>
             <div className={styles.containerNewContactForm}>
@@ -462,14 +617,23 @@ const addAssetsLine =() => {
                 className={styles.newContactForm}
                 // onSubmit={handleCreateContact}
               >
+             
                 <div className={styles.sectionContact}>
                   <h3 id="generalInformation">{t("generalInformation")}</h3>
                   <div className={styles.infoLabelIdentification}>
                     <div className={styles.documentTitle}>
-                      <FileIcon /> <input type="text"  placeholder={t('documentTitle')} value={infoBill.documentTitle} onChange={(e)=> setInfoBill((prev) => ({
-                        ...prev,
-                        documentTitle: e.target.value
-                      }))}/>
+                      <FileIcon />{" "}
+                      <input
+                        type="text"
+                        placeholder={t("documentTitle")}
+                        value={infoBill.documentTitle}
+                        onChange={(e) =>
+                          setInfoBill((prev) => ({
+                            ...prev,
+                            documentTitle: e.target.value,
+                          }))
+                        }
+                      />
                     </div>
 
                     <div className={styles.type}>
@@ -483,9 +647,22 @@ const addAssetsLine =() => {
                               setShowVariableListModal(true);
                             }}
                           >
-                            {t("selectCategory")}{" "}
-                            <img src={AiIcon2} alt="Icono" height={"15px"} />{" "}
-                            <FaChevronDown className={styles.chevronIcon} />
+                            {infoBill?.category ? (
+                              <>
+                                {infoBill?.category?.title}
+                                <FaChevronDown className={styles.chevronIcon} />
+                              </>
+                            ) : (
+                              <>
+                                {t("selectCategory")}{" "}
+                                <img
+                                  src={AiIcon2}
+                                  alt="Icono"
+                                  height={"15px"}
+                                />{" "}
+                                <FaChevronDown className={styles.chevronIcon} />
+                              </>
+                            )}
                           </div>
                           <div
                             className={styles.dropdown}
@@ -494,9 +671,43 @@ const addAssetsLine =() => {
                               setShowVariableListModal(true);
                             }}
                           >
-                            {t("concept")}
-                            <FaChevronDown className={styles.chevronIcon} />
+                            {infoBill?.concept ? (
+                              <>
+                                {infoBill?.concept?.title}
+                                <FaChevronDown className={styles.chevronIcon} />
+                              </>
+                            ) : (
+                              <>
+                                {t("concept")}
+                                <FaChevronDown className={styles.chevronIcon} />
+                              </>
+                            )}
                           </div>
+                          {showVariableListModal && (
+                            <VariableListModal
+                              type={typeVariableModal}
+                              setShowVariableListModal={
+                                setShowVariableListModal
+                              }
+                              setShowVariableModal={setShowVariableModal}
+                              setSelectedVariable={setInfoBill}
+                              customStyles={{
+                                left:
+                                  typeVariableModal == "category"
+                                    ? "0px"
+                                    : "450px",
+                                top: "100%",
+                                width: "49%",
+                              }}
+                            />
+                          )}
+                          {showVariableModal && (
+                            <VariableModal
+                              setShowVariableModal={setShowVariableModal}
+                              VariableModal={showVariableModal}
+                              type={typeVariableModal}
+                            />
+                          )}
                         </div>
                       </div>
                       <span className={styles.infoSpan}>
@@ -510,7 +721,7 @@ const addAssetsLine =() => {
                       </span>
                       <InputComponent
                         readOnly={true}
-                        value={location.replace(user.id, "Inicio")}
+                        value={infoBill?.location?.replace(user.id, "Inicio")}
                         textButton={
                           // createFile === "dont show" ? "" : t("selectUbication")
                           true === "dont show" ? "" : t("selectUbication")
@@ -588,10 +799,10 @@ const addAssetsLine =() => {
                         <OptionsSwitchComponent
                           border={"none"}
                           marginLeft={"auto"}
-                          isChecked={infoBill?.createRecurrentDocu || false}
+                          isChecked={infoBill?.createRecurrentDocument || false}
                           setIsChecked={(value) =>
                             handleConfigurationChange(
-                              "createRecurrentDocu",
+                              "createRecurrentDocument",
                               value
                             )
                           }
@@ -599,7 +810,7 @@ const addAssetsLine =() => {
                         />
                       </div>
                       <div
-                        className={`${styles.contentContainer} ${infoBill?.createRecurrentDocu ? styles.active : styles.disabled}`}
+                        className={`${styles.contentContainer} ${infoBill?.createRecurrentDocument ? styles.active : styles.disabled}`}
                       >
                         <div className={styles.contentInput}>
                           <span className={styles.quantityContainer}>
@@ -706,7 +917,7 @@ const addAssetsLine =() => {
                           <>
                             <CustomAutomationsWrapper
                               Icon={<ArrowSquare />}
-                              showContent={infoBill?.selectStandardExport}
+                              showContent={infoBill?.renameFilesAutomatically}
                             >
                               <div
                                 className={styles.infoContainerWrapper}
@@ -721,7 +932,7 @@ const addAssetsLine =() => {
                                     gap: "10px",
                                   }}
                                 >
-                                  {infoBill?.selectStandardExport && (
+                                  {infoBill?.renameFilesAutomatically && (
                                     <ArrowSquareInGreen
                                       height="65px"
                                       width="65px"
@@ -736,11 +947,11 @@ const addAssetsLine =() => {
                                   border={"none"}
                                   marginLeft={"auto"}
                                   isChecked={
-                                    infoBill?.selectStandardExport || false
+                                    infoBill?.renameFilesAutomatically || false
                                   }
                                   setIsChecked={(value) =>
                                     handleConfigurationChange(
-                                      "selectStandardExport",
+                                      "renameFilesAutomatically",
                                       value
                                     )
                                   }
@@ -748,13 +959,13 @@ const addAssetsLine =() => {
                                 />
                               </div>
                               <div
-                                className={`${styles.contentContainer} ${infoBill?.selectStandardExport ? styles.active : styles.disabled}`}
+                                className={`${styles.contentContainer} ${infoBill?.renameFilesAutomatically ? styles.active : styles.disabled}`}
                               >
                                 <InputComponent
                                   value={infoBill?.renameFile}
                                   setValue={(value) =>
                                     handleConfigurationChange(
-                                      "renameFile",
+                                      "renameFileValue",
                                       value
                                     )
                                   }
@@ -781,7 +992,9 @@ const addAssetsLine =() => {
                         onAddLogo={() =>
                           handleAddImageClick("corporativeLogos")
                         }
-                        // onDeleteLogo={handleDeleteLogo}
+                        onDeleteLogo={(logo) =>
+                          handleDeleteLogo(logo, "corporativeLogos")
+                        }
                         onSelectLogo={(logo) =>
                           handleChange({
                             name: "selectedCorporativeLogo",
@@ -800,7 +1013,9 @@ const addAssetsLine =() => {
                         logos={infoBill?.signatureImages}
                         selectedLogo={infoBill?.selectedSignatureImage}
                         onAddLogo={() => handleAddImageClick("signatureImages")}
-                        // onDeleteLogo={handleDeleteLogo}
+                        onDeleteLogo={(logo) =>
+                          handleDeleteLogo(logo, "signatureImages")
+                        }
                         onSelectLogo={(logo) =>
                           handleChange({
                             name: "selectedSignatureImage",
@@ -1037,14 +1252,14 @@ const addAssetsLine =() => {
                       {infoBill.amountAlreadyPaid && (
                         <input
                           type="text"
-                          onChange={() => {
+                          onChange={(e) => {
                             setInfoBill((prev) => ({
                               ...prev,
-                              amountAlreadyPaidQuantity: e.target.checked,
+                              amountAlreadyPaidQuantity: e.target.value,
                             }));
-                          }} 
+                          }}
                           className={styles.inputTextCheckbox}
-                          placeholder='0.0 €'
+                          placeholder="0.0 €"
                         />
                       )}
                     </div>
@@ -1149,7 +1364,6 @@ const addAssetsLine =() => {
                       )}
                     </div>
 
-
                     <div className={styles.checkboxTextContainer}>
                       <input
                         type="checkbox"
@@ -1168,19 +1382,18 @@ const addAssetsLine =() => {
                       {infoBill.includePersonalIncomeTax && (
                         <input
                           type="text"
-                          onChange={() => {
+                          onChange={(e) => {
                             setInfoBill((prev) => ({
                               ...prev,
-                              includePersonalIncomeTaxQuantity: e.target.checked,
+                              includePersonalIncomeTaxQuantity: e.target.value,
                             }));
                           }}
                           className={styles.inputTextCheckbox}
-                          placeholder='0.0 €'
+                          placeholder="0.0 €"
                         />
                       )}
                     </div>
                   </div>
-                  
                 </div>
 
                 <div className={styles.sectionContact}>
@@ -1196,115 +1409,118 @@ const addAssetsLine =() => {
                       {t("addPayMethod")}
                     </Button>
                   </div>
-                  <div className={styles.infoLabelIdentification}>
-                    <div>
-                      <div className={styles.payMethodInfoBill}>
-                        <div className={styles.detailsBill}>
-                          <div className={styles.optionsDetailsBill}>
-                            <Button
-                              action={() => {
-                                setInfoBill((prev) => {
-                                  const updatedPayMethods = [...prev.paymethod];
-                                  if (editingIndexPayMethod !== null) {
-                                    // Actualiza el método de pago en el índice correspondiente
-                                    updatedPayMethods[editingIndexPayMethod] =
-                                      currentPayMethod;
-                                  }
-                                  return {
-                                    ...prev,
-                                    paymethod: updatedPayMethods,
-                                  };
-                                });
-                                setEditingIndexPayMethod(null); // Reset al índice después de guardar
-                                setCurrentPayMethod({
-                                  bank: "",
-                                  accountNumber: "",
-                                  swift: "",
-                                  routingNumber: "",
-                                  currency: "",
-                                  default: false,
-                                });
-                              }}
-                            >
-                              {t("save")}
-                            </Button>
-                          </div>
-                        </div>
-
-                        {Array.isArray(infoBill.paymethod) &&
-                          [...infoBill.paymethod]
-                            .sort(
-                              (a, b) =>
-                                (b.default === true) - (a.default === true)
-                            )
-                            .map((method, index) => (
-                              <div
-                                key={index}
-                                className={styles.infoBillContainer}
+                  {infoBill?.paymethod?.length > 0 && (
+                    <div className={styles.infoLabelIdentification}>
+                      <div>
+                        <div className={styles.payMethodInfoBill}>
+                          <div className={styles.detailsBill}>
+                            <div className={styles.optionsDetailsBill}>
+                              <Button
+                                action={() => {
+                                  setInfoBill((prev) => {
+                                    const updatedPayMethods = [
+                                      ...prev.paymethod,
+                                    ];
+                                    if (editingIndexPayMethod !== null) {
+                                      // Actualiza el método de pago en el índice correspondiente
+                                      updatedPayMethods[editingIndexPayMethod] =
+                                        currentPayMethod;
+                                    }
+                                    return {
+                                      ...prev,
+                                      paymethod: updatedPayMethods,
+                                    };
+                                  });
+                                  setEditingIndexPayMethod(null); // Reset al índice después de guardar
+                                  setCurrentPayMethod({
+                                    bank: "",
+                                    accountNumber: "",
+                                    swift: "",
+                                    routingNumber: "",
+                                    currency: "",
+                                    default: false,
+                                  });
+                                }}
                               >
-                                <div className={styles.info}>
-                                  <p className={styles.infoPayMethod}>
-                                    {method.default && <BlackCheckboxIcon />}
+                                {t("save")}
+                              </Button>
+                            </div>
+                          </div>
 
-                                    <span>{method.bank || t("bank")}, </span>
-                                    <span>
-                                      {method.accountNumber ||
-                                        t("accountNumber")}
-                                      ,{" "}
-                                    </span>
-                                    <span>
-                                      {" "}
-                                      {method.swift || t("swiftBic")},{" "}
-                                    </span>
-                                    <span>
-                                      {method.routingNumber ||
-                                        t("routingNumber")}
-                                      ,{" "}
-                                    </span>
-                                    <span>
-                                      {" "}
-                                      {method.currency || t("currency")}
-                                    </span>
-                                  </p>
-                                  <div
-                                    onClick={() => {
-                                      if (editingIndexPayMethod === index) {
-                                        // Si ya estamos editando este índice, guarda los cambios
-                                        setInfoBill((prev) => {
-                                          const updatedPayMethods = [
-                                            ...prev.paymethod,
-                                          ];
-                                          updatedPayMethods[
-                                            editingIndexPayMethod
-                                          ] = currentPayMethod;
-                                          return {
-                                            ...prev,
-                                            paymethod: updatedPayMethods,
-                                          };
-                                        });
+                          {Array.isArray(infoBill.paymethod) &&
+                            [...infoBill.paymethod]
+                              .sort(
+                                (a, b) =>
+                                  (b.default === true) - (a.default === true)
+                              )
+                              .map((method, index) => (
+                                <div
+                                  key={index}
+                                  className={styles.infoBillContainer}
+                                >
+                                  <div className={styles.info}>
+                                    <p className={styles.infoPayMethod}>
+                                      {method.default && <BlackCheckboxIcon />}
 
-                                        setEditingIndexPayMethod(null); // Reset al índice después de guardar
-                                        setCurrentPayMethod({
-                                          bank: "",
-                                          accountNumber: "",
-                                          swift: "",
-                                          routingNumber: "",
-                                          currency: "",
-                                          default: false,
-                                        });
-                                      } else {
-                                        // Si no estamos editando este índice, entonces pasamos a modo edición
-                                        setCurrentPayMethod(method);
-                                        setEditingIndexPayMethod(index);
-                                      }
-                                    }}
-                                    className={styles.editPencilContainer}
-                                  >
-                                    <Pencil />
+                                      <span>{method.bank || t("bank")}, </span>
+                                      <span>
+                                        {method.accountNumber ||
+                                          t("accountNumber")}
+                                        ,{" "}
+                                      </span>
+                                      <span>
+                                        {" "}
+                                        {method.swift || t("swiftBic")},{" "}
+                                      </span>
+                                      <span>
+                                        {method.routingNumber ||
+                                          t("routingNumber")}
+                                        ,{" "}
+                                      </span>
+                                      <span>
+                                        {" "}
+                                        {method.currency || t("currency")}
+                                      </span>
+                                    </p>
+                                    <div
+                                      onClick={() => {
+                                        if (editingIndexPayMethod === index) {
+                                          // Si ya estamos editando este índice, guarda los cambios
+                                          setInfoBill((prev) => {
+                                            const updatedPayMethods = [
+                                              ...prev.paymethod,
+                                            ];
+                                            updatedPayMethods[
+                                              editingIndexPayMethod
+                                            ] = currentPayMethod;
+                                            return {
+                                              ...prev,
+                                              paymethod: updatedPayMethods,
+                                            };
+                                          });
+
+                                          setEditingIndexPayMethod(null); // Reset al índice después de guardar
+                                          setCurrentPayMethod({
+                                            bank: "",
+                                            accountNumber: "",
+                                            swift: "",
+                                            routingNumber: "",
+                                            currency: "",
+                                            default: false,
+                                          });
+                                        } else {
+                                          // Si no estamos editando este índice, entonces pasamos a modo edición
+                                          setCurrentPayMethod(method);
+                                          setEditingIndexPayMethod(index);
+                                        }
+                                      }}
+                                      className={styles.editPencilContainer}
+                                    >
+                                      <Pencil />
+                                    </div>
+                                    <DeleteButton />
                                   </div>
-                                  <DeleteButton />
-                                </div>
-                                {/* <div
+                                  {/* <div
                             className={styles.button}
                             onClick={() => {
                               if (editingIndexPayMethod === index) {
@@ -1339,17 +1555,18 @@ const addAssetsLine =() => {
                               ? "Guardar"
                               : "Editar"}
                           </div> */}
-                                {editingIndexPayMethod == index && (
-                                  <PayMethod
-                                    method={currentPayMethod}
-                                    onChange={handlePayMethodChange}
-                                  />
-                                )}
-                              </div>
-                            ))}
+                                  {editingIndexPayMethod == index && (
+                                    <PayMethod
+                                      method={currentPayMethod}
+                                      onChange={handlePayMethodChange}
+                                    />
+                                  )}
+                                </div>
+                              ))}
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  )}
                 </div>
 
                 <div className={styles.sectionContact}>
@@ -1379,132 +1596,221 @@ const addAssetsLine =() => {
                       </Button>
                     </div>
                   </div>
-<div className={styles.conceptContent}>
-  
-<SearchIconWithIcon
-                    ref={searchInputRefTitle}
-                    searchTerm={searchTermTitle}
-                    setSearchTerm={setSearchTermTitle}
-                    classNameIconRight={styles.searchContainerL}
-                    onClickIconRight={() => setIsFilterOpen(true)}
-                    placeholder={t("searchAutomations")}
-                    stylesComponent={{ padding: "0" }}
-                  >
-                    <>
-                      <div
-                        style={{ marginLeft: "5px" }}
-                        className={styles.searchIconsWrappers}
-                      >
-                        <img src={KIcon} alt="kIcon" />
-                      </div>
-                    </>
-                  </SearchIconWithIcon>
-                  {infoBill?.titles?.length > 0 && (
-                    <div className={styles.infoLabelIdentification}>
-                      {infoBill.titles?.map((title, index) => {
-                        const isEditable = editableIndexes.includes(index);
+                  <div className={styles.conceptContent}>
+                    <SearchIconWithIcon
+                      ref={searchInputRefTitle}
+                      searchTerm={searchTermTitle}
+                      setSearchTerm={setSearchTermTitle}
+                      classNameIconRight={styles.searchContainerL}
+                      onClickIconRight={() => setIsFilterOpen(true)}
+                      placeholder={t("searchAutomations")}
+                      stylesComponent={{ padding: "0" }}
+                    >
+                      <>
+                        <div
+                          style={{ marginLeft: "5px" }}
+                          className={styles.searchIconsWrappers}
+                        >
+                          <img src={KIcon} alt="kIcon" />
+                        </div>
+                      </>
+                    </SearchIconWithIcon>
+                    {infoBill?.titles?.length > 0 && (
+                      <div className={styles.infoLabelIdentification}>
+                        {infoBill.titles?.map((title, index) => {
+                          const isEditable = editableIndexes.includes(index);
 
-                        return (
-                          <div
-                            key={index}
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "10px",
-                            }}
-                          >
-                            <input
-                              type="text"
-                              value={title.name}
-                              disabled={disabledTitles[index]}
-                              onChange={(e) => {
-                                const newTitles = [...infoBill.titles];
-                                newTitles[index].name = e.target.value;
-                                setInfoBill((prev) => ({
-                                  ...prev,
-                                  titles: newTitles,
-                                }));
+                          return (
+                            <div
+                              key={index}
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "10px",
                               }}
-                              placeholder={t("sectionTitle")}
-                              className={styles.inputTitle}
-                            />
+                            >
+                              <input
+                                type="text"
+                                value={title.name}
+                                disabled={disabledTitles[index]}
+                                onChange={(e) => {
+                                  const newTitles = [...infoBill.titles];
+                                  newTitles[index].name = e.target.value;
+                                  setInfoBill((prev) => ({
+                                    ...prev,
+                                    titles: newTitles,
+                                  }));
+                                }}
+                                placeholder={t("sectionTitle")}
+                                className={styles.inputTitle}
+                              />
 
-                            <Pencil onClick={() => toggleTitleEdit(index)} />
-                            <DeleteButton onClick={() => deleteTitle(index)} />
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-        <SearchIconWithIcon
-                    ref={searchInputRefAsset}
-                    searchTerm={searchTermAsset}
-                    setSearchTerm={setSearchTermAsset}
-                    classNameIconRight={styles.searchContainerL}
-                    onClickIconRight={() => setIsFilterOpen(true)}
-                    placeholder={t("searchAutomations")}
-                    stylesComponent={{ padding: "0" }}
-                  >
-                    <>
-                      <div
-                        style={{ marginLeft: "5px" }}
-                        className={styles.searchIconsWrappers}
-                      >
-                        <img src={KIcon} alt="kIcon" />
+                              <Pencil onClick={() => toggleTitleEdit(index)} />
+                              <DeleteButton
+                                onClick={() => deleteTitle(index)}
+                              />
+                            </div>
+                          );
+                        })}
                       </div>
-                    </>
-                  </SearchIconWithIcon>
-                  {infoBill?.assetLines?.length > 0 && (
-                    <div className={styles.infoLabelIdentification}>
-                      {infoBill.assetLines?.map((line, index) => (
-                        <AssetLine
-                          key={line._id}
-                          article={line}
-                          id={line._id}
-                          articlesEditing={articlesEditing}
-                          editBaseImport={editBaseImport}
-                          toggleArticleEditing={toggleArticleEditing}
-                          handleDeleteActivo={handleDeleteActivo}
-                          setShowTaxModal={setShowTaxModal}
-                          setShowDiscountModal={setShowDiscountModal}
-                          handleEditBaseImport={handleEditBaseImport}
-                          handleInputChange={handleInputChange}
-                          handleDeleteAsset={handleDeleteAsset}
-                          setNewAsset={setNewAsset}
-                          taxQuantity={taxQuantity}
-                          setEditingTax={setEditingTax}
-                          editingTax={editingTax}
-                          handleInputChangeDiscount={handleInputChangeDiscount}
-                          discountQuantity={discountQuantity}
-                          editingDiscount={editingDiscount}
-                        />
-                      ))}
-                    </div>
-                  )}
-</div>
+                    )}
+                    <SearchIconWithIcon
+                      ref={searchInputRefAsset}
+                      searchTerm={searchTermAsset}
+                      setSearchTerm={setSearchTermAsset}
+                      classNameIconRight={styles.searchContainerL}
+                      onClickIconRight={() => setIsFilterOpen(true)}
+                      placeholder={t("searchAutomations")}
+                      stylesComponent={{ padding: "0" }}
+                    >
+                      <>
+                        <div
+                          style={{ marginLeft: "5px" }}
+                          className={styles.searchIconsWrappers}
+                        >
+                          <img src={KIcon} alt="kIcon" />
+                        </div>
+                      </>
+                    </SearchIconWithIcon>
+                    {infoBill?.assetLines?.length > 0 && (
+                      <div className={styles.infoLabelIdentification}>
+                        {infoBill.assetLines?.map((line, index) => (
+                          <AssetLine
+                            key={line.id}
+                            article={line}
+                            id={line.id}
+                            articlesEditing={articlesEditing}
+                            editBaseImport={editBaseImport}
+                            editQuantity={editQuantity}
+                            editTotal={editTotal}
+                            toggleArticleEditing={toggleArticleEditing}
+                            handleDeleteActivo={handleDeleteActivo}
+                            setShowTaxModal={setShowTaxModal}
+                            setShowDiscountModal={setShowDiscountModal}
+                            handleEditBaseImport={handleEditBaseImport}
+                            handleEditQuantity={handleEditQuantity}
+                            handleEditTotal={handleEditTotal}
+                            handleInputChange={handleInputChange}
+                            handleDeleteAsset={handleDeleteAsset}
+                            setNewAsset={setNewAsset}
+                            taxQuantity={taxQuantity}
+                            setEditingTax={setEditingTax}
+                            editingTax={editingTax}
+                            handleInputChangeDiscount={
+                              handleInputChangeDiscount
+                            }
+                            discountQuantity={discountQuantity}
+                            editingDiscount={editingDiscount}
+                            setSelectedAssetLine={setSelectedAssetLine}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
-
-                {hasNote && (
-                  <>
-                    <CreateNotePopup
-                      hasNote={hasNote}
-                      setHasNote={setHasNote}
-                      noteColor={noteColor}
-                      setNoteColor={setNoteColor}
-                      setCreatedNote={setCreatedNote}
-                      editorContentFinal={editorContentFinal}
-                      setEditorContentFinal={setEditorContentFinal}
-                      setEditingNote={setEditingNote}
-                      editingNote={editingNote}
-                      isAnimating={isAnimating}
-                      setIsAnimating={setIsAnimating}
-                    />
-                  </>
+                {showLocationModal && (
+                  <SelectLocation
+                    onClose={() => setShowLocationModal(false)}
+                    setSelectedLocationNew={(option) => {
+                      setInfoBill((prev) => ({
+                        ...prev,
+                        location: option,
+                      }));
+                    }}
+                    selectedLocationNew={infoBill?.location}
+                    showNewFolder={false}
+                    setIsLoading={setIsLoading}
+                    existCreateFolder={existCreateFolder}
+                  />
                 )}
               </form>
             </div>
           </div>
         </ModalTemplate>
+        {hasNote && (
+          <>
+            <CreateNotePopup
+              hasNote={hasNote}
+              setHasNote={setHasNote}
+              noteColor={noteColor}
+              setNoteColor={setNoteColor}
+              setCreatedNote={setCreatedNote}
+              editorContentFinal={editorContentFinal}
+              setEditorContentFinal={setEditorContentFinal}
+              setEditingNote={setEditingNote}
+              editingNote={editingNote}
+              isAnimating={isAnimating}
+              setIsAnimating={setIsAnimating}
+            />
+          </>
+        )}
+        {showDiscountModal && (
+          <AddDiscount
+            setShowDiscountModal={setShowDiscountModal}
+            isAnimating={isAnimating}
+            setIsAnimating={setIsAnimating}
+            setEditingDiscount={setEditingDiscount}
+            setDiscountQuantity={(value) => {
+              handleInputChange(selectedAssetLine, "DiscountQuantity", value);
+            }}
+          />
+
+        //   <AddDiscount
+        //   showDiscountModal={showDiscountModal}
+        //   setShowDiscountModal={setShowDiscountModal}
+        //   isAnimating={isAnimating}
+        //   setIsAnimating={setIsAnimating}
+        //   setDiscountQuantity={setInfoBill}
+        //   handlePercentageChange={handlePercentageChange}
+        // />
+        )}
+        {showTaxModal && (
+          <AddTax
+            setShowTaxModal={setShowTaxModal}
+            isAnimating={isAnimating}
+            setIsAnimating={setIsAnimating}
+            setTaxQuantity={(value) => {
+              console.log("test");
+              handleInputChange(selectedAssetLine, "taxQuantity", value);
+            }}
+            setEditingTax={setEditingTax}
+          />
+        )}
+
+{showDiscountModalNavigation && (
+        <AddDiscount
+          showDiscountModal={showDiscountModal}
+          setShowDiscountModal={setShowDiscountModalNavigation}
+          isAnimating={isAnimating}
+          setIsAnimating={setIsAnimating}
+          setDiscountQuantity={(value) => {
+            console.log('tax',value)
+            setInfoBill((prev) => ({
+              ...prev,
+              discount:value.quantity,
+              discountPercentage:value.quantity
+            }))
+          }}
+          handlePercentageChange={handlePercentageChange}
+        />
+      )}
+      {showTaxModalNavigation && (
+        <AddTax
+          setShowTaxModal={setShowTaxModalNavigation}
+          showTaxModal={showTaxModal}
+          isAnimating={isAnimating}
+          setIsAnimating={setIsAnimating}
+          setTaxQuantity={(value) => {
+            console.log('tax',value)
+            setInfoBill((prev) => ({
+              ...prev,
+              tax:value,
+              taxPercentage:value
+            }))
+          }}
+          handlePercentageChange={handlePercentageChange}
+        />
+      )}
       </div>
     </div>
   );

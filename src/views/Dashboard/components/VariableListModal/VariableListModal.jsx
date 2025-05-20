@@ -9,6 +9,8 @@ const VariableListModal = ({
   setShowVariableListModal,
   setShowVariableModal,
   fromAutomateOut,
+  setSelectedVariable,
+  customStyles
 }) => {
   const dispatch = useDispatch();
   const [showVariables, setShowVariables] = useState([]);
@@ -45,12 +47,22 @@ const VariableListModal = ({
       ></div>
       <div
         className={styles.variableListModal}
-        style={handleSelectVariable()}
+        style={{
+          ...handleSelectVariable(),
+          ...customStyles,
+        }}
       >
         {showVariables.length > 0 ? (
           <div className={styles.variablesList}>
             {showVariables.map((variable) => (
-              <p key={variable._id} className={styles.variableItem}>
+              <p key={variable._id} className={styles.variableItem}onClick={() => {
+                setSelectedVariable((prev) => ({
+                  ...prev,
+                  ...(type === 'category' ? { category: variable } : { concept: variable }),
+                }));
+                setShowVariableListModal(false)
+              }}
+              >
                 {variable.title}
               </p>
             ))}

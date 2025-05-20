@@ -1,34 +1,72 @@
-
-
 const { catchedAsync } = require("../utils/err");
-
 const { connectDB } = require("./utils");
+const AWS = require("aws-sdk");
 
+const s3 = new AWS.S3({
+  accessKeyId: "SCW8EPCVF1YTQXK0AC7P",
+  secretAccessKey: "cd4ea464-15e8-4baf-848d-8db28cd880cf",
+  endpoint: "https://s3.fr-par.scw.cloud",
+  s3ForcePathStyle: true,
+});
 
 const addDoc = async (req, res) => {
   try {
+    const { doc } = req.body;
+    const user = req.user;
+    const id = user._id.split("_").pop();
+    const files = req.files;
+    const parsedDoc = JSON.parse(doc); 
 
-    const { doc } = req.body
-    const user = req.user
-    const id = user._id.split('_').pop()
+    if (files && files.length > 0 && parsedDoc.location) {
+      console.log('si hay archivos')
+      const path = `${parsedDoc.location}/`;
+      const bucketName = "factura-gpt";
 
-    // console.log('esto es doc', doc)
-    // const now = new Date().toISOString();
-    // let newDoc = {...doc, createdAt: now, updatedAt: now}
+      const uploadPromises = files.map((file) => {
+        const params = {
+          Bucket: bucketName,
+          Key: `${path}${parsedDoc.documentTitle}.pdf`,
+          Body: file.buffer,
+          ContentType: file.mimetype,
+        };
 
-    const db = await connectDB(`db_${id}_docs`)
-    const response = await db.insert(doc);
+        return s3.upload(params).promise();
+      });
+
+      try {
+        const results = await Promise.all(uploadPromises);
+        console.log('resultados', results);
+
+        // Guardar URLs en el doc
+        parsedDoc.uploadedFiles = results.map((r) => r.Location);
+
+        // Tomar el ETag del primer archivo subido (sin comillas)
+        const ETag = results[0].ETag.replace(/"/g, "");
+        // Reemplazar el _id con el ETag
+        parsedDoc._id = ETag;
+
+      } catch (err) {
+        console.error("Error uploading to S3:", err);
+        return res.status(500).send("Error uploading file(s) to S3");
+      }
+    }
+
+    // Guardar el doc en CouchDB
+    const db = await connectDB(`db_${id}_docs`);
+    const response = await db.insert(parsedDoc);
 
     return res.status(200).json({
       success: true,
       message: "Transacción agregada correctamente",
       data: response,
+      etag: parsedDoc._id,  // también lo devuelvo explícito
     });
   } catch (error) {
     console.error("Error al agregar la transacción:", error);
-    throw new Error("No se pudo agregar la transacción");
+    return res.status(500).send("No se pudo agregar la transacción");
   }
 };
+
 
 
 const getAllDocsByContactController = async (req, res) => {

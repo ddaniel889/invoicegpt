@@ -11,6 +11,7 @@ import { resizeImage } from "../../../../utils/resizeImage";
 import ChangeImage from "../ChangeImage/ChangeImage";
 import { setAsset,setFatherNewAsset } from "@src/slices/assetsSlices";
 import { updateAsset } from "../../../../actions/assets";
+import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
 const AssetLine = ({
@@ -18,11 +19,15 @@ const AssetLine = ({
   id,
   articlesEditing,
   editBaseImport,
+  editQuantity,
+  editTotal,
   toggleArticleEditing,
   handleDeleteActivo,
   setShowTaxModal,
   setShowDiscountModal,
   handleEditBaseImport,
+  handleEditQuantity,
+  handleEditTotal,
   handleInputChange,
   handleDeleteAsset,
   setNewAsset,
@@ -30,7 +35,8 @@ const AssetLine = ({
   editingTax,
   handleInputChangeDiscount,
   editingDiscount,
-  discountQuantity
+  discountQuantity,
+  setSelectedAssetLine
 }) => {
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({
@@ -48,7 +54,6 @@ const AssetLine = ({
 
 const [imageAsset, setImageAsset] = useState(null);
 const [editing, setEditing] = useState(false)
-
 
 
 useEffect(() => {
@@ -111,23 +116,28 @@ useEffect(() => {
             gap: "10px",
           }}
         >
+          <Button type="white" headerStyle={{
+            textDecoration:"underline",
+            fontWeight:"500"
+          }}>{t('seeParameters')}</Button>
           <Button
-            type="button"
+            type="border"
             action={(e) => {
               e.stopPropagation()
               setEditing(!editing)
-              if(articlesEditing[id]) {
-                dispatch(
-                  updateAsset({
-                    id: id,
-                    assetData: article,
-                  })
-                );
-              }
+              // if(articlesEditing[id]) {
+              //   dispatch(
+              //     updateAsset({
+              //       id: id,
+              //       assetData: article,
+              //     })
+              //   );
+              // }
               toggleArticleEditing(id);
             }}
           >
-            {!articlesEditing[id] ? t('edit') : t('save')}
+            {/* {!articlesEditing[id] ? t('edit') : t('save')} */}
+            <Pencil/>
           </Button>
           <img
             src={minus}
@@ -159,7 +169,7 @@ useEffect(() => {
                 onChange={(e) => handleInputChange(id, "name", e.target.value)}
                 placeholder={t('article')}
                 
-              ></input>
+              />
               <textarea
                 className={styles.light}
                 value={article.description}
@@ -170,7 +180,7 @@ useEffect(() => {
                 placeholder={t('description')}
               ></textarea>
             </div>
-            <div className={styles.rightInfo}>
+            {/* <div className={styles.rightInfo}>
               <div>
                 <p>{t('retailPrice')}</p>
                 <p>90283912,38912 EUR</p>
@@ -179,18 +189,39 @@ useEffect(() => {
                 <p>{t('floorPrice')}</p>
                 <p>90283912,38912 EUR</p>
               </div>
-            </div>
+            </div> */}
           </div>
         </div>
       </div>
       <div className={styles.articleTaxs}>
         <div className={styles.column}>
           <p>{t('quantity')}</p>
-          <input
+          <div className={styles.unitPrice}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+              }}
+            >
+              <input
+                type="text"
+                placeholder={article.quantity}
+                disabled={!editQuantity?.[id] || false}
+              />
+              {articlesEditing[id] && (
+                <Button type="button" action={() => handleEditQuantity(id)}>
+                  {/* {editBaseImport[id] ? t('save') : t('edit')} */}
+                  <Pencil/>
+                </Button>
+              )}
+            </div>
+            </div>
+          {/* <input
             type="text"
             placeholder={article.quantity}
             disabled={!articlesEditing[id]}
-          />
+          /> */}
         </div>
         <div className={styles.column}>
           <p>{t('baseImport')}</p>
@@ -209,7 +240,8 @@ useEffect(() => {
               />
               {articlesEditing[id] && (
                 <Button type="button" action={() => handleEditBaseImport(id)}>
-                  {editBaseImport[id] ? t('save') : t('edit')}
+                  {/* {editBaseImport[id] ? t('save') : t('edit')} */}
+                  <Pencil/>
                 </Button>
               )}
             </div>
@@ -221,7 +253,11 @@ useEffect(() => {
           <button
             className={styles.addTax}
             disabled={!articlesEditing[id]}
-            onClick={() => setShowTaxModal(true)}
+            onClick={() => {
+              setSelectedAssetLine(id)
+              setShowTaxModal(true)}
+            }
+            type="button"
           >
             {article.taxQuantity ? `${article.taxQuantity}%`: t('addTax')}
           </button>
@@ -232,7 +268,10 @@ useEffect(() => {
             className={styles.addTax}
             disabled={!articlesEditing[id]}
             onClick={() => {
-              setShowDiscountModal(true)}}
+              setShowDiscountModal(true)
+              setSelectedAssetLine(id)
+            }}
+              type="button"
           >
             { article.DiscountQuantity?.quantity ? `${article.DiscountQuantity.quantity}%`: t('addDiscount')}
           </button>
@@ -251,11 +290,12 @@ useEffect(() => {
               <input
                 type="text"
                 placeholder={article.baseImport}
-                disabled={!editBaseImport[id]}
+                disabled={!editTotal?.[id]}
               />
               {articlesEditing[id] && (
-                <Button type="button" action={() => handleEditBaseImport(id)}>
-                  {editBaseImport[id] ? t('save'): t('edit')}
+                <Button type="button" action={() => handleEditTotal(id)}>
+                  {/* {editBaseImport[id] ? t('save'): t('edit')} */}
+                  <Pencil/>
                 </Button>
               )}
             </div>

@@ -1,31 +1,36 @@
 import apiBackend from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
+
 export const addDoc = createAsyncThunk(
   "docs/addDoc",
-  async ({ doc }, { rejectWithValue }) => {
+  async ({ doc, files }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      // console.log('esto es doc en addDoc', doc)
-      
+      const formData = new FormData();
+      formData.append("doc", JSON.stringify(doc)); // doc se convierte a string
 
-      const res = await apiBackend.post(
-        "/docs/addDocs",
-        { doc },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
+      if (files && files.length > 0) {
+        files.forEach((file) => {
+          formData.append("files", file); // "files" debe coincidir con multer.array("files") en backend
+        });
+      }
+
+      const res = await apiBackend.post("/docs/addDocs", formData, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "multipart/form-data",
+        },
+      });
 
       return res.data;
     } catch (error) {
       console.error("Error saving docs:", error);
 
-      if (error.response.status === 501) logout()
-
+      if (error.response?.status === 501) logout();
 
       return rejectWithValue(
         error.response ? error.response.data : error.message
