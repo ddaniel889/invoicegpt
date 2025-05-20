@@ -123,13 +123,13 @@ const Layout = () => {
         <Route path="/contacts" element={<Contacts />} />
         <Route path="/docs/:id" element={<Transactions />} />
         <Route path="/docs/:contactId/:docsId" element={<NewBIll />} />
-        {/* <Route path="/contacts/:contactId" element={<NewContact />} /> */}
+        <Route path="/contacts/:contactId" element={<NewContact />} />
         <Route path="/assets" element={<Assets />} />
-        {/* <Route path="/assets/:assetId" element={<NewAsset />} /> */}
+        <Route path="/assets/:assetId" element={<NewAsset />} />
         <Route path="/chat" element={<ChatView />} />
         <Route path="/chat/agent/:id" element={<ChatView />} />
-        {/* <Route path="/agent" element={<NewAgentComponent />} />
-        <Route path="/agent/:id" element={<NewAgentComponent />} /> */}
+        <Route path="/agent" element={<NewAgentComponent />} />
+        <Route path="/agent/:id" element={<NewAgentComponent />} />
         <Route path="/chat/:agentId" element={<ChatView />} />
         <Route path="/chat/:agentId/:chatId" element={<ChatView />} />
         <Route path="/articlestransactions" element={<ArticlesTransactions />} />

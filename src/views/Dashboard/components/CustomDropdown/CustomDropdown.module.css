@@ -224,3 +224,35 @@
   background-color: var(--cf-background);
   color: var(--white-color);
 }
+
+.selectWrapper {
+  display: inline-block;
+  padding: 2px;
+  border-radius: 8px;
+  background: linear-gradient(270deg, #0f0, #0ff, #0f0);
+  background-size: 400% 400%;
+  animation: neonBorder 5s ease infinite;
+}
+
+.selectWrapper select {
+  border: none;
+  outline: none;
+  padding: 10px;
+  border-radius: 6px;
+  background-color: #111;
+  color: white;
+  font-size: 16px;
+  appearance: none;
+}
+
+@keyframes neonBorder {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}

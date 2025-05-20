@@ -258,7 +258,7 @@ const NewProduct = ({
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
 
-  console.log("esto es father new asset", fatherNewAsset);
+  // console.log("esto es father new asset", fatherNewAsset);
 
   const [userData, setUserData] = useState({
     category: t("selectAnOption"),
@@ -292,7 +292,7 @@ const NewProduct = ({
   useEffect(() => {
     if (!asset && assetId) {
       const fn = async () => {
-        const response = await dispatch(getAsset({ assetId }));
+        const response = await dispatch(getAsset({ id:assetId }));
         console.log("esta es la respuesta del get asset", response);
 
         setUserData(response.payload.data);
@@ -315,7 +315,7 @@ const NewProduct = ({
     asset && asset.selectedTags && setSelectedTags([...asset.selectedTags]);
   }, [asset]); // Se ejecuta cuando `asset` cambia
 
-  console.log("esto es user data", userData);
+  // console.log("esto es user data", userData);
 
   const [editingIndices, setEditingIndices] = useState([]);
 
@@ -353,7 +353,7 @@ const NewProduct = ({
 
   const handleCloseNewClient = () => {
     setIsAnimating(true);
-    console.log("esto es fatherNewAsset de new asset", fatherNewAsset);
+    // console.log("esto es fatherNewAsset de new asset", fatherNewAsset);
     setNewAsset && setNewAsset(false);
     setTimeout(() => {
       setShowNewClient && setShowNewClient(false);
@@ -363,7 +363,7 @@ const NewProduct = ({
         : fatherNewAsset === "assets"
           ? navigate(`/admin/assets`)
           : fatherNewAsset === "panel"
-            ? navigate(`/admin/panel`)
+            ? setNewAsset && setNewAsset(false)
             : navigate(`/admin/assets`);
       dispatch(setFatherNewAsset(""));
       setIsAnimating(false);
@@ -372,7 +372,7 @@ const NewProduct = ({
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      console.log("esto es fatherNewAsset de new asset", fatherNewAsset);
+      // console.log("esto es fatherNewAsset de new asset", fatherNewAsset);
       if (event.key === "Escape") {
         setIsAnimating(true);
         setNewAsset && setNewAsset(false);
@@ -387,7 +387,7 @@ const NewProduct = ({
             : fatherNewAsset === "assets"
               ? navigate(`/admin/assets`)
               : fatherNewAsset === "panel"
-                ? navigate(`/admin/panel`)
+                ? setNewAsset && setNewAsset(false)
                 : navigate(`/admin/assets`);
           dispatch(setFatherNewAsset(""));
           // navigate(`/admin/assets`);
@@ -431,7 +431,7 @@ const NewProduct = ({
     setUserData((prev) => ({ ...prev, taxQuantity: newTaxQuantity }));
   };
   const handleDiscountQuantityChange = (newDiscountQuantity) => {
-    console.log("esto es newDiscountQuantity en newasset", newDiscountQuantity);
+    // console.log("esto es newDiscountQuantity en newasset", newDiscountQuantity);
     setUserData((prev) => ({ ...prev, DiscountQuantity: newDiscountQuantity }));
   };
   const handleCheckedInputs = (field, value) => {
@@ -727,7 +727,7 @@ const NewProduct = ({
   console.log("userDatauserDatauserDatauserData", userData);
 
   useEffect(() => {
-    console.log("estos son los tags:", tags);
+    // console.log("estos son los tags:", tags);
     setUserData((prev) => ({
       ...prev,
       selectedTags: selectedTags,
@@ -788,7 +788,7 @@ const NewProduct = ({
               <NavigationPopups
                 type={"asset"}
                 setParameters={setUserData}
-                parameters={userData.parameters}
+                parameters={userData?.parameters}
                 handleDelete={handleDelete}
                 text={t("asset")}
               />
@@ -800,9 +800,9 @@ const NewProduct = ({
               <form className={styles.formNewProduct}>
                 <div className={styles.contactinfo}>
                   <ProfileModalTemplate
-                    image={userData.image}
+                    image={userData?.image}
                     handleContactData={handleAssetData}
-                    id={userData._id}
+                    id={userData?._id}
                     sticky={true}
                     customStyle={{
                       width: "150px",
@@ -816,7 +816,7 @@ const NewProduct = ({
                         <input
                           type="text"
                           placeholder={t("fileTitle")}
-                          value={userData.fileTitle}
+                          value={userData?.fileTitle}
                           onChange={(e) => {
                             setUserData((prev) => ({
                               ...prev,

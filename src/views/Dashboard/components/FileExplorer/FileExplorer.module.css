@@ -408,9 +408,9 @@
   /* padding: 12px 8px; */
   display: flex;
   align-items: center;
-  overflow-x: auto;
+  /* overflow-x: auto;
   -ms-overflow-style: none;
-  scrollbar-width: none;
+  scrollbar-width: none; */
   white-space: nowrap;
   cursor: grab;
   user-select: none;
@@ -487,6 +487,13 @@
   color: var(--_2222226d-color);
   max-height: 25px;
   flex: 1;
+    overflow-x: auto;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  white-space: nowrap;
+  cursor: grab;
+  user-select: none;
+  width: 100%;
   span {
     color: var(--_2-color);
   }
@@ -495,7 +502,8 @@
   }
   .houseContainer {
     height: 30px;
-    width: 30px;
+    /* width: 30px; */
+    margin-left: 4%;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -520,6 +528,9 @@
     }
   }
 }
+.bottomMenu::-webkit-scrollbar {
+  display: none;
+}
 .activeMenu {
   z-index: 999;
   left: 0%;
@@ -537,3 +548,30 @@
   min-width: 22px;
   min-height: 22px;
 }
+
+.dotsWrapperHoverHorizontal{}
+
+.dotsWrapperHoverHorizontal:hover{
+  .shadowContainerHorizontal {
+    opacity: 1;
+  }
+}
+
+
+.shadowContainerHorizontal{
+    background-color: var(--_52525261-background);
+  transition: all 300ms;
+  margin: -2px 0 0 78px;
+  width:27px;
+  height:12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 300ms;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+}
+

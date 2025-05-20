@@ -65,14 +65,30 @@ const NewAgentComponent = ({
   })
   const { agents, fatherNewAgent } = useSelector((state) => state.agents);
 
+  // console.log('esto es agents',agents) 
   useEffect(() => {
     idSelectedAgent ? setLocalAgentId(idSelectedAgent) : setLocalAgentId(id)
-    // const fn = async () =>{
-    //   let agents = await dispatch(getAgents)
-    //   console.log('estos son los agentes', agents.agents)
+    if(!agents.length > 0) {
+    const fn = async () =>{
+     let agents = await dispatch(getAgents({}))
+      console.log('esto es agentes de dispatch', agents)
+       agents.payload
 
-    // }
-    // fn()
+      if (agents.payload && agents.payload.agents && Array.isArray(agents.payload.agents)) {
+      if (idSelectedAgent || id) {
+        const selectedAgent = idSelectedAgent
+          ? agents.payload.agents.find(agent => agent._id === idSelectedAgent)
+          : agents.payload.agents.find(agent => agent._id === id);
+
+        if (selectedAgent) {
+          setLocalAgent(selectedAgent);
+        }
+      }
+    }
+    }
+    fn()
+  }
+
     if (agents && agents.agents && Array.isArray(agents.agents)) {
       if (idSelectedAgent || id) {
         const selectedAgent = idSelectedAgent
@@ -85,6 +101,7 @@ const NewAgentComponent = ({
       }
     }
   }, [])
+
 
 
   const [searchStatus, setSearchStatus] = useState(null);

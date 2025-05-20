@@ -483,11 +483,14 @@ const ChatMenu = ({
                         });
                       }}
                     >
+                        <div className={styles.dotsWrapperHover}>
                       <img
                         src={horizontalDots}
                         alt="horizontalDots"
-                        className={styles.verticalDots}
-                      />{" "}
+                        className={`${styles.verticalDots} }`}
+                      />
+                      <div className={styles.shadowContainer} ></div>
+                        </div>
                       {/* <HorizontalDots className={styles.icon} /> */}
                     </button>
                   </div>
@@ -594,10 +597,14 @@ const ChatMenu = ({
                                     });
                                   }}
                                 >
-                                  <img
-                                    src={horizontalDots}
-                                    alt="horizontalDots"
-                                  />{" "}
+                                  {/* <div className={styles.dotsWrapperHover}> */}
+                      <img
+                        src={horizontalDots}
+                        alt="horizontalDots"
+                      />
+                      {/* <div className={styles.shadowContainer} ></div>
+                        </div> */}
+                        {" "}
                                   {/* <HorizontalDots className={styles.icon} /> */}
                                 </button>
                               </div>
@@ -659,7 +666,10 @@ const ChatMenu = ({
                               });
                             }}
                           >
+                            <div className={styles.dotsWrapperHoverHorizontal}>
                             <img src={horizontalDots} alt="options" />
+                      <div className={styles.shadowContainerHorizontal} ></div>
+                        </div>
                           </button>
                         </div>
                       </li>

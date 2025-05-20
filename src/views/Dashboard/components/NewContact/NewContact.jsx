@@ -108,7 +108,7 @@ const NewContact = ({
             : fatherNewContact === "contacts"
               ? navigate("/admin/contacts")
               : fatherNewContact === "panel"
-                ? navigate("/admin/panel")
+                ? setNewContact && setNewContact(false)
                 : setShowNewContact(false);
           dispatch(setFatherNewContact(""));
 
@@ -281,7 +281,7 @@ const NewContact = ({
             } else if (fatherNewContact === "contacts") {
               navigate("/admin/contacts");
             } else if (fatherNewContact === "panel") {
-              navigate("/admin/panel");
+              setNewContact && setNewContact(false);
             } else {
               setShowNewContact(false);
             }
@@ -310,7 +310,7 @@ const NewContact = ({
               : fatherNewContact === "contacts"
                 ? navigate("/admin/contacts")
                 : fatherNewContact === "panel"
-                  ? navigate("/admin/panel")
+                  ? setNewContact && setNewContact(false)
                   : setShowNewContact(false);
             dispatch(setFatherNewContact(""));
 
@@ -336,7 +336,7 @@ const NewContact = ({
         : fatherNewContact === "contacts"
           ? navigate("/admin/contacts")
           : fatherNewContact === "panel"
-            ? navigate("/admin/panel")
+            ? setNewContact && setNewContact(false)
             : navigate("/admin/contacts");
       dispatch(setFatherNewContact(""));
       setShowImportContacts(false);
@@ -358,7 +358,7 @@ const NewContact = ({
             : fatherNewContact === "contacts"
               ? navigate("/admin/contacts")
               : fatherNewContact === "panel"
-                ? navigate("/admin/panel")
+                ? setNewContact && setNewContact(false)
                 : navigate("/admin/contacts");
           dispatch(setFatherNewContact(""));
           setShowImportContacts(false);
