@@ -19,6 +19,7 @@ import {
   oneDriveIsAuthenticated,
   outlookEmails,
   outlookIsAuthenticated,
+  telematelFiles,
   tryConnectionAutomate,
   whatsappFiles,
 } from "../../../../../actions/automate";
@@ -130,15 +131,16 @@ const navigate = useNavigate()
         dispatch(tryConnectionAutomate({ id: automationData.id }));
       }
     } else if (type === "Outlook") {
-      console.log("dispatching outlookEmails", automationData.id);
       dispatch(outlookEmails({ automationId: automationData.id }));
     } else if (type === "Google Drive") {
       dispatch(driveFiles({ id: automationData.id }));
     } else if (type === "WhatsApp") {
-      console.log("dispatching whatsappFiles");
       dispatch(whatsappFiles({ id: automationData.id }));
     } else if (type === "One Drive") {
       dispatch(oneDriveFiles({ id: automationData.id }));
+    } else if (type === "Telematel") {
+      const automateListId = filteredAutomateSelected.map((ele) => ele.id);
+      dispatch(telematelFiles({ ids: automateListId }));
     }
   };
 
@@ -210,6 +212,26 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
   
     
   }, [selectedAgent])
+
+  const handleShowTestConnection = () => {
+    if (type === "Gmail") {
+      return true;
+    } else if (type === "Outlook") {
+      return true;
+    } else if (type === "Google Drive") {
+      return true;
+    } else if (type === "WhatsApp") {
+      return true;
+    } else if (type === "One Drive") {
+      return true;
+    } else if (type === "Dropbox") {
+      return true;
+    } else if (type === "Sharepoint") {
+      return true;
+    } 
+  }
+
+  console.log("filteredAutomateSelected 101 =>", filteredAutomateSelected)
   
   return (
     <ModalBlackBgTemplate
@@ -225,7 +247,24 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
             setState={close}
             setIsModalAutomate={setIsModalAutomate}
           >
-            {selectedEmailConnection && (
+            {selectedEmailConnection && handleShowTestConnection() ? (
+              <Button
+                action={() => {
+                  filterUserAutomations.length > 0
+                    ? handleTestConnection()
+                    : null;
+                }}
+                // fromWhere="testConection"
+                headerStyle={handleTestConnectionOut(type)}
+                filteredUserAutomationSelected={filteredAutomateSelected.length === 0}
+              >
+                {automate.loadingTryConnectionAutomate ? (
+                  <span className={styles.loaderTestConnection}></span>
+                ) : (
+                  t("testConnection")
+                )}
+              </Button>
+            ) : selectedEmailConnection && filteredAutomateSelected.length > 0 && (
               <Button
                 action={() => {
                   filterUserAutomations.length > 0
@@ -384,7 +423,6 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
                               (filterType === "Entrada" ? "input" : "output")
                           )
                           .map((card, index) => {
-                            console.log("card123 111", card);
                             return (
                               <React.Fragment key={card.id}>
                                 <CardAutomate

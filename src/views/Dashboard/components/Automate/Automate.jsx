@@ -22,6 +22,7 @@ import {
   getUserDevices,
   oneDriveIsAuthenticated,
   outlookIsAuthenticated,
+  telematelIsAuthenticated,
 } from "../../../../actions/automate";
 import { useTranslation } from "react-i18next";
 import PaginationTables from "../PaginationTables/PaginationTables";
@@ -63,6 +64,7 @@ const Automate = ({
     dispatch(outlookIsAuthenticated());
     dispatch(driveIsAuthenticated());
     dispatch(oneDriveIsAuthenticated());
+    dispatch(telematelIsAuthenticated());
   }, []);
 
   useEffect(() => {

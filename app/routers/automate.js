@@ -41,6 +41,8 @@ const {
   oneDriveFiles,
 
   getTelematelTokenController,
+  telematelIsAuthenticatedController,
+  telematelFilesController,
 } = require("../controllers/automate");
 
 const { 
@@ -90,5 +92,7 @@ automationsRouter
 .get("/oneDriveLogOut", oneDriveLogOutController)
 .post("/oneDriveFiles", authenticateToken, oneDriveFiles)
 
-.get("/getTelematelToken", authenticateToken, getTelematelTokenController)
+.post("/getTelematelToken", authenticateToken, getTelematelTokenController)
+.get("/telematelIsAuthenticated", authenticateToken, telematelIsAuthenticatedController)
+.post("/telematelFiles", authenticateToken, telematelFilesController)
 module.exports = automationsRouter;

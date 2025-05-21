@@ -48,27 +48,64 @@ const AttachmentNotification = ({ attachments, type, automationId }) => {
   const userLocalStorage = localStorage.getItem("user");
   const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
 
+  const filterContentType = (contentType) => {
+    if (contentType && contentType.includes("/pdf")) return true;
+    if (contentType && contentType.includes("/xml")) return true;
+    if (contentType && contentType.includes("/json")) return true;
+    if (contentType && contentType.includes("/html")) return true;
+    if (contentType && contentType.includes("/png")) return true;
+    if (contentType && contentType.includes("/jpeg")) return true;
+    return false;
+  };
+
+  const filterMimeTypeOneDrive = (mimeType) => {
+    if (mimeType && mimeType.includes("/pdf")) return true;
+    if (mimeType && mimeType.includes("/xml")) return true;
+    if (mimeType && mimeType.includes("/json")) return true;
+    if (mimeType && mimeType.includes("/html")) return true;
+    if (mimeType && mimeType.includes("/png")) return true;
+    if (mimeType && mimeType.includes("/jpeg")) return true;
+    return false;
+  };
+
   // Inicializar el estado local con los attachments recibidos por props
   useEffect(() => {
     const dataFromAttachment = [...attachments];
-    dataFromAttachment.sort((a, b) => {
-      if (a.attrs) {
+    if (type === "One Drive") {
+      const filterDataFromAttachment = dataFromAttachment.filter((attachment) =>
+        filterMimeTypeOneDrive(attachment.attachments[0].mimeType)
+      );
+      filterDataFromAttachment.sort((a, b) => {
         const dateA = new Date(a.attrs.date);
         const dateB = new Date(b.attrs.date);
         return dateB - dateA;
-      }
-      const dateA = new Date(a.createdDateTime);
-      const dateB = new Date(b.createdDateTime);
-      return dateB - dateA; // Para orden descendente (más reciente primero)
-    });
-    setLocalAttachments(dataFromAttachment);
+      });
+      console.log("filterDataFromAttachment =>", filterDataFromAttachment);
+      setLocalAttachments(filterDataFromAttachment);
+      return;
+    } else {
+      dataFromAttachment.sort((a, b) => {
+        if (a.attrs) {
+          const dateA = new Date(a.attrs.date);
+          const dateB = new Date(b.attrs.date);
+          return dateB - dateA;
+        }
+        const dateA = new Date(a.createdDateTime);
+        const dateB = new Date(b.createdDateTime);
+        return dateB - dateA; // Para orden descendente (más reciente primero)
+      });
+      setLocalAttachments(dataFromAttachment);
+    }
   }, [attachments]);
 
-  const handleImportAttachments = async (attachmentId, emailId) => {
+  const handleImportAttachments = async (attachmentId, name, emailId) => {
+    console.log("attachmentId", attachmentId);
+    console.log("name", name);
+    console.log("emailId", emailId);
     setLoading(true);
     dispatch(setTryConnectionAutomate(attachmentId));
     await dispatch(
-      importConnectionAttachment({ attachmentId, automationId, emailId })
+      importConnectionAttachment({ attachmentId, automationId, emailId, name })
     ).unwrap();
     dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken }));
   };
@@ -111,26 +148,6 @@ const AttachmentNotification = ({ attachments, type, automationId }) => {
     ? localAttachments
     : localAttachments.slice(0, 2);
 
-  const filterContentType = (contentType) => {
-    if (contentType && contentType.includes("/pdf")) return true;
-    if (contentType && contentType.includes("/xml")) return true;
-    if (contentType && contentType.includes("/json")) return true;
-    if (contentType && contentType.includes("/html")) return true;
-    if (contentType && contentType.includes("/png")) return true;
-    if (contentType && contentType.includes("/jpeg")) return true;
-    return false;
-  };
-
-  const filterMimeTypeOneDrive = (mimeType) => {
-    if (mimeType && mimeType.includes("/pdf")) return true;
-    if (mimeType && mimeType.includes("/xml")) return true;
-    if (mimeType && mimeType.includes("/json")) return true;
-    if (mimeType && mimeType.includes("/html")) return true;
-    if (mimeType && mimeType.includes("/png")) return true;
-    if (mimeType && mimeType.includes("/jpeg")) return true;
-    return false;
-  };
-
   return (
     <div className={styles.AttachmentNotification}>
       {displayAttachments.map((attachment, index) => {
@@ -149,6 +166,7 @@ const AttachmentNotification = ({ attachments, type, automationId }) => {
                       onClick={() =>
                         handleImportAttachments(
                           attachment.id,
+                          attachment.name,
                           attachment.emailId
                         )
                       }
@@ -193,7 +211,12 @@ const AttachmentNotification = ({ attachments, type, automationId }) => {
                 <b> {attachment.attachments[0].filename}</b>
                 {!attachment.wasImported ? (
                   <button
-                    onClick={() => handleImportAttachments(attachment.emailId)}
+                    onClick={() =>
+                      handleImportAttachments(
+                        attachment.emailId,
+                        attachment.attachments[0].filename
+                      )
+                    }
                   >
                     {t("import")}
                   </button>

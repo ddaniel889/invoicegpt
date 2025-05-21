@@ -104,9 +104,9 @@ const AutomateCreateIn = ({
   }, [configuration.selectedEmailConnection]);
 
   useEffect(() => {
-    if (type === "Gmail") {
-      dispatch(getAuth("Gmail"));
-    }
+    // if (type === "Gmail") {
+    //   dispatch(getAuth("Gmail"));
+    // }
     return () => {
       dispatch(cleanTryConnectionAutomate());
     };

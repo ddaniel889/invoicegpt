@@ -547,7 +547,7 @@ export const tryConnectionAutomate = createAsyncThunk(
 
 export const importConnectionAttachment = createAsyncThunk(
   "automate/importConnectionAttachment",
-  async ({ attachmentId, automationId, emailId }) => {
+  async ({ attachmentId, automationId, emailId, name }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -555,7 +555,7 @@ export const importConnectionAttachment = createAsyncThunk(
 
       const res = await apiBackend.post(
         "/automate/importConnectionAttachment",
-        { attachmentId, automationId, emailId },
+        { attachmentId, automationId, emailId, name },
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -827,3 +827,60 @@ export const getTelematelToken = createAsyncThunk(
     }
   }
 );
+
+export const telematelIsAuthenticated = createAsyncThunk(
+  "automate/telematelIsAuthenticated",
+  async () => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.get("/automate/telematelIsAuthenticated", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      console.log("res.data telematelIsAuthenticated ==>", res.data);
+
+      return res.data;
+    } catch (error) {
+      console.log("Error telematelIsAuthenticated:", error);
+      console.log("Error telematelIsAuthenticated:", error?.response);
+
+      if (error.response.data) {
+        return [error.response.data];
+      }
+      if (error.response.status === 501) logout();
+      return ["Error on telematelIsAuthenticated"];
+    }
+  }
+);
+
+export const telematelFiles = createAsyncThunk("automate/telematelFiles", async ({ ids }) => {
+  try {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+
+    const res = await apiBackend.post("/automate/telematelFiles", { automationIds: ids }, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    console.log("res.data telematelFiles ==>", res.data);
+
+    return res.data;
+  } catch (error) {
+    console.log("Error telematelFiles:", error);
+    console.log("Error telematelFiles:", error?.response);
+
+    if (error.response.data) {
+      return [error.response.data];
+    }
+    if (error.response.status === 501) logout();
+    return ["Error on telematelFiles"];
+  }
+});
