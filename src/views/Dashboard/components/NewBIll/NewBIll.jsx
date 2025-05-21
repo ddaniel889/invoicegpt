@@ -57,7 +57,7 @@ import VariableModal from "../VariableModal/VariableModal";
 import SelectLocation from "../SelectLocation/SelectLocation";
 import AddDiscount from "../AddDiscount/AddDiscount";
 import AddTax from "../AddTax/AddTax";
-import { addDoc } from "../../../../actions/docs";
+import { addDoc, updateDoc } from "../../../../actions/docs";
 import { getUserFiles } from "../../../../actions/scaleway";
 import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
 
@@ -81,6 +81,8 @@ const navigate = useNavigate()
   const [selectedLocationNew, setSelectedLocationNew] = useState(
     user?.id + "/"
   );
+const [updatingDoc, setUpdatingDoc] = useState(false)
+
   const [isLoading, setIsLoading] = useState(false);
 
 
@@ -102,6 +104,7 @@ useEffect(() => {
           docId: docsId,
         })
        );
+       setUpdatingDoc(true)
        setInfoBill(response?.payload?.doc)
       console.log("response", response);
     }
@@ -466,40 +469,63 @@ useEffect(() => {
   };
 
   const [selectedAssetLine, setSelectedAssetLine] = useState();
-
   const saveDocument = async () => {
-    if(infoBill.documentTitle && infoBill.pdfFile){
-      setIsLoading(true)
-      const res = await dispatch(addDoc({ doc: infoBill,files: [infoBill.pdfFile] }));
-      console.log("guandando documento", res);
-      console.log('etag',res.payload.etag)
-      setInfoBill((prev) => ({
-        ...prev,
-        ETag: res?.payload?.etag?.replace(/"/g, ""),
-        uploaded:true
-      }));
-      
-      if(!infoBill.pdfFile ){
+    if (!infoBill.documentTitle || !infoBill.pdfFile) {
+      setShowCorporativeModal(true);
+      setCorporativeTitle(t('nameAndFileIsRequired'));
+      setCorporativeMessage(t('nameFileRequiredCreateTransaction'));
+      return;
+    }
+  
+    setIsLoading(true);
+  
+    try {
+      let response;
+  
+      if (updatingDoc) {
+        response = await dispatch(updateDoc({
+          docId: infoBill._id,
+          updates: infoBill,
+        }));
+        console.log('updatedDoc:', response);
+      } else {
+        response = await dispatch(addDoc({ doc: infoBill, files: [infoBill.pdfFile] }));
+        const etag = response?.payload?.etag?.replace(/"/g, "");
+        console.log('etag:', etag);
+  
+        setInfoBill((prev) => ({
+          ...prev,
+          ETag: etag,
+          uploaded: true,
+        }));
+      }
+  
+      // Si no hay archivo en pdfFile, se asume que ya fue subido
+      if (!infoBill.pdfFile) {
         const userLocalStorage = localStorage.getItem("user");
         const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
-        await dispatch(getUserFiles({ userId: user.id ,token: parsedUser.accessToken })).unwrap();
-        if(setShowNewBill){
-          getDocuments()
-          setShowNewBill(false)
-        }else{
-          navigate(`/admin/docs/${contactId}`)
-          
+  
+        if (parsedUser) {
+          await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken })).unwrap();
         }
+  
+      
       }
-      setIsLoading(false)
-    }else{
-      console.log('no hay')
-      setShowCorporativeModal(true)
-      setCorporativeTitle(t('nameAndFileIsRequired'))
-      setCorporativeMessage(t('nameFileRequiredCreateTransaction'))
+  
+    } catch (error) {
+      console.error("Error en saveDocument:", error);
+      // Opcional: podrías mostrar un modal de error genérico aquí
+    } finally {
+      setIsLoading(false);
+      if (setShowNewBill) {
+        getDocuments();
+        setShowNewBill(false);
+      } else {
+        navigate(`/admin/docs/${contactId}`);
+      }
     }
   };
-
+  
 
   const handlePercentageChange = async (value, field, isPercentage = false) => {
     console.log("actualizando",value,field);
