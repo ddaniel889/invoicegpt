@@ -16,6 +16,8 @@ const addDoc = async (req, res) => {
     const id = user._id.split("_").pop();
     const files = req.files;
     const parsedDoc = JSON.parse(doc); 
+    console.log('parsedDoc',parsedDoc)
+    console.log('files',files)
 
     if (files && files.length > 0 && parsedDoc.location) {
       console.log('si hay archivos')

@@ -71,6 +71,7 @@ import {
   fetchFiles,
   fetchMetadataPDF,
   fetchPDF,
+  getPdfBase64,
   handleFileUpload,
 } from "../../../../utils/pdfUtils.js";
 import { getOneDocsById, updateDoc } from "../../../../actions/docs.js";
@@ -1027,7 +1028,10 @@ const renderRow = (row, index) => (
     setPdfType(null);
     console.log(currentId);
     if (currentId) {
+
       const cleanId = currentId.replace(/^"|"$/g, ""); // Elimina comillas al inicio y al final
+      const pdf = await getPdfBase64(cleanId); 
+      console.log('pdfpdf',pdf)
       console.log("cleanid", cleanId);
       const url = await fetchPDF(cleanId); // Cargar el PDF con el id limpio
       const metadataFiles = await fetchMetadataPDF(cleanId); // Cargar el PDF con el id limpio
@@ -1042,7 +1046,8 @@ const renderRow = (row, index) => (
       console.log("urlURL", url);
       setLoadingPdf(true);
       setTimeout(() => {
-        setPdfUrl(url);
+        // setPdfUrl(url);
+        setPdfUrl(pdf?.data?.pdfBase64);
         setPdfName(realFilename);
         setPdfType(metadataFiles?.type);
         setLoadingPdf(false);

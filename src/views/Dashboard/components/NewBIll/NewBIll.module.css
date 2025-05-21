@@ -7,6 +7,39 @@
   left: 0;
   z-index: 9999;
 }
+.loading {
+  display: none;
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  width: 100%;
+  z-index: 1;
+  height: 3px;
+  background: linear-gradient(90deg,
+      transparent 0%,
+      var(--_16c098-background) 25%,
+      var(--_16c098-background) 75%,
+      transparent 100%);
+  background-size: 200% 100%;
+  animation: loading 2s infinite ease-in-out;
+  opacity: 0.8;
+  -webkit-animation: loading 2s infinite ease-in-out;
+
+  &.active {
+    display: block;
+  }
+}
+
+@keyframes loading {
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
+}
+
 .containerNewContactForm {
   width: 100%;
   margin: 0 auto;
@@ -190,6 +223,8 @@
   .documentIcon {
     color: var(--ff4d4f-color);
   }
+ 
+
   .newContactForm {
     width: 90%;
     margin: 0 auto;
@@ -323,7 +358,7 @@
   display: flex;
   width: 100%;
   .leftSide {
-    height: 100%;
+    height: calc(100vh - 50px);
     width: 100%;
     max-width: 300px;
   }

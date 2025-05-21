@@ -59,9 +59,10 @@ import AddDiscount from "../AddDiscount/AddDiscount";
 import AddTax from "../AddTax/AddTax";
 import { addDoc } from "../../../../actions/docs";
 import { getUserFiles } from "../../../../actions/scaleway";
+import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
 
 
-const NewBIll = ({ setShowNewBill }) => {
+const NewBIll = ({ setShowNewBill,getDocuments }) => {
   const { t } = useTranslation("navbarAdmin");
   const { contact, fatherNewContact } = useSelector((state) => state.contacts);
 const navigate = useNavigate()
@@ -81,6 +82,12 @@ const navigate = useNavigate()
     user?.id + "/"
   );
   const [isLoading, setIsLoading] = useState(false);
+
+
+  const [showCorporativeModal, setShowCorporativeModal] = useState(false);
+  const [corporativeTitle, setCorporativeTitle] = useState("");
+  const [corporativeMessage, setCorporativeMessage] = useState("");
+
 
   const { id ,contactId,docsId} = useParams();
 
@@ -461,8 +468,8 @@ useEffect(() => {
   const [selectedAssetLine, setSelectedAssetLine] = useState();
 
   const saveDocument = async () => {
-    console.log("guardando");
     if(infoBill.documentTitle && infoBill.pdfFile){
+      setIsLoading(true)
       const res = await dispatch(addDoc({ doc: infoBill,files: [infoBill.pdfFile] }));
       console.log("guandando documento", res);
       console.log('etag',res.payload.etag)
@@ -477,11 +484,19 @@ useEffect(() => {
         const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
         await dispatch(getUserFiles({ userId: user.id ,token: parsedUser.accessToken })).unwrap();
         if(setShowNewBill){
+          getDocuments()
           setShowNewBill(false)
         }else{
           navigate(`/admin/docs/${contactId}`)
+          
         }
       }
+      setIsLoading(false)
+    }else{
+      console.log('no hay')
+      setShowCorporativeModal(true)
+      setCorporativeTitle(t('nameAndFileIsRequired'))
+      setCorporativeMessage(t('nameFileRequiredCreateTransaction'))
     }
   };
 
@@ -577,6 +592,9 @@ useEffect(() => {
           saveDocument={saveDocument}
           // profileImageCenter={true}
         >
+            <div
+          className={`${styles.loading} ${isLoading ? styles.active : ""}`}
+        />
           <div className={styles.popupNewContaier}>
             <div className={styles.leftSide}>
               <NavigationPopups
@@ -1711,6 +1729,14 @@ useEffect(() => {
             </div>
           </div>
         </ModalTemplate>
+
+        {showCorporativeModal && (
+        <CorporativeModalText
+          title={corporativeTitle}
+          message={corporativeMessage}
+          setState={setShowCorporativeModal}
+        />
+      )}
         {hasNote && (
           <>
             <CreateNotePopup

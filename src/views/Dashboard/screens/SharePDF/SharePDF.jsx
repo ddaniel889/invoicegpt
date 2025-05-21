@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom';
-import { fetchMetadataPDF, fetchPDF } from '../../../../utils/pdfUtils';
+import { fetchMetadataPDF, fetchPDF, getPdfBase64 } from '../../../../utils/pdfUtils';
 import styles from './SharePDF.module.css'
 const SharePDF = () => {
     const { id } = useParams();
@@ -31,6 +31,8 @@ const SharePDF = () => {
         if (currentId) {
           const cleanId = currentId.replace(/^"|"$/g, ""); // Elimina comillas al inicio y al final
           console.log("cleanid", cleanId);
+
+          const pdf = await getPdfBase64(cleanId); 
           const url = await fetchPDF(cleanId); // Cargar el PDF con el id limpio
           const metadataFiles = await fetchMetadataPDF(cleanId); // Cargar el PDF con el id limpio
           const originalFilename = metadataFiles?.filename;
@@ -42,7 +44,8 @@ const SharePDF = () => {
           }
           setLoadingPdf(true);
           setTimeout(() => {
-            setPdfUrl(url);
+            // setPdfUrl(url);
+            setPdfUrl(pdf?.data?.pdfBase64);
             setPdfName(realFilename);
             setPdfType(metadataFiles.type);
             setLoadingPdf(false);

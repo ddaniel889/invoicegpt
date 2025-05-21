@@ -13,7 +13,10 @@ const CorporativeModalText = ({ title, message, setState,action,setAction,father
     setState(false);
   };
   return (
-    <div>
+    <div style={{
+      zIndex:"9099",
+      position:"absolute"
+    }}>
       <ModalBlackBgTemplate
         close={close}
         customStyle={father === "logout" ? {
@@ -27,6 +30,7 @@ const CorporativeModalText = ({ title, message, setState,action,setAction,father
           minHeight: "fit-content",
           width: "40%",
           height:"20%",
+          zIndex:""
           // padding:"2% 0 2% 0"
         }}
       >
