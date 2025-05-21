@@ -38,6 +38,7 @@ import { useTranslation } from "react-i18next";
 import Button from "../Button/Button";
 import NewTag from "../NewTag/NewTag";
 import NavigationPopups from "../NavigationPopups/NavigationPopups";
+import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
 
 const NewContact = ({
   setShowNewContact,
@@ -47,6 +48,7 @@ const NewContact = ({
   setNewContact,
 }) => {
   const [t] = useTranslation("Contacts");
+  const [showCreateParameter, setShowCreateParameter] = useState(false)
   const [selectTypeContact, setSelectTypeContact] = useState(t("contacts"));
   const [isAnimating, setIsAnimating] = useState(false);
   const [showImportContacts, setShowImportContacts] = useState(false);
@@ -619,7 +621,8 @@ const NewContact = ({
         >
         <div className={styles.popupNewContaier}>
         <div className={styles.leftSide}>
-     <NavigationPopups type={'contact'} setParameters={setContactData} parameters={contactData.parameters} newContact={newContactProp} handleDelete={handleDelete} text={t("contact")}/>
+     <NavigationPopups type={'contact'} setParameters={setContactData} parameters={contactData.parameters} newContact={newContactProp} handleDelete={handleDelete} text={t("contact")}   showCreateParameter={showCreateParameter}
+                setShowCreateParameter={setShowCreateParameter}/>
          </div>
          <div className={styles.containerNewContactForm}>
             <form
@@ -1325,6 +1328,8 @@ const NewContact = ({
                 setContactDataInputs={setContactData}
                 editingIndices={editingIndices}
                 setEditingIndices={setEditingIndices}
+                showCreateParameter={showCreateParameter}
+                setShowCreateParameter={setShowCreateParameter}
               />
             </form>
           </div>
@@ -1338,6 +1343,10 @@ const NewContact = ({
             setTags={setTags}
             tags={tags}
           />
+        )}
+
+        {showCreateParameter && (
+          <CreateParameterPopup setShowCreateParameter={setShowCreateParameter} setState={setContactData}/>
         )}
       </div>
     </div>

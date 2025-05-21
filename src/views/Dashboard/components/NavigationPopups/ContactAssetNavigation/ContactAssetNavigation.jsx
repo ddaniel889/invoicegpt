@@ -9,7 +9,16 @@ import { ReactComponent as RedTrash } from "../../../assets/redTrash.svg";
 
 import { ReactComponent as ArrowDown } from "../../../assets/arrowDownGray.svg";
 import ItemNavigation from "../ItemNavigation/ItemNavigation";
-const ContactAssetNavigation = ({ type, setParameters, parameters,newContact,handleDelete,text }) => {
+const ContactAssetNavigation = ({
+  type,
+  setParameters,
+  parameters,
+  newContact,
+  handleDelete,
+  text,
+  setShowCreateParameter,
+  showCreateParameter,
+}) => {
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParameterVisible] = useState(true);
   const [activeId, setActiveId] = useState(null);
@@ -41,13 +50,19 @@ const ContactAssetNavigation = ({ type, setParameters, parameters,newContact,han
   ];
 
   const addParameter = () => {
-    setParameters((prev) => ({
-      ...prev,
-      parameters: [
-        ...prev.parameters,
-        { name: "", value: "", title: "", id: Date.now() }, // Asegúrate de tener un id único
-      ],
-    }));
+    if (typeof showCreateParameter !== "undefined") {
+      setShowCreateParameter(true);
+      console.log("mostrando nuevo compoennte");
+    } else {
+      console.log("agregando al estado");
+      setParameters((prev) => ({
+        ...prev,
+        parameters: [
+          ...prev.parameters,
+          { name: "", value: "", title: "", id: Date.now() }, // Asegúrate de tener un id único
+        ],
+      }));
+    }
   };
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -59,30 +74,39 @@ const ContactAssetNavigation = ({ type, setParameters, parameters,newContact,han
   return (
     <div className={styles.ContactAssetNavigation}>
       {/* <ul>{renderLinks(type === "contact" ? contactItems : assetItems)}</ul> */}
-      <ItemNavigation items={type === "contact" ? contactItems : assetItems}/>
+      <ItemNavigation items={type === "contact" ? contactItems : assetItems} />
       <Button
         action={addParameter}
         type="white"
         headerStyle={{
           borderRadius: "999px",
-          width:"fit-content"
+          width: "fit-content",
         }}
       >
         {t("addParameter")}
       </Button>
 
       <div
-      className={styles.parameters}
+        className={styles.parameters}
         onClick={() => {
           setIsParameterVisible((prev) => !prev);
         }}
       >
-        <ArrowDown style={{
-            transform:isParametersVisible && 'rotate(180deg)',
-            transition:"all 300ms",
-            
-        }}/>
-        {t("parameters")} <span>{parameters?.length > 1 && `(${parameters?.length})`}</span>
+        <ArrowDown
+          style={{
+            transform: isParametersVisible && "rotate(180deg)",
+            transition: "all 300ms",
+          }}
+        />
+        {t("parameters")}{" "}
+        <span>
+          {parameters?.length > 1 &&
+            `(${
+              parameters?.filter((item) =>
+                item.name.toLowerCase().includes(searchTerm.toLowerCase())
+              ).length
+            })`}
+        </span>
       </div>
 
       <SearchIconWithIcon
@@ -111,17 +135,21 @@ const ContactAssetNavigation = ({ type, setParameters, parameters,newContact,han
         }}
       >
         <ul>
-          {parameters?.map((parameter) => (
-            <li>{parameter.name || t('parameterName')}</li>
-          ))}
+          {parameters
+            ?.filter((item) =>
+              item.name.toLowerCase().includes(searchTerm.toLowerCase())
+            )
+            .map((parameter) => (
+              <li>{parameter.name || t("parameterName")}</li>
+            ))}
         </ul>
       </div>
-      
+
       {!newContact && (
-            <div className={styles.deleteContact} onClick={handleDelete}>
-              <RedTrash className={styles.icon} /> {t('delete')} {text}
-            </div>
-          )}
+        <div className={styles.deleteContact} onClick={handleDelete}>
+          <RedTrash className={styles.icon} /> {t("delete")} {text}
+        </div>
+      )}
     </div>
   );
 };

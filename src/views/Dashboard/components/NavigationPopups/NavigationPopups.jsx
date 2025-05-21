@@ -15,7 +15,9 @@ const NavigationPopups = ({
   setShowNewBill,
   setShowDiscountModalNavigation,
   setShowTaxModalNavigation,
-  docsId
+  docsId,
+  setShowCreateParameter,
+  showCreateParameter
 }) => {
   return (
     <div className={styles.navigationPopupsContainer}>
@@ -27,6 +29,8 @@ const NavigationPopups = ({
           newContact={newContact}
           handleDelete={handleDelete}
           text={text}
+          setShowCreateParameter={setShowCreateParameter}
+          showCreateParameter={showCreateParameter}
         />
       ) : (
         <BillNavigation
@@ -38,6 +42,7 @@ const NavigationPopups = ({
           setShowDiscountModalNavigation={setShowDiscountModalNavigation}
           setShowTaxModalNavigation={setShowTaxModalNavigation}
           docsId={docsId}
+          
         />
       )}
     </div>

@@ -1,0 +1,126 @@
+.bg {
+  background-color: rgba(0, 0, 0, 0.2);
+  height: 100%;
+  width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+.CreateParameterPopup {
+  height: 100%;
+  width: 100%;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 999;
+  -webkit-transform: translate(-50%, -50%);
+  -moz-transform: translate(-50%, -50%);
+  -ms-transform: translate(-50%, -50%);
+  -o-transform: translate(-50%, -50%);
+}
+
+.CreateParameterPopupContent {
+  width: 100%;
+  max-width: 600px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  -webkit-border-radius: 10px;
+  -moz-border-radius: 10px;
+  -ms-border-radius: 10px;
+  -o-border-radius: 10px;
+  background-color: white;
+  overflow: hidden;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 999;
+  transform: translate(-50%, -50%);
+  -webkit-transform: translate(-50%, -50%);
+  -moz-transform: translate(-50%, -50%);
+  -ms-transform: translate(-50%, -50%);
+  -o-transform: translate(-50%, -50%);
+
+  .contentContiner {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    background-color: var(--f5-background);
+    padding: 20px;
+
+    .contentParameter {
+      margin: 0 auto;
+      width: 90%;
+      background-color: var(--white-background);
+      padding: 20px;
+      gap: 20px;
+      display: flex;
+      flex-direction: column;
+      border-radius: 14px;
+      -webkit-border-radius: 14px;
+
+      .textContent {
+        margin: 10px 0;
+      }
+
+      .types {
+        display: flex;
+        button {
+          flex: 1;
+          display: flex;
+          border: none;
+          outline: none;
+          flex-direction: column;
+          text-align: center;
+          background-color: transparent;
+          align-items: center;
+          div {
+            background-color: #f4f4f4;
+            height: 40px;
+            width: 40px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            svg{
+              height: 20px;
+              width: 20px;
+            }
+
+          }
+        }
+      }
+      .unitMeasure {
+        display: flex;
+        align-items: center;
+      }
+      input,
+      textarea {
+        border: none;
+        outline: none;
+        font-size: 14px;
+        font-weight: 400;
+        color: #757575;
+        min-height: 21px !important;
+        background-color: #f4f4f4;
+        border-radius: 5px;
+        font-family: "Inter", sans-serif;
+        box-sizing: border-box;
+        width: 100%;
+        field-sizing: content;
+        padding: 8px 4px;
+        resize: none;
+        &::placeholder{
+          font-weight: 400;
+          color: #757575;
+          font-size: 13px;
+          font-family: "Inter", sans-serif;
+        }
+      }
+      textarea {
+        min-height: 100px !important;
+        max-height: 200px;
+      }
+    }
+  }
+}

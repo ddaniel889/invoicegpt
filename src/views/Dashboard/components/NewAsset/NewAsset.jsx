@@ -47,6 +47,7 @@ import AddLocation from "../AddLocation/AddLocation";
 import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
 import NavigationPopups from "../NavigationPopups/NavigationPopups";
 import DeleteButton from "../DeleteButton/DeleteButton";
+import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
 
 const ButtonLabelCommponentWithButton = ({
   textHeader,
@@ -244,6 +245,7 @@ const NewProduct = ({
   setNewAsset,
 }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
+  const [showCreateParameter, setShowCreateParameter] = useState(false)
 
   const { t } = useTranslation("Assets");
   const { assetId } = useParams();
@@ -791,6 +793,8 @@ const NewProduct = ({
                 parameters={userData?.parameters}
                 handleDelete={handleDelete}
                 text={t("asset")}
+                showCreateParameter={showCreateParameter}
+                setShowCreateParameter={setShowCreateParameter}
               />
             </div>
 
@@ -1590,6 +1594,8 @@ const NewProduct = ({
                       setContactDataInputs={setUserData}
                       editingIndices={editingIndices}
                       setEditingIndices={setEditingIndices}
+                      showCreateParameter={showCreateParameter}
+                setShowCreateParameter={setShowCreateParameter}
                       // addUnit={true}
                       // isCategory={true}
                     />
@@ -1726,6 +1732,10 @@ const NewProduct = ({
           configuration={userData}
         />
       )}
+
+{showCreateParameter && (
+          <CreateParameterPopup setShowCreateParameter={setShowCreateParameter} setState={setUserData}/>
+        )}
     </div>
   );
 };

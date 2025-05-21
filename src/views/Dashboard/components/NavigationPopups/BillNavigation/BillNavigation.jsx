@@ -511,7 +511,12 @@ const BillNavigation = ({
             transition: "all 300ms",
           }}
         />
-        {t("assets")} <span>{assets?.length > 1 && `(${assets?.length})`}</span>
+        {t("assets")} <span> {assets?.length > 1 &&
+            `(${
+              assets?.filter((item) =>
+                item.name.toLowerCase().includes(searchTerm.toLowerCase())
+              ).length
+            })`}</span>
       </div>
 
       <SearchIconWithIcon
@@ -540,7 +545,9 @@ const BillNavigation = ({
         }}
       >
         <ul>
-          {assets?.map((assets) => (
+          {assets?.filter((item) =>
+                item.name.toLowerCase().includes(searchTerm.toLowerCase())
+              ).map((assets) => (
             <li>{assets.name || t("parameterName")}</li>
           ))}
         </ul>

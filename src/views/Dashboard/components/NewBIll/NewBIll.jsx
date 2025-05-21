@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { v4 as uuidv4 } from 'uuid';
+import { v4 as uuidv4 } from "uuid";
 import styles from "./NewBIll.module.css";
 import InvoiceForm from "../InvoiceForm/InvoiceForm";
 import Preview from "../Preview/Preview";
@@ -61,11 +61,10 @@ import { addDoc, updateDoc } from "../../../../actions/docs";
 import { getUserFiles } from "../../../../actions/scaleway";
 import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
 
-
-const NewBIll = ({ setShowNewBill,getDocuments }) => {
+const NewBIll = ({ setShowNewBill, getDocuments }) => {
   const { t } = useTranslation("navbarAdmin");
   const { contact, fatherNewContact } = useSelector((state) => state.contacts);
-const navigate = useNavigate()
+  const navigate = useNavigate();
   const { user } = useSelector((state) => state.user);
   const [hasNote, setHasNote] = useState(false);
   const [noteText, setNoteText] = useState("");
@@ -81,36 +80,33 @@ const navigate = useNavigate()
   const [selectedLocationNew, setSelectedLocationNew] = useState(
     user?.id + "/"
   );
-const [updatingDoc, setUpdatingDoc] = useState(false)
+  const [updatingDoc, setUpdatingDoc] = useState(false);
 
   const [isLoading, setIsLoading] = useState(false);
-
 
   const [showCorporativeModal, setShowCorporativeModal] = useState(false);
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
 
-
-  const { id ,contactId,docsId} = useParams();
+  const { id, contactId, docsId } = useParams();
 
   const [stateDoc, setStateDoc] = useState({});
 
-
-useEffect(() => {
-  if(docsId){
-    const fn = async () => {
-      const response = await dispatch(
-        getOneDocsById({
-          docId: docsId,
-        })
-       );
-       setUpdatingDoc(true)
-       setInfoBill(response?.payload?.doc)
-      console.log("response", response);
+  useEffect(() => {
+    if (docsId) {
+      const fn = async () => {
+        const response = await dispatch(
+          getOneDocsById({
+            docId: docsId,
+          })
+        );
+        setUpdatingDoc(true);
+        setInfoBill(response?.payload?.doc);
+        console.log("response", response);
+      };
+      fn();
     }
-    fn();
-  }
-}, [docsId]);
+  }, [docsId]);
 
   const handleAddNote = () => {
     setHasNote(true);
@@ -160,12 +156,12 @@ useEffect(() => {
   const [fileNameS3, setFileNameS3] = useState(null);
   const [showNewContactPopup, setShowNewContactPopup] = useState(false);
   const [showLocationModal, setShowLocationModal] = useState(false);
-  useCloseOnEsc(setShowNewBill,`/admin/docs/${contactId}`);
+  useCloseOnEsc(setShowNewBill, `/admin/docs/${contactId}`);
   const [infoBill, setInfoBill] = useState({
     _id: uuidv4(),
     stateStripe: t("Paid"),
-    location:user.id,
-    contactId: id
+    location: user.id,
+    contactId: id,
   });
   // const [initialSubTotal, setInitialSubTotal] = useState(
   //   isNaN(Number(stateDoc?.total)) ? 0 : Number(stateDoc?.total)
@@ -382,7 +378,8 @@ useEffect(() => {
   const [showTaxModal, setShowTaxModal] = useState(false);
   const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [showTaxModalNavigation, setShowTaxModalNavigation] = useState(false);
-  const [showDiscountModalNavigation, setShowDiscountModalNavigation] = useState(false);
+  const [showDiscountModalNavigation, setShowDiscountModalNavigation] =
+    useState(false);
   const [taxQuantity, setTaxQuantity] = useState();
   const [editingTax, setEditingTax] = useState(false);
   const [discountQuantity, setDiscountQuantity] = useState();
@@ -472,46 +469,51 @@ useEffect(() => {
   const saveDocument = async () => {
     if (!infoBill.documentTitle || !infoBill.pdfFile) {
       setShowCorporativeModal(true);
-      setCorporativeTitle(t('nameAndFileIsRequired'));
-      setCorporativeMessage(t('nameFileRequiredCreateTransaction'));
+      setCorporativeTitle(t("nameAndFileIsRequired"));
+      setCorporativeMessage(t("nameFileRequiredCreateTransaction"));
       return;
     }
-  
+
     setIsLoading(true);
-  
+
     try {
       let response;
-  
+
       if (updatingDoc) {
-        response = await dispatch(updateDoc({
-          docId: infoBill._id,
-          updates: infoBill,
-        }));
-        console.log('updatedDoc:', response);
+        response = await dispatch(
+          updateDoc({
+            docId: infoBill._id,
+            updates: infoBill,
+          })
+        );
+        console.log("updatedDoc:", response);
       } else {
-        response = await dispatch(addDoc({ doc: infoBill, files: [infoBill.pdfFile] }));
+        response = await dispatch(
+          addDoc({ doc: infoBill, files: [infoBill.pdfFile] })
+        );
         const etag = response?.payload?.etag?.replace(/"/g, "");
-        console.log('etag:', etag);
-  
+        console.log("etag:", etag);
+
         setInfoBill((prev) => ({
           ...prev,
           ETag: etag,
           uploaded: true,
         }));
       }
-  
+
       // Si no hay archivo en pdfFile, se asume que ya fue subido
       if (!infoBill.pdfFile) {
         const userLocalStorage = localStorage.getItem("user");
-        const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
-  
+        const parsedUser = userLocalStorage
+          ? JSON.parse(userLocalStorage)
+          : null;
+
         if (parsedUser) {
-          await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken })).unwrap();
+          await dispatch(
+            getUserFiles({ userId: user.id, token: parsedUser.accessToken })
+          ).unwrap();
         }
-  
-      
       }
-  
     } catch (error) {
       console.error("Error en saveDocument:", error);
       // Opcional: podrías mostrar un modal de error genérico aquí
@@ -525,13 +527,12 @@ useEffect(() => {
       }
     }
   };
-  
 
   const handlePercentageChange = async (value, field, isPercentage = false) => {
-    console.log("actualizando",value,field);
+    console.log("actualizando", value, field);
     setInfoBill((prev) => {
       const subtotal = prev.subtotal || 0;
-      const parsedValue = parseFloat(value) ;
+      const parsedValue = parseFloat(value);
 
       // Si el subtotal es 0, evitamos divisiones y simplemente asignamos
       if (!value || isNaN(parsedValue)) {
@@ -588,21 +589,24 @@ useEffect(() => {
 
   return (
     <div>
-      <div className={styles.bg} onClick={() => {
-        if(setShowNewBill){
-          setShowNewBill(false)
-        }else{
-          navigate(`/admin/docs/${contactId}`)
-        }
-        }}></div>
+      <div
+        className={styles.bg}
+        onClick={() => {
+          if (setShowNewBill) {
+            setShowNewBill(false);
+          } else {
+            navigate(`/admin/docs/${contactId}`);
+          }
+        }}
+      ></div>
       <div className={styles.newContactContainer}>
         <ModalTemplate
           actionSave={handleCreateBill}
           onClick={() => {
-            if(setShowNewBill){
-              setShowNewBill(false)
-            }else{
-              navigate(`/admin/docs/${contactId}`)
+            if (setShowNewBill) {
+              setShowNewBill(false);
+            } else {
+              navigate(`/admin/docs/${contactId}`);
             }
           }}
           typeTextHeader={t("new")}
@@ -618,9 +622,9 @@ useEffect(() => {
           saveDocument={saveDocument}
           // profileImageCenter={true}
         >
-            <div
-          className={`${styles.loading} ${isLoading ? styles.active : ""}`}
-        />
+          <div
+            className={`${styles.loading} ${isLoading ? styles.active : ""}`}
+          />
           <div className={styles.popupNewContaier}>
             <div className={styles.leftSide}>
               <NavigationPopups
@@ -645,7 +649,6 @@ useEffect(() => {
                 id="scrollContainer"
                 // onSubmit={handleCreateContact}
               >
-             
                 <div className={styles.sectionContact}>
                   <h3 id="generalInformation">{t("generalInformation")}</h3>
                   <div className={styles.infoLabelIdentification}>
@@ -1643,43 +1646,55 @@ useEffect(() => {
                         </div>
                       </>
                     </SearchIconWithIcon>
-                    {infoBill?.titles?.length > 0 && (
+                    {infoBill.titles?.filter((title) =>
+                      title.name
+                        ?.toLowerCase()
+                        .includes(searchTermTitle.toLowerCase())
+                    )?.length > 0 && (
                       <div className={styles.infoLabelIdentification}>
-                        {infoBill.titles?.map((title, index) => {
-                          const isEditable = editableIndexes.includes(index);
+                        {infoBill.titles
+                          ?.filter((title) =>
+                            title.name
+                              ?.toLowerCase()
+                              .includes(searchTermTitle.toLowerCase())
+                          )
+                          .map((title, index) => {
+                            const isEditable = editableIndexes.includes(index);
 
-                          return (
-                            <div
-                              key={index}
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: "10px",
-                              }}
-                            >
-                              <input
-                                type="text"
-                                value={title.name}
-                                disabled={disabledTitles[index]}
-                                onChange={(e) => {
-                                  const newTitles = [...infoBill.titles];
-                                  newTitles[index].name = e.target.value;
-                                  setInfoBill((prev) => ({
-                                    ...prev,
-                                    titles: newTitles,
-                                  }));
+                            return (
+                              <div
+                                key={index}
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "10px",
                                 }}
-                                placeholder={t("sectionTitle")}
-                                className={styles.inputTitle}
-                              />
+                              >
+                                <input
+                                  type="text"
+                                  value={title.name}
+                                  disabled={disabledTitles[index]}
+                                  onChange={(e) => {
+                                    const newTitles = [...infoBill.titles];
+                                    newTitles[index].name = e.target.value;
+                                    setInfoBill((prev) => ({
+                                      ...prev,
+                                      titles: newTitles,
+                                    }));
+                                  }}
+                                  placeholder={t("sectionTitle")}
+                                  className={styles.inputTitle}
+                                />
 
-                              <Pencil onClick={() => toggleTitleEdit(index)} />
-                              <DeleteButton
-                                onClick={() => deleteTitle(index)}
-                              />
-                            </div>
-                          );
-                        })}
+                                <Pencil
+                                  onClick={() => toggleTitleEdit(index)}
+                                />
+                                <DeleteButton
+                                  onClick={() => deleteTitle(index)}
+                                />
+                              </div>
+                            );
+                          })}
                       </div>
                     )}
                     <SearchIconWithIcon
@@ -1700,38 +1715,49 @@ useEffect(() => {
                         </div>
                       </>
                     </SearchIconWithIcon>
-                    {infoBill?.assetLines?.length > 0 && (
+                    {infoBill.assetLines
+                          ?.filter((line) =>
+                            line.name
+                              ?.toLowerCase()
+                              .includes(searchTermAsset.toLowerCase())
+                          )?.length > 0 && (
                       <div className={styles.infoLabelIdentification}>
-                        {infoBill.assetLines?.map((line, index) => (
-                          <AssetLine
-                            key={line.id}
-                            article={line}
-                            id={line.id}
-                            articlesEditing={articlesEditing}
-                            editBaseImport={editBaseImport}
-                            editQuantity={editQuantity}
-                            editTotal={editTotal}
-                            toggleArticleEditing={toggleArticleEditing}
-                            handleDeleteActivo={handleDeleteActivo}
-                            setShowTaxModal={setShowTaxModal}
-                            setShowDiscountModal={setShowDiscountModal}
-                            handleEditBaseImport={handleEditBaseImport}
-                            handleEditQuantity={handleEditQuantity}
-                            handleEditTotal={handleEditTotal}
-                            handleInputChange={handleInputChange}
-                            handleDeleteAsset={handleDeleteAsset}
-                            setNewAsset={setNewAsset}
-                            taxQuantity={taxQuantity}
-                            setEditingTax={setEditingTax}
-                            editingTax={editingTax}
-                            handleInputChangeDiscount={
-                              handleInputChangeDiscount
-                            }
-                            discountQuantity={discountQuantity}
-                            editingDiscount={editingDiscount}
-                            setSelectedAssetLine={setSelectedAssetLine}
-                          />
-                        ))}
+                        {infoBill.assetLines
+                          ?.filter((line) =>
+                            line.name
+                              ?.toLowerCase()
+                              .includes(searchTermAsset.toLowerCase())
+                          )
+                          .map((line, index) => (
+                            <AssetLine
+                              key={line.id}
+                              article={line}
+                              id={line.id}
+                              articlesEditing={articlesEditing}
+                              editBaseImport={editBaseImport}
+                              editQuantity={editQuantity}
+                              editTotal={editTotal}
+                              toggleArticleEditing={toggleArticleEditing}
+                              handleDeleteActivo={handleDeleteActivo}
+                              setShowTaxModal={setShowTaxModal}
+                              setShowDiscountModal={setShowDiscountModal}
+                              handleEditBaseImport={handleEditBaseImport}
+                              handleEditQuantity={handleEditQuantity}
+                              handleEditTotal={handleEditTotal}
+                              handleInputChange={handleInputChange}
+                              handleDeleteAsset={handleDeleteAsset}
+                              setNewAsset={setNewAsset}
+                              taxQuantity={taxQuantity}
+                              setEditingTax={setEditingTax}
+                              editingTax={editingTax}
+                              handleInputChangeDiscount={
+                                handleInputChangeDiscount
+                              }
+                              discountQuantity={discountQuantity}
+                              editingDiscount={editingDiscount}
+                              setSelectedAssetLine={setSelectedAssetLine}
+                            />
+                          ))}
                       </div>
                     )}
                   </div>
@@ -1757,12 +1783,12 @@ useEffect(() => {
         </ModalTemplate>
 
         {showCorporativeModal && (
-        <CorporativeModalText
-          title={corporativeTitle}
-          message={corporativeMessage}
-          setState={setShowCorporativeModal}
-        />
-      )}
+          <CorporativeModalText
+            title={corporativeTitle}
+            message={corporativeMessage}
+            setState={setShowCorporativeModal}
+          />
+        )}
         {hasNote && (
           <>
             <CreateNotePopup
@@ -1791,14 +1817,14 @@ useEffect(() => {
             }}
           />
 
-        //   <AddDiscount
-        //   showDiscountModal={showDiscountModal}
-        //   setShowDiscountModal={setShowDiscountModal}
-        //   isAnimating={isAnimating}
-        //   setIsAnimating={setIsAnimating}
-        //   setDiscountQuantity={setInfoBill}
-        //   handlePercentageChange={handlePercentageChange}
-        // />
+          //   <AddDiscount
+          //   showDiscountModal={showDiscountModal}
+          //   setShowDiscountModal={setShowDiscountModal}
+          //   isAnimating={isAnimating}
+          //   setIsAnimating={setIsAnimating}
+          //   setDiscountQuantity={setInfoBill}
+          //   handlePercentageChange={handlePercentageChange}
+          // />
         )}
         {showTaxModal && (
           <AddTax
@@ -1813,40 +1839,40 @@ useEffect(() => {
           />
         )}
 
-{showDiscountModalNavigation && (
-        <AddDiscount
-          showDiscountModal={showDiscountModal}
-          setShowDiscountModal={setShowDiscountModalNavigation}
-          isAnimating={isAnimating}
-          setIsAnimating={setIsAnimating}
-          setDiscountQuantity={(value) => {
-            console.log('tax',value)
-            setInfoBill((prev) => ({
-              ...prev,
-              discount:value.quantity,
-              discountPercentage:value.quantity
-            }))
-          }}
-          handlePercentageChange={handlePercentageChange}
-        />
-      )}
-      {showTaxModalNavigation && (
-        <AddTax
-          setShowTaxModal={setShowTaxModalNavigation}
-          showTaxModal={showTaxModal}
-          isAnimating={isAnimating}
-          setIsAnimating={setIsAnimating}
-          setTaxQuantity={(value) => {
-            console.log('tax',value)
-            setInfoBill((prev) => ({
-              ...prev,
-              tax:value,
-              taxPercentage:value
-            }))
-          }}
-          handlePercentageChange={handlePercentageChange}
-        />
-      )}
+        {showDiscountModalNavigation && (
+          <AddDiscount
+            showDiscountModal={showDiscountModal}
+            setShowDiscountModal={setShowDiscountModalNavigation}
+            isAnimating={isAnimating}
+            setIsAnimating={setIsAnimating}
+            setDiscountQuantity={(value) => {
+              console.log("tax", value);
+              setInfoBill((prev) => ({
+                ...prev,
+                discount: value.quantity,
+                discountPercentage: value.quantity,
+              }));
+            }}
+            handlePercentageChange={handlePercentageChange}
+          />
+        )}
+        {showTaxModalNavigation && (
+          <AddTax
+            setShowTaxModal={setShowTaxModalNavigation}
+            showTaxModal={showTaxModal}
+            isAnimating={isAnimating}
+            setIsAnimating={setIsAnimating}
+            setTaxQuantity={(value) => {
+              console.log("tax", value);
+              setInfoBill((prev) => ({
+                ...prev,
+                tax: value,
+                taxPercentage: value,
+              }));
+            }}
+            handlePercentageChange={handlePercentageChange}
+          />
+        )}
       </div>
     </div>
   );

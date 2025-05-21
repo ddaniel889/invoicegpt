@@ -27,17 +27,26 @@ export const ParametersLabel = ({
   setEditingIndices,
   addUnit,
   isCategory = false,
+  showCreateParameter,
+  setShowCreateParameter,
 }) => {
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParametersVisible] = useState(true);
+
   const addParameter = () => {
-    setContactDataInputs((prev) => ({
-      ...prev,
-      parameters: [
-        ...prev.parameters,
-        { name: "", value: "", title: "", id: Date.now() }, // Asegúrate de tener un id único
-      ],
-    }));
+    if (typeof showCreateParameter !== "undefined") {
+      setShowCreateParameter(true);
+      console.log("mostrando nuevo compoennte");
+    } else {
+      console.log("agregando al estado");
+      setContactDataInputs((prev) => ({
+        ...prev,
+        parameters: [
+          ...prev.parameters,
+          { name: "", value: "", title: "", id: Date.now() },
+        ],
+      }));
+    }
   };
 
   const deleteParameter = (index) => {
@@ -93,11 +102,18 @@ export const ParametersLabel = ({
   return (
     <div className={styles.parametersLabel}>
       <div className={styles.parametersHeaderLabel}>
-        <h3 id="parameters"
+        <h3
+          id="parameters"
           className={styles.parametersCounter}
           // onClick={toggleParametersVisibility}
         >
-          {t("parameters")} ({parameters?.length})
+          {t("parameters")} (
+          {
+            parameters?.filter((item) =>
+              item.name.toLowerCase().includes(searchTerm.toLowerCase())
+            ).length
+          }
+          )
         </h3>
         <Button
           type="white"
@@ -141,20 +157,24 @@ export const ParametersLabel = ({
           {Array.isArray(parameters) && (
             <SortableContext items={parameters?.map((item) => item.id)}>
               <div className={styles.parametersContainer}>
-                {parameters?.map((item, index) => (
-                  <SortableItem
-                    key={item.id}
-                    item={item}
-                    editingIndices={editingIndices}
-                    index={index}
-                    addUnit={addUnit}
-                    isCategory={isCategory}
-                    deleteParameter={deleteParameter}
-                    setContactDataInputs={setContactDataInputs}
-                    setEditingIndices={setEditingIndices}
-                    parameters={parameters}
-                  />
-                ))}
+                {parameters
+                  ?.filter((item) =>
+                    item.name.toLowerCase().includes(searchTerm.toLowerCase())
+                  )
+                  .map((item, index) => (
+                    <SortableItem
+                      key={item.id}
+                      item={item}
+                      editingIndices={editingIndices}
+                      index={index}
+                      addUnit={addUnit}
+                      isCategory={isCategory}
+                      deleteParameter={deleteParameter}
+                      setContactDataInputs={setContactDataInputs}
+                      setEditingIndices={setEditingIndices}
+                      parameters={parameters}
+                    />
+                  ))}
               </div>
             </SortableContext>
           )}
@@ -280,7 +300,7 @@ function SortableItem({
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
           <div
-             className={styles.editPencilContainer}
+            className={styles.editPencilContainer}
             onClick={() => {
               if (isEditing) {
                 setEditingIndices((prev) => prev.filter((i) => i !== index));
@@ -295,9 +315,9 @@ function SortableItem({
               }
             }}
           >
-            <Pencil/>
+            <Pencil />
           </div>
-          
+
           <div className={styles.delete} onClick={() => deleteParameter(index)}>
             <Minus className={styles.icon} />
           </div>
