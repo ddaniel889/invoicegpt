@@ -12,6 +12,7 @@ import HeaderCard from "../../../HeaderCard/HeaderCard";
 import WrongAlert from "../WrongAlert/WrongAlert";
 import OutlookModalAddConnection from "./OutlookModalAddConnection";
 import { useTranslation } from "react-i18next";
+import { getTelematelToken } from "../../../../../../actions/automate";
 
 const ModalAddConnection = ({
   close,
@@ -30,6 +31,8 @@ const ModalAddConnection = ({
   const [appPassword, setAppPassword] = useState("");
   const [host, setHost] = useState("");
   const [port, setPort] = useState("");
+  const [loaderTelematel, setLoaderTelematel] = useState(false);
+  const [checkTelematel, setCheckTelematel] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [errorPopup, setErrorPopup] = useState(""); // New state for error messages
   const globalState = useSelector((state) => state.automate);
@@ -85,13 +88,7 @@ const ModalAddConnection = ({
       // dispatch(addConnectionAutomationsByGmail(connection));
       dispatch(setAddConnectionAutomationsByGmail(connection));
       const resp = await dispatch(addAuth(connection));
-      console.log("resp add connection", resp);
     } else if (type === "Telematel") {
-      if (!isEmailValid) {
-        setErrorPopup(t("invalidEmailAddress"));
-        return;
-      }
-
       if (!isAppPasswordProvided) {
         setErrorPopup(t("appPasswordRequired"));
         return;
@@ -105,18 +102,20 @@ const ModalAddConnection = ({
         port,
       };
 
-      console.log("Adding connection with values:", connection);
-      // dispatch(addConnectionAutomationsByGmail(connection));
+      setLoaderTelematel(true);
       dispatch(setAddConnectionAutomationsByGmail(connection));
-      const resp = await dispatch(getTelematelToken(connection));
+      const resp = await dispatch(getTelematelToken(connection)).unwrap();
       console.log("resp add connection", resp);
+      setLoaderTelematel(false);
+      setCheckTelematel(true);
+      setTimeout(() => {
+        setCheckTelematel(false);
+        close();
+      }, 1000);
     } else {
       console.log("entro en else");
     }
-    // close();
   };
-
-  console.log("origin ruta", window.location.origin);
 
   const handleAuth = async () => {
     console.log("entro en handle auth");
@@ -354,19 +353,36 @@ const ModalAddConnection = ({
                   ""
                 )}
 
-                <Button
-                  action={handleAddConnection}
-                  headerStyle={{ marginTop: "20px" }}
-                >
-                  {!globalState.loading &&
-                  !globalState.addConnectionAutomationsByGmail?.email ? (
-                    <div>{t("connect")}</div>
-                  ) : globalState.addConnectionAutomationsByGmail?.email ? (
-                    <span className={styles.checkOk}>✓</span>
-                  ) : (
-                    <span className={styles.loader}></span>
-                  )}
-                </Button>
+                {type !== "Telematel" && (
+                  <Button
+                    action={handleAddConnection}
+                    headerStyle={{ marginTop: "20px" }}
+                  >
+                    {!globalState.loading &&
+                    !globalState.addConnectionAutomationsByGmail?.email ? (
+                      <div>{t("connect")}</div>
+                    ) : globalState.addConnectionAutomationsByGmail?.email ? (
+                      <span className={styles.checkOk}>✓</span>
+                    ) : (
+                      <span className={styles.loader}></span>
+                    )}
+                  </Button>
+                )}
+                {type === "Telematel" && (
+                  <Button
+                    action={handleAddConnection}
+                    headerStyle={{ marginTop: "20px" }}
+                    disabledOption={loaderTelematel || checkTelematel}
+                  >
+                    {!loaderTelematel && !checkTelematel ? (
+                      <div>{t("connect")}</div>
+                    ) : checkTelematel ? (
+                      <span className={styles.checkOk}>✓</span>
+                    ) : (
+                      <span className={styles.loader}></span>
+                    )}
+                  </Button>
+                )}
               </div>
             </div>
             <div className={styles.footer}>

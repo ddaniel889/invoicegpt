@@ -21,6 +21,9 @@ import {
   whatsappFiles,
   oneDriveIsAuthenticated,
   oneDriveFiles,
+  getTelematelToken,
+  telematelIsAuthenticated,
+  telematelFiles,
 } from "../actions/automate";
 import { file } from "jszip";
 
@@ -63,6 +66,7 @@ const automationsSlices = createSlice({
     authTelematel: {},
     loadingTelematel: false,
     filteredAutomateSelected: [],
+    testConnectionFilesOut: {},
   },
   reducers: {
     setUserAutomations: (state, action) => {
@@ -336,14 +340,11 @@ const automationsSlices = createSlice({
       })
       .addCase(addAuth.fulfilled, (state, action) => {
         state.loading = false;
-        if (action.payload.type === "Telematel") {
-          state.authTelematel = action.payload;
-        } else {
-          state.addConnectionAutomationsByGmail = action.payload[0];
-          if (typeof action.payload[0] !== "string") {
-            const stateAuthData = [...state.authData, action.payload[0]];
-            state.authData = stateAuthData;
-          }
+
+        state.addConnectionAutomationsByGmail = action.payload[0];
+        if (typeof action.payload[0] !== "string") {
+          const stateAuthData = [...state.authData, action.payload[0]];
+          state.authData = stateAuthData;
         }
       })
       .addCase(addAuth.rejected, (state, action) => {
@@ -448,11 +449,7 @@ const automationsSlices = createSlice({
       })
       .addCase(getAuth.fulfilled, (state, action) => {
         state.loading = false;
-        if (action.payload.type === "Telematel") {
-          state.authTelematel = action.payload;
-        } else {
-          state.authData = action.payload;
-        }
+        state.authData = action.payload;
       })
       .addCase(getAuth.rejected, (state, action) => {
         state.error = action.payload;
@@ -600,7 +597,47 @@ const automationsSlices = createSlice({
         state.loading = false;
         state.loadingImportConnectionAttachment = false;
         state.loadingTryConnectionAutomate = false;
-      });
+      })
+
+      // * TELEMATEL TOKEN
+      .addCase(getTelematelToken.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(getTelematelToken.fulfilled, (state, action) => {
+        state.loading = false;
+        console.log("action.payload getTelematelToken ==>", action.payload);
+        state.authTelematel = action.payload;
+      })
+      .addCase(getTelematelToken.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loading = false;
+      })
+
+      // * TELEMATEL AUTHENTICATED
+      .addCase(telematelIsAuthenticated.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(telematelIsAuthenticated.fulfilled, (state, action) => {
+        state.loading = false;
+        state.authTelematel = action.payload;
+      })
+      .addCase(telematelIsAuthenticated.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loading = false;
+      })
+
+      // * TELEMATEL FILES
+      .addCase(telematelFiles.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(telematelFiles.fulfilled, (state, action) => {
+        state.loading = false;
+        state.testConnectionFilesOut = action.payload;
+      })
+      .addCase(telematelFiles.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loading = false;
+      })
   },
 });
 
@@ -624,7 +661,7 @@ export const {
   setTryConnectionAutomate,
   cleanTryConnectionAutomate,
   setWhatsappQr,
-  setFilteredAutomateSelected
+  setFilteredAutomateSelected,
 } = automationsSlices.actions;
 
 export default automationsSlices.reducer;

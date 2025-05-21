@@ -539,20 +539,20 @@ const tryConnectionAutomateController = async (req, res) => {
       });
 
       search = await Promise.all(checkIfWasInported);
-      search = search.filter((email, index) => {
-        // aqui filtramos por el array de keywords
-        const filterEmailfromfilesArrayKeyWords =
-          automationBody.filesArrayKeyWords.some((keyword) =>
-            email.subject.includes(keyword)
-          );
-        console.log("automationBody 110", automationBody.filesArrayKeyWords);
-        console.log("email.subject", email.subject);
-        console.log(
-          "filterEmailfromfilesArrayKeyWords",
-          filterEmailfromfilesArrayKeyWords
-        );
-        return filterEmailfromfilesArrayKeyWords;
-      });
+      // search = search.filter((email) => {
+      //   // aqui filtramos por el array de keywords
+      //   const filterEmailfromfilesArrayKeyWords =
+      //     automationBody.filesArrayKeyWords?.some((keyword) =>
+      //       email.subject.includes(keyword)
+      //     );
+      //   console.log("automationBody 110", automationBody.filesArrayKeyWords);
+      //   console.log("email.subject", email.subject);
+      //   console.log(
+      //     "filterEmailfromfilesArrayKeyWords",
+      //     filterEmailfromfilesArrayKeyWords
+      //   );
+      //   return filterEmailfromfilesArrayKeyWords;
+      // });
     }
 
     return res.status(200).send({
@@ -571,7 +571,7 @@ const tryConnectionAutomateController = async (req, res) => {
 
 const importConnectionAttachmentController = async (req, res) => {
   try {
-    const { attachmentId, automationId, emailId } = req.body;
+    const { attachmentId, automationId, emailId, name } = req.body;
     const user = req.user;
     const id = user._id.split("_").pop();
 
@@ -580,10 +580,10 @@ const importConnectionAttachmentController = async (req, res) => {
     const dbAuth = await connectDB(`db_${id}_auth`);
 
     const automation = await dbAutomations.find({
-      selector: { _id: automationId },
+      selector: { id: automationId },
     });
 
-    console.log("automation", automation);
+    console.log("automation name", { attachmentId, automationId, emailId, name });
 
     const automationBody = automation.docs[0];
     let dataFromAuth;
@@ -634,6 +634,9 @@ const importConnectionAttachmentController = async (req, res) => {
       renameFile: automationBody.renameFile,
       folderLocation: automationBody.folderLocation || uploadToS3.Key,
       dataFromS3: uploadToS3,
+      automationId,
+      date: new Date(),
+      nameFile: name,
     };
 
     const data = await dbDocs.insert(importedAttachment);
@@ -1223,6 +1226,7 @@ const oneDriveLogOutController = async (req, res) => {
 };
 /* <=================> End OneDrive auth controllers <=================> */
 
+// ! <=================> Start Telematel auth controllers <=================> */
 const getTelematelTokenController = async (req, res) => {
   const { host, port, j_username, j_password } = req.body;
   const user = req.user;
@@ -1266,12 +1270,20 @@ const getTelematelTokenController = async (req, res) => {
       port,
       telematelData: response.data,
       type: "Telematel",
+      userId: id,
     };
 
     await dbAuth.insert(authData);
 
+    const authDataTelametel = await dbAuth.find({
+      selector: {
+        type: "Telematel",
+        userId: id,
+      },
+    });
+
     return res.status(200).send({
-      data: response.data,
+      data: authDataTelametel.docs,
       success: true,
       message: "Connection successful",
       type: "Telematel",
@@ -1283,6 +1295,78 @@ const getTelematelTokenController = async (req, res) => {
       .send({ message: "Error al obtener el token", success: false });
   }
 };
+
+const telematelIsAuthenticatedController = async (req, res) => {
+  const user = req.user;
+  const id = user._id.split("_").pop();
+
+  console.log("id =>", id);
+
+  try {
+    const dbAuth = await connectDB(`db_${id}_auth`);
+    const result = await dbAuth.find({
+      selector: { userId: id, type: "Telematel" },
+    });
+
+    console.log("result.docs", result.docs);
+
+    if (result.docs.length > 0) {
+      res.status(200).send({
+        success: true,
+        data: result.docs,
+        isAuthenticated: true,
+      });
+    } else {
+      res.json({ success: false, isAuthenticated: false });
+    }
+  } catch (error) {
+    console.log("error", error);
+    return res
+      .status(500)
+      .send({ message: "Error al obtener el token", success: false });
+  }
+};
+
+const telematelFilesController = async (req, res) => {
+  const { automationIds } = req.body;
+  const id = req.user._id.split("_").pop();
+  try {
+    const dbDocs = await connectDB(`db_${id}_docs`);
+    const dbAutomations = await connectDB(`db_automations`);
+    const automations = await dbAutomations.find({
+      selector: { _id: { $in: automationIds } },
+    });
+    const allDocsFromId = await automationIds.map(async (automationId) => {
+      const findAutomation = automations.docs.find(
+        (automation) => automation._id === automationId
+      );
+      const result = await dbDocs.find({
+        selector: { automationId },
+      });
+      return { data: result.docs, type: findAutomation.type };
+    });
+    const result = await Promise.all(allDocsFromId);
+
+    console.log("result", result);
+
+    if (result.length > 0) {
+      res.status(200).send({
+        success: true,
+        data: result,
+        isAuthenticated: true,
+      });
+    } else {
+      res.json({ success: false, isAuthenticated: false });
+    }
+  } catch (error) {
+    console.log("error", error);
+    return res
+      .status(500)
+      .send({ message: "Error al obtener el token", success: false });
+  }
+};
+
+/* <=================> End Telematel auth controllers <=================> */
 
 module.exports = {
   addAuthController: catchedAsync(addAuthController),
@@ -1338,5 +1422,9 @@ module.exports = {
 
   /* <=================> Start Telmatel controllers <=================> */
   getTelematelTokenController: catchedAsync(getTelematelTokenController),
+  telematelIsAuthenticatedController: catchedAsync(
+    telematelIsAuthenticatedController
+  ),
+  telematelFilesController: catchedAsync(telematelFilesController),
   /* <=================> End Telmatel controllers <=================> */
 };

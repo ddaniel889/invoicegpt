@@ -32,6 +32,7 @@ import FTPModalAddConnection from "../ModalsAddConnection/FTPModalAddConnection"
 import { useTranslation } from "react-i18next";
 import LeyAntifraudeModalAddConnection from "../ModalsAddConnection/LeyAntifraudeModalAddConnection";
 import { getAuth } from "../../../../../../actions/automate";
+import AttachmentNotificationOut from "../AttachmentNotificationOut/AttachmentNotificationOut";
 
 const AutomateCreateOut = ({
   type,
@@ -44,9 +45,12 @@ const AutomateCreateOut = ({
   IconHeaderModAddConnection,
   close,
   setIsModalAutomate,
-  typeVariableModal, setTypeVariableModal,
-  showVariableListModal, setShowVariableListModal,
-  showVariableModal, setShowVariableModal
+  typeVariableModal,
+  setTypeVariableModal,
+  showVariableListModal,
+  setShowVariableListModal,
+  showVariableModal,
+  setShowVariableModal,
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
@@ -68,17 +72,19 @@ const AutomateCreateOut = ({
   });
 
   const [allVariablesFromEnPoint, setAllVariablesFromEnPoint] = useState([]);
-  const [showGmailModalAddConnection, setShowGmailModalAddConnection] = useState(false);
-  const [showOutlookModalAddConnection, setShowOutlookModalAddConnection] = useState(false);
-  const { showEndPointVariables, allVariablesFromEnPointUse, authTelematel } = useSelector(
-    (state) => state.automate
-  );
+  const [showGmailModalAddConnection, setShowGmailModalAddConnection] =
+    useState(false);
+  const [showOutlookModalAddConnection, setShowOutlookModalAddConnection] =
+    useState(false);
+  const {
+    showEndPointVariables,
+    allVariablesFromEnPointUse,
+    authTelematel,
+    testConnectionFilesOut,
+  } = useSelector((state) => state.automate);
   const dispatch = useDispatch();
 
   useEffect(() => {
-    if (type === "Telematel") {
-      dispatch(getAuth("Telematel"));
-    }
     return () => {
       dispatch(cleanTryConnectionAutomate());
     };
@@ -87,14 +93,32 @@ const AutomateCreateOut = ({
   useEffect(() => {
     if (type === "Telematel") {
       console.log("authTelematel", authTelematel);
+      // const constructorEqualAuthDataOneDrive = automate.authOneDrive?.data?.map(
+      //   (ele) => {
+      //     return {
+      //       email: ele.account?.mail,
+      //       userId: ele.userId,
+      //       type: type,
+      //       id: ele._id,
+      //     };
+      //   }
+      // );
       if (authTelematel?.success) {
-        console.log("constructorEqualAuthData", authTelematel?.data);
-        setAuthDataTelametel(authTelematel?.data);
+        console.log("authTelematel?.data", authTelematel?.data);
+        const constructorEqualAuthDataTelametel = authTelematel?.data?.map(
+          (ele) => {
+            return {
+              email: ele.host,
+              userId: ele.userId,
+              type: type,
+              id: ele._id,
+            };
+          }
+        );
+        setAuthDataTelametel(constructorEqualAuthDataTelametel);
       }
     }
   }, [authTelematel]);
-
-
 
   const handleConfigurationChange = (key, value) => {
     setConfiguration((prev) => ({
@@ -150,17 +174,17 @@ const AutomateCreateOut = ({
     setAllVariablesFromEnPoint(allVariablesFromEnPointUse);
   }, [allVariablesFromEnPointUse]);
 
-    useEffect(() => {
-      if (configuration.selectedEmailConnection) {
-        dispatch(
-          setSelectedEmailConnection(configuration.selectedEmailConnection || "")
-        );
-      }
-      return () => {
-        dispatch(setSelectedEmailConnection(""));
-      };
-    }, [configuration.selectedEmailConnection]);
-  
+  useEffect(() => {
+    if (configuration.selectedEmailConnection) {
+      dispatch(
+        setSelectedEmailConnection(configuration.selectedEmailConnection || "")
+      );
+    }
+    return () => {
+      dispatch(setSelectedEmailConnection(""));
+    };
+  }, [configuration.selectedEmailConnection]);
+
   console.log("IconHeaderModAddConnection ==>", type);
 
   const handleModalAddConnection = (modalType) => {
@@ -168,19 +192,28 @@ const AutomateCreateOut = ({
       setShowGmailModalAddConnection(true);
     } else if (modalType === "Outlook") {
       setShowOutlookModalAddConnection(true);
-    } 
+    }
   };
 
   return (
     <div>
+      {testConnectionFilesOut.success && (
+        <AttachmentNotificationOut
+          attachments={testConnectionFilesOut.data}
+          type={type}
+          automationId={configuration.id}
+        />
+      )}
       <HeaderFormsComponent
         selectedEmailConnection={configuration?.selectedEmailConnection}
         setSelectedEmailConnection={(value) =>
           handleConfigurationChange("selectedEmailConnection", value)
         }
-        emailConnections={(configuration?.emailConnectionData || authDataTelametel || []).map(
-          (connection) => connection.email
-        )}
+        emailConnections={(
+          configuration?.emailConnectionData ||
+          authDataTelametel ||
+          []
+        ).map((connection) => connection.email)}
         action={() => setShowAddConnection(true)}
         icon={iconType}
         type={type}
@@ -206,7 +239,6 @@ const AutomateCreateOut = ({
         type={type}
         formAutomateContainerRef={formAutomateContainerRef}
         close={close}
-        
         setIsModalAutomate={setIsModalAutomate}
         typeVariableModal={typeVariableModal}
         setTypeVariableModal={setTypeVariableModal}
@@ -228,7 +260,7 @@ const AutomateCreateOut = ({
         setShowCategory={setShowCategory}
         formAutomateContainerRef={formAutomateContainerRef}
       />
-{/* wrapper de notificaciones */}
+      {/* wrapper de notificaciones */}
       <CustomAutomationsWrapper
         Icon={<CampanaBordes />}
         showContent={showContent.info7}
