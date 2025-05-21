@@ -84,6 +84,7 @@ export default function FileExplorer({
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [symbolSelected, setSymbolSelected] = useState("$");
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
+    const [iconSkeleton, setIconSkeleton] = useState(false);
   const handleMouseDown = (e) => {
     const element = breadCrumbsRef.current;
     element.isDragging = true;
@@ -420,12 +421,22 @@ export default function FileExplorer({
       allFiles = false,
       selectedTypes = [],
       selectedTags = [],
+      selectedOption = {}
     } = userFilters;
+
 
     const lowerKeyWord = keyWord.toLowerCase().trim();
     const lowerSearchTerm = searchTerm.trim().toLowerCase();
 
-    let baseFiltered = userFiles.filter((item) => {
+    let filesWithNames = userFiles.map(item => {
+        const isFolder = item.Key.endsWith("/");
+      const fileName = isFolder
+        ? item.Key.split("/").slice(-2, -1)[0]
+        : item.Key.split("/").pop().split("_").slice(1).join("_");
+        return {...item, fileName:fileName}
+    })
+
+    let baseFiltered = filesWithNames.filter((item) => {
       const isFolder = item.Key.endsWith("/");
       const fileName = isFolder
         ? item.Key.split("/").slice(-2, -1)[0]
@@ -443,6 +454,8 @@ export default function FileExplorer({
       const fileName = isFolder
         ? item.Key.split("/").slice(-2, -1)[0]
         : item.Key.split("/").pop();
+
+       
 
       if (lowerKeyWord) {
         if (!fileName.toLowerCase().includes(lowerKeyWord)) {
@@ -518,7 +531,50 @@ export default function FileExplorer({
       return 0; //  (Sin cambio si ambos son iguales)
     });
 
-    return finalFiltered;
+    if(selectedOption["Orden Alfabético"]){
+      finalFiltered.sort((a, b) => {
+        const isFolderA = a.fileName;
+        const isFolderB = b.fileName;
+        return selectedOption["Orden Alfabético"] === "A-Z"
+          ? isFolderA.localeCompare(isFolderB)
+          : isFolderB.localeCompare(isFolderA);
+      });
+    }
+     let definitiveFiltered
+    if(selectedOption.date){
+          if (selectedOption.date) {
+      const now = new Date();
+      let limitDate = new Date();
+
+      switch (selectedOption.date) {
+        case "1month":
+          limitDate.setMonth(now.getMonth() - 1);
+          // limitDate.setDate(now.getDate() - 7);
+          break;
+        case "3month":
+          limitDate.setMonth(now.getMonth() - 3);
+          break;
+        case "6month":
+          limitDate.setMonth(now.getMonth() - 6);
+          break;
+        case "1year":
+          limitDate.setFullYear(now.getFullYear() - 1);
+          break;
+        default:
+          limitDate = null;
+      }
+
+      if (limitDate) {
+        definitiveFiltered = finalFiltered.filter(item => {
+          console.log(item.LastModified > limitDate.toISOString())
+         return item.LastModified > limitDate.toISOString()
+        })
+      }
+    }
+    }
+
+    if(selectedOption.date) return definitiveFiltered;
+    else return finalFiltered;
   }, [userFiles, currentPath, searchTerm, userFilters]);
   const handleDropFiles = async (event) => {
     console.log("ejecutando handleDropFiles");
@@ -672,7 +728,7 @@ export default function FileExplorer({
   const handleApplyFilters = (filters) => {
     console.log("Applying filters:", filters);
     setUserFilters(filters);
-    console.log(userFilters);
+    // console.log(userFilters);
     // console.log(!!userFilters && Object.keys(userFilters).length > 0);
     // console.log(userFilters.keyWord !== "");
   };
@@ -703,9 +759,9 @@ export default function FileExplorer({
   // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "/");
 
-  useEffect(() => {
-    console.log(userFilters);
-  }, [userFilters]);
+  // useEffect(() => {
+  //   console.log(userFilters);
+  // }, [userFilters]);
   const hasActiveFilters =
     userFilters &&
     (userFilters.keyWord !== "" ||
@@ -751,7 +807,10 @@ export default function FileExplorer({
     //     </div>
     //   );
     // } else {
-    return <img src={getFileIcon(key)} alt="file-icon" className={styles.iconImages} />;
+    return <><div
+                  style={iconSkeleton ? { opacity: "0" } : { opacity: "1" }}
+                  className={styles.loadingImage}
+                ></div><img src={getFileIcon(key)} alt="file-icon" onLoad={() => setIconSkeleton(true)} className={styles.iconImages} /></>;
     // }
   };
 

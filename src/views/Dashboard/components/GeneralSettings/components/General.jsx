@@ -7,6 +7,7 @@ import SeeHistory from "../../SeeHistory/SeeHistory";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import CorporativeModalText from "../../CorporativeModalText/CorporativeModalText";
+import CustomDropdown from "../../CustomDropdown/CustomDropdown";
 
 const General = ({
   setDeleteChats,
@@ -75,7 +76,7 @@ const General = ({
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
   const [logout, setLogout] = useState(false);
-  const [date, setDate] = useState("YYYY-MM-DD")
+  const [date, setDate] = useState("AAAA-MM-DD")
   const [hour, setHour] = useState("AM-PM/24HS")
 
   useEffect(() => {
@@ -178,28 +179,38 @@ const General = ({
       </div>
        <div className={styles.labelGeneral} style={{border:"none"}}>
         <div className={styles.row}>
+          
           <p>{t('date')}</p>
-<select value={date}
-  onChange={(e) => setDate(e.target.value)} className={styles.customSelect} id="date" name="date">
-  <option value="YYYY-MM-DD">AAAA-MM-DD</option>
-  <option value="DD-MM-YYYY">DD-MM-AAAA</option>
-  <option value="MM-DD-YYYY">MM-DD-AAAA</option>
-</select>
+          <div>
+          <CustomDropdown
+        generalStyleFilterSort={{fontSize: "14px",
+         color: "black",
+         fontWeight: "400",background:"transparent"}}
+        generalDropdownHeader={{color: "black", fontSize:"15px", fontWeight: "400", marginLeft:"29px"}}  
+        height="25px"
+        options={["AAAA-MM-DD", "DD-MM-AAAA", "MM-DD-AAAA"]}
+        selectedOption={date}
+        setSelectedOption={(option) => setDate(option)}
+        father={"general"}/>
+          </div>
         </div>
       </div>
 
        <div className={styles.labelGeneral}>
         <div className={styles.row}>
           <p>{t('hour')}</p>
-<select   value={hour}
-  onChange={(e) => setHour(e.target.value)}  className={styles.customSelect} id="hour" name="hour">
-   <option value="AM-PM/24HS" disabled >
-  AM-PM/24HS
-  </option>
-  <option value="24">24 hs </option>
-  <option value="12">12 hs AM/PM </option>
-</select>
-          
+    <div>
+          <CustomDropdown
+        generalStyleFilterSort={{fontSize: "14px",
+         color: "black",
+         fontWeight: "400",background:"transparent"}}
+        generalDropdownHeader={{color: "black", fontSize:"15px", fontWeight: "400", marginLeft:"29px"}}  
+        height="25px"
+        options={["24 hs", "12 hs AM/PM"]}
+        selectedOption={hour}
+        setSelectedOption={(option) => setHour(option)}
+        father={"general"}/>
+          </div>        
         </div>
       </div>
       <div className={styles.labelGeneral}>

@@ -16,6 +16,7 @@ import useCloseOnEsc from "../../../../utils/useClose";
 import { useDispatch, useSelector } from "react-redux";
 import { getVariable } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
+import FiltersDropdownContainer from "../FiltersDropdownContainer/FiltersDropdownContainer";
 
 const FilesFilterModal = ({
   onClose,
@@ -48,9 +49,39 @@ const FilesFilterModal = ({
   const [showVariables, setShowVariables] = useState([]);
   const variables = useSelector((state) => state.variables.variables);
   const [selectedCategories, setSelectedCategories] = useState([]);
-  console.log("selectedCategories", selectedCategories);
+  // console.log("selectedCategories", selectedCategories);
   const [selectedTags, setSelectedTags] = useState([]);
   const [tag, setTag] = useState("");
+
+    const [selectedOption, setSelectedOption] = useState({
+      "Orden Alfabético": "A-Z",
+      "date": t('1year'),
+  
+    });
+  
+  const options = [
+    {
+      name: "Orden Alfabético",
+      label: t("alphabeticOrder"),
+      subOptions: [
+        { display: "A-Z", value: "A-Z" },
+        { display: "Z-A", value: "Z-A" },
+      ],
+    },
+    {
+      name: "date",
+      label: t("date"),
+      subOptions: [
+        { display: t('1month'), value: "1month" },
+        { display: t('3month'), value: "3month" },
+        { display: t('6month'), value: "6month" },
+        { display: t('1year'), value: "1year" },
+        
+      ],
+    },
+ 
+  ];
+
   const handleClose = () => {
     setIsClosing(false);
     setTimeout(() => {
@@ -97,6 +128,7 @@ const FilesFilterModal = ({
       maxValue,
       selectedCurrency,
       selectedTags,
+      selectedOption
     };
     console.log(filters);
     handleApplyFilters(filters);
@@ -169,6 +201,13 @@ const FilesFilterModal = ({
         <div style={{padding:"0px 20px 10px 20px"}}>
 
         <div className={styles.contentContainer}>
+          <div>
+              <FiltersDropdownContainer
+                            setSelectedFilters={setSelectedOption}
+                            selectedFilters={selectedOption}
+                            options={options}
+                          />
+          </div>
           <div>
             {" "}
             <h2 className={styles.inputTitle}>{t('searchByKeyword')}</h2>
