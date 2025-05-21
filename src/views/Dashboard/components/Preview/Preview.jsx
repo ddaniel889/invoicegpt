@@ -340,6 +340,16 @@ const DocumentPreview = ({
       }
     }, [searchTerm]);
 
+  const contenedor = document.querySelector('.seeBillContainer');
+
+contenedor.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  contenedor.scrollBy({
+    top: e.deltaY * 0.3, // 0.3 = más lento
+    behavior: 'smooth'
+  });
+}, { passive: false });
+
     return (
       <div className={styles.buttonActionsContainer}>
         {actions.map((action) => {

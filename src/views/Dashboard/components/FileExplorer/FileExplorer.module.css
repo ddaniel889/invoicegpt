@@ -575,3 +575,10 @@
   opacity: 0;
 }
 
+.loadingImage{
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius:100px;
+  background:var(--f9-background);
+}
