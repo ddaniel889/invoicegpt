@@ -3,7 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 import styles from "./NewBIll.module.css";
 import InvoiceForm from "../InvoiceForm/InvoiceForm";
 import Preview from "../Preview/Preview";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import Factura from "../../assets/facturaEjemplo.png";
 import HeaderCard from "../HeaderCard/HeaderCard";
@@ -59,19 +59,12 @@ import AddDiscount from "../AddDiscount/AddDiscount";
 import AddTax from "../AddTax/AddTax";
 import { addDoc } from "../../../../actions/docs";
 import { getUserFiles } from "../../../../actions/scaleway";
-const company = {
-  email: "coolmail@mail.com",
-  phone: "341-59-15",
-  website: "www.domain.com",
-  address:
-    "Pasaje Barcelona núm. 8, (08130), Santa Perpetua De Mogoda, Barcelona, Cataluña",
-  cnae: "1234",
-};
+
 
 const NewBIll = ({ setShowNewBill }) => {
   const { t } = useTranslation("navbarAdmin");
   const { contact, fatherNewContact } = useSelector((state) => state.contacts);
-
+const navigate = useNavigate()
   const { user } = useSelector((state) => state.user);
   const [hasNote, setHasNote] = useState(false);
   const [noteText, setNoteText] = useState("");
@@ -89,50 +82,25 @@ const NewBIll = ({ setShowNewBill }) => {
   );
   const [isLoading, setIsLoading] = useState(false);
 
-  const { id } = useParams();
+  const { id ,contactId,docsId} = useParams();
 
   const [stateDoc, setStateDoc] = useState({});
-  const [stateAsset, setStateAsset] = useState([]);
 
-  const [mobileSelectedDocument, setMobileSelectedDocument] = useState(false);
-  const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
-  const [symbolSelected, setSymbolSelected] = useState("$");
-  const [selectedFileS3, setSelectedFileS3] = useState(null);
-  const [swiped, setSwiped] = useState(false);
 
-  useEffect(() => {
-    if (id) {
-      const fn = async () => {
-        console.log("id desde newcontact", id);
-        const response = await dispatch(getOneContact({ clientId: id }));
-        setStateContact({
-          contactName: response.payload.contactName,
-          companyEmail: response.payload.companyEmai,
-          companyPhoneNumber: response.payload.companyPhoneNumber,
-          codeCountry: response.payload.codeCountry,
-          type: response.payload.type || "company",
-          webSite: response.payload.webSite,
-          billingEmail: response.payload.billingEmail,
-          contactZip: response.payload.contactZip,
-          country: response.payload.country,
-          contactCif: response.payload.contactCif,
-          preferredCurrency: response.payload.preferredCurrency,
-          cardNumber: response.payload.cardNumber,
-          dni: response.payload.dni,
-          taxNumber: response.payload.taxNumber,
-          companyAddress: response.payload.companyAddress,
-          companyCity: response.payload.companyCity,
-          companyProvince: response.payload.companyProvince,
-          companyCountry: response.payload.companyCountry,
-          infoBill: response.payload.infoBill,
-          paymethod: response.payload.paymethod,
-          parameters: response.payload.parameters || [],
-          image: response.payload.image, // Inicializamos la imagen como un valor vacío
-        });
-      };
-      fn();
+useEffect(() => {
+  if(docsId){
+    const fn = async () => {
+      const response = await dispatch(
+        getOneDocsById({
+          docId: docsId,
+        })
+       );
+       setInfoBill(response?.payload?.doc)
+      console.log("response", response);
     }
-  }, [contact]);
+    fn();
+  }
+}, [docsId]);
 
   const handleAddNote = () => {
     setHasNote(true);
@@ -182,7 +150,7 @@ const NewBIll = ({ setShowNewBill }) => {
   const [fileNameS3, setFileNameS3] = useState(null);
   const [showNewContactPopup, setShowNewContactPopup] = useState(false);
   const [showLocationModal, setShowLocationModal] = useState(false);
-  useCloseOnEsc(setShowNewBill);
+  useCloseOnEsc(setShowNewBill,`/admin/docs/${contactId}`);
   const [infoBill, setInfoBill] = useState({
     _id: uuidv4(),
     stateStripe: t("Paid"),
@@ -508,7 +476,11 @@ const NewBIll = ({ setShowNewBill }) => {
         const userLocalStorage = localStorage.getItem("user");
         const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
         await dispatch(getUserFiles({ userId: user.id ,token: parsedUser.accessToken })).unwrap();
-        setShowNewBill(false)
+        if(setShowNewBill){
+          setShowNewBill(false)
+        }else{
+          navigate(`/admin/docs/${contactId}`)
+        }
       }
     }
   };
@@ -575,12 +547,22 @@ const NewBIll = ({ setShowNewBill }) => {
 
   return (
     <div>
-      <div className={styles.bg} onClick={() => setShowNewBill(false)}></div>
+      <div className={styles.bg} onClick={() => {
+        if(setShowNewBill){
+          setShowNewBill(false)
+        }else{
+          navigate(`/admin/docs/${contactId}`)
+        }
+        }}></div>
       <div className={styles.newContactContainer}>
         <ModalTemplate
           actionSave={handleCreateBill}
           onClick={() => {
-            setShowNewBill(false)
+            if(setShowNewBill){
+              setShowNewBill(false)
+            }else{
+              navigate(`/admin/docs/${contactId}`)
+            }
           }}
           typeTextHeader={t("new")}
           text={t("bill")}
@@ -610,11 +592,13 @@ const NewBIll = ({ setShowNewBill }) => {
                 setShowNewBill={setShowNewBill}
                 setShowDiscountModalNavigation={setShowDiscountModalNavigation}
                 setShowTaxModalNavigation={setShowTaxModalNavigation}
+                docsId={docsId}
               />
             </div>
             <div className={styles.containerNewContactForm}>
               <form
                 className={styles.newContactForm}
+                id="scrollContainer"
                 // onSubmit={handleCreateContact}
               >
              

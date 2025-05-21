@@ -18,6 +18,7 @@ const ProfileModalTemplate = ({
 }) => {
   const fileInputRef = useRef(null);
   const dispatch = useDispatch();
+  const [imgSrc, setImgSrc] = useState(image || emptyImage);
   // Función para redimensionar la imagen a 500x500px
   const resizeImage = (
     file,
@@ -82,6 +83,12 @@ const ProfileModalTemplate = ({
     fileInputRef.current.click();
   };
 
+    // Actualizar imgSrc cuando cambie la prop image
+    React.useEffect(() => {
+      setImgSrc(image || emptyImage);
+    }, [image]);
+  
+
   return (
     <div className={styles.profileModalContainer} style={{
       position:sticky &&'initial'
@@ -92,7 +99,11 @@ const ProfileModalTemplate = ({
             {letters}
           </div>
         ) : (
-          <img src={image || emptyImage} alt="Profile" />
+          <img
+          src={imgSrc}
+          alt="Profile"
+          onError={() => setImgSrc(emptyImage)} // <-- Esto maneja error de carga
+        />
         )}
 
         <div className={styles.camContainer} style={camStyles} onClick={triggerFileInput}>

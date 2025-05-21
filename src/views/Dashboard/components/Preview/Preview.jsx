@@ -1038,6 +1038,8 @@ const renderRow = (row, index) => (
       if (!url) {
         setErrorLoadingPdf(true);
       }
+
+      console.log("urlURL", url);
       setLoadingPdf(true);
       setTimeout(() => {
         setPdfUrl(url);

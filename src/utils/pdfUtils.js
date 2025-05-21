@@ -53,6 +53,31 @@ export const fetchPDF = async (currentId) => {
   }
 };
 
+export const getPdfBase64 = async (pdfId) => {
+  if (!pdfId) return null;
+
+  try {
+    const user = localStorage.getItem("user");
+    if (!user) return null;
+
+    const userJson = JSON.parse(user);
+    const token = userJson?.accessToken;
+    if (!token) return null;
+
+    const response = await apiBackend.get(`/user/getPdfBase64/${pdfId}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/pdf",
+      },
+    });
+
+    return response;
+  } catch (error) {
+    console.error("Error al obtener el PDF:", error);
+    return null;
+  }
+};
+
 export const fetchMetadataPDF = async (currentId) => {
   if (!currentId) return null;
 

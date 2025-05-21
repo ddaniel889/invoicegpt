@@ -319,6 +319,17 @@ overflow-x: auto;
     color: #71717a;
   }
 }
+.formNewProduct {
+  width: 90%;
+  margin: 0 auto;
+  height: 100vh;
+  overflow: scroll;
+  padding-bottom: 100px;
+  box-sizing: border-box;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
 
 .formNewProduct .label {
   /* border-bottom: 1px solid #11a3811f; */

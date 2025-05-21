@@ -624,6 +624,7 @@ const NewContact = ({
          <div className={styles.containerNewContactForm}>
             <form
               className={styles.newContactForm}
+              id="scrollContainer"
               // onSubmit={handleCreateContact}
             >
               <div className={styles.contactinfo}>

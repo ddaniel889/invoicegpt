@@ -50,6 +50,7 @@ const {
   getFileMetadataController,
   deleteBillingDetailController,
   getProfileImageById,
+  getPdfAsBase64Controller,
   // upload,
   // deleteAllDB,
   // getDB
@@ -108,6 +109,7 @@ userManagerRouter
   .get("/get-file-pdf/:etag", authenticateToken, getUniqueFileController)
   .get("/get-metadata-file-pdf/:etag", authenticateToken, getFileMetadataController)
   .delete("/delete-file-pdf/:etag", authenticateToken, deleteFileController)
+  .get("/getPdfBase64/:pdfId", authenticateToken, getPdfAsBase64Controller)
 
 
   .post("/create-variable", authenticateToken, createVariable)

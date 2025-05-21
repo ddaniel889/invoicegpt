@@ -27,14 +27,27 @@ import AddDiscount from "../../AddDiscount/AddDiscount";
 import AddTax from "../../AddTax/AddTax";
 import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";
-import { fetchMetadataPDF, fetchPDF, handleFileUpload } from "../../../../../utils/pdfUtils";
+import {
+  fetchMetadataPDF,
+  fetchPDF,
+  getPdfBase64,
+  handleFileUpload,
+} from "../../../../../utils/pdfUtils";
 import { getUserFiles } from "../../../../../actions/scaleway";
 import { useDispatch, useSelector } from "react-redux";
 import { languageFlags } from "../../../../../utils/flags";
-const BillNavigation = ({assets,setInfoBill,infoBill,addAssetsLine,setShowNewBill,setShowDiscountModalNavigation,setShowTaxModalNavigation}) => {
-  const dispatch = useDispatch()
+const BillNavigation = ({
+  assets,
+  setInfoBill,
+  infoBill,
+  addAssetsLine,
+  setShowNewBill,
+  setShowDiscountModalNavigation,
+  setShowTaxModalNavigation,
+  docsId,
+}) => {
+  const dispatch = useDispatch();
   const { user } = useSelector((state) => state.user);
-
 
   const { t } = useTranslation("navbarAdmin");
   const [pdfUrl, setPdfUrl] = useState(null);
@@ -72,12 +85,12 @@ const BillNavigation = ({assets,setInfoBill,infoBill,addAssetsLine,setShowNewBil
   const [localIcon, setIcon] = useState(0);
 
   const billItems = [
-    { id: "generalInformation", label: "generalInformation" },
-    { id: "invoiceHeader", label: "invoiceHeader" },
-    { id: "invoiceFooter", label: "invoiceFooter" },
-    { id: "concepts", label: "concepts" },
-    { id: "advanceOptions", label: "advanceOptions" },
-    { id: "paymentMethods", label: "paymentMethods" },
+    { id: "generalInformation", label: t("generalInformation") },
+    { id: "invoiceHeader", label: t("invoiceHeader") },
+    { id: "invoiceFooter", label: t("invoiceFooter") },
+    { id: "advanceOptions", label: t("advanceOptions") },
+    { id: "paymentMethods", label: t("paymentMethods") },
+    { id: "concepts", label: t("concepts") },
   ];
 
   const handleClick = () => {
@@ -86,105 +99,82 @@ const BillNavigation = ({assets,setInfoBill,infoBill,addAssetsLine,setShowNewBil
     }
   };
 
-const [currentId,setCurrentId] = useState(null)
+  const [currentId, setCurrentId] = useState(null);
 
-useEffect(() => {
-  
-  setCurrentId(infoBill._id)
-console.log('actualizando el id: ',infoBill._id)
-}, [infoBill._id])
+  useEffect(() => {
+    const fetchPdf = async () => {
+      const idToUse = docsId || infoBill?._id;
 
-  const fetchPdfAndSetId = async (file) => {
-    console.log('fetching')
-    setLoadingPdf(false);
-    setErrorLoadingPdf(false);
-    setInfoBill((prev) => ({
-      ...prev,
-      pdfUrl:null
-    }))
-    setPdfName(null);
-    setPdfType(null);
-    console.log('test',currentId)
-    if (currentId) {
-      const cleanId = currentId; // Elimina comillas al inicio y al final
-      console.log("cleanid", cleanId);
-      const url = await fetchPDF(cleanId); // Cargar el PDF con el id limpio
-      const metadataFiles = await fetchMetadataPDF(cleanId); // Cargar el PDF con el id limpio
-      const originalFilename = metadataFiles?.filename;
-      const parts = originalFilename?.split("-");
-      const realFilename = parts?.slice(1).join("-");
-      console.log("metadataFiles", metadataFiles);
-      if (!url) {
-        setErrorLoadingPdf(true);
-      }
-      setLoadingPdf(true);
-      setTimeout(() => {
-        console.log('url',url)
-     
-  setInfoBill((prev) => ({
-    ...prev,
-    pdfFile: file, // ✅ Guardamos el archivo real
-    pdfUrl:url, // solo para previsualizar
-  }));
-        setPdfUrl(url);
-        setPdfName(realFilename);
-        setPdfType(metadataFiles?.type);
-        setLoadingPdf(false);
-      }, 200);
-    }
-  };
+      if (idToUse) {
+        setCurrentId(idToUse);
+        const pdf = await getPdfBase64(idToUse); // si getPdfBase64 es async-thunk
+        console.log("pdf", pdf);
+        setInfoBill((prev) => ({
+          ...prev,
+          pdfUrl: pdf?.data?.pdfBase64, // solo para previsualizar
+        }));
+      } 
+    };
+
+    fetchPdf();
+  }, [infoBill?._id, docsId]);
 
   const handleDropFiles = async (event) => {
     event.preventDefault();
     const files = event.dataTransfer
       ? Array.from(event.dataTransfer.files)
       : Array.from(event.target.files);
-  
+
     const pdfFiles = files.filter((file) => file.type === "application/pdf");
-  
+
     if (pdfFiles.length > 0) {
       const file = pdfFiles[0];
-  
+
       // Previsualización inmediata (sin subir todavía)
       const previewUrl = URL.createObjectURL(file);
-  console.log('actualizando pendingfile',file)
+      console.log("previewUrl", previewUrl);
+      console.log("actualizando pendingfile", file);
       setPendingFile(file); // Guardamos archivo para subir después
-  
+
       setInfoBill((prev) => ({
         ...prev,
         pdfUrl: previewUrl, // Se puede ver el embed
         pdfFile: file,
       }));
-  
+
       setPdfUrl(previewUrl);
       setPdfName(file.name);
       setPdfType(file.type);
     }
   };
-  
+
   useEffect(() => {
     const maybeUpload = async () => {
-      console.log('testinggg',infoBill.ETag)
+      console.log("testinggg", infoBill.ETag);
       if (infoBill.ETag && pendingFile) {
-        console.log('subiendo pdf')
+        console.log("subiendo pdf");
         try {
           await handleFileUpload(pendingFile, infoBill.ETag); // Ahora subimos
           console.log("Archivo subido correctamente.");
           setPendingFile(null); // Limpiamos
 
           const userLocalStorage = localStorage.getItem("user");
-      const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
-      await dispatch(getUserFiles({ userId: user.id ,token: parsedUser.accessToken })).unwrap();
-      setShowNewBill(false)
+          const parsedUser = userLocalStorage
+            ? JSON.parse(userLocalStorage)
+            : null;
+          await dispatch(
+            getUserFiles({ userId: user.id, token: parsedUser.accessToken })
+          ).unwrap();
+          setShowNewBill(false);
         } catch (err) {
           console.error("Error al subir el archivo:", err);
         }
       }
     };
-  
+
     maybeUpload();
   }, [infoBill.ETag, pendingFile]);
-  
+
   const handleDragOver = (event) => {
     event.preventDefault(); // Necesario para permitir el "drop"
   };
@@ -209,64 +199,71 @@ console.log('actualizando el id: ',infoBill._id)
 
   const handlePercentageChange = async (value, field, isPercentage = false) => {
     console.log("actualizando", value, field);
-  
+
     setInfoBill((prev) => {
       const subtotal = prev.subtotal;
       const parsedValue = parseFloat(value);
-  
+
       if (!value || isNaN(parsedValue)) {
         console.log("Valor inválido");
         return prev;
       }
-  
+
       const updatedDoc = { ...prev };
       let computedValue;
       let computedPercentage;
-  
+
       if (isPercentage) {
-        computedValue = Number(((parsedValue / 100) * (subtotal || 0)).toFixed(2));
+        computedValue = Number(
+          ((parsedValue / 100) * (subtotal || 0)).toFixed(2)
+        );
         computedPercentage = Number(parsedValue.toFixed(2));
       } else {
         computedValue = Number(parsedValue.toFixed(2));
-  
+
         if (!subtotal || subtotal === 0) {
           console.warn("No se puede calcular el porcentaje: subtotal es 0");
           computedPercentage = 0;
         } else {
-          computedPercentage = Number(((parsedValue / subtotal) * 100).toFixed(2));
+          computedPercentage = Number(
+            ((parsedValue / subtotal) * 100).toFixed(2)
+          );
         }
       }
-  
+
       updatedDoc[field] = computedValue;
-  
+
       if (field === "discount") {
         updatedDoc.discountPercentage = computedPercentage;
       } else if (field === "tax") {
         updatedDoc.taxPercentage = computedPercentage;
       }
-  
-      const discount = field === "discount" ? computedValue : prev.discount || 0;
+
+      const discount =
+        field === "discount" ? computedValue : prev.discount || 0;
       const tax = field === "tax" ? computedValue : prev.tax || 0;
-      const effectiveSubtotal = field === "subtotal" ? computedValue : subtotal || 0;
+      const effectiveSubtotal =
+        field === "subtotal" ? computedValue : subtotal || 0;
       const total = field === "total" ? computedValue : prev.total || 0;
-  
+
       if (field === "total") {
         updatedDoc.subtotal = Number((total + discount - tax).toFixed(2));
       } else if (["discount", "tax", "subtotal"].includes(field)) {
-        updatedDoc.total = Number((effectiveSubtotal - discount + tax).toFixed(2));
+        updatedDoc.total = Number(
+          (effectiveSubtotal - discount + tax).toFixed(2)
+        );
       }
-  
+
       console.log("updatedDoc", updatedDoc);
       return updatedDoc;
     });
   };
-  
+
   const [searchTerm, setSearchTerm] = useState("");
 
   const searchInputRef = useRef(null);
   // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "k");
-
 
   const currenciesOptions = [
     { name: "United States Dollar", code: "USD", symbol: "US$" },
@@ -344,8 +341,6 @@ console.log('actualizando el id: ',infoBill._id)
         )}
       </div>
       <div className={styles.btnTemplate}>
-    
-
         <Button
           type="white"
           headerStyle={{
@@ -393,8 +388,7 @@ console.log('actualizando el id: ',infoBill._id)
             <CustomDropdown
               editable={true}
               editing={true}
-              options={languageFlags.map(flag => flag.text)}
-
+              options={languageFlags.map((flag) => flag.text)}
               //   icons={icons}
               //   stateStripe={true}
               selectedOption={infoBill.language}
@@ -421,7 +415,7 @@ console.log('actualizando el id: ',infoBill._id)
             <CustomDropdown
               editable={true}
               editing={true}
-              options={currenciesOptions.map(currency => currency.code)}
+              options={currenciesOptions.map((currency) => currency.code)}
               //   icons={icons}
               //   stateStripe={true}
               selectedOption={infoBill.currency}
@@ -495,23 +489,28 @@ console.log('actualizando el id: ',infoBill._id)
         </div>
       </div>
 
-      <Button type="white" headerStyle={{
-        borderRadius:"999px",
-        width:"fit-content"
-      }} action={addAssetsLine}>
-        {t('newAssetsLine')}
+      <Button
+        type="white"
+        headerStyle={{
+          borderRadius: "999px",
+          width: "fit-content",
+        }}
+        action={addAssetsLine}
+      >
+        {t("newAssetsLine")}
       </Button>
       <div
-      className={styles.parameters}
+        className={styles.parameters}
         onClick={() => {
           setIsParameterVisible((prev) => !prev);
         }}
       >
-        <ArrowDown style={{
-            transform:isParametersVisible && 'rotate(180deg)',
-            transition:"all 300ms",
-            
-        }}/>
+        <ArrowDown
+          style={{
+            transform: isParametersVisible && "rotate(180deg)",
+            transition: "all 300ms",
+          }}
+        />
         {t("assets")} <span>{assets?.length > 1 && `(${assets?.length})`}</span>
       </div>
 
@@ -542,12 +541,10 @@ console.log('actualizando el id: ',infoBill._id)
       >
         <ul>
           {assets?.map((assets) => (
-            <li>{assets.name || t('parameterName')}</li>
+            <li>{assets.name || t("parameterName")}</li>
           ))}
         </ul>
       </div>
-      
- 
 
       {showDiscountModal && (
         <AddDiscount

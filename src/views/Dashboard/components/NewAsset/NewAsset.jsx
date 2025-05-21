@@ -797,7 +797,7 @@ const NewProduct = ({
             <div
               className={`${styles.newClientContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
             >
-              <form className={styles.formNewProduct}>
+              <form className={styles.formNewProduct} id="scrollContainer">
                 <div className={styles.contactinfo}>
                   <ProfileModalTemplate
                     image={userData?.image}

@@ -19,7 +19,10 @@ const addDoc = async (req, res) => {
 
     if (files && files.length > 0 && parsedDoc.location) {
       console.log('si hay archivos')
-      const path = `${parsedDoc.location}/`;
+      const path = parsedDoc.location.endsWith('/') 
+  ? parsedDoc.location 
+  : `${parsedDoc.location}/`;
+
       const bucketName = "factura-gpt";
 
       const uploadPromises = files.map((file) => {

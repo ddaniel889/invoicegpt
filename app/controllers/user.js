@@ -1542,6 +1542,40 @@ const uploadFileController = async (req, res) => {
   }
 };
 
+
+const getPdfAsBase64Controller = async (req, res) => {
+  try {
+    const { user } = req;
+    const id = user._id.split("_").pop();
+    const { pdfId } = req.params;
+
+    const db = await connectDB(`db_${id}_pdfs`);
+    const doc = await db.get(pdfId, { attachments: true });
+
+    // Obtener el primer adjunto (asumiendo que solo hay uno)
+    const attachmentName = Object.keys(doc._attachments)[0];
+    const attachment = doc._attachments[attachmentName];
+
+    if (!attachment || !attachment.data) {
+      return res.status(404).json({ message: "Adjunto no encontrado" });
+    }
+
+    const base64 = `data:${attachment.content_type};base64,${attachment.data}`;
+
+    res.status(200).json({
+      filename: attachmentName,
+      pdfBase64: base64,
+    });
+  } catch (err) {
+    console.error("Error al obtener el PDF:", err);
+    res
+      .status(500)
+      .json({ message: "Error al obtener el archivo", error: err.message });
+  }
+};
+
+
+
 const getUniqueFileController = async (req, res) => {
   try {
     const { etag } = req.params;
@@ -2070,6 +2104,7 @@ module.exports = {
 
   // Controladores para manejo de archivos PDF
   uploadFileController: catchedAsync(uploadFileController),
+  getPdfAsBase64Controller: catchedAsync(getPdfAsBase64Controller),
   getUniqueFileController: catchedAsync(getUniqueFileController),
   getFileMetadataController: catchedAsync(getFileMetadataController),
   deleteFileController: catchedAsync(deleteFileController),
