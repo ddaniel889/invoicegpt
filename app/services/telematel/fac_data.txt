@@ -10,17 +10,18 @@
             <product_reference type="string">%productRef%</product_reference>
             <brand_id type="integer">0</brand_id>
             <notification_id type="integer">0</notification_id>
-            <description type="float">%productDescription%</description>
+            <description>%productDescription%</description>
             <discount_1 type="float">%productDiscountAmount%</discount_1>
             <notification_line_number type="integer">%n%</notification_line_number>
             <line_order type="integer">%n%</line_order>
             <price_quantity type="float">1.00</price_quantity>
             <price type="float">%productImportUnit%</price>
-            <line_type type="string">A</line_type>      
+            <line_type type="string">A</line_type>  
     </lines>
     <taxes for-data="productList">
             <tax_id type="float">1</tax_id>
     </taxes>
+    <protocol>OCR</protocol>    
     <supplier_invoice_id type="string">%numberDocument%</supplier_invoice_id>
     <invoice_type></invoice_type>
 </invoice>

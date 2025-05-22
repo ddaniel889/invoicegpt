@@ -488,6 +488,7 @@
   max-height: 25px;
   flex: 1;
     overflow-x: auto;
+    overflow-y: hidden;
   -ms-overflow-style: none;
   scrollbar-width: none;
   white-space: nowrap;

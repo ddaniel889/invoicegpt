@@ -253,21 +253,19 @@ export default function InvoicePanel() {
             selectedFileS3={selectedFileS3}
           />
           {hasNote && (
-            <>
-              <CreateNotePopup
-                hasNote={hasNote}
-                setHasNote={setHasNote}
-                noteColor={noteColor}
-                setNoteColor={setNoteColor}
-                setCreatedNote={setCreatedNote}
-                editorContentFinal={editorContentFinal}
-                setEditorContentFinal={setEditorContentFinal}
-                setEditingNote={setEditingNote}
-                editingNote={editingNote}
-                isAnimating={isAnimating}
-                setIsAnimating={setIsAnimating}
-              />
-            </>
+            <CreateNotePopup
+              hasNote={hasNote}
+              setHasNote={setHasNote}
+              noteColor={noteColor}
+              setNoteColor={setNoteColor}
+              setCreatedNote={setCreatedNote}
+              editorContentFinal={editorContentFinal}
+              setEditorContentFinal={setEditorContentFinal}
+              setEditingNote={setEditingNote}
+              editingNote={editingNote}
+              isAnimating={isAnimating}
+              setIsAnimating={setIsAnimating}
+            />
           )}
         </>
       )}

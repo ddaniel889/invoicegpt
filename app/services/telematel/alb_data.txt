@@ -2,7 +2,7 @@
 <delivery>
   <vendor_id type="number">%supplierId%</vendor_id>
   <vendor_delivery_note_id type="string">%numberDocument%</vendor_delivery_note_id>
-  <reference>parking</reference>
+  <reference>%refDocument%</reference>
   <lines for-data="productList">
         <quantity type="number">%productQuantity%</quantity>
         <received_quantity type="number">%productQuantity%</received_quantity>
@@ -28,6 +28,6 @@
         <purchasing_group_serial_number></purchasing_group_serial_number>
         <line_type type="string">%n%</line_type>
         <pending_data>%pending_data%</pending_data>
-        <packing_unit_quantity type="decimal">1.00</packing_unit_quantity>
+        <packing_unit_quantity type="float">1.00</packing_unit_quantity>
   </lines>
 </delivery>

@@ -64,6 +64,7 @@ const ini_document = {
       - "expirationDateMonth": Mes de vencimiento de la factura.
       - "expirationDateDay": Día de vencimiento de la factura.
       - "numberDocument": Número de la factura / albaran.
+      - "refDocument": Referencia del documento.
       - "companyCif": CIF de la empresa.
       - "taxesRate": Valor de los impuestos e.g 21, es un entero.
       - Totales:
