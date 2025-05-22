@@ -276,9 +276,9 @@ const NewProduct = ({
   const [image, setImage] = useState({});
 
   const tableHeaders = [
-    { label: t("name"), key: "name" },
+    { label: t("nameOrDescription"), key: "name" },
     { label: t("unitPrice"), key: "unitPrice" },
-    { label: t("sku"), key: "sku" },
+    { label: 'SKU', key: "sku" },
     { label: t("tax"), key: "tax" },
     { label: t(""), key: "" },
   ];
@@ -771,7 +771,7 @@ const NewProduct = ({
       <div className={styles.bg} onClick={() => handleCloseNewClient()}></div>
       <div className={styles.newProductContainer}>
         <ModalTemplate
-          text={type}
+          text={t('asset')}
           typeTextHeader={
             asset && Object.keys(asset).length > 0 ? t("edit") : t("new")
           }
@@ -1022,7 +1022,7 @@ const NewProduct = ({
 
                     <div className={styles.label}>
                       <EditableInput
-                        label={t("#Id")}
+                        label={'# ID'}
                         nameInput={"code"}
                         placeholderInput={"#"}
                         isEditing={inputsEditing.code}
@@ -1148,11 +1148,12 @@ const NewProduct = ({
                             </Button>
                             <div className={styles.infoCustomLabel}>
                               {!editingLocation ? (
-                                <span>{userData?.name_store}</span>
+                                <span>{userData?.name_store || t('nameStore')}</span>
                               ) : (
                                 <input
                                   type="text"
                                   value={userData?.name_store}
+                                  placeholder={t('nameStore')}
                                   onChange={(e) => {
                                     setUserData({
                                       ...userData,
@@ -1188,7 +1189,7 @@ const NewProduct = ({
                       <EditableInput
                         label={t("type")}
                         nameInput={"type"}
-                        placeholderInput={t("specifiesCharacteristicsArticle")}
+                        placeholderInput={t("purchaseSale")}
                         type="dropdown"
                         isEditing={inputsEditing.typeFinancialInformation}
                         value={userData?.typeFinancialInformation}
@@ -1212,7 +1213,7 @@ const NewProduct = ({
                       <EditableInput
                         label={t("typeOfExpense")}
                         nameInput={"typeOfExpense"}
-                        placeholderInput={t("specifiesCharacteristicsArticle")}
+                        placeholderInput={t("sale")}
                         type="dropdown"
                         isEditing={inputsEditing.typeOfExpense}
                         value={userData?.typeOfExpense}
@@ -1274,7 +1275,7 @@ const NewProduct = ({
                           </Button>
                           <div className={styles.infoCustomLabel}>
                             {!editingTax ? (
-                              <span>{userData?.taxQuantity}</span>
+                              <span>{userData?.taxQuantity}%</span>
                             ) : (
                               <input
                                 type="number"
@@ -1295,7 +1296,7 @@ const NewProduct = ({
                                 disabled={!editingTax}
                               />
                             )}
-                            %
+                            
                             <div className={styles.btnContainer}>
                               <Button
                                 type="button"
@@ -1325,7 +1326,7 @@ const NewProduct = ({
                           </Button>
                           <div className={styles.infoCustomLabel}>
                             {!retention ? (
-                              <span>{userData?.retentionQuantity}</span>
+                              <span>{userData?.retentionQuantity}%</span>
                             ) : (
                               <input
                                 type="number"
@@ -1346,7 +1347,7 @@ const NewProduct = ({
                                 disabled={!retention}
                               />
                             )}
-                            %
+                            
                             <div className={styles.btnContainer}>
                               <Button
                                 type="button"
@@ -1425,12 +1426,13 @@ const NewProduct = ({
                     </Button>
 
                     {userData?.insumo?.length == 0 || !userData?.insumo ? (
-                      <SkeletonScreen
-                        labelText={t("noAssetFound")}
-                        helperText={t("yourAssetsListedHere")}
-                        showInput={true}
-                        enableLabelClick={false}
-                      />
+                      ''
+                      // <SkeletonScreen
+                      //   labelText={t("noAssetFound")}
+                      //   helperText={t("yourAssetsListedHere")}
+                      //   showInput={true}
+                      //   enableLabelClick={false}
+                      // />
                     ) : (
                       <DynamicTable
                         columns={tableHeaders}
@@ -1471,12 +1473,13 @@ const NewProduct = ({
                     </Button>
 
                     {userData?.substitute?.length == 0 || !userData?.substitute ? (
-                      <SkeletonScreen
-                        labelText={t("noAssetFound")}
-                        helperText={t("yourAssetsListedHere")}
-                        showInput={true}
-                        enableLabelClick={false}
-                      />
+                      ''
+                      // <SkeletonScreen
+                      //   labelText={t("noAssetFound")}
+                      //   helperText={t("yourAssetsListedHere")}
+                      //   showInput={true}
+                      //   enableLabelClick={false}
+                      // />
                     ) : (
                       <DynamicTable
                         columns={tableHeaders}

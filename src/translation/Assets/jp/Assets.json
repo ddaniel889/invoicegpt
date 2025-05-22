@@ -93,5 +93,21 @@
   "open": "開く",
   "talkToAI": "AIと話す",
   "double": "複製する",
-  "allTransactionsListedHere": "この資産を含むすべてのドキュメントがここに一覧表示されます"
+  "allTransactionsListedHere": "この資産を含むすべてのドキュメントがここに一覧表示されます",
+  "assetIdentification": "資産識別" ,
+  "nameStore": "倉庫1, A2, A3" ,
+  "financialInformation": "財務情報" ,
+  "typeOfExpense": "支出/収入の種類" ,
+  "purchaseSale": "購入、販売" ,
+  "purchase": "購入",
+  "retention": "保持" ,
+  "addRetention": "保持を追加" ,
+  "costproduction": "生産/取得コスト",
+  "checkIfYouWantAddCostProduction": "資産の取得原価を追加する場合は、チェックボックスをオンにしてください",
+  "complementaryAndSubstitute": "補完品と代替品" ,
+  "addInsumo": "資材を追加" ,
+  "unitPrice": "単価（希望小売価格）" ,
+  "article": "記事" ,
+  "addsubstitute": "代替品を追加" ,
+  "fileTitle": "ファイルのタイトル" 
 }

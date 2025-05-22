@@ -126,6 +126,27 @@
   "wantToDeleteAutomation": "Are you sure you want to delete this automation?" ,
   "deleteAutomation": "Delete Automation"  ,
   "Paid": "Paid" ,
-  "pending": "Pending"
+  "pending": "Pending",
+  "generalInformation": "General information" ,
+  "invoiceHeader": "Invoice header",
+  "invoiceFooter": "Invoice footer",
+  "advanceOptions": "Advanced options",
+  "concepts": "Concepts" ,
+  "paymentMethods": "Payment Methods" ,
+  "state": "State",
+  "currency": "Currency" ,
+  "tax": "Tax" ,
+  "BaseImponible": "Taxable Base",
+  "iva": "VAT" ,
+  "retention": "Retention",
+  "expensesCovered": "Expenses covered",
+  "amountAlreadyPaid": "Amount already paid",
+  "totalToPay": "Total to pay" ,
+  "newAssetsLine": "New assets line" ,
+  "searchAutomations": "Search" ,
+  "assetName": "Asset Name" ,
+  "invoiceDoesntContainFile": "This invoice does not contain a file, click or drag one to add" ,
+  "documentTitle": "Document Title" ,
+  "type": "Type"
 }
 

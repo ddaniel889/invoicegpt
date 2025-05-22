@@ -8,6 +8,7 @@ import KIcon from "../../../assets/KIcon.svg";
 import { ReactComponent as RedTrash } from "../../../assets/redTrash.svg";
 
 import { ReactComponent as ArrowDown } from "../../../assets/arrowDownGray.svg";
+import { ReactComponent as AddBlack } from "../../../assets/addBlack.svg";
 import ItemNavigation from "../ItemNavigation/ItemNavigation";
 const ContactAssetNavigation = ({
   type,
@@ -39,14 +40,14 @@ const ContactAssetNavigation = ({
     ));
 
   const contactItems = [
-    { id: "contactIdentification", label: "contactIdentification" },
-    { id: "billingDetails", label: "billingDetails" },
+    { id: "contactIdentification", label: t('contactIdentification') },
+    { id: "billingDetails", label: t('billingDetails') },
   ];
 
   const assetItems = [
-    { id: "assetIdentification", label: "assetIdentification" },
-    { id: "financialInformation", label: "financialInformation" },
-    { id: "complementaryAndSubstitute", label: "complementaryAndSubstitute" },
+    { id: "assetIdentification", label: t('assetIdentification') },
+    { id: "financialInformation", label: t('financialInformation') },
+    { id: "complementaryAndSubstitute", label: t('complementaryAndSubstitute') },
   ];
 
   const addParameter = () => {
@@ -83,7 +84,7 @@ const ContactAssetNavigation = ({
           width: "fit-content",
         }}
       >
-        {t("addParameter")}
+       <AddBlack/> {t("addParameter")}
       </Button>
 
       <div

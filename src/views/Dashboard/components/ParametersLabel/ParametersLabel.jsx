@@ -14,6 +14,7 @@ import { ReactComponent as ArrowDown } from "../../assets/arrowDownGray.svg";
 import { ReactComponent as Minus } from "../../assets/minus.svg";
 import styles from "./ParametersLabel.module.css";
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
+import { ReactComponent as AddBlack } from "../../assets/addBlack.svg";
 import { useTranslation } from "react-i18next";
 import Button from "../Button/Button";
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
@@ -122,7 +123,7 @@ export const ParametersLabel = ({
           }}
           action={addParameter}
         >
-          {t("addParameter")}
+        <AddBlack/>  {t("addParameter")}
         </Button>
       </div>
       <div

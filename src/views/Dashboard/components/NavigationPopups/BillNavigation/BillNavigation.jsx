@@ -3,15 +3,6 @@ import styles from "./BillNavigation.module.css";
 import ItemNavigation from "../ItemNavigation/ItemNavigation";
 import { useTranslation } from "react-i18next";
 
-import { ReactComponent as Phone } from "../../../assets/phoneIcon.svg";
-import { ReactComponent as GreenMailIcon } from "../../../assets/greenMailIcon.svg";
-import { ReactComponent as GreenWebIcon } from "../../../assets/greenWebIcon.svg";
-import { ReactComponent as GreenPhoneIcon } from "../../../assets/greenPhoneIcon.svg";
-import { ReactComponent as GrayTagIcon } from "../../../assets/grayTagIcon.svg";
-import { ReactComponent as GreenCopyIcon } from "../../../assets/greenCopyIcon.svg";
-import { ReactComponent as FileIcon } from "../../../assets/fileIcon.svg";
-import { ReactComponent as Pencil } from "../../../assets/pencilEdit.svg";
-import { ReactComponent as BlackCheckboxIcon } from "../../../assets/blackCheckboxIcon.svg";
 import KIcon from "../../../assets/KIcon.svg";
 import { ReactComponent as ArrowDown } from "../../../assets/arrowDownGray.svg";
 
@@ -20,6 +11,7 @@ import { ReactComponent as LittleIconStateStripeDue } from "../../../assets/litt
 import { ReactComponent as LittleIconStateStripePaid2 } from "../../../assets/littleIconStateStripePaid2.svg";
 import { ReactComponent as LittleIconStateStripeDefaulted2 } from "../../../assets/littleIconStateStripeDefaulted2.svg";
 import { ReactComponent as LittleIconStateStripeVoided2 } from "../../../assets/littleIconStateStripeVoided2.svg";
+import { ReactComponent as AddBlack } from "../../../assets/addBlack.svg";
 import Button from "../../Button/Button";
 import CustomDropdown from "../../CustomDropdown/CustomDropdown";
 import EditableRow from "../../Preview/EditableRow/EditableRow";
@@ -36,6 +28,8 @@ import {
 import { getUserFiles } from "../../../../../actions/scaleway";
 import { useDispatch, useSelector } from "react-redux";
 import { languageFlags } from "../../../../../utils/flags";
+import SeeBill from "../../Preview/SeeBill/SeeBill";
+import SendEmailModal from "../../SendEmailModal/SendEmailModal";
 const BillNavigation = ({
   assets,
   setInfoBill,
@@ -63,6 +57,9 @@ const BillNavigation = ({
 
   const [showTaxModal, setShowTaxModal] = useState(false);
   const [showDiscountModal, setShowDiscountModal] = useState(false);
+  const [file, setFile] = useState(null);
+  const [seeBill, setSeeBill] = useState(false);
+  const [mailModal, setMailModal] = useState(false);
 
   const colorMap = {
     [t("Paid")]: "#009F7A",
@@ -88,9 +85,9 @@ const BillNavigation = ({
     { id: "generalInformation", label: t("generalInformation") },
     { id: "invoiceHeader", label: t("invoiceHeader") },
     { id: "invoiceFooter", label: t("invoiceFooter") },
+    { id: "concepts", label: t("concepts") },
     { id: "advanceOptions", label: t("advanceOptions") },
     { id: "paymentMethods", label: t("paymentMethods") },
-    { id: "concepts", label: t("concepts") },
   ];
 
   const handleClick = () => {
@@ -455,13 +452,14 @@ const BillNavigation = ({
         />
       </div>
       <div className={`${styles.infoBill} ${styles.payInfo}`}>
+      
         <p>
-          <span>{t("taxBase")} 21%</span>
+          <span>{t("BaseImponible")} 21%</span>
           <span>0,00 €</span>
         </p>
 
         <p>
-          <span>{t("Base imponible")} 21%</span>
+          <span>{t("iva")} 21%</span>
           <span>0,00 €</span>
         </p>
 
@@ -497,7 +495,7 @@ const BillNavigation = ({
         }}
         action={addAssetsLine}
       >
-        {t("newAssetsLine")}
+     <AddBlack/>   {t("newAssetsLine")}
       </Button>
       <div
         className={styles.parameters}
@@ -548,7 +546,7 @@ const BillNavigation = ({
           {assets?.filter((item) =>
                 item.name.toLowerCase().includes(searchTerm.toLowerCase())
               ).map((assets) => (
-            <li>{assets.name || t("parameterName")}</li>
+            <li>{assets.name || t("assetName")}</li>
           ))}
         </ul>
       </div>
@@ -572,6 +570,25 @@ const BillNavigation = ({
           setTaxQuantity={setInfoBill}
           handlePercentageChange={handlePercentageChange}
         />
+      )}
+           {mailModal && (
+        <SendEmailModal
+          setMailModal={setMailModal}
+          mailModal={mailModal}
+          isAnimating={isAnimating}
+          setIsAnimating={setIsAnimating}
+          currentId={currentId}
+          pdfUrl={infoBill?.pdfUrl}
+          setSeeBill={setSeeBill}
+          file={infoBill?.file}
+          setFile={setFile}
+          pdfName={pdfName}
+          pdfType={pdfType}
+        />
+      )}
+
+{seeBill && (
+        <SeeBill pdfUrl={infoBill?.pdfUrl} file={infoBill?.file} setSeeBill={setSeeBill} setMailModal={setMailModal}/>
       )}
     </div>
   );

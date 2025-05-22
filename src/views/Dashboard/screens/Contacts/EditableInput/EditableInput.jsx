@@ -132,14 +132,14 @@ const EditableInput = ({
         ) : type == "dropdown" ? (
           <>
           {!isEditing ? (
-            <span>{value || t('purchaseSale')}</span>
+            <span>{value || placeholderInput}</span>
           ) : (
             <CustomDropdown
             // editable={editingLanguage}
             // editing={editingLanguage}
             options={optionsDropdown}
             customStyles={styles.noPadding}
-            selectedOption={value || t('selectAnOption')}
+            selectedOption={value }
             setSelectedOption={(option) =>
               onChange(option)
             }

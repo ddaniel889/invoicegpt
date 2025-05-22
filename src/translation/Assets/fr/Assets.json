@@ -93,5 +93,21 @@
   "open": "Ouvrir",
   "talkToAI": "Parler à l'IA",
   "double": "Dupliquer",
-  "allTransactionsListedHere": "Tous les documents avec cet actif seront listés ici"
+  "allTransactionsListedHere": "Tous les documents avec cet actif seront listés ici",
+  "assetIdentification": "Identification de l'actif" ,
+  "nameStore": "Entrepôt1, A2, A3",
+  "financialInformation": "Informations financières" ,
+  "typeOfExpense": "Type de dépense/revenu",
+  "purchaseSale": "Achat, Vente" ,
+  "purchase": "Achat",
+  "retention": "Rétention" ,
+  "addRetention": "Ajouter une rétention",
+  "costproduction": "Coût de production/d'acquisition",
+  "checkIfYouWantAddCostProduction": "Cochez la case si vous souhaitez ajouter le coût d'acquisition de l'actif",
+  "complementaryAndSubstitute": "Complémentaires et substituts",
+  "addInsumo": "Ajouter une ressource" ,
+  "unitPrice": "Prix unitaire (PVP)",
+  "article": "Article" ,
+  "addsubstitute": "Ajouter un remplaçant" ,
+  "fileTitle": "Titre du fichier" 
 }

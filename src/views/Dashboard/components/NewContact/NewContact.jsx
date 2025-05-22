@@ -15,6 +15,7 @@ import { ReactComponent as GreenPhoneIcon } from "../../assets/greenPhoneIcon.sv
 import { ReactComponent as GrayTagIcon } from "../../assets/grayTagIcon.svg";
 import { ReactComponent as GreenCopyIcon } from "../../assets/greenCopyIcon.svg";
 import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
+import { ReactComponent as AddBlack } from "../../assets/addBlack.svg";
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { ReactComponent as BlackCheckboxIcon} from "../../assets/blackCheckboxIcon.svg";
 import PayMethod from "../PayMethod/PayMethod";
@@ -1065,7 +1066,7 @@ const NewContact = ({
                           borderRadius:"999px"
                         }}
                       >
-                        {t("addAddress")}
+                     <AddBlack/>   {t("addAddress")}
                       </Button>
 
                       <Button
@@ -1181,7 +1182,7 @@ const NewContact = ({
                       <Button type="white" action={addPayMethod} headerStyle={{
                         borderRadius:"999px"
                       }}>
-                        {t("addPayMethod")}
+                    <AddBlack/>    {t("addPayMethod")}
                       </Button>
                       <Button
                         action={() => {

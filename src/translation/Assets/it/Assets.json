@@ -93,5 +93,21 @@
   "open": "Apri",
   "talkToAI": "Parla con l'IA",
   "double": "Duplica",
-  "allTransactionsListedHere": "Tutti i documenti con questo asset saranno elencati qui"
+  "allTransactionsListedHere": "Tutti i documenti con questo asset saranno elencati qui",
+  "assetIdentification": "Identificazione del bene" ,
+  "nameStore": "Magazzino1, A2, A3" ,
+  "financialInformation": "Informazioni finanziarie" ,
+  "typeOfExpense": "Tipo di spesa/entrata" ,
+  "purchaseSale": "Acquisto, Vendita",
+  "purchase": "Acquisto",
+  "retention": "Ritenzione",
+  "addRetention": "Aggiungi ritenzione",
+  "costproduction": "Costo di produzione/acquisizione",
+  "checkIfYouWantAddCostProduction": "Seleziona la casella se vuoi aggiungere il costo di acquisizione dell'attivo" ,
+  "complementaryAndSubstitute": "Complementari e sostituti" ,
+  "addInsumo": "Aggiungi risorsa",
+  "unitPrice": "Prezzo unitario (PVP)" ,
+  "article": "Articolo",
+  "addsubstitute": "Aggiungi sostituto",
+  "fileTitle": "Titolo del file" 
 }
