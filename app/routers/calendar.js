@@ -1,5 +1,9 @@
 const { Router } = require('express')
 const calendarRouter = Router()
+
+const { authenticateToken } = require('../middlewares/auth/auth')
+
+
 const {
 	deleteEventController,
 	getCalendarEventsController,
@@ -26,39 +30,28 @@ const {
 	updateWorkShiftActivityController,
 } = require('../controllers/calendar')
 
-calendarRouter.post('/createCalendar', createCalendarController)
-calendarRouter.post('/getUserCalendars', getUserCalendarsController)
-calendarRouter.post('/deleteCalendar', deleteCalendarController)
-calendarRouter.post('/updateCalendar', updateCalendarController)
-calendarRouter.post('/createEvent', createEventController)
-calendarRouter.post('/updateEvent', updateEventController)
-calendarRouter.post('/createSharedEvent', createSharedEventController)
-calendarRouter.post('/getCalendarEvents', getCalendarEventsController)
-calendarRouter.post('/getUserSharedEvents', getUserSharedEventsController)
-calendarRouter.post('/deleteEvent', deleteEventController)
-calendarRouter.post('/checkForCalendarDB', checkForCalendarDBController)
-calendarRouter.post(
-	'/getAllUserPendingInvitations',
-	getAllUserPendingInvitationsController
-)
-calendarRouter.post('/getEventDataByJoinId', getEventDataByJoinIdController)
-calendarRouter.post('/getCalendarByShareId', getCalendarByShareIdController)
-calendarRouter.post('/acceptInvitation', acceptInvitationController)
-calendarRouter.post('/cancelInvitation', cancelInvitationController)
-calendarRouter.post('/sendInvitationEmail', sendInvitationEmailController)
-calendarRouter.post(
-	'/getAcceptedInvitations',
-	getAcceptedInvitationsEventsController
-)
-calendarRouter.post('/getUserWorkShifts', getUserWorkShiftsController)
-calendarRouter.post('/addUserWorkShift', addUserWorkShiftController)
-calendarRouter.post('/addTaskToWorkShift', addTaskToWorkShiftController)
-calendarRouter.post(
-	'/removeTaskFromWorkShift',
-	removeTaskFromWorkShiftController
-)
-calendarRouter.post(
-	'/updateWorkShiftActivity',
-	updateWorkShiftActivityController
-)
+calendarRouter.post('/createCalendar', authenticateToken, createCalendarController)
+calendarRouter.post('/getUserCalendars', authenticateToken, getUserCalendarsController)
+calendarRouter.post('/deleteCalendar', authenticateToken, deleteCalendarController)
+calendarRouter.post('/updateCalendar', authenticateToken, updateCalendarController)
+calendarRouter.post('/createEvent', authenticateToken, createEventController)
+calendarRouter.post('/updateEvent', authenticateToken, updateEventController)
+calendarRouter.post('/createSharedEvent', authenticateToken, createSharedEventController)
+calendarRouter.post('/getCalendarEvents', authenticateToken, getCalendarEventsController)
+calendarRouter.post('/getUserSharedEvents', authenticateToken, getUserSharedEventsController)
+calendarRouter.post('/deleteEvent', authenticateToken, deleteEventController)
+calendarRouter.post('/checkForCalendarDB', authenticateToken, checkForCalendarDBController)
+calendarRouter.post('/getAllUserPendingInvitations', authenticateToken, getAllUserPendingInvitationsController)
+calendarRouter.post('/getEventDataByJoinId', authenticateToken, getEventDataByJoinIdController)
+calendarRouter.post('/getCalendarByShareId', authenticateToken, getCalendarByShareIdController)
+calendarRouter.post('/acceptInvitation', authenticateToken, acceptInvitationController)
+calendarRouter.post('/cancelInvitation', authenticateToken, cancelInvitationController)
+calendarRouter.post('/sendInvitationEmail', authenticateToken, sendInvitationEmailController)
+calendarRouter.post('/getAcceptedInvitations', authenticateToken, getAcceptedInvitationsEventsController)
+calendarRouter.post('/getUserWorkShifts', authenticateToken, getUserWorkShiftsController)
+calendarRouter.post('/addUserWorkShift', authenticateToken, addUserWorkShiftController)
+calendarRouter.post('/addTaskToWorkShift', authenticateToken, addTaskToWorkShiftController)
+calendarRouter.post('/removeTaskFromWorkShift', authenticateToken, removeTaskFromWorkShiftController)
+calendarRouter.post('/updateWorkShiftActivity', authenticateToken, updateWorkShiftActivityController)
+
 module.exports = calendarRouter

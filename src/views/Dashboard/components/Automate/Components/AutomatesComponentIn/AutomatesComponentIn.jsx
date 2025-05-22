@@ -155,6 +155,59 @@ const AutomatesComponentIn = ({
     actionFrequency: null,
   });
 
+  const [smtpConfiguration, setSmtpConfiguration] = useState({
+    type: "SMTP",
+    folderLocation: "/Inicio/",
+    includeAllRemitents: true,
+    subjectExactMatch: true,
+    bodyExactMatch: true,
+    attachmentExactMatch: true,
+    selectedTypes: [],
+    addedRemitents: [],
+    subjectKeyWords: [],
+    bodyKeyWords: [],
+    emailConnectionData: [],
+    selectedEmailConnection: "",
+    fileName: "",
+    tags: "",
+    notificateAfterExport: false,
+    notificateGmail: false,
+    notificateWhatsApp: false,
+    gmailTo: "",
+    gmailSubject: "",
+    gmailBody: "",
+    whatsAppToNotificate: "",
+    whatsAppMessage: "",
+
+    inputType: true,
+
+    totalAmount: {
+      currency: "USD",
+      min: 0,
+      max: 0,
+    },
+    labels: null,
+    filesExactMatch: false,
+    phoneListNotificate: [],
+    showContentSelectInfoToProcess: null,
+    showContentImport: null,
+    showContentExport: null,
+    shotContentNotification: null,
+    emailListColab: [],
+    showContent: {
+      info1: false,
+      info2: false,
+      info3: false,
+      info4: false,
+      info5: false,
+      info6: false,
+      info7: false,
+      info8: false,
+      info9: false,
+    },
+    actionFrequency: null,
+  });
+
   const [whatsAppConfiguration, setWhatsAppConfiguration] = useState({
     type: "WhatsApp",
     phoneNumber: "",
@@ -561,6 +614,18 @@ const AutomatesComponentIn = ({
                 type={type}
                 configuration={outlookConfiguration}
                 setConfiguration={setOutlookConfiguration}
+                setShowCategory={handlePopUps}
+                formAutomateContainerRef={formAutomateContainerRef}
+                iconType={<OutlookIcon height={"25px"} width={"25px"} />}
+                IconHeaderModAddConnection={OutlookIcon}
+              />
+            );
+          case "SMTP":
+            return (
+              <AutomateCreateIn
+                type={type}
+                configuration={smtpConfiguration}
+                setConfiguration={setSmtpConfiguration}
                 setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<OutlookIcon height={"25px"} width={"25px"} />}

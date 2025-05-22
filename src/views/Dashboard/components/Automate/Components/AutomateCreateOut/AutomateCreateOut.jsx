@@ -140,7 +140,7 @@ const AutomateCreateOut = ({
     if (
       configuration?.showContentCustomNotify &&
       JSON.stringify(configuration?.showContentCustomNotify) !==
-        JSON.stringify(showContent)
+      JSON.stringify(showContent)
     ) {
       setShowContent(configuration?.showContentCustomNotify);
     } else if (
@@ -218,6 +218,10 @@ const AutomateCreateOut = ({
         icon={iconType}
         type={type}
         handleConfigurationChange={handleConfigurationChange}
+        CustomDropdownOptionStyles={{
+          maxWidth: "250px", 
+          width: "unset",
+        }}
       />
       <EditableInput
         label={t("automationName")}
@@ -261,7 +265,7 @@ const AutomateCreateOut = ({
         formAutomateContainerRef={formAutomateContainerRef}
       />
       {/* wrapper de notificaciones */}
-      <CustomAutomationsWrapper
+      {/* <CustomAutomationsWrapper
         Icon={<CampanaBordes />}
         showContent={showContent.info7}
         minWidth={40}
@@ -310,7 +314,15 @@ const AutomateCreateOut = ({
             setShowGmailModalAddConnection={handleModalAddConnection}
           />
         </div>
-      </CustomAutomationsWrapper>
+      </CustomAutomationsWrapper> */}
+      <CustomNotify
+        showContent={showContent.info7}
+        handleConfigurationChange={handleConfigurationChange}
+        configuration={configuration}
+        formAutomateContainerRef={formAutomateContainerRef}
+        setShowCategory={setShowCategory}
+        setShowGmailModalAddConnection={handleModalAddConnection}
+      />
 
       {showSelectOutputLocation && (
         <SelectLocation
@@ -463,7 +475,7 @@ const AutomateCreateOut = ({
                   <input
                     type="checkbox"
                     checked={variable.selected}
-                    onChange={() => {}}
+                    onChange={() => { }}
                   />
                 </div>
               ))

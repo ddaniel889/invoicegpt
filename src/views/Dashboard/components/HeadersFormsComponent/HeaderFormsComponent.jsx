@@ -36,7 +36,7 @@ const HeaderFormsComponent = ({
           emailConnectionsId={emailConnectionsId}
           fromHeader={true}
           handleConfigurationChange={handleConfigurationChange}
-          customStyles={CustomDropdownOptionStyles}
+          customStylesOptions={CustomDropdownOptionStyles}
           type={type}
         />
       </div>

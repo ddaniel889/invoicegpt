@@ -257,7 +257,7 @@ const CustomDropdown = ({
           background: backgroundColor || stateStripe && "transparent",
           minWidth: pagination ? "30px" : "100px",
           padding: pagination ? "0px 6px 0px 0px" : "0px 12px",
-          ...customStylesOptions,
+          // ...customStylesOptions,
           ...generalStyleFilterSort 
         } }
         className={`${emailsDropdown ? styles.emailsFilterSort : styles.filterSort} ${!editable && styles.disabledBtn} ${customStyles}`}
@@ -351,7 +351,7 @@ const CustomDropdown = ({
               : styles.dropdownOptions
           }
           style={{
-            width: biggerWidth ?"150%": pagination ?  "auto" :"",
+            width: biggerWidth ? "150%": pagination ?  "auto" :"",
             top: popupPosition === "bottom" ? "100%" : "auto",
             bottom: popupPosition === "top" ? "100%" : "auto",
             ...customStylesOptions
@@ -497,74 +497,7 @@ const CustomDropdown = ({
                                 return newSelectedAutomations;
                               }
                             });
-                            // if (
-                            //   selectedAutomations.includes(options[index].id)
-                            // ) {
-                            //   setSelectedAutomations((prev) => {
-                            //     if (prev.includes(options[index].id)) {
-                            //       const newSelectedAutomations = prev.filter(
-                            //         (automationId) =>
-                            //           automationId !== options[index].id
-                            //       );
-                            //       handleConfigurationChange(
-                            //         "automateSelected",
-                            //         newSelectedAutomations
-                            //       );
-                            //       return newSelectedAutomations;
-                            //     } else {
-                            //       const newSelectedAutomations = [
-                            //         ...prev,
-                            //         options[index].id,
-                            //       ];
-                            //       handleConfigurationChange(
-                            //         "automateSelected",
-                            //         newSelectedAutomations
-                            //       );
-                            //       return newSelectedAutomations;
-                            //     }
-                            //   });
-                            //   setAutomateName((prev) => {
-                            //     if (prev.includes(options[index].inputValue)) {
-                            //       const newSelectedAutomations = prev.filter(
-                            //         (automationName) =>
-                            //           automationName !==
-                            //           options[index].inputValue
-                            //       );
-                            //       handleConfigurationChange(
-                            //         "automateName",
-                            //         newSelectedAutomations
-                            //       );
-                            //       return newSelectedAutomations;
-                            //     } else {
-                            //       const newSelectedAutomations = [
-                            //         ...prev,
-                            //         options[index].inputValue,
-                            //       ];
-                            //       handleConfigurationChange(
-                            //         "automateName",
-                            //         newSelectedAutomations
-                            //       );
-                            //       return newSelectedAutomations;
-                            //     }
-                            //   });
-                            // } else {
-                            //   setSelectedAutomations([
-                            //     ...selectedAutomations,
-                            //     options[index].id,
-                            //   ]);
-                            //   handleConfigurationChange("automateSelected", [
-                            //     ...selectedAutomations,
-                            //     options[index].id,
-                            //   ]);
-                            //   setAutomateName([
-                            //     ...automateName,
-                            //     options[index].inputValue,
-                            //   ]);
-                            //   handleConfigurationChange("automateName", [
-                            //     ...automateName,
-                            //     options[index].inputValue,
-                            //   ]);
-                            // }
+                            
                           }}
                         />
                         {option}

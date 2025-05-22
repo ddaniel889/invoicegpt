@@ -212,7 +212,7 @@ const AutomateCreateIn = ({
       setShowGmailModalAddConnection(true);
     } else if (modalType === "Outlook") {
       setShowOutlookModalAddConnection(true);
-    } 
+    }
   };
 
   return (
@@ -258,8 +258,11 @@ const AutomateCreateIn = ({
             ? t("selectAnAccount")
             : t("notYetAdded")
         }
-        CustomDropdownOptionStyles={styles.customDropDown}
         type={type}
+        CustomDropdownOptionStyles={{
+          maxWidth: "250px",
+          width: "unset",
+        }}
       />
       <div className={styles.automateContainer}>
         <EditableInput
@@ -324,6 +327,19 @@ const AutomateCreateIn = ({
                   IconLogin={GmailEnG}
                   textLogin={t("signinWithGoogle")}
                   close={() => setShowAddConnection(false)}
+                />
+              );
+            case "SMTP":
+              return (
+                <ModalAddConnection
+                  type={type}
+                  IconHeader={CircleOutlook}
+                  // IconLogin={MicrosoftLogo}
+                  // textLogin={t("signinWithMicrosoft")}
+                  // IconLogin2={EmailGray}
+                  // TextLogin2={t("emailConnectionImapSmtp")}
+                  close={() => setShowAddConnection(false)}
+                  addType={t("imapSmtp")}
                 />
               );
             case "Outlook":

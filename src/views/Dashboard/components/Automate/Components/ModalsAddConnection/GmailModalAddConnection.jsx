@@ -139,7 +139,7 @@ const GmailModalAddConnection = ({ close }) => {
           )}
         </div>
 
-        <Button action={handleAddConnection}>
+        {/* <Button action={handleAddConnection}>
 
           {!globalState.loading &&
           !globalState.addConnectionAutomationsByGmail?.email ? (
@@ -149,7 +149,7 @@ const GmailModalAddConnection = ({ close }) => {
           ) : (
             <span className={styles.loader}></span>
           )}
-        </Button>
+        </Button> */}
 
      
       </div>
