@@ -41,7 +41,8 @@ const EmailConfiguration = ({
   const [authData, setAuthData] = useState([]);
   const [authOutlook, setAuthOutlook] = useState([]);
   const [selectedEmailConnection, setSelectedEmailConnection] = useState("");
-  const [selectedOutlookConnection, setSelectedOutlookConnection] = useState("");
+  const [selectedOutlookConnection, setSelectedOutlookConnection] =
+    useState("");
   const [selectedNumberConnection, setSelectedNumberConnection] = useState("");
 
   const dispatch = useDispatch();
@@ -106,9 +107,17 @@ const EmailConfiguration = ({
     ) {
       setSelectedNumberConnection(configuration?.selectedNumberCustomNotify);
     }
+    if (
+      configuration?.selectedOutlookCustomNotify &&
+      JSON.stringify(configuration?.selectedOutlookCustomNotify) !==
+        JSON.stringify(selectedOutlookConnection)
+    ) {
+      setSelectedOutlookConnection(configuration?.selectedOutlookCustomNotify);
+    }
   }, [
     configuration?.selectedEmailCustomNotify,
     configuration?.selectedNumberCustomNotify,
+    configuration?.selectedOutlookCustomNotify,
   ]);
 
   useEffect(() => {
@@ -179,7 +188,11 @@ const EmailConfiguration = ({
         <span
           style={{ color: "#222222", fontSize: "14px", marginLeft: "10px" }}
         >
-          {whatsappConfiguration ? "Whatsapp" : icon === "Outlook" ? "Outlook" : "Gmail"}
+          {whatsappConfiguration
+            ? "Whatsapp"
+            : icon === "Outlook"
+              ? "Outlook"
+              : "Gmail"}
         </span>
 
         {showMailBox && (
@@ -213,7 +226,13 @@ const EmailConfiguration = ({
               />
             </div>
             <CustomDropdown
-              options={fromWhatsApp ? userDevices : icon === "Outlook" ? authOutlook : authData}
+              options={
+                fromWhatsApp
+                  ? userDevices
+                  : icon === "Outlook"
+                    ? authOutlook
+                    : authData
+              }
               isEmail={true}
               height="27px"
               borderRadius="0px 8px 8px 0px"
@@ -222,8 +241,10 @@ const EmailConfiguration = ({
               }
               selectedOption={
                 fromWhatsApp
-                  ? selectedNumberConnection.email
-                  : selectedEmailConnection.email
+                  ? selectedNumberConnection?.email
+                  : icon === "Outlook"
+                    ? selectedOutlookConnection?.email
+                    : selectedEmailConnection?.email
               }
               setSelectedOption={(value) => {
                 fromWhatsApp
@@ -232,7 +253,9 @@ const EmailConfiguration = ({
                       value
                     )
                   : handleConfigurationChange(
-                      icon === "Outlook" ? "selectedOutlookCustomNotify" : "selectedEmailCustomNotify",
+                      icon === "Outlook"
+                        ? "selectedOutlookCustomNotify"
+                        : "selectedEmailCustomNotify",
                       value
                     );
                 fromWhatsApp
@@ -243,6 +266,15 @@ const EmailConfiguration = ({
               }}
               emailsDropdown={true}
               fromHeader={true}
+              customStylesOptions={{ minWidth: "165px" }}
+              handleConfigurationChange={handleConfigurationChange}
+              deleteSelectedEmail={
+                whatsappConfiguration
+                  ? "selectedNumberCustomNotify"
+                  : icon === "Outlook"
+                    ? "selectedOutlookCustomNotify"
+                    : "selectedEmailCustomNotify"
+              }
             />
           </div>
           <div
@@ -337,7 +369,10 @@ const EmailConfiguration = ({
                         setForToMessage((prev) => {
                           const pre = [...prev.for];
                           pre.push(inputFor);
-                          handleConfigurationChange(icon === "Outlook" ? "outlookTo" : "gmailTo", pre);
+                          handleConfigurationChange(
+                            icon === "Outlook" ? "outlookTo" : "gmailTo",
+                            pre
+                          );
                           return {
                             ...prev,
                             for: pre,
@@ -387,7 +422,10 @@ const EmailConfiguration = ({
                       ...prev,
                       to: e.target.value,
                     }));
-                    handleConfigurationChange(icon === "Outlook" ? "outlookSubject" : "gmailSubject", e.target.value);
+                    handleConfigurationChange(
+                      icon === "Outlook" ? "outlookSubject" : "gmailSubject",
+                      e.target.value
+                    );
                   }}
                   value={forToMessage.to}
                   onClick={() => setSubjectUpdated(false)}
@@ -401,6 +439,7 @@ const EmailConfiguration = ({
             message={forToMessage.message}
             setMessage={setForToMessage}
             whatsappConfiguration={whatsappConfiguration}
+            icon={icon}
           />
         </>
       )}

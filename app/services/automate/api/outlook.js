@@ -37,20 +37,42 @@ const getFiltersFromAutomationOutlook = async (selectedEmailConnection) => {
   };
 };
 
-const accessTokenOutlook = async (id, selectedEmailConnection) => {
-  const dbAuth = await connectDB(`db_${id}_auth`);
+const accessTokenOutlook = async (
+  userId,
+  selectedEmailConnection,
+  sendEmail
+) => {
+  const dbAuth = await connectDB(`db_${userId}_auth`);
 
-  const dataFromAuth = await dbAuth.find({
-    selector: {
-      userId: selectedEmailConnection.docs[0].selectedEmailConnection.userId,
-      type: selectedEmailConnection.docs[0].selectedEmailConnection.type,
-      _id: selectedEmailConnection.docs[0].selectedEmailConnection.id,
-    },
-  });
+  console.log(
+    "selectedEmailConnection 1021 =>",
+    selectedEmailConnection.docs[0].selectedOutlookCustomNotify
+  );
+
+  let dataFromAuth;
+  if (sendEmail) {
+    dataFromAuth = await dbAuth.find({
+      selector: {
+        userId: selectedEmailConnection.docs[0].selectedOutlookCustomNotify.userId,
+        type: selectedEmailConnection.docs[0].selectedOutlookCustomNotify.type,
+        _id: selectedEmailConnection.docs[0].selectedOutlookCustomNotify.id,
+      },
+    });
+  } else {
+    dataFromAuth = await dbAuth.find({
+      selector: {
+        userId: selectedEmailConnection.docs[0].selectedEmailConnection.userId,
+        type: selectedEmailConnection.docs[0].selectedEmailConnection.type,
+        _id: selectedEmailConnection.docs[0].selectedEmailConnection.id,
+      },
+    });
+  }
 
   let accessToken = dataFromAuth.docs[0].accessToken;
   let refreshToken = dataFromAuth.docs[0].refreshToken;
   let expiresIn = dataFromAuth.docs[0].expiresIn;
+
+  console.log("dataFromAuth 101 =>", dataFromAuth);
 
   if (Date.now() > expiresIn - 5 * 60 * 1000) {
     console.log("refreshing token", expiresIn - 5 * 60 * 1000, Date.now());
@@ -61,8 +83,7 @@ const accessTokenOutlook = async (id, selectedEmailConnection) => {
         client_secret: CLIENT_SECRET_MICROSOFT,
         refresh_token: refreshToken,
         grant_type: "refresh_token",
-        scope:
-          "https://graph.microsoft.com/Mail.Read https://graph.microsoft.com/User.Read offline_access",
+        scope: "Mail.Read Mail.Send User.Read offline_access",
       }).toString(),
       {
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -82,6 +103,8 @@ const accessTokenOutlook = async (id, selectedEmailConnection) => {
     // Paso 3: Guardar el documento modificado (PUT)
     await dbAuth.insert(docToUpdate);
   }
+
+  console.log("accessToken 1023", accessToken);
 
   return accessToken;
 };
@@ -282,8 +305,58 @@ async function getEmailsFromOutlook(automate) {
   }
 }
 
+async function sendEmailWithOutlook({
+  userId,
+  automate,
+  emailHtml,
+  emailTo, // Ahora es un array: ["mail1@example.com", "mail2@example.com", ...]
+  emailSubject = "Notificacion personalizada",
+}) {
+  try {
+    const accessToken = await accessTokenOutlook(userId, automate, true);
+
+    // Convertir array de correos a formato requerido por Graph API
+    const toRecipients = emailTo.map((email) => ({
+      emailAddress: {
+        address: email,
+      },
+    }));
+
+    const emailData = {
+      message: {
+        subject: emailSubject,
+        body: {
+          contentType: "HTML",
+          content: emailHtml,
+        },
+        toRecipients: toRecipients,
+      },
+      saveToSentItems: true,
+    };
+
+    const sendResponse = await axios.post(
+      "https://graph.microsoft.com/v1.0/me/sendMail ",
+      emailData,
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    console.log("Correo enviado correctamente:", sendResponse.status);
+  } catch (error) {
+    console.error(
+      "Error al enviar el correo:",
+      error.response?.data || error.message
+    );
+  }
+}
+
 module.exports = {
   getEmailsFromOutlook,
   accessTokenOutlook,
   getFiltersFromAutomationOutlook,
+  sendEmailWithOutlook,
 };

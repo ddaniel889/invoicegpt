@@ -128,7 +128,15 @@ const FileInputNotification = ({
     ) {
       setForToMessage((prev) => ({ ...prev, for: configuration?.gmailTo }));
     }
-  }, [configuration?.gmailTo]);
+    if (
+      configuration?.outlookTo &&
+      JSON.stringify(configuration?.outlookTo) !==
+        JSON.stringify(forToMessageOutlook.for)
+    ) {
+      setForToMessageOutlook((prev) => ({ ...prev, for: configuration?.outlookTo }));
+    }
+
+  }, [configuration?.gmailTo, configuration?.outlookTo]);
 
   useEffect(() => {
     if (
@@ -139,7 +147,15 @@ const FileInputNotification = ({
     ) {
       setForToMessage((prev) => ({ ...prev, to: configuration?.gmailSubject }));
     }
-  }, [configuration?.gmailSubject]);
+    if (
+      configuration?.outlookSubject &&
+      JSON.stringify(configuration?.outlookSubject) !==
+        JSON.stringify(forToMessageOutlook.to) &&
+      subjectUpdatedOutlook
+    ) {
+      setForToMessageOutlook((prev) => ({ ...prev, to: configuration?.outlookSubject }));
+    }
+  }, [configuration?.gmailSubject, configuration?.outlookSubject]);
 
   useEffect(() => {
     if (

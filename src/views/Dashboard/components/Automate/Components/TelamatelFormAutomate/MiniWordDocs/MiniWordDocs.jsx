@@ -20,8 +20,7 @@ import { sendEmailNotify } from "../../../../../../../actions/automate";
 function MiniWordDocs({
   configuration,
   handleConfigurationChange,
-  message,
-  setMessage,
+  icon,
   whatsappConfiguration,
 }) {
   const [formatState, setFormatState] = useState({
@@ -152,6 +151,9 @@ function MiniWordDocs({
           "whatsAppMessage",
           editorRef.current.innerHTML
         );
+      } else if (icon === "Outlook") {
+        setHtmlContent(editorRef.current.innerHTML);
+        handleConfigurationChange("outlookBody", editorRef.current.innerHTML);
       } else {
         setHtmlContent(editorRef.current.innerHTML);
         handleConfigurationChange("gmailBody", editorRef.current.innerHTML);
@@ -231,6 +233,16 @@ function MiniWordDocs({
         setHtmlContent(configuration?.whatsAppMessage);
         editorRef.current.innerHTML = configuration?.whatsAppMessage;
       }
+    } else if (icon === "Outlook") {
+      if (
+        configuration?.outlookBody &&
+        JSON.stringify(configuration?.outlookBody) !==
+          JSON.stringify(htmlContent) &&
+        oneClickToStopReRender
+      ) {
+        setHtmlContent(configuration?.outlookBody);
+        editorRef.current.innerHTML = configuration?.outlookBody;
+      }
     } else {
       if (
         configuration?.gmailBody &&
@@ -242,7 +254,11 @@ function MiniWordDocs({
         editorRef.current.innerHTML = configuration?.gmailBody;
       }
     }
-  }, [configuration?.gmailBody, configuration?.whatsAppMessage]);
+  }, [
+    configuration?.gmailBody,
+    configuration?.whatsAppMessage,
+    configuration?.outlookBody,
+  ]);
 
   const [turnSize, setTurnSize] = useState(false);
   const [turnFont, setTurnFont] = useState(false);

@@ -15,6 +15,9 @@
     min-width: 50px;
     background: #e2f4f0;  
     border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   .content{
     display: flex;
@@ -52,8 +55,8 @@
 }
 
 .iconImages {
-  width: 100%;
-  height: 100%;
+  width: 30px ;
+  height: 30px;
 }
 
 .wasImported {

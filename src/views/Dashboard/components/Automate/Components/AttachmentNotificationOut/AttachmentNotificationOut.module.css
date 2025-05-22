@@ -55,11 +55,12 @@
 .attachmentChilds {
   display: flex;
   align-items: start;
-  justify-content: center;
+  justify-content: start;
   padding: 10px;
   border-bottom: 1px solid #e2f4f0;
   cursor: default;
   gap: 10px;
+  padding-left: 30px;
 }
 .iconImages {
   width: 100%;

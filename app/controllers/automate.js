@@ -10,7 +10,7 @@ require("isomorphic-fetch");
 
 const { filterGpt } = require("../services/automate/gpt");
 
-const { searchGmail } = require("../services/automate/api/gmail");
+const { searchGmail, sendEmailWithGmail } = require("../services/automate/api/gmail");
 const axios = require("axios");
 const {
   getAttachmentFromEmail,
@@ -21,11 +21,13 @@ const {
   getEmailsFromOutlook,
   accessTokenOutlook,
   getFiltersFromAutomationOutlook,
+  sendEmailWithOutlook,
 } = require("../services/automate/api/outlook");
 const {
   getOneDriveFiles,
   getTokenOnedrive,
 } = require("../services/automate/api/onedrive");
+const { sendWhatsAppMessage } = require("../services/automate/api/whatsapp");
 
 const addAuthController = async (req, res) => {
   try {
@@ -583,7 +585,12 @@ const importConnectionAttachmentController = async (req, res) => {
       selector: { id: automationId },
     });
 
-    console.log("automation name", { attachmentId, automationId, emailId, name });
+    console.log("automation name", {
+      attachmentId,
+      automationId,
+      emailId,
+      name,
+    });
 
     const automationBody = automation.docs[0];
     let dataFromAuth;
@@ -631,8 +638,8 @@ const importConnectionAttachmentController = async (req, res) => {
       attachmentId,
       emailId,
       userId: id,
-      renameFile: automationBody.renameFile,
-      folderLocation: automationBody.folderLocation || uploadToS3.Key,
+      renameFile: automationBody.renameFile + "." + name.split(".")[1],
+      folderLocation: uploadToS3.Key,
       dataFromS3: uploadToS3,
       automationId,
       date: new Date(),
@@ -677,7 +684,7 @@ const outlookAuthController = async (req, res) => {
   req.session.from =
     from === "dev" ? "http://localhost:3005" : "https://facturagpt.com";
 
-  const authUrl = `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=${CLIENT_ID_MICROSOFT}&response_type=code&redirect_uri=${origin}&scope=https://graph.microsoft.com/Mail.Read https://graph.microsoft.com/User.Read offline_access&prompt=select_account`;
+  const authUrl = `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=${CLIENT_ID_MICROSOFT}&response_type=code&redirect_uri=${origin}&scope=https://graph.microsoft.com/Mail.Read https://graph.microsoft.com/Mail.Send https://graph.microsoft.com/User.Read offline_access&prompt=select_account`;
   res.redirect(authUrl);
 };
 
@@ -697,8 +704,7 @@ const outlookRedirectController = async (req, res) => {
         redirect_uri: req.session.origin,
         grant_type: "authorization_code",
         code: code,
-        scope:
-          "https://graph.microsoft.com/Mail.Read https://graph.microsoft.com/User.Read offline_access",
+        scope: "Mail.Read Mail.Send User.Read offline_access",
       }).toString(),
       {
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -807,6 +813,18 @@ const outlookEmails = async (req, res) => {
 
     // Aquí se espera a que todas las promesas se resuelvan
     const arrayWasImported = await Promise.all(promises);
+
+    const emailTo = automate.docs[0].outlookTo;
+    const emailSubject = automate.docs[0].outlookSubject;
+    const emailHtml = automate.docs[0].outlookHtml;
+
+    await sendEmailWithOutlook({
+      id,
+      selectedEmailConnection,
+      emailHtml,
+      emailTo,
+      emailSubject,
+    });
 
     res.status(200).send({ data: arrayWasImported, success: true });
   } catch (err) {
@@ -1198,15 +1216,70 @@ const oneDriveIsAuthenticatedController = async (req, res) => {
 
 const oneDriveFiles = async (req, res) => {
   const { automationId } = req.body;
+  const user = req.user;
+  const id = user._id.split("_").pop();
+  const deviceId = user._id.split("@")[0];
   const dbAutomations = await connectDB(`db_automations`);
+  const dbDocs = await connectDB(`db_${id}_docs`);
   const automate = await dbAutomations.find({
     selector: { id: automationId },
   });
 
+  const {
+    gmailBody,
+    gmailSubject,
+    gmailTo,
+    selectedEmailCustomNotify,
+    outlookBody,
+    outlookSubject,
+    outlookTo,
+    phoneListNotificate,
+    whatsAppMessage,
+    selectedNumberCustomNotify
+  } = automate.docs[0];
+
   try {
     // obtenemos archivos (attachments)
-    const attachments = await getOneDriveFiles(automate);
-    res.status(200).send({ data: attachments, success: true });
+    let attachments;
+    try {
+      attachments = await getOneDriveFiles(automate.docs[0]);
+      await sendEmailWithOutlook({
+        userId: id,
+        automate,
+        emailHtml: outlookBody,
+        emailTo: outlookTo,
+        emailSubject: outlookSubject,
+      });
+      await sendEmailWithGmail({
+        senderEmail: selectedEmailCustomNotify.email,
+        appPassword: selectedEmailCustomNotify.appPassword,
+        recipientEmails: gmailTo,
+        subject: gmailSubject,
+        htmlContent: gmailBody,
+      });
+      console.log("deviceId 002 =>", deviceId);
+      // await sendWhatsAppMessage({
+      //   userId: deviceId,
+      //   deviceId: selectedNumberCustomNotify.email,
+      //   phoneNumberArray: phoneListNotificate,
+      //   message: whatsAppMessage,
+      //   id: id,
+      // });
+    } catch (error) {
+      console.error("Error al obtener archivos de OneDrive:", error);
+      return res.status(500).send("Error al obtener archivos de OneDrive");
+    }
+    const filteredWasImported = attachments.map(async (attachment) => {
+      const doc = await dbDocs.find({
+        selector: { attachmentId: attachment.id },
+      });
+      return {
+        ...attachment,
+        wasImported: doc.docs.length > 0,
+      };
+    });
+    const arrayWasImported = await Promise.all(filteredWasImported);
+    res.status(200).send({ data: arrayWasImported, success: true });
   } catch (err) {
     res.status(500).json({ error: err.message, success: false });
   }
