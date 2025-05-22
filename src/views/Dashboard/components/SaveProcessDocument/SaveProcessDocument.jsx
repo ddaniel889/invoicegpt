@@ -20,14 +20,21 @@ import HeaderCard from "../HeaderCard/HeaderCard";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import DeleteButton from "../DeleteButton/DeleteButton";
+import SelectCategoryAndConcept from "../Automate/Components/SelectCategoryAndConcept/SelectCategoryAndConcept";
 
 const SaveProcessDocument = ({
   configuration,
   handleConfigurationChange,
   setShowCategory,
   formAutomateContainerRef,
+  typeVariableModal,
+  setTypeVariableModal,
+  showVariableListModal,
+  setShowVariableListModal,
+  showVariableModal,
+  setShowVariableModal,
 }) => {
-  const [t] = useTranslation('AutomatesComponent')
+  const [t] = useTranslation("AutomatesComponent");
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
   const [dataCategoryConcept, setDataCategoryConcept] = useState([]);
@@ -110,10 +117,8 @@ const SaveProcessDocument = ({
         >
           {showContent.info1 && <GreenFileDir />}
           <div className={styles.infoContainer}>
-            <div>{t('decideWhereSave')}</div>
-            <span>
-              {t('chooseLocation')}
-            </span>
+            <div>{t("decideWhereSave")}</div>
+            <span>{t("chooseLocation")}</span>
           </div>
         </div>
         <GrayChevron
@@ -128,7 +133,7 @@ const SaveProcessDocument = ({
       >
         {/* Seleccionar ubicacion */}
         <div>
-          <label className={styles.formLabel}>{t('selectLocation')}</label>
+          <label className={styles.formLabel}>{t("selectLocation")}</label>
           <InputComponent
             readOnly={true}
             value={configuration?.docsProcessedFolderLocation || ""}
@@ -136,8 +141,8 @@ const SaveProcessDocument = ({
               console.log("value ==>", value);
               handleConfigurationChange("docsProcessedFolderLocation", value);
             }}
-            textButton={t('selectLocation')}
-            placeholder={t('home')}
+            textButton={t("selectLocation")}
+            placeholder={t("home")}
             icon={<SearchSVG />}
             action={() => setShowSelectOutputLocation(true)}
             fromImport={"fromImport"}
@@ -147,10 +152,10 @@ const SaveProcessDocument = ({
           className={`${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
         >
           <p style={{ marginBottom: "10px" }} className={styles.formLabel}>
-            {t('fileFormat')}
+            {t("fileFormat")}
           </p>
           <CustomDropdown
-            options={["XML","JSON","PDF", "PNG", "JPG","HTML"]}
+            options={["XML", "JSON", "PDF", "PNG", "JPG", "HTML"]}
             selectedOption={
               configuration?.docsProcessedSelectedStandardExport || []
             }
@@ -188,10 +193,8 @@ const SaveProcessDocument = ({
             >
               {showContent.info2 && <TtGreen />}
               <div className={styles.infoContainer}>
-                <div>{t('automaticallyRenameFiles')}</div>
-                <span>
-                  {t('setClearCustomNames')}
-                </span>
+                <div>{t("automaticallyRenameFiles")}</div>
+                <span>{t("setClearCustomNames")}</span>
               </div>
             </div>
             <OptionsSwitchComponent
@@ -216,11 +219,11 @@ const SaveProcessDocument = ({
                 setValue={(value) =>
                   handleConfigurationChange("docsProcessedFilesKeyWords", value)
                 }
-                placeholder={t('fileName[]')}
+                placeholder={t("fileName[]")}
                 typeInput="text"
               />
               <Advertency
-                text={`${t('write')} ${
+                text={`${t("write")} ${
                   automate.allVariablesFromEnPointUse.length > 3
                     ? automate.allVariablesFromEnPointUse.map(
                         (variable, index) => {
@@ -232,10 +235,10 @@ const SaveProcessDocument = ({
                       )
                     : automate.allVariablesFromEnPointUse.length > 0
                       ? `${automate.allVariablesFromEnPointUse.map(
-                        (variable) => ` [${variable.title}]`
-                      )} [id], [title], [date], [totalamount]`
+                          (variable) => ` [${variable.title}]`
+                        )} [id], [title], [date], [totalamount]`
                       : "[id], [title], [date], [totalamount], [contactid], [category]"
-                } ${t('toCustomizeUploadedDocuments')}`}
+                } ${t("toCustomizeUploadedDocuments")}`}
               />
             </div>
           </div>
@@ -257,12 +260,8 @@ const SaveProcessDocument = ({
             >
               {showContent.info3 && <SettingsGreen />}
               <div className={styles.infoContainer}>
-                <div>
-                  {t('configureCategoryStatusProcessed')}
-                </div>
-                <span>
-                  {t('ifThisOptionNotSelected')}
-                </span>
+                <div>{t("configureCategoryStatusProcessed")}</div>
+                <span>{t("ifThisOptionNotSelected")}</span>
               </div>
             </div>
             <OptionsSwitchComponent
@@ -279,16 +278,27 @@ const SaveProcessDocument = ({
           <div
             className={`${styles.contentContainer} ${showContent.info3 ? styles.active : styles.disabled}`}
           >
-                     <div className={styles.selectedVariablesContainer}>
+            <div className={styles.selectedVariablesContainer}>
               {configuration?.selectedVariables?.map((variable, index) => (
                 <div key={index} className={styles.selectedVariables}>
-                  {variable.title} <DeleteButton action={() => console.log(`eliminando ${variable.title}`)} />
+                  {variable.title}{" "}
+                  <DeleteButton
+                    action={() => console.log(`eliminando ${variable.title}`)}
+                  />
                 </div>
               ))}
-
-
             </div>
-            <div
+            <div>
+              <SelectCategoryAndConcept
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModal}
+                setShowVariableModal={setShowVariableModal}
+              />
+            </div>
+            {/* <div
               style={{ display: "flex", flexDirection: "column", gap: "10px" }}
             >
               <div
@@ -499,7 +509,7 @@ const SaveProcessDocument = ({
                     )}
                   </React.Fragment>
                 ))}
-            </div>
+            </div> */}
           </div>
         </CustomAutomationsWrapper>
       </div>

@@ -10,7 +10,10 @@ require("isomorphic-fetch");
 
 const { filterGpt } = require("../services/automate/gpt");
 
-const { searchGmail, sendEmailWithGmail } = require("../services/automate/api/gmail");
+const {
+  searchGmail,
+  sendEmailWithGmail,
+} = require("../services/automate/api/gmail");
 const axios = require("axios");
 const {
   getAttachmentFromEmail,
@@ -814,17 +817,54 @@ const outlookEmails = async (req, res) => {
     // Aquí se espera a que todas las promesas se resuelvan
     const arrayWasImported = await Promise.all(promises);
 
-    const emailTo = automate.docs[0].outlookTo;
-    const emailSubject = automate.docs[0].outlookSubject;
-    const emailHtml = automate.docs[0].outlookHtml;
+    try {
+      const outlookTo = automate.docs[0].outlookTo;
+      const outlookSubject = automate.docs[0].outlookSubject;
+      const outlookHtml = automate.docs[0].outlookHtml;
+      const selectedEmailCustomNotify =
+        automate.docs[0].selectedEmailCustomNotify;
+      const gmailBody = automate.docs[0].gmailBody;
+      const gmailSubject = automate.docs[0].gmailSubject;
+      const gmailTo = automate.docs[0].gmailTo;
 
-    await sendEmailWithOutlook({
-      id,
-      selectedEmailConnection,
-      emailHtml,
-      emailTo,
-      emailSubject,
-    });
+      console.log("outlookTo 123 =>", outlookTo);
+      console.log("outlookSubject 123 =>", outlookSubject);
+      console.log("outlookHtml 123 =>", outlookHtml);
+      console.log(
+        "selectedEmailCustomNotify 123 =>",
+        selectedEmailCustomNotify
+      );
+      console.log("gmailBody 123 =>", gmailBody);
+      console.log("gmailSubject 123 =>", gmailSubject);
+      console.log("gmailTo 123 =>", gmailTo);
+
+      if (outlookTo && outlookSubject && outlookHtml) {
+        await sendEmailWithOutlook({
+          userId: id,
+          automate,
+          emailHtml: outlookHtml,
+          emailTo: outlookTo,
+          emailSubject: outlookSubject,
+        });
+      }
+      if (
+        selectedEmailCustomNotify?.email &&
+        selectedEmailCustomNotify?.appPassword &&
+        gmailBody &&
+        gmailSubject &&
+        gmailTo
+      ) {
+        await sendEmailWithGmail({
+          senderEmail: selectedEmailCustomNotify.email,
+          appPassword: selectedEmailCustomNotify.appPassword,
+          recipientEmails: gmailTo,
+          subject: gmailSubject,
+          htmlContent: gmailBody,
+        });
+      }
+    } catch (error) {
+      console.error("Error al enviar email:", error);
+    }
 
     res.status(200).send({ data: arrayWasImported, success: true });
   } catch (err) {
@@ -1235,7 +1275,7 @@ const oneDriveFiles = async (req, res) => {
     outlookTo,
     phoneListNotificate,
     whatsAppMessage,
-    selectedNumberCustomNotify
+    selectedNumberCustomNotify,
   } = automate.docs[0];
 
   try {
@@ -1243,20 +1283,30 @@ const oneDriveFiles = async (req, res) => {
     let attachments;
     try {
       attachments = await getOneDriveFiles(automate.docs[0]);
-      await sendEmailWithOutlook({
-        userId: id,
-        automate,
-        emailHtml: outlookBody,
-        emailTo: outlookTo,
-        emailSubject: outlookSubject,
-      });
-      await sendEmailWithGmail({
-        senderEmail: selectedEmailCustomNotify.email,
-        appPassword: selectedEmailCustomNotify.appPassword,
-        recipientEmails: gmailTo,
-        subject: gmailSubject,
-        htmlContent: gmailBody,
-      });
+      if (outlookBody && outlookSubject && outlookTo) {
+        await sendEmailWithOutlook({
+          userId: id,
+          automate,
+          emailHtml: outlookBody,
+          emailTo: outlookTo,
+          emailSubject: outlookSubject,
+        });
+      }
+      if (
+        selectedEmailCustomNotify.email &&
+        selectedEmailCustomNotify.appPassword &&
+        gmailBody &&
+        gmailSubject &&
+        gmailTo
+      ) {
+        await sendEmailWithGmail({
+          senderEmail: selectedEmailCustomNotify.email,
+          appPassword: selectedEmailCustomNotify.appPassword,
+          recipientEmails: gmailTo,
+          subject: gmailSubject,
+          htmlContent: gmailBody,
+        });
+      }
       console.log("deviceId 002 =>", deviceId);
       // await sendWhatsAppMessage({
       //   userId: deviceId,
