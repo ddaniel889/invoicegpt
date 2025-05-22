@@ -29,5 +29,11 @@
     "min":"Min",
     "max":"Max",
     "searchByTag":"Buscar por etiqueta",
-    "searchTag":"Buscar etiqueta"
+    "searchTag":"Buscar etiqueta",
+      "1month": "1 Mes",
+  "3month": "3 Mes",
+  "6month": "6 Mes",
+  "1year": "1 Año",
+    "alphabeticOrder": "Orden Alfabético",
+      "date": "Fecha"
 }

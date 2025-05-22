@@ -136,7 +136,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [typeContentAutomate, setTypeContentAutomate] = useState("");
 
   const handleCloseNewClient = () => {
-    setIsAnimating(true);
+    // setIsAnimating(true);
     setTimeout(() => {
       setTypeContentAutomate(false);
       setIsAnimating(false);
@@ -205,7 +205,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
     fromSelectedAutomation
   ) => {
     console.log("automationData 666", automationData);
-    setIsModalAutomate(false);
+    // setIsModalAutomate(false);
     if (fromSelectedAutomation) {
       setTypeContentAutomate("");
       setTimeout(() => {

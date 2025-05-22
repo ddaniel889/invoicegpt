@@ -143,6 +143,7 @@ const [editingName,setEditingName] = useState(false)
       className={`${styles.container} ${showInfoMobileBill && styles.showInfoMobileBill}`}
       style={customStyles}
     >
+      <div className={styles.secondContainer}>
       {isMobile && (
         <div className={styles.headerBillMobile}>
           <button onClick={() => setShowInfoMobileBill(false)}>
@@ -412,6 +413,7 @@ const [editingName,setEditingName] = useState(false)
       ) : (
         <TalkWithAi stateDoc={stateDoc}/>
       )}
+      </div>
     </div>
   );
 }

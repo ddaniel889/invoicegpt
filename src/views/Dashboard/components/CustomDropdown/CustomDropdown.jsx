@@ -62,7 +62,9 @@ const CustomDropdown = ({
   backgroundColor,
   setIcon,
   father,
-  fnUpDateDoc
+  fnUpDateDoc,
+  generalStyleFilterSort,
+  generalDropdownHeader
 }) => {
   const [t] = useTranslation("Preview");
   const data = AutomateDataComponent();
@@ -76,7 +78,7 @@ const CustomDropdown = ({
 
 
   
-  console.log('esto es pagination', pagination)
+  // console.log('esto es pagination', pagination)
   const dispatch = useDispatch();
   const userId = useSelector((state) => state.user.user.id);
 
@@ -257,6 +259,8 @@ const CustomDropdown = ({
           padding: pagination ? "0px 6px 0px 0px" : "0px 12px",
           ...customStylesOptions,
         }}
+          ...generalStyleFilterSort 
+        } }
         className={`${emailsDropdown ? styles.emailsFilterSort : styles.filterSort} ${!editable && styles.disabledBtn} ${customStyles}`}
         onClick={(e) => {
           e.stopPropagation();
@@ -270,6 +274,7 @@ const CustomDropdown = ({
           style={{
             ...textStyles,
             color: (stateStripe && selectedColor) || textStyles.colorHeader,
+            ...generalDropdownHeader
           }}
           className={styles.dropdownHeader}
         >
@@ -326,11 +331,11 @@ const CustomDropdown = ({
           editable && (
             <FaChevronDown
               className={styles.chevronIcon}
-              color={stateStripe ? selectedColor : "#71717A"}
+              color={stateStripe ? selectedColor : generalDropdownHeader ? "black" : "#71717A"}
               style={{
                 transform: isOpen ? "rotate(180deg)" : "",
                 transition: "transform 0.3s ease-in-out",
-                marginLeft: pagination ? "0" : "auto"
+                marginLeft: pagination ? "0" : "auto",
               }}
             />
           )
