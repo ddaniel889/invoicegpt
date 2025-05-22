@@ -250,6 +250,36 @@
   text-align: start;
   border-collapse: collapse;
   /* Asegura que las celdas se vean uniformes */
+  tbody {
+    td {
+      padding: 10px;
+      /* Espaciado interno para las celdas */
+      color: #666666;
+      font-size: 13px;
+      p {
+        margin: 0;
+        &:first-of-type {
+          margin-bottom: 0px;
+        }
+      }
+    }
+  }
+  
+  thead {
+    th {
+      text-align: start;
+      padding: 10px;
+      /* Añade espacio interno */
+      color: #333;
+      /* Color del texto */
+      font-weight: bold;
+      /* Asegura que los encabezados sean visibles */
+      width: 150px;
+      /* Ajusta la anchura según lo necesario */
+      min-width: 120px;
+      /* Mínima anchura para garantizar espacio */
+    }
+  }
 }
 
 .name {
@@ -257,36 +287,7 @@
   font-weight: 600;
 }
 
-tbody {
-  td {
-    padding: 10px;
-    /* Espaciado interno para las celdas */
-    color: #666666;
-    font-size: 13px;
-    p {
-      margin: 0;
-      &:first-of-type {
-        margin-bottom: 0px;
-      }
-    }
-  }
-}
 
-thead {
-  th {
-    text-align: start;
-    padding: 10px;
-    /* Añade espacio interno */
-    color: #333;
-    /* Color del texto */
-    font-weight: bold;
-    /* Asegura que los encabezados sean visibles */
-    width: 150px;
-    /* Ajusta la anchura según lo necesario */
-    min-width: 120px;
-    /* Mínima anchura para garantizar espacio */
-  }
-}
 
 .small {
   min-width: 40px;

@@ -16,6 +16,7 @@ import { AutomateDataComponent } from "../../../utils/automatesJson";
 import EmailConfiguration from "../EmailConfiguration/EmailConfiguration";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
 import { useTranslation } from "react-i18next";
+// import { ReactComponent as CampanaBordes } from "../../../../../assets/CampanaBordes.svg";
 
 const fileIcons = [
   {
@@ -172,9 +173,8 @@ const CustomNotify = ({
   };
 
   return (
-    <div>
       <CustomAutomationsWrapper
-        Icon={<CheckVector />}
+        Icon={<CampanaBordes />}
         showContent={showContent.info1}
       >
         <div
@@ -184,8 +184,8 @@ const CustomNotify = ({
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             {showContent.info1 && <GreenCheck />}
             <div className={styles.infoContainer}>
-              <div>{t("notifyAfterDataProcessing")}</div>
-              <span>{t("configureWhereWantReiciveNotification")}</span>
+              <div>{t("setupCustomNotifications")}</div>
+              <span>{t("receiveAlertsRealtime")}</span>
             </div>
           </div>
           <OptionsSwitchComponent
@@ -356,10 +356,8 @@ const CustomNotify = ({
             keyWordToSetShowCategory="qr"
           />
         )}
-      </CustomAutomationsWrapper>
-
       {showContent.info1 && (
-        <div style={{ marginTop: "20px" }}>
+        <div >
           <CustomAutomationsWrapper
             Icon={<CampanaBordes />}
             showContent={configuration.notificateErrors}
@@ -388,7 +386,7 @@ const CustomNotify = ({
           </CustomAutomationsWrapper>
         </div>
       )}
-    </div>
+      </CustomAutomationsWrapper>
   );
 };
 

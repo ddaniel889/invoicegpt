@@ -11,6 +11,12 @@ import WrongAlert from "../WrongAlert/WrongAlert";
 import CheckboxWithText from "../../../CheckboxWithText/CheckboxWithText";
 import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 
+import { ReactComponent as WhiteClock } from "../../../../assets/whiteClock.svg";
+import { ReactComponent as GreenClock } from "../../../../assets/WachtGreen.svg";
+import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
+// import CustomDropdown from "../../../../CustomDropdown/CustomDropdown";
+
+
 const FilterInfoDateKey = ({
   configuration,
   handleConfigurationChange,
@@ -713,6 +719,68 @@ const FilterInfoDateKey = ({
           )}
           {/* {configuration?.date} */}
         </>
+
+
+
+        <CustomAutomationsWrapper
+            Icon={<WhiteClock />}
+            showContent={configuration?.actionFrequency}
+          >
+            <div className={styles.infoContainerWrapper}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                }}
+              >
+                {configuration?.actionFrequency && (
+                  <GreenClock stroke="#10A37F" style={{ color: "#10A37F" }} />
+                )}
+                <div className={styles.infoContainer}>
+                  <div>{t("selectFrequencyActionExecuted")}</div>
+                  <span>{t("ifThisOptionNotChecked")}</span>
+                </div>
+              </div>
+
+              <OptionsSwitchComponent
+                border={"none"}
+                marginLeft={"auto"}
+                isChecked={configuration?.actionFrequency || false}
+                setIsChecked={(value) =>
+                  handleConfigurationChange("actionFrequency", value)
+                }
+              />
+            </div>
+            <div
+              className={`${styles.contentContainer} ${configuration?.actionFrequency ? styles.active : styles.disabled}`}
+            >
+              <CustomDropdown
+                options={[
+                  t("default"),
+                  t("30Minutes"),
+                  t("1Hour"),
+                  t("6Hour"),
+                  t("12Hour"),
+                ]}
+                selectedOption={configuration?.selectedActionFrequency || []}
+                height="31px"
+                textStyles={{
+                  fontWeight: 300,
+                  color: "#1E0045",
+                  fontSize: "13px",
+                  marginLeft: "6px",
+                  userSelect: "none",
+                }}
+                setSelectedOption={(selected) =>
+                  handleConfigurationChange("selectedActionFrequency", selected)
+                }
+                formAutomateContainerRef={formAutomateContainerRef}
+              />
+            </div>
+          </CustomAutomationsWrapper>
+
+
       </div>
     </CustomAutomationsWrapper>
   );

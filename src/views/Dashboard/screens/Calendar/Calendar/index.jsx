@@ -45,7 +45,7 @@ import { addKanban, deleteKanban, fetchKanban } from '@src/actions/kanban'
 const Calendar = () => {
 	const navigate = useNavigate()
 	const dispatch = useDispatch()
-	const { lng, version, tag } = useParams()
+	const { tag } = useParams()
 
 	const inputRef = useRef(null)
 	const calendarRef = useRef(null)
@@ -141,7 +141,7 @@ const Calendar = () => {
 	}
 
 	const handleKanban = () => {
-		navigate(`/${lng}/${version}/app/calendar/kanban`)
+		navigate(`/admin/app/calendar/kanban`)
 	}
 
 	const transformDateString = (dateString) => {

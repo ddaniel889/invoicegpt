@@ -27,7 +27,9 @@ const { catchedAsync } = require('../utils/err')
 
 const createCalendarController = async (req, res) => {
 	try {
-		const { userId, calendarData, def } = req.body
+		const { calendarData, def } = req.body
+		const userId = req.user._id.split('_').pop()
+
 		const resp = await createCalendar({ userId, calendarData, def })
 
 		return res.status(200).send(resp)
@@ -39,7 +41,8 @@ const createCalendarController = async (req, res) => {
 
 const getUserCalendarsController = async (req, res) => {
 	try {
-		const { userId } = req.body
+		// const { userId } = req.body
+		const userId = req.user._id.split('_').pop()
 		const resp = await getUserCalendars({ userId })
 
 		return res.status(200).send(resp)
@@ -51,7 +54,8 @@ const getUserCalendarsController = async (req, res) => {
 
 const getUserWorkShiftsController = async (req, res) => {
 	try {
-		const { userId } = req.body
+		// const { userId } = req.body
+		const userId = req.user._id.split('_').pop()
 		const resp = await getUserWorkShifts({ userId })
 
 		return res.status(200).send(resp)
@@ -62,7 +66,8 @@ const getUserWorkShiftsController = async (req, res) => {
 }
 const addUserWorkShiftController = async (req, res) => {
 	try {
-		const { userId, date, shift, lastActivityTime } = req.body
+		const { date, shift, lastActivityTime } = req.body
+		const userId = req.user._id.split('_').pop()
 		const resp = await addUserWorkShift({
 			userId,
 			date,
@@ -79,7 +84,8 @@ const addUserWorkShiftController = async (req, res) => {
 
 const updateWorkShiftActivityController = async (req, res) => {
 	try {
-		const { userId, date, shift, lastActivityTime } = req.body
+		const { date, shift, lastActivityTime } = req.body
+		const userId = req.user._id.split('_').pop()
 		const resp = await updateWorkShiftActivity({
 			userId,
 			date,
@@ -95,7 +101,8 @@ const updateWorkShiftActivityController = async (req, res) => {
 }
 const addTaskToWorkShiftController = async (req, res) => {
 	try {
-		const { userId, date, task, hour } = req.body
+		const { date, task, hour } = req.body
+		const userId = req.user._id.split('_').pop()
 		const resp = await addTaskToWorkShift({ userId, date, task, hour })
 
 		return res.status(200).send(resp)
@@ -106,7 +113,8 @@ const addTaskToWorkShiftController = async (req, res) => {
 }
 const removeTaskFromWorkShiftController = async (req, res) => {
 	try {
-		const { userId, date, taskId } = req.body
+		const { date, taskId } = req.body
+		const userId = req.user._id.split('_').pop()
 		const resp = await removeTaskFromWorkShift({ userId, date, taskId })
 
 		return res.status(200).send(resp)
@@ -130,7 +138,8 @@ const deleteCalendarController = async (req, res) => {
 
 const updateCalendarController = async (req, res) => {
 	try {
-		const { userId, calendarId, toUpdate } = req.body
+		const { calendarId, toUpdate } = req.body
+		const userId = req.user._id.split('_').pop()
 		const resp = await updateCalendar({ userId, calendarId, toUpdate })
 
 		return res.status(200).send(resp)
@@ -154,7 +163,8 @@ const updateEventController = async (req, res) => {
 
 const createEventController = async (req, res) => {
 	try {
-		const { userId, calendarId, eventData } = req.body
+		const { calendarId, eventData } = req.body
+		const userId = req.user._id.split('_').pop()
 		const resp = await createEvent({ userId, calendarId, eventData })
 
 		return res.status(200).send(resp)
@@ -166,8 +176,9 @@ const createEventController = async (req, res) => {
 
 const createSharedEventController = async (req, res) => {
 	try {
-		const { userId, calendarsIds, eventData } = req.body
-		const resp = await createSharedEvent({ userId, eventData })
+		const { calendarsIds, eventData } = req.body
+		const userId = req.user._id.split('_').pop()
+		const resp = await createSharedEvent({ userId, calendarsIds, eventData })
 
 		return res.status(200).send(resp)
 	} catch (err) {
@@ -178,7 +189,8 @@ const createSharedEventController = async (req, res) => {
 
 const getCalendarEventsController = async (req, res) => {
 	try {
-		const { userId, calendarId } = req.body
+		const { calendarId } = req.body
+		const userId = req.user._id.split('_').pop()
 		const resp = await getCalendarEvents({ userId, calendarId })
 
 		return res.status(200).send(resp)
@@ -189,7 +201,8 @@ const getCalendarEventsController = async (req, res) => {
 }
 const getUserSharedEventsController = async (req, res) => {
 	try {
-		const { userId } = req.body
+		// const { userId } = req.body
+		const userId = req.user._id.split('_').pop()
 		const resp = await getUserSharedEvents({ userId })
 
 		return res.status(200).send(resp)
@@ -201,7 +214,8 @@ const getUserSharedEventsController = async (req, res) => {
 
 const deleteEventController = async (req, res) => {
 	try {
-		const { userId, calendarId, eventId } = req.body
+		const { calendarId, eventId } = req.body
+		const userId = req.user._id.split('_').pop()
 		const resp = await deleteEvent({ userId, calendarId, eventId })
 
 		return res.status(200).send(resp)
@@ -213,7 +227,8 @@ const deleteEventController = async (req, res) => {
 
 const checkForCalendarDBController = async (req, res) => {
 	try {
-		const { userId, userEmail } = req.body
+		const { userEmail } = req.body
+		const userId = req.user._id.split('_').pop()
 		const resp = await checkForCalendarDB({ userId, userEmail })
 
 		return res.status(200).send(resp)
@@ -225,7 +240,8 @@ const checkForCalendarDBController = async (req, res) => {
 
 const getAllUserPendingInvitationsController = async (req, res) => {
 	try {
-		const { userId } = req.body
+		// const { userId } = req.body
+		const userId = req.user._id.split('_').pop()
 		const resp = await getAllUserPendingInvitations({ userId })
 
 		return res.status(200).send(resp)
@@ -264,7 +280,8 @@ const getCalendarByShareIdController = async (req, res) => {
 const acceptInvitationController = async (req, res) => {
 	console.log('on acceptInvitationController with', req.body)
 	try {
-		const { userId, eventId } = req.body
+		const { eventId } = req.body
+		const userId = req.user._id.split('_').pop()
 		const resp = await acceptInvitation({ userId, eventId })
 
 		return res.status(200).send(resp)
@@ -276,7 +293,8 @@ const acceptInvitationController = async (req, res) => {
 
 const cancelInvitationController = async (req, res) => {
 	try {
-		const { userId, eventId } = req.body
+		const { eventId } = req.body
+		const userId = req.user._id.split('_').pop()
 		const resp = await cancelInvitation({ userId, eventId })
 
 		return res.status(200).send(resp)
@@ -301,7 +319,8 @@ const sendInvitationEmailController = async (req, res) => {
 const getAcceptedInvitationsEventsController = async (req, res) => {
 	console.log('on getAcceptedInvitationsEventsController with', req.body)
 	try {
-		const { userId } = req.body
+		// const { userId } = req.body
+		const userId = req.user._id.split('_').pop()
 		const resp = await getAcceptedInvitationsEvents({ userId })
 
 		return res.status(200).send(resp)

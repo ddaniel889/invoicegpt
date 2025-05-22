@@ -41,10 +41,11 @@ const ShareCalendar = ({
 	const { selectedCalendar, selectedCalendarData } = useSelector(
 		(state) => state.calendar
 	)
-	const { allUsers } = useSelector((state) => state.meet)
+	// const { allUsers } = useSelector((state) => state.meet)
 	const searchPeopleRef = useRef(null)
 	const dropdownRef = useRef(null) // Reference for dropdown
-	const [filteredUsers, setFilteredUsers] = useState(allUsers || []) // Use actual data here
+	// const [filteredUsers, setFilteredUsers] = useState(allUsers || []) // Use actual data here
+	const [filteredUsers, setFilteredUsers] = useState([]) // Use actual data here
 	const [dropdownVisible, setDropdownVisible] = useState(null) // To control visibility for each user dropdown
 	const [userRoles, setUserRoles] = useState({}) // Store roles per user
 
@@ -135,10 +136,13 @@ const ShareCalendar = ({
 			<div className={styles.userCard}>
 				<div className={styles.leftContainer}>
 					<div className={styles.avatar}>
-						<div className={styles.initial}>{user.user[0].toUpperCase()}</div>
+						<div className={styles.initial}>
+							yh
+							{/* {user.user[0].toUpperCase()} */}
+							</div>
 					</div>
 					<div className={styles.userInfo}>
-						<div className={styles.userName}>{user.user.split('@')[0]}</div>
+						<div className={styles.userName}>{user.user?.split('@')[0]}</div>
 						<div className={styles.userEmail}>{user.user}</div>
 					</div>
 				</div>
@@ -150,7 +154,10 @@ const ShareCalendar = ({
 				<div key={user.id} className={styles.userCard}>
 					<div className={styles.leftContainer}>
 						<div className={styles.avatar}>
-							<div className={styles.initial}>{user.user[0].toUpperCase()}</div>
+							<div className={styles.initial}>
+								123
+								{/* {user.user[0].toUpperCase()} */}
+								</div>
 						</div>
 						<div className={styles.userInfo}>
 							<div className={styles.userName}>{user.user.split('@')[0]}</div>

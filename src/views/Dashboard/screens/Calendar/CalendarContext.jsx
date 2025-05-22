@@ -335,7 +335,7 @@ export const CalendarContextProvider = ({ children }) => {
 		if (value === 'day' || value === 'week' || value === 'month') {
 			localStorage.setItem('lastCalendarSection', value)
 		}
-		navigate(`/es/v1-1/app/calendar/${value}`)
+		navigate(`/admin/calendar/${value}`)
 	}
 
 	const getDateData = (dateString) => {

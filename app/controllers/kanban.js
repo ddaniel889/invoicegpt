@@ -357,7 +357,7 @@ async function _fetchsKanban(req, res) {
 
 const _fetchChat = async (req, res) => {
 	try {
-		const { user } = req
+		// const { user } = req
 		const { kanbanId, taskId } = req.params
 
 		const db_kanban_chat = await connectDB(

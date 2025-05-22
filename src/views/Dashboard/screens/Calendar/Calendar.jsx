@@ -1,5 +1,6 @@
 import Calendar from "./Calendar/index.jsx"
 
+import PanelTemplate from "../../components/PanelTemplate/PanelTemplate.jsx";
 
 import { CalendarContextProvider } from "./CalendarContext";
 const CalendarView = () => {
@@ -17,10 +18,12 @@ const CalendarView = () => {
   // )
 
   return (
-    <CalendarContextProvider>
-      cargando pero no va
-      <Calendar />
-    </CalendarContextProvider>
+    <PanelTemplate>
+
+      <CalendarContextProvider>
+        <Calendar />
+      </CalendarContextProvider>
+    </PanelTemplate>
   )
 }
 

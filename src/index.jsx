@@ -51,10 +51,6 @@ import "./index.css";
 
 const Layout = () => {
 
-
-
-
-
   const ComponentPrivate = () => {
     const { user } = useSelector((state) => state.user);
     const { theme } = useSelector(state => state.theme)
@@ -116,9 +112,11 @@ const Layout = () => {
     return (
       <>
       <Routes location={state?.backgroundLocation || location} >
+        
+        <Route path="/calendar" element={<Calendar />} />
+        <Route path="/calendar/:tag" element={<Calendar />} />
 
         <Route path="/un-payment" element={<UnPayment />} />
-        <Route path="/calendar" element={<Calendar />} />
         <Route path="/home" element={<Dashboard />} />
         <Route path="/accounts" element={<AccountsDashboard />} />
         <Route path="/users" element={<UsersDashboard />} />

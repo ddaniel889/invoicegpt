@@ -19,7 +19,8 @@ const CalendarUsersPopUp = ({
 		useContext(CalendarContext)
 	const { user } = useSelector((state) => state.user)
 	const { selectedCalendarData } = useSelector((state) => state.calendar)
-	const { allUsers } = useSelector((state) => state.meet)
+	// const { allUsers } = useSelector((state) => state.meet)
+	// const { allUsers } = useSelector((state) => state.meet)
 	const [filteredUsers, setFilteredUsers] = useState(allUsers || [])
 	const dispatch = useDispatch()
 	const popupRef = useRef(null)
@@ -43,15 +44,15 @@ const CalendarUsersPopUp = ({
 		}
 	}, [dispatch, setShowPeoplePopUp])
 
-	useEffect(() => {
-		if (searchPeople.length > 0) {
-			setFilteredUsers(
-				allUsers.filter((user) => user.user.includes(searchPeople))
-			)
-		} else {
-			setFilteredUsers(allUsers)
-		}
-	}, [searchPeople, allUsers])
+	// useEffect(() => {
+	// 	if (searchPeople.length > 0) {
+	// 		setFilteredUsers(
+	// 			allUsers.filter((user) => user.user.includes(searchPeople))
+	// 		)
+	// 	} else {
+	// 		setFilteredUsers(allUsers)
+	// 	}
+	// }, [searchPeople, allUsers])
 	if (
 		fromEventCreation &&
 		filteredUsers &&
@@ -122,7 +123,10 @@ const CalendarUsersPopUp = ({
 								{user.profilePic ? (
 									<img src={profileImage} alt={`${user.user}'s avatar`} />
 								) : (
-									<div className={styles.initial}>{user.user[0]}</div>
+									<div className={styles.initial}>
+										{/* {user.user[0]} */}
+										`12345`
+										</div>
 								)}
 							</div>
 							<div className={styles.userInfo}>

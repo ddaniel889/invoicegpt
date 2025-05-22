@@ -10,7 +10,7 @@ import { addAuth } from "@src/actions/automate";
 import { setAddConnectionAutomationsByGmail } from "../../../../../../slices/automateSlices";
 import HeaderCard from "../../../HeaderCard/HeaderCard";
 import WrongAlert from "../WrongAlert/WrongAlert";
-import OutlookModalAddConnection from "./OutlookModalAddConnection";
+import SMTPModalAddConnection from "./SMTPModalAddConnection";
 import { useTranslation } from "react-i18next";
 import { getTelematelToken } from "../../../../../../actions/automate";
 
@@ -187,7 +187,7 @@ const ModalAddConnection = ({
             </HeaderCard>
             <div className={styles.children_content}>
               <div className={styles.gridContainer}>
-                {type !== "Outlook" && type !== "One Drive" && (
+                {type !== "Outlook" && type !== "One Drive" && type !== "SMTP" && (
                   <div>
                     <label htmlFor="email" className={styles.labelInput}>
                       {t("user")}
@@ -213,7 +213,7 @@ const ModalAddConnection = ({
                   </div>
                 )}
 
-                {type !== "Outlook" && type !== "One Drive" && (
+                {type !== "Outlook" && type !== "SMTP" && type !== "One Drive" && (
                   <div
                     style={{ position: "relative" }}
                     onClick={() => setErrorPopup("")}
@@ -317,7 +317,7 @@ const ModalAddConnection = ({
                   </button>
                 )}
 
-                {IconLogin2 && (
+                {/* {IconLogin2 && (
                   <div
                     className={styles.signInOption}
                     onClick={() => {
@@ -329,7 +329,7 @@ const ModalAddConnection = ({
                     <IconLogin2 width={22} height={22} />
                     <label className={styles.label}>{TextLogin2}</label>
                   </div>
-                )}
+                )} */}
 
                 {errorPopup && (
                   <WrongAlert
@@ -338,7 +338,7 @@ const ModalAddConnection = ({
                   />
                 )}
                 {globalState.addConnectionAutomationsByGmail ===
-                "Error on addAuthController" ? (
+                  "Error on addAuthController" ? (
                   <WrongAlert
                     message={t("incorrectDataCheckPassword")}
                     addConnection="https://myaccount.google.com/apppasswords"
@@ -347,19 +347,27 @@ const ModalAddConnection = ({
                   "Auth with this email already exists" ? (
                   <WrongAlert
                     message={t("alreadyConnectionThisEmail")}
-                    // addConnection="https://myaccount.google.com/apppasswords"
+                  // addConnection="https://myaccount.google.com/apppasswords"
                   />
                 ) : (
                   ""
                 )}
 
-                {type !== "Telematel" && (
+
+                {type === "SMTP" && (
+                  <SMTPModalAddConnection
+                  // close={() => setShowOutlookModal(false)} 
+                  />
+                )}
+
+
+                {(type !== "Telematel" && type !== "SMTP" && type !== "Outlook") && (
                   <Button
                     action={handleAddConnection}
                     headerStyle={{ marginTop: "20px" }}
                   >
                     {!globalState.loading &&
-                    !globalState.addConnectionAutomationsByGmail?.email ? (
+                      !globalState.addConnectionAutomationsByGmail?.email ? (
                       <div>{t("connect")}</div>
                     ) : globalState.addConnectionAutomationsByGmail?.email ? (
                       <span className={styles.checkOk}>✓</span>
@@ -368,7 +376,7 @@ const ModalAddConnection = ({
                     )}
                   </Button>
                 )}
-                {type === "Telematel" && (
+                {(type === "Telematel") && (
                   <Button
                     action={handleAddConnection}
                     headerStyle={{ marginTop: "20px" }}
@@ -392,9 +400,7 @@ const ModalAddConnection = ({
           </div>
         </div>
       )}
-      {showOutlookModal && (
-        <OutlookModalAddConnection close={() => setShowOutlookModal(false)} />
-      )}
+
     </div>
   );
 };
