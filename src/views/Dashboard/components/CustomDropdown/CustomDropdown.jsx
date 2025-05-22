@@ -257,8 +257,9 @@ const CustomDropdown = ({
           background: backgroundColor || stateStripe && "transparent",
           minWidth: pagination ? "30px" : "100px",
           padding: pagination ? "0px 6px 0px 0px" : "0px 12px",
-          ...customStylesOptions, ...generalStyleFilterSort 
-        }}
+          ...customStylesOptions,
+          ...generalStyleFilterSort 
+        } }
         className={`${emailsDropdown ? styles.emailsFilterSort : styles.filterSort} ${!editable && styles.disabledBtn} ${customStyles}`}
         onClick={(e) => {
           e.stopPropagation();

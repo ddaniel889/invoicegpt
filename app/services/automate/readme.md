@@ -86,6 +86,7 @@
 ---
 taxes => "borrar" y mejorar ocr
 cif mejorar ocr
+unitario / descuento
 algunas lineas de 
 objFlatten.invoice.gross_amount = `${processedData.partialAmount}`
         objFlatten.invoice.amount = `${processedData.totalAmount}` 
@@ -93,3 +94,5 @@ objFlatten.invoice.gross_amount = `${processedData.partialAmount}`
         tienen que ir en el xml
 
 porductimportunit y comprobar fira
+
+referencia albaranes refDocument

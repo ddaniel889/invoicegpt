@@ -2,99 +2,80 @@
 <invoice>
     <vat_number></vat_number>
     <date type="date" mask="AAAA-MM-DD">01/04/2025</date>
-    <reference></reference>
+    <reference>28-D5U1-007394</reference>
     <lines id="1">
         <supplier_delivery_note_id></supplier_delivery_note_id>
-        <quantity type="float">1</quantity>
+        <quantity type="float"></quantity>
         <product_id></product_id>
+        <product_reference type="string"></product_reference>
         <brand_id type="integer">0</brand_id>
         <notification_id type="integer">0</notification_id>
-        <price_quantity>22.38</price_quantity>
-        <description type="decimal"></description>
-        <discount_1 type="decimal"></discount_1>
+        <description>Datos (18 Feb. a 17 Mar. 25)</description>
+        <discount_1 type="float"></discount_1>
         <notification_line_number type="integer">1</notification_line_number>
         <line_order type="integer">1</line_order>
-        <price type="float">22.38</price>
-        <product_reference type="string"></product_reference>
+        <price_quantity type="float">1.00</price_quantity>
+        <price type="float"></price>
         <line_type type="string">A</line_type>
     </lines>
     <lines id="2">
         <supplier_delivery_note_id></supplier_delivery_note_id>
         <quantity type="float">3.324</quantity>
         <product_id></product_id>
+        <product_reference type="string"></product_reference>
         <brand_id type="integer">0</brand_id>
         <notification_id type="integer">0</notification_id>
-        <price_quantity>29.10</price_quantity>
-        <description type="decimal"></description>
-        <discount_1 type="decimal"></discount_1>
+        <description>Llamadas (18 Feb. a 17 Mar. 25)</description>
+        <discount_1 type="float"></discount_1>
         <notification_line_number type="integer">2</notification_line_number>
         <line_order type="integer">2</line_order>
-        <price type="float">29.10</price>
-        <product_reference type="string"></product_reference>
+        <price_quantity type="float">1.00</price_quantity>
+        <price type="float"></price>
         <line_type type="string">A</line_type>
     </lines>
     <lines id="3">
         <supplier_delivery_note_id></supplier_delivery_note_id>
         <quantity type="float"></quantity>
         <product_id></product_id>
+        <product_reference type="string"></product_reference>
         <brand_id type="integer">0</brand_id>
         <notification_id type="integer">0</notification_id>
-        <price_quantity>379.89</price_quantity>
-        <description type="decimal"></description>
-        <discount_1 type="decimal"></discount_1>
+        <description>Otros conceptos</description>
+        <discount_1 type="float"></discount_1>
         <notification_line_number type="integer">3</notification_line_number>
         <line_order type="integer">3</line_order>
-        <price type="float">379.89</price>
-        <product_reference type="string"></product_reference>
+        <price_quantity type="float">1.00</price_quantity>
+        <price type="float"></price>
         <line_type type="string">A</line_type>
     </lines>
     <lines id="4">
         <supplier_delivery_note_id></supplier_delivery_note_id>
         <quantity type="float"></quantity>
         <product_id></product_id>
+        <product_reference type="string"></product_reference>
         <brand_id type="integer">0</brand_id>
         <notification_id type="integer">0</notification_id>
-        <price_quantity>-32.42</price_quantity>
-        <description type="decimal"></description>
-        <discount_1 type="decimal"></discount_1>
+        <description>Descuentos por cliente</description>
+        <discount_1 type="float"></discount_1>
         <notification_line_number type="integer">4</notification_line_number>
         <line_order type="integer">4</line_order>
-        <price type="float">-32.42</price>
-        <product_reference type="string"></product_reference>
+        <price_quantity type="float">1.00</price_quantity>
+        <price type="float"></price>
         <line_type type="string">A</line_type>
     </lines>
     <taxes id="1">
-        <tax_base type="float"></tax_base>
         <tax_id type="float">1</tax_id>
-        <tax_type type="float">1</tax_type>
-        <tax_amount type="float"/>
-        <description_type_tax type="string">IVA</description_type_tax>
-        <type_tax type="string">IVA</type_tax>
     </taxes>
     <taxes id="2">
-        <tax_base type="float"></tax_base>
         <tax_id type="float">1</tax_id>
-        <tax_type type="float">1</tax_type>
-        <tax_amount type="float"/>
-        <description_type_tax type="string">IVA</description_type_tax>
-        <type_tax type="string">IVA</type_tax>
     </taxes>
     <taxes id="3">
-        <tax_base type="float"></tax_base>
         <tax_id type="float">1</tax_id>
-        <tax_type type="float">1</tax_type>
-        <tax_amount type="float"/>
-        <description_type_tax type="string">IVA</description_type_tax>
-        <type_tax type="string">IVA</type_tax>
     </taxes>
     <taxes id="4">
-        <tax_base type="float"></tax_base>
         <tax_id type="float">1</tax_id>
-        <tax_type type="float">1</tax_type>
-        <tax_amount type="float"/>
-        <description_type_tax type="string">IVA</description_type_tax>
-        <type_tax type="string">IVA</type_tax>
     </taxes>
+    <protocol>OCR</protocol>
     <supplier_invoice_id type="string">28-D5U1-007394</supplier_invoice_id>
     <invoice_type/>
 </invoice>
