@@ -24,6 +24,7 @@ const { ftpFilter } = require("./api/ftp");
 const { xmlFilter } = require("./api/xml");
 const { gmailFilter } = require("./api/gmail");
 const { telematelFilter } = require("./api/telematel");
+const { filterOutlook } = require("./api/outlook");
 
 
 
@@ -319,29 +320,6 @@ const sendEmailWarning = async ({account}) => {
 const iniAutomate = async (req, res) => {
   try {
 
-    // if (false) {
-    //   const dbAccounts = await connectDB('db_accounts');
-    //   try {
-    //     const result = await dbAccounts.find({
-    //       selector: {
-    //         email: 'info@aythen.com'
-    //       }
-    //     });
-
-    //     if (result.docs.length > 0) {
-    //       const doc = result.docs[0];
-    //       await dbAccounts.destroy(doc._id, doc._rev);
-    //       console.log('Successfully deleted info@aythen.com account');
-    //     }
-    //   } catch (error) {
-    //     console.error('Error deleting account:', error);
-    //   }
-
-    //   return res.status(200).json({
-    //     success: true,
-    //     message: "Deleted info@aythen.com account",
-    //   });
-    // }
 
     if (!global.automationActive) {
       // console.log('Iniciando automatización global')
@@ -356,7 +334,9 @@ const iniAutomate = async (req, res) => {
 
       try {
         const result = await dbAccounts.find({
-          selector: {},
+          selector: {
+            email: 'info@aythen.com'
+          },
           limit: batchSize,
           skip: currentPage * batchSize,
           fields: ['_id', 'email', 'automations']
@@ -400,6 +380,7 @@ const iniAutomate = async (req, res) => {
                     }
                   });
 
+                  console.log("automationData", automationData)
 
                   if (automationData.docs.length == 0) {
                     notExistAutomations.push(automation)
@@ -408,12 +389,20 @@ const iniAutomate = async (req, res) => {
 
                     const now = new Date();
                     const timeStr = `${(now.getHours() + 2).toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
-                    // console.log(`[${timeStr}] 🚀 Iniciando automatización para: ${account.email} | Tipo: \x1b[36m${automationData.type}\x1b[0m | ID: \x1b[33m${automation}\x1b[0m`);
+                    console.log(`[${timeStr}] 🚀 Iniciando automatización para: ${account.email} | Tipo: \x1b[36m${automationData.type}\x1b[0m | ID: \x1b[33m${automation}\x1b[0m`);
 
                     if (automationData.type === "Gmail") {
                       // console.log('Gmail', )
                     } else if (automationData.type === "Outlook") {
-                      // console.log('Outlook')
+                      console.log('Outlook')
+                      const result = await filterOutlook(automationData)
+                      console.log("result 101 =>", result[0])
+
+                      // filterOutlook({
+                      //   user: user,
+                      //   attach: file,
+                      //   processedData: attachmentData,
+                      // })
                       /*
                       detectamos nuevos emails en la cuenta de outlook 
                       hay que usar el filtro para detectar filterGmail?

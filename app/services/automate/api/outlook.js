@@ -7,31 +7,31 @@ const CLIENT_SECRET_MICROSOFT = "HeP8Q~5ssMzYkynnefzwdn7Ak-vAVLRRVOh0JcYg";
 const getFiltersFromAutomationOutlook = async (selectedEmailConnection) => {
   let date = [];
   if (
-    selectedEmailConnection.docs[0].startDate &&
-    selectedEmailConnection.docs[0].endDate
+    selectedEmailConnection.startDate &&
+    selectedEmailConnection.endDate
   ) {
     date = [
-      selectedEmailConnection.docs[0].startDate,
-      selectedEmailConnection.docs[0].endDate,
+      selectedEmailConnection.startDate,
+      selectedEmailConnection.endDate,
     ];
   }
 
   return {
     remitentes:
-      (selectedEmailConnection.docs[0].filesArrayEmails &&
-        selectedEmailConnection.docs[0].filesArrayEmails) ||
+      (selectedEmailConnection.filesArrayEmails &&
+        selectedEmailConnection.filesArrayEmails) ||
       [],
     asunto:
-      (selectedEmailConnection.docs[0].filesArrayKeyWords &&
-        selectedEmailConnection.docs[0].filesArrayKeyWords) ||
+      (selectedEmailConnection.filesArrayKeyWords &&
+        selectedEmailConnection.filesArrayKeyWords) ||
       [],
     body:
-      (selectedEmailConnection.docs[0].bodyArrayKeyWords &&
-        selectedEmailConnection.docs[0].bodyArrayKeyWords) ||
+      (selectedEmailConnection.bodyArrayKeyWords &&
+        selectedEmailConnection.bodyArrayKeyWords) ||
       [],
     tiposArchivo:
-      (selectedEmailConnection.docs[0].selectedFileTypes &&
-        selectedEmailConnection.docs[0].selectedFileTypes) ||
+      (selectedEmailConnection.selectedFileTypes &&
+        selectedEmailConnection.selectedFileTypes) ||
       [],
     fecha: date,
   };
@@ -42,37 +42,41 @@ const accessTokenOutlook = async (
   selectedEmailConnection,
   sendEmail
 ) => {
+  // console.log('324543456',selectedEmailConnection)
   const dbAuth = await connectDB(`db_${userId}_auth`);
 
-  console.log(
-    "selectedEmailConnection 1021 =>",
-    selectedEmailConnection.docs[0].selectedOutlookCustomNotify
-  );
+  // console.log(
+  //   "selectedEmailConnection 1021 =>",
+  //   selectedEmailConnection
+  // );
 
   let dataFromAuth;
   if (sendEmail) {
     dataFromAuth = await dbAuth.find({
       selector: {
-        userId: selectedEmailConnection.docs[0].selectedOutlookCustomNotify.userId,
-        type: selectedEmailConnection.docs[0].selectedOutlookCustomNotify.type,
-        _id: selectedEmailConnection.docs[0].selectedOutlookCustomNotify.id,
+        userId: selectedEmailConnection.selectedOutlookCustomNotify.userId,
+        type: selectedEmailConnection.selectedOutlookCustomNotify.type,
+        _id: selectedEmailConnection.selectedOutlookCustomNotify.id,
       },
     });
   } else {
     dataFromAuth = await dbAuth.find({
       selector: {
-        userId: selectedEmailConnection.docs[0].selectedEmailConnection.userId,
-        type: selectedEmailConnection.docs[0].selectedEmailConnection.type,
-        _id: selectedEmailConnection.docs[0].selectedEmailConnection.id,
+        userId: selectedEmailConnection.selectedEmailConnection.userId,
+        type: selectedEmailConnection.selectedEmailConnection.type,
+        _id: selectedEmailConnection.selectedEmailConnection.id,
       },
     });
   }
+
+
+  // console.log("dataFromAuth 101 =>", dataFromAuth)
 
   let accessToken = dataFromAuth.docs[0].accessToken;
   let refreshToken = dataFromAuth.docs[0].refreshToken;
   let expiresIn = dataFromAuth.docs[0].expiresIn;
 
-  console.log("dataFromAuth 101 =>", dataFromAuth);
+  // console.log("dataFromAuth 101 =>", dataFromAuth);
 
   if (Date.now() > expiresIn - 5 * 60 * 1000) {
     console.log("refreshing token", expiresIn - 5 * 60 * 1000, Date.now());
@@ -104,23 +108,25 @@ const accessTokenOutlook = async (
     await dbAuth.insert(docToUpdate);
   }
 
-  console.log("accessToken 1023", accessToken);
+  // console.log("accessToken 1023", accessToken);
 
   return accessToken;
 };
 
 async function getEmailsFromOutlook(automate) {
-  const userId = automate.docs[0].selectedEmailConnection.userId;
+  const userId = automate.selectedEmailConnection.userId;
+  // console.log("userId 10111 =>", automate.selectedEmailConnection)
   const id = userId.split("_").pop();
   const accessToken = await accessTokenOutlook(id, automate);
   const filtros = await getFiltersFromAutomationOutlook(automate);
 
   const functionSearchAttachments = async (emailList) => {
     let emails = emailList;
+    // console.log("emails 10111 =>", emails)
     emails = await Promise.all(
       emails.map(async (email, index) => {
         if (index < 5) {
-          console.log("email 101 =>", email);
+          // console.log("email 101 =>", email);
         }
         const adjuntosRes = await fetch(
           `https://graph.microsoft.com/v1.0/me/messages/${email.id}/attachments`,
@@ -214,7 +220,7 @@ async function getEmailsFromOutlook(automate) {
       !filtros.fecha.length &&
       !filtros.tiposArchivo.length
     ) {
-      console.log("filtros.body 111 =>", filtros.body);
+      // console.log("filtros.body 111 =>", filtros.body);
       let emails = [];
       for (let i = 0; i < filtros.body.length; i++) {
         url = `https://graph.microsoft.com/v1.0/me/messages?$search="body:${filtros.body[i]}"&$top=50`;
@@ -240,9 +246,9 @@ async function getEmailsFromOutlook(automate) {
 
       return emails;
     } else {
-      console.log("query 111 =>", query);
+      // console.log("query 111 =>", query);
       url = `https://graph.microsoft.com/v1.0/me/messages?$filter=${encodeURIComponent(query)}&$top=50`;
-      console.log("query 222 =>", url);
+      // console.log("query 222 =>", url);
     }
 
     // aqui se obtienen los correos filtrados por "user email" y "asunto"
@@ -264,7 +270,7 @@ async function getEmailsFromOutlook(automate) {
     if (filtros.tiposArchivo?.length) {
       // console.log("mensajesFiltrados length =>", mensajesFiltrados);
       mensajesFiltrados = await functionSearchAttachments(mensajesFiltrados);
-      console.log("entro en functionSearchAttachments 103");
+      // console.log("entro en functionSearchAttachments 103");
       mensajesFiltrados = await mensajesFiltrados.map((email, index) => {
         const attachments = email.adjuntos.filter((attachment) => {
           const nombreArchivo = attachment.name || attachment.displayName;
@@ -282,10 +288,10 @@ async function getEmailsFromOutlook(automate) {
 
       // Eliminamos los null y dejamos solo los mensajes con adjuntos permitidos
     } else {
-      console.log(
-        "mensajesFiltrados 106 =>",
-        mensajesFiltrados.adjuntos.length
-      );
+      // console.log(
+      //   "mensajesFiltrados 106 =>",
+      //   mensajesFiltrados.adjuntos.length
+      // );
       if (filtros.body?.length) {
         mensajesFiltrados = mensajesFiltrados.filter((email) => {
           return filtros.body.some((text) =>
@@ -345,7 +351,7 @@ async function sendEmailWithOutlook({
       }
     );
 
-    console.log("Correo enviado correctamente:", sendResponse.status);
+    // console.log("Correo enviado correctamente:", sendResponse.status);
   } catch (error) {
     console.error(
       "Error al enviar el correo:",
@@ -354,9 +360,30 @@ async function sendEmailWithOutlook({
   }
 }
 
+
+const filterOutlook = async (automate) => {
+  const emails = await getEmailsFromOutlook(automate);
+  // console.log("emails 101 =>", emails)
+
+  const attachments = [];
+
+  for (const email of emails) { 
+    // console.log("email 101 =>", email)
+    for (const adjunto of email.adjuntos) {
+      // console.log("adjunto 101 =>", adjunto)
+      attachments.push(adjunto)
+    }
+  }
+
+  // console.log("adjuntos 101 =>", adjuntos)
+
+  return attachments;
+}
+
 module.exports = {
   getEmailsFromOutlook,
   accessTokenOutlook,
   getFiltersFromAutomationOutlook,
   sendEmailWithOutlook,
+  filterOutlook,
 };
