@@ -12,16 +12,18 @@ import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 
 
 const ContactsPopup = forwardRef(
-  ({ handleContactClick,handleAssetClick, setShowNewContact, type, inputValue,setNewContact, setNewAsset }, ref) => {
+  ({ handleContactClick,handleAssetClick, setShowNewContact, type, inputValue,setNewContact, setNewAsset,handleSelectItem,customStyle }, ref) => {
     const dispatch = useDispatch();
     const { contacts, loading } = useSelector((state) => state.contacts);
-   
     const { t } = useTranslation("Assets");
-
     const { assets } = useSelector((state) => state.assets);
-
-    console.log('los assets:', assets);
     const [contactImages, setContactImages] = useState({});
+    const [contactsAssetsContainer, setContactsAssetsContainer ] = useState([])
+    console.log('los assets:', assets);
+
+    useEffect(()=> {
+      setContactsAssetsContainer([...assets.slice(0,2),...contacts.slice(0,2)])
+    },[contacts,assets])
 
     useEffect(() => {
       dispatch(getAllAssets({
@@ -59,7 +61,7 @@ const ContactsPopup = forwardRef(
     }, [contacts]);
 
     return (
-      <div className={styles.contacts} ref={ref}>
+      <div className={styles.contacts} ref={ref} style={{top: type == "chat" && customStyle.top,bottom: type == "chat" && customStyle.bottom }}>
         {/* Condicional para mostrar contactos o activos */}
         {type === "contact" ? (
           contacts.map((contact) => (
@@ -101,8 +103,27 @@ const ContactsPopup = forwardRef(
               </div>
             </div>
           ))
+        ) : type === "chat" ? (
+          contactsAssetsContainer.map((item) => (
+            <div
+              key={item._id}
+              className={styles.asset}
+              onMouseDown={() => handleSelectItem(item.name ? item.name : item.contactName ? item.contactName : "")}
+            >
+              <img
+                src={item.image || emptyImage}
+                width={30}
+                height={30}
+                alt=""
+              />
+              <div>
+                <p>{item.name ? item.name : item.contactName ? item.contactName : ""}</p>
+                <span>{item.description ? item.description : item.companyEmail? item.companyEmail: ""}</span>
+              </div>
+            </div>
+          ))
         ) : null}
-
+      {type === 'asset'|| type === 'contact' && 
         <div
           className={styles.newContactInfoClient}
           onClick={() => { 
@@ -117,10 +138,10 @@ const ContactsPopup = forwardRef(
             }
           }}
         >
-          {type === 'asset'? <PlusIconGray />: <PlusIconGray />}
-          {type === 'asset'? t('newAsset'): t('newContact')}
+          {type === 'asset'? <PlusIconGray /> : type === 'contact'? <PlusIconGray /> : ""}
+          {type === 'asset'? t('newAsset'): type === 'contact'? t('newContact') : ""}
           {/* <PlusIconGray /> {t('newAsset')} */}
-        </div>
+        </div>}
       </div>
     );
   }

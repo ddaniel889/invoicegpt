@@ -9,11 +9,15 @@ const agentsSlice = createSlice({
     loading: false,
     error: null,
     fatherNewAgent:'',
+    idFatherNewAgent:'',
     selectedAgentSlice:''
   },
   reducers: {
     setFatherNewAgent: (state, action) => {
         state.fatherNewAgent = action.payload;
+      },
+      setIdFatherNewAgent: (state, action) => {
+        state.idFatherNewAgent = action.payload;
       },
       setSelectedAgentSlice: (state, action) => {
         state.selectedAgentSlice = action.payload;
@@ -36,6 +40,6 @@ const agentsSlice = createSlice({
   },
 });
 
-export const { setFatherNewAgent,setSelectedAgentSlice } = agentsSlice.actions;
+export const { setFatherNewAgent,setSelectedAgentSlice,setIdFatherNewAgent } = agentsSlice.actions;
 
 export default agentsSlice.reducer;

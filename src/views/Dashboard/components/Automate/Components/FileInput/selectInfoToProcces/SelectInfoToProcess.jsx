@@ -274,7 +274,6 @@ const SelectInfoToProcess = ({
           })
         );
         // alert(3)
-
         console.log('response goautomate', response)
         dispatch(setNotification({
           id: 'is-completed',
@@ -320,10 +319,12 @@ const SelectInfoToProcess = ({
       dispatch(setLabelTitleDescription());
     }
     if (automate.labelTitleDescription.length > 0) {
+      //  console.log('esto es useEffect en el if de si hay contenido',automate.labelTitleDescription)
 
       const updatedLabels = JSON.parse(JSON.stringify(labels));
 
       // console.log('esto es updatedLabels',updatedLabels)
+      // console.log('esto es el indexLabelToTitleDescription', indexLabelToTitleDescription)
       // Add the new condition
       if (updatedLabels[indexLabelToTitleDescription]) {
         updatedLabels[indexLabelToTitleDescription].conditions = [
@@ -341,7 +342,7 @@ const SelectInfoToProcess = ({
         });
         setInputPrompt("");
         setEditConditionIndex(null)
-      }
+      } 
     }
   }, [automate.labelTitleDescription]);
 
@@ -928,7 +929,9 @@ const SelectInfoToProcess = ({
                     <div className={styles.buttonsCameraContainer}>
 
                       <div
-                        onClick={(e) => handleUploadFile(e)}
+                        onClick={(e) =>{ handleUploadFile(e)
+                          setIndexLabelToTitleDescription(index);}
+                        }
 
                       >
                         <IconCamera />
