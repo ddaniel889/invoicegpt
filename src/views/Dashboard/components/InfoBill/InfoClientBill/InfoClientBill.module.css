@@ -16,7 +16,6 @@
     width: 100%;
     justify-content: space-between;
     align-items: center;
-    position: relative;
     .search {
       display: flex;
       align-items: center;
@@ -30,9 +29,7 @@
       .icon {
         cursor: pointer;
       }
-      .searchContactContainer {
-        position: relative;
-      }
+     
     }
   }
   .info {
@@ -102,7 +99,6 @@
     -moz-border-radius: 6px;
     -ms-border-radius: 6px;
     -o-border-radius: 6px;
-    position: relative;
     resize: none;
     .searchContactInput {
       font-size: 18px;

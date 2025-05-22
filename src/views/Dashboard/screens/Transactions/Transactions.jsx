@@ -125,7 +125,7 @@ const Docs = () => {
         } else {
           console.error("Error deleting transaction:", result.error);
         }
-        fn();
+        getDocuments();
       })
       .catch((error) => {
         console.error("Unexpected error:", error);
@@ -159,7 +159,7 @@ const Docs = () => {
     Activos: "Todos", // Valor predeterminado para los activos, puedes usar "Todos" o el estado que prefieras
   });
 
-  const fn = async () => {
+  const getDocuments = async () => {
     const response = await dispatch(
       getAllDocsByContact({
         contactId: id,
@@ -171,7 +171,7 @@ const Docs = () => {
         sortQuantity: selectedOption.Generado,
       })
     );
-    console.log("Resposnse", response);
+    console.log("obteniendo documentos", response);
 
     if (response.payload) {
       setMockDocs(response.payload.docs);
@@ -181,7 +181,7 @@ const Docs = () => {
     }
   };
   useEffect(() => {
-    fn();
+    getDocuments();
   }, [loading, searchTerm, page, limit,selectedOption]);
 
     useEffect(()=>{
@@ -655,7 +655,7 @@ const Docs = () => {
             typeTextHeader={t("edit")}
           />
         )}
-        {showNewContact && <NewBIll setShowNewBill={setShowNewContact} />}
+        {showNewContact && <NewBIll setShowNewBill={setShowNewContact} getDocuments={getDocuments}/>}
       </div>
     </PanelTemplate>
   );

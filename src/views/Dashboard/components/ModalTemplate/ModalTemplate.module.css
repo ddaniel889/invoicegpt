@@ -115,6 +115,9 @@
   width: 100%;
   margin: 0 auto;
   gap: 10px;
+  height: calc(100vh - 50px);
+
+    overflow: scroll;
 }
 
 .reverseMobile {

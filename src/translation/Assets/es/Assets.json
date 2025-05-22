@@ -93,5 +93,21 @@
   "share":"Compartir",
   "open":"Abrir",
   "talkToAI":"Hablar con AI",
-  "double":"Duplicar"
+  "double":"Duplicar",
+  "assetIdentification": "Identificación del Activo" ,
+  "nameStore": "Almacén1, A2, A3" ,
+  "financialInformation": "Información Financiera",
+  "typeOfExpense": "Tipo de Gasto/Ingreso" ,
+  "purchaseSale": "Compra, Venta",
+  "purchase": "Compra",
+  "retention": "Retención" ,
+  "addRetention": "Añadir Retención",
+  "costproduction": "Coste de Producción/Adquisición" ,
+  "checkIfYouWantAddCostProduction": "Marca la casilla si quieres añadir el coste de adquisición del activo" ,
+  "complementaryAndSubstitute": "Complementarios y sustitutos" ,
+  "addInsumo": "Añadir insumo" ,
+  "unitPrice": "Precio unitario (PVP)",
+  "article": "Artículo",
+  "addsubstitute": "Añadir Suplente",
+  "fileTitle": "Título del archivo"  
 }

@@ -15,6 +15,7 @@ import { ReactComponent as GreenPhoneIcon } from "../../assets/greenPhoneIcon.sv
 import { ReactComponent as GrayTagIcon } from "../../assets/grayTagIcon.svg";
 import { ReactComponent as GreenCopyIcon } from "../../assets/greenCopyIcon.svg";
 import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
+import { ReactComponent as AddBlack } from "../../assets/addBlack.svg";
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { ReactComponent as BlackCheckboxIcon} from "../../assets/blackCheckboxIcon.svg";
 import PayMethod from "../PayMethod/PayMethod";
@@ -38,6 +39,7 @@ import { useTranslation } from "react-i18next";
 import Button from "../Button/Button";
 import NewTag from "../NewTag/NewTag";
 import NavigationPopups from "../NavigationPopups/NavigationPopups";
+import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
 
 const NewContact = ({
   setShowNewContact,
@@ -47,6 +49,7 @@ const NewContact = ({
   setNewContact,
 }) => {
   const [t] = useTranslation("Contacts");
+  const [showCreateParameter, setShowCreateParameter] = useState(false)
   const [selectTypeContact, setSelectTypeContact] = useState(t("contacts"));
   const [isAnimating, setIsAnimating] = useState(false);
   const [showImportContacts, setShowImportContacts] = useState(false);
@@ -619,11 +622,13 @@ const NewContact = ({
         >
         <div className={styles.popupNewContaier}>
         <div className={styles.leftSide}>
-     <NavigationPopups type={'contact'} setParameters={setContactData} parameters={contactData.parameters} newContact={newContactProp} handleDelete={handleDelete} text={t("contact")}/>
+     <NavigationPopups type={'contact'} setParameters={setContactData} parameters={contactData.parameters} newContact={newContactProp} handleDelete={handleDelete} text={t("contact")}   showCreateParameter={showCreateParameter}
+                setShowCreateParameter={setShowCreateParameter}/>
          </div>
          <div className={styles.containerNewContactForm}>
             <form
               className={styles.newContactForm}
+              id="scrollContainer"
               // onSubmit={handleCreateContact}
             >
               <div className={styles.contactinfo}>
@@ -1061,7 +1066,7 @@ const NewContact = ({
                           borderRadius:"999px"
                         }}
                       >
-                        {t("addAddress")}
+                     <AddBlack/>   {t("addAddress")}
                       </Button>
 
                       <Button
@@ -1177,7 +1182,7 @@ const NewContact = ({
                       <Button type="white" action={addPayMethod} headerStyle={{
                         borderRadius:"999px"
                       }}>
-                        {t("addPayMethod")}
+                    <AddBlack/>    {t("addPayMethod")}
                       </Button>
                       <Button
                         action={() => {
@@ -1324,6 +1329,8 @@ const NewContact = ({
                 setContactDataInputs={setContactData}
                 editingIndices={editingIndices}
                 setEditingIndices={setEditingIndices}
+                showCreateParameter={showCreateParameter}
+                setShowCreateParameter={setShowCreateParameter}
               />
             </form>
           </div>
@@ -1337,6 +1344,10 @@ const NewContact = ({
             setTags={setTags}
             tags={tags}
           />
+        )}
+
+        {showCreateParameter && (
+          <CreateParameterPopup setShowCreateParameter={setShowCreateParameter} setState={setContactData}/>
         )}
       </div>
     </div>

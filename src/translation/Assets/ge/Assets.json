@@ -93,5 +93,21 @@
   "open": "Öffnen",
   "talkToAI": "Mit der KI sprechen",
   "double": "Duplizieren",
-  "allTransactionsListedHere": "Alle Dokumente mit diesem Asset werden hier aufgeführt" 
+  "allTransactionsListedHere": "Alle Dokumente mit diesem Asset werden hier aufgeführt" ,
+  "assetIdentification": "Vermögensidentifikation",
+  "nameStore": "Lager1, A2, A3" ,
+  "financialInformation": "Finanzinformationen" ,
+  "typeOfExpense": "Art der Ausgabe/Einnahme" ,
+  "purchaseSale": "Kauf, Verkauf",
+  "purchase": "Kauf",
+  "retention": "Beibehaltung" ,
+  "addRetention": "Beibehaltung hinzufügen" ,
+  "costproduction": "Produktions-/Anschaffungskosten",
+  "checkIfYouWantAddCostProduction": "Markieren Sie das Kästchen, wenn Sie die Anschaffungskosten des Vermögenswerts hinzufügen möchten" ,
+  "complementaryAndSubstitute": "Komplementär- und Ersatzprodukte" ,
+  "addInsumo": "Rohstoff hinzufügen",
+  "unitPrice": "Stückpreis (UVP)",
+  "article": "Artikel" ,
+  "addsubstitute": "Ersatz hinzufügen" ,
+  "fileTitle": "Dateititel"
 }

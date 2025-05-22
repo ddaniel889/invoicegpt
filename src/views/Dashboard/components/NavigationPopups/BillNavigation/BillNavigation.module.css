@@ -116,3 +116,51 @@
     text-decoration: underline;
   }
 }
+
+.seeBillContainer{
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+    scrollbar-width: none; 
+  -ms-overflow-style: none; 
+   scroll-behavior: smooth;
+  embed{
+    border-radius: 8px;
+      overflow: visible !important;
+  overflow-clip-margin: unset !important;
+  scrollbar-width: none;           /* Para Firefox */
+  -ms-overflow-style: none;     
+    /* overflow: hidden;
+      scrollbar-width: none; 
+  -ms-overflow-style: none; 
+   scroll-behavior: smooth; */
+
+  embed::-webkit-scrollbar {
+  display: none; /* Chrome, Safari y Opera */
+}
+    
+  }
+
+
+.seeBillContainer::-webkit-scrollbar {
+  display: none; 
+}
+
+  &:hover{
+    .seeBillContent{
+      display: flex;
+    }
+  }
+  .seeBillContent{
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    padding: 10px 0;
+    display: none;
+    background-color: gray;
+    color: white;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+}
