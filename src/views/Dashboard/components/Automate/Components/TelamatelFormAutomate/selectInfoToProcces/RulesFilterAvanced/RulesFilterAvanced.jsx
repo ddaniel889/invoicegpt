@@ -6,6 +6,7 @@ import CustomAutomationsWrapper from "../../../../../CustomAutomationsWrapper/Cu
 import CustomDropdown from "../../../../../CustomDropdown/CustomDropdown";
 import FiltersAndVariablesOut from "../../../FiltersAndVariablesOut/FiltersAndVariablesOut";
 import { useTranslation } from "react-i18next";
+import FiltersAndVariablesOut2 from "../../../FiltersAndVariablesOut/FiltersAndVariablesOut2";
 
 const RulesFilterAvanced = ({
   handleConfigurationChange,
@@ -61,7 +62,7 @@ const RulesFilterAvanced = ({
   return (
     <>
       {/* Filter name input */}
-      <FiltersAndVariablesOut
+      <FiltersAndVariablesOut2
         handleConfigurationChange={handleConfigurationChange}
         configuration={configuration}
         from="RulesFilterAvanced"

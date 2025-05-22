@@ -263,6 +263,12 @@ const AutomateCreateOut = ({
         handleConfigurationChange={handleConfigurationChange}
         setShowCategory={setShowCategory}
         formAutomateContainerRef={formAutomateContainerRef}
+        typeVariableModal={typeVariableModal}
+        setTypeVariableModal={setTypeVariableModal}
+        showVariableListModal={showVariableListModal}
+        setShowVariableListModal={setShowVariableListModal}
+        showVariableModal={showVariableModal}
+        setShowVariableModal={setShowVariableModal}
       />
       {/* wrapper de notificaciones */}
       {/* <CustomAutomationsWrapper
