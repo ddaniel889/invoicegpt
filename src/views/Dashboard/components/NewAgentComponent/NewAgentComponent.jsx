@@ -63,7 +63,7 @@ const NewAgentComponent = ({
     tone: 3,
     answer: 3,
   })
-  const { agents, fatherNewAgent } = useSelector((state) => state.agents);
+  const { agents, fatherNewAgent,idFatherNewAgent } = useSelector((state) => state.agents);
 
   // console.log('esto es agents',agents) 
   useEffect(() => {
@@ -593,7 +593,8 @@ const NewAgentComponent = ({
       })
     );
 
-    setShowNewAgent ? setShowNewAgent(false) : fatherNewAgent === 'chat' ? navigate(`/admin/chat`) : navigate(`/admin/chat/${id}`)
+    setShowNewAgent ? setShowNewAgent(false) : 
+    fatherNewAgent === 'chat' ? navigate(`/admin/chat`) : navigate(`/admin/chat/${id}`)
     setSelectedAgent && setSelectedAgent(null)
     dispatch(getAgents({}))
   };
@@ -675,10 +676,13 @@ const NewAgentComponent = ({
 
   const close = () => {
     setShowNewAgent ? setShowNewAgent(false) : 
-    fatherNewAgent === 'chat' ? navigate(`/admin/chat`) :
-    fatherNewAgent === 'contacts' ? navigate(`/admin/contacts`) :
-    fatherNewAgent === 'assets' ? navigate(`/admin/assets`) :
-    fatherNewAgent === 'notification' ? navigate(`/admin/notification`) : navigate(`/admin/chat/${id}`)
+    fatherNewAgent == 'chat' ? navigate(`/admin/chat`) :
+    fatherNewAgent == 'contacts' ? navigate(`/admin/contacts`) :
+    fatherNewAgent == 'assets' ? navigate(`/admin/assets`) :
+    fatherNewAgent == 'notification' ? navigate(`/admin/notification`) :
+    fatherNewAgent == 'panel' ? navigate(`/admin/panel/${idFatherNewAgent}`) :
+     fatherNewAgent == 'accounts' ? navigate(`/admin/accounts`) :
+    fatherNewAgent == 'home' ? navigate(`/admin/home`) : navigate(`/admin/chat/${id}`)
     setInitialAgent(null)
   };
 
@@ -689,7 +693,14 @@ const NewAgentComponent = ({
       <HeaderCard fatherNewAgent={fatherNewAgent} father={'newAgent'} setState={close} title={t("newAgent")}>
         <Button action={() => {
           setInitialAgent(null)
-          setShowNewAgent ? setShowNewAgent(false) : fatherNewAgent === 'chat' ? navigate(`/admin/chat`) : navigate(`/admin/chat/${id}`)
+          setShowNewAgent ? setShowNewAgent(false) : 
+          fatherNewAgent == 'chat' ? navigate(`/admin/chat`) :
+          fatherNewAgent == 'contacts' ? navigate(`/admin/contacts`) :
+          fatherNewAgent == 'assets' ? navigate(`/admin/assets`) :
+          fatherNewAgent == 'notification' ? navigate(`/admin/notification`) :
+          fatherNewAgent == 'panel' ? navigate(`/admin/panel/${idFatherNewAgent}`) :
+          fatherNewAgent == 'accounts' ? navigate(`/admin/accounts`) :
+          fatherNewAgent == 'home' ? navigate(`/admin/home`) : navigate(`/admin/chat/${id}`)
         }} type="white">
           {t("cancel")}
         </Button>

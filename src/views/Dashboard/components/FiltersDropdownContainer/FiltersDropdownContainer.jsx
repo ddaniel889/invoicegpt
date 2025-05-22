@@ -1,9 +1,10 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import styles from "./FiltersDropdownContainer.module.css";
 import { FaChevronDown } from "react-icons/fa";
 import { ReactComponent as BlackCircleChecked } from "../../assets/blackCircleChecked.svg";
 import { ReactComponent as GrayArrow } from "../../assets/grayArrow2.svg";
 import { useTranslation } from "react-i18next";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const FiltersDropdownContainer = ({
   selectedFilters = {},
@@ -11,11 +12,31 @@ const FiltersDropdownContainer = ({
   options = [], // options now come through props
 }) => {
   const [t] = useTranslation('Contacts')
+  const location = useLocation()
+  const navigate = useNavigate()
   const [isOpen, setIsOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [customDate, setCustomDate] = useState(""); // Estado para gestionar el valor de la fecha personalizada
   const [showCustomInput, setShowCustomInput] = useState(false);
   const dropdownRef = useRef(null);
+  const [currentOptionSelected, setCurrentOptionSelected] = useState(null)
+
+
+  useEffect(() => {
+    if(location.search){
+      if(location.search.split("=")[0] == "?filter"){
+         const searchParams = new URLSearchParams(location.search);
+        const valorOriginal = decodeURIComponent(searchParams.get('filter') || '');
+        let [category, subOption] = valorOriginal.split("_")
+        if(currentOptionSelected !== `${category} ${subOption}`) {
+          setTimeout(()=>{
+            addFilterPath(`${category}_${subOption}`)
+          },50)
+          handleSubOptionClick(category,subOption)
+        }
+      }
+    }
+  },[location.search])
 
   const handleDropdownToggle = () => {
     setIsOpen(!isOpen);
@@ -54,6 +75,8 @@ const FiltersDropdownContainer = ({
   };
 
   const handleSubOptionClick = (category, subOption) => {
+    addFilterPath(`${category}_${subOption}`)
+    setCurrentOptionSelected(`${category} ${subOption}`)
     setSelectedFilters((prevFilters) => {
       const updatedFilters = { ...prevFilters };
 
@@ -81,6 +104,7 @@ const FiltersDropdownContainer = ({
   const handleCustomDateChange = (e) => {
     const selectedDate = e.target.value;
 
+    console.log('esto es selectedDate',selectedDate)
     // Actualizar el estado de customDate
     setCustomDate(selectedDate);
 
@@ -90,6 +114,16 @@ const FiltersDropdownContainer = ({
       Fecha: selectedDate, // Agregar la fecha seleccionada al estado de filtros
     }));
   };
+
+ const addFilterPath = (nuevoFiltro) => {
+    const searchParams = new URLSearchParams(location.search);
+    searchParams.set('filter', nuevoFiltro); // agrega o actualiza
+
+    navigate({
+      pathname: location.pathname,
+      search: `?${searchParams.toString()}`,
+    }, { replace: true }); // evita recargar o añadir al historial
+  }
 
   return (
     <>
@@ -104,8 +138,8 @@ const FiltersDropdownContainer = ({
         >
           {t('sortBy')}:{" "}
           <b>
-            {selectedFilters && Object.keys(selectedFilters).length
-              ? t('filtersApplied')
+            {currentOptionSelected ? t(`${currentOptionSelected}`) : selectedFilters && Object.keys(selectedFilters).length
+              ?  t('filtersApplied')
               : t('select')}
           </b>
           <FaChevronDown className={styles.chevronIcon} />
@@ -119,6 +153,7 @@ const FiltersDropdownContainer = ({
                   className={styles.dropdownOption}
                   onClick={() => {
                     setSelectedFilters({});
+                    setCurrentOptionSelected(null)
                     setIsOpen(false);
                     setSelectedCategory(null);
                   }} // Reiniciar filtros
