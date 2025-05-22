@@ -231,7 +231,7 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
     } 
   }
 
-  console.log("filteredAutomateSelected 101 =>", filteredAutomateSelected)
+  console.log("automationData 101 =>", automationData)
   
   return (
     <ModalBlackBgTemplate

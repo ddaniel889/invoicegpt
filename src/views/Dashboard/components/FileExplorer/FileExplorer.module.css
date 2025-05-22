@@ -545,8 +545,8 @@
 
 
 .iconImages {
-  min-width: 22px;
-  min-height: 22px;
+  width: 16px;
+  height: 16px;
 }
 
 .dotsWrapperHoverHorizontal{}

@@ -1,5 +1,6 @@
 const { simpleParser } = require("mailparser");
 const Imap = require("imap");
+const nodemailer = require("nodemailer");
 
 const { connectDB } = require("../../../controllers/utils");
 
@@ -556,7 +557,68 @@ const addConnectionByGmail = async (req, res) => {
     }
 };
 
+// Función reutilizable que recibe todos los parámetros necesarios
+const sendEmailWithGmail = async ({
+    senderEmail,
+    appPassword,
+    recipientEmails,
+    subject,
+    htmlContent,
+    file
+}) => {
+  try {
+    // Validar campos obligatorios
+    if (
+      !senderEmail ||
+      !appPassword ||
+      !recipientEmails ||
+      recipientEmails.length === 0 ||
+      !subject ||
+      !htmlContent
+    ) {
+      throw new Error("Faltan datos obligatorios");
+    }
 
+    // Crear el transporter
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: senderEmail,
+        pass: appPassword,
+      },
+    });
+
+    // Preparar adjunto si existe
+    let attachments = [];
+    if (file) {
+      attachments.push({
+        filename: file.originalname || "archivo-adjunto.pdf",
+        content: file.buffer,
+        contentType: file.mimetype,
+      });
+    }
+
+    // Opciones del correo
+    const mailOptions = {
+      from: senderEmail,
+      to: recipientEmails.join(", "), // Convertir array a string separado por comas
+      subject,
+      html: htmlContent,
+      attachments,
+    };
+
+    // Enviar correo
+    const info = await transporter.sendMail(mailOptions);
+
+    return {
+      message: "Correo enviado con éxito",
+      messageId: info.messageId,
+    };
+  } catch (error) {
+    console.error("Error enviando correo:", error);
+    throw new Error("Error al enviar el correo: " + error.message);
+  }
+};
 
 
 
@@ -568,5 +630,6 @@ module.exports = {
     openInbox,
     getImapConfig,
     searchEmails,
-    addConnectionByGmail
+    addConnectionByGmail,
+    sendEmailWithGmail,
 }

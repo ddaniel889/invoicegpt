@@ -7,6 +7,10 @@ import Image from "../../../../assets/image-icon.svg";
 import PngIcon from "../../../../assets/pngIcon.png";
 import jsonIcon from "../../../../assets/jsonIcon.svg";
 import html from "../../../../assets/htmlIcon.svg";
+import pdfIcon2 from "../../../../assets/pdfIcon2.svg";
+import imageIcon2 from "../../../../assets/imageIcon2.svg";
+import codeIcon from "../../../../assets/S3/codeIcon.svg";
+// import fileIcon from "../../../../assets/S3/fileIcon.svg";
 import { useDispatch, useSelector } from "react-redux";
 import { importConnectionAttachment } from "../../../../../../actions/automate";
 import { setTryConnectionAutomate } from "../../../../../../slices/automateSlices";
@@ -16,19 +20,19 @@ import { getUserFiles } from "../../../../../../actions/scaleway";
 
 const getIcon = (value) => {
   if (value === "application/pdf") {
-    return <img src={pdfIcon} alt="pdfIcon" className={styles.iconImages} />;
+    return <img src={pdfIcon2} alt="pdfIcon" className={styles.iconImages} />;
   } else if (value === "text/xml") {
-    return <img src={xmlIcon} alt="xmlIcon" className={styles.iconImages} />;
+    return <img src={codeIcon} alt="xmlIcon" className={styles.iconImages} />;
   } else if (value === "image/png") {
-    return <img src={PngIcon} alt="pngIcon" className={styles.iconImages} />;
+    return <img src={imageIcon2} alt="pngIcon" className={styles.iconImages} />;
   } else if (value === "image/jpeg") {
-    return <img src={Image} alt="jpegIcon" className={styles.iconImages} />;
+    return <img src={imageIcon2} alt="jpegIcon" className={styles.iconImages} />;
   } else if (value === "text/html") {
-    return <img src={html} alt="jpegIcon" className={styles.iconImages} />;
+    return <img src={codeIcon} alt="jpegIcon" className={styles.iconImages} />;
   } else if (value === "application/json") {
-    return <img src={jsonIcon} alt="jsonIcon" className={styles.iconImages} />;
+    return <img src={codeIcon} alt="jsonIcon" className={styles.iconImages} />;
   } else {
-    return <img src={fileIcon} alt="fileIcon" className={styles.iconImages} />;
+    return <img src={codeIcon} alt="fileIcon" className={styles.iconImages} />;
   }
 };
 
@@ -148,9 +152,12 @@ const AttachmentNotification = ({ attachments, type, automationId }) => {
     ? localAttachments
     : localAttachments.slice(0, 2);
 
+  console.log("localAttachments 100 =>", localAttachments)
+
   return (
     <div className={styles.AttachmentNotification}>
       {displayAttachments.map((attachment, index) => {
+        console.log("attachment 101 =>", attachment)
         if (type === "Outlook") {
           if (!filterContentType(attachment.contentType)) return null;
           return (

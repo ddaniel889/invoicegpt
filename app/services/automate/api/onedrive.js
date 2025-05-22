@@ -5,14 +5,14 @@ const CLIENT_ID_MICROSOFT = "e0e4034a-b833-47f3-bf09-ad710802c396";
 const CLIENT_SECRET_MICROSOFT = "HeP8Q~5ssMzYkynnefzwdn7Ak-vAVLRRVOh0JcYg";
 
 const getTokenOnedrive = async (automate) => {
-  const id = automate.docs[0].userId.split("_").pop();
+  const id = automate.userId.split("_").pop();
   const dbAuth = await connectDB(`db_${id}_auth`);
 
   const dataFromAuth = await dbAuth.find({
     selector: {
-      userId: automate.docs[0].selectedEmailConnection.userId,
+      userId: automate.selectedEmailConnection.userId,
       type: "OneDrive",
-      _id: automate.docs[0].selectedEmailConnection.id,
+      _id: automate.selectedEmailConnection.id,
     },
   });
 
@@ -57,19 +57,19 @@ const getTokenOnedrive = async (automate) => {
 async function getOneDriveFiles(automate) {
   const accessToken = await getTokenOnedrive(automate);
   const options = {
-    ruta: automate.docs[0].filesArrayEmails
-      ? automate.docs[0].filesArrayEmails
+    ruta: automate.filesArrayEmails
+      ? automate.filesArrayEmails
       : [],
-    nombre: automate.docs[0].filesArrayKeyWords
-      ? automate.docs[0].filesArrayKeyWords
+    nombre: automate.filesArrayKeyWords
+      ? automate.filesArrayKeyWords
       : [],
-    tipos: automate.docs[0].selectedFileTypes
-      ? automate.docs[0].selectedFileTypes
+    tipos: automate.selectedFileTypes
+      ? automate.selectedFileTypes
       : [],
     startDate:
-      (automate.docs[0].filterByPeriod && automate.docs[0].startDate) || "",
+      (automate.filterByPeriod && automate.startDate) || "",
     endDate:
-      (automate.docs[0].filterByPeriod && automate.docs[0].endDate) || "",
+      (automate.filterByPeriod && automate.endDate) || "",
   };
 
   try {

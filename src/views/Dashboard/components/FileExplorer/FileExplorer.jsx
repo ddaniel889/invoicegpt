@@ -17,6 +17,8 @@ import jsonIcon from "../../assets/jsonIcon.svg";
 import pngIcon from "../../assets/pngIcon.svg";
 import { ReactComponent as HouseIcon } from "../../assets/HouseIcon.svg";
 import { ReactComponent as ArrowRightText } from "../../assets/arrowRightText.svg";
+import pdfIcon2 from "../../assets/pdfIcon2.svg";
+import imageIcon2 from "../../assets/imageIcon2.svg";
 import menuIcon from "../../assets/menuIconBlack.svg"; // Ícono de menú
 import ImageEmpty from "../../assets/ImageEmpty.svg";
 import { FaRegFilePdf } from "react-icons/fa";
@@ -269,11 +271,11 @@ export default function FileExplorer({
     const extension = key.split(".").pop().toLowerCase();
 
     if (["svg", "gif"].includes(extension)) {
-      return imageIcon;
+      return imageIcon2;
     }
 
     if (["jpg", "jpeg", "JPG", "JPEG"].includes(extension)) {
-      return Image;
+      return imageIcon2;
     }
 
     if (["js", "css", "java"].includes(extension)) {
@@ -281,23 +283,23 @@ export default function FileExplorer({
     }
 
     if (["pdf", "PDF"].includes(extension)) {
-      return pdfIcon;
+      return pdfIcon2;
     }
 
     if (["xml", "XML"].includes(extension)) {
-      return xmlIcon;
+      return codeIcon;
     }
 
     if (["html", "HTML"].includes(extension)) {
-      return htmlIcon;
+      return codeIcon;
     }
 
     if (["json", "JSON"].includes(extension)) {
-      return jsonIcon;
+      return codeIcon;
     }
 
     if (["png", "PNG"].includes(extension)) {
-      return pngIcon;
+      return imageIcon2;
     }
 
     return fileIcon;
@@ -807,6 +809,41 @@ export default function FileExplorer({
     //     </div>
     //   );
     // } else {
+
+//     console.log("key", key);
+//     return (
+//       <img
+//         src={getFileIcon(key)}
+//         alt="file-icon"
+//         className={styles.iconImages}
+//         style={{
+//           width: key.toLowerCase().includes(".pdf")
+//             ? "18px"
+//             : key.toLowerCase().includes(".png") ||
+//                 key.toLowerCase().includes(".jpg") ||
+//                 key.toLowerCase().includes(".jpeg") ||
+//                 key.toLowerCase().includes(".gif") ||
+//                 key.toLowerCase().includes(".svg") || 
+//                 key.toLowerCase().includes(".json") ||
+//                 key.toLowerCase().includes(".xml") ||
+//                 key.toLowerCase().includes(".html")
+//               ? "16px"
+//               : "",
+//           height: key.toLowerCase().includes(".pdf")
+//             ? "18px"
+//             : key.toLowerCase().includes(".png") ||
+//                 key.toLowerCase().includes(".jpg") ||
+//                 key.toLowerCase().includes(".jpeg") ||
+//                 key.toLowerCase().includes(".gif") ||
+//                 key.toLowerCase().includes(".svg") ||
+//                 key.toLowerCase().includes(".json") ||
+//                 key.toLowerCase().includes(".xml") ||
+//                 key.toLowerCase().includes(".html")
+//               ? "16px"
+//               : "",
+//         }}
+//       />
+//     );
     return <><div
                   style={iconSkeleton ? { opacity: "0" } : { opacity: "1" }}
                   className={styles.loadingImage}
@@ -959,7 +996,9 @@ export default function FileExplorer({
                           dispatch(selectDocument({ item }));
                           navigate("/admin/panel/" + uuid);
                         } else {
-                          navigate("/admin/panel/" + item.ETag.replace(/"/g, ""));
+                          navigate(
+                            "/admin/panel/" + item.ETag.replace(/"/g, "")
+                          );
 
                           setSelectedFileS3(item);
                           dispatch(selectDocument({ item }));
@@ -1034,10 +1073,11 @@ export default function FileExplorer({
                         onClick={(e) => handleOptionsClick(index, e)}
                       >
                         <div className={styles.dotsWrapperHoverHorizontal}>
-                                           <img src={horizontalDots} alt="horizontalDots" />{" "}
-                                              <div className={styles.shadowContainerHorizontal} ></div>
-                                                </div>
-                     
+                          <img src={horizontalDots} alt="horizontalDots" />{" "}
+                          <div
+                            className={styles.shadowContainerHorizontal}
+                          ></div>
+                        </div>
                       </button>
                     </div>
                     {activePopup === index &&
@@ -1132,11 +1172,14 @@ export default function FileExplorer({
             )}
           </div>
           {currentPath?.split("/").filter(Boolean).length >= 2 && (
-            <div         onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseUpOrLeave}
-        onMouseUp={handleMouseUpOrLeave}
-        ref={breadCrumbsRef} className={styles.bottomMenu}>
+            <div
+              onMouseDown={handleMouseDown}
+              onMouseMove={handleMouseMove}
+              onMouseLeave={handleMouseUpOrLeave}
+              onMouseUp={handleMouseUpOrLeave}
+              ref={breadCrumbsRef}
+              className={styles.bottomMenu}
+            >
               <div
                 className={styles.houseContainer}
                 onClick={() => {

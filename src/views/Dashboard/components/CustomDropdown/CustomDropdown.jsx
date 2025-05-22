@@ -52,6 +52,7 @@ const CustomDropdown = ({
   optionsSecond,
   configuration,
   handleConfigurationChange,
+  deleteSelectedEmail,
   formAutomateContainerRef,
   emailConnectionsId,
   fromHeader,
@@ -256,6 +257,8 @@ const CustomDropdown = ({
           background: backgroundColor || stateStripe && "transparent",
           minWidth: pagination ? "30px" : "100px",
           padding: pagination ? "0px 6px 0px 0px" : "0px 12px",
+          ...customStylesOptions,
+        }}
           ...generalStyleFilterSort 
         } }
         className={`${emailsDropdown ? styles.emailsFilterSort : styles.filterSort} ${!editable && styles.disabledBtn} ${customStyles}`}
@@ -319,7 +322,7 @@ const CustomDropdown = ({
             className={styles.deleteEmailFormHeader}
             onClick={() => {
               setSelectedOption(null);
-              handleConfigurationChange("selectedEmailConnection", null);
+              handleConfigurationChange(deleteSelectedEmail || "selectedEmailConnection", null);
             }}
           >
             X
@@ -654,10 +657,7 @@ const CustomDropdown = ({
                               type === "Google Drive" &&
                                 dispatch(setDeleteAuthDrive(option.id));
                               dispatch(setSelectedEmailConnection(""));
-                              handleConfigurationChange(
-                                "selectedEmailConnection",
-                                null
-                              );
+                              handleConfigurationChange(deleteSelectedEmail || "selectedEmailConnection", null);
                               setIsOpen(false);
                               console.log("option 123", option);
                             }}

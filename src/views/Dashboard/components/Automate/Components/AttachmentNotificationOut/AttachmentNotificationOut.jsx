@@ -141,7 +141,7 @@ const AttachmentNotificationOut = ({ attachments, type, automationId }) => {
                   return (
                     <div className={styles.attachmentChilds} key={index}>
                       <div className={styles.icon}>{getIcon((child.nameFile).split(".")[1])}</div>
-                      <div>{child.nameFile}</div>
+                      <div>{child.renameFile || child.nameFile}</div>
                     </div>
                   );
                 })}

@@ -581,7 +581,7 @@ const automationsSlices = createSlice({
                 ],
                 emailId: fileOrFolder.id,
                 attrs: { date: fileOrFolder.lastModifiedDateTime },
-                wasImported: false,
+                wasImported: fileOrFolder.wasImported,
               });
             }
           });
