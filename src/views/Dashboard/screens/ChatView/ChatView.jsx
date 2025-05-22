@@ -3,6 +3,7 @@ import { useRef, useEffect } from "react";
 import { format, isToday, isYesterday } from "date-fns";
 import { useDispatch, useSelector } from "react-redux";
 import PanelTemplate from "../../components/PanelTemplate/PanelTemplate.jsx";
+import ContactsPopup from "../../components/ContactsPopup/ContactsPopup";
 import apiBackend from "@src/apiBackend.js";
 import { v4 as uuidv4 } from "uuid";
 import { ReactComponent as BlackClip } from "../../assets/paperClipBlack.svg";
@@ -891,7 +892,10 @@ export const ChatBody = ({
   filePayload,
   setFilePayload,
   newChat,
-  setNewChat
+  setNewChat,
+  setContainsArroba,
+  containsArroba,
+  handleSelectItem
 }) => {
   useEffect(() => {
     if (!inputValue && proptText) {
@@ -907,7 +911,18 @@ export const ChatBody = ({
   // Efecto para hacer scroll cuando cambian los mensajes
 
 
+  const contactsRef = useRef(null);
 
+   const handleBlur = (event) => {
+    setTimeout(() => {
+      if (
+        contactsRef.current &&
+        !contactsRef.current.contains(event.relatedTarget)
+      ) {
+        setIsFocused(false);
+      }
+    }, 100);
+  };
 
   const actions = [
     {
@@ -1491,6 +1506,13 @@ export const ChatBody = ({
               <p>{t("loading")}</p>
             </div>
           )}
+                   {/* <ContactsPopup
+              ref={contactsRef}
+              // handleContactClick={handleContactClick}
+              // handleAssetClick={handleAssetClick}
+              type={'asset'}
+              inputValue={inputValue}
+            /> */}
         </div>
         {selectedAgent?.instructions?.length > 0 && messages?.length === 0 && (
           <div className={styles.buttonContainer}>
@@ -1544,7 +1566,15 @@ export const ChatBody = ({
             </div>
           </div>
           <div className={`${styles.chatContainerBorder} ${isLoadBot && styles.chatContainerBorderAnimation}`}>
-
+            {containsArroba && 
+              <ContactsPopup
+              ref={contactsRef}
+              handleSelectItem={handleSelectItem}
+              type={'chat'}
+              inputValue={inputValue.split("@").pop()}
+              customStyle={{top:"initial", bottom:"100%"}}
+            />
+            }
             <div
               className={styles.chat}
               onDragOver={(e) => e.preventDefault()} // Necesario para permitir el drop
@@ -1568,6 +1598,7 @@ export const ChatBody = ({
             >
 
               <textarea
+              
                 spellCheck="false"
                 type="text"
                 placeholder={
@@ -1577,7 +1608,9 @@ export const ChatBody = ({
                 }
                 value={inputValue}
                 onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)}
+                onBlur={(e) => {setIsFocused(false)
+                  handleBlur(e)
+                }}
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
@@ -1874,9 +1907,21 @@ const ChatView = () => {
   const { user } = useSelector((state) => state.user);
   const location = useLocation();
   const [newChat, setNewChat] = useState()
+  const [containsArroba, setContainsArroba ] = useState(null)
 
   const { rowId, selectedAgentState } = location.state || {}; // Obtener la variable que pasaste
   // console.log("enviando el id por contacts", rowId);
+
+  useEffect(()=>{
+    if (inputValue.includes("@")) {
+      setContainsArroba(true)
+    } else {setContainsArroba(false)}
+  },[inputValue])
+
+  const handleSelectItem = (name) => {
+   const [prev, post] = inputValue.split("@")
+    setInputValue(`${prev} ${name}`)
+  }
 
 
 
@@ -2416,6 +2461,9 @@ const ChatView = () => {
           setNewChat={setNewChat}
 
           filePayload={filePayload} setFilePayload={setFilePayload}
+          setContainsArroba={setContainsArroba}
+          containsArroba={containsArroba}
+          handleSelectItem={handleSelectItem}
 
         />
         {showNewAgent && (
