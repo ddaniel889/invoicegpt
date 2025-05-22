@@ -8,6 +8,7 @@ export const json = [
     description: "Este método permite actualizar un google sheets. Proporciona acceso directo al archivo solicitado mediante una conexión google sheets segura.",
     type: "Google Sheets",
     image: googleSheets,
+    editable: true,
     data: [
       {
         type: "character",
