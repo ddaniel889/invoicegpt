@@ -27,6 +27,7 @@ import { ReactComponent as ArrowSquare } from "../../assets/whiteArrowSquareIn.s
 import { ReactComponent as ArrowSquareInGreen } from "../../assets/ArrowSquareInGreen.svg";
 import KIcon from "../../assets/KIcon.svg";
 
+import { ReactComponent as AddBlack } from "../../assets/addBlack.svg";
 import { ReactComponent as GreenMailIcon } from "../../assets/greenMailIcon.svg";
 import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
@@ -769,9 +770,9 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
                     </div>
 
                     <InfoClientBill
-                      textareaPlaceHolder={t("textareaPlaceHolderContact")}
+                      textareaPlaceHolder={t("billingAddressRecipient")}
                       urlImg={profileImage}
-                      placeholderInput={t("placeholderInputContact")}
+                      placeholderInput={t("searchContact")}
                       setShowNewContact={setShowNewContactPopup}
                       contact={infoBill.contact}
                       setStateContact={(option) => {
@@ -781,7 +782,7 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
                         }));
                       }}
                       // stateDoc={stateDoc}
-                      textHeader={t("textHeader")}
+                      textHeader={t("contact")}
                       type="contact"
                       // setNewAssetFather={setNewAsset}
                     />
@@ -1017,7 +1018,7 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
 
                     <div className={styles.logoSelectorContainer}>
                       <LogoSelector
-                        text={t("corporateLogo")}
+                        text={t("logo")}
                         logos={infoBill?.corporativeLogos}
                         selectedLogo={infoBill?.selectedCorporativeLogo}
                         onAddLogo={() =>
@@ -1321,7 +1322,7 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
                             <div key={index} className={styles.expenseItem}>
                               <input
                                 type="text"
-                                placeholder={t("title")}
+                                placeholder={t("pocketExpenses")}
                                 value={expense.title}
                                 onChange={(e) => {
                                   const updatedExpenses = [
@@ -1336,7 +1337,7 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
                               />
                               <input
                                 type="number"
-                                placeholder={t("quantity")}
+                                placeholder={'0,0 €'}
                                 value={expense.quantity}
                                 className={styles.expenseQuantity}
                                 onChange={(e) => {
@@ -1437,7 +1438,7 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
                         borderRadius: "999px",
                       }}
                     >
-                      {t("addPayMethod")}
+                     <AddBlack/> {t("addPayMethod")}
                     </Button>
                   </div>
                   {infoBill?.paymethod?.length > 0 && (
@@ -1615,7 +1616,7 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
                           }));
                         }}
                       >
-                        {t("addTitle")}
+                   <AddBlack/>     {t("addTitle")}
                       </Button>
 
                       <Button
@@ -1623,7 +1624,7 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
                         headerStyle={{ borderRadius: "999px" }}
                         action={addAssetsLine}
                       >
-                        {t("addAssetLine")}
+                     <AddBlack/>   {t("addAssetLine")}
                       </Button>
                     </div>
                   </div>

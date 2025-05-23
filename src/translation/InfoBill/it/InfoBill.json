@@ -50,5 +50,7 @@
     "automaticallyRenameFiles": "Rinomina automaticamente i tuoi file" ,
     "setClearCustomNames": "Imposta nomi chiari e personalizzati per mantenere tutto organizzato." ,
     "write[id][title]toCustomDocuments": "Scrivi [id], [title], [date], [totalamount], [contactid], [category] per personalizzare i documenti caricati.",
-    "firtsDayMonth": "Il primo giorno di ogni mese, la fattura creata verrà salvata con la data aggiornata nella posizione selezionata." 
+    "firtsDayMonth": "Il primo giorno di ogni mese, la fattura creata verrà salvata con la data aggiornata nella posizione selezionata." ,
+    "typeContactName": "Digita il nome del cliente per cercare o crearne uno nuovo",
+    "seeParameters": "Vedi parametri" 
 }

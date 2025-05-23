@@ -183,19 +183,32 @@ const updateNameFileController = async (req, res) => {
     const { newName, path, oldKey } = req.body;
 
     const bucket = "factura-gpt";
-    const newKey = `${path}${newName}`;
-console.log('newKey',newKey)
+    console.log('path',path)
+    console.log('newName',newName)
+    
+    const newKey = path.includes("FILE-")
+  ? `${path}${newName}`
+  : path.endsWith("/")
+    ? `${path}${newName}`
+    : `${path}/${newName}`;
 
-    // 1. Copiar el archivo al nuevo nombre
+
+
+    const encodedCopySource = `${bucket}/${encodeURIComponent(oldKey)}`;
+
+    console.log("newKey", newKey);
+    console.log("CopySource", encodedCopySource);
+
+    // Copiar el archivo al nuevo nombre
     await s3
       .copyObject({
         Bucket: bucket,
-        CopySource: `${bucket}/${oldKey}`,
+        CopySource: encodedCopySource,
         Key: newKey,
       })
       .promise();
 
-    // 2. Eliminar el archivo original
+    // Eliminar el archivo original
     await s3
       .deleteObject({
         Bucket: bucket,
@@ -203,10 +216,13 @@ console.log('newKey',newKey)
       })
       .promise();
 
-    return res.status(200).send({ message: "Archivo renombrado correctamente", newKey });
+    return res.status(200).send({
+      message: "Archivo renombrado correctamente",
+      newKey,
+    });
   } catch (err) {
-    console.log("Error in uploadUserFileController:", err);
-    return res.status(500).send("Error uploading user file");
+    console.log("Error in updateNameFileController:", err);
+    return res.status(500).send("Error renombrando archivo");
   }
 };
 

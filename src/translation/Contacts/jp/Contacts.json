@@ -161,5 +161,8 @@
   "addLocation": "場所を追加",
   "discard": "破棄する",
   "complementaryAndSubstitute": "補完品と代替品" ,
-  "add": "追加" 
+  "add": "追加" ,
+  "saveDraft": "下書きを保存",
+  "previewData": "データをプレビュー",
+  "saveAndSend": "保存して送信" 
 }

@@ -161,5 +161,8 @@
   "addLocation": "Standort hinzufügen",
   "discard": "Verwerfen",
   "complementaryAndSubstitute": "Komplementär- und Ersatzprodukte",
-  "add": "Hinzufügen"
+  "add": "Hinzufügen",
+  "saveDraft": "Entwurf speichern" ,
+  "previewData": "Datenvorschau" ,
+  "saveAndSend": "Speichern und senden" 
 }

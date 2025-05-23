@@ -156,5 +156,8 @@
   "passwordMustHave6letters": "La password deve contenere almeno 6 caratteri",
   "passwordsDoNotMatch": "Le password non corrispondono" ,
   "passwordWeak": "La password deve contenere almeno una lettera maiuscola, una minuscola e un numero",
-  "succesfullyPasswordChanged": "La password è stata modificata con successo"
+  "succesfullyPasswordChanged": "La password è stata modificata con successo",
+  "deleteAllContacts": "Elimina tutti i contatti" ,
+  "deleteAllAssets": "Elimina tutti i beni",
+  "deleteAllNotifications": "Elimina tutte le notifiche"
 }

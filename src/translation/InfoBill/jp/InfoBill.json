@@ -50,5 +50,7 @@
     "automaticallyRenameFiles": "ファイルの名前を自動で変更します",
     "setClearCustomNames": "すべてを整理するために、明確でカスタムな名前を設定してください。" ,
     "write[id][title]toCustomDocuments": "[id]、[title]、[date]、[totalamount]、[contactid]、[category] を記入して、アップロードされたドキュメントをカスタマイズします。",
-    "firtsDayMonth": "毎月1日に、作成された請求書は更新された日付で選択した場所に保存されます。" 
+    "firtsDayMonth": "毎月1日に、作成された請求書は更新された日付で選択した場所に保存されます。" ,
+    "typeContactName": "クライアント名を入力して検索または新規作成してください",
+    "seeParameters": "パラメータを見る"
 }

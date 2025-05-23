@@ -161,5 +161,8 @@
   "addLocation": "添加位置",
   "discard": "丢弃",
   "complementaryAndSubstitute": "互补品和替代品" ,
-  "add": "添加" 
+  "add": "添加" ,
+  "saveDraft": "保存草稿" ,
+  "previewData": "预览数据" ,
+  "saveAndSend": "保存并发送" 
 }

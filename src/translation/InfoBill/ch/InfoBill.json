@@ -50,5 +50,7 @@
     "automaticallyRenameFiles": "自动重命名你的文件"  ,
     "setClearCustomNames": "设置清晰且自定义的名称以保持井然有序。" ,
     "write[id][title]toCustomDocuments": "写入 [id], [title], [date], [totalamount], [contactid], [category] 以自定义上传的文档。"  ,
-    "firtsDayMonth": "每月的第一天，创建的发票将以更新的日期保存在所选位置。" 
+    "firtsDayMonth": "每月的第一天，创建的发票将以更新的日期保存在所选位置。" ,
+    "typeContactName": "输入客户名称以搜索或创建新联系人" ,
+    "seeParameters": "查看参数" 
 }

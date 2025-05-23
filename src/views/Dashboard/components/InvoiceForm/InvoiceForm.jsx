@@ -60,7 +60,6 @@ export default function InvoiceForm({
   const [agoDate, setAgoDate] = useState()
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
-    console.log('filemaneS3', fileNameS3)
 
    useEffect(() => {
 
@@ -177,54 +176,7 @@ const [editingName,setEditingName] = useState(false)
                 placeholder={fileNameS3 || t("titleDocument")}
                 className={styles.title}
                 onBlur={async()=> {
-                  setEditingName(false)
-
                   const fullKey = selectedFileS3?.Key;
-
-                  if (fullKey) {
-                    const lastSlashIndex = fullKey.lastIndexOf("/");
-
-                    // basePath incluye todo hasta la última barra (sin el archivo)
-                    const basePath = fullKey.substring(0, lastSlashIndex + 1);
-              const path =  selectedDocument?.item?.Key
-
-                  let prefix;
-
-                  const matchWithFile = path?.match(/^(.*?\/FILE-[^_]+_)/);
-                  if (matchWithFile) {
-                    prefix = matchWithFile[1];
-                  } else {
-                    const matchWithoutFile = path?.match(/^(.*?\/)/);
-                    prefix = matchWithoutFile ? matchWithoutFile[1] : null;
-                  }
-
-                  console.log('prefixprefixprefix',prefix)
-
-              console.log('cambiando nombre: ',{
-                newName: fileNameS3,
-                path: prefix,
-                oldKey: selectedFileS3?.Key,
-              })
-              const userLocalStorage = localStorage.getItem("user");
-              const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
-                await dispatch(
-                  updateNameFileS3({
-                     newName: fileNameS3,
-                      path: prefix,
-                      oldKey: selectedFileS3?.Key,
-                  })
-                );
-                // console.log("selecteds3", selectedFileS3);
-                // console.log("fileNameS3", fileNameS3);
-                await dispatch(getUserFiles({ userId: user.id ,token: parsedUser.accessToken })).unwrap();
-
-                }}}
-                value={fileNameS3}
-                onChange={(e) => setFileNameS3(e.target.value)} // actualiza el valor
-                onKeyDown={async (e) => {
-                  if (e.key === "Enter") {
-                      setEditingName(false)
-                      const fullKey = selectedFileS3?.Key;
 
                       if (fullKey) {
                         const lastSlashIndex = fullKey.lastIndexOf("/");
@@ -239,8 +191,8 @@ const [editingName,setEditingName] = useState(false)
                       if (matchWithFile) {
                         prefix = matchWithFile[1];
                       } else {
-                        const matchWithoutFile = path?.match(/^(.*?\/)/);
-                        prefix = matchWithoutFile ? matchWithoutFile[1] : null;
+                        prefix = path.substring(0, path.lastIndexOf("/"));
+                        // prefix = matchWithoutFile ? matchWithoutFile[1] : null;
                       }
 
                       console.log('prefixprefixprefix',prefix)
@@ -264,6 +216,56 @@ const [editingName,setEditingName] = useState(false)
                     await dispatch(getUserFiles({ userId: user.id ,token: parsedUser.accessToken })).unwrap();
 
                   }
+                  setEditingName(false)
+
+                }}
+                value={fileNameS3}
+                onChange={(e) => setFileNameS3(e.target.value)} // actualiza el valor
+                onKeyDown={async (e) => {
+                  console.log('test')
+                  if (e.key === "Enter") {
+                      
+                      const fullKey = selectedFileS3?.Key;
+
+                      if (fullKey) {
+                        const lastSlashIndex = fullKey.lastIndexOf("/");
+
+                        // basePath incluye todo hasta la última barra (sin el archivo)
+                        const basePath = fullKey.substring(0, lastSlashIndex + 1);
+                  const path =  selectedDocument?.item?.Key
+
+                      let prefix;
+
+                      const matchWithFile = path?.match(/^(.*?\/FILE-[^_]+_)/);
+                      if (matchWithFile) {
+                        prefix = matchWithFile[1];
+                      } else {
+                        prefix = path.substring(0, path.lastIndexOf("/"));
+                        // prefix = matchWithoutFile ? matchWithoutFile[1] : null;
+                      }
+
+                      console.log('prefixprefixprefix',prefix)
+
+                  console.log('cambiando nombre: ',{
+                    newName: fileNameS3,
+                    path: prefix,
+                    oldKey: selectedFileS3?.Key,
+                  })
+                  const userLocalStorage = localStorage.getItem("user");
+                  const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
+                    await dispatch(
+                      updateNameFileS3({
+                         newName: fileNameS3,
+                          path: prefix,
+                          oldKey: selectedFileS3?.Key,
+                      })
+                    );
+                    // console.log("selecteds3", selectedFileS3);
+                    // console.log("fileNameS3", fileNameS3);
+                    await dispatch(getUserFiles({ userId: user.id ,token: parsedUser.accessToken })).unwrap();
+
+                  }
+                  setEditingName(false)
                 }
 
                 }}
@@ -271,7 +273,7 @@ const [editingName,setEditingName] = useState(false)
             </div>
             <div className={styles.headerBillMobile}>
               <div className={styles.notesHeaderBillMobile}>
-                <button onClick={() => setEditingName(true)}> <AddnoteGray /></button>
+                <button onClick={() => setEditingName((prev) => !prev)}> <AddnoteGray /></button>
                 <button
                   onClick={() => {
                     handleAddNote();
