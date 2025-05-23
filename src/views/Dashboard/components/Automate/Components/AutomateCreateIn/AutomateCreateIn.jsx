@@ -37,6 +37,12 @@ const AutomateCreateIn = ({
   formAutomateContainerRef,
   iconType,
   IconHeaderModAddConnection,
+  typeVariableModal,
+  setTypeVariableModal,
+  showVariableListModal,
+  setShowVariableListModal,
+  showVariableModal,
+  setShowVariableModal,
 }) => {
   const dispatch = useDispatch();
   const [t] = useTranslation("AutomatesComponent");
@@ -292,6 +298,12 @@ const AutomateCreateIn = ({
           setShowSelectOutputLocation={setShowSelectOutputLocation}
           setShowCategory={setShowCategory}
           formAutomateContainerRef={formAutomateContainerRef}
+          typeVariableModal={typeVariableModal}
+          setTypeVariableModal={setTypeVariableModal}
+          showVariableListModal={showVariableListModal}
+          setShowVariableListModal={setShowVariableListModal}
+          showVariableModal={showVariableModal}
+          setShowVariableModal={setShowVariableModal}
         />
 
         <FileInputNotification

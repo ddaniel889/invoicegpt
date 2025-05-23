@@ -484,6 +484,12 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
                 setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
                 setSelectedCurrency={setSelectedCurrency}
                 selectedCurrency={selectedCurrency}
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModalIn={showVariableModal}
+                setShowVariableModalIn={setShowVariableModal}
               />
               <div className={styles.footer}>
                 <IconLock />

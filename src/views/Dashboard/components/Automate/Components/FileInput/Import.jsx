@@ -26,6 +26,7 @@ import Advertency from "../Advertency/Advertency";
 import Button from "../../../Button/Button";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import SelectCategoryAndConcept from "../SelectCategoryAndConcept/SelectCategoryAndConcept";
 
 const FileInputImport = ({
   configuration,
@@ -33,7 +34,13 @@ const FileInputImport = ({
   setShowSelectOutputLocation,
   setShowCategory,
   formAutomateContainerRef,
-  renderedInBillComponent
+  renderedInBillComponent,
+  typeVariableModal,
+  setTypeVariableModal,
+  showVariableListModal,
+  setShowVariableListModal,
+  showVariableModal,
+  setShowVariableModal,
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
@@ -301,7 +308,17 @@ const FileInputImport = ({
 
 
             </div>
-            <div
+            <div>
+              <SelectCategoryAndConcept
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModal}
+                setShowVariableModal={setShowVariableModal}
+              />
+            </div>
+            {/* <div
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -329,8 +346,8 @@ const FileInputImport = ({
               >
                 <Plus /> {t("newCategory")}
               </Button>
-            </div>
-            {dataCategoryConcept &&
+            </div> */}
+            {/* {dataCategoryConcept &&
               dataCategoryConcept.map((categoryConcept, index) => (
                 <div
                   key={index}
@@ -505,7 +522,7 @@ const FileInputImport = ({
                     </>
                   )}
                 </div>
-              ))}
+              ))} */}
           </div>
         </CustomAutomationsWrapper>
         </>

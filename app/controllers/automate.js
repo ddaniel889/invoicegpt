@@ -811,18 +811,22 @@ const outlookEmails = async (req, res) => {
         const doc = await dbDocs.find({
           selector: { attachmentId: adjunto.id },
         });
-
+        
         return {
           ...adjunto,
           emailId: email.id,
           createdDateTime: email.createdDateTime,
+          emailSubject: email?.subject,
+          emailSender: email?.sender,
           wasImported: doc.docs.length > 0,
         };
       })
     );
-
+    
     // Aquí se espera a que todas las promesas se resuelvan
     const arrayWasImported = await Promise.all(promises);
+    console.log("arrayWasImported 123 =>", arrayWasImported);
+
 
     try {
       const outlookTo = automate.docs[0].outlookTo;
