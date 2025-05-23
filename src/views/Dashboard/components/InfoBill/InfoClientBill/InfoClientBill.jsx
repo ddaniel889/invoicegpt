@@ -155,6 +155,7 @@ const InfoClientBill = ({
             <textarea
               disabled={!editing}
               value={contact?.address}
+              placeholder={textareaPlaceHolder}
               onChange={(e) =>
                 setStateContact({
                   ...contact,

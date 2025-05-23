@@ -161,5 +161,8 @@
   "addLocation": "Añadir ubicación",
   "discard": "Descartar",
   "complementaryAndSubstitute": "Complementarios y sustitutos",
-  "add": "Añadir"
+  "add": "Añadir",
+  "saveDraft": "Guardar borrador",
+  "previewData": "Previsualizar datos" ,
+  "saveAndSend": "Guardar y enviar" 
 }

@@ -50,5 +50,7 @@
     "automaticallyRenameFiles": "Benenne deine Dateien automatisch um",
     "setClearCustomNames": "Lege klare und benutzerdefinierte Namen fest, um alles organisiert zu halten.",
     "write[id][title]toCustomDocuments": "Schreiben Sie [id], [title], [date], [totalamount], [contactid], [category], um hochgeladene Dokumente anzupassen.",
-    "firtsDayMonth": "Am ersten Tag jedes Monats wird die erstellte Rechnung mit dem aktualisierten Datum am ausgewählten Ort gespeichert." 
+    "firtsDayMonth": "Am ersten Tag jedes Monats wird die erstellte Rechnung mit dem aktualisierten Datum am ausgewählten Ort gespeichert." ,
+    "typeContactName": "Gib den Kundennamen ein, um zu suchen oder einen neuen zu erstellen",
+    "seeParameters": "Parameter ansehen" 
 }
