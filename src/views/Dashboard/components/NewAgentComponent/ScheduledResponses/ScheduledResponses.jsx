@@ -73,12 +73,14 @@ const ScheduledResponses = ({ userData, setUserData }) => {
 
       {/* Barra de progreso */}
       <div className={styles.progressWrapper}>
+        {currentTotal > 0  && 
         <div className={styles.progressBar}>
           <div
             className={styles.progressFill}
             style={{ width: `${progressPercent}%` }}
           />
         </div>
+        }
       </div>
       <div
         className={styles.seeParameters}

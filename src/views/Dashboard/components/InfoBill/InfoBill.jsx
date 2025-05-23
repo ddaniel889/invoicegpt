@@ -106,7 +106,8 @@ const InfoBill = ({
       name: ``,
       description: ``,
     };
-    setStateAsset((prev) => [...prev, newActivo]);
+    setStateAsset((prev) => {
+      return prev ? [...prev, newActivo]:  [newActivo]});
   };
 
   const handleDeleteParameter = (id) => {

@@ -4,11 +4,14 @@ import { format, isToday, isYesterday } from "date-fns";
 import { useDispatch, useSelector } from "react-redux";
 import PanelTemplate from "../../components/PanelTemplate/PanelTemplate.jsx";
 import ContactsPopup from "../../components/ContactsPopup/ContactsPopup";
+import MiniProfileModal from "./MiniProfileModal/MiniProfileModal.jsx";
 import apiBackend from "@src/apiBackend.js";
 import { v4 as uuidv4 } from "uuid";
+import emptyImage from "../../assets/ImageEmpty.svg";
 import { ReactComponent as BlackClip } from "../../assets/paperClipBlack.svg";
 import { ReactComponent as BlackMicrophone } from "../../assets/paperMicrophone.svg";
 import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
+import { ReactComponent as InternetIconChat } from "../../assets/InternetIconChat.svg";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
 import { ReactComponent as ArrowLeft } from "../../assets/ArrowLeftWhite.svg";
@@ -110,6 +113,8 @@ const ChatMenu = ({
   );
 
   // console.log("esto es chats", chats);
+
+
 
   useEffect(() => {
     dispatch(fetchByMenu({ query: searchTermState }));
@@ -599,10 +604,12 @@ const ChatMenu = ({
                                   }}
                                 >
                                   {/* <div className={styles.dotsWrapperHover}> */}
-                      <img
-                        src={horizontalDots}
-                        alt="horizontalDots"
-                      />
+
+                                  <div className={styles.dotsWrapperHoverHorizontal}>
+                            <img src={horizontalDots} alt="horizontalDots" />
+                      <div className={styles.shadowContainerHorizontal} ></div>
+                        </div>
+                                  
                       {/* <div className={styles.shadowContainer} ></div>
                         </div> */}
                         {" "}
@@ -678,7 +685,7 @@ const ChatMenu = ({
 
                   {/* Texto separador */}
                   {[...filteredAgents].some((agent) => agent.type === "public") && (
-                    <li className={styles.publicAgentsLabel}>
+                    <li className={`${styles.publicAgentsLabel} ${styles.liSinHover}`}>
                       <strong>{t("publicAgents")}</strong>
                     </li>
                   )}
@@ -727,7 +734,10 @@ const ChatMenu = ({
                               });
                             }}
                           >
+                             <div className={styles.dotsWrapperHoverHorizontal}>
                             <img src={horizontalDots} alt="options" />
+                      <div className={styles.shadowContainerHorizontal} ></div>
+                        </div>
                           </button>
                         </div>
                       </li>
@@ -895,7 +905,8 @@ export const ChatBody = ({
   setNewChat,
   setContainsArroba,
   containsArroba,
-  handleSelectItem
+  handleSelectItem,
+  parseText
 }) => {
   useEffect(() => {
     if (!inputValue && proptText) {
@@ -908,9 +919,29 @@ export const ChatBody = ({
   const location = useLocation()
   const [isFocused, setIsFocused] = useState(false);
   const messageContainerRef = useRef(null);
+  const textareaRef = useRef(null);
+  const [scrollTop, setScrollTop] = useState(0);
+
+      const handleClickFocus = () => {
+  textareaRef.current?.focus();
+};
+
+  useEffect(() => {
+  const textarea = textareaRef.current;
+  if (!textarea) return;
+
+  const handleScroll = () => {
+    setScrollTop(textarea.scrollTop);
+  };
+
+  textarea.addEventListener('scroll', handleScroll);
+  return () => textarea.removeEventListener('scroll', handleScroll);
+}, []);
+
+
+
+
   // Efecto para hacer scroll cuando cambian los mensajes
-
-
   const contactsRef = useRef(null);
 
    const handleBlur = (event) => {
@@ -1573,6 +1604,7 @@ export const ChatBody = ({
               type={'chat'}
               inputValue={inputValue.split("@").pop()}
               customStyle={{top:"initial", bottom:"100%"}}
+              handleClickFocus={handleClickFocus}
             />
             }
             <div
@@ -1596,9 +1628,11 @@ export const ChatBody = ({
                 }
               }}
             >
-
+              {inputValue && <div  style={{
+    transform: `translateY(-${scrollTop -2}px)`,
+  }} className={`${styles.highlight}`} aria-hidden="true">{parseText(inputValue)}</div>}
               <textarea
-              
+                ref={textareaRef}
                 spellCheck="false"
                 type="text"
                 placeholder={
@@ -1664,6 +1698,10 @@ export const ChatBody = ({
                       >
                         <AddPlus />
                       </button>
+                      <button data-tooltip={t("searchTheWeb")} >
+                        <InternetIconChat/>
+                      </button>
+
 
                       {isOpen && (
                         <FloatingMenu
@@ -1896,7 +1934,7 @@ const ChatView = () => {
   const [showDeleteChatsAgents, setShowDeleteChatsAgents] = useState(false);
   const [typeDeleteChatsAgents, setSTypeDeleteChatsAgents] = useState(null);
   const [messages, setMessages] = useState([]);
-  const [inputValue, setInputValue] = useState("");
+  const [inputValue, setInputValue] = useState(``);
   const [selectedAgent, setSelectedAgent] = useState(null);
   const [selectedLanguage, setlanguage] = useState(null);
   const [selectedChatAgentToDelete, setSelectedChatAgentToDelete] =
@@ -1908,20 +1946,71 @@ const ChatView = () => {
   const location = useLocation();
   const [newChat, setNewChat] = useState()
   const [containsArroba, setContainsArroba ] = useState(null)
+  const [arrobaCount, setArrobaCount] = useState(0)
+  const [selectItemCount, setSelectItemCount] = useState(0)
+  const [showMiniProfileModal, setShowMiniProfileModal] = useState()
+  const [itemsSelected, setItemsSelected] = useState([])
 
   const { rowId, selectedAgentState } = location.state || {}; // Obtener la variable que pasaste
   // console.log("enviando el id por contacts", rowId);
 
   useEffect(()=>{
     if (inputValue.includes("@")) {
-      setContainsArroba(true)
+      const countArroba = (text) => text.split('@').length - 1;
+      const currentCount = countArroba(inputValue)
+        // console.log('esto es arrobaCount',arrobaCount)
+        // console.log('esto es selectItemCount',selectItemCount)
+      if(currentCount < arrobaCount){
+        // console.log('esto es arrobaCount',arrobaCount)
+        // console.log('esto es selectItemCount',selectItemCount)
+        setSelectItemCount(selectItemCount -1)
+        setArrobaCount(arrobaCount)
+        let newItemsSelected = [...itemsSelected]
+        newItemsSelected = newItemsSelected.slice(0,-1)
+        setItemsSelected([...newItemsSelected])
+      }
+      setArrobaCount(currentCount)
+      if(currentCount > selectItemCount){
+          setContainsArroba(true)
+      }else setContainsArroba(false)
     } else {setContainsArroba(false)}
+
+
   },[inputValue])
 
-  const handleSelectItem = (name) => {
-   const [prev, post] = inputValue.split("@")
-    setInputValue(`${prev} ${name}`)
+  const handleSelectItem = (item) => {
+   const prev = inputValue.split("@").slice(0,-1).join("@")
+    setInputValue(`${prev}@${item.name ? item.name : item.contactName ? item.contactName : ""}`)
+    setSelectItemCount(selectItemCount + 1)
+    setItemsSelected([...itemsSelected,item ])
   }
+
+  const parseText = (text) => {
+  const regex = /(@\w+)/g;
+  const parts = text.split(regex);
+  return parts.map((part, index) => {
+    if (part.startsWith('@')) {
+      return (
+        <span  onMouseEnter={() => setShowMiniProfileModal(((index+1)/2)-1)}
+          onMouseLeave={() => setShowMiniProfileModal(false)} key={index} className={styles.mentionWrapper}>
+
+        <span
+          key={index}
+          className={styles.arrobaText}
+          onClick={() => console.log('click', part)}
+        >
+          {part}
+        </span>
+          {showMiniProfileModal === ((index+1)/2)-1 && 
+          <MiniProfileModal showMiniProfileModal={showMiniProfileModal} index={((index+1)/2)-1} name={itemsSelected[((index+1)/2)-1].name ? itemsSelected[((index+1)/2)-1].name : itemsSelected[((index+1)/2)-1].contactName ? itemsSelected[((index+1)/2)-1].contactName : ""}
+            email={itemsSelected[((index+1)/2)-1].companyEmail ? itemsSelected[((index+1)/2)-1].companyEmail : itemsSelected[((index+1)/2)-1].description ? itemsSelected[((index+1)/2)-1].description : ""}
+             imageUrl={itemsSelected[((index+1)/2)-1].image ? itemsSelected[((index+1)/2)-1].image : emptyImage}/> }
+        </span>
+      );
+    }
+    return part;
+  });
+};
 
 
 
@@ -2464,6 +2553,7 @@ const ChatView = () => {
           setContainsArroba={setContainsArroba}
           containsArroba={containsArroba}
           handleSelectItem={handleSelectItem}
+          parseText={parseText}
 
         />
         {showNewAgent && (

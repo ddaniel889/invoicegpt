@@ -1,3 +1,11 @@
+export const calculateTimeUntil = () => {
+
+}
+
+export const calculateTimeAgo = () => {
+	
+}
+
 export const gmts = [
 	{
 		title: '(GMT-12:00) Línea de cambio de fecha internacional - Oeste',

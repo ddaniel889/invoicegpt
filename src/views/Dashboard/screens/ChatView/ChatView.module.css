@@ -365,7 +365,7 @@
 
 
   border: 2px solid transparent;
-  overflow: hidden;
+  /* overflow: hidden; */
 
 
 
@@ -1710,4 +1710,61 @@
   opacity: 0;
 }
 
+.highlight {
+  position: absolute;
+  width: 92%;
+  z-index: 1;
+  color: transparent;
+  font-size: 13px;
+       top: 13px;
+       left: 22px; 
+     /* left: 2px; 
+     margin: -15px 0 0 0;  */
+     letter-spacing: 0.0113em;
+       pointer-events: none;
 
+}
+
+.arrobaText {
+  /* color: #007bff; */
+  /* font-weight: bold; */
+    pointer-events: auto;
+  cursor: pointer;
+  position: relative;
+      font-size: 13px;
+    /* letter-spacing: 0.07em; */
+}
+
+.mentionWrapper {
+  display: inline-block;
+  position: relative;
+}
+
+
+.mentionWrapper :global(.miniProfileModal) {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10;
+  display: none; /* Ocultás por defecto */
+}
+
+.mentionWrapper:hover :global(.miniProfileModal) {
+  display: block;
+}
+
+.liSinHover {
+  all: unset;
+  display: list-item;
+  /* text-decoration: none;
+  color: inherit; */
+}
+
+.liSinHover:hover {
+  /* text-decoration: none;
+  color: inherit;
+  background: none; */
+  background-color:  inherit !important;
+  color: inherit !important;
+  cursor: default !important; /* opcional */
+}

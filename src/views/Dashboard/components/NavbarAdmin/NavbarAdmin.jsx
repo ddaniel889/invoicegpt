@@ -68,6 +68,31 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const location = useLocation();
   const [selectedAgent, setSelectedAgent] = useState({});
   const [showSelectAgent, setShowSelectAgent] = useState(false);
+  const [searchAutomate, setSearchAutomate] = useState()
+
+  const addFilterPath = (nuevoFiltro) => {
+    const searchParams = new URLSearchParams(location.search);
+    searchParams.set('automation', nuevoFiltro); // agrega o actualiza
+
+    navigate({
+      pathname: location.pathname,
+      search: `?${searchParams.toString()}`,
+    }, { replace: true }); // evita recargar o añadir al historial
+  }
+
+   useEffect(() => {
+    if(location.search){
+      if(location.search.split("=")[0] == "?automation"){
+         const searchParams = new URLSearchParams(location.search);
+        const valorOriginal = decodeURIComponent(searchParams.get('automation') || '');
+          setSearchAutomate(valorOriginal)
+          setTimeout(()=>{
+            addFilterPath(valorOriginal)
+          },0)
+          // handleSubOptionClick(category,subOption)
+      }
+    }
+  },[location.search])
 
   useEffect(() => {
     let path = location.pathname.split("/")
@@ -590,7 +615,23 @@ const [voiceChat,setVoicechat] = useState(false)
         </ModalBlackBgTemplate>
       )}
 
-      {showPopUpNews && <PopUpNews />}
+      {showPopUpNews && 
+      
+         <ModalBlackBgTemplate
+          close={() => setShowPopUpNews(false)}
+          customStyle={{
+            maxWidth: "50%",
+            minHeight: "69vh",
+            position:"absolute",
+                bottom: "24%",
+    left: "18.5%"
+          }}
+        >
+          <div style={{top:"49%", left:"32%"}} className={`${styles.sidebar}`}>
+          <PopUpNews />
+          </div>
+        </ModalBlackBgTemplate>
+      }
 
       <MobileAsidebarNavigation
         menuOpen={menuOpen}
@@ -691,6 +732,7 @@ const [voiceChat,setVoicechat] = useState(false)
           showDeletePopup={showDeletePopup}
           setShowDeletePopup={setShowDeletePopup}
           setSelectedAutomateToDelete={setSelectedAutomateToDelete}
+          search={searchAutomate}
           
         />
       )}

@@ -21,7 +21,7 @@ import {
 
 import { setModal } from '@src/slices/calendarSlices'
 
-import { calculateTimeAgo, calculateTimeUntil } from '../utils'
+import { calculateTimeAgo, calculateTimeUntil } from '../utils.jsx'
 
 // import ModalLink from '../../shared/ModalLink'
 
