@@ -22,13 +22,13 @@ const ConfirmationPopup = ({
     setIsClosing(true);
     setTimeout(() => {
       onClose();
-      openModalAutomate()
+      openModalAutomate && openModalAutomate()
     }, 300);
   };
 
   const onAccept = async () => {
     setLoading(true);
-    handleCloseNewClient()
+    handleCloseNewClient && handleCloseNewClient()
     handleAccept()
       .then(() => {})
       .catch((error) => console.log(error))

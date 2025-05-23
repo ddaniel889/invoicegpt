@@ -25,6 +25,12 @@ const AutomatesComponentIn = ({
   automationData,
   formAutomateContainerRef,
   saveConfiguration,
+  typeVariableModal,
+  setTypeVariableModal,
+  showVariableListModal,
+  setShowVariableListModal,
+  showVariableModalIn,
+  setShowVariableModalIn,
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
@@ -606,6 +612,12 @@ const AutomatesComponentIn = ({
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<GmailIcon height={"25px"} width={"25px"} />}
                 IconHeaderModAddConnection={GmailIcon}
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModalIn}
+                setShowVariableModal={setShowVariableModalIn}
               />
             );
           case "Outlook":
@@ -618,6 +630,12 @@ const AutomatesComponentIn = ({
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<OutlookIcon height={"25px"} width={"25px"} />}
                 IconHeaderModAddConnection={OutlookIcon}
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModalIn}
+                setShowVariableModal={setShowVariableModalIn}
               />
             );
           case "SMTP":
@@ -630,6 +648,12 @@ const AutomatesComponentIn = ({
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<OutlookIcon height={"25px"} width={"25px"} />}
                 IconHeaderModAddConnection={OutlookIcon}
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModalIn}
+                setShowVariableModal={setShowVariableModalIn}
               />
             );
           case "Google Drive":
@@ -642,6 +666,12 @@ const AutomatesComponentIn = ({
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<DriveIcon height={"25px"} width={"25px"} />}
                 IconHeaderModAddConnection={DriveIcon}
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModalIn}
+                setShowVariableModal={setShowVariableModalIn}
               />
             );
           case "Dropbox":
@@ -654,6 +684,12 @@ const AutomatesComponentIn = ({
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<DropboxIcon height={"25px"} width={"25px"} />}
                 IconHeaderModAddConnection={DropboxIcon}
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModalIn}
+                setShowVariableModal={setShowVariableModalIn}
               />
             );
           case "WhatsApp":
@@ -666,6 +702,12 @@ const AutomatesComponentIn = ({
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<WhatsAppIcon height={"28px"} width={"28px"} />}
                 IconHeaderModAddConnection={WhatsAppIcon}
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModalIn}
+                setShowVariableModal={setShowVariableModalIn}
               />
             );
           case "One Drive":
@@ -678,6 +720,12 @@ const AutomatesComponentIn = ({
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<OneDriveIcon height={"25px"} width={"25px"} />}
                 IconHeaderModAddConnection={OneDriveIcon}
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModalIn}
+                setShowVariableModal={setShowVariableModalIn}
               />
             );
           case "Sharepoint":
@@ -690,6 +738,12 @@ const AutomatesComponentIn = ({
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<SharepointIcon height={"25px"} width={"25px"} />}
                 IconHeaderModAddConnection={SharepointIcon}
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModalIn}
+                setShowVariableModal={setShowVariableModalIn}
               />
             );
           default:
