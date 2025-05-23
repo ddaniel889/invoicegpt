@@ -395,17 +395,17 @@ const CustomDropdown = ({
                     style={{
                       fontWeight: textStyles.fontWeight,
                       color:
-                        option !== "XML" && option !== "JSON"
+                        option == "HTML" 
                           ? "#8e8eb7"
                           : textStyles.color,
                     }}
                     className={
-                      option !== "XML" && option !== "JSON"
+                      option == "HTML" 
                         ? styles.dropdownOptionHover
                         : styles.dropdownOption
                     }
                     onClick={() => {
-                      if (option === "XML" || option === "JSON") {
+                      if (option !== "HTML" ) {
                         setSelectedOption &&
                           handleOptionClick(hasObject ? option.value : option);
                           setSelectedColor && setSelectedColor(colorMap[option]);

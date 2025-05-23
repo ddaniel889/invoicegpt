@@ -796,8 +796,15 @@ const outlookEmails = async (req, res) => {
       selector: { id: automationId },
     });
 
+    // if(automate.docs.length === 0) {
+    //   return res.status(404).send({
+    //     success: false,
+    //     message: "Automation not found",
+    //   });
+    // }
+
     // Obtenemos los emails
-    const emails = await getEmailsFromOutlook(automate);
+    const emails = await getEmailsFromOutlook(automate.docs[0]);
     const dbDocs = await connectDB(`db_${id}_docs`);
     const promises = emails.flatMap((email) =>
       email.adjuntos.map(async (adjunto) => {
