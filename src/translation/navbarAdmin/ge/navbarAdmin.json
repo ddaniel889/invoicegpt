@@ -189,5 +189,8 @@
   "selectTemplate": "Vorlage auswählen",
   "saveDraft": "Entwurf speichern" ,
   "previewData": "Datenvorschau" ,
-  "saveAndSend": "Speichern und senden" 
+  "saveAndSend": "Speichern und senden" ,
+  "expiryDate": "Ablaufdatum",
+  "emailAddress": "E-Mail-Adresse",
+  "countryResidence": "Wohnsitzland" 
 }

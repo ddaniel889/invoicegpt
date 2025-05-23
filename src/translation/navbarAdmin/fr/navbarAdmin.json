@@ -189,5 +189,8 @@
   "selectTemplate": "Sélectionner un modèle" ,
   "saveDraft": "Enregistrer le brouillon",
   "previewData": "Aperçu des données",
-  "saveAndSend": "Enregistrer et envoyer"
+  "saveAndSend": "Enregistrer et envoyer",
+  "expiryDate": "Date d'expiration" ,
+  "emailAddress": "Adresse e-mail",
+  "countryResidence": "Pays de résidence"
 }

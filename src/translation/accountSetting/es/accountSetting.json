@@ -159,6 +159,9 @@
   "passwordWeak": "La contraseña debe contener al menos una letra mayúscula, una minúscula y un número" ,
   "succesfullyPasswordChanged": "La contraseña fue cambiada exitosamente",
   "date":"Fecha",
-  "hour":"Hora"
+  "hour":"Hora",
+  "deleteAllContacts": "Eliminar todos los contactos" ,
+  "deleteAllAssets": "Eliminar todos los activos",
+  "deleteAllNotifications": "Eliminar todas las notificaciones"
 }
 

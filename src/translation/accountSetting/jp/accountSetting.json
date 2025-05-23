@@ -156,5 +156,8 @@
   "passwordMustHave6letters": "パスワードは最低でも6文字必要です"    ,
   "passwordsDoNotMatch": "パスワードが一致しません" ,
   "passwordWeak": "パスワードには、少なくとも1つの大文字、小文字、および数字が含まれている必要があります",
-  "succesfullyPasswordChanged": "パスワードが正常に変更されました" 
+  "succesfullyPasswordChanged": "パスワードが正常に変更されました" ,
+  "deleteAllContacts": "すべての連絡先を削除",
+  "deleteAllAssets": "すべての資産を削除",
+  "deleteAllNotifications": "すべての通知を削除"
 }

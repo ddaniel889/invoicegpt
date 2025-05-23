@@ -189,6 +189,9 @@
   "selectTemplate": "Select template",
   "saveDraft": "Save draft" ,
   "previewData": "Preview data" ,
-  "saveAndSend": "Save and send" 
+  "saveAndSend": "Save and send" ,
+  "expiryDate": "Expiry date",
+  "emailAddress": "Email address",
+  "countryResidence": "Country of residence"
 }
 

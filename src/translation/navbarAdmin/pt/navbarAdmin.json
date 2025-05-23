@@ -189,5 +189,8 @@
   "selectTemplate": "Selecionar modelo",
   "saveDraft": "Salvar rascunho",
   "previewData": "Pré-visualizar dados",
-  "saveAndSend": "Salvar e enviar"
+  "saveAndSend": "Salvar e enviar",
+  "expiryDate": "Data de validade",
+  "emailAddress": "Endereço de e-mail",
+  "countryResidence": "País de residência"
 }

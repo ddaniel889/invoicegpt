@@ -189,5 +189,8 @@
   "selectTemplate": "Seleccionar plantilla",
   "saveDraft": "Guardar borrador",
   "previewData": "Previsualizar datos" ,
-  "saveAndSend": "Guardar y enviar" 
+  "saveAndSend": "Guardar y enviar" ,
+  "expiryDate": "Fecha de expiración" ,
+  "emailAddress": "Dirección de correo electrónico",
+  "countryResidence": "País de residencia"
 }

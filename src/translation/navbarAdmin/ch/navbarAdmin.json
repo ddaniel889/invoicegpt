@@ -189,5 +189,8 @@
   "selectTemplate": "选择模板" ,
   "saveDraft": "保存草稿" ,
   "previewData": "预览数据" ,
-  "saveAndSend": "保存并发送" 
+  "saveAndSend": "保存并发送" ,
+  "expiryDate": "到期日期" ,
+  "emailAddress": "电子邮件地址" ,
+  "countryResidence": "居住国家" 
 }

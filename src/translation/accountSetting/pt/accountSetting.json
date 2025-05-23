@@ -156,5 +156,8 @@
   "passwordMustHave6letters": "A senha deve ter pelo menos 6 caracteres"    ,
   "passwordsDoNotMatch": "As senhas não coincidem"  ,
   "passwordWeak": "A senha deve conter pelo menos uma letra maiúscula, uma minúscula e um número" ,
-  "succesfullyPasswordChanged": "A senha foi alterada com sucesso" 
+  "succesfullyPasswordChanged": "A senha foi alterada com sucesso" ,
+  "deleteAllContacts": "Excluir todos os contatos",
+  "deleteAllAssets": "Excluir todos os ativos",
+  "deleteAllNotifications": "Excluir todas as notificações" 
 }

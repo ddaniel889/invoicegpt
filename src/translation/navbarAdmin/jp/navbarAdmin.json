@@ -189,5 +189,8 @@
   "selectTemplate": "テンプレートを選択" ,
   "saveDraft": "下書きを保存",
   "previewData": "データをプレビュー",
-  "saveAndSend": "保存して送信" 
+  "saveAndSend": "保存して送信" ,
+  "expiryDate": "有効期限",
+  "emailAddress": "メールアドレス" ,
+  "countryResidence": "居住国"
 }
