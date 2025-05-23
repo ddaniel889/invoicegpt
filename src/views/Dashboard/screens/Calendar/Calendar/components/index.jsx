@@ -21,7 +21,9 @@ import {
 
 import { setModal } from '@src/slices/calendarSlices'
 
+
 import { calculateTimeAgo, calculateTimeUntil } from '../utils.jsx'
+
 
 // import ModalLink from '../../shared/ModalLink'
 
@@ -719,7 +721,7 @@ const Kanban = ({ isShowGPT, barKanban, setBarKanban, creatingKanban }) => {
 												<b className={styles.title}>{task?.title}</b>
 												<div className={styles.time}>
 													<div className={styles.updatedAt}>
-														{calculateTimeAgo(task.updatedAt)}
+														{/* {calculateTimeAgo(task.updatedAt)} */}
 													</div>
 												</div>
 											</div>
@@ -809,7 +811,8 @@ const Kanban = ({ isShowGPT, barKanban, setBarKanban, creatingKanban }) => {
 														}
 													>
 														{calculateTimeUntil(task.date) ? (
-															<span>{calculateTimeUntil(task.date)}</span>
+															""
+															// <span>{calculateTimeUntil(task.date)}</span>
 														) : (
 															<span>Ya ha pasado la fecha</span>
 														)}

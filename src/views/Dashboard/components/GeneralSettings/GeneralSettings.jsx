@@ -154,7 +154,7 @@ console.log('userDatauserDatauserDatauserDatauserDatauserData',userData)
     ),
     team: () => <Team />,
     getPlus: () => <GetPlus />,
-    dataControls: () => <DataControls />,
+    dataControls: () => <DataControls setDeleteChats={setDeleteChats} setTypeDelete={setTypeDelete}/>,
     connectedApps: () => (
       <ConnectedApps openModalAutomate={openModalAutomate} />
     ),

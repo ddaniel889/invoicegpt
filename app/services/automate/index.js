@@ -319,6 +319,7 @@ const sendEmailWarning = async ({account}) => {
 
 const iniAutomate = async (req, res) => {
   try {
+    console.log("iniAutomate")
 
 
     if (!global.automationActive) {

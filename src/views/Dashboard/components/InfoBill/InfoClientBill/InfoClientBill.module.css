@@ -61,6 +61,19 @@
       flex-direction: column;
       gap: 10px;
       width: 100%;
+      input{
+        margin: 0;
+        width: 100%;
+        border-radius: 8px;
+        padding: 6px;
+        border: none;
+        -webkit-border-radius: 8px;
+        -moz-border-radius: 8px;
+        -ms-border-radius: 8px;
+        -o-border-radius: 8px;
+        background-color: #f4f4f4;
+        outline: none;
+      }
       textarea {
         max-height: 100px;
       }

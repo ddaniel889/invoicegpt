@@ -36,6 +36,7 @@ import {
 import { createSetupIntent } from "../../../../actions/stripe";
 import { loadStripe } from "@stripe/stripe-js";
 import { useNavigate } from "react-router-dom";
+import EditableInput from "../Contacts/EditableInput/EditableInput";
 
 const UpgradePlanModal = ({
   user,
@@ -57,13 +58,13 @@ const UpgradePlanModal = ({
   savePaymentInfo,
   setSavePaymentInfo,
   setSecurityCode,
-  setExpirationDate
+  setExpirationDate,
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
   const stripe = useStripe();
   const elements = useElements();
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   const [billingDetails, setBillingDetails] = useState([]);
 
@@ -74,7 +75,7 @@ const UpgradePlanModal = ({
       setBillingDetails([...user.billingDetails]);
     }
   }, [user]);
-const [message,setMessage] = useState('')
+  const [message, setMessage] = useState("");
   const handleSaveUpgrade = async () => {
     const userDataToSave = {
       payMethod: {
@@ -111,12 +112,11 @@ const [message,setMessage] = useState('')
       },
     });
 
-    console.log("Resultado del setup intent:", result );
-    if( result?.setupIntent?.status  === "succeeded"){
-      setMessage('Se valido el metodo de pago correctamente')
-    }else{
-      setMessage(result?.error?.message)
-
+    console.log("Resultado del setup intent:", result);
+    if (result?.setupIntent?.status === "succeeded") {
+      setMessage("Se valido el metodo de pago correctamente");
+    } else {
+      setMessage(result?.error?.message);
     }
   };
 
@@ -131,6 +131,21 @@ const [message,setMessage] = useState('')
   const handleCvcChange = (event) => {
     setSecurityCode(event.complete);
   };
+  const [inputsEditing, setInputsEditing] = useState({
+    email: false,
+    zipCode: false,
+    country: false,
+  });
+
+  const handleContactData = (field, value) => {
+    const formattedValue = value;
+
+    setBillingDetails((prev) => ({
+      ...prev,
+      [field]: formattedValue,
+    }));
+  };
+
   return (
     <div
       onClick={(e) => e.stopPropagation()}
@@ -145,9 +160,16 @@ const [message,setMessage] = useState('')
         }
         setState={handleClose}
       >
-        <Button headerStyle={{padding: "4px 4px"}} action={() =>navigate("/contact")}>
-                <img className={styles.iconIfno} src={moreInfoIcon} alt="moreInfoIcon" />  </Button>
-
+        <Button
+          headerStyle={{ padding: "4px 4px" }}
+          action={() => navigate("/contact")}
+        >
+          <img
+            className={styles.iconIfno}
+            src={moreInfoIcon}
+            alt="moreInfoIcon"
+          />{" "}
+        </Button>
       </HeaderCard>
       {/* ================ CONTENT ================ */}
       <div className={styles.content}>
@@ -235,67 +257,97 @@ const [message,setMessage] = useState('')
         {/* ================ RIGHT ================ */}
         <div className={styles.leftContainer}>
           <h2 className={styles.upgradePlanTitle}>{t("pay")}</h2>
-          <CardNumberElement
-            options={{
-              style: {
-                base: {
-                  fontSize: "16px",
-                  color: "#424770",
-                  "::placeholder": {
-                    color: "#aab7c4",
+          <div className={styles.stripeContainerFlex}>
+           <div>
+           <span>{t('cardNumber')}</span>
+            <CardNumberElement
+              options={{
+                style: {
+                  base: {
+                    fontSize: "16px",
+                    color: "#424770",
+                    backgroundColor: "#f0f0f0",
+                    padding: "12px", // dentro del iframe
+                    borderRadius: "4px",
+                    lineHeight: "24px",
+                    iconColor: "#666EE8", // 👈 color del ícono
+                    "::placeholder": {
+                      color: "#aab7c4",
+                    },
+                  },
+                  invalid: {
+                    color: "#9e2146",
+                    iconColor: "#9e2146", // 👈 color del ícono si hay error
                   },
                 },
-                invalid: {
-                  color: "#9e2146",
-                },
-              },
-              // 👇 Esto desactiva el botón "Guardar con Link"
-              disableLink: true,
-            }}
-            onChange={handleCardNumberChange}
-          />
-          <CardExpiryElement
-            options={{
-              style: {
-                base: {
-                  fontSize: "16px",
-                  color: "#424770",
-                  "::placeholder": {
-                    color: "#aab7c4",
+                hideIcon: false, // 👈 asegúrate de que no esté oculto
+                disableLink: true,
+              }}
+              onChange={handleCardNumberChange}
+            />
+           </div>
+          </div>
+
+          <div className={styles.stripeContainerFlex}>
+           <div>
+            <span>{t('expiryDate')}</span>
+           <CardExpiryElement
+              options={{
+                style: {
+                  base: {
+                    fontSize: "16px",
+                    color: "#424770",
+                    backgroundColor: "#f0f0f0", // fondo gris claro
+                    width: "100%",
+                    padding: "10px",
+                    borderRadius: "4px",
+                    "::placeholder": {
+                      color: "#aab7c4",
+                    },
+                  },
+                  invalid: {
+                    color: "#9e2146",
                   },
                 },
-                invalid: {
-                  color: "#9e2146",
-                },
-              },
-              // 👇 Esto desactiva el botón "Guardar con Link"
-              disableLink: true,
-            }}
-            onChange={handleExpiryChange}
-          />
-          <CardCvcElement
-            options={{
-              style: {
-                base: {
-                  fontSize: "16px",
-                  color: "#424770",
-                  "::placeholder": {
-                    color: "#aab7c4",
+                disableLink: true,
+              }}
+              onChange={handleExpiryChange}
+            />
+           </div>
+           <div>
+            <span>{t('securityCode')}</span>
+           <CardCvcElement
+              options={{
+                style: {
+                  base: {
+                    fontSize: "16px",
+                    color: "#424770",
+                    backgroundColor: "#f0f0f0", // fondo gris claro
+                    width: "100%",
+                    borderRadius: "4px",
+                    "::placeholder": {
+                      color: "#aab7c4",
+                    },
+                  },
+                  invalid: {
+                    color: "#9e2146",
                   },
                 },
-                invalid: {
-                  color: "#9e2146",
-                },
-              },
-              // 👇 Esto desactiva el botón "Guardar con Link"
-              disableLink: true,
+                disableLink: true,
+              }}
+              onChange={handleCvcChange}
+            />
+           </div>
+          </div>
+          <span
+            style={{
+              color:
+                message == "Se valido el metodo de pago correctamente"
+                  ? "green"
+                  : "red",
             }}
-            onChange={handleCvcChange}
-          />
-          <span style={{
-            color:message == 'Se valido el metodo de pago correctamente' ?"green":"red"
-          }}>
-          {message}
+          >
+            {message}
           </span>
           {/* <CardElement
             id="card"
@@ -317,13 +369,13 @@ const [message,setMessage] = useState('')
             }}
           /> */}
 
-          <Button
+          {/* <Button
             action={handleSaveUpgrade}
             type="button"
             headerStyle={{ width: "fit-content" }}
           >
             {t("saveCardInfo")}
-          </Button>
+          </Button> */}
           {/* <InputWithTitle
             title={t("cardNumber")}
             value={cardNumber}
@@ -382,13 +434,69 @@ const [message,setMessage] = useState('')
             setState={setSavePaymentInfo}
             text={t("savePaymentInformation")}
           />
+<h3>{t('billingDetails')}</h3>
+          <div className={styles.detailsBillContainer}>
+            <EditableInput
+              nameInput={"email"}
+              placeholderInput={t("emailAddress")}
+              isEditing={inputsEditing.email}
+              value={billingDetails.email}
+              onChange={(e) => {
+                    handleContactData("email", e.target.value);
+              }}
+              onClick={() => {
+                console.log("b");
+                setInputsEditing((prev) => ({
+                  ...prev,
+                  email: !prev.email,
+                }));
+              }}
+              newFormat={true}
+            />
+            <EditableInput
+              nameInput={"zipCode"}
+              placeholderInput={t("zipCode")}
+              isEditing={inputsEditing.zipCode}
+              value={billingDetails.zipCode}
+              onChange={(e) => {
+                    handleContactData("zipCode", e.target.value);
+              }}
+              onClick={() => {
+                console.log("b");
+                setInputsEditing((prev) => ({
+                  ...prev,
+                  zipCode: !prev.zipCode,
+                }));
+              }}
+              newFormat={true}
+            />
+            <EditableInput
+            label={t("countryResidence")}
+              nameInput={"country"}
+              placeholderInput={t("country")}
+              isEditing={inputsEditing.country}
+              value={billingDetails.country}
+              onChange={(e) => {
+                    handleContactData("country", e.target.value);
+              }}
+              onClick={() => {
+                console.log("b");
+                setInputsEditing((prev) => ({
+                  ...prev,
+                  country: !prev.country,
+                }));
+              }}
+              newFormat={true}
+            />
 
-          <DetailsBillLabel
+          </div>
+
+          {/* <DetailsBillLabel
             user={user}
             billingDetails={billingDetails}
             setBillingDetails={setBillingDetails}
             handleSave={handleSaveUpgrade}
-          />
+          /> */}
         </div>
       </div>
     </div>

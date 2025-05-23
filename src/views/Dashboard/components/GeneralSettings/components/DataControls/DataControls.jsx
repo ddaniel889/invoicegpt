@@ -7,10 +7,10 @@ import { ReactComponent as WhiteLock } from "../../../../assets/WhiteLock.svg";
 import HeaderCard from "../../../HeaderCard/HeaderCard";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-const DataControls = ({ setShowImportContacts }) => {
+const DataControls = ({ setShowImportContacts, setDeleteChats,setTypeDelete }) => {
   const [t] = useTranslation('accountSetting')
 
-  const [deleteChats, setDeleteChats] = useState(false);
+  // const [deleteChats, setDeleteChats] = useState(false);
 
   const close = () => {
     setDeleteChats(false);
@@ -62,7 +62,78 @@ const DataControls = ({ setShowImportContacts }) => {
           {t('delete')}
         </Button>
       </div>
+      <div className={styles.labelGeneral}>
+          <p>{t('deleteAllContacts')}</p>
+          <Button
+            action={() => {
+              setDeleteChats(true)
+              setTypeDelete('contacts')
+            }}
+            type="discard"
+            headerStyle={{
+              background: "#DC3545",
+              borderRadius: " 9999px",
+            }}
+          >
+            {t('deleteAll')}
+          </Button>
+      </div>
 
+      <div className={styles.labelGeneral}>
+          <p>{t('deleteAllAssets')}</p>
+          <Button
+              action={() => {
+                setDeleteChats(true)
+                setTypeDelete('assets')
+              }}
+            type="discard"
+            headerStyle={{
+              background: "#DC3545",
+              borderRadius: " 9999px",
+            }}
+          >
+            {t('deleteAll')}
+          </Button>
+      </div>
+
+
+      <div className={styles.labelGeneral}>
+          <p>{t('deleteAllNotifications')}</p>
+          <Button
+             action={() => {
+              setDeleteChats(true)
+              setTypeDelete('notifications')
+            }}
+            type="discard"
+            headerStyle={{
+              background: "#DC3545",
+              borderRadius: " 9999px",
+            }}
+          >
+            {t('deleteAll')}
+          </Button>
+      </div>
+
+
+      <div className={styles.labelGeneral}>
+          <p>{t('deleteAll')}</p>
+          <Button
+             action={() => {
+              setDeleteChats(true)
+              setTypeDelete('allUserInformation')
+            }}
+            type="discard"
+            headerStyle={{
+              background: "#DC3545",
+              borderRadius: " 9999px",
+            }}
+          >
+            {t('deleteAll')}
+          </Button>
+      </div>
+
+
+{/*   
       {deleteChats && (
         <ModalBlackBgTemplate close={close}>
           <HeaderCard
@@ -89,7 +160,7 @@ const DataControls = ({ setShowImportContacts }) => {
             </div>
           </div>
         </ModalBlackBgTemplate>
-      )}
+      )} */}
     </div>
   );
 };

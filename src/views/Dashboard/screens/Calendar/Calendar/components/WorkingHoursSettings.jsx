@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
+
 // import {
 // 	MdHome,
 // 	MdWork,
@@ -481,7 +482,7 @@ const WorkingHoursSettings = ({ workingHourEnabled, handleShowToast }) => {
 															onClick={() => handleAddHour(day)}
 															className={styles.plusButton}
 														>
-															<LuPlusCircle />
+															{/* <LuPlusCircle /> */}
 														</div>
 													)}
 													{i !== 0 && (
@@ -493,7 +494,7 @@ const WorkingHoursSettings = ({ workingHourEnabled, handleShowToast }) => {
 																	: styles.minusButton
 															}
 														>
-															<LuMinusCircle />
+															{/* <LuMinusCircle /> */}
 														</div>
 													)}
 													<div

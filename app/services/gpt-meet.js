@@ -616,6 +616,14 @@ const sendTextData = async (res, text, type) => {
 
 const validateToken = async (token) => {
   try {
+
+    // openai
+    //llama
+    //claude
+    //groq
+    //mistral
+    //gemini
+    //grok
     await axios.get("https://api.openai.com/v1/models", {
       headers: {
         Authorization: `Bearer ${token}`,
