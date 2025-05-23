@@ -10,7 +10,7 @@ import {
 import { AiOutlineQuestionCircle } from 'react-icons/ai'
 import { GoHomeFill } from 'react-icons/go'
 import { TbBriefcase2Filled } from 'react-icons/tb'
-import { LuPlusCircle, LuMinusCircle } from 'react-icons/lu'
+// import { LuPlusCircle, LuMinusCircle } from 'react-icons/lu'
 
 import styles from './WorkingHoursSettings.module.css'
 import { useSelector, useDispatch } from 'react-redux'
@@ -481,7 +481,7 @@ const WorkingHoursSettings = ({ workingHourEnabled, handleShowToast }) => {
 															onClick={() => handleAddHour(day)}
 															className={styles.plusButton}
 														>
-															<LuPlusCircle />
+															{/* <LuPlusCircle /> */}
 														</div>
 													)}
 													{i !== 0 && (
