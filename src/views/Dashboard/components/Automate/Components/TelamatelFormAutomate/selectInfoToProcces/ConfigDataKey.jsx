@@ -15,6 +15,10 @@ import DeleteButton from "../../../../DeleteButton/DeleteButton";
 import SelectCurrencyPopup from "../../../../SelectCurrencyPopup/SelectCurrencyPopup";
 import { AutomateDataComponent } from "../../../utils/automatesJson";
 
+import { ReactComponent as GreenClock } from "../../../../../assets/WachtGreen.svg";
+import { ReactComponent as WhiteClock } from "../../../../../assets/whiteClock.svg";
+
+
 import CardAutomate from "../../CardAutomate/CardAutomate";
 import RulesFilterAvanced from "./RulesFilterAvanced/RulesFilterAvanced";
 import { useDispatch, useSelector } from "react-redux";
@@ -137,7 +141,7 @@ const ConfigDataKey = ({
     if (
       configuration?.selectedImages?.length > 0 &&
       JSON.stringify(configuration.selectedImages) !==
-        JSON.stringify(selectedImages)
+      JSON.stringify(selectedImages)
     ) {
       setSelectedImages(configuration.selectedImages);
     }
@@ -147,7 +151,7 @@ const ConfigDataKey = ({
     if (
       configuration?.teamCheckboxes &&
       JSON.stringify(configuration?.teamCheckboxes) !==
-        JSON.stringify(teamCheckboxes)
+      JSON.stringify(teamCheckboxes)
     ) {
       setTeamCheckboxes(configuration?.teamCheckboxes);
     }
@@ -157,7 +161,7 @@ const ConfigDataKey = ({
     if (
       configuration?.checkBoxFromOutput &&
       JSON.stringify(configuration?.checkBoxFromOutput) !==
-        JSON.stringify(checkBoxFromOutput)
+      JSON.stringify(checkBoxFromOutput)
     ) {
       setCheckBoxFromOutput(configuration?.checkBoxFromOutput);
     }
@@ -171,7 +175,7 @@ const ConfigDataKey = ({
     if (
       configuration?.showContentSelectInfoToProcess &&
       JSON.stringify(configuration?.showContentSelectInfoToProcess) !==
-        JSON.stringify(showContent)
+      JSON.stringify(showContent)
     ) {
       setShowContent(configuration?.showContentSelectInfoToProcess);
     } else if (
@@ -228,7 +232,7 @@ const ConfigDataKey = ({
     if (
       configuration.dataFacturaConcepto &&
       JSON.stringify(configuration.dataFacturaConcepto) !==
-        JSON.stringify(dataCategoryConcept)
+      JSON.stringify(dataCategoryConcept)
     ) {
       setDataCategoryConcept({
         ...dataCategoryConcept,
@@ -242,6 +246,24 @@ const ConfigDataKey = ({
   useEffect(() => {
     dispatch(setFilteredAutomateSelected(configuration?.automateSelected));
   }, [configuration.automateSelected]);
+
+
+
+  // -------------------------------------------
+  const [aplicationOffsetTime, setAplicationOffsetTime] = useState("");
+  // const [showSelectOutputLocation, setShowSelectOutputLocation] =
+  //   useState(false);
+
+  useEffect(() => {
+    if (
+      configuration?.aplicationOffsetTime &&
+      JSON.stringify(configuration?.aplicationOffsetTime) !==
+        JSON.stringify(aplicationOffsetTime)
+    ) {
+      setAplicationOffsetTime(configuration?.aplicationOffsetTime);
+    }
+  }, [configuration?.aplicationOffsetTime]);
+
 
   return (
     <div>
@@ -276,13 +298,13 @@ const ConfigDataKey = ({
         <div
           className={` ${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
           style={{
-            gap: "20px",
+            // gap: "20px",
             display: showContent.info1 ? "flex" : "none",
             flexDirection: "column",
           }}
         >
           {/* Seleccionar ubicacion */}
-          <div>
+          {/* <div>
             <label className={styles.formLabel}>{t("selectLocation")}</label>
             <InputComponent
               readOnly={true}
@@ -296,107 +318,19 @@ const ConfigDataKey = ({
               action={() => setShowSelectOutputLocation(true)}
               fromImport={"fromImport"}
             />
-          </div>
+          </div> */}
 
-          {/* Selecciona una categoria y concepto */}
-          {/* <React.Fragment>
-            <div
-              style={{
-                display: "flex",
-                gap: "0px",
-                flexDirection: "column",
-              }}
-            >
-              <label className={styles.formLabel}>
-                {t("selectCategoryAndConcept")}
-              </label>
-              <div style={{ display: "flex", gap: "10px" }}>
-                <CustomDropdown
-                  options={[
-                    t("bill"),
-                    t("ordinary"),
-                    t("expensesOther"),
-                    t("pending"),
-                  ]}
-                  selectedOption={dataCategoryConcept?.secondSelected || ""}
-                  height="31px"
-                  textStyles={{
-                    fontWeight: 300,
-                    color: "#1E0045",
-                    fontSize: "12px",
-                    marginLeft: "6px",
-                    userSelect: "none",
-                    colorHeader: "black",
-                  }}
-                  setSelectedOption={(selected) => {
-                    console.log("selected ==>", selected);
-                    setDataCategoryConcept({
-                      ...dataCategoryConcept,
-                      secondSelected: selected,
-                    });
-                    handleConfigurationChange("dataFacturaConcepto", {
-                      ...dataCategoryConcept,
-                      secondSelected: selected,
-                    });
-                  }}
-                  placeholder={
-                    <div className={styles.placeholderContainer}>
-                      {t("selectCategory")}
-                      <div className={styles.iconWindMagic}>
-                        <WindMagic />
-                      </div>
-                    </div>
-                  }
-                  optionsSecond={true}
-                  formAutomateContainerRef={formAutomateContainerRef}
-                  backgroundColor={"white"}
-                />
-                <CustomDropdown
-                  options={[
-                    t("bill"),
-                    t("ordinary"),
-                    t("expensesOther"),
-                    t("pending"),
-                  ]}
-                  selectedOption={dataCategoryConcept?.thirdSelected || ""}
-                  height="31px"
-                  textStyles={{
-                    fontWeight: 300,
-                    color: "#1E0045",
-                    fontSize: "12px",
-                    marginLeft: "6px",
-                    userSelect: "none",
-                    colorHeader: "black",
-                  }}
-                  setSelectedOption={(selected) => {
-                    console.log("selected ==>", selected);
-                    setDataCategoryConcept({
-                      ...dataCategoryConcept,
-                      thirdSelected: selected,
-                    });
-                    handleConfigurationChange("dataFacturaConcepto", {
-                      ...dataCategoryConcept,
-                      thirdSelected: selected,
-                    });
-                  }}
-                  placeholder={t("concept")}
-                  optionsSecond={true}
-                  formAutomateContainerRef={formAutomateContainerRef}
-                  backgroundColor={"white"}
-                />
-              </div>
-            </div>
-          </React.Fragment> */}
+         
 
           {/* Seleccionar Example */}
-          <div>
+          {/* <div>
             <SelectCategoryAndConcept typeVariableModal={typeVariableModal}
-                setTypeVariableModal={setTypeVariableModal}
-                showVariableListModal={showVariableListModal}
-                setShowVariableListModal={setShowVariableListModal}
-                showVariableModal={showVariableModal}
-                setShowVariableModal={setShowVariableModal}/>
-          </div>
+              setTypeVariableModal={setTypeVariableModal}
+              showVariableListModal={showVariableListModal}
+              setShowVariableListModal={setShowVariableListModal}
+              showVariableModal={showVariableModal}
+              setShowVariableModal={setShowVariableModal} />
+          </div> */}
 
           {/* Seleccionar Automatizacion */}
           <div>
@@ -536,13 +470,14 @@ const ConfigDataKey = ({
               </div>
             </div>
           )}
+
           <CustomAutomationsWrapper
-            Icon={<CircuitryIcon />}
-            showContent={showContent.info9}
+            Icon={<WhiteClock />}
+            showContent={showContent.info8}
           >
             <div
               className={styles.infoContainerWrapper}
-              onClick={() => handleSetShowContent("info9")}
+              onClick={() => handleSetShowContent("info8")}
             >
               <div
                 style={{
@@ -551,32 +486,85 @@ const ConfigDataKey = ({
                   gap: "10px",
                 }}
               >
-                {showContent.info9 && <CircuitryGreen />}
+                {showContent.info8 && <GreenClock />}
                 <div className={styles.infoContainer}>
-                  <div>{t("advancedRulesFilters")}</div>
-                  <span>{t("configureCriteria")}</span>
+                  <div>
+                    {t('selectOffset')}
+                  </div>
+                  <span>
+                    {t('ifOptionNotChecked')}
+                  </span>
                 </div>
               </div>
-              <GrayChevron
-                style={{
-                  transform: showContent.info9 ? "rotate(180deg)" : "",
-                  transition: "transform 0.3s ease-in-out",
-                }}
-              />
             </div>
             <div
-              className={`${styles.contentContainer} ${
-                showContent.info9 ? styles.active : styles.disabled
-              }`}
+              className={`${styles.contentContainer} ${showContent.info8 ? styles.active : styles.disabled}`}
             >
-              <RulesFilterAvanced
-                handleConfigurationChange={handleConfigurationChange}
-                configuration={configuration}
+              <CustomDropdown
+                options={[
+                  t('default'),
+                  t('30Minutes'),
+                  t('1Hour'),
+                  t('6Hour'),
+                  t('12Hour'),
+                ]}
+                selectedOption={aplicationOffsetTime}
+                height="31px"
+                textStyles={{
+                  fontWeight: 300,
+                  color: "#1E0045",
+                  fontSize: "13px",
+                  marginLeft: "6px",
+                  userSelect: "none",
+                }}
+                setSelectedOption={(selected) => {
+                  setAplicationOffsetTime(selected);
+                  handleConfigurationChange("aplicationOffsetTime", selected);
+                }}
                 formAutomateContainerRef={formAutomateContainerRef}
-                type={type}
               />
             </div>
           </CustomAutomationsWrapper>
+        </div>
+      </CustomAutomationsWrapper>
+      <CustomAutomationsWrapper
+        Icon={<CircuitryIcon />}
+        showContent={showContent.info9}
+      >
+        <div
+          className={styles.infoContainerWrapper}
+          onClick={() => handleSetShowContent("info9")}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+            }}
+          >
+            {showContent.info9 && <CircuitryGreen />}
+            <div className={styles.infoContainer}>
+              <div>{t("advancedRulesFilters")}</div>
+              <span>{t("configureCriteria")}</span>
+            </div>
+          </div>
+          <GrayChevron
+            style={{
+              transform: showContent.info9 ? "rotate(180deg)" : "",
+              transition: "transform 0.3s ease-in-out",
+            }}
+          />
+        </div>
+        <div
+          className={`${styles.contentContainer} ${showContent.info9 ? styles.active : styles.disabled
+            }`}
+        >
+          <RulesFilterAvanced
+            handleConfigurationChange={handleConfigurationChange}
+            configuration={configuration}
+            formAutomateContainerRef={formAutomateContainerRef}
+            type={type}
+          />
         </div>
       </CustomAutomationsWrapper>
       {showSelectCurrencyPopup && (
