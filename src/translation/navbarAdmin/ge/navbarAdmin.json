@@ -192,5 +192,18 @@
   "saveAndSend": "Speichern und senden" ,
   "expiryDate": "Ablaufdatum",
   "emailAddress": "E-Mail-Adresse",
-  "countryResidence": "Wohnsitzland" 
+  "countryResidence": "Wohnsitzland" ,
+  "budgetTitle": "Angebote",
+  "budgetDesc": "Hier können Sie neue Angebote erstellen, personalisierte Angebote versenden und prüfen, ob Ihre Kunden die E-Mails geöffnet haben. Sie können auch den Status der Angebote überprüfen.",
+  "budgetLinkText": "Neues Angebot",
+  "next": "Weiter" ,
+  "contactsDesc": "Hier können Sie Ihre Kunden und Lieferanten mit allen Informationen und Dokumenten verwalten",
+  "contactlinkText": "Neuer Kontakt",
+  "purschaseInvoiceTitle": "Einkaufsrechnungen" ,
+  "purschaseInvoiceDesc": "Beginnen Sie mit der Buchung Ihrer Einkaufsrechnungen oder Tickets, Fälligkeiten und ausstehenden Zahlungen." ,
+  "purschaseInvoiceLinkText": "Neuer Einkauf",
+  "productTitle": "Produkte",
+  "productDesc": "Hier können Sie Ihren Produktkatalog erstellen und anpassen, Ihre Einkäufe und Verkäufe verwalten und dank der zahlreichen verfügbaren Berichte den Lagerbestand in Echtzeit kontrollieren.",
+  "productLinkText": "Fügen Sie Ihr erstes Produkt hinzu" ,
+  "close": "Schließen"
 }

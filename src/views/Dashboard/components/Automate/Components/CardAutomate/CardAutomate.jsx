@@ -37,7 +37,8 @@ const CardAutomate = ({
   showDeletePopup, 
   setShowDeletePopup,
   setSelectedAutomateToDelete,
-  close
+  close,
+  data_contain_styles={}
 }) => {
   const [t] = useTranslation("Preview");
   const dispatch = useDispatch();
@@ -165,7 +166,7 @@ const CardAutomate = ({
           ...customStyles,
         }}
       >
-        <div className={styles.data_contain}>
+        <div className={styles.data_contain} style={data_contain_styles}>
           {console.log("imagen")}
           <div className={contentTelematel && `${styles.boxShadow}`}>
             <div

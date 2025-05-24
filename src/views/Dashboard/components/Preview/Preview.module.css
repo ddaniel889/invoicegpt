@@ -1,11 +1,11 @@
 .container {
-  max-width: 345px;
+  max-width: 800px;
   /* min-width: 260px; */
   width: 100%;
   margin: 0 auto;
-  padding: 10px 10px 20px;
+  /* padding: 10px 10px 20px; */
   box-sizing: border-box;
-  max-height: 90vh;
+  max-height: 97vh;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -774,6 +774,7 @@
     scrollbar-width: none; 
   -ms-overflow-style: none; 
    scroll-behavior: smooth;
+   height: 100%;
   embed{
     border-radius: 8px;
       overflow: visible !important;

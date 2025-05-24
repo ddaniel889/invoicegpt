@@ -192,5 +192,18 @@
   "saveAndSend": "保存并发送" ,
   "expiryDate": "到期日期" ,
   "emailAddress": "电子邮件地址" ,
-  "countryResidence": "居住国家" 
+  "countryResidence": "居住国家" ,
+  "budgetTitle": "预算" ,
+  "budgetDesc": "在这里，您可以创建新预算、发送个性化预算并检查客户是否已打开电子邮件。您还可以查看预算的状态。" ,
+  "budgetLinkText": "新预算",
+  "next": "下一步",
+  "contactsDesc": "您可以在这里管理客户和供应商的所有信息和文件" ,
+  "contactlinkText": "新增联系人" ,
+  "purschaseInvoiceTitle": "采购发票" ,
+  "purschaseInvoiceDesc": "开始记录你的采购发票或票据、到期日和未付款项。" ,
+  "purschaseInvoiceLinkText": "新增采购",
+  "productTitle": "产品" ,
+  "productDesc": "在这里你可以创建和自定义你的产品目录，管理你的采购和销售，并通过多种可用报告实时控制库存。" ,
+  "productLinkText": "添加你的第一个产品",
+  "close": "关闭"
 }

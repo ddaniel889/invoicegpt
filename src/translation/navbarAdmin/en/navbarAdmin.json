@@ -192,6 +192,19 @@
   "saveAndSend": "Save and send" ,
   "expiryDate": "Expiry date",
   "emailAddress": "Email address",
-  "countryResidence": "Country of residence"
+  "countryResidence": "Country of residence",
+  "budgetTitle": "Budgets",
+  "budgetDesc": "From here, you can create new budgets, send personalized ones, and check if your clients have opened the emails. You can also verify the status of each budget.",
+  "budgetLinkText": "New Budget",
+  "next": "Next",
+  "contactsDesc": "Here you can manage your customers and suppliers with all their information and documents" ,
+  "contactlinkText": "New contact",
+  "purschaseInvoiceTitle": "Purchase invoices",
+  "purschaseInvoiceDesc": "Start accounting for your purchase invoices or tickets, due dates, and pending payments." ,
+  "purschaseInvoiceLinkText": "New purchase",
+  "productTitle": "Products" ,
+  "productDesc": "From here you can create and customize your product catalog, manage your purchases and sales, and control the inventory updated in real time thanks to the multiple available reports." ,
+  "productLinkText": "Add your first product",
+  "close": "Close"
 }
 

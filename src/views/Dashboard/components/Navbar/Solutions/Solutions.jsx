@@ -1,164 +1,251 @@
 import React from "react";
 import styles from "./Solutions.module.css";
-import { ReactComponent as AutomateGreenIcon } from "../../../assets/AutomateGreenIcon.svg";
-import { ReactComponent as ChatGreenIcon } from "../../../assets/ChatGreenIcon.svg";
-import { ReactComponent as AssistantGreenIcon } from "../../../assets/AssistantGreenIcon.svg";
-import { ReactComponent as ConectionsWithAppsGreenIcon } from "../../../assets/ConectionsWithAppsGreenIcon.svg";
-import { ReactComponent as TransactionsGreenIcon } from "../../../assets/TransactionsGreenIcon.svg";
-import { ReactComponent as DocumentManagementGreenIcon } from "../../../assets/DocumentManagementGreenIcon.svg";
-import { ReactComponent as AssetsManagementGreenIcon } from "../../../assets/AssetsManagementGreenIcon.svg";
-import { ReactComponent as ContactsManagement } from "../../../assets/ContactsManagement.svg";
-import { ReactComponent as ConsultingGreenIcon } from "../../../assets/ConsultingGreenIcon.svg";
-import { ReactComponent as CloudSecurityGreenIcon } from "../../../assets/CloudSecurityGreenIcon.svg";
-import { ReactComponent as CustomerSuccessGreenIcon } from "../../../assets/CustomerSuccessGreenIcon.svg";
-import { ReactComponent as TecnichalSupport } from "../../../assets/TecnichalSupport.svg";
-import { ReactComponent as HelpCenter } from "../../../assets/HelpCenter.svg";
 import { useTranslation } from "react-i18next";
-const Solutions = () => {
+import { ReactComponent as DocGptIcon } from "../../../assets/DocGptIcon.svg";
+import { ReactComponent as ContaGptIcon } from "../../../assets/ContaGptIcon.svg";
+import { ReactComponent as VitaeGptIcon } from "../../../assets/VitaeGptIcon.svg";
+import { ReactComponent as ClinicGptIcon } from "../../../assets/ClinicGptIcon.svg";
+import { ReactComponent as LegalGptIcon } from "../../../assets/LegalGptIcon.svg";
+import { ReactComponent as IndustriaGptIcon } from "../../../assets/IndustriaGptIcon.svg";
+import { ReactComponent as AutoGptIcon } from "../../../assets/AutoGptIcon.svg";
+import { ReactComponent as TalkGptIcon } from "../../../assets/TalkGptIcon.svg";
+import { ReactComponent as DeliverGptIcon } from "../../../assets/DeliverGptIcon.svg";
+import { ReactComponent as EduGptIcon } from "../../../assets/EduGptIcon.svg";
+import { ReactComponent as FoundGptIcon } from "../../../assets/FoundGptIcon.svg";
+import { ReactComponent as RealtyGptIcon } from "../../../assets/RealtyGptIcon.svg";
+import { ReactComponent as TicketGptIcon } from "../../../assets/TicketGptIcon.svg";
+import { ReactComponent as ObraGptIcon } from "../../../assets/ObraGptIcon.svg";
+import { ReactComponent as AuditGptIcon } from "../../../assets/AuditGptIcon.svg";
+import { ReactComponent as FlowGptIcon } from "../../../assets/FlowGptIcon.svg";
+import { ReactComponent as SignGptIcon } from "../../../assets/SignGptIcon.svg";
+import { ReactComponent as EnergiaGptIcon } from "../../../assets/EnergiaGptIcon.svg";
+import { ReactComponent as MediaGptIcon } from "../../../assets/MediaGptIcon.svg";
+import { ReactComponent as TokenGptIcon } from "../../../assets/TokenGptIcon.svg";
+
+import { ReactComponent as SolutionsDevelopmentIcon } from "../../../assets/SolutionsDevelopmentIcon.svg";
+import { ReactComponent as SecurityCloudIcon } from "../../../assets/SecurityCloudIcon.svg";
+import { ReactComponent as TechnicalSupport } from "../../../assets/TechnicalSupport.svg";
+import { ReactComponent as HelpCenter } from "../../../assets/HelpCenter.svg";
+import Button from "../../Button/Button";
+import { useNavigate } from "react-router-dom";
+
+const Solutions = ({showSolutions}) => {
   const [t] = useTranslation("Landing");
-  const sections = [
+
+  const solutionsPlatform = [
     {
-      title: t('coreProductTitle'),
-      description:
-      t('coreProductDesc'),
-      cards: [
-        {
-          icon: <AutomateGreenIcon />,
-          title: t('automateTitle'),
-          description:
-            t('automateDesc'),
-        },
-        {
-          icon: <ChatGreenIcon />,
-          title: t('generativeAnalysis'),
-          description:
-          t('generativeDesc'),
-        },
-        {
-          icon: <AssistantGreenIcon />,
-          title: t('gptAssistant'),
-          description:
-           t('gptAssistantDesc')
-        },
-        {
-          icon: <ConectionsWithAppsGreenIcon />,
-          title: t('connectionsWithApps'),
-          description:
-          t('connectionsWithAppsDesc')
-        },
-      ],
+      name: t("solutionsDevelopment"),
+      desc: t("solutionsDevelopmentDesc"),
+      icon: <SolutionsDevelopmentIcon />,
     },
     {
-      title: t('operationalCollaboration'),
-      description:
-        t('operationalCollaborationDesc1'),
-      secondDescription:
-      t('operationalCollaborationDesc2'),
-      cards: [
-        {
-          icon: <TransactionsGreenIcon />,
-          title: t('transactionsTitle'),
-          description:
-            t('transactionsDesc'),
-        },
-        {
-          icon: <DocumentManagementGreenIcon />,
-          title: t('documentManagementTitle'),
-          description:
-            t('documentManagementDesc'),
-        },
-        {
-          icon: <AssetsManagementGreenIcon />,
-          title: t('assetsManagement'),
-          description:
-            t('assetsManagementDesc'),
-        },
-        {
-          icon: <ContactsManagement />,
-          title: t('contactManagement'),
-          description:
-            t('financialCRMTitle'),
-        },
-      ],
+      name: t("securityCloud"),
+      desc: t("securityCloudDesc"),
+      icon: <SecurityCloudIcon />,
     },
     {
-      title: t('platformAndSupport'),
-      description:
-        t("platformAndSupportDesc"),
-      cards: [
-        {
-          icon: <ConsultingGreenIcon />,
-          title: t('consultingAndSolutions'),
-          description:
-            t('consultingAndSolutionsDesc'),
-        },
-        {
-          icon: <CloudSecurityGreenIcon />,
-          title: t('cloudInfrastructure'),
-          description:
-            t('cloudInfrastructureDesc'),
-        },
-        {
-          icon: <CustomerSuccessGreenIcon />,
-          title: t('commercialSupport'),
-          description:
-            t('commercialSupportDesc'),
-        },
-        {
-          icon: <TecnichalSupport />,
-          title: t('technicalSupport'),
-          description:
-            t('technicalSupportDesc'),
-        },
-        {
-          icon: <HelpCenter />,
-          title: t('helpCenter'),
-          description:
-            t('helpCenterDesc'),
-        },
-      ],
+      name: t("technicalSupport"),
+      desc: t("technicalSupportDesc2"),
+      icon: <TechnicalSupport />,
+    },
+    {
+      name: t("helpCenter"),
+      desc: t("helpCenterDesc"),
+      icon: <HelpCenter />,
     },
   ];
 
+  const solutions = [
+    {
+      name: "DocGPT",
+      desc: t("docgptDesc"),
+      btnText: t("docgptBtnText"),
+      icon: <DocGptIcon />,
+      url: "/go/docgpt",
+    },
+    {
+      name: "ContaGPT",
+      desc: t("contagptDesc"),
+      btnText: t("contagptBtnText"),
+      icon: <ContaGptIcon />,
+      url: "/go/contagpt",
+    },
+    {
+      name: "VitaeGPT",
+      desc: t("vitaegptDesc"),
+      btnText: t("vitaegptBtnText"),
+      icon: <VitaeGptIcon />,
+      url: "/go/vitaegpt",
+    },
+    {
+      name: "ClinicGPT",
+      desc: t("clinicgptDesc"),
+      btnText: t("clinicgptBtnText"),
+      icon: <ClinicGptIcon />,
+      url: "/go/clinicgpt",
+    },
+    {
+      name: "LegalGPT",
+      desc: t("legalgptDesc"),
+      btnText: t("legalgptBtnText"),
+      icon: <LegalGptIcon />,
+      url: "/go/legalgpt",
+    },
+    {
+      name: "IndustriaGPT",
+      desc: t("industriagptDesc"),
+      btnText: t("industriagptBtnText"),
+      icon: <IndustriaGptIcon />,
+      url: "/go/industriagpt",
+    },
+    {
+      name: "AutoGPT",
+      desc: t("autogptDesc"),
+      btnText: t("autogptBtnText"),
+      icon: <AutoGptIcon />,
+      url: "/go/autogpt",
+    },
+    {
+      name: "TalkGPT",
+      desc: t("talkgptDesc"),
+      btnText: t("talkgptBtnText"),
+      icon: <TalkGptIcon />,
+      url: "/go/talkgpt",
+    },
+    {
+      name: "DeliverGPT",
+      desc: t("delivergptDesc"),
+      btnText: t("delivergptBtnText"),
+      icon: <DeliverGptIcon />,
+      url: "/go/delivergpt",
+    },
+    {
+      name: "EduGPT",
+      desc: t("edugptDesc"),
+      btnText: t("edugptBtnText"),
+      icon: <EduGptIcon />,
+      url: "/go/edugpt",
+    },
+    {
+      name: "FoundGPT",
+      desc: t("foundgptDesc"),
+      btnText: t("foundgptBtnText"),
+      icon: <FoundGptIcon />,
+      url: "/go/foundgpt",
+    },
+    {
+      name: "RealtyGPT",
+      desc: t("realtygptDesc"),
+      btnText: t("realtygptBtnText"),
+      icon: <RealtyGptIcon />,
+      url: "/go/realtygpt",
+    },
+    {
+      name: "TicketGPT",
+      desc: t("ticketgptDesc"),
+      btnText: t("ticketgptBtnText"),
+      icon: <TicketGptIcon />,
+      url: "/go/ticketgpt",
+    },
+    {
+      name: "ObraGPT",
+      desc: t("obragptDesc"),
+      btnText: t("obragptBtnText"),
+      icon: <ObraGptIcon />,
+      url: "/go/obragpt",
+    },
+    {
+      name: "AuditGPT",
+      desc: t("auditgptDesc"),
+      btnText: t("auditgptBtnText"),
+      icon: <AuditGptIcon />,
+      url: "/go/auditgpt",
+    },
+    {
+      name: "FlowGPT",
+      desc: t("flowgptDesc"),
+      btnText: t("flowgptBtnText"),
+      icon: <FlowGptIcon />,
+      url: "/go/flowgpt",
+    },
+    {
+      name: "SignGPT",
+      desc: t("signgptDesc"),
+      btnText: t("signgptBtnText"),
+      icon: <SignGptIcon />,
+      url: "/go/signgpt",
+    },
+    {
+      name: "EnergiaGPT",
+      desc: t("energiagptDesc"),
+      btnText: t("energiagptBtnText"),
+      icon: <EnergiaGptIcon />,
+      url: "/go/energiagpt",
+    },
+    {
+      name: "MediaGPT",
+      desc: t("mediagptDesc"),
+      btnText: t("mediagptBtnText"),
+      icon: <MediaGptIcon />,
+      url: "/go/mediagpt",
+    },
+    {
+      name: "TokenGPT",
+      desc: t("tokengptDesc"),
+      btnText: t("tokengptBtnText"),
+      icon: <TokenGptIcon />,
+      url: "/go/tokengpt",
+    },
+  ];
+  const navigate = useNavigate()
+
   return (
-    <div className={styles.solutionsContainer}>
-      {sections.map((section, index) => (
-        <div key={index} className={styles.section}>
-          <h2>{section.title}</h2>
-          <p>{section.description}</p>
-          {index === 2 ? (
-           <div
-           className={`${styles.grid} ${index === 2 ? styles.specialGrid : ""}`}
-         >
-           {section.cards.map((card, cardIndex) => (
-             <div
-               key={cardIndex}
-               className={`${styles.card} ${index === 2 ? styles[`card${cardIndex}`] : ""}`}
-             >
-               <div className={styles.cardHeader}>
-                 {card.icon}
-                 <h3>{card.title}</h3>
-               </div>
-               <p>{card.description}</p>
-             </div>
-           ))}
-         </div>
-         
-          ) : (
-            <div className={styles.grid}>
-              {section.cards.map((card, cardIndex) => (
-                <div key={cardIndex} className={styles.card}>
-                  <div className={styles.cardHeader}>
-                    {card.icon}
-                    <h3>{card.title}</h3>
-                  </div>
-                  <p>{card.description}</p>
-                </div>
-              ))}
+    <div className={styles.solutionsContainer} style={{
+      display:showSolutions && 'flex'
+    }}>
+    
+
+    <div className={styles.container}>
+    <div className={styles.content}>
+        <p>{t("intelligentAutomation")}</p>
+        <span>{t("solutionsDesc")}</span>
+
+        <div className={styles.solutionsList}>
+          {solutions.map((solution, index) => (
+            <div key={index} className={styles.solutionCard}>
+              <div className={styles.infoSolution}>
+                <div className={styles.icon}>{solution.icon}</div>
+                <h3>{solution.name}</h3>
+              </div>
+              <p>{solution.desc}</p>
+            
+              <Button action={() => navigate(solution.url)} headerStyle={{
+                padding:"5px",
+                fontSize:"13px"
+              }}>
+                {solution.btnText}
+              </Button>
             </div>
-          )}
+          ))}
         </div>
-      ))}
+      </div>
+
+      <div className={styles.content}>
+        <p>{t("platformAndSupport")}</p>
+        <span>{t("platformAndSupportDesc")}</span>
+        <div className={styles.solutionsList}>
+          {solutionsPlatform.map((solution, index) => (
+            <div key={index} className={styles.solutionCard}>
+                 <div className={styles.infoSolution}>
+                <div className={styles.icon}>{solution.icon}</div>
+                <h3>{solution.name}</h3>
+              </div>
+              <p>{solution.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
     </div>
   );
 };

@@ -61,6 +61,7 @@ import VariableModal from "../VariableModal/VariableModal";
 import SelectAgentModal from "../../screens/ChatView/SelectAgentModal/SelectAgentModal";
 import { setFatherNewAgent, setIdFatherNewAgent } from "../../../../slices/agentSlices";
 import { ConversationRelay } from "twilio/lib/twiml/VoiceResponse";
+import NewUserInformation from "../NewUserInformation/NewUserInformation";
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const dispatch = useDispatch();
@@ -612,7 +613,7 @@ const [voiceChat,setVoicechat] = useState(false)
           setIsAnimating={setIsAnimating}
         />
       )}
-
+<NewUserInformation/>
       {showCorporativeModal && (
         <CorporativeModalText
           title={corporativeTitle}

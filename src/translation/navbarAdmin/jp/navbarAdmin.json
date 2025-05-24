@@ -192,5 +192,18 @@
   "saveAndSend": "保存して送信" ,
   "expiryDate": "有効期限",
   "emailAddress": "メールアドレス" ,
-  "countryResidence": "居住国"
+  "countryResidence": "居住国",
+  "budgetTitle": "見積もり" ,
+  "budgetDesc": "ここでは、新しい見積もりを作成したり、カスタマイズした見積もりを送信したり、顧客がメールを開封したかどうかを確認したりできます。また、見積もりの状況を確認することも可能です。" ,
+  "budgetLinkText": "新しい見積もり",
+  "next": "次へ",
+  "contactsDesc": "ここで顧客とサプライヤーのすべての情報と書類を管理できます" ,
+  "contactlinkText": "新しい連絡先" ,
+  "purschaseInvoiceTitle": "仕入れ請求書" ,
+  "purschaseInvoiceDesc": "仕入れ請求書またはチケットの会計処理、支払期限、未払いの支払いを開始します。" ,
+  "purschaseInvoiceLinkText": "新しい購入" ,
+  "productTitle": "製品" ,
+  "productDesc": "ここから商品カタログを作成・カスタマイズし、購入・販売を管理し、利用可能な複数のレポートのおかげでリアルタイムに在庫をコントロールできます。" ,
+  "productLinkText": "最初の製品を追加する",
+  "close": "閉じる"
 }

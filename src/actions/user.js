@@ -705,6 +705,36 @@ export const deleteNotification = createAsyncThunk(
     }
   }
 );
+export const finishTutorial = createAsyncThunk(
+  "user/finishTutorial",
+  async ({ data}, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.put(
+        `/user/finishTutorial`,
+        {
+          data
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+
+      return res.data;
+    } catch (error) {
+      console.log("Error deleting notification:", error);
+      return rejectWithValue(
+        error.response?.data || "Failed to delete notification"
+      );
+    }
+  }
+);
 
 export const getResumeAccount = createAsyncThunk(
   "user/getResumeAccount",

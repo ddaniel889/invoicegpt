@@ -192,5 +192,18 @@
   "saveAndSend": "Salvar e enviar",
   "expiryDate": "Data de validade",
   "emailAddress": "Endereço de e-mail",
-  "countryResidence": "País de residência"
+  "countryResidence": "País de residência",
+  "budgetTitle": "Orçamentos",
+  "budgetDesc": "A partir daqui, você pode criar novos orçamentos, enviar orçamentos personalizados e verificar se seus clientes abriram os e-mails. Também é possível conferir o status dos orçamentos.",
+  "budgetLinkText": "Novo orçamento" ,
+  "next": "Próximo",
+  "contactsDesc": "Aqui você pode gerenciar seus clientes e fornecedores com todas as suas informações e documentos",
+  "contactlinkText": "Novo contato" ,
+  "purschaseInvoiceTitle": "Faturas de compra",
+  "purschaseInvoiceDesc": "Comece a contabilizar suas faturas de compra ou tickets, vencimentos e pagamentos pendentes." ,
+  "purschaseInvoiceLinkText": "Nova compra",
+  "productTitle": "Produtos" ,
+  "productDesc": "Aqui você pode criar e personalizar seu catálogo de produtos, gerenciar suas compras e vendas, e controlar o estoque atualizado em tempo real graças aos múltiplos relatórios disponíveis.",
+  "productLinkText": "Adicione seu primeiro produto",
+  "close": "Fechar"
 }

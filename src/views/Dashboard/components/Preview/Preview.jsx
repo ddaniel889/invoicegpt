@@ -432,6 +432,7 @@ const DocumentPreview = ({
               contactType={card.contactType}
               typeContent={handleShowContentAutomate}
               description={card.description}
+              data_contain_styles={{width:"100%"}}
             />
           ))}
       </div>
@@ -1223,14 +1224,14 @@ const renderRow = (row, index) => (
           </Button>
         </>
       )}
-      <div>
+      <>
         {" "}
         {pdfUrl ? (
           <div className={styles.seeBillContainer}>
             <embed
               src={`${pdfUrl}#toolbar=0`}
               type="application/pdf"
-              height="300px"
+              height="100%"
               width="100%"
             />
             <div
@@ -1268,7 +1269,7 @@ const renderRow = (row, index) => (
             </div>
           )
         )}
-      </div>
+      </>
 
       {showSelectLocation && (
         <SelectLocation onClose={() => setShowSelectLocation(false)} />
@@ -1285,7 +1286,7 @@ const renderRow = (row, index) => (
         />
       )}
 
-      <div className={styles.actionsSection}>
+      {/* <div className={styles.actionsSection}>
         <div className={styles.actionsContainer}>
           <button
             onClick={() => setOptions(0)}
@@ -1311,7 +1312,7 @@ const renderRow = (row, index) => (
             isAnimating={isAnimating}
           />
         )}
-      </div>
+      </div> */}
       {mailModal && (
         <SendEmailModal
           setMailModal={setMailModal}
