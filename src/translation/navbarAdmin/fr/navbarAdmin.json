@@ -192,5 +192,18 @@
   "saveAndSend": "Enregistrer et envoyer",
   "expiryDate": "Date d'expiration" ,
   "emailAddress": "Adresse e-mail",
-  "countryResidence": "Pays de résidence"
+  "countryResidence": "Pays de résidence",
+  "budgetTitle": "Budgets" ,
+  "budgetDesc": "Depuis cet espace, vous pouvez créer de nouveaux devis, envoyer des devis personnalisés et vérifier si vos clients ont ouvert les e-mails. Vous pouvez également consulter le statut des devis.",
+  "budgetLinkText": "Nouveau devis",
+  "next": "Suivant",
+  "contactsDesc": "Ici, vous pouvez gérer vos clients et fournisseurs avec toutes leurs informations et documents" ,
+  "contactlinkText": "Nouveau contact",
+  "purschaseInvoiceTitle": "Factures d'achat" ,
+  "purschaseInvoiceDesc": "Commencez à comptabiliser vos factures d'achat ou tickets, les échéances et vos paiements en attente.",
+  "purschaseInvoiceLinkText": "Nouvel achat",
+  "productTitle": "Produits",
+  "productDesc": "Ici, vous pouvez créer et personnaliser votre catalogue de produits, gérer vos achats et ventes, et contrôler l'inventaire mis à jour en temps réel grâce aux multiples rapports disponibles.",
+  "productLinkText": "Ajoutez votre premier produit",
+  "close": "Fermer"
 }

@@ -27,6 +27,7 @@
   -ms-border-radius: 20px;
   -o-border-radius: 20px;
   background-color: var(--f5-background);
+  gap: 10px;
   /* border: 1px solid #ececf1; */
   /* z-index: 1; */
 }

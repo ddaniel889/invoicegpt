@@ -51,6 +51,7 @@ const {
   deleteBillingDetailController,
   getProfileImageById,
   getPdfAsBase64Controller,
+  setFinishTutorialTrueController,
   // upload,
   // deleteAllDB,
   // getDB
@@ -86,6 +87,7 @@ userManagerRouter
   .post("/getAllAccounts", authenticateToken, getAllAccountsController)
   .post(`/getImageAccount/:id/avatar`, authenticateToken, getProfileImageById)
   .put("/updateAccount", authenticateToken, updateAccountController)
+  .put("/finishTutorial", authenticateToken, setFinishTutorialTrueController)
   .post("/deleteAccount", authenticateToken, deleteAccountController)
   .delete("/deleteBillingDetail/:email/:billingDetailId", authenticateToken, deleteBillingDetailController)
 

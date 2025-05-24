@@ -112,19 +112,8 @@ const Navbar = () => {
                         {t(`item${index + 1}`)}
                         <ArrowGray className={styles.icon} />
                       </span>
-                      <div
-                        className={`${styles.solutionsContainer} ${
-                          showSolutions
-                            ? styles.display
-                            : isMobile
-                              ? styles.none
-                              : ""
-                        }`}
-                      >
-                        <div className={styles.showGrid}>
-                          <Solutions />
-                        </div>
-                      </div>
+                  
+                          <Solutions showSolutions={showSolutions}/>
                     </div>
                   ) : link === "language" ? (
                     /* Si es "language" */

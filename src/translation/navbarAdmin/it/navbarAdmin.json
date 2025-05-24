@@ -192,5 +192,18 @@
   "saveAndSend": "Salva e invia" ,
   "expiryDate": "Data di scadenza",
   "emailAddress": "Indirizzo email",
-  "countryResidence": "Paese di residenza"
+  "countryResidence": "Paese di residenza",
+  "budgetTitle": "Preventivi",
+  "budgetDesc": "Da qui puoi creare nuovi preventivi, inviarli personalizzati e verificare se i clienti hanno aperto le email. Puoi anche controllare lo stato dei preventivi." ,
+  "budgetLinkText": "Nuovo preventivo",
+  "next": "Avanti",
+  "contactsDesc": "Qui puoi gestire i tuoi clienti e fornitori con tutte le loro informazioni e documenti",
+  "contactlinkText": "Nuovo contatto",
+  "purschaseInvoiceTitle": "Fatture d'acquisto" ,
+  "purschaseInvoiceDesc": "Inizia a contabilizzare le tue fatture di acquisto o i biglietti, le scadenze e i pagamenti in sospeso.",
+  "purschaseInvoiceLinkText": "Nuovo acquisto",
+  "productTitle": "Prodotti",
+  "productDesc": "Da qui puoi creare e personalizzare il tuo catalogo prodotti, gestire acquisti e vendite e controllare l'inventario aggiornato in tempo reale grazie ai numerosi report disponibili.",
+  "productLinkText": "Aggiungi il tuo primo prodotto",
+  "close": "Chiudi"
 }

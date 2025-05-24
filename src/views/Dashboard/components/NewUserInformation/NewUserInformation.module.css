@@ -1,0 +1,42 @@
+.contentContainer {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 23px;
+  max-height: 55vh;
+  overflow-y: auto;
+  /* min-height: 20vh; */
+
+  .content {
+    background-color: var(--white-background);
+    box-sizing: border-box;
+    border-radius: 5px;
+    -webkit-border-radius: 5px;
+    -moz-border-radius: 5px;
+    -ms-border-radius: 5px;
+    -o-border-radius: 5px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    p,
+    h2 {
+      margin: 0;
+    }
+    .btnContainer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: center;
+      width: 100%;
+    }
+    .iconContainer {
+      width: 30%;
+      margin: 0 auto;
+      height: 30%;
+      svg {
+        width: 100%;
+        height: 100%;
+      }
+    }
+  }
+}

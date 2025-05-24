@@ -319,6 +319,46 @@ const updateAccountController = async (req, res) => {
   }
 };
 
+const setFinishTutorialTrueController = async (req, res) => {
+  try {
+    const { data } = req.body;
+    // const user = req.user;
+    // const id = user._id.split("_").pop();
+    const id = data.id
+
+    if (!id) {
+      return res.status(400).json({ success: false, message: "User ID is required." });
+    }
+
+    const db = await connectDB("db_accounts");
+
+    // Obtener el documento existente
+    const existingDoc = await db.get(id);
+
+    // Actualizar solo el campo finishTutorial
+    const updatedDoc = {
+      ...existingDoc,
+      finishTutorial: true,
+      _rev: existingDoc._rev,
+    };
+
+    // Guardar en la base de datos
+    await db.insert(updatedDoc);
+
+    // Excluir campos técnicos de la respuesta
+    const { _id, _rev, ...sanitizedDoc } = updatedDoc;
+    return res.status(200).send(sanitizedDoc);
+
+  } catch (error) {
+    console.error("Error updating finishTutorial:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update finishTutorial field.",
+    });
+  }
+};
+
+
 const deleteAccountController = async (req, res) => {
   try {
     const { id } = req.body;
@@ -2086,6 +2126,7 @@ module.exports = {
 
   createAccountController: catchedAsync(createAccountController),
   updateAccountController: catchedAsync(updateAccountController),
+  setFinishTutorialTrueController: catchedAsync(setFinishTutorialTrueController),
   getAllAccountsController: catchedAsync(getAllAccountsController),
   getProfileImageById: catchedAsync(getProfileImageById),
   deleteAccountController: catchedAsync(deleteAccountController),
