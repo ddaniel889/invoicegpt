@@ -27,6 +27,7 @@ import {
 import { useTranslation } from "react-i18next";
 import PaginationTables from "../PaginationTables/PaginationTables";
 import FiltersDropdownContainer from "../FiltersDropdownContainer/FiltersDropdownContainer";
+import { setAutomateSelected } from "../../../../slices/automateSlices";
 
 const Automate = ({
   close,
@@ -38,7 +39,8 @@ const Automate = ({
   setIsAnimating,
   type,
   showDeletePopup, setShowDeletePopup,
-  setSelectedAutomateToDelete
+  setSelectedAutomateToDelete,
+  search
 }) => {
   const data = AutomateDataComponent();
   const [t] = useTranslation("Automate");
@@ -49,6 +51,15 @@ const Automate = ({
   const dispatch = useDispatch();
   const [searchTerm, setSearchTerm] = useState("");
   const [showIniAutomate, setShowIniAutomate] = useState(false);
+
+   useEffect(() => {
+          if(search){
+            let automationData = userAutomations.find(automation => automation._id == search )
+            dispatch(setAutomateSelected(automationData));
+            typeContent(automationData.type, automationData)
+
+          }          
+    },[])
 
   const handleDataFilter = (searchTerm) => {
     const filteredData = data.filter((card) =>

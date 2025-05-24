@@ -12,7 +12,7 @@ import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 
 
 const ContactsPopup = forwardRef(
-  ({ handleContactClick,handleAssetClick, setShowNewContact, type, inputValue,setNewContact, setNewAsset,handleSelectItem,customStyle }, ref) => {
+  ({ handleContactClick,handleAssetClick, setShowNewContact, type, inputValue,setNewContact, setNewAsset,handleSelectItem,customStyle,handleClickFocus }, ref) => {
     const dispatch = useDispatch();
     const { contacts, loading } = useSelector((state) => state.contacts);
     const { t } = useTranslation("Assets");
@@ -108,7 +108,13 @@ const ContactsPopup = forwardRef(
             <div
               key={item._id}
               className={styles.asset}
-              onMouseDown={() => handleSelectItem(item.name ? item.name : item.contactName ? item.contactName : "")}
+              onMouseDown={() => {
+                handleSelectItem(item)
+                setTimeout(() => {
+    handleClickFocus();
+  }, 0);
+              }
+              }
             >
               <img
                 src={item.image || emptyImage}
@@ -123,7 +129,7 @@ const ContactsPopup = forwardRef(
             </div>
           ))
         ) : null}
-      {type === 'asset'|| type === 'contact' && 
+      {(type === 'asset'|| type === 'contact') && 
         <div
           className={styles.newContactInfoClient}
           onClick={() => { 
