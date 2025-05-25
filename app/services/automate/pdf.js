@@ -621,9 +621,7 @@ No incluyas explicación ni texto adicional afuera del array.`
           imageSize,
         });
 
-        console.log('firstPassResult', firstPassResult)
-
-  
+        // console.log('firstPassResult', firstPassResult)
         let firstPassProducts = [];
         try {
           firstPassProducts = JSON.parse(firstPassResult);

@@ -27,6 +27,8 @@ import { setNotification } from "@src/actions/user";
 // import { getUserFiles } from "../../../../../../../slices/userSlices";
 import { goFilterAutomate } from "@src/actions/automate";
 
+import FilterDocs from "./FilterDocs.jsx";
+
 const SelectInfoToProcess = ({
   configuration,
   handleConfigurationChange,
@@ -923,19 +925,20 @@ const SelectInfoToProcess = ({
                     </div>
                   ) : (
                     <div className={styles.buttonsCameraContainer}>
-
                       <div
                         onClick={(e) => {
                           handleUploadFile(e)
                           setIndexLabelToTitleDescription(index);
                         }
                         }
-
                       >
                         <IconCamera />
                       </div>
                     </div>
                   )}
+
+                  <FilterDocs />
+                
 
                 </div>
 

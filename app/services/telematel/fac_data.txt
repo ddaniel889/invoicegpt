@@ -21,6 +21,8 @@
     <taxes for-data="productList">
             <tax_id type="float">1</tax_id>
     </taxes>
+    <gross_amount type="float">%partialAmount%</gross_amount>
+    <amount type="float">%totalAmount%</amount>
     <protocol>OCR</protocol>    
     <supplier_invoice_id type="string">%numberDocument%</supplier_invoice_id>
     <invoice_type></invoice_type>

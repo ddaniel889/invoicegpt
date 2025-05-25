@@ -13,8 +13,6 @@ const docsRouter = require("./docs");
 const chatRouter = require("./chat");
 const notificationRouter = require("./notifications");
 const whatsappTokenRouter = require("./whatsappToken");
-const calendarRouter = require("./calendar");
-const kanbanRouter = require("./kanban");
 // mainRouter.use("/emailManager", routerEmailManager);
 
 
@@ -31,7 +29,5 @@ mainRouter.use("/chat", chatRouter);
 mainRouter.use("/automate", automateRouter);
 mainRouter.use("/whatsappToken", whatsappTokenRouter);
 
-mainRouter.use("/calendar", calendarRouter);
-mainRouter.use("/kanban", kanbanRouter);
 
 module.exports = mainRouter;

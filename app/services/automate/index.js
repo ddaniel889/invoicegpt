@@ -25,6 +25,7 @@ const { xmlFilter } = require("./api/xml");
 const { gmailFilter } = require("./api/gmail");
 const { telematelFilter } = require("./api/telematel");
 const { filterOutlook } = require("./api/outlook");
+const { filterGoogleSheet } = require("./api/googlesheet");
 
 
 
@@ -69,18 +70,18 @@ const goAutomate = async (req, res) => {
       try {
 
         const file = req.file;
-        const path = `${user._id}/`;
-        const bucketName = "factura-gpt";
-        const newPath = pathKey == '/Inicio/' ? path : pathKey
-        const params = {
-          Bucket: bucketName,
-          // Key: `${path}${file.originalname}`,
-          Key: `${newPath}FILE-${docId}_${file.originalname}`,
-          Body: file.buffer,
-          ContentType: file.mimetype,
-        };
+        // const path = `${user._id}/`;
+        // const bucketName = "factura-gpt";
+        // const newPath = pathKey == '/Inicio/' ? path : pathKey
+        // const params = {
+        //   Bucket: bucketName,
+        //   Key: `${newPath}FILE-${docId}_${file.originalname}`,
+        //   Body: file.buffer,
+        //   ContentType: file.mimetype,
+        // };
 
-        const respuesta = await s3.upload(params).promise();
+        // const respuesta = await s3.upload(params).promise();
+        let respuesta = 'not found'
 
         if (!user.tokenGPT) {
           return res.status(200).json({
@@ -94,44 +95,52 @@ const goAutomate = async (req, res) => {
           token: user.tokenGPT,
         });
 
+        
+
         await saveNotificationData({
           userId: id
         })
 
-        await saveAttachmentData({
-          userId: id,
-          docId: docId,
-          data: attachmentData,
-        });
-
-        // console.log("file uploaded successfully", attachmentData);
-
-        await telematelFilter({
-          user: user,
-          attach: file,
-          processedData: attachmentData,
-          // processedData: {},
-        });
-
-
-
-
-        // await xmlFilter({
-        //   user: user,
-        //   attach: file,
-        //   processedData: attachmentData,
+        /* Complicado */
+        // await saveAttachmentData({
+        //   userId: id,
+        //   docId: docId,
+        //   data: attachmentData,
         // });
 
-        // const params_filter = {
-        //   // Key: `${path}${file.originalname}`,
-        //   Bucket: bucketName,
-        //   Key: `${path}FILE-${uuidv4()}_${file.originalname}`,
-        //   Body: file.buffer,
-        //   ContentType: file.mimetype,
-        // };
+        // return false
 
-        // await s3.upload(params_filter).promise();
+        /* */
+        // const spreadsheetId = "1_3aJpwNArZx_ArhsBaU8YCnd-iNdunIE26_kahlGyCE"
+        const spreadsheetId = "18ObbzTc5g-SzvFjw78PjOtwmZKdayqJcVr7_rwd4z5Q"
+        
+        let { sheetName, ...sheetData } = attachmentData;
+        console.log("attachmentData", sheetName)
+        // let { productList, ...sheetData } = attachmentData;
 
+        // let sheetDataProduct = productList.map(product => ({
+        //   processedData: product
+        // }))
+
+        // console.log("sheetDataProduct", sheetDataProduct)
+        
+        // Convertir a string solo las variables que son objetos JSON
+        const processedSheetData = Object.entries(sheetData).reduce((acc, [key, value]) => {
+          acc[key] = typeof value === 'object' && value !== null ? JSON.stringify(value) : value;
+          return acc;
+        }, {});
+        
+        const result_sheet = await filterGoogleSheet(spreadsheetId, sheetName, [{processedData: processedSheetData}])
+
+        // const result_sheet_data = await filterGoogleSheet(spreadsheetId, 'Sheet1', [{
+        //   processedData: sheetData
+        // }])
+
+
+        // console.log("attachmentData google data", result_sheet)
+        // console.log("attachmentData google product", result_sheet_product)
+        // return false
+      
 
         return res.status(200).json({
           success: true,
@@ -244,7 +253,7 @@ const goFilterAutomate = async (req, res) => {
     console.log("filter image", attachmentData.data);
 
     // return res.status(200).json({ message: "ok", data: attachmentData }); 
-    return res.status(200).send(attachmentData.data); 
+    return res.status(200).send(attachmentData.data);
 
   } catch (error) {
     console.log("error", error);
@@ -290,7 +299,7 @@ const getCronExpression = (interval) => {
 
 
 
-const sendEmailWarning = async ({account}) => {
+const sendEmailWarning = async ({ account }) => {
   try {
     const dbAccounts = await connectDB('db_accounts');
     // console.log('ended-premium', account.email)
@@ -363,7 +372,7 @@ const iniAutomate = async (req, res) => {
               const lastWarningDate = account.paymentWarningDate ? account.paymentWarningDate.substring(0, 7) : null;
 
               if (!lastWarningDate || lastWarningDate !== currentYearMonth) {
-                sendEmailWarning({account})
+                sendEmailWarning({ account })
               }
             } else if (account.paymentStatus === "unpaid") {
               continue;
@@ -381,7 +390,7 @@ const iniAutomate = async (req, res) => {
                     }
                   });
 
-                  console.log("automationData", automationData)
+                  // console.log("automationData", automationData)
 
                   if (automationData.docs.length == 0) {
                     notExistAutomations.push(automation)
@@ -392,7 +401,31 @@ const iniAutomate = async (req, res) => {
                     const timeStr = `${(now.getHours() + 2).toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
                     console.log(`[${timeStr}] 🚀 Iniciando automatización para: ${account.email} | Tipo: \x1b[36m${automationData.type}\x1b[0m | ID: \x1b[33m${automation}\x1b[0m`);
 
-                    if (automationData.type === "Gmail") {
+
+
+
+                    if (true) {
+                      console.log("Google Sheet Demo")
+
+                      const spreadsheetId = "1_3aJpwNArZx_ArhsBaU8YCnd-iNdunIE26_kahlGyCE"
+
+
+                      automationData = [{
+                        processedData: {
+                          "name": "Juan Perez",
+                          "email": "juan.perez@gmail.com",
+                          "phone": "1234567890",
+                          "address": "Calle 123, Ciudad",
+                          "city": "Ciudad",
+                          "state": "Estado",
+                          "zip": "12345",
+                          "country": "Country"
+                        }
+                      }]
+
+                      const result = await filterGoogleSheet(spreadsheetId, 'Sheet1', automationData)
+                      // console.log("result 101 =>", result[0])
+                    } else if (automationData.type === "Gmail") {
                       // console.log('Gmail', )
                     } else if (automationData.type === "Outlook") {
                       console.log('Outlook')

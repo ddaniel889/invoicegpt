@@ -41,7 +41,6 @@ import AccountsDashboard from "./views/Dashboard/AccountsDashboard.jsx";
 import NotificationsView from "./views/Dashboard/screens/NotificationsView/NotificationsView.jsx";
 import Loading from "./views/Dashboard/components/Loading/Loading.jsx";
 
-import Calendar from "./views/Dashboard/screens/Calendar/Calendar.jsx";
 import HelpPage from "./views/Dashboard/screens/HelpPage/HelpPage.jsx";
 import SharePDF from "./views/Dashboard/screens/SharePDF/SharePDF.jsx";
 import NewBIll from "./views/Dashboard/components/NewBIll/NewBIll.jsx";
@@ -112,10 +111,7 @@ const Layout = () => {
     return (
       <>
       <Routes location={state?.backgroundLocation || location} >
-        
-        <Route path="/calendar" element={<Calendar />} />
-        <Route path="/calendar/:tag" element={<Calendar />} />
-
+      
         <Route path="/un-payment" element={<UnPayment />} />
         <Route path="/home" element={<Dashboard />} />
         <Route path="/accounts" element={<AccountsDashboard />} />

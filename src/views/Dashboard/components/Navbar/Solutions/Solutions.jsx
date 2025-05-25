@@ -29,7 +29,7 @@ import { ReactComponent as HelpCenter } from "../../../assets/HelpCenter.svg";
 import Button from "../../Button/Button";
 import { useNavigate } from "react-router-dom";
 
-const Solutions = ({showSolutions}) => {
+const Solutions = ({showSolutions, setShowSolutions}) => {
   const [t] = useTranslation("Landing");
 
   const solutionsPlatform = [
@@ -212,14 +212,22 @@ const Solutions = ({showSolutions}) => {
 
         <div className={styles.solutionsList}>
           {solutions.map((solution, index) => (
-            <div key={index} className={styles.solutionCard}>
+            <div 
+            key={index} 
+            className={styles.solutionCard}
+             onClick={(e) => {
+              e.stopPropagation()
+               setShowSolutions(false)
+              navigate(solution.url)
+             }}
+             >
               <div className={styles.infoSolution}>
                 <div className={styles.icon}>{solution.icon}</div>
                 <h3>{solution.name}</h3>
               </div>
               <p>{solution.desc}</p>
             
-              <Button action={() => navigate(solution.url)} headerStyle={{
+              <Button headerStyle={{
                 padding:"5px",
                 fontSize:"13px"
               }}>
@@ -233,9 +241,15 @@ const Solutions = ({showSolutions}) => {
       <div className={styles.content}>
         <p>{t("platformAndSupport")}</p>
         <span>{t("platformAndSupportDesc")}</span>
-        <div className={styles.solutionsList}>
+        <div 
+        className={`${styles.solutionsList} ${styles.bottom}`}
+        onClick={() => {
+          setShowSolutions(false)
+          navigate('/help')
+        }}
+        >
           {solutionsPlatform.map((solution, index) => (
-            <div key={index} className={styles.solutionCard}>
+            <div key={index} className={styles.solutionCard} >
                  <div className={styles.infoSolution}>
                 <div className={styles.icon}>{solution.icon}</div>
                 <h3>{solution.name}</h3>

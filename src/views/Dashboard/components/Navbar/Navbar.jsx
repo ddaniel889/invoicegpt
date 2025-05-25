@@ -14,7 +14,7 @@ const Navbar = () => {
   const [t] = useTranslation("Landing");
 
   const [imageError, setImageError] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false); 
+  const [menuOpen, setMenuOpen] = useState(false);
   const [showSolutions, setShowSolutions] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -24,9 +24,9 @@ const Navbar = () => {
 
   useEffect(() => {
     const handleResize = () => {
-      setIsMobile(window.innerWidth <= 1000); 
+      setIsMobile(window.innerWidth <= 1000);
     };
-    handleResize(); 
+    handleResize();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
@@ -34,7 +34,7 @@ const Navbar = () => {
   // console.log(user);
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [location.pathname]); 
+  }, [location.pathname]);
 
   const toggleMenu = () => {
     setMenuOpen(!menuOpen);
@@ -80,40 +80,47 @@ const Navbar = () => {
         <img src={menuIcon} alt="Menu Icon" />
       </button>
       <div
-        className={`${styles.navLinks} ${
-          menuOpen ? styles.navLinksOpen : styles.navLinksClosed
-        }`}
+        className={`${styles.navLinks} ${menuOpen ? styles.navLinksOpen : styles.navLinksClosed
+          }`}
       >
         <div className={styles.navFlex}>
           <div className={styles.nav}>
-            {["home",  "contact", "pricing", "soluciones","language"].map(
+            {["home", "contact", "pricing", "soluciones", "language"].map(
               (link, index) => (
                 <div
                   key={index}
                   {...(link !== "soluciones"
                     ? { onClick: () => navigate(`/${link}`) }
                     : {})}
-                  className={`${
-                    location.pathname.slice(1) !== link
+                  className={`${location.pathname.slice(1) !== link
                       ? styles.disabledBtn
                       : ""
-                  }`}
+                    }`}
                 >
                   {link === "soluciones" ? (
                     <div
                       className={styles.solucionesWrapper}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        isMobile && setShowSolutions(true);
-                        setMenuOpen(false);
-                      }}
+                      // onClick={(e) => {
+                      //   e.stopPropagation();
+                      //   isMobile && setShowSolutions(true);
+                      //   setMenuOpen(false);
+                      // }}
                     >
-                      <span className={styles.solucionesHover}>
+                      <span
+                       className={styles.solucionesHover}
+                       onClick={(e) => {
+                        e.stopPropagation()
+                         isMobile && setShowSolutions(true)
+                        setMenuOpen(false)
+                       }}
+                       >
                         {t(`item${index + 1}`)}
                         <ArrowGray className={styles.icon} />
                       </span>
-                  
-                          <Solutions showSolutions={showSolutions}/>
+                      <Solutions
+                        showSolutions={showSolutions}
+                        setShowSolutions={setShowSolutions}
+                      />
                     </div>
                   ) : link === "language" ? (
                     /* Si es "language" */
@@ -155,7 +162,7 @@ const Navbar = () => {
             )}
           </div>
 
-         
+
         </div>
 
         {!user ? (
