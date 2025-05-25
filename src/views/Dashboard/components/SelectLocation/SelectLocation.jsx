@@ -206,8 +206,8 @@ console.log(folderName)
 
       // Create file input element
       const fileInput = document.createElement("input");
-      fileInput.type = "file";
-      fileInput.accept = ".pdf,.jpg,.jpeg,.png";
+      fileInput.type = "file"; 
+      fileInput.accept = ".pdf,.jpg,.jpeg,.png,.webp";
 
       fileInput.onchange = async (e) => {
         const file = e.target.files[0];

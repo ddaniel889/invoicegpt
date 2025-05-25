@@ -1,4 +1,5 @@
 const { default: axios } = require("axios");
+const sharp = require('sharp');
 
 const { processImageSections, processProductsSection } = require("./pdf");
 
@@ -96,89 +97,50 @@ const ini_document = {
 const documentGPT = async ({
   token,
   image,
-  isDocument = false,
-  searchCif = false,
-  // searchNif = false,
+  items,
   imageSize = "1536x2048",
-  recheckProducts = false,
 }) => {
-  let systemPrompt;
+  // Construir el prompt dinámicamente basado en los items
+  const buildDynamicPrompt = (items) => {
+    const fields = items.map(item => {
+      return `- "${item.name}": ${item.title}${item.description ? ` - ${item.description}` : ''}`;
+    }).join('\n');
 
-  let document = isDocument ? ini_document : false;
-
-  // - **NIF**: Puede aparecer como "NIF", "N.I.F." o variantes similares.
-  // - Para ciudadanos con DNI: 8 números seguidos de una letra (por ejemplo, "12345678Z").
-  // - Para otros: 1 letra, 7 números, y otra letra (por ejemplo, "X1234567L").
-  // - Si encuentras el CIF, devuélvelo como un objeto con la propiedad "providerCif" y ese valor. Si no encuentras ninguno, usa {"providerCif": "NOT FOUND"}.
-
-  if (searchCif) {
-    systemPrompt = `Busca los atributos: el CIF del cliente.
-      
-      - **CIF**: Puede aparecer como "CIF", "C.I.F.", o variantes similares. 
-        - Representado por 1 letra seguida de 8 números, separados opcionalmente por guiones o espacios (por ejemplo, "A-53466839").
-        - Si encuentras el valor con la letra "A" y el número "58861311", descártalo, ya que corresponde al vendedor.
-        - Puede aparecer sin estar precedido por ninguna etiqueta que haga referencia al CIF. (por ejemplo, "A53466839").
-        - Si encuentras el CIF, devuélvelo como un objeto con la propiedad "clientCif" y ese valor. Si no encuentras ninguno, usa {"clientCif": "NOT FOUND"}.
+    return `**INSTRUCCIONES**
+    Tu tarea es analizar el contenido del documento proporcionado para extraer información relevante. Debes seguir estas reglas estrictamente:
     
-     
-    Devuelve los resultados como un JSON válido, incluyendo ambos atributos.`;
-  }
-  // else if (searchNif) {
-  //   systemPrompt = `Busca el NIF del cliente (puede aparecer como "NIF", "N.I.F." o variantes similares).
+    1. **Identificar el Tipo de Documento**
+       - Determina si el documento es una **factura** o un **albarán**. En los casos en los que se encuentre la palabra "factura" en el documento, considera que es una factura. De caso contrario, considera que es un albarán. ESTA PROPIEDAD TIENE QUE TENER UNO DE LOS DOS VALORES OBLIGATORIOS: "factura" o "albarán".
+       - Devuelve una propiedad llamada "documentType" con los valores "factura" o "albarán" según corresponda.
+    
+    2. **Valores Comunes para Ambos Tipos de Documento**
+        - **Número de Pedido (numberOrder)**: Busca el número de pedido (puede aparecer como "Número de pedido:", "Pedido:", "Ped: " o variantes similares).
+        - *Nota*: Este número no debe confundirse con el número de factura o albarán.
+        - Si no encuentras este dato, devuelve "numberOrder": "NOT FOUND".
+  
+      - **Número de Cliente**: Este dato es confidencial. Siempre devuelve "clientNumber": "PRIVATE".
+    
+    3. **Reglas Generales**
+       - Si no encuentras un valor esperado, asignale "NOT FOUND".
+    
+    4. **Datos Específicos por Tipo de Documento**
+  
+      - Extrae los siguientes datos:
+      ${fields}
+    
+    5. **Formato de Respuesta**
+      Devuelve un objeto JSON con los siguientes campos:
+      ${items.map(item => `- "${item.name}": valor encontrado`).join('\n')}
+    
+    Consideraciones Finales:
+    - Convierte TODOS los números a números con 2 decimales, por más que sea entero. Eliminar tipo de moneda y símbolo. (2,000.24€ -> 2000.24, 20€ -> 20.00)
+    - Evita confusiones entre el número de pedido, número de factura, y número de albarán.
+    - No incluyas datos confidenciales, como el número de cliente, más allá de lo especificado.
+    - Para cada campo, asegúrate de seguir el formato especificado en su descripción.
+    `;
+  };
 
-  //   - **Formato del NIF**:
-  //     - Para ciudadanos con DNI: 8 números seguidos de una letra (por ejemplo, "12345678Z").
-  //     - Para otros: 1 letra, 7 números, y otra letra (por ejemplo, "X1234567L").
-
-  //   - Si encuentras el NIF, devuélvelo como un objeto con la propiedad "clientNif" y ese valor.
-  //   - Si no encuentras ningún NIF del cliente, devuelve {"clientNif": "NOT FOUND"}.`;
-  // } else if (searchCif) {
-  //   systemPrompt = `Busca el CIF del cliente (puede aparecer como "CIF", "C.I.F." o variantes similares).
-
-  //   - **Formato del CIF**:
-  //     - Representado por 1 letra seguida de 8 números, separados opcionalmente por guiones o espacios (por ejemplo, "A-53466839").
-  //     - Puede incluir un prefijo "ES" (por ejemplo, "ES A53466839").
-
-  //   - **Validaciones**:
-  //     - Si encuentras el valor con la letra "A" y el número "58861311", descártalo, ya que corresponde al vendedor.
-
-  //   - **Respuesta**:
-  //     - Si encuentras el CIF, devuélvelo como un objeto con la propiedad "clientCif" y ese valor.
-  //     - Si no encuentras ninguno, devuelve {"clientCif": "NOT FOUND"}.`;
-  // }
-  else if (recheckProducts) {
-    systemPrompt = `Tu objetivo es verificar los productos que se encuentran en el objeto proporcionado 
-      y determinar si son correctos o incorrectos. Analiza profundamente la imagen. 
-      Manten el mismo formato exacto para la respuesta. Haz las correcciones necesarias, 
-      puede que algunos productRef no existan en la imagen, debes eliminarlos.`;
-  } else {
-    systemPrompt = `Tu objetivo es detectar atributos y devolver un bloque de código. 
-      
-      - **Formato de la Respuesta**:
-        Si no encuentras ningún atributo, devuelve {"error": true}.
-        Devuelve en formato JSON correcto:
-        {
-          "param1": "valor encontrado",
-          "param2": "valor encontrado",
-          ...
-        }
-      
-      - **Atributos a detectar**:
-        ${document?.prompt || "Sin especificar"}
-      `;
-  }
-
-  // const agents = searchCif || searchNif ? [] : document?.agents;
-  const agents = [];
-
-  if (agents && agents.length > 0) {
-    systemPrompt += `\n\nTodas las condiciones extras añádelas en una clave "agent" que es un objeto con clave del id de la condición extra y valor booleano.
-          Pon true si es verdadero, false si no es correcto, y si no hay información posible para contestar, pon null.\n`;
-
-    agents.forEach((agent) => {
-      systemPrompt += `\nCondición extra ${agent.id}: ${agent.prompt}\n`;
-    });
-  }
+  const systemPrompt = buildDynamicPrompt(items);
 
   const conversation = [
     {
@@ -203,7 +165,6 @@ const documentGPT = async ({
   try {
     const body = {
       model: "gpt-4o-mini",
-      // model: "gpt-4",
       temperature: 0.7,
       max_tokens: 12096,
       messages: conversation,
@@ -222,12 +183,11 @@ const documentGPT = async ({
 
     const result = response.data.choices[0].message.content;
 
-    // Calculate token usage for text (input + output)
+    // console.log("result", result)
     const inputTokens = systemPrompt.split(/\s+/).length;
     const outputTokens = result.split(/\s+/).length;
     const totalTokens = inputTokens + outputTokens;
 
-    // Token pricing
     // $0.150 per 1M input tokens = $0.00000015 per input token
     // $0.600 per 1M output tokens = $0.0000006 per output token
     const pricePerToken = {
@@ -235,11 +195,9 @@ const documentGPT = async ({
       output: 0.0000006,
     };
 
-    // Text token-based cost
     const totalPriceTokens =
       inputTokens * pricePerToken.input + outputTokens * pricePerToken.output;
 
-    // Calculate image cost based on size
     // Baseline: 2048x2048 = 4,194,304 pixels → $0.003825 total
     const [widthStr, heightStr] = imageSize.split("x");
     const imageWidth = parseInt(widthStr, 10);
@@ -253,11 +211,9 @@ const documentGPT = async ({
     // Cost per pixel
     const costPerPixel = baselineCost / baselinePixels;
 
-    // Calculate the cost for the given image size
     const pixels = imageWidth * imageHeight;
     const imageCost = pixels * costPerPixel;
 
-    // Final price = token text cost + image cost
     const finalPrice = totalPriceTokens + imageCost;
 
     let [codeType, cleanedCode] = await extractCodeBlocks(result);
@@ -266,8 +222,7 @@ const documentGPT = async ({
     try {
       parsedResponse = JSON.parse(cleanedCode);
     } catch (parseError) {
-      // console.error('JSON parse error:', parseError);
-      // return { error: 'Failed to parse JSON response', totalTokens, totalPrice: finalPrice };
+      return { error: 'Failed to parse JSON response', totalTokens, totalPrice: finalPrice };
     }
 
     if (parsedResponse.error) {
@@ -480,185 +435,72 @@ const getGPTData = async ({ attach, token }) => {
       attach.mimeType === "application/pdf"
     ) {
       imageBuffers = await convertPDFToPNG(fileBuffer);
-    } else if (attach && attach.mimeType.startsWith("image/")) {
-      imageBuffers.push(fileBuffer);
+    } else if (attach && (attach.mimetype.startsWith("image/") || attach.mimeType.startsWith("image/"))) {
+      // Si es webp, convertirlo a PNG
+      if (attach.mimetype === "image/webp" || attach.mimeType === "image/webp") {
+        const pngBuffer = await sharp(fileBuffer)
+          .png()
+          .toBuffer();
+        imageBuffers.push(pngBuffer);
+      } else {
+        imageBuffers.push(fileBuffer);
+      }
     }
 
-    // console.log("TOKEN", token);
-    let allErrors = [];
-    let totalTokens = 0; // Track total tokens consumed
-    let totalPrice = 0; // Track total price in USD
-    let allResults = []; // Store all results
 
-    let documentType = null
-    let documentTypeChanged = false
+    const [sheetName, items] = await documentTypeGPT(imageBuffers[0].toString("base64"), token);
+
+
+    let totalTokens = 0;
+    let totalPrice = 0;
+    let allResults = [];
+
+    // let documentType = null
 
 
     for (const [index, imageBuffer] of imageBuffers.entries()) {
       const imageUrl = `data:image/png;base64,${imageBuffer.toString("base64")}`;
 
       let result = {};
-      let attempts = 0;
-      const maxAttempts = 1;
-      let clientCifFound = false;
-      // let clientNifFound = false;
 
-      while (attempts < maxAttempts) {
-        attempts++;
+      let attemptResult = await documentGPT({
+        token,
+        image: imageUrl,
+        items,
+      });
 
-        let attemptResult;
+      console.log("attemptResult", attemptResult)
 
-        if (attempts === 2 && !clientCifFound) {
-          attemptResult = await documentGPT({
-            token,
-            image: imageUrl,
-            searchCif: true,
-            searchNif: true,
-          });
-        } else if (attempts === 2 && clientCifFound) {
 
-          attemptResult = await documentGPT({
-            token,
-            image: imageUrl,
-            searchNif: true,
-          });
-        } else if (attempts === 2 && !clientCifFound) {
+      totalTokens += attemptResult.totalTokens || 0;
+      totalPrice += attemptResult.totalPrice || 0;
 
-          attemptResult = await documentGPT({
-            token,
-            image: imageUrl,
-            searchCif: true,
-          });
-        }
-        // ====================== UNCOMMENT ABOVE =============================
-        else {
-          attemptResult = await documentGPT({
-            token,
-            image: imageUrl,
-            isDocument: true,
-          });
-        }
-
-        totalTokens += attemptResult.totalTokens || 0;
-        totalPrice += attemptResult.totalPrice || 0;
-
-        if (attemptResult.error) {
-          console.warn(
-            `Error on attempt ${attempts} for page ${index + 1}/${imageBuffers?.length}: ${attemptResult.error}`
-          );
-          continue;
-        }
-
-        const keysToExclude = ["totalPrice", "totalTokens"];
-        const remainingKeys = Object.keys(attemptResult).filter(
-          (key) => !keysToExclude.includes(key)
+      if (attemptResult.error) {
+        console.warn(
+          `Error for page ${index + 1}/${imageBuffers?.length}: ${attemptResult.error}`
         );
-
-        if (
-          remainingKeys.length > 0 &&
-          remainingKeys.every((key) => key === "clientCif")
-        ) {
-          remainingKeys.forEach((key) => {
-            result[key] = attemptResult[key];
-          });
-        } else {
-          result = mergeResults([result, attemptResult]);
-        }
-
-        if (
-          attemptResult.clientCif &&
-          attemptResult.clientCif !== "NOT FOUND"
-        ) {
-          clientCifFound = true;
-          // clientNifFound = true;
-          console.log(
-            `clientCif and clientNif found on attempt ${attempts} for page ${index + 1}`
-          );
-          break;
-        }
-
-        if (attempts < maxAttempts) {
-          console.log(`Retrying documentGPT for page ${index + 1}`);
-        }
-
-
-        if (result.documentType && documentType && result.documentType !== documentType) {
-          documentTypeChanged = true
-        } else if (result.documentType && !documentType) {
-          documentType = result.documentType
-        }
+        continue;
       }
 
-      // ====================== STOP PROCESSING IF DOCUMENT TYPE CHANGED =============================
-      if (documentTypeChanged) {
-        return {
-          error: "Document type changed, stopping processing",
-        };
-      } else {
-        console.log("Document type not changed, proceeding with processImageSections");
-      }
+      // const keysToExclude = ["totalPrice", "totalTokens"];
+      // const remainingKeys = Object.keys(attemptResult).filter(
+      //   (key) => !keysToExclude.includes(key)
+      // );
 
+      // if (result.documentType && documentType && result.documentType !== documentType) {
+      //   documentTypeChanged = true
+      // } else if (result.documentType && !documentType) {
+      //   documentType = result.documentType
+      // }
 
-      // return false
-
-      // ====================== UNCOMMENT BELOW =============================
-
-      if (!clientCifFound) {
-
-        const sectionResult = await processImageSections(
-          imageBuffer,
-          token,
-          !clientCifFound
-          // !clientNifFound
-        );
-
-        // console.log("sectionResult", sectionResult);
-
-        totalTokens += sectionResult.totalTokens || 0;
-        totalPrice += sectionResult.totalPrice || 0;
-
-        if (sectionResult.error) {
-          console.error(
-            `Error in processImageSections for page ${index + 1}: ${sectionResult.error}`
-          );
-          allErrors.push({ page: index + 1, error: sectionResult.error });
-        } else {
-          if (
-            sectionResult.clientCif &&
-            sectionResult.clientCif !== "NOT FOUND"
-          ) {
-            result.clientCif = sectionResult.clientCif;
-            clientCifFound = true;
-            // console.log(`Client CIFF found: ${sectionResult.clientCif}`);
-          }
-
-          // if (
-          //   sectionResult.clientNif &&
-          //   sectionResult.clientNif !== "NOT FOUND"
-          // ) {
-          //   result.clientNif = sectionResult.clientNif;
-          //   clientNifFound = true;
-          //   console.log(`Client NIF found: ${sectionResult.clientNif}`);
-          // }
-        }
-      }
-
-      // ====================== UNCOMMENT ABOVE =============================
-
-      let products = await processProductsSection(imageBuffer, token);
-      result.productList = products ? JSON.parse(products) : [];
-      totalTokens += 1406;
-      totalPrice += 0.00372998;
-
-      allResults.push(result);
-
+      allResults.push(attemptResult);
     }
 
-
     let mergedResult = mergeResults(allResults);
-
+    // console.log("mergedResult", mergedResult)
     return {
       ...mergedResult,
+      sheetName,
       totalTokens,
       totalPrice,
       attachFromEmail: attach.emailId,
@@ -673,6 +515,97 @@ const getGPTData = async ({ attach, token }) => {
     };
   }
 };
+
+
+const getDocumentTypes = () => {
+  const filterDocs = require('../../../src/views/Dashboard/components/Automate/Components/FileInput/selectInfoToProcces/filterDocs.json');
+  const categories = [];
+
+  // Iterar sobre cada key del documento
+  Object.entries(filterDocs).forEach(([docKey, docValue]) => {
+    // Iterar sobre los items de cada documento
+    docValue.items.forEach(item => {
+      categories.push([item.title, item.name, docKey, item.items]);
+    });
+  });
+
+  return categories;
+};
+
+const documentTypeGPT = async (image, token) => {
+  const documentTypes = getDocumentTypes();
+  const filterDocs = require('../../../src/views/Dashboard/components/Automate/Components/FileInput/selectInfoToProcces/filterDocs.json');
+
+  const systemPrompt = `**INSTRUCCIONES**
+  Tu tarea es analizar la imagen proporcionada para determinar qué tipo de documento es. 
+  Debes seleccionar UNA SOLA opción de la siguiente lista de documentos disponibles:
+  ${documentTypes.map(([title]) => `- ${title}`).join('\n')}
+  
+  IMPORTANTE:
+  1. Solo puedes devolver el name en formato camelCase que corresponde al documento detectado
+  2. Si no puedes identificar el documento con certeza, devuelve "404"
+  3. No incluyas explicaciones ni texto adicional, solo el name o "404"
+  4. Los names disponibles son: ${documentTypes.map(([, name]) => name).join(', ')}
+  `;
+
+  try {
+    const body = {
+      model: "gpt-4o-mini",
+      temperature: 0.7,
+      max_tokens: 5000,
+      messages: [{
+        role: "user",
+        content: [{
+          type: "image_url",
+          image_url: {
+            url: `data:image/png;base64,${image}`,
+            detail: "high",
+            size: "1536x2048"
+          }
+        }, {
+          type: "text",
+          text: systemPrompt
+        }]
+      }]
+    };
+
+    const response = await axios.post(
+      "https://api.openai.com/v1/chat/completions",
+      body,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const result = response.data.choices[0].message.content.trim();
+    console.log("result document", result);
+
+    // Verificar si el resultado es uno de los names válidos
+    const validNames = documentTypes.map(([, name]) => name);
+    if (validNames.includes(result)) {
+      // Encontrar el documento al que pertenece el item
+      const foundItem = documentTypes.find(([, name]) => name === result);
+      if (foundItem) {
+        const [, itemName, , items] = foundItem;
+        // Devolver un array con el name del item y sus items
+        return [itemName, items];
+      }
+    }
+
+    return "404";
+  } catch (error) {
+    console.error("Error en documentTypeGPT:", error.message);
+    return "404";
+  }
+};
+
+
+
+
+
 
 const getGPTImageData = async ({ attach, token }) => {
   try {
@@ -747,8 +680,6 @@ const getGPTImageData = async ({ attach, token }) => {
     };
   }
 };
-
-
 
 const filterGpt = async (prompt, token) => {
   try {
@@ -848,8 +779,6 @@ const filterGpt = async (prompt, token) => {
   }
 };
 
-
-
 const filterImageGpt = async ({
   token,
   image,
@@ -873,7 +802,7 @@ const filterImageGpt = async ({
   }, 
   ...
   ]`
-  
+
 
 
   let systemPrompt1 = `Tu objetivo es detectar atributos y devolver un bloque de código. 
@@ -998,7 +927,6 @@ const filterImageGpt = async ({
     };
   }
 };
-
 
 
 module.exports = {

@@ -192,8 +192,8 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
             initials={true}
               letters={userData?.nombre.split(" ").map((letter) => letter[0])}
               customStyle={{
-                height:"100px",
-                width:"100px"
+                height:"60px",
+                width:"60px"
               }}
               camStyles={{
                 padding:"0"

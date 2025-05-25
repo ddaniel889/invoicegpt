@@ -84,7 +84,10 @@ const NewUserInformation = () => {
         textAlign: "center",
       }}
     >
-      <HeaderCard setState={finishTutorialFn}></HeaderCard>
+      <HeaderCard 
+      setState={finishTutorialFn}
+      title={t('tutorialTitle')}
+      />
       <div className={styles.contentContainer}>
         <div className={styles.content}>
           <div className={styles.iconContainer}>{current.icon}</div>

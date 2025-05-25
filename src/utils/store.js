@@ -13,8 +13,6 @@ import variableSlice from "../slices/variableSlice";
 import paginationSlices from "../slices/paginationSlices"
 import themeSlices from "../slices/themeSlices"
 import dashboardSlice from "../slices/dashboardSlices"
-import calendarSlices from "../slices/calendarSlices"
-import kanbanSlices from "../slices/kanbanSlices"
 
 const store = configureStore({
   reducer: {
@@ -32,8 +30,6 @@ const store = configureStore({
     pagination: paginationSlices,
     theme :themeSlices,
     dashboard: dashboardSlice,
-    calendar: calendarSlices,
-    kanban: kanbanSlices
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
