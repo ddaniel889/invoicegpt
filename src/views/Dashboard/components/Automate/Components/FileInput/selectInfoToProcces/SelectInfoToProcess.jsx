@@ -11,6 +11,7 @@ import { ReactComponent as Editor } from "../../../../../assets/editor.svg";
 import { ReactComponent as Retry } from "../../../../../assets/Retryvetor.svg";
 import { ReactComponent as DragDrop } from "../../../../../assets/DragAndDrop3.svg";
 import { ReactComponent as IconCamera } from "../../../../../assets/camera-solid.svg";
+import {ReactComponent as LittleCheck} from "../../../../../assets/LittleCheck.svg";
 import Button from "../../../../Button/Button";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
 import FiltersLabelOptionsTemplate from "../../FiltersLabelOptionsTemplate/FiltersLabelOptionsTemplate";
@@ -28,6 +29,7 @@ import { setNotification } from "@src/actions/user";
 import { goFilterAutomate } from "@src/actions/automate";
 
 import FilterDocs from "./FilterDocs.jsx";
+import { input } from "@tensorflow/tfjs";
 
 const SelectInfoToProcess = ({
   configuration,
@@ -54,6 +56,7 @@ const SelectInfoToProcess = ({
   const [bodyArrayKeywords, setBodyArrayKeywords] = useState([]);
   const [inputBodyKeywords, setInputBodyKeywords] = useState("");
   const [inputPrompt, setInputPrompt] = useState("");
+  const [showFilterDocs, setShowFilterDocs] = useState(false);
   const [indexLabelToTitleDescription, setIndexLabelToTitleDescription] =
     useState(null);
   const [titleDescription, setTitleDescription] = useState({
@@ -80,6 +83,73 @@ const SelectInfoToProcess = ({
   const [text, setText] = useState("");
   const textareaRef = useRef(null);
   const [promptIncorrect, setPromptIncorrect] = useState(false)
+  const [progressPercent, setProgressPercent] = useState(0);
+  const [showProgressBar, setShowProgressBar] = useState(false);
+  const [optionSelected, setOptionSelected] = useState(false);
+  const [filterDocsSelected, setFilterDocsSelected] = useState(null);
+
+  useEffect(() => {
+    console.log('esto es el if de inicio', automate)
+   if( !automate.loading){
+    if(!inputPrompt) {
+      setShowFilterDocs(true);
+    }
+      let index = indexLabelToTitleDescription || 0;
+    if(labels[index]?.conditions?.length ==0) {
+     setShowFilterDocs(true);
+    }}
+
+  }, []);
+
+  useEffect(() => {
+    if(optionSelected) {
+      const updatedLabels = JSON.parse(JSON.stringify(labels));
+      let index = indexLabelToTitleDescription || 0;
+      if(filterDocsSelected)  {updatedLabels[index].name = filterDocsSelected
+        setFilterDocsSelected(null);
+      }
+      else updatedLabels[index].name = automate.labelTitleDescription.title
+       setLabels(updatedLabels);
+      setProgressPercent(0);
+      setShowProgressBar(false);
+      setOptionSelected(false);
+    }
+  }, [optionSelected]);
+
+
+  const  incrementarVariable = (title) => {
+  const intervalo = setInterval(() => {
+    setProgressPercent((prev) =>  {
+      if (prev >= 100) {
+        clearInterval(intervalo);
+        setShowProgressBar(false);
+        return 0; }
+     return prev + 1})   
+  }, 100); 
+}
+
+  // console.log('esto es el label', labels)
+
+  useEffect(() => {
+    console.log('esto es el use effect de labels', labels)
+    // console.log('esto es el labels[indexLabelToTitleDescription]?.conditions', labels[indexLabelToTitleDescription]?.conditions)
+    let index = indexLabelToTitleDescription || 0;
+    if(labels[index]?.conditions?.length > 0) {
+     setShowFilterDocs(false);
+    }else if(!automate.loading && !inputPrompt) { setShowFilterDocs(true); }
+  }, [indexLabelToTitleDescription, labels,labels[indexLabelToTitleDescription]?.conditions]);
+
+
+
+  useEffect(() => {
+    console.log('esto es el useEffect de inputPrompt', inputPrompt)
+    let index = indexLabelToTitleDescription || 0;
+    if(inputPrompt && inputPrompt.length > 0) {
+      setShowFilterDocs(false);
+    }else {
+      if (labels[index]?.conditions?.length == 0) setShowFilterDocs(true);
+    }
+  }, [inputPrompt]);
 
   // let promptIncorrect = false
   const setPromptIncorrectFunction = () => {
@@ -312,23 +382,31 @@ const SelectInfoToProcess = ({
 
   useEffect(() => {
     // console.log('esto es useEffect donde se setea titledescription',automate.labelTitleDescription)
-    if (automate.labelTitleDescription.title) {
-      setTitleDescription(automate.labelTitleDescription);
-      dispatch(setLabelTitleDescription());
-    }
-    if (automate.labelTitleDescription.length > 0) {
+    // if (automate.labelTitleDescription.title) {
+    //   setTitleDescription(automate.labelTitleDescription);
+    //   dispatch(setLabelTitleDescription());
+    // }
+    if (automate.labelTitleDescription?.data?.length > 0) {
       //  console.log('esto es useEffect en el if de si hay contenido',automate.labelTitleDescription)
 
       const updatedLabels = JSON.parse(JSON.stringify(labels));
 
       // console.log('esto es updatedLabels',updatedLabels)
       // console.log('esto es el indexLabelToTitleDescription', indexLabelToTitleDescription)
+      // console.log('esto es el automate.labelTitleDescription', automate.labelTitleDescription)
       // Add the new condition
       if (updatedLabels[indexLabelToTitleDescription]) {
         updatedLabels[indexLabelToTitleDescription].conditions = [
           ...updatedLabels[indexLabelToTitleDescription].conditions,
-          ...automate.labelTitleDescription,
+          ...automate.labelTitleDescription.data,
         ];
+        if(automate.labelTitleDescription.data[0]?.description !== "Prompt enviado incorrecto") {
+          if(labels[indexLabelToTitleDescription]?.name === "") updatedLabels[indexLabelToTitleDescription].name = automate.labelTitleDescription.title
+            else {
+          incrementarVariable(automate.labelTitleDescription.title)
+          setShowProgressBar(true);
+        }
+      }
 
         updatedLabels[indexLabelToTitleDescription].conditionCurrency =
           updatedLabels[indexLabelToTitleDescription].conditions[0];
@@ -570,6 +648,42 @@ const SelectInfoToProcess = ({
             onDrop={(e) => handleDrop(e, index)}
             className={`${draggedItem === index ? styles.beingDragged : ""}`}
           >
+            <div className={styles.progressWrapper}>
+              {showProgressBar && (
+                <>
+                  <div className={styles.infoContainer}>
+                    <div>
+                      {`Hemos hecho este titulo para ti ${automate.labelTitleDescription.title} deseas cambiarlo`}{" "}
+                    </div>
+                  </div>
+                  <div className={styles.progressBarContainer}>
+                    <div className={styles.progressBarAndButton}>
+                    <div className={styles.progressBar}>
+                      <div
+                        className={styles.progressFill}
+                        style={{ width: `${progressPercent}%` }}
+                      />
+                    </div>{" "}
+                    <Button
+                      action={(e) => {
+                        setOptionSelected(true);
+                      }}
+                      headerStyle={{ padding: "0" }}
+                    >
+                      <LittleCheck />
+                    </Button>
+                    <DeleteButton
+                      action={() => {
+                        setOptionSelected(false);
+                        setProgressPercent(0);
+                        setShowProgressBar(false);
+                      }}
+                    />
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
             <div
               className={
                 editIndex === null || editIndex !== index
@@ -578,49 +692,53 @@ const SelectInfoToProcess = ({
               }
             >
               <div
-                className={`${editIndex === null || editIndex !== index
-                  ? styles.labelName
-                  : styles.labelNameFromRulesFilter
-                  } ${(() => {
-                    const conditions = labels[index].conditions || [];
-                    const validConditions = conditions.filter(
-                      (c) => c.title && c.title.trim() !== ""
-                    );
-                    return validConditions.length > 0 ? styles.hasTooltip : "";
-                  })()
-                  }`}
+                className={`${
+                  editIndex === null || editIndex !== index
+                    ? styles.labelName
+                    : styles.labelNameFromRulesFilter
+                } ${(() => {
+                  const conditions = labels[index].conditions || [];
+                  const validConditions = conditions.filter(
+                    (c) => c.title && c.title.trim() !== ""
+                  );
+                  return validConditions.length > 0 ? styles.hasTooltip : "";
+                })()}`}
                 {...(() => {
                   const conditions = labels[index].conditions || [];
 
                   // Filtramos condiciones que tengan título no vacío
-                  const validConditions = conditions.filter(c => c.title && c.title.trim() !== "");
+                  const validConditions = conditions.filter(
+                    (c) => c.title && c.title.trim() !== ""
+                  );
                   if (validConditions.length === 0) return {}; // No tooltip si no hay títulos válidos
 
                   const titles = validConditions
                     .slice(0, 4)
                     .map((c) =>
-                      c.title.length > 10 ? c.title.slice(0, 10) + "..." : c.title
+                      c.title.length > 10
+                        ? c.title.slice(0, 10) + "..."
+                        : c.title
                     );
                   const extraCount = validConditions.length - 4;
                   // console.log('esto es titles',titles)
                   return {
-                    'data-tooltip':
+                    "data-tooltip":
                       extraCount > 0
-                        ? `${titles.join("\n")}\n+${extraCount} ${t("moreVariables", {
-                          count: extraCount,
-                        })}`
+                        ? `${titles.join("\n")}\n+${extraCount} ${t(
+                            "moreVariables",
+                            {
+                              count: extraCount,
+                            }
+                          )}`
                         : titles.join("\n"),
                   };
                 })()}
-
-
                 style={{ display: "flex", alignItems: "center" }}
               >
                 {editIndex === null || editIndex !== index ? (
                   <DragDrop />
                 ) : null}
                 <input
-
                   type="text"
                   placeholder={t("filterName")}
                   value={label.name}
@@ -631,16 +749,15 @@ const SelectInfoToProcess = ({
                       name: e.target.value,
                     };
                     setLabels(updatedLabels);
+                    // setShowProgressBar(true);
+                    // incrementarVariable();
                   }}
                   disabled={editIndex !== index}
                 />
               </div>
               {label.updateDate && editIndex === null && (
                 <div>
-                  <AgoDate
-                    dateString={
-                      label.updateDate
-                    } />
+                  <AgoDate dateString={label.updateDate} />
                   {/* {handleDateChange(label.updateDate)} */}
                 </div>
               )}
@@ -676,43 +793,47 @@ const SelectInfoToProcess = ({
                     }}
                     placeholder={t("addDescription")}
                     onBlur={() => setShowDescription(false)}
-                  // onKeyDown={(e) => {
-                  //   if (e.key === "Enter") {
-                  //     const updatedLabels = labels.map((label, idx) => {
-                  //       if (idx === index) {
-                  //         return {
-                  //           ...label,
-                  //           conditions: label.conditions.map(
-                  //             (condition, conditionIdx) => {
-                  //               if (conditionIdx === editConditionIndex) {
-                  //                 return {
-                  //                   ...condition,
-                  //                   description: description,
-                  //                 };
-                  //               }
-                  //               return condition;
-                  //             }
-                  //           ),
-                  //         };
-                  //       }
-                  //       return label;
-                  //     });
-                  //     setLabels(updatedLabels);
-                  //     setShowDescription(false);
-                  //     setDescription("");
-                  //   }
-                  // }}
+                    // onKeyDown={(e) => {
+                    //   if (e.key === "Enter") {
+                    //     const updatedLabels = labels.map((label, idx) => {
+                    //       if (idx === index) {
+                    //         return {
+                    //           ...label,
+                    //           conditions: label.conditions.map(
+                    //             (condition, conditionIdx) => {
+                    //               if (conditionIdx === editConditionIndex) {
+                    //                 return {
+                    //                   ...condition,
+                    //                   description: description,
+                    //                 };
+                    //               }
+                    //               return condition;
+                    //             }
+                    //           ),
+                    //         };
+                    //       }
+                    //       return label;
+                    //     });
+                    //     setLabels(updatedLabels);
+                    //     setShowDescription(false);
+                    //     setDescription("");
+                    //   }
+                    // }}
                   />
-                  <div className={styles.counter} style={{
-                    display: showDescription ? "block" : "none",
-                  }}>
+                  <div
+                    className={styles.counter}
+                    style={{
+                      display: showDescription ? "block" : "none",
+                    }}
+                  >
                     {text && text.length}/{MAX_LENGTH}
                   </div>
                 </div>
 
                 <div className={styles.conditionsContainer}>
                   <div className={styles.conditions}>
-                    {label.conditions.map((condition, i) => {
+                    {label.conditions?.map((condition, i) => {
+                      //  return  object.data?.map((condition, i) => {
                       // console.log('esto es contition', condition)
                       if (
                         condition.title === "" &&
@@ -725,12 +846,11 @@ const SelectInfoToProcess = ({
                         return null;
                       }
                       if (
-                        condition.description === 'Prompt enviado incorrecto'
+                        condition.description === "Prompt enviado incorrecto"
                       ) {
                         //  console.log('esto es el segundo condicional')
-                        setPromptIncorrectFunction()
-                        return null
-
+                        setPromptIncorrectFunction();
+                        return null;
                       }
                       return (
                         <div key={i} className={styles.condition}>
@@ -781,10 +901,13 @@ const SelectInfoToProcess = ({
                                 onClick={() => {
                                   setEditConditionIndex(i);
                                   setShowDescription(true);
-                                  handleChange(labels[index].conditions[i].description, true)
+                                  handleChange(
+                                    labels[index].conditions[i].description,
+                                    true
+                                  );
                                   // setDescription(
                                   //   labels[index].conditions[i].description
-                                  // ); 
+                                  // );
                                 }}
                               >
                                 {condition.title}
@@ -807,8 +930,8 @@ const SelectInfoToProcess = ({
                           )}
                         </div>
                       );
+                      // })
                     })}
-
                   </div>
                   <input
                     type="text"
@@ -851,10 +974,8 @@ const SelectInfoToProcess = ({
                     value={inputPrompt}
                   />
 
-
-
                   {inputPrompt.split(" ").length >= 3 &&
-                    inputPrompt.split(" ")[2] !== "" ? (
+                  inputPrompt.split(" ")[2] !== "" ? (
                     <div className={styles.buttonsAddFilter}>
                       <Button
                         action={async () => {
@@ -927,25 +1048,36 @@ const SelectInfoToProcess = ({
                     <div className={styles.buttonsCameraContainer}>
                       <div
                         onClick={(e) => {
-                          handleUploadFile(e)
+                          handleUploadFile(e);
                           setIndexLabelToTitleDescription(index);
-                        }
-                        }
+                        }}
                       >
                         <IconCamera />
                       </div>
                     </div>
                   )}
-
-                  <FilterDocs />
-                
-
+                  {showFilterDocs && (
+                    <FilterDocs
+                    setFilterDocsSelected={setFilterDocsSelected}
+                    incrementarVariable={incrementarVariable}
+                    setShowProgressBar={setShowProgressBar}
+                      labels={labels}
+                      setLabels={setLabels}
+                      indexLabelToTitleDescription={
+                        indexLabelToTitleDescription
+                      }
+                    />
+                  )}
                 </div>
 
                 <div className={styles.filtersLabelOptions}>
-                  {promptIncorrect &&
-                    <div style={{ margin: "-5% 0% 0% 40%", position: "absolute" }} ><span>{t("IncorrectPromptSent")}</span></div>
-                  }
+                  {promptIncorrect && (
+                    <div
+                      style={{ margin: "-5% 0% 0% 40%", position: "absolute" }}
+                    >
+                      <span>{t("IncorrectPromptSent")}</span>
+                    </div>
+                  )}
                   {label.filters.map((filter, filterIndex) => (
                     <React.Fragment key={`${filter.id}-${filterIndex}`}>
                       {filter.type !== "Condition" ? (
@@ -1029,7 +1161,7 @@ const SelectInfoToProcess = ({
                         formAutomateContainerRef={formAutomateContainerRef}
                         placeholder1={
                           getFilterOptions(label)[0] !==
-                            "No hay opciones disponibles"
+                          "No hay opciones disponibles"
                             ? t("selectAnOption")
                             : t("filtersNeededBeAdded")
                         }

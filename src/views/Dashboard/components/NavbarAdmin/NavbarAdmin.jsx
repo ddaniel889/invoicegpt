@@ -574,12 +574,12 @@ const [voiceChat,setVoicechat] = useState(false)
             >
               <StarPlus /> {t("upgradePlan")}
             </li>
-            {theme ? (
-              <li onClick={() => dispatch(setTheme())}>
+            {theme === 'dark' ? (
+              <li onClick={() => dispatch(setTheme('light'))}>
                 <MdLightMode size={18} /> {t("lightMode")}
               </li>
             ) : (
-              <li onClick={() => dispatch(setTheme())}>
+              <li onClick={() => dispatch(setTheme('dark'))}>
                 <MdDarkMode size={18} />
                 {t("darkMode")}
               </li>

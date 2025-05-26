@@ -4,15 +4,19 @@ import { createSlice } from '@reduxjs/toolkit';
 const themeSlice = createSlice({
   name: 'theme',
   initialState: {
-    theme: false
+    theme: 'light', // Puedes cambiar 'light' a 'dark' si prefieres iniciar con el tema oscuro
+    colorCustom: '', 
   },
   reducers: {
-    setTheme: (state) => {
-        state.theme = !state.theme
+    setTheme: (state,action) => {
+        state.theme = action.payload; // Actualiza el tema con el valor recibido
+      },
+    setColorCustom: (state, action) => {
+        state.colorCustom = action.payload; // Actualiza el color personalizado
       },
     },
 });
 
-export const { setTheme } = themeSlice.actions;
+export const { setTheme,setColorCustom } = themeSlice.actions;
 
 export default themeSlice.reducer;
