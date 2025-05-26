@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import styles from './FilterDocs.module.css';
 import filterDocs from './filterDocs.json';
 
-const FilterDocs = () => {
+const FilterDocs = ({labels, setLabels,indexLabelToTitleDescription,incrementarVariable,setShowProgressBar,setFilterDocsSelected}) => {
   const [selectedCategory, setSelectedCategory] = useState(null);
 
   const handleCategoryClick = (category) => {
@@ -13,8 +13,29 @@ const FilterDocs = () => {
     setSelectedCategory(null);
   };
 
-  const handleItemClick = (itemName) => {
-    alert(itemName);
+  const handleItemClick = (item) => {
+    const updatedLabels = JSON.parse(JSON.stringify(labels));
+    let index = indexLabelToTitleDescription || 0;
+         if (updatedLabels[index]) {
+        updatedLabels[index].conditions = [
+          ...updatedLabels[index].conditions,
+          ...item.items,
+        ];
+ 
+          if(labels[index]?.name === "") updatedLabels[index].name = item.title
+            else {
+          incrementarVariable()
+          setShowProgressBar(true);
+          setFilterDocsSelected(item.title)
+        }
+      
+        // updatedLabels[index].name = item.title
+
+        updatedLabels[index].conditionCurrency =
+          updatedLabels[index].conditions[0];
+          setLabels(updatedLabels);
+      }
+
   };
 
   return (
@@ -44,7 +65,7 @@ const FilterDocs = () => {
               <div
                 key={index}
                 className={styles.item}
-                onClick={() => handleItemClick(item.name)}
+                onClick={() => handleItemClick(item)}
               >
                 <span className={styles.itemIcon}>{item.icon}</span>
                 <span className={styles.itemTitle}>{item.title}</span>

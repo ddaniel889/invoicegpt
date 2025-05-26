@@ -52,7 +52,7 @@ const Layout = () => {
 
   const ComponentPrivate = () => {
     const { user } = useSelector((state) => state.user);
-    const { theme } = useSelector(state => state.theme)
+    const { theme, colorCustom } = useSelector(state => state.theme)
     const navigate = useNavigate()
     const [init, setInit] = useState(false)
     const [isLoading, setIsLoading] = useState(true)
@@ -88,11 +88,21 @@ const Layout = () => {
 
 
     useEffect(() => {
+        if (theme === "custom" && colorCustom) {
+      // Aplicamos la variable CSS directamente al root
+      document.documentElement.style.setProperty("--_10a37f-background", colorCustom);
+    }
+
+    // Cambiamos el tema como siempre
+    document.documentElement.setAttribute("data-theme", theme);
+    if( theme === "light" || theme === "dark") {
       document.documentElement.setAttribute(
         "data-theme",
-        theme ? "dark" : "light"
+        theme
       );
-    }, [theme]);
+    }
+    }, [theme,colorCustom]);
+
 
     if (!init || isLoading) {
       return (
