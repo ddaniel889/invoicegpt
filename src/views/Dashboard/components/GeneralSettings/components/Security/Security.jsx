@@ -7,6 +7,7 @@ import {
   sendOTP,
   sendRecoveryCode,
   updateAccountPassword,
+  updateSecondFactorAuth,
   verifyOTP,
   verifyRecoveryCode,
 } from "../../../../../../actions/user";
@@ -311,6 +312,13 @@ useEffect(() => {
     return () => clearTimeout(timer); // Limpieza del timer si se desmonta antes
   }
 }, [message, passwordChanged, codeSent]);
+
+const updateSecondFactorAuthStatus = async () => {
+ const updatedUser = Object.assign({}, user, { secondFactorAuth: !user.secondFactorAuth })
+ const res = await dispatch(updateSecondFactorAuth({ data: updatedUser }));
+ console.log(res);
+  };
+
   return (
     <div className={styles.SecurityContainer}>
       {showAlert== 'password' && (
@@ -478,7 +486,12 @@ useEffect(() => {
       <div className={`${styles.securityLabel} ${styles.infolabel}`}>
         <div className={styles.title}>
           <p>{t("multiFactorAuthentication")}</p>
-          <span className={styles.soon}>{t("comingSoon")}</span>
+          <Button 
+            action={()=>updateSecondFactorAuthStatus()}
+            type="white"
+            headerStyle={{borderRadius:"50px"}}
+              >Disabled
+                </Button>          
         </div>
         <div className={styles.info}>
           <span>{t("additionalSecurity")}</span>
@@ -492,7 +505,7 @@ useEffect(() => {
         <div className={styles.info}>
           <span>{t("logoutMayTake30Minutes")}</span>
           <Button
-            headerStyle={{ borderRadius: "999px" }}
+            headerStyle={{ borderRadius: "50px" }}
             type="white"
             action={handleLogOut}
           >
