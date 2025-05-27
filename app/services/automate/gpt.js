@@ -691,6 +691,12 @@ const filterGpt = async (prompt, token) => {
     1. Mensajes sobre tipos de documentos
     Si recibes un mensaje que especifica cualquier tipo de documento (ej: "factura de luz", "factura de agua", "certificado medico",  etc.),
     debes entender el tipo de documento y devolver una lista de campos relevantes o variables que se usan para ese tipo de documento.
+    El objeto debe tener como pimer atributo el título del mensaje recibido, y luego un array de objetos con los campos relevantes.
+    El titulo debe ser el mensaje recibido bien escrito si es que esta mal escrito y con un formato explicativo como por ejemplo: "Campos reelevantes para ...".
+    Los objetos del array deben tener los siguientes atributos:
+    - title: Nombre del campo relevante (ej: "CIF del cliente")
+    - description: Descripción del campo relevante (ej: "CIF del cliente del documento")
+    - value: Nombre de la variable en camelCase (ej: "clientCif")
     
     Por ejemplo, para una factura de luz, deberías buscar y devolver un array de json:
     - CIF/NIF del cliente
@@ -702,16 +708,19 @@ const filterGpt = async (prompt, token) => {
     - Consumo
     - Periodo de facturación
     - Importes (base, impuestos, total)
-    
+
     **Formato de la Respuesta**:
     Devuelve en formato JSON correcto:
-    [{
-      "title": "Campos relevantes para factura de luz",
-      "description": "Lista de campos que se deben extraer de una factura de luz",
-      "value": "nombre de la variable referente a title pero en camelcase"
+    { title:,
+    data: [{
+      "title", 
+      "description",
+      "value"
     }, 
     ...
-    ]
+    ]}
+   
+    
 
     2. Mensajes sobre variables específicas
     Si recibes un mensaje que solicita buscar variables específicas (ej: "agregar cif", "buscar email"),
@@ -719,26 +728,28 @@ const filterGpt = async (prompt, token) => {
     
     **Formato de la Respuesta**:
     Devuelve en formato JSON correcto:
-    [{
+    { title: "El mensaje recibido bien escrito si es que esta mal escrito",
+    data: [{
       "title": "Búsqueda de CIF",
       "description": "Instrucciones para encontrar el CIF en el documento",
       "value": "nombre de la variable referente a title pero en camelcase"
     }, 
     ...
-    ]
+    ]}
 
     3. Otros mensajes
     Para cualquier otro tipo de mensaje que no coincida con los anteriores:
     
     **Formato de la Respuesta**:
     Devuelve en formato JSON correcto:
-    [{
+    { title: "El mensaje recibido bien escrito si es que esta mal escrito",
+    data:[{
       "title": "not found",
       "description": "Prompt enviado incorrecto",
       "value": "El mensaje no coincide con ningún formato esperado"
     }, 
     ...
-    ]
+    ]}
 
     **Atributos a detectar**:
     ${prompt}
@@ -795,13 +806,15 @@ const filterImageGpt = async ({
 
   **Formato de la Respuesta**:
   Devuelve en formato JSON correcto:
-  [{
+ { "title": "el tipo de documento que has detectado y la empresa emisora del mismo, por ejemplo: factura de luz",
+  "data":
+   [{
     "title": "Campos relevantes para factura de luz",
     "description": "Lista de campos que se deben extraer de una factura de luz",
     "value": "nombre de la variable referente a title pero en camelcase"
   }, 
   ...
-  ]`
+  ]}`
 
 
 
@@ -861,6 +874,8 @@ const filterImageGpt = async ({
 
     const result = response.data.choices[0].message.content;
 
+    console.log("result", result);
+
     // Calculate token usage for text (input + output)
     const inputTokens = systemPrompt.split(/\s+/).length;
     const outputTokens = result.split(/\s+/).length;
@@ -916,7 +931,7 @@ const filterImageGpt = async ({
         totalPrice: finalPrice,
       };
     }
-
+    // console.log("parsedResponse", parsedResponse);
     return { data: parsedResponse, totalTokens, totalPrice: finalPrice };
   } catch (e) {
     console.error("Error in documentGPT:", e);
