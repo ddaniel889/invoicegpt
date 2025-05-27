@@ -107,6 +107,7 @@ const AutomatesComponentIn = ({
     },
     actionFrequency: null,
   });
+  console.log('este es el contenido de gmail',gmailConfiguration)
 
   const [outlookConfiguration, setOutlookConfiguration] = useState({
     type: "Outlook",

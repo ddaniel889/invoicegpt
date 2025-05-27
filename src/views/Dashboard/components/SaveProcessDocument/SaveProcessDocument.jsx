@@ -21,6 +21,7 @@ import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import SelectCategoryAndConcept from "../Automate/Components/SelectCategoryAndConcept/SelectCategoryAndConcept";
+import CreateNote from "../Automate/Components/CreateNote/CreateNote";
 
 const SaveProcessDocument = ({
   configuration,
@@ -298,6 +299,8 @@ const SaveProcessDocument = ({
                 setShowVariableModal={setShowVariableModal}
               />
             </div>
+            <CreateNote configuration={configuration} handleConfigurationChange={handleConfigurationChange}/>
+        
             {/* <div
               style={{ display: "flex", flexDirection: "column", gap: "10px" }}
             >

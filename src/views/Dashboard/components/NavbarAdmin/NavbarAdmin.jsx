@@ -194,6 +194,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
 
   const handleCloseNewClient = () => {
     // setIsAnimating(true);
+    window.history.pushState(
+      {},
+      "",
+      `${window.location.pathname}`
+    );
     setTimeout(() => {
       setTypeContentAutomate(false);
       setIsAnimating(false);

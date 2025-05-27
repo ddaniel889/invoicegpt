@@ -22,6 +22,7 @@ function MiniWordDocs({
   handleConfigurationChange,
   icon,
   whatsappConfiguration,
+  initialContent,
 }) {
   const [formatState, setFormatState] = useState({
     bold: false,
@@ -277,7 +278,14 @@ function MiniWordDocs({
       })
     );
   };
-
+  useEffect(() => {
+    if (editorRef.current && initialContent && oneClickToStopReRender) {
+      editorRef.current.innerHTML = initialContent;
+      setHtmlContent(initialContent);
+      setOneClickToStopReRender(false); // para que no se vuelva a reestablecer
+    }
+  }, [initialContent, oneClickToStopReRender]);
+  
   return (
     <div className={styles.wordApp} style={{ position: "relative" }}>
       <div className={styles.toolbar}>

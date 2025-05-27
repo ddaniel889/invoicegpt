@@ -24,9 +24,10 @@ const CircleTagsComponent = ({
 
   // Función para manejar la selección/deselección de etiquetas
   const handleTagClick = (tag) => {
-    setSelectedTag((prevTag) => (prevTag === tag ? null : tag));
+    const newTag = selectedTag === tag ? null : tag;
+    setSelectedTag(newTag); // Aquí setSelectedTag ya viene del padre
   };
-
+  
   return (
     <div className={styles.tags}>
       {renderAllTags ? (

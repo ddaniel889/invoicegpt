@@ -27,6 +27,7 @@ import Button from "../../../Button/Button";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import SelectCategoryAndConcept from "../SelectCategoryAndConcept/SelectCategoryAndConcept";
+import CreateNote from "../CreateNote/CreateNote";
 
 const FileInputImport = ({
   configuration,
@@ -318,6 +319,7 @@ const FileInputImport = ({
                 setShowVariableModal={setShowVariableModal}
               />
             </div>
+            <CreateNote configuration={configuration} handleConfigurationChange={handleConfigurationChange}/>
             {/* <div
               style={{
                 display: "flex",

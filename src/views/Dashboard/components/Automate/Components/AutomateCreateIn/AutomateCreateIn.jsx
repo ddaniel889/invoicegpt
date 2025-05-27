@@ -304,6 +304,7 @@ const AutomateCreateIn = ({
           setShowVariableListModal={setShowVariableListModal}
           showVariableModal={showVariableModal}
           setShowVariableModal={setShowVariableModal}
+          
         />
 
         <FileInputNotification
