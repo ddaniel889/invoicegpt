@@ -12,6 +12,9 @@ import PaginationTables from "../../../PaginationTables/PaginationTables";
 import FiltersDropdownContainer from "../../../FiltersDropdownContainer/FiltersDropdownContainer";
 import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
 import KIcon from "../../../../assets/KIcon.svg";
+import {ReactComponent as LittleCopy} from "../../../../assets/littleCopy.svg";
+import {ReactComponent as LittleCopyCheck} from "../../../../assets/littleCopyCheck.svg";
+import TokenModal from "./tokenModal/tokenModal.jsx";
 
 const ConnectedApps = ({ openModalAutomate }) => {
   const [t] = useTranslation('accountSetting')
@@ -32,6 +35,7 @@ const ConnectedApps = ({ openModalAutomate }) => {
   const { user } = useSelector((state) => state.user);
   const [userId, setUserId] = useState()
   const [ localAutomations, setLocalAutomations] = useState([])
+  const [showTokenModal, setShowTokenModal] = useState(false);
 
 
   useEffect(() => {
@@ -136,6 +140,8 @@ const ConnectedApps = ({ openModalAutomate }) => {
     return true;
   });
 
+  console.log('esto es filteredData', filteredData)
+
   const handleDelete = async (automationData) => {
     console.log("Deleting automation...", automationData);
     const res = await dispatch(
@@ -147,16 +153,53 @@ const ConnectedApps = ({ openModalAutomate }) => {
     setLocalAutomations(res.payload)
     return res;
   };
+
+  const [copiado, setCopiado] = useState(null);
+
+  const copiarAlClipboard = async (texto,index) => {
+    try {
+      await navigator.clipboard.writeText(texto);
+      setCopiado(index);
+      setTimeout(() => setCopiado(null), 1000);
+    } catch (err) {
+      console.error("Error al copiar", err);
+    }
+  };
+
+  // Mostrar los primeros y últimos 4 caracteres, el resto como asteriscos
+  const enmascararTexto = (txt) => {
+    if (txt.length <= 8) return txt; // si es muy corto, no se enmascara
+    const inicio = txt.slice(0, 4);
+    const fin = txt.slice(-4);
+    const medio = "•".repeat(10);
+    return `${inicio}${medio}${fin}`;
+  };
+
+
   return (
     <div>
       <div className={styles.headerConnectedApps}>
+        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
         <p>{t('tokens')}</p>
+        
         <Button
-          headerStyle={{ borderRadius: "999px" }}
-          action={openModalAutomate}
+          headerStyle={{  fontSize: "20px", padding: "0px 3px 1px 3px" }}
+          action={() => setShowTokenModal(true)}
         >
-          {t('automate')}
+          +
         </Button>
+        </div>
+              {totalAutomations > 20 && (
+
+        <div  >
+        <PaginationTables totalData={totalAutomations}
+                limit={limit}
+                page={page}
+                setPage={setPage}
+                setLimit={setLimit}
+                father={"connectedApps"} />
+        </div>
+              )}
       </div>
       <div style={{color:"#666666", fontSize:"14px", marginBottom:"5%"}}>
       {/* <p >{t(`noActiveAutomationsFound`)}</p>{" "} */}
@@ -180,17 +223,7 @@ const ConnectedApps = ({ openModalAutomate }) => {
                         />
                       </>
         </SearchIconWithIcon>
-      {totalAutomations > 20 && (
 
-        <div style={{marginTop:"3%"}} >
-        <PaginationTables totalData={totalAutomations}
-                limit={limit}
-                page={page}
-                setPage={setPage}
-                setLimit={setLimit}
-                father={"connectedApps"} />
-        </div>
-              )}
       </div>
       </div>
       {filteredData.length == 0 ? (
@@ -199,7 +232,7 @@ const ConnectedApps = ({ openModalAutomate }) => {
         </span>
       ) : (
         <div className={styles.automatesConnectedApps}>
-          {filteredData.map((card) => {
+          {filteredData.map((card, index) => {
             const filteredAutomation = data.find(
               (automation) => automation?.type === card?.type
             );
@@ -216,7 +249,39 @@ const ConnectedApps = ({ openModalAutomate }) => {
                         {t('conected')}
                       </Button>
                     </div>
-                    <p>{t('tokenId')}</p>{" "}
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      {copiado == index ?  <button
+        style={{
+          background: "none",
+          border: "none",
+          cursor: "pointer",
+          fontSize: "1.2rem",
+          color: "green"
+        }}
+        title="Copiar al portapapeles"
+      >
+       <LittleCopyCheck  />
+      </button> :
+                      <button
+        onClick={() => copiarAlClipboard(card.id, index)}
+        style={{
+          background: "none",
+          border: "none",
+          cursor: "pointer",
+          fontSize: "1.2rem"
+        }}
+        title="Copiar al portapapeles"
+      >
+       <LittleCopy  />
+      </button> }
+      
+      {/* {copiado && <span style={{ fontSize: "0.8rem", color: "green" }}>¡Copiado!</span>} */}
+                     <p style={{ fontFamily: "monospace", margin: 0 }}>
+        {enmascararTexto(card.id)}
+      </p>
+      
+                    </div>
+                    {/* <p>{card.id}</p>{" "} */}
                   </div>
                 </div>
                 <Button
@@ -250,6 +315,9 @@ const ConnectedApps = ({ openModalAutomate }) => {
           })}
         </div>
       )}
+      {showTokenModal && <TokenModal 
+        setShowTokenModal={setShowTokenModal} 
+    />}
     </div>
   );
 };

@@ -116,9 +116,9 @@ const Automate = ({
   // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "k");
   const filteredData = userAutomations?.filter((item) => {
-    if (selectedType === "all") return true;
-    if (selectedType === "input") return item.inputType;
-    if (selectedType === "output") return !item.inputType;
+    if (selectedType === t("all")) return true;
+    if (selectedType === t('input')) return item.inputType;
+    if (selectedType === t("output")) return !item.inputType;
     return true;
   });
 
@@ -148,9 +148,24 @@ const Automate = ({
         { display: "Z-A", value: "Z-A" },
       ],
     },
+    {
+      name: t("orderByType"),
+      label: t("orderByType"),
+      subOptions: [
+        { display: t('all'), value: t('all') },
+        { display: t('input'), value: t('input') },
+         { display: t('output'), value: t('output')},
+      ],
+    },
 
     // { name: "# Transacciones", subOptions: ["Mayor a menos", "Menor a mayor"] },
   ];
+  console.log("esto es userAutomations", userAutomations);
+  useEffect(() => {
+    setSelectedType(selectedOption[t("orderByType")]);
+  }
+  , [selectedOption[t("orderByType")]]);
+
   return (
     <>
       <div className={styles.container} onClick={handleCloseNewClient}></div>
@@ -237,7 +252,7 @@ const Automate = ({
             </div>
           
 
-            <div className={styles.buttonsTypeContainer}>
+            {/* <div className={styles.buttonsTypeContainer}>
               <button
                 onClick={() => setSelectedType("all")}
                 className={selectedType == "all" && styles.selectedType}
@@ -256,7 +271,7 @@ const Automate = ({
               >
                 {t("output")}
               </button>
-            </div>
+            </div> */}
             <div className={styles.contentContainerScroll}>
               <div className={styles.contentContainer}>
                 {!filteredData?.length && (

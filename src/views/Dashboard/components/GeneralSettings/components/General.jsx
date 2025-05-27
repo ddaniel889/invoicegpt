@@ -9,7 +9,9 @@ import { useNavigate } from "react-router-dom";
 import CorporativeModalText from "../../CorporativeModalText/CorporativeModalText";
 import CustomDropdown from "../../CustomDropdown/CustomDropdown";
 import { setColorCustom, setTheme } from "../../../../../slices/themeSlices";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { use } from "i18next";
+import { color } from "d3";
 
 const General = ({
   setDeleteChats,
@@ -28,7 +30,8 @@ const General = ({
   const dispatch = useDispatch();
   const [seeHistory, setSeeHistory] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
-  const [colorActive, setColorActive] = useState(1);
+  const [colorActive, setColorActive] = useState(2);
+  const {theme,colorCustom} = useSelector((state) => state.theme);
 
   const currenciesOptions = [
     { name: "United States Dollar", code: "USD", symbol: "US$" },
@@ -87,6 +90,18 @@ const General = ({
   const [logout, setLogout] = useState(false);
   const [date, setDate] = useState("AAAA-MM-DD")
   const [hour, setHour] = useState("AM-PM/24HS")
+
+  console.log("esto es userData", userData?.colorPrimary);
+  console.log('esto es colorCustom', colorCustom);
+  console.log('esto es theme', theme);
+
+  useEffect(() => {
+    if(colorCustom && colorCustom !== userData?.colorPrimary) {
+      setUserData((prevUserData) => ({
+        ...prevUserData, colorPrimary: colorCustom
+      }));
+    }
+  }, []);
 
 
    const hexToRgba = (hexa, alpha = 0.4) => {
@@ -180,14 +195,14 @@ const General = ({
               onClick={() => {
                 if (editingLabel.color) {
                   console.log("color1");
+                  dispatch(setTheme('custom'))
                   setShowColorPicker("color1");
-                  setColorActive(1);
                 }
               }}
               style={{
                 background: userData?.colorPrimary,
                 cursor: editingLabel.color && "pointer",
-                boxShadow: colorActive == 1 ? `0 0 0 4px ${hexToRgba(userData?.colorPrimary, 0.4)}` : 'none',
+                boxShadow: theme == 'custom' ? `0 0 0 4px ${hexToRgba(userData?.colorPrimary, 0.4)}` : 'none',
                transition: 'box-shadow 0.3s ease',
               }}
             ></div>
@@ -195,13 +210,13 @@ const General = ({
               className={styles.color}
               onClick={() => {
                 if (editingLabel.color) {
-                 setColorActive(2)
+                 dispatch(setTheme('light'))
                 }
               }}
               style={{
                 background: userData?.colorSecundary,
                 cursor: editingLabel.color && "pointer",
-                boxShadow: colorActive == 2 ? `0 0 0 4px ${hexToRgba(userData?.colorSecundary, 0.4)}` : 'none',
+                boxShadow: theme == 'light' ? `0 0 0 4px ${hexToRgba(userData?.colorSecundary, 0.4)}` : 'none',
                transition: 'box-shadow 0.3s ease',
 
               }}

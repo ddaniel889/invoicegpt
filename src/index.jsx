@@ -46,6 +46,7 @@ import SharePDF from "./views/Dashboard/screens/SharePDF/SharePDF.jsx";
 import NewBIll from "./views/Dashboard/components/NewBIll/NewBIll.jsx";
 import NewAgentComponent from "./views/Dashboard/components/NewAgentComponent/NewAgentComponent.jsx";
 import "./index.css";
+import tinycolor from 'tinycolor2';
 
 
 const Layout = () => {
@@ -60,6 +61,25 @@ const Layout = () => {
     const state = location.state;
 
     const dispatch = useDispatch()
+
+    function generarColoresDesdeBase(baseHex) {
+  const base = tinycolor(baseHex);
+
+  const color2 = base.clone().lighten(10).toHexString(); // como #16c098
+  const color3 = tinycolor.mix('#ffffff', base, 90).toHexString(); // como #e6fff9
+  const color4 = base.clone().lighten(10).setAlpha(0.13).toHex8String(); // como #16c09821
+  const color5 = color2; // mismo que color2
+  const color6 = base.clone().lighten(10).setAlpha(0.18).toHex8String(); // 18% opacidad
+
+  return {
+    '--_10a37f-background': base.toHexString(),         // color base
+    '--_16c098-background': color2,                     // más claro
+    '--e6fff9-background': color3,                      // fondo casi blanco
+    '--_16c09821-background': color4,                   // mismo que 2 pero con opacidad
+    '--_16c098-color': color5,                           // texto (mismo que 2)
+     '--_16c0982e-background': color6 
+  };
+}
 
     useEffect(() => {
       console.log('desactive ini automate')
@@ -90,16 +110,25 @@ const Layout = () => {
     useEffect(() => {
         if (theme === "custom" && colorCustom) {
       // Aplicamos la variable CSS directamente al root
-      document.documentElement.style.setProperty("--_10a37f-background", colorCustom);
+      const colors = generarColoresDesdeBase(colorCustom);
+      Object.entries(colors).forEach(([key, value]) => { document.documentElement.style.setProperty(key, value); });
+      // document.documentElement.style.setProperty("--_10a37f-background", colorCustom);
     }
 
     // Cambiamos el tema como siempre
     document.documentElement.setAttribute("data-theme", theme);
-    if( theme === "light" || theme === "dark") {
-      document.documentElement.setAttribute(
-        "data-theme",
-        theme
-      );
+    if( theme === "light" ) {
+      document.documentElement.style.setProperty("--_10a37f-background","#10a37f");
+      document.documentElement.style.setProperty("--_16c098-background","#16c098");
+      document.documentElement.style.setProperty("--e6fff9-background","#e6fff9");
+      document.documentElement.style.setProperty("--_16c09821-background","#16c09821");
+      document.documentElement.style.setProperty("--_16c098-color","#16c098");
+      document.documentElement.style.setProperty("--_16c0982e-background","#16c0982e");
+      //--_16c098-background
+      //--e6fff9-background
+      //--_16c09821-background
+      //--_16c098-color
+      //--_16c0982e-background;
     }
     }, [theme,colorCustom]);
 
