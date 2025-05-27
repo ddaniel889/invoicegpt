@@ -42,6 +42,7 @@ const Security = () => {
   const [showNewPasswordRepited, setShowNewPasswordRepited] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showPassword,setShowPassword] = useState(false)
+  const [secondFactorAuth,setSecondFactorAuth]=useState(null)
   // Función para alternar la habilitación de los inputs
   const toggleInput = (key) => {
     setEnabledInputs((prev) => ({
@@ -314,10 +315,16 @@ useEffect(() => {
 }, [message, passwordChanged, codeSent]);
 
 const updateSecondFactorAuthStatus = async () => {
- const updatedUser = Object.assign({}, user, { secondFactorAuth: !user.secondFactorAuth })
- const res = await dispatch(updateSecondFactorAuth({ data: updatedUser }));
- console.log(res);
+  const res = await dispatch(updateSecondFactorAuth({id:user.id, secondFactorAuth:secondFactorAuth}));
+  console.log(res);
   };
+useEffect(()=>{
+  if(secondFactorAuth === null){
+    setSecondFactorAuth(user?.secondFactorAuth || false)
+  }else{
+    updateSecondFactorAuthStatus()
+  }
+},[secondFactorAuth])
 
   return (
     <div className={styles.SecurityContainer}>
@@ -487,10 +494,10 @@ const updateSecondFactorAuthStatus = async () => {
         <div className={styles.title}>
           <p>{t("multiFactorAuthentication")}</p>
           <Button 
-            action={()=>updateSecondFactorAuthStatus()}
+            action={()=>setSecondFactorAuth(!secondFactorAuth)}
             type="white"
             headerStyle={{borderRadius:"50px"}}
-              >Disabled
+              >{secondFactorAuth ? 'Enable' : 'Disabled'}
                 </Button>          
         </div>
         <div className={styles.info}>

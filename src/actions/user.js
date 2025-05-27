@@ -923,7 +923,7 @@ export const deleteRandom = createAsyncThunk(
 
 export const updateSecondFactorAuth = createAsyncThunk(
   "user/setFactorAuth",
-  async ({ data}, { rejectWithValue }) => {
+  async ({ id,secondFactorAuth}, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -932,7 +932,7 @@ export const updateSecondFactorAuth = createAsyncThunk(
       const res = await apiBackend.put(
         `/user/setFactorAuth`,
         {
-          data
+          id,secondFactorAuth
         },
         {
           headers: {
