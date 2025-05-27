@@ -1,5 +1,5 @@
 const { catchedAsync, response } = require("../../../utils/err");
-const { processItems } = require('../gpt')
+const { processItems } = require('../pdf')
 const { flattenTextNodes } = require('../../../controllers/utils')
 
 const axios = require('axios');
@@ -27,10 +27,8 @@ const telematelFilter = async ({
 
     if (processedData?.documentType === "factura") {
       xmlFile = facturaXML;
-      uploadType = "factura";
     } else if (processedData?.documentType === "albarán") {
       xmlFile = albaranXML;
-      uploadType = "albaran";
     }
 
     if (processedData?.documentType && xmlFile) {
@@ -64,6 +62,7 @@ const telematelFilter = async ({
 
     const documentType = processedData?.documentType || false
     const supplierType = supplier?.supplier?.supplier_type || false
+
 
     if (!supplier.success) {
       if (documentType === "factura") {
@@ -160,10 +159,6 @@ const telematelFilter = async ({
       }]
       
       delete objFlatten.invoice.vendor_id
-
-      // objFlatten.invoice.gross_amount = processedData.partialAmount
-      // objFlatten.invoice.amount = processedData.totalAmount
-
       objFlatten.invoice.invoice_type = 'A'
 
       const api_factura = await axios.post(`http://${host}:${port}/gomanage/web/data/apitmt-purchases-invoicenotifications/`, {

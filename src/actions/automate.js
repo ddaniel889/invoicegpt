@@ -48,43 +48,6 @@ export const goAutomate = createAsyncThunk(
 );
 // -------------------------------
 
-export const goFilterAutomate = createAsyncThunk(
-  "automate/goFilterAutomate",
-  async ({
-    // userId,
-    // tokenGpt,
-    file,
-    // path,
-  }) => {
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
-
-      const formData = new FormData();
-      // formData.append("userId", userId);
-      // formData.append("tokenGpt", tokenGpt);
-      // formData.append("pathKey", path);
-      if (file) {
-        formData.append("file", file);
-      }
-
-      const res = await apiBackend.post("/automate/goFilter", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      console.log('res.data goFilterAutomate ==>', res.data)
-
-      return res.data; // Return the email data
-    } catch (error) {
-      console.error("Error in getEmailsByQuery action:", error);
-      return rejectWithValue(error.response?.data || "Failed to fetch emails");
-    }
-  }
-);
 
 
 export const iniAutomate = createAsyncThunk(
@@ -509,6 +472,47 @@ export const createLabelTitleDescription = createAsyncThunk(
 
       if (error.response.status === 501) logout();
       throw error;
+    }
+  }
+);
+
+
+
+
+export const filterImageGpt = createAsyncThunk(
+  "automate/filterImageGpt",
+  async ({
+    // userId,
+    // tokenGpt,
+    file,
+    // path,
+  }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const formData = new FormData();
+      // formData.append("userId", userId);
+      // formData.append("tokenGpt", tokenGpt);
+      // formData.append("pathKey", path);
+      if (file) {
+        formData.append("file", file);
+      }
+
+      const res = await apiBackend.post("/automate/filterImageGpt", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      console.log('res.data goFilterAutomate ==>', res.data)
+
+      return res.data; // Return the email data
+    } catch (error) {
+      console.error("Error in getEmailsByQuery action:", error);
+      return rejectWithValue(error.response?.data || "Failed to fetch emails");
     }
   }
 );

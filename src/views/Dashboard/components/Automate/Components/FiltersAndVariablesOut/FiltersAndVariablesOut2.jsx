@@ -13,7 +13,7 @@ import AgoDate from "../../../../../../utils/agoDateUtil";
 
 
 import { setNotification } from "@src/actions/user";
-import { goFilterAutomate } from "@src/actions/automate";
+import { filterImageGpt } from "@src/actions/automate";
 import Button from "../../../Button/Button";
 import DeleteButton from "../../../DeleteButton/DeleteButton";
 import FiltersLabelOptionsTemplate from "../FiltersLabelOptionsTemplate/FiltersLabelOptionsTemplate";
@@ -261,7 +261,7 @@ const FiltersAndVariablesOut2 = ({
         // Convert to PNG if needed
 
         const response = await dispatch(
-          goFilterAutomate({
+          filterImageGpt({
             // userId: user?.id || "randomId",
             file: file,
             // path: location

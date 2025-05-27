@@ -455,9 +455,186 @@ No incluyas explicación ni texto adicional afuera del array.`
   }
 };
 
+const processItems = (obj, gpt) => {
+  let forLines = {};
+  function getDateComponent(dateString, opt) {
+    const dateParts = dateString.split("/");
+    let date;
 
+    if (dateParts.length === 3) {
+      const [day, month, year] = dateParts;
+      date = new Date(`${year}-${month}-${day}`);
+    } else {
+      date = new Date(dateString);
+    }
+
+    if (isNaN(date)) {
+      return "";
+    }
+
+    switch (opt) {
+      case "day":
+        return String(date.getDate());
+      case "month":
+        return String(date.getMonth() + 1);
+      case "year":
+        return String(date.getFullYear());
+      default:
+        return "";
+    }
+  }
+
+  function replaceRecursive(variableName, innerGpt, gptTotal) {
+    let gpt = innerGpt;
+    let opt = variableName.split("::")[1];
+    let name = variableName.split("::")[0];
+
+    if (!gpt[name] && name === "invoiceDate") {
+      gpt = gptTotal;
+
+      if (gpt[name] && typeof gpt[name] === "string") {
+        let dateResponse = getDateComponent(gpt[name], opt);
+        return dateResponse;
+      }
+    }
+
+    let updatedGPT = gpt[name];
+
+    let replacementValue = "";
+
+    // Handle number values
+    if (typeof updatedGPT === "string") {
+      let dateResponse = getDateComponent(updatedGPT, opt);
+      return dateResponse;
+    }
+    if (typeof updatedGPT === "number" && Number.isFinite(updatedGPT)) {
+      let operator = opt.charAt(0);
+      let value = opt.slice(1);
+
+      if (typeof value === "string" && gpt[value]) {
+        value = parseFloat(gpt[value]);
+      } else {
+        value = parseFloat(value);
+      }
+
+      if (operator === "+") {
+        replacementValue = (updatedGPT + value).toFixed(3);
+      } else if (operator === "-") {
+        replacementValue = (updatedGPT - value).toFixed(3);
+      } else if (operator === "*" || operator === "x") {
+        replacementValue = (updatedGPT * value).toFixed(3);
+      } else if (operator === "/" || operator === ":" || operator === "%") {
+        replacementValue = (updatedGPT / value).toFixed(3);
+      } else {
+        console.log("Operador no válido");
+      }
+    } else if (updatedGPT instanceof Date && !isNaN(updatedGPT.getTime())) {
+      const year = updatedGPT.getFullYear();
+      const month = updatedGPT.getMonth() + 1;
+      const day = updatedGPT.getDate();
+
+      if (opt === "quarter") {
+        replacementValue = Math.floor((month - 1) / 3) + 1;
+      } else if (opt === "year") {
+        replacementValue = year;
+      } else if (opt === "month") {
+        replacementValue = month;
+      } else if (opt === "day") {
+        replacementValue = day;
+      }
+    }
+
+    return replacementValue;
+  }
+
+  function searchRecursive(currentObj, parentKey = null, parentData = null) {
+    let modifiedObj = { ...currentObj };
+
+    function isNumericKeyedObject(obj) {
+      return (
+        Object.keys(obj).length > 0 &&
+        Object.keys(obj).every((key) => !isNaN(key))
+      );
+    }
+
+    for (let key in modifiedObj) {
+      if (
+        modifiedObj[key] &&
+        modifiedObj[key]._attributes &&
+        modifiedObj[key]._attributes["for-data"]
+      ) {
+        const variable = modifiedObj[key]._attributes["for-data"];
+
+        if (!forLines[variable]) {
+          forLines[variable] = { n: 0 };
+        }
+
+        delete modifiedObj[key]._attributes;
+        let updatedArray = [];
+
+        if (gpt[variable] && Array.isArray(gpt[variable])) {
+          for (let i = 0; i < gpt[variable].length; i++) {
+            let clonedItem = JSON.parse(JSON.stringify(modifiedObj[key]));
+            clonedItem = searchRecursive(clonedItem, key, variable);
+
+            clonedItem._attributes = { id: i + 1 };
+            updatedArray.push(clonedItem);
+            forLines[variable].n++;
+          }
+        }
+
+        modifiedObj[key] = updatedArray;
+      } else if (
+        typeof modifiedObj[key] === "object" &&
+        modifiedObj[key] !== null
+      ) {
+        if (isNumericKeyedObject(modifiedObj[key])) {
+          let updatedArray = [];
+          for (let i = 0; i < modifiedObj[key].length; i++) {
+            let clonedItem = JSON.parse(JSON.stringify(modifiedObj[key][i]));
+            clonedItem = searchRecursive(clonedItem, key, parentData);
+            updatedArray.push(clonedItem);
+          }
+
+          modifiedObj[key] = updatedArray;
+        } else {
+          modifiedObj[key] = searchRecursive(modifiedObj[key], key, parentData);
+        }
+      } else if (
+        typeof modifiedObj[key] === "string" &&
+        modifiedObj[key].match(/^\%.*\%$/)
+      ) {
+        let variableName = modifiedObj[key].slice(1, -1);
+        let replacementValue = "";
+        let valueGPT = gpt;
+
+        if (!gpt[variableName] && parentData && forLines[parentData]) {
+          const n = forLines[parentData].n;
+          valueGPT = {
+            ...gpt[parentData][n],
+            n: n + 1,
+          };
+        }
+
+        replacementValue = valueGPT.hasOwnProperty(variableName)
+          ? valueGPT[variableName]
+          : "";
+        // : 'notfound'
+
+        if (variableName.includes("::")) {
+          replacementValue = replaceRecursive(variableName, valueGPT, gpt);
+        }
+        modifiedObj[key] = replacementValue;
+      }
+    }
+
+    return modifiedObj;
+  }
+
+  return searchRecursive(obj);
+};
   
-  
+
   const processImageSections = async (
     imageBuffer,
     token,
@@ -467,11 +644,11 @@ No incluyas explicación ni texto adicional afuera del array.`
 
     const {
       // getProductsGPT,
-      documentGPT
+      documentGPTTelematel
     } = require('./gpt')
 
     try {
-      if (!searchCif && !searchNif) {
+      if (!searchCif) {
         throw new Error("At least one of searchCif or searchNif must be true.");
       }
   
@@ -539,7 +716,7 @@ No incluyas explicación ni texto adicional afuera del array.`
           const imageSize = `${validSection.width}x${validSection.height}`;
           
           // console.log('sectionImageUrl', documentGPT)
-          const result = await documentGPT({
+          const result = await documentGPTTelematel({
             token,
             image: sectionImageUrl,
             searchCif,
@@ -655,6 +832,7 @@ No incluyas explicación ni texto adicional afuera del array.`
 
   module.exports = {
     // processDataAndAppend,
+    processItems,
     processImageSections,
     processProductsSection
   }

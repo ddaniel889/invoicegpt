@@ -24,9 +24,9 @@ import AgoDate from "../../../../../../../utils/agoDateUtil";
 
 
 import { setNotification } from "@src/actions/user";
-// import { goFilterAutomate } from "../../../../../../../slices/automateSlices";
+// import { filterImageGpt } from "../../../../../../../slices/automateSlices";
 // import { getUserFiles } from "../../../../../../../slices/userSlices";
-import { goFilterAutomate } from "@src/actions/automate";
+import { filterImageGpt } from "@src/actions/automate";
 
 import FilterDocs from "./FilterDocs.jsx";
 import { input } from "@tensorflow/tfjs";
@@ -335,7 +335,7 @@ const SelectInfoToProcess = ({
         // Convert to PNG if needed
 
         const response = await dispatch(
-          goFilterAutomate({
+          filterImageGpt({
             // userId: user?.id || "randomId",
             file: file,
             // path: location
