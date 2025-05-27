@@ -133,7 +133,9 @@
     "build": "craco build",
     "test": "craco test --env=jsdom",
     "eject": "craco eject",
-    "format-svg": "prettier --write './src/views/*.jsx' && eslint --fix './src/views/*.jsx'"
+    "format-svg": "prettier --write './src/views/*.jsx' && eslint --fix './src/views/*.jsx'",
+    "dev:frontend": "npm run start",
+    "dev:backend": "npx nodemon app"
   },
   "engines": {
     "node": "20.11.0"
