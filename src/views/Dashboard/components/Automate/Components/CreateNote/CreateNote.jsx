@@ -46,8 +46,8 @@ console.log('configuration desde createnote',configuration)
           checked={isChecked}
           onChange={handleCheckboxChange}
         />
-        <div className={styles.noteColor}></div>
-        <div className={`${styles.note} ${styles[noteColor]}`}>
+        <div className={`${styles.tag} ${styles[noteColor]}`}></div>
+        <div >
           <div className={styles.text}>
             {editorContent ? (
 

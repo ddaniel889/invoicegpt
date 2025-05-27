@@ -300,6 +300,7 @@ const SaveProcessDocument = ({
               />
             </div>
             <CreateNote configuration={configuration} handleConfigurationChange={handleConfigurationChange}/>
+        
             {/* <div
               style={{ display: "flex", flexDirection: "column", gap: "10px" }}
             >
