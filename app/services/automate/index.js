@@ -250,10 +250,10 @@ const goFilterAutomate = async (req, res) => {
       token: user.tokenGPT,
     });
 
-    console.log("filter image", attachmentData.data);
+    console.log("filter image", attachmentData.data[0]);
 
     // return res.status(200).json({ message: "ok", data: attachmentData }); 
-    return res.status(200).send(attachmentData.data);
+    return res.status(200).send(attachmentData.data[0]);
 
   } catch (error) {
     console.log("error", error);

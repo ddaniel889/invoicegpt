@@ -63,6 +63,9 @@ import { setFatherNewAgent, setIdFatherNewAgent } from "../../../../slices/agent
 import { ConversationRelay } from "twilio/lib/twiml/VoiceResponse";
 import NewUserInformation from "../NewUserInformation/NewUserInformation";
 
+import { apiUrl } from "../../../../apiBackend";
+import axios from "axios";
+
 const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -70,6 +73,24 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [selectedAgent, setSelectedAgent] = useState({});
   const [showSelectAgent, setShowSelectAgent] = useState(false);
   const [searchAutomate, setSearchAutomate] = useState()
+
+  // News
+  const [noticias, setNoticias] = useState([]);
+
+  useEffect(() => {
+    axios
+      .get(`${apiUrl}/api/news`)
+      .then((res) => {
+        setNoticias(res.data.data || []);
+      })
+      .catch((err) => {
+        console.error("Error al obtener noticias:", err);
+      });
+  }, []);
+
+  useEffect(() => {
+    console.log("noticias actualizadas:", noticias);
+  }, [noticias]);
 
   const addFilterPath = (nuevoFiltro) => {
     const searchParams = new URLSearchParams(location.search);
@@ -368,44 +389,7 @@ const [voiceChat,setVoicechat] = useState(false)
         </div>
         <div className={styles.popUpNewsCarousel}>
           <div className={styles.popUpNewsCarouselContent}>
-            {[
-              {
-                title: "Nuevas funcionalidades",
-                variation: "+15%",
-                image: ImageLogoExample,
-                prompt: "Actualización del sistema",
-                time: "Hace 2 horas",
-                description:
-                  "Hemos implementado nuevas características que mejorarán significativamente tu experiencia. Incluye mejoras en la interfaz y optimizaciones de rendimiento.",
-              },
-              {
-                title: "Mantenimiento programado",
-                variation: "-0,10%",
-                image: ImageLogoExample,
-                prompt: "Sistema de facturación",
-                time: "Hace 5 horas",
-                description:
-                  "Se realizará un mantenimiento programado del sistema de facturación para mejorar la estabilidad y seguridad de la plataforma.",
-              },
-              {
-                title: "Actualización de precios",
-                variation: "+5%",
-                image: ImageLogoExample,
-                prompt: "Cambios en tarifas",
-                time: "Hace 1 día",
-                description:
-                  "Informamos sobre los cambios en nuestras tarifas y planes de suscripción. Consulta las nuevas opciones disponibles para tu negocio.",
-              },
-              {
-                title: "Nuevo tutorial disponible",
-                variation: "+25%",
-                image: ImageLogoExample,
-                prompt: "Guía de usuario",
-                time: "Hace 3 horas",
-                description:
-                  "Hemos publicado una guía completa sobre cómo aprovechar al máximo todas las funcionalidades de nuestra plataforma de facturación.",
-              },
-            ].map((item, index) => (
+            {noticias.map((item, index) => (
               <div
                 key={index}
                 className={styles.popUpNewsCarouselItem}
@@ -574,12 +558,12 @@ const [voiceChat,setVoicechat] = useState(false)
             >
               <StarPlus /> {t("upgradePlan")}
             </li>
-            {theme ? (
-              <li onClick={() => dispatch(setTheme())}>
+            {theme === 'dark' ? (
+              <li onClick={() => dispatch(setTheme('light'))}>
                 <MdLightMode size={18} /> {t("lightMode")}
               </li>
             ) : (
-              <li onClick={() => dispatch(setTheme())}>
+              <li onClick={() => dispatch(setTheme('dark'))}>
                 <MdDarkMode size={18} />
                 {t("darkMode")}
               </li>

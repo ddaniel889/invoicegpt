@@ -8,6 +8,8 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import CorporativeModalText from "../../CorporativeModalText/CorporativeModalText";
 import CustomDropdown from "../../CustomDropdown/CustomDropdown";
+import { setColorCustom, setTheme } from "../../../../../slices/themeSlices";
+import { useDispatch } from "react-redux";
 
 const General = ({
   setDeleteChats,
@@ -23,8 +25,10 @@ const General = ({
   const [showSelectCurrency, setShowSelectCurrency] = useState(false);
   const { t } = useTranslation("accountSetting");
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const [seeHistory, setSeeHistory] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [colorActive, setColorActive] = useState(1);
 
   const currenciesOptions = [
     { name: "United States Dollar", code: "USD", symbol: "US$" },
@@ -52,6 +56,9 @@ const General = ({
     { name: "United Arab Emirates Dirham", code: "AED", symbol: "AED" },
   ];
 
+ 
+ 
+
   const changeCountry = useCallback(
     (country) => {
       setUserData((prevUserData) => ({
@@ -68,6 +75,8 @@ const General = ({
     language: false,
     currency: false,
   });
+
+  
   // const logout = () => {
 
   // };
@@ -78,6 +87,44 @@ const General = ({
   const [logout, setLogout] = useState(false);
   const [date, setDate] = useState("AAAA-MM-DD")
   const [hour, setHour] = useState("AM-PM/24HS")
+
+
+   const hexToRgba = (hexa, alpha = 0.4) => {
+    let hex = hexa
+    if(hex){
+      if(hex.slice(0,4) === 'rgba') {
+     const partes = hex
+    .replace('rgba(', '')    // quita "rgba("
+    .replace(')', '')        // quita ")"
+    .split(',')              // separa por comas
+    .map(p => p.trim());     // limpia espacios
+  // Reemplaza el último valor por el nuevo alpha
+  partes[3] = alpha;
+
+   const parts = hexa
+    .replace(/^rgba?\(|\s+|\)$/g, '') // Quita "rgba(", espacios y ")"
+    .split(',')
+    .map(p => parseFloat(p));
+
+  const [r, g, b, a = 1] = parts;
+
+  const toHex = (val) => {
+    const hex = Math.round(val).toString(16);
+    return hex.length === 1 ? '0' + hex : hex;
+  };
+
+  const alph = Math.round(a * 255);
+
+  dispatch(setColorCustom(`#${toHex(r)}${toHex(g)}${toHex(b)}${toHex(alph)}`))
+  dispatch(setTheme('custom'))
+
+  return `rgba(${partes.join(', ')})`;
+      }
+        
+  const [r, g, b] = hex && hex.replace('#', '').match(/.{1,2}/g).map(h => parseInt(h, 16));
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+  }
 
   useEffect(() => {
     if (logout) {
@@ -132,24 +179,31 @@ const General = ({
               className={styles.color}
               onClick={() => {
                 if (editingLabel.color) {
+                  console.log("color1");
                   setShowColorPicker("color1");
+                  setColorActive(1);
                 }
               }}
               style={{
                 background: userData?.colorPrimary,
                 cursor: editingLabel.color && "pointer",
+                boxShadow: colorActive == 1 ? `0 0 0 4px ${hexToRgba(userData?.colorPrimary, 0.4)}` : 'none',
+               transition: 'box-shadow 0.3s ease',
               }}
             ></div>
             <div
               className={styles.color}
               onClick={() => {
                 if (editingLabel.color) {
-                  setShowColorPicker("color2");
+                 setColorActive(2)
                 }
               }}
               style={{
                 background: userData?.colorSecundary,
                 cursor: editingLabel.color && "pointer",
+                boxShadow: colorActive == 2 ? `0 0 0 4px ${hexToRgba(userData?.colorSecundary, 0.4)}` : 'none',
+               transition: 'box-shadow 0.3s ease',
+
               }}
             ></div>
           </div>

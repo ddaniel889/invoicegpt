@@ -848,3 +848,31 @@
   background-color: white;
   padding: 2px 4px;
 }
+
+  .progressWrapper {
+    margin: 16px 0;
+  }
+
+   .progressBar {
+    width: 100%;
+    height: 25px;
+    background-color: transparent;
+    border: 1px solid #CED4DA;
+    overflow: hidden;
+    border-radius: 4px;
+    padding: 4px;
+    box-sizing: border-box;
+  }
+
+  .progressFill {
+    height: 100%;
+    background-color: #10A37F;
+    transition: width 0.3s ease;
+    border-radius: 2px;
+  }
+
+  .progressBarAndButton {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
