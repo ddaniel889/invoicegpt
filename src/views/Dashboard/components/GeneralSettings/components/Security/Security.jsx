@@ -308,7 +308,7 @@ useEffect(() => {
     const timer = setTimeout(() => {
       setShowAlert('')
 
-    }, 10000); // 10 segundos
+    }, 10000); 
 
     return () => clearTimeout(timer); // Limpieza del timer si se desmonta antes
   }
