@@ -6,31 +6,36 @@ const { google } = require("googleapis");
 const nodemailer = require("nodemailer");
 const msal = require("@azure/msal-node");
 const { Client } = require("@microsoft/microsoft-graph-client");
+const axios = require("axios");
 require("isomorphic-fetch");
 
-const { filterGpt } = require("../services/automate/gpt");
+const { filterGpt, filterImageGpt } = require("../services/automate/gpt");
 
 const {
   searchGmail,
   sendEmailWithGmail,
 } = require("../services/automate/api/gmail");
-const axios = require("axios");
+
 const {
   getAttachmentFromEmail,
   getOneDriveFileData,
 } = require("../services/getAttachmentFromGraph");
+
 const uploadToScalewayS3FromBuffer = require("../services/upFileToS3");
+
 const {
   getEmailsFromOutlook,
-  accessTokenOutlook,
-  getFiltersFromAutomationOutlook,
+  // accessTokenOutlook,
+  // getFiltersFromAutomationOutlook,
   sendEmailWithOutlook,
 } = require("../services/automate/api/outlook");
+
 const {
   getOneDriveFiles,
-  getTokenOnedrive,
+  // getTokenOnedrive,
 } = require("../services/automate/api/onedrive");
-const { sendWhatsAppMessage } = require("../services/automate/api/whatsapp");
+
+// const { sendWhatsAppMessage } = require("../services/automate/api/whatsapp");
 
 const addAuthController = async (req, res) => {
   try {
@@ -89,7 +94,6 @@ const addAuthController = async (req, res) => {
       const imap = new Imap(imapConfig);
 
       imap.once("ready", () => {
-        console.log("Conexión IMAP a Gmail establecida con éxito");
         imap.end();
         resolve(true);
       });
@@ -183,7 +187,6 @@ const getAuthController = async (req, res) => {
     });
 
     if (type === "Telematel") {
-      console.log("automations.docs", automations.docs);
       return res.status(200).send({
         data: automations.docs,
         type: "Telematel",
@@ -496,14 +499,30 @@ const filterGptController = async (req, res) => {
   return res.status(200).send(reponseGPT);
 };
 
-// const filterGptImageController = async (req, res) => {
-//   const { prompt, token } = req.body;
 
-//   const reponseGPT = await filterGptImage(prompt, token);
-//   console.log("esto es reponseGPT", reponseGPT);
-//   // const reponseGPT = await filterGpt(body.prompt, body.token);
-//   return res.status(200).send(reponseGPT);
-// };
+const filterImageGptController = async (req, res) => {
+  try {
+
+    const file = req.file;
+    const user = req.user;
+
+    const attachmentData = await filetImageGPT({
+      attach: file,
+      token: user.tokenGPT,
+    });
+
+    console.log("filter image", attachmentData.data[0]);
+
+    // return res.status(200).json({ message: "ok", data: attachmentData }); 
+    return res.status(200).send(attachmentData.data[0]);
+
+  } catch (error) {
+    console.log("error", error);
+    return res.status(200).json({ message: "error uploading file" });
+  }
+}
+
+
 
 const tryConnectionAutomateController = async (req, res) => {
   try {
@@ -588,12 +607,6 @@ const importConnectionAttachmentController = async (req, res) => {
       selector: { id: automationId },
     });
 
-    console.log("automation name", {
-      attachmentId,
-      automationId,
-      emailId,
-      name,
-    });
 
     const automationBody = automation.docs[0];
     let dataFromAuth;
@@ -1434,7 +1447,6 @@ const telematelIsAuthenticatedController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
 
-  console.log("id =>", id);
 
   try {
     const dbAuth = await connectDB(`db_${id}_auth`);
@@ -1442,7 +1454,6 @@ const telematelIsAuthenticatedController = async (req, res) => {
       selector: { userId: id, type: "Telematel" },
     });
 
-    console.log("result.docs", result.docs);
 
     if (result.docs.length > 0) {
       res.status(200).send({
@@ -1481,7 +1492,6 @@ const telematelFilesController = async (req, res) => {
     });
     const result = await Promise.all(allDocsFromId);
 
-    console.log("result", result);
 
     if (result.length > 0) {
       res.status(200).send({
@@ -1543,6 +1553,7 @@ module.exports = {
     getAllUserAutomationsByInputSeachController
   ),
   filterGptController: catchedAsync(filterGptController),
+  filterImageGptController: catchedAsync(filterImageGptController),
 
   /* <=================> Start OneDrive controllers <=================> */
   oneDriveAuthController: catchedAsync(oneDriveAuthController),

@@ -18,6 +18,7 @@ const {
   deleteAuthController,
   getAllUserAutomationsByInputSeachController,
   filterGptController,
+  filterImageGptController,
 
   outlookAuthController,
   outlookRedirectController,
@@ -47,14 +48,14 @@ const {
 
 const { 
   goAutomate,
-  goFilterAutomate,
+  // goFilterAutomate,
   iniAutomate
  } = require("../services/automate/index");
 
 // -------------------------------
 automationsRouter
 .post("/go", authenticateToken, upload.single("file"), goAutomate)
-.post("/goFilter", authenticateToken, upload.single("file"), goFilterAutomate)
+// .post("/goFilter", authenticateToken, upload.single("file"), goFilterAutomate)
 
 .post("/ini", authenticateToken, iniAutomate)
 .get("/refresh", iniAutomate)
@@ -85,6 +86,7 @@ automationsRouter
 .delete("/deleteAuth/:authId", authenticateToken, deleteAuthController) 
 .post("/getAllUserAutomations", authenticateToken, getAllUserAutomationsByInputSeachController)
 .post("/filtergpt", authenticateToken, filterGptController)
+.post("/filterImageGpt", authenticateToken, upload.single("file"), filterImageGptController)
 
 .get("/oneDriveAuth/:id/:from", oneDriveAuthController)
 .get("/oneDriveRedirect", oneDriveRedirectController)

@@ -28,6 +28,7 @@ import { useTranslation } from "react-i18next";
 import SelectAgentModal from "../../../screens/ChatView/SelectAgentModal/SelectAgentModal";
 import { useNavigate } from "react-router-dom";
 import i18next from "i18next";
+import FiltersDropdownContainer from "../../FiltersDropdownContainer/FiltersDropdownContainer";
 
 const PanelAutomate = ({
   type,
@@ -53,7 +54,7 @@ const PanelAutomate = ({
   const [t] = useTranslation("Panelautomate");
   const automate = useSelector((state) => state.automate);
   const [dataFilter, setDataFilter] = useState(data);
-  const [filterType, setfilterType] = useState("Todas");
+  const [filterType, setfilterType] = useState(t("all"));
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   // const [typeFilterButton, setTypeFilterButton] = useState("input");
@@ -67,10 +68,49 @@ const PanelAutomate = ({
 const navigate = useNavigate()
   const dispatch = useDispatch();
 
+    const [selectedOption, setSelectedOption] = useState({
+      ['Orden Alfabético']: "A-Z",
+      [t("orderByType")]: t('all'), // Valor predeterminado para "Orden Alfabético"
+      
+    });
+
+    const options = [
+      {
+        name: "Orden Alfabético",
+        label: t("alphabeticOrder"),
+        subOptions: [
+          { display: "A-Z", value: "A-Z" },
+          { display: "Z-A", value: "Z-A" },
+        ],
+      },
+      {
+        name: t("orderByType"),
+        label: t("orderByType"),
+        subOptions: [
+          { display: t('all'), value: t('all') },
+          { display: t('input'), value: t('input') },
+           { display: t('output'), value: t('output')},
+        ],
+      },
+  
+      // { name: "# Transacciones", subOptions: ["Mayor a menos", "Menor a mayor"] },
+    ];
+
+      useEffect(() => {
+        setfilterType(selectedOption[t("orderByType")]);
+      }
+      , [selectedOption[t("orderByType")]]);
+
+            useEffect(() => {
+              console.log("esto es selectedOption[t('alphabeticOrder')]", selectedOption['Orden Alfabético'])
+       orderedData();
+      }
+      , [selectedOption['Orden Alfabético']]);
+
   useEffect(() => {
-    if (filterType === "Todas") {
+    if (filterType === t('all')) {
       setRenderKey((prev) => prev + 1);
-    } else if (filterType === "Entrada") {
+    } else if (filterType === t('input')) {
       setRenderKey((prev) => prev + 1);
     }
   }, [filterType]);
@@ -95,6 +135,7 @@ const navigate = useNavigate()
     setDataFilter(newData);
   }, [filterType]);
 
+ 
   const [activeCard, setActiveCard] = useState(null);
 
   const handleCardClick = (id) => {
@@ -233,8 +274,23 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
     } 
   }
 
-  console.log("automationData 101 =>", automationData)
-  
+    const orderedData = () => {
+      dataFilter.sort((a, b) => {
+                      const order = selectedOption['Orden Alfabético'];
+                      const nameA = (
+                        a.type ||
+                        ""
+                      ).toLowerCase();
+                      const nameB = (
+                        b.type ||
+                        ""
+                      ).toLowerCase();
+                      if (order == "A-Z") return nameA.localeCompare(nameB);
+                      if (order == "Z-A") return nameB.localeCompare(nameA);
+                      return 0; // sin orden si el valor no está definido
+                    })
+                  }
+
   return (
     <ModalBlackBgTemplate
       close={close}
@@ -313,8 +369,19 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
               <CustomSearchbar
                 searchTerm={searchTerm}
                 setSearchTerm={setSearchTerm}
+                father={"panelAutomate"}
+                customStyle={{
+                  flexDirection: "column",padding: "6px 0px"}}
+                children={
+                  <FiltersDropdownContainer
+                                setSelectedFilters={setSelectedOption}
+                                selectedFilters={selectedOption}
+                                options={options}
+                              />
+                }
               />
-              <div className={styles.buttons_header}>
+                
+              {/* <div className={styles.buttons_header}>
                 <button
                   onClick={() => setfilterType("Todas")}
                   className={`${styles.button_header} ${filterType === "Todas" && styles.button_header_active}`}
@@ -333,8 +400,8 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
                 >
                   {t("output")}
                 </button>
-              </div>
-              {filterType === "Todas" ? (
+              </div> */}
+              {filterType === t("all") ? (
                 <React.Fragment key={renderKey}>
                   <p style={{ fontWeight: "bold", fontSize: "14px" }}>
                     {`(${dataFilter.filter((card) => card.role === "input").length})`}{" "}
@@ -403,7 +470,7 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
               ) : (
                 <React.Fragment key={renderKey}>
                   <p style={{ fontWeight: "bold" }}>
-                    {filterType === "Entrada" ? (
+                    {filterType === t("input") ? (
                       <p style={{ fontWeight: "bold", fontSize: "14px" }}>
                         {`(${dataFilter.filter((card) => card.role === "input").length})`}{" "}
                         {t("inputAutomations")}
@@ -422,7 +489,7 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
                           .filter(
                             (cardFilter) =>
                               cardFilter.role ===
-                              (filterType === "Entrada" ? "input" : "output")
+                              (filterType === t("input") ? "input" : "output")
                           )
                           .map((card, index) => {
                             return (

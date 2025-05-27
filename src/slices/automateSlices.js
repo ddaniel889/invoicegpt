@@ -9,7 +9,7 @@ import {
   addAuth,
   getWhatssapQr,
   createLabelTitleDescription,
-  goFilterAutomate,
+  filterImageGpt,
   getAuth,
   tryConnectionAutomate,
   importConnectionAttachment,
@@ -418,14 +418,14 @@ const automationsSlices = createSlice({
       })
 
       // CREATE LABEL WITH IMAGE FILTER
-      .addCase(goFilterAutomate.pending, (state) => {
+      .addCase(filterImageGpt.pending, (state) => {
         state.loading = true;
       })
-      .addCase(goFilterAutomate.fulfilled, (state, action) => {
+      .addCase(filterImageGpt.fulfilled, (state, action) => {
         state.loading = false;
         state.labelTitleDescription = action.payload;
       })
-      .addCase(goFilterAutomate.rejected, (state, action) => {
+      .addCase(filterImageGpt.rejected, (state, action) => {
         state.error = action.payload;
         state.loading = false;
       })
