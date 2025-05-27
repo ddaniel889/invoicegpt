@@ -15,6 +15,10 @@ const notificationRouter = require("./notifications");
 const whatsappTokenRouter = require("./whatsappToken");
 // mainRouter.use("/emailManager", routerEmailManager);
 
+const newsRouter = require("./news");
+mainRouter.use("/news", newsRouter); // habilita /api/news
+
+
 
 mainRouter.use("/user", routerUser);
 mainRouter.use("/stripe", routerStripe);
