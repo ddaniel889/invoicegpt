@@ -63,7 +63,7 @@ const Layout = () => {
 
     useEffect(() => {
       console.log('desactive ini automate')
-      dispatch(iniAutomate())
+      // dispatch(iniAutomate())
     }, [])
 
     useEffect(() => {

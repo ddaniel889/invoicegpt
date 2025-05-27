@@ -291,6 +291,7 @@ const documentGPT = async ({
 
 
 
+
 const processItems = (obj, gpt) => {
   let forLines = {};
   function getDateComponent(dateString, opt) {
@@ -505,9 +506,7 @@ const getGPTData = async ({ attach, token }) => {
 
       while (attempts < maxAttempts) {
         attempts++;
-
         let attemptResult;
-
         if (attempts === 2 && !clientCifFound) {
           attemptResult = await documentGPT({
             token,
@@ -516,7 +515,6 @@ const getGPTData = async ({ attach, token }) => {
             searchNif: true,
           });
         } else if (attempts === 2 && clientCifFound) {
-
           attemptResult = await documentGPT({
             token,
             image: imageUrl,
@@ -749,7 +747,6 @@ const getGPTImageData = async ({ attach, token }) => {
 };
 
 
-
 const filterGpt = async (prompt, token) => {
   try {
     console.log("prompt", prompt);
@@ -847,8 +844,6 @@ const filterGpt = async (prompt, token) => {
     return "Error fetching response";
   }
 };
-
-
 
 const filterImageGpt = async ({
   token,
