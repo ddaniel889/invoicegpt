@@ -315,8 +315,7 @@ useEffect(() => {
 }, [message, passwordChanged, codeSent]);
 
 const updateSecondFactorAuthStatus = async () => {
-  const res = await dispatch(updateSecondFactorAuth({id:user.id, secondFactorAuth:secondFactorAuth}));
-  console.log(res);
+  const res = await dispatch(updateSecondFactorAuth({id:user.id, secondFactorAuth:secondFactorAuth}));  
   };
 useEffect(()=>{
   if(secondFactorAuth === null){
@@ -497,7 +496,7 @@ useEffect(()=>{
             action={()=>setSecondFactorAuth(!secondFactorAuth)}
             type="white"
             headerStyle={{borderRadius:"50px"}}
-              >{secondFactorAuth ? 'Enable' : 'Disabled'}
+              >{secondFactorAuth ? 'Enabled' : 'Disabled'}
                 </Button>          
         </div>
         <div className={styles.info}>

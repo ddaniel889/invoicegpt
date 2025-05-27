@@ -361,7 +361,6 @@ const setFinishTutorialTrueController = async (req, res) => {
 const setSecondFactorAuthController = async (req, res) => {
   try {
     const {id,secondFactorAuth} = req.body;
-    console.log(secondFactorAuth)
     if (!id) {
       return res.status(400).json({ success: false, message: "User ID is required." });
     }
