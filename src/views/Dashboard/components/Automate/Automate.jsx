@@ -54,12 +54,18 @@ const Automate = ({
 
    useEffect(() => {
           if(search){
-            let automationData = userAutomations.find(automation => automation._id == search )
-            dispatch(setAutomateSelected(automationData));
-            typeContent(automationData.type, automationData)
+            if(userAutomations.length > 0 ) {
+
+              console.log('userAutomations',userAutomations)
+              let automationData = userAutomations.find(automation => automation._id == search )
+              console.log('test de busqueda',automationData)
+              console.log('test de search',search)
+              dispatch(setAutomateSelected(automationData));
+              typeContent(automationData.type, automationData)
+            }
 
           }          
-    },[])
+    },[userAutomations])
 
   const handleDataFilter = (searchTerm) => {
     const filteredData = data.filter((card) =>
@@ -88,6 +94,11 @@ const Automate = ({
 
   const handleCloseNewClient = () => {
     setIsAnimating(true);
+    window.history.pushState(
+      {},
+      "",
+      `${window.location.pathname}`
+    );
     setTimeout(() => {
       setIsModalAutomate(false);
       setIsAnimating(false);

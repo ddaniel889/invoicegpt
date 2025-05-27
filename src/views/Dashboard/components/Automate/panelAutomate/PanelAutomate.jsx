@@ -125,6 +125,8 @@ const navigate = useNavigate()
     title = automateNameTitleOut;
   }
 
+  console.log('typetesttt',type)
+  console.log('automationData.selectedEmailConnection',selectedEmailConnection)
   const handleTestConnection = async () => {
     if (type === "Gmail") {
       if (automationData.selectedEmailConnection.email) {
@@ -247,7 +249,7 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
             setState={close}
             setIsModalAutomate={setIsModalAutomate}
           >
-            {selectedEmailConnection && handleShowTestConnection() ? (
+            {selectedEmailConnection.email && handleShowTestConnection() ? (
               <Button
                 action={() => {
                   filterUserAutomations.length > 0

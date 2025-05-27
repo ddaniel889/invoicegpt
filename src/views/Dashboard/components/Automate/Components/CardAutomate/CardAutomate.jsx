@@ -8,6 +8,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { setAutomateSelected } from "../../../../../../slices/automateSlices";
 import { useTranslation } from "react-i18next";
 import AgoDate, { agoDateUtil } from "../../../../../../utils/agoDateUtil";
+import { useLocation, useParams } from "react-router-dom";
 
 const CardAutomate = ({
   name,
@@ -40,6 +41,8 @@ const CardAutomate = ({
   close,
   data_contain_styles={}
 }) => {
+  const params = useLocation()
+  console.log('params',window.location)
   const [t] = useTranslation("Preview");
   const dispatch = useDispatch();
   // const [showDeletePopup, setShowDeletePopup] = useState(false);
@@ -128,6 +131,22 @@ const CardAutomate = ({
           if (fromPanel) {
             console.log("entro en if");
             available && typeContent(type, automateSelected);
+            if(automationData.id && window.location.search){
+
+              window.history.pushState(
+                {},
+                "",
+                `${window.location.pathname}?automation=${automationData.id}`
+              );
+            }else{
+              console.log('window.location.pathnamewindow.location.pathname',window.location.pathname)
+              window.history.pushState(
+                {},
+                "",
+                `${window.location.pathname}`
+              );
+
+            }
           } else {
             console.log(
               "entro en else",
