@@ -417,7 +417,7 @@
 
 
 
-
+/* 
       &::before {
         content: attr(data-tooltip);
         position: absolute;
@@ -436,7 +436,6 @@
 
       }
 
-      /* Flecha del tooltip */
       &::after {
         content: "";
         position: absolute;
@@ -450,12 +449,11 @@
         transition: all 0.3s ease;
       }
 
-      /* Mostrar tooltip al hover */
       &:hover::before,
       &:hover::after {
         opacity: 1;
         visibility: visible;
-      }
+      } */
 
       svg,
       img {
