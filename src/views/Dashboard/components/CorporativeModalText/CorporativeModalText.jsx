@@ -37,11 +37,11 @@ const CorporativeModalText = ({ title, message, setState,action,setAction,father
         <HeaderCard title={title} setState={setState}>
           
         </HeaderCard>
-
+        {father !== 'logout' &&
          <div className={styles.textContainerGeneral}>
 
           <p>{message}</p>
-          </div>
+          </div>}
         {father === 'logout' &&
         <div className={styles.modalContainer}>
         <div className={styles.CorporativeModalText}>

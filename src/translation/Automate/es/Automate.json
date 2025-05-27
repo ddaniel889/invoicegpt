@@ -71,5 +71,6 @@
     "selectAnAccount":"Selecciona una cuenta",
     "notYetAdded":"Todavia no se ha añadido",
     "alphabeticOrder":"Orden Alfabético",
-    "selectCategoryAndConcept":"Selecciona una categoria y concepto"
+    "selectCategoryAndConcept":"Selecciona una categoria y concepto",
+    "orderByType":"Ordenar por tipo"
 }
