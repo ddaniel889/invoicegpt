@@ -2,6 +2,27 @@
   display: flex;
   overflow: hidden;
   position: relative;
+
+  h3 {
+    color: var(--_10a37f-background);
+  }
+  
+  p {
+    color: var(--_18181b-color);
+    font-size: 10px;
+    font-weight: 400;
+    margin: 0;
+    padding: 0;
+  }
+  
+  span{
+    font-size: 14px;
+    color: #B4B4B4;
+    font-weight: 300;
+    padding: 0;
+    margin: 0;
+  }
+  
 }
 
 .ProfileImageContainer {
@@ -132,25 +153,6 @@
   gap: 10px;
 }
 
-h3 {
-  color: var(--_10a37f-background);
-}
-
-p {
-  color: var(--_18181b-color);
-  font-size: 14px;
-  font-weight: 400;
-  margin: 0;
-  padding: 0;
-}
-
-span{
-  font-size: 14px;
-  color: #B4B4B4;
-  font-weight: 300;
-  padding: 0;
-  margin: 0;
-}
 
 /* Media Queries */
 @media (min-width: 768px) {
