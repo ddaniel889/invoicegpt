@@ -177,12 +177,7 @@ const NotificationsView = () => {
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [fileNameS3, setFileNameS3] = useState(null);
   return (
-    <PanelTemplate
-      setSwiped={setSwiped}
-      swiped={swiped}
-      setSelectedFileS3={setSelectedFileS3}
-      setFileNameS3={setFileNameS3}
-    >
+
       <div
         className={styles.container}
         // style={{
@@ -309,7 +304,7 @@ const NotificationsView = () => {
           // </div>
         )}
       </div>
-    </PanelTemplate>
+
   );
 };
 

@@ -1929,7 +1929,7 @@ export const ChatBody = ({
   );
 };
 
-const ChatView = () => {
+const ChatView = ({}) => {
   const [t] = useTranslation("ChatView");
   const { agentId, chatId } = useParams();
   const navigate = useNavigate();
@@ -2481,18 +2481,18 @@ const ChatView = () => {
   });
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [fileNameS3, setFileNameS3] = useState(null);
+  // <PanelTemplate
+  //   menuOpenChat={menuOpenChat}
+  //   setMenuOpenChat={setMenuOpenChat}
+  //   setSwiped={setSwiped}
+  //   swiped={swiped}
+  //   customContentTemplate={{
+  //     width: "100vw",
+  //   }}
+  //   setSelectedFileS3={setSelectedFileS3}
+  //   setFileNameS3={setFileNameS3}
+  // >
   return (
-    <PanelTemplate
-      menuOpenChat={menuOpenChat}
-      setMenuOpenChat={setMenuOpenChat}
-      setSwiped={setSwiped}
-      swiped={swiped}
-      customContentTemplate={{
-        width: "100vw",
-      }}
-      setSelectedFileS3={setSelectedFileS3}
-      setFileNameS3={setFileNameS3}
-    >
       <div className={styles.chatSection}>
         <ChatMenu
           chatId={chatId}
@@ -2594,8 +2594,8 @@ const ChatView = () => {
         )}
         {showNewContact && <NewBIll setShowNewBill={setShowNewContact} />}
       </div>
-    </PanelTemplate>
   );
+    {/* </PanelTemplate> */}
 };
 
 export default ChatView;
