@@ -1,6 +1,8 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./Button.module.css";
 
+
+ 
 const Button = ({
   children,
   type = "green",
@@ -34,6 +36,25 @@ const Button = ({
     >
       {children}
     </button>
+  );
+};
+
+
+
+export const ButtonDiferentContentScreen = ({ threshold, smallContent, largeContent, buttonProps }) => {
+  const [screenWidth, setScreenWidth] = useState(window.innerWidth);
+
+  useEffect(() => {
+    const handleResize = () => setScreenWidth(window.innerWidth);
+    window.addEventListener("resize", handleResize);
+    
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+  return (
+      <Button {...buttonProps} >
+        {screenWidth < threshold ? smallContent : largeContent}
+      </Button>
+      
   );
 };
 

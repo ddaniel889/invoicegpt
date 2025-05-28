@@ -52,7 +52,7 @@ const PaginationTables = ({
   };
 
   return (
-    <div className={styles.paginationContainer}  style={father === 'automate' ? {width:"100%", maxWidth:"100%", justifyContent:"space-between"}:{}}>
+    <div className={`${styles.paginationContainer} ${styles.pagination}`}  style={father === 'automate' ? {width:"100%", maxWidth:"100%", justifyContent:"space-between"}:{}}>
       {totalData > limit && (
         <div className={styles.paginationContainer}>
           <Button

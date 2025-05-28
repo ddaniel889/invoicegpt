@@ -87,7 +87,7 @@ const goAutomate = async (req, res) => {
           });
         }
 
-        const automateType = 'telematel1'
+        const automateType = 'telematel'
 
         if (automateType === 'telematel') {
           console.log('telematellllll')
@@ -109,7 +109,6 @@ const goAutomate = async (req, res) => {
           //     password: 'GOtmt%',
           //   }
           // });
-          console.log('56779')
         } else {
           const attachmentData = await getGPTData({
             attach: file,

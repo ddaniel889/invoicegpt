@@ -9,6 +9,8 @@ const bodyParser = require("body-parser");
 const path = require("path");
 const api = require(`./routers/index`);
 
+
+
 const app = express();
 const server = http.createServer(app);
 
@@ -58,6 +60,8 @@ app.use(bodyParser.raw({ type: "application/octet-stream", limit: "500mb" }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+app.use("/api", api);
+
 app.use((req, res, next) => {
   next();
 });
@@ -66,7 +70,7 @@ const pdfsPath = path.join(__dirname, "public", "pdfs");
 
 // Hacer que solo la carpeta "pdfs" sea accesible dentro de "public"
 app.use("/pdfs", express.static(pdfsPath));
-app.use("/api", api);
+//app.use("/api", api);
 
 // https://facturagpt.com/public/assets/icon/file.svg
 // app.use('/public', express.static('public'));

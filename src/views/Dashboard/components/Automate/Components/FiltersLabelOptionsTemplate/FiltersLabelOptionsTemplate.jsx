@@ -4,6 +4,7 @@ import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 import CarouselSelector from "../FileInput/selectInfoToProcces/CarouselSelector";
 import { FaChevronDown } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
+import MentionInput from "../MentionInput/MentionInput";
 
 const FiltersLabelOptionsTemplate = ({
   conditionCurrency,
@@ -199,13 +200,7 @@ const FiltersLabelOptionsTemplate = ({
           formAutomateContainerRef={formAutomateContainerRef}
         />
       )}
-
-      <input
-        type="text"
-        placeholder="1000"
-        value={conditionValue}
-        onChange={(e) => setConditionValue(e.target.value)}
-      />
+<MentionInput />
     </div>
   );
 };

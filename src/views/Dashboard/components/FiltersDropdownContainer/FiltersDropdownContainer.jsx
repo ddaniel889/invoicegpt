@@ -136,7 +136,9 @@ const FiltersDropdownContainer = ({
           onClick={handleDropdownToggle}
           ref={dropdownRef}
         >
-          {t('sortBy')}:{" "}
+          <span className={styles.sortBy}>
+            {t('sortBy')}:{" "}
+          </span>
           <b>
             {currentOptionSelected ? t(`${currentOptionSelected}`) : selectedFilters && Object.keys(selectedFilters).length
               ?  t('filtersApplied')

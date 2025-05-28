@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { useLocation , useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
@@ -18,6 +18,7 @@ import { iniAutomate } from "./actions/automate";
 import { AppProvider } from "./context/AppContext.js";
 
 import store from "./utils/store";
+
 
 import LandingPage from "./views/Dashboard/screens/Landing/Landing.jsx";
 import Pricing from "./views/Dashboard/screens/Pricing/Pricing.jsx";
@@ -48,6 +49,7 @@ import NewAgentComponent from "./views/Dashboard/components/NewAgentComponent/Ne
 import "./index.css";
 import tinycolor from 'tinycolor2';
 
+import PanelTemplateWrapper from "./views/Dashboard/components/PanelTemplate/PanelTemplateWrapper.jsx";
 
 const Layout = () => {
 
@@ -63,23 +65,23 @@ const Layout = () => {
     const dispatch = useDispatch()
 
     function generarColoresDesdeBase(baseHex) {
-  const base = tinycolor(baseHex);
+      const base = tinycolor(baseHex);
 
-  const color2 = base.clone().lighten(10).toHexString(); // como #16c098
-  const color3 = tinycolor.mix('#ffffff', base, 90).toHexString(); // como #e6fff9
-  const color4 = base.clone().lighten(10).setAlpha(0.13).toHex8String(); // como #16c09821
-  const color5 = color2; // mismo que color2
-  const color6 = base.clone().lighten(10).setAlpha(0.18).toHex8String(); // 18% opacidad
+      const color2 = base.clone().lighten(10).toHexString(); // como #16c098
+      const color3 = tinycolor.mix('#ffffff', base, 90).toHexString(); // como #e6fff9
+      const color4 = base.clone().lighten(10).setAlpha(0.13).toHex8String(); // como #16c09821
+      const color5 = color2; // mismo que color2
+      const color6 = base.clone().lighten(10).setAlpha(0.18).toHex8String(); // 18% opacidad
 
-  return {
-    '--_10a37f-background': base.toHexString(),         // color base
-    '--_16c098-background': color2,                     // más claro
-    '--e6fff9-background': color3,                      // fondo casi blanco
-    '--_16c09821-background': color4,                   // mismo que 2 pero con opacidad
-    '--_16c098-color': color5,                           // texto (mismo que 2)
-     '--_16c0982e-background': color6 
-  };
-}
+      return {
+        '--_10a37f-background': base.toHexString(),         // color base
+        '--_16c098-background': color2,                     // más claro
+        '--e6fff9-background': color3,                      // fondo casi blanco
+        '--_16c09821-background': color4,                   // mismo que 2 pero con opacidad
+        '--_16c098-color': color5,                           // texto (mismo que 2)
+        '--_16c0982e-background': color6
+      };
+    }
 
     useEffect(() => {
       console.log('desactive ini automate')
@@ -98,7 +100,7 @@ const Layout = () => {
 
       return () => clearTimeout(timer)
     }, [user])
-    
+
     useEffect(() => {
       if (user?.language) {
         localStorage.setItem('language', user.language);
@@ -108,29 +110,29 @@ const Layout = () => {
 
 
     useEffect(() => {
-        if (theme === "custom" && colorCustom) {
-      // Aplicamos la variable CSS directamente al root
-      const colors = generarColoresDesdeBase(colorCustom);
-      Object.entries(colors).forEach(([key, value]) => { document.documentElement.style.setProperty(key, value); });
-      // document.documentElement.style.setProperty("--_10a37f-background", colorCustom);
-    }
+      if (theme === "custom" && colorCustom) {
+        // Aplicamos la variable CSS directamente al root
+        const colors = generarColoresDesdeBase(colorCustom);
+        Object.entries(colors).forEach(([key, value]) => { document.documentElement.style.setProperty(key, value); });
+        // document.documentElement.style.setProperty("--_10a37f-background", colorCustom);
+      }
 
-    // Cambiamos el tema como siempre
-    document.documentElement.setAttribute("data-theme", theme);
-    if( theme === "light" ) {
-      document.documentElement.style.setProperty("--_10a37f-background","#10a37f");
-      document.documentElement.style.setProperty("--_16c098-background","#16c098");
-      document.documentElement.style.setProperty("--e6fff9-background","#e6fff9");
-      document.documentElement.style.setProperty("--_16c09821-background","#16c09821");
-      document.documentElement.style.setProperty("--_16c098-color","#16c098");
-      document.documentElement.style.setProperty("--_16c0982e-background","#16c0982e");
-      //--_16c098-background
-      //--e6fff9-background
-      //--_16c09821-background
-      //--_16c098-color
-      //--_16c0982e-background;
-    }
-    }, [theme,colorCustom]);
+      // Cambiamos el tema como siempre
+      document.documentElement.setAttribute("data-theme", theme);
+      if (theme === "light") {
+        document.documentElement.style.setProperty("--_10a37f-background", "#10a37f");
+        document.documentElement.style.setProperty("--_16c098-background", "#16c098");
+        document.documentElement.style.setProperty("--e6fff9-background", "#e6fff9");
+        document.documentElement.style.setProperty("--_16c09821-background", "#16c09821");
+        document.documentElement.style.setProperty("--_16c098-color", "#16c098");
+        document.documentElement.style.setProperty("--_16c0982e-background", "#16c0982e");
+        //--_16c098-background
+        //--e6fff9-background
+        //--_16c09821-background
+        //--_16c098-color
+        //--_16c0982e-background;
+      }
+    }, [theme, colorCustom]);
 
 
     if (!init || isLoading) {
@@ -147,42 +149,57 @@ const Layout = () => {
       )
     }
 
+
+    // const PanelTemplate = lazy(() => import("./views/Dashboard/components/PanelTemplate/PanelTemplate.jsx"));
+
+
+
     return (
       <>
-      <Routes location={state?.backgroundLocation || location} >
-      
-        <Route path="/un-payment" element={<UnPayment />} />
-        <Route path="/home" element={<Dashboard />} />
-        <Route path="/accounts" element={<AccountsDashboard />} />
-        <Route path="/users" element={<UsersDashboard />} />
-        <Route path="/contacts" element={<Contacts />} />
-        <Route path="/docs/:id" element={<Transactions />} />
-        <Route path="/docs/:contactId/:docsId" element={<NewBIll />} />
-        <Route path="/contacts/:contactId" element={<NewContact />} />
-        <Route path="/assets" element={<Assets />} />
-        <Route path="/assets/:assetId" element={<NewAsset />} />
-        <Route path="/chat" element={<ChatView />} />
-        <Route path="/chat/agent/:id" element={<ChatView />} />
-        <Route path="/agent" element={<NewAgentComponent />} />
-        <Route path="/agent/:id" element={<NewAgentComponent />} />
-        <Route path="/chat/:agentId" element={<ChatView />} />
-        <Route path="/chat/:agentId/:chatId" element={<ChatView />} />
-        <Route path="/articlestransactions" element={<ArticlesTransactions />} />
-        <Route path="/notification" element={<NotificationsView />} />
-        <Route path="/panel/path/:path" element={<InvoicePanel />} />
-        <Route path="/panel/:id" element={<InvoicePanel />} />
-        <Route path="/panel" element={<InvoicePanel />} />
-        <Route path="*" element={<ChatView />} />
-      </Routes>
-      
-         {state?.backgroundLocation && (
-        <Routes>
+        <Routes location={state?.backgroundLocation || location} >
+          <Route path="/home" element={<PanelTemplateWrapper><Dashboard /></PanelTemplateWrapper>}></Route>
+          <Route path="/contacts" element={<PanelTemplateWrapper><Contacts /></PanelTemplateWrapper>}></Route>
+          <Route path="/contacts/:contactId" element={<PanelTemplateWrapper><NewContact /></PanelTemplateWrapper>}></Route>
+          <Route path="/assets" element={<PanelTemplateWrapper><Assets /></PanelTemplateWrapper>}></Route>
+          <Route path="/assets/:assetId" element={<PanelTemplateWrapper><NewAsset /></PanelTemplateWrapper>}></Route>
+          <Route path="/notification" element={<PanelTemplateWrapper><NotificationsView /></PanelTemplateWrapper>}></Route>
+          {/* <Route path="/un-payment" element={<UnPayment />} /> */}
+          {/* <Route path="/home" element={<Dashboard />} /> */}
+          <Route path="/accounts" element={<AccountsDashboard />} />
+          <Route path="/users" element={<UsersDashboard />} />
+          <Route path="/contacts" element={<Contacts />} />
+          <Route path="/docs/:id" element={<Transactions />} />
+          <Route path="/docs/:contactId/:docsId" element={<NewBIll />} />
+          {/* <Route path="/contacts/:contactId" element={<NewContact />} /> */}
+          {/* <Route path="/assets" element={<Assets />} /> */}
+          {/* <Route path="/assets/:assetId" element={<NewAsset />} /> */}
+          <Route path="/chat" element={<PanelTemplateWrapper isOpenChat={true}><ChatView /></PanelTemplateWrapper>} />
+          <Route path="/chat/:agentId" element={<PanelTemplateWrapper isOpenChat={true}><ChatView /></PanelTemplateWrapper>} />
+          <Route path="/chat/:agentId/:chatId" element={<PanelTemplateWrapper isOpenChat={true}><ChatView /></PanelTemplateWrapper>} />
+          <Route path="/agent" element={<PanelTemplateWrapper isOpenChat={true}><NewAgentComponent /></PanelTemplateWrapper>} />
+          <Route path="/agent/:id" element={<PanelTemplateWrapper isOpenChat={true}><NewAgentComponent /></PanelTemplateWrapper>} />
+          {/* <Route path="/chat" element={<ChatView />} />
+          <Route path="/chat/agent/:id" element={<ChatView />} />
+          <Route path="/chat/:agentId" element={<ChatView />} />
+          <Route path="/chat/:agentId/:chatId" element={<ChatView />} />
           <Route path="/agent" element={<NewAgentComponent />} />
-          <Route path="/contacts/:contactId" element={<NewContact />} />
-          <Route path="/assets/:assetId" element={<NewAsset />} />
-          <Route path="/agent/:id" element={<NewAgentComponent />} />
+          <Route path="/agent/:id" element={<NewAgentComponent />} /> */}
+          <Route path="/articlestransactions" element={<ArticlesTransactions />} />
+          {/* <Route path="/notification" element={<NotificationsView />} /> */}
+          <Route path="/panel/path/:path" element={<InvoicePanel />} />
+          <Route path="/panel/:id" element={<InvoicePanel />} />
+          <Route path="/panel" element={<InvoicePanel />} />
+          <Route path="*" element={<ChatView />} />
         </Routes>
-      )}
+
+        {state?.backgroundLocation && (
+          <Routes>
+            <Route path="/agent" element={<NewAgentComponent />} />
+            <Route path="/contacts/:contactId" element={<NewContact />} />
+            <Route path="/assets/:assetId" element={<NewAsset />} />
+            <Route path="/agent/:id" element={<NewAgentComponent />} />
+          </Routes>
+        )}
 
       </>
     );
