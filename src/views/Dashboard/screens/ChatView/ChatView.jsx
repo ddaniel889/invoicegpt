@@ -538,7 +538,10 @@ const ChatMenu = ({
 
                   return (
                     <div key={group}>
-                      <h3>{groupTitle}</h3>
+                      {/* <h3>{groupTitle}</h3> */}
+                       <div className={styles.groupTitle}    >
+                      <strong>{groupTitle}</strong>
+                    </div>
                       <ul>
                         {filteredChats
 
@@ -682,7 +685,7 @@ const ChatMenu = ({
                         </div>
                       </li>
                     ))}
-
+                   
                   {/* Texto separador */}
                   {[...filteredAgents].some((agent) => agent.type === "public") && (
                     <li className={`${styles.publicAgentsLabel} ${styles.liSinHover}`}>
@@ -1600,16 +1603,7 @@ export const ChatBody = ({
       <div >
             {/* <div className={`${styles.chatContainerBorder} ${isLoadBot && styles.chatContainerBorderAnimation}`}> */}
             <div >
-            {containsArroba && 
-              <ContactsPopup
-              ref={contactsRef}
-              handleSelectItem={handleSelectItem}
-              type={'chat'}
-              inputValue={inputValue.split("@").pop()}
-              customStyle={{top:"initial", bottom:"100%"}}
-              handleClickFocus={handleClickFocus}
-            />
-            }
+          
             <div
               className={`${styles.chat} ${isLoadBot && styles.chatContainerBorderAnimation}`}
               onDragOver={(e) => e.preventDefault()} // Necesario para permitir el drop
@@ -1631,6 +1625,16 @@ export const ChatBody = ({
                 }
               }}
             >
+                {containsArroba && 
+              <ContactsPopup
+              ref={contactsRef}
+              handleSelectItem={handleSelectItem}
+              type={'chat'}
+              inputValue={inputValue.split("@").pop()}
+              customStyle={{top:"initial", bottom:"100%"}}
+              handleClickFocus={handleClickFocus}
+            />
+            }
               {inputValue && <div  style={{
     transform: `translateY(-${scrollTop -2}px)`,
   }} className={`${styles.highlight}`} aria-hidden="true">{parseText(inputValue)}</div>}
@@ -1959,7 +1963,9 @@ const ChatView = ({}) => {
   // console.log("enviando el id por contacts", rowId);
 
   useEffect(()=>{
+    // console.log('esto es entra al useEffect de inputValue')
     if (inputValue.includes("@")) {
+      // console.log('esto es detecta un arroba')
       const countArroba = (text) => text.split('@').length - 1;
       const currentCount = countArroba(inputValue)
         // console.log('esto es arrobaCount',arrobaCount)
@@ -1974,13 +1980,18 @@ const ChatView = ({}) => {
         setItemsSelected([...newItemsSelected])
       }
       setArrobaCount(currentCount)
+      // console.log('esto es currentCount',currentCount)
+      // console.log('esto es selectItemCount',selectItemCount)
       if(currentCount > selectItemCount){
+        // console.log('esto es entra al if de arrobaCount')
           setContainsArroba(true)
       }else setContainsArroba(false)
-    } else {setContainsArroba(false)}
-
-
+    } else {setSelectItemCount(0)
+      setItemsSelected([])
+      setContainsArroba(false)}
   },[inputValue])
+
+  // console.log('esto es containsArroba',containsArroba)
 
   const handleSelectItem = (item) => {
    const prev = inputValue.split("@").slice(0,-1).join("@")
@@ -2006,9 +2017,9 @@ const ChatView = ({}) => {
           {part}
         </span>
           {showMiniProfileModal === ((index+1)/2)-1 && 
-          <MiniProfileModal showMiniProfileModal={showMiniProfileModal} index={((index+1)/2)-1} name={itemsSelected[((index+1)/2)-1].name ? itemsSelected[((index+1)/2)-1].name : itemsSelected[((index+1)/2)-1].contactName ? itemsSelected[((index+1)/2)-1].contactName : ""}
-            email={itemsSelected[((index+1)/2)-1].companyEmail ? itemsSelected[((index+1)/2)-1].companyEmail : itemsSelected[((index+1)/2)-1].description ? itemsSelected[((index+1)/2)-1].description : ""}
-             imageUrl={itemsSelected[((index+1)/2)-1].image ? itemsSelected[((index+1)/2)-1].image : emptyImage}/> }
+          <MiniProfileModal showMiniProfileModal={showMiniProfileModal} index={((index+1)/2)-1} name={itemsSelected[((index+1)/2)-1]?.name ? itemsSelected[((index+1)/2)-1].name : itemsSelected[((index+1)/2)-1]?.contactName ? itemsSelected[((index+1)/2)-1].contactName : ""}
+            email={itemsSelected[((index+1)/2)-1]?.companyEmail ? itemsSelected[((index+1)/2)-1].companyEmail : itemsSelected[((index+1)/2)-1]?.description ? itemsSelected[((index+1)/2)-1].description : ""}
+             imageUrl={itemsSelected[((index+1)/2)-1]?.image ? itemsSelected[((index+1)/2)-1].image : emptyImage}/> }
         </span>
       );
     }

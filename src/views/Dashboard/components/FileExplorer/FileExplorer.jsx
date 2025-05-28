@@ -96,6 +96,16 @@ export default function FileExplorer({
   console.log("userFilesuserFilesuserFilesuserFiles", userFiles);
   const { path } = useParams();
   const [tempPath, setTempPath] = useState("");
+  const [truncateActive, setTruncateActive] = useState(false);
+   const [selectedLocationNew, setSelectedLocationNew] = useState(
+      user?.id + "/"
+    );
+  const [isLoading, setIsLoading] = useState(false);
+  const [existCreateFolder, setExistCreateFolder] = useState(false);
+  const truncate = (text, maxLength) => {
+  if (text.length <= maxLength) return text;
+  return text.slice(0, maxLength - 2) + '..'; // Solo dos puntos
+};
 
   useEffect(() => {
     if (currentPath) {
@@ -930,13 +940,14 @@ export default function FileExplorer({
                   </div>
                 )) ||
               (filteredFiles.length === 0 && (
-                <div
+                <div onClick={() => setShowLocationModal(true)}
                   style={{ background: dragingOverContainer && "#ECECF1" }}
                   className={styles.noFilesContainer}
                 >
                   <h3>{t("dragYourFilesHereToUpload")}</h3>
                   <DownloadIcon />
                 </div>
+                
               )) ||
               filteredFiles?.map((item, index) => {
                 const isFolder = item.Key.endsWith("/");
@@ -984,7 +995,8 @@ export default function FileExplorer({
                     onDragEnd={handleDragEnd}
                     className={styles.fileItem}
                   >
-                    <div
+                    <div onMouseEnter={() => setTruncateActive(true)}
+                             onMouseLeave={() => setTruncateActive(false)}
                       className={styles.itemInner}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -1069,8 +1081,10 @@ export default function FileExplorer({
                           }}
                         />
                       ) : (
-                        <span className={styles.itemText}>
-                          {tempFileNames[item.Key] || fileName}
+                        <span  className={styles.itemText}>
+                         {truncateActive ? (tempFileNames[item.Key] ? truncate(tempFileNames[item.Key],15) :  truncate(fileName,15)) : (tempFileNames[item.Key] || fileName) } 
+                         {/* {tempFileNames[item.Key] || fileName}
+                          {tempFileNames[item.Key] ? truncate(tempFileNames[item.Key],14) :  truncate(fileName,14)} */}
                         </span>
                       )}
                       <button
@@ -1207,9 +1221,9 @@ export default function FileExplorer({
             </div>
           )}
         </div>
-        {showLocationModal && (
+        {/* {showLocationModal && (
           <SelectLocation onClose={() => setShowLocationModal(false)} />
-        )}
+        )} */}
         <FilesFilterModal
           onClose={() => setIsFilterOpen(false)}
           handleApplyFilters={handleApplyFilters}
@@ -1227,6 +1241,18 @@ export default function FileExplorer({
             setSymbolSelected={setSymbolSelected}
           />
         )}
+
+           {showLocationModal && (
+                <SelectLocation
+                  onClose={() => setShowLocationModal(false)}
+                  setSelectedLocationNew={setSelectedLocationNew}
+                  selectedLocationNew={selectedLocationNew}
+                  showNewFolder={false}
+                  setIsLoading={setIsLoading}
+                  existCreateFolder={existCreateFolder}
+                  father={'fileExplorer'}
+                />
+              )}
       </div>
     </>
   );

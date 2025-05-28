@@ -5,14 +5,15 @@ import { useTranslation } from "react-i18next";
 import { deleteNotification } from "../../../../actions/user";
 import { useDispatch } from "react-redux";
 import triangleAlert from "../../assets/triangleAlert.svg";
+import oooops from "../../assets/oooops.svg";
 
 
 
 
-const DocumentHeader = ({ title, date, time, icon,customStyle }) => (
-  <div className={styles.documentHeader}>
-    <div className={styles.headerLeft}>
-      <img src={icon} alt="" /> <p  style={customStyle}>{title}</p>
+const DocumentHeader = ({ title, date, time, icon,customStyleImg,customStyleDocumentHeader }) => (
+  <div className={styles.documentHeader} style={customStyleDocumentHeader}>
+    <div className={styles.headerLeft} >
+      <img style={customStyleImg} src={icon} alt="" /> <p  >{title}</p>
     </div>
   </div>
 );
@@ -71,15 +72,16 @@ const dispatch = useDispatch()
     {!data.title && 
          <div className={styles.activityDefault} onClick={handleHeaderClick}>
             <DocumentHeader
-              title={`¡Ooops...conexión interrumpida!`}
-              customStyle={{ fontWeight: "bold",fontSize: "medium" }}
-              icon={triangleAlert}
+              // title={t(`OoopsConnectionInterrupted`)}
+              customStyleImg={{ width: "100%" }}
+              customStyleDocumentHeader={{ display: "flex", justifyContent: "start" }}
+              icon={oooops}
             />
              <div
               className={`${styles.activityHeader} ${styles.activityHeaderDocument}`}
             >
               <p>
-              No se ha podido recuperar la notificación porque se perdió la conexión.
+             {t('theNotificationCouldNotBe')}
               </p>
             </div>
             <div className={styles.documentDate}>
