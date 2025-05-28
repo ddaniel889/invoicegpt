@@ -188,8 +188,9 @@ const DashboardLogin = () => {
   
       try {
         console.log("verificando");
-  
+        console.log(email, password)
         const response = await dispatch(loginToManager({ email, password }));
+        
         console.log("response", response);
   
         if(response.payload && response.payload.success === false){
