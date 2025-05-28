@@ -22,7 +22,7 @@ import { useEffect } from "react";
 import GetPlusButton from "../GetPlusButton/GetPlusButton.jsx";
 import { getUserFiles } from "../../../../actions/scaleway.js";
 const PanelTemplate = ({
-  menuOpenChat,
+  isOpenChat,
   setMenuOpenChat,
   children,
   mobileSelectedDocument,
@@ -31,8 +31,13 @@ const PanelTemplate = ({
   swiped,
   setSelectedPdf,
   customContentTemplate ={},
-  setSelectedFileS3,setFileNameS3
+  // setSelectedFileS3,
+  // setFileNameS3
 }) => {
+
+  const [selectedFileS3, setSelectedFileS3] = useState(null);
+  const [fileNameS3, setFileNameS3] = useState(null);
+
   const { t } = useTranslation("PanelTemplate");
   const navigate = useNavigate();
   const dispatch = useDispatch()
@@ -103,6 +108,7 @@ const PanelTemplate = ({
     } else {
       navigate(`/admin/${fromPath}`);
     }
+  // }, [fromPath]);
   }, [fromPath]);
 
 
@@ -186,7 +192,7 @@ const PanelTemplate = ({
     <div style={{ display: "flex", flexDirection: "column", width: "100%" }}>
       <NavbarAdmin fromPath={fromPath} setFromPath={setFromPath} />
       <div className={styles.container}>
-        {pagePath !== "accounts" &&
+        {/* {pagePath !== "accounts" &&
           pagePath !== "chat" &&
           pagePath !== undefined &&
           pagePath !== "users" && (
@@ -204,7 +210,23 @@ const PanelTemplate = ({
               setSelectedFileS3={setSelectedFileS3}
               setFileNameS3={setFileNameS3}
             />
-          )}
+            )} */}
+            {/* {!menuOpenChat && ( */}
+            <FileExplorer
+              isOpen={!isOpenChat}
+              // setIsOpen={setIsOpen}
+              toggleMenu={toggleMenu}
+              setMobileSelectedDocument={setMobileSelectedDocument}
+              mobileSelectedDocument={mobileSelectedDocument}
+              pagePath={pagePath}
+              setSwiped={setSwiped}
+              swiped={swiped}
+              setSelectedPdf={setSelectedPdf}
+              leftWidth={leftWidth}
+              setSelectedFileS3={setSelectedFileS3}
+              setFileNameS3={setFileNameS3}
+            />
+            {/* )} */}
         <>
         {!isMobile &&pagePath !== "accounts" && (
           <div
@@ -218,14 +240,14 @@ const PanelTemplate = ({
           ></div>
         )}
           <div
-            className={`${styles.mobileMenuOverlay} ${(menuOpen && styles.activeMenuOverlay) || (menuOpenChat && styles.activeMenuOverlay)} `}
+            className={`${styles.mobileMenuOverlay} ${(menuOpen && styles.activeMenuOverlay) || (menuOpen && styles.activeMenuOverlay)} `}
             onClick={() => {
-              setMenuOpenChat !== undefined && setMenuOpenChat(false);
+              // setMenuOpenChat !== undefined && setMenuOpenChat(false);
               setMenuOpen(false);
             }}
           ></div>
           <div
-            className={`${styles.mobileMenu} ${(menuOpen && styles.activeMobileMenu) || (menuOpenChat && styles.activeMobileMenu)}`}
+            className={`${styles.mobileMenu} ${(menuOpen && styles.activeMobileMenu) || (menuOpen && styles.activeMobileMenu)}`}
             // className={`${styles.mobileMenu}`}
           >
             <ul>

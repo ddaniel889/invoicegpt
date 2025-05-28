@@ -648,8 +648,6 @@ const getGPTDataTelematel = async ({ attach, token }) => {
         console.log("Document type not changed, proceeding with processImageSections");
       }
 
-
-      console.log('uauauaua')
       if (!clientCifFound) {
         const sectionResult = await processImageSections(
           imageBuffer,
