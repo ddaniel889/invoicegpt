@@ -16,7 +16,7 @@ import { ReactComponent as GptsBlackIcon } from "../../assets/GptsBlackIcon.svg"
 import { ReactComponent as ClientIcon } from "../../assets/clientsIconGray.svg";
 import { ReactComponent as PaperMicrophone } from "../../assets/paperMicrophone.svg";
 import { ReactComponent as MenuMobileIcon } from "../../assets/menuIconBlack.svg";
-
+import { ReactComponent as LunaDarkMode } from "../../assets/lunaDarkMode.svg";
 import { ReactComponent as IconArrowDown } from "../PopUpNews/asset/icon-arrow-down.svg";
 import { ReactComponent as IconArrowUp } from "../PopUpNews/asset/icon-arrow-up.svg";
 import ImageLogoExample from "../PopUpNews/asset/example-logo.png";
@@ -569,8 +569,7 @@ const [voiceChat,setVoicechat] = useState(false)
               </li>
             ) : (
               <li onClick={() => dispatch(setTheme('dark'))}>
-                <MdDarkMode size={18} />
-                {t("darkMode")}
+                <LunaDarkMode size={18} />{t("darkMode")}
               </li>
             )}
             <li onClick={handleLogOut}>

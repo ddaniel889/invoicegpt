@@ -4,14 +4,15 @@ import SendEmailModal from "../SendEmailModal/SendEmailModal";
 import { useTranslation } from "react-i18next";
 import { deleteNotification } from "../../../../actions/user";
 import { useDispatch } from "react-redux";
+import triangleAlert from "../../assets/triangleAlert.svg";
 
 
 
 
-const DocumentHeader = ({ title, date, time, icon }) => (
+const DocumentHeader = ({ title, date, time, icon,customStyle }) => (
   <div className={styles.documentHeader}>
     <div className={styles.headerLeft}>
-      <img src={icon} alt="" /> <p>{title}</p>
+      <img src={icon} alt="" /> <p  style={customStyle}>{title}</p>
     </div>
   </div>
 );
@@ -67,8 +68,28 @@ const dispatch = useDispatch()
   };
   return (
     <>
+    {!data.title && 
+         <div className={styles.activityDefault} onClick={handleHeaderClick}>
+            <DocumentHeader
+              title={`¡Ooops...conexión interrumpida!`}
+              customStyle={{ fontWeight: "bold",fontSize: "medium" }}
+              icon={triangleAlert}
+            />
+             <div
+              className={`${styles.activityHeader} ${styles.activityHeaderDocument}`}
+            >
+              <p>
+              No se ha podido recuperar la notificación porque se perdió la conexión.
+              </p>
+            </div>
+            <div className={styles.documentDate}>
+              <p>{data.date}</p>
+              <p>{data.time}</p>
+            </div>
+          </div>
+          }
+        {data.title && type === "document" ? (
       <div className={styles.activity} onClick={handleHeaderClick}>
-        {type === "document" ? (
           <>
             <DocumentHeader
               title={data.title}
@@ -122,9 +143,10 @@ const dispatch = useDispatch()
               </p>
             </div>
           </>
-        ) : (
+           </div>
+        ) : data.title && (
           <>
-            <div
+            {/* <div
               className={styles.activityHeader}
               style={{
                 height: isActive ? "auto" : "0px",
@@ -165,14 +187,14 @@ const dispatch = useDispatch()
                 <strong>{data.email}</strong> {t('hasCreated')}{" "}
                 <strong>{data.title}</strong> {t('in')} <strong>{data.folder}</strong>
               </p>
-            </div>
-            <div className={styles.date}>
+            </div> */}
+            {/* <div className={styles.date}>
               <p>{data.date}</p>
               <p>{data.time}</p>
-            </div>
+            </div> */}
           </>
         )}
-      </div>
+     
       {showSendEmailPopup && (
         <SendEmailModal
           setMailModal={setShowSendEmailPopup}
