@@ -7,6 +7,7 @@ import {
   sendOTP,
   sendRecoveryCode,
   updateAccountPassword,
+  updateSecondFactorAuth,
   verifyOTP,
   verifyRecoveryCode,
 } from "../../../../../../actions/user";
@@ -41,6 +42,7 @@ const Security = () => {
   const [showNewPasswordRepited, setShowNewPasswordRepited] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showPassword,setShowPassword] = useState(false)
+  const [secondFactorAuth,setSecondFactorAuth]=useState(null)
   // Función para alternar la habilitación de los inputs
   const toggleInput = (key) => {
     setEnabledInputs((prev) => ({
@@ -306,11 +308,23 @@ useEffect(() => {
     const timer = setTimeout(() => {
       setShowAlert('')
 
-    }, 10000); // 10 segundos
+    }, 10000); 
 
     return () => clearTimeout(timer); // Limpieza del timer si se desmonta antes
   }
 }, [message, passwordChanged, codeSent]);
+
+const updateSecondFactorAuthStatus = async () => {
+  const res = await dispatch(updateSecondFactorAuth({id:user.id, secondFactorAuth:secondFactorAuth}));  
+  };
+useEffect(()=>{
+  if(secondFactorAuth === null){
+    setSecondFactorAuth(user?.secondFactorAuth || false)
+  }else{
+    updateSecondFactorAuthStatus()
+  }
+},[secondFactorAuth])
+
   return (
     <div className={styles.SecurityContainer}>
       {showAlert== 'password' && (
@@ -478,7 +492,12 @@ useEffect(() => {
       <div className={`${styles.securityLabel} ${styles.infolabel}`}>
         <div className={styles.title}>
           <p>{t("multiFactorAuthentication")}</p>
-          <span className={styles.soon}>{t("comingSoon")}</span>
+          <Button 
+            action={()=>setSecondFactorAuth(!secondFactorAuth)}
+            type="white"
+            headerStyle={{borderRadius:"50px"}}
+              >{secondFactorAuth ? 'Enabled' : 'Disabled'}
+                </Button>          
         </div>
         <div className={styles.info}>
           <span>{t("additionalSecurity")}</span>
@@ -492,7 +511,7 @@ useEffect(() => {
         <div className={styles.info}>
           <span>{t("logoutMayTake30Minutes")}</span>
           <Button
-            headerStyle={{ borderRadius: "999px" }}
+            headerStyle={{ borderRadius: "50px" }}
             type="white"
             action={handleLogOut}
           >

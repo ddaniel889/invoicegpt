@@ -921,3 +921,34 @@ export const deleteRandom = createAsyncThunk(
     }
   }
 );
+
+export const updateSecondFactorAuth = createAsyncThunk(
+  "user/setFactorAuth",
+  async ({ id,secondFactorAuth}, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.put(
+        `/user/setFactorAuth`,
+        {
+          id,secondFactorAuth
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+
+      return res.data;
+    } catch (error) {
+      console.log("Error setting Factor Auth:", error);
+      return rejectWithValue(
+        error.response?.data || "Failed to set second factor auth"
+      );
+    }
+  }
+);

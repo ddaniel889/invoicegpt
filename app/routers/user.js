@@ -52,6 +52,7 @@ const {
   getProfileImageById,
   getPdfAsBase64Controller,
   setFinishTutorialTrueController,
+  updateSecondFactorAuth,
   // upload,
   // deleteAllDB,
   // getDB
@@ -121,5 +122,5 @@ userManagerRouter
 
   .post("/emailNotify", authenticateToken, sendEmailUser)
   .post("/send-emailUser", upload.single("file"), sendEmailUser)
-
+  .put("/setFactorAuth",authenticateToken,updateSecondFactorAuth)
 module.exports = userManagerRouter;

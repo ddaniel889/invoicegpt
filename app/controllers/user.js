@@ -226,6 +226,7 @@ const createAccountController = async (req, res) => {
         referralCode: clientData.referralCode,
         role,
         bucketCreated: false,
+        secondFactorAuth:false,          
       };
 
       const response = await dbAccounts.insert(newAccount);
@@ -299,7 +300,7 @@ const updateAccountController = async (req, res) => {
           _id: docId,
           id: docId,
           role: data.email === "info@aythen.com" ? "superadmin" : "user",
-          bucketCreated: false,
+          bucketCreated: false, 
         };
       }
     }
@@ -354,6 +355,40 @@ const setFinishTutorialTrueController = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to update finishTutorial field.",
+    });
+  }
+};
+const setSecondFactorAuthController = async (req, res) => {
+  try {
+    const {id,secondFactorAuth} = req.body;
+    if (!id) {
+      return res.status(400).json({ success: false, message: "User ID is required." });
+    }
+
+    const db = await connectDB("db_accounts");
+
+    // Obtener el documento existente
+    const existingDoc = await db.get(id);
+
+    // Actualizar solo el campo finishTutorial
+    const updatedDoc = {
+      ...existingDoc,
+      secondFactorAuth,          
+      _rev: existingDoc._rev,
+    };
+
+    // Guardar en la base de datos
+    await db.insert(updatedDoc);
+   
+    // Excluir campos técnicos de la respuesta
+    const { _id, _rev, ...sanitizedDoc } = updatedDoc;
+    return res.status(200).send(sanitizedDoc);
+
+  } catch (error) {
+    console.error("Error updating second factor auth:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update second factor auth field.",
     });
   }
 };
@@ -2133,7 +2168,7 @@ module.exports = {
   updateAccountPasswordController: catchedAsync(
     updateAccountPasswordController
   ),
-
+  updateSecondFactorAuth:catchedAsync(setSecondFactorAuthController),
   addNotificationController: catchedAsync(addNotificationController),
   getAllNotificationsController: catchedAsync(getAllNotificationsController),
   deleteNotificationController: catchedAsync(deleteNotificationController),
