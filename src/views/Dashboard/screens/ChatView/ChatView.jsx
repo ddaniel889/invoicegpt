@@ -52,7 +52,6 @@ import useFocusShortcut from "../../../../utils/useFocusShortcut.js";
 import useSwipe from "../../../../utils/useSwipe.jsx";
 import ChatTags from "./ChatTags/ChatTags.jsx";
 import mermaid from "mermaid";
-import Tooltip from "../../components/Tooltip/Tooltip.jsx";
 
 // Inicializar mermaid
 mermaid.initialize({
@@ -1016,8 +1015,6 @@ export const ChatBody = ({
   const [showNewProduct, setShowNewProduct] = useState(false);
   const [showNewBill, setShowNewBill] = useState(false);
   const [showUploadFile, setShowUplaodFile] = useState(false);
-const [tooltipText, setTooltipText] = useState(false);
- const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 });
   const buttonRefs = useRef({});
 
   const openModalAutomate = () => {
@@ -1339,21 +1336,6 @@ const [tooltipText, setTooltipText] = useState(false);
     // }
   };
 
-    const handleMouseLeave = () => {
-    setTooltipText(null);
-  };
-
-const handleMouseEnter = (buttonId) => {
-  const button = buttonRefs.current[buttonId];
-  if (button) {
-    const rect = button.getBoundingClientRect();
-    setTooltipPosition({
-      top: rect.top + window.scrollY + 10, // +10 para separarlo un poco del botón
-      left: rect.left + window.scrollX + rect.width / 2, // Centrar en el botón
-    });
-  }
-};
-
   return (
     <div
       className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent}`}
@@ -1615,11 +1597,9 @@ const handleMouseEnter = (buttonId) => {
               )}
             </div>
           </div>
-      <div style={{
-        position:'relative'
-      }}>
+      <div >
             {/* <div className={`${styles.chatContainerBorder} ${isLoadBot && styles.chatContainerBorderAnimation}`}> */}
-            <div className={`${styles.chatContainerBorder} ${true && styles.chatContainerBorderAnimation}`}>
+            <div >
             {containsArroba && 
               <ContactsPopup
               ref={contactsRef}
@@ -1631,7 +1611,7 @@ const handleMouseEnter = (buttonId) => {
             />
             }
             <div
-              className={styles.chat}
+              className={`${styles.chat} ${isLoadBot && styles.chatContainerBorderAnimation}`}
               onDragOver={(e) => e.preventDefault()} // Necesario para permitir el drop
               onDrop={(e) => {
                 e.preventDefault();
@@ -1772,27 +1752,16 @@ const handleMouseEnter = (buttonId) => {
                   />
 
                   <button
-                    // data-tooltip={t("attachFile")}
+                    data-tooltip={t("attachFile")}
                     onClick={handleButtonClick}
-                    ref={(el) => (buttonRefs.current["attachFile"] = el)}
-                    onMouseEnter={() => {
-                      setTooltipText(t("attachFile"))
-                      handleMouseEnter("attachFile")
-                    }}
-                    onMouseLeave={handleMouseLeave}
                   >
                     <BlackClip />
                   </button>
                   <button
-                  ref={(el) => (buttonRefs.current["sendMessage"] = el)}
-                    // data-tooltip={!isListening ? t("speakByVoice") : t("stopVoice")}
+                    data-tooltip={!isListening ? t("speakByVoice") : t("stopVoice")}
                     onClick={handleButtonMicrophone}
                     style={{ opacity: !isListening ? 1 : 0.6 }}
-                    onMouseEnter={() => {
-                      setTooltipText(!isListening ? t("speakByVoice") : t("stopVoice"))
-                      handleMouseEnter("sendMessage")
-                    }}
-                    onMouseLeave={handleMouseLeave}
+                    
                   >
                     <BlackMicrophone />
                   </button>
@@ -1898,8 +1867,6 @@ const handleMouseEnter = (buttonId) => {
                 )}
             </div>
           </div>
-          <Tooltip TooltipText={tooltipText} positionLeft={tooltipPosition.left}  />
-
       </div>
           {!isAgentPopup && renderMessage()}
 

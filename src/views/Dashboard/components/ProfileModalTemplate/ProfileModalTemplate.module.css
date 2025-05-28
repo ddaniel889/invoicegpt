@@ -2,9 +2,12 @@
   height: fit-content;
   position: sticky;
   top: 81px;
-  @media (width<=768px) {
-    position: initial;
-    width: fit-content;
+  
+    @media (width<=768px) {
+      position: initial;
+      width: fit-content;
+      width:90% !important;
+      height:90% !important;
         margin: 0 auto;
   }
 }
@@ -32,6 +35,10 @@
   -ms-border-radius: 50%;
   -o-border-radius: 50%;
   position: relative;
+  @media (width <= 768px) {
+    width:90% !important;
+    height:90% !important;
+  }
   &:hover{
     .camContainer{
       display: flex;

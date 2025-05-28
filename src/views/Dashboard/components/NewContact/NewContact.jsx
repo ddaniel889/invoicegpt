@@ -36,7 +36,7 @@ import DetailsBillInputs from "../InfoContact/DetailsBillInputs/DetailsBillInput
 import FlagPhoneDropdown from "../FlagPhoneDropdown/FlagPhoneDropdown";
 import useCloseOnEsc from "../../../../utils/useClose";
 import { useTranslation } from "react-i18next";
-import Button from "../Button/Button";
+import Button, { ButtonDiferentContentScreen } from "../Button/Button";
 import NewTag from "../NewTag/NewTag";
 import NavigationPopups from "../NavigationPopups/NavigationPopups";
 import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
@@ -599,7 +599,19 @@ const NewContact = ({
       handleContactData("companyPhoneNumber", orderedPhones);
     }
   }, [inputsEditing.phone]);
+ 
   
+    const [widthScreen, setWidthScreen] = useState(window.innerWidth);
+
+  useEffect(() => {
+    const handleResize = () => setWidthScreen(window.innerWidth);
+    
+    window.addEventListener("resize", handleResize);
+    
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+  console.log(widthScreen)
+
   return (
     <div>
       <div className={styles.bg} onClick={() => handleCloseNewContact()}></div>
@@ -902,11 +914,26 @@ const NewContact = ({
                         <strong>{t("phone")}</strong>
                       </p>
                       <div className={styles.buttonPhoneContainer}>
-                        <Button type="white" headerStyle={{
+                        <ButtonDiferentContentScreen 
+                          threshold={768}
+                          smallContent={<AddBlack/>}
+                          largeContent={   <><AddBlack/>{t("addNumberPhone")}</>}
+                          buttonProps={{ type: "white", action: (e) => addPhoneNumber(e) ,   headerStyle: {borderRadius: "999px"}}}
+                          />
+
+                        {/* <Button type="white" headerStyle={{
                           borderRadius:"999px"
                         }} action={(e) => addPhoneNumber(e)}>
+                        {widthScreen <= 768 ? (
+<AddBlack/>
+                        ):(
+                          <>
+                          <AddBlack/>
                           {t("addNumberPhone")}
-                        </Button>
+                          </>
+
+                        )}  
+                        </Button> */}
                           <Button
                             className={styles.button}
                             action={() =>
