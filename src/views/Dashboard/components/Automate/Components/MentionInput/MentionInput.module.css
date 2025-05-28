@@ -1,0 +1,51 @@
+.wrapper {
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  
+  .input {
+    min-height: 80px;
+    border: 1px solid #ccc;
+    padding: 8px;
+    border-radius: 4px;
+    outline: none;
+    white-space: pre-wrap;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  
+  .mention {
+    background-color: #d0eaff;
+    color: #0077cc;
+    padding: 2px 4px;
+    border-radius: 4px;
+    font-weight: bold;
+  }
+  
+  .suggestions {
+    position: absolute;
+    z-index: 999;
+    background: white;
+    border: 1px solid #ccc;
+    list-style: none;
+    padding: 0;
+    margin: 4px 0 0 0;
+    left: 0;
+    top: 50%;
+    background-color: red;
+    width: 150px;
+    max-height: 150px;
+    overflow-y: auto;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  }
+  
+  .suggestions li {
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+  
+  .suggestions li:hover {
+    background-color: #f0f0f0;
+  }
+  

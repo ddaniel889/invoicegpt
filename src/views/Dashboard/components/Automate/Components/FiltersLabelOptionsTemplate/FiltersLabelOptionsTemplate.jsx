@@ -4,6 +4,7 @@ import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 import CarouselSelector from "../FileInput/selectInfoToProcces/CarouselSelector";
 import { FaChevronDown } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
+import MentionInput from "../MentionInput/MentionInput";
 
 const FiltersLabelOptionsTemplate = ({
   conditionCurrency,
@@ -19,9 +20,7 @@ const FiltersLabelOptionsTemplate = ({
   placeholder1,
 }) => {
   const [t] = useTranslation('AutomatesComponent')
-  const [content, setContent] = useState("");
-  const editableRef = useRef(null);
-  
+
   const customDropdownStyles = {
     colorHeader: "#FFFFFF",
     borderRadius: "8px",
@@ -137,39 +136,6 @@ const FiltersLabelOptionsTemplate = ({
     }, [showCarousel, formAutomateContainerRef]);
     /* Fin de Referencia a la automatización */
 
-
-    const handleInput = (e) => {
-      const rawText = e.target.innerText;
-      setContent(rawText);
-    
-      // Busca palabras especiales como @name
-      const html = rawText.replace(/@(\w+)/g, (match, word) => {
-        return `<span style="color: #4f9eed; font-weight: bold;">@${word}</span>`;
-      });
-    
-      // Evita bucles infinitos y pérdida de posición del cursor
-      const selection = window.getSelection();
-      const range = selection.getRangeAt(0);
-      const startOffset = range.startOffset;
-    
-      // Aplica el HTML enriquecido
-      editableRef.current.innerHTML = html;
-    
-      // Restaurar posición del cursor
-      const textNode = editableRef.current.firstChild;
-      if (textNode) {
-        const newRange = document.createRange();
-        newRange.setStart(textNode, Math.min(startOffset, textNode.length));
-        newRange.collapse(true);
-        selection.removeAllRanges();
-        selection.addRange(newRange);
-      }
-    
-      // Opcional: Actualiza el valor externo
-      setConditionValue(rawText); // si necesitas mantener sincronización externa
-    };
-    
-
   return (
     <div className={styles.FiltersLabelOptionsTemplate}>
       <CustomDropdown
@@ -234,16 +200,7 @@ const FiltersLabelOptionsTemplate = ({
           formAutomateContainerRef={formAutomateContainerRef}
         />
       )}
-
-<div
-  ref={editableRef}
-  contentEditable
-  onInput={handleInput}
-  className={styles.editableDiv}
-  data-placeholder="1000"
-  suppressContentEditableWarning={true}
-/>
-
+<MentionInput />
     </div>
   );
 };
