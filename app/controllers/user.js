@@ -468,7 +468,7 @@ const updateAccountPasswordController = async (req, res) => {
 const loginToManagerController = async (req, res) => {
   try {
     const { email, password, accessToken } = req.body;
-
+    console.log(email, password)
     let db = await connectDB("db_accounts");
     console.log("logintomanagercontroller");
     try {
