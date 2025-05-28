@@ -68,4 +68,24 @@
     color: #71717A;
     padding: 0px 6px;
   }
+  .editableDiv {
+    min-height: 38px;
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: #fff;
+    outline: none;
+    font-size: 14px;
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  
+  .editableDiv:empty:before {
+    content: attr(data-placeholder);
+    color: #aaa;
+    position: absolute;
+    pointer-events: none;
+  }
+  
 }
