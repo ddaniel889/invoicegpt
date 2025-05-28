@@ -22,7 +22,13 @@
     height: 100%;
     width: 100%;
     max-width: 300px;
-
+    @media (width<=768px) {
+      max-width: 80%;
+    }
+  }
+  @media (width<=768px) {
+    flex-direction: column;
+    align-items: center;
   }
 }
 .container {
@@ -650,7 +656,7 @@ input[type="checkbox"] {
   width: 100%;
   margin: 0 auto;
   padding: 10px;
-
+box-sizing: border-box;
   border-radius: 10px;
   -webkit-border-radius: 10px;
   -moz-border-radius: 10px;
@@ -1031,6 +1037,10 @@ input[type="checkbox"] {
   display: flex;
   align-items: center;
   margin-bottom: 20px;
+  @media (width<=768px) {
+    flex-direction: column;
+    align-items: center;
+  }
 .fileInfo{
   display: flex;
   align-items: center;
@@ -1052,6 +1062,10 @@ input[type="checkbox"] {
     overflow: hidden;
     gap: 10px;
     padding-left: 20px;
+    @media (width<=768px) {
+      align-items: center;
+      
+    }
 
     .btnContactInfoContainer{
       display: flex;

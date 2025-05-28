@@ -630,6 +630,8 @@ const [voiceChat,setVoicechat] = useState(false)
         setFromPath={setFromPath}
         setShowPlusModal={setShowPlusModal}
         setIsOpen={setIsOpen}
+        setShowOptions={setShowOptions}
+        setShowSidebar={setShowSidebar}
       />
       {showPlusModal && (
         <UpgradePlanWrapper

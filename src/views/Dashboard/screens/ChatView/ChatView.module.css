@@ -320,33 +320,12 @@
 }
 
 .chatContainerBorderAnimation {
-
-  &::before {
-    content: '';
-    position: absolute;
-    width: 200%;
-    height: 200%;
-    top: -50%;
-    left: -50%;
-    background-image: linear-gradient(180deg, var(--_16c098-background));
-    animation: rogBgImg 1s ease infinite;
-    transition: all 0.3s ease;
-    border-radius: 20px;
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 5px;
-    border: 20px;
-    width: 130%;
-    background-color: transparent;
-  }
-
+  border: 4px solid rgba(0, 255, 0, 1); /* Verde inicial */
+  animation: fadeBorder 2s infinite;
 }
 
 .chat {
-  width: 100%;
+  width: 65%;
   background-color: var(--f4-background);
   display: flex;
   position: relative;
@@ -362,7 +341,6 @@
   -webkit-border-radius: 20px;
   padding: 10px 20px;
   box-sizing: border-box;
-
 
   border: 2px solid transparent;
   /* overflow: hidden; */
@@ -417,7 +395,7 @@
 
 
 
-/* 
+
       &::before {
         content: attr(data-tooltip);
         position: absolute;
@@ -453,7 +431,7 @@
       &:hover::after {
         opacity: 1;
         visibility: visible;
-      } */
+      }
 
       svg,
       img {
@@ -513,6 +491,18 @@
   .sendMessageBtn[disabled] {
     background: var(--_d7-background);
     cursor: not-allowed;
+  }
+}
+
+@keyframes fadeBorder {
+  0% {
+    border-color: var(--_16c098-background) ; /* Verde sólido */
+  }
+  50% {
+    border-color: transparent ; /* Transparente */
+  }
+  100% {
+    border-color: var(--_16c098-background) ; /* Verde sólido nuevamente */
   }
 }
 
