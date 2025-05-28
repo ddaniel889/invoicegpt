@@ -157,3 +157,47 @@
     }
   }
 }
+
+.activityDefault {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  justify-content: center;
+  width: 90%;
+  margin: 0 auto;
+  min-height: fit-content;
+  /* border-radius: 8px; */
+  /* padding: 10px 30px; */
+  border-bottom: 1px solid #ececf1;
+  padding-bottom: 20px;
+  cursor: pointer;
+
+
+  p {
+    margin: 0;
+    color: #717171;
+  }
+
+  .info {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+
+    img {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .date {
+    display: flex;
+    width: 100%;
+    justify-content: end;
+    position: absolute;
+    bottom: 5px;
+    right: 20px;
+    font-size: 13px;
+    color: #222222;
+    gap: 10px;
+  }
+}

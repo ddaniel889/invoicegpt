@@ -198,6 +198,7 @@ const Layout = () => {
             <Route path="/contacts/:contactId" element={<NewContact />} />
             <Route path="/assets/:assetId" element={<NewAsset />} />
             <Route path="/agent/:id" element={<NewAgentComponent />} />
+             <Route path="/panel/:id" element={<InvoicePanel />} />
           </Routes>
         )}
 

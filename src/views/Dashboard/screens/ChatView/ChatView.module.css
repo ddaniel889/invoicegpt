@@ -1716,6 +1716,7 @@
 .arrobaText {
   /* color: #007bff; */
   /* font-weight: bold; */
+  color:transparent;
     pointer-events: auto;
   cursor: pointer;
   position: relative;
@@ -1755,4 +1756,11 @@
   background-color:  inherit !important;
   color: inherit !important;
   cursor: default !important; /* opcional */
+}
+
+.groupTitle{
+    font-size: 12.5px;
+    padding: 8px;
+    color: var(--black-color);
+    background-color: var(--f4-background);
 }

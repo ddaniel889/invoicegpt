@@ -385,3 +385,16 @@
   justify-content: end;
   width: 100%;
 }
+.automationIconContainer{
+  background-color: var(--f5-background);
+  transition: background-color 0.3s ease;
+  border-radius: 5px;
+  padding: 3px;
+  cursor: pointer;
+}
+
+
+
+.automationIconContainer:hover {
+  background-color: #e0e0e0; /* Un poco más oscuro */
+}

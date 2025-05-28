@@ -5,6 +5,7 @@ import { AutomateDataComponent } from "../utils/automatesJson";
 import { useDispatch, useSelector } from "react-redux";
 import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import automation from "../../../assets/automation.svg";
+import moreInfoIcon from "../../../assets/moreInfoIcon.svg";
 import CustomSearchbar from "../../CustomSearchbar/CustomSearchbar";
 import SelectCurrencyPopup from "../../SelectCurrencyPopup/SelectCurrencyPopup";
 import HeaderCard from "../../HeaderCard/HeaderCard";
@@ -29,6 +30,7 @@ import SelectAgentModal from "../../../screens/ChatView/SelectAgentModal/SelectA
 import { useNavigate } from "react-router-dom";
 import i18next from "i18next";
 import FiltersDropdownContainer from "../../FiltersDropdownContainer/FiltersDropdownContainer";
+
 
 const PanelAutomate = ({
   type,
@@ -304,6 +306,23 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
             title={title || t("addAutomation")}
             setState={close}
             setIsModalAutomate={setIsModalAutomate}
+            childrenLeft={<Button headerStyle={{all:"unset"}}
+             action={() => {
+              setShowSelectAgent(true)
+                // navigate(`/admin/chat/${selectedAgent._id}`, {
+                //   state: {
+                //     rowId: finalTranscript,
+                //   },
+                // });
+            }}>
+             <div className={styles.moreInfoContainer}>
+                       <img style={{color:"black"}}
+                         className={styles.iconIfno}
+                         src={moreInfoIcon}
+                         alt="help"
+                       />{" "}
+                       </div>
+            </Button>}
           >
             {selectedEmailConnection.email && handleShowTestConnection() ? (
               <Button
@@ -340,16 +359,6 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
                 )}
               </Button>
             )}
-            <Button action={() => {
-              setShowSelectAgent(true)
-                // navigate(`/admin/chat/${selectedAgent._id}`, {
-                //   state: {
-                //     rowId: finalTranscript,
-                //   },
-                // });
-            }}>
-              {t('help')}
-            </Button>
             <Button
               action={async () => {
                 await handleAddAutomation();
