@@ -194,50 +194,145 @@
 
   }
   
-  /* 2. Dark theme overrides */
   [data-theme="dark"] {
-    --white-background:              #000000;
-    --_233f39-background:           #dcc0c6;
-    --_10a37f-background:           #ef5d80;
-    --_122521-background:           #eddade;
-    --f5-background:                #0a0a0a;
-    --_073f31-background:           #f8c0ce;
-    --_00000080-background:         #ffffff80; /* invertido rgba(0,0,0,0.5) */
-    --ed-background:                #121212;
-    --f3-background:                #0c0c0c;
-    --f4-background:                #0b0b0b;
-    --dc3545-background:            #23c2ba;
-    --fa-background:                #050505;
-    --_52525261-background:         #adadad9e; /* invertido rgba(82,82,82,0.381) */
-    --c-background:                 #333333;
-    --ececf1-background:            #13130e;
+    /* BACKGROUNDS */
+    --_0c8e6d-background:            #f37192;
+    --_6e6e80-background:            #9191af;
+    --_5a5a67-background:            #a5a5b8;
+    --_0d8b6d-background:            #f26f90;
+    --_16c098-background:            #e04370;
+    --e4fff9-background:             #1b0006;
+    --ea-background:                 #151515;
+    --e9e9e96d-background:           #161616b2;
+    --_0b745a-background:            #f48aa7;
+    --b30634-background:             #4cf9cb;
+    --_6f6f81-background:            #9090af;
+    --_10a37e6a-background:          #ef5d80aa;
+    --f1-background:                 #0e0e0e;
+    --_000000cc-background:          #ffffffcc;
+    --_d7-background:                #282828;
+    --_16c09821-background:          #e0437021;
+    --_16c0982e-background:          #e043702e;
+    --fe-background:                 #050505;
+    --f1f1f145-background:           #0e0e0e45;
+    --_0a785d6d-background:          #f28a9b6d;
+    --e6fff9-background:             #190003;
+    --f9-background:                 #060606;
+    --_0000000a-background:          #ffffff0a;
+    --_00000001-background:          #ffffff01;
+    --_3a-background:                #c5c5c5;
+    --db-background:                 #242424;
+    --cf-background:                 #303030;
+    --_223f39-background:            #dcc0c6;
+    --f3f4f6-background:             #0c0b0a;
+    --f6-background:                 #090909;
+    --e2-background:                 #1d1d1d;
+    --_46-background:                #b9b9b9;
+    --e7-background:                 #181818;
+    --e6-background:                 #191919;
+    --f8f9fa-background:             #070707;
+    --_00000033-background:          #ffffff33;
+    --d9-background:                 #262626;
+    --_00000066-background:          #ffffff66;
+    --_c9-background:                #363636;
+    --_11a380-background:            #ee5c7d;
+    --_0c6d56-background:            #f589a2;
+    --d8ffea-background:             #210015;
+    --effff6-background:             #100006;
+    --f9fbff-background:             #060408;
+    --f0f2f8-background:             #0f0d07;
+    --ff5c5c-background:             #00a3a3;
+    --_2b0e50-background:            #d4f1af;
+    --_c2f2d3-background:            #3d0d2c;
+    --_9bd8b1fd-background:          #62374e;
+    --f2c6c2-background:             #0d393d;
+    --f2cfc2-background:             #0d303d;
+    --f2e3c2-background:             #0d1c3d;
+    --c2d8f2-background:             #3d270d;
+    --d7c5f6-background:             #283a09;
+    --f0c2f2-background:             #0f3d1d;
+    --ef0-background:                #10f;
   
-    --aaa-color:                    #555555;
-    --white-color:                  #000000;
-    --_3-color:                     #cccccc;
-    --_6-color:                     #999999;
-    --_073f31-color:                #f8c0ce;
-    --_2-color:                     #dddddd;
-    --_9-color:                     #666666;
-    --black-color:                  #ffffff;
-    --_18181b-color:                #e7e7e4;
-    --_71-color:                    #8e8e8e;
-    --_75-color:                    #8a8a8a;
-    --_82-color:                    #7d7d7d;
-    --_1e0045-color:                #e1ffba;
-    --_2ebc89-color:                #d14776;
-    --_92959858-color:               #6d6a6a;
-    --_9c9d9f-color:                 #636262;
-    --_1d-color:                     #e2e2e2;
+    /* COLORS */
+    --ec-color:                      #131313;
+    --_4f5660-color:                 #b0a9a0;
+    --_807d7d-color:                 #7f8282;
+    --_223f39-color:                 #dcc0c6;
+    --_38343d-color:                 #c7cbc2;
+    --b40e1b-color:                  #4cf9cb;
+    --_22222268-color:               #dddddd68;
+    --_3a-color:                     #c5c5c5;
+    --_e6-color:                     #191919;
+    --_67-color:                     #989898;
+    --_2222226d-color:               #dddddd6d;
+    --_0d-color:                     #f2f2f2;
+    --_09090b-color:                 #f6f6f4;
+    --_232222-color:                 #dcdcdc;
+    --_71717a-color:                 #8e8e85;
+    --_48-color:                     #b7b7b7;
+    --_646e8a-color:                 #9b9175;
+    --_16c098-color:                 #e04370;
+    --_9b-color:                     #646464;
+    --_5d-color:                     #a2a2a2;
+    --_1e-color:                     #e1e1e1;
+    --_3c3a3a-color:                 #c3c5c5;
+    --_8a-color:                     #757575;
+    --_b4-color:                     #4b4b4b;
+    --_7e-color:                     #818181;
+    --_292d32-color:                 #d6d2cd;
+    --_8e8eb7-color:                 #717168;
+    --_929598-color:                 #6d6a67;
+    --_374151-color:                 #c8bea9;
+    --_494e54-color:                 #b6b1ab;
+    --_1f184b-color:                 #e0e7b4;
+    --_2a2e32-color:                 #d5d1cd;
+    --_264f88-color:                 #d9b077;
+    --_808487-color:                 #7f7b78;
+    --_63-color:                     #9c9c9c;
+    --_5c6c74-color:                 #a3b3ab;
+    --_0c1421-color:                 #f3ebde;
+    --_8897ad-color:                 #776852;
+    --red-color:                     #00f0f0;
+    --b5b7c0-color:                  #4a483f;
+    --d0004b-color:                  #2fffb5;
+    --_3d3c42-color:                 #c2c3bd;
+    --_838485-color:                 #7c7b7a;
+    --a6-color:                      #595959;
+    --_00000035-color:               #ffffffcb;
+    --_22024b-color:                 #ddfdb4;
+    --ff4d4f-color:                  #00b2b0;
+    --_084437-color:                 #f7bbcc;
   
-    --eaecf0-border:                #15130f;
-    --ccc-border:                   #333333;
-    --eb-border:                    #141414;
-    --_11a3812c-border:             #ee5c7d;
-    --df-border:                    #202020;
-    --ced4da-border:                #312b25;
-  
-    --_0000001a-shadow:             #ffffffE5; /* invertido alpha 0.1→0.9 */
-    --ac-shadow:                    #535353;
+    /* BORDERS */
+    --_10a37f-border:                #ef5d80;
+    --ca-border:                     #353535;
+    --f5-border:                     #0a0a0a;
+    --d9d9e3-border:                 #26261c;
+    --ececf1-border:                 #13130e;
+    --dc-boder:                      #232323;
+    --cb-border:                     #343434;
+    --_6f6f81-border:                #9090af;
+    --_00000036-border:              #ffffffc9;
+    --_c1-border:                    #3e3e3e;
+    --_0000001a-border:              #ffffffe6;
+    --_00000008-border:              #ffffffed;
+    --_00000000-border:              #ffffffff;
+    --e5-border:                     #1a1a1a;
+    --e3-border:                     #1c1c1c;
+    --ef-border:                     #101010;
+    --e0e3e6-border:                 #1f1c19;
+    --e8-border:                     #171717;
+    --_264f88-border:                #d9b077;
+    --c3-border:                     #3c3c3c;
+    --e0-border:                     #1f1f1f;
+    --white-border:                  #000000;
+    --_c9-border:                    #363636;
+    --f0-border:                     #0f0f0f;
+    --d8-border:                     #272727;
+    --e-border:                      #111111;
+    --_11a3813c-border:              #ee5c7d3c;
+    --_0000001d-border:              #ffffffe3;
+    --_0000002b-border:              #ffffffd5;
   }
+  
   
