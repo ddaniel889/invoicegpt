@@ -33,7 +33,7 @@ const MentionInput = ({
   showConditionals = true,
 }) => {
   const [t] = useTranslation('AutomatesComponent')
-
+console.log('textConfigurationtextConfiguration',textConfiguration)
      
   const operatorOptions = [
     { icon: IgualA, description: t('equalTo'), title: "=" },
@@ -77,15 +77,7 @@ const MentionInput = ({
   const normalizedOperators = operatorOptions.map(option =>
     typeof option === "string" ? { title: option } : option
   );
-  
 
-  useEffect(() => {
-    if (textConfiguration && contentRef.current && !render) {
-      contentRef.current.innerText = textConfiguration;
-      applyMentions(contentRef.current);
-      setRender(true);
-    }
-  }, [textConfiguration]);
 
   const handleInput = () => {
     const contentEl = contentRef.current;
@@ -198,67 +190,75 @@ const MentionInput = ({
     });
   };
   
-  const applyMentions = (container) => {
-    const mentionSpans = container.querySelectorAll(`span.${styles.mention}`);
+ 
+const applyMentions = (container) => {
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
+  let node;
 
-    mentionSpans.forEach((span) => {
-      const text = span.textContent;
-      const char = text[0];
-      const title = text.slice(1);
+  while ((node = walker.nextNode())) {
+    if (
+      node.parentNode?.classList.contains(styles.mention) ||
+      node.parentNode?.classList.contains(styles.operator)
+    ) continue;
 
-      const options =
-        char === "@"
-          ? normalizedMentions
-          : char === "#"
-          ? normalizedConditionals
-          : [];
+    [...normalizedMentions, ...normalizedOperators].forEach(({ title }) => {
+      ["@", "#"].forEach((symbol) => {
+        const mentionText = `${symbol}${title}`;
+        if (node.textContent.includes(mentionText)) {
+          const parts = node.textContent.split(mentionText);
+          if (parts.length > 1) {
+            const fragment = document.createDocumentFragment();
+            parts.forEach((part, i) => {
+              fragment.appendChild(document.createTextNode(part));
+              if (i < parts.length - 1) {
+                const span = document.createElement("span");
+                span.className = symbol === "@"
+                  ? styles.mention
+                  : symbol === "#"
+                  ? styles.operator
+                  : "";
 
-      const match = options.some((option) => option.title === title);
-      if (!match) {
-        span.classList.remove(styles.mention, styles.operator);
-      }
-      
-    });
-
-    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
-    let node;
-
-    while ((node = walker.nextNode())) {
-      if (
-        node.parentNode?.classList.contains(styles.mention) ||
-        node.parentNode?.classList.contains(styles.operator)
-      ) continue;
-      
-
-      [...normalizedMentions, ...normalizedOperators].forEach(({ title }) => {
-        ["@", "#"].forEach((symbol) => {
-          const mentionText = `${symbol}${title}`;
-          if (node.textContent.includes(mentionText)) {
-            const parts = node.textContent.split(mentionText);
-            if (parts.length > 1) {
-              const fragment = document.createDocumentFragment();
-              parts.forEach((part, i) => {
-                fragment.appendChild(document.createTextNode(part));
-                if (i < parts.length - 1) {
-                  const span = document.createElement("span");
-                  span.textContent = mentionText;
-                  span.className = symbol === "@"
-  ? styles.mention
-  : symbol === "#"
-  ? styles.operator
-  : "";
-
-                  fragment.appendChild(span);
+                if (symbol === "#" && operatorOptions) {
+                  const operator = operatorOptions.find(op => op.title === title);
+                  if (operator) {
+                    const IconComponent = operator.icon;
+                    const iconElement = (
+                      <IconComponent className={styles.iconInline} />
+                    );
+                    const container = document.createElement("div");
+                    container.innerHTML = ReactDOMServer.renderToStaticMarkup(iconElement);
+                    span.appendChild(container.firstChild);
+                  }
                 }
-              });
-              const parent = node.parentNode;
-              if (parent) parent.replaceChild(fragment, node);
-            }
+
+                span.appendChild(document.createTextNode(mentionText));
+                fragment.appendChild(span);
+              }
+            });
+            const parent = node.parentNode;
+            if (parent) parent.replaceChild(fragment, node);
           }
-        });
+        }
       });
-    }
-  };
+    });
+  }
+};
+
+useEffect(() => {
+  if (textConfiguration && contentRef.current && !render) {
+    contentRef.current.innerText = textConfiguration;
+
+    // Defer applyMentions until the DOM is truly updated
+    setTimeout(() => {
+      requestAnimationFrame(() => {
+        applyMentions(contentRef.current);
+        setRender(true);
+      });
+    }, 10);
+    
+  }
+}, [textConfiguration]);
+
 
   return (
     <div className={styles.wrapper}>
