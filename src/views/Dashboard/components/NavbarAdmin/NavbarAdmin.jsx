@@ -74,6 +74,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [showSelectAgent, setShowSelectAgent] = useState(false);
   const [searchAutomate, setSearchAutomate] = useState()
 
+  //const [showPopUpNews, setShowPopUpNews] = useState(false);
+  const [noticiaSeleccionada, setNoticiaSeleccionada] = useState([]);
+
   // News
   const [noticias, setNoticias] = useState([]);
 
@@ -436,7 +439,9 @@ const [voiceChat,setVoicechat] = useState(false)
               <div
                 key={index}
                 className={styles.popUpNewsCarouselItem}
-                onClick={() => setShowPopUpNews(true)}
+                onClick={() => {
+                  setNoticiaSeleccionada(noticias.slice(0, 5))
+                  setShowPopUpNews(true)}}
               >
                 {/* <img src={item.image} alt={item.description} /> */}
                 <img
@@ -665,7 +670,10 @@ const [voiceChat,setVoicechat] = useState(false)
           }}
         >
           <div style={{top:"49%", left:"32%"}} className={`${styles.sidebar}`}>
-          <PopUpNews />
+          <PopUpNews
+            noticia={noticiaSeleccionada}
+            onClose={() => setShowPopUpNews(false)}
+          />
           </div>
         </ModalBlackBgTemplate>
       }
