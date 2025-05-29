@@ -65,13 +65,36 @@ const AutomateCreateIn = ({
   const [showGmailModalAddConnection, setShowGmailModalAddConnection] =
     useState(false);
 
-  const handleConfigurationChange = (key, value) => {
-    setConfiguration((prev) => ({
-      ...prev,
-      [key]: value,
-    }));
-  };
+    
 
+    const handleConfigurationChange = (field, value, index = null) => {
+      setConfiguration(prev => {
+        // Si queremos actualizar un label específico
+        if (field === 'labels' && index !== null) {
+          const updatedLabels = [...prev.labels];
+          if (!updatedLabels[index]) return prev;
+    
+          updatedLabels[index] = {
+            ...updatedLabels[index],
+            text: value // o puedes hacerlo dinámico si el value es un objeto con más campos
+          };
+    
+          return {
+            ...prev,
+            labels: updatedLabels
+          };
+        }
+    
+        // Actualización genérica del estado
+        return {
+          ...prev,
+          [field]: value
+        };
+      });
+    };
+    
+
+    
   const OutlookAddConnection = (connection) => {
     const updatedConnections = [
       ...(configuration?.emailConnectionData || []),
@@ -222,7 +245,9 @@ const AutomateCreateIn = ({
   };
 
   return (
-    <div>
+    <div style={{
+      width:"94%"
+    }}>
       {automate.tryConnectionAutomate.success && (
         <AttachmentNotification
           attachments={automate.tryConnectionAutomate.data}

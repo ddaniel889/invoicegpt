@@ -648,6 +648,23 @@ useEffect(() => {
   console.log('labels', labels)
   const toTelematelAndOthers = (buttonValue) => (
     <>
+      <Button
+        action={() => {
+          // if (editIndex != null) {
+          // handleConfigurationChange("labels", labels);
+          // editLabel(null);
+          // } else {
+          createNewFilter();
+          // }
+        }}
+        type="white"
+        headerStyle={{
+          borderRadius:"999px"
+        }}
+        // className={styles.buttonsTypeConditionAbsolute}
+      >
+        {t("add")}
+      </Button>
       <div className={styles.contentInput}>
         {labels?.map((label, index) => (
           <div
@@ -1144,6 +1161,10 @@ useEffect(() => {
                       )}
                       <FiltersLabelOptionsTemplate
                         key={filter.id}
+                        configuration={configuration}
+                        index={index}
+                        labels={labels}
+                        handleConfigurationChange={handleConfigurationChange}
                         conditionCurrency={filter.conditionCurrency.title || ""}
                         setConditionCurrency={(value) =>
                           updateFilterProperty(
@@ -1222,19 +1243,7 @@ useEffect(() => {
         ))}
       </div>
 
-      <button
-        onClick={() => {
-          // if (editIndex != null) {
-          // handleConfigurationChange("labels", labels);
-          // editLabel(null);
-          // } else {
-          createNewFilter();
-          // }
-        }}
-        className={styles.buttonsTypeConditionAbsolute}
-      >
-        {t("add")}
-      </button>
+    
     </>
   );
 

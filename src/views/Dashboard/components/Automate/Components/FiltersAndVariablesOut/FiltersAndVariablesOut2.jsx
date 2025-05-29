@@ -997,6 +997,10 @@ console.log('leyendo usuario desde automatizacion:',user)
                       )}
                       <FiltersLabelOptionsTemplate
                         key={filter.id}
+                        configuration={configuration}
+                        index={index}
+                        labels={labels}
+                        handleConfigurationChange={handleConfigurationChange}
                         conditionCurrency={filter.conditionCurrency.title || ""}
                         setConditionCurrency={(value) =>
                           updateFilterProperty(

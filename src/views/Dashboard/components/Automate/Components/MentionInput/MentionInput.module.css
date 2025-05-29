@@ -13,6 +13,7 @@
     white-space: pre-wrap;
     width: 100%;
     box-sizing: border-box;
+    line-height: 27px;
   }
   
   .mention {
@@ -33,7 +34,6 @@
     margin: 4px 0 0 0;
     left: 0;
     top: 50%;
-    background-color: red;
     width: 150px;
     max-height: 150px;
     overflow-y: auto;
@@ -48,4 +48,53 @@
   .suggestions li:hover {
     background-color: #f0f0f0;
   }
+  .operator {
+    background-color: #f0f0f0;
+    color: #333;
+    font-weight: bold;
+    border-radius: 4px;
+    padding: 2px 4px;
+    margin: 0 1px;
+    display: inline-block;
+  }
   
+  .operator[data-tooltip]:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    background: black;
+    color: white;
+    font-size: 12px;
+    padding: 3px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+    top: 100%;
+    left: 0;
+  }
+  .iconInline {
+    display: inline-block;
+    
+    vertical-align: middle;
+    margin-right: 0.25em;
+  }
+  
+  .conditionalSuggestions{
+    display: flex;
+    width: 100%;
+    overflow: scroll;
+    gap: 10px;
+    position: absolute;
+    top: -79%;
+    box-sizing: border-box;
+    background-color: #fff;
+    padding: 6px;
+    border-radius: 4px;
+
+    .conditionalOption{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-direction: column;
+      text-align: center;
+      min-width: 80px;
+    }
+  }

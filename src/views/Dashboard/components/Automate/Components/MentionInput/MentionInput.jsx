@@ -1,66 +1,264 @@
-import React, { useRef, useState, useEffect } from "react";
-import styles from "./MentionInput.module.css"; // Estilos personalizados
+import React, { useEffect, useRef, useState } from "react";
+import styles from "./MentionInput.module.css";
+import { ReactComponent as IgualA } from "../../../../assets/IgualA.svg";
+import { ReactComponent as DistintoDe } from "../../../../assets/DistintoDe.svg";
+import { ReactComponent as MayorA } from "../../../../assets/MayorA.svg";
+import { ReactComponent as MenorA } from "../../../../assets/MenorA.svg";
+import { ReactComponent as MayorOIGualQue } from "../../../../assets/MayorOIgualQue.svg";
+import { ReactComponent as MenorOIGualQue } from "../../../../assets/MenorOIgualQue.svg";
+import { ReactComponent as Entre } from "../../../../assets/Entre.svg";
+import { ReactComponent as NoEntre } from "../../../../assets/NoEntre.svg";
+import { ReactComponent as In } from "../../../../assets/En.svg";
+import { ReactComponent as NoEn } from "../../../../assets/NoEn.svg";
+import { ReactComponent as Contiene } from "../../../../assets/Contiene.svg";
+import { ReactComponent as NoContiene } from "../../../../assets/NoContiene.svg";
+import { ReactComponent as ComienzaCon } from "../../../../assets/EmpiezaCon.svg";
+import { ReactComponent as TerminaCon } from "../../../../assets/TerminaCon.svg";
+import { ReactComponent as CoincideConRegex } from "../../../../assets/CoincideConLaExpresionRegular.svg";
+import { ReactComponent as Antes } from "../../../../assets/Antes.svg";
+import { ReactComponent as Despues } from "../../../../assets/Despues.svg";
+import { ReactComponent as EnFechaEspecifica } from "../../../../assets/EnFechaEspecifica.svg";
+import { ReactComponent as EntreFechas } from "../../../../assets/EntreFechas.svg";
+import { ReactComponent as DiaDeLaSemana } from "../../../../assets/DiaDeLaSemana.svg";
+import { ReactComponent as EsNulo } from "../../../../assets/EsNulo.svg";
+import { ReactComponent as NoEsNulo } from "../../../../assets/NoEsNulo.svg";
+import { useTranslation } from "react-i18next";
+import ReactDOMServer from "react-dom/server";
 
-const mentionOptions = ["Contenido", "documentos", "fichas"];
+const MentionInput = ({
+  mentionOptions = [],
+  conditionalOptions = [],
+  onTextChange,
+  textConfiguration,
+  showConditionals = true,
+}) => {
+  const [t] = useTranslation('AutomatesComponent')
+console.log('textConfigurationtextConfiguration',textConfiguration)
+     
+  const operatorOptions = [
+    { icon: IgualA, description: t('equalTo'), title: "=" },
+    { icon: DistintoDe, description: t('differentFrom'), title: "!=" },
+    { icon: MayorA, description: t('greaterThan'), title: ">" },
+    { icon: MenorA, description: t('lessThan'), title: "<" },
+    { icon: MayorOIGualQue, description: t('greaterThanOrEqual'), title: ">=" },
+    { icon: MenorOIGualQue, description: t('lessThanOrEqual'), title: "<=" },
+    { icon: Entre, description: t('between'), title: "between" },
+    { icon: NoEntre, description: t('notBetween'), title: "not between" },
+    { icon: In, description: t('in'), title: "in" },
+    { icon: NoEn, description: t('notIn'), title: "not in" },
+    { icon: Contiene, description: t('contain'), title: "contains" },
+    { icon: NoContiene, description: t('notContains'), title: "not contains" },
+    { icon: ComienzaCon, description: t('startsWith'), title: "starts with" },
+    { icon: TerminaCon, description: t('endsWith'), title: "ends with" },
+    { icon: CoincideConRegex, description: t('matchesReges'), title: "matches regex", },
+    { icon: Antes, description: t('before'), title: "before" },
+    { icon: Despues, description:t('after'), title: "after" },
+    { icon: EnFechaEspecifica, description: t('onSpecificDate'), title: "on" },
+    { icon: EntreFechas, description: t('betweenDates'), title: "between dates" },
+    { icon: DiaDeLaSemana, description: t('dayOfTheWeek'), title: "day of week", },
+    { icon: EsNulo, description: t('isNull'), title: "is null" },
+    { icon: NoEsNulo, description: t('isNotNull'), title: "is not null" },
+  ];
 
-const MentionInput = () => {
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [suggestionsPosition, setSuggestionsPosition] = useState({ top: 0, left: 0 });
   const [filteredOptions, setFilteredOptions] = useState([]);
-  const [text, setText] = useState("");
+  const [suggestionType, setSuggestionType] = useState(null); // 'mention' o 'conditional'
+  const [render, setRender] = useState(false);
   const contentRef = useRef(null);
-  const selectionRef = useRef(null);
 
-  const handleInput = (e) => {
-    const content = e.target.innerText;
-    setText(content);
+  const normalizedMentions = mentionOptions.map(option =>
+    typeof option === "string" ? { title: option } : option
+  );
+
+  const normalizedConditionals = conditionalOptions.map(option =>
+    typeof option === "string" ? { title: option } : option
+  );
+
+  const normalizedOperators = operatorOptions.map(option =>
+    typeof option === "string" ? { title: option } : option
+  );
+
+
+  const handleInput = () => {
+    const contentEl = contentRef.current;
+    if (!contentEl) return;
+    removeNestedSpans(); 
+    const text = contentEl.innerText;
+    if (onTextChange) onTextChange(text);
 
     const selection = window.getSelection();
-    const node = selection.anchorNode;
-    if (!node) return;
+    if (!selection.rangeCount) return;
 
-    const textUpToCursor = node.textContent.slice(0, selection.anchorOffset);
-    const match = textUpToCursor.match(/@(\w*)$/);
+    const caretNode = selection.anchorNode;
+    const caretOffset = selection.anchorOffset;
+    const textUpToCursor = caretNode?.textContent?.slice(0, caretOffset) || "";
 
-    if (match) {
-      const word = match[1].toLowerCase();
-      const filtered = mentionOptions.filter(option =>
-        option.toLowerCase().startsWith(word)
+    const atMatch = textUpToCursor.match(/@(\w*)$/);
+    const hashMatch = showConditionals && textUpToCursor.match(/#(\w*)$/);
+
+    if (atMatch) {
+      const word = atMatch[1].toLowerCase();
+      const filtered = normalizedMentions.filter(option =>
+        option.title.toLowerCase().startsWith(word)
       );
       setFilteredOptions(filtered);
+      setSuggestionType("mention");
       setShowSuggestions(true);
+    } else if (hashMatch) {
+      const word = hashMatch[1].toLowerCase();
+      const filtered = normalizedOperators.filter(option =>
+        option.title.toLowerCase().startsWith(word)
+      );
+      
+      setFilteredOptions(filtered);
+      setSuggestionType("operator");
 
-      const range = selection.getRangeAt(0);
-      const rect = range.getBoundingClientRect();
-      setSuggestionsPosition({ top: rect.bottom + window.scrollY, left: rect.left + window.scrollX });
-      selectionRef.current = range;
+      setShowSuggestions(true);
     } else {
       setShowSuggestions(false);
+      setSuggestionType(null);
     }
+
+    applyMentions(contentEl);
   };
 
-  const insertMention = (mention) => {
-    if (!selectionRef.current) return;
-    const range = selectionRef.current;
-
-    // Elimina el texto parcial de la mención (@doc)
-    range.setStart(range.endContainer, range.endOffset - 1);
+  const insertMention = (title) => {
+    const symbol = suggestionType === "mention" ? "@" : suggestionType === "operator" ? "#" : "";
+    const matchPattern = suggestionType === "mention" ? /@(\w*)$/ : /#(\w*)$/;
+  
+    const selection = window.getSelection();
+    if (!selection.rangeCount) return;
+  
+    const range = selection.getRangeAt(0);
+    const node = range.startContainer;
+    const offset = range.startOffset;
+  
+    const text = node.textContent;
+    const match = text.slice(0, offset).match(matchPattern);
+    if (!match) return;
+  
+    const start = offset - match[0].length;
+    range.setStart(node, start);
+    range.setEnd(node, offset);
     range.deleteContents();
-
-    // Crea un span con clase de mención
+  
+    // ⬇️ Buscar el operador completo con icono
+    const operator = operatorOptions.find(op => op.title === title);
     const span = document.createElement("span");
-    span.textContent = `@${mention}`;
-    span.className = styles.mention;
+    span.className = suggestionType === "mention" ? styles.mention : styles.operator;
 
-    range.insertNode(span);
-    range.collapse(false);
-
+  
+    if (suggestionType === "operator" && operator) {
+      const IconComponent = operator.icon;
+      const iconElement = (
+        <IconComponent className={styles.iconInline} />
+      );
+  
+      // Renderizar SVG dentro del span (convertimos a HTML con ReactDOMServer)
+      const container = document.createElement("div");
+      container.innerHTML = ReactDOMServer.renderToStaticMarkup(iconElement);
+      span.appendChild(container.firstChild); // SVG
+    }
+  
+    span.appendChild(document.createTextNode(`${symbol}${title}`));
+  
     const space = document.createTextNode(" ");
     range.insertNode(space);
-
+    range.insertNode(span);
+  
+    range.setStartAfter(space);
+    range.setEndAfter(space);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  
     setShowSuggestions(false);
     contentRef.current.focus();
+  
+    if (onTextChange && contentRef.current) {
+      onTextChange(contentRef.current.innerText);
+    }
   };
+  
+  const removeNestedSpans = () => {
+    const spans = contentRef.current?.querySelectorAll("span span");
+    spans?.forEach(nestedSpan => {
+      const parent = nestedSpan.parentNode;
+      while (nestedSpan.firstChild) {
+        parent.insertBefore(nestedSpan.firstChild, nestedSpan);
+      }
+      parent.removeChild(nestedSpan);
+    });
+  };
+  
+ 
+const applyMentions = (container) => {
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+
+  while ((node = walker.nextNode())) {
+    if (
+      node.parentNode?.classList.contains(styles.mention) ||
+      node.parentNode?.classList.contains(styles.operator)
+    ) continue;
+
+    [...normalizedMentions, ...normalizedOperators].forEach(({ title }) => {
+      ["@", "#"].forEach((symbol) => {
+        const mentionText = `${symbol}${title}`;
+        if (node.textContent.includes(mentionText)) {
+          const parts = node.textContent.split(mentionText);
+          if (parts.length > 1) {
+            const fragment = document.createDocumentFragment();
+            parts.forEach((part, i) => {
+              fragment.appendChild(document.createTextNode(part));
+              if (i < parts.length - 1) {
+                const span = document.createElement("span");
+                span.className = symbol === "@"
+                  ? styles.mention
+                  : symbol === "#"
+                  ? styles.operator
+                  : "";
+
+                if (symbol === "#" && operatorOptions) {
+                  const operator = operatorOptions.find(op => op.title === title);
+                  if (operator) {
+                    const IconComponent = operator.icon;
+                    const iconElement = (
+                      <IconComponent className={styles.iconInline} />
+                    );
+                    const container = document.createElement("div");
+                    container.innerHTML = ReactDOMServer.renderToStaticMarkup(iconElement);
+                    span.appendChild(container.firstChild);
+                  }
+                }
+
+                span.appendChild(document.createTextNode(mentionText));
+                fragment.appendChild(span);
+              }
+            });
+            const parent = node.parentNode;
+            if (parent) parent.replaceChild(fragment, node);
+          }
+        }
+      });
+    });
+  }
+};
+
+useEffect(() => {
+  if (textConfiguration && contentRef.current && !render) {
+    contentRef.current.innerText = textConfiguration;
+
+    // Defer applyMentions until the DOM is truly updated
+    setTimeout(() => {
+      requestAnimationFrame(() => {
+        applyMentions(contentRef.current);
+        setRender(true);
+      });
+    }, 10);
+    
+  }
+}, [textConfiguration]);
+
 
   return (
     <div className={styles.wrapper}>
@@ -69,22 +267,35 @@ const MentionInput = () => {
         className={styles.input}
         ref={contentRef}
         onInput={handleInput}
-        placeholder="Escribe algo con @..."
-        suppressContentEditableWarning={true}
+        placeholder="Escribe algo con @... o #..."
+        suppressContentEditableWarning
       ></div>
 
-      {showSuggestions && (
-        <ul
-          className={styles.suggestions}
-        //   style={{ top: suggestionsPosition.top, left: suggestionsPosition.left }}
+{showSuggestions && (
+  suggestionType === "mention" ? (
+    <ul className={styles.suggestions}>
+      {filteredOptions.map((option) => (
+        <li key={option.title} onClick={() => insertMention(option.title)}>
+          {option.title}
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <div className={styles.conditionalSuggestions}>
+      {filteredOptions.map((option) => (
+        <div
+          key={option.title}
+          className={styles.conditionalOption}
+          onClick={() => insertMention(option.title)}
         >
-          {filteredOptions.map((option) => (
-            <li key={option} onClick={() => insertMention(option)}>
-              {option}
-            </li>
-          ))}
-        </ul>
-      )}
+          <option.icon className={styles.icon} />
+          <span>{option.description}</span>
+        </div>
+      ))}
+    </div>
+  )
+)}
+
     </div>
   );
 };
