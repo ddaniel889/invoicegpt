@@ -697,6 +697,10 @@ const FiltersAndVariablesOut = ({
                         <p></p>
                       )}
                       <FiltersLabelOptionsTemplate
+                        configuration={configuration}
+                        index={index}
+                        labels={labels}
+                        handleConfigurationChange={handleConfigurationChange}
                         key={filter.id}
                         conditionCurrency={filter.conditionCurrency.title || ""}
                         setConditionCurrency={(value) =>

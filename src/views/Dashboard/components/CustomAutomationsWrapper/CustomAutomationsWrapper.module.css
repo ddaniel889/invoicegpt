@@ -9,6 +9,7 @@
   cursor: pointer;
   &.open {
     > .leftContainer {
+      min-width: 10px;
       background-color: var(--_10a37f-background) !important;
     }
   }
@@ -33,4 +34,5 @@
   padding: 12px 15px;
   gap: 10px;
   position: relative;
+  box-sizing: border-box;
 }

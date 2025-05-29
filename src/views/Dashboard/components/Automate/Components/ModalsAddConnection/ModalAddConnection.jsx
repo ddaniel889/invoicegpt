@@ -31,6 +31,7 @@ const ModalAddConnection = ({
   const [appPassword, setAppPassword] = useState("");
   const [host, setHost] = useState("");
   const [port, setPort] = useState("");
+  const [cif, setCif] = useState('')
   const [loaderTelematel, setLoaderTelematel] = useState(false);
   const [checkTelematel, setCheckTelematel] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -100,6 +101,7 @@ const ModalAddConnection = ({
         j_password: appPassword,
         host,
         port,
+        cif,
       };
 
       setLoaderTelematel(true);
@@ -188,7 +190,8 @@ const ModalAddConnection = ({
             <div className={styles.children_content}>
               <div className={styles.gridContainer}>
                 {type !== "Outlook" && type !== "One Drive" && type !== "SMTP" && (
-                  <div>
+                  <div className={styles.cifUserContainer}>
+                    <div>
                     <label htmlFor="email" className={styles.labelInput}>
                       {t("user")}
                     </label>
@@ -210,9 +213,35 @@ const ModalAddConnection = ({
                         id="email"
                       />
                     </div>
+                    </div>
+                  {type === "Telematel" && (
+                    <div className={styles.telematelCifPortContainer}>
+                    <div>
+                      <label htmlFor="cif" className={styles.labelInput}>
+                        {t("cif")}
+                      </label>
+                      <div className={styles.inputContainer}>
+                        <input
+                          type={"text"}
+                          value={cif}
+                          onChange={(e) => {
+                            setCif(e.target.value);
+                          }}
+                          placeholder={t("cif")}
+                          className={styles.input}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              handleAddConnection();
+                            }
+                          }}
+                          id="cif"
+                        />
+                      </div>
+                    </div>
+                    </div>
+                    )}
                   </div>
                 )}
-
                 {type !== "Outlook" && type !== "SMTP" && type !== "One Drive" && (
                   <div
                     style={{ position: "relative" }}

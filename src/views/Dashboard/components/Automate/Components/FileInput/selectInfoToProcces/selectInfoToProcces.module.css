@@ -414,7 +414,7 @@
   border-left: 1px solid var(--c3-border);
   display: flex;
   padding-left: 12px;
-  margin-left: 10px;
+  /* margin-left: 10px; */
   flex-direction: column;
   align-items: center;
   gap: 10px;

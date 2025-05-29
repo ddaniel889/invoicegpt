@@ -18,7 +18,12 @@ const FiltersLabelOptionsTemplate = ({
   optionsSecond,
   formAutomateContainerRef,
   placeholder1,
+  configuration,
+  labels,
+  index,
+  handleConfigurationChange
 }) => {
+  console.log('configurationTEST', configuration)
   const [t] = useTranslation('AutomatesComponent')
 
   const customDropdownStyles = {
@@ -200,7 +205,14 @@ const FiltersLabelOptionsTemplate = ({
           formAutomateContainerRef={formAutomateContainerRef}
         />
       )}
-<MentionInput />
+<MentionInput
+  mentionOptions={configuration?.labels?.[index]?.conditions || []}
+  textConfiguration={configuration?.labels?.[index]?.text || ""}
+  onTextChange={(text) => handleConfigurationChange('labels', text, index)}
+/>
+
+
+
     </div>
   );
 };
