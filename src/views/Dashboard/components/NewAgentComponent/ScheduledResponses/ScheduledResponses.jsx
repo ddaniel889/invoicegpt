@@ -6,6 +6,7 @@ import { closestCenter, DndContext } from "@dnd-kit/core";
 import { arrayMove, SortableContext } from "@dnd-kit/sortable";
 import arrowDown from "../../../assets/arrowDownBold.svg";
 import ResponsesGrab from "./ResponsesGrab/ResponsesGrab";
+import Title from "../Ttitle";
 const ScheduledResponses = ({ userData, setUserData }) => {
   const [t] = useTranslation("ChatView");
   const [maxCharacters, setMaxCharacters] = useState(10000); // Puedes cambiar esto a voluntad
@@ -67,7 +68,7 @@ const ScheduledResponses = ({ userData, setUserData }) => {
         alignItems: "center",
         justifyContent: "space-between",
       }}>
-        <h3>Respuestas programadas</h3>
+        <Title value="Respuestas programadas" />
 
         <Button
           action={handleAddScheduledResponse}
@@ -79,7 +80,7 @@ const ScheduledResponses = ({ userData, setUserData }) => {
             padding: "10px 10px",
           }}
         >
-         + {t("addScheduledResponses")}
+          + {t("addScheduledResponses")}
         </Button>
       </div>
 

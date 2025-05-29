@@ -1,0 +1,209 @@
+.rightPanel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.chartCard,
+.chatPanel {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+}
+
+.chartHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+.chartTitle {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 4px;
+}
+
+.chartSubtitle {
+    font-size: 13px;
+    color: #10b981;
+    font-weight: 500;
+}
+
+.chartControls {
+    font-size: 12px;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+
+.chartValue {
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 20px;
+    color: #1e293b;
+}
+
+
+.barChart {
+    display: flex;
+    align-items: end;
+    height: 120px;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+
+.bar {
+    flex: 1;
+    background: #10b981;
+    border-radius: 3px 3px 0 0;
+    min-height: 12px;
+    transition: all 0.2s ease;
+}
+
+.bar:hover {
+    background: #059669;
+    transform: scaleY(1.05);
+}
+
+.bar:nth-child(2n) {
+    background: #34d399;
+}
+
+.chartLabels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.sectionHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+
+.newPanelBtn {
+    border: none;
+    background: none;
+    color: #10b981;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.newPanelBtn:hover {
+    background: #f0fdfa;
+}
+
+
+.chatPanel {
+    text-align: center;
+}
+
+.chatIcon {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+    border-radius: 50%;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    border: 3px solid #e2e8f0;
+}
+
+.chatDescription {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 16px;
+    font-weight: 500;
+}
+
+.chatButton {
+    width: 100%;
+    padding: 14px 20px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.chatButton:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.mediaControls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+}
+
+.mediaBtn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: white;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.mediaBtn:hover {
+    transform: scale(1.05);
+}
+
+.mediaBtn.play {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.mediaBtn.pause {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+}
+
+.mediaBtn.stop {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+}
+
+.timeDisplay {
+    font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+    padding: 0 8px;
+}

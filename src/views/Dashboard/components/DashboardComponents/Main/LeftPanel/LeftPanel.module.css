@@ -1,0 +1,208 @@
+.leftPanel {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+}
+
+
+.navTabs {
+    display: flex;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0 20px;
+    background: #fafbfc;
+}
+
+
+.navTab {
+    padding: 16px 20px;
+    border: none;
+    background: none;
+    color: #64748b;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.navTab:hover {
+    color: #334155;
+}
+
+.navTab.active {
+    color: #1e293b;
+    border-bottom-color: #10b981;
+    background: white;
+}
+
+.searchSection {
+    padding: 20px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.searchBar {
+    position: relative;
+}
+
+.searchInput {
+    width: 100%;
+    padding: 12px 45px 12px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fafbfc;
+    transition: all 0.2s ease;
+}
+
+.searchInput:focus {
+    outline: none;
+    border-color: #10b981;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+}
+
+
+.searchIcon {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 12px;
+    background: #e2e8f0;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: monospace;
+}
+
+
+.contentSection {
+    padding: 20px;
+}
+
+.sectionHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+
+.sectionTitle {
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.documentItem,
+.contactItem {
+    display: flex;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid #f8fafc;
+    transition: background-color 0.2s ease;
+}
+
+.documentItem:hover,
+.contactItem:hover {
+    background-color: #fafbfc;
+    border-radius: 8px;
+    margin: 0 -8px;
+    padding: 16px 8px;
+}
+
+.documentItem:last-child,
+.contactItem:last-child {
+    border-bottom: none;
+}
+
+.checkbox {
+    margin-right: 12px;
+    width: 16px;
+    height: 16px;
+    accent-color: #10b981;
+}
+
+
+.documentIcon {
+    width: 24px;
+    height: 24px;
+    background: #f1f5f9;
+    border-radius: 6px;
+    margin-right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+}
+
+.documentInfo,
+.contactInfo {
+    flex: 1;
+}
+
+.documentId,
+.contactName {
+    font-weight: 600;
+    margin-right: 8px;
+    color: #1e293b;
+}
+
+.statusBadge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.status-approved {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.documentMeta, .contactStats {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  .pendingDot {
+    color: #f59e0b;
+    font-weight: bold;
+  }
+
+  .documentAmount, .contactAmount {
+    font-weight: 600;
+    color: #1e293b;
+    font-size: 14px;
+  }
+
+  .contactAvatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    margin-right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: #64748b;
+    border: 2px solid #e2e8f0;
+  }
+
+  .overdueText {
+    color: #ef4444;
+    font-weight: 600;
+  }

@@ -40,6 +40,8 @@ import ItemNavigation from "../NavigationPopups/ItemNavigation/ItemNavigation";
 import { ParametersLabel } from "../ParametersLabel/ParametersLabel";
 import VolumeSlider from "../VolumeSlider/VolumeSlider";
 import Formulario from "./Formulario";
+import Title from "./Ttitle";
+import Tab from "./Tab";
 
 const fileTypes = ["PDF", "PNG", "JPEG", "SVG", "XLS"];
 
@@ -65,22 +67,6 @@ const AgentTypes = [
     type: "classification",
   },
 ];
-
-const Tab = ({
-  className,
-  setLocalAgent,
-  title
-}) => {
-  return (
-    <button
-      className={`${className}`}
-      onClick={setLocalAgent}
-      type="button"
-    >
-      {title}
-    </button>
-  );
-}
 
 const NewAgentComponent = ({
   setShowNewAgent,
@@ -744,6 +730,15 @@ const NewAgentComponent = ({
     }
   }, [localAgent, initialAgent]);
 
+
+  const valueToPercentage = (value) => {
+    return ((value - 1) / 4) * 100; // (valor-1) / (max-min) * 100
+  };
+
+  const percentageToValue = (percentage) => {
+    return Math.round((percentage / 100) * 4) + 1; // (porcentaje/100) * (max-min) + min
+  };
+
   // =======================================================================
   // Eventos del nuevo agente
   // =======================================================================
@@ -825,18 +820,19 @@ const NewAgentComponent = ({
             + Nueva respuesta programada
           </Button>
 
-          <ParametersLabel
+          {/* <ParametersLabel
             parameters={contactData.parameters}
             setContactDataInputs={setContactData}
             editingIndices={editingIndices}
             setEditingIndices={setEditingIndices}
             showCreateParameter={showCreateParameter}
             setShowCreateParameter={setShowCreateParameter}
-          />
+          /> */}
         </div>
 
         {/* Columna derecha */}
         <div className={styles.infoAgentSection}>
+          {/* Imagen del agente */}
           <div className={styles.tabsSection}>
             <ProfileModalTemplate
               image={localAgent.image}
@@ -849,6 +845,7 @@ const NewAgentComponent = ({
               }}
             />
 
+            {/* Tipo de agente */}
             <div className={styles.content}>
               <div className={`${styles.typeContact}`}>
                 <Tab
@@ -876,6 +873,7 @@ const NewAgentComponent = ({
                 />
               </div>
 
+              {/* Seleccionar tipo de archivo */}
               <div className={styles.newAgentSection}>
                 <CustomDropdown
                   placeholder={"Categoría"}
@@ -919,10 +917,12 @@ const NewAgentComponent = ({
           </div>
 
           {/* Información General */}
-          <h3>Información General</h3>
+          <Title value="Información General" />
           <div className={styles.newAgentSection}>
 
             <InputWithTitle
+              value={localAgent.name}
+              onChange={handleChange}
               bgColor="#F4F4F4"
               titleColor="#18181B"
               placeholder={"Name your GPT"}
@@ -939,6 +939,8 @@ const NewAgentComponent = ({
             />
 
             <InputWithTitle
+              value={localAgent.description}
+              onSave={handleChange}
               bgColor="#F4F4F4"
               titleColor="#18181B"
               placeholder={"Add a short description about what this GPT does"}
@@ -970,18 +972,18 @@ const NewAgentComponent = ({
               title="# Subir documentación"
             />
 
-            <p>AI Model</p>
+            <p className={styles.subTitle}>AI Model</p>
 
             <CheckboxWithText
-              state={allFiles}
-              setState={setAllFiles}
-              text={t('allowAllFileTypes')}
-            />
-
-            <CheckboxWithText
-              state={allFiles}
-              setState={setAllFiles}
-              text={t('allowAllFileTypes')}
+              state={localAgent.aiModel === true}
+              disabled={!editAIModel}
+              setState={(checked) =>
+                setLocalAgent((prev) => ({
+                  ...prev,
+                  aiModel: checked,
+                }))
+              }
+              text={t("selectAllAimodels")}
             />
 
             <CustomDropdown
@@ -1030,7 +1032,7 @@ const NewAgentComponent = ({
           </div>
 
           {/* Instrucciones */}
-          <h3>Instrucciones</h3>
+          <Title value="Instrucciones" />
           <div className={styles.newAgentSection}>
 
             <div className={styles.listAgents}>
@@ -1054,33 +1056,27 @@ const NewAgentComponent = ({
               }
             </div>
 
-            <div className={styles.componentContainer}>
-              <div className={styles.content}>
-                <div className={styles.highlightText}>
-                  What does this GPT do? How does it behave? What should it avoid doing?
-                </div>
-                <div className={styles.listContainer}>
-                  <div className={styles.listItem}>Extrae información clave de textos largos.</div>
-                  <div className={styles.listItem}>Identifica y clasifica objetos en imágenes y videos.</div>
-                  <div className={styles.listItem}>Redacta y contextualiza en un escrito detallado.</div>
-                  <div className={styles.listItem}>Transcribe videos o audio en texto</div>
-                  <div className={styles.listItem}>Organiza información en categorías.</div>
-                  <div className={styles.listItem}>Sintetiza información de diferentes fuentes en un informe.</div>
-                </div>
-              </div>
-            </div>
+            <EditableInput
+              // value={userData.description}
+              value={localAgent.description}
+              name="description"
+              isTextarea={true}
+              onSave={handleChange}
+              placeholder={t("addShortDescription")}
+            />
           </div>
 
           {/* Temperatura */}
-          <h3>Temperatura</h3>
+          <Title value="Temperatura" />
           <div className={styles.newAgentSection}>
-            <p>Tono (1-5)</p>
+            <p className={styles.subTitle}>Tono (1-5)</p>
             <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
               <Button
                 action={() => {
+                  const newValue = Math.max(1, (localAgent.tone || 1) - 1); // Asegurar mínimo 1
                   handleChange({
                     name: "tone",
-                    newValue: localAgent.tone - 1,
+                    newValue: newValue,
                   });
                 }}
                 type="border"
@@ -1095,11 +1091,12 @@ const NewAgentComponent = ({
 
               <div style={{ flex: 1, height: "20px" }}>
                 <VolumeSlider
-                  value={localAgent.tone || 1}
-                  onChange={(val) => {
+                  value={valueToPercentage(localAgent.tone || 1)}
+                  onChange={(percentage) => {
+                    const newValue = percentageToValue(percentage); // Convertir 0-100% a 1-5
                     handleChange({
                       name: "tone",
-                      newValue: val + 1,
+                      newValue: newValue,
                     });
                   }}
                 />
@@ -1107,9 +1104,10 @@ const NewAgentComponent = ({
 
               <Button
                 action={() => {
+                  const newValue = Math.min(5, (localAgent.tone || 1) + 1); // Asegurar máximo 5
                   handleChange({
                     name: "tone",
-                    newValue: localAgent.tone + 1,
+                    newValue: newValue,
                   });
                 }}
                 type="border"
@@ -1123,13 +1121,14 @@ const NewAgentComponent = ({
               </Button>
             </div>
 
-            <p>Respuesta (1-5)</p>
+            <p className={styles.subTitle}>Respuesta (1-5)</p>
             <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
               <Button
                 action={() => {
+                  const newValue = Math.max(1, (localAgent.answer || 1) - 1); // Asegurar mínimo 1
                   handleChange({
                     name: "answer",
-                    newValue: localAgent.answer - 1,
+                    newValue: newValue,
                   });
                 }}
                 type="border"
@@ -1147,11 +1146,12 @@ const NewAgentComponent = ({
                 height: "20px",
               }}>
                 <VolumeSlider
-                  value={localAgent.answer || 1}
-                  onChange={(val) => {
+                  value={valueToPercentage(localAgent.answer || 1)}
+                  onChange={(percentage) => {
+                    const newValue = percentageToValue(percentage); // Convertir 0-100% a 1-5
                     handleChange({
                       name: "answer",
-                      newValue: val + 1, // Suma en vez de concatenar
+                      newValue: newValue,
                     });
                   }}
                 />
@@ -1159,9 +1159,10 @@ const NewAgentComponent = ({
 
               <Button
                 action={() => {
+                  const newValue = Math.min(5, (localAgent.answer || 1) + 1); // Asegurar máximo 5
                   handleChange({
                     name: "answer",
-                    newValue: localAgent.answer + 1, // Suma en vez de concatenar
+                    newValue: newValue,
                   });
                 }}
                 type="border"
@@ -1180,7 +1181,7 @@ const NewAgentComponent = ({
           <ScheduledResponses setUserData={setLocalAgent} userData={localAgent} />
 
           {/* Capacidades */}
-          <h3>Capacidades</h3>
+          <Title value="Capacidades" />
           <div className={styles.newAgentSection}>
             <CheckboxWithText
               state={allFiles}
@@ -1207,8 +1208,8 @@ const NewAgentComponent = ({
             />
 
             <div className={styles.Knowledge}>
-              <p>{t("knowledge")}</p>
-              <span>{t("ifYouUplaodFiles")}</span>
+              <p className={styles.subTitle}>{t("knowledge")}</p>
+              <span className={styles.span}>{t("ifYouUplaodFiles")}</span>
             </div>
 
             <Button
