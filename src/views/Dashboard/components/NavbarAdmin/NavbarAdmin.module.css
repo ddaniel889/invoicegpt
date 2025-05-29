@@ -630,6 +630,10 @@
         font-size: 8px;
         font-weight: 300;
       }
+
+      p {
+        margin: 0;
+      }
     }
 
     svg {

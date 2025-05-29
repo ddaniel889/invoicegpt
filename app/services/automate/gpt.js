@@ -36,63 +36,119 @@ const { convertPDFToPNG, mergeResults } = require("./utils");
 // Si no encuentras ningún Cif, devuelve: {"companyCif": "NOT FOUND"}.
 
 // - "clientCif": CIF del cliente.
+const calculateCost = ({ inputTokens, outputTokens, imageSize }) => {
+  // Token pricing constants
+  const pricePerToken = {
+    input: 0.00000015,  // $0.150 per 1M input tokens
+    output: 0.0000006   // $0.600 per 1M output tokens
+  };
 
-const ini_document = {
-  prompt: `**INSTRUCCIONES**
+  // Calculate text token cost
+  const textCost = (inputTokens * pricePerToken.input) + (outputTokens * pricePerToken.output);
+
+  // Image size calculation
+  const [widthStr, heightStr] = imageSize.split("x");
+  const imageWidth = parseInt(widthStr, 10);
+  const imageHeight = parseInt(heightStr, 10);
+
+  // Calculate image tokens for high detail mode
+  const maxDimension = Math.max(imageWidth, imageHeight);
+  const minDimension = Math.min(imageWidth, imageHeight);
+
+  let scaledWidth, scaledHeight;
+
+  // If max dimension is less than 2048, no initial resize needed
+  if (maxDimension <= 2048) {
+    // Scale down to 768px on shortest side
+    const scaleFactor = 768 / minDimension;
+    scaledWidth = Math.floor(imageWidth * scaleFactor);
+    scaledHeight = Math.floor(imageHeight * scaleFactor);
+  } else {
+    // If max dimension > 2048, initial resize needed
+    const scaleFactor = 2048 / maxDimension;
+    const initialWidth = Math.floor(imageWidth * scaleFactor);
+    const initialHeight = Math.floor(imageHeight * scaleFactor);
+
+    // Scale down to 768px on shortest side
+    const minScaledDimension = Math.min(initialWidth, initialHeight);
+    const secondScaleFactor = 768 / minScaledDimension;
+    scaledWidth = Math.floor(initialWidth * secondScaleFactor);
+    scaledHeight = Math.floor(initialHeight * secondScaleFactor);
+  }
+
+  // Calculate number of 512px tiles needed
+  const tilesX = Math.ceil(scaledWidth / 512);
+  const tilesY = Math.ceil(scaledHeight / 512);
+  const totalTiles = tilesX * tilesY;
+
+  // Each tile costs 170 tokens, plus 85 tokens base cost
+  const imageTokens = (totalTiles * 170) + 85;
+
+  // Calculate image cost based on tokens
+  const imageCost = imageTokens * pricePerToken.input;
+
+  // Calculate total cost
+  const totalCost = textCost + imageCost;
+
+  return {
+    textCost,
+    imageCost,
+    totalCost,
+    breakdown: {
+      inputTokens,
+      outputTokens,
+      imageTokens,
+      imageSize,
+      scaledSize: `${scaledWidth}x${scaledHeight}`,
+      tiles: `${tilesX}x${tilesY}`,
+      pricePerToken
+    }
+  };
+};
+
+const ini_document = `**INSTRUCCIONES**
     Tu tarea es analizar el contenido del documento proporcionado para extraer información relevante. Debes seguir estas reglas estrictamente:
     
     1. **Identificar el Tipo de Documento**
        - Determina si el documento es una **factura** o un **albarán**. En los casos en los que se encuentre la palabra "factura" en el documento, considera que es una factura. De caso contrario, considera que es un albarán. ESTA PROPIEDAD TIENE QUE TENER UNO DE LOS DOS VALORES OBLIGATORIOS: "factura" o "albarán".
        - Devuelve una propiedad llamada "documentType" con los valores "factura" o "albarán" según corresponda.
     
-    2. **Valores Comunes para Ambos Tipos de Documento**
-        - **Número de Pedido (numberOrder)**: Busca el número de pedido (puede aparecer como "Número de pedido:", "Pedido:", "Ped: " o variantes similares).
-        - *Nota*: Este número no debe confundirse con el número de factura o albarán.
-        - Si no encuentras este dato, devuelve "numberOrder": "NOT FOUND".
-  
-      - **Número de Cliente**: Este dato es confidencial. Siempre devuelve "clientNumber": "PRIVATE".
     
-    3. **Reglas Generales**
+    2. **Reglas Generales**
        - Si no encuentras un valor esperado, asignale "NOT FOUND".
     
-    4. **Datos Específicos por Tipo de Documento**
+       4. **Datos Específicos por Tipo de Documento**
   
-      - Extrae los siguientes datos:
-      - "documentType": Si es un albaran o factura
+      - "documentType": Si es un albarán o factura
       - "invoiceDate": Fecha de la factura
       - "invoiceIssueDate": Fecha de emisión de la factura en formato YYYY-MM-DD.
       - "expirationDateYear": Año de vencimiento de la factura.
       - "expirationDateMonth": Mes de vencimiento de la factura.
       - "expirationDateDay": Día de vencimiento de la factura.
       - "numberDocument": Número de la factura / albaran.
-      - "refDocument": Referencia del documento.
-      - "companyCif": CIF de la empresa.
       - "taxesRate": Valor de los impuestos e.g 21, es un entero.
-      - Totales:
+      - "taxesRateIRPF": Valor de los impuestos de IRPF e.g 15, es un entero.
       - "totalAmount": Importe total de la factura.
       - "partialAmount": Importe parcial de la factura.
       - "discountAmount": Descuento aplicado en la factura.
       - "taxesAmount": Importe de los impuestos.
+      - "taxesAmountIRPF": Importe de los impuestos de IRPF.
     
-    5. **Formato de Respuesta Ejemplo**
-  
+
+    5. **Formato de la Respuesta**:
+
+    Si no encuentras ningún atributo, devuelve {"error": true}.
+    Devuelve en formato JSON correcto:
     {
-      "documentType": "factura",
-      "invoiceDate": "DD/MM/YYYY",
-      "numberDocument": "404302292",
-      "clientCif": "B12345678",
-      "companyCif": "12345678B",
+      "documentType": "valor encontrado",
+      "invoiceDate": "valor encontrado",
       ...
     }
     
-    Consideraciones Finales:
-    Intentar buscar clientAddress, clientCity, clientProvince, clientZip, companyAddress, companyCity, companyProvince, companyZip. (Los del cliente suelen estar en la parte inferior del documento, mientras que los de la empresa en la parte superior).
-    Convierte TODOS los numeros a numeros con 2 decimales, por mas que sea entero. Eliminar tipo de moneda y simbolo. (2,000.24€ -> 2000.24, 20€ -> 20.00)
-    Evita confusiones entre el número de pedido, número de factura, y número de albarán.
-    No incluyas datos confidenciales, como el número de cliente, más allá de lo especificado.
-    `,
-  agents: [],
-};
+    ** IMPORTANTE **
+    1. Convierte TODOS los numeros a numeros con 2 decimales, por mas que sea entero. Eliminar tipo de moneda y simbolo. (2,000.24€ -> 2000.24, 20€ -> 20.00)
+    2. Evita confusiones entre el número de pedido, número de factura, y número de albarán.
+    `
 
 const documentGPT = async ({
   token,
@@ -117,9 +173,7 @@ const documentGPT = async ({
         - **Número de Pedido (numberOrder)**: Busca el número de pedido (puede aparecer como "Número de pedido:", "Pedido:", "Ped: " o variantes similares).
         - *Nota*: Este número no debe confundirse con el número de factura o albarán.
         - Si no encuentras este dato, devuelve "numberOrder": "NOT FOUND".
-  
-      - **Número de Cliente**: Este dato es confidencial. Siempre devuelve "clientNumber": "PRIVATE".
-    
+      
     3. **Reglas Generales**
        - Si no encuentras un valor esperado, asignale "NOT FOUND".
     
@@ -183,38 +237,17 @@ const documentGPT = async ({
 
     const result = response.data.choices[0].message.content;
 
-    // console.log("result", result)
+    // Calculate token usage for text (input + output)
     const inputTokens = systemPrompt.split(/\s+/).length;
     const outputTokens = result.split(/\s+/).length;
     const totalTokens = inputTokens + outputTokens;
 
-    // $0.150 per 1M input tokens = $0.00000015 per input token
-    // $0.600 per 1M output tokens = $0.0000006 per output token
-    const pricePerToken = {
-      input: 0.00000015,
-      output: 0.0000006,
-    };
-
-    const totalPriceTokens =
-      inputTokens * pricePerToken.input + outputTokens * pricePerToken.output;
-
-    // Baseline: 2048x2048 = 4,194,304 pixels → $0.003825 total
-    const [widthStr, heightStr] = imageSize.split("x");
-    const imageWidth = parseInt(widthStr, 10);
-    const imageHeight = parseInt(heightStr, 10);
-
-    const baselineWidth = 1536;
-    const baselineHeight = 2048;
-    const baselinePixels = baselineWidth * baselineHeight;
-    const baselineCost = 0.003825; // cost for 1536x2048 image
-
-    // Cost per pixel
-    const costPerPixel = baselineCost / baselinePixels;
-
-    const pixels = imageWidth * imageHeight;
-    const imageCost = pixels * costPerPixel;
-
-    const finalPrice = totalPriceTokens + imageCost;
+    // Calculate total cost using the utility function
+    const { totalCost } = calculateCost({
+      inputTokens,
+      outputTokens,
+      imageSize
+    });
 
     let [codeType, cleanedCode] = await extractCodeBlocks(result);
 
@@ -229,7 +262,7 @@ const documentGPT = async ({
       return {
         error: parsedResponse?.error,
         totalTokens,
-        totalPrice: finalPrice,
+        totalPrice: totalCost
       };
     }
 
@@ -248,48 +281,146 @@ const documentGPT = async ({
 const documentGPTTelematel = async ({
   token,
   image,
-  isDocument = false,
   searchCif = false,
+  searchCifCompany = false,
   imageSize = "1536x2048",
-  recheckProducts = false,
 }) => {
-  let systemPrompt;
-
-  let document = isDocument ? ini_document : false;
+  let systemPrompt = '';
 
   if (searchCif) {
-    systemPrompt = `Busca los atributos: el CIF del cliente.
+    systemPrompt = `
+    Busca los atributos: el CIF del cliente.
       
-      - **CIF**: Puede aparecer como "CIF", "C.I.F.", o variantes similares. 
+      - **CIF**: Puede aparecer al lado de "CIF", "C.I.F.", o variantes similares. 
         - Representado por 1 letra seguida de 8 números, separados opcionalmente por guiones o espacios (por ejemplo, "A-53466839").
-        - Si encuentras el valor con la letra "A" y el número "58861311", descártalo, ya que corresponde al vendedor.
         - Puede aparecer sin estar precedido por ninguna etiqueta que haga referencia al CIF. (por ejemplo, "A53466839").
+        - No va seguido de full.
         - Si encuentras el CIF, devuélvelo como un objeto con la propiedad "clientCif" y ese valor. Si no encuentras ninguno, usa {"clientCif": "NOT FOUND"}.
-    
      
     Devuelve los resultados como un JSON válido, incluyendo ambos atributos.`;
-  }
-  else if (recheckProducts) {
-    systemPrompt = `Tu objetivo es verificar los productos que se encuentran en el objeto proporcionado 
-      y determinar si son correctos o incorrectos. Analiza profundamente la imagen. 
-      Manten el mismo formato exacto para la respuesta. Haz las correcciones necesarias, 
-      puede que algunos productRef no existan en la imagen, debes eliminarlos.`;
+  } else if (searchCifCompany) {
+    systemPrompt = `
+    Busca los atributos: 
+    - companyCif: el CIF de la empresa.
+    - refDocument: referencia del documento.
+
+    Dame los valores exactos, no me des otros valores que no cumplan con las reglas siguientes.
+
+    ** REGLAS ESTRICTAS PARA refDocument **
+    1. UBICACIÓN:
+       - SOLO buscar en la CABECERA del documento
+       - Típicamente está en la parte superior derecha
+       - NUNCA buscar en las líneas de productos
+       - NUNCA buscar en el pie de página
+       - NUNCA buscar en la sección de datos del cliente
+    
+    2. IDENTIFICACIÓN:
+       - DEBE estar junto a palabras como:
+         * "Referencia:"
+         * "Ref.:"
+         * "Ref. Cliente:"
+         * "Su Referencia:"
+         * "Nº Referencia:"
+         * "Nº Ref.:"
+       - Estas palabras pueden estar en mayúsculas o minúsculas
+       - La referencia DEBE estar:
+         * En la misma línea que la palabra "Referencia" o "Ref."
+         * O justo debajo de estas palabras
+         * Separado por un espacio o dos puntos
+         * Devuelve la primera referencia para evitar darme la de productos.
+       - La referencia puede ser:
+         * Un número
+         * Un texto
+         * Una combinación de letras y números
+         * Cualquier texto que esté junto a las palabras mencionadas
+       - Ejemplos de cómo se ve:
+         * "Referencia: 12345"
+         * "Ref.: ABC123"
+         * "Su Referencia: PEDIDO-2024"
+         * "Nº Referencia: CLIENTE-001"
+    
+    3. QUÉ NO ES refDocument:
+       - NO es el número de factura/albarán
+       - NO es la referencia de un producto
+       - NO es un CIF/DNI/NIF
+       - NO es el número de documento
+       - NO es cualquier otro texto que no esté junto a las palabras mencionadas en la sección 2
+       - NO es una referencia de un producto
+       - No esta en la linea de productos
+      
+    ** REGLAS PARA companyCif **
+    1. UBICACIÓN:
+       - SOLO buscar en la CABECERA del documento
+       - Típicamente está en la parte superior
+       - DEBE estar en la sección de datos del cliente
+       - NUNCA buscar en las líneas de productos
+       - NUNCA buscar en el pie de página
+       - NUNCA buscar en la sección de referencias
+    
+    2. IDENTIFICACIÓN:
+       - Es el CIF o DNI o NIF del cliente que recibe la factura
+       - DEBE estar junto a palabras como:
+         * "CIF:"
+         * "C.I.F.:"
+         * "CIF/DNI:"
+         * "NIF/CIF:"
+       - Estas palabras pueden estar en mayúsculas o minúsculas
+       - El CIF DEBE estar:
+         * En la misma línea que la palabra CIF
+         * O justo debajo de estas palabras
+         * Separado por un espacio o dos puntos
+       - DEBE estar en la misma sección que:
+         * El nombre del cliente
+         * La dirección del cliente
+         * Otros datos del cliente
+           
+    3. QUÉ NO ES companyCif:
+       - NO es un DNI (8 números + 1 letra)
+       - NO es un NIF que no cumpla el formato de CIF
+       - NO es un número de teléfono
+       - NO es un código postal
+       - NO es un número de cuenta bancaria
+       - NO es cualquier otro número que no cumpla el formato de CIF
+       - NO es el CIF de la empresa emisora
+       - NO está en la sección de referencias
+    
+   
+       ** Respuesta **
+       {
+        "companyCif": "valor encontrado",
+        "refDocument": "valor encontrado"
+       }
+    `
   } else {
-    systemPrompt = `Tu objetivo es detectar atributos y devolver un bloque de código. 
-      
-      - **Formato de la Respuesta**:
-        Si no encuentras ningún atributo, devuelve {"error": true}.
-        Devuelve en formato JSON correcto:
-        {
-          "param1": "valor encontrado",
-          "param2": "valor encontrado",
-          ...
-        }
-      
-      - **Atributos a detectar**:
-        ${document?.prompt || "Sin especificar"}
-      `;
+    systemPrompt = ini_document;
   }
+
+  // if (searchCif) {
+  //   systemPrompt = `Busca los atributos: el CIF del cliente.
+
+  //     - **CIF**: Puede aparecer al lado de "CIF", "C.I.F.", o variantes similares. 
+  //       - Representado por 1 letra seguida de 8 números, separados opcionalmente por guiones o espacios (por ejemplo, "A-53466839").
+  //       - Puede aparecer sin estar precedido por ninguna etiqueta que haga referencia al CIF. (por ejemplo, "A53466839").
+  //       - No va al lado de full, si aparece full, no es el CIF.
+  //       - Si encuentras el CIF, devuélvelo como un objeto con la propiedad "clientCif" y ese valor. Si no encuentras ninguno, usa {"clientCif": "NOT FOUND"}.
+
+  //   Devuelve los resultados como un JSON válido, incluyendo ambos atributos.`;
+  // } else {
+  //   systemPrompt = `Tu objetivo es detectar atributos y devolver un bloque de código. 
+
+  //     - **Formato de la Respuesta**:
+  //       Si no encuentras ningún atributo, devuelve {"error": true}.
+  //       Devuelve en formato JSON correcto:
+  //       {
+  //         "param1": "valor encontrado",
+  //         "param2": "valor encontrado",
+  //         ...
+  //       }
+
+  //     - **Atributos a detectar**:
+  //       ${document?.prompt || "Sin especificar"}
+  //     `;
+  // }
 
   // const agents = searchCif || searchNif ? [] : document?.agents;
   const agents = [];
@@ -327,7 +458,7 @@ const documentGPTTelematel = async ({
     const body = {
       model: "gpt-4o-mini",
       // model: "gpt-4",
-      temperature: 0.7,
+      temperature: 0.9,
       max_tokens: 12096,
       messages: conversation,
     };
@@ -350,38 +481,14 @@ const documentGPTTelematel = async ({
     const outputTokens = result.split(/\s+/).length;
     const totalTokens = inputTokens + outputTokens;
 
-    // Token pricing
-    // $0.150 per 1M input tokens = $0.00000015 per input token
-    // $0.600 per 1M output tokens = $0.0000006 per output token
-    const pricePerToken = {
-      input: 0.00000015,
-      output: 0.0000006,
-    };
+    // Calculate total cost using the utility function
+    const { totalCost } = calculateCost({
+      inputTokens,
+      outputTokens,
+      imageSize
+    });
 
-    // Text token-based cost
-    const totalPriceTokens =
-      inputTokens * pricePerToken.input + outputTokens * pricePerToken.output;
-
-    // Calculate image cost based on size
-    // Baseline: 2048x2048 = 4,194,304 pixels → $0.003825 total
-    const [widthStr, heightStr] = imageSize.split("x");
-    const imageWidth = parseInt(widthStr, 10);
-    const imageHeight = parseInt(heightStr, 10);
-
-    const baselineWidth = 1536;
-    const baselineHeight = 2048;
-    const baselinePixels = baselineWidth * baselineHeight;
-    const baselineCost = 0.003825; // cost for 1536x2048 image
-
-    // Cost per pixel
-    const costPerPixel = baselineCost / baselinePixels;
-
-    // Calculate the cost for the given image size
-    const pixels = imageWidth * imageHeight;
-    const imageCost = pixels * costPerPixel;
-
-    // Final price = token text cost + image cost
-    const finalPrice = totalPriceTokens + imageCost;
+    console.log('result', result)
 
     let [codeType, cleanedCode] = await extractCodeBlocks(result);
 
@@ -393,15 +500,16 @@ const documentGPTTelematel = async ({
       // return { error: 'Failed to parse JSON response', totalTokens, totalPrice: finalPrice };
     }
 
-    if (parsedResponse.error) {
+    console.log('parsedResponse', parsedResponse)
+    if (parsedResponse?.error) {
       return {
         error: parsedResponse?.error,
         totalTokens,
-        totalPrice: finalPrice,
+        totalPrice: totalCost,
       };
     }
 
-    return { ...parsedResponse, totalTokens, totalPrice: finalPrice };
+    return { ...parsedResponse, totalTokens, totalPrice: totalCost };
   } catch (e) {
     console.error("Error in documentGPT:", e);
     return {
@@ -414,8 +522,8 @@ const documentGPTTelematel = async ({
 
 
 
-const getGPTData = async ({ 
-  attach, 
+const getGPTData = async ({
+  attach,
   token,
 }) => {
   try {
@@ -441,10 +549,10 @@ const getGPTData = async ({
 
 
     let [sheetName, items] = await documentTypeGPT(imageBuffers[0].toString("base64"), token);
-    
+
     console.log('sheetName', sheetName)
 
-    if(sheetName === "404") {
+    if (sheetName === "404") {
       return {
         error: "Document type not found",
         totalTokens: 0,
@@ -538,7 +646,6 @@ const getGPTDataTelematel = async ({ attach, token }) => {
     }
 
     // console.log("TOKEN", token);
-    let allErrors = [];
     let totalTokens = 0; // Track total tokens consumed
     let totalPrice = 0; // Track total price in USD
     let allResults = []; // Store all results
@@ -552,44 +659,53 @@ const getGPTDataTelematel = async ({ attach, token }) => {
 
       let result = {};
       let attempts = 0;
-      const maxAttempts = 1;
+      const maxAttempts = 2;
       let clientCifFound = false;
       // let clientNifFound = false;
 
       while (attempts < maxAttempts) {
         attempts++;
         let attemptResult;
-        if (attempts === 2 && !clientCifFound) {
-          attemptResult = await documentGPTTelematel({
-            token,
-            image: imageUrl,
-            searchCif: true,
-            searchNif: true,
-          });
-        } else if (attempts === 2 && clientCifFound) {
-          attemptResult = await documentGPTTelematel({
-            token,
-            image: imageUrl,
-            searchNif: true,
-          });
-        } else if (attempts === 2 && !clientCifFound) {
+        console.log('attempts', attempts)
+        console.log('clientCifFound', clientCifFound)
+        if (attempts === 1 && !clientCifFound) {
+          // attemptResult = await documentGPTTelematel({
+          //   token,
+          //   image: imageUrl,
+          //   searchCif: true,
+          // });
+          // console.log('attemptResult primeroooooo', attemptResult)
 
-          attemptResult = await documentGPTTelematel({
-            token,
-            image: imageUrl,
-            searchCif: true,
-          });
-        }
-        // ====================== UNCOMMENT ABOVE =============================
-        else {
-          attemptResult = await documentGPTTelematel({
-            token,
-            image: imageUrl,
-            isDocument: true,
-          });
-        }
+          attemptResult = await processImageSections(
+            imageBuffer,
+            token
+          );
 
-        console.log('/////////////////////')
+          let attemptResultCif = await processImageSections(
+            imageBuffer,
+            token,
+            true
+          );
+
+          console.log('attemptResultCif', attemptResultCif)
+
+          if (attemptResultCif.companyCif && attemptResultCif.companyCif !== "NOT FOUND") {
+            attemptResult.companyCif = attemptResultCif.companyCif;
+          }
+
+          if (attemptResultCif.refDocument && attemptResultCif.refDocument !== "NOT FOUND") {
+            attemptResult.refDocument = attemptResultCif.refDocument;
+          }
+
+
+
+        } else {
+          attemptResult = await documentGPTTelematel({
+            token,
+            image: imageUrl,
+          });
+
+        }
 
         totalTokens += attemptResult.totalTokens || 0;
         totalPrice += attemptResult.totalPrice || 0;
@@ -625,7 +741,7 @@ const getGPTDataTelematel = async ({ attach, token }) => {
           console.log(
             `clientCif and clientNif found on attempt ${attempts} for page ${index + 1}`
           );
-          break;
+          // break;
         }
 
         if (attempts < maxAttempts) {
@@ -640,6 +756,7 @@ const getGPTDataTelematel = async ({ attach, token }) => {
         }
       }
 
+
       if (documentTypeChanged) {
         return {
           error: "Document type changed, stopping processing",
@@ -648,42 +765,20 @@ const getGPTDataTelematel = async ({ attach, token }) => {
         console.log("Document type not changed, proceeding with processImageSections");
       }
 
-      if (!clientCifFound) {
-        const sectionResult = await processImageSections(
-          imageBuffer,
-          token,
-          !clientCifFound
-        );
+      console.log('clientCifFound111', clientCifFound)
 
 
-        totalTokens += sectionResult.totalTokens || 0;
-        totalPrice += sectionResult.totalPrice || 0;
-
-        if (sectionResult.error) {
-          console.error(
-            `Error in processImageSections for page ${index + 1}: ${sectionResult.error}`
-          );
-          allErrors.push({ page: index + 1, error: sectionResult.error });
-        } else {
-          if (
-            sectionResult.clientCif &&
-            sectionResult.clientCif !== "NOT FOUND"
-          ) {
-            result.clientCif = sectionResult.clientCif;
-            clientCifFound = true;
-          }
-        }
-      }
 
       // ====================== UNCOMMENT ABOVE =============================
 
-      let products = await processProductsSection(imageBuffer, token);
+      let { products, tokens, price } = await processProductsSection(imageBuffer, token);
       result.productList = products ? JSON.parse(products) : [];
-      totalTokens += 1406;
-      totalPrice += 0.00372998;
+
+
+      totalTokens += tokens;
+      totalPrice += price;
 
       allResults.push(result);
-
     }
 
 
@@ -778,7 +873,7 @@ const documentTypeGPT = async (image, token) => {
     if (validNames.includes(result)) {
       // Encontrar el documento al que pertenece el item
       const foundItem = documentTypes.find(([, value]) => value === result);
-      
+
       if (foundItem) {
         const [, value, , items] = foundItem;
         // Devolver el título del documento y sus items
@@ -1072,38 +1167,12 @@ const filterImageGpt = async ({
     const outputTokens = result.split(/\s+/).length;
     const totalTokens = inputTokens + outputTokens;
 
-    // Token pricing
-    // $0.150 per 1M input tokens = $0.00000015 per input token
-    // $0.600 per 1M output tokens = $0.0000006 per output token
-    const pricePerToken = {
-      input: 0.00000015,
-      output: 0.0000006,
-    };
-
-    // Text token-based cost
-    const totalPriceTokens =
-      inputTokens * pricePerToken.input + outputTokens * pricePerToken.output;
-
-    // Calculate image cost based on size
-    // Baseline: 2048x2048 = 4,194,304 pixels → $0.003825 total
-    const [widthStr, heightStr] = imageSize.split("x");
-    const imageWidth = parseInt(widthStr, 10);
-    const imageHeight = parseInt(heightStr, 10);
-
-    const baselineWidth = 1536;
-    const baselineHeight = 2048;
-    const baselinePixels = baselineWidth * baselineHeight;
-    const baselineCost = 0.003825; // cost for 1536x2048 image
-
-    // Cost per pixel
-    const costPerPixel = baselineCost / baselinePixels;
-
-    // Calculate the cost for the given image size
-    const pixels = imageWidth * imageHeight;
-    const imageCost = pixels * costPerPixel;
-
-    // Final price = token text cost + image cost
-    const finalPrice = totalPriceTokens + imageCost;
+    // Calculate total cost using the utility function
+    const { totalCost } = calculateCost({
+      inputTokens,
+      outputTokens,
+      imageSize
+    });
 
     let [codeType, cleanedCode] = await extractCodeBlocks(result);
 
@@ -1119,7 +1188,7 @@ const filterImageGpt = async ({
       return {
         error: parsedResponse?.error,
         totalTokens,
-        totalPrice: finalPrice,
+        totalPrice: totalCost,
       };
     }
     // console.log("parsedResponse", parsedResponse);
@@ -1136,6 +1205,7 @@ const filterImageGpt = async ({
 
 
 module.exports = {
+  calculateCost,
   // getProductsGPT,
   documentGPT,
   documentGPTTelematel,

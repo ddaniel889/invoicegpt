@@ -482,21 +482,14 @@ const Dashboard = () => {
               ))}
 
             </div>
-          ))}
-        </div>
+          </div>
 
-        <div className={styles.homeContent}>
-          <div className={styles.salesSummaryContainer}>
-            {salesSummaries.map((summary, index) => (
-              <div key={index} className={styles.salesSummary}>
-                <div className={styles.salesSummaryHeader}>
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: "10px",
-                      alignItems: "center",
-                    }}
-                  >
+          <div className={styles.homeContent}>
+            <div className={styles.salesSummaryContainer}>
+              {salesSummaries.map((summary, index) => (
+                <div key={index} className={styles.salesSummary}>
+                  <div className={styles.salesSummaryHeader}>
+
                     <p>{summary.title}</p>
                     {summary.options.length > 0 && (
                       <div className={styles.salesSummaryOptions}>
@@ -507,8 +500,8 @@ const Dashboard = () => {
                     )}
 
                   </div>
-                )}
-              </div>
+                </div>
+              ))}
             </div>
 
             <div className={styles.expenseAccountsContent}>
@@ -528,25 +521,24 @@ const Dashboard = () => {
 
             </div>
           </div>
-        ))}
-      </div>
-      <div className={styles.expenseAccounts}>
-        <div className={styles.expenseAccountsHeader}>
-          {[t('incomeAndExpenses'), t('contacts'), t('assets')].map(
-            (tab) => (
-              <button
-                key={tab}
-                onClick={() => setSelectedTab(tab)}
-                className={selectedTab == tab && styles.selectedTabBtn}
-              >
-                {tab}
-              </button>
-            )
-          )}
         </div>
-        <div className={styles.expenseAccountsContent}>
-          {renderContent()}
-          {showNewAsset && <NewAsset setShowNewAsset = {setShowNewAsset} fn={getAssets} 
+        <div className={styles.expenseAccounts}>
+          <div className={styles.expenseAccountsHeader}>
+            {[t('incomeAndExpenses'), t('contacts'), t('assets')].map(
+              (tab) => (
+                <button
+                  key={tab}
+                  onClick={() => setSelectedTab(tab)}
+                  className={selectedTab == tab && styles.selectedTabBtn}
+                >
+                  {tab}
+                </button>
+              )
+            )}
+          </div>
+          <div className={styles.expenseAccountsContent}>
+            {renderContent()}
+            {showNewAsset && <NewAsset setShowNewAsset={setShowNewAsset} fn={getAssets}
               // setShowNewClient={setShowNewClient}
               //   setShowAddTags={setShowAddTags}
               //   setSelectedTags={setSelectedTags}
@@ -556,21 +548,21 @@ const Dashboard = () => {
               //   creatingBill={creatingBill}
               //   newContactProp={newContactProp}
               //   setShowNewContact={setShowNewContact}
-                showNewContact={false}
-              //   showAddTags={showAddTags}
-              //   limit={limit}
-              //   page={page}
-              //   searchTerm={searchTerm}
-              //   fn={fn}
-              />}
+              showNewContact={false}
+            //   showAddTags={showAddTags}
+            //   limit={limit}
+            //   page={page}
+            //   searchTerm={searchTerm}
+            //   fn={fn}
+            />}
+          </div>
         </div>
+
       </>
     );
   }
 
   return (
-    <PanelTemplate setSwiped={setSwiped} swiped={swiped} setSelectedFileS3={setSelectedFileS3}
-      setFileNameS3={setFileNameS3}>
 
       <div className={styles.homeContainer}>
 
@@ -580,8 +572,6 @@ const Dashboard = () => {
         {/* DISEÑO ANTIGO */}
         {/* <OldDashboard /> */}
       </div>
-    </div>
-  </div>
   )
 
 
@@ -592,10 +582,10 @@ const Dashboard = () => {
   //   setSelectedFileS3={setSelectedFileS3} 
   //   setFileNameS3={setFileNameS3}
   //   >
- 
+
   //     <div className={styles.homeContainer}>
-      
-      
+
+
   //       <div>
   //         <button onClick={() => handleDeleteResume()} >
   //         {t('deleteResume')}
@@ -613,7 +603,7 @@ const Dashboard = () => {
   //           {t('deleteRandom')}
   //         </button>
   //       </div>
-     
+
   //       <div className={styles.analitycsHeader}>
   //         <span className={styles.data}>
   //           <ChatIcon />
@@ -631,7 +621,7 @@ const Dashboard = () => {
   //             <DatePicker order={'first'} setDatePicker={setFirstDatePicker} firstDatePicker={firstDatePicker} secondDatePicker={secondDatePicker}   />-
   //             <DatePicker order={'second'} firstDatePicker={firstDatePicker}
   //             secondDatePicker={secondDatePicker} setDatePicker={setSecondDatePicker} />
-            
+
   //           </div>
   //         </div>
   //       </div>
