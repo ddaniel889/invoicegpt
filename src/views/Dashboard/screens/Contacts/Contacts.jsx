@@ -39,6 +39,7 @@ import {
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
 import AgoDate, {agoDateUtil} from "../../../../utils/agoDateUtil"
 import AmountTransaction from "../../components/AmountTransaction/AmountTransaction";
+import { updateAccount } from "../../../../actions/user";
 
 
 const Contacts = () => {
@@ -55,7 +56,7 @@ const Contacts = () => {
     location.state?.showImport || false
   );
   const [showNewBill, setShowNewBill] = useState(false);
-
+  const [orderedColumns, setOrderedColumns] = useState([])
   const [selectedContact, setSelectedContact] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
 
@@ -67,6 +68,8 @@ const Contacts = () => {
   const { sliceShowNewBill } = useSelector((state) => state.contacts);
 
   const { contacts, loading, contact, totalContacts } = useSelector((state) => state.contacts);
+
+  console.log('esto es user', user)
 
 
   const [contactData, setContactData] = useState({
@@ -157,6 +160,15 @@ const Contacts = () => {
       ],
     },
   ];
+
+  const setOrderedTable = (orderedColumns) => {
+     dispatch(updateAccount({data:{...user,contactTableView: orderedColumns}}))
+  }
+
+  useEffect(() => {
+    // setOrderedColumns(user?.contactTableView)
+  },[])
+
   useEffect(() => {
     // dispatch(getAllContacts({ search: searchTerm, limit, skip: page * limit }));
     dispatch(
@@ -379,14 +391,14 @@ const Contacts = () => {
 
   const tableHeaders = [
     { label: t("name"), key: "contactName" },
-    { label: t("mail"), key: "email" },
-    { label: t("phone"), key: "number" },
+    { label: t("mail"), key: "companyEmail" },
+    { label: t("phone"), key: "companyPhoneNumber" },
     { label: t("physicalAddress"), key: "companyAddress" },
     { label: t("taxNumber"), key: "taxNumber" },
     { label: t("payMethod"), key: "cardNumber" },
     { label: t("preferredCurrency"), key: "preferredCurrency" },
-    { label: t("from"), key: "Desde" },
-    { label: t("transactions"), key: "state" },
+    { label: t("from"), key: "createdAt" },
+    { label: t("transactions"), key: "transactions" },
   ];
 
   const handleClick = (row) => {
@@ -467,7 +479,7 @@ const popupButtonRef = useRef([]);
       inputRef.current.click();
     }
   };
-  const renderRow = (row, index, onSelect) => (
+  const renderRow = (row, index, onSelect ,orderedColumns) => (
     <tr
       key={index}
       className={styles.optionsTr}
@@ -573,7 +585,50 @@ const popupButtonRef = useRef([]);
           </div>
         )}
       </td>
-      <td>
+        {orderedColumns.map(({ key }) => {
+    const value = key === "paymethod"
+      ? row.paymethod?.map((method, i) =>
+          <span key={i}>{method.bank} - {method.accountNumber} ({method.currency})</span>
+        )
+      : key === "createdAt"
+      ? row.createdAt ? <AgoDate dateString={row.createdAt} /> : ""
+      : key === "companyPhoneNumber"
+      ? `${row?.companyPhoneNumber?.[0]?.code || ""}${row?.companyPhoneNumber?.[0]?.number || ""}`
+      : key === "contactName"
+      ? <div className={styles.name}>
+          <img src={row.image || emptyImage} alt="" />
+          <div>
+            <span>{row?.contactName}</span>
+            <span>{row?.type}</span>
+          </div>
+        </div>
+              : key === "transactions"
+      ?         <div className={styles.transacciones}>
+          <a
+            onClick={(e) => {
+              e.stopPropagation();
+              dispatch(clearDoc());
+              dispatch(
+                setPaginationSlice({
+                  contactLimitSlice: limit,
+                  contactPageSlice: page,
+                })
+              );
+              handleGetOneContact(row);
+            }}
+            // href="#"
+          >
+            {t("see")}
+          </a>
+          <AmountTransaction
+          row={row}
+          />
+        </div>
+      : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
+
+    return <td key={key}>{value}</td>;
+  })}
+      {/* <td>
         <div className={styles.name}>
           <img src={row.image || emptyImage} alt="" />
           <div>
@@ -627,7 +682,7 @@ const popupButtonRef = useRef([]);
           row={row}
           />
         </div>
-      </td>
+      </td> */}
     </tr>
   );
 
@@ -770,6 +825,10 @@ const popupButtonRef = useRef([]);
             selectedIds={contactSelected}
             onSelectAll={selectAllContacts}
             onSelect={toggleSelection}
+            setOrderedTable={setOrderedTable}
+            orderTable={user?.contactTableView}
+            setOrderedColumns={setOrderedColumns}
+            orderedColumns={orderedColumns}
           />
         )}
       </div>

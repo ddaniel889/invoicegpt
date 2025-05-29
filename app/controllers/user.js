@@ -276,7 +276,7 @@ const updateAccountController = async (req, res) => {
     } else {
       // Buscar si ya existe una cuenta con el mismo email
       const existingDocByEmail = await db.find({
-        selector: { email: data.email },
+        selector: { email: data?.email },
         limit: 1,
       });
       // console.log('existingDocByEmail', existingDocByEmail)
