@@ -13,7 +13,7 @@ import AgoDate from "../../../../../../utils/agoDateUtil";
 
 
 import { setNotification } from "@src/actions/user";
-import { goFilterAutomate } from "@src/actions/automate";
+import { filterImageGpt } from "@src/actions/automate";
 import Button from "../../../Button/Button";
 import DeleteButton from "../../../DeleteButton/DeleteButton";
 import FiltersLabelOptionsTemplate from "../FiltersLabelOptionsTemplate/FiltersLabelOptionsTemplate";
@@ -27,7 +27,7 @@ const FiltersAndVariablesOut2 = ({
   buttonValue = "Generar"
 }) => {
   const [t] = useTranslation("AutomatesComponent");
-
+  const { user } = useSelector((state) => state.user)
   const [fileKeywords, setFileKeywords] = useState([]);
   const [labels, setLabels] = useState([]);
   const [editIndex, setEditIndex] = useState(null);
@@ -62,7 +62,7 @@ const FiltersAndVariablesOut2 = ({
     info8: false,
     info9: false,
   });
-
+console.log('leyendo usuario desde automatizacion:',user)
   const dispatch = useDispatch();
   const { tokenGPT } = useSelector((state) => state.user.user);
   const automate = useSelector((state) => state.automate);
@@ -261,7 +261,7 @@ const FiltersAndVariablesOut2 = ({
         // Convert to PNG if needed
 
         const response = await dispatch(
-          goFilterAutomate({
+          filterImageGpt({
             // userId: user?.id || "randomId",
             file: file,
             // path: location
@@ -710,8 +710,10 @@ const FiltersAndVariablesOut2 = ({
                     {text && text.length}/{MAX_LENGTH}
                   </div>
                 </div>
+                {user?.tokenGPT ? (
+<>
 
-                <div className={styles.conditionsContainer}>
+<div className={styles.conditionsContainer}>
                   <div className={styles.conditions}>
                     {label.conditions.map((condition, i) => {
                       // console.log('esto es contition', condition)
@@ -1055,6 +1057,11 @@ const FiltersAndVariablesOut2 = ({
                     </button>
                   </div>
                 </div>
+                </>
+                ) : (
+                  <Button type="white">{t('addAValidToken')}</Button>
+                )}
+
               </div>
             )}
           </div>

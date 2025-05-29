@@ -1,7 +1,7 @@
-
 const sharp = require('sharp')
 const { default: axios } = require("axios");
-
+const fs = require('fs');
+const path = require('path');
 
 // const {
 //   // getProductsGPT,
@@ -339,12 +339,28 @@ const getProductsGPT = async ({
 //     No incluyas explicación ni texto adicional afuera del array.
 //     `;
 //   }
+// - "productPartial": Importe parcial o precio unitario antes de descuento (si se identifica, en caso contrario "").
+// Save the image buffer to a file for inspection
+const fs = require('fs');
+const path = require('path');
+
+// Create a timestamp for unique filename
+const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+const filename = `debug-image-${timestamp}.png`;
+const filepath = path.join(__dirname, './', filename);
+
+// Remove data URL prefix if present and convert base64 to buffer
+const base64Data = image.replace(/^data:image\/\w+;base64,/, '');
+const imageBuffer = Buffer.from(base64Data, 'base64');
+fs.writeFileSync(filepath, imageBuffer);
+console.log(`Saved debug image to: ${filepath}`);
+
 
 systemPrompt = 
 `Analiza el contenido del documento e identifica las filas que correspondan a productos individuales. Un producto se caracteriza por tener al menos:
+- Una referencia del producto (Se muestra en una columna o campo separado de la descripción, hay casos en los que puede no aparecer).
 - Una cantidad (un valor numérico).
 - Un precio unitario o parcial.
-- Una referencia del producto (Se muestra en una columna o campo separado de la descripción, hay casos en los que puede no aparecer).
 - Un importe final.
   
 Pueden existir cabeceras o filas con información que no corresponde a productos (como líneas que contienen la palabra "albaran" o encabezados de columnas). 
@@ -354,25 +370,20 @@ Propiedades a extraer para cada producto:
 - "productRef": Referencia del producto (Ejemplos: "1001621", "ABC123", 'REF. XXX').
 - "productDescription": Descripción del producto (texto que identifica el producto, sin incluir la palabra "albaran").
 - "productQuantity": Cantidad del producto (un valor numérico).
-- "productPartial": Importe parcial o precio unitario antes de descuento (si se identifica, en caso contrario "").
-- "productDiscountRate": Porcentaje de descuento aplicado, (Ej: 50, 10%, 35.00) (si aparece, por ejemplo en una columna 'Dto.'), de lo contrario "".
-- "productDiscount": Valor absoluto del descuento (si puede inferirse o se muestra, en caso contrario "").
-- "productImport": Importe final del producto tras aplicar descuentos (si se identifica, caso contrario "").
-- "productImportUnit": Importe unitario de un solo producto.
+- "productImportUnit": Importe unitario de un solo producto, de lo contrario "0.00".
+- "productDiscountRate": Porcentaje (%) de descuento aplicado al producto. Ej: 50 (equivale al 50%), 10.00 (equivale al 10%), etc. Se mostrará en una columna llamada 'Dto.', 'DTO' o 'DESCUENTO'. Si no aplica descuento porcentual, este valor será '0.00'.,
+- "productDiscountImport": Importe (€) del descuento en valor monetario. Se utiliza únicamente si el descuento no es porcentual. Ej: 5.50 representa un descuento de 5,50€. Si el descuento es porcentual, este valor será '0.00'.
+- "productImportTotal": Importe total del producto tras aplicar descuentos y unidades, suele estar en las ultimas columnas de la fila, de lo contrario "0.00".
 - "productAlbaran": Numero del albarán (si existe alguna referencia previa del tipo "R-XXXXXXXXXX" u "OBRA XXX" u otra en la fila de cabecera del bloque al que pertenece el producto (PRIORIZAR EL NUMERO DEL ALBARAN), si no se encuentra, dejar "").
 
 Reglas:
-
-- El productRef es el campo más importante, obligatorio que sea el texto exacto de la imagen, no saltarse los caracteres ni números, respetar al 100% el orden de todos los caracteres, tiene que coincidir con la imagen 100%..
-- El productRef debe de ser 100% preciso, es decir, coincidir con la imagen 100%..
-- El productRef no saltarse ningun 0 ni 1.
-- Todas las referencias deberian aparecer en la misma columna en cada producto. Si encontramos una, la referencia del producto siguiente, debe estar justo debajo de la anterior.
+- Todos los campos deben de ser 100% precisos, es decir, coincidir con la imagen 100%, no saltarse ningun 0 ni 1.
+- Todas las referencias deberian aparecer en la misma columna en cada producto. Si encontramos una, la referencia del producto siguiente, debe estar justo debajo de la anterior. Comprobar esto al 100%.
+- No confundir ningun valor de descuento, con el importe total, el importe unitario, ni la cantidad.
 - No confundir productRef con productPartial o productImport o productDiscountRate o productDiscount.
-- No devuelvas texto adicional ni explicaciones, solo un array JSON con los productos.
 - Si existen líneas que sirven como título o contienen la palabra "albaran" y no corresponden a un producto, ignóralas. No las incluyas como producto.
 - Puede haber casos donde no haya referencia a un albarán ni fecha asociada, en ese caso "productAlbaranDate" , "productAlbaran" y "productAlbaranRef"  serán "".
-- Puede haber casos en que el producto aparezca sin descuento, entonces "productDiscountRate" y "productDiscount" serán "".
-- Si no encuentras una propiedad, déjala como una cadena vacía ("").
+- No devuelvas texto adicional ni explicaciones, solo un array JSON con los productos.
 
 Devuelve la respuesta en el siguiente formato (ejemplo con posibles datos, pero tú debes usar los datos reales extraídos):
 [
@@ -388,6 +399,39 @@ Si hay 10 filas con cantidad/unidades deben haber 10 productos en el array. Las 
 Agregar TODOS los productos, sin importar si no se encuentra alguna referencia, si esta la cantidad y la descripcion, esa fila debe ser agregada al array de productos.
 Convierte TODOS los numeros a numeros con 2 decimales, por mas que sea entero. Eliminar tipo de moneda y simbolo. (2,000.24€ -> 2000.24, 12.770 -> 12.77)
 No incluyas explicación ni texto adicional afuera del array.`
+
+
+systemPrompt = 
+`Extrae únicamente los productos reales ignorando encabezados, títulos o líneas que no contengan información de producto.
+
+Reglas generales:
+1. Ignora filas que no sean productos, como aquellas que contienen la palabra “albarán”, encabezados de columnas, subtotales, etc.
+2. Todas las propiedades deben extraerse con precisión exacta: no omitas ceros, comas, puntos, espacios u otros caracteres visibles.
+3. Los campos deben respetar el mismo orden de columnas. Si una referencia (productRef) está en una columna, la siguiente debe estar en la misma columna exacta.
+
+Para cada producto válido, extrae las siguientes propiedades:
+json
+[
+  {
+    "productRef": "Referencia del producto (Ej: '1001621', 'ABC123', 'REF. XXX'). No saltarse ningun carácter, es tu mayor objetivo.",
+    "productDescription": "Descripción detallada del producto, sin incluir la palabra 'albarán'.",
+    "productQuantity": "Cantidad (numérica) del producto.",
+    "productImportUnit": "Precio unitario en euros. Si no existe, usa '0.00'.",
+    "productDiscount": "Porcentaje de descuento (%). Ej: 10.00 = 10%. Esta en la columna 'Dto.', 'DTO' o 'DESCUENTO'. Suele estar después del importe unitario y entre el importe total. Si no existe, usa '0.00'.",
+    "productImportTotal": "Importe total final tras aplicar cantidad y descuentos. Si no se encuentra, usar '0.00'.",
+    "productAlbaran": "Número de albarán más cercano y anterior (formato 'R-XXXXXXXXXX', 'OBRA XXX', etc). Priorizar el número del albarán. Si no se encuentra, dejar como ''.",
+    "productRAEE": "Importre de la tasa RAEE, si existe, de lo contrario '0.00'.",
+  }
+]
+⚠️ Reglas específicas:
+
+1. Debe de coincidir con la imagen 100% y no saltarse ningun caracter en ningun campo, sobre todo enfasis en la referencia.
+2. No confundir productRef con productQuantity, productImportUnit, ni otras cantidades.
+3. Si no se puede identificar una propiedad, usa el valor por defecto ("0.00" o "").
+4. No incluir productos incompletos ni filas mal estructuradas.
+5. Devuelve solo un array JSON sin texto adicional.`
+
+
 
   if(previousData) {
     systemPrompt = 
@@ -426,7 +470,7 @@ No incluyas explicación ni texto adicional afuera del array.`
   try {
     const body = {
       model: "gpt-4o-mini",
-      temperature: 0.7,
+      temperature: 0.9,
       max_tokens: 12096,
       messages: conversation,
     };
@@ -443,7 +487,7 @@ No incluyas explicación ni texto adicional afuera del array.`
     );
 
     let [codeType, cleanedCode] =  await extractCodeBlocks(response.data.choices[0].message.content);
-    // console.log("result", result);
+    console.log("result code", cleanedCode);
     return cleanedCode;
   } catch (e) {
     console.error("Error in documentGPT:", e);
@@ -455,9 +499,186 @@ No incluyas explicación ni texto adicional afuera del array.`
   }
 };
 
+const processItems = (obj, gpt) => {
+  let forLines = {};
+  function getDateComponent(dateString, opt) {
+    const dateParts = dateString.split("/");
+    let date;
 
+    if (dateParts.length === 3) {
+      const [day, month, year] = dateParts;
+      date = new Date(`${year}-${month}-${day}`);
+    } else {
+      date = new Date(dateString);
+    }
+
+    if (isNaN(date)) {
+      return "";
+    }
+
+    switch (opt) {
+      case "day":
+        return String(date.getDate());
+      case "month":
+        return String(date.getMonth() + 1);
+      case "year":
+        return String(date.getFullYear());
+      default:
+        return "";
+    }
+  }
+
+  function replaceRecursive(variableName, innerGpt, gptTotal) {
+    let gpt = innerGpt;
+    let opt = variableName.split("::")[1];
+    let name = variableName.split("::")[0];
+
+    if (!gpt[name] && name === "invoiceDate") {
+      gpt = gptTotal;
+
+      if (gpt[name] && typeof gpt[name] === "string") {
+        let dateResponse = getDateComponent(gpt[name], opt);
+        return dateResponse;
+      }
+    }
+
+    let updatedGPT = gpt[name];
+
+    let replacementValue = "";
+
+    // Handle number values
+    if (typeof updatedGPT === "string") {
+      let dateResponse = getDateComponent(updatedGPT, opt);
+      return dateResponse;
+    }
+    if (typeof updatedGPT === "number" && Number.isFinite(updatedGPT)) {
+      let operator = opt.charAt(0);
+      let value = opt.slice(1);
+
+      if (typeof value === "string" && gpt[value]) {
+        value = parseFloat(gpt[value]);
+      } else {
+        value = parseFloat(value);
+      }
+
+      if (operator === "+") {
+        replacementValue = (updatedGPT + value).toFixed(3);
+      } else if (operator === "-") {
+        replacementValue = (updatedGPT - value).toFixed(3);
+      } else if (operator === "*" || operator === "x") {
+        replacementValue = (updatedGPT * value).toFixed(3);
+      } else if (operator === "/" || operator === ":" || operator === "%") {
+        replacementValue = (updatedGPT / value).toFixed(3);
+      } else {
+        console.log("Operador no válido");
+      }
+    } else if (updatedGPT instanceof Date && !isNaN(updatedGPT.getTime())) {
+      const year = updatedGPT.getFullYear();
+      const month = updatedGPT.getMonth() + 1;
+      const day = updatedGPT.getDate();
+
+      if (opt === "quarter") {
+        replacementValue = Math.floor((month - 1) / 3) + 1;
+      } else if (opt === "year") {
+        replacementValue = year;
+      } else if (opt === "month") {
+        replacementValue = month;
+      } else if (opt === "day") {
+        replacementValue = day;
+      }
+    }
+
+    return replacementValue;
+  }
+
+  function searchRecursive(currentObj, parentKey = null, parentData = null) {
+    let modifiedObj = { ...currentObj };
+
+    function isNumericKeyedObject(obj) {
+      return (
+        Object.keys(obj).length > 0 &&
+        Object.keys(obj).every((key) => !isNaN(key))
+      );
+    }
+
+    for (let key in modifiedObj) {
+      if (
+        modifiedObj[key] &&
+        modifiedObj[key]._attributes &&
+        modifiedObj[key]._attributes["for-data"]
+      ) {
+        const variable = modifiedObj[key]._attributes["for-data"];
+
+        if (!forLines[variable]) {
+          forLines[variable] = { n: 0 };
+        }
+
+        delete modifiedObj[key]._attributes;
+        let updatedArray = [];
+
+        if (gpt[variable] && Array.isArray(gpt[variable])) {
+          for (let i = 0; i < gpt[variable].length; i++) {
+            let clonedItem = JSON.parse(JSON.stringify(modifiedObj[key]));
+            clonedItem = searchRecursive(clonedItem, key, variable);
+
+            clonedItem._attributes = { id: i + 1 };
+            updatedArray.push(clonedItem);
+            forLines[variable].n++;
+          }
+        }
+
+        modifiedObj[key] = updatedArray;
+      } else if (
+        typeof modifiedObj[key] === "object" &&
+        modifiedObj[key] !== null
+      ) {
+        if (isNumericKeyedObject(modifiedObj[key])) {
+          let updatedArray = [];
+          for (let i = 0; i < modifiedObj[key].length; i++) {
+            let clonedItem = JSON.parse(JSON.stringify(modifiedObj[key][i]));
+            clonedItem = searchRecursive(clonedItem, key, parentData);
+            updatedArray.push(clonedItem);
+          }
+
+          modifiedObj[key] = updatedArray;
+        } else {
+          modifiedObj[key] = searchRecursive(modifiedObj[key], key, parentData);
+        }
+      } else if (
+        typeof modifiedObj[key] === "string" &&
+        modifiedObj[key].match(/^\%.*\%$/)
+      ) {
+        let variableName = modifiedObj[key].slice(1, -1);
+        let replacementValue = "";
+        let valueGPT = gpt;
+
+        if (!gpt[variableName] && parentData && forLines[parentData]) {
+          const n = forLines[parentData].n;
+          valueGPT = {
+            ...gpt[parentData][n],
+            n: n + 1,
+          };
+        }
+
+        replacementValue = valueGPT.hasOwnProperty(variableName)
+          ? valueGPT[variableName]
+          : "";
+        // : 'notfound'
+
+        if (variableName.includes("::")) {
+          replacementValue = replaceRecursive(variableName, valueGPT, gpt);
+        }
+        modifiedObj[key] = replacementValue;
+      }
+    }
+
+    return modifiedObj;
+  }
+
+  return searchRecursive(obj);
+};
   
-  
+
   const processImageSections = async (
     imageBuffer,
     token,
@@ -467,11 +688,11 @@ No incluyas explicación ni texto adicional afuera del array.`
 
     const {
       // getProductsGPT,
-      documentGPT
+      documentGPTTelematel
     } = require('./gpt')
 
     try {
-      if (!searchCif && !searchNif) {
+      if (!searchCif) {
         throw new Error("At least one of searchCif or searchNif must be true.");
       }
   
@@ -539,7 +760,7 @@ No incluyas explicación ni texto adicional afuera del array.`
           const imageSize = `${validSection.width}x${validSection.height}`;
           
           // console.log('sectionImageUrl', documentGPT)
-          const result = await documentGPT({
+          const result = await documentGPTTelematel({
             token,
             image: sectionImageUrl,
             searchCif,
@@ -655,6 +876,7 @@ No incluyas explicación ni texto adicional afuera del array.`
 
   module.exports = {
     // processDataAndAppend,
+    processItems,
     processImageSections,
     processProductsSection
   }

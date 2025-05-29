@@ -77,6 +77,12 @@
     align-items: center;
     width: 35%;
     gap: 10px;
+    @media (width<=768px) {
+      width: 100%;      
+    }
+    span{
+      width: 100%;
+    }
   }
   .newFormatInputTextarea{
     width: 100% !important;

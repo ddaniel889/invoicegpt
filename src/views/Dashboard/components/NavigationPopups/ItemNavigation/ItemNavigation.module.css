@@ -1,5 +1,9 @@
 
 .ItemNavigation {
+   @media (width<=768px) {
+    display: flex;
+    align-items: center;
+  }
         li {
           text-decoration: none;
           color: #333333;

@@ -32,6 +32,7 @@
 }
 
 .formAutomateContainer {
+  overflow-x: hidden;
   border: 1px solid var(--ececf1-border);
   padding: 8px 20px;
   border-radius: 8px;
@@ -326,4 +327,17 @@
     50%  {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,100% 100%,100% 100%)}
     75%  {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%,0 100%)}
     100% {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%,0 0)}
+}
+
+.moreInfoContainer{
+  background-color: var(--f5-background);
+  transition: background-color 0.3s ease;
+  border-radius: 10px;
+  padding: 1.5px 1.5px 0 1.5px;
+  cursor: pointer;
+}
+
+
+.moreInfoContainer:hover {
+  background-color: #e0e0e0; /* Un poco más oscuro */
 }

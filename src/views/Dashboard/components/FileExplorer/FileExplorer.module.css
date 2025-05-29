@@ -310,7 +310,7 @@
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  /* text-overflow: ellipsis; */
 }
 
 .fileListt {
@@ -461,6 +461,7 @@
     font-size: 14px;
     text-align: center;
     font-weight: 600;
+    color: var(--_3-color);
   }
   svg {
     max-width: 110px;

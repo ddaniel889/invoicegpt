@@ -35,6 +35,7 @@ import { createAsset, deleteAssets } from "../../../../actions/assets";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 import AgoDate, {agoDateUtil} from "../../../../utils/agoDateUtil"
+
 const Assets = () => {
   const { t } = useTranslation("Assets");
   const dispatch = useDispatch();
@@ -577,10 +578,10 @@ const Assets = () => {
   console.log(clientSelected);
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [fileNameS3, setFileNameS3] = useState(null);
+  // <PanelTemplate setSwiped={setSwiped} swiped={swiped}
+  // setSelectedFileS3={setSelectedFileS3} 
+  // setFileNameS3={setFileNameS3}>
   return (
-    <PanelTemplate setSwiped={setSwiped} swiped={swiped}
-    setSelectedFileS3={setSelectedFileS3} 
-    setFileNameS3={setFileNameS3}>
       <div className={styles.container}>
         <ClientsHeader
           title={`${t("assetManagement")}${totalAssets ? ` (${totalAssets})` : ''}`}
@@ -747,8 +748,8 @@ const Assets = () => {
           />
         )}
       </div>
-    </PanelTemplate>
   );
+  // </PanelTemplate>
 };
 
 export default Assets;

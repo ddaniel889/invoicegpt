@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./MobileAsidebarNavigation.module.css";
 
 import { ReactComponent as ChatIcon } from "../../../assets/chatBlack.svg";
@@ -7,10 +7,22 @@ import { ReactComponent as FileMobileIcon } from "../../../assets/documentsBlack
 import { ReactComponent as BoxIcon } from "../../../assets/assetsBlack.svg";
 import { ReactComponent as DotsNotification } from "../../../assets/dotsNotificationBlack.svg";
 import { ReactComponent as ClientIcon } from "../../../assets/contactsBlack.svg";
-import { useSelector } from "react-redux";
+import { ReactComponent as AddPlus } from "../../../assets/addPlus.svg";
+import { ReactComponent as AddPlusWhite } from "../../../assets/addPlusWhite.svg";
+import { ReactComponent as SettingBlackIcon } from "../../../assets/SettingBlackIcon.svg";
+import { ReactComponent as DashboardBlackIcon } from "../../../assets/DashboardBlackIcon.svg";
+import { ReactComponent as StarPlus } from "../../../assets/starPlus.svg";
+import { ReactComponent as LogoutBlackIcon } from "../../../assets/LogoutBlackIcon.svg";
+import { ReactComponent as GptsBlackIcon } from "../../../assets/GptsBlackIcon.svg";
+import { ReactComponent as PaperMicrophone } from "../../../assets/paperMicrophone.svg";
+import { ReactComponent as MenuMobileIcon } from "../../../assets/menuIconBlack.svg";
+import { useDispatch, useSelector } from "react-redux";
 import GetPlusButton from "../../GetPlusButton/GetPlusButton.jsx";
 import { ReactComponent as Plusgreen } from "../../../assets/plusIconGreen2.svg";
 import { useTranslation } from "react-i18next";
+import { MdDarkMode, MdLightMode } from "react-icons/md";
+import { useNavigate } from "react-router-dom";
+import { setTheme } from "../../../../../slices/themeSlices.js";
 
 const MobileAsidebarNavigation = ({
   menuOpen,
@@ -20,39 +32,43 @@ const MobileAsidebarNavigation = ({
   fromPath,
   setShowPlusModal,
   setIsOpen,
+  setShowOptions,
+  setShowSidebar
 }) => {
   const { t } = useTranslation("navbarAdmin");
-
+  const { theme } = useSelector((state) => state.theme);
+  const navigate = useNavigate()
+  const dispatch = useDispatch()
   const [numNotification, setNumNotification] = useState(0);
 
   const { user } = useSelector((state) => state.user);
   const [clickCount, setClickCount] = useState(0);
   const [clickTimer, setClickTimer] = useState(null);
-  const [showSidebar, setShowSidebar] = useState(false);
   const [imageError, setImageError] = useState(false);
-
+  const [showSetting, setShowSetting] = useState(false);
   const handleProfileClick = () => {
-    setClickCount((prev) => prev + 1);
-
-    if (clickTimer) {
-      clearTimeout(clickTimer);
-    }
-
-    const timer = setTimeout(() => {
-      if (clickCount === 0) {
-        // Single click
-        setShowSidebar(!showSidebar);
-      } else {
-        // Double click
-        // window.location.href = "/admin/home";
-        navigate("/admin/home");
-      }
-      setClickCount(0);
-    }, 300); // 300ms window for double click
-
-    setClickTimer(timer);
+  setShowSetting((prev) => !prev)
+  
   };
+  const [showCorporativeModal, setShowCorporativeModal] = useState(false);
+  const [corporativeTitle, setCorporativeTitle] = useState("");
+  const [corporativeMessage, setCorporativeMessage] = useState("");
+  const [logout, setLogout] = useState(false);
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
 
+  useEffect(() => {
+    if (logout) {
+      localStorage.clear();
+      navigate("/login");
+    }
+  }, [logout]);
+
+  const handleLogOut = () => {
+    // const isConfirm = confirm(t("confirmLogout"));
+    setShowCorporativeModal(true);
+    setCorporativeTitle(t("logout"));
+    setCorporativeMessage(t("areYouSureLogout"));
+  };
   return (
     <>
       <div
@@ -66,6 +82,30 @@ const MobileAsidebarNavigation = ({
         className={`${styles.mobileMenu} ${(menuOpen && styles.activeMobileMenu) || (menuOpenChat && styles.activeMobileMenu)}`}
       >
         <ul>
+          <li>
+            {" "}
+            <div
+              onClick={handleProfileClick}
+              className={styles.profileContainer}
+            >
+              {user?.profileImage && !imageError ? (
+                <img
+                  className={styles.profileImage}
+                  src={user.profileImage}
+                  alt={t('userProfilePicture')}
+                  onError={() => setImageError(true)}
+                />
+              ) : (
+                <div className={styles.initials}>
+                  {user?.nombre?.split(" ").map((word) => word[0] || "U")}
+                </div>
+              )}
+              <div className={styles.profileText}>
+                <p>{user?.nombre || t('noFound')}</p>
+                <span>{user?.role || t('noFound')}</span>
+              </div>
+            </div>
+          </li>
           <li>
             <a
               href="/admin/chat"
@@ -134,30 +174,7 @@ const MobileAsidebarNavigation = ({
               {numNotification !== 0 && <span>{numNotification}</span>}
             </a>
           </li>
-          <li>
-            {" "}
-            <div
-              onClick={handleProfileClick}
-              className={styles.profileContainer}
-            >
-              {user?.profileImage && !imageError ? (
-                <img
-                  className={styles.profileImage}
-                  src={user.profileImage}
-                  alt={t('userProfilePicture')}
-                  onError={() => setImageError(true)}
-                />
-              ) : (
-                <div className={styles.initials}>
-                  {user?.nombre?.split(" ").map((word) => word[0] || "U")}
-                </div>
-              )}
-              <div className={styles.profileText}>
-                <p>{user?.nombre || t('noFound')}</p>
-                <span>{user?.role || t('noFound')}</span>
-              </div>
-            </div>
-          </li>
+          
           <li>
             {" "}
             <div className={styles.fileExplorerGetPlusContainer}>
@@ -179,6 +196,58 @@ const MobileAsidebarNavigation = ({
             </div>
           </li>
         </ul>
+        {
+          showSetting && (
+            <div className={styles.options}>
+                  <ul>
+                    <li
+                      onClick={() => {
+                        // setShowOptions(false);
+                        setMenuOpen(false);
+                        setShowSidebar(true);
+                      }}
+                    >
+                      <SettingBlackIcon /> {t("setting")}
+                    </li>
+                    <li onClick={() => navigate("/admin/home")}>
+                      <DashboardBlackIcon /> {t("dashboard")}
+                    </li>
+                    <li
+                      onClick={() =>{
+                        // navigate("/admin/chat", { state: { showAgent: true } })
+                        navigate(`/admin/agent`)
+                        }
+                      }
+                    >
+                      <GptsBlackIcon /> {t("gpts")}
+                    </li>
+                    <li
+                      className={styles.upgradePlan}
+                      onClick={() => {
+                        // setShowOptions(false);
+                        setMenuOpen(false);
+                        setShowPlusModal(true);
+                      }}
+                    >
+                      <StarPlus /> {t("upgradePlan")}
+                    </li>
+                   {theme === 'dark' ? (
+                              <li onClick={() => dispatch(setTheme('light'))}>
+                                <MdLightMode size={18} /> {t("lightMode")}
+                              </li>
+                            ) : (
+                              <li onClick={() => dispatch(setTheme('dark'))}>
+                                <MdDarkMode size={18} />
+                                {t("darkMode")}
+                              </li>
+                            )}
+                    <li onClick={handleLogOut}>
+                      <LogoutBlackIcon /> {t("LogOut")}
+                    </li>
+                  </ul>
+                </div>
+            )
+          }
       </div>
     </>
   );

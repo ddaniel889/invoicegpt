@@ -6,6 +6,8 @@ const schedule = require('node-schedule');
 
 const { sendEmail } = require("../email");
 
+// const itemsTelematel = require("./itemsTelematel");
+
 
 // const Imap = require('imap');
 // const nodemailer = require('nodemailer');
@@ -31,7 +33,8 @@ const { filterGoogleSheet } = require("./api/googlesheet");
 
 const {
   getGPTData,
-  getGPTImageData,
+  getGPTDataTelematel
+  // getGPTImageData,
 } = require("./gpt");
 
 const {
@@ -45,28 +48,23 @@ const {
 
 const goAutomate = async (req, res) => {
   try {
-    let automate = false;
-
-    const { pathKey } = req.body;
+    // const { pathKey } = req.body;
     const user = req.user;
     const id = user._id.split("_").pop();
 
     const docId = uuidv4()
 
-    const dbAccounts = await connectDB("db_accounts");
-    const dbAutomations = await connectDB("db_automations");
-    const dbAuth = await connectDB(`db_${id}_auth`);
+    // const dbAccounts = await connectDB("db_accounts");
 
     // AUTOMATES
-    const account = await dbAccounts.get(user._id);
+    // const account = await dbAccounts.get(user._id);
 
-    await dbAccounts.insert({
-      ...account,
-      tokenTotal: parseFloat(account.tokenTotal || 0) + 10,
-      tokenMonth: parseFloat(account.tokenMonth || 0) + 30,
-    });
+    // await dbAccounts.insert({
+    //   ...account,
+    //   tokenTotal: parseFloat(account.tokenTotal || 0) + 10,
+    //   tokenMonth: parseFloat(account.tokenMonth || 0) + 30,
+    // });
 
-    if (!automate) {
       try {
 
         const file = req.file;
@@ -81,7 +79,6 @@ const goAutomate = async (req, res) => {
         // };
 
         // const respuesta = await s3.upload(params).promise();
-        let respuesta = 'not found'
 
         if (!user.tokenGPT) {
           return res.status(200).json({
@@ -90,139 +87,80 @@ const goAutomate = async (req, res) => {
           });
         }
 
-        const attachmentData = await getGPTData({
-          attach: file,
-          token: user.tokenGPT,
-        });
+        const automateType = 'telematel'
 
-        
+        if (automateType === 'telematel') {
+          console.log('telematellllll')
+          const attachmentData = await getGPTDataTelematel({
+            attach: file,
+            token: user.tokenGPT,
+            // items: itemsTelematel
+          });
 
-        await saveNotificationData({
-          userId: id
-        })
+          console.log('1111111111', attachmentData)
+          // await telematelFilter({
+          //   // user: user,
+          //   // attach: file,
+          //   processedData: attachmentData,
+          //   config: {
+          //     host: '27.0.174.150',
+          //     port: '8810',
+          //     username: 'distri',
+          //     password: 'GOtmt%',
+          //   }
+          // });
+        } else {
+          const attachmentData = await getGPTData({
+            attach: file,
+            token: user.tokenGPT,
+          });
 
-        /* Complicado */
-        // await saveAttachmentData({
-        //   userId: id,
-        //   docId: docId,
-        //   data: attachmentData,
-        // });
+          if(attachmentData.error) {
+            return res.status(200).json({
+              success: true,
+              status: 201,
+              message: "ok, but not automations",
+            });
+          }
 
-        // return false
+          const spreadsheetId = "18ObbzTc5g-SzvFjw78PjOtwmZKdayqJcVr7_rwd4z5Q"
 
-        /* */
-        // const spreadsheetId = "1_3aJpwNArZx_ArhsBaU8YCnd-iNdunIE26_kahlGyCE"
-        const spreadsheetId = "18ObbzTc5g-SzvFjw78PjOtwmZKdayqJcVr7_rwd4z5Q"
-        
-        let { sheetName, ...sheetData } = attachmentData;
-        console.log("attachmentData", sheetName)
-        // let { productList, ...sheetData } = attachmentData;
+          let { sheetName, ...sheetData } = attachmentData;
+          console.log("attachmentData", sheetName)
+          const processedSheetData = Object.entries(sheetData).reduce((acc, [key, value]) => {
+            acc[key] = typeof value === 'object' && value !== null ? JSON.stringify(value) : value;
+            return acc;
+          }, {});
 
-        // let sheetDataProduct = productList.map(product => ({
-        //   processedData: product
-        // }))
+          const result_sheet = await filterGoogleSheet(spreadsheetId, sheetName, [{
+            processedData: processedSheetData
+          }])
 
-        // console.log("sheetDataProduct", sheetDataProduct)
-        
-        // Convertir a string solo las variables que son objetos JSON
-        const processedSheetData = Object.entries(sheetData).reduce((acc, [key, value]) => {
-          acc[key] = typeof value === 'object' && value !== null ? JSON.stringify(value) : value;
-          return acc;
-        }, {});
-        
-        const result_sheet = await filterGoogleSheet(spreadsheetId, sheetName, [{processedData: processedSheetData}])
+          console.log("result_sheet", result_sheet)
 
-        // const result_sheet_data = await filterGoogleSheet(spreadsheetId, 'Sheet1', [{
-        //   processedData: sheetData
-        // }])
-
-
-        // console.log("attachmentData google data", result_sheet)
-        // console.log("attachmentData google product", result_sheet_product)
-        // return false
-      
+          await saveNotificationData({
+            userId: id
+          })
+          /* Complicado */
+          await saveAttachmentData({
+            userId: id,
+            docId: docId,
+            data: attachmentData,
+          });
+        }
 
         return res.status(200).json({
           success: true,
           status: 201,
           message: "ok, but not automations",
-          data: respuesta
+          // data: respuesta
         });
       } catch (error) {
         console.log("error", error);
         return res.status(200).json({ message: "error uploading file" });
       }
-    }
 
 
-    if (!account.token) {
-      return res.status(200).json({ message: "Token not authorizated" });
-    }
-
-    if (!account.automations || account.automations.length === 0) {
-      return res.status(200).json({ message: "Not found automations" });
-    }
-
-    let { automations } = account;
-    let docs = [];
-
-    for (const automation of automations) {
-      const automationData = await dbAutomations.get(automation);
-
-      if (automationData.type === "Gmail") {
-
-        const token = await dbAuth.find({
-          selector: {
-            type: "gmail",
-          },
-        });
-
-        console.log("token", token);
-
-        if (token.docs.length === 0) {
-          return res.status(200).json({ message: "Not found token" });
-        }
-
-        const tokenData = token.docs[0];
-
-        console.log("tokenData", tokenData);
-
-        docs = await gmailFilter({
-          userId: user._id,
-          email: tokenData?.email,
-          password: tokenData?.appPassword,
-          query: tokenData?.query,
-          logs: tokenData?.logs,
-          tokenGPT: user.tokenGPT,
-          // ftpData: tokenData.ftpData
-        });
-      } else if (automationData.type === "Outlook") {
-        console.log("FILTER OUTLOOK");
-      } else if (automationData.type === "WhatsApp") {
-        console.log("FILTER WHATSAPP");
-      } else if (automationData.type === "Telegram") {
-        console.log("FILTER TELEGRAM");
-      } else if (automationData.type === "Discord") {
-        console.log("FILTER DISCORD");
-      } else if (automationData.type === "Slack") {
-        console.log("FILTER SLACK");
-      } else {
-        console.log("FILTER NOT FOUND");
-      }
-    }
-
-    // const resp = await updateAccount({
-    //   id: user._id,
-    //   text: 'hello world'
-    // });
-
-    console.log("resp update account", resp);
-
-    // updateAccount({
-    //   id: userId,
-    //   tokensConsumed: totalTokensConsumed,
-    //   totalTokensPrice: totalTokensPrice,
-    // });
   } catch (error) {
     console.log("123123", error);
     return res.status(200).json({ message: "error uploading file" });
@@ -230,36 +168,37 @@ const goAutomate = async (req, res) => {
 };
 
 
-const goFilterAutomate = async (req, res) => {
-  try {
-    // const { pathKey } = req.body;
-    // const user = req.user;
-    // const id = user._id.split("_").pop();
+/* esto va en controllers */
+// const goFilterAutomate = async (req, res) => {
+//   try {
+//     // const { pathKey } = req.body;
+//     // const user = req.user;
+//     // const id = user._id.split("_").pop();
 
-    // const dbAccounts = await connectDB("db_accounts");
-    // const dbAutomations = await connectDB("db_automations");
-    // const dbAuth = await connectDB(`db_${id}_auth`);
+//     // const dbAccounts = await connectDB("db_accounts");
+//     // const dbAutomations = await connectDB("db_automations");
+//     // const dbAuth = await connectDB(`db_${id}_auth`);
 
-    // const account = await dbAccounts.get(user._id);
+//     // const account = await dbAccounts.get(user._id);
 
-    const file = req.file;
-    const user = req.user;
+//     const file = req.file;
+//     const user = req.user;
 
-    const attachmentData = await getGPTImageData({
-      attach: file,
-      token: user.tokenGPT,
-    });
+//     const attachmentData = await getGPTImageData({
+//       attach: file,
+//       token: user.tokenGPT,
+//     });
 
-    console.log("filter image", attachmentData.data[0]);
+//     console.log("filter image", attachmentData.data[0]);
 
-    // return res.status(200).json({ message: "ok", data: attachmentData }); 
-    return res.status(200).send(attachmentData.data[0]);
+//     // return res.status(200).json({ message: "ok", data: attachmentData }); 
+//     return res.status(200).send(attachmentData.data[0]);
 
-  } catch (error) {
-    console.log("error", error);
-    return res.status(200).json({ message: "error uploading file" });
-  }
-}
+//   } catch (error) {
+//     console.log("error", error);
+//     return res.status(200).json({ message: "error uploading file" });
+//   }
+// }
 
 
 const getCronExpression = (interval) => {
@@ -500,6 +439,6 @@ const iniAutomate = async (req, res) => {
 
 module.exports = {
   goAutomate: catchedAsync(goAutomate),
-  goFilterAutomate: catchedAsync(goFilterAutomate),
+  // goFilterAutomate: catchedAsync(goFilterAutomate),
   iniAutomate: catchedAsync(iniAutomate),
 };

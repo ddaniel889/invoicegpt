@@ -12,5 +12,6 @@
   "thereNoAutomationsAvailableType":"No hay automatizaciones disponibles de tipo",
   "facturaWillAnalyzeData":"Automaticamente FacturaGPT analizará los datos de forma segura",
   "help": "Ayuda" ,
-  "automationQuestion": "¿Para qué es útil la automatización de {{type}}?" 
+  "automationQuestion": "¿Para qué es útil la automatización de {{type}}?",
+  "orderByType":"Ordenar por tipo"
 }

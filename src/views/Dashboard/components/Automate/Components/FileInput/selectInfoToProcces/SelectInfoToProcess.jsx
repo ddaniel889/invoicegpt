@@ -24,9 +24,9 @@ import AgoDate from "../../../../../../../utils/agoDateUtil";
 
 
 import { setNotification } from "@src/actions/user";
-// import { goFilterAutomate } from "../../../../../../../slices/automateSlices";
+// import { filterImageGpt } from "../../../../../../../slices/automateSlices";
 // import { getUserFiles } from "../../../../../../../slices/userSlices";
-import { goFilterAutomate } from "@src/actions/automate";
+import { filterImageGpt } from "@src/actions/automate";
 
 import FilterDocs from "./FilterDocs.jsx";
 import { input } from "@tensorflow/tfjs";
@@ -39,7 +39,7 @@ const SelectInfoToProcess = ({
   type,
 }) => {
   const [t] = useTranslation("AutomatesComponent");
-
+  const { user } = useSelector((state) => state.user)
   const [fileKeywords, setFileKeywords] = useState([]);
   const [labels, setLabels] = useState([]);
   const [editIndex, setEditIndex] = useState(null);
@@ -100,6 +100,13 @@ const SelectInfoToProcess = ({
     }}
 
   }, []);
+
+
+useEffect(() => {
+  setLabels(configuration.labels || [])
+
+}, [configuration])
+
 
   useEffect(() => {
     if(optionSelected) {
@@ -268,6 +275,8 @@ const SelectInfoToProcess = ({
   };
 
   const createNewFilter = () => {
+    const labels = Array.isArray(configuration.labels) ? configuration.labels : [];
+  
     const updatedLabels = [
       ...labels,
       {
@@ -296,8 +305,10 @@ const SelectInfoToProcess = ({
         ],
       },
     ];
-    setLabels(updatedLabels);
+  
+    handleConfigurationChange("labels", updatedLabels);
   };
+  
 
   const deleteLabel = (index) => {
     const updatedLabels = labels.filter((_, i) => i !== index);
@@ -335,7 +346,7 @@ const SelectInfoToProcess = ({
         // Convert to PNG if needed
 
         const response = await dispatch(
-          goFilterAutomate({
+          filterImageGpt({
             // userId: user?.id || "randomId",
             file: file,
             // path: location
@@ -634,7 +645,7 @@ const SelectInfoToProcess = ({
       return `${day}/${month}/${year}`;
     }
   };
-  console.log('labels', labels[0])
+  console.log('labels', labels)
   const toTelematelAndOthers = (buttonValue) => (
     <>
       <div className={styles.contentInput}>
@@ -748,7 +759,7 @@ const SelectInfoToProcess = ({
                       ...updatedLabels[index],
                       name: e.target.value,
                     };
-                    setLabels(updatedLabels);
+                    handleConfigurationChange("labels", updatedLabels);
                     // setShowProgressBar(true);
                     // incrementarVariable();
                   }}
@@ -829,20 +840,25 @@ const SelectInfoToProcess = ({
                     {text && text.length}/{MAX_LENGTH}
                   </div>
                 </div>
-
-                <div className={styles.conditionsContainer}>
+{user?.tokenGPT  ? (
+<>
+<div className={styles.conditionsContainer}>
                   <div className={styles.conditions}>
                     {label.conditions?.map((condition, i) => {
                       //  return  object.data?.map((condition, i) => {
                       // console.log('esto es contition', condition)
-                      if (
-                        condition.title === "" &&
-                        editConditionIndex === null
-                      ) {
-                        // console.log('esto es el primer condicional')
-                        const updatedLabels = [...labels];
-                        updatedLabels[index].conditions.splice(i, 1);
-                        setLabels(updatedLabels);
+                      if (condition.title === "" && editConditionIndex === null) {
+                        const updatedLabels = [...configuration.labels];
+                        const updatedConditions = [...updatedLabels[index].conditions];
+                      
+                        updatedConditions.splice(i, 1); // eliminamos la condición
+                      
+                        updatedLabels[index] = {
+                          ...updatedLabels[index],
+                          conditions: updatedConditions,
+                        };
+                      
+                        handleConfigurationChange("labels", updatedLabels);
                         return null;
                       }
                       if (
@@ -1176,18 +1192,30 @@ const SelectInfoToProcess = ({
                       {t("addCondition")}
                     </button>
                     <button
-                      onClick={() => {
-                        const updateLabels = [...labels];
-                        updateLabels[editIndex].updateDate = new Date();
-                        handleConfigurationChange("labels", updateLabels);
-                        editLabel(null);
-                      }}
+                onClick={() => {
+                  const updatedLabels = labels.map((label, idx) =>
+                    idx === editIndex
+                      ? {
+                          ...label,
+                          updateDate: new Date(),
+                        }
+                      : label
+                  );
+                
+                  handleConfigurationChange("labels", updatedLabels);
+                  editLabel(null);
+                }}
+                
                       className={styles.buttonAplyFilter}
                     >
                       {t("applyFilter")}
                     </button>
                   </div>
-                </div>
+                </div></>
+):(
+  <Button type="white">{t('addAValidToken')}</Button>
+)}
+           
               </div>
             )}
           </div>

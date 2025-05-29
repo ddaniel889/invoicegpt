@@ -37,6 +37,7 @@ import { createSetupIntent } from "../../../../actions/stripe";
 import { loadStripe } from "@stripe/stripe-js";
 import { useNavigate } from "react-router-dom";
 import EditableInput from "../Contacts/EditableInput/EditableInput";
+import { color } from "d3";
 
 const UpgradePlanModal = ({
   user,
@@ -161,14 +162,16 @@ const UpgradePlanModal = ({
         setState={handleClose}
       >
         <Button
-          headerStyle={{ padding: "4px 4px" }}
+          headerStyle={{ all:"unset" }}
           action={() => navigate("/contact")}
         >
-          <img
+          <div className={styles.moreInfoContainer}>
+          <img style={{color:"black"}}
             className={styles.iconIfno}
             src={moreInfoIcon}
             alt="moreInfoIcon"
           />{" "}
+          </div>
         </Button>
       </HeaderCard>
       {/* ================ CONTENT ================ */}

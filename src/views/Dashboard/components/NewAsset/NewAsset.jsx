@@ -252,15 +252,13 @@ const NewProduct = ({
   const navigate = useNavigate();
   const [isAnimating, setIsAnimating] = useState(false);
   const [isAnimatingModal, setIsAnimatingModal] = useState(false);
-  const { asset, fatherNewAsset } = useSelector((state) => state.assets);
+  const { asset, fatherNewAsset, idFatherNewAsset } = useSelector((state) => state.assets);
 
   const [assetState, setAssetState] = useState();
 
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
-
-  // console.log("esto es father new asset", fatherNewAsset);
 
   const [userData, setUserData] = useState({
     category: t("selectAnOption"),
@@ -366,6 +364,8 @@ const NewProduct = ({
           ? navigate(`/admin/assets`)
           : fatherNewAsset === "panel"
             ? setNewAsset && setNewAsset(false)
+             : fatherNewAsset === "panelWithAsset"
+            ? navigate(`/admin/panel/${idFatherNewAsset}`)
             : navigate(`/admin/assets`);
       dispatch(setFatherNewAsset(""));
       setIsAnimating(false);
@@ -388,8 +388,10 @@ const NewProduct = ({
             ? navigate(`/admin/home`)
             : fatherNewAsset === "assets"
               ? navigate(`/admin/assets`)
-              : fatherNewAsset === "panel"
-                ? setNewAsset && setNewAsset(false)
+          : fatherNewAsset === "panel"
+            ? setNewAsset && setNewAsset(false)
+             : fatherNewAsset === "panelWithAsset"
+            ? navigate(`/admin/panel/${idFatherNewAsset}`)
                 : navigate(`/admin/assets`);
           dispatch(setFatherNewAsset(""));
           // navigate(`/admin/assets`);

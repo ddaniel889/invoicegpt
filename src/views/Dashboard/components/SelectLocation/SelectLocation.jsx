@@ -248,7 +248,7 @@ console.log(folderName)
         console.log("response al subir documento", response);
         console.log("ID del archivo:", fileId);
         if(response && response.payload) {
-          await handleFileUpload(file, fileId);
+          // await handleFileUpload(file, fileId);
           console.log('se subio el archivo')
         }
         img.src = objectUrl;

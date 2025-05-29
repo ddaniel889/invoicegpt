@@ -16,7 +16,7 @@ import { ReactComponent as GptsBlackIcon } from "../../assets/GptsBlackIcon.svg"
 import { ReactComponent as ClientIcon } from "../../assets/clientsIconGray.svg";
 import { ReactComponent as PaperMicrophone } from "../../assets/paperMicrophone.svg";
 import { ReactComponent as MenuMobileIcon } from "../../assets/menuIconBlack.svg";
-
+import { ReactComponent as LunaDarkMode } from "../../assets/lunaDarkMode.svg";
 import { ReactComponent as IconArrowDown } from "../PopUpNews/asset/icon-arrow-down.svg";
 import { ReactComponent as IconArrowUp } from "../PopUpNews/asset/icon-arrow-up.svg";
 import ImageLogoExample from "../PopUpNews/asset/example-logo.png";
@@ -77,16 +77,59 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   // News
   const [noticias, setNoticias] = useState([]);
 
+  const noticiasFake = [
+    {
+      title: "FacturaGPT lanza integración con CouchDB",
+      description: "Noticias dinámicas ya están disponibles en el sistema.",
+      image: "https://via.placeholder.com/150",
+      prompt: "Actualización",
+      time: "Hace 10 minutos",
+      variation: "+10%",
+    },
+    // Duplicadas para fallback de 3
+    {
+      title: "FacturaGPT lanza integración con CouchDB",
+      description: "Noticias dinámicas ya están disponibles en el sistema.",
+      image: "https://via.placeholder.com/150",
+      prompt: "Actualización",
+      time: "Hace 10 minutos",
+      variation: "+10%",
+    },
+    {
+      title: "FacturaGPT lanza integración con CouchDB",
+      description: "Noticias dinámicas ya están disponibles en el sistema.",
+      image: "https://via.placeholder.com/150",
+      prompt: "Actualización",
+      time: "Hace 10 minutos",
+      variation: "+10%",
+    },
+  ];
+  
   useEffect(() => {
-    axios
-      .get(`${apiUrl}/api/news`)
-      .then((res) => {
-        setNoticias(res.data.data || []);
-      })
-      .catch((err) => {
-        console.error("Error al obtener noticias:", err);
-      });
-  }, []);
+    const obtenerNoticias = async () => {
+      try {
+        const res = await axios.get(`${apiUrl}/api/news`);
+        if (res.data?.data?.length > 0) {
+          setNoticias(res.data.data.slice(0, 5));
+        } else {
+          console.log("No hay noticias, sincronizando...");
+          await axios.get(`${apiUrl}/api/sync-news`);
+          // Volver a intentar obtener noticias
+          const retry = await axios.get(`${apiUrl}/api/news`);
+          if (retry.data?.data?.length > 0) {
+            setNoticias(retry.data.data.slice(0, 5));
+          } else {
+            setNoticias(noticiasFake);
+          }
+        }
+      } catch (error) {
+        console.error("Error al obtener noticias:", error);
+        setNoticias(noticiasFake);
+      }
+    };
+  
+    obtenerNoticias();
+  }, []);  
 
   useEffect(() => {
     console.log("noticias actualizadas:", noticias);
@@ -400,14 +443,23 @@ const [voiceChat,setVoicechat] = useState(false)
                 className={styles.popUpNewsCarouselItem}
                 onClick={() => setShowPopUpNews(true)}
               >
-                <img src={item.image} alt={item.description} />
+                {/* <img src={item.image} alt={item.description} /> */}
+                <img
+                  src={item.image && item.image.startsWith("http") ? item.image : "https://cdn-icons-png.flaticon.com/512/21/21601.png"}
+                  alt={item.title}
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = "https://cdn-icons-png.flaticon.com/512/21/21601.png";
+                  }}
+                />
                 <div className={styles.popUpNewsCarouselItemContent}>
-                  <b>{item.title}</b>
+                  <b>{item.title?.slice(0, 32)}{item.title?.length > 32 ? "..." : ""}</b>
+                  <p>{item.description?.slice(0, 32)}{item.description?.length > 32 ? "..." : ""}</p>
                   <span>{item.time}</span>
                 </div>
-                {item.variation.includes("-") ? (
+                {item.variation?.includes("-") ? (
                   <IconArrowDown />
-                ) : item.variation.includes("+") ? (
+                ) : item.variation?.includes("+") ? (
                   <IconArrowUp />
                 ) : null}
               </div>
@@ -569,8 +621,7 @@ const [voiceChat,setVoicechat] = useState(false)
               </li>
             ) : (
               <li onClick={() => dispatch(setTheme('dark'))}>
-                <MdDarkMode size={18} />
-                {t("darkMode")}
+                <LunaDarkMode size={18} />{t("darkMode")}
               </li>
             )}
             <li onClick={handleLogOut}>
@@ -630,6 +681,8 @@ const [voiceChat,setVoicechat] = useState(false)
         setFromPath={setFromPath}
         setShowPlusModal={setShowPlusModal}
         setIsOpen={setIsOpen}
+        setShowOptions={setShowOptions}
+        setShowSidebar={setShowSidebar}
       />
       {showPlusModal && (
         <UpgradePlanWrapper

@@ -1,7 +1,7 @@
 const { default: axios } = require("axios");
 const sharp = require('sharp');
 
-const { processImageSections, processProductsSection } = require("./pdf");
+const { processItems, processImageSections, processProductsSection } = require("./pdf");
 
 const { convertPDFToPNG, mergeResults } = require("./utils");
 
@@ -97,10 +97,10 @@ const ini_document = {
 const documentGPT = async ({
   token,
   image,
-  items,
+  items = [],
   imageSize = "1536x2048",
 }) => {
-  // Construir el prompt dinámicamente basado en los items
+  //  el prompt dinámicamente basado en los items
   const buildDynamicPrompt = (items) => {
     const fields = items.map(item => {
       return `- "${item.name}": ${item.title}${item.description ? ` - ${item.description}` : ''}`;
@@ -245,187 +245,179 @@ const documentGPT = async ({
 };
 
 
+const documentGPTTelematel = async ({
+  token,
+  image,
+  isDocument = false,
+  searchCif = false,
+  imageSize = "1536x2048",
+  recheckProducts = false,
+}) => {
+  let systemPrompt;
 
-const processItems = (obj, gpt) => {
-  let forLines = {};
-  function getDateComponent(dateString, opt) {
-    const dateParts = dateString.split("/");
-    let date;
+  let document = isDocument ? ini_document : false;
 
-    if (dateParts.length === 3) {
-      const [day, month, year] = dateParts;
-      date = new Date(`${year}-${month}-${day}`);
-    } else {
-      date = new Date(dateString);
-    }
-
-    if (isNaN(date)) {
-      return "";
-    }
-
-    switch (opt) {
-      case "day":
-        return String(date.getDate());
-      case "month":
-        return String(date.getMonth() + 1);
-      case "year":
-        return String(date.getFullYear());
-      default:
-        return "";
-    }
+  if (searchCif) {
+    systemPrompt = `Busca los atributos: el CIF del cliente.
+      
+      - **CIF**: Puede aparecer como "CIF", "C.I.F.", o variantes similares. 
+        - Representado por 1 letra seguida de 8 números, separados opcionalmente por guiones o espacios (por ejemplo, "A-53466839").
+        - Si encuentras el valor con la letra "A" y el número "58861311", descártalo, ya que corresponde al vendedor.
+        - Puede aparecer sin estar precedido por ninguna etiqueta que haga referencia al CIF. (por ejemplo, "A53466839").
+        - Si encuentras el CIF, devuélvelo como un objeto con la propiedad "clientCif" y ese valor. Si no encuentras ninguno, usa {"clientCif": "NOT FOUND"}.
+    
+     
+    Devuelve los resultados como un JSON válido, incluyendo ambos atributos.`;
+  }
+  else if (recheckProducts) {
+    systemPrompt = `Tu objetivo es verificar los productos que se encuentran en el objeto proporcionado 
+      y determinar si son correctos o incorrectos. Analiza profundamente la imagen. 
+      Manten el mismo formato exacto para la respuesta. Haz las correcciones necesarias, 
+      puede que algunos productRef no existan en la imagen, debes eliminarlos.`;
+  } else {
+    systemPrompt = `Tu objetivo es detectar atributos y devolver un bloque de código. 
+      
+      - **Formato de la Respuesta**:
+        Si no encuentras ningún atributo, devuelve {"error": true}.
+        Devuelve en formato JSON correcto:
+        {
+          "param1": "valor encontrado",
+          "param2": "valor encontrado",
+          ...
+        }
+      
+      - **Atributos a detectar**:
+        ${document?.prompt || "Sin especificar"}
+      `;
   }
 
-  function replaceRecursive(variableName, innerGpt, gptTotal) {
-    let gpt = innerGpt;
-    let opt = variableName.split("::")[1];
-    let name = variableName.split("::")[0];
+  // const agents = searchCif || searchNif ? [] : document?.agents;
+  const agents = [];
 
-    if (!gpt[name] && name === "invoiceDate") {
-      gpt = gptTotal;
+  if (agents && agents.length > 0) {
+    systemPrompt += `\n\nTodas las condiciones extras añádelas en una clave "agent" que es un objeto con clave del id de la condición extra y valor booleano.
+          Pon true si es verdadero, false si no es correcto, y si no hay información posible para contestar, pon null.\n`;
 
-      if (gpt[name] && typeof gpt[name] === "string") {
-        let dateResponse = getDateComponent(gpt[name], opt);
-        return dateResponse;
-      }
-    }
-
-    let updatedGPT = gpt[name];
-
-    let replacementValue = "";
-
-    // Handle number values
-    if (typeof updatedGPT === "string") {
-      let dateResponse = getDateComponent(updatedGPT, opt);
-      return dateResponse;
-    }
-    if (typeof updatedGPT === "number" && Number.isFinite(updatedGPT)) {
-      let operator = opt.charAt(0);
-      let value = opt.slice(1);
-
-      if (typeof value === "string" && gpt[value]) {
-        value = parseFloat(gpt[value]);
-      } else {
-        value = parseFloat(value);
-      }
-
-      if (operator === "+") {
-        replacementValue = (updatedGPT + value).toFixed(3);
-      } else if (operator === "-") {
-        replacementValue = (updatedGPT - value).toFixed(3);
-      } else if (operator === "*" || operator === "x") {
-        replacementValue = (updatedGPT * value).toFixed(3);
-      } else if (operator === "/" || operator === ":" || operator === "%") {
-        replacementValue = (updatedGPT / value).toFixed(3);
-      } else {
-        console.log("Operador no válido");
-      }
-    } else if (updatedGPT instanceof Date && !isNaN(updatedGPT.getTime())) {
-      const year = updatedGPT.getFullYear();
-      const month = updatedGPT.getMonth() + 1;
-      const day = updatedGPT.getDate();
-
-      if (opt === "quarter") {
-        replacementValue = Math.floor((month - 1) / 3) + 1;
-      } else if (opt === "year") {
-        replacementValue = year;
-      } else if (opt === "month") {
-        replacementValue = month;
-      } else if (opt === "day") {
-        replacementValue = day;
-      }
-    }
-
-    return replacementValue;
+    agents.forEach((agent) => {
+      systemPrompt += `\nCondición extra ${agent.id}: ${agent.prompt}\n`;
+    });
   }
 
-  function searchRecursive(currentObj, parentKey = null, parentData = null) {
-    let modifiedObj = { ...currentObj };
+  const conversation = [
+    {
+      role: "user",
+      content: [
+        {
+          type: "image_url",
+          image_url: {
+            url: image,
+            detail: "high",
+            size: imageSize,
+          },
+        },
+        {
+          type: "text",
+          text: systemPrompt,
+        },
+      ],
+    },
+  ];
 
-    function isNumericKeyedObject(obj) {
-      return (
-        Object.keys(obj).length > 0 &&
-        Object.keys(obj).every((key) => !isNaN(key))
-      );
-    }
+  try {
+    const body = {
+      model: "gpt-4o-mini",
+      // model: "gpt-4",
+      temperature: 0.7,
+      max_tokens: 12096,
+      messages: conversation,
+    };
 
-    for (let key in modifiedObj) {
-      if (
-        modifiedObj[key] &&
-        modifiedObj[key]._attributes &&
-        modifiedObj[key]._attributes["for-data"]
-      ) {
-        const variable = modifiedObj[key]._attributes["for-data"];
-
-        if (!forLines[variable]) {
-          forLines[variable] = { n: 0 };
-        }
-
-        delete modifiedObj[key]._attributes;
-        let updatedArray = [];
-
-        if (gpt[variable] && Array.isArray(gpt[variable])) {
-          for (let i = 0; i < gpt[variable].length; i++) {
-            let clonedItem = JSON.parse(JSON.stringify(modifiedObj[key]));
-            clonedItem = searchRecursive(clonedItem, key, variable);
-
-            clonedItem._attributes = { id: i + 1 };
-            updatedArray.push(clonedItem);
-            forLines[variable].n++;
-          }
-        }
-
-        modifiedObj[key] = updatedArray;
-      } else if (
-        typeof modifiedObj[key] === "object" &&
-        modifiedObj[key] !== null
-      ) {
-        if (isNumericKeyedObject(modifiedObj[key])) {
-          let updatedArray = [];
-          for (let i = 0; i < modifiedObj[key].length; i++) {
-            let clonedItem = JSON.parse(JSON.stringify(modifiedObj[key][i]));
-            clonedItem = searchRecursive(clonedItem, key, parentData);
-            updatedArray.push(clonedItem);
-          }
-
-          modifiedObj[key] = updatedArray;
-        } else {
-          modifiedObj[key] = searchRecursive(modifiedObj[key], key, parentData);
-        }
-      } else if (
-        typeof modifiedObj[key] === "string" &&
-        modifiedObj[key].match(/^\%.*\%$/)
-      ) {
-        let variableName = modifiedObj[key].slice(1, -1);
-        let replacementValue = "";
-        let valueGPT = gpt;
-
-        if (!gpt[variableName] && parentData && forLines[parentData]) {
-          const n = forLines[parentData].n;
-          valueGPT = {
-            ...gpt[parentData][n],
-            n: n + 1,
-          };
-        }
-
-        replacementValue = valueGPT.hasOwnProperty(variableName)
-          ? valueGPT[variableName]
-          : "";
-        // : 'notfound'
-
-        if (variableName.includes("::")) {
-          replacementValue = replaceRecursive(variableName, valueGPT, gpt);
-        }
-        modifiedObj[key] = replacementValue;
+    const response = await axios.post(
+      "https://api.openai.com/v1/chat/completions",
+      body,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
       }
+    );
+
+    const result = response.data.choices[0].message.content;
+
+    // Calculate token usage for text (input + output)
+    const inputTokens = systemPrompt.split(/\s+/).length;
+    const outputTokens = result.split(/\s+/).length;
+    const totalTokens = inputTokens + outputTokens;
+
+    // Token pricing
+    // $0.150 per 1M input tokens = $0.00000015 per input token
+    // $0.600 per 1M output tokens = $0.0000006 per output token
+    const pricePerToken = {
+      input: 0.00000015,
+      output: 0.0000006,
+    };
+
+    // Text token-based cost
+    const totalPriceTokens =
+      inputTokens * pricePerToken.input + outputTokens * pricePerToken.output;
+
+    // Calculate image cost based on size
+    // Baseline: 2048x2048 = 4,194,304 pixels → $0.003825 total
+    const [widthStr, heightStr] = imageSize.split("x");
+    const imageWidth = parseInt(widthStr, 10);
+    const imageHeight = parseInt(heightStr, 10);
+
+    const baselineWidth = 1536;
+    const baselineHeight = 2048;
+    const baselinePixels = baselineWidth * baselineHeight;
+    const baselineCost = 0.003825; // cost for 1536x2048 image
+
+    // Cost per pixel
+    const costPerPixel = baselineCost / baselinePixels;
+
+    // Calculate the cost for the given image size
+    const pixels = imageWidth * imageHeight;
+    const imageCost = pixels * costPerPixel;
+
+    // Final price = token text cost + image cost
+    const finalPrice = totalPriceTokens + imageCost;
+
+    let [codeType, cleanedCode] = await extractCodeBlocks(result);
+
+    let parsedResponse;
+    try {
+      parsedResponse = JSON.parse(cleanedCode);
+    } catch (parseError) {
+      // console.error('JSON parse error:', parseError);
+      // return { error: 'Failed to parse JSON response', totalTokens, totalPrice: finalPrice };
     }
 
-    return modifiedObj;
-  }
+    if (parsedResponse.error) {
+      return {
+        error: parsedResponse?.error,
+        totalTokens,
+        totalPrice: finalPrice,
+      };
+    }
 
-  return searchRecursive(obj);
+    return { ...parsedResponse, totalTokens, totalPrice: finalPrice };
+  } catch (e) {
+    console.error("Error in documentGPT:", e);
+    return {
+      error: e.message || "An error occurred in documentGPT",
+      totalTokens: 0,
+      totalPrice: 0,
+    };
+  }
 };
 
-const getGPTData = async ({ attach, token }) => {
+
+
+const getGPTData = async ({ 
+  attach, 
+  token,
+}) => {
   try {
     const fileBuffer = attach.buffer;
     let imageBuffers = [];
@@ -448,7 +440,17 @@ const getGPTData = async ({ attach, token }) => {
     }
 
 
-    const [sheetName, items] = await documentTypeGPT(imageBuffers[0].toString("base64"), token);
+    let [sheetName, items] = await documentTypeGPT(imageBuffers[0].toString("base64"), token);
+    
+    console.log('sheetName', sheetName)
+
+    if(sheetName === "404") {
+      return {
+        error: "Document type not found",
+        totalTokens: 0,
+        totalPrice: 0,
+      };
+    }
 
 
     let totalTokens = 0;
@@ -497,10 +499,198 @@ const getGPTData = async ({ attach, token }) => {
     }
 
     let mergedResult = mergeResults(allResults);
-    // console.log("mergedResult", mergedResult)
+    console.log("mergedResult", mergedResult)
     return {
       ...mergedResult,
       sheetName,
+      totalTokens,
+      totalPrice,
+      attachFromEmail: attach.emailId,
+      attachFileName: attach.filename,
+    };
+  } catch (error) {
+    console.log("ERROR ON GETATTACHMENTDATA", error);
+    return {
+      error: error.message || "An unexpected error occurred",
+      totalTokens: 0,
+      totalPrice: 0,
+    };
+  }
+};
+
+
+
+
+
+
+const getGPTDataTelematel = async ({ attach, token }) => {
+  try {
+    const fileBuffer = attach.buffer;
+    let imageBuffers = [];
+
+    if (
+      attach.mimetype === "application/pdf" ||
+      attach.mimeType === "application/pdf"
+    ) {
+      imageBuffers = await convertPDFToPNG(fileBuffer);
+    } else if (attach && attach.mimeType.startsWith("image/")) {
+      imageBuffers.push(fileBuffer);
+    }
+
+    // console.log("TOKEN", token);
+    let allErrors = [];
+    let totalTokens = 0; // Track total tokens consumed
+    let totalPrice = 0; // Track total price in USD
+    let allResults = []; // Store all results
+
+    let documentType = null
+    let documentTypeChanged = false
+
+
+    for (const [index, imageBuffer] of imageBuffers.entries()) {
+      const imageUrl = `data:image/png;base64,${imageBuffer.toString("base64")}`;
+
+      let result = {};
+      let attempts = 0;
+      const maxAttempts = 1;
+      let clientCifFound = false;
+      // let clientNifFound = false;
+
+      while (attempts < maxAttempts) {
+        attempts++;
+        let attemptResult;
+        if (attempts === 2 && !clientCifFound) {
+          attemptResult = await documentGPTTelematel({
+            token,
+            image: imageUrl,
+            searchCif: true,
+            searchNif: true,
+          });
+        } else if (attempts === 2 && clientCifFound) {
+          attemptResult = await documentGPTTelematel({
+            token,
+            image: imageUrl,
+            searchNif: true,
+          });
+        } else if (attempts === 2 && !clientCifFound) {
+
+          attemptResult = await documentGPTTelematel({
+            token,
+            image: imageUrl,
+            searchCif: true,
+          });
+        }
+        // ====================== UNCOMMENT ABOVE =============================
+        else {
+          attemptResult = await documentGPTTelematel({
+            token,
+            image: imageUrl,
+            isDocument: true,
+          });
+        }
+
+        console.log('/////////////////////')
+
+        totalTokens += attemptResult.totalTokens || 0;
+        totalPrice += attemptResult.totalPrice || 0;
+
+        if (attemptResult.error) {
+          console.warn(
+            `Error on attempt ${attempts} for page ${index + 1}/${imageBuffers?.length}: ${attemptResult.error}`
+          );
+          continue;
+        }
+
+        const keysToExclude = ["totalPrice", "totalTokens"];
+        const remainingKeys = Object.keys(attemptResult).filter(
+          (key) => !keysToExclude.includes(key)
+        );
+
+        if (
+          remainingKeys.length > 0 &&
+          remainingKeys.every((key) => key === "clientCif")
+        ) {
+          remainingKeys.forEach((key) => {
+            result[key] = attemptResult[key];
+          });
+        } else {
+          result = mergeResults([result, attemptResult]);
+        }
+
+        if (
+          attemptResult.clientCif &&
+          attemptResult.clientCif !== "NOT FOUND"
+        ) {
+          clientCifFound = true;
+          console.log(
+            `clientCif and clientNif found on attempt ${attempts} for page ${index + 1}`
+          );
+          break;
+        }
+
+        if (attempts < maxAttempts) {
+          console.log(`Retrying documentGPT for page ${index + 1}`);
+        }
+
+
+        if (result.documentType && documentType && result.documentType !== documentType) {
+          documentTypeChanged = true
+        } else if (result.documentType && !documentType) {
+          documentType = result.documentType
+        }
+      }
+
+      if (documentTypeChanged) {
+        return {
+          error: "Document type changed, stopping processing",
+        };
+      } else {
+        console.log("Document type not changed, proceeding with processImageSections");
+      }
+
+      if (!clientCifFound) {
+        const sectionResult = await processImageSections(
+          imageBuffer,
+          token,
+          !clientCifFound
+        );
+
+
+        totalTokens += sectionResult.totalTokens || 0;
+        totalPrice += sectionResult.totalPrice || 0;
+
+        if (sectionResult.error) {
+          console.error(
+            `Error in processImageSections for page ${index + 1}: ${sectionResult.error}`
+          );
+          allErrors.push({ page: index + 1, error: sectionResult.error });
+        } else {
+          if (
+            sectionResult.clientCif &&
+            sectionResult.clientCif !== "NOT FOUND"
+          ) {
+            result.clientCif = sectionResult.clientCif;
+            clientCifFound = true;
+          }
+        }
+      }
+
+      // ====================== UNCOMMENT ABOVE =============================
+
+      let products = await processProductsSection(imageBuffer, token);
+      result.productList = products ? JSON.parse(products) : [];
+      totalTokens += 1406;
+      totalPrice += 0.00372998;
+
+      allResults.push(result);
+
+    }
+
+
+    let mergedResult = mergeResults(allResults);
+
+    return {
+      ...mergedResult,
       totalTokens,
       totalPrice,
       attachFromEmail: attach.emailId,
@@ -525,7 +715,7 @@ const getDocumentTypes = () => {
   Object.entries(filterDocs).forEach(([docKey, docValue]) => {
     // Iterar sobre los items de cada documento
     docValue.items.forEach(item => {
-      categories.push([item.title, item.name, docKey, item.items]);
+      categories.push([item.title, item.value, docKey, item.items]);
     });
   });
 
@@ -534,8 +724,9 @@ const getDocumentTypes = () => {
 
 const documentTypeGPT = async (image, token) => {
   const documentTypes = getDocumentTypes();
-  const filterDocs = require('../../../src/views/Dashboard/components/Automate/Components/FileInput/selectInfoToProcces/filterDocs.json');
+  // const filterDocs = require('../../../src/views/Dashboard/components/Automate/Components/FileInput/selectInfoToProcces/filterDocs.json');
 
+  console.log('documentTypes', documentTypes)
   const systemPrompt = `**INSTRUCCIONES**
   Tu tarea es analizar la imagen proporcionada para determinar qué tipo de documento es. 
   Debes seleccionar UNA SOLA opción de la siguiente lista de documentos disponibles:
@@ -581,24 +772,24 @@ const documentTypeGPT = async (image, token) => {
     );
 
     const result = response.data.choices[0].message.content.trim();
-    console.log("result document", result);
 
     // Verificar si el resultado es uno de los names válidos
-    const validNames = documentTypes.map(([, name]) => name);
+    const validNames = documentTypes.map(([, value]) => value);
     if (validNames.includes(result)) {
       // Encontrar el documento al que pertenece el item
-      const foundItem = documentTypes.find(([, name]) => name === result);
+      const foundItem = documentTypes.find(([, value]) => value === result);
+      
       if (foundItem) {
-        const [, itemName, , items] = foundItem;
-        // Devolver un array con el name del item y sus items
-        return [itemName, items];
+        const [, value, , items] = foundItem;
+        // Devolver el título del documento y sus items
+        return [value, items];
       }
     }
 
-    return "404";
+    return ["404", []];
   } catch (error) {
     console.error("Error en documentTypeGPT:", error.message);
-    return "404";
+    return ["404", []];
   }
 };
 
@@ -607,79 +798,79 @@ const documentTypeGPT = async (image, token) => {
 
 
 
-const getGPTImageData = async ({ attach, token }) => {
-  try {
+// const getGPTImageData = async ({ attach, token }) => {
+//   try {
 
-    const fileBuffer = attach.buffer;
-    let imageBuffers = [];
+//     const fileBuffer = attach.buffer;
+//     let imageBuffers = [];
 
-    if (
-      attach.mimetype === "application/pdf" ||
-      attach.mimeType === "application/pdf"
-    ) {
-      imageBuffers = await convertPDFToPNG(fileBuffer);
-    } else if (attach && attach.mimetype.startsWith("image/")) {
-      imageBuffers.push(fileBuffer);
-    }
+//     if (
+//       attach.mimetype === "application/pdf" ||
+//       attach.mimeType === "application/pdf"
+//     ) {
+//       imageBuffers = await convertPDFToPNG(fileBuffer);
+//     } else if (attach && attach.mimetype.startsWith("image/")) {
+//       imageBuffers.push(fileBuffer);
+//     }
 
-    // console.log("TOKEN", token);
-    let allErrors = [];
-    let totalTokens = 0; // Track total tokens consumed
-    let totalPrice = 0; // Track total price in USD
-    let allResults = []; // Store all results
+//     // console.log("TOKEN", token);
+//     let allErrors = [];
+//     let totalTokens = 0; // Track total tokens consumed
+//     let totalPrice = 0; // Track total price in USD
+//     let allResults = []; // Store all results
 
-    for (const [index, imageBuffer] of imageBuffers.entries()) {
-      const imageUrl = `data:image/png;base64,${imageBuffer.toString("base64")}`;
-      let attempts = 0;
-      const maxAttempts = 1;
+//     for (const [index, imageBuffer] of imageBuffers.entries()) {
+//       const imageUrl = `data:image/png;base64,${imageBuffer.toString("base64")}`;
+//       let attempts = 0;
+//       const maxAttempts = 1;
 
-      while (attempts < maxAttempts) {
-        attempts++;
+//       while (attempts < maxAttempts) {
+//         attempts++;
 
-        let attemptResult;
+//         let attemptResult;
 
-        attemptResult = await filterImageGpt({
-          token,
-          image: imageUrl
-        });
+//         attemptResult = await filterImageGpt({
+//           token,
+//           image: imageUrl
+//         });
 
-        // console.log("attemptResult", attemptResult);
+//         // console.log("attemptResult", attemptResult);
 
-        totalTokens += attemptResult.totalTokens || 0;
-        totalPrice += attemptResult.totalPrice || 0;
+//         totalTokens += attemptResult.totalTokens || 0;
+//         totalPrice += attemptResult.totalPrice || 0;
 
-        if (attemptResult.error) {
-          console.warn(
-            `Error on attempt ${attempts} for page ${index + 1}/${imageBuffers?.length}: ${attemptResult.error}`
-          );
-          continue;
-        }
+//         if (attemptResult.error) {
+//           console.warn(
+//             `Error on attempt ${attempts} for page ${index + 1}/${imageBuffers?.length}: ${attemptResult.error}`
+//           );
+//           continue;
+//         }
 
-        // Aplanar el array de resultados
-        if (Array.isArray(attemptResult.data)) {
-          allResults = [...allResults, ...attemptResult.data];
-        } else {
-          allResults.push(attemptResult.data);
-        }
-      }
-    }
+//         // Aplanar el array de resultados
+//         if (Array.isArray(attemptResult.data)) {
+//           allResults = [...allResults, ...attemptResult.data];
+//         } else {
+//           allResults.push(attemptResult.data);
+//         }
+//       }
+//     }
 
-    return {
-      data: allResults,
-      totalTokens,
-      totalPrice,
-      attachFromEmail: attach.emailId,
-      attachFileName: attach.filename,
-    };
-  } catch (error) {
-    console.log("ERROR ON GETATTACHMENTDATA", error);
-    return {
-      error: error.message || "An unexpected error occurred",
-      totalTokens: 0,
-      totalPrice: 0,
-    };
-  }
-};
+//     return {
+//       data: allResults,
+//       totalTokens,
+//       totalPrice,
+//       attachFromEmail: attach.emailId,
+//       attachFileName: attach.filename,
+//     };
+//   } catch (error) {
+//     console.log("ERROR ON GETATTACHMENTDATA", error);
+//     return {
+//       error: error.message || "An unexpected error occurred",
+//       totalTokens: 0,
+//       totalPrice: 0,
+//     };
+//   }
+// };
 
 const filterGpt = async (prompt, token) => {
   try {
@@ -947,11 +1138,13 @@ const filterImageGpt = async ({
 module.exports = {
   // getProductsGPT,
   documentGPT,
-  processItems,
+  documentGPTTelematel,
+  // processItems,
 
   getGPTData,
-  getGPTImageData,
+  getGPTDataTelematel,
 
+  // getGPTImageData,
   filterGpt,
   filterImageGpt
 };
@@ -1048,3 +1241,7 @@ async function extractCodeBlocks(fullCode) {
 //       ];
 //     }
 //   }
+
+
+
+

@@ -54,5 +54,7 @@
   "haveLookThisFile": "Echa un vistazo a este archivo",
   "linkCopiedToClipboad": "¡Enlace copiado al portapapeles!",
   "company": "Empresa",
-  "contact": "Contacto"
+  "contact": "Contacto",
+  "ooopsConnectionInterrupted":"¡Ooops...conexión interrumpida!",
+  "theNotificationCouldNotBe":"No se ha podido recuperar la notificación porque se perdió la conexión."
 }

@@ -52,7 +52,6 @@ import useFocusShortcut from "../../../../utils/useFocusShortcut.js";
 import useSwipe from "../../../../utils/useSwipe.jsx";
 import ChatTags from "./ChatTags/ChatTags.jsx";
 import mermaid from "mermaid";
-import Tooltip from "../../components/Tooltip/Tooltip.jsx";
 
 // Inicializar mermaid
 mermaid.initialize({
@@ -539,7 +538,10 @@ const ChatMenu = ({
 
                   return (
                     <div key={group}>
-                      <h3>{groupTitle}</h3>
+                      {/* <h3>{groupTitle}</h3> */}
+                       <div className={styles.groupTitle}    >
+                      <strong>{groupTitle}</strong>
+                    </div>
                       <ul>
                         {filteredChats
 
@@ -683,7 +685,7 @@ const ChatMenu = ({
                         </div>
                       </li>
                     ))}
-
+                   
                   {/* Texto separador */}
                   {[...filteredAgents].some((agent) => agent.type === "public") && (
                     <li className={`${styles.publicAgentsLabel} ${styles.liSinHover}`}>
@@ -1016,8 +1018,6 @@ export const ChatBody = ({
   const [showNewProduct, setShowNewProduct] = useState(false);
   const [showNewBill, setShowNewBill] = useState(false);
   const [showUploadFile, setShowUplaodFile] = useState(false);
-const [tooltipText, setTooltipText] = useState(false);
- const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 });
   const buttonRefs = useRef({});
 
   const openModalAutomate = () => {
@@ -1339,21 +1339,6 @@ const [tooltipText, setTooltipText] = useState(false);
     // }
   };
 
-    const handleMouseLeave = () => {
-    setTooltipText(null);
-  };
-
-const handleMouseEnter = (buttonId) => {
-  const button = buttonRefs.current[buttonId];
-  if (button) {
-    const rect = button.getBoundingClientRect();
-    setTooltipPosition({
-      top: rect.top + window.scrollY + 10, // +10 para separarlo un poco del botón
-      left: rect.left + window.scrollX + rect.width / 2, // Centrar en el botón
-    });
-  }
-};
-
   return (
     <div
       className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent}`}
@@ -1615,23 +1600,12 @@ const handleMouseEnter = (buttonId) => {
               )}
             </div>
           </div>
-      <div style={{
-        position:'relative'
-      }}>
+      <div >
             {/* <div className={`${styles.chatContainerBorder} ${isLoadBot && styles.chatContainerBorderAnimation}`}> */}
-            <div className={`${styles.chatContainerBorder} ${true && styles.chatContainerBorderAnimation}`}>
-            {containsArroba && 
-              <ContactsPopup
-              ref={contactsRef}
-              handleSelectItem={handleSelectItem}
-              type={'chat'}
-              inputValue={inputValue.split("@").pop()}
-              customStyle={{top:"initial", bottom:"100%"}}
-              handleClickFocus={handleClickFocus}
-            />
-            }
+            <div >
+          
             <div
-              className={styles.chat}
+              className={`${styles.chat} ${isLoadBot && styles.chatContainerBorderAnimation}`}
               onDragOver={(e) => e.preventDefault()} // Necesario para permitir el drop
               onDrop={(e) => {
                 e.preventDefault();
@@ -1651,6 +1625,16 @@ const handleMouseEnter = (buttonId) => {
                 }
               }}
             >
+                {containsArroba && 
+              <ContactsPopup
+              ref={contactsRef}
+              handleSelectItem={handleSelectItem}
+              type={'chat'}
+              inputValue={inputValue.split("@").pop()}
+              customStyle={{top:"initial", bottom:"100%"}}
+              handleClickFocus={handleClickFocus}
+            />
+            }
               {inputValue && <div  style={{
     transform: `translateY(-${scrollTop -2}px)`,
   }} className={`${styles.highlight}`} aria-hidden="true">{parseText(inputValue)}</div>}
@@ -1772,27 +1756,16 @@ const handleMouseEnter = (buttonId) => {
                   />
 
                   <button
-                    // data-tooltip={t("attachFile")}
+                    data-tooltip={t("attachFile")}
                     onClick={handleButtonClick}
-                    ref={(el) => (buttonRefs.current["attachFile"] = el)}
-                    onMouseEnter={() => {
-                      setTooltipText(t("attachFile"))
-                      handleMouseEnter("attachFile")
-                    }}
-                    onMouseLeave={handleMouseLeave}
                   >
                     <BlackClip />
                   </button>
                   <button
-                  ref={(el) => (buttonRefs.current["sendMessage"] = el)}
-                    // data-tooltip={!isListening ? t("speakByVoice") : t("stopVoice")}
+                    data-tooltip={!isListening ? t("speakByVoice") : t("stopVoice")}
                     onClick={handleButtonMicrophone}
                     style={{ opacity: !isListening ? 1 : 0.6 }}
-                    onMouseEnter={() => {
-                      setTooltipText(!isListening ? t("speakByVoice") : t("stopVoice"))
-                      handleMouseEnter("sendMessage")
-                    }}
-                    onMouseLeave={handleMouseLeave}
+                    
                   >
                     <BlackMicrophone />
                   </button>
@@ -1898,8 +1871,6 @@ const handleMouseEnter = (buttonId) => {
                 )}
             </div>
           </div>
-          <Tooltip TooltipText={tooltipText} positionLeft={tooltipPosition.left}  />
-
       </div>
           {!isAgentPopup && renderMessage()}
 
@@ -1962,7 +1933,7 @@ const handleMouseEnter = (buttonId) => {
   );
 };
 
-const ChatView = () => {
+const ChatView = ({}) => {
   const [t] = useTranslation("ChatView");
   const { agentId, chatId } = useParams();
   const navigate = useNavigate();
@@ -1992,7 +1963,9 @@ const ChatView = () => {
   // console.log("enviando el id por contacts", rowId);
 
   useEffect(()=>{
+    // console.log('esto es entra al useEffect de inputValue')
     if (inputValue.includes("@")) {
+      // console.log('esto es detecta un arroba')
       const countArroba = (text) => text.split('@').length - 1;
       const currentCount = countArroba(inputValue)
         // console.log('esto es arrobaCount',arrobaCount)
@@ -2007,13 +1980,18 @@ const ChatView = () => {
         setItemsSelected([...newItemsSelected])
       }
       setArrobaCount(currentCount)
+      // console.log('esto es currentCount',currentCount)
+      // console.log('esto es selectItemCount',selectItemCount)
       if(currentCount > selectItemCount){
+        // console.log('esto es entra al if de arrobaCount')
           setContainsArroba(true)
       }else setContainsArroba(false)
-    } else {setContainsArroba(false)}
-
-
+    } else {setSelectItemCount(0)
+      setItemsSelected([])
+      setContainsArroba(false)}
   },[inputValue])
+
+  // console.log('esto es containsArroba',containsArroba)
 
   const handleSelectItem = (item) => {
    const prev = inputValue.split("@").slice(0,-1).join("@")
@@ -2039,9 +2017,9 @@ const ChatView = () => {
           {part}
         </span>
           {showMiniProfileModal === ((index+1)/2)-1 && 
-          <MiniProfileModal showMiniProfileModal={showMiniProfileModal} index={((index+1)/2)-1} name={itemsSelected[((index+1)/2)-1].name ? itemsSelected[((index+1)/2)-1].name : itemsSelected[((index+1)/2)-1].contactName ? itemsSelected[((index+1)/2)-1].contactName : ""}
-            email={itemsSelected[((index+1)/2)-1].companyEmail ? itemsSelected[((index+1)/2)-1].companyEmail : itemsSelected[((index+1)/2)-1].description ? itemsSelected[((index+1)/2)-1].description : ""}
-             imageUrl={itemsSelected[((index+1)/2)-1].image ? itemsSelected[((index+1)/2)-1].image : emptyImage}/> }
+          <MiniProfileModal showMiniProfileModal={showMiniProfileModal} index={((index+1)/2)-1} name={itemsSelected[((index+1)/2)-1]?.name ? itemsSelected[((index+1)/2)-1].name : itemsSelected[((index+1)/2)-1]?.contactName ? itemsSelected[((index+1)/2)-1].contactName : ""}
+            email={itemsSelected[((index+1)/2)-1]?.companyEmail ? itemsSelected[((index+1)/2)-1].companyEmail : itemsSelected[((index+1)/2)-1]?.description ? itemsSelected[((index+1)/2)-1].description : ""}
+             imageUrl={itemsSelected[((index+1)/2)-1]?.image ? itemsSelected[((index+1)/2)-1].image : emptyImage}/> }
         </span>
       );
     }
@@ -2514,18 +2492,18 @@ const ChatView = () => {
   });
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [fileNameS3, setFileNameS3] = useState(null);
+  // <PanelTemplate
+  //   menuOpenChat={menuOpenChat}
+  //   setMenuOpenChat={setMenuOpenChat}
+  //   setSwiped={setSwiped}
+  //   swiped={swiped}
+  //   customContentTemplate={{
+  //     width: "100vw",
+  //   }}
+  //   setSelectedFileS3={setSelectedFileS3}
+  //   setFileNameS3={setFileNameS3}
+  // >
   return (
-    <PanelTemplate
-      menuOpenChat={menuOpenChat}
-      setMenuOpenChat={setMenuOpenChat}
-      setSwiped={setSwiped}
-      swiped={swiped}
-      customContentTemplate={{
-        width: "100vw",
-      }}
-      setSelectedFileS3={setSelectedFileS3}
-      setFileNameS3={setFileNameS3}
-    >
       <div className={styles.chatSection}>
         <ChatMenu
           chatId={chatId}
@@ -2627,8 +2605,8 @@ const ChatView = () => {
         )}
         {showNewContact && <NewBIll setShowNewBill={setShowNewContact} />}
       </div>
-    </PanelTemplate>
   );
+    {/* </PanelTemplate> */}
 };
 
 export default ChatView;

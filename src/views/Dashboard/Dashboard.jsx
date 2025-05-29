@@ -424,6 +424,7 @@ const Dashboard = () => {
   const [fileNameS3, setFileNameS3] = useState(null);
 
 
+
   const OldDashboard = () => {
     return (
       <>
@@ -479,8 +480,9 @@ const Dashboard = () => {
                   <p className={styles.statisticTotal}>{statistic.total}{statistic.title !== t('gbPlatform') ? '€' : 'GB'}</p>
                 </div>
               ))}
+
             </div>
-          </div>
+          ))}
         </div>
 
         <div className={styles.homeContent}>
@@ -503,40 +505,12 @@ const Dashboard = () => {
                         ))}
                       </div>
                     )}
-                  </div>
-                </div>
-                <div className={styles.salesSummaryTotal}>
-                  <p>{summary.total}</p>
-                </div>
-                <div className={styles.monthsContainer}>
-                  {summary.value.map((item, index) => (
-                    <p
-                      key={item?.id}
-                      data-percent={item?.value || 0}
-                      style={{ '--percent': `${calculateRelativePercent(item)}%` }}
-                    >
-                      {months[index]}
-                    </p>
-                  ))}
 
-                </div>
+                  </div>
+                )}
               </div>
-            ))}
-          </div>
-          <div className={styles.expenseAccounts}>
-            <div className={styles.expenseAccountsHeader}>
-              {[t('incomeAndExpenses'), t('contacts'), t('assets')].map(
-                (tab) => (
-                  <button
-                    key={tab}
-                    onClick={() => setSelectedTab(tab)}
-                    className={selectedTab == tab && styles.selectedTabBtn}
-                  >
-                    {tab}
-                  </button>
-                )
-              )}
             </div>
+
             <div className={styles.expenseAccountsContent}>
               {renderContent()}
               {showNewAsset && <NewAsset setShowNewAsset={setShowNewAsset} fn={getAssets}
@@ -551,8 +525,44 @@ const Dashboard = () => {
                 //   setShowNewContact={setShowNewContact}
                 showNewContact={false}
               />}
+
             </div>
           </div>
+        ))}
+      </div>
+      <div className={styles.expenseAccounts}>
+        <div className={styles.expenseAccountsHeader}>
+          {[t('incomeAndExpenses'), t('contacts'), t('assets')].map(
+            (tab) => (
+              <button
+                key={tab}
+                onClick={() => setSelectedTab(tab)}
+                className={selectedTab == tab && styles.selectedTabBtn}
+              >
+                {tab}
+              </button>
+            )
+          )}
+        </div>
+        <div className={styles.expenseAccountsContent}>
+          {renderContent()}
+          {showNewAsset && <NewAsset setShowNewAsset = {setShowNewAsset} fn={getAssets} 
+              // setShowNewClient={setShowNewClient}
+              //   setShowAddTags={setShowAddTags}
+              //   setSelectedTags={setSelectedTags}
+              //   selectedTags={selectedTags}
+              //   setTags={setTags}
+              //   tags={tags}
+              //   creatingBill={creatingBill}
+              //   newContactProp={newContactProp}
+              //   setShowNewContact={setShowNewContact}
+                showNewContact={false}
+              //   showAddTags={showAddTags}
+              //   limit={limit}
+              //   page={page}
+              //   searchTerm={searchTerm}
+              //   fn={fn}
+              />}
         </div>
       </>
     );
@@ -570,8 +580,155 @@ const Dashboard = () => {
         {/* DISEÑO ANTIGO */}
         {/* <OldDashboard /> */}
       </div>
-    </PanelTemplate>
-  );
+    </div>
+  </div>
+  )
+
+
+  // return (
+  //   <PanelTemplate 
+  //   setSwiped={setSwiped} 
+  //   swiped={swiped} 
+  //   setSelectedFileS3={setSelectedFileS3} 
+  //   setFileNameS3={setFileNameS3}
+  //   >
+ 
+  //     <div className={styles.homeContainer}>
+      
+      
+  //       <div>
+  //         <button onClick={() => handleDeleteResume()} >
+  //         {t('deleteResume')}
+  //         </button>
+  //         <button onClick={() => handleAddNotification()}>
+  //         {t('addBenefit')}
+  //         </button>
+  //         <div>
+  //         <input type="text" />
+  //         <button onClick={() => handleAddRandom()}>
+  //           {t('addRandom')}
+  //         </button>
+  //         </div>
+  //         <button onClick={() => handleDeleteRandom()}>
+  //           {t('deleteRandom')}
+  //         </button>
+  //       </div>
+     
+  //       <div className={styles.analitycsHeader}>
+  //         <span className={styles.data}>
+  //           <ChatIcon />
+  //           {t('moreDataAndAnalytics')}
+  //         </span>
+  //         <div className={styles.analitycsHeaderRight}>
+  //           <div
+  //             className={styles.talkWithFacturaGPT}
+  //             onClick={() => navigate("/admin/chat")}
+  //           >
+  //             <ChatGPTWhiteOutline /> {t('talkToFacturaGpt')}
+  //           </div>
+  //           <div className={styles.timerContainer}>
+  //             <GrayClock />
+  //             <DatePicker order={'first'} setDatePicker={setFirstDatePicker} firstDatePicker={firstDatePicker} secondDatePicker={secondDatePicker}   />-
+  //             <DatePicker order={'second'} firstDatePicker={firstDatePicker}
+  //             secondDatePicker={secondDatePicker} setDatePicker={setSecondDatePicker} />
+            
+  //           </div>
+  //         </div>
+  //       </div>
+  //       <div className={styles.statisticsHeader}>
+  //         <div>
+  //           <div className={styles.staticsContainer}>
+  //             {statistics.map((statistic) => (
+  //               <div className={styles.statisticCard}>
+  //                 <div className={styles.title}>
+  //                   <p>{statistic.title}</p>
+  //                 </div>
+  //                 <span>{statistic.year}</span>
+  //                 <p className={styles.statisticTotal}>{statistic.total}{statistic.title !== t('gbPlatform') ? '€' :'GB'}</p>
+  //               </div>
+  //             ))}
+  //           </div>
+  //         </div>
+  //       </div>
+  //       <div className={styles.homeContent}>
+  //         <div className={styles.salesSummaryContainer}>
+  //           {salesSummaries.map((summary, index) => (
+  //             <div key={index} className={styles.salesSummary}>
+  //               <div className={styles.salesSummaryHeader}>
+  //                 <div
+  //                   style={{
+  //                     display: "flex",
+  //                     gap: "10px",
+  //                     alignItems: "center",
+  //                   }}
+  //                 >
+  //                   <p>{summary.title}</p>
+  //                   {summary.options.length > 0 && (
+  //                     <div className={styles.salesSummaryOptions}>
+  //                       {summary.options.map((option, optionIndex) => (
+  //                         <span key={optionIndex}>{option}</span>
+  //                       ))}
+  //                     </div>
+  //                   )}
+  //                 </div>
+  //               </div>
+  //               <div className={styles.salesSummaryTotal}>
+  //                 <p>{summary.total}</p>
+  //               </div>
+  //               <div className={styles.monthsContainer}>
+  //                 {summary.value.map((item, index) => (
+  //                   <p
+  //                     key={item?.id}
+  //                     data-percent={item?.value || 0}
+  //                     style={{ '--percent': `${calculateRelativePercent(item)}%` }}
+  //                   >
+  //                     {months[index]}
+  //                   </p>
+  //                 ))}
+
+  //               </div>
+  //             </div>
+  //           ))}
+  //         </div>
+  //         <div className={styles.expenseAccounts}>
+  //           <div className={styles.expenseAccountsHeader}>
+  //             {[t('incomeAndExpenses'), t('contacts'), t('assets')].map(
+  //               (tab) => (
+  //                 <button
+  //                   key={tab}
+  //                   onClick={() => setSelectedTab(tab)}
+  //                   className={selectedTab == tab && styles.selectedTabBtn}
+  //                 >
+  //                   {tab}
+  //                 </button>
+  //               )
+  //             )}
+  //           </div>
+  //           <div className={styles.expenseAccountsContent}>
+  //             {renderContent()}
+  //             {showNewAsset && <NewAsset setShowNewAsset = {setShowNewAsset} fn={getAssets} 
+  //                 // setShowNewClient={setShowNewClient}
+  //                 //   setShowAddTags={setShowAddTags}
+  //                 //   setSelectedTags={setSelectedTags}
+  //                 //   selectedTags={selectedTags}
+  //                 //   setTags={setTags}
+  //                 //   tags={tags}
+  //                 //   creatingBill={creatingBill}
+  //                 //   newContactProp={newContactProp}
+  //                 //   setShowNewContact={setShowNewContact}
+  //                   showNewContact={false}
+  //                 //   showAddTags={showAddTags}
+  //                 //   limit={limit}
+  //                 //   page={page}
+  //                 //   searchTerm={searchTerm}
+  //                 //   fn={fn}
+  //                 />}
+  //           </div>
+  //         </div>
+  //       </div>
+  //     </div>
+  //   </PanelTemplate>
+  // );
 };
 
 export default Dashboard;

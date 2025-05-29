@@ -14,6 +14,10 @@
   margin-left: 10px;
   font-size: 12px;
   min-width: 200px;
+  @media (width<=298px) {
+    width: fit-content;
+    min-width: fit-content;
+  }
   .filterSort {
     display: flex;
     align-items: center;
@@ -89,5 +93,10 @@
   .customDateInput input::placeholder {
     color: #888;
     font-size: 14px;
+  }
+  .sortBy {
+    @media (width<=298px) {
+      display: none;
+    }
   }
 }

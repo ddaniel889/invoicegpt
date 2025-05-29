@@ -86,7 +86,7 @@ export default function FileExplorer({
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [symbolSelected, setSymbolSelected] = useState("$");
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
-    const [iconSkeleton, setIconSkeleton] = useState(false);
+  const [iconSkeleton, setIconSkeleton] = useState(false);
   const handleMouseDown = (e) => {
     const element = breadCrumbsRef.current;
     element.isDragging = true;
@@ -96,6 +96,16 @@ export default function FileExplorer({
   console.log("userFilesuserFilesuserFilesuserFiles", userFiles);
   const { path } = useParams();
   const [tempPath, setTempPath] = useState("");
+  const [truncateActive, setTruncateActive] = useState(false);
+   const [selectedLocationNew, setSelectedLocationNew] = useState(
+      user?.id + "/"
+    );
+  const [isLoading, setIsLoading] = useState(false);
+  const [existCreateFolder, setExistCreateFolder] = useState(false);
+  const truncate = (text, maxLength) => {
+  if (text.length <= maxLength) return text;
+  return text.slice(0, maxLength - 2) + '..'; // Solo dos puntos
+};
 
   useEffect(() => {
     if (currentPath) {
@@ -431,11 +441,11 @@ export default function FileExplorer({
     const lowerSearchTerm = searchTerm.trim().toLowerCase();
 
     let filesWithNames = userFiles.map(item => {
-        const isFolder = item.Key.endsWith("/");
+      const isFolder = item.Key.endsWith("/");
       const fileName = isFolder
         ? item.Key.split("/").slice(-2, -1)[0]
         : item.Key.split("/").pop().split("_").slice(1).join("_");
-        return {...item, fileName:fileName}
+      return { ...item, fileName: fileName }
     })
 
     let baseFiltered = filesWithNames.filter((item) => {
@@ -457,7 +467,7 @@ export default function FileExplorer({
         ? item.Key.split("/").slice(-2, -1)[0]
         : item.Key.split("/").pop();
 
-       
+
 
       if (lowerKeyWord) {
         if (!fileName.toLowerCase().includes(lowerKeyWord)) {
@@ -533,7 +543,7 @@ export default function FileExplorer({
       return 0; //  (Sin cambio si ambos son iguales)
     });
 
-    if(selectedOption["Orden Alfabético"]){
+    if (selectedOption["Orden Alfabético"]) {
       finalFiltered.sort((a, b) => {
         const isFolderA = a.fileName;
         const isFolderB = b.fileName;
@@ -542,40 +552,40 @@ export default function FileExplorer({
           : isFolderB.localeCompare(isFolderA);
       });
     }
-     let definitiveFiltered
-    if(selectedOption.date){
-          if (selectedOption.date) {
-      const now = new Date();
-      let limitDate = new Date();
+    let definitiveFiltered
+    if (selectedOption.date) {
+      if (selectedOption.date) {
+        const now = new Date();
+        let limitDate = new Date();
 
-      switch (selectedOption.date) {
-        case "1month":
-          limitDate.setMonth(now.getMonth() - 1);
-          // limitDate.setDate(now.getDate() - 7);
-          break;
-        case "3month":
-          limitDate.setMonth(now.getMonth() - 3);
-          break;
-        case "6month":
-          limitDate.setMonth(now.getMonth() - 6);
-          break;
-        case "1year":
-          limitDate.setFullYear(now.getFullYear() - 1);
-          break;
-        default:
-          limitDate = null;
-      }
+        switch (selectedOption.date) {
+          case "1month":
+            limitDate.setMonth(now.getMonth() - 1);
+            // limitDate.setDate(now.getDate() - 7);
+            break;
+          case "3month":
+            limitDate.setMonth(now.getMonth() - 3);
+            break;
+          case "6month":
+            limitDate.setMonth(now.getMonth() - 6);
+            break;
+          case "1year":
+            limitDate.setFullYear(now.getFullYear() - 1);
+            break;
+          default:
+            limitDate = null;
+        }
 
-      if (limitDate) {
-        definitiveFiltered = finalFiltered.filter(item => {
-          console.log(item.LastModified > limitDate.toISOString())
-         return item.LastModified > limitDate.toISOString()
-        })
+        if (limitDate) {
+          definitiveFiltered = finalFiltered.filter(item => {
+            console.log(item.LastModified > limitDate.toISOString())
+            return item.LastModified > limitDate.toISOString()
+          })
+        }
       }
     }
-    }
 
-    if(selectedOption.date) return definitiveFiltered;
+    if (selectedOption.date) return definitiveFiltered;
     else return finalFiltered;
   }, [userFiles, currentPath, searchTerm, userFilters]);
   const handleDropFiles = async (event) => {
@@ -810,52 +820,59 @@ export default function FileExplorer({
     //   );
     // } else {
 
-//     console.log("key", key);
-//     return (
-//       <img
-//         src={getFileIcon(key)}
-//         alt="file-icon"
-//         className={styles.iconImages}
-//         style={{
-//           width: key.toLowerCase().includes(".pdf")
-//             ? "18px"
-//             : key.toLowerCase().includes(".png") ||
-//                 key.toLowerCase().includes(".jpg") ||
-//                 key.toLowerCase().includes(".jpeg") ||
-//                 key.toLowerCase().includes(".gif") ||
-//                 key.toLowerCase().includes(".svg") || 
-//                 key.toLowerCase().includes(".json") ||
-//                 key.toLowerCase().includes(".xml") ||
-//                 key.toLowerCase().includes(".html")
-//               ? "16px"
-//               : "",
-//           height: key.toLowerCase().includes(".pdf")
-//             ? "18px"
-//             : key.toLowerCase().includes(".png") ||
-//                 key.toLowerCase().includes(".jpg") ||
-//                 key.toLowerCase().includes(".jpeg") ||
-//                 key.toLowerCase().includes(".gif") ||
-//                 key.toLowerCase().includes(".svg") ||
-//                 key.toLowerCase().includes(".json") ||
-//                 key.toLowerCase().includes(".xml") ||
-//                 key.toLowerCase().includes(".html")
-//               ? "16px"
-//               : "",
-//         }}
-//       />
-//     );
-    return <><div
-                  style={iconSkeleton ? { opacity: "0" } : { opacity: "1" }}
-                  className={styles.loadingImage}
-                ></div><img src={getFileIcon(key)} alt="file-icon" onLoad={() => setIconSkeleton(true)} className={styles.iconImages} /></>;
+    //     console.log("key", key);
+    //     return (
+    //       <img
+    //         src={getFileIcon(key)}
+    //         alt="file-icon"
+    //         className={styles.iconImages}
+    //         style={{
+    //           width: key.toLowerCase().includes(".pdf")
+    //             ? "18px"
+    //             : key.toLowerCase().includes(".png") ||
+    //                 key.toLowerCase().includes(".jpg") ||
+    //                 key.toLowerCase().includes(".jpeg") ||
+    //                 key.toLowerCase().includes(".gif") ||
+    //                 key.toLowerCase().includes(".svg") || 
+    //                 key.toLowerCase().includes(".json") ||
+    //                 key.toLowerCase().includes(".xml") ||
+    //                 key.toLowerCase().includes(".html")
+    //               ? "16px"
+    //               : "",
+    //           height: key.toLowerCase().includes(".pdf")
+    //             ? "18px"
+    //             : key.toLowerCase().includes(".png") ||
+    //                 key.toLowerCase().includes(".jpg") ||
+    //                 key.toLowerCase().includes(".jpeg") ||
+    //                 key.toLowerCase().includes(".gif") ||
+    //                 key.toLowerCase().includes(".svg") ||
+    //                 key.toLowerCase().includes(".json") ||
+    //                 key.toLowerCase().includes(".xml") ||
+    //                 key.toLowerCase().includes(".html")
+    //               ? "16px"
+    //               : "",
+    //         }}
+    //       />
+    //     );
+    return (<>
+      <div
+        style={iconSkeleton ? { opacity: "0" } : { opacity: "1" }}
+        className={styles.loadingImage}
+      />
+      <img src={getFileIcon(key)} alt="file-icon" onLoad={() => setIconSkeleton(true)} className={styles.iconImages} />
+    </>)
     // }
   };
+
+
+  // const [fileNameS3, setFileNameS3] = useState("");
 
   return (
     <>
       <div
         style={{
           maxWidth: `${leftWidth}px`,
+          display: isOpen ? "block" : "none",
         }}
         className={`
           ${styles.container} 
@@ -875,8 +892,8 @@ export default function FileExplorer({
             setSearchTerm={setSearchTerm}
             iconRight={
               userFilters &&
-              Object.keys(userFilters).length > 0 &&
-              hasActiveFilters
+                Object.keys(userFilters).length > 0 &&
+                hasActiveFilters
                 ? filterIconGreen
                 : filterIcon
             }
@@ -884,8 +901,8 @@ export default function FileExplorer({
             onClickIconRight={() => setIsFilterOpen(true)}
           >
             {userFilters &&
-            Object.keys(userFilters).length > 0 &&
-            hasActiveFilters ? (
+              Object.keys(userFilters).length > 0 &&
+              hasActiveFilters ? (
               <img
                 src={l}
                 alt="filterIcon"
@@ -923,13 +940,14 @@ export default function FileExplorer({
                   </div>
                 )) ||
               (filteredFiles.length === 0 && (
-                <div
+                <div onClick={() => setShowLocationModal(true)}
                   style={{ background: dragingOverContainer && "#ECECF1" }}
                   className={styles.noFilesContainer}
                 >
                   <h3>{t("dragYourFilesHereToUpload")}</h3>
                   <DownloadIcon />
                 </div>
+                
               )) ||
               filteredFiles?.map((item, index) => {
                 const isFolder = item.Key.endsWith("/");
@@ -977,7 +995,8 @@ export default function FileExplorer({
                     onDragEnd={handleDragEnd}
                     className={styles.fileItem}
                   >
-                    <div
+                    <div onMouseEnter={() => setTruncateActive(true)}
+                             onMouseLeave={() => setTruncateActive(false)}
                       className={styles.itemInner}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -1062,8 +1081,10 @@ export default function FileExplorer({
                           }}
                         />
                       ) : (
-                        <span className={styles.itemText}>
-                          {tempFileNames[item.Key] || fileName}
+                        <span  className={styles.itemText}>
+                         {truncateActive ? (tempFileNames[item.Key] ? truncate(tempFileNames[item.Key],15) :  truncate(fileName,15)) : (tempFileNames[item.Key] || fileName) } 
+                         {/* {tempFileNames[item.Key] || fileName}
+                          {tempFileNames[item.Key] ? truncate(tempFileNames[item.Key],14) :  truncate(fileName,14)} */}
                         </span>
                       )}
                       <button
@@ -1200,9 +1221,9 @@ export default function FileExplorer({
             </div>
           )}
         </div>
-        {showLocationModal && (
+        {/* {showLocationModal && (
           <SelectLocation onClose={() => setShowLocationModal(false)} />
-        )}
+        )} */}
         <FilesFilterModal
           onClose={() => setIsFilterOpen(false)}
           handleApplyFilters={handleApplyFilters}
@@ -1220,6 +1241,18 @@ export default function FileExplorer({
             setSymbolSelected={setSymbolSelected}
           />
         )}
+
+           {showLocationModal && (
+                <SelectLocation
+                  onClose={() => setShowLocationModal(false)}
+                  setSelectedLocationNew={setSelectedLocationNew}
+                  selectedLocationNew={selectedLocationNew}
+                  showNewFolder={false}
+                  setIsLoading={setIsLoading}
+                  existCreateFolder={existCreateFolder}
+                  father={'fileExplorer'}
+                />
+              )}
       </div>
     </>
   );

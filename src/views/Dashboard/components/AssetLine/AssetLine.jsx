@@ -9,11 +9,13 @@ import { CSS } from "@dnd-kit/utilities";
 import Button from "../Button/Button";
 import { resizeImage } from "../../../../utils/resizeImage";
 import ChangeImage from "../ChangeImage/ChangeImage";
-import { setAsset,setFatherNewAsset } from "@src/slices/assetsSlices";
+import { setAsset,setFatherNewAsset,setIdFatherNewAsset } from "@src/slices/assetsSlices";
 import { updateAsset } from "../../../../actions/assets";
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
+import { useNavigate, useLocation, useParams } from "react-router-dom";
+
 const AssetLine = ({
   article,
   id,
@@ -43,9 +45,10 @@ const AssetLine = ({
       id,
     });
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const params = useParams();
+  const location = useLocation();
   const [t] = useTranslation("InfoBill");
-
-    
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -101,7 +104,7 @@ useEffect(() => {
     <div ref={setNodeRef} style={style} className={styles.AssetLine}>
       <div style={{width:"100%", height:"100%", background:"transparent",cursor: "pointer",backgroundColor: "rgba(0, 0, 0, 0.001)"}}   
       onClick={(e) => {
-        if(!editing){
+        if(!editing && !article._id) {
           dispatch(setFatherNewAsset('panel'))
           dispatch(setAsset(null))
           setNewAsset(true)
@@ -119,7 +122,15 @@ useEffect(() => {
           <Button type="white" headerStyle={{
             textDecoration:"underline",
             fontWeight:"500"
-          }}>{t('seeParameters')}</Button>
+          }}  action={(e) => {
+              e.stopPropagation()
+                      dispatch(setAsset(article));
+                      dispatch(setFatherNewAsset('panelWithAsset'));
+                      dispatch(setIdFatherNewAsset(params.id))
+                      navigate(`/admin/assets/${article._id}`,{ state: { backgroundLocation: location } });
+            }}
+              >{t('seeParameters')}
+              </Button>
           <Button
             type="border"
             action={(e) => {
