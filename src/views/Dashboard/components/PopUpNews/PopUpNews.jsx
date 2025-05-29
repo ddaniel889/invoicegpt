@@ -21,7 +21,7 @@ import { ReactComponent as IconSearch } from "./asset/icon-search.svg";
 import { ReactComponent as IconSettings } from "./asset/icon-settings.svg";
 
 
-const PopUpNews = () => {
+const PopUpNews = ({ noticia, onClose }) => {
 
 
     const [links, setLinks] = useState([
@@ -34,33 +34,36 @@ const PopUpNews = () => {
     ]);
 
 
-    const [news, setNews] = useState([
+    const fallbackNews = [
+        {
+          href: "/noticias-destacadas",
+          title: "Diario de Noticias de Navarra",
+          description: "Confirmada la identidad del hombre muerto en San Juan de forma violenta",
+          time: "Hace 5 horas",
+          image: ImageExample,
+        },
+        {
+          href: "/noticias-destacadas",
+          title: "El Comercio",
+          description: "Noticias destacadas del día en tu ciudad",
+          time: "Hace 3 horas",
+          image: ImageExample,
+        },
+        {
+          href: "/noticias-destacadas",
+          title: "La República",
+          description: "Reportan situación de emergencia en distintas regiones",
+          time: "Hace 2 horas",
+          image: ImageExample,
+        },
         {
             href: "/noticias-destacadas",
-            title: "Diario de Noticias de Navarra",
-            description: "Confirmada la identidad del hombre muerto en San Juan de forma violenta",
-            time: "Hace 5 horas",
+            title: "La República",
+            description: "Noticias destacadas del día en tu región",
+            time: "Hace 4 horas",
             image: ImageExample,
-        }, {
-            href: "/noticias-destacadas",
-            title: "Diario de Noticias de Navarra",
-            description: "Confirmada la identidad del hombre muerto en San Juan de forma violenta",
-            time: "Hace 5 horas",
-            image: ImageExample,
-        }, {
-            href: "/noticias-destacadas",
-            title: "Diario de Noticias de Navarra",
-            description: "Confirmada la identidad del hombre muerto en San Juan de forma violenta",
-            time: "Hace 5 horas",
-            image: ImageExample,
-        }, {
-            href: "/noticias-destacadas",
-            title: "Diario de Noticias de Navarra",
-            description: "Confirmada la identidad del hombre muerto en San Juan de forma violenta",
-            time: "Hace 5 horas",
-            image: ImageExample,
-        }
-    ]);
+          },
+      ];
 
 
     const [weathers, setWeathers] = useState([
@@ -113,175 +116,108 @@ const PopUpNews = () => {
         }
     ])
 
+    const noticiasParaMostrar = Array.isArray(noticia) && noticia.length > 0 ? noticia : fallbackNews;
+
+
+    //console.log('noticia',noticia)
+
     return (
-
         <div className={styles.popUpNewsContainer}>
-            <div className={styles.popUpNewsContainerHeader}>
-                <div className={styles.popUpNewsContainerHeaderInfo}>
-                    <b>
-                        Tu resumen
-                    </b>
-                    <span>
-                        martes, 6 de mayo
-                    </span>
-                </div>
-                <div className={styles.popUpNewsContainerHeaderWeather}>
-                    <button>
-                        <IconArrowSmall />
-                    </button>
-                    <div className={styles.popUpNewsContainerHeaderWeatherToday}>
-                        <span>
-                            Barcelona
-                        </span>
-                        <b>
-                            12ºC
-                        </b>
-                        <span>
-                            El tiempo de Google
-                        </span>
-                    </div>
-                    <div className={styles.popUpNewsContainerHeaderWeatherDays}>
-                        {weathers.map((item, index) => (
-                            <div
-                                key={index}
-                                className={styles.popUpNewsContainerHeaderWeatherDaysItem}
-                            >
-                                <span>
-                                    {item.day}
-                                </span>
-                                {item.type === "sun" ? (
-                                    <img src={IconTimeSun} alt="IconTimeSun" />
-                                ) : item.type === "sun-cloud" ? (
-                                    <img src={IconTimeSunCloud} alt="IconTimeSunCloud" />
-                                ) : item.type === "cloud" ? (
-                                    <img src={IconTimeCloud} alt="IconTimeCloud" />
-                                ) : item.type === "rain" ? (
-                                    <img src={IconTimeRain} alt="IconTimeRain" />
-                                ) : null}
-                                <div className={styles.popUpNewsContainerHeaderWeatherDaysItemTemperature}>
-                                    <span className={styles.popUpNewsContainerHeaderWeatherDaysItemTemperatureMin}>
-                                        {item.temperatureMin}
-                                    </span>
-                                    <span>
-                                        {item.temperatureMax}
-                                    </span>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
+          <div className={styles.popUpNewsContainerHeader}>
+            <div className={styles.popUpNewsContainerHeaderInfo}>
+              <b>Tu resumen</b>
+              <span>{new Date().toLocaleDateString("es-ES", { weekday: 'long', day: 'numeric', month: 'long' })}</span>
             </div>
-
-            <div className={styles.popUpNewsContainerActionsContainer}>
-                <div className={styles.popUpNewsContainerActions}>
-
-                    <button className={styles.popUpNewsContainerActionsButton}>
-                        Cobertura completa
-                        <IconMagic />
-                    </button>
-                    <div className={styles.popUpNewsContainerActionsButtons}>
-                        <button>
-                            <IconPlus />
-                        </button>
-                        <button>
-                            <IconSearch />
-                        </button>
+            <div className={styles.popUpNewsContainerHeaderWeather}>
+              <button><IconArrowSmall /></button>
+              <div className={styles.popUpNewsContainerHeaderWeatherToday}>
+                <span>Barcelona</span>
+                <b>12ºC</b>
+                <span>El tiempo de Google</span>
+              </div>
+              <div className={styles.popUpNewsContainerHeaderWeatherDays}>
+                {weathers.map((item, index) => (
+                  <div key={index} className={styles.popUpNewsContainerHeaderWeatherDaysItem}>
+                    <span>{item.day}</span>
+                    {item.type === "sun" ? (
+                      <img src={IconTimeSun} alt="sun" />
+                    ) : item.type === "sun-cloud" ? (
+                      <img src={IconTimeSunCloud} alt="sun-cloud" />
+                    ) : item.type === "cloud" ? (
+                      <img src={IconTimeCloud} alt="cloud" />
+                    ) : (
+                      <img src={IconTimeRain} alt="rain" />
+                    )}
+                    <div className={styles.popUpNewsContainerHeaderWeatherDaysItemTemperature}>
+                      <span className={styles.popUpNewsContainerHeaderWeatherDaysItemTemperatureMin}>{item.temperatureMin}</span>
+                      <span>{item.temperatureMax}</span>
                     </div>
-                </div>
-                <div className={styles.popUpNewsContainerList}>
-
-                    <div className={styles.popUpNewsContainerListSpot}>
-                        {spots.map((item, index) => (
-                            <div
-                                key={index}
-                                className={styles.popUpNewsContainerListSpotItem}
-                            >
-                                <div className={styles.popUpNewsContainerListSpotItemLeft}>
-                                    <b>
-                                        {item.type === "spot" ? "SPOT" : "SPOT"}
-                                    </b>
-                                    <span>
-                                        {item.name}
-                                    </span>
-                                </div>
-                                <div className={styles.popUpNewsContainerListSpotItemRight}>
-                                    <b>
-                                        {item.price}
-                                    </b>
-                                    <div className={styles.down}>
-                                        {item.variation}
-                                        {item.variation.includes("-") ? (
-                                            <IconArrowDown />
-                                        ) : item.variation.includes("+") ? (
-                                            <IconArrowUp />
-                                        ) : null}
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                    <button>
-                        <IconArrowBold />
-                    </button>
-                </div>
-                <div className={styles.popUpNewsContainerActionsLinks}>
-                    {links.map((item, index) => (
-                        <div
-                            key={index}
-                            className={styles.popUpNewsContainerActionsLinksItem}
-                        >
-                            <span>
-                                {item}
-                            </span>
-                            <IconArrowGreen />
-                        </div>
-                    ))}
-                </div>
-            </div>
-
-            <div className={styles.popUpNewsContainerItems}>
-                {news.map((item, index) => (
-                    <div
-                        key={index}
-                        className={styles.popUpNewsContainerItem}
-                    >
-                        <div className={styles.content}>
-                            <div className={styles.header}>
-                                <img src={ImageLogoExample} alt="example" />
-                                <b>
-                                    {item.title || "Diario de Noticias de Navarra"}
-                                </b>
-                            </div>
-                            <p>
-                                {item.description || "Confirmada la identidad del hombre muerto en San Juan de forma violenta"}
-                            </p>
-                            <span>
-                                {item.time || "Hace 5 horas"}
-                            </span>
-                        </div>
-                        <div className={styles.image}>
-                            <img src={item.image} alt="example" />
-                            <div>
-                                <IconMagic />
-                            </div>
-                        </div>
-                    </div>
+                  </div>
                 ))}
-
-                {false && (
-                    <div className={styles.popUpNewsContainerNone}>
-                        <b>
-                            lorem ipsum
-                        </b>
-                        <p>
-                            lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, quos.
-                        </p>
-                    </div>
-                )}
+              </div>
             </div>
+          </div>
+    
+          <div className={styles.popUpNewsContainerActionsContainer}>
+            <div className={styles.popUpNewsContainerActions}>
+              <button className={styles.popUpNewsContainerActionsButton}>
+                Cobertura completa <IconMagic />
+              </button>
+              <div className={styles.popUpNewsContainerActionsButtons}>
+                <button><IconPlus /></button>
+                <button><IconSearch /></button>
+              </div>
+            </div>
+            <div className={styles.popUpNewsContainerList}>
+              <div className={styles.popUpNewsContainerListSpot}>
+                {spots.map((item, index) => (
+                  <div key={index} className={styles.popUpNewsContainerListSpotItem}>
+                    <div className={styles.popUpNewsContainerListSpotItemLeft}>
+                      <b>{item.type.toUpperCase()}</b>
+                      <span>{item.name}</span>
+                    </div>
+                    <div className={styles.popUpNewsContainerListSpotItemRight}>
+                      <b>{item.price}</b>
+                      <div className={styles.down}>
+                        {item.variation}
+                        {item.variation.includes("-") ? <IconArrowDown /> : <IconArrowUp />}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <button><IconArrowBold /></button>
+            </div>
+            <div className={styles.popUpNewsContainerActionsLinks}>
+              {links.map((item, index) => (
+                <div key={index} className={styles.popUpNewsContainerActionsLinksItem}>
+                  <span>{item}</span>
+                  <IconArrowGreen />
+                </div>
+              ))}
+            </div>
+          </div>
+    
+          <div className={styles.popUpNewsContainerItems}>
+            {noticiasParaMostrar.map((item, index) => (
+              <div key={index} className={styles.popUpNewsContainerItem}>
+                <div className={styles.content}>
+                  <div className={styles.header}>
+                    <img src={ImageLogoExample} alt="logo" />
+                    <b>{item.title}</b>
+                  </div>
+                  <p>{item.description}</p>
+                  <span>{item.time}</span>
+                </div>
+                <div className={styles.image}>
+                  <img src={item.image || ImageExample} alt="imagen noticia" />
+                  <div><IconMagic /></div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
-    );
-};
-
-
-export default PopUpNews;
+      );
+    };
+    
+    export default PopUpNews;
