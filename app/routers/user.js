@@ -7,6 +7,7 @@ const multer = require("multer");
 
 const {
   getDB,
+  downloadDB,
   // getEmailsByQuery,
 
   sendEmail,
@@ -72,6 +73,7 @@ userManagerRouter
   // .post("/automate", upload.single("file"), goAutomate)
 
   .get("/db", getDB)
+  .get("/db/backup", downloadDB)
   .get("/db/:type", getDB)
   // .get("/deleteAllDB", deleteAllDB)
 

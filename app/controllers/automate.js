@@ -685,8 +685,8 @@ const CLIENT_SECRET_MICROSOFT = "HeP8Q~5ssMzYkynnefzwdn7Ak-vAVLRRVOh0JcYg";
 const REDIRECT_URI_MICROSOFT_DEV =
   "http://localhost:3006/api/automate/outlookRedirect";
 
-const REDIRECT_URI_MICROSOFT_PROD =
-  "https://facturagpt.com/api/automate/outlookRedirect";
+const REDIRECT_URI_MICROSOFT_PROD = "https://facturagpt.com/api/automate/outlookRedirect";
+// const REDIRECT_URI_MICROSOFT_PROD = "https://facturagpt.com/admin/error?error=outlook";
 
 const outlookAuthController = async (req, res) => {
   const { id, from } = req.params;
@@ -706,8 +706,11 @@ const outlookAuthController = async (req, res) => {
 
 const outlookRedirectController = async (req, res) => {
   const code = req.query.code;
-  if (!code)
-    return res.status(400).send("Código de autorización no encontrado");
+  if (!code) {
+    console.log("codeoutlook redirect controller", code);
+    return res.redirect("https://facturagpt.com/admin/error?error=outlook");
+    // return res.status(400).send("Código de autorización no encontrado");
+  }
 
   try {
     const dbAuth = await connectDB(`db_${req.session.userId}_auth`);
