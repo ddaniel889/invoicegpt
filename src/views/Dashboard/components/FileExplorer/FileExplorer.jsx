@@ -995,7 +995,7 @@ export default function FileExplorer({
                     onDragEnd={handleDragEnd}
                     className={styles.fileItem}
                   >
-                    <div onMouseEnter={() => setTruncateActive(true)}
+                    <div onMouseEnter={() => setTruncateActive(index)}
                              onMouseLeave={() => setTruncateActive(false)}
                       className={styles.itemInner}
                       onClick={(e) => {
@@ -1082,7 +1082,7 @@ export default function FileExplorer({
                         />
                       ) : (
                         <span  className={styles.itemText}>
-                         {truncateActive ? (tempFileNames[item.Key] ? truncate(tempFileNames[item.Key],15) :  truncate(fileName,15)) : (tempFileNames[item.Key] || fileName) } 
+                         {truncateActive === index ? (tempFileNames[item.Key] ? truncate(tempFileNames[item.Key],15) :  truncate(fileName,15)) : (tempFileNames[item.Key] || fileName) } 
                          {/* {tempFileNames[item.Key] || fileName}
                           {tempFileNames[item.Key] ? truncate(tempFileNames[item.Key],14) :  truncate(fileName,14)} */}
                         </span>
