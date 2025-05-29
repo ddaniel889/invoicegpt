@@ -2,6 +2,21 @@ import React, { useState,useEffect, useRef } from "react";
 import styles from "./DynamicTable.module.css"; // Archivo de estilos
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
+import {
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  horizontalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import ColumnHeader from "./ColumnHeader/columnHeader";
+import { useDispatch, useSelector } from "react-redux";
+import { updateAccount } from "../../../../actions/user";
 
 const DynamicTable = ({
   columns,
@@ -14,7 +29,8 @@ const DynamicTable = ({
   path = "",
   ref,
   limit,
-  setShowStatesStripes
+  setShowStatesStripes,
+  setOrderedTable
 }) => {
   const [t] = useTranslation('Contacts')
   const [sortConfig, setSortConfig] = useState({
@@ -23,10 +39,49 @@ const DynamicTable = ({
     count:2
   });
   const [localLimit, setLocalLimit] = useState(limit)
+  const {user} = useSelector(state => state.user)
+  const dispatch = useDispatch()
+
+  const initialOrder = user?.contactTableView?.length
+  ? user.contactTableView.map((col) => col.key)
+  : columns.map((c) => c.key);
+
+  
+
+  const [columnOrder, setColumnOrder] = useState(initialOrder);
+
+const sensors = useSensors(useSensor(PointerSensor));
+
+const handleDragEnd = (event) => {
+  const { active, over } = event;
+  if (active.id !== over.id) {
+    const oldIndex = columnOrder.indexOf(active.id);
+    const newIndex = columnOrder.indexOf(over.id);
+    setColumnOrder((items) => arrayMove(items, oldIndex, newIndex));
+  }
+};
+
+// Mapeá las columnas en orden según `columnOrder`
+  
+let orderedColumns = columnOrder
+  .map((key) => columns.find((col) => col.key === key))
+  .filter(Boolean);
 
   useEffect(() =>{
     setLocalLimit(limit)
+    console.log('esto es user', user)
+    // orderedColumns = user.contactTableView
   },[])
+
+  console.log('esto es orderedColumns', orderedColumns)
+
+  useEffect(()=> {
+    setOrderedTable(orderedColumns)
+      // dispatch(updateAccount({data:{...user,contactTableView: orderedColumns}}))
+  },[columnOrder])
+
+  // console.log('esto es columns', columns )
+  //   console.log('esto es orderedColumns', orderedColumns )
 
 
   // Función para obtener el valor correcto basado en la clave
@@ -89,6 +144,8 @@ const DynamicTable = ({
     <div ref={ref} className={styles.clientsTable}>
       <table className={styles.table}>
         <thead>
+<DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+  <SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
           <tr>
             {!hideCheckbox && (
               <th style={{ minWidth: "20px", padding:"4px 0px 4px 18px" }}>
@@ -107,64 +164,34 @@ const DynamicTable = ({
               </th>
             )}
 
-            {columns.map(({ label, key }, index) => {
+            
+        {orderedColumns.map((col, index) => (
+          <ColumnHeader
+            sortConfig={sortConfig}
+            column={col}
+            label={col.label}
+            index={index}
+            path={path}
+            onClick={() => {
               const sortKey =
-                key === "id" || key === "state" ? key : `${path || ""}${key}`;
-              // console.log(key);
-              return (
-                <th  className={ label !== t('articles') &&
-                  label !== t('transactions') &&
-                  key != undefined &&
-                  label == "" ? styles.thWithInitial : label !== t('articles') &&
-                  label !== t('transactions') &&
-                  key != undefined ?
-                 styles.thPointer : styles.thInitial}
-
-
-                  key={index}
-                  onClick={() => {
-                    label !== t('articles') &&
-                      label !== t('transactions') &&
-                      key != undefined &&
-                      toggleSortOrder(sortKey);
-                  }}
-                  // style={{
-                  //   cursor:
-                  //     label !== t('articles') &&
-                  //     label !== t('transactions') &&
-                  //     key != undefined &&
-                  //     "pointer",
-                  //     position:label =='' && 'initial',
-
-                  // }}
-                >
-                  {label}{" "}
-                  {/* Verifica si el label es "articulos" o t('transactions') */}
-                  {     label !== t('articles') &&
-                    label !== t('transactions') &&
-                    key != undefined && sortConfig.key === sortKey && sortConfig.count === 2 ?
-                       <FaChevronDown size={12} className={styles.chevronIcon} style={{opacity:0}}/> :
-                  label !== t('articles') &&
-                    label !== t('transactions') &&
-                    key != undefined &&
-                    (sortConfig.key === sortKey ? 
-                      (
-                      sortConfig.isAscending ? (
-                        <FaChevronUp size={12} className={styles.chevronIcon} style={{opacity:1}}/>
-                      ) : (
-                        <FaChevronDown size={12} className={styles.chevronIcon} style={{opacity:1}}/>
-                      )
-                    ) : (
-                      <FaChevronDown size={12} className={styles.chevronIcon} />
-                    ))}
-                </th>
-              );
-            })}
+                col.key === "id" || col.key === "state"
+                  ? col.key
+                  : `${path || ""}${col.key}`;
+                   col.label !== t('articles') &&
+                      col.label !== t('transactions') &&
+                      col.key != undefined && toggleSortOrder(sortKey);
+            }}
+            isSorted={sortConfig.key === col.key}
+            sortDirection={sortConfig.isAscending ? "asc" : "desc"}
+          />
+        ))}
           </tr>
+  </SortableContext>
+</DndContext>
         </thead>
         <tbody>
-          {localLimit ? sortedData.slice(0,localLimit).map((item, index) => renderRow(item, index, onSelect)) :
-          sortedData.map((item, index) => renderRow(item, index, onSelect))}
+          {localLimit ? sortedData.slice(0,localLimit).map((item, index) => renderRow(item, index, onSelect,orderedColumns)) :
+          sortedData.map((item, index) => renderRow(item, index, onSelect,orderedColumns))}
         </tbody>
       </table>
           {localLimit === 2 && <div className={styles.seeMoreContainer}>

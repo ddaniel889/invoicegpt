@@ -6,7 +6,7 @@ import grayCard from "../../assets/grayCard.svg";
 import InputWithTitle from "../../components/InputWithTitle/InputWithTitle";
 import CheckboxWithText from "../../components/CheckboxWithText/CheckboxWithText";
 import greenTagIcon from "../../assets/greenTagIcon.svg";
-import moreInfoIcon from "../../assets/moreInfoIcon.svg";
+import {ReactComponent as MoreInfoIcon} from "../../assets/moreInfoIcon.svg";
 import PaymentSingleOption from "../../components/PaymentSingleOption/PaymentSingleOption";
 // import SelectPlanModal from "./SelectPlanModal/SelectPlanModal";
 import PlanUpdatedModal from "../../components/PlanUpdatedModal/PlanUpdatedModal";
@@ -165,13 +165,7 @@ const UpgradePlanModal = ({
           headerStyle={{ all:"unset" }}
           action={() => navigate("/contact")}
         >
-          <div className={styles.moreInfoContainer}>
-          <img style={{color:"black"}}
-            className={styles.iconIfno}
-            src={moreInfoIcon}
-            alt="moreInfoIcon"
-          />{" "}
-          </div>
+          <MoreInfoIcon className={styles.moreInfoContainer}/>
         </Button>
       </HeaderCard>
       {/* ================ CONTENT ================ */}

@@ -332,8 +332,7 @@
 .moreInfoContainer{
   background-color: var(--f5-background);
   transition: background-color 0.3s ease;
-  border-radius: 10px;
-  padding: 1.5px 1.5px 0 1.5px;
+  border-radius: 999px;
   cursor: pointer;
 }
 
