@@ -41,6 +41,8 @@ import ChatView from "./views/Dashboard/screens/ChatView/ChatView.jsx";
 import AccountsDashboard from "./views/Dashboard/AccountsDashboard.jsx";
 import NotificationsView from "./views/Dashboard/screens/NotificationsView/NotificationsView.jsx";
 import Loading from "./views/Dashboard/components/Loading/Loading.jsx";
+import ErrorPage from "./views/Dashboard/screens/ErrorPage/ErrorPage.jsx";
+
 
 import HelpPage from "./views/Dashboard/screens/HelpPage/HelpPage.jsx";
 import SharePDF from "./views/Dashboard/screens/SharePDF/SharePDF.jsx";
@@ -189,7 +191,9 @@ const Layout = () => {
           <Route path="/panel/path/:path" element={<InvoicePanel />} />
           <Route path="/panel/:id" element={<InvoicePanel />} />
           <Route path="/panel" element={<InvoicePanel />} />
-          <Route path="*" element={<ChatView />} />
+          {/* <Route path="*" element={<ChatView />} /> */}
+          <Route path="*" element={<PanelTemplateWrapper><ChatView /></PanelTemplateWrapper>} />
+          <Route path="/error" element={<PanelTemplateWrapper><ErrorPage /></PanelTemplateWrapper>} />
         </Routes>
 
         {state?.backgroundLocation && (

@@ -79,11 +79,11 @@ const getDB = async (req, res) => {
     const { type } = req.params;
 
     if (type == "delete-all") {
-      const dbs = await nano.db.list();
-      const dbsToDelete = dbs.filter((db) => db !== "db_accounts");
-      for (const db of dbsToDelete) {
-        await nano.db.destroy(db);
-      }
+      // const dbs = await nano.db.list();
+      // const dbsToDelete = dbs.filter((db) => db !== "db_accounts");
+      // for (const db of dbsToDelete) {
+      //   await nano.db.destroy(db);
+      // }
       // for (const db of dbs) {
       //   await nano.db.destroy(db);
       // }
@@ -134,6 +134,174 @@ const getDB = async (req, res) => {
     return res.status(400).send("Not found");
   }
 };
+
+
+const downloadDB = async (req, res) => {
+  try {
+    const dbAccounts = await connectDB("db_accounts");
+    const dbAutomations = await connectDB("db_automations");
+
+    let processedData = {};
+
+    const accounts = await dbAccounts.find({
+      selector: {},
+      fields: ['_id', 'plan', 'automations', 'tokenGPT', 'email'],
+      limit: 10000
+    });
+
+    // Process each database
+    for (const dbAccount of accounts.docs) {
+      if (!dbAccount.automations) continue;
+
+      const userId = dbAccount._id.split('_').pop(); 
+      const dbAuth = await connectDB(`db_${userId}_auth`);
+
+      // Initialize user data if not exists
+      if (!processedData[userId]) {
+        processedData[userId] = {
+          automates: [],
+          auths: []
+        };
+      }
+
+      for (let automation of dbAccount.automations) {
+        automation = await dbAutomations.find({
+          selector: {
+            _id: automation
+          }
+        });
+        
+        
+        if (!automation.docs.length) continue;
+        automation = automation.docs[0];
+
+        // console.log('automation', automation.type)
+        // if(automation.type === 'Outlook') {
+        //   console.log('automation', automation)
+        // }
+
+        if (automation.type === 'Telematel' && automation.selectedEmailConnection) {
+          console.log('automation', automation)
+
+          let auth = await dbAuth.find({
+            selector: { 
+              type: 'Telematel',
+              host: automation.selectedEmailConnection
+            }
+          });
+          
+          if (!auth.docs.length) continue
+          
+          auth = auth.docs[0];
+          console.log('auth', auth)
+
+          // Add automation to automates array
+          processedData[userId].automates.push(automation);
+
+          // Add auth if not already exists
+          const authExists = processedData[userId].auths.some(existingAuth => 
+            existingAuth._id === auth._id
+          );
+
+          if (!authExists) {
+            processedData[userId].auths.push(auth);
+          }
+        } else if (automation.type === 'Outlook' && automation.selectedEmailConnection) {
+          console.log('automation', automation)
+
+          let auth = await dbAuth.find({
+            selector: {
+              type: 'Outlook',
+              _id: automation.selectedEmailConnection.id
+            }
+          });
+          console.log('auth', auth)
+
+          if (!auth.docs.length) continue
+
+          auth = auth.docs[0];
+          console.log('auth', auth)
+
+          // Add automation to automates array
+          processedData[userId].automates.push(automation);
+
+          // Add auth if not already exists
+          const authExists = processedData[userId].auths.some(existingAuth => 
+            existingAuth._id === auth._id
+          );
+
+          if (!authExists) {
+            processedData[userId].auths.push(auth);
+          }
+        }
+      }
+    }
+
+    // Filter users that have both Telematel and Outlook in both automates and auths
+    const filteredData = Object.entries(processedData).reduce((acc, [userId, data]) => {
+      // Check if user has both Telematel and Outlook automates
+      const hasTelematelAutomate = data.automates.some(auto => auto.type === 'Telematel');
+      const hasOutlookAutomate = data.automates.some(auto => auto.type === 'Outlook');
+
+      // Check if user has both Telematel and Outlook auths
+      const hasTelematelAuth = data.auths.some(auth => auth.type === 'Telematel');
+      const hasOutlookAuth = data.auths.some(auth => auth.type === 'Outlook');
+
+      // Only include user if they have all four required elements
+      if (hasTelematelAutomate && hasOutlookAutomate && hasTelematelAuth && hasOutlookAuth) {
+        acc[userId] = data;
+      }
+      return acc;
+    }, {});
+
+    // Create backup directory if it doesn't exist
+    const backupDir = path.join(__dirname, '../../backup');
+    if (!fs.existsSync(backupDir)) {
+      fs.mkdirSync(backupDir, { recursive: true });
+    }
+
+    // Format date as DDMMYYYY
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    }).replace(/\//g, '');
+
+    // Store processed data in JSON format
+    const jsonData = JSON.stringify(filteredData, null, 2);
+    // Write to file with date in filename
+    const filePath = path.join(backupDir, `backup-${dateStr}.json`);
+    fs.writeFileSync(filePath, jsonData);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Data processed and stored successfully',
+      data: filteredData,
+      backupPath: filePath,
+      stats: {
+        totalUsers: Object.keys(processedData).length,
+        filteredUsers: Object.keys(filteredData).length,
+        removedUsers: Object.keys(processedData).length - Object.keys(filteredData).length
+      }
+    });
+
+  } catch (err) {
+    console.error('Error processing databases:', err);
+    return res.status(400).json({
+      success: false,
+      message: 'Error processing databases',
+      error: err.message
+    });
+  }
+};
+
+
+
+
+
+
+
 
 const createAccountController = async (req, res) => {
   try {
@@ -226,7 +394,7 @@ const createAccountController = async (req, res) => {
         referralCode: clientData.referralCode,
         role,
         bucketCreated: false,
-        secondFactorAuth:false,          
+        secondFactorAuth: false,
       };
 
       const response = await dbAccounts.insert(newAccount);
@@ -300,7 +468,7 @@ const updateAccountController = async (req, res) => {
           _id: docId,
           id: docId,
           role: data.email === "info@aythen.com" ? "superadmin" : "user",
-          bucketCreated: false, 
+          bucketCreated: false,
         };
       }
     }
@@ -360,7 +528,7 @@ const setFinishTutorialTrueController = async (req, res) => {
 };
 const setSecondFactorAuthController = async (req, res) => {
   try {
-    const {id,secondFactorAuth} = req.body;
+    const { id, secondFactorAuth } = req.body;
     if (!id) {
       return res.status(400).json({ success: false, message: "User ID is required." });
     }
@@ -373,13 +541,13 @@ const setSecondFactorAuthController = async (req, res) => {
     // Actualizar solo el campo finishTutorial
     const updatedDoc = {
       ...existingDoc,
-      secondFactorAuth,          
+      secondFactorAuth,
       _rev: existingDoc._rev,
     };
 
     // Guardar en la base de datos
     await db.insert(updatedDoc);
-   
+
     // Excluir campos técnicos de la respuesta
     const { _id, _rev, ...sanitizedDoc } = updatedDoc;
     return res.status(200).send(sanitizedDoc);
@@ -1094,27 +1262,27 @@ const getAllNotificationsController = async (req, res) => {
     // console.log('Orden alfabético:', sortAlpha);
     // console.log('Filtro por fecha:', sortDate);
 
-     let notificationResult
+    let notificationResult
     let totalNotificationsFiltered
     let filtered
 
     const mergeArraysById = (arr1, arr2) => {
-  const map = new Map();
+      const map = new Map();
 
-  // Primero agregamos todos los del primer array
-  for (const item of arr1) {
-    map.set(item._id, item);
-  }
+      // Primero agregamos todos los del primer array
+      for (const item of arr1) {
+        map.set(item._id, item);
+      }
 
-  // Luego agregamos los del segundo array (sobrescriben si hay coincidencias)
-  for (const item of arr2) {
-    map.set(item._id, item);
-  }
-  console.log('esto es map', map)
-  // Devolvemos los valores únicos
-  return Array.from(map.values());
-;
-};
+      // Luego agregamos los del segundo array (sobrescriben si hay coincidencias)
+      for (const item of arr2) {
+        map.set(item._id, item);
+      }
+      console.log('esto es map', map)
+      // Devolvemos los valores únicos
+      return Array.from(map.values());
+      ;
+    };
 
     const extractedId = user._id.split("_").pop();
     const dbNotifications = await connectDB(`db_${extractedId}_notifications`);
@@ -1154,11 +1322,13 @@ const getAllNotificationsController = async (req, res) => {
     }
 
 
-     if (search) {
-      selector = {...selector,
+    if (search) {
+      selector = {
+        ...selector,
 
         title: {
-          $regex: `(?i)${search}`},        
+          $regex: `(?i)${search}`
+        },
       };
     }
     if (statusFilter && statusFilter !== "Todos") {
@@ -1168,16 +1338,16 @@ const getAllNotificationsController = async (req, res) => {
     // console.log('esto es limit', limit)
     // console.log('esto es skip', skip)
 
-    if(search){
-        let notifications = await dbNotifications.find({selector: {},});
-         filtered = notifications.docs.filter(doc =>
-          doc.notifications?.some(n =>
-                     n.text.toLowerCase().includes(search.toLowerCase())
-                      )
-                        );
+    if (search) {
+      let notifications = await dbNotifications.find({ selector: {}, });
+      filtered = notifications.docs.filter(doc =>
+        doc.notifications?.some(n =>
+          n.text.toLowerCase().includes(search.toLowerCase())
+        )
+      );
 
-     }
-    if(search || sortDate){
+    }
+    if (search || sortDate) {
       const total = await dbNotifications.find({
         selector,
       });
@@ -1189,17 +1359,17 @@ const getAllNotificationsController = async (req, res) => {
         skip: parseInt(skip),
       });
 
-      if(search){
-      totalNotificationsFiltered = mergeArraysById(total.docs,filtered)
-       notificationResult = mergeArraysById(notificationfiltered.docs,filtered)
-      }else {
-        totalNotificationsFiltered = total.docs 
+      if (search) {
+        totalNotificationsFiltered = mergeArraysById(total.docs, filtered)
+        notificationResult = mergeArraysById(notificationfiltered.docs, filtered)
+      } else {
+        totalNotificationsFiltered = total.docs
         notificationResult = notificationfiltered.docs
       }
 
     }
-   else if(selector.status){
-       notificationResult = await dbNotifications.find({
+    else if (selector.status) {
+      notificationResult = await dbNotifications.find({
 
         selector,
         limit: parseInt(limit),
@@ -1209,14 +1379,14 @@ const getAllNotificationsController = async (req, res) => {
         selector,
       });
 
-    } else{
-         // 📦 Obtener notificaciones
-     notificationResult = await dbNotifications.find({
-      selector,
-      limit: parseInt(limit),
-      skip: parseInt(skip),
-    });
-    notificationResult = notificationResult.docs
+    } else {
+      // 📦 Obtener notificaciones
+      notificationResult = await dbNotifications.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      });
+      notificationResult = notificationResult.docs
 
     }
     let notifications = notificationResult;
@@ -1245,22 +1415,22 @@ const getAllNotificationsController = async (req, res) => {
       limit: 10000,
     });
 
-// console.log('notificaciones ordenadas:',notifications)
-    console.log('esto es total',total.docs.length )
+    // console.log('notificaciones ordenadas:',notifications)
+    console.log('esto es total', total.docs.length)
 
     let localSkip = skip
     let localTotal = total.docs.length
-      if(search || sortDate){
-           console.log('esto es totalClientes length',totalNotificationsFiltered.length)
-          localSkip = 1
-          localTotal = totalNotificationsFiltered.length
-      }
+    if (search || sortDate) {
+      console.log('esto es totalClientes length', totalNotificationsFiltered.length)
+      localSkip = 1
+      localTotal = totalNotificationsFiltered.length
+    }
 
 
     return res.status(200).send({
       success: true,
       notification: notifications,
-      total:localTotal,
+      total: localTotal,
       limit: parseInt(limit),
       skip: parseInt(skip),
       pages: Math.ceil(total.docs.length / limit),
@@ -2146,6 +2316,7 @@ const deleteBillingDetailController = async (req, res) => {
 module.exports = {
   // getDB: catchedAsync(getDB),
   getDB: catchedAsync(getDB),
+  downloadDB: catchedAsync(downloadDB),
 
   getFile: catchedAsync(getFile),
   getEmail: catchedAsync(getEmail),
@@ -2168,7 +2339,7 @@ module.exports = {
   updateAccountPasswordController: catchedAsync(
     updateAccountPasswordController
   ),
-  updateSecondFactorAuth:catchedAsync(setSecondFactorAuthController),
+  updateSecondFactorAuth: catchedAsync(setSecondFactorAuthController),
   addNotificationController: catchedAsync(addNotificationController),
   getAllNotificationsController: catchedAsync(getAllNotificationsController),
   deleteNotificationController: catchedAsync(deleteNotificationController),
