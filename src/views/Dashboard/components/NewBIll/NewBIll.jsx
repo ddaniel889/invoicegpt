@@ -8,7 +8,7 @@ import { useDispatch, useSelector } from "react-redux";
 import Factura from "../../assets/facturaEjemplo.png";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import { FaChevronDown } from "react-icons/fa";
-import Button from "../Button/Button";
+import Button, { ButtonDiferentContentScreen } from "../Button/Button";
 import profileImage from "../../assets/profileIcon.svg";
 import { getOneDocsById } from "@src/actions/docs";
 import useCloseOnEsc from "../../../../utils/useClose";
@@ -1431,15 +1431,12 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
                 <div className={styles.sectionContact}>
                   <div className={styles.payMethodsheader}>
                     <h3 id="paymentMethods">{t("paymentMethods")}</h3>
-                    <Button
-                      type="white"
-                      action={addPayMethod}
-                      headerStyle={{
-                        borderRadius: "999px",
-                      }}
-                    >
-                     <AddBlack/> {t("addPayMethod")}
-                    </Button>
+                    <ButtonDiferentContentScreen 
+                        threshold={768}
+                        smallContent={<AddBlack/>}
+                        largeContent={   <><AddBlack/>{t("addPayMethod")}</>}
+                        buttonProps={{ type: "white", action: (e) => addPayMethod(e) ,   headerStyle: {borderRadius: "999px"}}}
+                        />
                   </div>
                   {infoBill?.paymethod?.length > 0 && (
                     <div className={styles.infoLabelIdentification}>

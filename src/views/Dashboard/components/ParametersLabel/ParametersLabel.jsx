@@ -16,9 +16,9 @@ import styles from "./ParametersLabel.module.css";
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { ReactComponent as AddBlack } from "../../assets/addBlack.svg";
 import { useTranslation } from "react-i18next";
-import Button from "../Button/Button";
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
+import Button, { ButtonDiferentContentScreen } from "../Button/Button";
 
 // Componente principal
 export const ParametersLabel = ({
@@ -116,7 +116,13 @@ export const ParametersLabel = ({
           }
           )
         </h3>
-        <Button
+        <ButtonDiferentContentScreen 
+            threshold={768}
+            smallContent={<AddBlack/>}
+            largeContent={   <><AddBlack/>{t("addParameter")}</>}
+            buttonProps={{ type: "white", action: (e) => addParameter(e) ,   headerStyle: {borderRadius: "999px"}}}
+            />
+        {/* <Button
           type="white"
           headerStyle={{
             borderRadius: "999px",
@@ -124,7 +130,7 @@ export const ParametersLabel = ({
           action={addParameter}
         >
         <AddBlack/>  {t("addParameter")}
-        </Button>
+        </Button> */}
       </div>
       <div
         className={styles.parametersContainer}
