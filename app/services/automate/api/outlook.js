@@ -72,7 +72,7 @@ const accessTokenOutlook = async (
   // console.log("dataFromAuth 101 =>", dataFromAuth);
 
   if (Date.now() > expiresIn - 5 * 60 * 1000) {
-    console.log("refreshing token", expiresIn - 5 * 60 * 1000, Date.now());
+    // console.log("refreshing token", expiresIn - 5 * 60 * 1000, Date.now());
     const tokenResponse = await axios.post(
       "https://login.microsoftonline.com/common/oauth2/v2.0/token",
       new URLSearchParams({

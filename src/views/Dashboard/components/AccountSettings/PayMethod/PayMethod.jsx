@@ -54,14 +54,16 @@ const PayMethod = ({ userData, setUserData }) => {
   const [editingPayMethod, setEditingPayMethod] = useState(true);
   const [payMethods, setPayMethods] = useState([]);
 
-  useEffect(() => {
-    setPayMethods(Array.isArray(userData.payMethod) ? userData.payMethod : []);
-  }, [userData]);
+  // useEffect(() => {
+  //   setPayMethods(Array.isArray(userData.payMethod) ? userData.payMethod : []);
+  // }, [userData]);
 
   // Ahora es un arreglo de métodos de pago
   useEffect(() => {
     if (userData?.payMethod) {
-      setPayMethods([...userData.payMethod]);
+      // console.log("userData.payMethod", userData.payMethod);
+      // setPayMethods([...userData.payMethod]);
+      setPayMethods(Array.isArray(userData.payMethod) ? userData.payMethod : []);
     }
   }, [userData]);
   // Solo actualiza el estado local payMethods

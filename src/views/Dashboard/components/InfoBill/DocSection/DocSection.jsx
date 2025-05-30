@@ -29,8 +29,8 @@ const DocSection = ({stateDoc,setStateDoc}) => {
       
           setStateDoc((prev) => ({
             ...prev,
-            corporativeLogos: shouldUpdateCorporative ? user.corporativeLogos : prev.corporativeLogos,
-            signatureImages: shouldUpdateSignature ? user.signatureImages : prev.signatureImages,
+            corporativeLogos: shouldUpdateCorporative ? user?.corporativeLogos : prev?.corporativeLogos,
+            signatureImages: shouldUpdateSignature ? user?.signatureImages : prev?.signatureImages,
           }));
         }
       }, [user, stateDoc]);
