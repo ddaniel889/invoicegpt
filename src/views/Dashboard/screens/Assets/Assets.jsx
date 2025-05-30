@@ -35,6 +35,7 @@ import { createAsset, deleteAssets } from "../../../../actions/assets";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 import AgoDate, {agoDateUtil} from "../../../../utils/agoDateUtil"
+import { updateAccount } from "../../../../actions/user";
 
 const Assets = () => {
   const { t } = useTranslation("Assets");
@@ -127,7 +128,9 @@ const Assets = () => {
   const [totalAssets, setTotalAssets] = useState(null);
 
 
-
+  const setOrderedTable = (orderedColumns) => {
+     dispatch(updateAccount({data:{...user,tableView: {...user?.tableView, assets:orderedColumns}}}))
+  }
     
   const fn = async () => {
     const response = await dispatch(
@@ -323,16 +326,16 @@ const Assets = () => {
 
   const tableHeaders = [
     { label: t("code"), key: "code" },
-    { label: t("nameOrDescription"), key: "assetDescription" },
-    { label: t("supplier"), key: "supplier" },
+    { label: t("nameOrDescription"), key: "name" },
+    { label: t("supplier"), key: "supplier_name" },
     { label: t("category"), key: "category" },
     { label: [t("quantity"), t("lastMonth")], key: "quantity" },
     { label: t("generated"), key: "generated" },
     { label: t("maxPrice"), key: "maxPrice" },
     { label: t("minPrice"), key: "minPrice" },
     { label: t("averagePrice"), key: "averagePrice" },
-    { label: t("from"), key: "Desde" },
-    { label: t("averagePrice"), key: "averagePrice" },
+    { label: t("from"), key: "createdAt" },
+    // { label: t("averagePrice"), key: "averagePrice" },
   ];
 
   console.log(allAssetsInfo);
@@ -345,7 +348,7 @@ const Assets = () => {
       inputRef.current.click();
     }
   };
-  const renderRow = (row, index) => (
+  const renderRow = (row, index,onSelect,orderedColumns) => (
     <tr
       key={index}
       className={styles.optionsTr}
@@ -478,7 +481,66 @@ const Assets = () => {
         )}
       </td>
 
-      <td>{row.code}</td>
+              {orderedColumns.map(({ key }) => {
+          const value = key === "name"
+            ?         <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "5px",
+          }}
+        >
+          {" "}
+          <img onError={(e) => {
+        e.target.onerror = null; 
+        e.target.src = imageEmpty; 
+        }}
+            src={row.image || imageEmpty}
+            alt="Asset"
+            width="30"
+            height="30"
+          />
+          <div>
+            {row.name}
+            {false && (
+              <>
+                {row.description?.map((desc, index) => (
+                  <div key={index} className={index == 0 && styles.titleInfoTd}>
+                    {desc}
+                  </div>
+                ))}
+              </>
+            )}
+          </div>
+        </div>
+            : key === "createdAt"
+            ? row.createdAt ? <AgoDate dateString={row.createdAt} /> : ""
+            : key === "category"
+            ?  row.category ? (
+          <>
+            cc 
+            {/* {row.category?.map((cat, index) => (
+
+              <div key={index}>{cat}</div>
+            ))} */}
+           </>
+        ) : null
+            : key === "supplier_name"
+            ? <>{row.supplier_name} {row.supplier_supplier_address}</>
+            : key === "generated"
+            ? <>{row.generated} {""} {user?.currency}</>
+            : key === "maxPrice"
+            ? <>{row.maxPrice} {""} {user?.currency || "EUR"}</>
+            : key === "minPrice"
+            ? <>{row.minPrice} {""} {user?.currency || "EUR"}</>
+            : key === "averagePrice"
+            ? <>{row.averagePrice} {""} {user?.currency || "EUR"}</>
+            : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
+      
+          return <td key={key}>{value}</td>;
+        })}
+
+      {/* <td>{row.code}</td>
 
       <td>
         <div
@@ -490,9 +552,9 @@ const Assets = () => {
         >
           {" "}
           <img onError={(e) => {
-      e.target.onerror = null; 
-      e.target.src = imageEmpty; 
-     }}
+        e.target.onerror = null; 
+        e.target.src = imageEmpty; 
+        }}
             src={row.image || imageEmpty}
             alt="Asset"
             width="30"
@@ -516,23 +578,23 @@ const Assets = () => {
       <td>
         {row.supplier_name}
         {row.supplier_supplier_address}
-      </td>
+      </td> */}
 
-      <td>
+      {/* <td>
         {row.category ? (
           <>
-            cc
+            cc */}
             {/* {row.category?.map((cat, index) => (
 
               <div key={index}>{cat}</div>
             ))} */}
-          </>
+          {/* </>
         ) : null}
-      </td>
+      </td> */}
 
-      <td>{row.quantity}</td>
+      {/* <td>{row.quantity}</td> */}
 
-      <td>
+      {/* <td>
         {row.generated}
         {""} {user?.currency}
       </td>
@@ -552,7 +614,7 @@ const Assets = () => {
       </td>
       <td>
         {row.averagePrice} {""} {user?.currency || "EUR"}
-      </td>
+      </td> */}
       
     </tr>
   );
@@ -738,6 +800,8 @@ const Assets = () => {
             selectedIds={clientSelected}
             onSelectAll={selectAllClients}
             onSelect={toggleSelection}
+            setOrderedTable={setOrderedTable}
+            fatherOrder={'assets'}
           />
         )}
 

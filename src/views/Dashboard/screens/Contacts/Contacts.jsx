@@ -162,12 +162,9 @@ const Contacts = () => {
   ];
 
   const setOrderedTable = (orderedColumns) => {
-     dispatch(updateAccount({data:{...user,contactTableView: orderedColumns}}))
+     dispatch(updateAccount({data:{...user,tableView: {...user?.tableView, contacts:orderedColumns}}}))
   }
 
-  useEffect(() => {
-    // setOrderedColumns(user?.contactTableView)
-  },[])
 
   useEffect(() => {
     // dispatch(getAllContacts({ search: searchTerm, limit, skip: page * limit }));
@@ -826,9 +823,7 @@ const popupButtonRef = useRef([]);
             onSelectAll={selectAllContacts}
             onSelect={toggleSelection}
             setOrderedTable={setOrderedTable}
-            orderTable={user?.contactTableView}
-            setOrderedColumns={setOrderedColumns}
-            orderedColumns={orderedColumns}
+            fatherOrder={'contacts'}
           />
         )}
       </div>

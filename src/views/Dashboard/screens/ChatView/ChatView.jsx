@@ -1633,7 +1633,7 @@ export const ChatBody = ({
               handleSelectItem={handleSelectItem}
               type={'chat'}
               inputValue={inputValue.split("@").pop()}
-              customStyle={{top:"initial", bottom:"100%"}}
+              customStyle={{top:"initial", bottom:"100%",width:"55%",padding:"20px",maxWidth: "270px"}}
               handleClickFocus={handleClickFocus}
             />
             }
