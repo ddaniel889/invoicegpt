@@ -19,17 +19,17 @@ import { ReactComponent as MenuMobileIcon } from "../../assets/menuIconBlack.svg
 import { ReactComponent as LunaDarkMode } from "../../assets/lunaDarkMode.svg";
 import { ReactComponent as IconArrowDown } from "../PopUpNews/asset/icon-arrow-down.svg";
 import { ReactComponent as IconArrowUp } from "../PopUpNews/asset/icon-arrow-up.svg";
-import ImageLogoExample from "../PopUpNews/asset/example-logo.png";
+// import ImageLogoExample from "../PopUpNews/asset/example-logo.png";
 
 import FloatingMenu from "../FloatingMenu/FloatingMenu";
 import Automate from "../Automate/Automate";
 import PanelAutomate from "../Automate/panelAutomate/PanelAutomate";
 import { useSelector, useDispatch, shallowEqual } from "react-redux";
-import { useNavigate,useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import UpgradePlanWrapper from "../../screens/UpgradePlan/UpgradePlan";
 import NewTag from "../NewTag/NewTag";
 import SelectLocation from "../SelectLocation/SelectLocation";
-import ProfileImage from "./ProfileImage";
+// import ProfileImage from "./ProfileImage";
 import { sendEmail, setNotification } from "@src/actions/user";
 import NewContact from "../NewContact/NewContact";
 import NewAsset from "../NewAsset/NewAsset";
@@ -42,14 +42,14 @@ import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import SeeHistory from "../SeeHistory/SeeHistory";
 import GeneralSettings from "../GeneralSettings/GeneralSettings";
 import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import HeaderCard from "../HeaderCard/HeaderCard";
-import Button from "../Button/Button";
+// import HeaderCard from "../HeaderCard/HeaderCard";
+// import Button from "../Button/Button";
 import ColorPicker from "../ColorPicker/ColorPicker";
 import SeeBill from "../Preview/SeeBill/SeeBill";
 import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
 import { MdDarkMode, MdLightMode } from "react-icons/md";
 
-import { div } from "@tensorflow/tfjs";
+// import { div } from "@tensorflow/tfjs";
 
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 import { setTheme } from "../../../../slices/themeSlices";
@@ -60,83 +60,79 @@ import VariableListModal from "../VariableListModal/VariableListModal";
 import VariableModal from "../VariableModal/VariableModal";
 import SelectAgentModal from "../../screens/ChatView/SelectAgentModal/SelectAgentModal";
 import { setFatherNewAgent, setIdFatherNewAgent } from "../../../../slices/agentSlices";
-import { ConversationRelay } from "twilio/lib/twiml/VoiceResponse";
+// import { ConversationRelay } from "twilio/lib/twiml/VoiceResponse";
 import NewUserInformation from "../NewUserInformation/NewUserInformation";
+import { syncNews } from "../../../../actions/news";
 
-import { apiUrl } from "../../../../apiBackend";
-import axios from "axios";
+// import { apiUrl } from "../../../../apiBackend";
+// import axios from "axios";
 
-const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
+const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
   const [selectedAgent, setSelectedAgent] = useState({});
   const [showSelectAgent, setShowSelectAgent] = useState(false);
   const [searchAutomate, setSearchAutomate] = useState()
-  
+
   //const [showPopUpNews, setShowPopUpNews] = useState(false);
-  const [noticiaSeleccionada, setNoticiaSeleccionada] = useState([]);
+  const [selectedNews, setSelectedNews] = useState([]);
 
   // News
-  const [noticias, setNoticias] = useState([]);
+  const [news, setNews] = useState([]);
 
-  const noticiasFake = [
+  const fakeNews = [
     {
-      title: "FacturaGPT lanza integración con CouchDB",
-      description: "Noticias dinámicas ya están disponibles en el sistema.",
+      title: "FacturaGPT launches CouchDB integration",
+      description: "Dynamic news is now available in the system.",
       image: "https://via.placeholder.com/150",
-      prompt: "Actualización",
-      time: "Hace 10 minutos",
+      prompt: "Update",
+      time: "10 minutes ago",
       variation: "+10%",
     },
-    // Duplicadas para fallback de 3
+    // Duplicated for 3 fallback
     {
-      title: "FacturaGPT lanza integración con CouchDB",
-      description: "Noticias dinámicas ya están disponibles en el sistema.",
+      title: "FacturaGPT launches CouchDB integration",
+      description: "Dynamic news is now available in the system.",
       image: "https://via.placeholder.com/150",
-      prompt: "Actualización",
-      time: "Hace 10 minutos",
+      prompt: "Update",
+      time: "10 minutes ago",
       variation: "+10%",
     },
     {
-      title: "FacturaGPT lanza integración con CouchDB",
-      description: "Noticias dinámicas ya están disponibles en el sistema.",
+      title: "FacturaGPT launches CouchDB integration",
+      description: "Dynamic news is now available in the system.",
       image: "https://via.placeholder.com/150",
-      prompt: "Actualización",
-      time: "Hace 10 minutos",
+      prompt: "Update",
+      time: "10 minutes ago",
       variation: "+10%",
     },
   ];
-  
-  useEffect(() => {
-    const obtenerNoticias = async () => {
-      try {
-        const res = await axios.get(`${apiUrl}/api/news`);
-        if (res.data?.data?.length > 0) {
-          setNoticias(res.data.data.slice(0, 5));
-        } else {
-          console.log("No hay noticias, sincronizando...");
-          await axios.get(`${apiUrl}/api/sync-news`);
-          // Volver a intentar obtener noticias
-          const retry = await axios.get(`${apiUrl}/api/news`);
-          if (retry.data?.data?.length > 0) {
-            setNoticias(retry.data.data.slice(0, 5));
-          } else {
-            setNoticias(noticiasFake);
-          }
-        }
-      } catch (error) {
-        console.error("Error al obtener noticias:", error);
-        setNoticias(noticiasFake);
-      }
-    };
-  
-    obtenerNoticias();
-  }, []);  
 
   useEffect(() => {
-    console.log("noticias actualizadas:", noticias);
-  }, [noticias]);
+    const getNews = async () => {
+      try {
+        const res = await dispatch(syncNews());
+        console.log('res', res)
+        // const res = await axios.get(`${apiUrl}/api/news`);
+        if (res.payload && res.payload.data?.length > 0) {
+          setNews(res.payload.data.slice(0, 5));
+        } else {
+          console.log("No news available, syncing...");
+          setNews(fakeNews);
+        }
+      } catch (error) {
+        console.error("Error getting news:", error);
+        setNews(fakeNews);
+      }
+    };
+
+    getNews();
+  }, []);
+
+  useEffect(() => {
+    console.log("news actualizadas:", news);
+  }, [news]);
 
   const addFilterPath = (nuevoFiltro) => {
     const searchParams = new URLSearchParams(location.search);
@@ -148,29 +144,30 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
     }, { replace: true }); // evita recargar o añadir al historial
   }
 
-   useEffect(() => {
-    if(location.search){
-      if(location.search.split("=")[0] == "?automation"){
-         const searchParams = new URLSearchParams(location.search);
+  useEffect(() => {
+    if (location.search) {
+      if (location.search.split("=")[0] == "?automation") {
+        const searchParams = new URLSearchParams(location.search);
         const valorOriginal = decodeURIComponent(searchParams.get('automation') || '');
-          setSearchAutomate(valorOriginal)
-          setTimeout(()=>{
-            addFilterPath(valorOriginal)
-          },0)
-          // handleSubOptionClick(category,subOption)
+        setSearchAutomate(valorOriginal)
+        setTimeout(() => {
+          addFilterPath(valorOriginal)
+        }, 0)
+        // handleSubOptionClick(category,subOption)
       }
     }
-  },[location.search])
+  }, [location.search])
 
   useEffect(() => {
     let path = location.pathname.split("/")
-    if(path.length == 3){
-      dispatch(setFatherNewAgent(path[2]))}
-      else if(path.length == 4){
-        dispatch(setFatherNewAgent(path[2]))
-       path[3] !== "undefined" && dispatch(setIdFatherNewAgent(path[3]))
+    if (path.length == 3) {
+      dispatch(setFatherNewAgent(path[2]))
     }
-  },[location.pathname])
+    else if (path.length == 4) {
+      dispatch(setFatherNewAgent(path[2]))
+      path[3] !== "undefined" && dispatch(setIdFatherNewAgent(path[3]))
+    }
+  }, [location.pathname])
 
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search);
@@ -190,10 +187,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
     (state) => state.user,
     shallowEqual
   );
-  const { profileImage } = useSelector(
-    (state) => state.user.user,
-    shallowEqual
-  );
+  // const { profileImage } = useSelector(
+  //   (state) => state.user.user,
+  //   shallowEqual
+  // );
   const { theme } = useSelector((state) => state.theme);
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -229,7 +226,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
     user?.currency || "EUR"
   );
 
-  const [typeDelete,setTypeDelete] = useState('')
+  const [typeDelete, setTypeDelete] = useState('')
 
   const [deleteChats, setDeleteChats] = useState(false);
   const [showColorPicker, setShowColorPicker] = useState(null);
@@ -406,9 +403,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   // }, [profileImage, nombre, imageError]);
 
   const [selectedAutomateToDelete, setSelectedAutomateToDelete] = useState(null);
-// console.log('selectedAutomateToDelete',selectedAutomateToDelete)
+  // console.log('selectedAutomateToDelete',selectedAutomateToDelete)
 
-const [voiceChat,setVoicechat] = useState(false)
+  const [voiceChat, setVoicechat] = useState(false)
 
   const handleDelete = async () => {
     console.log("Deleting automation...", selectedAutomateToDelete);
@@ -440,13 +437,14 @@ const [voiceChat,setVoicechat] = useState(false)
         </div>
         <div className={styles.popUpNewsCarousel}>
           <div className={styles.popUpNewsCarouselContent}>
-            {noticias.map((item, index) => (
+            {news.map((item, index) => (
               <div
                 key={index}
                 className={styles.popUpNewsCarouselItem}
                 onClick={() => {
-                  setNoticiaSeleccionada(noticias.slice(0, 5))
-                  setShowPopUpNews(true)}}
+                  setSelectedNews(news.slice(0, 5))
+                  setShowPopUpNews(true)
+                }}
               >
                 {/* <img src={item.image} alt={item.description} /> */}
                 <img
@@ -522,7 +520,8 @@ const [voiceChat,setVoicechat] = useState(false)
             </a>
             <a
               data-tooltip={t("contacts")}
-              onClick={() => {setFromPath("contacts")
+              onClick={() => {
+                setFromPath("contacts")
                 // dispatch(setFatherNewAgent('contacts'))
               }}
               className={fromPath?.startsWith("contacts") ? styles.active : ""}
@@ -531,7 +530,8 @@ const [voiceChat,setVoicechat] = useState(false)
             </a>
             <a
               data-tooltip={t("assets")}
-              onClick={() => {setFromPath("assets")
+              onClick={() => {
+                setFromPath("assets")
                 // dispatch(setFatherNewAgent('assets'))
               }}
               className={fromPath == "assets" ? styles.active : ""}
@@ -544,7 +544,8 @@ const [voiceChat,setVoicechat] = useState(false)
                 ${fromPath == "notification" ? styles.active : ""}`}
               onClick={() => {
                 // dispatch(setFatherNewAgent('notification'))
-                setFromPath("notification")}}
+                setFromPath("notification")
+              }}
             >
               <DotsNotification />
               {numNotification !== 0 && <span>{numNotification}</span>}
@@ -603,10 +604,10 @@ const [voiceChat,setVoicechat] = useState(false)
               <DashboardBlackIcon /> {t("dashboard")}
             </li>
             <li
-              onClick={() =>{
+              onClick={() => {
                 // navigate("/admin/chat", { state: { showAgent: true } })
-                navigate(`/admin/agent`,{ state: { backgroundLocation: location } })
-                }
+                navigate(`/admin/agent`, { state: { backgroundLocation: location } })
+              }
               }
             >
               <GptsBlackIcon /> {t("gpts")}
@@ -661,23 +662,23 @@ const [voiceChat,setVoicechat] = useState(false)
         </ModalBlackBgTemplate>
       )}
 
-      {showPopUpNews && 
-      
-         <ModalBlackBgTemplate
+      {showPopUpNews &&
+
+        <ModalBlackBgTemplate
           close={() => setShowPopUpNews(false)}
           customStyle={{
             maxWidth: "50%",
             minHeight: "69vh",
-            position:"absolute",
-                bottom: "24%",
-    left: "18.5%"
+            position: "absolute",
+            bottom: "24%",
+            left: "18.5%"
           }}
         >
-          <div style={{top:"49%", left:"32%"}} className={`${styles.sidebar}`}>
-          <PopUpNews
-            noticia={noticiaSeleccionada}
-            onClose={() => setShowPopUpNews(false)}
-          />
+          <div style={{ top: "49%", left: "32%" }} className={`${styles.sidebar}`}>
+            <PopUpNews
+              noticia={selectedNews}
+              onClose={() => setShowPopUpNews(false)}
+            />
           </div>
         </ModalBlackBgTemplate>
       }
@@ -704,7 +705,7 @@ const [voiceChat,setVoicechat] = useState(false)
           setIsAnimating={setIsAnimating}
         />
       )}
-<NewUserInformation/>
+      <NewUserInformation />
       {showCorporativeModal && (
         <CorporativeModalText
           title={corporativeTitle}
@@ -767,9 +768,9 @@ const [voiceChat,setVoicechat] = useState(false)
         />
       )}
 
-{voiceChat && (
-  <ChatVoice setVoicechat={setVoicechat} voiceChat={voiceChat}/>
-)}
+      {voiceChat && (
+        <ChatVoice setVoicechat={setVoicechat} voiceChat={voiceChat} />
+      )}
 
       {isModalAutomate && (
         <Automate
@@ -784,7 +785,7 @@ const [voiceChat,setVoicechat] = useState(false)
           setShowDeletePopup={setShowDeletePopup}
           setSelectedAutomateToDelete={setSelectedAutomateToDelete}
           search={searchAutomate}
-          
+
         />
       )}
 
@@ -832,9 +833,9 @@ const [voiceChat,setVoicechat] = useState(false)
           close={handleCloseNewClient}
           type={typeContentAutomate}
           isAnimating={isAnimating}
-          selectedAgent={selectedAgent} 
+          selectedAgent={selectedAgent}
           setSelectedAgent={setSelectedAgent}
-          showSelectAgent={showSelectAgent} 
+          showSelectAgent={showSelectAgent}
           setShowSelectAgent={setShowSelectAgent}
           typeVariableModal={typeVariableModal}
           setTypeVariableModal={setTypeVariableModal}
@@ -842,8 +843,8 @@ const [voiceChat,setVoicechat] = useState(false)
           setShowVariableListModal={setShowVariableListModal}
           showVariableModal={showVariableModal}
           setShowVariableModal={setShowVariableModal}
-          
-/>
+
+        />
       )}
       {seeBill && <SeeBill setSeeBill={setSeeBill} />}
       {showNewContact && (
@@ -861,7 +862,7 @@ const [voiceChat,setVoicechat] = useState(false)
         />
       )}
 
-{/* {true && (
+      {/* {true && (
         <VariableListModal
           type={typeVariableModal}
           setShowVariableListModal={setShowVariableListModal}
@@ -869,14 +870,14 @@ const [voiceChat,setVoicechat] = useState(false)
           fromAutomateOut={"SelectCategoryAndConcept"}
         />
       )} */}
-      
+
 
       {showSelectAgent && (
-          <SelectAgentModal
-            setState={setShowSelectAgent}
-            setSelectedAgent={setSelectedAgent}
-          />
-        )}
+        <SelectAgentModal
+          setState={setShowSelectAgent}
+          setSelectedAgent={setSelectedAgent}
+        />
+      )}
 
       {showVariableModal && (
         <VariableModal
