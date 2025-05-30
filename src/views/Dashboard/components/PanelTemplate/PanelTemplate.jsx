@@ -13,14 +13,15 @@ import { ReactComponent as FileMobileIcon } from "../../assets/fileIcon.svg";
 import { ReactComponent as BoxIcon } from "../../assets/boxIcon.svg";
 import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
 import { ReactComponent as ClientIcon } from "../../assets/clientsIcon.svg";
-import Automate from "../../components/Automate/Automate.jsx";
-import PanelAutomate from "../../components/Automate/panelAutomate/PanelAutomate.jsx";
+// import Automate from "../../components/Automate/Automate.jsx";
+// import PanelAutomate from "../../components/Automate/panelAutomate/PanelAutomate.jsx";
 import { useDispatch, useSelector } from "react-redux";
 // import Chat from "../../components/Chat/Chat.jsx";
 import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import GetPlusButton from "../GetPlusButton/GetPlusButton.jsx";
-import { getUserFiles } from "../../../../actions/scaleway.js";
+// import { getUserFiles } from "../../../../actions/scaleway.js";
+
 const PanelTemplate = ({
   isOpenChat,
   setMenuOpenChat,

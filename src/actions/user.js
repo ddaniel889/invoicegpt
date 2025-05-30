@@ -366,6 +366,26 @@ export const sendOTP = createAsyncThunk(
     }
   }
 );
+export const send2FACode = createAsyncThunk(
+  "user/send-code",
+  async ({ nombre, email, language,code }, { rejectWithValue }) => {
+    try {
+      const res = await apiBackend.post(`/user/send-code`, {
+        nombre,
+        email,
+        language,
+        code
+      });
+      return res.data;
+    } catch (error) {
+      console.error(
+        "Error sending 2Fa code:",
+        error.response?.data || error.message
+      );
+      return rejectWithValue(error.response?.data || "Failed to send 2Fa code");
+    }
+  }
+);
 
 export const verifyOTP = createAsyncThunk(
   "user/verify-otp",
