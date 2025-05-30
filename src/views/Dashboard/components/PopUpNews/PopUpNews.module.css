@@ -160,8 +160,8 @@
     .popUpNewsContainerActionsContainer {
         display: flex;
         flex-direction: column;
-        gap: 10px;
-        padding: 6px 6px 10px;
+        gap: 6px;
+        padding: 6px 8px;
         background: #f4f4f4;
         border-radius: 10px;
 
@@ -419,9 +419,12 @@
 
         .image {
             position: relative;
-            width: 80px;
-            height: 80px;
-            min-width: 80px;
+            width: 60px;       /* más estrecha */
+            height: 80px;      /* más alta */
+            min-width: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
 
             img {
                 width: 100%;
@@ -472,3 +475,289 @@
         }
     }
 }
+
+.descriptionEllipsis {
+    display: -webkit-box;
+    -webkit-line-clamp: 3; /* Cambia a 3 si deseas mostrar 3 líneas */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sourceEllipsis {
+    font-size: 9px!important;
+    margin-bottom: 0px;
+}
+
+.titleEllipsis {
+    font-size: 13px;
+    font-weight: 600;
+    display: -webkit-box;
+    -webkit-line-clamp: 3; /* limita a 3 líneas */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+    margin-top: 2px;
+    margin-bottom: 4px;
+}
+
+.newsImage {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 5px;
+    z-index: 1;
+    position: relative;
+}
+
+.iconOverlay {
+    position: absolute;
+    bottom: -8px;     /* lo baja parcialmente fuera de la imagen */
+    right: -8px;      /* lo desplaza hacia fuera a la derecha */
+    z-index: 2;
+    background: #1e1e1e; /* fondo oscuro */
+    box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.25);
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.iconOverlay svg {
+    width: 12px;
+    height: 12px;
+    fill: rgb(218, 8, 8);       /* asegúrate que el icono use fill, no color */
+    color: white;      /* por si acaso */
+}
+
+.popUpNewsHeaderBanner {
+    position: relative;
+    width: 100%;
+    height: 110px;
+    background-size: cover;
+    background-position: center;
+    /* border-radius: 10px; */
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    padding: 0 16px;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end; /* 🔁 mueve contenido al fondo */
+    justify-content: space-between;
+}
+
+.headerText {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    color: white;
+
+    b {
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    span {
+        font-size: 12px;
+        font-weight: 400;
+    }
+}
+
+.magicIconOverlay {
+    position: absolute;
+    bottom: 8px;
+    right: 14px;
+    z-index: 3;
+    background: #16c098;
+    border-radius: 50%;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.3);
+}
+
+.magicIconOverlay svg {
+    width: 14px;         /* 🔁 un poco más ancho */
+    height: 12px;        /* mantiene altura */
+    fill: white;
+    color: white;
+    opacity: 0.8;        /* leve transparencia */
+    transition: transform 0.2s ease;
+}
+
+.magicIconOverlay:hover svg {
+    transform: scale(1.1);
+    opacity: 1; /* al hacer hover recupera opacidad completa */
+}
+
+.popUpNewsActionsBar {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 4px 14px 10px 14px; /* menos padding arriba */
+    margin-top: -6px; /* opcional para pegarlo aún más al header */
+    background: #ffffff;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.stockTicker {
+    display: flex;
+    overflow-x: auto;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 10px;
+}
+
+.stockTicker {
+    scroll-behavior: smooth;
+}
+
+.stockTicker::-webkit-scrollbar {
+    height: 4px;
+}
+
+.stockTicker::-webkit-scrollbar-thumb {
+    background-color: #b3e7dd;
+    border-radius: 10px;
+}
+
+
+.stockItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px; /* nuevo: reduce separación horizontal */
+    min-width: 120px;
+    font-size: 11px;
+    line-height: 1.2;
+}
+
+
+.stockLeft {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+}
+
+.stockType {
+    font-size: 10px;
+    color: #888;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.stockName {
+    font-size: 11px;
+    font-weight: 500;
+    color: #222;
+}
+
+.stockRight {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    text-align: right;
+}
+
+.stockPrice {
+    font-weight: bold;
+    font-size: 11px;
+    color: #000;
+}
+
+.stockVariation {
+    font-size: 10px;
+    font-weight: 600;
+    margin-top: 2px;
+}
+
+.stockSymbol {
+    font-weight: 600;
+    color: #333;
+}
+
+.positive {
+    color: #16c098;
+}
+
+.negative {
+    color: #d74b4b;
+}
+
+.newsFilters {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.filterButton {
+    border: 1px solid #dcdcdc;
+    background: #fff;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.coverageButton {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #16c09824;
+    border: none;
+    color: #16c098;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+.searchButton {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    cursor: pointer;
+}
+
+.searchButton svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* :global(.modalBlackContent_l1AQW) {
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+} */
+
+:global(.scaleUp_JsbQw) {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.bannerOverlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0));
+    z-index: 1;
+    border-radius: 10px;
+}
+  

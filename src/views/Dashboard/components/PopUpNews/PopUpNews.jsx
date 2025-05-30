@@ -118,85 +118,81 @@ const PopUpNews = ({ noticia, onClose }) => {
 
     const noticiasParaMostrar = Array.isArray(noticia) && noticia.length > 0 ? noticia : fallbackNews;
 
-
+    const noticiaDestacada = noticiasParaMostrar[0];
     //console.log('noticia',noticia)
 
     return (
         <div className={styles.popUpNewsContainer}>
           <div className={styles.popUpNewsContainerHeader}>
-            <div className={styles.popUpNewsContainerHeaderInfo}>
+            {/* <div className={styles.popUpNewsContainerHeaderInfo}>
               <b>Tu resumen</b>
               <span>{new Date().toLocaleDateString("es-ES", { weekday: 'long', day: 'numeric', month: 'long' })}</span>
-            </div>
-            <div className={styles.popUpNewsContainerHeaderWeather}>
-              <button><IconArrowSmall /></button>
-              <div className={styles.popUpNewsContainerHeaderWeatherToday}>
-                <span>Barcelona</span>
-                <b>12ºC</b>
-                <span>El tiempo de Google</span>
+            </div> */}
+
+            <div
+              className={styles.popUpNewsHeaderBanner}
+              style={{ backgroundImage: `url(${noticiaDestacada.image})` }}
+            >
+              <div className={styles.bannerOverlay}></div>
+              
+              <div className={styles.headerText}>
+                <b>Tu resumen</b>
+                <span>{new Date().toLocaleDateString("es-ES", { weekday: 'long', day: 'numeric', month: 'long' })}</span>
               </div>
-              <div className={styles.popUpNewsContainerHeaderWeatherDays}>
-                {weathers.map((item, index) => (
-                  <div key={index} className={styles.popUpNewsContainerHeaderWeatherDaysItem}>
-                    <span>{item.day}</span>
-                    {item.type === "sun" ? (
-                      <img src={IconTimeSun} alt="sun" />
-                    ) : item.type === "sun-cloud" ? (
-                      <img src={IconTimeSunCloud} alt="sun-cloud" />
-                    ) : item.type === "cloud" ? (
-                      <img src={IconTimeCloud} alt="cloud" />
-                    ) : (
-                      <img src={IconTimeRain} alt="rain" />
-                    )}
-                    <div className={styles.popUpNewsContainerHeaderWeatherDaysItemTemperature}>
-                      <span className={styles.popUpNewsContainerHeaderWeatherDaysItemTemperatureMin}>{item.temperatureMin}</span>
-                      <span>{item.temperatureMax}</span>
-                    </div>
-                  </div>
-                ))}
+              <div className={styles.magicIconOverlay}>
+                <IconMagic className={styles.iconMagicSvg} />
               </div>
             </div>
+
+
+
           </div>
     
-          <div className={styles.popUpNewsContainerActionsContainer}>
-            <div className={styles.popUpNewsContainerActions}>
-              <button className={styles.popUpNewsContainerActionsButton}>
-                Cobertura completa <IconMagic />
-              </button>
-              <div className={styles.popUpNewsContainerActionsButtons}>
-                <button><IconPlus /></button>
-                <button><IconSearch /></button>
-              </div>
-            </div>
-            <div className={styles.popUpNewsContainerList}>
-              <div className={styles.popUpNewsContainerListSpot}>
-                {spots.map((item, index) => (
-                  <div key={index} className={styles.popUpNewsContainerListSpotItem}>
-                    <div className={styles.popUpNewsContainerListSpotItemLeft}>
-                      <b>{item.type.toUpperCase()}</b>
-                      <span>{item.name}</span>
-                    </div>
-                    <div className={styles.popUpNewsContainerListSpotItemRight}>
-                      <b>{item.price}</b>
-                      <div className={styles.down}>
-                        {item.variation}
-                        {item.variation.includes("-") ? <IconArrowDown /> : <IconArrowUp />}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <button><IconArrowBold /></button>
-            </div>
-            <div className={styles.popUpNewsContainerActionsLinks}>
+          <div className={styles.popUpNewsActionsBar}>
+    <div className={styles.stockTicker}>
+      {spots.map((item, index) => (
+        <div key={index} className={styles.stockItem}>
+    <div className={styles.stockLeft}>
+      <span className={styles.stockType}>{item.type.toUpperCase()}</span>
+      <span className={styles.stockName}>{item.name}</span>
+    </div>
+    <div className={styles.stockRight}>
+      <b className={styles.stockPrice}>{item.price}</b>
+      <span
+        className={`${styles.stockVariation} ${
+          item.variation.includes("-") ? styles.negative : styles.positive
+        }`}
+      >
+        {item.variation} {item.variation.includes("-") ? "↓" : "↑"}
+      </span>
+    </div>
+  </div>
+
+      ))}
+    </div>
+
+  <div className={styles.newsFilters}>
+    <button className={styles.filterButton}>Para ti</button>
+    <button className={styles.filterButton}>Noticias destacadas</button>
+    <button className={styles.coverageButton}>
+      Cobertura completa
+      <IconMagic />
+    </button>
+    <button className={styles.searchButton}>
+      <IconSearch />
+    </button>
+  </div>
+</div>
+
+{/* 
+          <div className={styles.popUpNewsContainerActionsLinks}>
               {links.map((item, index) => (
                 <div key={index} className={styles.popUpNewsContainerActionsLinksItem}>
                   <span>{item}</span>
                   <IconArrowGreen />
                 </div>
               ))}
-            </div>
-          </div>
+            </div> */}
     
           <div className={styles.popUpNewsContainerItems}>
             {noticiasParaMostrar.map((item, index) => (
@@ -204,15 +200,16 @@ const PopUpNews = ({ noticia, onClose }) => {
                 <div className={styles.content}>
                   <div className={styles.header}>
                     <img src={ImageLogoExample} alt="logo" />
-                    <b>{item.title}</b>
+                    <span className={styles.sourceEllipsis}>{item.source}</span>
                   </div>
-                  <p>{item.description}</p>
+                  <p className={styles.titleEllipsis}>{item.title}</p>
                   <span>{item.time}</span>
                 </div>
                 <div className={styles.image}>
-                  <img src={item.image || ImageExample} alt="imagen noticia" />
-                  <div><IconMagic /></div>
+                  <img src={item.image || ImageExample} alt="imagen noticia" className={styles.newsImage} />
+                  <div className={styles.iconOverlay}><IconMagic /></div>
                 </div>
+
               </div>
             ))}
           </div>
