@@ -253,7 +253,7 @@ const NewProduct = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const [isAnimatingModal, setIsAnimatingModal] = useState(false);
   const { asset, fatherNewAsset, idFatherNewAsset } = useSelector((state) => state.assets);
-
+  const [billingDetails, setBillingDetails] = useState([]);
   const [assetState, setAssetState] = useState();
 
   const [showAddTags, setShowAddTags] = useState(false);
@@ -1706,6 +1706,8 @@ const NewProduct = ({
           isAnimating={isAnimatingModal}
           setIsAnimating={setIsAnimatingModal}
           setLocation={setUserData}
+          setBillingDetails={setBillingDetails}
+          billingDetails={billingDetails}
         />
       )}
 

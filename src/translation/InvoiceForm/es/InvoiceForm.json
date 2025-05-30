@@ -26,5 +26,17 @@
   "selectCurrency": "Seleccionar Divisa",
   "newFolder": "Nueva Carpeta",
   "talkWithAi": "Habla con AI",
-  "undated":"Sin fecha"
+  "undated":"Sin fecha",
+  "approveDocument": "Aprobar Documento",
+  "state": "Estado:",
+  "Paid": "Pagado",
+  "pending": "Pendiente",
+  "defaulted": "Incumplido",
+  "due": "Vencido",
+  "voided": "Anulado",
+  "draft": "Borrador",
+  "actions": "Acciones",
+  "expirationDate": "Fecha de Vencimiento" ,
+  "termsAndMethodsPayment": "Condiciones y formas de pago" ,
+  "exampleTermsAndMethod": "ej. El pago vence en un plazo de 15 días"
 }

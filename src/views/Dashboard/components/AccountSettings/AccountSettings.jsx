@@ -25,6 +25,7 @@ import DropdownFlags from "../GeneralSettings/components/DropdownFlags/DropdownF
 import PayMethod from "./PayMethod/PayMethod";
 import BillingDetails from "./BillingDetails/BillingDetails";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
+import DetailsBillLabel from "../InfoContact/DetailsBillLabel/DetailsBillLabel";
 
 const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
   const { t } = useTranslation("accountSetting");
@@ -170,6 +171,106 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
     setPaymethod(userData.payMethod);
   }, [userData]);
 
+  const [areaCode, setAreaCode] = useState(user?.areaCode || "");
+  const [country, setCountry] = useState(user?.country || "");
+  const [savePaymentInfo, setSavePaymentInfo] = useState(true);
+  const [afiliatedCode, setAfiliatedCode] = useState(
+    user?.referralCode || localStorage.getItem("referralCode")
+  );
+  const [showUpdatedSuccessfully, setShowUpdatedSuccessfully] = useState(false);
+  const [selectedPaymentOption, setSelectedPaymentOption] = useState(
+    user?.payMethod?.paymentMethod || "creditCard"
+  );
+  const [billingDetails, setBillingDetails] = useState([]);
+  const [selectedCurrentPaymentMethond, setSelectedCurrentPaymentMethod] =
+    useState(user?.payMethod?.paymentMethod || "gPay");
+  const [isClosing, setIsClosing] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  const [cardNumber, setCardNumber] = useState(
+    user?.payMethod?.cardNumber || ""
+  );
+  const [expirationDate, setExpirationDate] = useState(
+    user?.payMethod?.expirationDate || ""
+  );
+  const [securityCode, setSecurityCode] = useState(
+    user?.payMethod?.securityCode || ""
+  );
+  const [email, setEmail] = useState(
+    user?.facturationEmail || user?.email || ""
+  );
+  const handleSaveUpgrade = async () => {
+    const userDataToSave = {
+      payMethod: {
+        paymentMethod: selectedCurrentPaymentMethond,
+        cardNumber: cardNumber,
+        expirationDate: expirationDate,
+        securityCode: securityCode,
+      },
+      billingDetails: billingDetails,
+    };
+
+    console.log("saving user data 2", userDataToSave);
+
+    dispatch(updateAccount({ data: userDataToSave }));
+
+    // Crea el SetupIntent
+    // const response = await dispatch(createSetupIntent());
+    // console.log("respuesta al crear", response);
+    // const clientSecret = response.payload.clientSecret;
+    // console.log("responseSetupIntent", clientSecret);
+
+    // const cardElement = elements.getElement(CardNumberElement);
+    // if (!cardElement || !stripe) {
+    //   throw new Error("Stripe.js not initialized properly.");
+    // }
+
+    // // Confirma el SetupIntent
+    // const result = await stripe.confirmCardSetup(clientSecret, {
+    //   payment_method: {
+    //     card: cardElement,
+    //     billing_details: {
+    //       name: "Jenny Rosen", // puedes cambiar esto por billingDetails.name si es dinámico
+    //     },
+    //   },
+    // });
+
+    // console.log("Resultado del setup intent:", result);
+    // if (result?.setupIntent?.status === "succeeded") {
+    //   setMessage("Se valido el metodo de pago correctamente");
+    // } else {
+    //   setMessage(result?.error?.message);
+    // }
+  };
+
+  useEffect(() => {
+    if (user?.billingDetails) {
+      setBillingDetails([...user.billingDetails]);
+    }
+  }, [user]);
+
+  
+  const handleDeleteLogo = (urlToRemove, type) => {
+    setUserData((prevData) => {
+      if (type === "corporativeLogos") {
+        return {
+          ...prevData,
+          corporativeLogos: prevData.corporativeLogos?.filter(
+            (url) => url !== urlToRemove
+          ),
+        };
+      } else if (type === "signatureImages") {
+        return {
+          ...prevData,
+          signatureImages: prevData.signatureImages?.filter(
+            (url) => url !== urlToRemove
+          ),
+        };
+      }
+      return prevData; // por si el tipo no coincide
+    });
+  };
+  
   return (
     <div className={styles.settingsProfile}>
       {seeHistory && user && (
@@ -298,7 +399,13 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
             </label>
 
       <PayMethod userData={userData} setUserData={setUserData}/>
-<BillingDetails userData={userData} setUserData={setUserData}/>
+      <DetailsBillLabel
+            user={userData}
+            billingDetails={billingDetails}
+            setBillingDetails={setBillingDetails}
+            handleSave={handleSaveUpgrade}
+          />
+{/* <BillingDetails userData={userData} setUserData={setUserData}/> */}
             <label>
               <EditableInput
                 placeholder={t("unknow")}
@@ -330,7 +437,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
               logos={userData?.corporativeLogos}
               selectedLogo={userData?.selectedCorporativeLogo}
               onAddLogo={() => handleAddImageClick("corporativeLogos")}
-              // onDeleteLogo={handleDeleteLogo}
+              onDeleteLogo={(url) => handleDeleteLogo(url,'corporativeLogos')}
               onSelectLogo={(logo) =>
                 handleChange({
                   name: "selectedCorporativeLogo",
@@ -347,7 +454,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
               logos={userData?.signatureImages}
               selectedLogo={userData?.selectedSignatureImage}
               onAddLogo={() => handleAddImageClick("signatureImages")}
-              // onDeleteLogo={handleDeleteLogo}
+              onDeleteLogo={(url) => handleDeleteLogo(url,'signatureImages')}
               onSelectLogo={(logo) =>
                 handleChange({ name: "selectedSignatureImage", newValue: logo })
               }
@@ -355,7 +462,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
               onFileChange={(e) => handleFileChange(e, "signatureImages")}
             />
 
-            <label>
+            {/* <label>
               <div className={styles.row}>
                 <p>{t("badge")}</p>
                 <div
@@ -384,9 +491,9 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                   handleChange({ name: "currency", newValue: option })
                 }
               />
-            </label>
+            </label> */}
 
-            <label>
+            {/* <label>
               <div className={styles.row}>
                 <p>{t("language")}</p>
                 <div
@@ -414,7 +521,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token }) => {
                   handleChange({ name: "language", newValue: option })
                 }
               />
-            </label>
+            </label> */}
 
             <EditableInput
               label={t("tokenGpt")}

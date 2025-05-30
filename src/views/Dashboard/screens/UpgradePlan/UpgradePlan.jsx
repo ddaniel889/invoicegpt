@@ -432,7 +432,7 @@ const UpgradePlanModal = ({
             text={t("savePaymentInformation")}
           />
 <h3>{t('billingDetails')}</h3>
-          <div className={styles.detailsBillContainer}>
+          {/* <div className={styles.detailsBillContainer}>
             <EditableInput
               nameInput={"email"}
               placeholderInput={t("emailAddress")}
@@ -486,14 +486,14 @@ const UpgradePlanModal = ({
               newFormat={true}
             />
 
-          </div>
+          </div> */}
 
-          {/* <DetailsBillLabel
+          <DetailsBillLabel
             user={user}
             billingDetails={billingDetails}
             setBillingDetails={setBillingDetails}
             handleSave={handleSaveUpgrade}
-          /> */}
+          />
         </div>
       </div>
     </div>

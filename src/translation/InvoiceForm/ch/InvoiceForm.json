@@ -26,5 +26,17 @@
   "attachMultipleDocument": "您可以在此类别下添加多个文档概念：",
   "selectCurrency": "选择货币",
   "newFolder": "新建文件夹",
-  "talkWithAi": "与AI对话"
+  "talkWithAi": "与AI对话",
+  "approveDocument": "批准文件" ,
+  "state": "状态：",
+  "Paid": "已支付",
+  "pending": "待处理",
+  "defaulted": "违约",
+  "due": "到期",
+  "voided": "作废",
+  "draft": "草稿",
+  "actions": "操作",
+  "expirationDate": "到期日" ,
+  "termsAndMethodsPayment": "支付条款和方式" ,
+  "exampleTermsAndMethod": "例如，付款期限为15天" 
 }

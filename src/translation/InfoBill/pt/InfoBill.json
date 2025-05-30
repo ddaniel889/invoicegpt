@@ -52,5 +52,9 @@
     "write[id][title]toCustomDocuments": "Escreva [id], [title], [date], [totalamount], [contactid], [category] para personalizar os documentos enviados." ,
     "firtsDayMonth": "No primeiro dia de cada mês, a fatura criada será salva com a data atualizada no local selecionado." ,
     "typeContactName": "Digite o nome do cliente para buscar ou criar um novo" ,
-    "seeParameters": "Ver parâmetros" 
+    "seeParameters": "Ver parâmetros" ,
+    "termsAndMethodsPayment": "Condições e métodos de pagamento",
+    "exampleTermsAndMethod": "ex. O pagamento vence em até 15 dias" ,
+    "corporateLogo": "Logo corporativo" ,
+    "signature": "Assinatura" 
 }

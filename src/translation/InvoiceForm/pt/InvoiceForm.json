@@ -26,5 +26,17 @@
   "attachMultipleDocument": "Você pode anexar múltiplos conceitos de documentos sob esta categoria:",
   "selectCurrency": "Selecionar Moeda",
   "newFolder": "Nova Pasta",
-  "talkWithAi": "Fale com a IA"
+  "talkWithAi": "Fale com a IA",
+  "approveDocument": "Aprovar Documento",
+  "state": "Estado:",
+  "Paid": "Pago",
+  "pending": "Pendente",
+  "defaulted": "Inadimplente",
+  "due": "Vencido" ,
+  "voided": "Anulado",
+  "draft": "Rascunho",
+  "actions": "Ações",
+  "expirationDate": "Data de Vencimento",
+  "termsAndMethodsPayment": "Condições e métodos de pagamento",
+  "exampleTermsAndMethod": "ex. O pagamento vence em até 15 dias"
 }

@@ -26,5 +26,17 @@
   "attachMultipleDocument": "Puoi allegare più concetti di documenti sotto questa categoria:",
   "selectCurrency": "Seleziona valuta",
   "newFolder": "Nuova cartella",
-  "talkWithAi": "Parla con l'IA"
+  "talkWithAi": "Parla con l'IA",
+  "approveDocument": "Approva documento",
+  "state": "Stato:" ,
+  "Paid": "Pagato",
+  "pending": "In sospeso",
+  "defaulted": "Inadempiente",
+  "due": "Scaduto",
+  "voided": "Annullato",
+  "draft": "Bozza",
+  "actions": "Azioni",
+  "expirationDate": "Data di scadenza",
+  "termsAndMethodsPayment": "Condizioni e metodi di pagamento",
+  "exampleTermsAndMethod": "es. Il pagamento è dovuto entro 15 giorni"
 }

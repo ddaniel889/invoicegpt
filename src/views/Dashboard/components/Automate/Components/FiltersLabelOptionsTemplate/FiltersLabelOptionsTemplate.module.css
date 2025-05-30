@@ -87,5 +87,76 @@
     position: absolute;
     pointer-events: none;
   }
-  
+  .inputWrapper{
+    display: flex;
+    align-items: center;
+    border: 1px solid #D9D9E3;
+    border-radius: 8px;
+    padding: 0 10px;
+    gap: 5px;
+    input{
+      background-color: transparent;
+      padding: 0px;
+
+    }
+  }
+
+  .variablesContainer{
+    background-color: #fff;
+    border: 1px solid #E6E6E6;
+    border-radius: 8px;
+    position: absolute;
+    top: 65%;
+    width: 100%;
+    z-index: 999;
+    max-height: 200px;
+    overflow-y: scroll;
+
+    .variablesContent{
+      padding: 5px 8px;
+      display: flex;
+      gap: 5px;
+      border: 1px solid #E6E6E6;
+      align-items: center;
+      p{
+        color: #222222;
+        margin: 0;
+        span{
+          background-color: #4F5660;
+          padding: 4px;
+          border-radius: 8px;
+          color: #fff;
+          display: inline-block;
+        }
+      }
+      >div >span{
+        color: #000000;
+        font-weight: 300;
+      }
+
+&:first-child {
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+
+
+&:last-child {
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+    }
+  }
+
+  .btnNewVariable{
+    background-color: #F5F5F5;
+    width: 100%;
+    border: none;
+    outline: none;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: start;
+    box-sizing: border-box;
+    color: #666666;
+    cursor: pointer;
+  }
 }

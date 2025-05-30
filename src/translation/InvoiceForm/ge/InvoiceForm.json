@@ -26,5 +26,17 @@
   "attachMultipleDocument": "Sie können mehrere Dokumentenkonzepte unter dieser Kategorie anhängen:",
   "selectCurrency": "Währung auswählen",
   "newFolder": "Neuer Ordner",
-  "talkWithAi": "Mit KI sprechen"
+  "talkWithAi": "Mit KI sprechen",
+  "approveDocument": "Dokument genehmigen" ,
+  "state": "Status:",
+  "Paid": "Bezahlt",
+  "pending": "Ausstehend",
+  "defaulted": "Zahlungssäumig",
+  "due": "Fällig",
+  "voided": "Storniert",
+  "draft": "Entwurf",
+  "actions": "Aktionen",
+  "expirationDate": "Ablaufdatum",
+  "termsAndMethodsPayment": "Zahlungsbedingungen und -methoden" ,
+  "exampleTermsAndMethod": "z.B. Die Zahlung ist innerhalb von 15 Tagen fällig"
 }

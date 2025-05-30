@@ -52,5 +52,9 @@
     "write[id][title]toCustomDocuments": "[id]、[title]、[date]、[totalamount]、[contactid]、[category] を記入して、アップロードされたドキュメントをカスタマイズします。",
     "firtsDayMonth": "毎月1日に、作成された請求書は更新された日付で選択した場所に保存されます。" ,
     "typeContactName": "クライアント名を入力して検索または新規作成してください",
-    "seeParameters": "パラメータを見る"
+    "seeParameters": "パラメータを見る",
+    "termsAndMethodsPayment": "支払い条件と方法",
+    "exampleTermsAndMethod": "例：支払い期限は15日以内です",
+    "corporateLogo": "企業ロゴ" ,
+    "signature": "署名" 
 }

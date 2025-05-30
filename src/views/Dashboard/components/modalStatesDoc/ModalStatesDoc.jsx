@@ -20,7 +20,7 @@ const ModalStatesDoc = ({
   };
 
   useCloseOnEsc(setShowStatesStripes)
-
+const setOrderedTable=() => {}
   return (
     <div>
       <ModalBlackBgTemplate
@@ -45,6 +45,7 @@ const ModalStatesDoc = ({
               icons={icons}
               limit={15}
               states={optionsName}
+              setOrderedTable={setOrderedTable}
               />
         </div>
       </ModalBlackBgTemplate>

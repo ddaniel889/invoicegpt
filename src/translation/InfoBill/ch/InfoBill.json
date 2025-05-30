@@ -52,5 +52,9 @@
     "write[id][title]toCustomDocuments": "写入 [id], [title], [date], [totalamount], [contactid], [category] 以自定义上传的文档。"  ,
     "firtsDayMonth": "每月的第一天，创建的发票将以更新的日期保存在所选位置。" ,
     "typeContactName": "输入客户名称以搜索或创建新联系人" ,
-    "seeParameters": "查看参数" 
+    "seeParameters": "查看参数" ,
+    "termsAndMethodsPayment": "支付条款和方式",
+    "exampleTermsAndMethod": "例如，付款期限为15天" ,
+    "corporateLogo": "企业标志",
+    "signature": "签名" 
 }

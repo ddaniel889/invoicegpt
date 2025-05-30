@@ -185,7 +185,7 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
-            {type === "concept" && (
+            {type === "concept" || type === 'automate' && (
               <input
                 type="text"
                 placeholder={t("description")}

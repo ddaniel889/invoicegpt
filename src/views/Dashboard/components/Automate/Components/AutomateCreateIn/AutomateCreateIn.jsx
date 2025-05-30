@@ -67,17 +67,31 @@ const AutomateCreateIn = ({
 
     
 
-    const handleConfigurationChange = (field, value, index = null) => {
+    const handleConfigurationChange = (field, value, index = null, filterIndex = null) => {
       setConfiguration(prev => {
-        // Si queremos actualizar un label específico
-        if (field === 'labels' && index !== null) {
-          const updatedLabels = [...prev.labels];
-          if (!updatedLabels[index]) return prev;
+        const updatedLabels = Array.isArray(prev.labels) ? [...prev.labels] : [];
     
-          updatedLabels[index] = {
-            ...updatedLabels[index],
-            text: value // o puedes hacerlo dinámico si el value es un objeto con más campos
-          };
+        // Validamos que el label existe
+        if (index !== null && updatedLabels[index]) {
+          const label = { ...updatedLabels[index] };
+    
+          // Si quieres actualizar directamente dentro de filters
+          if (filterIndex !== null && Array.isArray(label.filters)) {
+            const updatedFilters = [...label.filters];
+            const filter = { ...updatedFilters[filterIndex] };
+    
+            // Actualizamos el campo indicado (field) con el nuevo valor
+            filter[field] = value;
+    
+            updatedFilters[filterIndex] = filter;
+            label.filters = updatedFilters;
+          } 
+          // Si es para actualizar otra propiedad del label (como plainTextLabels)
+          else if (field === 'plainTextLabels' || field === 'labels') {
+            label[field] = value;
+          }
+    
+          updatedLabels[index] = label;
     
           return {
             ...prev,
@@ -85,15 +99,14 @@ const AutomateCreateIn = ({
           };
         }
     
-        // Actualización genérica del estado
+        // Actualización genérica (fuera de labels)
         return {
           ...prev,
           [field]: value
         };
       });
     };
-    
-
+    console.log('probandoHOla',configuration)
     
   const OutlookAddConnection = (connection) => {
     const updatedConnections = [
@@ -315,6 +328,8 @@ const AutomateCreateIn = ({
           setShowSelectOutputLocation={setShowSelectOutputLocation}
           formAutomateContainerRef={formAutomateContainerRef}
           type={type}
+          setShowVariableModal={setShowVariableModal}
+          setTypeVariableModal={setTypeVariableModal}
         />
 
         <FileInputImport

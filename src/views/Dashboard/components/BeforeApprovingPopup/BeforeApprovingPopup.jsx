@@ -79,7 +79,9 @@ const BeforeApprovingPopup = ({
           title={t('InformationBeforeApprove')}
           setState={setBeforeApproveDocument}
         >
-          <Button action={() => {setBeforeApproveDocument(false)
+          <Button action={() => {
+            setApproveDocument(true)
+            setBeforeApproveDocument(false)
             setSelectedOption(stateStripe)
             setSelectedColor(selectedColorPopup)
             fnUpDateDoc(intermediateFunction)

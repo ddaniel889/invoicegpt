@@ -73,7 +73,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [selectedAgent, setSelectedAgent] = useState({});
   const [showSelectAgent, setShowSelectAgent] = useState(false);
   const [searchAutomate, setSearchAutomate] = useState()
-
+  
   //const [showPopUpNews, setShowPopUpNews] = useState(false);
   const [noticiaSeleccionada, setNoticiaSeleccionada] = useState([]);
 
@@ -836,13 +836,13 @@ const [voiceChat,setVoicechat] = useState(false)
           setSelectedAgent={setSelectedAgent}
           showSelectAgent={showSelectAgent} 
           setShowSelectAgent={setShowSelectAgent}
-          
           typeVariableModal={typeVariableModal}
           setTypeVariableModal={setTypeVariableModal}
           showVariableListModal={showVariableListModal}
           setShowVariableListModal={setShowVariableListModal}
           showVariableModal={showVariableModal}
           setShowVariableModal={setShowVariableModal}
+          
 />
       )}
       {seeBill && <SeeBill setSeeBill={setSeeBill} />}
