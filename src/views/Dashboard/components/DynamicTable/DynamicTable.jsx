@@ -30,7 +30,8 @@ const DynamicTable = ({
   ref,
   limit,
   setShowStatesStripes,
-  setOrderedTable
+  setOrderedTable,
+  fatherOrder
 }) => {
   const [t] = useTranslation('Contacts')
   const [sortConfig, setSortConfig] = useState({
@@ -42,8 +43,8 @@ const DynamicTable = ({
   const {user} = useSelector(state => state.user)
   const dispatch = useDispatch()
 
-  const initialOrder = user?.contactTableView?.length
-  ? user.contactTableView.map((col) => col.key)
+  const initialOrder = user?.tableView[fatherOrder]?.length
+  ? user.tableView[fatherOrder].map((col) => col.key)
   : columns.map((c) => c.key);
 
   
@@ -69,15 +70,11 @@ let orderedColumns = columnOrder
 
   useEffect(() =>{
     setLocalLimit(limit)
-    console.log('esto es user', user)
-    // orderedColumns = user.contactTableView
   },[])
 
-  console.log('esto es orderedColumns', orderedColumns)
 
   useEffect(()=> {
-    // setOrderedTable(orderedColumns)
-      // dispatch(updateAccount({data:{...user,contactTableView: orderedColumns}}))
+    setOrderedTable && setOrderedTable(orderedColumns)
   },[columnOrder])
 
   // console.log('esto es columns', columns )
@@ -172,6 +169,7 @@ let orderedColumns = columnOrder
             label={col.label}
             index={index}
             path={path}
+            fatherOrder={fatherOrder}
             onClick={() => {
               const sortKey =
                 col.key === "id" || col.key === "state"

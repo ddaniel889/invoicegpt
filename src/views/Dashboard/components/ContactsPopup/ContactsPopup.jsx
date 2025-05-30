@@ -12,7 +12,18 @@ import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 
 
 const ContactsPopup = forwardRef(
-  ({ handleContactClick,handleAssetClick, setShowNewContact, type, inputValue,setNewContact, setNewAsset,handleSelectItem,customStyle,handleClickFocus }, ref) => {
+  ({ handleContactClick,
+    handleAssetClick, 
+    setShowNewContact, 
+    type, 
+    inputValue,
+    setNewContact, 
+    setNewAsset,
+    handleSelectItem,
+    customStyle,
+    handleClickFocus,
+    father
+  }, ref) => {
     const dispatch = useDispatch();
     const { contacts, loading } = useSelector((state) => state.contacts);
     const { t } = useTranslation("Assets");
@@ -61,7 +72,7 @@ const ContactsPopup = forwardRef(
     }, [contacts]);
 
     return (
-      <div className={styles.contacts} ref={ref} style={{top: type == "chat" && customStyle.top,bottom: type == "chat" && customStyle.bottom }}>
+      <div className={styles.contacts} ref={ref} style={{...customStyle}}>
         {/* Condicional para mostrar contactos o activos */}
         {type === "contact" ? (
           contacts.map((contact) => (
@@ -107,16 +118,16 @@ const ContactsPopup = forwardRef(
           contactsAssetsContainer.map((item) => (
             <div
               key={item._id}
-              className={styles.asset}
+              className={`${styles.asset} ${styles.chatCard}`}
               onMouseDown={() => {
                 handleSelectItem(item)
                 setTimeout(() => {
-    handleClickFocus();
-  }, 0);
+                handleClickFocus();
+              }, 0);
               }
               }
             >
-              <img
+              <img style={{borderRadius: item.image ? "999px":"0px"}}
                 src={item.image || emptyImage}
                 width={30}
                 height={30}
@@ -124,7 +135,7 @@ const ContactsPopup = forwardRef(
               />
               <div>
                 <p>{item.name ? item.name : item.contactName ? item.contactName : ""}</p>
-                <span>{item.description ? item.description : item.companyEmail? item.companyEmail: ""}</span>
+                <span>{item.description ? item.description : item.companyEmail? item.companyEmail: item.name? 'Descripción' : item.contactName ? 'Email adress, dirección' : ""}</span>
               </div>
             </div>
           ))

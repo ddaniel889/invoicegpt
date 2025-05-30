@@ -30,7 +30,8 @@ const GeneralSettings = ({
   colors,
   openModalAutomate,
   setSeeBill,
-  setTypeDelete
+  setTypeDelete,
+  setShowTokenModal
 }) => {
   const [t] = useTranslation("accountSetting");
   const dispatch = useDispatch();
@@ -149,7 +150,7 @@ console.log('userDatauserDatauserDatauserDatauserDatauserData',userData)
     getPlus: () => <GetPlus />,
     dataControls: () => <DataControls setDeleteChats={setDeleteChats} setTypeDelete={setTypeDelete}/>,
     connectedApps: () => (
-      <ConnectedApps openModalAutomate={openModalAutomate} />
+      <ConnectedApps openModalAutomate={openModalAutomate} setShowTokenModal={setShowTokenModal}/>
     ),
     security: () => <Security  />,
   };

@@ -11,7 +11,9 @@ import { IoShareSocialSharp } from "react-icons/io5";
 import searchMagnify from "../../assets/searchMagnify.svg";
 
 import automation from "../../assets/automation.svg";
-import automationIconGrey from "../../assets/automationIconGrey.svg";
+
+import {ReactComponent as AutomationIconGrey} from "../../assets/automationIconGrey.svg"
+import {ReactComponent as AutomationIconGreyHover} from "../../assets/automationIconGreyHover.svg"
 import IniAutomate from "./panelAutomate/IniAutomate";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
@@ -52,6 +54,7 @@ const Automate = ({
   const dispatch = useDispatch();
   const [searchTerm, setSearchTerm] = useState("");
   const [showIniAutomate, setShowIniAutomate] = useState(false);
+  const [hovered,setHovered] = useState(false)
 
    useEffect(() => {
           if(search){
@@ -178,6 +181,10 @@ const Automate = ({
   }
   , [selectedOption[t("orderByType")]]);
 
+  const handleIniAutomate = () => {
+   setShowIniAutomate(false)
+  }
+
   return (
     <>
       <div className={styles.container} onClick={handleCloseNewClient}></div>
@@ -196,7 +203,8 @@ const Automate = ({
                 ? t("selectWhereHaveYourDocuments")
                 : t("automate")
           }
-          setState={handleCloseNewClient}
+          setState={showIniAutomate ||
+            (userAutomations?.length <= 0 && searchTerm.length) === 0 ? handleIniAutomate :handleCloseNewClient}
           titleStyle={{
             color: "#000",
             textAlign: "center",
@@ -207,9 +215,10 @@ const Automate = ({
             lineHeight: "130%",
           }}
         >
-          {!userAutomations?.length <= 0 && (
+          {showIniAutomate ||
+            (userAutomations?.length <= 0 && searchTerm.length) === 0 ? "" :(
             <>
-              <Button headerStyle={{all:'unset'}}
+              <Button    headerStyle={{all:'unset'}}
                 // headerStyle={{
                 //   height: "37px",
                 //   width: "37px",
@@ -218,10 +227,16 @@ const Automate = ({
                 // }}
                 action={() => setShowIniAutomate((prev) => !prev)}
               >
-                <div className={styles.automationIconContainer}>
+                {/* <div className={styles.automationIconContainer}>
 
                 <img src={automationIconGrey} alt="automation" />
+                </div> */}
+                <div onMouseEnter={() => setHovered(true)}
+                  onMouseLeave={() => setHovered(false)}>
+
+                {hovered ?  <AutomationIconGreyHover className={styles.automationIconContainer}/> : <AutomationIconGrey  className={styles.automationIconContainer}/>}
                 </div>
+                {/* <AutomationIconGrey  className={styles.automationIconContainer}/> */}
 
                 {/* <IoShareSocialSharp size={24} /> */}
               </Button>

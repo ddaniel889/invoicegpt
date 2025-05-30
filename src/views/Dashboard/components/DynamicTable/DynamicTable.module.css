@@ -978,3 +978,10 @@ cursor: pointer;
 .thWithInitial:hover .icon {
   opacity: 1;
 }
+  .thPointer:hover .icon {
+  opacity: 1;
+}
+
+.thInitial:hover .icon {
+  opacity: 1;
+}

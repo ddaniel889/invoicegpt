@@ -245,8 +245,8 @@ const NotificationsView = () => {
                   headerStyle={{ all: "unset",
     background: "#ececf1",
     color: "#666",
-    padding: "0 4px",
-    borderRadius: "4px",fontWeight: 300, cursor: "pointer" }}
+    padding: "1.5px 4.5px",
+    borderRadius: "4px",fontWeight: 300, cursor: "pointer", fontSize:"12px", marginRight:"4px" }}
                   type="white"
                   action={async (e) => {
                     e.stopPropagation();
@@ -263,12 +263,25 @@ const NotificationsView = () => {
                 >
                   D
                 </Button>
-              <div onClick={() => searchInputRef.current.focus()} 
+                 <Button
+                  // className={styles.delete}
+                  headerStyle={{ all: "unset",
+    background: "#ececf1",
+    color: "#666",
+    padding: "1.5px 4.5px",
+    borderRadius: "4px",fontWeight: 300, cursor: "pointer", fontSize:"12px", marginRight:"4px" }}
+                  type="white"
+                  action={() => searchInputRef.current.focus()}
+                  
+                >
+                  K
+                </Button>
+              {/* <div onClick={() => searchInputRef.current.focus()} 
                 style={{ marginLeft: "5px" }}
                 className={styles.searchIconsWrappers}
               >
                 <img src={KIcon} alt="kIcon" />
-              </div>
+              </div> */}
               <FiltersDropdownContainer
                 setSelectedFilters={setSelectedOption}
                 selectedFilters={selectedOption}
