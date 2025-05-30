@@ -10,9 +10,11 @@ const { catchedAsync } = require("../utils/err");
 // const { updateAccount } = require("../services/emailManager");
 const stripe = require("stripe")(
   // "sk_test_51RN35zQ4aaP8AJy7lQ2w0c8ZGr4hsI1q7S8ERbq68OegYNLUxz9xH2izcT6X4xV3Nb1CChQj4lxXJ969QKY1FBnD00227UTR9F"
-  "sk_test_51NusVhJxrGNMjw0dD0NzjtN4hQu6wC0lo638j8r5DzJo4MwYoMHZEHiJWksyCT5dPLaFFgd76v9sL774LZ3PrBWu00s0FdwRSw"
+  // "sk_test_51NusVhJxrGNMjw0dD0NzjtN4hQu6wC0lo638j8r5DzJo4MwYoMHZEHiJWksyCT5dPLaFFgd76v9sL774LZ3PrBWu00s0FdwRSw"
+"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"
 );
-
+// info@aythen.com
+// "sk_test_51NusVhJxrGNMjw0dD0NzjtN4hQu6wC0lo638j8r5DzJo4MwYoMHZEHiJWksyCT5dPLaFFgd76v9sL774LZ3PrBWu00s0FdwRSw"
 // ================================ STRIPE ======================================
 
 // const createPaymentRecurrentController = async (req, res) => {
@@ -446,7 +448,10 @@ const attachCustomPaymentMethodController = async (req, res) => {
   try {
 
 
-    const { cardNumber, expirationDate, securityCode } = req.body
+    const { paymentMethodId } = req.body
+
+
+    // const { cardNumber, expirationDate, securityCode } = req.body
 
     const user = req.user
     const id = user._id.split('_').pop()
@@ -491,23 +496,26 @@ const attachCustomPaymentMethodController = async (req, res) => {
       }
     }
 
+    // await stripe.paymentMethods.attach(paymentMethodId, {
+    //   customer: stripeCustomerId,
+    // });
     // Step 3: Create a test payment method using tok_visa
-    const createdPaymentMethod = await stripe.paymentMethods.create({
-      card: {
-        token: "tok_visa", // Using a test token for Visa
-      },
-      type: "card",
-      // card: {
-      //   number: cardNumber,
-      //   exp_month: parseInt(expirationDate.split('/')[0], 10),
-      //   exp_year: parseInt(expirationDate.split('/')[1], 10),
-      //   cvc: securityCode
-      // }
-    });
+    // const createdPaymentMethod = await stripe.paymentMethods.create({
+    //   card: {
+    //     token: "tok_visa", // Using a test token for Visa
+    //   },
+    //   type: "card",
+    //   // card: {
+    //   //   number: cardNumber,
+    //   //   exp_month: parseInt(expirationDate.split('/')[0], 10),
+    //   //   exp_year: parseInt(expirationDate.split('/')[1], 10),
+    //   //   cvc: securityCode
+    //   // }
+    // });
 
     // Step 4: Attach the payment method to the customer
     const attachmentResponse = await stripe.paymentMethods.attach(
-      createdPaymentMethod.id,
+      paymentMethodId,
       {
         customer: stripeCustomerId,
       }
@@ -516,30 +524,30 @@ const attachCustomPaymentMethodController = async (req, res) => {
     // Step 5: Update Stripe customer to set the default payment method
     const updatedCustomer = await stripe.customers.update(stripeCustomerId, {
       invoice_settings: {
-        default_payment_method: createdPaymentMethod.id,
+        default_payment_method: paymentMethodId,
       },
     });
 
     // Step 6: Save payment method ID to the database
-    account.paymentMethodId = createdPaymentMethod.id;
+    // account.paymentMethodId = createdPaymentMethod.id;
 
-    let updateSuccessful = false;
-    while (!updateSuccessful) {
-      try {
-        const response = await dbAccounts.insert({
-          ...account,  // Incluye _id y _rev automáticamente
-          paymentMethodId: createdPaymentMethod.id,
-        });
+    // let updateSuccessful = false;
+    // while (!updateSuccessful) {
+    //   try {
+    //     const response = await dbAccounts.insert({
+    //       ...account,  // Incluye _id y _rev automáticamente
+    //       paymentMethodId: createdPaymentMethod.id,
+    //     });
 
-        updateSuccessful = true;
-      } catch (conflictError) {
-        if (conflictError.statusCode === 409) {
-          // dbUser = await dbAccounts.get(user._id); // Fetch the latest version
-        } else {
-          throw conflictError;
-        }
-      }
-    }
+    //     updateSuccessful = true;
+    //   } catch (conflictError) {
+    //     if (conflictError.statusCode === 409) {
+    //       // dbUser = await dbAccounts.get(user._id); // Fetch the latest version
+    //     } else {
+    //       throw conflictError;
+    //     }
+    //   }
+    // }
 
     return res.status(200).send({
       success: true,

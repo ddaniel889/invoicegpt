@@ -94,7 +94,7 @@ server.listen(PORT, () => {
   console.log(`Server is listening on port ${PORT}`);
   
   // Start monitor with PM2
-  const { exec } = require('child_process');
+  // const { exec } = require('child_process');
   // exec('pm2 start monitor.js -f --name monitor', (error, stdout, stderr) => {
   //   if (error) {
   //     console.error(`Error starting monitor: ${error}`);

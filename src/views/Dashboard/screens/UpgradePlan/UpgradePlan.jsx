@@ -20,8 +20,8 @@ import visaIcon from "../../assets/visaIcon.svg";
 import DetailsBillLabel from "../../components/InfoContact/DetailsBillLabel/DetailsBillLabel";
 
 import { updateAccount } from "@src/actions/user";
-
 import { attachCustomPaymentMethod } from "@src/actions/stripe";
+
 import { useTranslation } from "react-i18next";
 import Button from "../../components/Button/Button";
 import {
@@ -33,11 +33,9 @@ import {
   useElements,
   useStripe,
 } from "@stripe/react-stripe-js";
-import { createSetupIntent } from "../../../../actions/stripe";
+
 import { loadStripe } from "@stripe/stripe-js";
 import { useNavigate } from "react-router-dom";
-import EditableInput from "../Contacts/EditableInput/EditableInput";
-import { color } from "d3";
 
 const UpgradePlanModal = ({
   user,
@@ -77,44 +75,67 @@ const UpgradePlanModal = ({
     }
   }, [user]);
   const [message, setMessage] = useState("");
+  
   const handleSaveUpgrade = async () => {
+    
+    const { paymentMethod } = await stripe.createPaymentMethod({
+      type: 'card',
+      card: elements.getElement(CardNumberElement),
+      billing_details: {
+        email: billingDetails.email,
+        address: {
+          country: billingDetails.country,
+          postal_code: billingDetails.zipCode
+        }
+      }
+    });
+    
+    
     const userDataToSave = {
       payMethod: {
-        paymentMethod: selectedCurrentPaymentMethond,
-        cardNumber: cardNumber,
-        expirationDate: expirationDate,
-        securityCode: securityCode,
+        id: paymentMethod.id,
+        brand: paymentMethod.card.brand,
+        last4: paymentMethod.card.last4,
+        exp_month: paymentMethod.card.exp_month,
+        exp_year: paymentMethod.card.exp_year,
+        country: paymentMethod.card.country,
+        funding: paymentMethod.card.funding,
+        // cardNumber: cardNumber,
+        // expirationDate: expirationDate,
+        // securityCode: securityCode,
       },
       billingDetails: billingDetails,
     };
-
-    console.log("saving user data 2", userDataToSave);
-
+    console.log("saving1 user data 2", userDataToSave);
     dispatch(updateAccount({ data: userDataToSave }));
 
-    // Crea el SetupIntent
-    const response = await dispatch(createSetupIntent());
-    console.log("respuesta al crear", response);
-    const clientSecret = response.payload.clientSecret;
-    console.log("responseSetupIntent", clientSecret);
+    const response = await dispatch(attachCustomPaymentMethod(paymentMethod.id));
+    // console.log("response", response);
 
-    const cardElement = elements.getElement(CardNumberElement);
-    if (!cardElement || !stripe) {
-      throw new Error("Stripe.js not initialized properly.");
-    }
+    // // Crea el SetupIntent
+    // const response = await dispatch(createSetupIntent());
+    // console.log("respuesta al crear", response);
+    // const clientSecret = response.payload.clientSecret;
+    // console.log("responseSetupIntent", clientSecret);
 
-    // Confirma el SetupIntent
-    const result = await stripe.confirmCardSetup(clientSecret, {
-      payment_method: {
-        card: cardElement,
-        billing_details: {
-          name: "Jenny Rosen", // puedes cambiar esto por billingDetails.name si es dinámico
-        },
-      },
-    });
+    // const cardElement = elements.getElement(CardNumberElement);
+    // if (!cardElement || !stripe) {
+    //   throw new Error("Stripe.js not initialized properly.");
+    // }
 
-    console.log("Resultado del setup intent:", result);
-    if (result?.setupIntent?.status === "succeeded") {
+    // // Confirma el SetupIntent
+    // const result = await stripe.confirmCardSetup(clientSecret, {
+    //   payment_method: {
+    //     card: cardElement,
+    //     billing_details: {
+    //       name: "Jenny Rosen", // puedes cambiar esto por billingDetails.name si es dinámico
+    //     },
+    //   },
+    // });
+    
+
+    // console.log("Resultado del setup intent:", result);
+    if (response.payload.success) {
       setMessage("Se valido el metodo de pago correctamente");
     } else {
       setMessage(result?.error?.message);
@@ -921,12 +942,14 @@ const UpgradePlan = ({
   };
 
   const publicKey =
-    "pk_test_51RN35zQ4aaP8AJy7HHcwnhM2EqrDNRyPWIohL4cTCQTV7xdeDcKjkYNrcY1yXZeDdcRaUIyupOujuQCgigStxkXZ001iU32eOG";
+    // "pk_test_51RN35zQ4aaP8AJy7HHcwnhM2EqrDNRyPWIohL4cTCQTV7xdeDcKjkYNrcY1yXZeDdcRaUIyupOujuQCgigStxkXZ001iU32eOG";
+    "pk_live_51RU836ArbxvCEfvZCcefKJ0VvOkw9ZxQa5XsZiltbdqoA21LcGKLJU6WkKZUJuUge4g34NEoURvF41n9KcFGe79y00vmB4eBWo";
   const [stripePromise, setStripePromise] = useState(null);
 
   useEffect(() => {
     setStripePromise(loadStripe(publicKey));
   }, []);
+
   return (
     <div
       onClick={handleClose}
