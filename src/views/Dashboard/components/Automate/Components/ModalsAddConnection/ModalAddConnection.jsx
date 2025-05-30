@@ -31,7 +31,6 @@ const ModalAddConnection = ({
   const [appPassword, setAppPassword] = useState("");
   const [host, setHost] = useState("");
   const [port, setPort] = useState("");
-  const [cif, setCif] = useState('')
   const [loaderTelematel, setLoaderTelematel] = useState(false);
   const [checkTelematel, setCheckTelematel] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -101,7 +100,6 @@ const ModalAddConnection = ({
         j_password: appPassword,
         host,
         port,
-        cif,
       };
 
       setLoaderTelematel(true);
@@ -190,56 +188,28 @@ const ModalAddConnection = ({
             <div className={styles.children_content}>
               <div className={styles.gridContainer}>
                 {type !== "Outlook" && type !== "One Drive" && type !== "SMTP" && (
-                  <div className={styles.cifUserContainer}>
-                    <div>
-                    <label htmlFor="email" className={styles.labelInput}>
-                      {t("user")}
-                    </label>
-                    <div className={styles.inputContainer}>
-                      <input
-                        type={"email"}
-                        value={email}
-                        onChange={(e) => {
-                          console.log("e.target.value email", e.target.value);
-                          setEmail(e.target.value);
-                        }}
-                        placeholder={t("yourEmailAddress")}
-                        className={styles.input}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            handleAddConnection();
-                          }
-                        }}
-                        id="email"
-                      />
-                    </div>
-                    </div>
-                  {type === "Telematel" && (
-                    <div className={styles.telematelCifPortContainer}>
-                    <div>
-                      <label htmlFor="cif" className={styles.labelInput}>
-                        {t("cif")}
+                  <div>
+                      <label htmlFor="email" className={styles.labelInput}>
+                        {t("user")}
                       </label>
                       <div className={styles.inputContainer}>
                         <input
-                          type={"text"}
-                          value={cif}
+                          type={"email"}
+                          value={email}
                           onChange={(e) => {
-                            setCif(e.target.value);
+                            console.log("e.target.value email", e.target.value);
+                            setEmail(e.target.value);
                           }}
-                          placeholder={t("cif")}
+                          placeholder={t("yourEmailAddress")}
                           className={styles.input}
                           onKeyDown={(e) => {
                             if (e.key === "Enter") {
                               handleAddConnection();
                             }
                           }}
-                          id="cif"
+                          id="email"
                         />
                       </div>
-                    </div>
-                    </div>
-                    )}
                   </div>
                 )}
                 {type !== "Outlook" && type !== "SMTP" && type !== "One Drive" && (
