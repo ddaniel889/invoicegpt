@@ -19,7 +19,7 @@ import {
   sendOTP,
   updateUser,
   updateAccountPassword,
-  sendVerifyCode,
+  send2FACode,  
 } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
 import sentEmail from "../../assets/sentEmail.svg";
@@ -208,9 +208,10 @@ const DashboardLogin = () => {
         if(response.payload.secondFactorAuth){
           let newToken=String(Math.floor(100000 + Math.random() * 900000))
           setValidateToken(newToken)
-          //const resp = await dispatch(sendVerifyCode({ nombre:"lautaro", email: "eclipsisnocte@gmail.com", language:"Español", newToken})).unwrap();
           setUserValidateRoute(response.payload.role)
           setMode("token")
+          const resp = await dispatch(send2FACode({ nombre:"lautaro", email: "eclipsisnocte@gmail.com", language:"Español", code:newToken})).unwrap();
+          console.log(resp)
           return
         }
   
