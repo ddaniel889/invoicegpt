@@ -76,7 +76,7 @@ let orderedColumns = columnOrder
   console.log('esto es orderedColumns', orderedColumns)
 
   useEffect(()=> {
-    setOrderedTable(orderedColumns)
+    // setOrderedTable(orderedColumns)
       // dispatch(updateAccount({data:{...user,contactTableView: orderedColumns}}))
   },[columnOrder])
 
