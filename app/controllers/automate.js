@@ -854,16 +854,16 @@ const outlookEmails = async (req, res) => {
       const gmailSubject = automate.docs[0].gmailSubject;
       const gmailTo = automate.docs[0].gmailTo;
 
-      console.log("outlookTo 123 =>", outlookTo);
-      console.log("outlookSubject 123 =>", outlookSubject);
-      console.log("outlookHtml 123 =>", outlookHtml);
-      console.log(
-        "selectedEmailCustomNotify 123 =>",
-        selectedEmailCustomNotify
-      );
-      console.log("gmailBody 123 =>", gmailBody);
-      console.log("gmailSubject 123 =>", gmailSubject);
-      console.log("gmailTo 123 =>", gmailTo);
+      // console.log("outlookTo 123 =>", outlookTo);
+      // console.log("outlookSubject 123 =>", outlookSubject);
+      // console.log("outlookHtml 123 =>", outlookHtml);
+      // console.log(
+      //   "selectedEmailCustomNotify 123 =>",
+      //   selectedEmailCustomNotify
+      // );
+      // console.log("gmailBody 123 =>", gmailBody);
+      // console.log("gmailSubject 123 =>", gmailSubject);
+      // console.log("gmailTo 123 =>", gmailTo);
 
       if (outlookTo && outlookSubject && outlookHtml) {
         await sendEmailWithOutlook({
