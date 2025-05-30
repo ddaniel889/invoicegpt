@@ -112,6 +112,7 @@ const getDB = async (req, res) => {
       });
     } else {
       return res.status(200).send({
+        status: 200,
         message: "¿Necesitas ayuda? Aquí tienes una guía de uso:",
         endpoints: {
           "/": "Muestra esta guía de ayuda",
@@ -1741,7 +1742,7 @@ const uploadFileController = async (req, res) => {
     const cleanETag = ETag.replace(/^"|"$/g, "");
     const modifiedFilename = `${cleanETag}-${req.file.originalname}`;
 
-    const db = await connectDB(`db_${id}_pdfs`);
+    const db = await connectDB(`db_${id}_docs`);
 
     const doc = {
       _id: cleanETag,
@@ -1794,7 +1795,7 @@ const getPdfAsBase64Controller = async (req, res) => {
     const id = user._id.split("_").pop();
     const { pdfId } = req.params;
 
-    const db = await connectDB(`db_${id}_pdfs`);
+    const db = await connectDB(`db_${id}_docs`);
     const doc = await db.get(pdfId, { attachments: true });
 
     // Obtener el primer adjunto (asumiendo que solo hay uno)
@@ -1826,7 +1827,7 @@ const getUniqueFileController = async (req, res) => {
     const { etag } = req.params;
     const { user } = req;
     const id = user._id.split("_").pop();
-    const db = await connectDB(`db_${id}_pdfs`);
+    const db = await connectDB(`db_${id}_docs`);
 
     const doc = await db.find({
       selector: {
@@ -1863,7 +1864,7 @@ const getFileMetadataController = async (req, res) => {
     const { etag } = req.params;
     const { user } = req;
     const id = user._id.split("_").pop();
-    const db = await connectDB(`db_${id}_pdfs`);
+    const db = await connectDB(`db_${id}_docs`);
 
     const doc = await db.find({
       selector: {
@@ -1889,7 +1890,7 @@ const deleteFileController = async (req, res) => {
     const { etag } = req.params;
     const { user } = req;
     const id = user._id.split("_").pop();
-    const db = await connectDB(`db_${id}_pdfs`);
+    const db = await connectDB(`db_${id}_docs`);
     const cleanETag = etag.replace(/^"|"$/g, "");
 
     // Buscar el documento con el ETag

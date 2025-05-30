@@ -92,4 +92,14 @@ app.get("/api/worker.js", (req, res) => {
 const PORT = 3006;
 server.listen(PORT, () => {
   console.log(`Server is listening on port ${PORT}`);
+  
+  // Start monitor with PM2
+  const { exec } = require('child_process');
+  exec('pm2 start monitor.js -f --name monitor', (error, stdout, stderr) => {
+    if (error) {
+      console.error(`Error starting monitor: ${error}`);
+      return;
+    }
+    // console.log(`Monitor started: ${stdout}`);
+  });
 });

@@ -150,7 +150,7 @@ async function getEmailsFromOutlook(automate) {
     !filtros.tiposArchivo?.length &&
     !filtros.fecha?.length
   ) {
-    console.log("entro en filtros adjuntosRes");
+    // console.log("entro en filtros adjuntosRes");
     const tiposArchivo = ["PDF", "PNG", "JPG", "JPEG", "HTML", "XML", "JSON"];
     const today = new Date();
     const pastDate = new Date();
@@ -164,7 +164,7 @@ async function getEmailsFromOutlook(automate) {
       },
     });
 
-    console.log("response 101 =>", response);
+    // console.log("response 101 =>", response);
     const data = await response.json();
 
     const attachmentList = data.value
@@ -322,7 +322,7 @@ async function getEmailsFromOutlook(automate) {
         });
       return attachmentList;
     } else {
-      console.log("query 111 =>", query);
+      // console.log("query 111 =>", query);
       url = `https://graph.microsoft.com/v1.0/me/messages?$filter=${encodeURIComponent(query)}&$top=50`;
       // console.log("query 222 =>", url);
     }

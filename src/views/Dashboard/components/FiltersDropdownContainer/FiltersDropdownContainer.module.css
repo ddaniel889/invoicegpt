@@ -11,7 +11,7 @@
 .dropdownContainer {
   position: relative;
   display: inline-block;
-  margin-left: 10px;
+  margin-top: 10px;
   font-size: 12px;
   min-width: 200px;
   @media (width<=298px) {

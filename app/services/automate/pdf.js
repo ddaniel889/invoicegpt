@@ -114,7 +114,6 @@ json
     const result = response.data.choices[0].message.content;
 
     let [codeType, cleanedCode] = await extractCodeBlocks(result);
-    console.log("result code", cleanedCode);
 
     const inputTokens = systemPrompt.split(/\s+/).length;
     const outputTokens = result.split(/\s+/).length;
@@ -400,7 +399,7 @@ const processImageSections = async (
     }
 
     for (const section of sections) {
-      console.log('search cif', section.name)
+      // console.log('search cif', section.name)
       const sectionImage = sharp(imageBuffer);
 
 
@@ -423,24 +422,24 @@ const processImageSections = async (
           sectionBuffer = await sharp(sectionBuffer).rotate(90).toBuffer();
         }
 
-        if (section.name === 'Top Company Cif') {
-          // Save section image for debugging
-          const fs = require('fs');
-          const path = require('path');
-          const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-          const filename = `section-${section.name}-${timestamp}.png`;
-          const filepath = path.join(__dirname, './', filename);
+        // if (section.name === 'Top Company Cif') {
+        //   // Save section image for debugging
+        //   const fs = require('fs');
+        //   const path = require('path');
+        //   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+        //   const filename = `section-${section.name}-${timestamp}.png`;
+        //   const filepath = path.join(__dirname, './', filename);
 
-          await sharp(sectionBuffer)
-            .png()
-            .toFile(filepath)
-            .then(() => {
-              console.log(`Section ${section.name} saved successfully:`, filepath);
-            })
-            .catch(err => {
-              console.error(`Error saving section ${section.name}:`, err);
-            });
-        }
+        //   await sharp(sectionBuffer)
+        //     .png()
+        //     .toFile(filepath)
+        //     .then(() => {
+        //       // console.log(`Section ${section.name} saved successfully:`, filepath);
+        //     })
+        //     .catch(err => {
+        //       console.error(`Error saving section ${section.name}:`, err);
+        //     });
+        // }
 
         const sectionImageUrl = `data:image/png;base64,${sectionBuffer.toString("base64")}`;
 

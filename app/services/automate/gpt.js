@@ -488,7 +488,6 @@ const documentGPTTelematel = async ({
       imageSize
     });
 
-    console.log('result', result)
 
     let [codeType, cleanedCode] = await extractCodeBlocks(result);
 
@@ -500,7 +499,7 @@ const documentGPTTelematel = async ({
       // return { error: 'Failed to parse JSON response', totalTokens, totalPrice: finalPrice };
     }
 
-    console.log('parsedResponse', parsedResponse)
+    // console.log('parsedResponse', parsedResponse)
     if (parsedResponse?.error) {
       return {
         error: parsedResponse?.error,
@@ -666,16 +665,7 @@ const getGPTDataTelematel = async ({ attach, token }) => {
       while (attempts < maxAttempts) {
         attempts++;
         let attemptResult;
-        console.log('attempts', attempts)
-        console.log('clientCifFound', clientCifFound)
         if (attempts === 1 && !clientCifFound) {
-          // attemptResult = await documentGPTTelematel({
-          //   token,
-          //   image: imageUrl,
-          //   searchCif: true,
-          // });
-          // console.log('attemptResult primeroooooo', attemptResult)
-
           attemptResult = await processImageSections(
             imageBuffer,
             token
@@ -687,8 +677,6 @@ const getGPTDataTelematel = async ({ attach, token }) => {
             true
           );
 
-          console.log('attemptResultCif', attemptResultCif)
-
           if (attemptResultCif.companyCif && attemptResultCif.companyCif !== "NOT FOUND") {
             attemptResult.companyCif = attemptResultCif.companyCif;
           }
@@ -696,8 +684,6 @@ const getGPTDataTelematel = async ({ attach, token }) => {
           if (attemptResultCif.refDocument && attemptResultCif.refDocument !== "NOT FOUND") {
             attemptResult.refDocument = attemptResultCif.refDocument;
           }
-
-
 
         } else {
           attemptResult = await documentGPTTelematel({
@@ -738,15 +724,15 @@ const getGPTDataTelematel = async ({ attach, token }) => {
           attemptResult.clientCif !== "NOT FOUND"
         ) {
           clientCifFound = true;
-          console.log(
-            `clientCif and clientNif found on attempt ${attempts} for page ${index + 1}`
-          );
+          // console.log(
+          //   `clientCif and clientNif found on attempt ${attempts} for page ${index + 1}`
+          // );
           // break;
         }
 
-        if (attempts < maxAttempts) {
-          console.log(`Retrying documentGPT for page ${index + 1}`);
-        }
+        // if (attempts < maxAttempts) {
+        //   console.log(`Retrying documentGPT for page ${index + 1}`);
+        // }
 
 
         if (result.documentType && documentType && result.documentType !== documentType) {
@@ -762,25 +748,18 @@ const getGPTDataTelematel = async ({ attach, token }) => {
           error: "Document type changed, stopping processing",
         };
       } else {
-        console.log("Document type not changed, proceeding with processImageSections");
+        // console.log("Document type not changed, proceeding with processImageSections");
       }
 
-      console.log('clientCifFound111', clientCifFound)
-
-
-
-      // ====================== UNCOMMENT ABOVE =============================
 
       let { products, tokens, price } = await processProductsSection(imageBuffer, token);
       result.productList = products ? JSON.parse(products) : [];
-
 
       totalTokens += tokens;
       totalPrice += price;
 
       allResults.push(result);
     }
-
 
     let mergedResult = mergeResults(allResults);
 

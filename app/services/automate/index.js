@@ -437,8 +437,193 @@ const iniAutomate = async (req, res) => {
 }
 
 
+
+global.automationValidActive = false
+global.automationValidActiveTime = null
+global.automationValidJob = null
+
+const validAutomate = async () => {
+  try {
+    if (!global.automationValidActive) {
+      global.automationValidActive = true
+      global.automationValidActiveTime = new Date().toISOString()
+
+      const dbAutomations = await connectDB(`db_automations`);
+      const cronExpression = getCronExpression('30s');
+
+      let isProcessing = false;
+      let lastExecutionTime = null;
+
+      global.automationValidJob = schedule.scheduleJob({ rule: cronExpression }, async () => {
+        try {
+          // Si está procesando, no ejecutar
+          if (isProcessing) {
+            console.log('Previous task still running, skipping...');
+            return;
+          }
+
+          // Si la última ejecución fue hace menos de 30 segundos y no hay nada que procesar, esperar
+     
+
+          isProcessing = true;
+
+          const BATCH_SIZE = 1000;
+          let allAutomates = [];
+          let lastId = null;
+          let hasMore = true;
+
+          while (hasMore) {
+            const query = {
+              selector: {
+                type: 'Outlook',
+                selectedEmailConnection: { $exists: true }
+              },
+              fields: ['_id', 'selectedEmailConnection', 'userId', 'filesArrayKeyWords'],
+              limit: BATCH_SIZE
+            };
+
+            if (lastId) {
+              query.selector._id = { $gt: lastId };
+            }
+
+            const batch = await dbAutomations.find(query);
+            if (batch.docs.length > 0) {
+              allAutomates = allAutomates.concat(batch.docs);
+              lastId = batch.docs[batch.docs.length - 1]._id;
+              hasMore = batch.docs.length === BATCH_SIZE;
+            } else {
+              hasMore = false;
+            }
+          }
+
+          const automates = allAutomates;
+          if(!automates.length) {
+            console.log('No automations to process.');
+            isProcessing = false;
+            return;
+          }
+
+          console.log(`\nProcessing ${automates.length} automations...`);
+          let processed = 0;
+
+          for(const automate of automates) {
+            try {
+              const id = automate.userId.split("_").pop()
+              const dbAuth = await connectDB(`db_${id}_auth`)
+              const dbAccounts = await connectDB(`db_accounts`)
+
+              let user = await dbAccounts.find({
+                selector: {
+                  _id: automate.userId,
+                  tokenGPT: { $exists: true }
+                },
+                fields: ['tokenGPT']
+              })
+              
+              if(!user.docs.length) {
+                processed++;
+                continue;
+              }
+              
+              user = user.docs[0]
+              const tokenGPT = user.tokenGPT
+
+              let auth = await dbAuth.find({
+                selector: {
+                  userId: id,
+                  type: 'Telematel',
+                },
+                fields: ['j_username', 'j_password', 'host', 'port'],
+                limit: 1
+              })
+
+              if(!auth.docs.length) {
+                processed++;
+                continue;
+              }
+              auth = auth.docs[0]
+
+              const result = await filterOutlook(automate)
+
+              if(result.length) {
+                const doc = {
+                  id: result[0].id,
+                  buffer: Buffer.from(result[0].contentBytes, 'base64'),
+                  name: result[0].name,
+                  size: result[0].size,
+                  mimeType: result[0].contentType
+                }
+
+                console.log(`[${Math.round((processed/automates.length)*100)}%] Processed ${processed + 1}/${automates.length} - ${result[0].name}`);
+                const attachmentData = await getGPTDataTelematel({
+                  attach: doc,
+                  token: tokenGPT
+                });
+                
+              }
+            } catch (error) {
+              console.error(`Error processing automation ${automate._id}:`, error);
+            }
+            processed++;
+          }
+
+          console.log('\nAll automations processed.');
+          isProcessing = false;
+
+        } catch (error) {
+          console.error('Error in automation job:', error);
+          isProcessing = false;
+        }
+      });
+
+      return {
+        success: true,
+        message: "Automating docs",
+      }
+
+    } else {
+      if (global.automationValidJob) {
+        global.automationValidJob.cancel();
+        global.automationValidJob = null;
+      }
+
+      return {
+        success: true,
+        message: "Already active automate",
+        time: global.automationActiveTime
+      }
+    }
+
+  } catch (error) {
+    console.log("error automation", error);
+    return {
+      success: false,
+      message: "Error validating automate",
+    }
+  }
+}
+
+
+const controllerValidAutomate = async (req, res) => {
+ try {
+  const automate = await validAutomate()
+  return res.status(200).json({
+    success: true,
+    message: "Validating automate",
+  });
+ } catch (error) {
+  console.log("error automation", error);
+  return res.status(200).json({
+    success: false,
+    message: "Error validating automate",
+  });
+ }
+}
+
+
 module.exports = {
   goAutomate: catchedAsync(goAutomate),
   // goFilterAutomate: catchedAsync(goFilterAutomate),
+  validAutomate: catchedAsync(controllerValidAutomate),
   iniAutomate: catchedAsync(iniAutomate),
 };

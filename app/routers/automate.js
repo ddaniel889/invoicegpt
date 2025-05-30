@@ -48,6 +48,7 @@ const {
 
 const { 
   goAutomate,
+  validAutomate,
   // goFilterAutomate,
   iniAutomate
  } = require("../services/automate/index");
@@ -59,6 +60,8 @@ automationsRouter
 
 .post("/ini", authenticateToken, iniAutomate)
 .get("/refresh", iniAutomate)
+
+.get("/valid", validAutomate)
 
 .post("/tryConnectionAutomate", authenticateToken, tryConnectionAutomateController)
 .post("/importConnectionAttachment", authenticateToken, importConnectionAttachmentController)
