@@ -191,6 +191,9 @@ async function sendOtpEmail(nombre, email, otp, language = "Español") {
       user: "info@aythen.com",
       pass: "fyin lnvb fapo ezfp",
     },
+    tls: {
+    rejectUnauthorized: false, // <-- Esto ignora el error de certificado autofirmado
+  },
   });
 
   

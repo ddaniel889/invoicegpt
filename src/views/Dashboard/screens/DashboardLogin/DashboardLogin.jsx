@@ -19,6 +19,7 @@ import {
   sendOTP,
   updateUser,
   updateAccountPassword,
+  send2FACode,  
 } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
 import sentEmail from "../../assets/sentEmail.svg";
@@ -27,6 +28,7 @@ import { FaLock } from "react-icons/fa";
 import { sendRecoveryCode, verifyRecoveryCode } from "../../../../actions/user";
 import LoginButton from "./LoginButton/LoginButton";
 import FooterLanding from "../../components/FooterLanding/FooterLanding";
+import { TokenInput } from "../../components/TokenInput/TokenInput";
 
 const DashboardLogin = () => {
   const { t } = useTranslation("dahsboardLogin");
@@ -51,7 +53,8 @@ const DashboardLogin = () => {
   const [storedPassword, setStoredPassword] = useState("");
   const [forgotPasswordStep, setForgotPasswordStep] = useState(1);
   const [recoveryCode, setRecoveryCode] = useState("");
-
+  const [validateToken,setValidateToken]=useState(null)
+  const [userValidateRoute,setUserValidateRoute]=useState(null)
   const validatePassword = (password) => {
     const minLength = /.{8,}/;
     const hasUpperCase = /[A-Z]/;
@@ -77,7 +80,11 @@ const DashboardLogin = () => {
     setError("");
     return true;
   };
-
+  const routeByType={
+    user:"/admin/chat",
+    admin:"/admin/accounts",
+    superadmin:"/admin/accounts"
+  }
   useEffect(() => {
     if (user) {
       if (user.success) {
@@ -198,7 +205,15 @@ const DashboardLogin = () => {
           setIsLoading(false);
           return;
         }
-        
+        if(response.payload.secondFactorAuth){
+          let newToken=String(Math.floor(100000 + Math.random() * 900000))
+          setValidateToken(newToken)
+          setUserValidateRoute(response.payload.role)
+          setMode("token")
+          const resp = await dispatch(send2FACode({ nombre:"lautaro", email: "eclipsisnocte@gmail.com", language:"Español", code:newToken})).unwrap();
+          console.log(resp)
+          return
+        }
   
         if (response.payload && response.payload.token) {
           clearStates();
@@ -393,7 +408,8 @@ const DashboardLogin = () => {
         return t("title1");
       case "otp":
         return t("title2");
-
+   case "token":
+        return t("title2");
       case "forgot-password":
         return t("title3");
 
@@ -685,7 +701,56 @@ const DashboardLogin = () => {
       </div>
     );
   }
-
+ if (mode === "token") {
+    return (
+      <div className={styles.container}>
+        <Navbar />
+        <div className={styles.content}>
+          <div className={styles.rightContainer}>
+            <div className={styles.mailIconContainer}>
+              <img src={sentEmail} alt="sentEmail" />
+            </div>
+            <h1 className={styles.titleOtp}>{renderTitle()}</h1>
+            <p className={styles.subtitleOtp}>
+              {t('sentCodeYouCanContinue')}
+            </p>
+            <p className={styles.emailDisplay}>{storedEmail}</p>
+            <TokenInput currentToken={validateToken} roleType={userValidateRoute} routes={routeByType} />
+            <div className={styles.resendContainer}>
+              <span>{t('didntGetCode')} </span>
+              {resendTimer > 0 ? (
+                <span className={styles.timer}>{resendTimer}s</span>
+              ) : (
+                <button
+                  onClick={handleResendOTP}
+                  className={styles.resendButton}
+                  disabled={isLoading}
+                >
+                  {t('resend')}
+                </button>
+              )}
+            </div>
+            <div
+              onClick={() => handleVerifyOTP(otp)}
+              className={`${styles.signInButton} ${
+                isLoading ? styles.loading : ""
+              }`}
+            >
+              {isLoading ? t('verifying') : t('next')}
+            </div>
+            <p className={styles.error}>{error}</p>
+            <p className={styles.securityNote}>
+              <span className={styles.lockIcon}>
+                <FaLock color="#000000" />
+              </span>{" "}
+              {t('yourSafetyMatters')}
+            </p>
+          </div>
+        </div>
+        <FooterLanding/>
+      </div>
+    );
+  }
   if (mode === "forgot-password") {
     return (
       <div className={styles.container}>

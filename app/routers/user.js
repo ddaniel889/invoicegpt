@@ -54,6 +54,7 @@ const {
   getPdfAsBase64Controller,
   setFinishTutorialTrueController,
   updateSecondFactorAuth,
+  generateAndSend2FaController,
   // upload,
   // deleteAllDB,
   // getDB
@@ -103,6 +104,7 @@ userManagerRouter
 
   .post("/createAccount", createAccountController)
   .post("/send-otp", generateAndSendOtpController)
+  .post("/send-code",generateAndSend2FaController)
   .post("/verify-otp", verifyOTPController)
   .post("/newsletter", sendNewsletter)
   .post("/send-email", sendEmail)
