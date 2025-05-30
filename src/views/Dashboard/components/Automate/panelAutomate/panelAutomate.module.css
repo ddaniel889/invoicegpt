@@ -328,3 +328,15 @@
     75%  {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%,0 100%)}
     100% {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%,0 0)}
 }
+
+.moreInfoContainer{
+  background-color: var(--f5-background);
+  transition: background-color 0.3s ease;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+
+.moreInfoContainer:hover {
+  background-color: #e0e0e0; /* Un poco más oscuro */
+}

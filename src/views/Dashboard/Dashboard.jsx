@@ -35,6 +35,7 @@ import {
 
 import DatePicker from "./components/DashboardComponents/DatePicker/DatePicker";
 import TeamListSimple from "./components/DashboardComponents/TeamListSimple/TeamListSimple";
+import NewDashboard from "./components/DashboardComponents/Main";
 
 const Dashboard = () => {
   const { t } = useTranslation("dashboard");
@@ -48,14 +49,14 @@ const Dashboard = () => {
   const { assets } = useSelector((state) => state.assets);
   const [firstDatePicker, setFirstDatePicker] = useState(new Date().toISOString().split("T")[0])
   const [secondDatePicker, setSecondDatePicker] = useState()
-  const {tab} =  useSelector(state => state.dashboard)
+  const { tab } = useSelector(state => state.dashboard)
 
   console.log('assets', assets)
   const getAssets = async () => {
     const response = await dispatch(getAllAssets({
- 
+
     }));
-    
+
     if (response.payload) {
       console.log("resp asset", response);
 
@@ -65,9 +66,9 @@ const Dashboard = () => {
   };
 
   const [statistics, setStatistics] = useState([]);
-console.log('statisticsstatisticsstatistics',statistics)
+  console.log('statisticsstatisticsstatistics', statistics)
 
-  
+
 
   const [showNewAsset, setShowNewAsset] = useState(false)
   const [salesSummaries, setSalesSummaries] = useState([
@@ -93,7 +94,7 @@ console.log('statisticsstatisticsstatistics',statistics)
       amount: "0,00€",
       percentage: "0%",
       subCategory: "expense",
-      type:"pay",
+      type: "pay",
       category: "expense"
     },
     {
@@ -101,7 +102,7 @@ console.log('statisticsstatisticsstatistics',statistics)
       amount: "0,00€",
       percentage: "0%",
       subCategory: "other_management_losses",
-      type:"pay",
+      type: "pay",
       category: "expense"
     },
     {
@@ -109,7 +110,7 @@ console.log('statisticsstatisticsstatistics',statistics)
       amount: "0,00€",
       percentage: "0%",
       subCategory: "company_social_security",
-      type:"pay",
+      type: "pay",
       category: "expense"
     },
     {
@@ -117,7 +118,7 @@ console.log('statisticsstatisticsstatistics',statistics)
       amount: "0,00€",
       percentage: "0%",
       subCategory: "compensations",
-      type:"pay",
+      type: "pay",
       category: "expense"
     },
     {
@@ -125,7 +126,7 @@ console.log('statisticsstatisticsstatistics',statistics)
       amount: "0,00€",
       percentage: "0%",
       subCategory: "wages_and_salaries",
-      type:"pay",
+      type: "pay",
       category: "expense"
     },
     {
@@ -133,7 +134,7 @@ console.log('statisticsstatisticsstatistics',statistics)
       amount: "0,00€",
       percentage: "0%",
       subCategory: "other_services",
-      type:"pay",
+      type: "pay",
       category: "expense"
     },
     {
@@ -141,7 +142,7 @@ console.log('statisticsstatisticsstatistics',statistics)
       amount: "0,00€",
       percentage: "0%",
       subCategory: "utilities",
-      type:"pay",
+      type: "pay",
       category: "expense"
     },
     {
@@ -149,7 +150,7 @@ console.log('statisticsstatisticsstatistics',statistics)
       amount: "0,00€",
       percentage: "0%",
       subCategory: "advertising_and_pr",
-      type:"pay",
+      type: "pay",
       category: "expense"
     },
     {
@@ -157,7 +158,7 @@ console.log('statisticsstatisticsstatistics',statistics)
       amount: "0,00€",
       percentage: "0%",
       subCategory: "banking_services",
-      type:"pay",
+      type: "pay",
       category: "expense"
     },
     {
@@ -165,15 +166,15 @@ console.log('statisticsstatisticsstatistics',statistics)
       amount: "0,00€",
       percentage: "0%",
       subCategory: "product_sales",
-      type:"pay",
+      type: "pay",
       category: "expense"
     },
     {
-      title:t('incomeFromServices'),
+      title: t('incomeFromServices'),
       amount: "0,00€",
       percentage: "0%",
       subCategory: "service_income",
-      type:"pay",
+      type: "pay",
       category: "expense"
     },
     {
@@ -181,7 +182,7 @@ console.log('statisticsstatisticsstatistics',statistics)
       amount: "0,00€",
       percentage: "0%",
       subCategory: "bank_interest",
-      type:"pay",
+      type: "pay",
       category: "expense"
     },
   ];
@@ -197,41 +198,41 @@ console.log('statisticsstatisticsstatistics',statistics)
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   useEffect(() => {
     const fn = async () => {
-      console.log('id del usuario en dashboard',user)
-      const response = await dispatch(getResumeAccount({userId: user.id }));
+      console.log('id del usuario en dashboard', user)
+      const response = await dispatch(getResumeAccount({ userId: user.id }));
 
       console.log("response account resume", response);
       if (response.payload && response.payload.success) {
         console.log("RESUME ACCOUNT", response.payload.resume);
-        
-  const updatedStatistics = [
-    {
-      title: t('tokens'),
-      key: 'tokens',
-    },
-    {
-      title: t('sales'),
-      key: 'sales',
-    },
-    {
-      title: t('bills'),
-      key: 'bills',
-    },
-    {
-      title: t('benefits'),
-      key: 'benefits',
-    },
-    {
-      title: t('gbPlatform'),
-      key: 's3_usage_gb', // este es el nombre real en el backend
-    },
-  ].map((item) => ({
-    title: item.title,
-    year: t('currentMonth'),
-    total: response.payload.resume[item.key] ? response.payload.resume[item.key] : "0.00",
-  }));
 
-  setStatistics(updatedStatistics);
+        const updatedStatistics = [
+          {
+            title: t('tokens'),
+            key: 'tokens',
+          },
+          {
+            title: t('sales'),
+            key: 'sales',
+          },
+          {
+            title: t('bills'),
+            key: 'bills',
+          },
+          {
+            title: t('benefits'),
+            key: 'benefits',
+          },
+          {
+            title: t('gbPlatform'),
+            key: 's3_usage_gb', // este es el nombre real en el backend
+          },
+        ].map((item) => ({
+          title: item.title,
+          year: t('currentMonth'),
+          total: response.payload.resume[item.key] ? response.payload.resume[item.key] : "0.00",
+        }));
+
+        setStatistics(updatedStatistics);
         const keys = Object.keys(response.payload.resume)
         console.log('keys', keys)
 
@@ -248,8 +249,8 @@ console.log('statisticsstatisticsstatistics',statistics)
         })
 
 
-        
-        
+
+
         // filteredData = spentData.filter((item) => item.type === selectedType);
         // filteredData = spentData
 
@@ -286,9 +287,9 @@ console.log('statisticsstatisticsstatistics',statistics)
     fn();
   }, []);
 
-  const handleAddNotification = async () => {  
+  const handleAddNotification = async () => {
     const type = spentData[Math.floor(Math.random() * spentData.length)].type;
-   
+
     const response = await dispatch(
       addNotification({
         title: 'hello world',
@@ -312,29 +313,29 @@ console.log('statisticsstatisticsstatistics',statistics)
 
 
   const handleDeleteResume = async () => {
-    const response  = await dispatch(
+    const response = await dispatch(
       deleteResume()
     )
 
     console.log('resume delete', response)
   }
-  
-  
-  const handleAddRandom= async () => {
-    const response  = await dispatch(
+
+
+  const handleAddRandom = async () => {
+    const response = await dispatch(
       addRandom({
         count: 10000
       })
     )
-  
+
     console.log('add random', response)
   }
-  
-  const handleDeleteRandom= async () => {
-    const response  = await dispatch(
+
+  const handleDeleteRandom = async () => {
+    const response = await dispatch(
       deleteRandom()
     )
-  
+
     console.log('delete random', response)
   }
 
@@ -363,7 +364,7 @@ console.log('statisticsstatisticsstatistics',statistics)
         return (
           <>
             <div className={styles.expenseAccountsOptions}>
-           
+
               <span
                 className={
                   selectedType == t('expense') && styles.selectedTypeExpense
@@ -400,8 +401,8 @@ console.log('statisticsstatisticsstatistics',statistics)
 
       case t('assets'):
 
-        return <TeamListSimple teams={assets} type="asset" setShowNewAsset={setShowNewAsset}  />
-      
+        return <TeamListSimple teams={assets} type="asset" setShowNewAsset={setShowNewAsset} />
+
       // case "Equipo":
       //   return <TeamSheet />;
       default:
@@ -421,31 +422,30 @@ console.log('statisticsstatisticsstatistics',statistics)
   const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
 
   const [fileNameS3, setFileNameS3] = useState(null);
-  return (
-    <PanelTemplate setSwiped={setSwiped} swiped={swiped} setSelectedFileS3={setSelectedFileS3} 
-    setFileNameS3={setFileNameS3}>
- 
-      <div className={styles.homeContainer}>
-      
-      
+
+
+
+  const OldDashboard = () => {
+    return (
+      <>
         <div>
           <button onClick={() => handleDeleteResume()} >
-          {t('deleteResume')}
+            {t('deleteResume')}
           </button>
           <button onClick={() => handleAddNotification()}>
-          {t('addBenefit')}
+            {t('addBenefit')}
           </button>
           <div>
-          <input type="text" />
-          <button onClick={() => handleAddRandom()}>
-            {t('addRandom')}
-          </button>
+            <input type="text" />
+            <button onClick={() => handleAddRandom()}>
+              {t('addRandom')}
+            </button>
           </div>
           <button onClick={() => handleDeleteRandom()}>
             {t('deleteRandom')}
           </button>
         </div>
-     
+
         <div className={styles.analitycsHeader}>
           <span className={styles.data}>
             <ChatIcon />
@@ -460,13 +460,14 @@ console.log('statisticsstatisticsstatistics',statistics)
             </div>
             <div className={styles.timerContainer}>
               <GrayClock />
-              <DatePicker order={'first'} setDatePicker={setFirstDatePicker} firstDatePicker={firstDatePicker} secondDatePicker={secondDatePicker}   />-
+              <DatePicker order={'first'} setDatePicker={setFirstDatePicker} firstDatePicker={firstDatePicker} secondDatePicker={secondDatePicker} />-
               <DatePicker order={'second'} firstDatePicker={firstDatePicker}
-              secondDatePicker={secondDatePicker} setDatePicker={setSecondDatePicker} />
-            
+                secondDatePicker={secondDatePicker} setDatePicker={setSecondDatePicker} />
+
             </div>
           </div>
         </div>
+
         <div className={styles.statisticsHeader}>
           <div>
             <div className={styles.staticsContainer}>
@@ -476,24 +477,19 @@ console.log('statisticsstatisticsstatistics',statistics)
                     <p>{statistic.title}</p>
                   </div>
                   <span>{statistic.year}</span>
-                  <p className={styles.statisticTotal}>{statistic.total}{statistic.title !== t('gbPlatform') ? '€' :'GB'}</p>
+                  <p className={styles.statisticTotal}>{statistic.total}{statistic.title !== t('gbPlatform') ? '€' : 'GB'}</p>
                 </div>
               ))}
+
             </div>
           </div>
-        </div>
-        <div className={styles.homeContent}>
-          <div className={styles.salesSummaryContainer}>
-            {salesSummaries.map((summary, index) => (
-              <div key={index} className={styles.salesSummary}>
-                <div className={styles.salesSummaryHeader}>
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: "10px",
-                      alignItems: "center",
-                    }}
-                  >
+
+          <div className={styles.homeContent}>
+            <div className={styles.salesSummaryContainer}>
+              {salesSummaries.map((summary, index) => (
+                <div key={index} className={styles.salesSummary}>
+                  <div className={styles.salesSummaryHeader}>
+
                     <p>{summary.title}</p>
                     {summary.options.length > 0 && (
                       <div className={styles.salesSummaryOptions}>
@@ -502,65 +498,227 @@ console.log('statisticsstatisticsstatistics',statistics)
                         ))}
                       </div>
                     )}
+
                   </div>
                 </div>
-                <div className={styles.salesSummaryTotal}>
-                  <p>{summary.total}</p>
-                </div>
-                <div className={styles.monthsContainer}>
-                  {summary.value.map((item, index) => (
-                    <p
-                      key={item?.id}
-                      data-percent={item?.value || 0}
-                      style={{ '--percent': `${calculateRelativePercent(item)}%` }}
-                    >
-                      {months[index]}
-                    </p>
-                  ))}
-
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className={styles.expenseAccounts}>
-            <div className={styles.expenseAccountsHeader}>
-              {[t('incomeAndExpenses'), t('contacts'), t('assets')].map(
-                (tab) => (
-                  <button
-                    key={tab}
-                    onClick={() => setSelectedTab(tab)}
-                    className={selectedTab == tab && styles.selectedTabBtn}
-                  >
-                    {tab}
-                  </button>
-                )
-              )}
+              ))}
             </div>
+
             <div className={styles.expenseAccountsContent}>
               {renderContent()}
-              {showNewAsset && <NewAsset setShowNewAsset = {setShowNewAsset} fn={getAssets} 
-                  // setShowNewClient={setShowNewClient}
-                  //   setShowAddTags={setShowAddTags}
-                  //   setSelectedTags={setSelectedTags}
-                  //   selectedTags={selectedTags}
-                  //   setTags={setTags}
-                  //   tags={tags}
-                  //   creatingBill={creatingBill}
-                  //   newContactProp={newContactProp}
-                  //   setShowNewContact={setShowNewContact}
-                    showNewContact={false}
-                  //   showAddTags={showAddTags}
-                  //   limit={limit}
-                  //   page={page}
-                  //   searchTerm={searchTerm}
-                  //   fn={fn}
-                  />}
+              {showNewAsset && <NewAsset setShowNewAsset={setShowNewAsset} fn={getAssets}
+                // setShowNewClient={setShowNewClient}
+                //   setShowAddTags={setShowAddTags}
+                //   setSelectedTags={setSelectedTags}
+                //   selectedTags={selectedTags}
+                //   setTags={setTags}
+                //   tags={tags}
+                //   creatingBill={creatingBill}
+                //   newContactProp={newContactProp}
+                //   setShowNewContact={setShowNewContact}
+                showNewContact={false}
+              />}
+
             </div>
           </div>
         </div>
+        <div className={styles.expenseAccounts}>
+          <div className={styles.expenseAccountsHeader}>
+            {[t('incomeAndExpenses'), t('contacts'), t('assets')].map(
+              (tab) => (
+                <button
+                  key={tab}
+                  onClick={() => setSelectedTab(tab)}
+                  className={selectedTab == tab && styles.selectedTabBtn}
+                >
+                  {tab}
+                </button>
+              )
+            )}
+          </div>
+          <div className={styles.expenseAccountsContent}>
+            {renderContent()}
+            {showNewAsset && <NewAsset setShowNewAsset={setShowNewAsset} fn={getAssets}
+              // setShowNewClient={setShowNewClient}
+              //   setShowAddTags={setShowAddTags}
+              //   setSelectedTags={setSelectedTags}
+              //   selectedTags={selectedTags}
+              //   setTags={setTags}
+              //   tags={tags}
+              //   creatingBill={creatingBill}
+              //   newContactProp={newContactProp}
+              //   setShowNewContact={setShowNewContact}
+              showNewContact={false}
+            //   showAddTags={showAddTags}
+            //   limit={limit}
+            //   page={page}
+            //   searchTerm={searchTerm}
+            //   fn={fn}
+            />}
+          </div>
+        </div>
+
+      </>
+    );
+  }
+
+  return (
+
+      <div className={styles.homeContainer}>
+
+        {/* NUEVO DISEÑO */}
+        <NewDashboard />
+
+        {/* DISEÑO ANTIGO */}
+        {/* <OldDashboard /> */}
       </div>
-    </PanelTemplate>
-  );
+  )
+
+
+  // return (
+  //   <PanelTemplate 
+  //   setSwiped={setSwiped} 
+  //   swiped={swiped} 
+  //   setSelectedFileS3={setSelectedFileS3} 
+  //   setFileNameS3={setFileNameS3}
+  //   >
+
+  //     <div className={styles.homeContainer}>
+
+
+  //       <div>
+  //         <button onClick={() => handleDeleteResume()} >
+  //         {t('deleteResume')}
+  //         </button>
+  //         <button onClick={() => handleAddNotification()}>
+  //         {t('addBenefit')}
+  //         </button>
+  //         <div>
+  //         <input type="text" />
+  //         <button onClick={() => handleAddRandom()}>
+  //           {t('addRandom')}
+  //         </button>
+  //         </div>
+  //         <button onClick={() => handleDeleteRandom()}>
+  //           {t('deleteRandom')}
+  //         </button>
+  //       </div>
+
+  //       <div className={styles.analitycsHeader}>
+  //         <span className={styles.data}>
+  //           <ChatIcon />
+  //           {t('moreDataAndAnalytics')}
+  //         </span>
+  //         <div className={styles.analitycsHeaderRight}>
+  //           <div
+  //             className={styles.talkWithFacturaGPT}
+  //             onClick={() => navigate("/admin/chat")}
+  //           >
+  //             <ChatGPTWhiteOutline /> {t('talkToFacturaGpt')}
+  //           </div>
+  //           <div className={styles.timerContainer}>
+  //             <GrayClock />
+  //             <DatePicker order={'first'} setDatePicker={setFirstDatePicker} firstDatePicker={firstDatePicker} secondDatePicker={secondDatePicker}   />-
+  //             <DatePicker order={'second'} firstDatePicker={firstDatePicker}
+  //             secondDatePicker={secondDatePicker} setDatePicker={setSecondDatePicker} />
+
+  //           </div>
+  //         </div>
+  //       </div>
+  //       <div className={styles.statisticsHeader}>
+  //         <div>
+  //           <div className={styles.staticsContainer}>
+  //             {statistics.map((statistic) => (
+  //               <div className={styles.statisticCard}>
+  //                 <div className={styles.title}>
+  //                   <p>{statistic.title}</p>
+  //                 </div>
+  //                 <span>{statistic.year}</span>
+  //                 <p className={styles.statisticTotal}>{statistic.total}{statistic.title !== t('gbPlatform') ? '€' :'GB'}</p>
+  //               </div>
+  //             ))}
+  //           </div>
+  //         </div>
+  //       </div>
+  //       <div className={styles.homeContent}>
+  //         <div className={styles.salesSummaryContainer}>
+  //           {salesSummaries.map((summary, index) => (
+  //             <div key={index} className={styles.salesSummary}>
+  //               <div className={styles.salesSummaryHeader}>
+  //                 <div
+  //                   style={{
+  //                     display: "flex",
+  //                     gap: "10px",
+  //                     alignItems: "center",
+  //                   }}
+  //                 >
+  //                   <p>{summary.title}</p>
+  //                   {summary.options.length > 0 && (
+  //                     <div className={styles.salesSummaryOptions}>
+  //                       {summary.options.map((option, optionIndex) => (
+  //                         <span key={optionIndex}>{option}</span>
+  //                       ))}
+  //                     </div>
+  //                   )}
+  //                 </div>
+  //               </div>
+  //               <div className={styles.salesSummaryTotal}>
+  //                 <p>{summary.total}</p>
+  //               </div>
+  //               <div className={styles.monthsContainer}>
+  //                 {summary.value.map((item, index) => (
+  //                   <p
+  //                     key={item?.id}
+  //                     data-percent={item?.value || 0}
+  //                     style={{ '--percent': `${calculateRelativePercent(item)}%` }}
+  //                   >
+  //                     {months[index]}
+  //                   </p>
+  //                 ))}
+
+  //               </div>
+  //             </div>
+  //           ))}
+  //         </div>
+  //         <div className={styles.expenseAccounts}>
+  //           <div className={styles.expenseAccountsHeader}>
+  //             {[t('incomeAndExpenses'), t('contacts'), t('assets')].map(
+  //               (tab) => (
+  //                 <button
+  //                   key={tab}
+  //                   onClick={() => setSelectedTab(tab)}
+  //                   className={selectedTab == tab && styles.selectedTabBtn}
+  //                 >
+  //                   {tab}
+  //                 </button>
+  //               )
+  //             )}
+  //           </div>
+  //           <div className={styles.expenseAccountsContent}>
+  //             {renderContent()}
+  //             {showNewAsset && <NewAsset setShowNewAsset = {setShowNewAsset} fn={getAssets} 
+  //                 // setShowNewClient={setShowNewClient}
+  //                 //   setShowAddTags={setShowAddTags}
+  //                 //   setSelectedTags={setSelectedTags}
+  //                 //   selectedTags={selectedTags}
+  //                 //   setTags={setTags}
+  //                 //   tags={tags}
+  //                 //   creatingBill={creatingBill}
+  //                 //   newContactProp={newContactProp}
+  //                 //   setShowNewContact={setShowNewContact}
+  //                   showNewContact={false}
+  //                 //   showAddTags={showAddTags}
+  //                 //   limit={limit}
+  //                 //   page={page}
+  //                 //   searchTerm={searchTerm}
+  //                 //   fn={fn}
+  //                 />}
+  //           </div>
+  //         </div>
+  //       </div>
+  //     </div>
+  //   </PanelTemplate>
+  // );
 };
 
 export default Dashboard;

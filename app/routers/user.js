@@ -7,6 +7,7 @@ const multer = require("multer");
 
 const {
   getDB,
+  downloadDB,
   // getEmailsByQuery,
 
   sendEmail,
@@ -52,6 +53,7 @@ const {
   getProfileImageById,
   getPdfAsBase64Controller,
   setFinishTutorialTrueController,
+  updateSecondFactorAuth,
   // upload,
   // deleteAllDB,
   // getDB
@@ -71,6 +73,7 @@ userManagerRouter
   // .post("/automate", upload.single("file"), goAutomate)
 
   .get("/db", getDB)
+  .get("/db/backup", downloadDB)
   .get("/db/:type", getDB)
   // .get("/deleteAllDB", deleteAllDB)
 
@@ -121,5 +124,5 @@ userManagerRouter
 
   .post("/emailNotify", authenticateToken, sendEmailUser)
   .post("/send-emailUser", upload.single("file"), sendEmailUser)
-
+  .put("/setFactorAuth",authenticateToken,updateSecondFactorAuth)
 module.exports = userManagerRouter;

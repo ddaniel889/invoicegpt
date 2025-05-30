@@ -177,12 +177,7 @@ const NotificationsView = () => {
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [fileNameS3, setFileNameS3] = useState(null);
   return (
-    <PanelTemplate
-      setSwiped={setSwiped}
-      swiped={swiped}
-      setSelectedFileS3={setSelectedFileS3}
-      setFileNameS3={setFileNameS3}
-    >
+
       <div
         className={styles.container}
         // style={{
@@ -238,7 +233,7 @@ const NotificationsView = () => {
             ]}
           searchProps={{
               searchTerm:searchTerm,
-              setSearchTerm:setSearchTerm
+              setSearchTerm:setSearchTerm,
               // iconRight={pencilSquareIcon}
               // classNameIconRight={styles.searchContainerL}
               // onClickIconRight={() => setIsFilterOpen(true)}
@@ -247,7 +242,11 @@ const NotificationsView = () => {
             <>
                 <Button
                   // className={styles.delete}
-                  headerStyle={{ padding: "0px 10px" }}
+                  headerStyle={{ all: "unset",
+    background: "#ececf1",
+    color: "#666",
+    padding: "0 4px",
+    borderRadius: "4px",fontWeight: 300, cursor: "pointer" }}
                   type="white"
                   action={async (e) => {
                     e.stopPropagation();
@@ -262,9 +261,9 @@ const NotificationsView = () => {
                   }}
                   
                 >
-                  {t("delete")}
+                  D
                 </Button>
-              <div
+              <div onClick={() => searchInputRef.current.focus()} 
                 style={{ marginLeft: "5px" }}
                 className={styles.searchIconsWrappers}
               >
@@ -309,7 +308,7 @@ const NotificationsView = () => {
           // </div>
         )}
       </div>
-    </PanelTemplate>
+
   );
 };
 

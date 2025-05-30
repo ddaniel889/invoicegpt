@@ -87,7 +87,7 @@ const goAutomate = async (req, res) => {
           });
         }
 
-        const automateType = 'telematel1'
+        const automateType = 'telematel'
 
         if (automateType === 'telematel') {
           console.log('telematellllll')
@@ -98,18 +98,17 @@ const goAutomate = async (req, res) => {
           });
 
           console.log('1111111111', attachmentData)
-          // await telematelFilter({
-          //   // user: user,
-          //   // attach: file,
-          //   processedData: attachmentData,
-          //   config: {
-          //     host: '27.0.174.150',
-          //     port: '8810',
-          //     username: 'distri',
-          //     password: 'GOtmt%',
-          //   }
-          // });
-          console.log('56779')
+         
+          return false
+          await telematelFilter({
+            processedData: attachmentData,
+            config: {
+              host: '27.0.174.150',
+              port: '8810',
+              username: 'distri',
+              password: 'GOtmt%',
+            }
+          });
         } else {
           const attachmentData = await getGPTData({
             attach: file,

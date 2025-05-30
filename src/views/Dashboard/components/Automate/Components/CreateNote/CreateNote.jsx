@@ -48,14 +48,16 @@ console.log('configuration desde createnote',configuration)
         />
         <div className={`${styles.tag} ${styles[noteColor]}`}></div>
         <div >
-          <div className={styles.text}>
+          {t('addNote')}
+          {/* <div
+          div className={styles.text}>
             {editorContent ? (
 
               <span dangerouslySetInnerHTML={{ __html: editorContent }}></span>
             ) : (
               <span>{t('noteName')}</span>
             )}
-          </div>
+          </div> */}
         </div>
       </div>
 

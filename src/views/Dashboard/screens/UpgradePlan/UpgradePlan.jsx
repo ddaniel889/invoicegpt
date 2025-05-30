@@ -6,7 +6,7 @@ import grayCard from "../../assets/grayCard.svg";
 import InputWithTitle from "../../components/InputWithTitle/InputWithTitle";
 import CheckboxWithText from "../../components/CheckboxWithText/CheckboxWithText";
 import greenTagIcon from "../../assets/greenTagIcon.svg";
-import moreInfoIcon from "../../assets/moreInfoIcon.svg";
+import {ReactComponent as MoreInfoIcon} from "../../assets/moreInfoIcon.svg";
 import PaymentSingleOption from "../../components/PaymentSingleOption/PaymentSingleOption";
 // import SelectPlanModal from "./SelectPlanModal/SelectPlanModal";
 import PlanUpdatedModal from "../../components/PlanUpdatedModal/PlanUpdatedModal";
@@ -37,6 +37,7 @@ import { createSetupIntent } from "../../../../actions/stripe";
 import { loadStripe } from "@stripe/stripe-js";
 import { useNavigate } from "react-router-dom";
 import EditableInput from "../Contacts/EditableInput/EditableInput";
+import { color } from "d3";
 
 const UpgradePlanModal = ({
   user,
@@ -161,14 +162,10 @@ const UpgradePlanModal = ({
         setState={handleClose}
       >
         <Button
-          headerStyle={{ padding: "4px 4px" }}
+          headerStyle={{ all:"unset" }}
           action={() => navigate("/contact")}
         >
-          <img
-            className={styles.iconIfno}
-            src={moreInfoIcon}
-            alt="moreInfoIcon"
-          />{" "}
+          <MoreInfoIcon className={styles.moreInfoContainer}/>
         </Button>
       </HeaderCard>
       {/* ================ CONTENT ================ */}

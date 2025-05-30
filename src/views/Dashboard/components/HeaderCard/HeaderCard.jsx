@@ -15,6 +15,7 @@ const HeaderCard = ({
   setIsModalAutomate,
   father,
   fatherNewAgent,
+  childrenLeft
 }) => {
   const navigate = useNavigate()
   const {contactId,id} = useParams()
@@ -44,6 +45,7 @@ const HeaderCard = ({
         </Button>
 
         <h3 style={titleStyle}>{title}</h3>
+        {childrenLeft && childrenLeft}
       </div>
       <div className={styles.rightSide}>{children}</div>
     </header>

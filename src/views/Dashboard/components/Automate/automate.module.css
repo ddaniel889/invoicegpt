@@ -264,7 +264,7 @@
   min-height: 35px;
   border: 1px solid var(--d9d9e3-border);
   border-radius: 8px;
-  padding: 0px 25px;
+  padding: 0px 14px;
 }
 
 .searchIconsWrappers {
@@ -384,4 +384,17 @@
   display: flex;
   justify-content: end;
   width: 100%;
+}
+.automationIconContainer{
+  background-color: var(--f5-background);
+  transition: background-color 0.3s ease;
+  border-radius: 5px;
+  padding: 3px;
+  cursor: pointer;
+}
+
+
+
+.automationIconContainer:hover {
+  background-color: #e0e0e0; /* Un poco más oscuro */
 }

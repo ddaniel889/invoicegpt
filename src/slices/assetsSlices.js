@@ -9,7 +9,8 @@ const assetsSlices = createSlice({
         assets: [],
         asset: null,
         sliceSetShowNewContact: null,
-        fatherNewAsset: ''
+        fatherNewAsset: '',
+        idFatherNewAsset:null
     },
     reducers: {
         setAsset: (state, action) => {
@@ -20,6 +21,9 @@ const assetsSlices = createSlice({
         },
         setFatherNewAsset: (state, action) => {
             state.fatherNewAsset = action.payload;
+        },
+        setIdFatherNewAsset: (state, action) => {
+            state.idFatherNewAsset = action.payload;
         },
 
     },
@@ -39,6 +43,6 @@ const assetsSlices = createSlice({
     },
 });
 
-export const { setDoc, clearDoc, setAsset, setSliceSetShowNewContact, setFatherNewAsset } = assetsSlices.actions;
+export const { setDoc, clearDoc, setAsset, setSliceSetShowNewContact, setFatherNewAsset,setIdFatherNewAsset } = assetsSlices.actions;
 
 export default assetsSlices.reducer;

@@ -5,6 +5,7 @@
   "output":"Salida",
   "addAutomation": "Añadir Automatización",
   "testConnection": "Probar Conexion",
+  "allAutomations":"Todas las automatizaciones",
   "inputAutomations":"Automatizaciones de Entrada",
   "outputAutomations":"Automatizaciones de Salida",
   "thereAreNoAutomationsAvailableInput":"No hay automatizaciones disponibles de tipo entrada",

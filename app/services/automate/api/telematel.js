@@ -60,9 +60,9 @@ const telematelFilter = async ({
       id: processedData.clientCif
     })
 
-    const documentType = processedData?.documentType || false
-    const supplierType = supplier?.supplier?.supplier_type || false
+    console.log('processedData', supplier)
 
+    const documentType = processedData?.documentType || false
 
     if (!supplier.success) {
       if (documentType === "factura") {
@@ -75,15 +75,33 @@ const telematelFilter = async ({
         token: token.data.access_token,
         host: host,
         port: port,
-        id: '9999'
+        id: '12345678Z'
+        // id: '9999'
       })
+
+
+      console.log('supplier', supplier)
+
+      if (!supplier.success) {
+        return {
+          success: false,
+          message: 'Supplier not found and create 9999'
+        }
+      }
     } else {
       if (documentType === "factura") {
         objFlatten.invoice.vendor_id = supplier?.supplier?.code
-      } else if (documentType === "albarán") {  
+      } else if (documentType === "albarán") {
         objFlatten.delivery.vendor_id = supplier?.supplier?.code
       }
     }
+
+
+    const supplierType = supplier?.supplier?.supplier_type || false
+
+
+    console.log('documentType', documentType)
+    console.log('supplierType', supplierType)
 
     if (documentType === "factura") {
       if (!supplierType) {
@@ -94,9 +112,10 @@ const telematelFilter = async ({
           reference: supplier?.supplier?.user_character4
         })
 
+
         objFlatten.invoice.lines = [{
           product_id: supplier?.supplier?.user_character4,
-          description: product.product.description_short,
+          description: product?.product?.description_short,
           supplier_delivery_note_id: '',
           quantity: parseFloat(1.00),
           price_quantity: parseFloat(1.00),
@@ -122,7 +141,7 @@ const telematelFilter = async ({
         objFlatten.invoice.invoice_type = 'S'
       } else {
         const summedPrices = {};
-        
+
         for (let line of objFlatten.invoice.lines) {
           const noteId = line.supplier_delivery_note_id?.replace('R-', '') || '';
           if (!summedPrices[noteId]) {
@@ -130,6 +149,7 @@ const telematelFilter = async ({
           }
           summedPrices[noteId] += (line.price * line.price_quantity);
         }
+
 
         const newLines = Object.entries(summedPrices).map(([noteId, totalPrice], index) => ({
           product_id: supplier.supplier.user_character4,
@@ -145,22 +165,39 @@ const telematelFilter = async ({
 
         objFlatten.invoice.lines = newLines;
       }
-      
+
+      // objFlatten.invoice.taxes = []
       objFlatten.invoice.taxes = [{
+        tax_line: 1,
         tax_id: 1,
         tax_type: 1,
         tax_base: parseFloat(processedData.partialAmount),
         tax_amount: parseFloat(processedData.taxesAmount),
-
         invoice_tax_amount: parseFloat(processedData.totalAmount),
         tax_rate: parseFloat(processedData.taxesRate),
         description_type_tax: 'IVA',
         type_tax: 'IVA'
       }]
-      
+
+
+      if (processedData.taxesAmountIRPF !== 'NOT FOUND') {
+        objFlatten.invoice.taxes.push({
+          tax_line: 2,
+          tax_id: 1,
+          tax_type: 1,
+          tax_base: parseFloat(processedData.partialAmount),
+          tax_amount: parseFloat(processedData.taxesAmountIRPF),
+          invoice_tax_amount: parseFloat(processedData.totalAmount),
+          tax_rate: parseFloat(processedData.taxesRateIRPF),
+          description_type_tax: 'IRPF',
+          type_tax: 'IRPF'
+        })
+      }
+
       delete objFlatten.invoice.vendor_id
       objFlatten.invoice.invoice_type = 'A'
 
+      // console.log('objFlatten.invoice', objFlatten.invoice)
       const api_factura = await axios.post(`http://${host}:${port}/gomanage/web/data/apitmt-purchases-invoicenotifications/`, {
         ...objFlatten.invoice
       }, {
@@ -185,7 +222,7 @@ const telematelFilter = async ({
             id: objFlatten.delivery.vendor_id,
             reference: line.product_reference
           })
-          
+
           if (!product.success) {
             line.product_id = supplier?.supplier?.user_character4
           } else {
@@ -198,6 +235,9 @@ const telematelFilter = async ({
       }
       objFlatten.delivery.lines = products
 
+
+      console.log('objFlatten.delivery', objFlatten.delivery)
+      // console.log('objFlatten.delivery', objFlatten.delivery.lines)
       const api_albaran = await axios.post(`http://${host}:${port}/gomanage/web/data/apitmt-purchases-deliverynotifications/`, {
         ...objFlatten.delivery
       }, {
@@ -222,9 +262,11 @@ const getSupplier = async ({
   token,
   host,
   port,
-  id
+  id,
 }) => {
   try {
+
+
     const query = `query GetSupplier {
         master_files {
           suppliers(first: 1, where: {tax_identification_number: { equals: "${id}" }}) {
@@ -276,7 +318,7 @@ const getProduct = async ({
   try {
     let params = {}
 
-    if(!id){
+    if (!id) {
       params = {
         product_id: reference
       }

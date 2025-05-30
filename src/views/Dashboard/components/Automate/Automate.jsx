@@ -11,6 +11,7 @@ import { IoShareSocialSharp } from "react-icons/io5";
 import searchMagnify from "../../assets/searchMagnify.svg";
 
 import automation from "../../assets/automation.svg";
+import automationIconGrey from "../../assets/automationIconGrey.svg";
 import IniAutomate from "./panelAutomate/IniAutomate";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
@@ -208,16 +209,19 @@ const Automate = ({
         >
           {!userAutomations?.length <= 0 && (
             <>
-              <Button
-                headerStyle={{
-                  height: "37px",
-                  width: "37px",
-                  border: "none",
-                  padding: "0",
-                }}
+              <Button headerStyle={{all:'unset'}}
+                // headerStyle={{
+                //   height: "37px",
+                //   width: "37px",
+                //   border: "none",
+                //   padding: "0",
+                // }}
                 action={() => setShowIniAutomate((prev) => !prev)}
               >
-                <img src={automation} alt="automation" />
+                <div className={styles.automationIconContainer}>
+
+                <img src={automationIconGrey} alt="automation" />
+                </div>
 
                 {/* <IoShareSocialSharp size={24} /> */}
               </Button>

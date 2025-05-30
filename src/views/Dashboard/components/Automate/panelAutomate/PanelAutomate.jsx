@@ -5,6 +5,7 @@ import { AutomateDataComponent } from "../utils/automatesJson";
 import { useDispatch, useSelector } from "react-redux";
 import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import automation from "../../../assets/automation.svg";
+import {ReactComponent as MoreInfoIcon} from "../../../assets/moreInfoIcon.svg";
 import CustomSearchbar from "../../CustomSearchbar/CustomSearchbar";
 import SelectCurrencyPopup from "../../SelectCurrencyPopup/SelectCurrencyPopup";
 import HeaderCard from "../../HeaderCard/HeaderCard";
@@ -29,6 +30,7 @@ import SelectAgentModal from "../../../screens/ChatView/SelectAgentModal/SelectA
 import { useNavigate } from "react-router-dom";
 import i18next from "i18next";
 import FiltersDropdownContainer from "../../FiltersDropdownContainer/FiltersDropdownContainer";
+
 
 const PanelAutomate = ({
   type,
@@ -69,7 +71,7 @@ const navigate = useNavigate()
   const dispatch = useDispatch();
 
     const [selectedOption, setSelectedOption] = useState({
-      ['Orden Alfabético']: "A-Z",
+      // ['Orden Alfabético']: "A-Z",
       [t("orderByType")]: t('all'), // Valor predeterminado para "Orden Alfabético"
       
     });
@@ -304,6 +306,24 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
             title={title || t("addAutomation")}
             setState={close}
             setIsModalAutomate={setIsModalAutomate}
+            childrenLeft={<Button headerStyle={{all:"unset"}}
+             action={() => {
+              setShowSelectAgent(true)
+                // navigate(`/admin/chat/${selectedAgent._id}`, {
+                //   state: {
+                //     rowId: finalTranscript,
+                //   },
+                // });
+            }}>
+              <MoreInfoIcon className={styles.moreInfoContainer}/>
+             {/* <div className={styles.moreInfoContainer}>
+                       <img style={{color:"black"}}
+                         className={styles.iconIfno}
+                         src={moreInfoIcon}
+                         alt="help"
+                       />{" "}
+                       </div> */}
+            </Button>}
           >
             {selectedEmailConnection.email && handleShowTestConnection() ? (
               <Button
@@ -340,16 +360,6 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
                 )}
               </Button>
             )}
-            <Button action={() => {
-              setShowSelectAgent(true)
-                // navigate(`/admin/chat/${selectedAgent._id}`, {
-                //   state: {
-                //     rowId: finalTranscript,
-                //   },
-                // });
-            }}>
-              {t('help')}
-            </Button>
             <Button
               action={async () => {
                 await handleAddAutomation();
@@ -371,15 +381,13 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
                 setSearchTerm={setSearchTerm}
                 father={"panelAutomate"}
                 customStyle={{
-                  flexDirection: "column",padding: "6px 0px"}}
-                children={
-                  <FiltersDropdownContainer
+                 justifyContent: "center"}}
+              />
+              <FiltersDropdownContainer
                                 setSelectedFilters={setSelectedOption}
                                 selectedFilters={selectedOption}
                                 options={options}
                               />
-                }
-              />
                 
               {/* <div className={styles.buttons_header}>
                 <button
@@ -405,7 +413,7 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
                 <React.Fragment key={renderKey}>
                   <p style={{ fontWeight: "bold", fontSize: "14px" }}>
                     {`(${dataFilter.filter((card) => card.role === "input").length})`}{" "}
-                    {t("inputAutomations")}
+                    {t("allAutomations")}
                   </p>
                   <div className={styles.cardsContainer}>
                     {dataFilter.filter((card) => card.role === "input")
