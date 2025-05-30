@@ -450,9 +450,6 @@ const attachCustomPaymentMethodController = async (req, res) => {
 
     const { paymentMethodId } = req.body
 
-
-    // const { cardNumber, expirationDate, securityCode } = req.body
-
     const user = req.user
     const id = user._id.split('_').pop()
 
@@ -496,22 +493,7 @@ const attachCustomPaymentMethodController = async (req, res) => {
       }
     }
 
-    // await stripe.paymentMethods.attach(paymentMethodId, {
-    //   customer: stripeCustomerId,
-    // });
-    // Step 3: Create a test payment method using tok_visa
-    // const createdPaymentMethod = await stripe.paymentMethods.create({
-    //   card: {
-    //     token: "tok_visa", // Using a test token for Visa
-    //   },
-    //   type: "card",
-    //   // card: {
-    //   //   number: cardNumber,
-    //   //   exp_month: parseInt(expirationDate.split('/')[0], 10),
-    //   //   exp_year: parseInt(expirationDate.split('/')[1], 10),
-    //   //   cvc: securityCode
-    //   // }
-    // });
+ 
 
     // Step 4: Attach the payment method to the customer
     const attachmentResponse = await stripe.paymentMethods.attach(

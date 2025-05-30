@@ -43,9 +43,9 @@ const DynamicTable = ({
   const {user} = useSelector(state => state.user)
   const dispatch = useDispatch()
 
-  const initialOrder = user?.tableView[fatherOrder]?.length
-  ? user.tableView[fatherOrder].map((col) => col.key)
-  : columns.map((c) => c.key);
+  const initialOrder = user?.tableView?.[fatherOrder]?.length
+  ? user?.tableView[fatherOrder].map((col) => col.key)
+  : columns?.map((c) => c.key);
 
   
 
