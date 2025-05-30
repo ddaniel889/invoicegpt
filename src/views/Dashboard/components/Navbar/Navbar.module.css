@@ -110,13 +110,20 @@
     display: flex;
     align-items: center;
   }
+
+  @media (width<=1000px) {
+    height: 40%;
+    > div {
+      align-items: flex-start;
+    }
+  }
+
   .language {
     display: flex;
     height: 100%;
     align-items: center;
   }
 }
-
 .nav {
   cursor: pointer;
   display: flex;
@@ -284,16 +291,23 @@
     -ms-transition: left 0.3s ease-in-out;
     -o-transition: left 0.3s ease-in-out;
     -webkit-transition: left 0.3s ease-in-out;
+    @media (width<=1000px) {
+      padding: 15px 10px;
+      justify-content: space-between;
+    }
     .btnContainerNavbar {
       width: 100%;
-      flex-wrap: wrap;
       button {
         width: 100%;
         height: fit-content;
       }
     }
   }
-
+  .profileStart{
+    @media (width<=1000px) {
+      justify-content: start;
+    }
+  }
   .chevDownIcon {
     filter: brightness(100%);
 

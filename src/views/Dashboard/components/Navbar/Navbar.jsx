@@ -80,8 +80,7 @@ const Navbar = () => {
         <img src={menuIcon} alt="Menu Icon" />
       </button>
       <div
-        className={`${styles.navLinks} ${menuOpen ? styles.navLinksOpen : styles.navLinksClosed
-          }`}
+        className={`${styles.navLinks} ${menuOpen ? styles.navLinksOpen : styles.navLinksClosed} ${user && styles.profileStart}`}
       >
         <div className={styles.navFlex}>
           <div className={styles.nav}>
@@ -120,6 +119,7 @@ const Navbar = () => {
                       <Solutions
                         showSolutions={showSolutions}
                         setShowSolutions={setShowSolutions}
+                        isMobile={isMobile}
                       />
                     </div>
                   ) : link === "language" ? (

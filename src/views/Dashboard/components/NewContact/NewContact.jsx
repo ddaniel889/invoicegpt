@@ -1086,15 +1086,12 @@ const NewContact = ({
                       <strong>{t("address")}</strong>
                     </p>
                     <div className={styles.optionsDetailsBill}>
-                      <Button
-                      type="white"
-                        action={handleAddBillingDetail}
-                        headerStyle={{
-                          borderRadius:"999px"
-                        }}
-                      >
-                     <AddBlack/>   {t("addAddress")}
-                      </Button>
+                      <ButtonDiferentContentScreen 
+                          threshold={768}
+                          smallContent={<AddBlack/>}
+                          largeContent={   <><AddBlack/>{t("addAddress")}</>}
+                          buttonProps={{ type: "white", action: (e) => handleAddBillingDetail(e) ,   headerStyle: {borderRadius: "999px"}}}
+                          />
 
                       <Button
                       type="green"
@@ -1206,11 +1203,12 @@ const NewContact = ({
                   <div className={styles.detailsBill}>
                     <p>{t("payMethod")}</p>
                     <div className={styles.optionsDetailsBill}>
-                      <Button type="white" action={addPayMethod} headerStyle={{
-                        borderRadius:"999px"
-                      }}>
-                    <AddBlack/>    {t("addPayMethod")}
-                      </Button>
+                      <ButtonDiferentContentScreen 
+                          threshold={768}
+                          smallContent={<AddBlack/>}
+                          largeContent={   <><AddBlack/>{t("addPayMethod")}</>}
+                          buttonProps={{ type: "white", action: (e) => addPayMethod(e) ,   headerStyle: {borderRadius: "999px"}}}
+                          />
                       <Button
                         action={() => {
                           setContactData((prev) => {

@@ -28,8 +28,9 @@ import { ReactComponent as TechnicalSupport } from "../../../assets/TechnicalSup
 import { ReactComponent as HelpCenter } from "../../../assets/HelpCenter.svg";
 import Button from "../../Button/Button";
 import { useNavigate } from "react-router-dom";
+import HeaderCard from "../../HeaderCard/HeaderCard";
 
-const Solutions = ({showSolutions, setShowSolutions}) => {
+const Solutions = ({showSolutions, setShowSolutions,isMobile}) => {
   const [t] = useTranslation("Landing");
 
   const solutionsPlatform = [
@@ -207,6 +208,17 @@ const Solutions = ({showSolutions, setShowSolutions}) => {
 
     <div className={styles.container}>
     <div className={styles.content}>
+      {isMobile && (
+
+        <HeaderCard
+        setState={setShowSolutions}
+        headerStyle={{
+          width: "100%",
+          background: "transparent",
+          padding: "0",
+        }}
+        ></HeaderCard>
+      )}
         <p>{t("intelligentAutomation")}</p>
         <span>{t("solutionsDesc")}</span>
 

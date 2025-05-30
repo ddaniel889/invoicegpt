@@ -85,6 +85,7 @@ import {
 } from "../../../../slices/agentSlices.js";
 import { languageFlags } from "../../../../utils/flags.js";
 import i18n from "../../../../i18.js";
+import Scroller from "./ChatTags/Scroller.jsx";
 
 const ChatMenu = ({
   chatId,
@@ -199,7 +200,7 @@ const ChatMenu = ({
 
   const [swiped, setSwiped] = useState(false);
 
-  useSwipe(setSwiped);
+  // useSwipe(setSwiped);
 
   const [selectedOption, setSelectedOption] = useState(false);
 
@@ -909,7 +910,8 @@ export const ChatBody = ({
   setContainsArroba,
   containsArroba,
   handleSelectItem,
-  parseText
+  parseText,
+  windowWidth
 }) => {
   useEffect(() => {
     if (!inputValue && proptText) {
@@ -1873,28 +1875,38 @@ export const ChatBody = ({
           </div>
       </div>
           {!isAgentPopup && renderMessage()}
-
-          {!inputValue && messages?.length === 0 && !isAgentPopup && (
-            <div className={styles.buttonContainer}>
-              {actions.map((action, index) => (
-                <button
-                  key={index}
-                  onClick={() =>
-                    handleChat({
-                      text: action.text,
-                      agent: selectedAgent?.name,
-                      id: action?.id,
-                    })
-                  }
-                >
-                  <img src={action.img} alt="Icon" />
-                  {action.text}
-                  <GrayDiagonalArrow />
-                </button>
-              ))}
-            </div>
-          )}
         </div>
+       {windowWidth >= 768 ? (
+  !inputValue && messages?.length === 0 && !isAgentPopup ? (
+    <div className={styles.buttonContainer}>
+      {actions.map((action, index) => (
+        <button
+          key={index}
+          onClick={() =>
+            handleChat({
+              text: action.text,
+              agent: selectedAgent?.name,
+              id: action?.id,
+            })
+          }
+        >
+          <img src={action.img} alt="Icon" />
+          {action.text}
+          <GrayDiagonalArrow />
+        </button>
+      ))}
+    </div>
+  ) : null
+) : (
+  <Scroller
+    direction="left"
+    speed="slow"
+    handleChat={handleChat}
+    isAction={true}
+    content={actions}
+    selectedAgent={selectedAgent}
+  />
+)}
 
         {!inputValue && messages?.length === 0 && !isAgentPopup && (
           <ChatTags handleChat={handleChat} />
@@ -2540,6 +2552,7 @@ const ChatView = ({}) => {
         )}
         <ChatBody
           isLoadBot={isLoadBot}
+          windowWidth={windowWidth}
           handleChat={handleChat}
           messages={messages}
           setMessages={setMessages}

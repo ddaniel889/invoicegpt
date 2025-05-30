@@ -11,7 +11,9 @@
   position: fixed;
   top: 50px;
   right: 0px;
-
+  @media (width<=1000px) {
+    top: 0;
+  }
   &:hover {
     display: flex;
   }
@@ -20,6 +22,9 @@
     height: calc(100vh - 50px);
     overflow: scroll;
     margin: 0 auto;
+    @media (width<=1000px) {
+      height: 100vh;
+    }
   }
 
   .content {
