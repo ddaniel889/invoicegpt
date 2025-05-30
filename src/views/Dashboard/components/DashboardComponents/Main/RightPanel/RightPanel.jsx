@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from "react-router-dom";
 import styles from './RightPanel.module.css';
 
 const RightPanel = () => {
@@ -72,13 +73,17 @@ const PanelsSection = () => {
 
 // Componente de Panel de Chat
 const ChatPanel = () => {
+    const navigate = useNavigate();
+      
     return (
         <div className={styles.chatPanel}>
             <div className={styles.chatIcon}>💬</div>
             <div className={styles.chatDescription}>
                 Más Datos y Analíticas en el Chat
             </div>
-            <button className={styles.chatButton}>
+            <button className={styles.chatButton} onClick={() => {
+                navigate("/admin/chat")
+            }}>
                 🤖 Habla con FacturaGPT
             </button>
         </div>

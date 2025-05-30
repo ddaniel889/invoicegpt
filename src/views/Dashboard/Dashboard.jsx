@@ -522,6 +522,7 @@ const Dashboard = () => {
             </div>
           </div>
         </div>
+
         <div className={styles.expenseAccounts}>
           <div className={styles.expenseAccountsHeader}>
             {[t('incomeAndExpenses'), t('contacts'), t('assets')].map(
@@ -557,7 +558,6 @@ const Dashboard = () => {
             />}
           </div>
         </div>
-
       </>
     );
   }
