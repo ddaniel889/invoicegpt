@@ -5,6 +5,7 @@ import { ReactComponent as BlackCircleChecked } from "../../assets/blackCircleCh
 import { ReactComponent as GrayArrow } from "../../assets/grayArrow2.svg";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
+import { ReactComponent as FilterIcon } from "../../assets/S3/filterIconBars.svg";
 
 const FiltersDropdownContainer = ({
   selectedFilters = {},
@@ -124,27 +125,48 @@ const FiltersDropdownContainer = ({
       search: `?${searchParams.toString()}`,
     }, { replace: true }); // evita recargar o añadir al historial
   }
+ const [width, setWidth] = useState(window.innerWidth);
 
+  useEffect(() => {
+    const handleResize = () => setWidth(window.innerWidth);
+
+    window.addEventListener("resize", handleResize);
+    
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
   return (
     <>
       {isOpen && (
         <div className={styles.bg} onClick={handleDropdownToggle}></div>
       )}
-      <div className={styles.dropdownContainer}>
+      <div className={styles.dropdownContainer} style={{minWidth:width<=768 && 'fit-content'}}>
         <div
           className={styles.filterSort}
           onClick={handleDropdownToggle}
           ref={dropdownRef}
         >
-          <span className={styles.sortBy}>
-            {t('sortBy')}:{" "}
-          </span>
-          <b>
-            {currentOptionSelected ? t(`${currentOptionSelected}`) : selectedFilters && Object.keys(selectedFilters).length
-              ?  t('filtersApplied')
-              : t('select')}
-          </b>
-          <FaChevronDown className={styles.chevronIcon} />
+          {width <= 768 ? (
+            <>
+            <div className={styles.searchIconsWrappers}>
+              <FilterIcon/>
+            </div>
+            </>
+          ) : (
+            <>
+              <span className={styles.sortBy}>
+                {t('sortBy')}:
+              </span>
+              <b>
+                {currentOptionSelected 
+                  ? t(`${currentOptionSelected}`) 
+                  : selectedFilters && Object.keys(selectedFilters).length 
+                    ? t('filtersApplied') 
+                    : t('select')}
+              </b>
+              <FaChevronDown className={styles.chevronIcon} />
+            </>
+            
+          )}
         </div>
 
         {isOpen && (

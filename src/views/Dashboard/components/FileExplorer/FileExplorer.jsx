@@ -784,7 +784,7 @@ export default function FileExplorer({
       (userFilters.selectedTags && userFilters.selectedTags.length > 0) ||
       (userFilters.selectedTypes && userFilters.selectedTypes.length > 0));
 
-  useSwipe(setSwiped);
+  // useSwipe(setSwiped);
 
   const [renameFolder, setRenameFolder] = useState("");
   const [tempFileNames, setTempFileNames] = useState({});

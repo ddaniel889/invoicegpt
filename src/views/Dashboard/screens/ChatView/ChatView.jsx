@@ -200,7 +200,7 @@ const ChatMenu = ({
 
   const [swiped, setSwiped] = useState(false);
 
-  useSwipe(setSwiped);
+  // useSwipe(setSwiped);
 
   const [selectedOption, setSelectedOption] = useState(false);
 

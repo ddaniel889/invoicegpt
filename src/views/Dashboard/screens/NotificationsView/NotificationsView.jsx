@@ -186,7 +186,7 @@ const NotificationsView = () => {
         // }}
       >
         <ClientsHeader
-          title={`${t("notificationManagement")} (${total})`}
+          title={`${t("notificationManagement")}${total && total > 0 ? ` (${total})` : ""}`}
           ref={searchInputRef}
           additionalInfo={
             <>
