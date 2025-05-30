@@ -9,7 +9,7 @@ export const TokenInput = ({ currentToken, roleType, routes }) => {
   const [token, setToken] = useState(new Array(length).fill(""));
   const inputRefs = useRef([]);
 useEffect(()=>{
-  console.log(token)
+  console.log(currentToken)
 },[])
   const handleVerifyToken = (code) => {
     if (code === currentToken) {

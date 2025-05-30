@@ -19,6 +19,7 @@ import {
   sendOTP,
   updateUser,
   updateAccountPassword,
+  sendVerifyCode,
 } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
 import sentEmail from "../../assets/sentEmail.svg";
@@ -205,7 +206,9 @@ const DashboardLogin = () => {
           return;
         }
         if(response.payload.secondFactorAuth){
-          setValidateToken("123456")
+          let newToken=String(Math.floor(100000 + Math.random() * 900000))
+          setValidateToken(newToken)
+          //const resp = await dispatch(sendVerifyCode({ nombre:"lautaro", email: "eclipsisnocte@gmail.com", language:"Español", newToken})).unwrap();
           setUserValidateRoute(response.payload.role)
           setMode("token")
           return
