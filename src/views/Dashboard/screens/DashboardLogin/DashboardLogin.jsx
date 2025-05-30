@@ -28,7 +28,7 @@ import { FaLock } from "react-icons/fa";
 import { sendRecoveryCode, verifyRecoveryCode } from "../../../../actions/user";
 import LoginButton from "./LoginButton/LoginButton";
 import FooterLanding from "../../components/FooterLanding/FooterLanding";
-import { OTPInputA, TokenInput } from "../../components/TokenInput/OtpInput";
+import { TokenInput } from "../../components/TokenInput/TokenInput";
 
 const DashboardLogin = () => {
   const { t } = useTranslation("dahsboardLogin");
