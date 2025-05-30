@@ -25,6 +25,7 @@ import PaginationTables from "../../components/PaginationTables/PaginationTables
 import { useTranslation } from "react-i18next";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
 import { selectDocument } from "../../../../slices/userSlices";
+import { updateAccount } from "../../../../actions/user";
 
 const Docs = () => {
   const [t] = useTranslation("Transctions");
@@ -159,6 +160,10 @@ const Docs = () => {
     Activos: "Todos", // Valor predeterminado para los activos, puedes usar "Todos" o el estado que prefieras
   });
 
+    const setOrderedTable = (orderedColumns) => {
+       dispatch(updateAccount({data:{...user,tableView: {...user?.tableView, docs:orderedColumns}}}))
+    }
+
   const getDocuments = async () => {
     const response = await dispatch(
       getAllDocsByContact({
@@ -211,7 +216,7 @@ const Docs = () => {
     }
   };
 
-  const renderRow = (row, index, onSelect) => (
+  const renderRow = (row, index, onSelect,orderedColumns) => (
     <tr
       key={index}
       className={styles.optionsTr}
@@ -294,11 +299,95 @@ const Docs = () => {
           </div>
         </div>
       </td>
-      <td className={styles.idContainer}>
+
+        {orderedColumns.map(({ key }) => {
+    const value = key === "id"
+      ? <div className={styles.idContainer}><img src={pdf} className={styles.pdfIcon} />
+        <p> {row._id}</p></div>
+      : key === "createdAt"
+      ? row.createdAt ? <AgoDate dateString={row.createdAt} /> : ""
+      : key === "description"
+      ?  <p
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "start",
+          }}
+        >
+          {row?.description
+            ? row?.description.map((item, index) => (
+                <span key={index}>{item}</span>
+              ))
+            : t("noDescription")}
+        </p>
+      : key === "tag"
+      ? <div className={styles.tags}>
+          <span className={`${styles.tag} ${styles[row?.tag]}`}></span>
+        </div>
+      : key === "total"
+      ? <>{row?.total} {""} {user?.currency || "EUR"}</>
+      : key === "payMethod"
+      ? <>{row?.payMethod ? row?.payMethod : t("unspecified")}</>
+      : key === "state"
+      ?         <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "5px",
+          }}
+        >
+          <span className={getStateClass(row.state?.[0] || "default")}>
+            &bull;
+          </span>
+
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column-reverse",
+            }}
+          >
+            {Array.isArray(row.state) ? (
+              row.state.map((item, itemIndex) => (
+                <p
+                  key={itemIndex}
+                  style={{
+                    color: itemIndex === 1 ? "blue" : "",
+                    fontWeight: itemIndex === 1 ? "600" : "inherit",
+                    margin: "0",
+                  }}
+                  className={getStateClass(row.state[0])}
+                >
+                  {item}
+                </p>
+              ))
+            ) : (
+              <p>{row.state}</p>
+            )}
+          </div>
+        </div>
+      : key === "items"
+      ? <div className={styles.actions}>        <div className={styles.transacciones}>
+          <a
+            onClick={(e) => {
+              e.stopPropagation()
+              navigate(`/admin/panel/${row._id}`);
+            }}
+            href="#"
+          >
+            {t("seeArticles")}
+          </a>
+          <span>(2.345)</span>
+        </div> </div>
+      : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
+
+    return <td key={key}>{value}</td>;
+  })}
+
+
+      {/* <td className={styles.idContainer}>
         <img src={pdf} className={styles.pdfIcon} />
         <p> {row._id}</p>
       </td>
-
       <td>
         <p
           style={{
@@ -376,15 +465,15 @@ const Docs = () => {
           </a>
           <span>(2.345)</span>
         </div>
-      </td>
+      </td> */}
     </tr>
   );
   const tableHeaders = [
     { label: t("idTransactions"), key: "id" },
     { label: t("descriptionAndCategory"), key: "description" },
     { label: t("notes"), key: "tag" },
-    { label: t("total"), key: "totalAmount" },
-    { label: t("date"), key: "invoiceIssueDate" },
+    { label: t("total"), key: "total" },
+    { label: t("date"), key: "date" },
     { label: t("maturity"), key: "expirationDate" },
     { label: t("payMethod"), key: "payMethod" },
     { label: t("state"), key: "state" },
@@ -629,6 +718,8 @@ const Docs = () => {
             onSelectAll={selectAllContacts}
             onSelect={toggleSelection}
             path="doc.totalData."
+            setOrderedTable={setOrderedTable}
+            fatherOrder={'docs'}
           />
         )}
       </div>

@@ -48,6 +48,30 @@ const PanelTemplate = ({
   const [clickTimer, setClickTimer] = useState(null);
   const [showSidebar, setShowSidebar] = useState(false);
   const [numNotification, setNumNotification] = useState(0);
+  const [leftW, setLeftW] = useState()
+  // const [leftWidth, setLeftWidth] = useState();
+
+  console.log('esto es children',children)
+
+const handleMouseD = (e) => {
+  const startX = e.clientX;
+  const startWidth = leftWidth;
+
+  const handleMouseMove = (e) => {
+    const newWidth = startWidth + e.clientX - startX;
+    setLeftWidth(newWidth);
+  };
+
+  const handleMouseUp = () => {
+    window.removeEventListener("mousemove", handleMouseMove);
+    window.removeEventListener("mouseup", handleMouseUp);
+  };
+
+  window.addEventListener("mousemove", handleMouseMove);
+  window.addEventListener("mouseup", handleMouseUp);
+};
+
+
   const handleProfileClick = () => {
     setClickCount((prev) => prev + 1);
 
@@ -341,10 +365,31 @@ const PanelTemplate = ({
         </>
 
    
-        <div className={styles.contentTemplate} style={ customContentTemplate}>{children}</div>
+        <div className={styles.contentTemplate} style={ customContentTemplate}>
+ {children}
+          </div>
       </div>
     </div>
   );
 };
 
 export default PanelTemplate;
+
+
+/*            <div style={{ width: `${leftWidth}px`, background: "lightblue" }}>
+              {children}
+
+  </div>
+
+  <div
+    style={{
+      width: "5px",
+      cursor: "col-resize",
+      background: "#ccc"
+    }}
+    onMouseDown={handleMouseDown}
+  ></div>
+
+  <div style={{ flex: 1, background: "lightgray" }}>
+    {children}
+  </div>*/
