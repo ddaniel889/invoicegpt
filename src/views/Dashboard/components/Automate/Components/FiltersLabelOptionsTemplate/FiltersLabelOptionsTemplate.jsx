@@ -180,7 +180,7 @@ const FiltersLabelOptionsTemplate = ({
       }
     }, [showCarousel, formAutomateContainerRef]);
     /* Fin de Referencia a la automatización */
-
+console.log('testeando label',configuration?.labels?.[index]?.filters[filterIndex].labels)
   return (
     <div className={styles.FiltersLabelOptionsTemplate}>
       {/* <CustomDropdown
@@ -263,11 +263,11 @@ const FiltersLabelOptionsTemplate = ({
           formAutomateContainerRef={formAutomateContainerRef}
         />
       )}
-      {filterIndex}
+      {/* {filterIndex} */}
 <MentionInput
 
   mentionOptions={configuration?.labels?.[index]?.conditions || []}
-  textConfiguration={configuration?.labels?.[index]?.filters?.[filterIndex].labelsText || ""}
+  textConfiguration={configuration?.labels?.[index]?.filters[filterIndex].labels || ""}
   textPlain={configuration?.labels?.[index]?.filters?.[filterIndex].plainTextLabels || ""}
   onTextChange={(text) => handleConfigurationChange('labels', text, index,filterIndex)}
   onPlainTextChange={(text) => handleConfigurationChange('plainTextLabels', text, index,filterIndex)}

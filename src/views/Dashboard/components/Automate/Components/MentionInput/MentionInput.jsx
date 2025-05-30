@@ -317,7 +317,12 @@ const MentionInput = ({
   const [htmlContent, setHtmlContent] = useState('');
   const [plainText,setPlainText] = useState('')
   const editableRef = useRef(null);
-  
+  const [showMentionMenu, setShowMentionMenu] = useState(false);
+const [mentionPosition, setMentionPosition] = useState({ top: 0, left: 0 });
+const [mentionTriggerIndex, setMentionTriggerIndex] = useState(null);
+const [mentionSearch, setMentionSearch] = useState('');
+const [caretOffset, setCaretOffset] = useState(0);
+
 
 console.log('textConfiguration',textConfiguration)
 
@@ -330,23 +335,52 @@ useEffect(() => {
 
 
 useEffect(() => {
-  onTextChange(htmlContent)
-  onPlainTextChange(new DOMParser().parseFromString(htmlContent, 'text/html').body.textContent || '')
-  setPlainText(new DOMParser().parseFromString(htmlContent, 'text/html').body.textContent || '')
+  if(htmlContent != '') {
 
+    onTextChange(htmlContent)
+  }
+    onPlainTextChange(new DOMParser().parseFromString(htmlContent, 'text/html').body.textContent || '')
+    setPlainText(new DOMParser().parseFromString(htmlContent, 'text/html').body.textContent || '')
+    
 }, [htmlContent])
+
 const handleInput = () => {
   const element = editableRef.current;
   if (!element) return;
 
-  // 🔹 Guardar la posición del cursor antes de cambiar el contenido
   const selection = window.getSelection();
+  if (!selection.rangeCount) return;
   const range = selection.getRangeAt(0);
-  const startOffset = range.startOffset;
-  const startContainer = range.startContainer;
 
-  let content = element.innerText;
+  // Obtener posición caret en texto plano
+  const preCaretRange = range.cloneRange();
+  preCaretRange.selectNodeContents(element);
+  preCaretRange.setEnd(range.endContainer, range.endOffset);
+  const caretOffset = preCaretRange.toString().length;
+  const caretOffsetLocal = preCaretRange.toString().length;
+  setCaretOffset(caretOffsetLocal);
+  
+  const content = element.innerText;
 
+  // Buscar si hay @ válido antes del caret (inicio o espacio) y extraer texto para filtro
+  const textBeforeCaret = content.slice(0, caretOffset);
+  const mentionMatch = textBeforeCaret.match(/(?:^|\s)@(\w*)$/);
+
+  if (mentionMatch) {
+    setShowMentionMenu(true);
+    setMentionTriggerIndex(caretOffset - mentionMatch[1].length - 1);
+    setMentionSearch(mentionMatch[1]);
+
+    // Posicionar menú en caret
+    const rect = range.getBoundingClientRect();
+    setMentionPosition({ top: rect.bottom + window.scrollY, left: rect.left + window.scrollX });
+  } else {
+    setShowMentionMenu(false);
+    setMentionSearch('');
+    setMentionTriggerIndex(null);
+  }
+
+  // Reemplazar menciones por spans con clase y espacio después si es al final
   const sortedMentions = [...mentionOptions].sort(
     (a, b) => b.title.length - a.title.length
   );
@@ -355,57 +389,108 @@ const handleInput = () => {
   sortedMentions.forEach(({ title }) => {
     const escapedTitle = title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const mentionRegex = new RegExp(`@${escapedTitle}(?!\\S)`, 'g');
-    newContent = newContent.replace(
-      mentionRegex,
-      `<span class="mention">@${title}</span>`
-    );
+    newContent = newContent.replace(mentionRegex, (match, offset, string) => {
+      const isEnd = offset + match.length === string.length;
+      return `<span class="mention">@${title}</span>${isEnd ? '&nbsp;' : ''}`;
+    });
   });
 
-  // 🔹 Reemplazar el contenido sin perder el caret
+  // Reemplazar contenido editable con spans
   element.innerHTML = newContent;
 
-  // 🔹 Restaurar el caret en su lugar original si es posible
-  try {
-    const newRange = document.createRange();
-    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, null);
-    let currentNode = null;
-    let currentOffset = startOffset;
-    let offsetCount = 0;
+  // Restaurar cursor a la posición original
+  let charIndex = 0;
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, null);
+  let node;
+  let found = false;
 
-    while (walker.nextNode()) {
-      currentNode = walker.currentNode;
-      if (offsetCount + currentNode.length >= startOffset) {
-        currentOffset = startOffset - offsetCount;
-        break;
-      }
-      offsetCount += currentNode.length;
-    }
+  while (!found && (node = walker.nextNode())) {
+    const nextCharIndex = charIndex + node.length;
 
-    if (currentNode) {
-      newRange.setStart(currentNode, currentOffset);
+    if (caretOffset <= nextCharIndex) {
+      const offsetInNode = caretOffset - charIndex;
+
+      const newRange = document.createRange();
+      newRange.setStart(node, offsetInNode);
       newRange.collapse(true);
 
-      selection.removeAllRanges();
-      selection.addRange(newRange);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(newRange);
+
+      found = true;
     }
-  } catch (e) {
-    // fallback si falla el caret
-    element.focus();
+
+    charIndex += node.length;
   }
 
   setHtmlContent(newContent);
 };
 
 
-  const placeCaretAtEnd = (el) => {
-    el.focus();
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    range.collapse(false);
-    const sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(range);
-  };
+const handleMentionSelect = (title) => {
+  const element = editableRef.current;
+  if (!element || mentionTriggerIndex === null) return;
+
+  // Aquí usas caretOffset del estado React
+  const currentCaretOffset = caretOffset;
+
+  const content = element.innerText;
+  const before = content.slice(0, mentionTriggerIndex);
+  const after = content.slice(currentCaretOffset);
+
+  const updatedText = `${before}@${title} ${after}`;
+
+  element.innerText = updatedText;
+
+  setShowMentionMenu(false);
+  setMentionTriggerIndex(null);
+  setMentionSearch('');
+
+  const pos = before.length + title.length + 2;
+  placeCaretAtPosition(element, pos);
+
+  handleInput();
+};
+
+
+const placeCaretAtPosition = (el, chars) => {
+  el.focus();
+  const selection = window.getSelection();
+  const range = document.createRange();
+
+  let nodeStack = [el];
+  let charCount = 0;
+  let node, foundNode = null, offsetInNode = 0;
+
+  while (nodeStack.length && !foundNode) {
+    node = nodeStack.pop();
+
+    if (node.nodeType === 3) { // Text node
+      const nextCharCount = charCount + node.length;
+      if (chars <= nextCharCount) {
+        foundNode = node;
+        offsetInNode = chars - charCount;
+      } else {
+        charCount = nextCharCount;
+      }
+    } else {
+      let i = node.childNodes.length;
+      while (i--) {
+        nodeStack.push(node.childNodes[i]);
+      }
+    }
+  }
+
+  if (foundNode) {
+    range.setStart(foundNode, offsetInNode);
+    range.collapse(true);
+
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+};
+
 
   return (
     <div style={{ width: '100%' }}>
@@ -422,10 +507,40 @@ const handleInput = () => {
         }}
         suppressContentEditableWarning={true}
       />
-      <p><strong>Contenido HTML:</strong></p>
+      {/* <p><strong>Contenido HTML:</strong></p>
       <pre>{htmlContent}</pre>
       <br />
-      <pre>{plainText}</pre>
+      <pre>{plainText}</pre> */}
+{showMentionMenu && (
+  <div
+    style={{
+      position: 'absolute',
+
+      background: 'white',
+      border: '1px solid #ccc',
+      borderRadius: '4px',
+      zIndex: 1000,
+      maxHeight: '150px',
+      overflowY: 'auto',
+      minWidth: '150px'
+    }}
+  >
+    {mentionOptions
+      .filter(option =>
+        option.title.toLowerCase().startsWith(mentionSearch.toLowerCase())
+      )
+      .map((option) => (
+        <div
+          key={option.title}
+          style={{ padding: '4px 8px', cursor: 'pointer' }}
+          onClick={() => handleMentionSelect(option.title)}
+        >
+          @{option.title}
+        </div>
+      ))}
+  </div>
+)}
+
 
       <style>{`
         .mention {
