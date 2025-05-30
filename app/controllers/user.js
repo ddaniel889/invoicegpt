@@ -1830,53 +1830,94 @@ const createVariable = async (req, res) => {
     const { variableData } = req.body;
     const {
       title,
+      type,
       description,
       quantity,
-      type,
       compound,
       selected,
       population,
       zipCode,
+      dni,
+      email,
       province,
       country,
+      taxNumber,
     } = variableData;
+
     const user = req.user;
+
     if (!title || !type) {
-      return res
-        .status(400)
-        .json({ error: "El título y el tipo son obligatorios." });
+      return res.status(400).json({ error: "El título y el tipo son obligatorios." });
     }
 
     const id = user._id.split("_").pop();
     const dbVariables = await connectDB(`db_${id}_variables`);
 
-    // Crear nueva variable
-    const newVariable = {
-      _id: uuidv4(), // ID único
-      title,
-      type,
-      ...(description && { description }), // Solo agrega si existe
-      ...(quantity !== undefined && { quantity }), // Solo agrega si existe
-      ...(selected !== undefined && { selected }), // Solo agrega si existe
-      ...(compound !== undefined && { compound }), // Solo agrega si existe
-      ...(population !== undefined && { population }), // Solo agrega si existe
-      ...(zipCode !== undefined && { zipCode }), // Solo agrega si existe
-      ...(province !== undefined && { province }), // Solo agrega si existe
-      ...(country !== undefined && { country }), // Solo agrega si existe
-      userId: user._id, // Relacionado con el usuario
-    };
+    // Buscar si ya existe una variable para este usuario con mismos campos clave
+    const existing = await dbVariables.find({
+      selector: {
+        title,
+        type,
+        ...(email && { email }),
+        userId: user._id,
+      },
+      limit: 1,
+    });
 
-    // Guardar en la base de datos
-    const response = await dbVariables.insert(newVariable);
+    let result;
 
-    return res
-      .status(201)
-      .json({ message: "Variable creada exitosamente", data: response });
+    if (existing.docs.length > 0) {
+      // Si ya existe, actualizamos el documento existente
+      const existingDoc = existing.docs[0];
+
+      const updatedVariable = {
+        ...existingDoc,
+        ...(description && { description }),
+        ...(quantity !== undefined && { quantity }),
+        ...(selected !== undefined && { selected }),
+        ...(compound !== undefined && { compound }),
+        ...(population !== undefined && { population }),
+        ...(zipCode !== undefined && { zipCode }),
+        ...(dni !== undefined && { dni }),
+        ...(province !== undefined && { province }),
+        ...(taxNumber !== undefined && { taxNumber }),
+        ...(country !== undefined && { country }),
+      };
+
+      result = await dbVariables.insert(updatedVariable);
+
+      return res.status(200).json({ message: "Variable actualizada exitosamente", data: result });
+    } else {
+      // Si no existe, creamos una nueva
+      const newVariable = {
+        _id: uuidv4(),
+        title,
+        type,
+        ...(description && { description }),
+        ...(quantity !== undefined && { quantity }),
+        ...(selected !== undefined && { selected }),
+        ...(compound !== undefined && { compound }),
+        ...(population !== undefined && { population }),
+        ...(zipCode !== undefined && { zipCode }),
+        ...(dni !== undefined && { dni }),
+        ...(email !== undefined && { email }),
+        ...(province !== undefined && { province }),
+        ...(taxNumber !== undefined && { taxNumber }),
+        ...(country !== undefined && { country }),
+        userId: user._id,
+      };
+
+      result = await dbVariables.insert(newVariable);
+
+      return res.status(201).json({ message: "Variable creada exitosamente", data: result });
+    }
+
   } catch (error) {
     console.error("Error en createVariable:", error);
-    return res.status(500).json({ error: "Error al crear la variable" });
+    return res.status(500).json({ error: "Error al crear o actualizar la variable" });
   }
 };
+
 
 const getVariablesByType = async (req, res) => {
   try {

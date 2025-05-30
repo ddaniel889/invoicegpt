@@ -37,6 +37,8 @@ const SelectInfoToProcess = ({
   from,
   formAutomateContainerRef,
   type,
+  setShowVariableModal,
+  setTypeVariableModal
 }) => {
   const [t] = useTranslation("AutomatesComponent");
   const { user } = useSelector((state) => state.user)
@@ -270,8 +272,10 @@ useEffect(() => {
         return label;
       });
 
+      handleConfigurationChange('labels', newLabels);
       return newLabels;
     });
+
   };
 
   const createNewFilter = () => {
@@ -1162,8 +1166,11 @@ useEffect(() => {
                       <FiltersLabelOptionsTemplate
                         key={filter.id}
                         configuration={configuration}
+                        filterIndex={filterIndex}
                         index={index}
                         labels={labels}
+                        setShowVariableModal={setShowVariableModal}
+                        setTypeVariableModal={setTypeVariableModal}
                         handleConfigurationChange={handleConfigurationChange}
                         conditionCurrency={filter.conditionCurrency.title || ""}
                         setConditionCurrency={(value) =>

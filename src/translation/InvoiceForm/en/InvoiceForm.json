@@ -26,5 +26,17 @@
   "attachMultipleDocument": "You can attach multiple document concepts under this category:",
   "selectCurrency": "Select Currency",
   "newFolder": "New Folder",
-  "talkWithAi": "Talk with AI"
+  "talkWithAi": "Talk with AI",
+  "approveDocument": "Approve Document",
+  "state": "State:" ,
+  "Paid": "Paid",
+  "pending": "Pending",
+  "defaulted": "Defaulted",
+  "due": "Due",
+  "voided": "Voided",
+  "draft": "Draft",
+  "actions": "Actions",
+  "expirationDate": "Expiration Date",
+  "termsAndMethodsPayment": "Terms and Methods of Payment",
+  "exampleTermsAndMethod": "e.g. Payment is due within 15 days"
 }

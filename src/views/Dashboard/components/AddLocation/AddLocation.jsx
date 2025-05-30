@@ -8,11 +8,13 @@ import useCloseOnEsc from "../../../../utils/useClose";
 import { createVariable, getVariable } from "../../../../actions/user";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import DetailsBillLabel from "../InfoContact/DetailsBillLabel/DetailsBillLabel";
 const AddLocation = ({
   setShowLocationModal,
   isAnimating,
   setIsAnimating,
-  setLocation
+  setLocation,
+  billingDetails, setBillingDetails
 }) => {
   const [t] = useTranslation("InfoBill");
   const [selectedRow, setSelectedRow] = useState(null);
@@ -29,38 +31,43 @@ const AddLocation = ({
   const handleRowClick = (index) => {
     setSelectedRow(index === selectedRow ? null : index);
   };
-
+  
   const handleAddLocation = async () => {
-    if (LocationName.trim() === "") return;
-
-    const newLocation = {
-      title: LocationName,
-      population: population,
-      zipCode: zipCode,
-      province: province,
-      country: country,
-      quantity: 0,
-      compound: 'no',
-      type: "location",
-    };
-
-
-    // Esperar a que la creación de la variable termine
-    await dispatch(createVariable({ variableData: newLocation }));
-
-    // Una vez que createVariable haya terminado, despachar getVariable
-    dispatch(getVariable({ type: "location" }));
-    setLocationName("");
-    setPopulation("");
-    setZipCode("");
-    setProvince("");
-    setCountry("");
-    
+    if (billingDetails.length > 0) {
+      await Promise.all(
+        billingDetails.map((detail) =>
+          dispatch(
+            createVariable({
+              variableData: {
+                ...detail,
+                type: "location",
+                title: detail.email,
+              },
+            })
+          ).unwrap() // <- Esto es clave si estás usando createAsyncThunk
+        )
+      );
+  
+    }
+  
+    await dispatch(getVariable({ type: "location" }));
   };
+  
+
+  useEffect(() => {
+    console.log("variablesss", variables);
+    if (variables?.data?.length && billingDetails.length === 0) {
+      // Copia profunda para evitar mutar datos de Redux
+      const clonedData = variables.data.map(detail => ({ ...detail }));
+      setBillingDetails(clonedData);
+    }
+  }, [variables, billingDetails.length]);
+  
+  
 
   useEffect(() => {
     dispatch(getVariable({ type: "location" }));
-  }, [dispatch]);
+  }, []);
 
   useEffect(() => {
     setLocationes(Array.isArray(variables.data) ? variables.data : []);
@@ -80,8 +87,14 @@ const AddLocation = ({
     }, 300);
   };
 
-
+console.log('billingDetailsbillingDetails',billingDetails)
   useCloseOnEsc(setShowLocationModal)
+
+
+
+  const handleSaveUpgrade = async () => {
+    handleAddLocation()
+  };
 
   return (
     <div className={styles.overlay}>
@@ -103,16 +116,34 @@ const AddLocation = ({
             {t('cancel')}
           </Button>
           <Button
-            action={() => {
-              setLocation((prev) => ({ ...prev, name_store: selectedLocation }));
-              handleCloseNewClient();
-              //   handlePercentageChange(Number(selectedLocation), 'Location',true)
-            }}
-          >
-            {t('select')}
-          </Button>
+  action={() => {
+    const defaultBillingDetail = billingDetails.find((detail) => detail.default === true);
+
+    if (defaultBillingDetail) {
+      setLocation((prev) => ({
+        ...prev,
+        name_store: defaultBillingDetail.email, // o cualquier otro campo que necesites
+      }));
+    }
+
+    handleCloseNewClient();
+  }}
+>
+  {t('select')}
+</Button>
+
         </HeaderCard>
         <div className={styles.addLocationContent}>
+
+
+        <DetailsBillLabel
+            user={variables}
+            billingDetails={billingDetails}
+            setBillingDetails={setBillingDetails}
+            handleSave={handleSaveUpgrade}
+            />
+            </div>
+        {/* <div className={styles.addLocationContent}>
           <div className={styles.Locationes}>
             <div className={styles.row}>
 
@@ -187,8 +218,7 @@ const AddLocation = ({
                   <th className={styles.LocationName}>{t('zipCode')}</th>
                   <th className={styles.LocationName}>{t('province')}</th>
                   <th className={styles.LocationName}>{t('country')}</th>
-                  {/* <th>{t('LocationRate')}</th> */}
-                  {/* <th>{t('compositeLocation')}</th> */}
+      
                   <th className={styles.small}></th>
                 </tr>
               </thead>
@@ -217,8 +247,7 @@ const AddLocation = ({
                     <td>{Location.zipCode}</td>
                     <td>{Location.province}</td>
                     <td>{Location.country}</td>
-                    {/* <td>{Location.quantity}%</td>
-                    <td>{Location.compound}</td> */}
+                 
                     <td className={styles.small}>
                       <DeleteButton
                         action={(e) => {
@@ -232,7 +261,7 @@ const AddLocation = ({
               </tbody>
             </table>
           </div>
-        </div>
+        </div> */}
       </div>
     </div>
   );

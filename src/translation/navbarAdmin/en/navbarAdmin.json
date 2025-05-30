@@ -205,6 +205,7 @@
   "productTitle": "Products" ,
   "productDesc": "From here you can create and customize your product catalog, manage your purchases and sales, and control the inventory updated in real time thanks to the multiple available reports." ,
   "productLinkText": "Add your first product",
-  "close": "Close"
+  "close": "Close",
+  "add": "Add"
 }
 

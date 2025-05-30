@@ -38,6 +38,9 @@ import Button from "../Button/Button";
 import { updateDoc } from "../../../../actions/docs";
 import QRCodeGenerator from "../QRCodeGenerator/QRCodeGenerator";
 import ActionsPanel from "../ActionsPanel/ActionsPanel";
+import WantCancelDocument from "../WantCancelDocument/WantCancelDocument";
+import ModalStatesDoc from "../modalStatesDoc/ModalStatesDoc";
+import DynamicTable from "../DynamicTable/DynamicTable";
 export default function InvoiceForm({
   handleAddNote,
   customStyles = {},
@@ -211,6 +214,60 @@ export default function InvoiceForm({
     );
   };
 
+
+  const [showStatesStripes,setShowStatesStripes] = useState(false)
+  const [currentIdDoc, setCurrentIdDoc] = useState()
+  const tableHeaders = [
+    { label: t("Logo"), key: "Logo" },
+    { label: t("state"), key: "state" },
+    { label: t("date"), key: "date" },
+  ];
+  useEffect(() => {
+    const fn = async () => {
+      console.log('=======================')
+      if(!isNewBill) {
+console.log('este se el id',id)
+        const response = await dispatch(getOneDocsById({ docId: id }));
+            const state = response?.payload?.doc?.statesDoc
+                if(currentIdDoc !== response?.payload?.doc?._id){
+            if(state?.length > 0) {
+                setStatesStripe(state)
+                setSelectedColor(colorMap[optionsName[state[0].state]])
+        setStateStripe(optionsName[state[0].state])
+        setIcon(state[0].logo)
+         setCurrentIdDoc(response?.payload?.doc?._id)
+      }else{
+      setCurrentIdDoc(response?.payload?.doc?._id)
+      setStatesStripe([])
+      setSelectedColor(colorMap[optionsName[0]])
+        setStateStripe(optionsName[0])
+        setIcon(0)
+      }
+    }
+  }
+    }
+  fn()
+  }, [])
+
+  const colorsIndex = ["#009F7A","#FF9D00","#FF5500","#C5221F","#8A0300",]
+  const renderRow = (row, index) => (
+    <tr
+      key={index}
+    >
+      <td>{icons[row.logo]}</td>
+      <td style={{color:`${colorsIndex[row.state]}`}}>{optionsName[row.state]}</td>
+      <td>{row.createdAt ? <AgoDate
+                    dateString={
+                      row.createdAt
+                    }
+                  />:""}
+      </td>
+    </tr>
+  );
+
+const setOrderedTable= () => {
+  
+}
   return (
     <div
       className={`${styles.container} ${showInfoMobileBill && styles.showInfoMobileBill}`}
@@ -479,12 +536,30 @@ export default function InvoiceForm({
               />
             </div>
           </div>
+          {statesStripe.length > 0 &&
+            <DynamicTable 
+             columns={tableHeaders}
+            data={statesStripe}
+            renderRow={renderRow}
+            hideCheckbox={true}
+            limit={2}
+            icons={icons}
+            setShowStatesStripes={setShowStatesStripes}
+            states={optionsName}
+            setOrderedTable={setOrderedTable}
+            />}
+            
+          {showStatesStripes && <ModalStatesDoc
+              tableHeaders={tableHeaders}
+              statesStripe={statesStripe}
+              renderRow={renderRow}
+              icons={icons}
+              setShowStatesStripes={setShowStatesStripes}
+              optionsName={optionsName}/>}
 
           <Button type="white" headerStyle={{color:"#8E8E93"}}  action={() => setSectionSelected(3)}><NewChatWithAgent/> {t('talkWithAi')}</Button>
-          <Button type="white" headerStyle={{color:"#8E8E93"}}><EditWithAI/> {t('editWithAi')}</Button>
-          <div className={styles.qrContainer}>
-          <QRCodeGenerator url={`https://facturagpt.com/admin/panel/${id}`} />
-          </div>
+          {/* <Button type="white" headerStyle={{color:"#8E8E93"}}><EditWithAI/> {t('editWithAi')}</Button> */}
+         
         </header>
         <div className={styles.btnSectionsSelector}>
           <button
@@ -532,6 +607,7 @@ export default function InvoiceForm({
             setStateContact={setStateContact}
             stateDoc={stateDoc}
             isNewBill={isNewBill}
+            setStateDoc={setStateDoc}
           />
         ) : sectionSelected == 1 ? (
           <InfoActivity />
@@ -561,6 +637,7 @@ export default function InvoiceForm({
           fnUpDateDoc={fnUpDateDoc}
         />
       )}
+      
       {approveDocument && (
         <ApproveDocument
           approveDocument={approveDocument}
@@ -568,6 +645,14 @@ export default function InvoiceForm({
           setWantCancelDocument={setWantCancelDocument}
         />
       )}
+         {wantCancelDocument && (
+              <WantCancelDocument
+                setWantCancelDocument={setWantCancelDocument}
+              />
+            )}
+            {cancelDocument && (
+              <CancelDocument setCancelDocument={setCancelDocument} />
+            )}
     </div>
   );
 }

@@ -205,5 +205,6 @@
   "productTitle": "Produkte",
   "productDesc": "Hier können Sie Ihren Produktkatalog erstellen und anpassen, Ihre Einkäufe und Verkäufe verwalten und dank der zahlreichen verfügbaren Berichte den Lagerbestand in Echtzeit kontrollieren.",
   "productLinkText": "Fügen Sie Ihr erstes Produkt hinzu" ,
-  "close": "Schließen"
+  "close": "Schließen",
+  "add": "Hinzufügen"
 }

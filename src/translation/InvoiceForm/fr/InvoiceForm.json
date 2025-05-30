@@ -26,5 +26,17 @@
   "attachMultipleDocument": "Vous pouvez joindre plusieurs concepts de documents sous cette catégorie :",
   "selectCurrency": "Sélectionner la devise",
   "newFolder": "Nouveau dossier",
-  "talkWithAi": "Parlez avec l'IA"
+  "talkWithAi": "Parlez avec l'IA",
+  "approveDocument": "Approuver le document",
+  "state": "État :",
+  "Paid": "Payé",
+  "pending": "En attente",
+  "defaulted": "Défaillant",
+  "due": "Échu",
+  "voided": "Annulé",
+  "draft": "Brouillon",
+  "actions": "Actions",
+  "expirationDate": "Date d'expiration",
+  "termsAndMethodsPayment": "Conditions et modes de paiement",
+  "exampleTermsAndMethod": "ex. Le paiement est dû dans un délai de 15 jours"
 }

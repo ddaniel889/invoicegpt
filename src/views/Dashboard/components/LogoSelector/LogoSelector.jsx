@@ -2,6 +2,7 @@ import React from "react";
 import styles from "./LogoSelector.module.css";
 import Button from "../Button/Button";
 import { useTranslation } from "react-i18next";
+import { useSelector } from "react-redux";
 
 const LogoSelector = ({
   logos = [],
@@ -13,13 +14,16 @@ const LogoSelector = ({
   onFileChange,
   text,
   buttonDown = false,
+  userLogos
 }) => {
   const [t] = useTranslation("Preview");
+  const { user } = useSelector((state) => state.user)
+  console.log('logossss',logos)
   return (
     <div className={styles.labelLogoSelector}>
       <div className={styles.row}>
         <p>{text}</p>
-        {!buttonDown && <div className={styles.editButton}>{t('add')}</div>}
+        {!buttonDown && <Button action={onAddLogo} type="white"headerStyle={{borderRadius:"999px"}} >{t('add')} {text}</Button>}
       </div>
       <div className={styles.logoCorporativo}>
         {logos?.length === 0 && (
@@ -34,6 +38,7 @@ const LogoSelector = ({
               onChange={() => onSelectLogo(logo)}
               type="radio"
               name="corporativeLogo"
+              className={styles.radioInputLogoSelector}
             />
             <img src={logo} alt={t('corporateLogo')} />
             <div className={styles.delete} onClick={() => onDeleteLogo(logo)}>

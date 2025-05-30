@@ -52,5 +52,9 @@
     "write[id][title]toCustomDocuments": "Schreiben Sie [id], [title], [date], [totalamount], [contactid], [category], um hochgeladene Dokumente anzupassen.",
     "firtsDayMonth": "Am ersten Tag jedes Monats wird die erstellte Rechnung mit dem aktualisierten Datum am ausgewählten Ort gespeichert." ,
     "typeContactName": "Gib den Kundennamen ein, um zu suchen oder einen neuen zu erstellen",
-    "seeParameters": "Parameter ansehen" 
+    "seeParameters": "Parameter ansehen" ,
+    "termsAndMethodsPayment": "Zahlungsbedingungen und -methoden",
+    "exampleTermsAndMethod": "z.B. Die Zahlung ist innerhalb von 15 Tagen fällig",
+    "corporateLogo": "Firmenlogo",
+    "signature": "Unterschrift" 
 }

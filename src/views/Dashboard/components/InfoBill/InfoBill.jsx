@@ -14,6 +14,9 @@ import { ReactComponent as WhiteFolder } from "../../assets/whiteFolder.svg";
 import { ReactComponent as GrayChevron } from "../../assets/grayChevron.svg";
 import { ReactComponent as ArrowSquare } from "../../assets/whiteArrowSquareIn.svg";
 import { ReactComponent as ArrowSquareInGreen } from "../../assets/ArrowSquareInGreen.svg";
+import { ReactComponent as AssettSectionIcon } from "../../assets/AssettSectionIcon.svg";
+import { ReactComponent as ContactSectionIcon } from "../../assets/ContactSectionIcon.svg";
+import { ReactComponent as DocSectionIcon } from "../../assets/DocSectionIcon.svg";
 import SearchSVG from "../Automate/svgs/SearchSVG";
 
 import { ReactComponent as GreenFileDesk } from "../../assets/GreenFileDesk.svg";
@@ -29,12 +32,14 @@ import InputComponent from "../InputComponent/InputComponent";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
 import Advertency from "../Automate/Components/Advertency/Advertency";
+import DocSection from "./DocSection/DocSection";
 const InfoBill = ({
   stateAsset,
   setStateAsset,
   stateContact,
   setStateContact,
   stateDoc,
+  setStateDoc,
   isNewBill
 }) => {
   const dispatch = useDispatch();
@@ -211,9 +216,77 @@ const InfoBill = ({
     }
   };
 
+  const [selectedSection,setSelectedSection] = useState(0)
   return (
     <div className={styles.infoBillContainer}>
-      <div className={styles.infoBill}>
+<div className={styles.btnSectionsSelector}>
+  <button onClick={() => setSelectedSection(0)} className={selectedSection == 0 && styles.sectionSelect}><AssettSectionIcon/></button>
+  <button onClick={() => setSelectedSection(1)} className={selectedSection == 1 && styles.sectionSelect}><ContactSectionIcon/></button>
+  <button onClick={() => setSelectedSection(2)} className={selectedSection == 2 && styles.sectionSelect}><DocSectionIcon/></button>
+</div>
+{selectedSection === 0 ? (
+  <DocSection stateDoc={stateDoc} setStateDoc={setStateDoc}/>
+) : selectedSection === 1 ? (
+  <div>
+         <InfoClientBill
+          textareaPlaceHolder={t("textareaPlaceHolderContact")}
+          urlImg={profileImage}
+          placeholderInput={t("placeholderInputContact")}
+          setShowNewContact={setShowNewContactPopup}
+          contact={stateContact}
+          setStateContact={setStateContact}
+          stateDoc={stateDoc}
+          textHeader={t("textHeader")}
+          type="contact"
+          setNewAssetFather={setNewAsset}
+        />
+  </div>
+) : selectedSection === 2 ? (
+  
+  <DndContext
+  collisionDetection={closestCenter}
+  onDragEnd={handleDragEnd}
+>
+  <SortableContext items={stateAsset.map((item) => item._id)}>
+    <div
+      className={styles.parametersInfo}
+      style={{
+        height: seeArticles ? "auto" : "0px",
+        padding: seeArticles ? "20px 0" : "0px",
+        borderBottom: !seeArticles && "1px solid transparent",
+      }}
+    >
+      <div className={styles.articleBill}>
+        {stateAsset.map((item) => (
+          <AssetLine
+            key={item._id}
+            article={item}
+            id={item._id}
+            articlesEditing={articlesEditing}
+            editBaseImport={editBaseImport}
+            toggleArticleEditing={toggleArticleEditing}
+            handleDeleteActivo={handleDeleteActivo}
+            setShowTaxModal={setShowTaxModal}
+            setShowDiscountModal={setShowDiscountModal}
+            handleEditBaseImport={handleEditBaseImport}
+            handleInputChange={handleInputChange}
+            handleDeleteAsset={handleDeleteAsset}
+            setNewAsset={setNewAsset}
+            taxQuantity={taxQuantity}
+            setEditingTax={setEditingTax}
+            editingTax={editingTax}
+            handleInputChangeDiscount={handleInputChangeDiscount}
+            discountQuantity={discountQuantity}
+            editingDiscount={editingDiscount}
+          />
+        ))}
+      </div>
+    </div>
+  </SortableContext>
+</DndContext>
+) : null}
+
+      {/* <div className={styles.infoBill}>
         <InfoClientBill
           textareaPlaceHolder={t("textareaPlaceHolderContact")}
           urlImg={profileImage}
@@ -226,8 +299,8 @@ const InfoBill = ({
           type="contact"
           setNewAssetFather={setNewAsset}
         />
-      </div>
-      <div className={styles.parameters}>
+      </div> */}
+      {/* <div className={styles.parameters}>
         <div className={styles.addParameters}>
           <button onClick={handleAddParameter}>{t("AddNewParameter")}</button>
         </div>
@@ -363,13 +436,7 @@ const InfoBill = ({
         >
           <div
             className={`${styles.infoContainerWrapper}`}
-            // onClick={() => {
-            //   setShowContent({ ...showContent, info2: !showContent.info2 });
-            //   handleConfigurationChange("showContentImport", {
-            //     ...showContent,
-            //     info2: !showContent.info2,
-            //   });
-            // }}
+         
           >
             <div
               style={{
@@ -415,7 +482,6 @@ const InfoBill = ({
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        // padding: "0 10px",
                         margin: 0,
                       }}
                     >
@@ -497,9 +563,7 @@ const InfoBill = ({
                 >
                   <div
                     className={styles.infoContainerWrapper}
-                    // onClick={() =>
-                    //     setShowContent({ ...showContent, info7: !showContent.info7 })
-                    // }
+                 
                   >
                     <div
                       style={{
@@ -537,282 +601,10 @@ const InfoBill = ({
                         t('write[id][title]toCustomDocuments')
                       }
                     />
-                    {/* <Advertency
-              text={`Escribe ${automate.allVariablesFromEnPointUse.length > 3
-                ? automate.allVariablesFromEnPointUse.map(
-                  (variable, index) => {
-                    if (index >= 6) {
-                      return "";
-                    }
-                    return ` [${variable.title}]`;
-                  }
-                )
-                : automate.allVariablesFromEnPointUse.length > 0
-                  ? `${automate.allVariablesFromEnPointUse.map(
-                    (variable) => ` [${variable.title}]`
-                  )} [id], [title], [date], [totalamount]`
-                  : "[id], [title], [date], [totalamount], [contactid], [category]"
-                } ${t("toCustomizeUploadedDocuments")}`}
-            /> */}
+               
                   </div>
                 </CustomAutomationsWrapper>
-                {/* <CustomAutomationsWrapper
-          Icon={<TorkWhiteIcon />}
-          showContent={configuration?.actionExtractionFrequency}
-        >
-          <div className={styles.infoContainerWrapper} style={{ gap: "10px" }}>
-            <div
-              className={styles.infoContainer}
-              onClick={() =>
-                setShowContent({ ...showContent, info3: !showContent.info3 })
-              }
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                }}
-              >
-                {configuration?.actionExtractionFrequency && (
-                  <TorkGreenIcon height="45px" width="45px" />
-                )}
-                <div className={styles.infoContainer}>
-                  <div>{t("configureCategoryStatusProcessed")}</div>
-                  <span>{t("ifThisOptionNotSelected")}</span>
-                </div>
-              </div>
-            </div>
-
-            <OptionsSwitchComponent
-              border={"none"}
-              marginLeft={"auto"}
-              isChecked={configuration?.actionExtractionFrequency || false}
-              setIsChecked={(value) =>
-                handleConfigurationChange("actionExtractionFrequency", value)
-              }
-            />
-          </div>
-          <div
-            className={`${styles.contentContainer} ${configuration?.actionExtractionFrequency ? styles.active : styles.disabled}`}
-          >
-
-            <div className={styles.selectedVariablesContainer}>
-              {configuration?.selectedVariables?.map((variable, index) => (
-                <div key={index} className={styles.selectedVariables}>
-                  {variable.title} <DeleteButton action={() => console.log(`eliminando ${variable.title}`)} />
-                </div>
-              ))}
-
-
-            </div>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "10px",
-                justifyContent: "end",
-              }}
-            >
-
-              <Button
-                action={() => { }}
-                actionCategory={setShowCategory}
-                type="button"
-                headerStyle={{
-                  backgroundColor: "#666666",
-                  color: "#fff",
-                  fontSize: "11px",
-                  // fontWeight: 500,
-                  padding: "5px 10px",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "5px",
-                  textDecoration: "none",
-                  borderRadius: "20px",
-                }}
-              >
-                <Plus /> {t("newCategory")}
-              </Button>
-            </div>
-            {dataCategoryConcept &&
-              dataCategoryConcept.map((categoryConcept, index) => (
-                <div
-                  key={index}
-                  style={{
-                    display: "flex",
-                    gap: "10px",
-                    flexDirection: "column",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "10px",
-                      justifyContent: "space-between",
-                    }}
-                  >
-                    <p className={styles.formLabel}>{categoryConcept.name}</p>
-                  </div>
-                  <CustomDropdown
-                    options={[
-                      t("bill"),
-                      t("ordinary"),
-                      t("expensesOther"),
-                      t("pending"),
-                    ]}
-                    selectedOption={categoryConcept?.firstSelected || ""}
-                    height="31px"
-                    textStyles={{
-                      fontWeight: 300,
-                      color: "#1E0045",
-                      fontSize: "13px",
-                      marginLeft: "6px",
-                      userSelect: "none",
-                    }}
-                    setSelectedOption={(selected) => {
-                      const newCategoryConcept = dataCategoryConcept.map(
-                        (ele) => {
-                          // se hara una copia profunda del objeto
-                          return { ...ele };
-                        }
-                      );
-                      newCategoryConcept[index].firstSelected = selected;
-                      setDataCategoryConcept(newCategoryConcept);
-                      handleConfigurationChange(
-                        "categoryConcept",
-                        newCategoryConcept
-                      );
-                    }}
-                    placeholder={t("selectCategory")}
-                    optionsSecond={true}
-                    formAutomateContainerRef={formAutomateContainerRef}
-                  />
-                  {categoryConcept?.firstSelected && (
-                    <>
-                      <div style={{ display: "flex", gap: "10px" }}>
-                        <CustomDropdown
-                          options={[
-                            t("bill"),
-                            t("ordinary"),
-                            t("expensesOther"),
-                            t("pending"),
-                          ]}
-                          selectedOption={categoryConcept?.secondSelected || ""}
-                          height="31px"
-                          textStyles={{
-                            fontWeight: 300,
-                            color: "#1E0045",
-                            fontSize: "13px",
-                            marginLeft: "6px",
-                            userSelect: "none",
-                          }}
-                          setSelectedOption={(selected) => {
-                            const newCategoryConcept = dataCategoryConcept.map(
-                              (ele) => {
-                                // se hara una copia profunda del objeto
-                                return { ...ele };
-                              }
-                            );
-                            newCategoryConcept[index].secondSelected = selected;
-                            setDataCategoryConcept(newCategoryConcept);
-                            handleConfigurationChange(
-                              "categoryConcept",
-                              newCategoryConcept
-                            );
-                          }}
-                          placeholder={t("ordinary")}
-                          optionsSecond={true}
-                          formAutomateContainerRef={formAutomateContainerRef}
-                        />
-                        <CustomDropdown
-                          options={[
-                            t("bill"),
-                            t("ordinary"),
-                            t("expensesOther"),
-                            t("pending"),
-                          ]}
-                          selectedOption={categoryConcept?.thirdSelected || ""}
-                          height="31px"
-                          textStyles={{
-                            fontWeight: 300,
-                            color: "#1E0045",
-                            fontSize: "13px",
-                            marginLeft: "6px",
-                            userSelect: "none",
-                          }}
-                          setSelectedOption={(selected) => {
-                            const newCategoryConcept = dataCategoryConcept.map(
-                              (ele) => {
-                                // se hara una copia profunda del objeto
-                                return { ...ele };
-                              }
-                            );
-                            newCategoryConcept[index].thirdSelected = selected;
-                            setDataCategoryConcept(newCategoryConcept);
-                            handleConfigurationChange(
-                              "categoryConcept",
-                              newCategoryConcept
-                            );
-                          }}
-                          placeholder={t("expensesOther")}
-                          optionsSecond={true}
-                          formAutomateContainerRef={formAutomateContainerRef}
-                        />
-                      </div>
-                      <div style={{ display: "flex", gap: "10px" }}>
-                        <label
-                          style={{
-                            margin: "0px",
-                            display: "flex",
-                            alignItems: "center",
-                            color: "#1E0045",
-                          }}
-                        >
-                          {t('state')}
-                        </label>
-                        <CustomDropdown
-                          options={[
-                            t("bill"),
-                            t("ordinary"),
-                            t("expensesOther"),
-                            t("pending"),
-                          ]}
-                          selectedOption={categoryConcept?.fourthSelected || ""}
-                          height="31px"
-                          textStyles={{
-                            fontWeight: 300,
-                            color: "#1E0045",
-                            fontSize: "13px",
-                            marginLeft: "6px",
-                            userSelect: "none",
-                          }}
-                          setSelectedOption={(selected) => {
-                            const newCategoryConcept = dataCategoryConcept.map(
-                              (ele) => {
-                                // se hara una copia profunda del objeto
-                                return { ...ele };
-                              }
-                            );
-                            newCategoryConcept[index].fourthSelected = selected;
-                            setDataCategoryConcept(newCategoryConcept);
-                            handleConfigurationChange(
-                              "categoryConcept",
-                              newCategoryConcept
-                            );
-                          }}
-                          placeholder={t('pending')}
-                          optionsSecond={true}
-                          formAutomateContainerRef={formAutomateContainerRef}
-                        />
-                      </div>
-                    </>
-                  )}
-                </div>
-              ))}
-          </div>
-        </CustomAutomationsWrapper> */}
+             
               </>
             )}
           </div>
@@ -854,7 +646,7 @@ const InfoBill = ({
         {showNewContactPopup && (
           <NewContact setShowNewContact={setShowNewContactPopup} />
         )}
-      </div>
+      </div> */}
       {newAsset && <NewAsset setNewAsset={setNewAsset} />}
     </div>
   );

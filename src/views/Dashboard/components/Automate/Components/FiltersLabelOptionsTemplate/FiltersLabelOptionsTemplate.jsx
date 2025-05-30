@@ -4,7 +4,10 @@ import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 import CarouselSelector from "../FileInput/selectInfoToProcces/CarouselSelector";
 import { FaChevronDown } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
+import {ReactComponent as SearchGray} from '../../../../assets/searchGray.svg'
 import MentionInput from "../MentionInput/MentionInput";
+import { getVariable } from "../../../../../../actions/user";
+import { useDispatch, useSelector } from "react-redux";
 
 const FiltersLabelOptionsTemplate = ({
   conditionCurrency,
@@ -21,11 +24,48 @@ const FiltersLabelOptionsTemplate = ({
   configuration,
   labels,
   index,
-  handleConfigurationChange
+  filterIndex,
+  handleConfigurationChange,
+  setShowVariableModal,
+  setTypeVariableModal
 }) => {
+  const dispatch = useDispatch()
   console.log('configurationTEST', configuration)
   const [t] = useTranslation('AutomatesComponent')
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filteredVariables, setFilteredVariables] = useState([]);
+  
+  const inputRef = useRef(null);
+  useEffect(() => {
+    dispatch(getVariable({ type: "automate" }));
+  }, [dispatch]);
 
+  const variables = useSelector((state) => state.variables.variables);
+    // Filtra variables según lo que escribe el usuario
+    useEffect(() => {
+      if (variables?.data) {
+        const filtered = variables.data.filter((v) =>
+          v.title.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+        setFilteredVariables(filtered);
+      }
+    }, [searchTerm, variables]);
+  
+  console.log('estas son las variables',variables)
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (
+        popupRef.current &&
+        !popupRef.current.contains(e.target) &&
+        !inputRef.current.contains(e.target)
+      ) {
+        setShowCarousel(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
   const customDropdownStyles = {
     colorHeader: "#FFFFFF",
     borderRadius: "8px",
@@ -143,7 +183,7 @@ const FiltersLabelOptionsTemplate = ({
 
   return (
     <div className={styles.FiltersLabelOptionsTemplate}>
-      <CustomDropdown
+      {/* <CustomDropdown
         editable={true}
         editing={true}
         options={conditionCurrencyArray}
@@ -154,46 +194,64 @@ const FiltersLabelOptionsTemplate = ({
         optionsSecond={optionsSecond}
         formAutomateContainerRef={formAutomateContainerRef}
         placeholder={placeholder1}
-      />
+      /> */}
       {optionsSecond === "carrusel" ? (
-        <div className={styles.carouselContainer} ref={carouselRef}>
-          <button
-            onClick={() => {
-              setShowCarousel(!showCarousel)
-            }}
-            className={styles.carouselSelector}
-            ref={selectorRef}
-          >
-            <div className={styles.carouselButton}>
-              {optionSelectedFromCarrusel}
-            </div>
-            <FaChevronDown
-              className={styles.chevronIcon}
-              style={{
-                transform: showCarousel ? "rotate(180deg)" : "",
-                transition: "transform 0.3s ease-in-out",
-              }}
-            />
-          </button>
-          {showCarousel && (
-            <div
-              className={styles.carousel}
-              style={{
-                top: popupPosition === "bottom" ? "110%" : "auto",
-                bottom: popupPosition === "top" ? "110%" : "auto",
-              }}
-              ref={popupRef}
-            >
-              <CarouselSelector
-                operatorOptions={optionsSecond}
-                selectedOperator={conditionOperator}
-                setSelectedOperator={setConditionOperator}
-                formAutomateContainerRef={formAutomateContainerRef}
-                setShowCarousel={setShowCarousel}
-              />
-            </div>
-          )}
-        </div>
+           <div className={styles.carouselContainer} ref={carouselRef}>
+           <div className={styles.inputWrapper}>
+            <SearchGray/>
+             <input
+               ref={inputRef}
+               className={styles.carouselInput}
+               value={searchTerm}
+               onChange={(e) => setSearchTerm(e.target.value)}
+               onFocus={() => setShowCarousel(true)}
+               placeholder={t('searchVariable')}
+             />
+             <FaChevronDown
+               className={styles.chevronIcon}
+               style={{
+                 transform: showCarousel ? 'rotate(180deg)' : '',
+                 transition: 'transform 0.3s ease-in-out',
+               }}
+             />
+           </div>
+     
+      
+     
+        {showCarousel && (
+             <div
+               className={styles.variablesContainer}
+              //  style={{
+              //    top: popupPosition === 'bottom' ? '110%' : 'auto',
+              //    bottom: popupPosition === 'top' ? '110%' : 'auto',
+              //  }}
+               ref={popupRef}
+             >
+               {filteredVariables.length > 0 ? (
+                 filteredVariables.map((variable) => (
+                   <div key={variable.id || variable.title} className={styles.variablesContent}>
+                     <input type="checkbox" /> 
+                     <div>
+                      <p>{variable.title} <span>{variable.type || 'name'}</span></p>
+                      <span>{variable.description}</span>
+                     </div>
+                   </div>
+                 ))
+               ) : (
+                 <div>{t('noResultsInVariableAutomates')}</div>
+               )}
+             </div>
+           )}
+        <button
+        className={styles.btnNewVariable}
+             onClick={() => {
+               setShowVariableModal(true);
+               setTypeVariableModal('automate');
+             }}
+           >
+             {t('newVariable')}
+           </button>
+         </div>
       ) : (
         <CustomDropdown
           editable={true}
@@ -205,10 +263,14 @@ const FiltersLabelOptionsTemplate = ({
           formAutomateContainerRef={formAutomateContainerRef}
         />
       )}
+      {filterIndex}
 <MentionInput
+
   mentionOptions={configuration?.labels?.[index]?.conditions || []}
-  textConfiguration={configuration?.labels?.[index]?.text || ""}
-  onTextChange={(text) => handleConfigurationChange('labels', text, index)}
+  textConfiguration={configuration?.labels?.[index]?.filters?.[filterIndex].labelsText || ""}
+  textPlain={configuration?.labels?.[index]?.filters?.[filterIndex].plainTextLabels || ""}
+  onTextChange={(text) => handleConfigurationChange('labels', text, index,filterIndex)}
+  onPlainTextChange={(text) => handleConfigurationChange('plainTextLabels', text, index,filterIndex)}
 />
 
 

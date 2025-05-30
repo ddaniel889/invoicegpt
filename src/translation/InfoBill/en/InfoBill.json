@@ -52,5 +52,9 @@
     "write[id][title]toCustomDocuments": "Type [id], [title], [date], [totalamount], [contactid], [category] to customize the uploaded documents",
     "firtsDayMonth": "On the first day of each month, the created invoice will be saved with the updated date in the selected location.",
     "typeContactName": "Type the client's name to search or create a new one" ,
-    "seeParameters": "See parameters" 
+    "seeParameters": "See parameters" ,
+    "termsAndMethodsPayment": "Terms and Methods of Payment",
+    "exampleTermsAndMethod": "e.g. Payment is due within 15 days" ,
+    "corporateLogo": "Corporate Logo",
+    "signature": "Signature" 
 }

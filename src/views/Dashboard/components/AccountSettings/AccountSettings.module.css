@@ -112,6 +112,13 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    p,span {
+      margin: 5px 0;
+      color: #000 !important;
+      margin: 0;
+      font-weight: 500;
+      font-size: 18px;
+    }
   }
   .button,
   .facturacionButtonEdit {
@@ -169,7 +176,7 @@
     input,
     select,
     option {
-      padding: 10px;
+      padding: 8px 4px;
       border: none;
       outline: none;
       border-radius: 6px;
@@ -178,6 +185,7 @@
       -ms-border-radius: 6px;
       -o-border-radius: 6px;
     }
+
     input:disabled,
     select:disabled,
     option:disabled {
@@ -342,14 +350,14 @@
     pointer-events: none; /* Evita que interfiera con la interacción del input */
   }
 
-  button {
+  /* button {
     background-color: transparent;
     border: none;
     outline: none;
     text-decoration: underline;
     color: #000;
     font-weight: 600;
-  }
+  } */
 
   .save {
     width: 100%;

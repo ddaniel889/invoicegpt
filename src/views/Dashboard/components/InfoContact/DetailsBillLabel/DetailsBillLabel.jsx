@@ -5,9 +5,9 @@ import DetailsBillInputs from "../DetailsBillInputs/DetailsBillInputs";
 import DeleteButton from "../../DeleteButton/DeleteButton";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import Button from "../../Button/Button";
 import { useTranslation } from "react-i18next";
 import { deleteBillingDetail } from "../../../../../actions/user";
+import Button from "../../Button/Button";
 
 const DetailsBillLabel = ({user, billingDetails, setBillingDetails,handleSave }) => {
   const dispatch = useDispatch()
@@ -25,7 +25,7 @@ const DetailsBillLabel = ({user, billingDetails, setBillingDetails,handleSave })
 
   const handleAddBillingDetail = () => {
     setBillingDetails((prev) => [
-      ...prev,
+      ...Array.isArray(prev) ? prev : [],
       {
         _id: uuidv4(),
         email: "",
@@ -38,6 +38,7 @@ const DetailsBillLabel = ({user, billingDetails, setBillingDetails,handleSave })
         taxNumber: "",
       },
     ]);
+    
   };
 
   const handleDeleteBillingDetail = async(id) => {
@@ -95,17 +96,17 @@ const DetailsBillLabel = ({user, billingDetails, setBillingDetails,handleSave })
   };
 
   return (
-    <label>
+    <div className={styles.label}>
       <div>
         <div className={styles.detailsBill}>
-          <p>{t("billingDetails")}</p>
+          {/* <p>{t("billingDetails")}</p> */}
           <div className={styles.optionsDetailsBill}>
-            <div className={styles.button} onClick={handleAddBillingDetail}>
-              {t("addBillingDetails")}
-            </div>
-            <div className={styles.button} onClick={handleSave}>
-              {t("saveBillingDetails")}
-            </div>
+            <Button type="white" headerStyle={{borderRadius:"999px"}} action={handleAddBillingDetail}>
+              {t("add")}
+            </Button>
+            <Button  action={handleSave}>
+              {t("save")}
+            </Button>
           </div>
         </div>
         <div className={styles.infoBill}>
@@ -163,7 +164,7 @@ const DetailsBillLabel = ({user, billingDetails, setBillingDetails,handleSave })
           )}
         </div>
       </div>
-    </label>
+    </div>
   );
 };
 

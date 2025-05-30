@@ -26,5 +26,17 @@
   "attachMultipleDocument": "このカテゴリの下で複数のドキュメントコンセプトを添付できます：",
   "selectCurrency": "通貨を選択",
   "newFolder": "新しいフォルダ",
-  "talkWithAi": "AIと話す"
+  "talkWithAi": "AIと話す",
+  "approveDocument": "Approva documento",
+  "state": "状態：",
+  "Paid": "支払い済み",
+  "pending": "保留中",
+  "defaulted": "債務不履行",
+  "due": "期限切れ",
+  "voided": "無効",
+  "draft": "下書き",
+  "actions": "操作",
+  "expirationDate": "有効期限" ,
+  "termsAndMethodsPayment": "支払い条件と方法",
+  "exampleTermsAndMethod": "例：支払い期限は15日以内です"
 }

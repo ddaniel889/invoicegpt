@@ -11,6 +11,13 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+        p {
+          margin: 5px 0;
+          color: #000 !important;
+          margin: 0;
+          font-weight: 500;
+          font-size: 18px;
+        }
       }
       .button,
       .facturacionButtonEdit {
@@ -140,10 +147,21 @@
         flex-direction: column;
         gap: 10px;
       }
+      .expirationDateSecurityCodeContainer{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-sizing: border-box;
+
+        input{
+          box-sizing: border-box;
+        }
+      }
       .paymentMethod {
         display: flex;
         gap: 20px;
-        align-items: center;
+        flex-direction: column;
+        align-items: start;
         .paymentContainer {
           display: flex;
           gap: 4px;
@@ -190,14 +208,7 @@
         height: 20px;
         pointer-events: none; /* Evita que interfiera con la interacción del input */
       }
-      button {
-        background-color: transparent;
-        border: none;
-        outline: none;
-        text-decoration: underline;
-        color: #000;
-        font-weight: 600;
-      }
+ 
     
       .save {
         width: 100%;
@@ -225,6 +236,12 @@
         .facturacionButtonEdit {
           opacity: 1;
         }
+      }
+
+      .btnContainerPayMethod{
+        display: flex;
+        align-items: center;
+        gap: 10px;
       }
         
 }

@@ -52,5 +52,9 @@
     "write[id][title]toCustomDocuments": "Écrivez [id], [title], [date], [totalamount], [contactid], [category] pour personnaliser les documents téléchargés.",
     "firtsDayMonth": "Le premier jour de chaque mois, la facture créée sera enregistrée avec la date mise à jour à l'emplacement sélectionné.",
     "typeContactName": "Saisissez le nom du client pour rechercher ou en créer un nouveau" ,
-    "seeParameters": "Voir les paramètres" 
+    "seeParameters": "Voir les paramètres" ,
+    "termsAndMethodsPayment": "Conditions et modes de paiement",
+    "exampleTermsAndMethod": "ex. Le paiement est dû dans un délai de 15 jours",
+    "corporateLogo": "Logo d'entreprise",
+    "signature": "Signature"
 }
