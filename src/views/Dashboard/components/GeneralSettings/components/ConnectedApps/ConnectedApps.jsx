@@ -16,7 +16,7 @@ import {ReactComponent as LittleCopy} from "../../../../assets/littleCopy.svg";
 import {ReactComponent as LittleCopyCheck} from "../../../../assets/littleCopyCheck.svg";
 import TokenModal from "./tokenModal/tokenModal.jsx";
 
-const ConnectedApps = ({ openModalAutomate }) => {
+const ConnectedApps = ({ setShowTokenModal,openModalAutomate }) => {
   const [t] = useTranslation('accountSetting')
   const data =AutomateDataComponent()
   const { userAutomations } = useSelector((state) => state.automate);
@@ -35,7 +35,6 @@ const ConnectedApps = ({ openModalAutomate }) => {
   const { user } = useSelector((state) => state.user);
   const [userId, setUserId] = useState()
   const [ localAutomations, setLocalAutomations] = useState([])
-  const [showTokenModal, setShowTokenModal] = useState(false);
 
 
   useEffect(() => {
@@ -315,9 +314,23 @@ const ConnectedApps = ({ openModalAutomate }) => {
           })}
         </div>
       )}
-      {showTokenModal && <TokenModal 
+      {/* {showTokenModal &&
+              <ModalBlackBgTemplate
+                close={() => setShowTokenModal(false)}
+                customStyle={{
+                  maxWidth: "700px",
+                  width: "100vw",
+                  height: "80vh",
+                  minHeight: "80vh",
+                }}
+              >
+                <div className={`${styles.sidebar}`}>
+      <TokenModal 
         setShowTokenModal={setShowTokenModal} 
-    />}
+    />
+    </div>
+    </ModalBlackBgTemplate>
+    } */}
     </div>
   );
 };

@@ -62,6 +62,7 @@ import SelectAgentModal from "../../screens/ChatView/SelectAgentModal/SelectAgen
 import { setFatherNewAgent, setIdFatherNewAgent } from "../../../../slices/agentSlices";
 import { ConversationRelay } from "twilio/lib/twiml/VoiceResponse";
 import NewUserInformation from "../NewUserInformation/NewUserInformation";
+import TokenModal from "../GeneralSettings/components/ConnectedApps/tokenModal/tokenModal";
 
 import { apiUrl } from "../../../../apiBackend";
 import axios from "axios";
@@ -234,6 +235,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const [deleteChats, setDeleteChats] = useState(false);
   const [showColorPicker, setShowColorPicker] = useState(null);
   const [showOptions, setShowOptions] = useState(false);
+  const [showTokenModal,setShowTokenModal] = useState(false)
 
   // =======================
   const [typeContentAutomate, setTypeContentAutomate] = useState("");
@@ -656,10 +658,27 @@ const [voiceChat,setVoicechat] = useState(false)
               openModalAutomate={openModalAutomate}
               setSeeBill={setSeeBill}
               setTypeDelete={setTypeDelete}
+              setShowTokenModal={setShowTokenModal}
             />
           </div>
         </ModalBlackBgTemplate>
       )}
+
+            {showTokenModal &&
+                    <ModalBlackBgTemplate
+                      close={() => setShowTokenModal(false)}
+                      customStyle={{
+                        maxWidth: "50%",
+                        minHeight: "60%",
+                      }}
+                    >
+
+            <TokenModal 
+              setShowTokenModal={setShowTokenModal} 
+          />
+
+          </ModalBlackBgTemplate>
+          }
 
       {showPopUpNews && 
       

@@ -12,7 +12,7 @@ export default function TokenModal({setShowTokenModal}) {
   if (!visible) return null;
 
   return (
-    <div className={styles.overlay}>
+    // <div className={styles.overlay}>
       <div className={styles.modal}>
         <HeaderCard headerStyle={{background:"white", padding:"0px 0 10px 0"}}  setState={close} >
                <Button action={() => {
@@ -55,6 +55,6 @@ export default function TokenModal({setShowTokenModal}) {
           <button className={`${styles.button} ${styles.right}`}>Read only</button>
         </div>
       </div>
-    </div>
+    // </div>
   );
 }
