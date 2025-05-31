@@ -114,6 +114,32 @@ export const createSetupIntent = createAsyncThunk(
   }
 );
 
+export const deletePaymentIntent = createAsyncThunk(
+  "stripe/deletePaymentIntent",
+  async ({ paymentMethodId }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        `/stripe/delete-payment-method`,
+        { paymentMethodId },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.log("Error adding new payment intent:", error);
+      throw new Error("Failed to add new payment intent");
+    }
+  }
+);
+
+
 
 // export const createCustomPaymentIntent = createAsyncThunk(
 //   // 

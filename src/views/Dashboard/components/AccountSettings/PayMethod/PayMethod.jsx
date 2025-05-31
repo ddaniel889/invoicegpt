@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import styles from "./PayMethod.module.css";
 import { useTranslation } from "react-i18next";
+import { FaChevronDown } from "react-icons/fa";
 import visa from "../../../assets/visaPayment.png";
 import mastercard from "../../../assets/mastercardPayment.png";
 import americanexpress from "../../../assets/americanExpressPayment.png";
@@ -10,6 +11,10 @@ import metamask from "../../../assets/metamaskPayment.png";
 import coinbase from "../../../assets/coinbasePayment.png";
 import creditCard from "../../../assets/creditCardIcon.png";
 import Button from "../../Button/Button";
+import DeleteButton from "../../DeleteButton/DeleteButton";
+
+import { deletePaymentIntent, deleteSetupIntent } from "../../../../../actions/stripe";
+import { useDispatch } from "react-redux";
 
 const defaultPaymentMethods = [
   {
@@ -34,9 +39,9 @@ const defaultPaymentMethods = [
   },
 ];
 
-const PayMethod = ({ userData, setUserData }) => {
+const PayMethod = ({ userData, setUserData,setShowAddPayMethodPopup }) => {
   const { t } = useTranslation("accountSetting");
-
+const dispatch = useDispatch()
 
   // Función para sincronizar el estado local con userData
   const updateUserDataPayMethods = (newPayMethods) => {
@@ -53,6 +58,7 @@ const PayMethod = ({ userData, setUserData }) => {
 
   const [editingPayMethod, setEditingPayMethod] = useState(true);
   const [payMethods, setPayMethods] = useState([]);
+  const [expandedIndexes, setExpandedIndexes] = useState({});
 
   // useEffect(() => {
   //   setPayMethods(Array.isArray(userData.payMethod) ? userData.payMethod : []);
@@ -68,15 +74,7 @@ const PayMethod = ({ userData, setUserData }) => {
   }, [userData]);
   // Solo actualiza el estado local payMethods
   const handleAddPayMethod = () => {
-    setPayMethods((prev) => [
-      ...prev,
-      {
-        paymentMethod: "creditCard",
-        cardNumber: "",
-        expirationDate: "",
-        securityCode: "",
-      },
-    ]);
+    setShowAddPayMethodPopup(true)
   };
 
   // Actualiza el método de pago localmente
@@ -98,6 +96,16 @@ const PayMethod = ({ userData, setUserData }) => {
       payMethod: payMethods,
     }));
   };
+
+  const toggleExpand = (index) => {
+    setExpandedIndexes((prev) => ({
+      ...prev,
+      [index]: !prev[index],
+    }));
+  };
+  const deletePaymethod = async(id)=> {
+    await dispatch(deletePaymentIntent({paymentMethodId :id}))
+  }
   return (
     <label
       className={styles.payMethodContainer}
@@ -122,89 +130,84 @@ const PayMethod = ({ userData, setUserData }) => {
        <span style={{ color: "#71717a", marginTop: "10px" }}>{t("unknown")}</span>
       )}
 
-      {payMethods.map((payMethod, index) => (
-        <div key={index} className={styles.payContainer} style={{ marginBottom: "20px" }}>
-          <div>
-            <div className={styles.paymentMethod}>
-              {defaultPaymentMethods.map((method) => (
-                <div key={method.value} className={styles.paymentContainer}>
-                  <input
-                    type="radio"
-                    name={`paymentMethod-${index}`}
-                    disabled={method.value !== "creditCard"}
-                    value={method.value}
-                    checked={payMethod.paymentMethod === method.value}
-                    onChange={() =>
-                      updatePayMethodAtIndex(index, { paymentMethod: method.value })
-                    }
-                  />
-                  <div className={styles.paymentContainer}>
-                    {method.images.map((imgSrc, i) => (
-                      <div key={i} className={styles.paymentImage}>
-                        <img src={imgSrc} alt={`${method.label} logo`} />
-                      </div>
-                    ))}
+{payMethods.map((payMethod, index) => (
+  <div key={index} className={styles.payContainer} style={{ marginBottom: "20px" }}>
+    <div className={styles.headerPayMethod} 
+    // onClick={() => toggleExpand(index)}
+    >
+      <div>
+        <span>**** **** **** {payMethod.last4 || ""}</span> 
+        <img src={visa} alt="" />
+        <img src={mastercard} alt="" />
+        <img src={americanexpress} alt="" />
+      </div>
+      
+      <div>
+         <DeleteButton action={() => deletePaymethod(payMethod.id)}/>
+      <FaChevronDown style={{
+        transform:expandedIndexes[index] && 'rotate(180deg)',
+        transition:"all 300ms"
+      }}/>
+      </div>
+    </div>
+
+    {expandedIndexes[index] && (
+      <div>
+        <div className={styles.paymentMethod}>
+          {defaultPaymentMethods.map((method) => (
+            <div key={method.value} className={styles.paymentContainer}>
+              <input
+                type="radio"
+                name={`paymentMethod-${index}`}
+                disabled={method.value !== "creditCard"}
+                value={method.value}
+                checked={payMethod.paymentMethod === method.value}
+                onChange={() =>
+                  updatePayMethodAtIndex(index, { paymentMethod: method.value })
+                }
+              />
+              <div className={styles.paymentContainer}>
+                {method.images.map((imgSrc, i) => (
+                  <div key={i} className={styles.paymentImage}>
+                    <img src={imgSrc} alt={`${method.label} logo`} />
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
-          {(payMethod.paymentMethod === "creditCard" || payMethod.paymentMethod === "paypal") && (
-            <>
-              <div style={{ marginTop: "10px" }}>
-                <div className={styles.row}>{t("cardNumber")}</div>
-                <div className={styles.inputContainer}>
-                  <input
-                    type="text"
-                    placeholder="1234 1234 1234 1234"
-                    className={styles.input}
-                    disabled={!editingPayMethod}
-                    name="cardNumber"
-                    value={payMethod.cardNumber || ""}
-                    onChange={(e) =>
-                      updatePayMethodAtIndex(index, { cardNumber: e.target.value })
-                    }
-                  />
-                  <img src={creditCard} alt="Credit Card Icon" className={styles.icon} />
-                </div>
-              </div>
-              <div
-               className={styles.expirationDateSecurityCodeContainer}
-              >
-                <div>
-                  {t("expirationDate")}
-                    <input
-                      type="text"
-                      name="expirationDate"
-                      value={payMethod.expirationDate || ""}
-                      disabled={!editingPayMethod}
-                      onChange={(e) =>
-                        updatePayMethodAtIndex(index, { expirationDate: e.target.value })
-                      }
-                      placeholder="MM/YY"
-                      className={styles.numberInput}
-                    />
-                </div>
-                <div>
-                  {t("securityCode")}
-                    <input
-                      name="securityCode"
-                      type="password"
-                      value={payMethod.securityCode || ""}
-                      disabled={!editingPayMethod}
-                      onChange={(e) =>
-                        updatePayMethodAtIndex(index, { securityCode: e.target.value })
-                      }
-                      maxLength={3}
-                      placeholder="***"
-                      className={styles.numberInput}
-                    />
-                </div>
-              </div>
-            </>
-          )}
+          ))}
         </div>
-      ))}
+
+        {(payMethod.type === "creditCard") && (
+          <>
+            <div style={{ marginTop: "10px" }}>
+              <div className={styles.row}>{t("cardNumber")}</div>
+              <div className={styles.inputContainer}>
+                <span>**** **** **** {payMethod.last4 || ""}</span>
+                <img src={creditCard} alt="Credit Card Icon" className={styles.icon} />
+              </div>
+            </div>
+
+            <div className={styles.expirationDateSecurityCodeContainer}>
+              <div>
+                <div className={styles.row}>{t("expirationDate")}</div>
+                <div className={styles.inputContainer}>
+                  <span>{payMethod.exp_month || ""}</span>
+                </div>
+              </div>
+              <div>
+                <div className={styles.row}>{t("securityCode")}</div>
+                <div className={styles.inputContainer}>
+                  <span>***</span>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    )}
+  </div>
+))}
+
     </label>
   );
 };

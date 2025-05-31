@@ -626,6 +626,17 @@ const createCustomPaymentIntentController = async (req, res) => {
   }
 };
 
+const deletePaymentMethod =async (req,res) => {
+  const { paymentMethodId } = req.body;
+console.log('metodo de pago a eliminar',paymentMethodId)
+  try {
+    const detached = await stripe.paymentMethods.detach(paymentMethodId);
+    res.status(200).json({ success: true, detached });
+  } catch (error) {
+    console.error('Error detaching payment method:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+}
 
 
 
@@ -636,4 +647,5 @@ module.exports = {
   createSetupIntentController: catchedAsync(createSetupIntentController),
   attachCustomPaymentMethodController: catchedAsync(attachCustomPaymentMethodController),
   createCustomPaymentIntentController: catchedAsync(createCustomPaymentIntentController),
+  deletePaymentMethod: catchedAsync(deletePaymentMethod),
 };

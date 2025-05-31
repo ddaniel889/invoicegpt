@@ -66,6 +66,7 @@ import NewUserInformation from "../NewUserInformation/NewUserInformation";
 import { syncNews } from "../../../../actions/news";
 
 import TokenModal from "../GeneralSettings/components/ConnectedApps/tokenModal/tokenModal";
+import AddPaymethodPopup from "../AddPaymethodPopup/AddPaymethodPopup";
 
 
 // import { apiUrl } from "../../../../apiBackend";
@@ -366,7 +367,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [corporativeMessage, setCorporativeMessage] = useState("");
   const [logout, setLogout] = useState(false);
   const [showDeletePopup, setShowDeletePopup] = useState(false);
-
+  const [showAddPayMethodPopup,setShowAddPayMethodPopup] = useState(false)
   useEffect(() => {
     if (logout) {
       localStorage.clear();
@@ -663,12 +664,15 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               setSeeBill={setSeeBill}
               setTypeDelete={setTypeDelete}
               setShowTokenModal={setShowTokenModal}
+              setShowAddPayMethodPopup={setShowAddPayMethodPopup}
             />
           </div>
         </ModalBlackBgTemplate>
       )}
 
-
+{showAddPayMethodPopup && (
+     <AddPaymethodPopup setShowAddPayMethodPopup={setShowAddPayMethodPopup}/>
+) }
             {showTokenModal &&
                     <ModalBlackBgTemplate
                       close={() => setShowTokenModal(false)}

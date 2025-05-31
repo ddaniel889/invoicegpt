@@ -31,7 +31,8 @@ const GeneralSettings = ({
   openModalAutomate,
   setSeeBill,
   setTypeDelete,
-  setShowTokenModal
+  setShowTokenModal,
+  setShowAddPayMethodPopup
 }) => {
   const [t] = useTranslation("accountSetting");
   const dispatch = useDispatch();
@@ -144,6 +145,7 @@ console.log('userDatauserDatauserDatauserDatauserDatauserData',userData)
         setUserData={setUserData}
         userData={userData}
         initialUserData={initialUserData}
+        setShowAddPayMethodPopup={setShowAddPayMethodPopup}
       />
     ),
     team: () => <Team />,
