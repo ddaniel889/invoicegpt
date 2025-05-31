@@ -155,9 +155,18 @@
     width: 15px;
   }
 }
-.solucionesHover:hover + div {
-  display: flex;
+.solucionesHover {
+  &:hover + div {
+    display: none; /* Oculta el elemento en pantallas pequeñas */
+  }
+
+  @media (min-width: 768px) {
+    &:hover + div {
+      display: flex; /* Se aplica solo cuando la pantalla es mayor a 768px */
+    }
+  }
 }
+
 .display {
   display: block;
 }
@@ -308,6 +317,14 @@
       justify-content: start;
     }
   }
+  .ScreenOut{
+    width: 100vw;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background-color: transparent;
+  }
   .chevDownIcon {
     filter: brightness(100%);
 
@@ -394,9 +411,12 @@
 
 .languagecontainer {
   position: relative;
-  &:hover {
-    .languageDropdown {
-      display: flex;
+  @media (width>=768px) {
+    
+    &:hover {
+      .languageDropdown {
+        display: flex;
+      }
     }
   }
 

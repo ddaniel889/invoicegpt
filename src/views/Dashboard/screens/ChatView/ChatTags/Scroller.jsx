@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 import styles from "./Scroller.module.css";
 import { ReactComponent as Arrow } from "../../../assets/BlackDiagonalArrow.svg";
 
-const Scroller = ({ handleChat, direction = "left", speed = "fast", content = [], isAction = false, selectedAgent }) => {
+const Scroller = ({ handleChat, direction = "left", speed = "fast", content = [], isArray = false, selectedAgent }) => {
   const listRef = useRef(null);
 
   useEffect(() => {
@@ -43,7 +43,7 @@ const Scroller = ({ handleChat, direction = "left", speed = "fast", content = []
         <ul ref={listRef} className={styles.tagList}>
           {[...content, ...content].map((tag, index) => (
             <li key={index} onClick={() => {
-              isAction ?
+              isArray ?
                 handleChat({
                   text: tag.text,
                   agent: selectedAgent?.name,
@@ -51,7 +51,7 @@ const Scroller = ({ handleChat, direction = "left", speed = "fast", content = []
                 }) :
                 handleChat({ text: tag });
             }}>
-              {isAction ? (
+              {isArray ? (
                 <>
                   <span>{tag.text}</span>
                   <img src={tag.img} alt="Content" />

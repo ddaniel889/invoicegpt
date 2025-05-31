@@ -14,45 +14,79 @@ import StadisticsIcon from "../../assets/stadisticsIcon.svg";
 import MoneyIcon from "../../assets/moneyIcon.svg";
 import PaperClipsIcon from "../../assets/paperClipsIcon.svg";
 import RocketIcon from "../../assets/rocketIcon.svg";
+import { useState, useEffect } from "react";
+import Scroller from "../../screens/ChatView/ChatTags/Scroller";
 
 const TagsLanding = () => {
   const { t } = useTranslation("Landing");
 
+  const [width, setWidth] = useState(window.innerWidth);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setWidth(window.innerWidth);
+    };
+
+    window.addEventListener("resize", handleResize);
+    
+    // Limpiar el evento al desmontar el componente
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
+
+ 
+
   const tags1 = [
-    { icon: sandClockIcon, text: t("saveTime") },
-    { icon: checkedIconGreen, text: t("realTimeData") },
-    { icon: trafficLightIcon, text: t("reduceErrors") },
-    { icon: ManagePartner, text: t("manageContacts") },
+    { img: sandClockIcon, text: t("saveTime") },
+    { img: checkedIconGreen, text: t("realTimeData") },
+    { img: trafficLightIcon, text: t("reduceErrors") },
+    { img: ManagePartner, text: t("manageContacts") },
   ];
   
   const tags2 = [
-    { icon: MedalIcon, text: t("manageAssets") },
-    { icon: RingIcon, text: t("receiveNotifications") },
-    { icon: PencilPaperIcon, text: t("issueInvoices") },
-    { icon: StadisticsIcon, text: t("analyzeData") },
+    { img: MedalIcon, text: t("manageAssets") },
+    { img: RingIcon, text: t("receiveNotifications") },
+    { img: PencilPaperIcon, text: t("issueInvoices") },
+    { img: StadisticsIcon, text: t("analyzeData") },
   ];
   
   const tags3 = [
-    { icon: MoneyIcon, text: t("automatePayments") },
-    { icon: PaperClipsIcon, text: t("connectThirdParties") },
-    { icon: RocketIcon, text: t("chatWithFacturaGPT") },
+    { img: MoneyIcon, text: t("automatePayments") },
+    { img: PaperClipsIcon, text: t("connectThirdParties") },
+    { img: RocketIcon, text: t("chatWithFacturaGPT") },
   ];
-
-  const renderTags = (tags) =>
-    tags.map((tag, index) => (
-      <div key={index} className={styles.tag}>
-        <img src={tag.icon} alt="" />
-        {tag.text} <Arrow />
-      </div>
-    ));
-
-  return (
-    <div className={styles.TagsLandingContainer}>
-      <div className={styles.tagLanding}>{renderTags(tags1)}</div>
-      <div className={styles.tagLanding}>{renderTags(tags2)}</div>
-      <div className={styles.tagLanding}>{renderTags(tags3)}</div>
+const ScrollerContent = [...tags1, ...tags2, ...tags3];
+const renderTags = (tags) =>
+  tags.map((tag, index) => (
+    <div key={index} className={styles.tag}>
+      <img src={tag.img} alt="" />
+      {tag.text} <Arrow />
     </div>
-  );
+  ));
+       return(
+        <>
+        {width >= 768 ? (
+
+            <div className={styles.TagsLandingContainer}>
+              <div className={styles.tagLanding}>{renderTags(tags1)}</div>
+              <div className={styles.tagLanding}>{renderTags(tags2)}</div>
+              <div className={styles.tagLanding}>{renderTags(tags3)}</div>
+            </div>
+       ):(
+       <>
+        <Scroller
+          direction="left"
+          speed="slow"
+          handleChat={() => {}}
+          isArray={true}
+          content={ScrollerContent}
+        />
+        </>
+       )}
+        </>
+  
+       )
 };
 
 export default TagsLanding;

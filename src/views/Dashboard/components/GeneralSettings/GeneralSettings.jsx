@@ -194,13 +194,14 @@ console.log('userDatauserDatauserDatauserDatauserDatauserData',userData)
   };
   return (
     <div className={styles.GeneralSettings}>
-      <HeaderCard title={t("setting")} setState={setShowSidebar}>
+      <HeaderCard  title={t("setting")} setState={setShowSidebar}>
         {hasChanges && <Button action={handleSave}>{t("save")}</Button>}
       </HeaderCard>
       <div className={styles.GeneralSettingsContent}>
         <div className={styles.leftGeneralSetting}>
           <div className={styles.optionsSetting}>
             <ul>{renderedOptions}</ul>
+        
           </div>
         </div>
         <div className={styles.rightGeneralSetting}>
