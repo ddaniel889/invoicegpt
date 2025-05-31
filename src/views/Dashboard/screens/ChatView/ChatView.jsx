@@ -1902,7 +1902,7 @@ export const ChatBody = ({
     direction="left"
     speed="slow"
     handleChat={handleChat}
-    isAction={true}
+    isArray={true}
     content={actions}
     selectedAgent={selectedAgent}
   />

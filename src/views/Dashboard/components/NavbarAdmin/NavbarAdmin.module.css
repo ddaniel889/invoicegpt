@@ -290,6 +290,9 @@
   -o-transform: translate(-50%, -50%);
   /* animation: scaleUp 300ms ease-out forwards;
   -webkit-animation: scaleUp 300ms ease-out forwards; */
+  @media (width<=768px) {
+  height: 100vh;  
+  }
 }
 
 .options {

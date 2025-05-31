@@ -10,6 +10,7 @@ import i18n from "../../../../i18";
 import { useSelector } from "react-redux";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Solutions from "./Solutions/Solutions";
+import LanguagesPopup from "../LanguagesPopup/LanguagesPopup";
 const Navbar = () => {
   const [t] = useTranslation("Landing");
 
@@ -48,8 +49,21 @@ const Navbar = () => {
   const handleProfileClick = () => {
     navigate("/admin/chat");
   };
+const [width, setWidth] = useState(window.innerWidth);
 
+  useEffect(() => {
+    const handleResize = () => {
+      setWidth(window.innerWidth);
+    };
+
+    window.addEventListener("resize", handleResize);
+    
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
   const [showLanguageOptions, setShowLanguageOptions] = useState(false);
+  const [showlanguageMobile, setShowlanguageMobile] = useState(false);
 
   return (
     <nav className={styles.navbar}>
@@ -79,6 +93,9 @@ const Navbar = () => {
       <button className={styles.hamburger} onClick={toggleMenu}>
         <img src={menuIcon} alt="Menu Icon" />
       </button>
+      {menuOpen && (
+        <div className={styles.ScreenOut} onClick={toggleMenu}></div>
+      )}
       <div
         className={`${styles.navLinks} ${menuOpen ? styles.navLinksOpen : styles.navLinksClosed} ${user && styles.profileStart}`}
       >
@@ -128,7 +145,15 @@ const Navbar = () => {
                       className={`${styles.language} ${styles.languagecontainer}`}
                       onClick={(e) => {
                         e.stopPropagation();
-                        setShowLanguageOptions((prev) => !prev); // Cambia el estado al hacer clic
+                        if (width >= 768) {
+                          console.log("el ancho mayor", width);
+                          
+                          setShowLanguageOptions(true); // Ejecuta solo en pantallas grandes
+                        } else {
+                          console.log("el ancho menor", width);
+                          setShowlanguageMobile(true); // Ejecuta solo en pantallas móviles
+                        }
+                        // setShowLanguageOptions((prev) => !prev); // Cambia el estado al hacer clic
                       }}
                     >
                       <span className={styles.languageHover}>
@@ -200,6 +225,7 @@ const Navbar = () => {
           </div>
         )}
       </div>
+      {showlanguageMobile && <LanguagesPopup setShowlanguageMobile={setShowlanguageMobile}/>}
     </nav>
   );
 };
