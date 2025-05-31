@@ -152,7 +152,9 @@
         align-items: center;
         gap: 10px;
         box-sizing: border-box;
-
+>div{
+  flex: 1;
+}
         input{
           box-sizing: border-box;
         }
@@ -243,5 +245,14 @@
         align-items: center;
         gap: 10px;
       }
-        
+        .headerPayMethod{
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          >div{
+            display: flex;
+            align-items: center;
+            gap: 5px;
+          }
+        }
 }

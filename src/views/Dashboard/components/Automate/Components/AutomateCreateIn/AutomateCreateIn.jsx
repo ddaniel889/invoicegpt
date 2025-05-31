@@ -44,6 +44,7 @@ const AutomateCreateIn = ({
   showVariableModal,
   setShowVariableModal,
 }) => {
+  console.log('configurationconfiguration',configuration)
   const dispatch = useDispatch();
   const [t] = useTranslation("AutomatesComponent");
   const [showAddConnection, setShowAddConnection] = useState(false);

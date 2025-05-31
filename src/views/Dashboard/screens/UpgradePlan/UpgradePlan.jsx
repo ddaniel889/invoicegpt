@@ -90,48 +90,32 @@ const UpgradePlanModal = ({
       }
     });
     
-    
-    const userDataToSave = {
-      payMethod: {
-        id: paymentMethod.id,
-        brand: paymentMethod.card.brand,
-        last4: paymentMethod.card.last4,
-        exp_month: paymentMethod.card.exp_month,
-        exp_year: paymentMethod.card.exp_year,
-        country: paymentMethod.card.country,
-        funding: paymentMethod.card.funding,
+    if(paymentMethod) {
+
+      const userDataToSave = {
+        payMethod: [
+          ...(user.payMethod || []), 
+          {
+        id: paymentMethod?.id,
+        brand: paymentMethod?.card?.brand,
+        last4: paymentMethod?.card?.last4,
+        exp_month: paymentMethod?.card?.exp_month,
+        exp_year: paymentMethod?.card?.exp_year,
+        country: paymentMethod?.card?.country,
+        funding: paymentMethod?.card?.funding,
         // cardNumber: cardNumber,
         // expirationDate: expirationDate,
         // securityCode: securityCode,
-      },
+        type:"creditCard"
+      }],
       billingDetails: billingDetails,
     };
     console.log("saving1 user data 2", userDataToSave);
     dispatch(updateAccount({ data: userDataToSave }));
-
+    
     const response = await dispatch(attachCustomPaymentMethod(paymentMethod.id));
-    // console.log("response", response);
+    
 
-    // // Crea el SetupIntent
-    // const response = await dispatch(createSetupIntent());
-    // console.log("respuesta al crear", response);
-    // const clientSecret = response.payload.clientSecret;
-    // console.log("responseSetupIntent", clientSecret);
-
-    // const cardElement = elements.getElement(CardNumberElement);
-    // if (!cardElement || !stripe) {
-    //   throw new Error("Stripe.js not initialized properly.");
-    // }
-
-    // // Confirma el SetupIntent
-    // const result = await stripe.confirmCardSetup(clientSecret, {
-    //   payment_method: {
-    //     card: cardElement,
-    //     billing_details: {
-    //       name: "Jenny Rosen", // puedes cambiar esto por billingDetails.name si es dinámico
-    //     },
-    //   },
-    // });
     
 
     // console.log("Resultado del setup intent:", result);
@@ -140,6 +124,29 @@ const UpgradePlanModal = ({
     } else {
       setMessage(result?.error?.message);
     }
+  }
+  // else{
+  //   const userDataToSave = {
+  //     payMethod: [
+  //       ...(user.payMethod || []), 
+  //       {
+  //     id: Date.now(),
+  //     brand: 'testBrand22',
+  //     last4: '1234',
+  //     exp_month: 'testExpMonthg',
+  //     exp_year: 'testExpYear',
+  //     country: 'testCountry',
+  //     funding: 'testFunding',
+  //     // cardNumber: cardNumber,
+  //     // expirationDate: expirationDate,
+  //     // securityCode: securityCode,
+  //     type:"creditCard"
+  //   }],
+  //   billingDetails: billingDetails,
+  // };
+  // console.log("saving1 user data 2", userDataToSave);
+  // dispatch(updateAccount({ data: userDataToSave }));
+  // }
   };
 
   const handleCardNumberChange = (event) => {
@@ -813,7 +820,7 @@ const UpgradePlan = ({
     ZMW: 31.19,
     ZWL: 28.82,
   };
-
+console.log('user en upgradeplan',user?.payMethod)
   useEffect(() => {
     console.log("%%%%%%%", user);
     if (user.paymentMethodId) {
@@ -955,9 +962,7 @@ const UpgradePlan = ({
       onClick={handleClose}
       className={`${styles.modalContainer} ${isClosing ? styles.fadeOut : ""}`}
     >
-      {!user?.payMethod?.cardNumber &&
-      !user?.payMethod?.expirationDate &&
-      !user?.payMethod?.securityCode ? (
+      {user?.payMethod?.length == 0 || !user?.payMethod ? (
         <Elements stripe={stripePromise}>
           <UpgradePlanModal
             user={user}
