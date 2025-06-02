@@ -13,6 +13,7 @@
   padding: 0;
   /* height: 45px; */
   justify-content: space-between;
+  cursor: pointer;
 }
 .infoContainer {
   display: flex;

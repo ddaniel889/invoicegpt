@@ -48,9 +48,9 @@ const {
 
 const { 
   goAutomate,
-  validAutomate,
+  // validAutomate,
   // goFilterAutomate,
-  iniAutomate
+  // iniAutomate
  } = require("../services/automate/index");
 
 // -------------------------------
@@ -58,10 +58,10 @@ automationsRouter
 .post("/go", authenticateToken, upload.single("file"), goAutomate)
 // .post("/goFilter", authenticateToken, upload.single("file"), goFilterAutomate)
 
-.post("/ini", authenticateToken, iniAutomate)
-.get("/refresh", iniAutomate)
+// .post("/ini", authenticateToken, iniAutomate)
+// .get("/refresh", iniAutomate)
 
-.get("/valid", validAutomate)
+// .get("/valid", validAutomate)
 
 .post("/tryConnectionAutomate", authenticateToken, tryConnectionAutomateController)
 .post("/importConnectionAttachment", authenticateToken, importConnectionAttachmentController)

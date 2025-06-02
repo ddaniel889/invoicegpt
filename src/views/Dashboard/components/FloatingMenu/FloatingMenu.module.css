@@ -57,13 +57,14 @@
 .menuContainer {
   position: absolute;
   top: 50px;
+  gap: 3px;
   /*left: 320px;
   */
   right: 110px;
   background-color: var(--white-background);
   border-radius: 8px;
   box-shadow: 0 4px 20px var(--_00000026-shadow);
-  padding: 6px 0;
+  padding: 3px;
   min-width: 230px;
   opacity: 0;
   transform: scale(0.95) translateY(10px);
@@ -97,10 +98,10 @@
 }
 
 .menuItem {
+  padding: 0px;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 4px 6px;
   width: 100%;
   background: none;
   border: none;
@@ -108,6 +109,18 @@
   cursor: pointer;
   text-align: left;
   /* width: fit-content; */
+  .shortcut {
+    font-size: 12px;
+    background-color: #ececf1;
+    border-radius: 4px;
+    padding: 4px 6px;
+    color: #818181;
+    font-weight: 400;
+    margin-left: auto;
+    margin-right: 14px;
+    right: -10px;
+    position: relative;
+  }
 }
 
 .menuItem:hover {

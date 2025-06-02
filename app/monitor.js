@@ -9,15 +9,15 @@ const checkApiStatus = async () => {
     
     if (response.status !== 200) {
       console.error('API Status Error:', response.status);
-      // await sendEmail(
-      //   'info@aythen.com',
-      //   'api-status-error',
-      //   {
-      //     status: response.status,
-      //     timestamp: new Date().toISOString(),
-      //     url: 'https://facturagpt.com/api/user/db'
-      //   }
-      // );
+      await sendEmail(
+        'info@aythen.com',
+        'api-status-error',
+        {
+          status: response.status,
+          timestamp: new Date().toISOString(),
+          url: 'https://facturagpt.com/api/user/db'
+        }
+      );
     } else {
       console.log('API Status OK:', new Date().toISOString());
     }
@@ -73,5 +73,4 @@ server.listen(3001, () => {
 
 module.exports = {
   startMonitoring,
-  server
 }; 

@@ -22,8 +22,8 @@
       margin: 0 10px;
       box-sizing: border-box;
       @media (width<=768px) {
-        margin: 0 auto;
-        width: 70%;
+        margin: 0 10px;
+        width: calc(100% - 20px);
         max-width: none;
         height: fit-content;
 
@@ -82,8 +82,11 @@
       max-height: 75vh;
       overflow-y: scroll;
       @media (width<=768px) {
-        margin: 0 auto;
+        /* margin: 0 auto;
+        height: 100vh; */
+        margin: 0 10px;
         height: 100vh;
+        width: calc(100% - 20px);
       }
     }
 

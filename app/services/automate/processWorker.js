@@ -1,57 +1,169 @@
+const { connectDB } = require("../../controllers/utils");
 const { parentPort } = require('worker_threads');
 const { getGPTDataTelematel } = require('./gpt');
+const { telematelFilter } = require("./api/telematel");
+const { saveNotificationData, saveAttachmentData } = require("./utils");
 
 // Suprimir mensajes de AWS SDK
 process.env.AWS_SDK_JS_SUPPRESS_MAINTENANCE_MODE_MESSAGE = '1';
 
 // Configurar console.log para que solo muestre mensajes importantes
 const originalConsoleLog = console.log;
-console.log = function(...args) {
+console.log = function (...args) {
   // Solo mostrar logs que empiecen con emojis o sean errores
   if (args[0]?.startsWith('\n') || args[0]?.includes('❌')) {
     originalConsoleLog.apply(console, args);
   }
 };
 
+console.log('🚀 Worker iniciado');
+
 // Procesar tareas recibidas
 parentPort.on('message', async (message) => {
   try {
+    console.log('\n📥 Worker recibió mensaje:', message.type);
     switch (message.type) {
       case 'NEW_TASKS':
+        console.log(`📦 Procesando ${message.tasks.length} tareas nuevas`);
         for (const task of message.tasks) {
-          console.log(`\n🔄 Procesando tarea ${task.id}`);
-          
+          console.log(`\n🔄 Procesando tarea ${task.id} (${task.name})`);
+
           if (task.type === 'AUTOMATION') {
-            const { result, tokenGPT, auth } = task.data;
-            
+            const { result, tokenGPT, userId, db, auth } = task.data;
+
+            const db_doc = await connectDB(`db_${userId}_docs`);
             // Procesar el documento con GPT
+
+            let fileBuffer;
+            if (result.contentBytes) {
+                fileBuffer = Buffer.from(result.contentBytes, 'base64');
+            } else if (result.buffer) {
+                fileBuffer = result.buffer;
+            } else {
+                throw new Error('No se encontró contenido del archivo');
+            }
+
+            // Crear objeto de archivo similar a multer
+            const file = {
+                buffer: fileBuffer,
+                originalname: result.name,
+                mimetype: result.contentType,
+                size: result.size
+            };
+
             const processedData = await getGPTDataTelematel({
-              attach: result,
+              attach: file,
               token: tokenGPT
             });
 
-            // Enviar resultado al proceso principal
-            parentPort.postMessage({
-              type: 'TASK_COMPLETED',
-              taskId: task.id,
-              result: processedData
+
+            if(processedData.invoiceDate == 'NOT FOUND' || processedData.totalAmount == 'NOT FOUND'){
+
+              await db_doc.insert({
+                _id: db._id,
+                _rev: db._rev,
+                status: 'processed',
+                statusAt: new Date().toISOString(),
+                name: result.name,
+                size: result.size,
+                mimeType: result.contentType
+              })
+
+              console.log('❌ Document skipped - Invalid invoice date or total amount');
+              return parentPort.postMessage({
+                type: 'TASK_COMPLETED',
+                taskId: task.id,
+                status: 'skipped',
+                message: 'Invalid invoice data - Required fields missing'
+              });
+            }
+
+            // console.log('result', processedData)
+            // console.log('auth', auth)
+
+            // if(process)
+
+            const telematel = await telematelFilter({
+              processedData: processedData,
+              config: {
+                host: auth.host,
+                port: auth.port,
+                username: auth.username,
+                password: auth.password,
+              }
             });
 
-            // Enviar métricas de memoria
-            const memoryUsage = process.memoryUsage();
+            //   await telematelFilter({
+            //     processedData: attachmentData,
+            //     config: {
+            //       host: '27.0.174.150',
+            //       port: '8810',
+            //       username: 'distri',
+            //       password: 'GOtmt%',
+            //     }
+            //   });
+
+
+            const updateDoc = {
+              // _id: result.contentId,
+              _id: db._id,
+              _rev: db._rev,
+              status: 'processed',
+              statusAt: new Date().toISOString(),
+              name: result.name,
+              size: result.size,
+              mimeType: result.contentType
+            };
+
+            const newDoc = await db_doc.insert(updateDoc);
+            // console.log(`📄 Nuevo documento añadido: ${result.name}`);
+            // await saveNotificationData({
+            //   userId: userId
+            // })
+            /* Complicado */
+            // await saveAttachmentData({
+            //   userId: id,
+            //   docId: docId,
+            //   data: attachmentData,
+            // });
+
+            // Enviar mensaje al proceso principal con los resultados usando parentPort
             parentPort.postMessage({
-              type: 'MEMORY_UPDATE',
-              memoryUsage: memoryUsage.heapUsed / 1024 / 1024 // Convertir a MB
+                type: 'TASK_COMPLETED',
+                taskId: task.id,
+                metrics: {
+                    processedData: processedData,
+                    telematel: telematel
+                }
             });
+
+            // Log adicional para confirmar que se envió el mensaje
+            console.log(`✅ Tarea ${task.id} completada y mensaje enviado al proceso principal`);
           }
+
+          // Enviar métricas de memoria
+          const memoryUsage = process.memoryUsage();
+          parentPort.postMessage({
+            type: 'MEMORY_UPDATE',
+            memoryUsage: memoryUsage.heapUsed / 1024 / 1024 // Convertir a MB
+          });
         }
         break;
     }
   } catch (error) {
-    console.log(`\n❌ Error en worker: ${error.message}`);
+    console.error('❌ Error no capturado en worker:', error);
     parentPort.postMessage({
       type: 'ERROR',
       error: error.message
     });
   }
+});
+
+// Manejar rechazos de promesas no manejados
+process.on('unhandledRejection', (reason, promise) => {
+    console.error('❌ Promesa rechazada no manejada:', reason);
+    parentPort.postMessage({
+        type: 'ERROR',
+        error: reason.message || reason
+    });
 }); 

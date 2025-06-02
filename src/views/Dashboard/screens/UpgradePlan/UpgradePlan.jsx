@@ -569,7 +569,7 @@ const ShowPaymentMethodsModal = ({
         >
           <h2 className={styles.upgradePlanTitle}>{t("payMethod")}</h2>
           <div
-            style={{ marginTop: "-24px", marginBottom: "12px" }}
+            style={{ marginTop: "-14px", marginBottom: "20px" }}
             className={styles.spacedBetween}
           >
             <span>{t("visaEnded")}</span>

@@ -13,6 +13,8 @@
   padding: 0;
   /* height: 45px; */
   justify-content: space-between;
+  cursor: pointer;
+
 }
 .infoContainer {
   display: flex;
@@ -20,6 +22,7 @@
   justify-content: center;
   gap: 0;
   padding: 0;
+  cursor: pointer;
   div {
     color: #1f184b;
     font-size: 12px;
