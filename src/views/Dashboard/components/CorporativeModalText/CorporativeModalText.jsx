@@ -34,6 +34,8 @@ const CorporativeModalText = ({ title, message, setState,action,setAction,father
           // padding:"2% 0 2% 0"
         }}
       >
+
+        <div className={styles.modalAndHeaderContainer} style={{padding: father == "logout" && "0 0 8px 0"}} >
         <HeaderCard title={title} setState={setState}>
           
         </HeaderCard>
@@ -68,7 +70,7 @@ const CorporativeModalText = ({ title, message, setState,action,setAction,father
           <div className={styles.iconContainer}>
           <img src={facturaGPT} alt="Icon" />
           </div>}
-          
+          </div>
       </ModalBlackBgTemplate>
     </div>
   );

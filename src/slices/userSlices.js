@@ -4,6 +4,8 @@ import {
   updateAccount,
   getAllAccounts,
   deleteAccount,
+  getVariable,
+  createVariable
 } from "../actions/user";
 
 const userSlices = createSlice({
@@ -24,7 +26,8 @@ const userSlices = createSlice({
     totalValue: 0,
     profileImage:'',
     initials:'',
-    selectedDocument :null
+    selectedDocument :null,
+    tableView:[]
   },
   reducers: {
     setuser: (state, action) => {
@@ -113,6 +116,11 @@ const userSlices = createSlice({
         state.accounts = state.accounts.filter(account => account.id !== action.payload.id)
       })
 
+        .addCase(getVariable.fulfilled, (state, action) => {
+        console.log('getVariable',state.tableView)
+        console.log('action',action)
+        state.tableView = action.payload.data[0]
+      })
   },
 });
 

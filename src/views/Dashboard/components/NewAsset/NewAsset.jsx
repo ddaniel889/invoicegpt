@@ -364,9 +364,15 @@ const NewProduct = ({
           ? navigate(`/admin/assets`)
           : fatherNewAsset === "panel"
             ? setNewAsset && setNewAsset(false)
-             : fatherNewAsset === "panelWithAsset"
-            ? navigate(`/admin/panel/${idFatherNewAsset}`)
-            : navigate(`/admin/assets`);
+            : fatherNewAsset === "panelWithAsset"
+              ? navigate(`/admin/panel/${idFatherNewAsset}`)
+              : fatherNewAsset === "chat"
+                ? navigate(`/admin/chat`)
+                : fatherNewAsset === "chatId"
+                  ? navigate(`/admin/chat/${idFatherNewAsset.agentId}/${idFatherNewAsset.chatId}`)
+                  : fatherNewAsset === "agentId"
+                    ? navigate(`/admin/chat/${idFatherNewAsset}`)
+                    : navigate(`/admin/assets`);
       dispatch(setFatherNewAsset(""));
       setIsAnimating(false);
     }, 300);
@@ -392,6 +398,12 @@ const NewProduct = ({
             ? setNewAsset && setNewAsset(false)
              : fatherNewAsset === "panelWithAsset"
             ? navigate(`/admin/panel/${idFatherNewAsset}`)
+              : fatherNewAsset === "chat"
+                ? navigate(`/admin/chat`)
+                : fatherNewAsset === "chatId"
+                  ? navigate(`/admin/chat/${idFatherNewAsset.agentId}/${idFatherNewAsset.chatId}`)
+                  : fatherNewAsset === "agentId"
+                    ? navigate(`/admin/chat/${idFatherNewAsset}`)
                 : navigate(`/admin/assets`);
           dispatch(setFatherNewAsset(""));
           // navigate(`/admin/assets`);

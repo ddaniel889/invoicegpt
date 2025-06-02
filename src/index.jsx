@@ -169,7 +169,7 @@ const Layout = () => {
           {/* <Route path="/home" element={<Dashboard />} /> */}
           <Route path="/accounts" element={<AccountsDashboard />} />
           <Route path="/users" element={<UsersDashboard />} />
-          <Route path="/contacts" element={<Contacts />} />
+          {/* <Route path="/contacts" element={<Contacts />} /> */}
           <Route path="/docs/:id" element={<Transactions />} />
           <Route path="/docs/:contactId/:docsId" element={<NewBIll />} />
           {/* <Route path="/contacts/:contactId" element={<NewContact />} /> */}

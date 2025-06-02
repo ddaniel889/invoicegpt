@@ -69,3 +69,7 @@
     align-items: center;
     height: 70%;
   }
+
+  .modalAndHeaderContainer{
+    background:#f5f5f5;
+  }
