@@ -86,6 +86,8 @@ import {
 import { languageFlags } from "../../../../utils/flags.js";
 import i18n from "../../../../i18.js";
 import Scroller from "./ChatTags/Scroller.jsx";
+import { setContact, setFatherIdNewContact, setFatherNewContact } from "../../../../slices/contactsSlices.js";
+import { setAsset, setFatherNewAsset, setIdFatherNewAsset } from "../../../../slices/assetsSlices.js";
 
 const ChatMenu = ({
   chatId,
@@ -1633,7 +1635,10 @@ export const ChatBody = ({
               handleSelectItem={handleSelectItem}
               type={'chat'}
               inputValue={inputValue.split("@").pop()}
-              customStyle={{top:"initial", bottom:"100%",width:"55%",padding:"20px",maxWidth: "270px"}}
+              customStyle={{top:"initial", 
+                bottom:"100%",width:"55%",
+                padding:"4px",maxWidth: "270px",
+                background:"#fafafa",boxShadow:"0 2px 10px #0000001a",gap:"0px"}}
               handleClickFocus={handleClickFocus}
             />
             }
@@ -2007,7 +2012,7 @@ const ChatView = ({}) => {
 
   const handleSelectItem = (item) => {
    const prev = inputValue.split("@").slice(0,-1).join("@")
-    setInputValue(`${prev}@${item.name ? item.name : item.contactName ? item.contactName : ""}`)
+    setInputValue(`${prev}@${item.name ? item.name : item.contactName ? item.contactName : "not found"}`)
     setSelectItemCount(selectItemCount + 1)
     setItemsSelected([...itemsSelected,item ])
   }
@@ -2018,18 +2023,32 @@ const ChatView = ({}) => {
   return parts.map((part, index) => {
     if (part.startsWith('@')) {
       return (
-        <span  onMouseEnter={() => setShowMiniProfileModal(((index+1)/2)-1)}
+        <span  onMouseEnter={() =>{if(part != "@not" && !containsArroba) setShowMiniProfileModal(((index+1)/2)-1)}}
           onMouseLeave={() => setShowMiniProfileModal(false)} key={index} className={styles.mentionWrapper}>
 
         <span
           key={index}
           className={styles.arrobaText}
-          onClick={() => console.log('click', part)}
+          onClick={() => {
+            if(part != "@not" && !containsArroba){
+            if("name" in itemsSelected[((index+1)/2)-1]){
+             dispatch(setAsset(itemsSelected[((index+1)/2)-1]));
+             dispatch(setFatherNewAsset(chatId ? 'chatId' : agentId ? 'agentId' :  'chat'))
+             dispatch(setIdFatherNewAsset(chatId ? {agentId,chatId} : agentId ))
+             navigate(`/admin/assets/${itemsSelected[((index+1)/2)-1]._id}`,{ state: { backgroundLocation: location } });
+            }else if("contactName" in itemsSelected[((index+1)/2)-1]){
+              dispatch(setContact(itemsSelected[((index+1)/2)-1]));
+              dispatch(setFatherNewContact(chatId ? 'chatId' : agentId ? 'agentId' :  'chat'));
+              dispatch(setFatherIdNewContact(chatId ? {agentId,chatId} : agentId ))
+              navigate(`/admin/contacts/${itemsSelected[((index+1)/2)-1]._id}`,{ state: { backgroundLocation: location } });
+            }
+          }
+          }}
         >
           {part}
         </span>
           {showMiniProfileModal === ((index+1)/2)-1 && 
-          <MiniProfileModal showMiniProfileModal={showMiniProfileModal} index={((index+1)/2)-1} name={itemsSelected[((index+1)/2)-1]?.name ? itemsSelected[((index+1)/2)-1].name : itemsSelected[((index+1)/2)-1]?.contactName ? itemsSelected[((index+1)/2)-1].contactName : ""}
+          <MiniProfileModal item={itemsSelected[((index+1)/2)-1]} showMiniProfileModal={showMiniProfileModal} index={((index+1)/2)-1} name={itemsSelected[((index+1)/2)-1]?.name ? itemsSelected[((index+1)/2)-1].name : itemsSelected[((index+1)/2)-1]?.contactName ? itemsSelected[((index+1)/2)-1].contactName : ""}
             email={itemsSelected[((index+1)/2)-1]?.companyEmail ? itemsSelected[((index+1)/2)-1].companyEmail : itemsSelected[((index+1)/2)-1]?.description ? itemsSelected[((index+1)/2)-1].description : ""}
              imageUrl={itemsSelected[((index+1)/2)-1]?.image ? itemsSelected[((index+1)/2)-1].image : emptyImage}/> }
         </span>

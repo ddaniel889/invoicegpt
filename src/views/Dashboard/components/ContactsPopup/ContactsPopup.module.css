@@ -40,6 +40,8 @@
   }
 
   .chatCard{
+    border-radius: 8px;
+    background-color: var(--white-background);
            p {
       margin: 0;
       font-size: 14px;
@@ -64,5 +66,5 @@
 
 
 .chatCard:hover{
-  background-color: #ececf1;
+ background-color: var(--f5-background);
 }

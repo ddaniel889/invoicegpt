@@ -16,7 +16,7 @@ import {
 } from "@dnd-kit/sortable";
 import ColumnHeader from "./ColumnHeader/columnHeader";
 import { useDispatch, useSelector } from "react-redux";
-import { updateAccount } from "../../../../actions/user";
+import { getVariable, updateAccount } from "../../../../actions/user";
 
 const DynamicTable = ({
   columns,
@@ -31,7 +31,8 @@ const DynamicTable = ({
   limit,
   setShowStatesStripes,
   setOrderedTable,
-  fatherOrder
+  fatherOrder,
+  orderedColumnsInitial
 }) => {
   const [t] = useTranslation('Contacts')
   const [sortConfig, setSortConfig] = useState({
@@ -40,16 +41,22 @@ const DynamicTable = ({
     count:2
   });
   const [localLimit, setLocalLimit] = useState(limit)
-  const {user} = useSelector(state => state.user)
+  const {user, tableView} = useSelector(state => state.user)
+  const [columnSave, setColumnSave] = useState(false)
   const dispatch = useDispatch()
 
-  const initialOrder = user?.tableView?.[fatherOrder]?.length
-  ? user?.tableView[fatherOrder].map((col) => col.key)
+
+  console.log('esto es tableView' ,tableView)
+
+    const initialOrder = tableView?.[fatherOrder]?.length
+  ? tableView[fatherOrder].map((col) => col.key):
+     orderedColumnsInitial?.length
+  ? orderedColumnsInitial.map((col) => col.key)
   : columns?.map((c) => c.key);
 
   
 
-  const [columnOrder, setColumnOrder] = useState(initialOrder);
+const [columnOrder, setColumnOrder] = useState(initialOrder);
 
 const sensors = useSensors(useSensor(PointerSensor));
 
@@ -64,17 +71,41 @@ const handleDragEnd = (event) => {
 
 // Mapeá las columnas en orden según `columnOrder`
   
-let orderedColumns = columnOrder
-  .map((key) => columns.find((col) => col.key === key))
-  .filter(Boolean);
+// let orderedColumns = columnOrder
+//   .map((key) => columns.find((col) => col.key === key))
+//   .filter(Boolean);
+
+let orderedColumns = columnOrder.map((key) => {
+  const found = columns.find((col) => col.key === key);
+  return found || { key, label: key };
+});
+
 
   useEffect(() =>{
     setLocalLimit(limit)
   },[])
 
+useEffect(() => {
+  console.log('esto es entra al use effect')
+  const docs = tableView?.[fatherOrder];
+  if (docs?.length) {
+      console.log('esto es entra docs es trufy',docs )
+    const newOrder = docs.map((col) => col.key);
+    
+    // Solo actualizá si el orden cambió
+    if (JSON.stringify(newOrder) !== JSON.stringify(columnOrder)) {
+        console.log('esto es entra al if para setear',newOrder )
+      setColumnOrder(newOrder);
+    }
+  }
+}, [tableView]);
 
   useEffect(()=> {
-    setOrderedTable && setOrderedTable(orderedColumns)
+    if(tableView){
+      console.log('esto es columnOrder',columnOrder)
+      console.log('esto es orderedColumns',orderedColumns)
+      setOrderedTable && setOrderedTable(orderedColumns)
+    }
   },[columnOrder])
 
   // console.log('esto es columns', columns )

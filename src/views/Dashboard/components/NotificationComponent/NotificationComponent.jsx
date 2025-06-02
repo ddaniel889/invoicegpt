@@ -84,9 +84,10 @@ const dispatch = useDispatch()
              {t('theNotificationCouldNotBe')}
               </p>
             </div>
-            <div className={styles.documentDate}>
-              <p>{data.date}</p>
-              <p>{data.time}</p>
+            <div className={styles.documentDate} >
+              <p className={styles.p} >{data.date}</p>
+              <p className={styles.p} >{data.time}</p>
+              {data.value ? <p className={styles.p} >{data.value} {"EUR"}</p> : <p className={styles.p} >{data.value}</p> }
             </div>
           </div>
           }

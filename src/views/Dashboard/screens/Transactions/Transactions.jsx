@@ -25,7 +25,7 @@ import PaginationTables from "../../components/PaginationTables/PaginationTables
 import { useTranslation } from "react-i18next";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
 import { selectDocument } from "../../../../slices/userSlices";
-import { updateAccount } from "../../../../actions/user";
+import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
 
 const Docs = () => {
   const [t] = useTranslation("Transctions");
@@ -37,7 +37,7 @@ const Docs = () => {
   const [selectedFileS3, setSelectedFileS3] = useState(null);
 
   const { id } = useParams();
-  const { user } = useSelector((state) => state.user);
+  const { user, tableView } = useSelector((state) => state.user);
   const { contact } = useSelector((state) => state.contacts);
 
   const dispatch = useDispatch();
@@ -160,9 +160,21 @@ const Docs = () => {
     Activos: "Todos", // Valor predeterminado para los activos, puedes usar "Todos" o el estado que prefieras
   });
 
-    const setOrderedTable = (orderedColumns) => {
-       dispatch(updateAccount({data:{...user,tableView: {...user?.tableView, docs:orderedColumns}}}))
+          const fnTableView = async () => {
+     await dispatch(getVariable({type:'tableView'}))
+      }
+        if(tableView?.length == 0 || !tableView ) fnTableView()
+
+    const setOrderedTable = async (orderedColumns) => {
+      //  dispatch(updateAccount({data:{...user,tableView: {...user?.tableView, docs:orderedColumns}}}))
+      console.log('esto es entra en la funcion de setear base d edatos' )
+      if(tableView){
+            console.log('esto es entra en la funcion de setear base d edatos' )
+      await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", docs:orderedColumns}}))
+      fnTableView()}
     }
+
+
 
   const getDocuments = async () => {
     const response = await dispatch(
@@ -720,6 +732,7 @@ const Docs = () => {
             path="doc.totalData."
             setOrderedTable={setOrderedTable}
             fatherOrder={'docs'}
+            orderedColumnsInitial={tableView?.docs}
           />
         )}
       </div>

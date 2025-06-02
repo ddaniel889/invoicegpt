@@ -2033,6 +2033,9 @@ const createVariable = async (req, res) => {
       province,
       country,
       taxNumber,
+      contacts, 
+      assets, 
+      docs
     } = variableData;
 
     const user = req.user;
@@ -2073,6 +2076,9 @@ const createVariable = async (req, res) => {
         ...(province !== undefined && { province }),
         ...(taxNumber !== undefined && { taxNumber }),
         ...(country !== undefined && { country }),
+        ...(contacts !== undefined && { contacts }),
+        ...(assets !== undefined && { assets }),
+        ...(docs !== undefined && { docs }),
       };
 
       result = await dbVariables.insert(updatedVariable);
@@ -2095,6 +2101,9 @@ const createVariable = async (req, res) => {
         ...(province !== undefined && { province }),
         ...(taxNumber !== undefined && { taxNumber }),
         ...(country !== undefined && { country }),
+        ...(contacts !== undefined && { contacts }),
+        ...(assets !== undefined && { assets }),
+        ...(docs !== undefined && { docs }),
         userId: user._id,
       };
 

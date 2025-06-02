@@ -51,6 +51,12 @@ const PaginationTables = ({
     return pages;
   };
 
+  const options = [20,50]
+  if (totalData > 50) options.push(100);
+  if (totalData > 100) options.push(250);
+  if(totalData > 250) options.push(500);
+
+
   return (
     <div className={`${styles.paginationContainer} ${styles.pagination}`}  style={father === 'automate' ? {width:"100%", maxWidth:"100%", justifyContent:"space-between"}:{}}>
       {totalData > limit && (
@@ -146,7 +152,7 @@ const PaginationTables = ({
 
       <CustomDropdown
         height="25px"
-        options={["20", "50", "100", "250", "500"]}
+        options={options}
         selectedOption={limit}
         setSelectedOption={(option) => setLimit(Number(option))}
         father={father}
