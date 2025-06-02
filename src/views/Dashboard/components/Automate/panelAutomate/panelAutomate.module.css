@@ -65,6 +65,8 @@
   display: grid;
   grid-template-columns: 260px 2fr;
   background: var(--f5-background);
+  overflow: hidden;
+  border-radius: 0px 0px 12px 12px;
 }
 
 .leftContainer {
@@ -335,11 +337,9 @@
   border-radius: 999px;
   cursor: pointer;
 
+  &:hover {
+  stroke: #8f8f8f;
+    /* bacrgb(115, 115, 115)-color: #e0e0e0; */
+  }
 }
 
-
-.moreInfoContainer:hover {
--webkit-text-stroke-color: #e0e0e0;
-stroke: #e0e0e0;
-  /* background-color: #e0e0e0; */
-}

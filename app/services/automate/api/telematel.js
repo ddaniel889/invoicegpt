@@ -208,6 +208,8 @@ const telematelFilter = async ({
       })
 
       console.log('api_factura', api_factura)
+
+      return api_factura
     } else if (documentType === "albarán") {
       const products = []
 
@@ -248,6 +250,7 @@ const telematelFilter = async ({
       })
 
       console.log('api_albaran', api_albaran)
+      return api_albaran
     }
   } catch (error) {
     console.log("ERROR ON XML FILTER", error);

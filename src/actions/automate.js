@@ -50,29 +50,29 @@ export const goAutomate = createAsyncThunk(
 
 
 
-export const iniAutomate = createAsyncThunk(
-  "automate/iniAutomate",
-  async (_, { rejectWithValue }) => {
-    try {
+// export const iniAutomate = createAsyncThunk(
+//   "automate/iniAutomate",
+//   async (_, { rejectWithValue }) => {
+//     try {
       
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
+//       const user = localStorage.getItem("user");
+//       const userJson = JSON.parse(user);
+//       const token = userJson.accessToken;
 
-      const res = await apiBackend.post("/automate/ini", {}, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+//       const res = await apiBackend.post("/automate/ini", {}, {
+//         headers: {
+//           Authorization: `Bearer ${token}`,
+//         },
+//       });
 
-      console.log('res.data iniAutomate ==>', res.data)
-      return res.data;
-    } catch (error) {
-      console.error("Error in iniAutomate action:", error);
-      return rejectWithValue(error.response?.data || "Failed to fetch emails");
-    }
-  }
-);
+//       console.log('res.data iniAutomate ==>', res.data)
+//       return res.data;
+//     } catch (error) {
+//       console.error("Error in iniAutomate action:", error);
+//       return rejectWithValue(error.response?.data || "Failed to fetch emails");
+//     }
+//   }
+// );
 
 // -------------------------------
 // -------------------------------

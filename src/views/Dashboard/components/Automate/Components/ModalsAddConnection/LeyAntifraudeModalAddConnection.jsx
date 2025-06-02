@@ -45,7 +45,7 @@ const LeyAntifraudeModalAddConnection = ({ close }) => {
           <HeaderCard
             title={"Configuración Ley Antifraude"}
             setState={close}
-            headerStyle={{ padding: "15px 0px" }}
+            headerStyle={{ padding: "4px 0px" }}
             titleStyle={{ fontSize: "14px", fontWeight: "550" }}
             buttonHeaderStyle={{ padding: "4px 6px" }}
           >
@@ -86,7 +86,7 @@ const LeyAntifraudeModalAddConnection = ({ close }) => {
 
           {/* Versión nueva */}
           <div className={styles.children_content}>
-            <p>Fecha inicio obligación</p>
+            <p style={{ marginTop: "0px" }}>Fecha inicio obligación</p>
             <CustomDropdown
               placeholder={"Categoría"}
               options={[]}
@@ -164,7 +164,7 @@ const LeyAntifraudeModalAddConnection = ({ close }) => {
             <span style={{
               fontSize: "11px",
               color: "#6D6D6D",
-            }}>Archivo emitido por FNMT o sede electrónica. Identifica digitalmente a tu empresa.</span>
+            }}>Archivo emitido por FNMT o sede electrónica.</span>
             <br />
             <br />
 
@@ -191,7 +191,7 @@ const LeyAntifraudeModalAddConnection = ({ close }) => {
             <span style={{
               fontSize: "11px",
               color: "#6D6D6D",
-            }}>Clave establecida al descargar el archivo. No se almacena, solo se usa para firmar.</span>
+            }}>Clave establecida al descargar el archivo. </span>
             <br />
             <br />
 

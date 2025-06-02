@@ -30,6 +30,7 @@ export default function FloatingMenu({
   const [activeModal, setActiveModal] = useState(null);
   const dispach = useDispatch();
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 768);
@@ -85,6 +86,7 @@ export default function FloatingMenu({
       icon: <PlusIcon />,
       text: t('automate'),
       action: openModalAutomate,
+      shortCut: "Ctrl + F",
     },
     {
       icon: <PaperClipWhite />,
@@ -112,6 +114,7 @@ export default function FloatingMenu({
         setShowNewBill(true);
         setIsOpen(false);
       },
+      shortCut: "Ctrl + D"
     },
     {
       icon: <NewActive />,
@@ -121,6 +124,7 @@ export default function FloatingMenu({
         setShowNewProduct(true);
         setIsOpen(false);
       },
+      shortCut: "Ctrl + A"
     },
 
     {
@@ -130,6 +134,7 @@ export default function FloatingMenu({
         setShowNewContact(true);
         setIsOpen(false);
       },
+      shortCut: "Ctrl + C",
     },
   ];
   if (isMobile) {
@@ -139,10 +144,71 @@ export default function FloatingMenu({
       action: handleCameraAccess,
     });
   }
+
+
+  useEffect(() => {
+    const handleKeyPress = (e) => {
+      // Mostrar menú cuando se pulsa Ctrl
+      if (e.key === 'Control') {
+        console.log('Ctrl pressed');
+        setIsVisible(true);
+        return;
+      }
+
+      // Solo manejar atajos si Ctrl está pulsado
+      if (e.ctrlKey) {
+        switch (e.key.toLowerCase()) {
+          case 'f':
+            e.preventDefault();
+            // New Invoice shortcut
+            menuItems.find(item => item.shortCut === "Ctrl + F")?.action();
+            setIsVisible(false);
+            break;
+          case 'd':
+            e.preventDefault();
+            // New Invoice shortcut
+            menuItems.find(item => item.shortCut === "Ctrl + D")?.action();
+            setIsVisible(false);
+            break;
+          case 'a':
+            e.preventDefault();
+            // New Asset shortcut
+            menuItems.find(item => item.shortCut === "Ctrl + A")?.action();
+            setIsVisible(false);
+            break;
+          case 'c':
+            e.preventDefault();
+            // New Contact shortcut
+            menuItems.find(item => item.shortCut === "Ctrl + C")?.action();
+            setIsVisible(false);
+            break;
+        }
+      }
+    };
+
+    const handleKeyUp = (e) => {
+      // Ocultar menú cuando se suelta Ctrl
+      if (e.key === 'Control') {
+        console.log('Ctrl released');
+        setIsVisible(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyPress);
+    document.addEventListener('keyup', handleKeyUp);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyPress);
+      document.removeEventListener('keyup', handleKeyUp);
+    };
+  }, []);
+
+
+
   return (
     <>
       <div className={styles.fabContainer}>
-        {isOpen && (
+        {(isOpen || isVisible) && (
           <div className={styles.overlay} onClick={handleClickOutside}>
             <div
               className={`${styles.menuContainer} ${styles.menuOpen}`}
@@ -151,7 +217,7 @@ export default function FloatingMenu({
               {isMobile && (
                 <HeaderCard
                   setState={handleClickOutside}
-                  headerStyle={{ padding: "0 6px,",margin:"10px 0", background: "transparent" }}
+                  headerStyle={{ padding: "0 6px,", margin: "10px 0", background: "transparent" }}
                 />
               )}
               {menuItems.map((item, index) => (
@@ -160,10 +226,12 @@ export default function FloatingMenu({
                   className={styles.menuItem}
                   onClick={() => {
                     item.action();
+                    setIsVisible(false); // Ocultar menú después de hacer clic
                   }}
                 >
                   <span className={styles.menuIcon}>{item.icon}</span>
                   <span className={styles.menuText}>{item.text}</span>
+                  {item.shortCut && <span className={styles.shortcut}>{item.shortCut}</span>}
                 </button>
               ))}
             </div>
@@ -200,3 +268,4 @@ export default function FloatingMenu({
     </>
   );
 }
+

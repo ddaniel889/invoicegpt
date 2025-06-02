@@ -43,7 +43,7 @@ import AccountSettings from "./screens/AccountSettings/AccountSettings";
 // );
 
 import { setPaginationSlice } from "../../slices/paginationSlices";
-import PanelTemplate from "./components/PanelTemplate/PanelTemplate";
+// import PanelTemplate from "./components/PanelTemplate/PanelTemplate";
 import PaginationTables from "./components/PaginationTables/PaginationTables";
 import SearchIconWithIcon from "./components/SearchIconWithIcon/SearchIconWithIcon";
 import FiltersDropdownContainer from "./components/FiltersDropdownContainer/FiltersDropdownContainer";
@@ -613,15 +613,6 @@ const AccountsDashboard = () => {
   //   ))
   const [fileNameS3, setFileNameS3] = useState(null);
   return (
-    <PanelTemplate
-      setSwiped={setSwiped}
-      swiped={swiped}
-      setSelectedFileS3={setSelectedFileS3}
-      customContentTemplate={{
-        width: "100vw",
-      }}
-      setFileNameS3={setFileNameS3}
-    >
       <div className={styles.container}>
         {showPaymentModal && amountToPay && (
           <Payment
@@ -943,8 +934,17 @@ const AccountsDashboard = () => {
           />
         )}
       </div>
-    </PanelTemplate>
   );
+    // <PanelTemplate
+    //   setSwiped={setSwiped}
+    //   swiped={swiped}
+    //   setSelectedFileS3={setSelectedFileS3}
+    //   customContentTemplate={{
+    //     width: "100vw",
+    //   }}
+    //   setFileNameS3={setFileNameS3}
+    // >
+    // </PanelTemplate>
 };
 
 export default AccountsDashboard;

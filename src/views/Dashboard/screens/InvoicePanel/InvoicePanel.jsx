@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import Factura from "../../assets/facturaEjemplo.png";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import PanelTemplate from "../../components/PanelTemplate/PanelTemplate.jsx";
+// import PanelTemplate from "../../components/PanelTemplate/PanelTemplate.jsx";
 import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen.jsx";
 import SelectLocation from "../../components/SelectLocation/SelectLocation.jsx";
 
@@ -146,15 +146,7 @@ export default function InvoicePanel() {
   }, [selectedFileS3]);
 
   return (
-    <PanelTemplate
-      mobileSelectedDocument={mobileSelectedDocument}
-      setMobileSelectedDocument={setMobileSelectedDocument}
-      setSwiped={setSwiped}
-      swiped={swiped}
-      setSelectedPdf={setSelectedPdf}
-      setSelectedFileS3={setSelectedFileS3}
-      setFileNameS3={setFileNameS3}
-    >
+    <>
       {!fileUploaded ? (
         <SkeletonScreen
           handleDragOver={handleDragOver}
@@ -269,6 +261,16 @@ export default function InvoicePanel() {
           )}
         </>
       )}
-    </PanelTemplate>
+      </>
   );
+    //     <PanelTemplate
+    //       mobileSelectedDocument={mobileSelectedDocument}
+    //       setMobileSelectedDocument={setMobileSelectedDocument}
+    //       setSwiped={setSwiped}
+    //       swiped={swiped}
+    //       setSelectedPdf={setSelectedPdf}
+    //       setSelectedFileS3={setSelectedFileS3}
+    //       setFileNameS3={setFileNameS3}
+    //     >
+    // </PanelTemplate>
 }

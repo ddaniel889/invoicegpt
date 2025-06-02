@@ -205,15 +205,22 @@ const DashboardLogin = () => {
           setIsLoading(false);
           return;
         }
-        if(response.payload.secondFactorAuth){
-          let newToken=String(Math.floor(100000 + Math.random() * 900000))
-          setValidateToken(newToken)
-          setUserValidateRoute(response.payload.role)
-          setMode("token")
-          const resp = await dispatch(send2FACode({ nombre:"lautaro", email: "eclipsisnocte@gmail.com", language:"Español", code:newToken})).unwrap();
-          console.log(resp)
-          return
-        }
+
+        // if(response.payload.secondFactorAuth){
+        //   let newToken=String(Math.floor(100000 + Math.random() * 900000))
+        //   setValidateToken(newToken)
+        //   setUserValidateRoute(response.payload.role)
+        //   setMode("token")
+        //   const resp = await dispatch(send2FACode({ 
+        //     nombre:"lautaro", 
+        //     email: email, 
+        //     language:"Español", 
+        //     code:newToken
+        //   })).unwrap();
+        //   console.log(resp)
+        //   console.log('newToken',newToken)
+        //   return
+        // }
   
         if (response.payload && response.payload.token) {
           clearStates();
