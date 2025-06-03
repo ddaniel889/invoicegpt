@@ -13,7 +13,7 @@ import searchMagnify from "../../assets/searchMagnify.svg";
 import automation from "../../assets/automation.svg";
 
 import {ReactComponent as AutomationIconGrey} from "../../assets/automationIconGrey.svg"
-import {ReactComponent as AutomationIconGreyHover} from "../../assets/automationIconGreyHover.svg"
+// import {ReactComponent as AutomationIconGreyHover} from "../../assets/automationIconGreyHover.svg"
 import IniAutomate from "./panelAutomate/IniAutomate";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
@@ -231,10 +231,9 @@ const Automate = ({
 
                 <img src={automationIconGrey} alt="automation" />
                 </div> */}
-                <div onMouseEnter={() => setHovered(true)}
-                  onMouseLeave={() => setHovered(false)}>
+                <div className={styles.automationIconContainer}>
 
-                {hovered ?  <AutomationIconGreyHover className={styles.automationIconContainer}/> : <AutomationIconGrey  className={styles.automationIconContainer}/>}
+                <AutomationIconGrey  />
                 </div>
                 {/* <AutomationIconGrey  className={styles.automationIconContainer}/> */}
 

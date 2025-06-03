@@ -100,7 +100,6 @@ server.listen(PORT, () => {
   // Check if monitor process already exists
   exec('pm2 list | grep monitor', (error, stdout, stderr) => {
     if (stdout.includes('monitor')) {
-      console.log('Monitor running');
       return;
     }
     

@@ -172,7 +172,7 @@ const ModalAddConnection = ({
                 setErrorPopup("");
                 close(value);
               }}
-              headerStyle={{ padding: "15px 0px" }}
+              headerStyle={{ padding: "8px 0px" }}
               buttonHeaderStyle={{ padding: "6px 8px", marginRight: "10px" }}
             >
               <button

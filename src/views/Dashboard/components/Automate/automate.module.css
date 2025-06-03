@@ -94,7 +94,7 @@
   justify-content: center;
   gap: 4px;
   background-color: var(--f5-background);
-  /* padding: 30px 0 22px 0; */
+  /* padding: 20px 0 22px 0; */
   box-sizing: border-box;
   padding: 10px 0px;
 
@@ -390,6 +390,7 @@
   transition: background-color 0.3s ease;
   border-radius: 5px;
   cursor: pointer;
+  stroke: rgb(119, 119, 119) !important;
   svg{
     &:hover {
       stroke: #8f8f8f !important;

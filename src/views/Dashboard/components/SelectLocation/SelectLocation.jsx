@@ -14,7 +14,7 @@ import { ReactComponent as HouseContainer } from "../../assets/blackHouse.svg";
 import FolderClosed from "../../assets/folderClosed.svg";
 import Button from "../Button/Button";
 
-import { goAutomate } from "@src/actions/automate";
+// import { goAutomate } from "@src/actions/automate";
 import { setNotification } from "@src/actions/user";
 import { getUserFiles } from "../../../../actions/scaleway";
 import useCloseOnEsc from "../../../../utils/useClose";
@@ -230,13 +230,13 @@ console.log(folderName)
 
         console.log("objectUrl", objectUrl);
         console.log(location);
-        const response = await dispatch(
-          goAutomate({
-            userId: user?.id || "randomId",
-            file: file,
-            path: location
-          })
-        );
+        // const response = await dispatch(
+        //   goAutomate({
+        //     userId: user?.id || "randomId",
+        //     file: file,
+        //     path: location
+        //   })
+        // );
         const userLocalStorage = localStorage.getItem("user");
                   const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
         // Ejecutar getUserFiles solo si goAutomate fue exitoso
@@ -248,8 +248,8 @@ console.log(folderName)
         console.log("response al subir documento", response);
         console.log("ID del archivo:", fileId);
         if(response && response.payload) {
-          // await handleFileUpload(file, fileId);
-          console.log('se subio el archivo')
+          await handleFileUpload(file, fileId);
+          // console.log('se subio el archivo')
         }
         img.src = objectUrl;
 

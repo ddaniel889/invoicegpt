@@ -363,11 +363,7 @@ const Dashboard = () => {
       case t('incomeAndExpenses'):
         return (
           <>
-          aqui lo que quiero tener es los procesos
-          las automatizaciones activas
-          si hay documentos activos
-          los documentos procesados
-
+   
             <div className={styles.expenseAccountsOptions}>
 
               <span
