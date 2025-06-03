@@ -116,7 +116,7 @@ overflow-x: auto;
 .sectionContact{
   h3{
     color: var(--_10a37f-background);
-    margin: 30px 0 !important;
+    margin: 20px 0 !important;
   }
 
   .infoLabel,.infoLabelIdentification{

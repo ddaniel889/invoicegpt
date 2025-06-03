@@ -216,6 +216,30 @@ const AccountsDashboard = () => {
   const [stats, setStats] = useState([
     {
       icon: profiles,
+      title: `# Procesos`,
+      value: 0,
+      change: "16%",
+      isPositive: true,
+      toUserPermission: true,
+    },
+    {
+      icon: profiles,
+      title: `# Tareas`,
+      value: 0,
+      change: "16%",
+      isPositive: true,
+      toUserPermission: true,
+    },
+    {
+      icon: profiles,
+      title: `# Rendimiento`,
+      value: 0,
+      change: "16%",
+      isPositive: true,
+      toUserPermission: true,
+    },
+    {
+      icon: profiles,
       title: `# ${t("clients")}`,
       value: 0,
       change: "16%",
@@ -281,11 +305,14 @@ const AccountsDashboard = () => {
       }
 
       const valueMap = {
-        0: localTotalAccounts,
-        1: clientPlus,
-        2: clientPro,
-        3: clientEnterprise,
-        4: totalValue,
+        0: 100,
+        1: 200,
+        2: 300,
+        3: localTotalAccounts,
+        4: clientPlus,
+        5: clientPro,
+        6: clientEnterprise,
+        7: totalValue,
       };
 
       setStats((prevStats) =>
@@ -627,6 +654,7 @@ const AccountsDashboard = () => {
             clientId={clientIdForPaymentSetup}
           />
         )}
+
 
         <div
           className={styles.statsContainer}

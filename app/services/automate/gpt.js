@@ -1,7 +1,7 @@
 const { default: axios } = require("axios");
 const sharp = require('sharp');
 
-const { processItems, processImageSections, processProductsSection } = require("./pdf");
+// const { processItems, processImageSections, processProductsSection } = require("./pdf");
 
 const { convertPDFToPNG, mergeResults } = require("./utils");
 
@@ -106,49 +106,7 @@ const calculateCost = ({ inputTokens, outputTokens, imageSize }) => {
   };
 };
 
-const ini_document = `**INSTRUCCIONES**
-    Tu tarea es analizar el contenido del documento proporcionado para extraer información relevante. Debes seguir estas reglas estrictamente:
-    
-    1. **Identificar el Tipo de Documento**
-       - Determina si el documento es una **factura** o un **albarán**. En los casos en los que se encuentre la palabra "factura" en el documento, considera que es una factura. De caso contrario, considera que es un albarán. ESTA PROPIEDAD TIENE QUE TENER UNO DE LOS DOS VALORES OBLIGATORIOS: "factura" o "albarán".
-       - Devuelve una propiedad llamada "documentType" con los valores "factura" o "albarán" según corresponda.
-    
-    
-    2. **Reglas Generales**
-       - Si no encuentras un valor esperado, asignale "NOT FOUND".
-    
-       4. **Datos Específicos por Tipo de Documento**
-  
-      - "documentType": Si es un albarán o factura
-      - "invoiceDate": Fecha de la factura
-      - "invoiceIssueDate": Fecha de emisión de la factura en formato YYYY-MM-DD.
-      - "expirationDateYear": Año de vencimiento de la factura.
-      - "expirationDateMonth": Mes de vencimiento de la factura.
-      - "expirationDateDay": Día de vencimiento de la factura.
-      - "numberDocument": Número de la factura / albaran.
-      - "taxesRate": Valor de los impuestos e.g 21, es un entero.
-      - "taxesRateIRPF": Valor de los impuestos de IRPF e.g 15, es un entero.
-      - "totalAmount": Importe total de la factura.
-      - "partialAmount": Importe parcial de la factura.
-      - "discountAmount": Descuento aplicado en la factura.
-      - "taxesAmount": Importe de los impuestos.
-      - "taxesAmountIRPF": Importe de los impuestos de IRPF.
-    
 
-    5. **Formato de la Respuesta**:
-
-    Si no encuentras ningún atributo, devuelve {"error": true}.
-    Devuelve en formato JSON correcto:
-    {
-      "documentType": "valor encontrado",
-      "invoiceDate": "valor encontrado",
-      ...
-    }
-    
-    ** IMPORTANTE **
-    1. Convierte TODOS los numeros a numeros con 2 decimales, por mas que sea entero. Eliminar tipo de moneda y simbolo. (2,000.24€ -> 2000.24, 20€ -> 20.00)
-    2. Evita confusiones entre el número de pedido, número de factura, y número de albarán.
-    `
 
 const documentGPT = async ({
   token,
@@ -184,7 +142,7 @@ const documentGPT = async ({
     
     5. **Formato de Respuesta**
       Devuelve un objeto JSON con los siguientes campos:
-      ${items.map(item => `- "${item.name}": valor encontrado`).join('\n')}
+      ${items.map(item => `- "${item.value}": valor encontrado`).join('\n')}
     
     Consideraciones Finales:
     - Convierte TODOS los números a números con 2 decimales, por más que sea entero. Eliminar tipo de moneda y símbolo. (2,000.24€ -> 2000.24, 20€ -> 20.00)
@@ -195,7 +153,7 @@ const documentGPT = async ({
   };
 
   const systemPrompt = buildDynamicPrompt(items);
-
+  // console.log(`\n systemPrompt ${systemPrompt}`)
   const conversation = [
     {
       role: "user",
@@ -255,7 +213,7 @@ const documentGPT = async ({
     try {
       parsedResponse = JSON.parse(cleanedCode);
     } catch (parseError) {
-      return { error: 'Failed to parse JSON response', totalTokens, totalPrice: finalPrice };
+      return { error: 'Failed to parse JSON response', totalTokens, totalPrice: totalCost };
     }
 
     if (parsedResponse.error) {
@@ -263,248 +221,6 @@ const documentGPT = async ({
         error: parsedResponse?.error,
         totalTokens,
         totalPrice: totalCost
-      };
-    }
-
-    return { ...parsedResponse, totalTokens, totalPrice: finalPrice };
-  } catch (e) {
-    console.error("Error in documentGPT:", e);
-    return {
-      error: e.message || "An error occurred in documentGPT",
-      totalTokens: 0,
-      totalPrice: 0,
-    };
-  }
-};
-
-
-const documentGPTTelematel = async ({
-  token,
-  image,
-  searchCif = false,
-  searchCifCompany = false,
-  imageSize = "1536x2048",
-}) => {
-  let systemPrompt = '';
-
-  if (searchCif) {
-    systemPrompt = `
-    Busca los atributos: el CIF del cliente.
-      
-      - **CIF**: Puede aparecer al lado de "CIF", "C.I.F.", o variantes similares. 
-        - Representado por 1 letra seguida de 8 números, separados opcionalmente por guiones o espacios (por ejemplo, "A-53466839").
-        - Puede aparecer sin estar precedido por ninguna etiqueta que haga referencia al CIF. (por ejemplo, "A53466839").
-        - No va seguido de full.
-        - Si encuentras el CIF, devuélvelo como un objeto con la propiedad "clientCif" y ese valor. Si no encuentras ninguno, usa {"clientCif": "NOT FOUND"}.
-     
-    Devuelve los resultados como un JSON válido, incluyendo ambos atributos.`;
-  } else if (searchCifCompany) {
-    systemPrompt = `
-    Busca los atributos: 
-    - companyCif: el CIF de la empresa.
-    - refDocument: referencia del documento.
-
-    Dame los valores exactos, no me des otros valores que no cumplan con las reglas siguientes.
-
-    ** REGLAS ESTRICTAS PARA refDocument **
-    1. UBICACIÓN:
-       - SOLO buscar en la CABECERA del documento
-       - Típicamente está en la parte superior derecha
-       - NUNCA buscar en las líneas de productos
-       - NUNCA buscar en el pie de página
-       - NUNCA buscar en la sección de datos del cliente
-    
-    2. IDENTIFICACIÓN:
-       - DEBE estar junto a palabras como:
-         * "Referencia:"
-         * "Ref.:"
-         * "Ref. Cliente:"
-         * "Su Referencia:"
-         * "Nº Referencia:"
-         * "Nº Ref.:"
-       - Estas palabras pueden estar en mayúsculas o minúsculas
-       - La referencia DEBE estar:
-         * En la misma línea que la palabra "Referencia" o "Ref."
-         * O justo debajo de estas palabras
-         * Separado por un espacio o dos puntos
-         * Devuelve la primera referencia para evitar darme la de productos.
-       - La referencia puede ser:
-         * Un número
-         * Un texto
-         * Una combinación de letras y números
-         * Cualquier texto que esté junto a las palabras mencionadas
-       - Ejemplos de cómo se ve:
-         * "Referencia: 12345"
-         * "Ref.: ABC123"
-         * "Su Referencia: PEDIDO-2024"
-         * "Nº Referencia: CLIENTE-001"
-    
-    3. QUÉ NO ES refDocument:
-       - NO es el número de factura/albarán
-       - NO es la referencia de un producto
-       - NO es un CIF/DNI/NIF
-       - NO es el número de documento
-       - NO es cualquier otro texto que no esté junto a las palabras mencionadas en la sección 2
-       - NO es una referencia de un producto
-       - No esta en la linea de productos
-      
-    ** REGLAS PARA companyCif **
-    1. UBICACIÓN:
-       - SOLO buscar en la CABECERA del documento
-       - Típicamente está en la parte superior
-       - DEBE estar en la sección de datos del cliente
-       - NUNCA buscar en las líneas de productos
-       - NUNCA buscar en el pie de página
-       - NUNCA buscar en la sección de referencias
-    
-    2. IDENTIFICACIÓN:
-       - Es el CIF o DNI o NIF del cliente que recibe la factura
-       - DEBE estar junto a palabras como:
-         * "CIF:"
-         * "C.I.F.:"
-         * "CIF/DNI:"
-         * "NIF/CIF:"
-       - Estas palabras pueden estar en mayúsculas o minúsculas
-       - El CIF DEBE estar:
-         * En la misma línea que la palabra CIF
-         * O justo debajo de estas palabras
-         * Separado por un espacio o dos puntos
-       - DEBE estar en la misma sección que:
-         * El nombre del cliente
-         * La dirección del cliente
-         * Otros datos del cliente
-           
-    3. QUÉ NO ES companyCif:
-       - NO es un DNI (8 números + 1 letra)
-       - NO es un NIF que no cumpla el formato de CIF
-       - NO es un número de teléfono
-       - NO es un código postal
-       - NO es un número de cuenta bancaria
-       - NO es cualquier otro número que no cumpla el formato de CIF
-       - NO es el CIF de la empresa emisora
-       - NO está en la sección de referencias
-    
-   
-       ** Respuesta **
-       {
-        "companyCif": "valor encontrado",
-        "refDocument": "valor encontrado"
-       }
-    `
-  } else {
-    systemPrompt = ini_document;
-  }
-
-  // if (searchCif) {
-  //   systemPrompt = `Busca los atributos: el CIF del cliente.
-
-  //     - **CIF**: Puede aparecer al lado de "CIF", "C.I.F.", o variantes similares. 
-  //       - Representado por 1 letra seguida de 8 números, separados opcionalmente por guiones o espacios (por ejemplo, "A-53466839").
-  //       - Puede aparecer sin estar precedido por ninguna etiqueta que haga referencia al CIF. (por ejemplo, "A53466839").
-  //       - No va al lado de full, si aparece full, no es el CIF.
-  //       - Si encuentras el CIF, devuélvelo como un objeto con la propiedad "clientCif" y ese valor. Si no encuentras ninguno, usa {"clientCif": "NOT FOUND"}.
-
-  //   Devuelve los resultados como un JSON válido, incluyendo ambos atributos.`;
-  // } else {
-  //   systemPrompt = `Tu objetivo es detectar atributos y devolver un bloque de código. 
-
-  //     - **Formato de la Respuesta**:
-  //       Si no encuentras ningún atributo, devuelve {"error": true}.
-  //       Devuelve en formato JSON correcto:
-  //       {
-  //         "param1": "valor encontrado",
-  //         "param2": "valor encontrado",
-  //         ...
-  //       }
-
-  //     - **Atributos a detectar**:
-  //       ${document?.prompt || "Sin especificar"}
-  //     `;
-  // }
-
-  // const agents = searchCif || searchNif ? [] : document?.agents;
-  const agents = [];
-
-  if (agents && agents.length > 0) {
-    systemPrompt += `\n\nTodas las condiciones extras añádelas en una clave "agent" que es un objeto con clave del id de la condición extra y valor booleano.
-          Pon true si es verdadero, false si no es correcto, y si no hay información posible para contestar, pon null.\n`;
-
-    agents.forEach((agent) => {
-      systemPrompt += `\nCondición extra ${agent.id}: ${agent.prompt}\n`;
-    });
-  }
-
-  const conversation = [
-    {
-      role: "user",
-      content: [
-        {
-          type: "image_url",
-          image_url: {
-            url: image,
-            detail: "high",
-            size: imageSize,
-          },
-        },
-        {
-          type: "text",
-          text: systemPrompt,
-        },
-      ],
-    },
-  ];
-
-  try {
-    const body = {
-      model: "gpt-4o-mini",
-      // model: "gpt-4",
-      temperature: 0.9,
-      max_tokens: 12096,
-      messages: conversation,
-    };
-
-    const response = await axios.post(
-      "https://api.openai.com/v1/chat/completions",
-      body,
-      {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    const result = response.data.choices[0].message.content;
-
-    // Calculate token usage for text (input + output)
-    const inputTokens = systemPrompt.split(/\s+/).length;
-    const outputTokens = result.split(/\s+/).length;
-    const totalTokens = inputTokens + outputTokens;
-
-    // Calculate total cost using the utility function
-    const { totalCost } = calculateCost({
-      inputTokens,
-      outputTokens,
-      imageSize
-    });
-
-
-    let [codeType, cleanedCode] = await extractCodeBlocks(result);
-
-    let parsedResponse;
-    try {
-      parsedResponse = JSON.parse(cleanedCode);
-    } catch (parseError) {
-      // console.error('JSON parse error:', parseError);
-      // return { error: 'Failed to parse JSON response', totalTokens, totalPrice: finalPrice };
-    }
-
-    // console.log('parsedResponse', parsedResponse)
-    if (parsedResponse?.error) {
-      return {
-        error: parsedResponse?.error,
-        totalTokens,
-        totalPrice: totalCost,
       };
     }
 
@@ -518,6 +234,8 @@ const documentGPTTelematel = async ({
     };
   }
 };
+
+
 
 
 
@@ -549,8 +267,9 @@ const getGPTData = async ({
 
     let [sheetName, items] = await documentTypeGPT(imageBuffers[0].toString("base64"), token);
 
-    console.log('sheetName', sheetName)
-
+    // return { sheetName, items }
+    // console.log(`sheetName ${sheetName}`)
+    // console.log(`items ${JSON.stringify(items)}`)
     if (sheetName === "404") {
       return {
         error: "Document type not found",
@@ -578,7 +297,7 @@ const getGPTData = async ({
         items,
       });
 
-      console.log("attemptResult", attemptResult)
+      // console.log("attemptResult", attemptResult)
 
 
       totalTokens += attemptResult.totalTokens || 0;
@@ -630,156 +349,6 @@ const getGPTData = async ({
 
 
 
-const getGPTDataTelematel = async ({ attach, token }) => {
-  try {
-    const fileBuffer = attach.buffer;
-    let imageBuffers = [];
-
-    if (
-      attach.mimetype === "application/pdf" ||
-      attach.mimeType === "application/pdf"
-    ) {
-      imageBuffers = await convertPDFToPNG(fileBuffer);
-    } else if (attach && attach.mimeType.startsWith("image/")) {
-      imageBuffers.push(fileBuffer);
-    }
-
-    // console.log("TOKEN", token);
-    let totalTokens = 0; // Track total tokens consumed
-    let totalPrice = 0; // Track total price in USD
-    let allResults = []; // Store all results
-
-    let documentType = null
-    let documentTypeChanged = false
-
-
-    for (const [index, imageBuffer] of imageBuffers.entries()) {
-      const imageUrl = `data:image/png;base64,${imageBuffer.toString("base64")}`;
-
-      let result = {};
-      let attempts = 0;
-      const maxAttempts = 2;
-      let clientCifFound = false;
-      // let clientNifFound = false;
-
-      while (attempts < maxAttempts) {
-        attempts++;
-        let attemptResult;
-        if (attempts === 1 && !clientCifFound) {
-          attemptResult = await processImageSections(
-            imageBuffer,
-            token
-          );
-
-          let attemptResultCif = await processImageSections(
-            imageBuffer,
-            token,
-            true
-          );
-
-          if (attemptResultCif.companyCif && attemptResultCif.companyCif !== "NOT FOUND") {
-            attemptResult.companyCif = attemptResultCif.companyCif;
-          }
-
-          if (attemptResultCif.refDocument && attemptResultCif.refDocument !== "NOT FOUND") {
-            attemptResult.refDocument = attemptResultCif.refDocument;
-          }
-
-        } else {
-          attemptResult = await documentGPTTelematel({
-            token,
-            image: imageUrl,
-          });
-
-        }
-
-        totalTokens += attemptResult.totalTokens || 0;
-        totalPrice += attemptResult.totalPrice || 0;
-
-        if (attemptResult.error) {
-          console.warn(
-            `Error on attempt ${attempts} for page ${index + 1}/${imageBuffers?.length}: ${attemptResult.error}`
-          );
-          continue;
-        }
-
-        const keysToExclude = ["totalPrice", "totalTokens"];
-        const remainingKeys = Object.keys(attemptResult).filter(
-          (key) => !keysToExclude.includes(key)
-        );
-
-        if (
-          remainingKeys.length > 0 &&
-          remainingKeys.every((key) => key === "clientCif")
-        ) {
-          remainingKeys.forEach((key) => {
-            result[key] = attemptResult[key];
-          });
-        } else {
-          result = mergeResults([result, attemptResult]);
-        }
-
-        if (
-          attemptResult.clientCif &&
-          attemptResult.clientCif !== "NOT FOUND"
-        ) {
-          clientCifFound = true;
-          // console.log(
-          //   `clientCif and clientNif found on attempt ${attempts} for page ${index + 1}`
-          // );
-          // break;
-        }
-
-        // if (attempts < maxAttempts) {
-        //   console.log(`Retrying documentGPT for page ${index + 1}`);
-        // }
-
-
-        if (result.documentType && documentType && result.documentType !== documentType) {
-          documentTypeChanged = true
-        } else if (result.documentType && !documentType) {
-          documentType = result.documentType
-        }
-      }
-
-
-      if (documentTypeChanged) {
-        return {
-          error: "Document type changed, stopping processing",
-        };
-      } else {
-        // console.log("Document type not changed, proceeding with processImageSections");
-      }
-
-
-      let { products, tokens, price } = await processProductsSection(imageBuffer, token);
-      result.productList = products ? JSON.parse(products) : [];
-
-      totalTokens += tokens;
-      totalPrice += price;
-
-      allResults.push(result);
-    }
-
-    let mergedResult = mergeResults(allResults);
-
-    return {
-      ...mergedResult,
-      totalTokens,
-      totalPrice,
-      attachFromEmail: attach.emailId,
-      attachFileName: attach.filename,
-    };
-  } catch (error) {
-    console.log("ERROR ON GETATTACHMENTDATA", error);
-    return {
-      error: error.message || "An unexpected error occurred",
-      totalTokens: 0,
-      totalPrice: 0,
-    };
-  }
-};
-
 
 const getDocumentTypes = () => {
   const filterDocs = require('../../../src/views/Dashboard/components/Automate/Components/FileInput/selectInfoToProcces/filterDocs.json');
@@ -810,7 +379,7 @@ const documentTypeGPT = async (image, token) => {
   1. Solo puedes devolver el name en formato camelCase que corresponde al documento detectado
   2. Si no puedes identificar el documento con certeza, devuelve "404"
   3. No incluyas explicaciones ni texto adicional, solo el name o "404"
-  4. Los names disponibles son: ${documentTypes.map(([, name]) => name).join(', ')}
+  4. Los names disponibles son: ${documentTypes.map(([, value]) => value).join(', ')}
   `;
 
   try {
@@ -871,80 +440,6 @@ const documentTypeGPT = async (image, token) => {
 
 
 
-
-// const getGPTImageData = async ({ attach, token }) => {
-//   try {
-
-//     const fileBuffer = attach.buffer;
-//     let imageBuffers = [];
-
-//     if (
-//       attach.mimetype === "application/pdf" ||
-//       attach.mimeType === "application/pdf"
-//     ) {
-//       imageBuffers = await convertPDFToPNG(fileBuffer);
-//     } else if (attach && attach.mimetype.startsWith("image/")) {
-//       imageBuffers.push(fileBuffer);
-//     }
-
-//     // console.log("TOKEN", token);
-//     let allErrors = [];
-//     let totalTokens = 0; // Track total tokens consumed
-//     let totalPrice = 0; // Track total price in USD
-//     let allResults = []; // Store all results
-
-//     for (const [index, imageBuffer] of imageBuffers.entries()) {
-//       const imageUrl = `data:image/png;base64,${imageBuffer.toString("base64")}`;
-//       let attempts = 0;
-//       const maxAttempts = 1;
-
-//       while (attempts < maxAttempts) {
-//         attempts++;
-
-//         let attemptResult;
-
-//         attemptResult = await filterImageGpt({
-//           token,
-//           image: imageUrl
-//         });
-
-//         // console.log("attemptResult", attemptResult);
-
-//         totalTokens += attemptResult.totalTokens || 0;
-//         totalPrice += attemptResult.totalPrice || 0;
-
-//         if (attemptResult.error) {
-//           console.warn(
-//             `Error on attempt ${attempts} for page ${index + 1}/${imageBuffers?.length}: ${attemptResult.error}`
-//           );
-//           continue;
-//         }
-
-//         // Aplanar el array de resultados
-//         if (Array.isArray(attemptResult.data)) {
-//           allResults = [...allResults, ...attemptResult.data];
-//         } else {
-//           allResults.push(attemptResult.data);
-//         }
-//       }
-//     }
-
-//     return {
-//       data: allResults,
-//       totalTokens,
-//       totalPrice,
-//       attachFromEmail: attach.emailId,
-//       attachFileName: attach.filename,
-//     };
-//   } catch (error) {
-//     console.log("ERROR ON GETATTACHMENTDATA", error);
-//     return {
-//       error: error.message || "An unexpected error occurred",
-//       totalTokens: 0,
-//       totalPrice: 0,
-//     };
-//   }
-// };
 
 const filterGpt = async (prompt, token) => {
   try {
@@ -1082,19 +577,6 @@ const filterImageGpt = async ({
   ]}`
 
 
-
-  let systemPrompt1 = `Tu objetivo es detectar atributos y devolver un bloque de código. 
-      
-      - **Formato de la Respuesta**:
-        Si no encuentras ningún atributo, devuelve {"error": true}.
-        Devuelve en formato JSON correcto:
-        [{
-          "param1": "valor encontrado",
-          "param2": "valor encontrado",
-          ...
-        }]
-      `;
-
   const imageSize = "1536x2048";
 
   const conversation = [
@@ -1187,37 +669,13 @@ module.exports = {
   calculateCost,
   // getProductsGPT,
   documentGPT,
-  documentGPTTelematel,
-  // processItems,
-
   getGPTData,
-  getGPTDataTelematel,
-
-  // getGPTImageData,
+  
   filterGpt,
   filterImageGpt
 };
 
-//   const extractCodeBlocks = async (fullCode) => {
-//     const regexTripleQuotes = /```(\w+)[\s\S]+?```/g;
-//     let matchesTripleQuotes = [...fullCode.matchAll(regexTripleQuotes)];
 
-//     if (matchesTripleQuotes.length > 0) {
-//       const codeBlock = matchesTripleQuotes[0][0];
-//       const codeType = matchesTripleQuotes[0][1].toLowerCase();
-
-//       const cleanedCodeBlock = codeBlock.replace(/```(\w+)/, '').replace(/```$/, '').trim();
-
-//       const cleanedCodeWithoutComments = cleanedCodeBlock.split('\n').filter(line => !line.trim().startsWith('//')).join('\n');
-
-//       return [codeType, cleanedCodeWithoutComments];
-//     } else {
-//       const regexComments = /^\/\/.*$/gm;
-//       const cleanedCodeWithoutComments = fullCode.replace(regexComments, '').trim();
-
-//       return ["plaintext", cleanedCodeWithoutComments];
-//     }
-//   }
 
 async function extractCodeBlocks(fullCode) {
   // Expresión regular para detectar bloques de código con triple comillas invertidas

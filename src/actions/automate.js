@@ -3,49 +3,49 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 
 // -------------------------------
 
-export const goAutomate = createAsyncThunk(
-  "automate/goAutomate",
-  async ({
-    userId,
-    email,
-    password,
-    query,
-    tokenGpt,
-    /*logs,*/ ftpData,
-    file,
-    path,
-  }) => {
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
+// export const goAutomate = createAsyncThunk(
+//   "automate/goAutomate",
+//   async ({
+//     userId,
+//     email,
+//     password,
+//     query,
+//     tokenGpt,
+//     /*logs,*/ ftpData,
+//     file,
+//     path,
+//   }) => {
+//     try {
+//       const user = localStorage.getItem("user");
+//       const userJson = JSON.parse(user);
+//       const token = userJson.accessToken;
 
-      const formData = new FormData();
-      formData.append("userId", userId);
-      formData.append("email", email);
-      formData.append("password", password);
-      formData.append("query", query);
-      formData.append("tokenGpt", tokenGpt);
-      formData.append("pathKey", path);
-      formData.append("ftpData", JSON.stringify(ftpData));
-      if (file) {
-        formData.append("file", file);
-      }
+//       const formData = new FormData();
+//       formData.append("userId", userId);
+//       formData.append("email", email);
+//       formData.append("password", password);
+//       formData.append("query", query);
+//       formData.append("tokenGpt", tokenGpt);
+//       formData.append("pathKey", path);
+//       formData.append("ftpData", JSON.stringify(ftpData));
+//       if (file) {
+//         formData.append("file", file);
+//       }
 
-      const res = await apiBackend.post("/automate/go", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-          Authorization: `Bearer ${token}`,
-        },
-      });
+//       const res = await apiBackend.post("/automate/go", formData, {
+//         headers: {
+//           "Content-Type": "multipart/form-data",
+//           Authorization: `Bearer ${token}`,
+//         },
+//       });
 
-      return res.data; // Return the email data
-    } catch (error) {
-      console.error("Error in getEmailsByQuery action:", error);
-      return rejectWithValue(error.response?.data || "Failed to fetch emails");
-    }
-  }
-);
+//       return res.data; // Return the email data
+//     } catch (error) {
+//       console.error("Error in getEmailsByQuery action:", error);
+//       return rejectWithValue(error.response?.data || "Failed to fetch emails");
+//     }
+//   }
+// );
 // -------------------------------
 
 

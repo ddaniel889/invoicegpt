@@ -30,11 +30,13 @@ const outlookPoller = {
     active: false,
     interval: null,
     lastCheck: null,
-    checkInterval: 20000, // 2 segundos - Intervalo de revisión de correos
+    checkInterval: 20000, // 20 segundos - Intervalo de revisión de correos
+    pendingInterval: 20, // 90 segundos - Intervalo de revisión de correos
     activeAutomations: new Map(), // Map to store active automation checks
 
     start: function () {
-        console.log('🚀 Iniciando sistema de polling...');
+        // console.log('🚀 Iniciando sistema de polling...');
+        // logWithColor(`🚀 Iniciando sistema de polling...`, COLORS.GREEN);
         if (!this.active) {
             this.active = true;
             this.interval = setInterval(() => this.checkAllAutomations(), this.checkInterval);
@@ -43,12 +45,11 @@ const outlookPoller = {
     },
 
     addAutomation: function (automationId, { automate, tokenGPT, auth }) {
-        console.log('\n🔍 Añadiendo automatización: ' + automationId);
-        // console.log(`- ID: ${automationId}`);
-        // console.log(`- Automatizaciones activas antes: ${this.activeAutomations.size}`);
-
-        this.activeAutomations.set(automationId, { automate, tokenGPT, auth });
-        // console.log(`- Automatizaciones activas después: ${this.activeAutomations.size}`);
+        logWithColor(`🔍 Añadiendo automatización (${automate.type}): ${automationId}`, COLORS.CYAN);
+        
+        if(automate.type == 'Outlook'){
+            this.activeAutomations.set(automationId, { automate, tokenGPT, auth });
+        }
     },
 
     checkAllAutomations: async function () {
@@ -59,9 +60,10 @@ const outlookPoller = {
 
         for (const [automationId, config] of this.activeAutomations) {
             try {
-                console.log(`\n📧 Procesando automatización ${automationId}`);
+                logWithColor(`\n📧 Procesando automatización ${automationId}\n`, COLORS.MAGENTA);
+                // console.log('files', config)
                 const files = await filterOutlook(config.automate);
-
+                // console.log('es', files)
                 const id = config.automate.userId.split("_").pop();
                 const db_doc = await connectDB(`db_${id}_docs`);
 
@@ -77,23 +79,20 @@ const outlookPoller = {
 
                         if (doc.docs.length > 0) {
                             const existingDoc = doc.docs[0];
-                            
+
                             if (existingDoc.status === 'processed') {
                                 logWithColor(`⏭️  File ${file.name} already processed`, COLORS.YELLOW);
                                 continue;
                             }
 
-
                             const secondsPassed = Math.floor((Date.now() - new Date(existingDoc.statusAt).getTime()) / 1000);
-                            if (existingDoc.status === 'pending' && existingDoc.statusAt && secondsPassed < 90) {
+                            if (existingDoc.status === 'pending' && existingDoc.statusAt && secondsPassed < this.pendingInterval) {
                                 logWithColor(`⏭️  File ${file.name} is pending but not enough time has passed (${secondsPassed}s)`, COLORS.YELLOW);
                                 continue;
                             }
 
-
-                            console.log('seguimossss', num)
-                            // Si el documento existe pero no cumple las condiciones anteriores, actualizamos su estado
                             try {
+                                console.log('34564334565')
                                 const updatedDoc = await db_doc.insert({
                                     _id: existingDoc._id,
                                     _rev: existingDoc._rev,
@@ -108,6 +107,7 @@ const outlookPoller = {
                                     id: file.contentId,
                                     name: file.name,
                                     data: {
+                                        type: config.automate.type,
                                         userId: id,
                                         result: file,
                                         tokenGPT: config.tokenGPT,
@@ -126,12 +126,12 @@ const outlookPoller = {
                                         }
                                     }
                                 });
+                                logWithColor(`\n✅ File ${file.name} added to queue`, COLORS.GREEN);
                             } catch (updateError) {
-                                logWithColor(`⚠️ Error updating document for ${file.name}: ${updateError.message}`, COLORS.YELLOW);
+                                logWithColor(`⚠️ Error updating document for ${file.name}: ${updateError.message}`, COLORS.RED);
                                 continue;
                             }
                         } else {
-                            // Si el documento no existe, lo creamos
                             try {
                                 const newDoc = await db_doc.insert({
                                     _id: file.contentId,
@@ -146,6 +146,7 @@ const outlookPoller = {
                                     id: file.contentId,
                                     name: file.name,
                                     data: {
+                                        type: config.type,
                                         userId: id,
                                         result: file,
                                         tokenGPT: config.tokenGPT,
@@ -164,27 +165,22 @@ const outlookPoller = {
                                         }
                                     }
                                 });
+                                logWithColor(`\n✅ File ${file.name} added to queue`, COLORS.GREEN);
                             } catch (insertError) {
-                                logWithColor(`⚠️ Error creating document for ${file.name}: ${insertError.message}`, COLORS.YELLOW);
+                                logWithColor(`⚠️ Error creating document for ${file.name}: ${insertError.message}`, COLORS.RED);
                                 continue;
                             }
                         }
                     } catch (fileError) {
-                        const errorLine = fileError.stack.split('\n')[1].trim();
-                        logWithColor(`❌ Error procesando archivo ${file.name} en automatización ${automationId}:`, COLORS.RED);
-                        logWithColor(`   Mensaje: ${fileError.message}`, COLORS.RED);
-                        logWithColor(`   Línea: ${errorLine}`, COLORS.RED);
+                        logWithColor(`❌ Error procesando archivo ${file.name} en automatización ${automationId}: ${fileError.message}`, COLORS.RED);
                     }
                 }
 
-                logWithColor(`📨 Found ${num} new files for automation ${automationId}`, COLORS.CYAN);
-                logWithColor(`✨ Finished processing automation ${automationId}\n`, COLORS.GREEN);
+                logWithColor(`\n📨 Found ${num} new files for automation ${automationId}`, COLORS.GREEN);
+                // logWithColor(`\n✨ Finished processing automation ${automationId}\n`, COLORS.GREEN);
 
             } catch (error) {
-                const errorLine = error.stack.split('\n')[1].trim();
-                logWithColor(`❌ Error checking automation ${automationId}:`, COLORS.RED);
-                logWithColor(`   Mensaje: ${error.message}`, COLORS.RED);
-                logWithColor(`   Línea: ${errorLine}`, COLORS.RED);
+                logWithColor(`\n❌ Error checking automation ${automationId}: ${error.message}`, COLORS.RED);
             }
         }
     }
@@ -234,14 +230,12 @@ const DistributedProcessManager = {
         // Mostrar tabla de estado inicial
         const statusTable = [
             '┌' + '─'.repeat(60) + '┐',
-            '│' + ' '.repeat(20) + '📊 ESTADO INICIAL' + ' '.repeat(20) + '│',
+            '│' + ' '.repeat(20) + '📊 ESTADO INICIAL' + ' '.repeat(23) + '│',
             '├' + '─'.repeat(60) + '┤',
-            '│' + ' '.repeat(60) + '│',
-            '│ 🔄 Procesos Activos: ' + ' '.repeat(35 - String(this.state.activeProcesses.size).length) + this.state.activeProcesses.size + ' │',
-            '│ 💾 Memoria por Proceso: ' + ' '.repeat(30 - String(this.config.maxMemoryPerProcess).length) + this.config.maxMemoryPerProcess + 'MB │',
-            '│ 📈 Memoria Total: ' + ' '.repeat(35 - String(this.config.totalServerMemory / 1024).length) + (this.config.totalServerMemory / 1024).toFixed(1) + 'GB │',
-            '│ ⏱️  Intervalo de Monitoreo: ' + ' '.repeat(25 - String(this.config.processCheckInterval / 1000).length) + this.config.processCheckInterval / 1000 + 's │',
-            '│' + ' '.repeat(60) + '│',
+            '│ 🔄 Procesos Activos: ' + ' '.repeat(37 - String(this.state.activeProcesses.size).length) + this.state.activeProcesses.size + ' │',
+            '│ 💾 Memoria por Proceso: ' + ' '.repeat(32 - String(this.config.maxMemoryPerProcess).length) + this.config.maxMemoryPerProcess + 'MB │',
+            '│ 📈 Memoria Total: ' + ' '.repeat(36 - String(this.config.totalServerMemory / 1024).length) + (this.config.totalServerMemory / 1024).toFixed(1) + 'GB │',
+            '│ ⏱️  Intervalo de Monitoreo: ' + ' '.repeat(30 - String(this.config.processCheckInterval / 1000).length) + this.config.processCheckInterval / 1000 + 's │',
             '└' + '─'.repeat(60) + '┘'
         ];
 
@@ -250,8 +244,8 @@ const DistributedProcessManager = {
 
     createProcess: function () {
         const processId = ++this.state.lastProcessId;
-        console.log(`\n🔄 Creando nuevo proceso con ID: ${processId}`);
-        
+        // console.log(`\n🔄 Creando nuevo proceso con ID: ${processId}`);
+
         const process = {
             id: processId,
             queue: [],
@@ -264,7 +258,7 @@ const DistributedProcessManager = {
 
         const worker = new Worker(__dirname + '/processWorker.js');
         worker.on('message', (message) => {
-            console.log(`\n📨 Mensaje recibido del worker ${processId}:`, message.type);
+            console.log(`📨 Mensaje recibido del worker ${processId}:`, message.type);
             this.handleWorkerMessage(processId, message);
         });
         worker.on('error', (error) => {
@@ -274,9 +268,9 @@ const DistributedProcessManager = {
 
         process.worker = worker;
         this.state.activeProcesses.set(processId, process);
-        
-        console.log(`✨ Proceso ${processId} creado y añadido a activeProcesses`);
-        console.log(`📊 Procesos activos: ${this.state.activeProcesses.size}`);
+
+        // console.log(`✨ Proceso ${processId} creado y añadido a activeProcesses`);
+        logWithColor(`✨ Procesos activos: ${this.state.activeProcesses.size}`, COLORS.GREEN);
 
         return processId;
     },
@@ -287,9 +281,9 @@ const DistributedProcessManager = {
         return Math.min(maxTasks, 10); // Máximo 10 tareas por batch
     },
 
-    calculateOptimalDistribution: function(tasks, processes) {
+    calculateOptimalDistribution: function (tasks, processes) {
         const distribution = {};
-        
+
         if (!processes || processes.length === 0) {
             console.log('⚠️ No hay procesos disponibles para distribuir tareas');
             return distribution;
@@ -305,10 +299,10 @@ const DistributedProcessManager = {
         });
 
         tasks.forEach(task => {
-            const leastLoadedProcess = processes.reduce((min, current) => 
+            const leastLoadedProcess = processes.reduce((min, current) =>
                 (current.queue.length < min.queue.length) ? current : min
             );
-            
+
             if (leastLoadedProcess && leastLoadedProcess.id) {
                 distribution[leastLoadedProcess.id].push(task);
             }
@@ -321,13 +315,13 @@ const DistributedProcessManager = {
         console.log('\n🔄 Iniciando distribución de tareas:');
         console.log(`- Cola actual: ${this.state.processQueue.length}`);
         console.log(`- Procesos activos: ${this.state.activeProcesses.size}`);
-        console.log('- IDs de procesos activos:', Array.from(this.state.activeProcesses.keys()));
+        // console.log('- IDs de procesos activos:', Array.from(this.state.activeProcesses.keys()));
 
         const availableProcesses = Array.from(this.state.activeProcesses.values())
             .filter(p => p.queue.length < 5);
 
         console.log(`- Procesos disponibles: ${availableProcesses.length}`);
-        console.log('- IDs de procesos disponibles:', availableProcesses.map(p => p.id));
+        // console.log('- IDs de procesos disponibles:', availableProcesses.map(p => p.id));
 
         if (availableProcesses.length === 0) {
             if (this.state.activeProcesses.size < this.config.maxProcesses) {
@@ -341,7 +335,7 @@ const DistributedProcessManager = {
         }
 
         const tasks = this.state.processQueue.splice(0, this.calculateOptimalBatchSize());
-        console.log(`- Tareas a distribuir: ${tasks.length}`);
+        // console.log(`- Tareas a distribuir: ${tasks.length}`);
 
         if (tasks.length === 0) {
             console.log('ℹ️ No hay tareas para distribuir');
@@ -349,7 +343,7 @@ const DistributedProcessManager = {
         }
 
         const distribution = this.calculateOptimalDistribution(tasks, availableProcesses);
-        console.log('📊 Distribución calculada');
+        // console.log('📊 Distribución calculada');
 
         for (const [pid, processTasks] of Object.entries(distribution)) {
             if (processTasks.length === 0) continue;
@@ -365,7 +359,7 @@ const DistributedProcessManager = {
             processTasks.forEach(task => {
                 console.log(`  - Tarea: ${task.id} (${task.name})`);
             });
-            
+
             process.queue.push(...processTasks);
             process.worker.postMessage({
                 type: 'NEW_TASKS',
@@ -449,24 +443,29 @@ const DistributedProcessManager = {
             return;
         }
 
-        console.log(`\n📨 Mensaje recibido del worker ${processId}:`, {
-            type: message.type,
-            taskId: message.taskId,
-            hasMetrics: !!message.metrics
-        });
+        // console.log(`📨 Mensaje recibido del worker ${processId}:`, {
+        //     type: message.type,
+        //     taskId: message.taskId,
+        //     hasMetrics: !!message.metrics
+        // });
 
         switch (message.type) {
             case 'TASK_COMPLETED':
                 process.tasksCompleted++;
                 process.lastTaskTime = Date.now();
-                
+
                 // Mostrar los datos procesados
                 if (message.metrics) {
-                    console.log('\n📊 Datos procesados:');
+                    console.log(`\n${COLORS.GREEN}📊 Datos procesados:${COLORS.RESET}`);
                     console.log('- processedData:', message.metrics.processedData);
-                    console.log('- telematel:', message.metrics.telematel);
+                    if (message.metrics.telematel) {
+                        console.log('- telematel:', message.metrics.telematel);
+                    }
+                    if (message.metrics.googleSheets) {
+                        console.log('- googleSheets:', message.metrics.googleSheets);
+                    }
                 }
-                
+
                 this.updateProcessMetrics(processId, message.metrics);
                 logWithColor(`✅ Tarea completada en proceso ${processId}`, COLORS.GREEN);
                 break;
@@ -481,7 +480,7 @@ const DistributedProcessManager = {
         }
     },
 
-    updateProcessMetrics: function(processId, metrics) {
+    updateProcessMetrics: function (processId, metrics) {
         const process = this.state.activeProcesses.get(processId);
         if (!process) {
             console.log(`⚠️ No se encontró el proceso ${processId} para actualizar métricas`);
@@ -509,8 +508,8 @@ const DistributedProcessManager = {
 
         // Calcular y mostrar estadísticas
         const recentMetrics = this.metrics.processCompletionTimes.filter(
-            m => m.processId === processId && 
-            Date.now() - m.timestamp < 60000 // últimos 60 segundos
+            m => m.processId === processId &&
+                Date.now() - m.timestamp < 60000 // últimos 60 segundos
         );
 
         if (recentMetrics.length > 0) {
@@ -549,10 +548,10 @@ const DistributedProcessManager = {
     },
 
     addTask: function (task) {
-        console.log('\n📥 Añadiendo nueva tarea al procesador distribuido:');
+        logWithColor('\n📥 Añadiendo nueva tarea al procesador distribuido:', COLORS.BLUE);
         console.log(`- ID: ${task.id}`);
         console.log(`- Nombre: ${task.name}`);
-        console.log(`- Tipo: ${task.type}`);
+        // console.log(`- Tipo: ${task.type}`);
         console.log(`- Cola actual: ${this.state.processQueue.length}`);
         console.log(`- Procesos activos: ${this.state.activeProcesses.size}`);
 
@@ -560,7 +559,7 @@ const DistributedProcessManager = {
         this.distributeTasks();
 
         logWithColor(
-            `📊 Estado actual (Cola: ${this.state.processQueue.length}, ` +
+            `\n📊 Estado actual (Cola: ${this.state.processQueue.length}, ` +
             `Procesos: ${this.state.activeProcesses.size}, ` +
             `Memoria: ${(this.state.totalMemoryUsed / 1024).toFixed(2)}GB)`,
             COLORS.BLUE
@@ -585,7 +584,6 @@ global.automationValidJob = null
 
 // Modify the validAutomate function to use the polling system
 const validAutomate = async () => {
-    console.log('!!!!!!!!!!!!!!!!!!!!!!!')
     try {
         if (!global.automationValidActive) {
             global.automationValidActive = true;
@@ -602,10 +600,10 @@ const validAutomate = async () => {
                 while (hasMore) {
                     const query = {
                         selector: {
-                            type: 'Outlook',
-                            selectedEmailConnection: { $exists: true }
+                            type: { $in: ['Outlook'] },
+                            // selectedEmailConnection: { $exists: true }
                         },
-                        fields: ['_id', 'selectedEmailConnection', 'userId', 'filesArrayKeyWords'],
+                        fields: ['_id', 'selectedEmailConnection', 'userId', 'filesArrayKeyWords', 'type'],
                         limit: BATCH_SIZE
                     };
 
@@ -623,6 +621,7 @@ const validAutomate = async () => {
                     }
                 }
 
+                // console.log('automates', automates)
                 if (!automates.length) {
                     // logWithColor('ℹ️  No automations to process.', COLORS.YELLOW);
                     console.log('ℹ️  No automations to process.', COLORS.YELLOW);
@@ -632,25 +631,25 @@ const validAutomate = async () => {
                 // Crear tabla de configuración
                 let configTable = [
                     '┌' + '─'.repeat(50) + '┐',
-                    '│' + ' '.repeat(15) + '🚀 SYSTEM CONFIGURATION' + ' '.repeat(15) + '│',
+                    '│' + ' '.repeat(15) + '🚀 SYSTEM CONFIGURATION' + ' '.repeat(12) + '│',
                     '├' + '─'.repeat(50) + '┤',
-                    '│' + ' '.repeat(50) + '│',
-                    '│ 📊 Total Automations: ' + ' '.repeat(25 - String(automates.length).length) + automates.length + ' │',
-                    '│ ⏱️  Polling Interval: ' + ' '.repeat(25 - String(outlookPoller.checkInterval / 1000).length) + outlookPoller.checkInterval / 1000 + 's │',
-                    '│ 🔄 Batch Size: ' + ' '.repeat(30 - String(BATCH_SIZE).length) + BATCH_SIZE + ' │',
-                    '│' + ' '.repeat(50) + '│',
+                    '│ 📊 Total Automations: ' + ' '.repeat(26 - String(automates.length).length) + automates.length + ' │',
+                    '│ ⏱️  Polling Interval: ' + ' '.repeat(26 - String(outlookPoller.checkInterval / 1000).length) + outlookPoller.checkInterval / 1000 + 's │',
+                    '│ 🔄 Batch Size: ' + ' '.repeat(33 - String(BATCH_SIZE).length) + BATCH_SIZE + ' │',
                     '└' + '─'.repeat(50) + '┘'
                 ];
 
                 console.log('\n' + COLORS.BRIGHT + COLORS.CYAN + configTable.join('\n') + COLORS.RESET + '\n');
 
                 let processed = 0;
+                let users = {}
 
                 for (const automate of automates) {
                     try {
                         const id = automate.userId.split("_").pop();
                         const dbAuth = await connectDB(`db_${id}_auth`);
                         const dbAccounts = await connectDB(`db_accounts`);
+
 
                         let user = await dbAccounts.find({
                             selector: {
@@ -665,55 +664,67 @@ const validAutomate = async () => {
                             processed++;
                             continue;
                         }
-
+                        
                         user = user.docs[0];
-                        const tokenGPT = user.tokenGPT;
-
-                        let auth = await dbAuth.find({
-                            selector: {
-                                userId: id,
-                                type: 'Telematel',
-                            },
-                            fields: ['j_username', 'j_password', 'host', 'port'],
-                            limit: 1
-                        });
-
-                        if (!auth.docs.length) {
-                            console.log(`⚠️ Usuario sin autenticación Telematel: ${automate.userId}`);
-                            processed++;
-                            continue;
+                        // Check if this is the first automation for this user
+                        
+                        if(!users[automate.userId]){
+                            logWithColor(`\n👤 New user detected: ${automate.userId}`, COLORS.BRIGHT + COLORS.GREEN);
+                            users[automate.userId] = true;
                         }
-                        auth = auth.docs[0];
 
-                        // console.log(`\n🔄 Procesando automatización:`);
-                        // console.log(`- ID: ${automate._id}`);
-                        // console.log(`- Usuario: ${automate.userId}`);
-                        // console.log(`- Automatizaciones activas antes: ${outlookPoller.activeAutomations.size}`);
+                        let auth = null;
+                        let tokenGPT = user.tokenGPT;
 
+                        if (automate.selectedEmailConnection) {
+                            auth = await dbAuth.find({
+                                selector: {
+                                    userId: id,
+                                    // type: { $in: ['Telematel', 'GoogleSheets'] },
+                                    type: { $in: ['Telematel'] },
+                                },
+                                fields: ['j_username', 'j_password', 'host', 'port'],
+                                limit: 1
+                            });
+
+                            if (!auth.docs.length) {
+                                console.log(`⚠️ Usuario sin autenticación Telematel: ${automate.userId}`);
+                                processed++;
+                                continue;
+                            }
+                            auth = auth.docs[0];
+                        }
                         // Añadir al sistema de polling
                         outlookPoller.addAutomation(automate._id, {
                             automate,
                             tokenGPT,
-                            auth
+                            auth,
                         });
 
 
-                        // console.log(`- Automatizaciones activas después: ${outlookPoller.activeAutomations.size}`);
+                        // if (automate.type == 'Outlook') {
+                        // } else if (automate.type == 'Google Sheets') {
+                        //     // Añadir al sistema de polling
+                        //     outlookPoller.addAutomation(automate._id, {
+                        //         automate,
+                        //         tokenGPT,
+                        //         auth: {
+                        //             id: '1234567890'
+                        //         },
+                        //     });
+                        // }
+
+
+
+
+
                         processed++;
-
-                        // Mostrar barra de progreso
-                        // const progress = Math.round((processed / totalAutomations) * 100);
-                        // const filledBlocks = Math.max(0, Math.floor(progress / 5));
-                        // const emptyBlocks = Math.max(0, 20 - filledBlocks);
-                        // const progressBar = '█'.repeat(filledBlocks) + '░'.repeat(emptyBlocks);
-                        // process.stdout.write(`\r${COLORS.CYAN}[${progressBar}] ${progress}% - Processing automation ${processed}/${totalAutomations}${COLORS.RESET}`);
-
                     } catch (error) {
                         console.error(`\n${COLORS.RED}❌ Error setting up automation ${automate._id}: ${error.message}${COLORS.RESET}`);
                     }
                 }
 
-                console.log('\n\n' + COLORS.GREEN + '✨ All automations set up for polling.' + COLORS.RESET + '\n');
+                console.log('\n' + COLORS.GREEN + '✨ All automations set up for polling.' + COLORS.RESET + '\n');
 
             } catch (error) {
                 console.error(COLORS.RED + '❌ Error in automation setup: ' + error.message + COLORS.RESET);
@@ -749,8 +760,56 @@ const validAutomate = async () => {
 
 // validAutomate();
 
+const getPerformanceMetrics = async (req, res) => {
+    try {
+        // Obtener métricas del administrador de procesos
+        const metrics = {
+            totalTasks: 0,
+            activeProcesses: 0,
+            averageLoad: 0,
+            performance: {}
+        };
+
+        // Contar procesos activos y tareas
+        if (global.processManager && global.processManager.state) {
+            const processes = Array.from(global.processManager.state.activeProcesses.values());
+            metrics.activeProcesses = processes.length;
+
+            // Calcular tareas totales y carga
+            metrics.totalTasks = processes.reduce((sum, p) => sum + p.tasksCompleted, 0);
+            metrics.averageLoad = processes.reduce((sum, p) => sum + p.queue.length, 0) /
+                (processes.length * 5 || 1); // 5 tareas max por proceso
+
+            // Métricas de rendimiento por proceso
+            processes.forEach(process => {
+                metrics.performance[process.id] = {
+                    tasksCompleted: process.tasksCompleted,
+                    queueLength: process.queue.length,
+                    memoryUsage: process.memoryUsage || 0,
+                    uptime: Date.now() - process.startTime
+                };
+            });
+        }
+
+        return {
+            success: true,
+            metrics
+        };
+
+    } catch (error) {
+        console.error(COLORS.RED + "❌ Error getting performance metrics: " + error.message + COLORS.RESET);
+        return {
+            success: false,
+            message: "Error retrieving performance metrics",
+            error: error.message
+        };
+    }
+};
+
+
 module.exports = {
-    validAutomate
+    validAutomate,
+    getPerformanceMetrics
 }
 
 

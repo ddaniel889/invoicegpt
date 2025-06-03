@@ -340,7 +340,7 @@ const saveNotificationData = async ({ userId }) => {
     }
   }
   
-  const saveAttachmentData = async ({ userId, docId, data }) => {
+  const saveAttachmentData = async ({ userId, docId, dovRev, data }) => {
     try {
       const dbDocs = await connectDB(`db_${userId}_docs`);
       const dbContacts = await connectDB(`db_${userId}_contacts`);
@@ -358,6 +358,11 @@ const saveNotificationData = async ({ userId }) => {
   
       let doc = {
         _id: docId,
+        _rev: dovRev,
+        status: 'processed',
+        statusAt: new Date().toISOString(),
+        name: data.name || "factuaaa.pdf",
+        mymeType: 'pdf',
         //ref: gmailId de ese attachment
         contactId: contactId,
         date: data.invoiceDate,
@@ -372,11 +377,7 @@ const saveNotificationData = async ({ userId }) => {
   
       let contact = {
         _id: contactId,
-        // name: data.clientName,
-        // cif: data.clientCif,
-        // nif: data.clientCif,
-        // email: '',
-        // phone: data.clientPhoneNumber,
+
         // // address: data.clientAddress,
         contactName: data.clientName || "",
         companyEmail: "",

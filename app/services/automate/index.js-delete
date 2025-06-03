@@ -1,10 +1,10 @@
-const { catchedAsync, response } = require("../../utils/err");
-const { connectDB } = require("../../controllers/utils");
-const { v4: uuidv4 } = require("uuid");
+// const { catchedAsync, response } = require("../../utils/err");
+// const { connectDB } = require("../../controllers/utils");
+// const { v4: uuidv4 } = require("uuid");
 
-const schedule = require('node-schedule');
+// const schedule = require('node-schedule');
 
-const { sendEmail } = require("../email");
+// const { sendEmail } = require("../email");
 
 // const itemsTelematel = require("./itemsTelematel");
 
@@ -13,160 +13,160 @@ const { sendEmail } = require("../email");
 // const nodemailer = require('nodemailer');
 // const { outlookPoller, COLORS } = require("./core");
 
-const AWS = require("aws-sdk");
+// const AWS = require("aws-sdk");
 
-const s3 = new AWS.S3({
-  accessKeyId: "SCW8EPCVF1YTQXK0AC7P",
-  secretAccessKey: "cd4ea464-15e8-4baf-848d-8db28cd880cf",
-  endpoint: "https://s3.fr-par.scw.cloud",
-  s3ForcePathStyle: true,
-});
-
-
-const { ftpFilter } = require("./api/ftp");
-const { xmlFilter } = require("./api/xml");
-const { gmailFilter } = require("./api/gmail");
-const { telematelFilter } = require("./api/telematel");
-const { filterOutlook } = require("./api/outlook");
-const { filterGoogleSheet } = require("./api/googlesheet");
+// const s3 = new AWS.S3({
+//   accessKeyId: "SCW8EPCVF1YTQXK0AC7P",
+//   secretAccessKey: "cd4ea464-15e8-4baf-848d-8db28cd880cf",
+//   endpoint: "https://s3.fr-par.scw.cloud",
+//   s3ForcePathStyle: true,
+// });
 
 
-
-const {
-  getGPTData,
-  getGPTDataTelematel
-  // getGPTImageData,
-} = require("./gpt");
-
-const {
-  saveNotificationData,
-  saveAttachmentData,
-} = require("./utils");
+// const { ftpFilter } = require("./api/ftp");
+// const { xmlFilter } = require("./api/xml");
+// const { gmailFilter } = require("./api/gmail");
+// const { telematelFilter } = require("./api/telematel");
+// const { filterOutlook } = require("./api/outlook");
+// const { filterGoogleSheet } = require("./api/googlesheet");
 
 
 
+// const {
+//   getGPTData,
+//   getGPTDataTelematel
+//   // getGPTImageData,
+// } = require("./gpt");
+
+// const {
+//   saveNotificationData,
+//   saveAttachmentData,
+// } = require("./utils");
 
 
-const goAutomate = async (req, res) => {
-  try {
-    // const { pathKey } = req.body;
-    const user = req.user;
-    const id = user._id.split("_").pop();
-
-    const docId = uuidv4()
-
-    // const dbAccounts = await connectDB("db_accounts");
-
-    // AUTOMATES
-    // const account = await dbAccounts.get(user._id);
-
-    // await dbAccounts.insert({
-    //   ...account,
-    //   tokenTotal: parseFloat(account.tokenTotal || 0) + 10,
-    //   tokenMonth: parseFloat(account.tokenMonth || 0) + 30,
-    // });
-
-    try {
-
-      const file = req.file;
-      // const path = `${user._id}/`;
-      // const bucketName = "factura-gpt";
-      // const newPath = pathKey == '/Inicio/' ? path : pathKey
-      // const params = {
-      //   Bucket: bucketName,
-      //   Key: `${newPath}FILE-${docId}_${file.originalname}`,
-      //   Body: file.buffer,
-      //   ContentType: file.mimetype,
-      // };
-
-      // const respuesta = await s3.upload(params).promise();
-
-      if (!user.tokenGPT) {
-        return res.status(200).json({
-          status: 301,
-          message: "Token not authorizated",
-        });
-      }
-
-      const automateType = 'telematel'
-
-      // if (automateType === 'telematel') {
-      //   console.log('telematellllll')
-      //   const attachmentData = await getGPTDataTelematel({
-      //     attach: file,
-      //     token: user.tokenGPT,
-      //     // items: itemsTelematel
-      //   });
-
-      //   console.log('1111111111', attachmentData)
-
-      //   return false
-      //   await telematelFilter({
-      //     processedData: attachmentData,
-      //     config: {
-      //       host: '27.0.174.150',
-      //       port: '8810',
-      //       username: 'distri',
-      //       password: 'GOtmt%',
-      //     }
-      //   });
-      // } else {
-      //   const attachmentData = await getGPTData({
-      //     attach: file,
-      //     token: user.tokenGPT,
-      //   });
-
-      //   if (attachmentData.error) {
-      //     return res.status(200).json({
-      //       success: true,
-      //       status: 201,
-      //       message: "ok, but not automations",
-      //     });
-      //   }
-
-      //   const spreadsheetId = "18ObbzTc5g-SzvFjw78PjOtwmZKdayqJcVr7_rwd4z5Q"
-
-      //   let { sheetName, ...sheetData } = attachmentData;
-      //   console.log("attachmentData", sheetName)
-      //   const processedSheetData = Object.entries(sheetData).reduce((acc, [key, value]) => {
-      //     acc[key] = typeof value === 'object' && value !== null ? JSON.stringify(value) : value;
-      //     return acc;
-      //   }, {});
-
-      //   const result_sheet = await filterGoogleSheet(spreadsheetId, sheetName, [{
-      //     processedData: processedSheetData
-      //   }])
-
-      //   console.log("result_sheet", result_sheet)
-
-      //   await saveNotificationData({
-      //     userId: id
-      //   })
-      //   /* Complicado */
-      //   await saveAttachmentData({
-      //     userId: id,
-      //     docId: docId,
-      //     data: attachmentData,
-      //   });
-      // }
-
-      return res.status(200).json({
-        success: true,
-        status: 201,
-        message: "ok, but not automations",
-        // data: respuesta
-      });
-    } catch (error) {
-      console.log("error", error);
-      return res.status(200).json({ message: "error uploading file" });
-    }
 
 
-  } catch (error) {
-    console.log("123123", error);
-    return res.status(200).json({ message: "error uploading file" });
-  }
-};
+
+// const goAutomate = async (req, res) => {
+//   try {
+//     // const { pathKey } = req.body;
+//     const user = req.user;
+//     const id = user._id.split("_").pop();
+
+//     const docId = uuidv4()
+
+//     // const dbAccounts = await connectDB("db_accounts");
+
+//     // AUTOMATES
+//     // const account = await dbAccounts.get(user._id);
+
+//     // await dbAccounts.insert({
+//     //   ...account,
+//     //   tokenTotal: parseFloat(account.tokenTotal || 0) + 10,
+//     //   tokenMonth: parseFloat(account.tokenMonth || 0) + 30,
+//     // });
+
+//     try {
+
+//       const file = req.file;
+//       // const path = `${user._id}/`;
+//       // const bucketName = "factura-gpt";
+//       // const newPath = pathKey == '/Inicio/' ? path : pathKey
+//       // const params = {
+//       //   Bucket: bucketName,
+//       //   Key: `${newPath}FILE-${docId}_${file.originalname}`,
+//       //   Body: file.buffer,
+//       //   ContentType: file.mimetype,
+//       // };
+
+//       // const respuesta = await s3.upload(params).promise();
+
+//       if (!user.tokenGPT) {
+//         return res.status(200).json({
+//           status: 301,
+//           message: "Token not authorizated",
+//         });
+//       }
+
+//       const automateType = 'telematel'
+
+//       // if (automateType === 'telematel') {
+//       //   console.log('telematellllll')
+//       //   const attachmentData = await getGPTDataTelematel({
+//       //     attach: file,
+//       //     token: user.tokenGPT,
+//       //     // items: itemsTelematel
+//       //   });
+
+//       //   console.log('1111111111', attachmentData)
+
+//       //   return false
+//       //   await telematelFilter({
+//       //     processedData: attachmentData,
+//       //     config: {
+//       //       host: '27.0.174.150',
+//       //       port: '8810',
+//       //       username: 'distri',
+//       //       password: 'GOtmt%',
+//       //     }
+//       //   });
+//       // } else {
+//       //   const attachmentData = await getGPTData({
+//       //     attach: file,
+//       //     token: user.tokenGPT,
+//       //   });
+
+//       //   if (attachmentData.error) {
+//       //     return res.status(200).json({
+//       //       success: true,
+//       //       status: 201,
+//       //       message: "ok, but not automations",
+//       //     });
+//       //   }
+
+//       //   const spreadsheetId = "18ObbzTc5g-SzvFjw78PjOtwmZKdayqJcVr7_rwd4z5Q"
+
+//       //   let { sheetName, ...sheetData } = attachmentData;
+//       //   console.log("attachmentData", sheetName)
+//       //   const processedSheetData = Object.entries(sheetData).reduce((acc, [key, value]) => {
+//       //     acc[key] = typeof value === 'object' && value !== null ? JSON.stringify(value) : value;
+//       //     return acc;
+//       //   }, {});
+
+//       //   const result_sheet = await filterGoogleSheet(spreadsheetId, sheetName, [{
+//       //     processedData: processedSheetData
+//       //   }])
+
+//       //   console.log("result_sheet", result_sheet)
+
+//       //   await saveNotificationData({
+//       //     userId: id
+//       //   })
+//       //   /* Complicado */
+//       //   await saveAttachmentData({
+//       //     userId: id,
+//       //     docId: docId,
+//       //     data: attachmentData,
+//       //   });
+//       // }
+
+//       return res.status(200).json({
+//         success: true,
+//         status: 201,
+//         message: "ok, but not automations",
+//         // data: respuesta
+//       });
+//     } catch (error) {
+//       console.log("error", error);
+//       return res.status(200).json({ message: "error uploading file" });
+//     }
+
+
+//   } catch (error) {
+//     console.log("123123", error);
+//     return res.status(200).json({ message: "error uploading file" });
+//   }
+// };
 
 
 /* esto va en controllers */
@@ -202,40 +202,40 @@ const goAutomate = async (req, res) => {
 // }
 
 
-const getCronExpression = (interval) => {
-  switch (interval) {
-    case '10s':
-      return '*/10 * * * * *';
-    case '30s':
-      return '*/30 * * * * *';
-    case '1m':
-      return '0 */1 * * * *';
-    case '5m':
-      return '0 */5 * * * *';
-    case '15m':
-      return '0 */15 * * * *';
-    case '30m':
-      return '0 */30 * * * *';
-    case '1h':
-      return '0 0 */1 * * *';
-    case '3h':
-      return '0 0 */3 * * *';
-    case '6h':
-      return '0 0 */6 * * *';
-    case '12h':
-      return '0 0 */12 * * *';
-    case '1d':
-      return '0 0 0 */1 * *';
-    case '6d':
-      return '0 0 0 */6 * *';
-    case '14d':
-      return '0 0 0 */14 * *';
-    case '1m':
-      return '0 0 0 1 */1 *';
-    default:
-      return '*/30 * * * * *'; // default a 30 segundos
-  }
-};
+// const getCronExpression = (interval) => {
+//   switch (interval) {
+//     case '10s':
+//       return '*/10 * * * * *';
+//     case '30s':
+//       return '*/30 * * * * *';
+//     case '1m':
+//       return '0 */1 * * * *';
+//     case '5m':
+//       return '0 */5 * * * *';
+//     case '15m':
+//       return '0 */15 * * * *';
+//     case '30m':
+//       return '0 */30 * * * *';
+//     case '1h':
+//       return '0 0 */1 * * *';
+//     case '3h':
+//       return '0 0 */3 * * *';
+//     case '6h':
+//       return '0 0 */6 * * *';
+//     case '12h':
+//       return '0 0 */12 * * *';
+//     case '1d':
+//       return '0 0 0 */1 * *';
+//     case '6d':
+//       return '0 0 0 */6 * *';
+//     case '14d':
+//       return '0 0 0 */14 * *';
+//     case '1m':
+//       return '0 0 0 1 */1 *';
+//     default:
+//       return '*/30 * * * * *'; // default a 30 segundos
+//   }
+// };
 
 
 
@@ -460,7 +460,7 @@ const getCronExpression = (interval) => {
 
 
 module.exports = {
-  goAutomate: catchedAsync(goAutomate),
+  // goAutomate: catchedAsync(goAutomate),
   // goFilterAutomate: catchedAsync(goFilterAutomate),
   // validAutomate: catchedAsync(controllerValidAutomate),
   // iniAutomate: catchedAsync(iniAutomate),

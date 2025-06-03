@@ -53,7 +53,7 @@ import GetPlusButton from "../GetPlusButton/GetPlusButton";
 import useSwipe from "../../../../utils/useSwipe";
 import { deletePDF, handleFileUpload } from "../../../../utils/pdfUtils";
 import { useTranslation } from "react-i18next";
-import { goAutomate } from "../../../../actions/automate";
+// import { goAutomate } from "../../../../actions/automate";
 import { selectDocument } from "../../../../slices/userSlices";
 export default function FileExplorer({
   isOpen,

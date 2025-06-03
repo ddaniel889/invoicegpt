@@ -674,7 +674,6 @@ const loginToManagerController = async (req, res) => {
     const { email, password, accessToken } = req.body;
     console.log(email, password)
     let db = await connectDB("db_accounts");
-    console.log("logintomanagercontroller");
     try {
       let account;
 
@@ -1814,6 +1813,8 @@ const getPdfAsBase64Controller = async (req, res) => {
     const { user } = req;
     const id = user._id.split("_").pop();
     const { pdfId } = req.params;
+    console.log('id', id)
+    console.log('pdfId', pdfId)
 
     const db = await connectDB(`db_${id}_docs`);
     const doc = await db.get(pdfId, { attachments: true });
@@ -1833,7 +1834,7 @@ const getPdfAsBase64Controller = async (req, res) => {
       pdfBase64: base64,
     });
   } catch (err) {
-    console.error("Error al obtener el PDF:", err);
+    console.error("Error al obtener el PDF user:", err);
     res
       .status(500)
       .json({ message: "Error al obtener el archivo", error: err.message });
