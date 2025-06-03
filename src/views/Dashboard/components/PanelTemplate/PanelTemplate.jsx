@@ -49,28 +49,28 @@ const PanelTemplate = ({
   const [clickTimer, setClickTimer] = useState(null);
   const [showSidebar, setShowSidebar] = useState(false);
   const [numNotification, setNumNotification] = useState(0);
-  const [leftW, setLeftW] = useState()
+  // const [leftW, setLeftW] = useState()
   // const [leftWidth, setLeftWidth] = useState();
 
   // console.log('esto es children',children)
 
-const handleMouseD = (e) => {
-  const startX = e.clientX;
-  const startWidth = leftWidth;
+// const handleMouseD = (e) => {
+//   const startX = e.clientX;
+//   const startWidth = leftWidth;
 
-  const handleMouseMove = (e) => {
-    const newWidth = startWidth + e.clientX - startX;
-    setLeftWidth(newWidth);
-  };
+//   const handleMouseMove = (e) => {
+//     const newWidth = startWidth + e.clientX - startX;
+//     setLeftWidth(newWidth);
+//   };
 
-  const handleMouseUp = () => {
-    window.removeEventListener("mousemove", handleMouseMove);
-    window.removeEventListener("mouseup", handleMouseUp);
-  };
+//   const handleMouseUp = () => {
+//     window.removeEventListener("mousemove", handleMouseMove);
+//     window.removeEventListener("mouseup", handleMouseUp);
+//   };
 
-  window.addEventListener("mousemove", handleMouseMove);
-  window.addEventListener("mouseup", handleMouseUp);
-};
+//   window.addEventListener("mousemove", handleMouseMove);
+//   window.addEventListener("mouseup", handleMouseUp);
+// };
 
 
   const handleProfileClick = () => {
@@ -253,7 +253,7 @@ const handleMouseD = (e) => {
             />
             {/* )} */}
         <>
-        {!isMobile &&pagePath !== "accounts" && (
+        {!isMobile && pagePath !== "accounts" && (
           <div
             style={{
               height: "100%",

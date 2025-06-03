@@ -32,7 +32,8 @@ const DynamicTable = ({
   setShowStatesStripes,
   setOrderedTable,
   fatherOrder,
-  orderedColumnsInitial
+  orderedColumnsInitial,
+  showThead
 }) => {
   const [t] = useTranslation('Contacts')
   const [sortConfig, setSortConfig] = useState({
@@ -170,13 +171,14 @@ useEffect(() => {
   };
   return (
     <div ref={ref} className={styles.clientsTable}>
+        <div className={styles.scrollWrapper}>
       <table className={styles.table}>
-        <thead>
+        <thead style={{zIndex: showThead ? "1" : "2"}}>
 <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
   <SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
           <tr>
             {!hideCheckbox && (
-              <th style={{ minWidth: "20px", padding:"4px 0px 4px 18px" }}>
+              <th style={{ minWidth: "20px", padding:"4px 0px 4px 18px", width:"40px" }}>
                 <div className={styles.inputWrapperHover}>
                   <input
                     ref={inputRef}
@@ -225,6 +227,7 @@ useEffect(() => {
           sortedData.map((item, index) => renderRow(item, index, onSelect,orderedColumns))}
         </tbody>
       </table>
+      </div>
           {localLimit === 2 && <div className={styles.seeMoreContainer}>
             <span onClick={() => setLocalLimit(5)}>{t('seeMore')}</span>
             </div>}

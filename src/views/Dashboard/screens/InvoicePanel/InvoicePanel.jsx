@@ -1,7 +1,7 @@
 import styles from "./InvoicePanel.module.css";
 import InvoiceForm from "../../components/InvoiceForm/InvoiceForm.jsx";
 import Preview from "../../components/Preview/Preview.jsx";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef} from "react";
 import Factura from "../../assets/facturaEjemplo.png";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -35,9 +35,99 @@ export default function InvoicePanel() {
   const [editingNote, setEditingNote] = useState(false);
   const [editorContentFinal, setEditorContentFinal] = useState("");
   const [isEditing, setIsEditing] = useState(false);
-
+  // const [leftWidth, setLeftWidth] = useState()
 
   const { id } = useParams();
+
+  
+
+//   const handleMouseDown = (e) => {
+//   const startX = e.clientX;
+//   const startWidth = leftWidth;
+
+//   const handleMouseMove = (e) => {
+//     const newWidth = startWidth + e.clientX - startX;
+//     setLeftWidth(newWidth);
+//   };
+
+//   const handleMouseUp = () => {
+//     window.removeEventListener("mousemove", handleMouseMove);
+//     window.removeEventListener("mouseup", handleMouseUp);
+//   };
+
+//   window.addEventListener("mousemove", handleMouseMove);
+//   window.addEventListener("mouseup", handleMouseUp);
+// };
+
+ // Actualizar el ancho de la ventana cuando se cambie el tamaño de la pantalla
+  useEffect(() => {
+    const handleResize = () => {
+      setWindowWidth(window.innerWidth);
+    };
+
+    window.addEventListener("resize", handleResize);
+
+    // Limpiar el evento cuando el componente se desmonta
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
+
+  const [leftWidth, setLeftWidth] = useState( window.innerWidth / 3); // Establecer el ancho inicial al 50%
+  const isResizing = useRef(false); // Para detectar cuando el usuario está arrastrando
+  const startX = useRef(0); // Almacenar la posición inicial del ratón
+
+  // Lógica de redimensionamiento
+  const handleMouseDown = (e) => {
+    isResizing.current = true;
+    startX.current = e.clientX;
+    // Cambiar el cursor a 'ew-resize' durante el redimensionamiento
+    document.body.style.cursor = "ew-resize";
+    // Deshabilitar la selección de texto mientras se está redimensionando
+    document.body.style.userSelect = "none";
+    document.addEventListener("mousemove", handleMouseMove);
+    document.addEventListener("mouseup", handleMouseUp);
+  };
+
+
+  const handleMouseMove = (e) => {
+    if (!isResizing.current) return;
+
+    const offset = e.clientX - startX.current; // Calculamos el desplazamiento
+    const newWidth = leftWidth + (offset / window.innerWidth) * 2000; // Ajustamos el ancho en porcentaje
+
+    if (newWidth > 200 && newWidth < 700) {
+      setLeftWidth(newWidth); // Actualizamos el ancho solo si está dentro de los límites
+    }
+  };
+
+  
+  const handleMouseUp = () => {
+    isResizing.current = false;
+    // Restaurar el cursor y la selección de texto
+    document.body.style.cursor = "auto";
+    document.body.style.userSelect = "auto";
+    document.removeEventListener("mousemove", handleMouseMove);
+    document.removeEventListener("mouseup", handleMouseUp);
+  };
+  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+
+  useEffect(() => {
+    // Función para actualizar el ancho de la ventana
+    const handleResize = () => {
+      setWindowWidth(window.innerWidth);
+    };
+
+    // Añadir el event listener para resize
+    window.addEventListener("resize", handleResize);
+
+    // Limpiar el event listener cuando el componente se desmonte
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []); // El efecto se ejecuta solo una vez cuando el componente se monta
+
+  const isMobile = windowWidth <= 768;
 
   const handleFileChangeInvoice = (event) => {
     if (event.target.files.length > 0) {
@@ -180,8 +270,8 @@ export default function InvoicePanel() {
         // </div>
 
         <>
-
-          <InvoiceForm
+            <div style={{ width: `${leftWidth}px`, background: "lightblue" }}>
+          <InvoiceForm 
             handleAddNote={handleAddNote}
             noteColor={noteColor}
             setEditingNote={setEditingNote}
@@ -208,14 +298,23 @@ export default function InvoicePanel() {
             fileNameS3={fileNameS3}
             setSelectedFileS3={setSelectedFileS3}
           />
+          </div>
           {/* <div style={{ width: '50px', height: '50px' }}>
             {JSON.stringify(stateDoc)}
           </div> */}
           {showSelectLocation && (
             <SelectLocation onClose={() => setShowSelectLocation(false)} />
           )}
-
-          <Preview
+            <div
+    style={{
+      width: "5px",
+      cursor: "col-resize",
+      background: "#ccc"
+    }}
+    onMouseDown={handleMouseDown}
+  ></div>
+              <div style={{ flex: 1, background: "lightgray" }}>
+          <Preview 
             companyInfo={company}
             document={Factura}
             handleAddNote={handleAddNote}
@@ -244,6 +343,7 @@ export default function InvoicePanel() {
             setInitialSubTotal={setInitialSubTotal}
             selectedFileS3={selectedFileS3}
           />
+              </div>
           {hasNote && (
             <CreateNotePopup
               hasNote={hasNote}

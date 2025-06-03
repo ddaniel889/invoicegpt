@@ -8,7 +8,7 @@
   align-items: center;
   width: 100%;
   margin: 0 auto;
-  max-width: 350px;
+  /* max-width: 350px; */
   padding: 20px 10px 0 10px;
   font-family: "Inter", sans-serif;
   max-height: 97vh;
@@ -304,6 +304,10 @@
 }
 
 .rowApprove{
+  position:sticky;
+  z-index: 2;
+  top: 0;
+  background-color: var(--white-background);
   display: flex;
   align-items: center;
   justify-content: space-between;
