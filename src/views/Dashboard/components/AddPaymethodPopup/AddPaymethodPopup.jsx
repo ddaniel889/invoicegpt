@@ -72,6 +72,7 @@ const StripeCardForm = ({ setMessage, message, onClose }) => {
             // expirationDate: expirationDate,
             // securityCode: securityCode,
             type: "creditCard",
+            createdAt: Date.now()
           },
         ],
         billingDetails: billingDetails,
@@ -90,29 +91,31 @@ const StripeCardForm = ({ setMessage, message, onClose }) => {
         setMessage(result?.error?.message);
       }
     } 
-    // else {
-    //   const userDataToSave = {
-    //     payMethod: [
-    //       ...(user.payMethod || []),
-    //       {
-    //         id: Date.now(),
-    //         brand: "testBrand22",
-    //         last4: "1234",
-    //         exp_month: "testExpMonthg",
-    //         exp_year: "testExpYear",
-    //         country: "testCountry",
-    //         funding: "testFunding",
-    //         // cardNumber: cardNumber,
-    //         // expirationDate: expirationDate,
-    //         // securityCode: securityCode,
-    //         type: "creditCard",
-    //       },
-    //     ],
-    //     billingDetails: billingDetails,
-    //   };
-    //   console.log("saving1 user data 2", userDataToSave);
-    //   dispatch(updateAccount({ data: userDataToSave }));
-    // }
+    else {
+      console.log("user.payMethod",user.payMethod)
+      const userDataToSave = {
+        payMethod: [
+          ...(user.payMethod || []),
+          {
+            id: Date.now(),
+            brand: "testBrand22",
+            last4: "1234",
+            exp_month: "testExpMonthg",
+            exp_year: "testExpYear",
+            country: "testCountry",
+            funding: "testFunding",
+            // cardNumber: cardNumber,
+            // expirationDate: expirationDate,
+            // securityCode: securityCode,
+            type: "creditCard",
+            createdAt: Date.now()
+          },
+        ],
+        billingDetails: billingDetails,
+      };
+      console.log("saving1 user data 2", userDataToSave);
+      dispatch(updateAccount({ data: userDataToSave }));
+    }
   };
 
   const handleCardNumberChange = (event) => {

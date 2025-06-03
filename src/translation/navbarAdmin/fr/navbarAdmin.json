@@ -206,5 +206,6 @@
   "productDesc": "Ici, vous pouvez créer et personnaliser votre catalogue de produits, gérer vos achats et ventes, et contrôler l'inventaire mis à jour en temps réel grâce aux multiples rapports disponibles.",
   "productLinkText": "Ajoutez votre premier produit",
   "close": "Fermer",
-  "add": "Ajouter"
+  "add": "Ajouter",
+  "endingIn": "se terminant par"
 }

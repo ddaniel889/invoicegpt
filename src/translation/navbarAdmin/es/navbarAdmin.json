@@ -206,5 +206,6 @@
   "productDesc": "Desde aquí puedes crear y personalizar tu catálogo de productos, gestionar tus compras y ventas, y controlar el inventario actualizado en tiempo real gracias a los múltiples informes disponibles.",
   "productLinkText": "Añade tu primer producto",
   "close": "Cerrar" ,
-  "add": "Añadir"
+  "add": "Añadir",
+  "endingIn": "terminada en" 
 }

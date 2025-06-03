@@ -17,11 +17,12 @@ const General = ({
   setDeleteChats,
   setShowColorPicker,
   selectedCurrency,
-  setSelectedCurrency,
   userData,
   setUserData,
   setSeeBill,
-  setTypeDelete
+  setTypeDelete,
+  setEditingCurrency,
+  editingCurrency
 }) => {
   // Guarda cuál color picker está abierto
   const [showSelectCurrency, setShowSelectCurrency] = useState(false);
@@ -286,11 +287,14 @@ const General = ({
         <div className={`${styles.row} ${styles.editButton}`}>
           <Button
             type="button"
-            action={() =>
-              setEditingLabel((prev) => ({ ...prev, currency: !prev.currency }))
+              action={() =>
+            {
+              console.log('editingCurrencyeditingCurrencyeditingCurrency',editingCurrency)
+              setEditingCurrency((prev) => !prev)
+            }
             }
           >
-            {editingLabel.currency ? t('save') : t('edit')}
+            {editingCurrency ? t('save') : t('edit')}
           </Button>
         </div>
         <div className={styles.row}>
@@ -341,7 +345,7 @@ const General = ({
       </div>
 
  
-      {showSelectCurrency && (
+      {/* {showSelectCurrency && (
         <>
           <div
             className={styles.bg}
@@ -363,7 +367,7 @@ const General = ({
             })}
           </div>
         </>
-      )}
+      )} */}
 
       {showCorporativeModal && (
         <CorporativeModalText

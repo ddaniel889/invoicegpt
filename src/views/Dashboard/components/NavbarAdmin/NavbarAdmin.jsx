@@ -30,6 +30,7 @@ import UpgradePlanWrapper from "../../screens/UpgradePlan/UpgradePlan";
 import NewTag from "../NewTag/NewTag";
 import SelectLocation from "../SelectLocation/SelectLocation";
 // import ProfileImage from "./ProfileImage";
+import { ReactComponent as BlackCircleChecked } from "../../assets/blackCircleChecked.svg";
 import { sendEmail, setNotification } from "@src/actions/user";
 import NewContact from "../NewContact/NewContact";
 import NewAsset from "../NewAsset/NewAsset";
@@ -79,12 +80,66 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [selectedAgent, setSelectedAgent] = useState({});
   const [showSelectAgent, setShowSelectAgent] = useState(false);
   const [searchAutomate, setSearchAutomate] = useState()
+  const [editingCurrency,setEditingCurrency] = useState(false)
+  const [currentSetting, setCurrentSetting] = useState(null); // valor del arreglo que coincide
+  const settingsOptions = [
+    'general', 'account', 'team', 'getPlus', 'dataControls', 'connectedApps', 'security'
+  ];
+
+  useEffect(() => {
+    const currentPath = location.pathname;
+    console.log('currentPath', currentPath);
+  
+    if (currentPath.includes('settings')) {
+      const lastSegment = currentPath.split('/').filter(Boolean).pop(); // obtiene lo último de la ruta
+  
+      // Comparamos solo el último segmento con settingsOptions
+      const matchedOption = settingsOptions.find(option => option === lastSegment);
+      setCurrentSetting(matchedOption || null);
+      setShowSidebar(true)
+    } else {
+      setCurrentSetting(null);
+    }
+  }, [location]);
+  
+
+  console.log('currentSetting', currentSetting)
 
   //const [showPopUpNews, setShowPopUpNews] = useState(false);
   const [selectedNews, setSelectedNews] = useState([]);
 
   // News
   const [news, setNews] = useState([]);
+
+
+  const currenciesOptions = [
+    { name: "United States Dollar", code: "USD", symbol: "US$" },
+    { name: "Euro", code: "EUR", symbol: "€" },
+    { name: "British Pound", code: "GBP", symbol: "£" },
+    { name: "Australian Dollar", code: "AUD", symbol: "A$" },
+    { name: "Canadian Dollar", code: "CAD", symbol: "CA$" },
+    { name: "Israeli Shekel", code: "ILS", symbol: "₪" },
+    { name: "Brazilian Real", code: "BRL", symbol: "R$" },
+    { name: "Hong Kong Dollar", code: "HKD", symbol: "HK$" },
+    { name: "Swedish Krona", code: "SEK", symbol: "SEK" },
+    { name: "New Zealand Dollar", code: "NZD", symbol: "NZ$" },
+    { name: "Singapore Dollar", code: "SGD", symbol: "SGD" },
+    { name: "Swiss Franc", code: "CHF", symbol: "CHF" },
+    { name: "South African Rand", code: "ZAR", symbol: "ZAR" },
+    { name: "Chinese Renminbi Yuan", code: "CNY", symbol: "CN¥" },
+    { name: "Indian Rupee", code: "INR", symbol: "₹" },
+    { name: "Malaysian Ringgit", code: "MYR", symbol: "MYR" },
+    { name: "Mexican Peso", code: "MXN", symbol: "MX$" },
+    { name: "Pakistani Rupee", code: "PKR", symbol: "PKR" },
+    { name: "Philippine Peso", code: "PHP", symbol: "₱" },
+    { name: "New Taiwan Dollar", code: "TWD", symbol: "NT$" },
+    { name: "Thai Baht", code: "THB", symbol: "THB" },
+    { name: "Turkish New Lira", code: "TRY", symbol: "TRY" },
+    { name: "United Arab Emirates Dirham", code: "AED", symbol: "AED" },
+  ];
+
+ 
+
 
   const fakeNews = [
     {
@@ -424,6 +479,43 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     return res;
   };
 
+
+  const [userData, setUserData] = useState();
+  const [initialUserData, setInitialUserData] = useState(null);
+  useEffect(() => {
+    if (user) {
+      const newUserData = {
+        nombre: user?.nombre || "",
+        email: user?.email || "",
+        profileImage: user?.profileImage || "",
+        password: user?.password || "",
+        phone: user?.phone || "",
+        profileImage: user?.profileImage || "",
+        countryCode: user?.countryCode || "+34",
+        areaCode: user?.areaCode || "+34",
+        country: user?.country || "",
+        payMethod: user?.payMethod || [],
+        plan: user?.plan || "Free",
+        userDomain: user?.userDomain || "",
+        corporativeLogos: user?.corporativeLogos || [],
+        signatureImages: user?.signatureImages || [],
+        selectedSignatureImage: user?.selectedSignatureImage || "",
+        selectedCorporativeLogo: user?.selectedCorporativeLogo || "",
+        fiscalNumber: user?.fiscalNumber || "",
+        currency: user?.currency || "EUR",
+        language: user?.language || "Español",
+        selectedCurrency: user?.selectedCurrency || "Español",
+        tokenGPT: user?.tokenGPT || "",
+        colorPrimary: user?.colorPrimary || colors?.color1,
+        colorSecundary: user?.colorSecundary || colors?.color2,
+        billingDetails: user?.billingDetails || "",
+      };
+      // console.log("setting user to ", newUserData);
+      setUserData(newUserData);
+      setInitialUserData(newUserData); // Guardamos la copia inicial
+    }
+  }, [user]);
+
   return (
     <>
       <div className={`${styles.navbarAdmin}`}>
@@ -602,6 +694,18 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               onClick={() => {
                 setShowOptions(false);
                 setShowSidebar(true);
+                let basePath = location.pathname;
+
+                // Elimina cualquier segmento "/settings/loquesea"
+                basePath = basePath.replace(/\/settings\/[^\/]+/, '');
+            
+                // Quita una posible barra final
+                basePath = basePath.replace(/\/$/, '');
+            
+                // Construye la nueva ruta
+                const newPath = `${basePath}/settings/general`;
+            
+                navigate(newPath);
               }}
             >
               <SettingBlackIcon /> {t("setting")}
@@ -645,7 +749,16 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
       {showSidebar && (
         <ModalBlackBgTemplate
-          close={() => setShowSidebar(false)}
+          close={() => {
+            setShowSidebar(false)
+            const path = location.pathname;
+
+            // Elimina el segmento /settings/loquesea
+            const cleanedPath = path.replace(/\/settings\/[^\/]+$/, '');
+        
+            navigate(cleanedPath);
+         
+          }}
           customStyle={{
             maxWidth: "700px",
             width: "100vw",
@@ -665,6 +778,15 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               setTypeDelete={setTypeDelete}
               setShowTokenModal={setShowTokenModal}
               setShowAddPayMethodPopup={setShowAddPayMethodPopup}
+              currentSetting={currentSetting}
+              setEditingCurrency={setEditingCurrency}
+              editingCurrency={editingCurrency}
+              selectedCurrency={userData?.selectedCurrency || 'EUR'} 
+              setSelectedCurrency={setSelectedCurrency}
+              initialUserData={initialUserData}
+              setInitialUserData={setInitialUserData}
+              setUserData={setUserData}
+              userData={userData}
             />
           </div>
         </ModalBlackBgTemplate>
@@ -775,6 +897,37 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           selectedCurrency={selectedCurrency}
         />
       )}
+
+{editingCurrency && (
+        <>
+          <div
+            className={styles.bgCurrency}
+            onClick={() => setEditingCurrency(false)}
+          ></div>
+          <div className={styles.newCurrencyPopup}>
+            {currenciesOptions.map((currency, subIndex) => {
+              const subOption = `${currency.name} (${currency.code}) - ${currency.symbol}`;
+              return (
+                <div
+                  key={subIndex}
+                  className={styles.dropdownOption}
+                  onClick={() => {
+                    // setSelectedCurrency(currency.code)
+                    setUserData((prev) => ({
+                      ...prev,
+                      selectedCurrency:currency.code
+                    }))
+                  }}
+                >
+                  {subOption}
+                  {selectedCurrency === currency.code && <BlackCircleChecked />}
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+
 
       {isOpen && (
         <FloatingMenu

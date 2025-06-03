@@ -229,7 +229,7 @@
   align-items: flex-start;
   /* justify-content: flex-start; */
   gap: 20px;
-  margin-top: -12px;
+  /* margin-top: -12px; */
   flex-direction: column;
 }
 .paymentMethodsContainerGrid {

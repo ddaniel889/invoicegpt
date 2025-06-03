@@ -748,10 +748,10 @@
     max-width: none !important;
 } */
 
-:global(.scaleUp_JsbQw) {
+/* :global(.scaleUp_JsbQw) {
     background: transparent !important;
     box-shadow: none !important;
-}
+} */
 
 .bannerOverlay {
     position: absolute;

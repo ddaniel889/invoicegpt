@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Navbar from "../../components/Navbar/Navbar";
 import FooterLanding from "../../components/FooterLanding/FooterLanding";
 import styles from "./HelpPage.module.css";
@@ -27,15 +27,18 @@ import Transactions from "./Transactions/Transactions";
 import ControlPanel from "./ControlPanel/ControlPanel";
 import Security from "./Security/Security";
 import { useTranslation } from "react-i18next";
-
+import { useNavigate, useParams } from "react-router-dom";
 
 const HelpPage = () => {
   const { t } = useTranslation("helpPage");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState(null);
   const searchInputRef = useRef();
+  const { categoryId } = useParams();
+  const navigate = useNavigate();
   useFocusShortcut(searchInputRef, "k");
   const [isFocused, setIsFocused] = useState(false);
+
   const articles = [
     {
       icon: (
@@ -43,7 +46,7 @@ const HelpPage = () => {
           <SettingGreenIcon />
         </>
       ),
-      title: t('yourAccount'),
+      title: t("yourAccount"),
       quantity: 5,
     },
     {
@@ -52,7 +55,7 @@ const HelpPage = () => {
           <TeamWithHearthGreenIcon />
         </>
       ),
-      title: t('team'),
+      title: t("team"),
       quantity: 3,
     },
     {
@@ -61,7 +64,7 @@ const HelpPage = () => {
           <GreenDotsAppIcon />
         </>
       ),
-      title: t('Apps'),
+      title: t("Apps"),
       quantity: 3,
     },
     {
@@ -70,7 +73,7 @@ const HelpPage = () => {
           <GreenFolderIcon />
         </>
       ),
-      title: t('documentManagement'),
+      title: t("documentManagement"),
       quantity: 3,
     },
     {
@@ -79,7 +82,7 @@ const HelpPage = () => {
           <ContactsGreenIcon />
         </>
       ),
-      title: t('contactManagement'),
+      title: t("contactManagement"),
       quantity: 5,
     },
     {
@@ -115,7 +118,7 @@ const HelpPage = () => {
           <SecurityGreenIcon />
         </>
       ),
-      title:   t("security"),
+      title: t("security"),
       quantity: 3,
     },
   ];
@@ -123,6 +126,7 @@ const HelpPage = () => {
   // Datos de categorías y artículos
   const categories = [
     {
+      id: "yourAccount",
       name: t("yourAccount"),
       articles: [
         { title: t("currentPlanHistory") },
@@ -133,6 +137,7 @@ const HelpPage = () => {
       ],
     },
     {
+      id: "team",
       name: t("team"),
       articles: [
         { title: t("accessPermissions") },
@@ -141,6 +146,7 @@ const HelpPage = () => {
       ],
     },
     {
+      id: "Apps",
       name: t("Apps"),
       articles: [
         { title: t("createYourGPTs") },
@@ -149,6 +155,7 @@ const HelpPage = () => {
       ],
     },
     {
+      id: "documentManagement",
       name: t("documentManagement"),
       articles: [
         { title: t("fileUpload") },
@@ -158,6 +165,7 @@ const HelpPage = () => {
       ],
     },
     {
+      id: "contactManagement",
       name: t("contactManagement"),
       articles: [
         { title: t("contactRegistrationControl") },
@@ -168,6 +176,7 @@ const HelpPage = () => {
       ],
     },
     {
+      id: "assetManagement",
       name: t("assetManagement"),
       articles: [
         { title: t("assetRegistrationControl") },
@@ -178,6 +187,7 @@ const HelpPage = () => {
       ],
     },
     {
+      id: "transactions",
       name: t("transactions"),
       articles: [
         { title: t("invoiceManagement") },
@@ -189,6 +199,7 @@ const HelpPage = () => {
       ],
     },
     {
+      id: "controlPanel",
       name: t("controlPanel"),
       articles: [
         { title: t("kpiMonitoring") },
@@ -197,6 +208,7 @@ const HelpPage = () => {
       ],
     },
     {
+      id: "security",
       name: t("security"),
       articles: [
         { title: t("documentCustody") },
@@ -205,6 +217,7 @@ const HelpPage = () => {
       ],
     },
   ];
+
   // 🔍 Filtrar categorías y artículos según el `searchTerm`
   const filteredCategories = categories
     .map((category) => {
@@ -228,29 +241,46 @@ const HelpPage = () => {
     })
     .filter(Boolean); // Filtra las categorías nulas
 
- 
-
   const categoryComponents = {
-    [t("yourAccount")]: <YourAccount setSelectedCategory={setSelectedCategory} />,
-    [t("team")]: <Team setSelectedCategory={setSelectedCategory} />,
-    [t("Apps")]: <App setSelectedCategory={setSelectedCategory} />,
-    [t("documentManagement")]: <DocumentManagement setSelectedCategory={setSelectedCategory} />,
-    [t("contactManagement")]: <ContactManagement setSelectedCategory={setSelectedCategory} />,
-    [t("assetManagement")]: <AssetManagement setSelectedCategory={setSelectedCategory} />,
-    [t("transactions")]: <Transactions setSelectedCategory={setSelectedCategory} />,
-    [t("controlPanel")]: <ControlPanel setSelectedCategory={setSelectedCategory} />,
-    [t("security")]: <Security setSelectedCategory={setSelectedCategory} />,
+    yourAccount: <YourAccount setSelectedCategory={setSelectedCategory} />,
+    team: <Team setSelectedCategory={setSelectedCategory} />,
+    Apps: <App setSelectedCategory={setSelectedCategory} />,
+    documentManagement: (
+      <DocumentManagement setSelectedCategory={setSelectedCategory} />
+    ),
+    contactManagement: (
+      <ContactManagement setSelectedCategory={setSelectedCategory} />
+    ),
+    assetManagement: (
+      <AssetManagement setSelectedCategory={setSelectedCategory} />
+    ),
+    transactions: <Transactions setSelectedCategory={setSelectedCategory} />,
+    controlPanel: <ControlPanel setSelectedCategory={setSelectedCategory} />,
+    security: <Security setSelectedCategory={setSelectedCategory} />,
   };
+
+  useEffect(() => {
+    if (!categoryId) return;
+
+    const matched = categories.find(
+      (cat) => cat.id.toLowerCase() === categoryId.toLowerCase()
+    );
+
+    if (matched) {
+      setSelectedCategory(matched.id);
+    }
+  }, [categoryId]);
+
   return (
     <div className={styles.HelpPage}>
       <Navbar />
       <div className={styles.HelpPageContent}>
         <h2>
-          <HelpIcon />  {t("helpCenter")}
+          <HelpIcon /> {t("helpCenter")}
         </h2>
         <div className={styles.searchArticleContainer}>
-        <h3>{t("howCanWeHelp")}</h3>
-        <p>{t("detailedInfo")}</p>
+          <h3>{t("howCanWeHelp")}</h3>
+          <p>{t("detailedInfo")}</p>
           <div className={styles.inputContainer}>
             <SearchIconWithIcon
               ref={searchInputRef}
@@ -267,40 +297,58 @@ const HelpPage = () => {
                 className={styles.searchContainerIcon}
               />
             </SearchIconWithIcon>
-        {searchTerm && isFocused && filteredCategories.length > 0 && (
-          <div className={styles.recomendQuestions}>
-            {filteredCategories.map((category, index) => (
-              <div key={index} className={styles.recommendationItem}>
-                {category.articles.map((article, articleIndex) => (
-                  <div
-                    key={articleIndex}
-                    onMouseDown={() => setSelectedCategory(category.name)} // Ahora solo guardamos el nombre
-                    className={styles.articleItem}
-                  >
-                    <div>
-                    <p>
-                      <strong>{category.name}</strong> 
-                    </p>
-                    <span>{article.title}</span>
-                    </div>
-                    <Arrow />
+            {searchTerm && isFocused && filteredCategories.length > 0 && (
+              <div className={styles.recomendQuestions}>
+                {filteredCategories.map((category, index) => (
+                  <div key={index} className={styles.recommendationItem}>
+                    {category.articles.map((article, articleIndex) => (
+                      <div
+                        key={articleIndex}
+                        onMouseDown={() => {
+                          navigate(`/help/${category.id}`);
+                          setSelectedCategory(category.id);
+                        }}
+                        // Ahora solo guardamos el nombre
+                        className={styles.articleItem}
+                      >
+                        <div>
+                          <p>
+                            <strong>{category.name}</strong>
+                          </p>
+                          <span>{article.title}</span>
+                        </div>
+                        <Arrow />
+                      </div>
+                    ))}
                   </div>
                 ))}
               </div>
-            ))}
-          </div>
-        )}
+            )}
           </div>
         </div>
         {!selectedCategory ? (
           <div className={styles.articlesContainer}>
-            {articles.map((article, index) => (
-              <div key={index} className={styles.articleCard} onMouseDown={() => setSelectedCategory(article.title)} >
-                <div className={styles.articleIcon}>{article.icon}</div>
-                <h4>{article.title}</h4>
-                <p>{article.quantity}  {t("articles")}</p>
-              </div>
-            ))}
+            {articles.map((article, index) => {
+              const category = categories.find(
+                (cat) => cat.name === article.title
+              );
+              return (
+                <div
+                  key={index}
+                  className={styles.articleCard}
+                  onMouseDown={() => {
+                    navigate(`/help/${category.id}`);
+                    setSelectedCategory(category.id);
+                  }}
+                >
+                  <div className={styles.articleIcon}>{article.icon}</div>
+                  <h4>{article.title}</h4>
+                  <p>
+                    {article.quantity} {t("articles")}
+                  </p>
+                </div>
+              );
+            })}
           </div>
         ) : (
           categoryComponents[selectedCategory] || <p>{t("categoryNotFound")}</p>

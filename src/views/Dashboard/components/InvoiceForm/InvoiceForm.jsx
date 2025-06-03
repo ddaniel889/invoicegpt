@@ -514,7 +514,7 @@ const setOrderedTable= () => {
         <Button type="border">
               <StateIcon />
             </Button>{" "}
-            <p>{t("state")}:</p>
+            <p>{t("state")}</p>
         </div>
             <div className={styles.stateStripeContainer}>
               {/* <StripeText /> */}
@@ -625,7 +625,7 @@ const setOrderedTable= () => {
       {beforeApproveDocument && (
         <BeforeApprovingPopup
           setBeforeApproveDocument={setBeforeApproveDocument}
-          setApproveDocument={setApproveDocument}
+          setApproveDocument={setShowStatesStripes}
           icons={icons}
           selectedOption={stateStripe}
           setSelectedOption={(option) => {

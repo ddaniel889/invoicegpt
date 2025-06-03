@@ -35,7 +35,7 @@ import {
 } from "@stripe/react-stripe-js";
 
 import { loadStripe } from "@stripe/stripe-js";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const UpgradePlanModal = ({
   user,
@@ -64,7 +64,7 @@ const UpgradePlanModal = ({
   const stripe = useStripe();
   const elements = useElements();
   const navigate = useNavigate();
-
+  
   const [billingDetails, setBillingDetails] = useState([]);
 
   console.log("billingDetailsbillingDetails", billingDetails);
@@ -106,7 +106,8 @@ const UpgradePlanModal = ({
         // cardNumber: cardNumber,
         // expirationDate: expirationDate,
         // securityCode: securityCode,
-        type:"creditCard"
+        type:"creditCard",
+        createdAt: Date.now()
       }],
       billingDetails: billingDetails,
     };
@@ -141,6 +142,7 @@ const UpgradePlanModal = ({
   //     // expirationDate: expirationDate,
   //     // securityCode: securityCode,
   //     type:"creditCard"
+  //     createdAt: Date.now()
   //   }],
   //   billingDetails: billingDetails,
   // };
@@ -273,7 +275,7 @@ const UpgradePlanModal = ({
           </div>
           <p className={styles.bottomText}>
             * {t("obtain")}{" "}
-            <a href="/terms" className={styles.link}>
+            <a href="/help" className={styles.link}>
               {t("moreInformation")}
             </a>{" "}
             {t("aboutTaxesDuties")}
@@ -541,7 +543,30 @@ const ShowPaymentMethodsModal = ({
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
+  const location = useLocation();
+  const navigate = useNavigate();
+const [payMethods,setPaymethods] = useState([])
+const [userData,setUserData] = useState(null)
+useEffect(() => {
+  setUserData(user)
+  setPaymethods(user?.payMethod)
+  
+}, [user])
 
+
+const handleSaveUser = (data) => {
+  if(data){
+
+    const userDataToSave = {
+      ...user,
+      payMethod: data, // Reemplazamos solo el campo `payMethod`
+    };
+    
+    dispatch(updateAccount({ data: userDataToSave }));
+  }
+};
+
+console.log('payMethodspayMethods',payMethods)
   return (
     <div
       onClick={(e) => e.stopPropagation()}
@@ -569,23 +594,47 @@ const ShowPaymentMethodsModal = ({
         >
           <h2 className={styles.upgradePlanTitle}>{t("payMethod")}</h2>
           <div
-            style={{ marginTop: "-24px", marginBottom: "12px" }}
+            // style={{ marginTop: "-24px", marginBottom: "12px" }}
             className={styles.spacedBetween}
           >
-            <span>{t("visaEnded")}</span>
+ <span>
+  {
+    userData?.payMethod?.find((method) => method.default)?.type || ""
+  }{" "}
+  {t("endingIn")}{" "}
+  {
+    userData?.payMethod?.find((method) => method.default)?.last4 || ""
+  }
+</span>
+
+
           </div>
           <div className={styles.paymentMethodsContainer}>
-            {currentPaymentMethods?.map((method, index) => (
-              <PaymentSingleOption
-                key={index}
-                {...method}
-                paymentMethod={selectedCurrentPaymentMethond}
-                setPaymentMethod={setSelectedCurrentPaymentMethod}
-              />
-            ))}
+          {userData?.payMethod &&
+  [...userData?.payMethod]
+    .sort((a, b) => (b.default === true) - (a.default === true)) // Ordena: default true primero
+    .map((method, index) => (
+      <PaymentSingleOption
+        key={index}
+        {...method}
+        isDefault={method.default}
+        setPaymethods={setUserData}
+        payMethods={userData?.payMethod}
+        onSaveUser={handleSaveUser}
+      />
+    ))}
+
           </div>
           <strong
-            onClick={() => setSelectedModal("upgradePlan")}
+            onClick={() => {
+              const currentPath = location.pathname;
+
+              // Evita duplicar settings/account si ya existe
+              const cleanedPath = currentPath.replace(/\/settings\/[^/]+$/, '');
+          
+              navigate(`${cleanedPath}/settings/account`);
+              handleClose()
+            }}
             className={styles.addPaymentMethod}
           >
             {t("addPayMethod")}
@@ -923,16 +972,16 @@ console.log('user en upgradeplan',user?.payMethod)
     setExpirationDate(val);
   };
 
-  const [currentPaymentMethods, setCurrentPaymentMethods] = useState([
-    {
-      icons: [visaIcon],
-      name: "visa",
-      title: "Visa",
-      description: "***** **** ***** 0880",
-      cvc: true,
-      default: true,
-    },
-  ]);
+  // const [currentPaymentMethods, setCurrentPaymentMethods] = useState([
+  //   {
+  //     icons: [visaIcon],
+  //     name: "visa",
+  //     title: "Visa",
+  //     description: "***** **** ***** 0880",
+  //     cvc: true,
+  //     default: true,
+  //   },
+  // ]);
   const handleSave = async () => {
     const userDataToSave = {
       payMethod: {
@@ -993,7 +1042,7 @@ console.log('user en upgradeplan',user?.payMethod)
           isClosing={isClosing}
           handleClose={handleClose}
           selectedCurrentPaymentMethond={selectedCurrentPaymentMethond}
-          currentPaymentMethods={currentPaymentMethods}
+          // currentPaymentMethods={currentPaymentMethods}
           setSelectedCurrentPaymentMethod={setSelectedCurrentPaymentMethod}
           handleSave={handleSave}
           billingDetails={billingDetails}

@@ -147,11 +147,11 @@ const BillNavigation = ({
 
   useEffect(() => {
     const maybeUpload = async () => {
-      console.log("testinggg", infoBill.ETag);
-      if (infoBill.ETag && pendingFile) {
+      console.log("testinggg", infoBill?.ETag);
+      if (infoBill?.ETag && pendingFile) {
         console.log("subiendo pdf");
         try {
-          await handleFileUpload(pendingFile, infoBill.ETag); // Ahora subimos
+          await handleFileUpload(pendingFile, infoBill?.ETag); // Ahora subimos
           console.log("Archivo subido correctamente.");
           setPendingFile(null); // Limpiamos
 
@@ -170,7 +170,7 @@ const BillNavigation = ({
     };
 
     maybeUpload();
-  }, [infoBill.ETag, pendingFile]);
+  }, [infoBill?.ETag, pendingFile]);
 
   const handleDragOver = (event) => {
     event.preventDefault(); // Necesario para permitir el "drop"
@@ -362,7 +362,7 @@ const BillNavigation = ({
               options={optionsName}
               icons={icons}
               stateStripe={true}
-              selectedOption={infoBill.stateStripe}
+              selectedOption={infoBill?.stateStripe}
               setSelectedOption={(option) => {
                 setInfoBill((prev) => ({
                   ...prev,
@@ -388,7 +388,7 @@ const BillNavigation = ({
               options={languageFlags.map((flag) => flag.text)}
               //   icons={icons}
               //   stateStripe={true}
-              selectedOption={infoBill.language}
+              selectedOption={infoBill?.language}
               setSelectedOption={(option) => {
                 setInfoBill((prev) => ({
                   ...prev,
@@ -415,7 +415,7 @@ const BillNavigation = ({
               options={currenciesOptions.map((currency) => currency.code)}
               //   icons={icons}
               //   stateStripe={true}
-              selectedOption={infoBill.currency}
+              selectedOption={infoBill?.currency}
               setSelectedOption={(option) => {
                 setInfoBill((prev) => ({
                   ...prev,

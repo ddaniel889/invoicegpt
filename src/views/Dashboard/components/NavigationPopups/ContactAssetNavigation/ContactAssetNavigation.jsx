@@ -5,11 +5,14 @@ import { useTranslation } from "react-i18next";
 import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";
 import KIcon from "../../../assets/KIcon.svg";
+import lIcon from "../../../assets/lIcon.svg";
 import { ReactComponent as RedTrash } from "../../../assets/redTrash.svg";
 
 import { ReactComponent as ArrowDown } from "../../../assets/arrowDownGray.svg";
 import { ReactComponent as AddBlack } from "../../../assets/addBlack.svg";
 import ItemNavigation from "../ItemNavigation/ItemNavigation";
+import QRCodeGenerator from "../../QRCodeGenerator/QRCodeGenerator";
+import { useLocation } from "react-router-dom";
 const ContactAssetNavigation = ({
   type,
   setParameters,
@@ -23,7 +26,8 @@ const ContactAssetNavigation = ({
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParameterVisible] = useState(true);
   const [activeId, setActiveId] = useState(null);
-
+const location = useLocation()
+console.log('locationlocation',location)
   const handleClick = (id) => {
     setActiveId(id);
   };
@@ -70,7 +74,7 @@ const ContactAssetNavigation = ({
 
   const searchInputRef = useRef(null);
   // Llama a la función y pasa la referencia
-  useFocusShortcut(searchInputRef, "k");
+  useFocusShortcut(searchInputRef, "/");
 
   return (
     <div className={styles.ContactAssetNavigation}>
@@ -124,7 +128,7 @@ const ContactAssetNavigation = ({
             style={{ marginLeft: "5px" }}
             className={styles.searchIconsWrappers}
           >
-            <img src={KIcon} alt="kIcon" />
+            <img src={lIcon} alt="kIcon" />
           </div>
         </>
       </SearchIconWithIcon>
@@ -147,9 +151,12 @@ const ContactAssetNavigation = ({
       </div>
 
       {!newContact && (
+       <>
         <div className={styles.deleteContact} onClick={handleDelete}>
           <RedTrash className={styles.icon} /> {t("delete")} {text}
         </div>
+        <QRCodeGenerator url={`https://facturagpt.com${location?.pathname}`} />
+       </>
       )}
     </div>
   );

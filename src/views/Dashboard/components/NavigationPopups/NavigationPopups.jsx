@@ -36,7 +36,7 @@ const NavigationPopups = ({
         <BillNavigation
           setInfoBill={setInfoBill}
           infoBill={infoBill}
-          assets={infoBill.assetLines}
+          assets={infoBill?.assetLines}
           addAssetsLine={addAssetsLine}
           setShowNewBill={setShowNewBill}
           setShowDiscountModalNavigation={setShowDiscountModalNavigation}
