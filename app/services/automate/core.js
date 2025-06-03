@@ -1,6 +1,10 @@
 const { Worker } = require('worker_threads');
 const { connectDB } = require("../../controllers/utils");
 const { filterOutlook } = require("./api/outlook");
+const { accessTokenOutlook } = require("./api/outlook");
+const path = require('path');
+const fs = require('fs');
+const axios = require('axios');
 
 // Utility function for colored logs
 // ANSI color codes
@@ -25,13 +29,24 @@ const logWithColor = (message, color = COLORS.WHITE, bgColor = '') => {
     console.log(`${bgColor}${color}${message}${COLORS.RESET}`);
 };
 
+// Cleanup function for temporary files
+const cleanupTempFile = async (filePath) => {
+    try {
+        if (fs.existsSync(filePath)) {
+            await fs.promises.unlink(filePath);
+        }
+    } catch (error) {
+        console.error(`Error cleaning up temp file ${filePath}:`, error.message);
+    }
+};
+
 // Polling system for Outlook
 const outlookPoller = {
     active: false,
     interval: null,
     lastCheck: null,
     checkInterval: 20000, // 20 segundos - Intervalo de revisión de correos
-    pendingInterval: 20, // 90 segundos - Intervalo de revisión de correos
+    pendingInterval: 90, // 90 segundos - Intervalo de revisión de correos
     activeAutomations: new Map(), // Map to store active automation checks
 
     start: function () {
@@ -66,14 +81,17 @@ const outlookPoller = {
                 // console.log('es', files)
                 const id = config.automate.userId.split("_").pop();
                 const db_doc = await connectDB(`db_${id}_docs`);
+                const accessToken = await accessTokenOutlook(id, config.automate);
 
                 let num = 0;
 
                 for (const file of files) {
                     try {
+                        // console.log('file 101 =>', file)
+                        // console.log(`file.contentId ${file.id}`)
                         const doc = await db_doc.find({
                             selector: {
-                                _id: file.contentId
+                                _id: file.id
                             }
                         });
 
@@ -92,49 +110,98 @@ const outlookPoller = {
                             }
 
                             try {
-                                console.log('34564334565')
-                                const updatedDoc = await db_doc.insert({
-                                    _id: existingDoc._id,
-                                    _rev: existingDoc._rev,
-                                    name: file.name,
-                                    status: 'pending',
-                                    statusAt: new Date().toISOString()
-                                });
-
-                                num++;
-                                DistributedProcessManager.addTask({
-                                    type: 'AUTOMATION',
-                                    id: file.contentId,
-                                    name: file.name,
-                                    data: {
-                                        type: config.automate.type,
-                                        userId: id,
-                                        result: file,
-                                        tokenGPT: config.tokenGPT,
-                                        auth: config.auth,
-                                        db: {
-                                            _id: updatedDoc.id,
-                                            _rev: updatedDoc.rev
-                                        }
-                                    },
-                                    priority: {
-                                        score: 1,
-                                        factors: {
-                                            timeInQueue: 0,
-                                            taskType: 1,
-                                            resourceIntensity: 0.5
-                                        }
+                                logWithColor(`⏳ Loading file ${file.name} (${secondsPassed}s)`, COLORS.RED);
+                                
+                                // Fetch attachment content
+                                const attachmentResponse = await axios.get(
+                                    `https://graph.microsoft.com/v1.0/me/messages/${file.messageId}/attachments/${file.id}/$value`,
+                                    {
+                                        headers: {
+                                            Authorization: `Bearer ${accessToken}`,
+                                        },
+                                        responseType: 'arraybuffer'
                                     }
-                                });
-                                logWithColor(`\n✅ File ${file.name} added to queue`, COLORS.GREEN);
-                            } catch (updateError) {
-                                logWithColor(`⚠️ Error updating document for ${file.name}: ${updateError.message}`, COLORS.RED);
-                                continue;
+                                );
+                                
+                                // if (!attachmentResponse.ok) {
+                                //     throw new Error(`Failed to fetch attachment: ${attachmentResponse.statusText}`);
+                                // }
+
+                                
+                                const buffer = attachmentResponse.data;
+                                // console.log('\n\nattachmentResponse', buffer)
+                                file.buffer = Buffer.from(buffer);
+                                file.size = buffer.byteLength;
+
+                                // console.log('file 102 =>', file)
+
+                                // // Create temp directory if it doesn't exist
+                                // const tempDir = path.join(__dirname, 'temp');
+                                // if (!fs.existsSync(tempDir)) {
+                                //     fs.mkdirSync(tempDir, { recursive: true });
+                                // }
+
+                                // // Create temp file path
+                                // const tempFilePath = path.join(tempDir, `${file.id}_${file.name}`);
+                                // 
+                                
+                                try {
+                                    // Write buffer to temp file
+                                    // await fs.promises.writeFile(tempFilePath, file.buffer);
+                                    
+                                    // Add temp file path to file object
+                                    // file.tempPath = tempFilePath;
+
+                                    const updatedDoc = await db_doc.insert({
+                                        _id: existingDoc._id,
+                                        _rev: existingDoc._rev,
+                                        name: file.name,
+                                        status: 'pending',
+                                        statusAt: new Date().toISOString()
+                                    });
+
+                                    num++;
+                                    DistributedProcessManager.addTask({
+                                        type: 'AUTOMATION',
+                                        id: file.id,
+                                        name: file.name,
+                                        data: {
+                                            type: config.automate.type,
+                                            userId: id,
+                                            result: file,
+                                            tokenGPT: config.tokenGPT,
+                                            auth: config.auth,
+                                            db: {
+                                                _id: updatedDoc.id,
+                                                _rev: updatedDoc.rev
+                                            }
+                                        },
+                                        priority: {
+                                            score: 1,
+                                            factors: {
+                                                timeInQueue: 0,
+                                                taskType: 1,
+                                                resourceIntensity: 0.5
+                                            }
+                                        }
+                                    });
+                                    logWithColor(`\n✅ File ${file.name} added to queue`, COLORS.GREEN);
+                                    
+                                    // Cleanup temp file after processing
+                                    // await cleanupTempFile(tempFilePath);
+                                } catch (updateError) {
+                                    logWithColor(`⚠️ Error updating document for ${file.name}: ${updateError.message}`, COLORS.RED);
+                                    // Cleanup temp file in case of error
+                                    // await cleanupTempFile(tempFilePath);
+                                    continue;
+                                }
+                            } catch (fileError) {
+                                logWithColor(`❌ Error procesando archivo ${file.name} en automatización ${automationId}: ${fileError.message}`, COLORS.RED);
                             }
                         } else {
                             try {
                                 const newDoc = await db_doc.insert({
-                                    _id: file.contentId,
+                                    _id: file.id,
                                     name: file.name,
                                     status: 'pending',
                                     statusAt: new Date().toISOString()
@@ -143,7 +210,7 @@ const outlookPoller = {
                                 num++;
                                 DistributedProcessManager.addTask({
                                     type: 'AUTOMATION',
-                                    id: file.contentId,
+                                    id: file.id,
                                     name: file.name,
                                     data: {
                                         type: config.type,
@@ -357,7 +424,7 @@ const DistributedProcessManager = {
 
             console.log(`\n📥 Añadiendo ${processTasks.length} tareas al proceso ${pid}:`);
             processTasks.forEach(task => {
-                console.log(`  - Tarea: ${task.id} (${task.name})`);
+                console.log(`| ${task.id} (${task.name})`);
             });
 
             process.queue.push(...processTasks);
@@ -549,11 +616,11 @@ const DistributedProcessManager = {
 
     addTask: function (task) {
         logWithColor('\n📥 Añadiendo nueva tarea al procesador distribuido:', COLORS.BLUE);
-        console.log(`- ID: ${task.id}`);
-        console.log(`- Nombre: ${task.name}`);
+        console.log(`| ${task.id}`);
+        console.log(`| Nombre: ${task.name}`);
         // console.log(`- Tipo: ${task.type}`);
-        console.log(`- Cola actual: ${this.state.processQueue.length}`);
-        console.log(`- Procesos activos: ${this.state.activeProcesses.size}`);
+        console.log(`| Cola actual: ${this.state.processQueue.length}`);
+        console.log(`| Procesos activos: ${this.state.activeProcesses.size}`);
 
         this.state.processQueue.push(task);
         this.distributeTasks();

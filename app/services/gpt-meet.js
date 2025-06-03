@@ -344,7 +344,7 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
         return false
       } else if (json_response.type !== 'other' && json_response.sql) {
 
-        console.log('json_response', json_response)
+        // console.log('json_response', json_response)
         // ===================>
         sendTextData(res, json_response.response, 'text')
         sendTextData(res, '', 'pause')

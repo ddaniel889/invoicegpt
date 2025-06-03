@@ -42,8 +42,8 @@ const telematelFilter = async ({
 
     const obj = processItems(xmlData, processedData);
     let objFlatten = flattenTextNodes(obj)
-
-    const token = await axios.post(`http://${host}:${port}/gomanage/static/auth/j_spring_security_check`, {
+    
+    const tokenResponse = await axios.post(`http://${host}:${port}/gomanage/static/auth/j_spring_security_check`, {
       j_username: username,
       j_password: password
     }, {
@@ -51,42 +51,48 @@ const telematelFilter = async ({
         'Accept': 'application/json',
         'Content-Type': 'application/x-www-form-urlencoded'
       }
-    })
+    }).catch(error => {
+      throw new Error(`Error getting token: ${error.message}`);
+    });
+
+    if (!tokenResponse?.data?.access_token) {
+      throw new Error('No access token received');
+    }
 
     let supplier = await getSupplier({
-      token: token.data.access_token,
+      token: tokenResponse.data.access_token,
       host: host,
       port: port,
       id: processedData.clientCif
-    })
-
-    console.log('processedData', supplier)
+    }).catch(error => {
+      throw new Error(`Error getting supplier: ${error.message}`);
+    });
 
     const documentType = processedData?.documentType || false
 
     if (!supplier.success) {
-      if (documentType === "factura") {
-        objFlatten.invoice.vendor_id = '9999'
-      } else if (documentType === "albarán") {
-        objFlatten.delivery.vendor_id = '9999'
-      }
-
       supplier = await getSupplier({
-        token: token.data.access_token,
+        token: tokenResponse.data.access_token,
         host: host,
         port: port,
         id: '12345678Z'
-        // id: '9999'
-      })
-
-
-      console.log('supplier', supplier)
+      }).catch(error => {
+        throw new Error(`Error getting fallback supplier: ${error.message}`);
+      });
 
       if (!supplier.success) {
         return {
           success: false,
           message: 'Supplier not found and create 9999'
         }
+      }
+
+      if (documentType === "factura") {
+        objFlatten.invoice.vendor_id = '9999'
+        objFlatten.invoice.vat_number = '12345678Z'
+      } else if (documentType === "albarán") {
+        objFlatten.delivery.vendor_id = '9999'
+        objFlatten.delivery.vat_number = '12345678Z'
       }
     } else {
       if (documentType === "factura") {
@@ -96,22 +102,18 @@ const telematelFilter = async ({
       }
     }
 
-
     const supplierType = supplier?.supplier?.supplier_type || false
-
-
-    console.log('documentType', documentType)
-    console.log('supplierType', supplierType)
 
     if (documentType === "factura") {
       if (!supplierType) {
         const product = await getProduct({
-          token: token.data.access_token,
+          token: tokenResponse.data.access_token,
           host: host,
           port: port,
           reference: supplier?.supplier?.user_character4
-        })
-
+        }).catch(error => {
+          throw new Error(`Error getting product: ${error.message}`);
+        });
 
         objFlatten.invoice.lines = [{
           product_id: supplier?.supplier?.user_character4,
@@ -137,7 +139,6 @@ const telematelFilter = async ({
           type_tax: 'IVA'
         }]
 
-        // objFlatten.invoice.vat_number = processedData.clientCif || '' 
         objFlatten.invoice.invoice_type = 'S'
       } else {
         const summedPrices = {};
@@ -149,7 +150,6 @@ const telematelFilter = async ({
           }
           summedPrices[noteId] += (line.price * line.price_quantity);
         }
-
 
         const newLines = Object.entries(summedPrices).map(([noteId, totalPrice], index) => ({
           product_id: supplier.supplier.user_character4,
@@ -166,7 +166,6 @@ const telematelFilter = async ({
         objFlatten.invoice.lines = newLines;
       }
 
-      // objFlatten.invoice.taxes = []
       objFlatten.invoice.taxes = [{
         tax_line: 1,
         tax_id: 1,
@@ -178,7 +177,6 @@ const telematelFilter = async ({
         description_type_tax: 'IVA',
         type_tax: 'IVA'
       }]
-
 
       if (processedData.taxesAmountIRPF !== 'NOT FOUND') {
         objFlatten.invoice.taxes.push({
@@ -197,19 +195,22 @@ const telematelFilter = async ({
       delete objFlatten.invoice.vendor_id
       objFlatten.invoice.invoice_type = 'A'
 
-      // console.log('objFlatten.invoice', objFlatten.invoice)
       const api_factura = await axios.post(`http://${host}:${port}/gomanage/web/data/apitmt-purchases-invoicenotifications/`, {
         ...objFlatten.invoice
       }, {
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `OECP ${token.data.access_token}`
+          'Authorization': `OECP ${tokenResponse.data.access_token}`
         }
-      })
+      }).catch(error => {
+        throw new Error(`Error posting invoice: ${error.message}`);
+      });
 
-      console.log('api_factura', api_factura)
-
-      return api_factura
+      return {
+        success: true,
+        data: api_factura.data
+      }
+      
     } else if (documentType === "albarán") {
       const products = []
 
@@ -218,12 +219,14 @@ const telematelFilter = async ({
           line.product_id = supplier?.supplier?.user_character4
         } else {
           const product = await getProduct({
-            token: token.data.access_token,
+            token: tokenResponse.data.access_token,
             host: host,
             port: port,
             id: objFlatten.delivery.vendor_id,
             reference: line.product_reference
-          })
+          }).catch(error => {
+            throw new Error(`Error getting product for delivery: ${error.message}`);
+          });
 
           if (!product.success) {
             line.product_id = supplier?.supplier?.user_character4
@@ -237,23 +240,28 @@ const telematelFilter = async ({
       }
       objFlatten.delivery.lines = products
 
-
-      console.log('objFlatten.delivery', objFlatten.delivery)
-      // console.log('objFlatten.delivery', objFlatten.delivery.lines)
       const api_albaran = await axios.post(`http://${host}:${port}/gomanage/web/data/apitmt-purchases-deliverynotifications/`, {
         ...objFlatten.delivery
       }, {
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `OECP ${token.data.access_token}`
+          'Authorization': `OECP ${tokenResponse.data.access_token}`
         }
-      })
+      }).catch(error => {
+        throw new Error(`Error posting delivery: ${error.message}`);
+      });
 
-      console.log('api_albaran', api_albaran)
-      return api_albaran
+      return {
+        success: true,
+        data: api_albaran.data
+      }
     }
   } catch (error) {
-    console.log("ERROR ON XML FILTER", error);
+    console.log("\n\nERROR ON XML FILTER", error.message);
+    return {
+      success: false,
+      error: error.message
+    }
   }
 }
 
@@ -307,7 +315,7 @@ const getSupplier = async ({
     }
 
   } catch (error) {
-    console.log('ERROR ON GET SUPPLIER', error)
+    console.log('\nERROR ON GET SUPPLIER', error)
   }
 }
 
@@ -352,6 +360,6 @@ const getProduct = async ({
       product: product
     }
   } catch (error) {
-    console.log('ERROR ON GET PRODUCT', error)
+    console.log('\nERROR ON GET PRODUCT', error)
   }
 }

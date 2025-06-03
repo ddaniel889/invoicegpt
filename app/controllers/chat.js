@@ -122,8 +122,8 @@ const getChatAgentsController = async (req, res) => {
 
     return res.json({
       success: true,
-      messages: chat.messages || [],
-      chatName: chat.name,
+      messages: chat?.messages || [],
+      chatName: chat?.name || '',
     });
   } catch (error) {
     console.error("Error en getChatMessagesController:", error);

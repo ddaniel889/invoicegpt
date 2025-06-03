@@ -32,8 +32,10 @@ const ini_document = `**INSTRUCCIONES**
     
     2. **Reglas Generales**
        - Si no encuentras un valor esperado, asignale "NOT FOUND".
-    
-       4. **Datos Específicos por Tipo de Documento**
+      - No cambies el nombre de las propiedades.
+      - No añadas propiedades que no estén en el formato de la respuesta.
+
+    3. **Datos Específicos por Tipo de Documento**
   
       - "documentType": Si es un albarán o factura
       - "invoiceDate": Fecha de la factura
@@ -300,7 +302,7 @@ const ini_document = `**INSTRUCCIONES**
     
         return { ...parsedResponse, totalTokens, totalPrice: totalCost };
       } catch (e) {
-        console.error("Error in documentGPT:", e);
+        console.error("Error in documentGPT:", e.response.data);
         return {
           error: e.message || "An error occurred in documentGPT",
           totalTokens: 0,
@@ -317,14 +319,16 @@ const getGPTDataTelematel = async ({ attach, token }) => {
 
 
     // return attach.mimetype;
-    console.log(`attach4 ${attach.mimeType}`)
+    // console.log(`\n\nattach4 ${attach.mimetype}`)
     if (
       attach.mimetype === "application/pdf" ||
       attach.mimeType === "application/pdf"
     ) {
       imageBuffers = await convertPDFToPNG(fileBuffer);
+      // console.log('\nimageBuffers 101 =>', imageBuffers)
     } else if (attach && (attach.mimeType?.startsWith("image/") || attach.mimetype?.startsWith("image/"))) {
-      console.log(`attach ${attach.mimeType}`)
+      // console.log(`attach ${attach.mimeType}`)
+      // const base64Image = fileBuffer.toString('base64');
       imageBuffers.push(fileBuffer);
     }
 
@@ -587,7 +591,7 @@ json
       price: totalCost,
     };
   } catch (e) {
-    console.error("Error in documentGPT:", e);
+    // console.error("Error in documentGPT:", e);
     return {
       error: e.message || "An error occurred in documentGPT",
       totalTokens: 0,
@@ -604,7 +608,16 @@ const processItems = (obj, gpt) => {
 
     if (dateParts.length === 3) {
       const [day, month, year] = dateParts;
-      date = new Date(`${year}-${month}-${day}`);
+      // Convert day and month to integers to remove leading zeros
+      const dayInt = parseInt(day, 10);
+      const monthInt = parseInt(month, 10);
+      // Ensure day is not more than 2 digits
+      if (dayInt > 31) {
+        date = new Date(`${year}-${monthInt}-${dayInt.toString().slice(-2)}`);
+      }
+      else {
+        date = new Date(`${year}-${monthInt}-${dayInt}`);
+      }
     } else {
       date = new Date(dateString);
     }
@@ -643,6 +656,12 @@ const processItems = (obj, gpt) => {
 
     let replacementValue = "";
 
+    // console.log('\n\nupdatedGPT', updatedGPT)
+    // if (updatedGPT == 'cif') {
+    //   console.log('\n\ncif!!', gpt[value])
+    //   return gpt[value].replace(/[\s-]/g,'');
+    // }
+    
     // Handle number values
     if (typeof updatedGPT === "string") {
       let dateResponse = getDateComponent(updatedGPT, opt);
@@ -794,6 +813,7 @@ const processImageSections = async (
     //   throw new Error("At least one of searchCif or searchNif must be true.");
     // }
 
+
     const image = sharp(imageBuffer);
     const metadata = await image.metadata();
 
@@ -882,6 +902,7 @@ const processImageSections = async (
 
         const imageSize = `${validSection.width}x${validSection.height}`;
 
+        // console.log('\n\nsectionImageUrl', sectionImageUrl)
         const result = await documentGPTTelematel({
           token,
           image: sectionImageUrl,

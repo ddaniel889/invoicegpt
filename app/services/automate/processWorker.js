@@ -29,43 +29,58 @@ parentPort.on('message', async (message) => {
       case 'NEW_TASKS':
         console.log(`📦 Procesando ${message.tasks.length} tareas nuevas`);
         for (const task of message.tasks) {
-          console.log(`\n🔄 Procesando tarea ${task.id} (${task.name})`);
+          console.log(`\n🔄 Procesando tarea (${task.name})`);
 
           if (task.type === 'AUTOMATION') {
-            const { result, tokenGPT, userId, db, auth, type } = task.data;
-
+            const { result,tokenGPT, userId, db, auth, type } = task.data;
+            
+            // console.log('result 101 =>', JSON.stringify(result))
             const db_doc = await connectDB(`db_${userId}_docs`);
             // Procesar el documento con GPT
 
-            let fileBuffer;
-            if (result.contentBytes) {
-              fileBuffer = Buffer.from(result.contentBytes, 'base64');
-            } else if (result.buffer) {
-              fileBuffer = result.buffer;
-            } else {
-              throw new Error('No se encontró contenido del archivo');
-            }
+            // let fileBuffer = result.;
+            // if (result.contentBytes) {
+            //   fileBuffer = Buffer.from(result.contentBytes, 'base64');
+            // } else if (result.buffer) {
+            //   fileBuffer = result.buffer;
+            // } else {
+            //   throw new Error('No se encontró contenido del archivo');
+            // }
 
             // Crear objeto de archivo similar a multer
             const file = {
-              buffer: fileBuffer,
+              buffer: result.buffer,
               originalname: result.name,
               mimetype: result.contentType,
               size: result.size
             };
 
-            console.log(`es ${type}`)
-
-
+            
             let processedData = null;
             let telematel = null;
+
+            // console.log('\n\nfile 101 =>', file)
 
             processedData = await getGPTDataTelematel({
               attach: file,
               token: tokenGPT
             });
 
-            if (processedData.invoiceDate == 'NOT FOUND' || processedData.totalAmount == 'NOT FOUND') {
+            // console.log('\nprocessedData 101 =>', file)
+            // console.log('\nprocessedData 101 =>', processedData)
+
+            if(processedData.error) {
+              return parentPort.postMessage({
+                type: 'TASK_COMPLETED',
+                taskId: task.id,
+                metrics: {
+                  processedData: processedData
+                }
+              })
+            }
+
+            if (processedData.documentType !== 'factura' && processedData.documentType !== 'albarán') {
+            // if (processedData.invoiceDate == 'NOT FOUND' || processedData.totalAmount == 'NOT FOUND') {
               await db_doc.insert({
                 _id: db._id,
                 _rev: db._rev,
@@ -82,6 +97,8 @@ parentPort.on('message', async (message) => {
               });
               // console.log(`\n attachmentData sheetData ${JSON.stringify(processedData)}`)
 
+           
+              
               const spreadsheetId = "18ObbzTc5g-SzvFjw78PjOtwmZKdayqJcVr7_rwd4z5Q"
 
               let { sheetName = 'spam', ...sheetData } = processedData;
@@ -115,30 +132,22 @@ parentPort.on('message', async (message) => {
               // });
             }
 
+
             telematel = await telematelFilter({
               processedData: processedData,
               config: {
                 host: auth.host,
                 port: auth.port,
-                username: auth.username,
-                password: auth.password,
+                username: auth.j_username,
+                password: auth.j_password,
               }
             });
 
+
+            console.log('\ntelematel 101 =>', telematel)
           
 
 
-
-            // const updateDoc = {
-            //   // _id: result.contentId,
-            //   _id: db._id,
-            //   _rev: db._rev,
-            //   status: 'processed',
-            //   statusAt: new Date().toISOString(),
-            //   name: result.name,
-            //   size: result.size,
-            //   mimeType: result.contentType
-            // };
 
             // const newDoc = await db_doc.insert(updateDoc);
             // console.log(`📄 Nuevo documento añadido: ${result.name}`);
