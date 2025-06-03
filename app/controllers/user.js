@@ -1834,7 +1834,7 @@ const getPdfAsBase64Controller = async (req, res) => {
       pdfBase64: base64,
     });
   } catch (err) {
-    console.error("Error al obtener el PDF user:", err);
+    // console.error("Error al obtener el PDF user:", err);
     res
       .status(500)
       .json({ message: "Error al obtener el archivo", error: err.message });

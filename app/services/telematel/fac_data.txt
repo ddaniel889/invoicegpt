@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
 <invoice>
-    <vat_number>%clientCif%</vat_number>
+    <vat_number type="cif">%clientCif%</vat_number>
     <date type="date" mask="AAAA-MM-DD">%invoiceDate%</date>
     <reference>%numberDocument%</reference>
     <lines for-data="productList">

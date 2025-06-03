@@ -31,6 +31,8 @@ const flattenTextNodes = (obj) => {
 
     if (obj._attributes?.type === 'string') {
       return value;
+    } else if (obj._attributes?.type === 'cif') {
+      return value.replace(/[\s-]/g,'');
     } else if (obj._attributes?.type === 'date') {
       const mask = obj._attributes.mask || 'DD-MM-AAAA';
     
@@ -77,10 +79,8 @@ module.exports = {
   flattenTextNodes
 };
 
-
-
-
 const formatDate = (dateStr, mask) => {
+  // Separar la fecha en partes
   let parts;
   if (dateStr.includes('/')) {
     parts = dateStr.split('/');
@@ -90,24 +90,22 @@ const formatDate = (dateStr, mask) => {
     return dateStr;
   }
 
-  let year, month, day;
-  if (mask.startsWith('AAAA')) {
-    day = parts[0];
-    month = parts[1];
-    year = parts[2];
-  } else {
-    year = parts[0];
-    month = parts[1];
-    day = parts[2];
+  // Encontrar el año (el número de 4 dígitos)
+  let yearIndex = parts.findIndex(part => part.length === 4);
+  if (yearIndex === -1) {
+    // Si no hay año de 4 dígitos, asumimos que el último es el año
+    yearIndex = 2;
   }
 
-  if (year.length === 2) {
-    year = '20' + year;
-  }
+  // Los otros dos índices serán mes y día
+  const otherIndices = [0, 1, 2].filter(i => i !== yearIndex);
+  
+  // Asumimos que el primer número es el mes y el segundo el día
+  const month = parts[otherIndices[0]].replace(/^0+/, '');
+  const day = parts[otherIndices[1]].replace(/^0+/, '');
+  const year = parts[yearIndex];
 
-  month = month.padStart(2, '0');
-  day = day.padStart(2, '0');
-
+  // Formatear según la máscara
   if (mask.startsWith('AAAA')) {
     return `${year}-${month}-${day}`;
   } else {

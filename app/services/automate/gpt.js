@@ -247,12 +247,13 @@ const getGPTData = async ({
     const fileBuffer = attach.buffer;
     let imageBuffers = [];
 
+    console.log('\n\nattach', attach)
     if (
       attach.mimetype === "application/pdf" ||
       attach.mimeType === "application/pdf"
     ) {
       imageBuffers = await convertPDFToPNG(fileBuffer);
-    } else if (attach && (attach.mimetype.startsWith("image/") || attach.mimeType.startsWith("image/"))) {
+    } else if (attach && (attach.mimetype?.startsWith("image/") || attach.mimeType?.startsWith("image/"))) {
       // Si es webp, convertirlo a PNG
       if (attach.mimetype === "image/webp" || attach.mimeType === "image/webp") {
         const pngBuffer = await sharp(fileBuffer)
@@ -264,6 +265,7 @@ const getGPTData = async ({
       }
     }
 
+    // console.log('\n\nimageBuffers', imageBuffers)
 
     let [sheetName, items] = await documentTypeGPT(imageBuffers[0].toString("base64"), token);
 
@@ -272,6 +274,7 @@ const getGPTData = async ({
     // console.log(`items ${JSON.stringify(items)}`)
     if (sheetName === "404") {
       return {
+        status: 404,
         error: "Document type not found",
         totalTokens: 0,
         totalPrice: 0,
@@ -335,7 +338,7 @@ const getGPTData = async ({
       attachFileName: attach.filename,
     };
   } catch (error) {
-    console.log("ERROR ON GETATTACHMENTDATA", error);
+    console.log("\n\nERROR ON GETATTACHMENTDATA", error);
     return {
       error: error.message || "An unexpected error occurred",
       totalTokens: 0,

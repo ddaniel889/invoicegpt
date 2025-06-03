@@ -545,27 +545,30 @@ const ShowPaymentMethodsModal = ({
   const dispatch = useDispatch();
   const location = useLocation();
   const navigate = useNavigate();
-const [payMethods,setPaymethods] = useState([])
-const [userData,setUserData] = useState(null)
-useEffect(() => {
-  setUserData(user)
-  setPaymethods(Array.isArray(user?.payMethod) ? user.payMethod : [])
-}, [user])
+  const [payMethods,setPaymethods] = useState([])
+  const [userData,setUserData] = useState(null)
+  const [isLoading, setIsLoading] = useState(true)
 
+  useEffect(() => {
+    setIsLoading(true)
+    setUserData(user)
+    setPaymethods(Array.isArray(user?.payMethod) ? user.payMethod : [])
+    setIsLoading(false)
+  }, [user])
 
-const handleSaveUser = (data) => {
-  if(data){
+  const handleSaveUser = (data) => {
+    if(data){
 
-    const userDataToSave = {
-      ...user,
-      payMethod: data, // Reemplazamos solo el campo `payMethod`
-    };
-    
-    dispatch(updateAccount({ data: userDataToSave }));
-  }
-};
+      const userDataToSave = {
+        ...user,
+        payMethod: data, // Reemplazamos solo el campo `payMethod`
+      };
+      
+      dispatch(updateAccount({ data: userDataToSave }));
+    }
+  };
 
-console.log('payMethodspayMethods',payMethods)
+  console.log('payMethodspayMethods',payMethods)
   return (
     <div
       onClick={(e) => e.stopPropagation()}
@@ -611,20 +614,28 @@ console.log('payMethodspayMethods',payMethods)
 
           </div>
           <div className={styles.paymentMethodsContainer}>
-          {Array.isArray(userData?.payMethod) && userData.payMethod.length > 0 &&
-  [...userData.payMethod]
-    .sort((a, b) => (b.default === true) - (a.default === true)) // Ordena: default true primero
-    .map((method, index) => (
-      <PaymentSingleOption
-        key={index}
-        {...method}
-        isDefault={method.default}
-        setPaymethods={setUserData}
-        payMethods={userData.payMethod}
-        onSaveUser={handleSaveUser}
-      />
-    ))}
-
+            {isLoading ? (
+              <div className={styles.loadingContainer}>
+                <span>{t("loading")}</span>
+              </div>
+            ) : Array.isArray(userData?.payMethod) && userData.payMethod.length > 0 ? (
+              [...userData.payMethod]
+                .sort((a, b) => (b.default === true) - (a.default === true))
+                .map((method, index) => (
+                  <PaymentSingleOption
+                    key={index}
+                    {...method}
+                    isDefault={method.default}
+                    setPaymethods={setUserData}
+                    payMethods={userData.payMethod}
+                    onSaveUser={handleSaveUser}
+                  />
+                ))
+            ) : (
+              <div className={styles.noPaymentMethods}>
+                <span>{t("noPaymentMethods")}</span>
+              </div>
+            )}
           </div>
           <strong
             onClick={() => {

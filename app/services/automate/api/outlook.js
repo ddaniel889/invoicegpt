@@ -145,7 +145,9 @@ const buildDynamicFilter = (filters) => {
     queryParts.push(`createdDateTime ge ${pastDate.toISOString()}`);
   }
 
-  // console.log("queryParts 101 =>", queryParts)
+  // Añadir filtro específico para el mensaje de error
+  // queryParts.push(`contains(body/content, 'Invalid image_url')`);
+
   return {
     query: queryParts.join(" and "),
     fileTypes: filters.tiposArchivo?.length ? filters.tiposArchivo : defaultFileTypes
@@ -154,6 +156,7 @@ const buildDynamicFilter = (filters) => {
 
 const filterAttachments = (attachments, fileTypes) => {
   return attachments.filter(attachment => {
+    // console.log('\n\nattachment', attachment)
     if (attachment.contentType) {
       const extension = attachment.contentType.split("/").pop().toUpperCase();
       return fileTypes.includes(extension);
@@ -168,77 +171,94 @@ async function getEmailsFromOutlook(automate) {
   const accessToken = await accessTokenOutlook(id, automate);
   const filtros = await getFiltersFromAutomationOutlook(automate);
 
-  const functionSearchAttachments = async (emailList) => {
-    return Promise.all(
-      emailList.map(async (email) => {
-        const adjuntosRes = await fetch(
-          `https://graph.microsoft.com/v1.0/me/messages/${email.id}/attachments`,
-          {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-              Accept: "application/json",
-            },
-          }
-        );
+  // const functionSearchAttachments = async (emailList) => {
+  //   return Promise.all(
+  //     emailList.map(async (email) => {
+  //       const adjuntosRes = await fetch(
+  //         `https://graph.microsoft.com/v1.0/me/messages/${email.id}/attachments`,
+  //         {
+  //           headers: {
+  //             Authorization: `Bearer ${accessToken}`,
+  //             Accept: "application/json",
+  //           },
+  //         }
+  //       );
 
-        const adjuntosData = await adjuntosRes.json();
-        return {
-          ...email,
-          adjuntos: adjuntosRes.ok ? adjuntosData.value : [],
-        };
-      })
-    );
-  };
+  //       const adjuntosData = await adjuntosRes.json();
+  //       return {
+  //         ...email,
+  //         adjuntos: adjuntosRes.ok ? adjuntosData.value : [],
+  //       };
+  //     })
+  //   );
+  // };
 
   try {
     const { query, fileTypes } = buildDynamicFilter(filtros);
-    let url = `https://graph.microsoft.com/v1.0/me/messages?$filter=${encodeURIComponent(query)}&$expand=attachments($select=name,contentType)&$select=subject,sender,createdDateTime&$top=50`;
+    let url = `https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages?$filter=${encodeURIComponent(query)}&$expand=attachments($select=name,contentType)&$select=subject,sender,createdDateTime&$orderby=createdDateTime desc&$top=50`;
 
-    // Caso especial para búsqueda en el cuerpo del correo
-    if (filtros.body?.length && !filtros.remitentes?.length && !filtros.asunto?.length && !filtros.fecha?.length) {
-      const searchPromises = filtros.body.map((bodyTerm) => {
-        const searchUrl = `https://graph.microsoft.com/v1.0/me/messages?$search="body:${bodyTerm}"&$top=50`;
-        return fetch(searchUrl, {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            Accept: "application/json",
-          },
-        }).then(async (response) => {
-          const data = await response.json();
-          if (!response.ok) {
-            throw new Error(data.error?.message || "Error en la petición");
-          }
-          return data.value.filter((item) => item.hasAttachments === true);
-        });
-      });
+    // // Caso especial para búsqueda en el cuerpo del correo
+    // if (filtros.body?.length && !filtros.remitentes?.length && !filtros.asunto?.length && !filtros.fecha?.length) {
+    //   const searchPromises = filtros.body.map((bodyTerm) => {
+    //     const searchUrl = `https://graph.microsoft.com/v1.0/me/messages?$search="body:${bodyTerm}"&$top=50`;
+    //     return fetch(searchUrl, {
+    //       headers: {
+    //         Authorization: `Bearer ${accessToken}`,
+    //         Accept: "application/json",
+    //       },
+    //     }).then(async (response) => {
+    //       const data = await response.json();
+    //       if (!response.ok) {
+    //         throw new Error(data.error?.message || "Error en la petición");
+    //       }
+    //       return data.value.filter((item) => item.hasAttachments === true);
+    //     });
+    //   });
 
-      const allResults = await Promise.all(searchPromises);
-      let emails = allResults.flat();
-      emails = await functionSearchAttachments(emails);
-      return emails;
-    }
+    //   const allResults = await Promise.all(searchPromises);
+    //   let emails = allResults.flat();
+    //   emails = await functionSearchAttachments(emails);
+    //   return emails;
+    // }
 
-    const response = await fetch(url, {
+    const response = await axios.get(url, {
       headers: {
         Authorization: `Bearer ${accessToken}`,
         Accept: "application/json",
       },
     });
 
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.error?.message || "Error en la petición");
+    
+    // const data = await response.json();
+    if (response.status !== 200) {
+      throw new Error(response.data.error?.message || "Error en la petición");
     }
+    
+    // conso
+    let mensajesFiltrados = response.data.value;
+    // console.log('response 101 =>', data)
 
-    let mensajesFiltrados = data.value;
+    // let data2 = await axios.get(url)
+
+    // const data2 = await fetch(
+    //   `https://graph.microsoft.com/v1.0/me/messages?$filter=${encodeURIComponent(query)}&$expand=attachments($select=name,contentType)&$select=subject,sender,createdDateTime&$top=50`,
+    //   {
+    //     headers: {
+    //       Authorization: `Bearer ${accessToken}`,
+    //       Accept: "application/json",
+    //     },
+    //   }
+    // );
+    // console.log('data 101 =>', mensajesFiltrados)
 
     // Procesar adjuntos y filtrar por tipo de archivo
-    mensajesFiltrados = await functionSearchAttachments(mensajesFiltrados);
+    // mensajesFiltrados = await functionSearchAttachments(mensajesFiltrados);
     mensajesFiltrados = mensajesFiltrados.map(email => ({
       ...email,
-      adjuntos: filterAttachments(email.adjuntos, fileTypes)
+      attachments: filterAttachments(email.attachments, fileTypes)
     }));
 
+    // console.log('mensajesFiltrados 101 =>', mensajesFiltrados)
     // Filtrar por contenido del cuerpo si es necesario
     if (filtros.body?.length) {
       mensajesFiltrados = mensajesFiltrados.filter((email) => {
@@ -312,13 +332,15 @@ const filterOutlook = async (automate) => {
 
   for (const email of emails) {
     // console.log("email 101 =>", email)
-    for (const adjunto of email.adjuntos) {
-      // console.log("adjunto 101 =>", adjunto)
-      attachments.push(adjunto);
+    for (const attachment of email.attachments) {
+      attachments.push({
+        ...attachment,
+        messageId: email.id
+      });
     }
   }
 
-  // console.log("adjuntos 101 =>", adjuntos)
+  // console.log("attachments 101 =>", attachments)
 
   return attachments;
 };
