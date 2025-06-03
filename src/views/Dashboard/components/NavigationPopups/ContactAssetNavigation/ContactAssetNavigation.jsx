@@ -5,14 +5,20 @@ import { useTranslation } from "react-i18next";
 import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";
 import KIcon from "../../../assets/KIcon.svg";
+import lIcon from "../../../assets/lIcon.svg";
 import { ReactComponent as RedTrash } from "../../../assets/redTrash.svg";
 
 import { ReactComponent as ArrowDown } from "../../../assets/arrowDownGray.svg";
 import { ReactComponent as AddBlack } from "../../../assets/addBlack.svg";
 import ItemNavigation from "../ItemNavigation/ItemNavigation";
+
+import QRCodeGenerator from "../../QRCodeGenerator/QRCodeGenerator";
+import { useLocation } from "react-router-dom";
+
 import { useDispatch, useSelector } from "react-redux";
 import { createVariable,getVariable } from "../../../../../actions/user";
 // import { state } from "mermaid/dist/rendering-util/rendering-elements/shapes/state.js";
+
 const ContactAssetNavigation = ({
   type,
   setParameters,
@@ -26,6 +32,10 @@ const ContactAssetNavigation = ({
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParameterVisible] = useState(true);
   const [activeId, setActiveId] = useState(null);
+
+const location = useLocation()
+console.log('locationlocation',location)
+
   const [showButtonAdd,setShowButtonAdd] = useState(false)
   const {tableView} = useSelector(state => state.user)
 
@@ -36,6 +46,7 @@ const ContactAssetNavigation = ({
     await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:[{label:parameter, key:parameter },...tableView.contacts ]}}))
     console.log(await dispatch(getVariable({type:"tableView"})))
   }
+
 
   const handleClick = (id) => {
     setActiveId(id);
@@ -83,7 +94,7 @@ const ContactAssetNavigation = ({
 
   const searchInputRef = useRef(null);
   // Llama a la función y pasa la referencia
-  useFocusShortcut(searchInputRef, "k");
+  useFocusShortcut(searchInputRef, "/");
 
   
 
@@ -139,7 +150,7 @@ const ContactAssetNavigation = ({
             style={{ marginLeft: "5px" }}
             className={styles.searchIconsWrappers}
           >
-            <img src={KIcon} alt="kIcon" />
+            <img src={lIcon} alt="kIcon" />
           </div>
         </>
       </SearchIconWithIcon>
@@ -166,9 +177,12 @@ const ContactAssetNavigation = ({
       </div>
 
       {!newContact && (
+       <>
         <div className={styles.deleteContact} onClick={handleDelete}>
           <RedTrash className={styles.icon} /> {t("delete")} {text}
         </div>
+        <QRCodeGenerator url={`https://facturagpt.com${location?.pathname}`} />
+       </>
       )}
     </div>
   );

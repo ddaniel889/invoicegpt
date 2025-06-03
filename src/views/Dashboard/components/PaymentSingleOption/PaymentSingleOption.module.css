@@ -46,7 +46,7 @@
   }
 }
 
-.cvcInput {
+.cvcInput ,.paymentExpirationDate{
   border: none;
   outline: none;
   font-size: 16px;

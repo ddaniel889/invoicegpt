@@ -608,17 +608,91 @@ const createCustomPaymentIntentController = async (req, res) => {
   }
 };
 
-const deletePaymentMethod =async (req,res) => {
+const deletePaymentMethod = async (req, res) => {
   const { paymentMethodId } = req.body;
-console.log('metodo de pago a eliminar',paymentMethodId)
+  const user = req.user; // Asegurate de tener `user` disponible, por ejemplo desde un middleware auth
+
+  console.log('Método de pago a eliminar:', paymentMethodId);
+
   try {
+    
+    // // 2. Conectarse a la base de datos
+    // const db = await connectDB("db_accounts");
+    
+    // // 3. Obtener el usuario desde la base de datos
+    // const dbUser = await db.get(user._id);
+    
+    // // 4. Verificar si existe el arreglo `payMethod`
+    // const updatedPayMethods = (dbUser.payMethod || []).filter(
+    //   (method) => method.id !== paymentMethodId
+    // );
+    
+    // // 5. Actualizar el usuario
+    // const updatedUser = {
+    //   ...dbUser,
+    //   payMethod: updatedPayMethods
+    // };
+    
+    // await db.insert(updatedUser);
+    // 1. Desvincular el método de pago de Stripe
     const detached = await stripe.paymentMethods.detach(paymentMethodId);
-    res.status(200).json({ success: true, detached });
+
+    // 6. Enviar respuesta
+    res.status(200).json({ success: true, detached,});
+    // res.status(200).json({ success: true, user: updatedUser});
   } catch (error) {
-    console.error('Error detaching payment method:', error);
+    console.error('Error al eliminar el método de pago:', error);
     res.status(500).json({ success: false, error: error.message });
   }
-}
+};
+const setDefaultPaymentMethod = async (req, res) => {
+  const { paymentMethodId } = req.body;
+  const user = req.user;
+console.log('cambiando a default')
+  try {
+    // // 1. Conectarse a la base de datos
+    const db = await connectDB("db_accounts");
+
+    // // 2. Obtener el usuario desde la base de datos
+    const dbUser = await db.get(user._id);
+
+    // // Validación básica
+    // if (!dbUser.stripeCustomerId) {
+    //   return res.status(400).json({ success: false, error: "Usuario no tiene cliente de Stripe asociado" });
+    // }
+
+
+
+    // // 4. Actualizar en la base de datos: solo uno con default:true
+    // const updatedPayMethods = (dbUser.payMethod || []).map((method) => ({
+    //   ...method,
+    //   default: method.id === paymentMethodId,
+    // }));
+
+    // const updatedUser = {
+    //   ...dbUser,
+    //   payMethod: updatedPayMethods,
+    // };
+
+    // await db.insert(updatedUser);
+
+        // 3. Actualizar en Stripe el método predeterminado
+        const updatedCustomer = await stripe.customers.update(dbUser.stripeCustomerId, {
+          invoice_settings: {
+            default_payment_method: paymentMethodId,
+          },
+        });
+    // 5. Enviar respuesta
+    res.status(200).json({
+      success: true,
+      message: "Método de pago establecido como predeterminado.",
+      // user: updatedUser,
+    });
+  } catch (error) {
+    console.error("Error al establecer método de pago por defecto:", error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+};
 
 
 
@@ -630,4 +704,5 @@ module.exports = {
   attachCustomPaymentMethodController: catchedAsync(attachCustomPaymentMethodController),
   createCustomPaymentIntentController: catchedAsync(createCustomPaymentIntentController),
   deletePaymentMethod: catchedAsync(deletePaymentMethod),
+  setDefaultPaymentMethod: catchedAsync(setDefaultPaymentMethod),
 };

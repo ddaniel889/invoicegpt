@@ -206,5 +206,6 @@
   "productDesc": "Aqui você pode criar e personalizar seu catálogo de produtos, gerenciar suas compras e vendas, e controlar o estoque atualizado em tempo real graças aos múltiplos relatórios disponíveis.",
   "productLinkText": "Adicione seu primeiro produto",
   "close": "Fechar",
-  "add": "Adicionar" 
+  "add": "Adicionar" ,
+  "endingIn": "terminando em"
 }

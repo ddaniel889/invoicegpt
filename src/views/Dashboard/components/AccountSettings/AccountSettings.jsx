@@ -27,7 +27,7 @@ import BillingDetails from "./BillingDetails/BillingDetails";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
 import DetailsBillLabel from "../InfoContact/DetailsBillLabel/DetailsBillLabel";
 
-const AccountSettings = ({ userData, setUserData, initialUserData, token,setShowAddPayMethodPopup }) => {
+const AccountSettings = ({ userData, setUserData, initialUserData, token,setShowAddPayMethodPopup,setDefaultPayMethod,setDeletePayMethods }) => {
   const { t } = useTranslation("accountSetting");
   const dispatch = useDispatch();
   const { user, updatingUserLoading } = useSelector((state) => state.user);
@@ -398,7 +398,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
               </div>
             </label>
 
-      <PayMethod userData={userData} setUserData={setUserData} setShowAddPayMethodPopup={setShowAddPayMethodPopup}/>
+      <PayMethod userData={userData} setUserData={setUserData} setShowAddPayMethodPopup={setShowAddPayMethodPopup} setDeletePayMethods={setDeletePayMethods} setDefaultPayMethod={setDefaultPayMethod}/>
       <DetailsBillLabel
             user={userData}
             billingDetails={billingDetails}

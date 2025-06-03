@@ -159,26 +159,28 @@ const Layout = () => {
     return (
       <>
         <Routes location={state?.backgroundLocation || location} >
-          <Route path="/home" element={<PanelTemplateWrapper><Dashboard /></PanelTemplateWrapper>}></Route>
-          <Route path="/contacts" element={<PanelTemplateWrapper><Contacts /></PanelTemplateWrapper>}></Route>
+          <Route path="/home/*" element={<PanelTemplateWrapper><Dashboard /></PanelTemplateWrapper>}></Route>
+          <Route path="/contacts*" element={<PanelTemplateWrapper><Contacts /></PanelTemplateWrapper>}></Route>
           <Route path="/contacts/:contactId" element={<PanelTemplateWrapper><NewContact /></PanelTemplateWrapper>}></Route>
-          <Route path="/assets" element={<PanelTemplateWrapper><Assets /></PanelTemplateWrapper>}></Route>
+          <Route path="/assets/*" element={<PanelTemplateWrapper><Assets /></PanelTemplateWrapper>}></Route>
           <Route path="/assets/:assetId" element={<PanelTemplateWrapper><NewAsset /></PanelTemplateWrapper>}></Route>
-          <Route path="/notification" element={<PanelTemplateWrapper><NotificationsView /></PanelTemplateWrapper>}></Route>
+          <Route path="/notification/*" element={<PanelTemplateWrapper><NotificationsView /></PanelTemplateWrapper>}></Route>
           {/* <Route path="/un-payment" element={<UnPayment />} /> */}
           {/* <Route path="/home" element={<Dashboard />} /> */}
-          <Route path="/accounts" element={<PanelTemplateWrapper><AccountsDashboard /></PanelTemplateWrapper>} />
-          {/* <Route path="/accounts" element={<AccountsDashboard />} /> */}
-          <Route path="/users" element={<UsersDashboard />} />
-          {/* <Route path="/contacts" element={<Contacts />} /> */}
+
+          <Route path="/accounts/*" element={<AccountsDashboard />} />
+          <Route path="/users/*" element={<UsersDashboard />} />
+          <Route path="/contacts/*" element={<Contacts />} />
+          <Route path="/docs/:id/settings/*" element={<Transactions />} />
+
           <Route path="/docs/:id" element={<Transactions />} />
-          <Route path="/docs/:contactId/:docsId" element={<NewBIll />} />
+          <Route path="/docs/:contactId/:docsId/*" element={<NewBIll />} />
           {/* <Route path="/contacts/:contactId" element={<NewContact />} /> */}
           {/* <Route path="/assets" element={<Assets />} /> */}
           {/* <Route path="/assets/:assetId" element={<NewAsset />} /> */}
           <Route path="/chat" element={<PanelTemplateWrapper isOpenChat={true}><ChatView /></PanelTemplateWrapper>} />
           <Route path="/chat/:agentId" element={<PanelTemplateWrapper isOpenChat={true}><ChatView /></PanelTemplateWrapper>} />
-          <Route path="/chat/:agentId/:chatId" element={<PanelTemplateWrapper isOpenChat={true}><ChatView /></PanelTemplateWrapper>} />
+          <Route path="/chat/:agentId/:chatId/*" element={<PanelTemplateWrapper isOpenChat={true}><ChatView /></PanelTemplateWrapper>} />
           <Route path="/agent" element={<PanelTemplateWrapper isOpenChat={true}><NewAgentComponent /></PanelTemplateWrapper>} />
           <Route path="/agent/:id" element={<PanelTemplateWrapper isOpenChat={true}><NewAgentComponent /></PanelTemplateWrapper>} />
           {/* <Route path="/chat" element={<ChatView />} />
@@ -189,11 +191,15 @@ const Layout = () => {
           <Route path="/agent/:id" element={<NewAgentComponent />} /> */}
           <Route path="/articlestransactions" element={<ArticlesTransactions />} />
           {/* <Route path="/notification" element={<NotificationsView />} /> */}
-          <Route path="/panel/path/:path" element={<PanelTemplateWrapper><InvoicePanel /></PanelTemplateWrapper>} />
-          <Route path="/panel/:id" element={<PanelTemplateWrapper><InvoicePanel /></PanelTemplateWrapper>} />
-          <Route path="/panel" element={<PanelTemplateWrapper><InvoicePanel /></PanelTemplateWrapper>} />
+
+          <Route path="/panel/path/:path/settings/account" element={<InvoicePanel />} />
+          <Route path="/panel/path/:path" element={<InvoicePanel />} />
+          <Route path="/panel/:id/settings/account" element={<InvoicePanel />} />
+          <Route path="/panel/:id" element={<InvoicePanel />} />
+          <Route path="/panel" element={<InvoicePanel />} />
+
           {/* <Route path="*" element={<ChatView />} /> */}
-          <Route path="*" element={<PanelTemplateWrapper><ChatView /></PanelTemplateWrapper>} />
+          <Route path="*" element={<PanelTemplateWrapper isOpenChat={true}><ChatView /></PanelTemplateWrapper>} />
           <Route path="/error" element={<PanelTemplateWrapper><ErrorPage /></PanelTemplateWrapper>} />
         </Routes>
 
@@ -226,6 +232,7 @@ const Layout = () => {
                   <Route path="/go/:id" element={<LandingPage />} />
                   <Route path="/contact" element={<ContactForm />} />
                   <Route path="/pricing" element={<Pricing />} />
+                  <Route path="/help/:categoryId" element={<HelpPage />} />
                   <Route path="/help" element={<HelpPage />} />
                   <Route path="/terms" element={<Terms />} />
 
