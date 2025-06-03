@@ -32,7 +32,8 @@ const DynamicTable = ({
   setShowStatesStripes,
   setOrderedTable,
   fatherOrder,
-  orderedColumnsInitial
+  orderedColumnsInitial,
+  showThead
 }) => {
   const [t] = useTranslation('Contacts')
   const [sortConfig, setSortConfig] = useState({
@@ -46,7 +47,7 @@ const DynamicTable = ({
   const dispatch = useDispatch()
 
 
-  console.log('esto es tableView' ,tableView)
+  // console.log('esto es tableView' ,tableView)
 
     const initialOrder = tableView?.[fatherOrder]?.length
   ? tableView[fatherOrder].map((col) => col.key):
@@ -86,15 +87,15 @@ let orderedColumns = columnOrder.map((key) => {
   },[])
 
 useEffect(() => {
-  console.log('esto es entra al use effect')
+  // console.log('esto es entra al use effect')
   const docs = tableView?.[fatherOrder];
   if (docs?.length) {
-      console.log('esto es entra docs es trufy',docs )
+      // console.log('esto es entra docs es trufy',docs )
     const newOrder = docs.map((col) => col.key);
     
     // Solo actualizá si el orden cambió
     if (JSON.stringify(newOrder) !== JSON.stringify(columnOrder)) {
-        console.log('esto es entra al if para setear',newOrder )
+        // console.log('esto es entra al if para setear',newOrder )
       setColumnOrder(newOrder);
     }
   }
@@ -102,8 +103,8 @@ useEffect(() => {
 
   useEffect(()=> {
     if(tableView){
-      console.log('esto es columnOrder',columnOrder)
-      console.log('esto es orderedColumns',orderedColumns)
+      // console.log('esto es columnOrder',columnOrder)
+      // console.log('esto es orderedColumns',orderedColumns)
       setOrderedTable && setOrderedTable(orderedColumns)
     }
   },[columnOrder])
@@ -170,13 +171,14 @@ useEffect(() => {
   };
   return (
     <div ref={ref} className={styles.clientsTable}>
+        <div className={styles.scrollWrapper}>
       <table className={styles.table}>
-        <thead>
+        <thead style={{zIndex: showThead ? "1" : "2"}}>
 <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
   <SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
           <tr>
             {!hideCheckbox && (
-              <th style={{ minWidth: "20px", padding:"4px 0px 4px 18px" }}>
+              <th style={{ minWidth: "20px", padding:"4px 0px 4px 18px", width:"40px" }}>
                 <div className={styles.inputWrapperHover}>
                   <input
                     ref={inputRef}
@@ -195,6 +197,8 @@ useEffect(() => {
             
         {orderedColumns.map((col, index) => (
           <ColumnHeader
+          setOrderedTable={setOrderedTable}
+          orderedColumns={orderedColumns}
             sortConfig={sortConfig}
             column={col}
             label={col.label}
@@ -223,6 +227,7 @@ useEffect(() => {
           sortedData.map((item, index) => renderRow(item, index, onSelect,orderedColumns))}
         </tbody>
       </table>
+      </div>
           {localLimit === 2 && <div className={styles.seeMoreContainer}>
             <span onClick={() => setLocalLimit(5)}>{t('seeMore')}</span>
             </div>}

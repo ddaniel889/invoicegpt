@@ -82,6 +82,40 @@ export default function InvoiceForm({
   const [wantCancelDocument, setWantCancelDocument] = useState(false);
   const [cancelDocument, setCancelDocument] = useState(false);
   const [stateStripe, setStateStripe] = useState("Pagado");
+
+  const scrollContainerRef = useRef();
+  const [showButtonFixed, setShowButtonFixed] = useState(false)
+  const [showThead, setShowThead ] = useState(false)
+  const [showPaddingTop, setShowPaddingTop ] = useState(false)
+
+  console.log('esto es showButtonFixed',showButtonFixed)
+
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    const handleScroll = () => {
+      const scrollTop = container.scrollTop;
+      console.log("Scroll top:", scrollTop);
+      if (scrollTop > 260) {
+        setShowButtonFixed(true)
+      }else setShowButtonFixed(false)
+      if (scrollTop > 125 && scrollTop < 240) {
+        setShowThead(true)
+      }else setShowThead(false)
+      if (scrollTop > 100) {
+        setShowPaddingTop(true)
+      }else setShowPaddingTop(false)
+    };
+
+    if (container) {
+      container.addEventListener("scroll", handleScroll);
+    }
+
+    return () => {
+      if (container) {
+        container.removeEventListener("scroll", handleScroll);
+      }
+    };
+  }, []);
   
   const icons = [
     <LittleIconStateStripePaid2 />,
@@ -269,9 +303,9 @@ const setOrderedTable= () => {
   
 }
   return (
-    <div
+    <div ref={scrollContainerRef}
       className={`${styles.container} ${showInfoMobileBill && styles.showInfoMobileBill}`}
-      style={customStyles}
+      style={{...customStyles, padding: showPaddingTop ?"0px 10px 0 10px" : "20px 10px 0 10px"}}
     >
       <div className={styles.secondContainer}>
         {/* {isMobile && (
@@ -294,6 +328,16 @@ const setOrderedTable= () => {
           </div>
         </div>
       )} */}
+      {showButtonFixed && 
+          <div className={styles.rowApprove}>
+            <Button action={() => setBeforeApproveDocument(true)} headerStyle={{width:"100%",height:"40px"}}>
+              <LockIcon /> {t("approveDocument")}
+            </Button>
+            <Button type="white" headerStyle={{minWidth:"40px",height:"40px",padding:'0'}}>
+              <Pencil />
+            </Button>
+          </div>
+            }
         <header className={styles.header}>
           <div className={styles.titleWrapper}>
             <div className={styles.titleContent}>
@@ -497,6 +541,7 @@ const setOrderedTable= () => {
               </div>
             )}
           </div>
+          {!showButtonFixed && 
           <div className={styles.rowApprove}>
             <Button action={() => setBeforeApproveDocument(true)} headerStyle={{width:"100%",height:"40px"}}>
               <LockIcon /> {t("approveDocument")}
@@ -504,7 +549,7 @@ const setOrderedTable= () => {
             <Button type="white" headerStyle={{minWidth:"40px",height:"40px",padding:'0'}}>
               <Pencil />
             </Button>
-          </div>
+          </div>}
 
 
           <div className={styles.state}>
@@ -547,6 +592,7 @@ const setOrderedTable= () => {
             setShowStatesStripes={setShowStatesStripes}
             states={optionsName}
             setOrderedTable={setOrderedTable}
+            showThead={showThead}
             />}
             
           {showStatesStripes && <ModalStatesDoc

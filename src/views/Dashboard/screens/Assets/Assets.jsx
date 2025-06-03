@@ -36,6 +36,7 @@ import { setPaginationSlice } from "../../../../slices/paginationSlices";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 import AgoDate, {agoDateUtil} from "../../../../utils/agoDateUtil"
 import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
+import { setAssetsTableLength, setFirstTimeAssets } from "../../../../slices/userSlices";
 
 const Assets = () => {
   const { t } = useTranslation("Assets");
@@ -55,7 +56,7 @@ const Assets = () => {
 
   const { docByClient, loading } = useSelector((state) => state.docs);
   const { asset } = useSelector((state) => state.assets);
-  const { user,tableView } = useSelector((state) => state.user);
+  const { user,tableView,assetsTableLength,firstTimeAssets} = useSelector((state) => state.user);
   console.log(user?.currency);
   const [newAssetModal, setNewAssetModal] = useState(false);
   const [selectTypeClient, setSelectTypeClient] = useState(0);
@@ -127,9 +128,7 @@ const Assets = () => {
   const [page, setPage] = useState((pageSlice && pageSlice) || 0);
   const [totalAssets, setTotalAssets] = useState(null);
 
-    const fnTableView = async () => {
- await dispatch(getVariable({type:'tableView'}))
-  }
+    const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))}
         if(tableView?.length == 0 || !tableView ) fnTableView()
 
   const setOrderedTable = async(orderedColumns) => {
@@ -137,6 +136,13 @@ const Assets = () => {
     await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", assets:orderedColumns}}))
      fnTableView()
   }
+
+    if(tableView?.assets?.length > 0 && tableView?.assets?.length != assetsTableLength){
+      if(assetsTableLength !== 0){
+        if( tableView?.assets?.length > assetsTableLength)dispatch(setFirstTimeAssets(true))
+      }   else  dispatch(setFirstTimeAssets(false))
+      dispatch(setAssetsTableLength(tableView?.assets?.length))
+    }
 
     
   const fn = async () => {
@@ -488,7 +494,7 @@ const Assets = () => {
         )}
       </td>
 
-              {orderedColumns.map(({ key }) => {
+              {orderedColumns.map(({ key },index) => {
           const value = key === "name"
             ?         <div
           style={{
@@ -542,9 +548,8 @@ const Assets = () => {
             ? <>{row.minPrice} {""} {user?.currency || "EUR"}</>
             : key === "averagePrice"
             ? <>{row.averagePrice} {""} {user?.currency || "EUR"}</>
-            : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
-      
-          return <td key={key}>{value}</td>;
+            : key.split(".").reduce((acc, part) => acc?.[part], row) || "";      
+          return <td key={key} style={{background: firstTimeAssets && index === 0 ? "#e4fff9" : "white" }}>{value}</td>;
         })}
 
       {/* <td>{row.code}</td>

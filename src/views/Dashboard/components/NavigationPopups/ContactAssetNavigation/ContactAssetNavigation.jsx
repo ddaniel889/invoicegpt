@@ -13,7 +13,7 @@ import { ReactComponent as AddBlack } from "../../../assets/addBlack.svg";
 import ItemNavigation from "../ItemNavigation/ItemNavigation";
 
 import QRCodeGenerator from "../../QRCodeGenerator/QRCodeGenerator";
-import { useLocation } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 
 import { useDispatch, useSelector } from "react-redux";
 import { createVariable,getVariable } from "../../../../../actions/user";
@@ -34,17 +34,21 @@ const ContactAssetNavigation = ({
   const [activeId, setActiveId] = useState(null);
 
 const location = useLocation()
-console.log('locationlocation',location)
 
   const [showButtonAdd,setShowButtonAdd] = useState(false)
   const {tableView} = useSelector(state => state.user)
 
   const dispatch = useDispatch()
-  
+
   const addParameterColumn = async(parameter) => {
+   if(location.pathname.split("/").find(path => path == "assets")) { 
+    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", assets:[{label:parameter, key:parameter },...tableView.assets ]}}))}
+  else if(location.pathname.split("/").find(path => path == "contacts")){
+    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:[{label:parameter, key:parameter },...tableView.contacts ]}}))}
+
     console.log('esto es el parametro de la funcion',parameter)
-    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:[{label:parameter, key:parameter },...tableView.contacts ]}}))
     console.log(await dispatch(getVariable({type:"tableView"})))
+
   }
 
 

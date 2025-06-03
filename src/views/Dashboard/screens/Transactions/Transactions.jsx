@@ -24,7 +24,7 @@ import ImportContactsAndProducts from "../../components/ImportContactsAndProduct
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import { useTranslation } from "react-i18next";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
-import { selectDocument } from "../../../../slices/userSlices";
+import { selectDocument, setDocsTableLength, setFirstTimeDocs } from "../../../../slices/userSlices";
 import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
 
 const Docs = () => {
@@ -37,7 +37,7 @@ const Docs = () => {
   const [selectedFileS3, setSelectedFileS3] = useState(null);
 
   const { id } = useParams();
-  const { user, tableView } = useSelector((state) => state.user);
+  const { user, tableView, docsTableLength, firstTimeDocs } = useSelector((state) => state.user);
   const { contact } = useSelector((state) => state.contacts);
 
   const dispatch = useDispatch();
@@ -160,19 +160,22 @@ const Docs = () => {
     Activos: "Todos", // Valor predeterminado para los activos, puedes usar "Todos" o el estado que prefieras
   });
 
-          const fnTableView = async () => {
-     await dispatch(getVariable({type:'tableView'}))
-      }
+          const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))}
         if(tableView?.length == 0 || !tableView ) fnTableView()
 
     const setOrderedTable = async (orderedColumns) => {
       //  dispatch(updateAccount({data:{...user,tableView: {...user?.tableView, docs:orderedColumns}}}))
-      console.log('esto es entra en la funcion de setear base d edatos' )
       if(tableView){
-            console.log('esto es entra en la funcion de setear base d edatos' )
       await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", docs:orderedColumns}}))
       fnTableView()}
     }
+
+        if(tableView?.docs?.length > 0 && tableView?.docs?.length != docsTableLength){
+          if(docsTableLength !== 0){
+            if( tableView?.docs?.length > docsTableLength)dispatch(setFirstTimeDocs(true))
+          }   else  dispatch(setFirstTimeDocs(false))
+          dispatch(setDocsTableLength(tableView?.docs?.length))
+        }
 
 
 
@@ -312,7 +315,7 @@ const Docs = () => {
         </div>
       </td>
 
-        {orderedColumns.map(({ key }) => {
+        {orderedColumns.map(({ key }, index) => {
     const value = key === "id"
       ? <div className={styles.idContainer}><img src={pdf} className={styles.pdfIcon} />
         <p> {row._id}</p></div>
@@ -392,7 +395,7 @@ const Docs = () => {
         </div> </div>
       : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
 
-    return <td key={key}>{value}</td>;
+    return <td key={key} style={{background: firstTimeDocs && index === 0 ? "#e4fff9" : "white" }}>{value}</td>;
   })}
 
 

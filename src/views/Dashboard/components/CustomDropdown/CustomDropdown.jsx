@@ -111,7 +111,7 @@ const CustomDropdown = ({
         setMarkRender(telematel);
       }
     }
-    if(options.includes("100")){setPagination(true)}
+    if(type === "pagination"){setPagination(true)}
   }, []);
 
   useEffect(() => {

@@ -156,6 +156,7 @@ const PaginationTables = ({
         selectedOption={limit}
         setSelectedOption={(option) => setLimit(Number(option))}
         father={father}
+        type={'pagination'}
       />
     </div>
   );

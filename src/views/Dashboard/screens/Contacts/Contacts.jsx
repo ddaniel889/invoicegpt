@@ -40,6 +40,7 @@ import { setPaginationSlice } from "../../../../slices/paginationSlices";
 import AgoDate, {agoDateUtil} from "../../../../utils/agoDateUtil"
 import AmountTransaction from "../../components/AmountTransaction/AmountTransaction";
 import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
+import { setContactsTableLength, setFirstTimeContacts } from "../../../../slices/userSlices";
 
 
 const Contacts = () => {
@@ -62,14 +63,14 @@ const Contacts = () => {
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { user, tableView } = useSelector((state) => state.user);
+  const { user, tableView,contactsTableLength, firstTimeContact } = useSelector((state) => state.user);
   // const { allContacts, allUsers } = useSelector((state) => state.user);
   const { allContacts } = useSelector((state) => state.user);
   const { sliceShowNewBill } = useSelector((state) => state.contacts);
 
   const { contacts, loading, contact, totalContacts } = useSelector((state) => state.contacts);
 
-  console.log('esto es user', tableView)
+  // console.log('esto es user', tableView)
 
 
   const [contactData, setContactData] = useState({
@@ -161,24 +162,22 @@ const Contacts = () => {
     },
   ];
   
-        const fnTableView = async () => {
-      await dispatch(getVariable({type:'tableView'}))
-      }
+        const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))}
         if(tableView?.length == 0 || !tableView ) fnTableView()
 
   const setOrderedTable = async (orderedColumns) => {
-    console.log('esto es entra en la funcion que setea tableview',orderedColumns)
+    // console.log('esto es entra en la funcion que setea tableview',orderedColumns)
     //  dispatch(updateAccount({data:{...user,tableView: {...user?.tableView, contacts:orderedColumns}}}))
      await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:orderedColumns}}))
      fnTableView()
   }
 
-
-
-
-
-
-
+  if(tableView?.contacts?.length > 0 && tableView?.contacts?.length != contactsTableLength){
+    if(contactsTableLength !== 0){
+      if( tableView?.contacts?.length > contactsTableLength)dispatch(setFirstTimeContacts(true))
+    }   else  dispatch(setFirstTimeContacts(false))
+    dispatch(setContactsTableLength(tableView?.contacts?.length))
+  }
 
   useEffect(() => {
     // dispatch(getAllContacts({ search: searchTerm, limit, skip: page * limit }));
@@ -596,7 +595,7 @@ const popupButtonRef = useRef([]);
           </div>
         )}
       </td>
-        {orderedColumns.map(({ key }) => {
+        {orderedColumns.map(({ key}, index) => {
     const value = key === "paymethod"
       ? row.paymethod?.map((method, i) =>
           <span key={i}>{method.bank} - {method.accountNumber} ({method.currency})</span>
@@ -636,8 +635,9 @@ const popupButtonRef = useRef([]);
           />
         </div>
       : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
-
-    return <td key={key}>{value}</td>;
+            // console.log('esto es index', index)
+            // console.log('esto es key', key)
+    return <td key={key} style={{background: firstTimeContact && index === 0 ? "#e4fff9" : "white" }}>{value}</td>;
   })}
       {/* <td>
         <div className={styles.name}>
