@@ -27,7 +27,13 @@ const userSlices = createSlice({
     profileImage:'',
     initials:'',
     selectedDocument :null,
-    tableView:[]
+    tableView:[],
+    contactsTableLength:0,
+    firstTimeContact:false,
+    assetsTableLength:0,
+    firstTimeAssets:false,
+    docsTableLength:0,
+    firstTimeDocs:false
   },
   reducers: {
     setuser: (state, action) => {
@@ -42,6 +48,24 @@ const userSlices = createSlice({
     selectDocument: (state, action) => {
       console.log('seleccionando documento desde el slice', action)
       state.selectedDocument = action.payload;
+    },
+    setContactsTableLength: (state, action) => {
+      state.contactsTableLength = action.payload;
+    },
+    setAssetsTableLength: (state, action) => {
+      state.assetsTableLength = action.payload;
+    },
+    setDocsTableLength: (state, action) => {
+      state.assetsTableLength = action.payload;
+    },
+    setFirstTimeContacts: (state, action) => {
+    state.firstTimeContact = action.payload;
+    },
+    setFirstTimeAssets: (state, action) => {
+    state.firstTimeAssets = action.payload;
+    },
+    setFirstTimeDocs: (state, action) => {
+    state.firstTimeAssets = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -124,7 +148,10 @@ const userSlices = createSlice({
   },
 });
 
-export const { setuser, setNotification,selectDocument } = userSlices.actions;
+export const { setuser, setNotification,selectDocument,
+  setContactsTableLength,setFirstTimeContacts,
+  setAssetsTableLength,setFirstTimeAssets,
+setDocsTableLength,setFirstTimeDocs } = userSlices.actions;
 
 export default userSlices.reducer;
 

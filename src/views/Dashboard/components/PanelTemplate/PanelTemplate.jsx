@@ -52,7 +52,7 @@ const PanelTemplate = ({
   const [leftW, setLeftW] = useState()
   // const [leftWidth, setLeftWidth] = useState();
 
-  console.log('esto es children',children)
+  // console.log('esto es children',children)
 
 const handleMouseD = (e) => {
   const startX = e.clientX;

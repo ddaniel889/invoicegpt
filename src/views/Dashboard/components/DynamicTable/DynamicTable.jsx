@@ -46,7 +46,7 @@ const DynamicTable = ({
   const dispatch = useDispatch()
 
 
-  console.log('esto es tableView' ,tableView)
+  // console.log('esto es tableView' ,tableView)
 
     const initialOrder = tableView?.[fatherOrder]?.length
   ? tableView[fatherOrder].map((col) => col.key):
@@ -86,15 +86,15 @@ let orderedColumns = columnOrder.map((key) => {
   },[])
 
 useEffect(() => {
-  console.log('esto es entra al use effect')
+  // console.log('esto es entra al use effect')
   const docs = tableView?.[fatherOrder];
   if (docs?.length) {
-      console.log('esto es entra docs es trufy',docs )
+      // console.log('esto es entra docs es trufy',docs )
     const newOrder = docs.map((col) => col.key);
     
     // Solo actualizá si el orden cambió
     if (JSON.stringify(newOrder) !== JSON.stringify(columnOrder)) {
-        console.log('esto es entra al if para setear',newOrder )
+        // console.log('esto es entra al if para setear',newOrder )
       setColumnOrder(newOrder);
     }
   }
@@ -102,8 +102,8 @@ useEffect(() => {
 
   useEffect(()=> {
     if(tableView){
-      console.log('esto es columnOrder',columnOrder)
-      console.log('esto es orderedColumns',orderedColumns)
+      // console.log('esto es columnOrder',columnOrder)
+      // console.log('esto es orderedColumns',orderedColumns)
       setOrderedTable && setOrderedTable(orderedColumns)
     }
   },[columnOrder])
@@ -195,6 +195,8 @@ useEffect(() => {
             
         {orderedColumns.map((col, index) => (
           <ColumnHeader
+          setOrderedTable={setOrderedTable}
+          orderedColumns={orderedColumns}
             sortConfig={sortConfig}
             column={col}
             label={col.label}

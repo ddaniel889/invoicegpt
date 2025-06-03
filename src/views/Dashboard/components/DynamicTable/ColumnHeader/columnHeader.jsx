@@ -5,17 +5,59 @@ import styles from "../DynamicTable.module.css"; // Archivo de estilos
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import { ReactComponent as GrabIcon } from "../../../assets/grabIcon.svg";
+import { useEffect, useRef , useState} from "react";
+import { useDispatch } from "react-redux";
+import { setFirstTimeContacts,setFirstTimeAssets, setFirstTimeDocs } from "../../../../../slices/userSlices";
 
-const ColumnHeader = ({ column, index, onClick, isSorted, sortDirection,label,path,sortConfig,fatherOrder }) => {
+const ColumnHeader = ({ column, 
+  index, 
+  onClick,
+   isSorted, 
+   sortDirection,
+   label,
+   path,
+   sortConfig,
+   fatherOrder,
+   orderedColumns,
+  setOrderedTable }) => {
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: column.key });
-
+    const [wait, setWait] = useState(false)
+    const dispatch = useDispatch()
      const [t] = useTranslation('Contacts')
 
      const sortKey =
                 column.key === "id" || column.key === "state"
                   ? column.key
                   : `${path || ""}${column.key}`;
+
+
+      const hasLogged = useRef(false); // Para evitar múltiples logs
+
+  useEffect(() => {
+    if (transform?.y < -40 && transform?.y > -45 && !hasLogged.current && !wait && column.key != "transactions" && column.key != "items") {
+      const newOrderedColumns = orderedColumns.filter(col => {
+        if(col.key != column.key){
+          if(index == 0) {
+            fatherOrder == "contacts" && dispatch(setFirstTimeContacts(false))
+            fatherOrder == "assets" && dispatch(setFirstTimeAssets(false))
+            fatherOrder == "docs" && dispatch(setFirstTimeDocs(false))
+          }
+          return true
+        }
+        // col.key != column.key
+      })
+      setOrderedTable && setOrderedTable(newOrderedColumns)
+      hasLogged.current = true;
+      setWait(true)
+      setTimeout(()=>{
+         setWait(false)
+      },100)
+    }
+    if (transform?.y >= -50 && hasLogged.current) {
+      hasLogged.current = false;
+    }
+  }, [transform, column.key]);
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -46,7 +88,7 @@ const ColumnHeader = ({ column, index, onClick, isSorted, sortDirection,label,pa
       onClick={() => onClick(column.key)}
     >
       <div className={styles.columnTitle}>
-        {console.log('esto es fatherOrder',fatherOrder)}
+        {/* {console.log('esto es fatherOrder',fatherOrder)} */}
               <span>
           {(fatherOrder === "contacts" || fatherOrder === "assets" || fatherOrder === "docs") &&
           <button {...attributes} {...listeners}>
