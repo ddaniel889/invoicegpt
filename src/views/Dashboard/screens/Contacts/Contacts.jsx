@@ -39,7 +39,7 @@ import {
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
 import AgoDate, {agoDateUtil} from "../../../../utils/agoDateUtil"
 import AmountTransaction from "../../components/AmountTransaction/AmountTransaction";
-import { updateAccount } from "../../../../actions/user";
+import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
 
 
 const Contacts = () => {
@@ -62,14 +62,14 @@ const Contacts = () => {
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { user } = useSelector((state) => state.user);
+  const { user, tableView } = useSelector((state) => state.user);
   // const { allContacts, allUsers } = useSelector((state) => state.user);
   const { allContacts } = useSelector((state) => state.user);
   const { sliceShowNewBill } = useSelector((state) => state.contacts);
 
   const { contacts, loading, contact, totalContacts } = useSelector((state) => state.contacts);
 
-  console.log('esto es user', user)
+  console.log('esto es user', tableView)
 
 
   const [contactData, setContactData] = useState({
@@ -160,10 +160,24 @@ const Contacts = () => {
       ],
     },
   ];
+  
+        const fnTableView = async () => {
+      await dispatch(getVariable({type:'tableView'}))
+      }
+        if(tableView?.length == 0 || !tableView ) fnTableView()
 
-  const setOrderedTable = (orderedColumns) => {
-     dispatch(updateAccount({data:{...user,tableView: {...user?.tableView, contacts:orderedColumns}}}))
+  const setOrderedTable = async (orderedColumns) => {
+    console.log('esto es entra en la funcion que setea tableview',orderedColumns)
+    //  dispatch(updateAccount({data:{...user,tableView: {...user?.tableView, contacts:orderedColumns}}}))
+     await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:orderedColumns}}))
+     fnTableView()
   }
+
+
+
+
+
+
 
 
   useEffect(() => {
@@ -824,6 +838,7 @@ const popupButtonRef = useRef([]);
             onSelect={toggleSelection}
             setOrderedTable={setOrderedTable}
             fatherOrder={'contacts'}
+            orderedColumnsInitial={tableView?.contacts}
           />
         )}
       </div>

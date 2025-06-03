@@ -142,6 +142,7 @@
   align-items: center;
   gap: 10px;
   margin-top: 10px;
+
 }
 
 .documentHeader {
@@ -200,4 +201,24 @@
     color: #222222;
     gap: 10px;
   }
+}
+
+.p{
+  color: var(--black-color) !important;
+
+    &:empty::after {
+      content: "21:11 PM";
+      color: transparent;
+      font-size: 10px;
+      font-style: italic;
+      position: relative;
+      /* left: 50%; */
+      transform: translate(-40px, -10px);
+      background: linear-gradient(90deg, var(--f5-background) 0%, var(--white-background) 50%, var(--f5-background) 100%);
+      background-size: 200% 100%;
+      animation: wave 2s ease-in-out infinite;
+      padding: 5px 8px;
+      border-radius: 10px;
+      z-index: 0;
+    }
 }

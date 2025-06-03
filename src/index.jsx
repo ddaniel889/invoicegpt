@@ -13,7 +13,7 @@ import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
 import i18n from "./i18.js";
 
-import { iniAutomate } from "./actions/automate";
+// import { iniAutomate } from "./actions/automate";
 
 import { AppProvider } from "./context/AppContext.js";
 
@@ -85,10 +85,10 @@ const Layout = () => {
       };
     }
 
-    useEffect(() => {
-      console.log('desactive ini automate')
-      // dispatch(iniAutomate())
-    }, [])
+    // useEffect(() => {
+    //   console.log('desactive ini automate')
+    //   // dispatch(iniAutomate())
+    // }, [])
 
     useEffect(() => {
       setInit(true)
@@ -167,10 +167,12 @@ const Layout = () => {
           <Route path="/notification/*" element={<PanelTemplateWrapper><NotificationsView /></PanelTemplateWrapper>}></Route>
           {/* <Route path="/un-payment" element={<UnPayment />} /> */}
           {/* <Route path="/home" element={<Dashboard />} /> */}
+
           <Route path="/accounts/*" element={<AccountsDashboard />} />
           <Route path="/users/*" element={<UsersDashboard />} />
           <Route path="/contacts/*" element={<Contacts />} />
           <Route path="/docs/:id/settings/*" element={<Transactions />} />
+
           <Route path="/docs/:id" element={<Transactions />} />
           <Route path="/docs/:contactId/:docsId/*" element={<NewBIll />} />
           {/* <Route path="/contacts/:contactId" element={<NewContact />} /> */}
@@ -189,11 +191,13 @@ const Layout = () => {
           <Route path="/agent/:id" element={<NewAgentComponent />} /> */}
           <Route path="/articlestransactions" element={<ArticlesTransactions />} />
           {/* <Route path="/notification" element={<NotificationsView />} /> */}
+
           <Route path="/panel/path/:path/settings/account" element={<InvoicePanel />} />
           <Route path="/panel/path/:path" element={<InvoicePanel />} />
           <Route path="/panel/:id/settings/account" element={<InvoicePanel />} />
           <Route path="/panel/:id" element={<InvoicePanel />} />
           <Route path="/panel" element={<InvoicePanel />} />
+
           {/* <Route path="*" element={<ChatView />} /> */}
           <Route path="*" element={<PanelTemplateWrapper isOpenChat={true}><ChatView /></PanelTemplateWrapper>} />
           <Route path="/error" element={<PanelTemplateWrapper><ErrorPage /></PanelTemplateWrapper>} />

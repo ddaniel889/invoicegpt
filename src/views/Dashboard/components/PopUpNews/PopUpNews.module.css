@@ -14,6 +14,11 @@
     display: inline-flex;
     flex-direction: column;
     gap: 10px;
+    padding: 0px;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
 
     .popUpNewsContainerHeader {
         gap: 10px;
@@ -419,8 +424,10 @@
 
         .image {
             position: relative;
-            width: 60px;       /* más estrecha */
-            height: 80px;      /* más alta */
+            width: 60px;
+            /* más estrecha */
+            height: 80px;
+            /* más alta */
             min-width: 60px;
             display: flex;
             align-items: center;
@@ -478,14 +485,15 @@
 
 .descriptionEllipsis {
     display: -webkit-box;
-    -webkit-line-clamp: 3; /* Cambia a 3 si deseas mostrar 3 líneas */
+    -webkit-line-clamp: 3;
+    /* Cambia a 3 si deseas mostrar 3 líneas */
     -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
 .sourceEllipsis {
-    font-size: 9px!important;
+    font-size: 9px !important;
     margin-bottom: 0px;
 }
 
@@ -493,7 +501,8 @@
     font-size: 13px;
     font-weight: 600;
     display: -webkit-box;
-    -webkit-line-clamp: 3; /* limita a 3 líneas */
+    -webkit-line-clamp: 3;
+    /* limita a 3 líneas */
     -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -513,10 +522,13 @@
 
 .iconOverlay {
     position: absolute;
-    bottom: -8px;     /* lo baja parcialmente fuera de la imagen */
-    right: -8px;      /* lo desplaza hacia fuera a la derecha */
+    bottom: -8px;
+    /* lo baja parcialmente fuera de la imagen */
+    right: -8px;
+    /* lo desplaza hacia fuera a la derecha */
     z-index: 2;
-    background: #1e1e1e; /* fondo oscuro */
+    background: #1e1e1e;
+    /* fondo oscuro */
     box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.25);
     border-radius: 50%;
     width: 24px;
@@ -529,16 +541,18 @@
 .iconOverlay svg {
     width: 12px;
     height: 12px;
-    fill: rgb(218, 8, 8);       /* asegúrate que el icono use fill, no color */
-    color: white;      /* por si acaso */
+    fill: rgb(218, 8, 8);
+    /* asegúrate que el icono use fill, no color */
+    color: white;
+    /* por si acaso */
 }
 
 .popUpNewsHeaderBanner {
     position: relative;
     width: 100%;
-    height: 110px;
+    height: 160px;
     background-size: cover;
-    background-position: center;
+    background-position: 0px -58px;
     /* border-radius: 10px; */
     border-top-left-radius: 10px;
     border-top-right-radius: 10px;
@@ -547,7 +561,7 @@
     padding: 0 16px;
     overflow: hidden;
     display: flex;
-    align-items: flex-end; /* 🔁 mueve contenido al fondo */
+    align-items: flex-end;
     justify-content: space-between;
 }
 
@@ -585,25 +599,31 @@
 }
 
 .magicIconOverlay svg {
-    width: 14px;         /* 🔁 un poco más ancho */
-    height: 12px;        /* mantiene altura */
+    width: 14px;
+    /* 🔁 un poco más ancho */
+    height: 12px;
+    /* mantiene altura */
     fill: white;
     color: white;
-    opacity: 0.8;        /* leve transparencia */
+    opacity: 0.8;
+    /* leve transparencia */
     transition: transform 0.2s ease;
 }
 
 .magicIconOverlay:hover svg {
     transform: scale(1.1);
-    opacity: 1; /* al hacer hover recupera opacidad completa */
+    opacity: 1;
+    /* al hacer hover recupera opacidad completa */
 }
 
 .popUpNewsActionsBar {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 4px 14px 10px 14px; /* menos padding arriba */
-    margin-top: -6px; /* opcional para pegarlo aún más al header */
+    padding: 4px 14px 10px 14px;
+    /* menos padding arriba */
+    margin-top: -6px;
+    /* opcional para pegarlo aún más al header */
     background: #ffffff;
     border-bottom: 1px solid #e0e0e0;
 }
@@ -634,7 +654,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px; /* nuevo: reduce separación horizontal */
+    gap: 8px;
+    /* nuevo: reduce separación horizontal */
     min-width: 120px;
     font-size: 11px;
     line-height: 1.2;
@@ -760,4 +781,3 @@
     z-index: 1;
     border-radius: 10px;
 }
-  

@@ -47,6 +47,7 @@ const NewContact = ({
   newContactProp,
   setShowNewBill,
   setNewContact,
+  columnsOrdered
 }) => {
   const [t] = useTranslation("Contacts");
   const [showCreateParameter, setShowCreateParameter] = useState(false)
@@ -109,10 +110,16 @@ const NewContact = ({
           fatherNewContact === "home"
             ? navigate("/admin/home")
             : fatherNewContact === "contacts"
-              ? navigate("/admin/contacts")
-              : fatherNewContact === "panel"
-                ? setNewContact && setNewContact(false)
-                : setShowNewContact(false);
+            ? navigate("/admin/contacts")
+            : fatherNewContact === "panel"
+            ? setNewContact && setNewContact(false)
+            : fatherNewContact === "chat"
+            ? navigate("/admin/chat")
+            : fatherNewContact === "chatId"
+            ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
+            : fatherNewContact === "agentId"
+            ? navigate(`/admin/chat/${fatherIdNewcontact}`)
+            : setShowNewContact(false);
           dispatch(setFatherNewContact(""));
 
           setIsAnimating(false);
@@ -127,7 +134,7 @@ const NewContact = ({
     };
   }, [showNewContact]);
 
-  const { contact, fatherNewContact } = useSelector((state) => state.contacts);
+  const { contact, fatherNewContact,fatherIdNewcontact } = useSelector((state) => state.contacts);
 
   const [contactData, setContactData] = useState({
     contactName: "",
@@ -285,6 +292,12 @@ const NewContact = ({
               navigate("/admin/contacts");
             } else if (fatherNewContact === "panel") {
               setNewContact && setNewContact(false);
+            } else if (fatherNewContact === "chat") {
+              navigate("/admin/chat");
+              } else if (fatherNewContact === "chatId") {
+              navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`);
+              } else if (fatherNewContact === "agentId") {
+              navigate(`/admin/chat/${fatherIdNewcontact}`);
             } else {
               setShowNewContact(false);
             }
@@ -311,10 +324,16 @@ const NewContact = ({
             fatherNewContact === "home"
               ? navigate("/admin/home")
               : fatherNewContact === "contacts"
-                ? navigate("/admin/contacts")
-                : fatherNewContact === "panel"
-                  ? setNewContact && setNewContact(false)
-                  : setShowNewContact(false);
+              ? navigate("/admin/contacts")
+              : fatherNewContact === "panel"
+              ? setNewContact && setNewContact(false)
+              : fatherNewContact === "chat"
+              ? navigate("/admin/chat")
+              : fatherNewContact === "chatId"
+              ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
+              : fatherNewContact === "agentId"
+              ? navigate(`/admin/chat/${fatherIdNewcontact}`)
+              : setShowNewContact(false);
             dispatch(setFatherNewContact(""));
 
             dispatch(setContact(null));
@@ -339,7 +358,13 @@ const NewContact = ({
         : fatherNewContact === "contacts"
           ? navigate("/admin/contacts")
           : fatherNewContact === "panel"
-            ? setNewContact && setNewContact(false)
+          ? setNewContact && setNewContact(false)
+          : fatherNewContact === "chat"
+           ? navigate("/admin/chat")
+            : fatherNewContact === "chatId"
+            ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
+            : fatherNewContact === "agentId"
+            ? navigate(`/admin/chat/${fatherIdNewcontact}`)
             : navigate("/admin/contacts");
       dispatch(setFatherNewContact(""));
       setShowImportContacts(false);
@@ -359,10 +384,16 @@ const NewContact = ({
           fatherNewContact === "home"
             ? navigate("/admin/home")
             : fatherNewContact === "contacts"
-              ? navigate("/admin/contacts")
-              : fatherNewContact === "panel"
-                ? setNewContact && setNewContact(false)
-                : navigate("/admin/contacts");
+            ? navigate("/admin/contacts")
+            : fatherNewContact === "panel"
+            ? setNewContact && setNewContact(false)
+            : fatherNewContact === "chat"
+            ? navigate("/admin/chat")
+            : fatherNewContact === "chatId"
+            ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
+            : fatherNewContact === "agentId"
+            ? navigate(`/admin/chat/${fatherIdNewcontact}`)
+            : navigate("/admin/contacts");
           dispatch(setFatherNewContact(""));
           setShowImportContacts(false);
           setIsAnimating(false);

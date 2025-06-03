@@ -898,6 +898,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         />
       )}
 
+
 {editingCurrency && (
         <>
           <div
@@ -929,7 +930,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       )}
 
 
-      {isOpen && (
+
+      {/* {isOpen && ( */}
+
         <FloatingMenu
           isOpen={isOpen}
           setIsOpen={setIsOpen}
@@ -947,7 +950,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           setShowLocationModal={setShowLocationModal}
           setExistCreateFolder={setExistCreateFolder}
         />
-      )}
+      {/* )} */}
 
       {voiceChat && (
         <ChatVoice setVoicechat={setVoicechat} voiceChat={voiceChat} />

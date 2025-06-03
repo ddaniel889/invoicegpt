@@ -594,7 +594,7 @@ console.log('payMethodspayMethods',payMethods)
         >
           <h2 className={styles.upgradePlanTitle}>{t("payMethod")}</h2>
           <div
-            // style={{ marginTop: "-24px", marginBottom: "12px" }}
+
             className={styles.spacedBetween}
           >
  <span>

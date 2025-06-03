@@ -35,8 +35,9 @@
             font-size: 20px;
             cursor: pointer;
             svg{
-                height: 35px;
-                width: 45px;
+                height: 25px;
+                width: 25px;
+                border-radius: 10px;
             }
         }
     }

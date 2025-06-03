@@ -14,6 +14,9 @@
   padding: 0;
   /* height: 45px; */
   justify-content: space-between;
+  >div{
+    cursor: pointer;
+  }
 }
 
 .infoContainer {

@@ -8,8 +8,7 @@ const cookieParser = require("cookie-parser");
 const bodyParser = require("body-parser");
 const path = require("path");
 const api = require(`./routers/index`);
-
-
+const { validAutomate } = require("./services/automate/core");
 
 const app = express();
 const server = http.createServer(app);
@@ -94,12 +93,24 @@ server.listen(PORT, () => {
   console.log(`Server is listening on port ${PORT}`);
   
   // Start monitor with PM2
-  // const { exec } = require('child_process');
-  // exec('pm2 start monitor.js -f --name monitor', (error, stdout, stderr) => {
-  //   if (error) {
-  //     console.error(`Error starting monitor: ${error}`);
-  //     return;
-  //   }
-  //   // console.log(`Monitor started: ${stdout}`);
-  // });
+  const { exec } = require('child_process');
+  
+  validAutomate();
+
+  // Check if monitor process already exists
+  exec('pm2 list | grep monitor', (error, stdout, stderr) => {
+    if (stdout.includes('monitor')) {
+      console.log('Monitor running');
+      return;
+    }
+    
+    // Start monitor only if it doesn't exist
+    exec('pm2 start monitor.js -f --name monitor', (error, stdout, stderr) => {
+      if (error) {
+        console.error(`Error starting monitor: ${error}`);
+        return;
+      }
+      // console.log(`Monitor started: ${stdout}`);
+    });
+  });
 });

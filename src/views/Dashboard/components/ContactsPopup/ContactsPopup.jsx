@@ -30,10 +30,22 @@ const ContactsPopup = forwardRef(
     const { assets } = useSelector((state) => state.assets);
     const [contactImages, setContactImages] = useState({});
     const [contactsAssetsContainer, setContactsAssetsContainer ] = useState([])
+    const [falloCarga, setFalloCarga] = useState(false)
     console.log('los assets:', assets);
 
+    function ordenarAlfabeticamente(array) {
+  return array.sort((a, b) => {
+    const nombreA = (a.contactName || a.name || '').toLowerCase();
+    const nombreB = (b.contactName || b.name || '').toLowerCase();
+    return nombreA.localeCompare(nombreB);
+  });
+}
+
     useEffect(()=> {
-      setContactsAssetsContainer([...assets.slice(0,2),...contacts.slice(0,2)])
+      let contactsAndAssetsArray = [...assets.slice(0,2),...contacts.slice(0,2)]
+        // ordenarAlfabeticamente(contactsAndAssetsArray)
+      setContactsAssetsContainer(ordenarAlfabeticamente(contactsAndAssetsArray))
+
     },[contacts,assets])
 
     useEffect(() => {
@@ -127,15 +139,20 @@ const ContactsPopup = forwardRef(
               }
               }
             >
-              <img style={{borderRadius: item.image ? "999px":"0px"}}
+              <img style={{borderRadius: falloCarga ? "0px": item.image ? "999px":"0px"}}
                 src={item.image || emptyImage}
                 width={30}
                 height={30}
                 alt=""
+                  onError={(e) => {
+                    setFalloCarga(true)
+                   e.target.onerror = null; // Previene bucle si la imagen por defecto también falla
+                  e.target.src = emptyImage;
+                  }}
               />
               <div>
-                <p>{item.name ? item.name : item.contactName ? item.contactName : ""}</p>
-                <span>{item.description ? item.description : item.companyEmail? item.companyEmail: item.name? 'Descripción' : item.contactName ? 'Email adress, dirección' : ""}</span>
+                <p>{item.name ? item.name : item.contactName ? item.contactName : "category" in item ? "Nombre del Activo": "contactName" in item ? "Nombre de la cuenta": ""}</p>
+                <span>{item.description ? item.description : item.companyEmail? item.companyEmail: "category" in item ? 'Descripción' : "contactName" in item ? 'Email adress, dirección' : ""}</span>
               </div>
             </div>
           ))

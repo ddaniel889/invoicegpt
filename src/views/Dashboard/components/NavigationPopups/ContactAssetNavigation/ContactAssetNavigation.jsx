@@ -11,8 +11,14 @@ import { ReactComponent as RedTrash } from "../../../assets/redTrash.svg";
 import { ReactComponent as ArrowDown } from "../../../assets/arrowDownGray.svg";
 import { ReactComponent as AddBlack } from "../../../assets/addBlack.svg";
 import ItemNavigation from "../ItemNavigation/ItemNavigation";
+
 import QRCodeGenerator from "../../QRCodeGenerator/QRCodeGenerator";
 import { useLocation } from "react-router-dom";
+
+import { useDispatch, useSelector } from "react-redux";
+import { createVariable,getVariable } from "../../../../../actions/user";
+// import { state } from "mermaid/dist/rendering-util/rendering-elements/shapes/state.js";
+
 const ContactAssetNavigation = ({
   type,
   setParameters,
@@ -26,8 +32,22 @@ const ContactAssetNavigation = ({
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParameterVisible] = useState(true);
   const [activeId, setActiveId] = useState(null);
+
 const location = useLocation()
 console.log('locationlocation',location)
+
+  const [showButtonAdd,setShowButtonAdd] = useState(false)
+  const {tableView} = useSelector(state => state.user)
+
+  const dispatch = useDispatch()
+  
+  const addParameterColumn = async(parameter) => {
+    console.log('esto es el parametro de la funcion',parameter)
+    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:[{label:parameter, key:parameter },...tableView.contacts ]}}))
+    console.log(await dispatch(getVariable({type:"tableView"})))
+  }
+
+
   const handleClick = (id) => {
     setActiveId(id);
   };
@@ -75,6 +95,8 @@ console.log('locationlocation',location)
   const searchInputRef = useRef(null);
   // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "/");
+
+  
 
   return (
     <div className={styles.ContactAssetNavigation}>
@@ -145,7 +167,11 @@ console.log('locationlocation',location)
               item.name.toLowerCase().includes(searchTerm.toLowerCase())
             )
             .map((parameter) => (
-              <li>{parameter.name || t("parameterName")}</li>
+              <li  onMouseEnter={() =>setShowButtonAdd(true)}
+                    onMouseLeave={() => setShowButtonAdd(false)}>{parameter.name || t("parameterName")} 
+                    {showButtonAdd && <Button action={(e) => addParameterColumn(parameter.name)} headerStyle={{padding: "0px 4px 1px 4px",
+    marginLeft: "10px",
+    fontSize: "16px"}}>+</Button>}</li>
             ))}
         </ul>
       </div>

@@ -35,7 +35,7 @@ import { createAsset, deleteAssets } from "../../../../actions/assets";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 import AgoDate, {agoDateUtil} from "../../../../utils/agoDateUtil"
-import { updateAccount } from "../../../../actions/user";
+import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
 
 const Assets = () => {
   const { t } = useTranslation("Assets");
@@ -55,7 +55,7 @@ const Assets = () => {
 
   const { docByClient, loading } = useSelector((state) => state.docs);
   const { asset } = useSelector((state) => state.assets);
-  const { user } = useSelector((state) => state.user);
+  const { user,tableView } = useSelector((state) => state.user);
   console.log(user?.currency);
   const [newAssetModal, setNewAssetModal] = useState(false);
   const [selectTypeClient, setSelectTypeClient] = useState(0);
@@ -127,10 +127,17 @@ const Assets = () => {
   const [page, setPage] = useState((pageSlice && pageSlice) || 0);
   const [totalAssets, setTotalAssets] = useState(null);
 
-
-  const setOrderedTable = (orderedColumns) => {
-     dispatch(updateAccount({data:{...user,tableView: {...user?.tableView, assets:orderedColumns}}}))
+    const fnTableView = async () => {
+ await dispatch(getVariable({type:'tableView'}))
   }
+        if(tableView?.length == 0 || !tableView ) fnTableView()
+
+  const setOrderedTable = async(orderedColumns) => {
+    //  dispatch(updateAccount({data:{...user,tableView: {...user?.tableView, assets:orderedColumns}}}))
+    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", assets:orderedColumns}}))
+     fnTableView()
+  }
+
     
   const fn = async () => {
     const response = await dispatch(
@@ -802,6 +809,7 @@ const Assets = () => {
             onSelect={toggleSelection}
             setOrderedTable={setOrderedTable}
             fatherOrder={'assets'}
+            orderedColumnsInitial={tableView?.assets}
           />
         )}
 
