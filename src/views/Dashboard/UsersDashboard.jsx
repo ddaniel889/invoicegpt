@@ -346,109 +346,109 @@ const UsersDashboard = () => {
         }
       })
     );
-    if (!user.active) {
-      dispatch(
-        goAutomate({
-          userId: user?.id || "randomId",
-          email: user.tokenEmail,
-          password: user.tokenPassword,
-          query: user.emailQueries,
-          tokenGpt: user.tokenGPT,
-          logs: user.processedEmails,
-          ftpData: {
-            host: user.host,
-            port: user.port,
-            user: user.tokenUser,
-            password: user.tokenUserPassword,
-          },
-        })
-      );
-    }
+    // if (!user.active) {
+    //   dispatch(
+    //     goAutomate({
+    //       userId: user?.id || "randomId",
+    //       email: user.tokenEmail,
+    //       password: user.tokenPassword,
+    //       query: user.emailQueries,
+    //       tokenGpt: user.tokenGPT,
+    //       logs: user.processedEmails,
+    //       ftpData: {
+    //         host: user.host,
+    //         port: user.port,
+    //         user: user.tokenUser,
+    //         password: user.tokenUserPassword,
+    //       },
+    //     })
+    //   );
+    // }
   };
 
-  const resetProcessedEmails = (user) => {
-    dispatch(
-      updateAccount({
-        data:{
-          accountId: user.id,
-          toUpdate: { processedEmails: ["reset"] },
-        }
-      })
-    );
-  };
+  // const resetProcessedEmails = (user) => {
+  //   dispatch(
+  //     updateAccount({
+  //       data:{
+  //         accountId: user.id,
+  //         toUpdate: { processedEmails: ["reset"] },
+  //       }
+  //     })
+  //   );
+  // };
 
-  const checkUserMonthlyPayment = async (user, start, end) => {
-    const getMonthlyCosts = ({
-      startDate,
-      endDate,
-      detailedTokenConsumption,
-    }) => {
-      const pricing = {
-        20000: 0.2,
-        30000: 0.15,
-        50000: 0.12,
-        80000: 0.1,
-        100000: 0.08,
-      };
+  // const checkUserMonthlyPayment = async (user, start, end) => {
+  //   const getMonthlyCosts = ({
+  //     startDate,
+  //     endDate,
+  //     detailedTokenConsumption,
+  //   }) => {
+  //     const pricing = {
+  //       20000: 0.2,
+  //       30000: 0.15,
+  //       50000: 0.12,
+  //       80000: 0.1,
+  //       100000: 0.08,
+  //     };
 
-      const start = new Date(startDate).toISOString();
-      const end = new Date(endDate).toISOString();
+  //     const start = new Date(startDate).toISOString();
+  //     const end = new Date(endDate).toISOString();
 
-      const results = [];
-      let totalTokensConsumed = 0;
-      let totalTokensPrice = 0;
+  //     const results = [];
+  //     let totalTokensConsumed = 0;
+  //     let totalTokensPrice = 0;
 
-      for (const emailId in detailedTokenConsumption) {
-        const record = detailedTokenConsumption[emailId];
-        const processedAt = new Date(record.processedAt).toISOString();
+  //     for (const emailId in detailedTokenConsumption) {
+  //       const record = detailedTokenConsumption[emailId];
+  //       const processedAt = new Date(record.processedAt).toISOString();
 
-        if (processedAt >= start && processedAt <= end) {
-          results.push({
-            emailId,
-            processedAt: record.processedAt,
-            totalTokens: record.totalTokens,
-            totalTokensPrice: record.totalTokensPrice,
-            attachments: record.attachments,
-          });
+  //       if (processedAt >= start && processedAt <= end) {
+  //         results.push({
+  //           emailId,
+  //           processedAt: record.processedAt,
+  //           totalTokens: record.totalTokens,
+  //           totalTokensPrice: record.totalTokensPrice,
+  //           attachments: record.attachments,
+  //         });
 
-          totalTokensConsumed += record.totalTokens;
-          totalTokensPrice += record.totalTokensPrice;
-        }
-      }
+  //         totalTokensConsumed += record.totalTokens;
+  //         totalTokensPrice += record.totalTokensPrice;
+  //       }
+  //     }
 
-      const emailsProcessedCount = results.length;
-      let pricePerRequest = 0;
+  //     const emailsProcessedCount = results.length;
+  //     let pricePerRequest = 0;
 
-      for (const [threshold, price] of Object.entries(pricing)) {
-        if (emailsProcessedCount <= threshold) {
-          pricePerRequest = price;
-          break;
-        }
-      }
+  //     for (const [threshold, price] of Object.entries(pricing)) {
+  //       if (emailsProcessedCount <= threshold) {
+  //         pricePerRequest = price;
+  //         break;
+  //       }
+  //     }
 
-      const finalPrice = (emailsProcessedCount * pricePerRequest).toFixed(2);
+  //     const finalPrice = (emailsProcessedCount * pricePerRequest).toFixed(2);
 
-      return {
-        finalPrice,
-        totalTokensConsumed,
-        totalTokensPrice,
-        emailsProcessed: results,
-      };
-    };
+  //     return {
+  //       finalPrice,
+  //       totalTokensConsumed,
+  //       totalTokensPrice,
+  //       emailsProcessed: results,
+  //     };
+  //   };
 
-    const startDate = start || "2024-11-12T00:00:00.000Z";
-    const endDate = end || "2025-01-12T23:59:59.999Z";
+  //   const startDate = start || "2024-11-12T00:00:00.000Z";
+  //   const endDate = end || "2025-01-12T23:59:59.999Z";
 
-    const detailedTokenConsumption = user.detailedTokenConsumption || {};
+  //   const detailedTokenConsumption = user.detailedTokenConsumption || {};
 
-    const result = getMonthlyCosts({
-      startDate,
-      endDate,
-      detailedTokenConsumption,
-    });
-    console.log(`DETAILED MONTHLY COSTS FOR USER ${user.id}`, result);
-    return result;
-  };
+  //   const result = getMonthlyCosts({
+  //     startDate,
+  //     endDate,
+  //     detailedTokenConsumption,
+  //   });
+  //   console.log(`DETAILED MONTHLY COSTS FOR USER ${user.id}`, result);
+  //   return result;
+  // };
 
   const [showPaymentModal, setShowPaymentModal] = useState();
   const [showSetPaymentModal, setShowSetPaymentModal] = useState();

@@ -549,8 +549,7 @@ const [payMethods,setPaymethods] = useState([])
 const [userData,setUserData] = useState(null)
 useEffect(() => {
   setUserData(user)
-  setPaymethods(user?.payMethod)
-  
+  setPaymethods(Array.isArray(user?.payMethod) ? user.payMethod : [])
 }, [user])
 
 
@@ -599,19 +598,21 @@ console.log('payMethodspayMethods',payMethods)
           >
  <span>
   {
-    userData?.payMethod?.find((method) => method.default)?.type || ""
+    Array.isArray(userData?.payMethod) ? 
+      userData.payMethod.find((method) => method.default)?.type || "" : ""
   }{" "}
   {t("endingIn")}{" "}
   {
-    userData?.payMethod?.find((method) => method.default)?.last4 || ""
+    Array.isArray(userData?.payMethod) ? 
+      userData.payMethod.find((method) => method.default)?.last4 || "" : ""
   }
 </span>
 
 
           </div>
           <div className={styles.paymentMethodsContainer}>
-          {userData?.payMethod &&
-  [...userData?.payMethod]
+          {Array.isArray(userData?.payMethod) && userData.payMethod.length > 0 &&
+  [...userData.payMethod]
     .sort((a, b) => (b.default === true) - (a.default === true)) // Ordena: default true primero
     .map((method, index) => (
       <PaymentSingleOption
@@ -619,7 +620,7 @@ console.log('payMethodspayMethods',payMethods)
         {...method}
         isDefault={method.default}
         setPaymethods={setUserData}
-        payMethods={userData?.payMethod}
+        payMethods={userData.payMethod}
         onSaveUser={handleSaveUser}
       />
     ))}
