@@ -40,6 +40,7 @@ const getLanguageResources = (id) => {
 
   // Si hay un ID específico, usar las traducciones correspondientes
   if (id) {
+    console.log('este es el id:',id)
     switch (id) {
       case "autogpt":
         return {

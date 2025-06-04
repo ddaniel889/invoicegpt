@@ -357,7 +357,17 @@
     justify-content: space-between;
     gap: 10px;
     position: relative;
+  
+  
+svg{
+  fill: #222222;
+  color: #222222;
+}
+.activeIcon{
+  fill: var(--_10a37f-background);
+  color: var(--_10a37f-background);
 
+}
     >div {
       display: flex;
       gap: 10px;
@@ -393,7 +403,9 @@
       height: 30px;
       font-weight: 500;
 
-
+      &:hover{
+        border:1px solid var(--_10a37f-background);
+      }
 
 
       &::before {

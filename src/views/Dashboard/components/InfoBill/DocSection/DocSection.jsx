@@ -127,6 +127,7 @@ const DocSection = ({stateDoc,setStateDoc}) => {
 
           <EditableInput
               label={t("expirationDate")}
+              type='date'
               placeholder="25 Dec 2025"
               onSave={(value) => {
                 console.log('newvalue de terms',value.newValue)

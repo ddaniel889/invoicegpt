@@ -799,11 +799,23 @@ useEffect(() => {
                           value={contactData.fileTitle}
                           disabled={!editingFileTitle}
                           ref={inputTitleFile}
+                          onBlur={() => handleBtnsActions("inputFileTitle")}
                           onChange={(e) => {
                             setContactData((prev) => ({
                               ...prev,
                               fileTitle: e.target.value,
                             }));
+                          }}
+
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault(); // evita un submit accidental si está dentro de un form
+                              handleBtnsActions("inputFileTitle");
+                              // setContactData((prev) => ({
+                              //   ...prev,
+                              //   fileTitle: e.target.value,
+                              // }));
+                            }
                           }}
                         />
                       </div>
@@ -832,7 +844,7 @@ useEffect(() => {
                       >
                         <GrayTagIcon
                           className={
-                            contactData?.selectedtags?.length > 0 &&
+                            showAddTags &&
                             styles.activeBtn
                           }
                         />

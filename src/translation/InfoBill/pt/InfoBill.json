@@ -56,5 +56,6 @@
     "termsAndMethodsPayment": "Condições e métodos de pagamento",
     "exampleTermsAndMethod": "ex. O pagamento vence em até 15 dias" ,
     "corporateLogo": "Logo corporativo" ,
-    "signature": "Assinatura" 
+    "signature": "Assinatura" ,
+    "expirationDate": "Data de vencimento"
 }

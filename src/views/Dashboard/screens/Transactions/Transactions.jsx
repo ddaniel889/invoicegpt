@@ -253,28 +253,30 @@ const Docs = () => {
               ref={inputRef}
               type="checkbox"
               name="transactionSelected"
-              onChange={() => toggleTransactionSelection(row.id)}
+              onChange={() => {}}
               onClick={(e) => {
                 e.stopPropagation();
-                selectContact(row._id);
-                setAllTransactionsInfo((prevState) => {
-                  const exists = prevState.some(
-                    (asset) => asset._id === row._id
-                  );
-
-                  if (exists) {
-                    // Si existe, eliminarlo
-                    return prevState.filter((asset) => asset._id !== row._id);
-                  } else {
-                    // Si no existe, agregarlo
-                    return [...prevState, row];
-                  }
-                });
+               
               }}
               checked={transactionSelected.includes(row._id)}
             />
                 <div className={styles.inputContainer} onClick={(e) => {
               e.stopPropagation();
+              toggleTransactionSelection(row._id)
+              selectContact(row._id);
+              setAllTransactionsInfo((prevState) => {
+                const exists = prevState.some(
+                  (asset) => asset._id === row._id
+                );
+
+                if (exists) {
+                  // Si existe, eliminarlo
+                  return prevState.filter((asset) => asset._id !== row._id);
+                } else {
+                  // Si no existe, agregarlo
+                  return [...prevState, row];
+                }
+              });
               handleDivClick()
             }}></div>
           </div>

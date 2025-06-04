@@ -56,5 +56,6 @@
     "termsAndMethodsPayment": "Zahlungsbedingungen und -methoden",
     "exampleTermsAndMethod": "z.B. Die Zahlung ist innerhalb von 15 Tagen fällig",
     "corporateLogo": "Firmenlogo",
-    "signature": "Unterschrift" 
+    "signature": "Unterschrift" ,
+    "expirationDate": "Ablaufdatum"
 }

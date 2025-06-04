@@ -68,6 +68,7 @@ import { syncNews } from "../../../../actions/news";
 
 import TokenModal from "../GeneralSettings/components/ConnectedApps/tokenModal/tokenModal";
 import AddPaymethodPopup from "../AddPaymethodPopup/AddPaymethodPopup";
+import { reinitI18n } from "../../../../i18";
 
 
 // import { apiUrl } from "../../../../apiBackend";
@@ -85,6 +86,15 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const settingsOptions = [
     'general', 'account', 'team', 'getPlus', 'dataControls', 'connectedApps', 'security'
   ];
+
+
+  useEffect(() => {
+  
+  localStorage.removeItem('translationId')
+  reinitI18n()
+   
+  }, [])
+  
 
   useEffect(() => {
     const currentPath = location.pathname;
@@ -923,7 +933,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                   }}
                 >
                   {subOption}
-                  {selectedCurrency === currency.code && <BlackCircleChecked />}
+                  {userData.selectedCurrency === currency.code && <BlackCircleChecked />}
                 </div>
               );
             })}

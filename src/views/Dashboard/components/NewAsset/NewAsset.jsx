@@ -889,7 +889,17 @@ fn()
   }, [selectedRowIndex]);
 
   const [copyClipboard,setCopyclipboard] = useState(false)
+  const [editingFileTitle,setEditingFileTitle] = useState(false)
+  const inputTitleFile = useRef(null)
+
   
+  useEffect(() => {
+    if (editingFileTitle && inputTitleFile.current) {
+      inputTitleFile.current.focus();
+    }
+  }, [editingFileTitle]);
+  
+
   const handleBtnsActions = (type) => {
     if (!userData) return;
   
@@ -990,15 +1000,38 @@ fn()
                           type="text"
                           placeholder={t("fileTitle")}
                           value={userData?.fileTitle}
+                          disabled={!editingFileTitle}
+                          ref={inputTitleFile}
+                          onBlur={() => handleBtnsActions("inputFileTitle")}
                           onChange={(e) => {
                             setUserData((prev) => ({
                               ...prev,
                               fileTitle: e.target.value,
                             }));
                           }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault(); // evita un submit accidental si está dentro de un form
+                              handleBtnsActions("inputFileTitle");
+                              // setContactData((prev) => ({
+                              //   ...prev,
+                              //   fileTitle: e.target.value,
+                              // }));
+                            }
+                          }}
                         />
                         <FileIcon />
                       </div>
+
+                      <Button
+                        type="border"
+                        action={() => handleBtnsActions("inputFileTitle")}
+                      >
+                        <FileIcon
+                          className={editingFileTitle && styles.activeBtn}
+                        />
+                      </Button>
+
                       <Button type="border" action={() => handleBtnsActions('clipboard')}>
                       <GreenCopyIcon className={copyClipboard && styles.activeBtn}/>
                     </Button>
@@ -1006,7 +1039,7 @@ fn()
                       // handleBtnsActions('clipboard')
                        setShowAddTags(true)
                        }} >
-                      <GrayTagIcon className={userData?.selectedTags.length > 0 && styles.activeBtn}/>
+                      <GrayTagIcon className={showAddTags && styles.activeBtn}/>
                     </Button>
                   
                     </div>

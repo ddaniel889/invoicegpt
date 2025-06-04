@@ -19,6 +19,8 @@ import { ReactComponent as GrayDiagonalArrow } from "../../assets/GrayDiagonalAr
 import { ReactComponent as ImageIcon } from "../../assets/imageIcon.svg";
 import { ReactComponent as HelpIconChat } from "../../assets/helpIconChat.svg";
 import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
+import { ReactComponent as SoundOnIcon } from "../../assets/SoundOnIcon.svg";
+import { ReactComponent as SoundOffIcon } from "../../assets/SoundOffIcon.svg";
 import { ReactComponent as Pinned } from "../../assets/PinnedIcon.svg";
 import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
 import horizontalDots from "../../assets/S3/horizontalDots.svg";
@@ -69,6 +71,7 @@ import {
   getImagesAgents,
   getPublicAgents,
   restartLastMessage,
+  searchInWebAction,
 } from "../../../../actions/chat.js";
 
 import { apiUrl } from "../../../../apiBackend.js";
@@ -913,7 +916,13 @@ export const ChatBody = ({
   containsArroba,
   handleSelectItem,
   parseText,
-  windowWidth
+  windowWidth,
+  currentChat,
+  setSearchInWeb,
+  searchInWeb,
+  setTokenInput,
+          setTokenOutput,
+          setTimeToFinishResponse,
 }) => {
   useEffect(() => {
     if (!inputValue && proptText) {
@@ -1336,13 +1345,13 @@ const handleToggleSound = () => {
         messageContainerRef.current.scrollHeight;
     }
   }, [groupedMessages]);
-
+console.log('groupedMessagesgroupedMessages',groupedMessages)
 
   const restartLastMessageFn = async () => {
     setAutoClear((prev) => !prev)
-    // chatId
-    // console.log(chatId);
-    // const res = await dispatch(restartLastMessage({ chatId }));
+    chatId
+    console.log(chatId);
+    const res = await dispatch(restartLastMessage({ chatId }));
     // if (res.meta.requestStatus == 'fulfilled') {
     //   setMessages(prev => prev.slice(0, -1));
     //   console.log("reiniciando ulitmo mensaje", res);
@@ -1354,6 +1363,14 @@ const handleToggleSound = () => {
     //   });
     // }
   };
+
+ const searchInWebFn = async() => {
+  setSearchInWeb((prev) => !prev)
+
+  const res = await dispatch(searchInWebAction({ chatId }));
+ }
+
+
 
   return (
     <div
@@ -1619,6 +1636,19 @@ const handleToggleSound = () => {
               {tokenOutput > 0 && (
                 <span> <Arrow className={styles.downArrow} />{tokenOutput} </span>
               )}
+              {/* {true > 0 && (
+                <span>
+                  {500 < 1000
+                    ? `${500} ms`
+                    : `${(500 / 1000).toFixed(2)} s`}
+                </span>
+              )}
+              {true > 0 && (
+                <span> <Arrow className={styles.upArrow} />{tokenInput} </span>
+              )}
+              {true > 0 && (
+                <span> <Arrow className={styles.downArrow} />{tokenOutput} </span>
+              )} */}
             </div>
           </div>
       <div >
@@ -1676,7 +1706,12 @@ const handleToggleSound = () => {
                 onBlur={(e) => {setIsFocused(false)
                   handleBlur(e)
                 }}
-                onChange={(e) => setInputValue(e.target.value)}
+                onChange={(e) => {
+                  setInputValue(e.target.value)
+                  setTokenInput(0)
+                  setTokenOutput(0)
+                  setTimeToFinishResponse(0)
+                }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
                     setInputValue("");
@@ -1729,8 +1764,8 @@ const handleToggleSound = () => {
                       </button>
                   {inputValue && !isAgentPopup && (
                     <>
-                      <button data-tooltip={t("searchTheWeb")} >
-                        <InternetIconChat/>
+                      <button data-tooltip={t("searchTheWeb")} onClick={searchInWebFn}>
+                        <InternetIconChat className={searchInWeb && styles.activeIcon} />
                       </button>
 
 
@@ -1799,7 +1834,7 @@ const handleToggleSound = () => {
                     style={{ opacity: !isListening ? 1 : 0.6 }}
                     
                   >
-                      <HelpIconChat /> 
+                    {muted ? <SoundOnIcon />  : <SoundOffIcon /> }
                   </button>
 
                 </div>
@@ -1807,7 +1842,7 @@ const handleToggleSound = () => {
 
 
                   {/* {messages?.length >= 1 && ( */}
-                    <div onClick={() => setAutoClear((prev) => !prev)} className={styles.restartButton} style={{
+                    <div onClick={restartLastMessageFn} className={styles.restartButton} style={{
                       color: autoClear && 'black'
                     }}>Auto-clear</div>
                   {/* )} */}
@@ -2116,6 +2151,7 @@ const ChatView = ({}) => {
 
   useEffect(() => {
     if (currentChat.messages?.length > 0) {
+      console.log('currentChat.messagescurrentChat.messages',currentChat.messages)
       setMessages(currentChat.messages);
     } else {
       setMessages([]);
@@ -2134,11 +2170,26 @@ const ChatView = ({}) => {
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
   const [autoClear, setAutoClear] = useState(false)
+  const [searchInWeb,setSearchInWeb] = useState(false)
   const [groupedMessages, setGroupedMessages] = useState([])
   const [filePayload, setFilePayload] = useState(null);
   const [tokenInput, setTokenInput] = useState(0)
   const [tokenOutput, setTokenOutput] = useState(0)
   const [timeToFinishResponse, setTimeToFinishResponse] = useState(0)
+console.log('currenchat?',currentChat)
+  useEffect(() => {
+    
+  setAutoClear(currentChat?.autoClear)
+   
+  }, [currentChat?.autoClear])
+  
+  useEffect(() => {
+    
+    setSearchInWeb(currentChat?.searchInWeb)
+   
+  }, [currentChat?.searchInWeb])
+  
+
   useEffect(() => {
     setTokenInput(0)
     setTokenOutput(0)
@@ -2174,8 +2225,8 @@ const ChatView = ({}) => {
       if (autoClear) {
         console.log('eliminando todos los mensajes')
         setMessages([])
-        const res = await dispatch(restartLastMessage({ chatId }));
-        console.log('respuesta eliminar todos autoclear', res)
+        // const res = await dispatch(restartLastMessage({ chatId }));
+        // console.log('respuesta eliminar todos autoclear', res)
       }
       if (text) {
         setMessages((prevMessages) => {
@@ -2616,20 +2667,22 @@ const ChatView = ({}) => {
           chatId={chatId}
           autoClear={autoClear}
           setAutoClear={setAutoClear}
-
+          setSearchInWeb={setSearchInWeb}
+          searchInWeb={searchInWeb}
+          currentChat={currentChat}
           tokenInput={tokenInput}
           tokenOutput={tokenOutput}
           timeToFinishResponse={timeToFinishResponse}
-
-
           newChat={newChat}
           setNewChat={setNewChat}
-
           filePayload={filePayload} setFilePayload={setFilePayload}
           setContainsArroba={setContainsArroba}
           containsArroba={containsArroba}
           handleSelectItem={handleSelectItem}
           parseText={parseText}
+          setTokenInput={setTokenInput}
+          setTokenOutput={setTokenOutput}
+          setTimeToFinishResponse={setTimeToFinishResponse}
 
         />
         {showNewAgent && (
