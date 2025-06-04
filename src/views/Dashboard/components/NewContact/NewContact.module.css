@@ -1047,7 +1047,7 @@ box-sizing: border-box;
   justify-content: end;
   input{
     background-color: white;
-    width: 50%;
+    width: 100%;
     font-size: 20px;
     /* background-color: red; */
     padding: 8px;

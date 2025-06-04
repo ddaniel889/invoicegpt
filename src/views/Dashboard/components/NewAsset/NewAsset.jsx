@@ -888,6 +888,53 @@ fn()
       });
   }, [selectedRowIndex]);
 
+  const [copyClipboard,setCopyclipboard] = useState(false)
+  
+  const handleBtnsActions = (type) => {
+    if (!userData) return;
+  
+    const { companyPhoneNumber, webSite, companyEmail } = userData;
+  console.log(type)
+    switch (type) {
+      case 'clipboard':
+        navigator.clipboard.writeText(window.location.href)
+          .then(() => console.log('URL copiada al portapapeles'))
+          .catch((err) => console.error('Error al copiar al portapapeles:', err));
+          setCopyclipboard(true)
+          setTimeout(() => {
+            setCopyclipboard(false)
+          }, 5000);
+        break;
+  
+      case 'callPhoneNumber':
+        if (companyPhoneNumber?.length > 0) {
+          const { code, number } = companyPhoneNumber[0];
+          window.location.href = `tel:${code}${number}`;
+        }
+        break;
+  
+      case 'website':
+        if (webSite) {
+          const formattedWebsite = webSite.startsWith('http://') || webSite.startsWith('https://')
+            ? webSite
+            : `https://${webSite}`;
+          window.open(formattedWebsite, '_blank');
+        }
+        break;
+  
+      case 'email':
+        if (companyEmail) {
+          window.location.href = `mailto:${companyEmail}`;
+        }
+        break;
+        
+        case "inputFileTitle":
+          setEditingFileTitle((prev) => !prev)
+        break;
+      default:
+        console.warn('Tipo de acción no reconocido:', type);
+    }
+  };
   return (
     <div className={styles.overlay}>
       <div className={styles.bg} onClick={() => handleCloseNewClient()}></div>
@@ -952,12 +999,16 @@ fn()
                         />
                         <FileIcon />
                       </div>
-                      <Button type="border">
-                        <GreenCopyIcon />
-                      </Button>
-                      <Button type="border" action={() => setShowAddTags(true)}>
-                        <GrayTagIcon />
-                      </Button>
+                      <Button type="border" action={() => handleBtnsActions('clipboard')}>
+                      <GreenCopyIcon className={copyClipboard && styles.activeBtn}/>
+                    </Button>
+                      <Button type="border" action={() =>{
+                      // handleBtnsActions('clipboard')
+                       setShowAddTags(true)
+                       }} >
+                      <GrayTagIcon className={userData?.selectedTags.length > 0 && styles.activeBtn}/>
+                    </Button>
+                  
                     </div>
                     <div className={styles.tagsContainer}>
                       {userData?.selectedTags?.map((tag) => (
