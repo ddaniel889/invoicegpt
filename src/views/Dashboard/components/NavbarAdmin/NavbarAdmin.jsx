@@ -503,6 +503,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         selectedCorporativeLogo: user?.selectedCorporativeLogo || "",
         fiscalNumber: user?.fiscalNumber || "",
         currency: user?.currency || "EUR",
+        maxAccount: user?.maxAccount || 0,
         language: user?.language || "Español",
         selectedCurrency: user?.selectedCurrency || "Español",
         tokenGPT: user?.tokenGPT || "",
@@ -787,6 +788,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               setInitialUserData={setInitialUserData}
               setUserData={setUserData}
               userData={userData}
+              maxAccount={userData?.maxAccount}
             />
           </div>
         </ModalBlackBgTemplate>

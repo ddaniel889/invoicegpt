@@ -159,5 +159,10 @@
   "succesfullyPasswordChanged": "Le mot de passe a été modifié avec succès",
   "deleteAllContacts": "Supprimer tous les contacts",
   "deleteAllAssets": "Supprimer tous les actifs",
-  "deleteAllNotifications": "Supprimer toutes les notifications" 
+  "deleteAllNotifications": "Supprimer toutes les notifications" ,
+  "maxAccount": "Limite du Compte",
+  "date": "Date",
+  "hour": "Heure",
+  "unknow": "Inconnu",
+  "getPlus": "Obtenir Plus"
 }

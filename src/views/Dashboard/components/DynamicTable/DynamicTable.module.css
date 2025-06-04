@@ -237,6 +237,10 @@
       border-top: 1px solid var(--eaecf0-border);
       border-bottom: 1px solid var(--eaecf0-border);
       height: 20px;
+      width: 100%;
+      cursor: pointer;
+      /* transition: all 0.2s ease-in-out; */
+
     }
   }
   th {
@@ -271,7 +275,7 @@
     color: var(--_6-color);
     font-size: 13px;
     height: 20px;
-    background-color: var(--white-background);
+    /* background-color: var(--white-background); */
     position: relative;
 
         overflow: hidden;

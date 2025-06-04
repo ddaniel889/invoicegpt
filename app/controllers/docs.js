@@ -218,11 +218,11 @@ const getAllDocsByContactController = async (req, res) => {
 const getDocByIdController = async (req, res) => {
   try {
     const { docId } = req.params;
-
     console.log("ID EN CONTROLLER--------------------", docId);
 
     // Validación del docId
     if (!docId || typeof docId !== "string") {
+      console.log('se requiere uno valido')
       return res
         .status(400)
         .json({ error: "Se requiere un docId válido" });
@@ -296,6 +296,7 @@ const getDocByIdController = async (req, res) => {
         })
       } catch (docError) {
         if (docError.status !== 404) {
+          console.log('error')
           console.error(
             `Error al obtener el documento ${docId} en la base de datos`,
             // docError

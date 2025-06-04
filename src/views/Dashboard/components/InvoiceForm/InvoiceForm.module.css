@@ -11,7 +11,7 @@
   /* max-width: 350px; */
   padding: 20px 10px 0 10px;
   font-family: "Inter", sans-serif;
-  max-height: 97vh;
+  max-height: calc(100vh - 50px);
   overflow-y: auto;
   box-sizing: border-box;
   -ms-overflow-style: none;

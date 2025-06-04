@@ -641,8 +641,64 @@ const NewContact = ({
     
     return () => window.removeEventListener("resize", handleResize);
   }, []);
-  console.log(widthScreen)
 
+  const [copyClipboard,setCopyclipboard] = useState(false)
+  const [editingFileTitle,setEditingFileTitle] = useState(false)
+  const inputTitleFile = useRef(null)
+
+  useEffect(() => {
+    if (editingFileTitle && inputTitleFile.current) {
+      inputTitleFile.current.focus();
+    }
+  }, [editingFileTitle]);
+  
+
+  const handleBtnsActions = (type) => {
+    if (!contactData) return;
+  
+    const { companyPhoneNumber, webSite, companyEmail } = contactData;
+  console.log(type)
+    switch (type) {
+      case 'clipboard':
+        navigator.clipboard.writeText(window.location.href)
+          .then(() => console.log('URL copiada al portapapeles'))
+          .catch((err) => console.error('Error al copiar al portapapeles:', err));
+          setCopyclipboard(true)
+          setTimeout(() => {
+            setCopyclipboard(false)
+          }, 5000);
+        break;
+  
+      case 'callPhoneNumber':
+        if (companyPhoneNumber?.length > 0) {
+          const { code, number } = companyPhoneNumber[0];
+          window.location.href = `tel:${code}${number}`;
+        }
+        break;
+  
+      case 'website':
+        if (webSite) {
+          const formattedWebsite = webSite.startsWith('http://') || webSite.startsWith('https://')
+            ? webSite
+            : `https://${webSite}`;
+          window.open(formattedWebsite, '_blank');
+        }
+        break;
+  
+      case 'email':
+        if (companyEmail) {
+          window.location.href = `mailto:${companyEmail}`;
+        }
+        break;
+        
+        case "inputFileTitle":
+          setEditingFileTitle((prev) => !prev)
+        break;
+      default:
+        console.warn('Tipo de acción no reconocido:', type);
+    }
+  };
+  console.log('contactData?.selectedtagscontactData?.selectedtags',contactData?.selectedtags.length)
   return (
     <div>
       <div className={styles.bg} onClick={() => handleCloseNewContact()}></div>
@@ -693,6 +749,8 @@ const NewContact = ({
                         type="text"
                         placeholder={t("fileTitle")}
                         value={contactData.fileTitle}
+                        disabled={!editingFileTitle}
+                        ref={inputTitleFile}
                         onChange={(e) => {
                           setContactData((prev) => ({
                             ...prev,
@@ -700,23 +758,34 @@ const NewContact = ({
                           }));
                         }}
                       />
-                      <FileIcon />
                     </div>
-                    <Button type="border">
-                      <GreenCopyIcon />
+                       <Button type="border" action={() => handleBtnsActions('inputFileTitle')}>
+                      <FileIcon className={editingFileTitle && styles.activeBtn}/>
                     </Button>
-                    <Button type="border" action={() => setShowAddTags(true)}>
-                      <GrayTagIcon />
+                    <Button type="border" action={() => handleBtnsActions('clipboard')}>
+                      <GreenCopyIcon className={copyClipboard && styles.activeBtn}/>
                     </Button>
-                    <Button type="border">
+                    <Button type="border" action={() =>{
+                      // handleBtnsActions('clipboard')
+                       setShowAddTags(true)
+                       }} >
+                      <GrayTagIcon className={contactData?.selectedtags.length > 0 && styles.activeBtn}/>
+                    </Button>
+                    {contactData?.companyPhoneNumber.length > 0 && (
+                      <Button type="border" action={() => handleBtnsActions('callPhoneNumber')}>
                       <GreenPhoneIcon />
                     </Button>
-                    <Button type="border">
+                    )}
+                    {contactData?.webSite && (
+                      <Button type="border" action={() => handleBtnsActions('website')}>
                       <GreenWebIcon />
                     </Button>
-                    <Button type="border">
+                    )}
+                    {contactData?.companyEmail && (
+                      <Button type="border" action={() => handleBtnsActions('email')}>
                       <GreenMailIcon />
                     </Button>
+                    )}
                   </div>
                   <div className={styles.tagsContainer}>
                     {contactData?.selectedtags?.map((tag) => (
@@ -747,9 +816,10 @@ const NewContact = ({
                   >
                     <button
                       className={contactData.type == "other" && styles.selected}
-                      onClick={() =>
+                      onClick={() =>{
                         setContactData((prev) => ({ ...prev, type: "other" }))
-                      }
+                        
+                      }}
                       type="button"
                       // disabled={!inputsEditing.name}
                     >

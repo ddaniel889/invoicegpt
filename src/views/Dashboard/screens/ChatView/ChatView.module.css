@@ -399,7 +399,7 @@
       &::before {
         content: attr(data-tooltip);
         position: absolute;
-        top: 120%;
+        top: calc(120% + 2px);
         left: 50%;
         transform: translateX(-50%);
         padding: 5px 10px;

@@ -109,5 +109,9 @@
   "unitPrice": "Unit Price (RRP)" ,
   "article": "Article",
   "addsubstitute": "Add substitute" ,
-  "fileTitle": "File title"
+  "fileTitle": "File title",
+  "transactions": "Transactions",
+  "thisAssetNotHaveDoc": "This asset does not contain transactions",
+  "assetsListeredHere": "Transactions will be listed here",
+  "IdTransaction": "Transaction ID"
 }

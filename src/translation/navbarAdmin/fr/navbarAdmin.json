@@ -207,5 +207,6 @@
   "productLinkText": "Ajoutez votre premier produit",
   "close": "Fermer",
   "add": "Ajouter",
-  "endingIn": "se terminant par"
+  "endingIn": "se terminant par",
+  "createPayMethod": "Créer un mode de paiement"
 }

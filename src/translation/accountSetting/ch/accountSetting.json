@@ -159,5 +159,10 @@
   "succesfullyPasswordChanged": "密码已成功更改",
   "deleteAllContacts": "删除所有联系人",
   "deleteAllAssets": "删除所有资产",
-  "deleteAllNotifications": "删除所有通知" 
+  "deleteAllNotifications": "删除所有通知" ,
+  "maxAccount": "账户限制",
+  "date": "日期" ,
+  "hour": "小时" ,
+  "unknow": "未知",
+  "getPlus": "获取 Plus" 
 }

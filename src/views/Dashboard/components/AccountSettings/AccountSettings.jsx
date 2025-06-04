@@ -410,11 +410,11 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
               <EditableInput
                 placeholder={t("unknow")}
                 label={t("taxNumber")}
-                initialValue={user?.fiscalNumber || ""}
+                // initialValue={user?.fiscalNumber || ""}
                 value={userData?.fiscalNumber}
                 name="fiscalNumber"
                 onSave={handleChange}
-                // oneRow={true}
+                oneRow={true}
                 customStyles={styles.noPadding}
               />
             </label>

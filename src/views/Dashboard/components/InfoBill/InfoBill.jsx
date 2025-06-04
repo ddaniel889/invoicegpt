@@ -33,6 +33,7 @@ import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
 import Advertency from "../Automate/Components/Advertency/Advertency";
 import DocSection from "./DocSection/DocSection";
+import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
 const InfoBill = ({
   stateAsset,
   setStateAsset,
@@ -220,9 +221,9 @@ const InfoBill = ({
   return (
     <div className={styles.infoBillContainer}>
 <div className={styles.btnSectionsSelector}>
-  <button onClick={() => setSelectedSection(0)} className={selectedSection == 0 && styles.sectionSelect}><AssettSectionIcon/></button>
+  <button onClick={() => setSelectedSection(0)} className={selectedSection == 0 && styles.sectionSelect}><DocSectionIcon/></button>
   <button onClick={() => setSelectedSection(1)} className={selectedSection == 1 && styles.sectionSelect}><ContactSectionIcon/></button>
-  <button onClick={() => setSelectedSection(2)} className={selectedSection == 2 && styles.sectionSelect}><DocSectionIcon/></button>
+  <button onClick={() => setSelectedSection(2)} className={selectedSection == 2 && styles.sectionSelect}><AssettSectionIcon/></button>
 </div>
 {selectedSection === 0 ? (
   <DocSection stateDoc={stateDoc} setStateDoc={setStateDoc}/>
@@ -242,48 +243,57 @@ const InfoBill = ({
         />
   </div>
 ) : selectedSection === 2 ? (
-  
-  <DndContext
-  collisionDetection={closestCenter}
-  onDragEnd={handleDragEnd}
->
-  <SortableContext items={stateAsset.map((item) => item._id)}>
-    <div
-      className={styles.parametersInfo}
-      style={{
-        height: seeArticles ? "auto" : "0px",
-        padding: seeArticles ? "20px 0" : "0px",
-        borderBottom: !seeArticles && "1px solid transparent",
-      }}
-    >
-      <div className={styles.articleBill}>
-        {stateAsset.map((item) => (
-          <AssetLine
-            key={item._id}
-            article={item}
-            id={item._id}
-            articlesEditing={articlesEditing}
-            editBaseImport={editBaseImport}
-            toggleArticleEditing={toggleArticleEditing}
-            handleDeleteActivo={handleDeleteActivo}
-            setShowTaxModal={setShowTaxModal}
-            setShowDiscountModal={setShowDiscountModal}
-            handleEditBaseImport={handleEditBaseImport}
-            handleInputChange={handleInputChange}
-            handleDeleteAsset={handleDeleteAsset}
-            setNewAsset={setNewAsset}
-            taxQuantity={taxQuantity}
-            setEditingTax={setEditingTax}
-            editingTax={editingTax}
-            handleInputChangeDiscount={handleInputChangeDiscount}
-            discountQuantity={discountQuantity}
-            editingDiscount={editingDiscount}
-          />
-        ))}
+  stateAsset.length > 0 ?(
+    <DndContext
+    collisionDetection={closestCenter}
+    onDragEnd={handleDragEnd}
+  >
+    <SortableContext items={stateAsset.map((item) => item._id)}>
+      <div
+        className={styles.parametersInfo}
+        style={{
+          height: seeArticles ? "auto" : "0px",
+          padding: seeArticles ? "20px 0" : "0px",
+          borderBottom: !seeArticles && "1px solid transparent",
+        }}
+      >
+        <div className={styles.articleBill}>
+          {stateAsset.map((item) => (
+            <AssetLine
+              key={item._id}
+              article={item}
+              id={item._id}
+              articlesEditing={articlesEditing}
+              editBaseImport={editBaseImport}
+              toggleArticleEditing={toggleArticleEditing}
+              handleDeleteActivo={handleDeleteActivo}
+              setShowTaxModal={setShowTaxModal}
+              setShowDiscountModal={setShowDiscountModal}
+              handleEditBaseImport={handleEditBaseImport}
+              handleInputChange={handleInputChange}
+              handleDeleteAsset={handleDeleteAsset}
+              setNewAsset={setNewAsset}
+              taxQuantity={taxQuantity}
+              setEditingTax={setEditingTax}
+              editingTax={editingTax}
+              handleInputChangeDiscount={handleInputChangeDiscount}
+              discountQuantity={discountQuantity}
+              editingDiscount={editingDiscount}
+            />
+          ))}
+        </div>
       </div>
-    </div>
-  </SortableContext>
-</DndContext>
+    </SortableContext>
+  </DndContext>
+  ) : <div className={styles.skeletonScreenInfoBill}>
+  <SkeletonScreen
+            labelText={t("noAssetFound")}
+            helperText={t("yourAssetsListedHere")}
+            showInput={true}
+            enableLabelClick={false}
+          />
+  </div>
+ 
 ) : null}
 
       {/* <div className={styles.infoBill}>

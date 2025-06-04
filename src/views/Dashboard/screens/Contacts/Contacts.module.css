@@ -977,6 +977,14 @@ input[type="checkbox"] {
   display: flex;
   flex-direction: row-reverse;
 }
+
+.optionsTr:hover td {
+  box-shadow:
+    inset 0 10px 5px -5px color-mix(in srgb, var(--_10a37f-background) 20%, transparent),
+    inset 0 -10px 5px -5px color-mix(in srgb, var(--_10a37f-background) 20%, transparent);
+}
+
+
 .optionsTr:hover{
   .optionsTd{
     .edit{

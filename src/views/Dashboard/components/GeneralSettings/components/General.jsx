@@ -22,7 +22,8 @@ const General = ({
   setSeeBill,
   setTypeDelete,
   setEditingCurrency,
-  editingCurrency
+  editingCurrency,
+  maxAccount
 }) => {
   // Guarda cuál color picker está abierto
   const [showSelectCurrency, setShowSelectCurrency] = useState(false);
@@ -32,6 +33,7 @@ const General = ({
   const [seeHistory, setSeeHistory] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
   const [colorActive, setColorActive] = useState(2);
+  const [editingMaxAccount,setEditingMaxAccount] = useState(0)
   const {theme,colorCustom} = useSelector((state) => state.theme);
 
   const currenciesOptions = [
@@ -155,6 +157,15 @@ const General = ({
     setCorporativeTitle(t('logout'));
     setCorporativeMessage(t('areYouSureLogout'));
   };
+
+  const [tempMaxAccount,setTempMaxAccount] = useState(0)
+
+  useEffect(() => {
+    
+  setTempMaxAccount(maxAccount)
+  
+  }, [maxAccount])
+  
   return (
     <div className={styles.generalContainer}>
       <div className={styles.labelGeneral}>
@@ -311,6 +322,52 @@ const General = ({
           </div>
         </div>
       </div>
+
+      <div className={styles.labelGeneral}>
+        <div className={`${styles.row} ${styles.editButton}`}>
+          <Button
+            type="button"
+              action={() =>{
+              setEditingMaxAccount((prev) => !prev)
+              if(editingMaxAccount) {
+                console.log('guardando maximo de la cuenta')
+                setUserData((prev) => ({
+                  ...prev,
+                  maxAccount:tempMaxAccount
+                }))
+              }
+            }
+            }
+          >
+            {editingMaxAccount ? t('save') : t('edit')}
+          </Button>
+        </div>
+        <div className={styles.row}>
+          <p>{t('maxAccount')}</p>
+          <div
+            className={`${editingLabel.currency && styles.currencyDropdown}`}
+            
+          >
+            {!editingMaxAccount ? <span>{tempMaxAccount}</span> : <input
+  value={tempMaxAccount}
+  type="number"
+  min={0}
+  max={10000}
+  onChange={(e) => {
+    const value = Number(e.target.value);
+    if (value >= 0 && value <= 10000) {
+      setTempMaxAccount(value);
+    }
+  }}
+/>
+
+            }
+            
+          </div>
+        </div>
+      </div>
+
+
       <div className={styles.labelGeneral}>
         <div className={styles.row}>
           <p>{t('deleteAllChats')}</p>

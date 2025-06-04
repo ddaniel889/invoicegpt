@@ -1,5 +1,5 @@
 .generalContainer {
-  height: 100%;
+  height: fit-content;
   position: relative;
 }
 .labelGeneral {
@@ -10,7 +10,19 @@
   gap: 10px;
   align-self: stretch;
   border-bottom: 1px solid #ebebeb;
-
+  input {
+    border: none;
+    outline: none;
+    font-size: 14px;
+    font-weight: 400;
+    color: #757575;
+    min-height: 21px;
+    background-color: #f4f4f4;
+    border-radius: 5px;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px;
+  }
   .row {
     display: flex;
     align-items: center;

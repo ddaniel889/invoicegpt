@@ -207,5 +207,6 @@
   "productLinkText": "添加你的第一个产品",
   "close": "关闭",
   "add": "添加" ,
-  "endingIn": "以…结尾" 
+  "endingIn": "以…结尾" ,
+  "createPayMethod": "创建付款方式"
 }

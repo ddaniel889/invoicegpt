@@ -162,6 +162,9 @@
   "hour":"Hora",
   "deleteAllContacts": "Eliminar todos los contactos" ,
   "deleteAllAssets": "Eliminar todos los activos",
-  "deleteAllNotifications": "Eliminar todas las notificaciones"
+  "deleteAllNotifications": "Eliminar todas las notificaciones",
+  "maxAccount": "Límite de la Cuenta",
+  "unknow": "Desconocido",
+  "getPlus": "Obtener Plus"
 }
 

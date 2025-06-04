@@ -160,4 +160,9 @@
   "deleteAllContacts": "すべての連絡先を削除",
   "deleteAllAssets": "すべての資産を削除",
   "deleteAllNotifications": "すべての通知を削除"
+  ,"maxAccount": "アカウントの上限",
+  "date": "日付",
+  "hour": "時間",
+  "unknow": "不明",
+  "getPlus": "Plus を取得" 
 }
