@@ -62,13 +62,29 @@ const [columnOrder, setColumnOrder] = useState(initialOrder);
 const sensors = useSensors(useSensor(PointerSensor));
 
 const handleDragEnd = (event) => {
-  const { active, over } = event;
+  // const { active, over } = event;
+  // if (active.id !== over.id) {
+  //   const oldIndex = columnOrder.indexOf(active.id);
+  //   const newIndex = columnOrder.indexOf(over.id);
+  //   setColumnOrder((items) => arrayMove(items, oldIndex, newIndex));
+  // }
+
+    const { active, over } = event;
+
+  if (!active || !over) return;
+
+  const activeIndex = columnOrder.indexOf(active.id);
+  const overIndex = columnOrder.indexOf(over.id);
+
+  // Verificá que ambos estén en columnOrder
+  if (activeIndex === -1 || overIndex === -1) return;
+
   if (active.id !== over.id) {
-    const oldIndex = columnOrder.indexOf(active.id);
-    const newIndex = columnOrder.indexOf(over.id);
-    setColumnOrder((items) => arrayMove(items, oldIndex, newIndex));
+    setColumnOrder((items) => arrayMove(items, activeIndex, overIndex));
   }
 };
+
+
 
 // Mapeá las columnas en orden según `columnOrder`
   
@@ -172,10 +188,10 @@ useEffect(() => {
   return (
     <div ref={ref} className={styles.clientsTable}>
         <div className={styles.scrollWrapper}>
-      <table className={styles.table}>
-        <thead style={{zIndex: showThead ? "1" : "2"}}>
 <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
   <SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
+      <table className={styles.table}>
+        <thead style={{zIndex: showThead ? "1" : "2"}}>
           <tr>
             {!hideCheckbox && (
               <th style={{ minWidth: "20px", padding:"4px 0px 4px 18px", width:"40px" }}>
@@ -219,14 +235,14 @@ useEffect(() => {
           />
         ))}
           </tr>
-  </SortableContext>
-</DndContext>
         </thead>
         <tbody>
           {localLimit ? sortedData.slice(0,localLimit).map((item, index) => renderRow(item, index, onSelect,orderedColumns)) :
           sortedData.map((item, index) => renderRow(item, index, onSelect,orderedColumns))}
         </tbody>
       </table>
+          </SortableContext>
+                  </DndContext>
       </div>
           {localLimit === 2 && <div className={styles.seeMoreContainer}>
             <span onClick={() => setLocalLimit(5)}>{t('seeMore')}</span>

@@ -128,8 +128,10 @@ const Assets = () => {
   const [page, setPage] = useState((pageSlice && pageSlice) || 0);
   const [totalAssets, setTotalAssets] = useState(null);
 
-    const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))}
-        if(tableView?.length == 0 || !tableView ) fnTableView()
+
+
+  const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))}
+    //     if(tableView?.length == 0 || !tableView ) fnTableView()
 
   const setOrderedTable = async(orderedColumns) => {
     //  dispatch(updateAccount({data:{...user,tableView: {...user?.tableView, assets:orderedColumns}}}))
@@ -137,12 +139,19 @@ const Assets = () => {
      fnTableView()
   }
 
-    if(tableView?.assets?.length > 0 && tableView?.assets?.length != assetsTableLength){
-      if(assetsTableLength !== 0){
-        if( tableView?.assets?.length > assetsTableLength)dispatch(setFirstTimeAssets(true))
-      }   else  dispatch(setFirstTimeAssets(false))
-      dispatch(setAssetsTableLength(tableView?.assets?.length))
-    }
+    useEffect(() => {
+      if(tableView?.assets?.length > 0 && tableView?.assets?.length != assetsTableLength){
+        if(assetsTableLength !== 0){
+          if( tableView?.assets?.length > assetsTableLength)dispatch(setFirstTimeAssets(true))
+        }   else  dispatch(setFirstTimeAssets(false))
+        dispatch(setAssetsTableLength(tableView?.assets?.length))
+      }
+    },[tableView])
+
+
+      useEffect(() => {
+    if(!tableView || tableView.length === 0) fnTableView();
+  }, []);
 
     
   const fn = async () => {

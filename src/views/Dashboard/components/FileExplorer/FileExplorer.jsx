@@ -55,6 +55,7 @@ import { deletePDF, handleFileUpload } from "../../../../utils/pdfUtils";
 import { useTranslation } from "react-i18next";
 // import { goAutomate } from "../../../../actions/automate";
 import { selectDocument } from "../../../../slices/userSlices";
+import TruncatedText from "./TruncatedText/TruncatedText";
 export default function FileExplorer({
   isOpen,
   setIsOpen,
@@ -93,7 +94,7 @@ export default function FileExplorer({
     element.startX = e.pageX - element.offsetLeft;
     element.scrollLeft = element.scrollLeft;
   };
-  console.log("userFilesuserFilesuserFilesuserFiles", userFiles);
+  // console.log("userFilesuserFilesuserFilesuserFiles", userFiles);
   const { path } = useParams();
   const [tempPath, setTempPath] = useState("");
   const [truncateActive, setTruncateActive] = useState(false);
@@ -256,15 +257,33 @@ export default function FileExplorer({
   };
 
   // ==================================================================================================================
+const [popupPosition, setPopupPosition] = useState(null);
 
   const handleOptionsClick = (index, event) => {
     // console.log("index", index);
-    event.stopPropagation();
-    if (activePopup !== index) {
-      setActivePopup(index);
-      return;
-    }
+    // event.stopPropagation();
+    // if (activePopup !== index) {
+    //   setActivePopup(index);
+    //   return;
+    // }
+    // setActivePopup(null);
+
+      event.stopPropagation();
+
+  if (activePopup !== index) {
+    const ref = optionsButtonRefs.current[index];
+    if (!ref) return;
+
+    const rect = ref.getBoundingClientRect();
+    setPopupPosition({
+      top: rect.top + rect.height,
+      left: rect.left,
+    });
+    setActivePopup(index);
+  } else {
     setActivePopup(null);
+    setPopupPosition(null);
+  }
   };
 
   useEffect(() => {
@@ -1082,7 +1101,8 @@ export default function FileExplorer({
                         />
                       ) : (
                         <span  className={styles.itemText}>
-                         {truncateActive === index ? (tempFileNames[item.Key] ? truncate(tempFileNames[item.Key],15) :  truncate(fileName,15)) : (tempFileNames[item.Key] || fileName) } 
+                        {truncateActive === index ? <TruncatedText style={{width:"100%"}} text={tempFileNames[item.Key] || fileName} /> : (tempFileNames[item.Key] || fileName)}
+                         {/* {truncateActive === index ? (tempFileNames[item.Key] ? truncate(tempFileNames[item.Key],15) :  truncate(fileName,15)) : (tempFileNames[item.Key] || fileName) }  */}
                          {/* {tempFileNames[item.Key] || fileName}
                           {tempFileNames[item.Key] ? truncate(tempFileNames[item.Key],14) :  truncate(fileName,14)} */}
                         </span>
@@ -1094,10 +1114,10 @@ export default function FileExplorer({
                         onClick={(e) => handleOptionsClick(index, e)}
                       >
                         <div className={styles.dotsWrapperHoverHorizontal}>
-                          <img src={horizontalDots} alt="horizontalDots" />{" "}
                           <div
                             className={styles.shadowContainerHorizontal}
                           ></div>
+                          <img src={horizontalDots} alt="horizontalDots" />{" "}
                         </div>
                       </button>
                     </div>
@@ -1118,14 +1138,16 @@ export default function FileExplorer({
                           // onClose={() => console.log("cerrar")}
                           style={{
                             position: "fixed",
-                            top:
-                              optionsButtonRefs.current[
-                                index
-                              ].getBoundingClientRect().top +
-                              optionsButtonRefs.current[index].offsetHeight,
-                            left: optionsButtonRefs.current[
-                              index
-                            ].getBoundingClientRect().left,
+                            top: `${popupPosition.top}px`,
+                            left: `${popupPosition.left}px`,
+                            // top:
+                            //   optionsButtonRefs.current[
+                            //     index
+                            //   ].getBoundingClientRect().top +
+                            //   optionsButtonRefs.current[index].offsetHeight,
+                            // left: optionsButtonRefs.current[
+                            //   index
+                            // ].getBoundingClientRect().left,
                           }}
                         />
                       ) : (
@@ -1141,14 +1163,16 @@ export default function FileExplorer({
                           onClose={() => setActivePopup(null)}
                           style={{
                             position: "fixed",
-                            top:
-                              optionsButtonRefs.current[
-                                index
-                              ].getBoundingClientRect().top +
-                              optionsButtonRefs.current[index].offsetHeight,
-                            left: optionsButtonRefs.current[
-                              index
-                            ].getBoundingClientRect().left,
+                            top: `${popupPosition.top}px`,
+                            left: `${popupPosition.left}px`,
+                            // top:
+                            //   optionsButtonRefs.current[
+                            //     index
+                            //   ].getBoundingClientRect().top +
+                            //   optionsButtonRefs.current[index].offsetHeight,
+                            // left: optionsButtonRefs.current[
+                            //   index
+                            // ].getBoundingClientRect().left,
                           }}
                         />
                       ))}

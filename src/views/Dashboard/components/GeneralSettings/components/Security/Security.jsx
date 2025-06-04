@@ -328,13 +328,13 @@ useEffect(()=>{
   return (
     <div className={styles.SecurityContainer}>
       {showAlert== 'password' && (
-        <Advertency text={message}  type={message == t("succesfullyPasswordChanged") ? "succesfully" : 'error'}/>
+        <Advertency text={message}  type={message == t("succesfullyPasswordChanged") ? "succesfully" : 'error'} customStyle={{padding:"10px", gap:"10px"}}/>
       )}
       {/* {passwordChanged && (
         <Advertency text={t("passwordChangedSuccessfully")} />
       )} */}
-      {showAlert== 'codesent' && !message && <Advertency text={t("emailWithCodeBeenSent")} />}
-
+      {showAlert== 'codesent' && !message && <Advertency text={t("emailWithCodeBeenSent")} customStyle={{padding:"10px", gap:"10px"}}  />}
+{/* <Advertency text={t("emailWithCodeBeenSent")} customStyle={{padding:"10px", gap:"10px"}} /> */}
       <div className={styles.securityLabel}>
         <p>{t("email")}</p>
         <div className={styles.rightSide}>
@@ -349,12 +349,12 @@ useEffect(()=>{
               onChange={handleChange}
               disabled={!enabledInputs.email}
             />
-            <Button
+            {/* <Button
               headerStyle={{ background: "#4F5660", fontSize: "10px" }}
               action={() => toggleInput("email")}
             >
               {t("change")}
-            </Button>
+            </Button> */}
           </div>
         </div>
       </div>
@@ -363,7 +363,7 @@ useEffect(()=>{
           <p>{t("password")}</p>
           <div className={styles.rightSide}>
             {!codeSent && (
-              <div
+              <div style={{paddingRight:"1px"}}
                 className={`${styles.inputWrapper} ${forgotPasswordStep !== 3 ? styles.disabled : ""}`}
               >
                 <input
@@ -379,7 +379,9 @@ useEffect(()=>{
                   {showPassword ? <EyePasswordSlash/>:   <EyePassword/> }
                 </div> */}
                 <Button
-                  headerStyle={{ background: "#4F5660", fontSize: "10px" }}
+                  // headerStyle={{ background: "#4F5660", fontSize: "10px" }}
+                      type="white"
+                    headerStyle={{borderRadius:"50px"}}
                   action={() => {
                     forgotPasswordStep == 3
                       ? !isLoading && handleResetPassword()
@@ -394,7 +396,7 @@ useEffect(()=>{
             )}
 
             {codeSent && !verifiedPassword && (
-              <div className={`${styles.inputWrapper} `}>
+              <div style={{paddingRight:"1px"}} className={`${styles.inputWrapper} `}>
                 <input
                   type="text"
                   name="passwordCode"
@@ -404,7 +406,9 @@ useEffect(()=>{
                 />
               
                 <Button
-                  headerStyle={{ background: "#4F5660", fontSize: "10px" }}
+                  // headerStyle={{ background: "#4F5660", fontSize: "10px" }}
+                   type="white"
+                    headerStyle={{borderRadius:"50px"}}
                   action={() => {
                     toggleInput("passwordCode");
                     !isLoading &&
@@ -501,6 +505,34 @@ useEffect(()=>{
         </div>
         <div className={styles.info}>
           <span>{t("additionalSecurity")}</span>
+        </div>
+      </div>
+      <div className={`${styles.securityLabel} ${styles.infolabel}`}>
+        <div className={styles.title}>
+          <p>{t("help")}</p>
+          <Button 
+            action={()=> navigate("/help")}
+            type="white"
+            headerStyle={{borderRadius:"50px"}}
+              >{secondFactorAuth ? 'Enabled' : 'Disabled'}
+                </Button>          
+        </div>
+        <div className={styles.info}>
+          <span>{'¿Necesitás ayuda para completar la verificación? Acá te explicamos todo paso a paso para que puedas continuar sin problemas'}</span>
+        </div>
+      </div>
+      <div className={`${styles.securityLabel} ${styles.infolabel}`}>
+        <div className={styles.title}>
+          <p>{t("termsAndConditions")}</p>
+          <Button 
+            action={()=>navigate("/terms")}
+            type="white"
+            headerStyle={{borderRadius:"50px"}}
+              >{secondFactorAuth ? 'Enabled' : 'Disabled'}
+                </Button>          
+        </div>
+        <div className={styles.info}>
+          <span>{'Política de verificación de seguridad y procedimiento para recuperación de acceso en caso de falla'}</span>
         </div>
       </div>
 

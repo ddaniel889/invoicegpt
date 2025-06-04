@@ -163,7 +163,7 @@ const Contacts = () => {
   ];
   
         const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))}
-        if(tableView?.length == 0 || !tableView ) fnTableView()
+        // if(tableView?.length == 0 || !tableView ) fnTableView()
 
   const setOrderedTable = async (orderedColumns) => {
     // console.log('esto es entra en la funcion que setea tableview',orderedColumns)
@@ -172,12 +172,21 @@ const Contacts = () => {
      fnTableView()
   }
 
+
+
+     useEffect(() => {
   if(tableView?.contacts?.length > 0 && tableView?.contacts?.length != contactsTableLength){
     if(contactsTableLength !== 0){
       if( tableView?.contacts?.length > contactsTableLength)dispatch(setFirstTimeContacts(true))
     }   else  dispatch(setFirstTimeContacts(false))
     dispatch(setContactsTableLength(tableView?.contacts?.length))
   }
+      },[tableView])
+  
+  
+        useEffect(() => {
+      if(!tableView || tableView.length === 0) fnTableView();
+    }, []);
 
   useEffect(() => {
     // dispatch(getAllContacts({ search: searchTerm, limit, skip: page * limit }));
