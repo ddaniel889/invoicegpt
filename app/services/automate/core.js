@@ -524,7 +524,9 @@ const DistributedProcessManager = {
                 // Mostrar los datos procesados
                 if (message.metrics) {
                     console.log(`\n${COLORS.GREEN}📊 Datos procesados:${COLORS.RESET}`);
-                    console.log('- processedData:', message.metrics.processedData);
+                    if (message.metrics.processedData) {
+                        console.log('- processedData:', message.metrics.processedData);
+                    }
                     if (message.metrics.telematel) {
                         console.log('- telematel:', message.metrics.telematel);
                     }
@@ -827,8 +829,9 @@ const validAutomate = async () => {
 
 // validAutomate();
 
-const getPerformanceMetrics = async (req, res) => {
+const getStatsPolling = async (req, res) => {
     try {
+       
         // Obtener métricas del administrador de procesos
         const metrics = {
             totalTasks: 0,
@@ -847,36 +850,45 @@ const getPerformanceMetrics = async (req, res) => {
             metrics.averageLoad = processes.reduce((sum, p) => sum + p.queue.length, 0) /
                 (processes.length * 5 || 1); // 5 tareas max por proceso
 
-            // Métricas de rendimiento por proceso
-            processes.forEach(process => {
-                metrics.performance[process.id] = {
-                    tasksCompleted: process.tasksCompleted,
-                    queueLength: process.queue.length,
-                    memoryUsage: process.memoryUsage || 0,
-                    uptime: Date.now() - process.startTime
-                };
-            });
+            // Calcular rendimiento global como un único valor
+            const totalMemoryUsage = processes.reduce((sum, p) => sum + (p.memoryUsage || 0), 0);
+            const totalUptime = processes.reduce((sum, p) => sum + (Date.now() - p.startTime), 0);
+            const totalQueueLength = processes.reduce((sum, p) => sum + p.queue.length, 0);
+            
+            // Calcular score de rendimiento (0-100)
+            // Factor 1: Uso de memoria (30%)
+            const memoryScore = Math.max(0, 30 - (totalMemoryUsage / (metrics.activeProcesses * 200)) * 30);
+            
+            // Factor 2: Tiempo de actividad (30%)
+            const uptimeScore = Math.min(30, (totalUptime / (metrics.activeProcesses * 3600000)) * 30);
+            
+            // Factor 3: Eficiencia de cola (40%)
+            const queueEfficiency = Math.max(0, 40 - (totalQueueLength / (metrics.activeProcesses * 5)) * 40);
+            
+            metrics.performance = Math.round(memoryScore + uptimeScore + queueEfficiency);
         }
 
-        return {
+        console.log("metrics", metrics);
+
+        return res.status(200).json({
             success: true,
             metrics
-        };
+        });
 
     } catch (error) {
         console.error(COLORS.RED + "❌ Error getting performance metrics: " + error.message + COLORS.RESET);
-        return {
+        return res.status(500).json({
             success: false,
             message: "Error retrieving performance metrics",
             error: error.message
-        };
+        });
     }
 };
 
 
 module.exports = {
     validAutomate,
-    getPerformanceMetrics
+    getStatsPolling
 }
 
 

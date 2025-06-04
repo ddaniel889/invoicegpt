@@ -78,6 +78,28 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 // -------------------------------
 
 
+export const getStatsPolling = createAsyncThunk(
+  "automate/getStatsPolling",
+  async (_, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      console.log("token polling", token);
+      const res = await apiBackend.get("/automate/status/polling", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      console.log("res.data getStatsPolling ==>", res.data);
+      return res.data;
+    } catch (error) {
+      console.log("Error getting stats polling:", error);
+      return rejectWithValue(error.response?.data || "Failed to fetch stats polling");
+    }
+  }
+);
+
 export const createAutomation = createAsyncThunk(
   "automate/createAutomation",
   async ({ userId, email, automationData }) => {

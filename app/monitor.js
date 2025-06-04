@@ -1,7 +1,11 @@
-const schedule = require('node-schedule');
 const axios = require('axios');
 const http = require('http');
+const express = require('express');
 const { sendEmail } = require('./services/email');
+const { exec } = require('child_process');
+
+const app = express();
+const server = http.createServer(app);
 
 const checkApiStatus = async () => {
   try {
@@ -49,20 +53,90 @@ const startMonitoring = () => {
   checkApiStatus();
   
   // Schedule to run every minute
-  // schedule.scheduleJob('* * * * *', checkApiStatus);
-  // Check every 2 seconds
-  setInterval(checkApiStatus, 30000);
+  setInterval(checkApiStatus, 3600000);
 };
 
-// Create HTTP server
-const server = http.createServer((req, res) => {
-  if (req.url === '/health') {
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ status: 'ok', timestamp: new Date().toISOString() }));
-  } else {
-    res.writeHead(404);
-    res.end();
-  }
+// Health check endpoint
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+// Backend process monitoring endpoint
+app.get('/monitor', (req, res) => {
+  console.log('Checking backend process...');
+  exec('pm2 list | grep backend', (error, stdout, stderr) => {
+    if (error) {
+      // Si no encuentra el proceso (error code 1)
+      if (error.code === 1) {
+        exec('cd /var/www/facturagpt/app && pm2 start index.js -f --name backend', (startError) => {
+          if (startError) {
+            return res.status(500).json({
+              success: false,
+              message: 'Error creating backend process',
+              error: startError.message,
+              timestamp: new Date().toISOString()
+            });
+          }
+          return res.status(200).json({
+            success: true,
+            message: 'Backend process not found. Created successfully.',
+            timestamp: new Date().toISOString()
+          });
+        });
+        return;
+      }
+      return res.status(500).json({
+        success: false,
+        message: 'Error checking backend process',
+        error: error.message,
+        timestamp: new Date().toISOString()
+      });
+    }
+
+    if (stdout.includes('stopped')) {
+      exec('pm2 start backend', (startError) => {
+        if (startError) {
+          return res.status(500).json({
+            success: false,
+            message: 'Error starting backend process',
+            error: startError.message,
+            timestamp: new Date().toISOString()
+          });
+        }
+        return res.status(200).json({
+          success: true,
+          message: 'Backend process was stopped. Started successfully.',
+          timestamp: new Date().toISOString()
+        });
+      });
+      return;
+    }
+
+    if (stdout.includes('online')) {
+      return res.status(200).json({
+        success: true,
+        message: 'Backend process is running properly',
+        timestamp: new Date().toISOString()
+      });
+    }
+
+    // Si el proceso existe pero no está en ninguno de los estados anteriores
+    exec('pm2 restart backend', (restartError) => {
+      if (restartError) {
+        return res.status(500).json({
+          success: false,
+          message: 'Error restarting backend process',
+          error: restartError.message,
+          timestamp: new Date().toISOString()
+        });
+      }
+      return res.status(200).json({
+        success: true,
+        message: 'Backend process was in an invalid state. Restarted successfully.',
+        timestamp: new Date().toISOString()
+      });
+    });
+  });
 });
 
 // Start server on port 3001

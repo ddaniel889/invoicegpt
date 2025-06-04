@@ -1,7 +1,7 @@
 import styles from "./InvoicePanel.module.css";
 import InvoiceForm from "../../components/InvoiceForm/InvoiceForm.jsx";
 import Preview from "../../components/Preview/Preview.jsx";
-import { useState, useEffect, useRef} from "react";
+import { useState, useEffect, useRef } from "react";
 import Factura from "../../assets/facturaEjemplo.png";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -39,27 +39,27 @@ export default function InvoicePanel() {
 
   const { id } = useParams();
 
-  
 
-//   const handleMouseDown = (e) => {
-//   const startX = e.clientX;
-//   const startWidth = leftWidth;
 
-//   const handleMouseMove = (e) => {
-//     const newWidth = startWidth + e.clientX - startX;
-//     setLeftWidth(newWidth);
-//   };
+  //   const handleMouseDown = (e) => {
+  //   const startX = e.clientX;
+  //   const startWidth = leftWidth;
 
-//   const handleMouseUp = () => {
-//     window.removeEventListener("mousemove", handleMouseMove);
-//     window.removeEventListener("mouseup", handleMouseUp);
-//   };
+  //   const handleMouseMove = (e) => {
+  //     const newWidth = startWidth + e.clientX - startX;
+  //     setLeftWidth(newWidth);
+  //   };
 
-//   window.addEventListener("mousemove", handleMouseMove);
-//   window.addEventListener("mouseup", handleMouseUp);
-// };
+  //   const handleMouseUp = () => {
+  //     window.removeEventListener("mousemove", handleMouseMove);
+  //     window.removeEventListener("mouseup", handleMouseUp);
+  //   };
 
- // Actualizar el ancho de la ventana cuando se cambie el tamaño de la pantalla
+  //   window.addEventListener("mousemove", handleMouseMove);
+  //   window.addEventListener("mouseup", handleMouseUp);
+  // };
+
+  // Actualizar el ancho de la ventana cuando se cambie el tamaño de la pantalla
   useEffect(() => {
     const handleResize = () => {
       setWindowWidth(window.innerWidth);
@@ -73,7 +73,7 @@ export default function InvoicePanel() {
     };
   }, []);
 
-  const [leftWidth, setLeftWidth] = useState( window.innerWidth / 3); // Establecer el ancho inicial al 50%
+  const [leftWidth, setLeftWidth] = useState(window.innerWidth / 3); // Establecer el ancho inicial al 50%
   const isResizing = useRef(false); // Para detectar cuando el usuario está arrastrando
   const startX = useRef(0); // Almacenar la posición inicial del ratón
 
@@ -101,7 +101,7 @@ export default function InvoicePanel() {
     }
   };
 
-  
+
   const handleMouseUp = () => {
     isResizing.current = false;
     // Restaurar el cursor y la selección de texto
@@ -270,34 +270,34 @@ export default function InvoicePanel() {
         // </div>
 
         <>
-            <div style={{ width: `${leftWidth}px`, background: "lightblue" }}>
-          <InvoiceForm 
-            handleAddNote={handleAddNote}
-            noteColor={noteColor}
-            setEditingNote={setEditingNote}
-            idFile={id}
-            showInfoMobileBill={showInfoMobileBill}
-            setShowInfoMobileBill={setShowInfoMobileBill}
-            createdNote={createdNote}
-            editorContentFinal={editorContentFinal}
-            isEditing={isEditing}
-            setIsEditing={setIsEditing}
-            stateContact={stateContact}
-            setStateContact={setStateContact}
-            stateAsset={stateAsset}
-            setStateAsset={setStateAsset}
-            stateDoc={stateDoc}
-            setStateDoc={setStateDoc}
-            setSelectedCurrency={setSelectedCurrency}
-            selectedCurrency={selectedCurrency}
-            setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-            showSelectCurrencyPopup={showSelectCurrencyPopup}
-            setSymbolSelected={setSymbolSelected}
-            selectedFileS3={selectedFileS3}
-            setFileNameS3={setFileNameS3}
-            fileNameS3={fileNameS3}
-            setSelectedFileS3={setSelectedFileS3}
-          />
+          <div style={{ width: `${leftWidth}px` }}>
+            <InvoiceForm
+              handleAddNote={handleAddNote}
+              noteColor={noteColor}
+              setEditingNote={setEditingNote}
+              idFile={id}
+              showInfoMobileBill={showInfoMobileBill}
+              setShowInfoMobileBill={setShowInfoMobileBill}
+              createdNote={createdNote}
+              editorContentFinal={editorContentFinal}
+              isEditing={isEditing}
+              setIsEditing={setIsEditing}
+              stateContact={stateContact}
+              setStateContact={setStateContact}
+              stateAsset={stateAsset}
+              setStateAsset={setStateAsset}
+              stateDoc={stateDoc}
+              setStateDoc={setStateDoc}
+              setSelectedCurrency={setSelectedCurrency}
+              selectedCurrency={selectedCurrency}
+              setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+              showSelectCurrencyPopup={showSelectCurrencyPopup}
+              setSymbolSelected={setSymbolSelected}
+              selectedFileS3={selectedFileS3}
+              setFileNameS3={setFileNameS3}
+              fileNameS3={fileNameS3}
+              setSelectedFileS3={setSelectedFileS3}
+            />
           </div>
           {/* <div style={{ width: '50px', height: '50px' }}>
             {JSON.stringify(stateDoc)}
@@ -305,45 +305,45 @@ export default function InvoicePanel() {
           {showSelectLocation && (
             <SelectLocation onClose={() => setShowSelectLocation(false)} />
           )}
-            <div
-    style={{
-      width: "5px",
-      cursor: "col-resize",
-      background: "#ccc"
-    }}
-    onMouseDown={handleMouseDown}
-  ></div>
-              <div style={{ flex: 1, background: "lightgray" }}>
-          <Preview 
-            companyInfo={company}
-            document={Factura}
-            handleAddNote={handleAddNote}
-            setEditingNote={setEditingNote}
-            editingNote={editingNote}
-            setShowInfoMobileBill={setShowInfoMobileBill}
-            setMobileSelectedDocument={setMobileSelectedDocument}
-            setCreatedNote={setCreatedNote}
-            createdNote={createdNote}
-            noteColor={noteColor}
-            editorContentFinal={editorContentFinal}
-            setEditorContentFinal={setEditorContentFinal}
-            setSelectedCurrency={setSelectedCurrency}
-            selectedCurrency={selectedCurrency}
-            setSwiped={setSwiped}
-            swiped={swiped}
-            setHasNote={setHasNote}
-            approveDocument={approveDocument}
-            setApproveDocument={setApproveDocument}
-            setSelectedPdf={setSelectedPdf}
-            selectedPdf={selectedPdf}
-            pdfUrl={pdfUrl}
-            stateDoc={stateDoc}
-            setStateDoc={setStateDoc}
-            initialSubTotal={initialSubTotal}
-            setInitialSubTotal={setInitialSubTotal}
-            selectedFileS3={selectedFileS3}
-          />
-              </div>
+          <div
+            style={{
+              width: "5px",
+              cursor: "col-resize",
+              // background: "#ccc"
+            }}
+            onMouseDown={handleMouseDown}
+          ></div>
+          <div style={{ flex: 1, background: "lightgray" }}>
+            <Preview
+              companyInfo={company}
+              document={Factura}
+              handleAddNote={handleAddNote}
+              setEditingNote={setEditingNote}
+              editingNote={editingNote}
+              setShowInfoMobileBill={setShowInfoMobileBill}
+              setMobileSelectedDocument={setMobileSelectedDocument}
+              setCreatedNote={setCreatedNote}
+              createdNote={createdNote}
+              noteColor={noteColor}
+              editorContentFinal={editorContentFinal}
+              setEditorContentFinal={setEditorContentFinal}
+              setSelectedCurrency={setSelectedCurrency}
+              selectedCurrency={selectedCurrency}
+              setSwiped={setSwiped}
+              swiped={swiped}
+              setHasNote={setHasNote}
+              approveDocument={approveDocument}
+              setApproveDocument={setApproveDocument}
+              setSelectedPdf={setSelectedPdf}
+              selectedPdf={selectedPdf}
+              pdfUrl={pdfUrl}
+              stateDoc={stateDoc}
+              setStateDoc={setStateDoc}
+              initialSubTotal={initialSubTotal}
+              setInitialSubTotal={setInitialSubTotal}
+              selectedFileS3={selectedFileS3}
+            />
+          </div>
           {hasNote && (
             <CreateNotePopup
               hasNote={hasNote}
@@ -361,16 +361,16 @@ export default function InvoicePanel() {
           )}
         </>
       )}
-      </>
+    </>
   );
-    //     <PanelTemplate
-    //       mobileSelectedDocument={mobileSelectedDocument}
-    //       setMobileSelectedDocument={setMobileSelectedDocument}
-    //       setSwiped={setSwiped}
-    //       swiped={swiped}
-    //       setSelectedPdf={setSelectedPdf}
-    //       setSelectedFileS3={setSelectedFileS3}
-    //       setFileNameS3={setFileNameS3}
-    //     >
-    // </PanelTemplate>
+  //     <PanelTemplate
+  //       mobileSelectedDocument={mobileSelectedDocument}
+  //       setMobileSelectedDocument={setMobileSelectedDocument}
+  //       setSwiped={setSwiped}
+  //       swiped={swiped}
+  //       setSelectedPdf={setSelectedPdf}
+  //       setSelectedFileS3={setSelectedFileS3}
+  //       setFileNameS3={setFileNameS3}
+  //     >
+  // </PanelTemplate>
 }
