@@ -195,8 +195,9 @@ async function getEmailsFromOutlook(automate) {
 
   try {
     const { query, fileTypes } = buildDynamicFilter(filtros);
-    let url = `https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages?$filter=${encodeURIComponent(query)}&$expand=attachments($select=name,contentType)&$select=subject,sender,createdDateTime&$orderby=createdDateTime desc&$top=50`;
+    let url = `https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages?$filter=${encodeURIComponent(query)}&$expand=attachments($select=name,contentType)&$select=subject,sender,createdDateTime&$top=50`;
 
+    // console.log('url 101 =>', url)
     // // Caso especial para búsqueda en el cuerpo del correo
     // if (filtros.body?.length && !filtros.remitentes?.length && !filtros.asunto?.length && !filtros.fecha?.length) {
     //   const searchPromises = filtros.body.map((bodyTerm) => {
@@ -228,6 +229,7 @@ async function getEmailsFromOutlook(automate) {
       },
     });
 
+    // console.log('response 101 =>', response)
     
     // const data = await response.json();
     if (response.status !== 200) {
@@ -236,7 +238,7 @@ async function getEmailsFromOutlook(automate) {
     
     // conso
     let mensajesFiltrados = response.data.value;
-    // console.log('response 101 =>', data)
+    // console.log('response 101 =>', mensajesFiltrados)
 
     // let data2 = await axios.get(url)
 

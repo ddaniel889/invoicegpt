@@ -1413,7 +1413,7 @@
   overflow-y: auto;
   height: calc(100vh - 50px);
   background: var(--white-background);
-  border-radius: 20px 0 0 20px !important;
+  border-radius: 20px 0 0 0px !important;
   border: 1px solid var(--ececf1-border);
   width: 100%;
   -webkit-border-radius: 20px;

@@ -20,7 +20,11 @@ import Button from "./components/Button/Button";
 // import emptyImage from "./assets/ImageEmpty.svg";
 
 import { createSetupIntent } from "../../actions/stripe";
+import { getStatsPolling } from "../../actions/automate";
 
+import IconProcess from "./assets/icon-process.svg";
+import IconTask from "./assets/icon-tasks.svg";
+import IconPerformance from "./assets/icon-performance.svg";
 
 
 import {
@@ -215,28 +219,28 @@ const AccountsDashboard = () => {
 
   const [stats, setStats] = useState([
     {
-      icon: profiles,
+      icon: IconProcess,
       title: `# Procesos`,
       value: 0,
-      change: "16%",
-      isPositive: true,
-      toUserPermission: true,
+      // change: "16%",
+      // isPositive: true,
+      // toUserPermission: true,
     },
     {
-      icon: profiles,
+      icon: IconTask,
       title: `# Tareas`,
       value: 0,
-      change: "16%",
-      isPositive: true,
-      toUserPermission: true,
+      // change: "16%",
+      // isPositive: true,
+      // toUserPermission: true,
     },
     {
-      icon: profiles,
+      icon: IconPerformance,
       title: `# Rendimiento`,
       value: 0,
-      change: "16%",
-      isPositive: true,
-      toUserPermission: true,
+      // change: "16%",
+      // isPositive: true,
+      // toUserPermission: true,
     },
     {
       icon: profiles,
@@ -290,6 +294,7 @@ const AccountsDashboard = () => {
       let clientPlus = 0;
       let clientPro = 0;
       let clientEnterprise = 0;
+
       for (const account of localAccounts) {
         // totalValue += account.tokenMonth || 0
         // totalClient++
@@ -304,10 +309,29 @@ const AccountsDashboard = () => {
         }
       }
 
+
+
+      let valueProcessed = 0;
+      let valueTasks = 0;
+      let valuePerformance = 0;
+
+
+        console.log("localAccounts", valueProcessed);
+        const respStatsPolling = await dispatch(getStatsPolling())
+        console.log("respStatsPolling", respStatsPolling);
+
+
+      if(respStatsPolling.payload && respStatsPolling.payload.success){
+        valueProcessed = respStatsPolling.payload.metrics.activeProcesses;
+        valueTasks = respStatsPolling.payload.metrics.totalTasks;
+        valuePerformance = respStatsPolling.payload.metrics.averageLoad;
+      }
+
+
       const valueMap = {
-        0: 100,
-        1: 200,
-        2: 300,
+        0: valueProcessed,
+        1: valueTasks,
+        2: valuePerformance,
         3: localTotalAccounts,
         4: clientPlus,
         5: clientPro,
@@ -656,87 +680,7 @@ const AccountsDashboard = () => {
         )}
 
 
-        <div
-          className={styles.statsContainer}
-          onClick={() => setShowSidebar(false)}
-        >
-          {stats.map((stat, index) => (
-            <div key={index} className={styles.statCard}>
-              <div
-                onClick={() =>
-                  stat.toUserPermission && navigate("/usersPermissions")
-                }
-                className={styles.iconWrapper}
-              >
-                <img src={stat.icon} alt={stat.title} />
-              </div>
-              {stat.multiple ? (
-                stat.multiple.map((item, index) => (
-                  <div
-                    style={{ paddingRight: "10px" }}
-                    className={styles.statContent}
-                  >
-                    <span className={styles.statTitle}>{item.title}</span>
-
-                    {item.change && (
-                      <span
-                        className={`${styles.statChange} ${item.isPositive ? styles.positive : styles.negative}`}
-                      >
-                        {item.isPositive ? (
-                          <img src={greenArrow} alt={item.title} />
-                        ) : (
-                          <img src={redArrow} alt={item.title} />
-                        )}
-                        {`${item.change}`}
-                        <span style={{ color: "#292D32" }}>
-                          {t("thisMonth")}
-                        </span>
-                      </span>
-                    )}
-                    <h2 className={styles.statValue}>
-                      {item.value} {item.currency}
-                    </h2>
-                    {stat.emails && (
-                      <span
-                        className={`${styles.statChange} ${styles.positive}`}
-                      >
-                        <MdOutlineMarkEmailRead size={25} color={"#16c098"} />
-                        {`${localAccounts?.map((account) => account?.processedEmails?.length).reduce((a, b) => a + b, 0)} ${t("processedMails")}`}
-                      </span>
-                    )}
-                  </div>
-                ))
-              ) : (
-                <div className={styles.statContent}>
-                  <span className={styles.statTitle}>{stat.title}</span>
-
-                  {stat.change && (
-                    <span
-                      className={`${styles.statChange} ${stat.isPositive ? styles.positive : styles.negative}`}
-                    >
-                      {stat.isPositive ? (
-                        <img src={greenArrow} alt={stat.title} />
-                      ) : (
-                        <img src={redArrow} alt={stat.title} />
-                      )}
-                      {`${stat.change}`}
-                      <span style={{ color: "#292D32" }}>{t("thisMonth")}</span>
-                    </span>
-                  )}
-                  <h2 className={styles.statValue}>
-                    {stat.value} {stat.currency}
-                  </h2>
-                  {stat.emails && (
-                    <span className={`${styles.statChange} ${styles.positive}`}>
-                      <MdOutlineMarkEmailRead size={25} color={"#16c098"} />
-                      {`${localAccounts?.map((account) => account?.processedEmails?.length).reduce((a, b) => a + b, 0)} ${t("processedMails")}`}
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
+       
         <div className={styles.tableSection}>
           <div className={styles.tableTopContainer}>
             <div
@@ -865,6 +809,88 @@ const AccountsDashboard = () => {
               </div> */}
             </div>
           </div>
+
+          <div
+          className={styles.statsContainer}
+          onClick={() => setShowSidebar(false)}
+        >
+          {stats.map((stat, index) => (
+            <div key={index} className={styles.statCard}>
+              <div
+                onClick={() =>
+                  stat.toUserPermission && navigate("/usersPermissions")
+                }
+                className={styles.iconWrapper}
+              >
+                <img src={stat.icon} alt={stat.title} />
+              </div>
+              {stat.multiple ? (
+                stat.multiple.map((item, index) => (
+                  <div
+                    style={{ paddingRight: "10px" }}
+                    className={styles.statContent}
+                  >
+                    <span className={styles.statTitle}>{item.title}</span>
+
+                    {item.change && (
+                      <span
+                        className={`${styles.statChange} ${item.isPositive ? styles.positive : styles.negative}`}
+                      >
+                        {item.isPositive ? (
+                          <img src={greenArrow} alt={item.title} />
+                        ) : (
+                          <img src={redArrow} alt={item.title} />
+                        )}
+                        {`${item.change}`}
+                        <span style={{ color: "#292D32" }}>
+                          {t("thisMonth")}
+                        </span>
+                      </span>
+                    )}
+                    <h2 className={styles.statValue}>
+                      {item.value} {item.currency}
+                    </h2>
+                    {stat.emails && (
+                      <span
+                        className={`${styles.statChange} ${styles.positive}`}
+                      >
+                        <MdOutlineMarkEmailRead size={25} color={"#16c098"} />
+                        {`${localAccounts?.map((account) => account?.processedEmails?.length).reduce((a, b) => a + b, 0)} ${t("processedMails")}`}
+                      </span>
+                    )}
+                  </div>
+                ))
+              ) : (
+                <div className={styles.statContent}>
+                  <span className={styles.statTitle}>{stat.title}</span>
+
+                  {stat.change && (
+                    <span
+                      className={`${styles.statChange} ${stat.isPositive ? styles.positive : styles.negative}`}
+                    >
+                      {stat.isPositive ? (
+                        <img src={greenArrow} alt={stat.title} />
+                      ) : (
+                        <img src={redArrow} alt={stat.title} />
+                      )}
+                      {`${stat.change}`}
+                      <span style={{ color: "#292D32" }}>{t("thisMonth")}</span>
+                    </span>
+                  )}
+                  <h2 className={styles.statValue}>
+                    {stat.value} {stat.currency}
+                  </h2>
+                  {stat.emails && (
+                    <span className={`${styles.statChange} ${styles.positive}`}>
+                      <MdOutlineMarkEmailRead size={25} color={"#16c098"} />
+                      {`${localAccounts?.map((account) => account?.processedEmails?.length).reduce((a, b) => a + b, 0)} ${t("processedMails")}`}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
           {/* <div className={styles.tableContainer}>
             <div className={styles.tableHeader}>
               <span className={styles.columnName}>{t("tableCol1")}</span>

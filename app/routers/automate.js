@@ -53,7 +53,7 @@ const {
 //   // iniAutomate
 //  } = require("../services/automate/index");
 
-const { getPerformanceMetrics } = require("../services/automate/core");
+const { getStatsPolling } = require("../services/automate/core");
 
 // -------------------------------
 automationsRouter
@@ -64,7 +64,7 @@ automationsRouter
 // .get("/refresh", iniAutomate)
 
 // .get("/valid", validAutomate)
-.get("/performance", authenticateToken, getPerformanceMetrics)
+.get("/status/polling", authenticateToken, getStatsPolling)
 
 .post("/tryConnectionAutomate", authenticateToken, tryConnectionAutomateController)
 .post("/importConnectionAttachment", authenticateToken, importConnectionAttachmentController)

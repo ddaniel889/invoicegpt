@@ -19,8 +19,9 @@
   -ms-border-radius: 8px;
   -o-border-radius: 8px;
   width: 100%;
+  gap: 4px;
   input{
-    padding: 8px !important;
+    padding: 8px 0px !important;
     background-color: transparent !important;
   }
 }
