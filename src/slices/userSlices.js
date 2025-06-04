@@ -33,7 +33,8 @@ const userSlices = createSlice({
     assetsTableLength:0,
     firstTimeAssets:false,
     docsTableLength:0,
-    firstTimeDocs:false
+    firstTimeDocs:false,
+    category:{}
   },
   reducers: {
     setuser: (state, action) => {
@@ -141,9 +142,13 @@ const userSlices = createSlice({
       })
 
         .addCase(getVariable.fulfilled, (state, action) => {
-        console.log('getVariable',state.tableView)
-        console.log('action',action)
-        state.tableView = action.payload.data[0]
+          if(action.meta.arg.type === 'category')  state.category = {contacts : action.payload.data[0].contacts ,assets: action.payload.data[0].assets}
+         else if(action.meta.arg.type === 'tableView') state.tableView = action.payload.data[0]
+        // console.log('getVariable',state.tableView)
+        console.log('action.meta.arg.type',action.meta.arg.type)
+        console.log('action.payload.data[0]',action.payload.data[0])
+
+        // state.tableView = action.payload.data[0]
       })
   },
 });

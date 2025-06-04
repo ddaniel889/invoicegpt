@@ -165,6 +165,8 @@
   "deleteAllNotifications": "Eliminar todas las notificaciones",
   "maxAccount": "Límite de la Cuenta",
   "unknow": "Desconocido",
-  "getPlus": "Obtener Plus"
+  "getPlus": "Obtener Plus",
+  "termsAndConditions":"Terminos y condiciones",
+  "help":"Ayuda"
 }
 

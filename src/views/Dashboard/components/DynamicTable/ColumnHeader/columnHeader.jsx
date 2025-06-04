@@ -35,7 +35,7 @@ const ColumnHeader = ({ column,
       const hasLogged = useRef(false); // Para evitar múltiples logs
 
   useEffect(() => {
-    if (transform?.y < -40 && transform?.y > -45 && !hasLogged.current && !wait && column.key != "transactions" && column.key != "items") {
+    if (transform?.y < -40 && transform?.y > -50 && !hasLogged.current && !wait && column.key != "transactions" && column.key != "items") {
       const newOrderedColumns = orderedColumns.filter(col => {
         if(col.key != column.key){
           if(index == 0) {
@@ -47,12 +47,13 @@ const ColumnHeader = ({ column,
         }
         // col.key != column.key
       })
+      
       setOrderedTable && setOrderedTable(newOrderedColumns)
       hasLogged.current = true;
       setWait(true)
       setTimeout(()=>{
          setWait(false)
-      },100)
+      },500)
     }
     if (transform?.y >= -50 && hasLogged.current) {
       hasLogged.current = false;

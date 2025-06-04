@@ -161,7 +161,7 @@ const Docs = () => {
   });
 
           const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))}
-        if(tableView?.length == 0 || !tableView ) fnTableView()
+        // if(tableView?.length == 0 || !tableView ) fnTableView()
 
     const setOrderedTable = async (orderedColumns) => {
       //  dispatch(updateAccount({data:{...user,tableView: {...user?.tableView, docs:orderedColumns}}}))
@@ -170,12 +170,21 @@ const Docs = () => {
       fnTableView()}
     }
 
+
+
+           useEffect(() => {
         if(tableView?.docs?.length > 0 && tableView?.docs?.length != docsTableLength){
           if(docsTableLength !== 0){
             if( tableView?.docs?.length > docsTableLength)dispatch(setFirstTimeDocs(true))
           }   else  dispatch(setFirstTimeDocs(false))
           dispatch(setDocsTableLength(tableView?.docs?.length))
         }
+            },[tableView])
+        
+        
+              useEffect(() => {
+            if(!tableView || tableView.length === 0) fnTableView();
+          }, []);
 
 
 
