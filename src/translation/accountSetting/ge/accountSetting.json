@@ -159,5 +159,10 @@
   "succesfullyPasswordChanged": "Das Passwort wurde erfolgreich geändert",
   "deleteAllContacts": "Alle Kontakte löschen",
   "deleteAllAssets": "Alle Vermögenswerte löschen",
-  "deleteAllNotifications": "Alle Benachrichtigungen löschen"
+  "deleteAllNotifications": "Alle Benachrichtigungen löschen",
+  "maxAccount": "Kontolimit",
+  "date": "Datum" ,
+  "hour": "Stunde",
+  "unknow": "Unbekannt",
+  "getPlus": "Plus erhalten"
 }

@@ -109,5 +109,9 @@
   "unitPrice": "单价（建议零售价）" ,
   "article": "文章" ,
   "addsubstitute": "添加替代项" ,
-  "fileTitle": "文件标题" 
+  "fileTitle": "文件标题" ,
+  "transactions": "交易",
+  "thisAssetNotHaveDoc": "该资产不包含交易" ,
+  "assetsListeredHere": "交易将在此处列出" ,
+  "IdTransaction": "交易ID"
 }

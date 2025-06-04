@@ -637,7 +637,7 @@ const popupButtonRef = useRef([]);
       : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
             // console.log('esto es index', index)
             // console.log('esto es key', key)
-    return <td key={key} style={{background: firstTimeContact && index === 0 ? "#e4fff9" : "white" }}>{value}</td>;
+    return <td key={key} style={{background: firstTimeContact && index === 0 ? "#e4fff9" : "transparent" }}>{value}</td>;
   })}
       {/* <td>
         <div className={styles.name}>

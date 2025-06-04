@@ -36,7 +36,7 @@ import {
   getAsset,
 } from "../../../../actions/assets";
 import useCloseOnEsc from "../../../../utils/useClose";
-import { getAllDocsByContact } from "../../../../actions/docs";
+import { getAllDocsByContact, getOneDocsById } from "../../../../actions/docs";
 import { useTranslation } from "react-i18next";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 
@@ -280,6 +280,11 @@ const NewProduct = ({
     { label: t("tax"), key: "tax" },
     { label: t(""), key: "" },
   ];
+  const tableHeadersDoc = [
+    { label: t("IdTransaction"), key: "IdTransaction" },
+    { label: t("total"), key: "total" },
+    { label: t('date'), key: "date" },
+  ];
 
   console.log("asset", asset);
 
@@ -289,26 +294,69 @@ const NewProduct = ({
   //     : setUserData({ ...userData, selectedTags: [...selectedTags] });
   // }, [selectedTags]);
 
+  console.log('asssssets',asset)
   useEffect(() => {
     if (!asset && assetId) {
+      console.log('testttttttttttt11111')
       const fn = async () => {
         const response = await dispatch(getAsset({ id:assetId }));
         console.log("esta es la respuesta del get asset", response);
+  const responseDoc = await dispatch(
+    getAllDocsByContact({
+      contactId: response?.payload?.data?.contactId,
+      search: "",
+      limit: 10,
+      skip: 0,
+    })
+  );
+  if (responseDoc.payload) {
+    console.log("db obteniendo doc", responseDoc);
+    // setStateDoc(responseDoc.payload.doc);
+    // setStateAsset(responseDoc.payload.assets || []);
+    // setStateContact(responseDoc.payload.contact);
+  }
+  
+
+
 
         setUserData(response.payload.data);
+        setUserData((prev) => ({
+          ...prev,
+          docs:responseDoc.payload.docs
+        }))
         response.payload.data &&
           response.payload.data.selectedTags &&
           setSelectedTags([...response.payload.data.selectedTags]);
       };
       setAssetState(true);
       fn();
-    } else if (asset) setAssetState(true);
+    } else if (asset) {
+      
+      console.log('testttttttttttt22222')
+      setAssetState(true)
+    };
   }, []);
 
   useEffect(() => {
     if (asset && Object.keys(asset).length > 0) {
-      setUserData(asset);
-      console.log("test", asset);
+   const fn = async () => {
+    setUserData(asset);
+
+    const responseDoc = await dispatch(
+      getAllDocsByContact({
+        contactId: asset?.contactId,
+        search: "",
+        limit: 10,
+        skip: 0,
+      })
+    );
+    console.log("test", asset);
+    setUserData((prev) => ({
+      ...prev,
+      docs:responseDoc.payload.docs
+    }))
+   }
+fn()
     }
 
     asset && asset.tags && setTags([...asset.tags]);
@@ -735,6 +783,66 @@ const NewProduct = ({
       </tr>
     );
   };
+  const renderRowDoc = (row, index) => {
+    const isEditing = selectedSubtitute === row.id;
+  
+    return (
+      <tr key={row.id} className={styles.insumoRow}>
+        <td style={{ minWidth: "70px", width: "70px", maxWidth: "70px" }}>
+          <div className={styles.infoInsumo}>
+            <img src={row.img || ImageEmpty} alt="" />
+            <div>
+              {isEditing ? (
+                <>
+                  <input
+                    type="text"
+                    value={row._id}
+                    // onChange={(e) => handleChangeSubstitute(row.id, "name", e.target.value)}
+                    placeholder={t("article")}
+                  />
+                  {/* <input
+                    type="text"
+                    value={row.description}
+                    onChange={(e) => handleChange(row.id, "description", e.target.value)}
+                    placeholder={t("description")}
+                  /> */}
+                </>
+              ) : (
+                <>
+                  <p>{row._id || t("article")}</p>
+                  {/* <span>{row.description || t("description")}</span> */}
+                </>
+              )}
+            </div>
+          </div>
+        </td>
+  
+        <td>
+            {row.total}
+        </td>
+        <td>
+            {row.date}
+        </td>
+  
+       
+        {/* <td style={{ width: "30px", minWidth: "30px", maxWidth: "30px" }}>
+          <div className={styles.btnInsumoinfo}>
+            <div className={styles.editBtn}>
+              <Button
+                type="button"
+                action={() =>
+                  setSelectedSubtitute((prev) => (prev === row.id ? "" : row.id))
+                }
+              >
+                <Pencil />
+              </Button>
+            </div>
+            <DeleteButton action={() => handleDeleteSubstitute(row.id)} />
+          </div>
+        </td> */}
+      </tr>
+    );
+  };
 
   useEffect(() => {
     setType(userData?.type);
@@ -780,6 +888,53 @@ const NewProduct = ({
       });
   }, [selectedRowIndex]);
 
+  const [copyClipboard,setCopyclipboard] = useState(false)
+  
+  const handleBtnsActions = (type) => {
+    if (!userData) return;
+  
+    const { companyPhoneNumber, webSite, companyEmail } = userData;
+  console.log(type)
+    switch (type) {
+      case 'clipboard':
+        navigator.clipboard.writeText(window.location.href)
+          .then(() => console.log('URL copiada al portapapeles'))
+          .catch((err) => console.error('Error al copiar al portapapeles:', err));
+          setCopyclipboard(true)
+          setTimeout(() => {
+            setCopyclipboard(false)
+          }, 5000);
+        break;
+  
+      case 'callPhoneNumber':
+        if (companyPhoneNumber?.length > 0) {
+          const { code, number } = companyPhoneNumber[0];
+          window.location.href = `tel:${code}${number}`;
+        }
+        break;
+  
+      case 'website':
+        if (webSite) {
+          const formattedWebsite = webSite.startsWith('http://') || webSite.startsWith('https://')
+            ? webSite
+            : `https://${webSite}`;
+          window.open(formattedWebsite, '_blank');
+        }
+        break;
+  
+      case 'email':
+        if (companyEmail) {
+          window.location.href = `mailto:${companyEmail}`;
+        }
+        break;
+        
+        case "inputFileTitle":
+          setEditingFileTitle((prev) => !prev)
+        break;
+      default:
+        console.warn('Tipo de acción no reconocido:', type);
+    }
+  };
   return (
     <div className={styles.overlay}>
       <div className={styles.bg} onClick={() => handleCloseNewClient()}></div>
@@ -844,12 +999,16 @@ const NewProduct = ({
                         />
                         <FileIcon />
                       </div>
-                      <Button type="border">
-                        <GreenCopyIcon />
-                      </Button>
-                      <Button type="border" action={() => setShowAddTags(true)}>
-                        <GrayTagIcon />
-                      </Button>
+                      <Button type="border" action={() => handleBtnsActions('clipboard')}>
+                      <GreenCopyIcon className={copyClipboard && styles.activeBtn}/>
+                    </Button>
+                      <Button type="border" action={() =>{
+                      // handleBtnsActions('clipboard')
+                       setShowAddTags(true)
+                       }} >
+                      <GrayTagIcon className={userData?.selectedTags.length > 0 && styles.activeBtn}/>
+                    </Button>
+                  
                     </div>
                     <div className={styles.tagsContainer}>
                       {userData?.selectedTags?.map((tag) => (
@@ -1675,8 +1834,8 @@ const NewProduct = ({
                       </div>
                     </div>
                   </div> */}
-                  <div className={styles.label}>
-                    {/* <SelectTag
+                  {/* <div className={styles.label}>
+                    <SelectTag
                     setShowNewTagModal={setShowAddTags}
                     setSelectedTags={setSelectedTags}
                     selectedTags={selectedTags}
@@ -1686,11 +1845,46 @@ const NewProduct = ({
                       userData?.tags
                     }
                     setShowAddTags={setShowAddTags}
-                  /> */}
+                  />
                   </div>
                   <div
                     className={`${styles.label} ${styles.docsContainer}`}
-                  ></div>
+                  ></div> */}
+                </div>
+                <div className={styles.sectionContact}>
+                  <h3 id="transactions">
+                    {t("transactions")} {userData?.docs?.length > 0 && `(${userData?.docs?.length})`}
+                  </h3>
+                  <div className={styles.infoLabelIdentification}>
+                  
+
+                    {userData?.docs?.length == 0 || !userData?.docs ? (
+                      
+                      <SkeletonScreen
+                        labelText={t("thisAssetNotHaveDoc")}
+                        helperText={t("assetsListeredHere")}
+                        showInput={true}
+                        enableLabelClick={false}
+                      />
+                    ) : (
+                      <DynamicTable
+                        columns={tableHeadersDoc}
+                        ref={dynamicTableRef}
+                        data={userData?.docs || []}
+                        renderRow={renderRowDoc}
+                        hideCheckbox={true}
+                      />
+                    )}
+                  </div>
+
+
+
+
+              
+
+
+
+
                 </div>
               </form>
             </div>
@@ -1699,6 +1893,8 @@ const NewProduct = ({
             handleAssetData={handleAssetData}
             sticky={true}
           /> */}
+
+          
           </div>
         </ModalTemplate>
       </div>

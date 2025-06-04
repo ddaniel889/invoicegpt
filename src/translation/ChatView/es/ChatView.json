@@ -137,5 +137,7 @@
   "cookies":"Cookies",
   "pauseChat": "Pausar Respuesta"  ,
   "publicAgents": "Agentes Públicos",
-  "searchTheWeb":"Buscar en la Web"
+  "searchTheWeb":"Buscar en la Web",
+  "unMuteSound": "Activar sonido",
+  "muteSound": "Desactivar sonido" 
 }

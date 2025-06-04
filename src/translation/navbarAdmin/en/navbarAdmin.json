@@ -207,6 +207,7 @@
   "productLinkText": "Add your first product",
   "close": "Close",
   "add": "Add",
-  "endingIn": "ending in"
+  "endingIn": "ending in",
+  "createPayMethod": "Create Payment Method" 
 }
 

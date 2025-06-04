@@ -40,7 +40,8 @@ const GeneralSettings = ({
   editingCurrency,
   selectedCurrency, setSelectedCurrency,
   userData, setUserData,
-  initialUserData, setInitialUserData
+  initialUserData, setInitialUserData,
+  maxAccount
 }) => {
   const [t] = useTranslation("accountSetting");
   const dispatch = useDispatch();
@@ -166,6 +167,7 @@ console.log('userDatauserDatauserDatauserDatauserDatauserData',userData)
         setTypeDelete={setTypeDelete}
         setEditingCurrency={setEditingCurrency}
         editingCurrency={editingCurrency}
+        maxAccount={maxAccount}
       />
     ),
     account: () => (

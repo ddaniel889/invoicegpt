@@ -1208,8 +1208,20 @@ export const ChatBody = ({
     fn();
   }, []);
 
+  const [muted,setMuted] = useState(false)
 
+const handleToggleSound = () => {
+  const current = localStorage.getItem("mutedSound");
 
+  // Convertir el valor actual a booleano (puede ser null, "true" o "false")
+  const isMuted = current === "true";
+  setMuted(isMuted)
+  // Invertir el valor
+  const newValue = !isMuted;
+
+  // Guardarlo como string
+  localStorage.setItem("mutedSound", newValue.toString());
+};
 
 
   // const verifyToken = (token) => {
@@ -1494,14 +1506,19 @@ export const ChatBody = ({
                                 <div 
                                 key={index}
                                 onMouseEnter={() => {
-                                  // Detener cualquier síntesis de voz en curso
-                                  window.speechSynthesis.cancel();
+                                  const isMuted = localStorage.getItem("mutedSound") === "true";
                                   
-                                  // Crear y reproducir el nuevo texto
-                                  const utterance = new SpeechSynthesisUtterance(item.text);
-                                  utterance.lang = 'es-ES'; // Configurar el idioma a español
-                                  window.speechSynthesis.speak(utterance);
+                                  if (!isMuted) {
+                                    // Detener cualquier síntesis de voz en curso
+                                    window.speechSynthesis.cancel();
+                                
+                                    // Crear y reproducir el nuevo texto
+                                    const utterance = new SpeechSynthesisUtterance(item.text);
+                                    utterance.lang = 'es-ES'; // Configurar el idioma a español
+                                    window.speechSynthesis.speak(utterance);
+                                  }
                                 }}
+                                
                                 onMouseLeave={() => {
                                   // Detener la síntesis de voz cuando el mouse sale
                                   window.speechSynthesis.cancel();
@@ -1704,14 +1721,14 @@ export const ChatBody = ({
               )}
               <div className={styles.optionsChat}>
                 <div>
-                  {inputValue && !isAgentPopup && (
-                    <>
                       <button
                         data-tooltip={t("moreOptionsHere")}
                         onClick={() => setIsOpen((prev) => !prev)}
                       >
                         <AddPlus />
                       </button>
+                  {inputValue && !isAgentPopup && (
+                    <>
                       <button data-tooltip={t("searchTheWeb")} >
                         <InternetIconChat/>
                       </button>
@@ -1746,12 +1763,12 @@ export const ChatBody = ({
                         />
                       )}
 
-                      <button
+                      {/* <button
                         data-tooltip={t("helpCenter")}
                         onClick={() => navigate("/help")}
                       >
                         <HelpIconChat /> {t("help")}
-                      </button>
+                      </button> */}
                     </>
                   )}
                   <input
@@ -1776,16 +1793,27 @@ export const ChatBody = ({
                   >
                     <BlackMicrophone />
                   </button>
+                  <button
+                    data-tooltip={muted ? t('muteSound') :t('unMuteSound')}
+                    onClick={handleToggleSound}
+                    style={{ opacity: !isListening ? 1 : 0.6 }}
+                    
+                  >
+                      <HelpIconChat /> 
+                  </button>
+
                 </div>
                 <div>
 
 
-                  {messages?.length >= 1 && (
+                  {/* {messages?.length >= 1 && ( */}
                     <div onClick={() => setAutoClear((prev) => !prev)} className={styles.restartButton} style={{
                       color: autoClear && 'black'
                     }}>Auto-clear</div>
-                  )}
-                  <button
+                  {/* )} */}
+                  {inputValue.length >= 1&& (
+
+                    <button
                     data-tooltip={!isLoadBot ? t("sendMessage") : t('pauseChat')}
                     className={`${styles.sendMessageBtn} `}
                     onClick={() => {
@@ -1799,13 +1827,14 @@ export const ChatBody = ({
                       setFileInfo(null);
                     }}
                     disabled={!inputValue}
-                  >
+                    >
                     {!isLoadBot ? (
                       <img src={arrowUp} alt="Icon" />
                     ) : (
                       <img src={pauseIcon} alt="icon" />
                     )}
                   </button>
+                    )}
                 </div>
               </div>
               {messages?.length === 0 &&

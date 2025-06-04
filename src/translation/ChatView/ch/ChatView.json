@@ -136,5 +136,7 @@
   "more": "更多" ,
   "cookies":"Cookies",
   "pauseChat": "暂停聊天"   ,
-  "publicAgents": "公共代理" 
+  "publicAgents": "公共代理" ,
+  "unMuteSound": "取消静音" ,
+  "muteSound": "静音にする"
 }

@@ -179,7 +179,7 @@ export default function InvoicePanel() {
       console.log("db", response);
       if (response.payload) {
         setStateDoc(response.payload.doc);
-        setStateAsset(response.payload.assets);
+        setStateAsset(response.payload.assets || []);
         setStateContact(response.payload.contact);
       }
     };

@@ -207,5 +207,6 @@
   "productLinkText": "最初の製品を追加する",
   "close": "閉じる",
   "add": "追加",
-  "endingIn": "で終わる"
+  "endingIn": "で終わる",
+  "createPayMethod": "支払方法を作成"
 }

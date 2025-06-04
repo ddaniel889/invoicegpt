@@ -109,5 +109,9 @@
   "unitPrice": "Stückpreis (UVP)",
   "article": "Artikel" ,
   "addsubstitute": "Ersatz hinzufügen" ,
-  "fileTitle": "Dateititel"
+  "fileTitle": "Dateititel",
+  "transactions": "Transaktionen" ,
+  "thisAssetNotHaveDoc": "Dieses Asset enthält keine Transaktionen",
+  "assetsListeredHere": "Transaktionen werden hier aufgelistet",
+  "IdTransaction": "Transaktions-ID"
 }

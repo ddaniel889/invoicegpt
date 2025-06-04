@@ -159,5 +159,10 @@
   "succesfullyPasswordChanged": "A senha foi alterada com sucesso" ,
   "deleteAllContacts": "Excluir todos os contatos",
   "deleteAllAssets": "Excluir todos os ativos",
-  "deleteAllNotifications": "Excluir todas as notificações" 
+  "deleteAllNotifications": "Excluir todas as notificações" ,
+  "maxAccount": "Limite da Conta",
+  "date": "Data" ,
+  "hour": "Hora",
+  "unknow": "Desconhecido",
+  "getPlus": "Obter Plus" 
 }

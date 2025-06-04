@@ -136,5 +136,7 @@
   "more": "Mais"  ,
   "cookies":"Cookies",
   "pauseChat": "Pausar resposta" ,
-  "publicAgents": "Agentes Públicos"
+  "publicAgents": "Agentes Públicos",
+  "unMuteSound": "Ativar som",
+  "muteSound": "Desativar som"
 }

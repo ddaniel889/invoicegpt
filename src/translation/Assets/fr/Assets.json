@@ -109,5 +109,9 @@
   "unitPrice": "Prix unitaire (PVP)",
   "article": "Article" ,
   "addsubstitute": "Ajouter un remplaçant" ,
-  "fileTitle": "Titre du fichier" 
+  "fileTitle": "Titre du fichier" ,
+  "transactions": "Transactions",
+  "thisAssetNotHaveDoc": "Cet actif ne contient pas de transactions",
+  "assetsListeredHere": "Les transactions seront listées ici",
+  "IdTransaction": "ID de transaction"
 }
