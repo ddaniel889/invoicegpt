@@ -320,7 +320,8 @@
 }
 
 .chatContainerBorderAnimation {
-  border: 4px solid rgba(0, 255, 0, 1); /* Verde inicial */
+  border: 4px solid rgba(0, 255, 0, 1);
+  /* Verde inicial */
   animation: fadeBorder 2s infinite;
 }
 
@@ -508,13 +509,18 @@ svg{
 
 @keyframes fadeBorder {
   0% {
-    border-color: var(--_16c098-background) ; /* Verde sólido */
+    border-color: var(--_16c098-background);
+    /* Verde sólido */
   }
+
   50% {
-    border-color: transparent ; /* Transparente */
+    border-color: transparent;
+    /* Transparente */
   }
+
   100% {
-    border-color: var(--_16c098-background) ; /* Verde sólido nuevamente */
+    border-color: var(--_16c098-background);
+    /* Verde sólido nuevamente */
   }
 }
 
@@ -1660,10 +1666,9 @@ svg{
   }
 }
 
-.dotsWrapperHover {
-}
+.dotsWrapperHover {}
 
-.dotsWrapperHover:hover{
+.dotsWrapperHover:hover {
   .shadowContainer {
     opacity: 1;
   }
@@ -1673,8 +1678,8 @@ svg{
   background-color: var(--_52525261-background);
   transition: all 300ms;
   margin-left: 6px;
-  width:15px;
-  height:27px;
+  width: 15px;
+  height: 27px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1685,21 +1690,22 @@ svg{
   transform: translate(-50%, -50%);
   opacity: 0;
 }
-.dotsWrapperHoverHorizontal{}
 
-.dotsWrapperHoverHorizontal:hover{
+.dotsWrapperHoverHorizontal {}
+
+.dotsWrapperHoverHorizontal:hover {
   .shadowContainerHorizontal {
     opacity: 1;
   }
 }
 
 
-.shadowContainerHorizontal{
-    background-color: var(--_52525261-background);
+.shadowContainerHorizontal {
+  background-color: var(--_52525261-background);
   transition: all 300ms;
   margin-top: -2px;
-  width:27px;
-  height:12px;
+  width: 27px;
+  height: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1717,24 +1723,24 @@ svg{
   z-index: 1;
   color: transparent;
   font-size: 13px;
-       top: 13px;
-       left: 22px; 
-     /* left: 2px; 
+  top: 13px;
+  left: 22px;
+  /* left: 2px; 
      margin: -15px 0 0 0;  */
-     letter-spacing: 0.0113em;
-       pointer-events: none;
+  letter-spacing: 0.0113em;
+  pointer-events: none;
 
 }
 
 .arrobaText {
   /* color: #007bff; */
   /* font-weight: bold; */
-  color:transparent;
-    pointer-events: auto;
+  color: transparent;
+  pointer-events: auto;
   cursor: pointer;
   position: relative;
-      font-size: 13px;
-    /* letter-spacing: 0.07em; */
+  font-size: 13px;
+  /* letter-spacing: 0.07em; */
 }
 
 .mentionWrapper {
@@ -1748,7 +1754,8 @@ svg{
   top: 100%;
   left: 0;
   z-index: 10;
-  display: none; /* Ocultás por defecto */
+  display: none;
+  /* Ocultás por defecto */
 }
 
 .mentionWrapper:hover :global(.miniProfileModal) {
@@ -1766,14 +1773,88 @@ svg{
   /* text-decoration: none;
   color: inherit;
   background: none; */
-  background-color:  inherit !important;
+  background-color: inherit !important;
   color: inherit !important;
-  cursor: default !important; /* opcional */
+  cursor: default !important;
+  /* opcional */
 }
 
-.groupTitle{
-    font-size: 12px;
-    padding: 8px;
-    color: var(--black-color);
-    background-color: var(--f4-background);
+.groupTitle {
+  font-size: 12px;
+  padding: 8px;
+  color: var(--black-color);
+  background-color: var(--f4-background);
+}
+
+
+
+.messageDrag {
+  .messageDragContainer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 600px;
+    max-width: 800px;
+    margin: 20px auto;
+
+    .messageDragAgent {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      overflow-y: auto;
+      height: 60vh;
+      padding: 0px 2px;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+
+
+      .messageDragAgentItem {
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 64px;
+        border: 2px dashed red;
+        border-radius: 10px;
+        color: red;
+        cursor: pointer;
+      }
+    }
+  }
+
+
+  .messageDragAttachment {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 60vh;
+    border-radius: 10px;
+    border: 2px dashed #16c098;
+    padding: 10px;
+    background: #cdece445;
+    cursor: pointer;
+
+    svg {
+      width: 100px;
+      height: 100px;
+      fill: #16c098;
+    }
+
+    p {
+      margin: 0;
+      font-size: 20px;
+      color: #16c098;
+    }
+  }
 }

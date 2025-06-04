@@ -832,16 +832,16 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             maxWidth: "50%",
             minHeight: "69vh",
             position: "absolute",
-            bottom: "24%",
-            left: "18.5%"
+            top: "46px",
+            left: "100px"
           }}
         >
-          <div style={{ top: "49%", left: "32%" }} className={`${styles.sidebar}`}>
             <PopUpNews
               noticia={selectedNews}
               onClose={() => setShowPopUpNews(false)}
             />
-          </div>
+            {/* <div style={{ top: "49%", left: "32%" }} className={`${styles.sidebar}`}>
+            </div> */}
         </ModalBlackBgTemplate>
       }
 

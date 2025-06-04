@@ -23,6 +23,7 @@ import { ReactComponent as SoundOnIcon } from "../../assets/SoundOnIcon.svg";
 import { ReactComponent as SoundOffIcon } from "../../assets/SoundOffIcon.svg";
 import { ReactComponent as Pinned } from "../../assets/PinnedIcon.svg";
 import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
+import { ReactComponent as IconAttach } from "../../assets/attach.svg";
 import horizontalDots from "../../assets/S3/horizontalDots.svg";
 import * as XLSX from "xlsx";
 import ImageEmpty from "../../assets/ImageEmpty.svg";
@@ -156,7 +157,7 @@ const ChatMenu = ({
     console.log("addMessage");
     dispatch(clearCurrentChat());
     // navigate(`/admin/chat/${agentId}/${uuidv4()}`);
-    navigate(`/admin/agent`,{ state: { backgroundLocation: location } });
+    navigate(`/admin/agent`, { state: { backgroundLocation: location } });
   };
 
   const handleDeleteMessage = async (chatId) => {
@@ -495,14 +496,14 @@ const ChatMenu = ({
                         });
                       }}
                     >
-                        <div className={styles.dotsWrapperHover}>
-                      <img
-                        src={horizontalDots}
-                        alt="horizontalDots"
-                        className={`${styles.verticalDots} }`}
-                      />
-                      <div className={styles.shadowContainer} ></div>
-                        </div>
+                      <div className={styles.dotsWrapperHover}>
+                        <img
+                          src={horizontalDots}
+                          alt="horizontalDots"
+                          className={`${styles.verticalDots} }`}
+                        />
+                        <div className={styles.shadowContainer} ></div>
+                      </div>
                       {/* <HorizontalDots className={styles.icon} /> */}
                     </button>
                   </div>
@@ -545,9 +546,9 @@ const ChatMenu = ({
                   return (
                     <div key={group}>
                       {/* <h3>{groupTitle}</h3> */}
-                       <div className={styles.groupTitle}    >
-                      <strong>{groupTitle}</strong>
-                    </div>
+                      <div className={styles.groupTitle}    >
+                        <strong>{groupTitle}</strong>
+                      </div>
                       <ul>
                         {filteredChats
 
@@ -615,13 +616,13 @@ const ChatMenu = ({
                                   {/* <div className={styles.dotsWrapperHover}> */}
 
                                   <div className={styles.dotsWrapperHoverHorizontal}>
-                            <img src={horizontalDots} alt="horizontalDots" />
-                      <div className={styles.shadowContainerHorizontal} ></div>
-                        </div>
-                                  
-                      {/* <div className={styles.shadowContainer} ></div>
+                                    <img src={horizontalDots} alt="horizontalDots" />
+                                    <div className={styles.shadowContainerHorizontal} ></div>
+                                  </div>
+
+                                  {/* <div className={styles.shadowContainer} ></div>
                         </div> */}
-                        {" "}
+                                  {" "}
                                   {/* <HorizontalDots className={styles.icon} /> */}
                                 </button>
                               </div>
@@ -684,14 +685,14 @@ const ChatMenu = ({
                             }}
                           >
                             <div className={styles.dotsWrapperHoverHorizontal}>
-                            <img src={horizontalDots} alt="options" />
-                      <div className={styles.shadowContainerHorizontal} ></div>
-                        </div>
+                              <img src={horizontalDots} alt="options" />
+                              <div className={styles.shadowContainerHorizontal} ></div>
+                            </div>
                           </button>
                         </div>
                       </li>
                     ))}
-                   
+
                   {/* Texto separador */}
                   {[...filteredAgents].some((agent) => agent.type === "public") && (
                     <li className={`${styles.publicAgentsLabel} ${styles.liSinHover}`}>
@@ -743,10 +744,10 @@ const ChatMenu = ({
                               });
                             }}
                           >
-                             <div className={styles.dotsWrapperHoverHorizontal}>
-                            <img src={horizontalDots} alt="options" />
-                      <div className={styles.shadowContainerHorizontal} ></div>
-                        </div>
+                            <div className={styles.dotsWrapperHoverHorizontal}>
+                              <img src={horizontalDots} alt="options" />
+                              <div className={styles.shadowContainerHorizontal} ></div>
+                            </div>
                           </button>
                         </div>
                       </li>
@@ -938,21 +939,21 @@ export const ChatBody = ({
   const textareaRef = useRef(null);
   const [scrollTop, setScrollTop] = useState(0);
 
-      const handleClickFocus = () => {
-  textareaRef.current?.focus();
-};
-
-  useEffect(() => {
-  const textarea = textareaRef.current;
-  if (!textarea) return;
-
-  const handleScroll = () => {
-    setScrollTop(textarea.scrollTop);
+  const handleClickFocus = () => {
+    textareaRef.current?.focus();
   };
 
-  textarea.addEventListener('scroll', handleScroll);
-  return () => textarea.removeEventListener('scroll', handleScroll);
-}, []);
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    const handleScroll = () => {
+      setScrollTop(textarea.scrollTop);
+    };
+
+    textarea.addEventListener('scroll', handleScroll);
+    return () => textarea.removeEventListener('scroll', handleScroll);
+  }, []);
 
 
 
@@ -960,7 +961,7 @@ export const ChatBody = ({
   // Efecto para hacer scroll cuando cambian los mensajes
   const contactsRef = useRef(null);
 
-   const handleBlur = (event) => {
+  const handleBlur = (event) => {
     setTimeout(() => {
       if (
         contactsRef.current &&
@@ -982,7 +983,7 @@ export const ChatBody = ({
         // setChatAgentId(new_id);
         setIdSelectedAgent(null);
         // setShowNewAgent && setShowNewAgent(true);
-        navigate(`/admin/agent`,{ state: { backgroundLocation: location } });
+        navigate(`/admin/agent`, { state: { backgroundLocation: location } });
       },
     },
     {
@@ -1217,20 +1218,20 @@ export const ChatBody = ({
     fn();
   }, []);
 
-  const [muted,setMuted] = useState(false)
+  const [muted, setMuted] = useState(false)
 
-const handleToggleSound = () => {
-  const current = localStorage.getItem("mutedSound");
+  const handleToggleSound = () => {
+    const current = localStorage.getItem("mutedSound");
 
-  // Convertir el valor actual a booleano (puede ser null, "true" o "false")
-  const isMuted = current === "true";
-  setMuted(isMuted)
-  // Invertir el valor
-  const newValue = !isMuted;
+    // Convertir el valor actual a booleano (puede ser null, "true" o "false")
+    const isMuted = current === "true";
+    setMuted(isMuted)
+    // Invertir el valor
+    const newValue = !isMuted;
 
-  // Guardarlo como string
-  localStorage.setItem("mutedSound", newValue.toString());
-};
+    // Guardarlo como string
+    localStorage.setItem("mutedSound", newValue.toString());
+  };
 
 
   // const verifyToken = (token) => {
@@ -1380,7 +1381,26 @@ console.log('groupedMessagesgroupedMessages',groupedMessages)
         className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}`}
       >
 
+        <div className={styles.messageDrag}>
+          <div className={styles.messageDragContainer}>
+            <div className={styles.messageDragAgent}>
+              {[1,2,3,4,5,6,7,8,9,10].map((item, index) => (
+                <div key={index} className={styles.messageDragAgentItem}>
+                  hello agent
+                </div>
+              ))}
+            </div>
+            <div className={styles.messageDragAttachment}>
+              <IconAttach />
+              <p>
+                Adjuntar el archivo
+              </p>
+            </div>
+          </div>
+        </div>
+
         <div
+        style={{display: 'none'}}
           className={`${styles.messageContainer} `}
           ref={messageContainerRef}
         >
@@ -1520,26 +1540,26 @@ console.log('groupedMessagesgroupedMessages',groupedMessages)
                             <div className={`${styles.isAction} ${message.text.length >= 4 ? styles.big : ''}`}>
                               {/* <p>{JSON.stringify(message.text)}</p> */}
                               {message.text.map((item, index) => (
-                                <div 
-                                key={index}
-                                onMouseEnter={() => {
-                                  const isMuted = localStorage.getItem("mutedSound") === "true";
-                                  
-                                  if (!isMuted) {
-                                    // Detener cualquier síntesis de voz en curso
+                                <div
+                                  key={index}
+                                  onMouseEnter={() => {
+                                    const isMuted = localStorage.getItem("mutedSound") === "true";
+
+                                    if (!isMuted) {
+                                      // Detener cualquier síntesis de voz en curso
+                                      window.speechSynthesis.cancel();
+
+                                      // Crear y reproducir el nuevo texto
+                                      const utterance = new SpeechSynthesisUtterance(item.text);
+                                      utterance.lang = 'es-ES'; // Configurar el idioma a español
+                                      window.speechSynthesis.speak(utterance);
+                                    }
+                                  }}
+
+                                  onMouseLeave={() => {
+                                    // Detener la síntesis de voz cuando el mouse sale
                                     window.speechSynthesis.cancel();
-                                
-                                    // Crear y reproducir el nuevo texto
-                                    const utterance = new SpeechSynthesisUtterance(item.text);
-                                    utterance.lang = 'es-ES'; // Configurar el idioma a español
-                                    window.speechSynthesis.speak(utterance);
-                                  }
-                                }}
-                                
-                                onMouseLeave={() => {
-                                  // Detener la síntesis de voz cuando el mouse sale
-                                  window.speechSynthesis.cancel();
-                                }}
+                                  }}
                                 >
                                   <div>
                                     {item.icon}
@@ -1579,7 +1599,7 @@ console.log('groupedMessagesgroupedMessages',groupedMessages)
               <p>{t("loading")}</p>
             </div>
           )}
-                   {/* <ContactsPopup
+          {/* <ContactsPopup
               ref={contactsRef}
               // handleContactClick={handleContactClick}
               // handleAssetClick={handleAssetClick}
@@ -1587,6 +1607,7 @@ console.log('groupedMessagesgroupedMessages',groupedMessages)
               inputValue={inputValue}
             /> */}
         </div>
+
         {selectedAgent?.instructions?.length > 0 && messages?.length === 0 && (
           <div className={styles.buttonContainer}>
             {selectedAgent.instructions.map((instruction, index) => (
@@ -1604,8 +1625,8 @@ console.log('groupedMessagesgroupedMessages',groupedMessages)
             ))}
           </div>
         )}
-        {isAgentPopup
-          ? userData?.instructions &&
+
+        {isAgentPopup ? userData?.instructions &&
           messages?.length === 0 && (
             <div className={styles.buttonContainer}>
               {userData?.instructions.map((instruction, index) => (
@@ -1651,26 +1672,24 @@ console.log('groupedMessagesgroupedMessages',groupedMessages)
               )} */}
             </div>
           </div>
-      <div >
-            {/* <div className={`${styles.chatContainerBorder} ${isLoadBot && styles.chatContainerBorderAnimation}`}> */}
-            <div >
-          
-            <div
-              className={`${styles.chat} ${isLoadBot && styles.chatContainerBorderAnimation}`}
-              onDragOver={(e) => e.preventDefault()} // Necesario para permitir el drop
-              onDrop={(e) => {
-                e.preventDefault();
-                const files = e.dataTransfer.files;
-                if (files && files.length > 0) {
-                  const file = files[0];
-                  const isPDF =
-                    file.type === "application/pdf" ||
-                    file.name.toLowerCase().endsWith(".pdf");
+          <div >
+              <div
+                className={`${styles.chat} ${isLoadBot && styles.chatContainerBorderAnimation}`}
+                onDragOver={(e) => e.preventDefault()} // Necesario para permitir el drop
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const files = e.dataTransfer.files;
+                  if (files && files.length > 0) {
+                    const file = files[0];
+                    const isPDF =
+                      file.type === "application/pdf" ||
+                      file.name.toLowerCase().endsWith(".pdf");
 
-                  if (!isPDF) {
-                    alert("Solo se permiten archivos PDF.");
-                    return;
-                  }
+                    if (!isPDF) {
+                      alert("Solo se permiten archivos PDF.");
+                      return;
+                    }
+
 
                   handleFileChange({ target: { files } }); // Simula el input
                 }
@@ -1725,30 +1744,91 @@ console.log('groupedMessagesgroupedMessages',groupedMessages)
                     });
                     setFilePayload(null);
                     setFileInfo(null);
+
+                    handleFileChange({ target: { files } }); // Simula el input
+
                   }
                 }}
-              />
-              {fileInfo && (
-                <div className={styles.fileContainer}>
-                  <div
-                    className={styles.deleteFileButton}
-                    onClick={() => {
+              >
+                {containsArroba &&
+                  <ContactsPopup
+                    ref={contactsRef}
+                    handleSelectItem={handleSelectItem}
+                    type={'chat'}
+                    inputValue={inputValue.split("@").pop()}
+                    customStyle={{
+                      top: "initial",
+                      bottom: "100%", width: "55%",
+                      padding: "4px", maxWidth: "270px",
+                      background: "#fafafa", boxShadow: "0 2px 10px #0000001a", gap: "0px"
+                    }}
+                    handleClickFocus={handleClickFocus}
+                  />
+                }
+                {inputValue && <div style={{
+                  transform: `translateY(-${scrollTop - 2}px)`,
+                }} className={`${styles.highlight}`} aria-hidden="true">{parseText(inputValue)}</div>}
+                <textarea
+                  ref={textareaRef}
+                  spellCheck="false"
+                  type="text"
+                  placeholder={
+                    selectedAgent
+                      ? t("talkWith") + " " + selectedAgent?.name
+                      : t("talkToFacturaGPT")
+                  }
+                  value={inputValue}
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={(e) => {
+                    setIsFocused(false)
+                    handleBlur(e)
+                  }}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      setInputValue("");
+                      // verifyToken(e.target.value);
+                      e.preventDefault(); // Prevents newline
+                      handleChat({
+                        text: inputValue,
+                        agent: selectedAgent?.name,
+                        agentId: selectedAgent?._id,
+                        file: filePayload,
+                      });
                       setFilePayload(null);
                       setFileInfo(null);
-                    }}
-                  >
-                    X
+                    }
+                  }}
+                />
+                {fileInfo && (
+                  <div className={styles.fileContainer}>
+                    <div
+                      className={styles.deleteFileButton}
+                      onClick={() => {
+                        setFilePayload(null);
+                        setFileInfo(null);
+                      }}
+                    >
+                      X
+                    </div>
+                    <div className={styles.iconFileContainer}>
+                      {imageExtensions.includes(
+                        fileInfo.name.split(".").pop().toLowerCase()
+                      ) ? (
+                        <ImageIcon />
+                      ) : (
+                        <FileIcon />
+                      )}
+                    </div>
+                    <div>
+                      <p>{fileInfo.name}</p>
+                      <span>{fileInfo.name.split(".").pop()}</span>
+                    </div>
                   </div>
-                  <div className={styles.iconFileContainer}>
-                    {imageExtensions.includes(
-                      fileInfo.name.split(".").pop().toLowerCase()
-                    ) ? (
-                      <ImageIcon />
-                    ) : (
-                      <FileIcon />
-                    )}
-                  </div>
+                )}
+                <div className={styles.optionsChat}>
                   <div>
+
                     <p>{fileInfo.name}</p>
                     <span>{fileInfo.name.split(".").pop()}</span>
                   </div>
@@ -1798,21 +1878,23 @@ console.log('groupedMessagesgroupedMessages',groupedMessages)
                         />
                       )}
 
-                      {/* <button
+
+                        {/* <button
                         data-tooltip={t("helpCenter")}
                         onClick={() => navigate("/help")}
                       >
                         <HelpIconChat /> {t("help")}
                       </button> */}
-                    </>
-                  )}
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".pdf, .jpg, .jpeg, .xlsx,.png, .jpg, j.peg, .gif, .bmp, .svg, .webp"
-                    style={{ display: "none" }} // Lo hace invisible
-                    onChange={handleFileChange}
-                  />
+                      </>
+                    )}
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept=".pdf, .jpg, .jpeg, .xlsx,.png, .jpg, j.peg, .gif, .bmp, .svg, .webp"
+                      style={{ display: "none" }} // Lo hace invisible
+                      onChange={handleFileChange}
+                    />
+
 
                   <button
                     data-tooltip={t("attachFile")}
@@ -1837,145 +1919,149 @@ console.log('groupedMessagesgroupedMessages',groupedMessages)
                     {muted ? <SoundOnIcon />  : <SoundOffIcon /> }
                   </button>
 
-                </div>
-                <div>
+                
+
+                  </div>
+                  <div>
 
 
                   {/* {messages?.length >= 1 && ( */}
                     <div onClick={restartLastMessageFn} className={styles.restartButton} style={{
+
                       color: autoClear && 'black'
                     }}>Auto-clear</div>
-                  {/* )} */}
-                  {inputValue.length >= 1&& (
+                    {/* )} */}
+                    {inputValue.length >= 1 && (
 
-                    <button
-                    data-tooltip={!isLoadBot ? t("sendMessage") : t('pauseChat')}
-                    className={`${styles.sendMessageBtn} `}
-                    onClick={() => {
-                      handleChat({
-                        text: inputValue,
-                        agent: selectedAgent?.name,
-                        agentId: selectedAgent?._id,
-                        file: filePayload,
-                      });
-                      setFilePayload(null);
-                      setFileInfo(null);
-                    }}
-                    disabled={!inputValue}
-                    >
-                    {!isLoadBot ? (
-                      <img src={arrowUp} alt="Icon" />
-                    ) : (
-                      <img src={pauseIcon} alt="icon" />
+                      <button
+                        data-tooltip={!isLoadBot ? t("sendMessage") : t('pauseChat')}
+                        className={`${styles.sendMessageBtn} `}
+                        onClick={() => {
+                          handleChat({
+                            text: inputValue,
+                            agent: selectedAgent?.name,
+                            agentId: selectedAgent?._id,
+                            file: filePayload,
+                          });
+                          setFilePayload(null);
+                          setFileInfo(null);
+                        }}
+                        disabled={!inputValue}
+                      >
+                        {!isLoadBot ? (
+                          <img src={arrowUp} alt="Icon" />
+                        ) : (
+                          <img src={pauseIcon} alt="icon" />
+                        )}
+                      </button>
                     )}
-                  </button>
-                    )}
-                </div>
-              </div>
-              {messages?.length === 0 &&
-                inputValue &&
-                isFocused &&
-                !isAgentPopup && (
-                  <div className={styles.recommendesQuestionsContainer}>
-                    <div className={styles.recomendQuestions}>
-                      {recommendedQuestions.map((text, index) => {
-                        // Normalizar y eliminar acentos, pero mantener los espacios
-                        const normalizedText = text
-                          .normalize("NFD")
-                          .replace(/[\u0300-\u036f]/g, "")
-                          .toLowerCase();
-
-                        const normalizedInputValue = inputValue
-                          .normalize("NFD")
-                          .replace(/[\u0300-\u036f]/g, "")
-                          .toLowerCase();
-
-                        // Verificar si el inputValue está contenido en el texto (hacia adelante)
-                        const forwardMatchIndex =
-                          normalizedText.indexOf(normalizedInputValue);
-
-                        // Verificar si el inputValue está contenido en el texto (hacia atrás)
-                        const backwardMatchIndex =
-                          normalizedText.lastIndexOf(normalizedInputValue);
-
-                        // Si no hay coincidencia, no mostrar nada
-                        if (
-                          forwardMatchIndex === -1 &&
-                          backwardMatchIndex === -1
-                        ) {
-                          return null; // No renderizar nada si no hay coincidencia
-                        }
-
-                        const matchIndex =
-                          forwardMatchIndex !== -1
-                            ? forwardMatchIndex
-                            : backwardMatchIndex;
-                        const matchLength = inputValue.length;
-
-                        return (
-                          <div
-                            key={index}
-                            onMouseDown={() =>
-                              handleChat({
-                                text: text,
-                                agent: selectedAgent?.name,
-                              })
-                            }
-                          >
-                            <p>
-                              <span style={{ color: "black" }}>
-                                {text.slice(0, matchIndex)}
-                              </span>
-
-                              <span style={{ color: "black" }}>
-                                {text.slice(matchIndex, matchIndex + matchLength)}
-                              </span>
-
-                              {text.slice(matchIndex + matchLength)}
-                            </p>
-                            <Arrow />
-                          </div>
-                        );
-                      })}
-                    </div>
                   </div>
-                )}
-            </div>
+                </div>
+                {messages?.length === 0 &&
+                  inputValue &&
+                  isFocused &&
+                  !isAgentPopup && (
+                    <div className={styles.recommendesQuestionsContainer}>
+                      <div className={styles.recomendQuestions}>
+                        {recommendedQuestions.map((text, index) => {
+                          // Normalizar y eliminar acentos, pero mantener los espacios
+                          const normalizedText = text
+                            .normalize("NFD")
+                            .replace(/[\u0300-\u036f]/g, "")
+                            .toLowerCase();
+
+                          const normalizedInputValue = inputValue
+                            .normalize("NFD")
+                            .replace(/[\u0300-\u036f]/g, "")
+                            .toLowerCase();
+
+                          // Verificar si el inputValue está contenido en el texto (hacia adelante)
+                          const forwardMatchIndex =
+                            normalizedText.indexOf(normalizedInputValue);
+
+                          // Verificar si el inputValue está contenido en el texto (hacia atrás)
+                          const backwardMatchIndex =
+                            normalizedText.lastIndexOf(normalizedInputValue);
+
+                          // Si no hay coincidencia, no mostrar nada
+                          if (
+                            forwardMatchIndex === -1 &&
+                            backwardMatchIndex === -1
+                          ) {
+                            return null; // No renderizar nada si no hay coincidencia
+                          }
+
+                          const matchIndex =
+                            forwardMatchIndex !== -1
+                              ? forwardMatchIndex
+                              : backwardMatchIndex;
+                          const matchLength = inputValue.length;
+
+                          return (
+                            <div
+                              key={index}
+                              onMouseDown={() =>
+                                handleChat({
+                                  text: text,
+                                  agent: selectedAgent?.name,
+                                })
+                              }
+                            >
+                              <p>
+                                <span style={{ color: "black" }}>
+                                  {text.slice(0, matchIndex)}
+                                </span>
+
+                                <span style={{ color: "black" }}>
+                                  {text.slice(matchIndex, matchIndex + matchLength)}
+                                </span>
+
+                                {text.slice(matchIndex + matchLength)}
+                              </p>
+                              <Arrow />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+              </div>
           </div>
-      </div>
           {!isAgentPopup && renderMessage()}
         </div>
-       {windowWidth >= 768 ? (
-  !inputValue && messages?.length === 0 && !isAgentPopup ? (
-    <div className={styles.buttonContainer}>
-      {actions.map((action, index) => (
-        <button
-          key={index}
-          onClick={() =>
-            handleChat({
-              text: action.text,
-              agent: selectedAgent?.name,
-              id: action?.id,
-            })
-          }
-        >
-          <img src={action.img} alt="Icon" />
-          {action.text}
-          <GrayDiagonalArrow />
-        </button>
-      ))}
-    </div>
-  ) : null
-) : (
-  <Scroller
-    direction="left"
-    speed="slow"
-    handleChat={handleChat}
-    isArray={true}
-    content={actions}
-    selectedAgent={selectedAgent}
-  />
-)}
+        
+
+        {windowWidth >= 768 ? (
+          !inputValue && messages?.length === 0 && !isAgentPopup ? (
+            <div className={styles.buttonContainer}>
+              {actions.map((action, index) => (
+                <button
+                  key={index}
+                  onClick={() =>
+                    handleChat({
+                      text: action.text,
+                      agent: selectedAgent?.name,
+                      id: action?.id,
+                    })
+                  }
+                >
+                  <img src={action.img} alt="Icon" />
+                  {action.text}
+                  <GrayDiagonalArrow />
+                </button>
+              ))}
+            </div>
+          ) : null
+        ) : (
+          <Scroller
+            direction="left"
+            speed="slow"
+            handleChat={handleChat}
+            isArray={true}
+            content={actions}
+            selectedAgent={selectedAgent}
+          />
+        )}
 
         {!inputValue && messages?.length === 0 && !isAgentPopup && (
           <ChatTags handleChat={handleChat} />
@@ -2014,7 +2100,7 @@ console.log('groupedMessagesgroupedMessages',groupedMessages)
   );
 };
 
-const ChatView = ({}) => {
+const ChatView = ({ }) => {
   const [t] = useTranslation("ChatView");
   const { agentId, chatId } = useParams();
   const navigate = useNavigate();
@@ -2034,7 +2120,7 @@ const ChatView = ({}) => {
   const { user } = useSelector((state) => state.user);
   const location = useLocation();
   const [newChat, setNewChat] = useState()
-  const [containsArroba, setContainsArroba ] = useState(null)
+  const [containsArroba, setContainsArroba] = useState(null)
   const [arrobaCount, setArrobaCount] = useState(0)
   const [selectItemCount, setSelectItemCount] = useState(0)
   const [showMiniProfileModal, setShowMiniProfileModal] = useState()
@@ -2043,84 +2129,86 @@ const ChatView = ({}) => {
   const { rowId, selectedAgentState } = location.state || {}; // Obtener la variable que pasaste
   // console.log("enviando el id por contacts", rowId);
 
-  useEffect(()=>{
+  useEffect(() => {
     // console.log('esto es entra al useEffect de inputValue')
     if (inputValue.includes("@")) {
       // console.log('esto es detecta un arroba')
       const countArroba = (text) => text.split('@').length - 1;
       const currentCount = countArroba(inputValue)
+      // console.log('esto es arrobaCount',arrobaCount)
+      // console.log('esto es selectItemCount',selectItemCount)
+      if (currentCount < arrobaCount) {
         // console.log('esto es arrobaCount',arrobaCount)
         // console.log('esto es selectItemCount',selectItemCount)
-      if(currentCount < arrobaCount){
-        // console.log('esto es arrobaCount',arrobaCount)
-        // console.log('esto es selectItemCount',selectItemCount)
-        setSelectItemCount(selectItemCount -1)
+        setSelectItemCount(selectItemCount - 1)
         setArrobaCount(arrobaCount)
         let newItemsSelected = [...itemsSelected]
-        newItemsSelected = newItemsSelected.slice(0,-1)
+        newItemsSelected = newItemsSelected.slice(0, -1)
         setItemsSelected([...newItemsSelected])
       }
       setArrobaCount(currentCount)
       // console.log('esto es currentCount',currentCount)
       // console.log('esto es selectItemCount',selectItemCount)
-      if(currentCount > selectItemCount){
+      if (currentCount > selectItemCount) {
         // console.log('esto es entra al if de arrobaCount')
-          setContainsArroba(true)
-      }else setContainsArroba(false)
-    } else {setSelectItemCount(0)
+        setContainsArroba(true)
+      } else setContainsArroba(false)
+    } else {
+      setSelectItemCount(0)
       setItemsSelected([])
-      setContainsArroba(false)}
-  },[inputValue])
+      setContainsArroba(false)
+    }
+  }, [inputValue])
 
   // console.log('esto es containsArroba',containsArroba)
 
   const handleSelectItem = (item) => {
-   const prev = inputValue.split("@").slice(0,-1).join("@")
+    const prev = inputValue.split("@").slice(0, -1).join("@")
     setInputValue(`${prev}@${item.name ? item.name : item.contactName ? item.contactName : "not found"}`)
     setSelectItemCount(selectItemCount + 1)
-    setItemsSelected([...itemsSelected,item ])
+    setItemsSelected([...itemsSelected, item])
   }
 
   const parseText = (text) => {
-  const regex = /(@\w+)/g;
-  const parts = text.split(regex);
-  return parts.map((part, index) => {
-    if (part.startsWith('@')) {
-      return (
-        <span  onMouseEnter={() =>{if(part != "@not" && !containsArroba) setShowMiniProfileModal(((index+1)/2)-1)}}
-          onMouseLeave={() => setShowMiniProfileModal(false)} key={index} className={styles.mentionWrapper}>
+    const regex = /(@\w+)/g;
+    const parts = text.split(regex);
+    return parts.map((part, index) => {
+      if (part.startsWith('@')) {
+        return (
+          <span onMouseEnter={() => { if (part != "@not" && !containsArroba) setShowMiniProfileModal(((index + 1) / 2) - 1) }}
+            onMouseLeave={() => setShowMiniProfileModal(false)} key={index} className={styles.mentionWrapper}>
 
-        <span
-          key={index}
-          className={styles.arrobaText}
-          onClick={() => {
-            if(part != "@not" && !containsArroba){
-            if("name" in itemsSelected[((index+1)/2)-1]){
-             dispatch(setAsset(itemsSelected[((index+1)/2)-1]));
-             dispatch(setFatherNewAsset(chatId ? 'chatId' : agentId ? 'agentId' :  'chat'))
-             dispatch(setIdFatherNewAsset(chatId ? {agentId,chatId} : agentId ))
-             navigate(`/admin/assets/${itemsSelected[((index+1)/2)-1]._id}`,{ state: { backgroundLocation: location } });
-            }else if("contactName" in itemsSelected[((index+1)/2)-1]){
-              dispatch(setContact(itemsSelected[((index+1)/2)-1]));
-              dispatch(setFatherNewContact(chatId ? 'chatId' : agentId ? 'agentId' :  'chat'));
-              dispatch(setFatherIdNewContact(chatId ? {agentId,chatId} : agentId ))
-              navigate(`/admin/contacts/${itemsSelected[((index+1)/2)-1]._id}`,{ state: { backgroundLocation: location } });
-            }
-          }
-          }}
-        >
-          {part}
-        </span>
-          {showMiniProfileModal === ((index+1)/2)-1 && 
-          <MiniProfileModal item={itemsSelected[((index+1)/2)-1]} showMiniProfileModal={showMiniProfileModal} index={((index+1)/2)-1} name={itemsSelected[((index+1)/2)-1]?.name ? itemsSelected[((index+1)/2)-1].name : itemsSelected[((index+1)/2)-1]?.contactName ? itemsSelected[((index+1)/2)-1].contactName : ""}
-            email={itemsSelected[((index+1)/2)-1]?.companyEmail ? itemsSelected[((index+1)/2)-1].companyEmail : itemsSelected[((index+1)/2)-1]?.description ? itemsSelected[((index+1)/2)-1].description : ""}
-             imageUrl={itemsSelected[((index+1)/2)-1]?.image ? itemsSelected[((index+1)/2)-1].image : emptyImage}/> }
-        </span>
-      );
-    }
-    return part;
-  });
-};
+            <span
+              key={index}
+              className={styles.arrobaText}
+              onClick={() => {
+                if (part != "@not" && !containsArroba) {
+                  if ("name" in itemsSelected[((index + 1) / 2) - 1]) {
+                    dispatch(setAsset(itemsSelected[((index + 1) / 2) - 1]));
+                    dispatch(setFatherNewAsset(chatId ? 'chatId' : agentId ? 'agentId' : 'chat'))
+                    dispatch(setIdFatherNewAsset(chatId ? { agentId, chatId } : agentId))
+                    navigate(`/admin/assets/${itemsSelected[((index + 1) / 2) - 1]._id}`, { state: { backgroundLocation: location } });
+                  } else if ("contactName" in itemsSelected[((index + 1) / 2) - 1]) {
+                    dispatch(setContact(itemsSelected[((index + 1) / 2) - 1]));
+                    dispatch(setFatherNewContact(chatId ? 'chatId' : agentId ? 'agentId' : 'chat'));
+                    dispatch(setFatherIdNewContact(chatId ? { agentId, chatId } : agentId))
+                    navigate(`/admin/contacts/${itemsSelected[((index + 1) / 2) - 1]._id}`, { state: { backgroundLocation: location } });
+                  }
+                }
+              }}
+            >
+              {part}
+            </span>
+            {showMiniProfileModal === ((index + 1) / 2) - 1 &&
+              <MiniProfileModal item={itemsSelected[((index + 1) / 2) - 1]} showMiniProfileModal={showMiniProfileModal} index={((index + 1) / 2) - 1} name={itemsSelected[((index + 1) / 2) - 1]?.name ? itemsSelected[((index + 1) / 2) - 1].name : itemsSelected[((index + 1) / 2) - 1]?.contactName ? itemsSelected[((index + 1) / 2) - 1].contactName : ""}
+                email={itemsSelected[((index + 1) / 2) - 1]?.companyEmail ? itemsSelected[((index + 1) / 2) - 1].companyEmail : itemsSelected[((index + 1) / 2) - 1]?.description ? itemsSelected[((index + 1) / 2) - 1].description : ""}
+                imageUrl={itemsSelected[((index + 1) / 2) - 1]?.image ? itemsSelected[((index + 1) / 2) - 1].image : emptyImage} />}
+          </span>
+        );
+      }
+      return part;
+    });
+  };
 
 
 
@@ -2465,7 +2553,7 @@ console.log('currenchat?',currentChat)
     if (action.id == 0) {
       console.log("0");
       // setShowNewAgent(true);
-      navigate(`/admin/agent`,{ state: { backgroundLocation: location } });
+      navigate(`/admin/agent`, { state: { backgroundLocation: location } });
       setUserData({
         Capabilities: [
           {
@@ -2615,52 +2703,95 @@ console.log('currenchat?',currentChat)
   //   setFileNameS3={setFileNameS3}
   // >
   return (
-      <div className={styles.chatSection}>
-        <ChatMenu
-          chatId={chatId}
-          agentId={agentId}
-          leftWidth={leftWidth}
-          toggleMenu={toggleMenu}
-          isMobile={isMobile}
+    <div className={styles.chatSection}>
+      <ChatMenu
+        chatId={chatId}
+        agentId={agentId}
+        leftWidth={leftWidth}
+        toggleMenu={toggleMenu}
+        isMobile={isMobile}
+        setShowNewAgent={setShowNewAgent}
+        setSelectedAgent={setSelectedAgent}
+        selectedAgent={selectedAgent}
+        setIdSelectedAgent={setIdSelectedAgent}
+        setMessages={setMessages}
+        setChatAgentId={setChatAgentId}
+        setShowDeleteChatsAgents={setShowDeleteChatsAgents}
+        setSTypeDeleteChatsAgents={setSTypeDeleteChatsAgents}
+        setSelectedChatAgentToDelete={setSelectedChatAgentToDelete}
+        selectedChatAgentToDelete={selectedChatAgentToDelete}
+        setChats={setChats}
+        chats={chats}
+        handleSendMessage={handleSendMessage}
+        setNewChat={setNewChat}
+        newChat={newChat}
+      />
+      {!isMobile && (
+        <div
+          style={{
+            height: "100%",
+            width: "8px",
+            cursor: "ew-resize",
+            // background: "white",
+          }}
+          onMouseDown={handleMouseDown}
+        ></div>
+      )}
+      <ChatBody
+        isLoadBot={isLoadBot}
+        windowWidth={windowWidth}
+        handleChat={handleChat}
+        messages={messages}
+        setMessages={setMessages}
+        inputValue={inputValue}
+        setInputValue={setInputValue}
+        setShowNewAgent={setShowNewAgent}
+        setUserData={setUserData}
+        setIdSelectedAgent={setIdSelectedAgent}
+        setSelectedAgent={setSelectedAgent}
+        selectedAgent={selectedAgent}
+        userData={userData}
+        setChatAgentId={setChatAgentId}
+        chatId={chatId}
+        autoClear={autoClear}
+        setAutoClear={setAutoClear}
+
+        tokenInput={tokenInput}
+        tokenOutput={tokenOutput}
+        timeToFinishResponse={timeToFinishResponse}
+
+
+        newChat={newChat}
+        setNewChat={setNewChat}
+
+        filePayload={filePayload} setFilePayload={setFilePayload}
+        setContainsArroba={setContainsArroba}
+        containsArroba={containsArroba}
+        handleSelectItem={handleSelectItem}
+        parseText={parseText}
+
+      />
+      {showNewAgent && (
+        <NewAgentComponent
           setShowNewAgent={setShowNewAgent}
-          setSelectedAgent={setSelectedAgent}
-          selectedAgent={selectedAgent}
-          setIdSelectedAgent={setIdSelectedAgent}
-          setMessages={setMessages}
-          setChatAgentId={setChatAgentId}
-          setShowDeleteChatsAgents={setShowDeleteChatsAgents}
-          setSTypeDeleteChatsAgents={setSTypeDeleteChatsAgents}
-          setSelectedChatAgentToDelete={setSelectedChatAgentToDelete}
-          selectedChatAgentToDelete={selectedChatAgentToDelete}
-          setChats={setChats}
-          chats={chats}
-          handleSendMessage={handleSendMessage}
-          setNewChat={setNewChat}
-          newChat={newChat}
-        />
-        {!isMobile && (
-          <div
-            style={{
-              height: "100%",
-              width: "8px",
-              cursor: "ew-resize",
-              // background: "white",
-            }}
-            onMouseDown={handleMouseDown}
-          ></div>
-        )}
-        <ChatBody
-          isLoadBot={isLoadBot}
-          windowWidth={windowWidth}
-          handleChat={handleChat}
-          messages={messages}
-          setMessages={setMessages}
-          inputValue={inputValue}
-          setInputValue={setInputValue}
-          setShowNewAgent={setShowNewAgent}
+          idSelectedAgent={idSelectedAgent}
           setUserData={setUserData}
-          setIdSelectedAgent={setIdSelectedAgent}
+          userData={userData}
+          chatAgentId={chatAgentId}
           setSelectedAgent={setSelectedAgent}
+        />
+      )}
+
+      {showCorporativeModal && (
+        // <CorporativeModalText
+        //   title={corporativeTitle}
+        //   message={corporativeMessage}
+        //   setState={setShowCorporativeModal}
+        // />
+        <SelectAgentModal
+          setState={setShowCorporativeModal}
+          setSelectedAgent={setSelectedAgent}
+
           selectedAgent={selectedAgent}
           userData={userData}
           setChatAgentId={setChatAgentId}
@@ -2684,43 +2815,23 @@ console.log('currenchat?',currentChat)
           setTokenOutput={setTokenOutput}
           setTimeToFinishResponse={setTimeToFinishResponse}
 
-        />
-        {showNewAgent && (
-          <NewAgentComponent
-            setShowNewAgent={setShowNewAgent}
-            idSelectedAgent={idSelectedAgent}
-            setUserData={setUserData}
-            userData={userData}
-            chatAgentId={chatAgentId}
-            setSelectedAgent={setSelectedAgent}
-          />
-        )}
 
-        {showCorporativeModal && (
-          // <CorporativeModalText
-          //   title={corporativeTitle}
-          //   message={corporativeMessage}
-          //   setState={setShowCorporativeModal}
-          // />
-          <SelectAgentModal
-            setState={setShowCorporativeModal}
-            setSelectedAgent={setSelectedAgent}
-          />
-        )}
-        {showDeleteChatsAgents && (
-          <DeleteChatAgents
-            user={user}
-            setDeleteChats={setShowDeleteChatsAgents}
-            type={typeDeleteChatsAgents}
-            selectedOption={selectedChatAgentToDelete}
-            setChats={setChats}
-            chats={chats}
-          />
-        )}
-        {showNewContact && <NewBIll setShowNewBill={setShowNewContact} />}
-      </div>
+        />
+      )}
+      {showDeleteChatsAgents && (
+        <DeleteChatAgents
+          user={user}
+          setDeleteChats={setShowDeleteChatsAgents}
+          type={typeDeleteChatsAgents}
+          selectedOption={selectedChatAgentToDelete}
+          setChats={setChats}
+          chats={chats}
+        />
+      )}
+      {showNewContact && <NewBIll setShowNewBill={setShowNewContact} />}
+    </div>
   );
-    {/* </PanelTemplate> */}
+  {/* </PanelTemplate> */ }
 };
 
 export default ChatView;

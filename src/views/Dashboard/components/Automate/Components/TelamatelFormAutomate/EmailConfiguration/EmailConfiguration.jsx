@@ -151,7 +151,6 @@ const EmailConfiguration = ({
     configuration?.mailBoxOutlook,
   ]);
 
-  console.log("setSelectedEmailConnection 123 ==>", setSelectedEmailConnection);
 
   return (
     <div

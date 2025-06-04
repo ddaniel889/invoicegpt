@@ -53,7 +53,6 @@ const DataToSync = ({
   const [t] = useTranslation("AutomatesComponent");
 
   const [variablesEnpoints, setVariablesEnpoints] = useState([]);
-  console.log("variablesEnpoints", variablesEnpoints);
   const [indexInterno, setIndexInterno] = useState(0);
   const [indexSelected, setIndexSelected] = useState(0);
   const [indexAutomate, setIndexAutomate] = useState(0);
@@ -228,7 +227,6 @@ const DataToSync = ({
     );
   };
 
-  console.log("showIndexJsonVariable ==>", showIndexJsonVariable);
 
 
   return (

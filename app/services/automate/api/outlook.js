@@ -108,6 +108,7 @@ const accessTokenOutlook = async (
 
 const buildDynamicFilter = (filters) => {
   const queryParts = [];
+  // const defaultFileTypes = ["PDF", "JPG", "JPEG", "WEBP", ];
   const defaultFileTypes = ["PDF", "PNG", "JPG", "JPEG", "HTML", "XML", "JSON", "WEBP", ];
 
   // Filtro por remitentes
