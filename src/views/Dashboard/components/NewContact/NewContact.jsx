@@ -698,7 +698,6 @@ const NewContact = ({
         console.warn('Tipo de acción no reconocido:', type);
     }
   };
-  console.log('contactData?.selectedtagscontactData?.selectedtags',contactData?.selectedtags.length)
   return (
     <div>
       <div className={styles.bg} onClick={() => handleCloseNewContact()}></div>
@@ -769,9 +768,9 @@ const NewContact = ({
                       // handleBtnsActions('clipboard')
                        setShowAddTags(true)
                        }} >
-                      <GrayTagIcon className={contactData?.selectedtags.length > 0 && styles.activeBtn}/>
+                      <GrayTagIcon className={contactData?.selectedtags?.length > 0 && styles.activeBtn}/>
                     </Button>
-                    {contactData?.companyPhoneNumber.length > 0 && (
+                    {contactData?.companyPhoneNumber?.length > 0 && (
                       <Button type="border" action={() => handleBtnsActions('callPhoneNumber')}>
                       <GreenPhoneIcon />
                     </Button>
