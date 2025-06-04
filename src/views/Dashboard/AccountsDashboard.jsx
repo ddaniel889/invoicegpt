@@ -407,10 +407,8 @@ const AccountsDashboard = () => {
     e.stopPropagation();
     setSelectedRowIndex(selectedRowIndex === rowIndex ? null : rowIndex);
   };
-  console.log("accountSelected", accountSelected);
   const selectAllAccounts = () => {
     if (accountSelected.length === filteredAccounts.length) {
-      console.log("no hay todos seleccionados", filteredAccounts);
       // Si todos los contactes están seleccionados, limpiar la selección
       setAccountSelected([]);
       setAllAssetsInfo([]);

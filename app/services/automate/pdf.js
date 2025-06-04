@@ -187,44 +187,8 @@ const ini_document = `**INSTRUCCIONES**
         systemPrompt = ini_document;
       }
     
-      // if (searchCif) {
-      //   systemPrompt = `Busca los atributos: el CIF del cliente.
-    
-      //     - **CIF**: Puede aparecer al lado de "CIF", "C.I.F.", o variantes similares. 
-      //       - Representado por 1 letra seguida de 8 números, separados opcionalmente por guiones o espacios (por ejemplo, "A-53466839").
-      //       - Puede aparecer sin estar precedido por ninguna etiqueta que haga referencia al CIF. (por ejemplo, "A53466839").
-      //       - No va al lado de full, si aparece full, no es el CIF.
-      //       - Si encuentras el CIF, devuélvelo como un objeto con la propiedad "clientCif" y ese valor. Si no encuentras ninguno, usa {"clientCif": "NOT FOUND"}.
-    
-      //   Devuelve los resultados como un JSON válido, incluyendo ambos atributos.`;
-      // } else {
-      //   systemPrompt = `Tu objetivo es detectar atributos y devolver un bloque de código. 
-    
-      //     - **Formato de la Respuesta**:
-      //       Si no encuentras ningún atributo, devuelve {"error": true}.
-      //       Devuelve en formato JSON correcto:
-      //       {
-      //         "param1": "valor encontrado",
-      //         "param2": "valor encontrado",
-      //         ...
-      //       }
-    
-      //     - **Atributos a detectar**:
-      //       ${document?.prompt || "Sin especificar"}
-      //     `;
-      // }
-    
-      // const agents = searchCif || searchNif ? [] : document?.agents;
-      const agents = [];
-    
-      if (agents && agents.length > 0) {
-        systemPrompt += `\n\nTodas las condiciones extras añádelas en una clave "agent" que es un objeto con clave del id de la condición extra y valor booleano.
-              Pon true si es verdadero, false si no es correcto, y si no hay información posible para contestar, pon null.\n`;
-    
-        agents.forEach((agent) => {
-          systemPrompt += `\nCondición extra ${agent.id}: ${agent.prompt}\n`;
-        });
-      }
+
+  
     
       const conversation = [
         {
@@ -337,30 +301,30 @@ const getGPTDataTelematel = async ({ attach, token }) => {
     let totalPrice = 0; // Track total price in USD
     let allResults = []; // Store all results
 
-    let documentType = null
-    let documentTypeChanged = false
+    let documentType = null;
+    let documentTypeChanged = false;
 
-
-    for (const [index, imageBuffer] of imageBuffers.entries()) {
-      const imageUrl = `data:image/png;base64,${imageBuffer.toString("base64")}`;
-
-      let result = {};
+    // Procesar la primera página de forma especial para obtener el CIF
+    if (imageBuffers.length > 0) {
+      const firstPageBuffer = imageBuffers[0];
+      // console.log(`\n\nProcesando primera página del documento ${attach.originalname}`);
+      
+      let firstPageResult = {};
       let attempts = 0;
       const maxAttempts = 2;
       let clientCifFound = false;
-      // let clientNifFound = false;
 
       while (attempts < maxAttempts) {
         attempts++;
         let attemptResult;
         if (attempts === 1 && !clientCifFound) {
           attemptResult = await processImageSections(
-            imageBuffer,
+            firstPageBuffer,
             token
           );
 
           let attemptResultCif = await processImageSections(
-            imageBuffer,
+            firstPageBuffer,
             token,
             true
           );
@@ -372,22 +336,17 @@ const getGPTDataTelematel = async ({ attach, token }) => {
           if (attemptResultCif.refDocument && attemptResultCif.refDocument !== "NOT FOUND") {
             attemptResult.refDocument = attemptResultCif.refDocument;
           }
-
         } else {
           attemptResult = await documentGPTTelematel({
             token,
-            image: imageUrl,
+            image: `data:image/png;base64,${firstPageBuffer.toString("base64")}`,
           });
-
         }
 
         totalTokens += attemptResult.totalTokens || 0;
         totalPrice += attemptResult.totalPrice || 0;
 
         if (attemptResult.error) {
-          // console.warn(
-          //   `Error on attempt ${attempts} for page ${index + 1}/${imageBuffers?.length}: ${attemptResult.error}`
-          // );
           continue;
         }
 
@@ -401,10 +360,10 @@ const getGPTDataTelematel = async ({ attach, token }) => {
           remainingKeys.every((key) => key === "clientCif")
         ) {
           remainingKeys.forEach((key) => {
-            result[key] = attemptResult[key];
+            firstPageResult[key] = attemptResult[key];
           });
         } else {
-          result = mergeResults([result, attemptResult]);
+          firstPageResult = mergeResults([firstPageResult, attemptResult]);
         }
 
         if (
@@ -412,47 +371,115 @@ const getGPTDataTelematel = async ({ attach, token }) => {
           attemptResult.clientCif !== "NOT FOUND"
         ) {
           clientCifFound = true;
-          // console.log(
-          //   `clientCif and clientNif found on attempt ${attempts} for page ${index + 1}`
-          // );
-          // break;
         }
 
-        // if (attempts < maxAttempts) {
-        //   console.log(`Retrying documentGPT for page ${index + 1}`);
-        // }
-
-
-        if (result.documentType && documentType && result.documentType !== documentType) {
-          documentTypeChanged = true
-        } else if (result.documentType && !documentType) {
-          documentType = result.documentType
+        if (firstPageResult.documentType && documentType && firstPageResult.documentType !== documentType) {
+          documentTypeChanged = true;
+        } else if (firstPageResult.documentType && !documentType) {
+          documentType = firstPageResult.documentType;
         }
       }
-
 
       if (documentTypeChanged) {
         return {
           error: "Document type changed, stopping processing",
         };
-      } else {
-        // console.log("Document type not changed, proceeding with processImageSections");
       }
 
-
-      let { products, tokens, price } = await processProductsSection(imageBuffer, token);
-      result.productList = products ? JSON.parse(products) : [];
+      let { products, tokens, price } = await processProductsSection(firstPageBuffer, token);
+      firstPageResult.productList = products ? JSON.parse(products) : [];
 
       totalTokens += tokens;
       totalPrice += price;
 
-      allResults.push(result);
+      allResults.push(firstPageResult);
     }
 
-    let mergedResult = mergeResults(allResults);
+    // Procesar el resto de páginas en paralelo
+    if (imageBuffers.length > 1) {
+      const remainingPages = imageBuffers.slice(1);
+      const pagePromises = remainingPages.map(async (imageBuffer, index) => {
+        // console.log("\n\attachattachattach", attach	)
+        // console.log(`\n\nProcesando página ${index + 2} de ${imageBuffers.length} del documento ${attach.originalname}`);
+        // const imageUrl = `data:image/png;base64,${imageBuffer.toString("base64")}`;
+
+        let result = {};
+        // let attempts = 0;
+        // const maxAttempts = 2;
+
+        // while (attempts < maxAttempts) {
+        //   attempts++;
+        //   const attemptResult = await documentGPTTelematel({
+        //     token,
+        //     image: imageUrl,
+        //   });
+
+        //   totalTokens += attemptResult.totalTokens || 0;
+        //   totalPrice += attemptResult.totalPrice || 0;
+
+        //   if (attemptResult.error) {
+        //     continue;
+        //   }
+
+        //   const keysToExclude = ["totalPrice", "totalTokens"];
+        //   const remainingKeys = Object.keys(attemptResult).filter(
+        //     (key) => !keysToExclude.includes(key)
+        //   );
+
+        //   if (
+        //     remainingKeys.length > 0 &&
+        //     remainingKeys.every((key) => key === "clientCif")
+        //   ) {
+        //     remainingKeys.forEach((key) => {
+        //       result[key] = attemptResult[key];
+        //     });
+        //   } else {
+        //     result = mergeResults([result, attemptResult]);
+        //   }
+
+        //   if (result.documentType && documentType && result.documentType !== documentType) {
+        //     documentTypeChanged = true;
+        //     break;
+        //   }
+        // }
+
+        // if (documentTypeChanged) {
+        //   return null;
+        // }
+
+        let { products, tokens, price } = await processProductsSection(imageBuffer, token);
+        result.productList = products ? JSON.parse(products) : [];
+
+        totalTokens += tokens;
+        totalPrice += price;
+
+        // console.log("\n\nresult", result)
+        return result;
+      });
+
+      const remainingResults = await Promise.all(pagePromises);
+      // console.log("\n\nremainingResults", remainingResults)
+      
+      // Filtrar resultados nulos (páginas que causaron cambio de tipo de documento)
+      const validResults = remainingResults.filter(result => result !== null);
+      
+      if (validResults.length !== remainingResults.length) {
+        return {
+          error: "Document type changed, stopping processing",
+        };
+      }
+
+      allResults.push(...validResults);
+    }
+
+    // Unir todos los resultados
+    const finalResult = allResults.reduce((acc, result) => {
+      return mergeResults([acc, result]);
+    }, {});
 
     return {
-      ...mergedResult,
+      ...finalResult,
+      pages: imageBuffers.length,
       totalTokens,
       totalPrice,
       attachFromEmail: attach.emailId,

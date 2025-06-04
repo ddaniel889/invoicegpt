@@ -242,7 +242,8 @@ const DashboardLogin = () => {
             navigate("/admin/chat");
           }
         } else {
-          setError(response.error?.message || "Failed to sign in");
+          console.log('response', response)
+          setError(response.payload || "Failed to sign in");
         }
         setIsLoading(false);
       } catch (err) {

@@ -42,7 +42,7 @@ const flattenTextNodes = (obj) => {
       const num = parseInt(value, 10);
       return isNaN(num) ? 0 : num;
     } else if (obj._attributes?.type === 'float') {
-      const num = parseFloat(value);
+      const num = parseFloat(value.toString().replace(',', '.'));
       return isNaN(num) ? 0 : num;
     } else if (obj._attributes?.type === 'logical' || obj._attributes?.type === 'boolean') {
       const val = value.toLowerCase().trim();
@@ -90,22 +90,17 @@ const formatDate = (dateStr, mask) => {
     return dateStr;
   }
 
-  // Encontrar el año (el número de 4 dígitos)
   let yearIndex = parts.findIndex(part => part.length === 4);
   if (yearIndex === -1) {
-    // Si no hay año de 4 dígitos, asumimos que el último es el año
     yearIndex = 2;
   }
 
-  // Los otros dos índices serán mes y día
   const otherIndices = [0, 1, 2].filter(i => i !== yearIndex);
   
-  // Asumimos que el primer número es el mes y el segundo el día
-  const month = parts[otherIndices[0]].replace(/^0+/, '');
-  const day = parts[otherIndices[1]].replace(/^0+/, '');
+  const day = parts[otherIndices[0]].replace(/^0+/, '');
+  const month = parts[otherIndices[1]].replace(/^0+/, '');
   const year = parts[yearIndex];
 
-  // Formatear según la máscara
   if (mask.startsWith('AAAA')) {
     return `${year}-${month}-${day}`;
   } else {

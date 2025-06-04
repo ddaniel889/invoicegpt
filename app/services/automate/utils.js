@@ -4,6 +4,7 @@ const { PDFDocument } = require("pdf-lib");
 const { fromPath } = require('pdf2pic');
 const { connectDB } = require("../../controllers/utils");
 const { v4: uuidv4 } = require("uuid");
+const sharp = require('sharp');
 // const Imap = require('imap');
 // const nodemailer = require('nodemailer');
 
@@ -89,63 +90,71 @@ const removeDuplicatesFromArray = (array) => {
 };
 
 const convertPDFToPNG = async (buffer) => {
-
-  // console.log('\n\nbuffer 101 =>', buffer)
-
   const tempDir = path.join(__dirname, "./temp");
-  const tempPdfPath = path.join(tempDir, "temp.pdf");
+  const uniqueId = uuidv4();
+  const tempPdfPath = path.join(tempDir, `${uniqueId}.pdf`);
 
   if (!fs.existsSync(tempDir)) {
     fs.mkdirSync(tempDir);
   }
 
-  // console.log('\n\nbuffer 102 =>')
   await fs.promises.writeFile(tempPdfPath, buffer);
 
   const pdfDoc = await PDFDocument.load(buffer);
   const totalPages = pdfDoc.getPageCount();
 
-  // console.log('\n\nbuffer 103 =>')
   const pdf2pic = fromPath(tempPdfPath, {
-    density: 600,
-    saveFilename: "temp",
+    density: 300,
+    saveFilename: uniqueId,
     savePath: tempDir,
     format: "png",
-    width: 1536,
-    height: 2048,
+    width: 1024,
+    height: 1365,
   });
 
   const imageBuffers = [];
 
   for (let page = 1; page <= totalPages; page++) {
-    // console.log('\n\nbuffer 106 =>')
     try {
       const pageResult = await pdf2pic(page, { responseType: "image" });
-      // console.log('\n\nbuffer 107 =>')
 
       if (pageResult && pageResult.path) {
-        const pngBuffer = await fs.promises.readFile(pageResult.path);
-        imageBuffers.push(pngBuffer);
-        // console.log('\n\nbuffer 110 =>')
+        try {
+          const pngBuffer = await fs.promises.readFile(pageResult.path);
+          await sharp(pngBuffer).metadata();
+          imageBuffers.push(pngBuffer);
+        } catch (readError) {
+          console.error(`Error reading PNG for page ${page}:`, readError);
+          const retryResult = await pdf2pic(page, { 
+            responseType: "image",
+            density: 150,
+            width: 512,
+            height: 682
+          });
+          if (retryResult && retryResult.path) {
+            const retryBuffer = await fs.promises.readFile(retryResult.path);
+            imageBuffers.push(retryBuffer);
+          }
+        }
         
-        await fs.promises.unlink(pageResult.path);
-        // console.log('\n\nbuffer 112 =>')
+        try {
+          await fs.promises.unlink(pageResult.path);
+        } catch (unlinkError) {
+          console.error(`Error deleting temp file for page ${page}:`, unlinkError);
+        }
       } else {
-        console.warn(`\nFailed to convert page ${page} to PNG`);
+        console.warn(`Failed to convert page ${page} to PNG`);
       }
-      // console.log('\n\nbuffer 108 =>')
     } catch (error) {
-      console.error(`\nError converting page ${page} to PNG:`, error);
+      console.error(`Error converting page ${page} to PNG:`, error);
     }
   }
 
-  // console.log('\n\nbuffer 109 =>')
   try {
     await fs.promises.unlink(tempPdfPath);
   } catch (err) {
     console.error('Error deleting temp PDF file:', err);
   }
-  // console.log('\n\nbuffer 113 =>', imageBuffers)
 
   return imageBuffers;
 };

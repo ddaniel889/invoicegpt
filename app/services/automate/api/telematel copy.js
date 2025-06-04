@@ -237,7 +237,7 @@ const telematelFilter = async ({
       objFlatten.delivery.lines = products
 
 
-      // console.log('objFlatten.delivery', objFlatten.delivery.lines)
+      console.log('objFlatten.delivery', objFlatten.delivery)
       const api_albaran = await axios.post(`http://${host}:${port}/gomanage/web/data/apitmt-purchases-deliverynotifications/`, {
         ...objFlatten.delivery
       }, {
