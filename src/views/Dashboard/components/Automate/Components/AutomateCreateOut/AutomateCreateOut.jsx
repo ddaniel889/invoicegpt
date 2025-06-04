@@ -15,6 +15,7 @@ import DataToSync from "../DataToSync/DataToSync";
 import SaveProcessDocument from "../../../SaveProcessDocument/SaveProcessDocument";
 import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import CustomNotify from "../TelamatelFormAutomate/CustomNotify/CustomNotify";
+import CustomAgent from "../TelamatelFormAutomate/CustomAgent/CustomAgent";
 import SelectLocation from "../../../SelectLocation/SelectLocation";
 import GoogleSheetsModalAddConnection from "../ModalsAddConnection/GoogleSheetsModalAddConnection";
 import OutDefaultModalAddConnection from "../ModalsAddConnection/OutDefaultModalAddConnection";
@@ -270,61 +271,19 @@ const AutomateCreateOut = ({
         showVariableModal={showVariableModal}
         setShowVariableModal={setShowVariableModal}
       />
-      {/* wrapper de notificaciones */}
-      {/* <CustomAutomationsWrapper
-        Icon={<CampanaBordes />}
-        showContent={showContent.info7}
-        minWidth={40}
-      >
-        <div
-          className={styles.infoContainerWrapper}
-          onClick={() =>
-            setShowContent((prev) => {
-              handleConfigurationChange("showContentCustomNotify", {
-                ...prev,
-                info7: !prev.info7,
-              });
-              return { ...prev, info7: !prev.info7 };
-            })
-          }
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
-            }}
-          >
-            {showContent.info7 && <GreenBell />}
-            <div className={styles.infoContainer}>
-              <div>{t("setupCustomNotifications")}</div>
-              <span>{t("receiveAlertsRealtime")}</span>
-            </div>
-          </div>
-          <GrayChevron
-            style={{
-              transform: showContent.info7 ? "rotate(180deg)" : "",
-              transition: "transform 0.3s ease-in-out",
-            }}
-          />
-        </div>
-        <div
-          className={`${styles.contentContainer} ${showContent.info7 ? styles.active : styles.disabled}`}
-        >
-          <CustomNotify
-            showContent={showContent.info7}
-            handleConfigurationChange={handleConfigurationChange}
-            configuration={configuration}
-            formAutomateContainerRef={formAutomateContainerRef}
-            setShowCategory={setShowCategory}
-            setShowGmailModalAddConnection={handleModalAddConnection}
-          />
-        </div>
-      </CustomAutomationsWrapper> */}
+
       <CustomNotify
         showContent={showContent.info7}
         handleConfigurationChange={handleConfigurationChange}
         configuration={configuration}
+        formAutomateContainerRef={formAutomateContainerRef}
+        setShowCategory={setShowCategory}
+        setShowGmailModalAddConnection={handleModalAddConnection}
+      />
+      
+      <CustomAgent 
+        configuration={configuration}
+        handleConfigurationChange={handleConfigurationChange}
         formAutomateContainerRef={formAutomateContainerRef}
         setShowCategory={setShowCategory}
         setShowGmailModalAddConnection={handleModalAddConnection}

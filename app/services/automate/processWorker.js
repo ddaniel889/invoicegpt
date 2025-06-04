@@ -7,19 +7,6 @@ const { saveNotificationData, saveAttachmentData } = require("./utils");
 // const { telematelFilter } = require("./api/telematel");
 const { filterGoogleSheet } = require('./api/googlesheet')
 
-// Suprimir mensajes de AWS SDK
-process.env.AWS_SDK_JS_SUPPRESS_MAINTENANCE_MODE_MESSAGE = '1';
-
-// Configurar console.log para que solo muestre mensajes importantes
-const originalConsoleLog = console.log;
-console.log = function (...args) {
-  // Solo mostrar logs que empiecen con emojis o sean errores
-  if (args[0]?.startsWith('\n') || args[0]?.includes('❌')) {
-    originalConsoleLog.apply(console, args);
-  }
-};
-
-
 
 // const { catchedAsync, response } = require("../../utils/err");
 const { processItems } = require('./pdf')
@@ -36,6 +23,45 @@ const facturaXML = fs.readFileSync(facturaXMLPath, "utf-8"); // Leer como texto
 const albaranXML = fs.readFileSync(albaranXMLPath, "utf-8"); // Leer como texto
 
 const convert = require("xml-js");
+
+
+
+// Suprimir mensajes de AWS SDK
+// process.env.AWS_SDK_JS_SUPPRESS_MAINTENANCE_MODE_MESSAGE = '1';
+
+
+
+// Configurar console.log para que solo muestre mensajes importantes
+const originalConsoleLog = console.log;
+console.log = function (...args) {
+  // Solo mostrar logs que empiecen con emojis o sean errores
+  if (args[0]?.startsWith('\n') || args[0]?.includes('❌')) {
+    originalConsoleLog.apply(console, args);
+  }
+};
+
+
+const logWithColor = (message, color = COLORS.WHITE, bgColor = '') => {
+  console.log(`${bgColor}${color}${message}${COLORS.RESET}`);
+};
+
+const COLORS = {
+  RESET: '\x1b[0m',
+  BRIGHT: '\x1b[1m',
+  DIM: '\x1b[2m',
+  RED: '\x1b[31m',
+  GREEN: '\x1b[32m',
+  YELLOW: '\x1b[33m',
+  BLUE: '\x1b[34m',
+  MAGENTA: '\x1b[35m',
+  CYAN: '\x1b[36m',
+  WHITE: '\x1b[37m',
+  BG_RED: '\x1b[41m',
+  BG_GREEN: '\x1b[42m',
+  BG_YELLOW: '\x1b[43m',
+  BG_BLUE: '\x1b[44m'
+};
+
 
 
 
@@ -57,10 +83,12 @@ parentPort.on('message', async (message) => {
       case 'NEW_TASKS':
         console.log(`📦 Procesando ${message.tasks.length} tareas nuevas`);
         for (const task of message.tasks) {
-          console.log(`\n🔄 Procesando tarea (${task.name})`);
+          // console.log(`\n🔄 Procesando tarea (${task.name})`);
+
+          logWithColor(`\n📧 Procesando tarea (${task.name})\n`, COLORS.MAGENTA);
 
           if (task.type === 'AUTOMATION') {
-            const { result,tokenGPT, userId, db, auth, type } = task.data;
+            const { result,tokenGPT, userId, db, auth, pageCost = 0.20 } = task.data;
             
             // console.log('result 101 =>', JSON.stringify(result))
             const db_doc = await connectDB(`db_${userId}_docs`);
@@ -87,12 +115,14 @@ parentPort.on('message', async (message) => {
             let processedData = null;
             let telematel = null;
 
-            console.log('\n\nfile 101 =>', file)
+            // console.log('\n\nfile 101 =>', file)
 
             processedData = await getGPTDataTelematel({
               attach: file,
               token: tokenGPT
             });
+
+            // console.log("\n\nprocessedData", processedData)
 
             // console.log('\nprocessedData 101 =>', file)
             // console.log('\nprocessedData 101 =>', processedData)
@@ -102,6 +132,7 @@ parentPort.on('message', async (message) => {
                 type: 'TASK_COMPLETED',
                 taskId: task.id,
                 metrics: {
+                  cost: processedData.pages * pageCost,
                   processedData: processedData
                 }
               })
@@ -116,6 +147,7 @@ parentPort.on('message', async (message) => {
                 statusAt: new Date().toISOString(),
                 name: result.name,
                 size: result.size,
+                cost: processedData.pages * pageCost,
                 mimeType: result.contentType
               })
               
@@ -147,7 +179,7 @@ parentPort.on('message', async (message) => {
                 type: 'TASK_COMPLETED',
                 taskId: task.id,
                 metrics: {
-                  // processedData: processedData,
+                  cost: processedData.pages * pageCost,
                   googleSheets: result_sheet
                 }
               });
@@ -202,6 +234,7 @@ parentPort.on('message', async (message) => {
               type: 'TASK_COMPLETED',
               taskId: task.id,
               metrics: {
+                cost: processedData.pages * pageCost,
                 // processedData: processedData,
                 telematel: telematel.data
               }
@@ -294,6 +327,9 @@ const telematelFilter = async ({
 
     const obj = processItems(xmlData, processedData);
     let objFlatten = flattenTextNodes(obj)
+
+    // console.log("\n\nobj", obj.delivery.lines[0])
+    // console.log("\n\nobjFlatten", objFlatten.delivery)
     
     const tokenResponse = await axios.post(`http://${host}:${port}/gomanage/static/auth/j_spring_security_check`, {
       j_username: username,
@@ -311,16 +347,18 @@ const telematelFilter = async ({
       throw new Error('No access token received');
     }
 
+    
+    const documentType = processedData?.documentType || false
+    
     let supplier = await getSupplier({
       token: tokenResponse.data.access_token,
       host: host,
       port: port,
-      id: processedData.clientCif
+      // id: processedData.clientCif
+      id: processedData.clientCif.replace(/[\s-]/g,'')
     }).catch(error => {
       throw new Error(`Error getting supplier: ${error.message}`);
     });
-
-    const documentType = processedData?.documentType || false
 
     if (!supplier.success) {
       supplier = await getSupplier({
@@ -376,17 +414,17 @@ const telematelFilter = async ({
           discount_1: parseFloat(0.00),
           notification_line_number: 1,
           line_order: 1,
-          price: parseFloat(processedData.partialAmount),
+          price: parseFloat(processedData.partialAmount.toString().replace(',', '.')),
           line_type: 'S'
         }]
 
         objFlatten.invoice.taxes = [{
           tax_id: 1,
           tax_type: 1,
-          tax_base: parseFloat(processedData.partialAmount),
-          tax_amount: parseFloat(processedData.taxesAmount),
-          invoice_tax_amount: parseFloat(processedData.totalAmount),
-          tax_rate: parseFloat(processedData.taxesRate),
+          tax_base: parseFloat(processedData.partialAmount.toString().replace(',', '.')),
+          tax_amount: parseFloat(processedData.taxesAmount.toString().replace(',', '.')),
+          invoice_tax_amount: parseFloat(processedData.totalAmount.toString().replace(',', '.')),
+          tax_rate: parseFloat(processedData.taxesRate.toString().replace(',', '.')),
           description_type_tax: 'IVA',
           type_tax: 'IVA'
         }]
@@ -422,10 +460,10 @@ const telematelFilter = async ({
         tax_line: 1,
         tax_id: 1,
         tax_type: 1,
-        tax_base: parseFloat(processedData.partialAmount),
-        tax_amount: parseFloat(processedData.taxesAmount),
-        invoice_tax_amount: parseFloat(processedData.totalAmount),
-        tax_rate: parseFloat(processedData.taxesRate),
+        tax_base: parseFloat(processedData.partialAmount.toString().replace(',', '.')),
+        tax_amount: parseFloat(processedData.taxesAmount.toString().replace(',', '.')),
+        invoice_tax_amount: parseFloat(processedData.totalAmount.toString().replace(',', '.')),
+        tax_rate: parseFloat(processedData.taxesRate.toString().replace(',', '.')),
         description_type_tax: 'IVA',
         type_tax: 'IVA'
       }]
@@ -435,10 +473,10 @@ const telematelFilter = async ({
           tax_line: 2,
           tax_id: 1,
           tax_type: 1,
-          tax_base: parseFloat(processedData.partialAmount),
-          tax_amount: parseFloat(processedData.taxesAmountIRPF),
-          invoice_tax_amount: parseFloat(processedData.totalAmount),
-          tax_rate: parseFloat(processedData.taxesRateIRPF),
+          tax_base: parseFloat(processedData.partialAmount.toString().replace(',', '.')),
+          tax_amount: parseFloat(processedData.taxesAmountIRPF.toString().replace(',', '.')),
+          invoice_tax_amount: parseFloat(processedData.totalAmount.toString().replace(',', '.')),
+          tax_rate: parseFloat(processedData.taxesRateIRPF.toString().replace(',', '.')),
           description_type_tax: 'IRPF',
           type_tax: 'IRPF'
         })
@@ -455,7 +493,8 @@ const telematelFilter = async ({
           'Authorization': `OECP ${tokenResponse.data.access_token}`
         }
       }).catch(error => {
-        throw new Error(`Error posting invoice: ${error.message}`);
+        console.log("\n\nERROR INVOICE", error);
+        throw new Error(error);
       });
 
       return {
@@ -493,6 +532,7 @@ const telematelFilter = async ({
       }
       objFlatten.delivery.lines = products
 
+      console.log("\n\nobjFlatten.delivery", objFlatten.delivery)
       const api_albaran = await axios.post(`http://${host}:${port}/gomanage/web/data/apitmt-purchases-deliverynotifications/`, {
         ...objFlatten.delivery
       }, {
@@ -501,7 +541,7 @@ const telematelFilter = async ({
           'Authorization': `OECP ${tokenResponse.data.access_token}`
         }
       }).catch(error => {
-        throw new Error(`Error posting delivery: ${error.message}`);
+        throw new Error(`Error posting delivery: ${error}`);
       });
 
       return {
@@ -511,7 +551,8 @@ const telematelFilter = async ({
       }
     }
   } catch (error) {
-    console.log("\n\nERROR ON XML FILTER", error.message);
+    // console.log("\n\nERROR ON XML FILTER", error.message);
+    console.log("\n\nERROR ON XML FILTER", error);
     return {
       success: false,
       error: error.message

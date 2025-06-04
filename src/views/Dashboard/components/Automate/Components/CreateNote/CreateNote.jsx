@@ -10,7 +10,6 @@ const CreateNote = ({ configuration, handleConfigurationChange }) => {
   const isChecked = configuration?.noteEnabled || false;
   const noteColor = configuration?.noteColor || "tagGreen";
   const editorContent = configuration?.noteText || "";
-console.log('configuration desde createnote',configuration)
   const [hasNote, setHasNote] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
   const [isEditing, setIsEditing] = useState(false);

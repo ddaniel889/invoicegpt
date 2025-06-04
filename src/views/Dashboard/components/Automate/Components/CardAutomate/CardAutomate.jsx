@@ -42,7 +42,6 @@ const CardAutomate = ({
   data_contain_styles={}
 }) => {
   const params = useLocation()
-  console.log('params',window.location)
   const [t] = useTranslation("Preview");
   const dispatch = useDispatch();
   // const [showDeletePopup, setShowDeletePopup] = useState(false);
@@ -186,7 +185,6 @@ const CardAutomate = ({
         }}
       >
         <div className={styles.data_contain} style={data_contain_styles}>
-          {console.log("imagen")}
           <div className={contentTelematel && `${styles.boxShadow}`}>
             <div
               style={iconSkeleton ? { opacity: "0" } : { opacity: "1" }}

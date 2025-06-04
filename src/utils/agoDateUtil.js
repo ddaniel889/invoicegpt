@@ -14,7 +14,6 @@ const AgoDate = ({dateString=1746125310828}) => {
   const diffInMonths = Math.floor(diffInDays / 30);
 
   let result = "";
-console.log('diffInDays',diffInDays)
   if (diffInSeconds < 60) {
     result = t("time.just_now", "Hace un momento");
   } else if (diffInMinutes < 60) {
