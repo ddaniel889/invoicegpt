@@ -21,7 +21,6 @@ function SetupPayment({ setPaymentId, onClose, clientId }) {
   useEffect(() => {
     const getSetupIntent = async () => {
       const response = await dispatch(createSetupIntent());
-      console.log("Setup Intent response", response);
       const { clientSecret } = response.payload;
       setClientSecret(clientSecret);
     };

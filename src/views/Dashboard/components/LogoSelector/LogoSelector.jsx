@@ -18,7 +18,6 @@ const LogoSelector = ({
 }) => {
   const [t] = useTranslation("Preview");
   const { user } = useSelector((state) => state.user)
-  console.log('logossss',logos)
   return (
     <div className={styles.labelLogoSelector}>
       <div className={styles.row}>

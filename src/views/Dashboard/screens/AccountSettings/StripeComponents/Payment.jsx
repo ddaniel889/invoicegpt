@@ -23,7 +23,6 @@ function Payment({ onClose, clientId, amountToPay }) {
       const response = await dispatch(
         // createPaymentIntent({ clientId, amount: amountToPay, currency: "eur" })
       );
-      console.log("response", response);
       const { clientSecret } = response.payload;
       if (clientSecret) {
         // dispatch(

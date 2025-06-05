@@ -39,7 +39,6 @@ const AutomatesComponentIn = ({
   const [deviceName, setDeviceName] = useState("");
   const { user } = useSelector((state) => state.user);
   const gloabalstate = useSelector((state) => state.automate);
-  console.log("gloabalstate en PanelAutomate 52", gloabalstate);
   const dispatch = useDispatch();
 
   /* Aqui obtenemos el qr de whatsapp */
@@ -47,7 +46,6 @@ const AutomatesComponentIn = ({
   const [qr, setQr] = useState("");
   const whatsappQr = useSelector((state) => state.automate.whatsappQr);
   useEffect(() => {
-    console.log("whatsappQr", whatsappQr);
     setQr(whatsappQr);
     return () => {
       setQr("");
@@ -107,7 +105,6 @@ const AutomatesComponentIn = ({
     },
     actionFrequency: null,
   });
-  console.log('este es el contenido de gmail',gmailConfiguration)
 
   const [outlookConfiguration, setOutlookConfiguration] = useState({
     type: "Outlook",
@@ -462,28 +459,20 @@ const AutomatesComponentIn = ({
 
   useEffect(() => {
     if (automationData) {
-      console.log("AUTOMATIONDATA LOADED", automationData);
       if (automationData.type === "WhatsApp") {
-        console.log("Setting whatsAppConfiguration", automationData);
         setWhatsAppConfiguration(automationData);
       } else if (automationData.type === "Gmail") {
-        console.log("Setting gmailAndOutlookConfiguration", automationData);
         // setGmailConfiguration(automationData.automationData);
         setGmailConfiguration(automationData);
       } else if (automationData.type === "Outlook") {
-        console.log("Setting OutlookConfiguration", automationData);
         setOutlookConfiguration(automationData);
       } else if (automationData.type === "Google Drive") {
-        console.log("Setting googleDriveConfiguration", automationData);
         setGoogleDriveConfiguration(automationData);
       } else if (automationData.type === "Dropbox") {
-        console.log("Setting dropBoxConfiguration", automationData);
         setDropBoxConfiguration(automationData);
       } else if (automationData.type === "One Drive") {
-        console.log("Setting oneDriveConfiguration", automationData);
         setOneDriveConfiguration(automationData);
       } else if (automationData.type === "Sharepoint") {
-        console.log("Setting sharepointConfiguration", automationData);
         setSharepointConfiguration(automationData);
       }
     }
@@ -492,7 +481,6 @@ const AutomatesComponentIn = ({
   useEffect(() => {
     if (saveConfiguration) {
       const handleAddAutomation = async () => {
-        console.log("Adding automation...", type);
 
         let selectedAutomationData;
 
@@ -541,9 +529,7 @@ const AutomatesComponentIn = ({
           type === "One Drive" ||
           type === "Sharepoint"
         ) {
-          console.log("CREATIING AUTOMATION", selectedAutomationData);
           if (user && selectedAutomationData?.id) {
-            console.log("UPDATING AUTOMATION", selectedAutomationData?.id);
             dispatch(
               updateAutomation({
                 automationId: selectedAutomationData?.id,
@@ -552,7 +538,6 @@ const AutomatesComponentIn = ({
               })
             );
           } else if (user) {
-            console.log("CREATING AUTOMATION", selectedAutomationData, user);
             dispatch(
               createAutomation({
                 userId: user?.id,
@@ -568,7 +553,7 @@ const AutomatesComponentIn = ({
   }, [saveConfiguration]);
 
   const handlePopUps = (fromWhat) => {
-    console.log("fromWhat ==>", fromWhat);
+
     if (fromWhat === "qr") {
       setShowQrWhatsApp((prev) => {
         if (!showFormtoGetQr) {
@@ -589,7 +574,6 @@ const AutomatesComponentIn = ({
     setShowFormtoGetQr(false);
   };
 
-  console.log("esto es QR ==> 123", qr);
   const [showVariableModal, setShowVariableModal] = useState(false);
 
   const formRef = useRef(null);

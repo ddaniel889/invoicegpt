@@ -67,7 +67,6 @@ const CreateNotePopup = ({
   });
 
   const handleConfigurationChange = (key, value) => {
-    console.log('escribiendo',value)
     setEditorContent(value)
   };
 
@@ -83,7 +82,6 @@ const CreateNotePopup = ({
           </Button>
           <Button
             action={() => {
-              console.log("Contenido del editor:", editorContent);
               setNoteColor(selectedTag);
               setCreatedNote(true);
               handleCloseNewClient();

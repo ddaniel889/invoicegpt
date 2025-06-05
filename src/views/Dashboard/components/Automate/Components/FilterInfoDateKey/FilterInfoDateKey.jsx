@@ -224,7 +224,6 @@ const FilterInfoDateKey = ({
                 color="#10A37F"
                 state={configuration?.allRemitentes || false}
                 setState={(value) => {
-                  console.log("value checked", value);
                   handleConfigurationChange("allRemitentes", value);
                 }}
                 text={t("includeAllSenders")}
@@ -299,7 +298,6 @@ const FilterInfoDateKey = ({
               color="#10A37F"
               state={configuration?.allRemitentes || false}
               setState={(value) => {
-                console.log("value checked", value);
                 handleConfigurationChange("allRemitentes", value);
               }}
               text={t("includeAllSenders")}
@@ -379,7 +377,6 @@ const FilterInfoDateKey = ({
               color="#10A37F"
               state={configuration?.allRemitentes || false}
               setState={(value) => {
-                console.log("value checked", value);
                 handleConfigurationChange("allRemitentes", value);
               }}
               text={t("includeAllSenders")}

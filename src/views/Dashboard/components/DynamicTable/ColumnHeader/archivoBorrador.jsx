@@ -1,7 +1,6 @@
             {columns.map(({ label, key }, index) => {
               const sortKey =
                 key === "id" || key === "state" ? key : `${path || ""}${key}`;
-              // console.log(key);
               return (
                 <th  className={ label !== t('articles') &&
                   label !== t('transactions') &&

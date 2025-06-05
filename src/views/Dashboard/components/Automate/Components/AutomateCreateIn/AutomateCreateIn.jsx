@@ -44,7 +44,6 @@ const AutomateCreateIn = ({
   showVariableModal,
   setShowVariableModal,
 }) => {
-  console.log('configurationconfiguration',configuration)
   const dispatch = useDispatch();
   const [t] = useTranslation("AutomatesComponent");
   const [showAddConnection, setShowAddConnection] = useState(false);
@@ -54,7 +53,6 @@ const AutomateCreateIn = ({
   const [userDevices, setUserDevices] = useState([]);
   const [authOneDrive, setAuthOneDrive] = useState([]);
 
-  console.log("type 199 ==>", type);
 
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
@@ -107,7 +105,6 @@ const AutomateCreateIn = ({
         };
       });
     };
-    console.log('probandoHOla',configuration)
     
   const OutlookAddConnection = (connection) => {
     const updatedConnections = [
@@ -121,7 +118,6 @@ const AutomateCreateIn = ({
   };
 
   const defaultAddConnection = (connection) => {
-    console.log("adding connection", connection);
     const updatedConnections = [
       ...(configuration?.defaultConnectionData || []),
       connection,
@@ -162,7 +158,6 @@ const AutomateCreateIn = ({
       }
     } else if (type === "Outlook") {
       if (automate.authOutlook?.success) {
-        console.log("automate.authOutlook", automate.authOutlook);
         const constructorEqualAuthData = automate.authOutlook?.data?.map(
           (ele) => {
             return {
@@ -173,12 +168,10 @@ const AutomateCreateIn = ({
             };
           }
         );
-        console.log("constructorEqualAuthData", constructorEqualAuthData);
         setAuthOutlook(constructorEqualAuthData);
       }
     } else if (type === "Google Drive") {
       if (automate.authDrive?.success) {
-        console.log("automate.authDrive", automate.authDrive);
         const constructorEqualAuthData = automate.authDrive?.data?.map(
           (ele) => {
             return {
@@ -201,12 +194,10 @@ const AutomateCreateIn = ({
             id: ele.id,
           };
         });
-        console.log("devices 321 ==>", devices);
         setUserDevices(devices);
       }
     } else if (type === "One Drive") {
       if (automate.authOneDrive?.success) {
-        console.log("automate.authOneDrive", automate.authOneDrive);
         // const constructorEqualAuthData = automate.authOneDrive.data?.map(
         //   (account) => {
         //     return {
@@ -361,7 +352,6 @@ const AutomateCreateIn = ({
         <SelectLocation
           onClose={() => setShowSelectOutputLocation(false)}
           pickLocation={(location) => {
-            console.log("location", location);
             handleConfigurationChange("folderLocation", location);
           }}
           emailListColab={(emailListColab) => {

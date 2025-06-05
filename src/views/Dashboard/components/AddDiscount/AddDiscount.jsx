@@ -31,8 +31,7 @@ const AddDiscount = ({
     setSelectedRow(index === selectedRow ? null : index);
   };
 
-  console.log('esto es selectedDiscount', selectedDiscount)
-  console.log('esto es fatherselectedDiscount', fatherSelectedDiscount)
+
 
   const handleAddDiscount = async () => {
     if (discountName.trim() === "" || discountRate.trim() === "") return;
@@ -78,17 +77,10 @@ const AddDiscount = ({
 
   const handleDeleteDiscount = (discount,index) => {
 
-    console.log('esto es selectedDiscount', selectedDiscount)
-    console.log('esto es fatherselectedDiscount', fatherSelectedDiscount)
+
     if(selectedDiscount? selectedDiscount._id: fatherSelectedDiscount._id === discount._id) alert(t('ClickOnDiscountAndThenSelect'))
     else {setDiscounts(discounts.filter(dis => dis._id !== discount._id))
 
-
-
-    console.log('discounts',discounts)
-    console.log('discount',discount)
-    console.log('selectedDiscount',selectedDiscount)
-    
 
     dispatch(deleteVariable({variableId:discount._id}))}
   }
@@ -138,7 +130,6 @@ const AddDiscount = ({
                 quantity: 0,
                 type: "discount",
               })
-              console.log('actualizando el descuento:',selectedDiscount)
             }}
           >
             {t('select')}
@@ -195,7 +186,6 @@ const AddDiscount = ({
                           type: "discount",
                         });
                       handleRowClick(index);
-                      console.log('seleccionando descuento:', discount)
                     }}
                     style={{ cursor: "pointer" }}
                   >

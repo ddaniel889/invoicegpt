@@ -94,7 +94,6 @@ export default function FileExplorer({
     element.startX = e.pageX - element.offsetLeft;
     element.scrollLeft = element.scrollLeft;
   };
-  // console.log("userFilesuserFilesuserFilesuserFiles", userFiles);
   const { path } = useParams();
   const [tempPath, setTempPath] = useState("");
   const [truncateActive, setTruncateActive] = useState(false);
@@ -121,9 +120,7 @@ export default function FileExplorer({
 
   useEffect(() => {
     if (path) {
-      console.log(
-        `🔍 Path encontrado en la URL al cargar:${user.id}/${decodeURIComponent(path)}`
-      );
+
       setTempPath(`${user.id}/${decodeURIComponent(path)}`);
       dispatch(setCurrentPath(`${user.id}/${decodeURIComponent(path)}`));
     }
@@ -224,7 +221,6 @@ export default function FileExplorer({
       e.preventDefault();
     }
     if (!targetItem.Key.endsWith("/")) {
-      // console.log("Dropped on a file, no action taken.");
       setDraggedItem(null);
       setDropTarget(null);
       return;
@@ -234,8 +230,6 @@ export default function FileExplorer({
     const sourceKey = draggedItem.Key;
     const isFolder = sourceKey.endsWith("/");
 
-    // console.log("Dropping item onto folder:", destinationKey);
-    // console.log("Moving", isFolder ? "folder" : "file", draggedItem);
 
     dispatchLocalMove(sourceKey, destinationKey, isFolder);
 
@@ -260,7 +254,6 @@ export default function FileExplorer({
 const [popupPosition, setPopupPosition] = useState(null);
 
   const handleOptionsClick = (index, event) => {
-    // console.log("index", index);
     // event.stopPropagation();
     // if (activePopup !== index) {
     //   setActivePopup(index);
@@ -390,13 +383,10 @@ const [popupPosition, setPopupPosition] = useState(null);
   };
 
   const handleBreadcrumbClick = (path) => {
-    // console.log("clicking on breadcrumb", path);
     dispatch(setCurrentPath(path));
   };
 
-  // useEffect(() => {
-  //   console.log("userFiles CHANGED", userFiles);
-  // }, [userFiles]);
+
   const filteredFiles = useMemo(() => {
     if (!userFiles) return [];
 
@@ -597,7 +587,6 @@ const [popupPosition, setPopupPosition] = useState(null);
 
         if (limitDate) {
           definitiveFiltered = finalFiltered.filter(item => {
-            console.log(item.LastModified > limitDate.toISOString())
             return item.LastModified > limitDate.toISOString()
           })
         }
@@ -608,17 +597,14 @@ const [popupPosition, setPopupPosition] = useState(null);
     else return finalFiltered;
   }, [userFiles, currentPath, searchTerm, userFilters]);
   const handleDropFiles = async (event) => {
-    console.log("ejecutando handleDropFiles");
     event.preventDefault();
     if (!draggedItem) {
       const files = Array.from(event.dataTransfer.files);
       const uploadResponse = await dispatch(
         uploadFiles({ files, currentPath })
       );
-      console.log("Respuesta de uploadFiles:", uploadResponse);
       const ETag = uploadResponse.payload[0].ETag;
 
-      console.log("ETag: ", ETag);
       const pdfFiles = files.filter((file) => file.type === "application/pdf");
 
       if (pdfFiles.length > 0) {
@@ -653,8 +639,6 @@ const [popupPosition, setPopupPosition] = useState(null);
   };
 
   const handleDelete = (item) => {
-    console.log("Deleting item:", item);
-
     const oldUserFiles = userFiles;
     const newUserFiles = removeItemLocally(oldUserFiles, item);
 
@@ -710,11 +694,8 @@ const [popupPosition, setPopupPosition] = useState(null);
       })
     );
 
-    // dispatch(setUserFiles(res.payload));
-    console.log("resssss:", res);
   };
   function removeItemLocally(userFiles, item) {
-    console.log("userFiles, item", userFiles, item);
 
     const isFolder = item.Key.endsWith("/");
     const sourceKey = item.Key;
@@ -731,10 +712,8 @@ const [popupPosition, setPopupPosition] = useState(null);
   }
 
   const handleShare = (item) => {
-    console.log(item.ETag);
     const fileUrl = `https://facturagpt.com/admin/panel/${encodeURIComponent(item.ETag)}`;
 
-    console.log(fileUrl);
     if (navigator.share) {
       navigator
         .share({
@@ -757,11 +736,7 @@ const [popupPosition, setPopupPosition] = useState(null);
     }
   };
   const handleApplyFilters = (filters) => {
-    console.log("Applying filters:", filters);
     setUserFilters(filters);
-    // console.log(userFilters);
-    // console.log(!!userFilters && Object.keys(userFilters).length > 0);
-    // console.log(userFilters.keyWord !== "");
   };
 
   // ---------------------------------------------------
@@ -790,9 +765,8 @@ const [popupPosition, setPopupPosition] = useState(null);
   // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "/");
 
-  // useEffect(() => {
-  //   console.log(userFilters);
-  // }, [userFilters]);
+
+  
   const hasActiveFilters =
     userFilters &&
     (userFilters.keyWord !== "" ||
@@ -839,7 +813,6 @@ const [popupPosition, setPopupPosition] = useState(null);
     //   );
     // } else {
 
-    //     console.log("key", key);
     //     return (
     //       <img
     //         src={getFileIcon(key)}
@@ -973,7 +946,6 @@ const [popupPosition, setPopupPosition] = useState(null);
                 let fileName = isFolder
                   ? item.Key.split("/").slice(-2, -1)[0]
                   : item.Key.split("/").pop();
-                // console.log("item.key", fileName);
                 const filePrefix = /^FILE-([^_]+)/;
                 const match = fileName.match(filePrefix);
                 const uuid = match ? match[1] : null;
@@ -987,28 +959,12 @@ const [popupPosition, setPopupPosition] = useState(null);
                 const tempFileName = tempFileNames[item.Key] || fileName; // Si no existe, usamos el nombre original
                 return (
                   <div
-                    // onClick={() => {
-                    //   if (isFolder) {
-                    //     console.log("setting current path to", item.Key);
-                    //     dispatch(setCurrentPath(item.Key));
-                    //   }
-
-                    //   if (isFolder) {
-                    //     navigate("/admin/panel");
-                    //   } else if (uuid) {
-                    //     console.log("item.Key", item);
-                    //     navigate("/admin/panel/" + uuid);
-                    //   } else {
-                    //     console.log("item.Key", item);
-                    //     navigate("/admin/panel/" + item.ETag);
-                    //   }
-                    // }}
+                 
                     key={index}
                     draggable
                     onDragStart={(e) => handleDragStart(e, item)}
                     onDragOver={(e) => handleDragOver(e, item)}
                     onDrop={(e) => {
-                      console.log("triggering drop", item);
                       handleDrop(e, item);
                     }}
                     onDragEnd={handleDragEnd}
@@ -1030,7 +986,6 @@ const [popupPosition, setPopupPosition] = useState(null);
                             setSelectedFileS3(item);
                           }
                           setFileNameS3(item.Key.split("/").pop());
-                          console.log("este es el item a seleccionar", item);
                           dispatch(selectDocument({ item }));
                           navigate("/admin/panel/" + uuid);
                         } else {
@@ -1041,7 +996,6 @@ const [popupPosition, setPopupPosition] = useState(null);
                           setSelectedFileS3(item);
                           dispatch(selectDocument({ item }));
                           setFileNameS3(item.Key.split("/").pop());
-                          console.log("este es el item a seleccionar", item);
                         }
                       }}
                     >
@@ -1135,7 +1089,6 @@ const [popupPosition, setPopupPosition] = useState(null);
                           }}
                           onDuplicate={(e) => handleDuplicateFolder(e, item)}
                           onDelete={() => handleDelete(item)}
-                          // onClose={() => console.log("cerrar")}
                           style={{
                             position: "fixed",
                             top: `${popupPosition.top}px`,

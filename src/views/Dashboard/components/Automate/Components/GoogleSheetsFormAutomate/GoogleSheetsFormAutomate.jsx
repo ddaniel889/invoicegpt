@@ -59,9 +59,6 @@ const GoogleSheetsFormAutomate = ({
     setDataAddConnection(connection);
   };
 
-  useEffect(() => {
-    console.log("dataAddConnection", dataAddConnection);
-  }, [dataAddConnection]);
 
   useEffect(() => {
     if (
@@ -181,7 +178,6 @@ const GoogleSheetsFormAutomate = ({
         <SelectLocation
           onClose={() => setShowSelectOutputLocation(false)}
           pickLocation={(location) => {
-            console.log("location", location);
             handleConfigurationChange("folderLocation", location);
           }}
           configuration={configuration}

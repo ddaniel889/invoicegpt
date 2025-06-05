@@ -43,7 +43,6 @@ const NotificationComponent = ({ data, handleHeaderClick, isActive, type ,getAll
   const [isAnimating, setIsAnimating] = useState(false);
 const dispatch = useDispatch()
   const handleShare = (item) => {
-    console.log("Sharing item:", item);
     const fileUrl = item.Location;
 
     if (navigator.share) {

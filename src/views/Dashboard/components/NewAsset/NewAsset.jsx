@@ -169,9 +169,7 @@ const CheckedInput = ({
     setIsChecked(valueChecked);
   }, [valueChecked]);
 
-  console.log(showNewContact);
   const handleContactClick = (contact) => {
-    console.log("seleccionando contacto: ", contact);
     setSelectedContact(contact);
     setValueState(fieldName, contact?.contactName);
     // setInputValue(contact.name);
@@ -286,7 +284,6 @@ const NewProduct = ({
     { label: t('date'), key: "date" },
   ];
 
-  console.log("asset", asset);
 
   // useEffect(() => {
   //   userData.selectedTags && userData.selectedTags.length > 0
@@ -294,13 +291,10 @@ const NewProduct = ({
   //     : setUserData({ ...userData, selectedTags: [...selectedTags] });
   // }, [selectedTags]);
 
-  console.log('asssssets',asset)
   useEffect(() => {
     if (!asset && assetId) {
-      console.log('testttttttttttt11111')
       const fn = async () => {
         const response = await dispatch(getAsset({ id:assetId }));
-        console.log("esta es la respuesta del get asset", response);
   const responseDoc = await dispatch(
     getAllDocsByContact({
       contactId: response?.payload?.data?.contactId,
@@ -310,7 +304,6 @@ const NewProduct = ({
     })
   );
   if (responseDoc.payload) {
-    console.log("db obteniendo doc", responseDoc);
     // setStateDoc(responseDoc.payload.doc);
     // setStateAsset(responseDoc.payload.assets || []);
     // setStateContact(responseDoc.payload.contact);
@@ -332,7 +325,6 @@ const NewProduct = ({
       fn();
     } else if (asset) {
       
-      console.log('testttttttttttt22222')
       setAssetState(true)
     };
   }, []);
@@ -350,7 +342,6 @@ const NewProduct = ({
         skip: 0,
       })
     );
-    console.log("test", asset);
     setUserData((prev) => ({
       ...prev,
       docs:responseDoc.payload.docs
@@ -363,7 +354,6 @@ fn()
     asset && asset.selectedTags && setSelectedTags([...asset.selectedTags]);
   }, [asset]); // Se ejecuta cuando `asset` cambia
 
-  // console.log("esto es user data", userData);
 
   const [editingIndices, setEditingIndices] = useState([]);
 
@@ -389,7 +379,7 @@ fn()
             updatedState[key] = value;
           }
         });
-        console.log("Nuevo estado:", updatedState);
+
         return updatedState;
       });
     };
@@ -397,11 +387,9 @@ fn()
     handleEditAll(creatingBill);
   }, [creatingBill]);
 
-  console.log("editando asset", asset);
 
   const handleCloseNewClient = () => {
     setIsAnimating(true);
-    // console.log("esto es fatherNewAsset de new asset", fatherNewAsset);
     setNewAsset && setNewAsset(false);
     setTimeout(() => {
       setShowNewClient && setShowNewClient(false);
@@ -428,7 +416,6 @@ fn()
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      // console.log("esto es fatherNewAsset de new asset", fatherNewAsset);
       if (event.key === "Escape") {
         setIsAnimating(true);
         setNewAsset && setNewAsset(false);
@@ -468,13 +455,11 @@ fn()
 
   const dispatch = useDispatch();
   const handleGetOneClient = async (clientId) => {
-    console.log("CLIENTIDDD", clientId);
 
     try {
       const response = await dispatch(
         getOneContact({ userId: user?.id, clientId })
       ).unwrap();
-      console.log("Cliente obtenido:", response);
       navigate(`/admin/clients/${clientId}`);
     } catch (error) {
       console.error("Error al obtener el cliente:", error);
@@ -495,7 +480,6 @@ fn()
     setUserData((prev) => ({ ...prev, taxQuantity: newTaxQuantity }));
   };
   const handleDiscountQuantityChange = (newDiscountQuantity) => {
-    // console.log("esto es newDiscountQuantity en newasset", newDiscountQuantity);
     setUserData((prev) => ({ ...prev, DiscountQuantity: newDiscountQuantity }));
   };
   const handleCheckedInputs = (field, value) => {
@@ -508,17 +492,14 @@ fn()
   };
 
   const handleCreateAsset = async () => {
-    console.log(userData);
 
     let action;
     if (asset && Object.keys(asset).length > 0) {
-      console.log("editando");
       action = updateAsset({
         id: userData?._id,
         assetData: userData,
       });
     } else {
-      console.log("crean");
       action = createAsset({
         assetData: userData,
       });
@@ -562,7 +543,6 @@ fn()
         skip: 0,
       })
     );
-    console.log("Resposnse", response);
 
     if (response.payload) {
       setMockDocs(response.payload.docs);
@@ -571,7 +551,7 @@ fn()
   useEffect(() => {
     searchDocsByAsset();
   }, [asset]);
-  console.log("docs de un asset:", mockDocs);
+
   const [selectedInsumo,setSelectedInsumo] = useState('')
   const [selectedSubtitute,setSelectedSubtitute] = useState('')
 
@@ -848,10 +828,8 @@ fn()
     setType(userData?.type);
   }, [userData?.type]);
 
-  console.log("userDatauserDatauserDatauserData", userData);
 
   useEffect(() => {
-    // console.log("estos son los tags:", tags);
     setUserData((prev) => ({
       ...prev,
       selectedTags: selectedTags,
@@ -894,7 +872,6 @@ fn()
     if (!userData) return;
   
     const { companyPhoneNumber, webSite, companyEmail } = userData;
-  console.log(type)
     switch (type) {
       case 'clipboard':
         navigator.clipboard.writeText(window.location.href)

@@ -84,7 +84,6 @@ const AccountsDashboard = () => {
   useEffect(() => {
     const fetchImages = async () => {
       if (!accounts?.length) return;
-      console.log('imagenes desde front')
       const accountsWithImages = await Promise.all(
         accounts.map(async (account) => {
           try {
@@ -182,7 +181,6 @@ const AccountsDashboard = () => {
         sortTotal: selectedOption.total,
       })
     );
-    console.log("selectedOption.documents", selectedOption.documents);
     // "Orden Alfabético": "A-Z",
     // "documents": "Mayor a menor",
     // "contacts": "Mayor a menor",
@@ -190,9 +188,6 @@ const AccountsDashboard = () => {
     // "monthly": "Mayor a menos",
     // "total": "Mayor a menos",
     if (response.payload) {
-      console.log("resp asset", response);
-
-
 
       setLocalAccounts(response.payload.accounts);
       setLocalTotalAccounts(response.payload.total);
@@ -299,7 +294,6 @@ const AccountsDashboard = () => {
         // totalValue += account.tokenMonth || 0
         // totalClient++
 
-        console.log("account.tokenMonth", account.tokenMonth);
         if (account.tokenMonth > 100) {
           clientEnterprise++;
         } else if (account.tokenMonth > 50) {
@@ -316,9 +310,7 @@ const AccountsDashboard = () => {
       let valuePerformance = 0;
 
 
-        console.log("localAccounts", valueProcessed);
         const respStatsPolling = await dispatch(getStatsPolling())
-        console.log("respStatsPolling", respStatsPolling);
 
 
       if(respStatsPolling.payload && respStatsPolling.payload.success){
@@ -372,9 +364,6 @@ const AccountsDashboard = () => {
   const dynamicTableRef = useRef(null);
   const popupButtonRef = useRef([]);
 
-  useEffect(() => {
-    console.log("showPaymentModal changed to", showPaymentModal);
-  }, [showPaymentModal]);
 
   useEffect(() => {
     if (userRedux) {
@@ -387,7 +376,6 @@ const AccountsDashboard = () => {
   const handlePay = async () => {
     // createPaymentIntent()
     // alert(2)
-    // console.log("paying");
     dispatch(createSetupIntent())
   };
 
@@ -414,11 +402,9 @@ const AccountsDashboard = () => {
       setAllAssetsInfo([]);
       setAccountsInfoSelecteds([])
     } else {
-      console.log("filteredAccounts", filteredAccounts);
       // Si no todos los contactes están seleccionados, agregar todos los índices
       const allAccountIndexes = filteredAccounts.map((account) => account._id); // Crear un arreglo con los índices
       setAllAssetsInfo(filteredAccounts);
-      console.log(allAccountIndexes);
       setAccountsInfoSelecteds(filteredAccounts)
       setAccountSelected(allAccountIndexes);
     }
@@ -449,7 +435,6 @@ const AccountsDashboard = () => {
 
   const handleDeleteAccount = () => {
     accountSelected.forEach(account => {
-      console.log(account)
       dispatch(deleteAccount({ id: account }));
     });
     setAccountSelected([]);
@@ -459,9 +444,7 @@ const AccountsDashboard = () => {
   const handleExportAccount = () => {
     if (!accountsInfoSelecteds || !accountsInfoSelecteds.length) return;
 
-    // const formattedData = accountsInfoSelecteds.map(acc => {
-    //   console.log('accaccacc',acc)
-    // })
+
     const formattedData = accountsInfoSelecteds.map(acc => ({
       Nombre: acc.email,
       tokenGPT: acc.tokenGPT,

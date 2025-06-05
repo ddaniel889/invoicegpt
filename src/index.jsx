@@ -85,10 +85,6 @@ const Layout = () => {
       };
     }
 
-    // useEffect(() => {
-    //   console.log('desactive ini automate')
-    //   // dispatch(iniAutomate())
-    // }, [])
 
     useEffect(() => {
       setInit(true)
@@ -106,7 +102,6 @@ const Layout = () => {
     useEffect(() => {
       if (user?.language) {
         localStorage.setItem('language', user.language);
-        console.log(`agregando idioma del usuario, ${user?.language}`)
       }
     }, [user?.language]);
 
@@ -265,5 +260,5 @@ if (container) {
   const root = createRoot(container);
   root.render(<Layout />);
 } else {
-  console.log("Error No se encontró el contenedor con id 'root'.");
+  console.error("Error No se encontró el contenedor con id 'root'.");
 }

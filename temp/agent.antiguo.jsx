@@ -48,7 +48,6 @@ const NewAgentComponent = ({
 }) => {
   const data = AutomateDataComponent();
   const [t] = useTranslation("ChatView");
-  console.log("userDatauserDatauserDatauserData", userData);
   const [tempInstruction, setTempInstruction] = useState("");
   const [language, setlanguage] = useState("");
   const [inputCode, setInputCode] = useState("");
@@ -65,13 +64,11 @@ const NewAgentComponent = ({
   })
   const { agents, fatherNewAgent,idFatherNewAgent } = useSelector((state) => state.agents);
 
-  // console.log('esto es agents',agents) 
   useEffect(() => {
     idSelectedAgent ? setLocalAgentId(idSelectedAgent) : setLocalAgentId(id)
     if(!agents.length > 0) {
     const fn = async () =>{
      let agents = await dispatch(getAgents({}))
-      console.log('esto es agentes de dispatch', agents)
        agents.payload
 
       if (agents.payload && agents.payload.agents && Array.isArray(agents.payload.agents)) {
@@ -143,7 +140,6 @@ const NewAgentComponent = ({
   }, [localAgent]);
 
   const handleChange = ({ name, newValue }) => {
-    console.log(`Setting ${name} to ${newValue}`);
 
     // if (
     //   name === "webSearch" ||
@@ -179,17 +175,14 @@ const NewAgentComponent = ({
         ],
         [name]: newValue, // Actualizamos el nombre en el estado
       };
-      console.log('actualizando agente', updatedData)
       setLocalAgent(updatedData);
     } else {
       // Si no es uno de esos valores especiales, solo actualizamos el valor normal
       const updatedData = { ...localAgent, [name]: newValue };
-      console.log('actualizando agente', updatedData)
       setLocalAgent(updatedData);
     }
   };
   // const handleSelectLanguage = (selectedLanguage) => {
-  //   console.log(selectedLanguage);
   //   setlanguage(selectedLanguage);
   //   setUserData((prevUserData) => ({
   //     ...prevUserData,
@@ -197,14 +190,12 @@ const NewAgentComponent = ({
   //   }));
   // };
   const handleSelectLanguage = (selectedLanguage) => {
-    console.log(selectedLanguage);
     setlanguage(selectedLanguage);
     setLocalAgent((prevUserData) => ({
       ...prevUserData,
       selectedLanguage: selectedLanguage, // Solo actualiza el valor de 'text'
     }));
   };
-  console.log(userData);
 
   const handleEnterPress = () => {
     if (tempInstruction.trim() !== "") {
@@ -313,7 +304,6 @@ const NewAgentComponent = ({
           }) => {
             setMessages((prevMessages) => {
               const newMessages = [...prevMessages];
-              // console.log('eeee', text)
               accumulatedText += text;
 
               if (
@@ -353,11 +343,9 @@ const NewAgentComponent = ({
                     const chunk = JSON.parse(line);
                     // const text = chunk.data.text;
                     const { text, type } = chunk.data;
-                    console.log("data", chunk);
 
                     // Verificar si es un gráfico
                     if (type === "graph") {
-                      console.log("chunk type", text, type);
                       const mermaidCode = `pie
                       title ${text.title || "Distribución"}
                   ${text.slices
@@ -367,7 +355,6 @@ const NewAgentComponent = ({
                           )
                           .join("\n")}`;
 
-                      console.log("Mermaid code generado:", mermaidCode); // Para depurar
 
                       // Crear un ID único para el div del gráfico
                       const graphId = `mermaid-${Date.now()}`;
@@ -387,7 +374,6 @@ const NewAgentComponent = ({
                           "Error renderizando gráfico:",
                           mermaidError
                         );
-                        console.log("Código Mermaid:", mermaidCode);
                         insertMessageBot({
                           text: `Error en el gráfico`,
                         });
@@ -411,7 +397,7 @@ const NewAgentComponent = ({
         }
       });
     } catch (error) {
-      console.log("error handleSendMessage", error);
+      console.error("error handleSendMessage", error);
     }
   };
   const handleChat = (action) => {
@@ -446,7 +432,6 @@ const NewAgentComponent = ({
   const [corporativeMessage, setCorporativeMessage] = useState("");
   const handleCreateAgent = async () => {
     // Actualiza userData con los valores temporales de las capacidades
-    // console.log(userData.name);
     // if (userData.name == "" || userData.name == undefined) {
     //   setShowCorporativeModal(true);
     //   setCorporativeTitle(t("nameIsRequiredForAgent"));
@@ -454,7 +439,6 @@ const NewAgentComponent = ({
 
     //   return;
     // }
-    console.log('localAgentlocalAgent', localAgent)
     if (localAgent.name == "" || localAgent.name == undefined) {
       setShowCorporativeModal(true);
       setCorporativeTitle(t("nameIsRequiredForAgent"));
@@ -478,14 +462,10 @@ const NewAgentComponent = ({
       await dispatch(
         updateAgent({ agentId: localAgentId, agentData: updatedUserData })
       );
-      console.log('esta entrando en el primer iffffffffffffffffffffffffff')
-      console.log(fatherNewAgent)
       // setShowNewAgent ? setShowNewAgent(false): fatherNewAgent === 'chat' ? navigate(`/admin/chat`):navigate(`/admin/chat/${id}`)
     } else {
 
-      console.log('creando con esta informacion: ', updatedUserData)
       const responseCreateAgent = await dispatch(createAgent({ userData: updatedUserData }));
-      console.log('responseCreateAgentresponseCreateAgent', responseCreateAgent)
       // setSelectedAgent && setSelectedAgent({
       //   _id: responseCreateAgent?.payload?.agent._id,
       //   img: responseCreateAgent?.payload?.agent.img,
@@ -510,12 +490,10 @@ const NewAgentComponent = ({
   useEffect(() => {
     if (localAgentId) {
       const fetchAgentData = async () => {
-        console.log("editando");
 
         dispatch(getAgentById({ localAgentId, setUserData, setlanguage }));
 
         const responseImage = await dispatch(getImagesAgents({ agentIds: localAgentId }));
-        console.log('responseImage', responseImage.payload.images[0].image);
 
         const agentImage = responseImage.payload.images[0].image;
 
@@ -563,11 +541,9 @@ const NewAgentComponent = ({
   const [editAIModel, setEditAIModel] = useState(false);
   const { currentChat, loading } = useSelector((state) => state.chat);
   useEffect(() => {
-    // console.log("buscando chat por el nombre:", userData.name);
     const search = async () => {
       // const res = await dispatch(getChatAgents({ agentName: userData.name }));
       const res = await dispatch(getChatAgents({ agentName: localAgent.name }));
-      console.log("resultados de la busqueda del chat", res);
       setMessages(res.payload.messages || []);
     };
     search();
@@ -577,7 +553,6 @@ const NewAgentComponent = ({
   );
 
   useEffect(() => {
-    console.log("currentChat!1", currentChat);
     if (currentChat.messages.length > 0) {
       setMessages(currentChat.messages);
     } else {
@@ -611,7 +586,6 @@ const NewAgentComponent = ({
     // setSelectedAgent(null)
     dispatch(getAgents({}));
   };
-  console.log("agenteeeeee", userData);
 
   const handleContactData = (field, value) => {
     const formattedValue =
@@ -629,19 +603,16 @@ const NewAgentComponent = ({
 
 
   const verifyCode = () => {
-    console.log("verificando");
 
     const foundItem = dataCodes.find((item) => item.code === inputCode);
 
     if (foundItem) {
-      console.log("Objeto encontrado:", foundItem);
       setLocalAgent((prev) => ({
         ...prev,
         inputCode: foundItem,
       }));
       setSearchStatus("success");
     } else {
-      console.log("No se encontró ningún objeto con ese código.");
       setLocalAgent((prev) => ({
         ...prev,
         inputCode: null,
@@ -656,7 +627,6 @@ const NewAgentComponent = ({
   // Guarda el agente inicial una sola vez cuando llega por primera vez
   useEffect(() => {
     if (localAgent?.name && !initialAgent) {
-      console.log('Estableciendo initialAgent con', localAgent);
       setInitialAgent(localAgent);
     }
   }, [localAgent, initialAgent]);
@@ -666,9 +636,6 @@ const NewAgentComponent = ({
     if (initialAgent && localAgent) {
       const hasChanged = JSON.stringify(localAgent) !== JSON.stringify(initialAgent);
       setHasAgentChanged(hasChanged);
-      console.log('JSON.stringify(localAgent)', JSON.stringify(localAgent))
-      console.log('JSON.stringify(initialAgent)', JSON.stringify(initialAgent))
-      console.log(hasChanged ? 'hay cambios' : 'no hay cambios');
     }
   }, [localAgent, initialAgent]);
 
@@ -687,7 +654,7 @@ const NewAgentComponent = ({
   };
 
 
-  console.log('userDatauserData', userData)
+
   return (
     <ModalBlackBgTemplate close={close}>
       <HeaderCard fatherNewAgent={fatherNewAgent} father={'newAgent'} setState={close} title={t("newAgent")}>
@@ -1051,7 +1018,6 @@ const NewAgentComponent = ({
                 <div className={styles.rowQuantity}>
                   <button
                     onClick={(e) => {
-                      // console.log(userData.tone); // Verifica qué tipo de dato es
 
                       // const toneNumber = Number(userData.tone); // Asegura que sea un número
                       const toneNumber = Number(localAgent.tone); // Asegura que sea un número
@@ -1084,14 +1050,10 @@ const NewAgentComponent = ({
                   />
                   <button
                     onClick={(e) => {
-                      // console.log(userData.tone); // Verifica qué tipo de dato es
-                      console.log(userData); // Verifica qué tipo de dato es
 
-                      // const toneNumber = Number(userData.tone); // Asegura que sea un número
                       const toneNumber = Number(localAgent.tone); // Asegura que sea un número
 
                       if (toneNumber < 5 && toneNumber >= 0) {
-                        console.log("incrementando");
 
                         handleChange({
                           name: "tone",
@@ -1110,13 +1072,10 @@ const NewAgentComponent = ({
                 <div className={styles.rowQuantity}>
                   <button
                     onClick={(e) => {
-                      // console.log(userData.answer); // Verifica qué tipo de dato es
 
-                      // const answerNumber = Number(userData.answer); // Asegura que sea un número
                       const answerNumber = Number(localAgent.answer); // Asegura que sea un número
 
                       if (answerNumber <= 5 && answerNumber > 0) {
-                        console.log("incrementando");
 
                         handleChange({
                           name: "answer",
@@ -1145,13 +1104,10 @@ const NewAgentComponent = ({
                   />
                   <button
                     onClick={(e) => {
-                      // console.log(userData.answer); // Verifica qué tipo de dato es
 
-                      // const answerNumber = Number(userData.answer); // Asegura que sea un número
                       const answerNumber = Number(localAgent.answer); // Asegura que sea un número
 
                       if (answerNumber < 5 && answerNumber >= 0) {
-                        console.log("incrementando");
 
                         handleChange({
                           name: "answer",

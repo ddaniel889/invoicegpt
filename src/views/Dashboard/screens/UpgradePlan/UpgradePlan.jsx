@@ -67,8 +67,6 @@ const UpgradePlanModal = ({
   
   const [billingDetails, setBillingDetails] = useState([]);
 
-  console.log("billingDetailsbillingDetails", billingDetails);
-
   useEffect(() => {
     if (user?.billingDetails) {
       setBillingDetails([...user.billingDetails]);
@@ -111,7 +109,7 @@ const UpgradePlanModal = ({
       }],
       billingDetails: billingDetails,
     };
-    console.log("saving1 user data 2", userDataToSave);
+    ("saving1 user data 2", userDataToSave);
     dispatch(updateAccount({ data: userDataToSave }));
     
     const response = await dispatch(attachCustomPaymentMethod(paymentMethod.id));
@@ -119,7 +117,6 @@ const UpgradePlanModal = ({
 
     
 
-    // console.log("Resultado del setup intent:", result);
     if (response.payload.success) {
       setMessage("Se valido el metodo de pago correctamente");
     } else {
@@ -146,7 +143,6 @@ const UpgradePlanModal = ({
   //   }],
   //   billingDetails: billingDetails,
   // };
-  // console.log("saving1 user data 2", userDataToSave);
   // dispatch(updateAccount({ data: userDataToSave }));
   // }
   };
@@ -253,7 +249,6 @@ const UpgradePlanModal = ({
           <div className={styles.separator} />
           <button
             onClick={() => {
-              console.log("showing modal..");
               handleSaveData();
             }}
             className={styles.upgradePlanButton}
@@ -472,7 +467,6 @@ const UpgradePlanModal = ({
                     handleContactData("email", e.target.value);
               }}
               onClick={() => {
-                console.log("b");
                 setInputsEditing((prev) => ({
                   ...prev,
                   email: !prev.email,
@@ -489,7 +483,6 @@ const UpgradePlanModal = ({
                     handleContactData("zipCode", e.target.value);
               }}
               onClick={() => {
-                console.log("b");
                 setInputsEditing((prev) => ({
                   ...prev,
                   zipCode: !prev.zipCode,
@@ -507,7 +500,6 @@ const UpgradePlanModal = ({
                     handleContactData("country", e.target.value);
               }}
               onClick={() => {
-                console.log("b");
                 setInputsEditing((prev) => ({
                   ...prev,
                   country: !prev.country,
@@ -568,7 +560,6 @@ const ShowPaymentMethodsModal = ({
     }
   };
 
-  console.log('payMethodspayMethods',payMethods)
   return (
     <div
       onClick={(e) => e.stopPropagation()}
@@ -677,7 +668,6 @@ const UpgradePlan = ({
   const [billingDetails, setBillingDetails] = useState([]);
   const [selectedPlan, setSelectedPlan] = useState(user?.userPlan || "Plus");
 
-  console.log("billingDetailsbillingDetails", billingDetails);
   useEffect(() => {
     if (user?.billingDetails) {
       setBillingDetails([...user.billingDetails]);
@@ -881,9 +871,7 @@ const UpgradePlan = ({
     ZMW: 31.19,
     ZWL: 28.82,
   };
-console.log('user en upgradeplan',user?.payMethod)
   useEffect(() => {
-    console.log("%%%%%%%", user);
     if (user.paymentMethodId) {
       setSelectedModal("methodPlan");
     }
@@ -919,8 +907,6 @@ console.log('user en upgradeplan',user?.payMethod)
 
       // alert(2)
 
-      console.log("Updating user with", dataAccount);
-
       const response = await dispatch(
         attachCustomPaymentMethod({
           cardNumber,
@@ -935,7 +921,6 @@ console.log('user en upgradeplan',user?.payMethod)
         })
       );
 
-      console.log("response update account", _response);
       // await dispatch(updateUser({ userId: user?.id, toUpdate: data }));
 
       // const amountInCents = getMinPricingInCents(selectedPlan);
@@ -952,7 +937,6 @@ console.log('user en upgradeplan',user?.payMethod)
       //   })
       // );
 
-      // console.log("Result from PAYMENT INTENT:", paymentIntentResult);
 
       setShowUpdatedSuccessfully(true);
     } catch (error) {
@@ -1004,7 +988,6 @@ console.log('user en upgradeplan',user?.payMethod)
       },
       billingDetails: billingDetails,
     };
-    console.log("saving user data", userDataToSave);
     // dispatch(updateUser({ userId: user.id, toUpdate: userDataToSave }));
     dispatch(updateAccount({ data: userDataToSave }));
   };

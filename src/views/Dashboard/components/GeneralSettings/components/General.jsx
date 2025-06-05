@@ -75,7 +75,6 @@ const General = ({
     [setUserData]
   );
 
-  console.log(userData);
   const [editingLabel, setEditingLabel] = useState({
     color: false,
     language: false,
@@ -94,9 +93,7 @@ const General = ({
   const [date, setDate] = useState("AAAA-MM-DD")
   const [hour, setHour] = useState("AM-PM/24HS")
 
-  console.log("esto es userData", userData?.colorPrimary);
-  console.log('esto es colorCustom', colorCustom);
-  console.log('esto es theme', theme);
+
 
   useEffect(() => {
     if(colorCustom && colorCustom !== userData?.colorPrimary) {
@@ -206,7 +203,6 @@ const General = ({
               className={styles.color}
               onClick={() => {
                 if (editingLabel.color) {
-                  console.log("color1");
                   dispatch(setTheme('custom'))
                   setShowColorPicker("color1");
                 }
@@ -300,7 +296,6 @@ const General = ({
             type="button"
               action={() =>
             {
-              console.log('editingCurrencyeditingCurrencyeditingCurrency',editingCurrency)
               setEditingCurrency((prev) => !prev)
             }
             }
@@ -330,7 +325,6 @@ const General = ({
               action={() =>{
               setEditingMaxAccount((prev) => !prev)
               if(editingMaxAccount) {
-                console.log('guardando maximo de la cuenta')
                 setUserData((prev) => ({
                   ...prev,
                   maxAccount:tempMaxAccount

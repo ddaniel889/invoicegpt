@@ -25,9 +25,7 @@ import { Event } from './Calendar/event'
 // import { getUserNotifications } from '../actions/notifications'
 import { fetchsKanban } from '@src/actions/kanban'
 
-// const getAllUsers = async () => {
-// 	console.log('hay que terminar los contactos')
-// }
+
 
 
 export const CalendarContext = createContext()
@@ -83,7 +81,6 @@ export const CalendarContextProvider = ({ children }) => {
 	})
 
 	useEffect(() => {
-		console.log('hay que terminar get all users')
 		// dispatch(getAllUsers())
 		const initializeCalendars = async () => {
 			if (userCalendars.length === 0 && user) {
@@ -625,7 +622,6 @@ export const CalendarContextProvider = ({ children }) => {
 	}
 
 	const isTimeInRange = (startRange, endRange, hourToCheck) => {
-		// console.log('inside isTimeInRange with', {
 		// 	startRange,
 		// 	endRange,
 		// 	hourToCheck,
@@ -646,22 +642,13 @@ export const CalendarContextProvider = ({ children }) => {
 		const endTime = parseTime(endRange)
 		const checkTime = parseTime(hourToCheck)
 
-		// checkTime >= startTime &&
-		// 	checkTime <= endTime &&
-		// 	console.log(
-		// 		`${hourToCheck} falls inside, ${startRange}-${endRange}:`,
-		// 		checkTime >= startTime && checkTime <= endTime
-		// 	)
+
 
 		return checkTime >= startTime && checkTime <= endTime
 	}
 
 	function convertTimeToTimezone(timeStr, fromTimezoneStr, toTimezoneStr) {
-		// console.log('data from convertTimeToTimezone', {
-		// 	timeStr,
-		// 	fromTimezoneStr,
-		// 	toTimezoneStr,
-		// })
+
 		function timeStrToMinutes(timeStr) {
 			const timeRegex = /(\d{1,2}):(\d{2})(am|pm)/i
 			const match = timeStr.match(timeRegex)
@@ -728,11 +715,7 @@ export const CalendarContextProvider = ({ children }) => {
 	}
 
 	const handleCellClick = (day, monthIndicator, fromAppointments) => {
-		console.log('on handleCellClick with', {
-			day,
-			monthIndicator,
-			fromAppointments,
-		})
+
 		if (monthIndicator === 'current') {
 			setSelectedHour({
 				start: null,

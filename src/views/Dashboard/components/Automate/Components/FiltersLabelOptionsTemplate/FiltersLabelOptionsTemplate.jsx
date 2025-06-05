@@ -30,7 +30,6 @@ const FiltersLabelOptionsTemplate = ({
   setTypeVariableModal
 }) => {
   const dispatch = useDispatch()
-  console.log('configurationTEST', configuration)
   const [t] = useTranslation('AutomatesComponent')
   const [searchTerm, setSearchTerm] = useState('');
   const [filteredVariables, setFilteredVariables] = useState([]);
@@ -51,7 +50,6 @@ const FiltersLabelOptionsTemplate = ({
       }
     }, [searchTerm, variables]);
   
-  console.log('estas son las variables',variables)
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -91,7 +89,6 @@ const FiltersLabelOptionsTemplate = ({
     }
   }, [optionsFirst]);
 
-  console.log("conditionOperator", conditionOperator);
 
   useEffect(() => {
     if (conditionOperator !== "CONTAINS") {
@@ -180,7 +177,7 @@ const FiltersLabelOptionsTemplate = ({
       }
     }, [showCarousel, formAutomateContainerRef]);
     /* Fin de Referencia a la automatización */
-console.log('testeando label',configuration?.labels?.[index]?.filters[filterIndex].labels)
+
   return (
     <div className={styles.FiltersLabelOptionsTemplate}>
       {/* <CustomDropdown

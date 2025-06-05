@@ -201,7 +201,6 @@ const FileInputNotification = ({
           marginLeft={"auto"}
           isChecked={showContent.info4}
           setIsChecked={(value) => {
-            console.log("info4444 ==>");
             handleSetShowContent("info4");
           }}
         />

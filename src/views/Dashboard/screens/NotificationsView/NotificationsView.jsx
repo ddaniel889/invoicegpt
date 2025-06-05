@@ -88,7 +88,7 @@ const NotificationsView = () => {
 
   const [notifications, setNotifications] = useState([]);
 
-  console.log("estas son las notificaciones", notifications);
+
 
   const [selectedOption, setSelectedOption] = useState({
     "Orden Alfabético": "A-Z",
@@ -120,9 +120,7 @@ const NotificationsView = () => {
   ];
 
   // useEffect(() => {
-  //   console.log("entra al use effect");
   //   const fn = async () => {
-  //     console.log("entra al fn",selectedOption);
   //     const response = await dispatch(
   //       getAllNotifications({
   //         // search: searchTerm,
@@ -132,7 +130,6 @@ const NotificationsView = () => {
   //       })
   //     );
   //     // setNotifications(notifications);
-  //     console.log("NOTIFICATIONS", response);
   //     if (response.payload.success) {
   //       setNotifications(response.payload.notification.docs);
   //       setTotal(response.payload.total.docs);
@@ -149,7 +146,6 @@ const NotificationsView = () => {
 
 
   const getAllNotificationsFn = async () => {
-    console.log("entra al fn",selectedOption.date);
     const response = await dispatch(
       getAllNotifications({
         search: searchTerm,
@@ -159,7 +155,6 @@ const NotificationsView = () => {
         sortDate: selectedOption.date,
       })
     );
-    console.log("NOTIFICATIONS", response);
     if (response.payload.success) {
       setNotifications(response.payload.notification);
       setTotal(response.payload.total);

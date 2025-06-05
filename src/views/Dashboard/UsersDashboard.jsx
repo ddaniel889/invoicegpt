@@ -174,9 +174,6 @@ const UsersDashboard = () => {
     }
   }, [userData]);
 
-  // useEffect(() => {
-  //   console.log("userAutomations", userAutomations);
-  // }, [userAutomations]);
 
   const [limit, setLimit] = useState(20);
   const [page, setPage] = useState(0);
@@ -225,7 +222,6 @@ const UsersDashboard = () => {
 
     const fetchImages = async () => {
       if (!accounts?.length) return;
-  console.log('imagenes desde front')
       const accountsWithImages = await Promise.all(
         accounts.map(async (account) => {
           try {
@@ -255,7 +251,6 @@ const UsersDashboard = () => {
       
       // Si no todos los contactes están seleccionados, agregar todos los índices
       const allAccountIndexes = accounts.filter(account => account.role !== "user").map((account) => account._id); // Crear un arreglo con los índices
-      console.log(allAccountIndexes);
       setAccountsInfoSelecteds(accounts)
       setAccountSelected(allAccountIndexes);
     }
@@ -278,7 +273,6 @@ const UsersDashboard = () => {
 
   const handleDeleteAccount = () => {
     accountSelected.forEach(account => {
-      console.log('cuentas a eliminar',account)
       dispatch(deleteAccount({ id: account }));
     });
     setAccountSelected([]);
@@ -288,9 +282,7 @@ const UsersDashboard = () => {
   const handleExportAccount= () => {
     if (!accountsInfoSelecteds || !accountsInfoSelecteds.length) return;
 
-    // const formattedData = accountsInfoSelecteds.map(acc => {
-    //   console.log('accaccacc',acc)
-    // })
+   
     const formattedData = accountsInfoSelecteds.map(acc => ({
       Nombre: acc.email,
       PIN: acc.PIN,
@@ -446,7 +438,6 @@ const UsersDashboard = () => {
   //     endDate,
   //     detailedTokenConsumption,
   //   });
-  //   console.log(`DETAILED MONTHLY COSTS FOR USER ${user.id}`, result);
   //   return result;
   // };
 
@@ -455,9 +446,7 @@ const UsersDashboard = () => {
   const [clientIdForPaymentSetup, setClientIdForPaymentSetup] = useState();
   const [amountToPay, setAmountToPay] = useState();
 
-  useEffect(() => {
-    console.log("showPaymentModal changed to", showPaymentModal);
-  }, [showPaymentModal]);
+
   const [showSidebar, setShowSidebar] = useState(false);
 
   const [userOptions, setUserOptions] = useState({});
@@ -506,7 +495,6 @@ const UsersDashboard = () => {
       [userId]: option,
     }));
     setOpenRoleDropdown(false);
-    console.log(`Updated role for user ${userId}: ${option}`);
     dispatch(updateUser({ userId, toUpdate: { role: option } }));
   };
 
@@ -517,9 +505,7 @@ const UsersDashboard = () => {
   const [account, setAccount] = useState(null);
 
 useEffect(() => {
-  console.log('actualizando userData')
   setAccount(account);
-  console.log(`accounts actualizados:`,accounts)
   dispatch(
     getAllAccounts({
       search: searchQuery,
@@ -535,7 +521,6 @@ useEffect(() => {
 
 
   const handleOpenAccount = (account) => {
-    console.log("account", account);
     setAccount(account);
     setShowAddAdminModal(true);
   };

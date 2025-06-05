@@ -54,9 +54,7 @@ const CustomAgent = ({
     dispatch(getAgents());
   }, []);
 
-  useEffect(() => {
-    console.log('agents', agents);
-  }, [agents]);
+
 
   return (
     <CustomAutomationsWrapper

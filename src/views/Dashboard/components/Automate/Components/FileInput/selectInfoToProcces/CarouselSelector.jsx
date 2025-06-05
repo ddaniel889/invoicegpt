@@ -68,7 +68,6 @@ export default function CarouselSelector({
     e.preventDefault();
     e.stopPropagation();
 
-    console.log("selectedOperator en carrusel", selectedOperator);
     setSelected([option]);
     setSelectedOperator(option);
   };
@@ -86,7 +85,6 @@ export default function CarouselSelector({
   }, [selectedOperator]);
 
   useEffect(() => {
-    console.log("selectedOperator ==>", itemsOptions);
     if (
       selectedOperator &&
       JSON.stringify([selectedOperator]) !== JSON.stringify(selected)

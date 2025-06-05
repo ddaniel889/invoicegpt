@@ -103,7 +103,6 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
         );
         setUpdatingDoc(true);
         setInfoBill(response?.payload?.doc);
-        console.log("response", response);
       };
       fn();
     }
@@ -140,7 +139,6 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
   //         docId: id,
   //       })
   //     );
-  //     console.log("db", response);
   //   };
 
   //   if (id) {
@@ -245,7 +243,6 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
   };
 
   const handleDeleteLogo = (urlToRemove, type) => {
-    console.log("eliminand", urlToRemove);
     setInfoBill((prev) => ({
       ...prev,
       ...(type === "corporativeLogos"
@@ -263,7 +260,6 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
   };
 
   const handleChange = ({ name, newValue }) => {
-    console.log(`Setting ${name} to ${newValue}`);
     setInfoBill({ ...infoBill, [name]: newValue });
   };
   const [editingPaymethod, setEditingPayMethod] = useState(false);
@@ -424,7 +420,6 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
   };
 
   const handleInputChange = (id, field, value) => {
-    console.log("cambiando assetLine", id, field, value);
     setInfoBill((prev) => ({
       ...prev,
       assetLines: prev.assetLines.map((article) =>
@@ -487,13 +482,11 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
             updates: infoBill,
           })
         );
-        console.log("updatedDoc:", response);
       } else {
         response = await dispatch(
           addDoc({ doc: infoBill, files: [infoBill.pdfFile] })
         );
         const etag = response?.payload?.etag?.replace(/"/g, "");
-        console.log("etag:", etag);
 
         setInfoBill((prev) => ({
           ...prev,
@@ -530,17 +523,12 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
   };
 
   const handlePercentageChange = async (value, field, isPercentage = false) => {
-    console.log("actualizando", value, field);
     setInfoBill((prev) => {
       const subtotal = prev.subtotal || 0;
       const parsedValue = parseFloat(value);
 
       // Si el subtotal es 0, evitamos divisiones y simplemente asignamos
       if (!value || isNaN(parsedValue)) {
-        console.log(value);
-        console.log(parsedValue);
-        console.log(subtotal);
-        console.log("Valor inválido o subtotal es 0. No se actualiza.");
         return prev;
       }
 
@@ -557,7 +545,6 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
           ((parsedValue / subtotal) * 100).toFixed(2)
         ); // % respecto al subtotal
       }
-      console.log("b");
       updatedDoc[field] = computedValue;
 
       // Guardar también el porcentaje correspondiente
@@ -573,7 +560,6 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
       const tax = field === "tax" ? computedValue : prev.tax || 0;
       const effectiveSubtotal = field === "subtotal" ? computedValue : subtotal;
       const total = field === "total" ? computedValue : prev.total || 0;
-      console.log("c");
       if (field === "total") {
         updatedDoc.subtotal = Number((total + discount - tax).toFixed(2));
       } else if (["discount", "tax", "subtotal"].includes(field)) {
@@ -581,9 +567,7 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
           (effectiveSubtotal - discount + tax).toFixed(2)
         );
       }
-      console.log("updatedDoc", updatedDoc);
       //   saveToBackend(updatedDoc);
-      console.log("d");
       return updatedDoc;
     });
   };
@@ -1830,7 +1814,6 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
             isAnimating={isAnimating}
             setIsAnimating={setIsAnimating}
             setTaxQuantity={(value) => {
-              console.log("test");
               handleInputChange(selectedAssetLine, "taxQuantity", value);
             }}
             setEditingTax={setEditingTax}
@@ -1844,7 +1827,6 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
             isAnimating={isAnimating}
             setIsAnimating={setIsAnimating}
             setDiscountQuantity={(value) => {
-              console.log("tax", value);
               setInfoBill((prev) => ({
                 ...prev,
                 discount: value.quantity,
@@ -1861,7 +1843,6 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
             isAnimating={isAnimating}
             setIsAnimating={setIsAnimating}
             setTaxQuantity={(value) => {
-              console.log("tax", value);
               setInfoBill((prev) => ({
                 ...prev,
                 tax: value,

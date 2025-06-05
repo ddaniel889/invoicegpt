@@ -93,7 +93,6 @@ const AutomateCreateOut = ({
 
   useEffect(() => {
     if (type === "Telematel") {
-      console.log("authTelematel", authTelematel);
       // const constructorEqualAuthDataOneDrive = automate.authOneDrive?.data?.map(
       //   (ele) => {
       //     return {
@@ -105,7 +104,6 @@ const AutomateCreateOut = ({
       //   }
       // );
       if (authTelematel?.success) {
-        console.log("authTelematel?.data", authTelematel?.data);
         const constructorEqualAuthDataTelametel = authTelematel?.data?.map(
           (ele) => {
             return {
@@ -133,9 +131,7 @@ const AutomateCreateOut = ({
     setDataAddConnection(connection);
   };
 
-  useEffect(() => {
-    console.log("dataAddConnection", dataAddConnection);
-  }, [dataAddConnection]);
+
 
   useEffect(() => {
     if (
@@ -186,7 +182,6 @@ const AutomateCreateOut = ({
     };
   }, [configuration.selectedEmailConnection]);
 
-  console.log("IconHeaderModAddConnection ==>", type);
 
   const handleModalAddConnection = (modalType) => {
     if (modalType === "Gmail") {
@@ -293,7 +288,6 @@ const AutomateCreateOut = ({
         <SelectLocation
           onClose={() => setShowSelectOutputLocation(false)}
           pickLocation={(location) => {
-            console.log("location", location);
             handleConfigurationChange("folderLocation", location);
           }}
         />

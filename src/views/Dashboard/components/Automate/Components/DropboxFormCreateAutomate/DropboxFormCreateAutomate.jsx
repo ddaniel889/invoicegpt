@@ -36,7 +36,6 @@ const DropboxFormCreateAutomate = ({
   };
 
   const addConnection = (connection) => {
-    console.log("adding connection", connection);
     const updatedConnections = [
       ...(configuration?.dropboxConnectionData || []),
       connection,
@@ -228,7 +227,6 @@ const DropboxFormCreateAutomate = ({
         <SelectLocation
           onClose={() => setShowSelectLocation(false)}
           pickLocation={(location) => {
-            console.log("location", location);
             handleConfigurationChange("folderLocation", location);
           }}
         />

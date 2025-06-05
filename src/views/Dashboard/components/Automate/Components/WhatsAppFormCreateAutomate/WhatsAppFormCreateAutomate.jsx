@@ -22,12 +22,10 @@ const WhatsAppFormCreateAutomate = ({
   const [phoneNumber, setPhoneNumber] = useState("");
 
   const addConnection = (connection) => {
-    console.log("adding wp connection", connection);
     const updatedConnections = [
       ...(configuration?.whatsAppConnectionData || []),
       connection,
     ];
-    console.log("setting whatsAppConnectionData", updatedConnections);
     handleConfigurationChange("whatsAppConnectionData", updatedConnections);
     if (!configuration?.selectedWhatsAppConnection) {
       handleConfigurationChange(
@@ -84,7 +82,6 @@ const WhatsAppFormCreateAutomate = ({
             value={phoneNumber}
             setValue={setPhoneNumber}
             action={() => {
-              console.log("adding phone", phoneNumber);
               handleConfigurationChange("phoneNumbers", [
                 ...configuration?.phoneNumbers,
                 phoneNumber,
@@ -166,7 +163,6 @@ const WhatsAppFormCreateAutomate = ({
         <SelectLocation
           onClose={() => setShowSelectLocation(false)}
           pickLocation={(location) => {
-            console.log("location", location);
             handleConfigurationChange("folderLocation", location);
           }}
         />

@@ -49,7 +49,6 @@ const FilesFilterModal = ({
   const [showVariables, setShowVariables] = useState([]);
   const variables = useSelector((state) => state.variables.variables);
   const [selectedCategories, setSelectedCategories] = useState([]);
-  // console.log("selectedCategories", selectedCategories);
   const [selectedTags, setSelectedTags] = useState([]);
   const [tag, setTag] = useState("");
 
@@ -115,7 +114,6 @@ const FilesFilterModal = ({
 
     handleClose();
     handleApplyFilters({});
-    console.log("vacio");
   };
 
   const handleApplyFiltering = () => {
@@ -130,7 +128,6 @@ const FilesFilterModal = ({
       selectedTags,
       selectedOption
     };
-    console.log(filters);
     handleApplyFilters(filters);
 
     // Reiniciar estados

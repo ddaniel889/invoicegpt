@@ -105,7 +105,6 @@ const FiltersDropdownContainer = ({
   const handleCustomDateChange = (e) => {
     const selectedDate = e.target.value;
 
-    console.log('esto es selectedDate',selectedDate)
     // Actualizar el estado de customDate
     setCustomDate(selectedDate);
 

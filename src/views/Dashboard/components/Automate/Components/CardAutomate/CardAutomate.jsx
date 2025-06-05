@@ -49,7 +49,6 @@ const CardAutomate = ({
   const { automateSelected } = useSelector((state) => state.automate);
   const [iconSkeleton, setIconSkeleton] = useState(false);
   const handleDelete = async () => {
-    console.log("Deleting automation...", automationData);
     const res = await dispatch(
       deleteAutomation({
         automationId: automationData.id,
@@ -68,7 +67,6 @@ const CardAutomate = ({
           filtros.push(variable);
         });
       });
-      console.log("filtros 123 ==>", filtros);
       setVariables(filtros);
     }
   }, [labelsNames]);
@@ -126,9 +124,7 @@ const CardAutomate = ({
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          console.log("log de rastreo 123");
           if (fromPanel) {
-            console.log("entro en if");
             available && typeContent(type, automateSelected);
             if(automationData.id && window.location.search){
 
@@ -138,7 +134,6 @@ const CardAutomate = ({
                 `${window.location.pathname}?automation=${automationData.id}`
               );
             }else{
-              console.log('window.location.pathnamewindow.location.pathname',window.location.pathname)
               window.history.pushState(
                 {},
                 "",
@@ -147,13 +142,7 @@ const CardAutomate = ({
 
             }
           } else {
-            console.log(
-              "entro en else",
-              automationData,
-              !labelsNames,
-              available,
-              typeContent
-            );
+   
             if (!labelsNames && available && typeContent) {
               typeContent(type, automationData);
             } else {
@@ -161,7 +150,6 @@ const CardAutomate = ({
             }
 
             if (fromWhere === "selectedAutomate") {
-              console.log("entro en fromwhere");
               dispatch(setAutomateSelected(automationData));
               window.history.pushState(
                 {},
@@ -171,7 +159,6 @@ const CardAutomate = ({
             }
           }
 
-          console.log("automationData onCLick ==>", automationData);
         }}
         className={`${contentTelematel === "contentTelematel" ? styles.contentTelematel : styles.content} 
         ${fromPanel && styles.content_panel} 
@@ -243,7 +230,6 @@ const CardAutomate = ({
             {labelsNames ? (
               <div className={styles.labelsContainer} ref={carouselRef}>
                 {variables.map((variable) => {
-                  console.log("variable 123 ==>", variable);
                   return (
                     <button
                       className={styles.buttonLabel}
@@ -283,7 +269,6 @@ const CardAutomate = ({
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                console.log("typeContent 123 ==>", prueba, typeContent);
                 typeContent(automationData.type, automationData, true);
               }}
               className={styles.button_edit}
@@ -295,7 +280,6 @@ const CardAutomate = ({
                 e.stopPropagation();
                 setShowDeletePopup(true);
                 close()
-                console.log('seleccionando la vaina para eliminar',automationData)
                 setSelectedAutomateToDelete(automationData)
               }}
             >

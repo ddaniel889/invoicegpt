@@ -72,7 +72,6 @@ const TalkWithAi = ({ stateDoc }) => {
           }) => {
             setMessages((prevMessages) => {
               const newMessages = [...prevMessages];
-              // console.log('eeee', text)
               accumulatedText += text;
 
               if (
@@ -112,11 +111,9 @@ const TalkWithAi = ({ stateDoc }) => {
                     const chunk = JSON.parse(line);
                     // const text = chunk.data.text;
                     const { text, type } = chunk.data;
-                    console.log("data", chunk);
 
                     // Verificar si es un gráfico
                     if (type === "graph") {
-                      console.log("chunk type", text, type);
                       const mermaidCode = `pie
                         title ${text.title || "Distribución"}
                     ${text.slices
@@ -126,7 +123,6 @@ const TalkWithAi = ({ stateDoc }) => {
                       )
                       .join("\n")}`;
 
-                      console.log("Mermaid code generado:", mermaidCode); // Para depurar
 
                       // Crear un ID único para el div del gráfico
                       const graphId = `mermaid-${Date.now()}`;
@@ -146,7 +142,6 @@ const TalkWithAi = ({ stateDoc }) => {
                           "Error renderizando gráfico:",
                           mermaidError
                         );
-                        console.log("Código Mermaid:", mermaidCode);
                         insertMessageBot({
                           text: `Error en el gráfico`,
                         });
@@ -170,7 +165,7 @@ const TalkWithAi = ({ stateDoc }) => {
         }
       });
     } catch (error) {
-      console.log("error handleSendMessage", error);
+      console.error("error handleSendMessage", error);
     }
   };
   const handleChat = (action) => {
@@ -200,13 +195,10 @@ const TalkWithAi = ({ stateDoc }) => {
 
   useEffect(
     () => {
-      // console.log("buscando chat por el nombre:", userData.name);
       const search = async () => {
-        // const res = await dispatch(getChatAgents({ agentName: userData.name }));
         const res = await dispatch(
           getChatAgents({ agentName: `chatPanel${stateDoc?._id}` })
         );
-        console.log("resultados de la busqueda del chat", res);
         setMessages(res.payload.messages || []);
       };
       search();
@@ -216,7 +208,6 @@ const TalkWithAi = ({ stateDoc }) => {
   );
 
   useEffect(() => {
-    console.log("currentChat!1", currentChat);
     if (currentChat.messages.length > 0) {
       setMessages(currentChat.messages);
     } else {

@@ -128,8 +128,6 @@ const AccountSettings = ({
       ...(showAccountSettings?.id && { id: showAccountSettings.id }),
     };
 
-    console.log("required", requiredFields);
-
     const emailQueries = [firstTag, secondTag, thirdTag, fourthTag].filter(
       (item) => item && item.length > 0
     );
@@ -179,7 +177,6 @@ const AccountSettings = ({
         id: showAccountSettings.id,
       })
     );
-    console.log("res", res);
 
     setShowAccountSettings(false);
   };
@@ -191,29 +188,21 @@ const AccountSettings = ({
     }
   };
 
-  // useEffect(() => {
-  //   console.log("Payment id changed to", paymentId);
-  // }, [paymentId]);
-
   const [automations, setAutomations] = useState([]);
 
   const fnAutomations = async () => {
     const resp = await dispatch(
       getAllUserAutomations({ userId: showAccountSettings.id })
     );
-    console.log("automations", resp);
     if (resp.payload) {
       setAutomations(resp.payload);
     }
   };
 
   useEffect(() => {
-    console.log("!!!! showUserSettings", showAccountSettings);
     if (showAccountSettings) {
       fnAutomations();
-      // console.log('automations', automations)
 
-      // dispatch()
       setFieldValues({
         nombre: showAccountSettings.nombre || "",
         email: showAccountSettings.email || "",
@@ -243,9 +232,6 @@ const AccountSettings = ({
     }
   }, [showAccountSettings]);
 
-  const handleTestingButton = () => {
-    console.log("showAccountSettings", showAccountSettings);
-  };
 
   return (
     <div>

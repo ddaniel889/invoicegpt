@@ -47,7 +47,6 @@ const SelectDataToExport = () => {
 
   // Save filter
   const saveFilter = () => {
-    console.log("Saving filter:", { name: filterName, conditions });
     setIsEditing(false);
   };
 

@@ -8,16 +8,14 @@ export const TokenInput = ({ currentToken, roleType, routes }) => {
   const length = currentToken.length;
   const [token, setToken] = useState(new Array(length).fill(""));
   const inputRefs = useRef([]);
-useEffect(()=>{
-  console.log(currentToken)
-},[])
+
+  
   const handleVerifyToken = (code) => {
     if (code === currentToken) {
-      console.log("Token correcto:", routes[roleType]);
       navigate(routes[roleType])
       // Aquí puedes realizar alguna acción si el token es correcto
     } else {
-      console.log("Token incorrecto");
+      console.error("Token incorrecto");
     }
   };
 

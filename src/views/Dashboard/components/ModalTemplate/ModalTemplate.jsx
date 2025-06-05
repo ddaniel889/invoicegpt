@@ -80,7 +80,6 @@ const ModalTemplate = ({
                   type={"white"}
                   action={() =>{
                     navigate(`/admin/contacts/${selectedContact._id}`)
-                    // console.log('selectedcontact', selectedContact)
                   }}
                 >
                   {t('seeTransactions')}

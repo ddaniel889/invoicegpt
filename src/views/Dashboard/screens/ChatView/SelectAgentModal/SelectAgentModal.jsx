@@ -30,7 +30,6 @@ const SelectAgentModal = ({ setState, setSelectedAgent }) => {
       const images = response.payload.images;
 
       const updatedAgents = agents.agents.map((agent) => {
-        console.log("agente:", agent);
         const image = images.find((img) => img._id === agent._id)?.image;
         return {
           ...agent,
@@ -46,7 +45,6 @@ const SelectAgentModal = ({ setState, setSelectedAgent }) => {
 
   useEffect(() => {
     dispatch(getAgents({}));
-    console.log("test");
   }, []);
 
   useEffect(() => {
@@ -55,7 +53,6 @@ const SelectAgentModal = ({ setState, setSelectedAgent }) => {
       fetchImages(agentIds);
     }
   }, [agents]);
-  console.log("filteredAgentsfilteredAgents", filteredAgents);
   return (
     <ModalBlackBgTemplate
       close={close}

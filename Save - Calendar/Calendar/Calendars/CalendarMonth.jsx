@@ -108,7 +108,6 @@ const CalendarMonth = ({ fromPreview, previewSettings }) => {
 				return { ...ev, hour: `${newStartHour} - ${newEndHour}` }
 			}
 		})
-		// console.log('setting events to', combinedEvents)
 		setEvents(combinedEvents)
 	}, [
 		filteredUserInvitations,

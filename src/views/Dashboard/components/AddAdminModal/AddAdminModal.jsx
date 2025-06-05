@@ -38,7 +38,6 @@ const AddAdminModal = ({
 
   useEffect(() => {
     if (account) {
-      console.log('rf4f', account)
       setIsNew(false)
       setNombre(account.nombre)
       setEmail(account.email)
@@ -92,7 +91,7 @@ const AddAdminModal = ({
         }));
       }
     } catch (error) {
-      console.log("error", error);
+      console.error("error", error);
     } finally {
       setIsLoading(false);
       handleClose();

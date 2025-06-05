@@ -68,9 +68,7 @@ const PostType = ({
 		})
 	}
 
-	useEffect(() => {
-		console.log('Users to invite changed to', usersToInvite)
-	}, [usersToInvite])
+	
 
 	return (
 		<div className={styles.eventTypeContentContainer}>

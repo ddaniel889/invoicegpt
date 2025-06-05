@@ -63,9 +63,7 @@ const ModalAddConnection = ({
     const testEmail = (email) => emailRegex.test(email);
     const isEmailValid = testEmail(email);
     const isAppPasswordProvided = appPassword.trim() !== "";
-    console.log("type en handleAddConnection 123", type);
     if (type === "Gmail" || type === "Outlook") {
-      console.log("entro en if Telematel");
       if (!isEmailValid) {
         setErrorPopup(t("invalidEmailAddress"));
         dispatch(setAddConnectionAutomationsByGmail());
@@ -84,7 +82,6 @@ const ModalAddConnection = ({
         appPassword,
       };
 
-      console.log("Adding connection with values:", connection);
       // dispatch(addConnectionAutomationsByGmail(connection));
       dispatch(setAddConnectionAutomationsByGmail(connection));
       const resp = await dispatch(addAuth(connection));
@@ -105,7 +102,6 @@ const ModalAddConnection = ({
       setLoaderTelematel(true);
       dispatch(setAddConnectionAutomationsByGmail(connection));
       const resp = await dispatch(getTelematelToken(connection)).unwrap();
-      console.log("resp add connection", resp);
       setLoaderTelematel(false);
       setCheckTelematel(true);
       setTimeout(() => {
@@ -113,16 +109,12 @@ const ModalAddConnection = ({
         close();
       }, 1000);
     } else {
-      console.log("entro en else");
     }
   };
 
   const handleAuth = async () => {
-    console.log("entro en handle auth");
     const currentHost = window.location.origin; // Obtiene el host actual (ej: http://localhost:3006)
-    console.log("currentHost 000 =>", currentHost);
     if (type === "Outlook") {
-      console.log("entro en window");
       window.location.href = `${currentHost === "http://localhost:3005" ? "http://localhost:3006" : "https://facturagpt.com"}/api/automate/outlookAuth/${userId}/${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
     } else if (type === "Google Drive") {
       window.location.href = `${currentHost === "http://localhost:3005" ? "http://localhost:3006" : "https://facturagpt.com"}/api/automate/driveAuth/${userId}/${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
@@ -139,7 +131,6 @@ const ModalAddConnection = ({
     }
   }, []);
 
-  console.log("type en modal add connection", type);
 
   return (
     <div
@@ -197,7 +188,6 @@ const ModalAddConnection = ({
                           type={"email"}
                           value={email}
                           onChange={(e) => {
-                            console.log("e.target.value email", e.target.value);
                             setEmail(e.target.value);
                           }}
                           placeholder={t("yourEmailAddress")}
@@ -265,7 +255,6 @@ const ModalAddConnection = ({
                           type={"text"}
                           value={host}
                           onChange={(e) => {
-                            console.log("e.target.value email", e.target.value);
                             setHost(e.target.value);
                           }}
                           placeholder={t("host")}
@@ -289,7 +278,6 @@ const ModalAddConnection = ({
                           type={"number"}
                           value={port}
                           onChange={(e) => {
-                            console.log("e.target.value email", e.target.value);
                             setPort(e.target.value);
                           }}
                           placeholder={t("port")}

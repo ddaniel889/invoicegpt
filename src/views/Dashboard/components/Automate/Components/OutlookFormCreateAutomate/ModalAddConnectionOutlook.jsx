@@ -65,7 +65,6 @@ const ModalAddConnectionOutlook = ({ close, addConnection }) => {
       return;
     }
 
-    console.log("Adding connection with values:", connection);
     addConnection(connection);
     close();
   };

@@ -46,7 +46,6 @@ const Gmail = ({
   });
 
   const { automate } = useSelector((state) => state);
-  console.log("automate", automate);
 
   const handleConfigurationChange = (key, value) => {
     setConfiguration((prev) => ({
@@ -139,7 +138,6 @@ const Gmail = ({
         <SelectLocation
           onClose={() => setShowSelectOutputLocation(false)}
           pickLocation={(location) => {
-            console.log("location", location);
             handleConfigurationChange("folderLocation", location);
           }}
           emailListColab={(emailListColab) => {

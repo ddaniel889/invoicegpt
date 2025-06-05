@@ -53,7 +53,6 @@ const SeparatedNotifications = ({ onClose }) => {
 					</button>
 					<button
 						onClick={() => {
-							console.log('deleting all notifications')
 							dispatch(
 								deleteAllNotifications({
 									userId: user.id,
@@ -98,7 +97,6 @@ const SeparatedNotifications = ({ onClose }) => {
 									<div className={styles.buttonsContainer}>
 										<IoMdCheckmarkCircleOutline
 											onClick={() => {
-												console.log('accepting friend request')
 												dispatch(
 													acceptFriendRequest({
 														userId: user.id,
@@ -115,7 +113,6 @@ const SeparatedNotifications = ({ onClose }) => {
 										/>
 										<IoMdCloseCircleOutline
 											onClick={() => {
-												console.log('denying friend request')
 												dispatch(
 													cancelFriendRequest({
 														userId: user.id,

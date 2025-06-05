@@ -62,7 +62,6 @@ const AttachmentNotification = ({ attachments, type, automationId }) => {
   );
   const dispatch = useDispatch();
 
-  console.log("attachments 888 =>", attachments);
 
   const { user } = useSelector((state) => state.user);
   const userLocalStorage = localStorage.getItem("user");
@@ -100,7 +99,6 @@ const AttachmentNotification = ({ attachments, type, automationId }) => {
         const dateB = new Date(b.attrs.date);
         return dateB - dateA;
       });
-      console.log("filterDataFromAttachment =>", filterDataFromAttachment);
       setLocalAttachments(filterDataFromAttachment);
       return;
     } else {
@@ -119,9 +117,6 @@ const AttachmentNotification = ({ attachments, type, automationId }) => {
   }, [attachments]);
 
   const handleImportAttachments = async (attachmentId, name, emailId) => {
-    console.log("attachmentId", attachmentId);
-    console.log("name", name);
-    console.log("emailId", emailId);
     setLoading(true);
     dispatch(setTryConnectionAutomate(attachmentId));
     await dispatch(
@@ -168,12 +163,10 @@ const AttachmentNotification = ({ attachments, type, automationId }) => {
     ? localAttachments
     : localAttachments.slice(0, 2);
 
-  console.log("localAttachments 100 =>", localAttachments)
 
   return (
     <div className={styles.attachments}>
       {displayAttachments.map((attachment, index) => {
-        // console.log("attachment 101 =>", attachment)
         if (type === "Outlook") {
           if (!filterContentType(attachment.contentType)) return null;
           return (

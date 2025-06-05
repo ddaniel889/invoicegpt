@@ -40,7 +40,6 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
       );
     }
 
-    console.log("este es el contacto: ", normalizedState);
     setOriginalState(normalizedState);
   }, [stateContact]);
 
@@ -63,7 +62,6 @@ const InfoContact = ({ idFile, stateContact, setStateContact }) => {
     default: false,
   });
 
-  console.log("originalState", originalState?.type);
 
   const handlePayMethodChange = (field, value) => {
     setCurrentPayMethod((prev) => {

@@ -43,7 +43,6 @@ const AttachmentNotificationOut = ({ attachments, type, automationId }) => {
   );
   const dispatch = useDispatch();
 
-  console.log("attachments 888 =>", attachments);
 
   const { user } = useSelector((state) => state.user);
   const userLocalStorage = localStorage.getItem("user");
@@ -123,9 +122,7 @@ const AttachmentNotificationOut = ({ attachments, type, automationId }) => {
     ? localAttachments
     : localAttachments.slice(0, 2);
 
-  const handleShowChilds = (index) => {
-    console.log("index", index);
-  };
+
 
   return (
     <div className={styles.AttachmentNotification}>

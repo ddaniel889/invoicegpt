@@ -30,7 +30,6 @@ const StripeCardForm = ({ setMessage, message, onClose }) => {
   const [billingDetails, setBillingDetails] = useState([]);
   const [selectedPlan, setSelectedPlan] = useState(user?.userPlan || "Plus");
 
-  console.log("billingDetailsbillingDetails", billingDetails);
   useEffect(() => {
     if (user?.billingDetails) {
       setBillingDetails([...user.billingDetails]);
@@ -77,14 +76,12 @@ const StripeCardForm = ({ setMessage, message, onClose }) => {
         ],
         billingDetails: billingDetails,
       };
-      console.log("saving1 user data 2", userDataToSave);
       dispatch(updateAccount({ data: userDataToSave }));
 
       const response = await dispatch(
         attachCustomPaymentMethod(paymentMethod.id)
       );
 
-      // console.log("Resultado del setup intent:", result);
       if (response.payload.success) {
         setMessage("Se valido el metodo de pago correctamente");
       } else {
@@ -92,7 +89,6 @@ const StripeCardForm = ({ setMessage, message, onClose }) => {
       }
     } 
     else {
-      console.log("user.payMethod",user.payMethod)
       const userDataToSave = {
         payMethod: [
           ...(user.payMethod || []),
@@ -113,7 +109,6 @@ const StripeCardForm = ({ setMessage, message, onClose }) => {
         ],
         billingDetails: billingDetails,
       };
-      console.log("saving1 user data 2", userDataToSave);
       dispatch(updateAccount({ data: userDataToSave }));
     }
   };

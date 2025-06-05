@@ -36,7 +36,7 @@ const NewTag = ({
   const [presetColors, setPresetColors] = useState([]);
   const [localSelectedTags, setLocalSelectedTags] = useState(selectedTags)
   // const [tags,setTags] = useState([])
-  console.log('tagstags',tags?.tags)
+
   useEffect(() => {
     if (localSelectedTags?.length === 0) {
       setLocalSelectedTags(selectedTags);
@@ -55,7 +55,6 @@ const NewTag = ({
     }
     const newTag = { id: Date.now(), name: tagName, color: selectedColor };
   
-    console.log('esto es agregar tag en new tag', newTag)
     setTags((prevTags) => [...prevTags, newTag]);
 
     
@@ -115,11 +114,9 @@ const NewTag = ({
         setLocalSelectedTags((prev) => {
           const exists = prev.some((t) => t.id === tagObj.id);
           if (exists) {
-            console.log('ya existe',tagObj)
             // Si ya estaba, eliminarlo
             return prev.filter((t) => t.id !== tagObj.id);
           } else {
-            console.log('no existe',tagObj)
             // Si no estaba, agregarlo
             return [...prev, tagObj];
           }

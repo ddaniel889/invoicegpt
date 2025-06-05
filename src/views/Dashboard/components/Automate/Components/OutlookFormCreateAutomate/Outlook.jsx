@@ -83,7 +83,6 @@ const Outlook = ({
         <SelectLocation
           onClose={() => setShowSelectOutputLocation(false)}
           pickLocation={(location) => {
-            console.log("location", location);
             handleConfigurationChange("folderLocation", location);
           }}
           emailListColab={(emailListColab) => {

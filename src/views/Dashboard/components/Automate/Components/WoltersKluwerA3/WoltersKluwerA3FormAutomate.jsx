@@ -31,12 +31,10 @@ const WoltersKluwerA3FormAutomate = ({
   };
 
   const addConnection = (connection) => {
-    console.log("adding Wolters connection", connection);
     const updatedConnections = [
       ...(configuration?.woltersConnectionData || []),
       connection,
     ];
-    console.log("setting woltersConnectionData", updatedConnections);
     handleConfigurationChange("woltersConnectionData", updatedConnections);
     if (!configuration?.selectedWoltersConnection) {
       handleConfigurationChange(
@@ -250,7 +248,6 @@ const WoltersKluwerA3FormAutomate = ({
         <SelectLocation
           onClose={() => setShowSelectInputLocation(false)}
           pickLocation={(location) => {
-            console.log("location", location);
             handleConfigurationChange("filesSource", location);
           }}
         />
@@ -259,7 +256,6 @@ const WoltersKluwerA3FormAutomate = ({
         <SelectLocation
           onClose={() => setShowSelectOutputLocation(false)}
           pickLocation={(location) => {
-            console.log("location", location);
             handleConfigurationChange("folderLocation", location);
           }}
         />

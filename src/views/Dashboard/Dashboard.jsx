@@ -51,23 +51,18 @@ const Dashboard = () => {
   const [secondDatePicker, setSecondDatePicker] = useState()
   const { tab } = useSelector(state => state.dashboard)
 
-  console.log('assets', assets)
   const getAssets = async () => {
     const response = await dispatch(getAllAssets({
 
     }));
 
     if (response.payload) {
-      console.log("resp asset", response);
-
       // setAssets(response.payload.assets);
       // setTotalAssets(response.payload.total)
     }
   };
 
   const [statistics, setStatistics] = useState([]);
-  console.log('statisticsstatisticsstatistics', statistics)
-
 
 
   const [showNewAsset, setShowNewAsset] = useState(false)
@@ -198,12 +193,9 @@ const Dashboard = () => {
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   useEffect(() => {
     const fn = async () => {
-      console.log('id del usuario en dashboard', user)
       const response = await dispatch(getResumeAccount({ userId: user.id }));
 
-      console.log("response account resume", response);
       if (response.payload && response.payload.success) {
-        console.log("RESUME ACCOUNT", response.payload.resume);
 
         const updatedStatistics = [
           {
@@ -234,15 +226,12 @@ const Dashboard = () => {
 
         setStatistics(updatedStatistics);
         const keys = Object.keys(response.payload.resume)
-        console.log('keys', keys)
 
         keys.map((key, _) => {
           const index = spentData.findIndex(x => x.type == key)
 
-          console.log('index', key, index)
           if (index > -1 && response.payload.resume[key]) {
             // spentData[index].amount = response.payload.resume[key]
-            // console.log('!!!', response.payload.resume[key])
             const amount = parseFloat(response.payload.resume[key]);
             spentData[index].amount = `${amount.toFixed(2)}€`;
           }
@@ -255,7 +244,6 @@ const Dashboard = () => {
         // filteredData = spentData
 
         setFilteredData(spentData)
-        console.log('spentData', filteredData)
 
         //
 
@@ -263,7 +251,6 @@ const Dashboard = () => {
 
         if (response.payload.resume.previous_month) {
           const keys = Object.keys(response.payload.resume.previous_month)
-          console.log('133456665', keys)
 
           for (let i = 0; i < keys.length; i++) {
             const ini = parseInt(keys[i].split('-')[0])
@@ -308,7 +295,6 @@ const Dashboard = () => {
       })
     );
 
-    console.log("! ! ! ! !", response);
   };
 
 
@@ -317,7 +303,7 @@ const Dashboard = () => {
       deleteResume()
     )
 
-    console.log('resume delete', response)
+
   }
 
 
@@ -328,7 +314,6 @@ const Dashboard = () => {
       })
     )
 
-    console.log('add random', response)
   }
 
   const handleDeleteRandom = async () => {
@@ -336,7 +321,6 @@ const Dashboard = () => {
       deleteRandom()
     )
 
-    console.log('delete random', response)
   }
 
   const [selectedTab, setSelectedTab] = useState(t('incomeAndExpenses'));
@@ -344,7 +328,6 @@ const Dashboard = () => {
 
 
   useEffect(() => {
-    console.log('entra en el useeffect del tab', tab)
     tab && setSelectedTab(tab)
   }, [tab]);
 

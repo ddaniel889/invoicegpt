@@ -46,7 +46,6 @@ const ChangeImage = ({ rounded = false,imageAsset,setImageAsset,article }) => {
           }))
       }else if(currentImageId){
         const response =  await dispatch(getAsset({id:currentImageId}))
-        console.log('esta es la respuesta de fet asset por currentimageid de image', response)
            dispatch(updateAsset({
             id: currentImageId,
             assetData: {...response.payload.data, image:imageUrl},
@@ -66,7 +65,6 @@ const ChangeImage = ({ rounded = false,imageAsset,setImageAsset,article }) => {
       }
   
       setImageAsset(imageUrl);
-      console.log("Imagen redimensionada:", imageUrl);
 
       // Puedes subirla al servidor o mostrarla en la app
     } catch (error) {

@@ -66,7 +66,7 @@ const CreateFolderModal = ({
     }
   };
 
-  console.log("emailList", emailList);
+  ("emailList", emailList);
 
   const handleClose = () => {
     setIsClosing(true);

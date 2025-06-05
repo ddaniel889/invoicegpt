@@ -53,12 +53,10 @@ function urlBase64ToUint8Array(base64String) {
       try {
         if ('serviceWorker' in navigator) {
           const registration = await navigator.serviceWorker.register('/worker.js');
-          console.log('Service Worker registrado:', registration);
           setSwRegistration(registration);
 
           // Esperar a que el SW esté activo
           // await navigator.serviceWorker.ready;
-          // console.log('Service Worker está listo');
           navigator.serviceWorker.ready.then(registration => {
             registration.active.postMessage({
               type: 'GET_LOGS'
@@ -70,7 +68,6 @@ function urlBase64ToUint8Array(base64String) {
           if (!subscription) {
             // Si no hay suscripción, crear una nueva
             const response = await fetch('/api/notifications/vapidPublicKey');
-            console.log('vapid', response)
             const vapidPublicKey = await response.text();
             
             const convertedVapidKey = urlBase64ToUint8Array(vapidPublicKey);
@@ -110,7 +107,6 @@ function urlBase64ToUint8Array(base64String) {
         id: Math.random().toString(36).substr(2, 9)
       };
 
-      console.log('[Componente] Enviando notificación:', testData);
 
       // Enviar mensaje al Service Worker
       swRegistration.active.postMessage({
@@ -126,9 +122,7 @@ function urlBase64ToUint8Array(base64String) {
       });
 
 
-      console.log('Notificación enviada');
     } catch (error) {
-      console.log('Error mostrando notificación:', error);
       alert('Error: ' + error.message);
     }
   };
@@ -138,7 +132,6 @@ function urlBase64ToUint8Array(base64String) {
   //     // Primero obtenemos la suscripción
   //     if ('serviceWorker' in navigator) {
   //       const registration = await navigator.serviceWorker.register('/worker.js');
-  //       console.log('Service Worker registrado:', registration);
   //       setSwRegistration(registration);
 
 
@@ -188,7 +181,6 @@ function urlBase64ToUint8Array(base64String) {
   // };
 
   // Verificar permisos
-  console.log('Estado de permisos:', Notification.permission);
 
   // Verificar registro del Service Worker
   navigator.serviceWorker.getRegistration().then(reg => {

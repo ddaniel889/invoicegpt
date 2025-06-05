@@ -48,10 +48,7 @@ const CalendarDay = () => {
 		selectedCalendarData?.eventsDuration
 	)
 
-	useEffect(() => {
-		console.log('=======userWorkShifts========', userWorkShifts)
-		console.log('selectedDate', selectedDate)
-	}, [userWorkShifts])
+
 
 	const handleCellClick = (day, hour) => {
 		setSelectedHour({ start: hour, end: getEventFinishHour(hour) })
@@ -134,9 +131,6 @@ const CalendarDay = () => {
 		}
 	}, [])
 
-	useEffect(() => {
-		console.log('selectedCalendarData', selectedCalendarData)
-	}, [])
 
 	const [events, setEvents] = useState([])
 
@@ -184,7 +178,6 @@ const CalendarDay = () => {
 				return { ...ev, hour: `${newStartHour} - ${newEndHour}` }
 			}
 		})
-		// console.log('setting events to', combinedEvents)
 		setEvents(combinedEvents)
 	}, [
 		filteredUserInvitations,
@@ -231,15 +224,12 @@ const CalendarDay = () => {
 					{hours.map((hour, hourIndex) => {
 						const hasEvent = events.filter((event) => {
 							const actualSelectedDate = formatSelectedDate()
-							// console.log('actualSelectedDate', actualSelectedDate)
 							const actualHour = hour.split(' ').join('').toLowerCase()
-							// console.log('actualHour', actualHour)
 							const followingHour = getReminderHour(
 								actualHour,
 								selectedCalendarData.eventsDuration || 30,
 								true
 							)
-							// console.log('followingHour', followingHour)
 							const eventHour = event.hour.split(' - ')[0]
 
 							const fallsInRange = isTimeInRange(
@@ -249,14 +239,13 @@ const CalendarDay = () => {
 							)
 
 							const isOnRange = fallsInRange && eventHour !== followingHour
-							// console.log('fallsInRange', fallsInRange)
+
 							if (
 								actualSelectedDate === event.date &&
 								fallsInRange &&
 								actualHour !== eventHour &&
 								eventHour !== followingHour
 							) {
-								console.log('FALLS IN RANGE', event)
 								return true
 							}
 							return (
@@ -266,15 +255,12 @@ const CalendarDay = () => {
 
 						const isFloating = events.filter((event) => {
 							const actualSelectedDate = formatSelectedDate()
-							// console.log('actualSelectedDate', actualSelectedDate)
 							const actualHour = hour.split(' ').join('').toLowerCase()
-							// console.log('actualHour', actualHour)
 							const followingHour = getReminderHour(
 								actualHour,
 								selectedCalendarData.eventsDuration || 30,
 								true
 							)
-							// console.log('followingHour', followingHour)
 							const eventHour = event.hour.split(' - ')[0]
 
 							const fallsInRange = isTimeInRange(
@@ -284,14 +270,12 @@ const CalendarDay = () => {
 							)
 
 							const isOnRange = fallsInRange && eventHour !== followingHour
-							// console.log('fallsInRange', fallsInRange)
 							if (
 								actualSelectedDate === event.date &&
 								fallsInRange &&
 								actualHour !== eventHour &&
 								eventHour !== followingHour
 							) {
-								console.log('FALLS IN RANGE', event)
 								return true
 							} else {
 								return false

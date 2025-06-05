@@ -66,7 +66,6 @@ const ProfileModalTemplate = ({
   // Maneja la subida y redimensionamiento de la imagen
   const handleImageUpload = async (event) => {
     const file = event.target.files[0];
-    console.log("cambiando la imagen del profile");
     if (file) {
       const base64Image = await resizeImage(file, 500, 500, 0.7);
       if (handleContactData) {

@@ -40,10 +40,7 @@ export default function SetupCheckoutForm({ setPaymentId, onClose, clientId }) {
       setMessage(t('setupIntentSuccessful'));
       const paymentMethodId = setupIntent.payment_method;
       if (clientId && paymentMethodId) {
-        console.log(
-          `Setting payment method id for client ${clientId}`,
-          paymentMethodId
-        );
+   
         dispatch(
           updateContact({
             clientId,

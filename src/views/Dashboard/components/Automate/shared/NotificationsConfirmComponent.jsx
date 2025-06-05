@@ -52,7 +52,6 @@ const NotificationsConfirmComponent = ({
   // ontener el userId
   const userId = useSelector((state) => state.user.user.id);
   const whatsappQr = useSelector((state) => state.automate.whatsappQr);
-  console.log("whatsappQr ==>", whatsappQr);
 
   useEffect(() => {
     if (whatsappQr) {
@@ -80,7 +79,6 @@ const NotificationsConfirmComponent = ({
   };
 
 
-  console.log("configuration ==>", configuration);
 
   return (
     <div className={styles.container}>
@@ -184,7 +182,6 @@ const NotificationsConfirmComponent = ({
             )}
             action={() => {
               if (userId) {
-                console.log("userId234 ==>", userId);
                 dispatch(getWhatssapQr(userId));
               }
               setShowAddConnectionWhatsapp(true);

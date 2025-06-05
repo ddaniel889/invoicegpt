@@ -28,12 +28,10 @@ const OdooFormAutomate = ({ type, configuration, setConfiguration }) => {
   };
 
   const addConnection = (connection) => {
-    console.log("adding Odoo connection", connection);
     const updatedConnections = [
       ...(configuration?.odooConnectionData || []),
       connection,
     ];
-    console.log("setting odooConnectionData", updatedConnections);
     handleConfigurationChange("odooConnectionData", updatedConnections);
     if (!configuration?.selectedOdooConnection) {
       handleConfigurationChange("selectedOdooConnection", connection.clientId);
@@ -262,7 +260,6 @@ const OdooFormAutomate = ({ type, configuration, setConfiguration }) => {
         <SelectLocation
           onClose={() => setShowSelectInputLocation(false)}
           pickLocation={(location) => {
-            console.log("location", location);
             handleConfigurationChange("filesSource", location);
           }}
         />
@@ -271,7 +268,6 @@ const OdooFormAutomate = ({ type, configuration, setConfiguration }) => {
         <SelectLocation
           onClose={() => setShowSelectOutputLocation(false)}
           pickLocation={(location) => {
-            console.log("location", location);
             handleConfigurationChange("folderLocation", location);
           }}
         />

@@ -153,7 +153,7 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
               //     const updated = [...userData.scheduledResponses];
               //     const idx = updated.findIndex((el) => el.id === item.id);
               //     if (idx !== -1) {
-              //         console.log('cambiando valor',updated[idx].selected)
+              //         
               //       updated[idx].selected = !updated[idx].selected; // alternar valor
               //       setUserData((prev) => ({
               //         ...prev,
@@ -170,7 +170,6 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
                   const updated = [...userData.scheduledResponses];
                   const idx = updated.findIndex((el) => el.id === item.id);
                   if (idx !== -1) {
-                    console.log("cambiando valor", updated[idx].selected);
                     updated[idx].selected = !updated[idx].selected;
                     setUserData((prev) => ({
                       ...prev,

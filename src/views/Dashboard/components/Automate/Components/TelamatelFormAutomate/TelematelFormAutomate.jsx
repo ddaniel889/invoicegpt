@@ -65,9 +65,6 @@ const TelematelFormAutomate = ({
     setDataAddConnection(connection);
   };
 
-  useEffect(() => {
-    console.log("dataAddConnection", dataAddConnection);
-  }, [dataAddConnection]);
 
   useEffect(() => {
     if (
@@ -187,7 +184,7 @@ const TelematelFormAutomate = ({
           <SelectLocation
             onClose={() => setShowSelectInputLocation(false)}
             pickLocation={(location) => {
-              console.log("location", location);
+              ("location", location);
               handleConfigurationChange("filesSource", location);
             }}
           />
@@ -212,7 +209,6 @@ const TelematelFormAutomate = ({
         <SelectLocation
           onClose={() => setShowSelectOutputLocation(false)}
           pickLocation={(location) => {
-            console.log("location", location);
             handleConfigurationChange("folderLocation", location);
           }}
         />

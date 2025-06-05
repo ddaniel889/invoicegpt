@@ -116,7 +116,6 @@ const ChatMenu = ({
     (state) => state.chat
   );
 
-  // console.log("esto es chats", chats);
 
 
 
@@ -127,7 +126,6 @@ const ChatMenu = ({
   useEffect(() => {
     if (chatList.length > 0) {
       setChats(chatList);
-      console.log("!!!chatList", chatList);
     }
   }, [chatList]);
   const sortChat =
@@ -151,14 +149,12 @@ const ChatMenu = ({
   }, []);
 
   const addMessage = () => {
-    console.log("addMessage");
     dispatch(clearCurrentChat());
     // navigate(`/admin/chat/${agentId}/${uuidv4()}`);
     navigate(`/admin/agent`, { state: { backgroundLocation: location } });
   };
 
   const handleDeleteMessage = async (chatId) => {
-    console.log("handleDeleteMessage", chatId);
     setSelectedChatAgentToDelete(chatId?.chat);
 
     setShowDeleteChatsAgents(true);
@@ -171,7 +167,6 @@ const ChatMenu = ({
   const [tempChatNames, setTempChatNames] = useState({});
 
   const handleChangeName = async (chatId) => {
-    console.log("handleChangeName", chatId);
     setSelectedOption(false);
     setSelectedChat(chatId);
     const selectedChat = chats.find((chat) => chat.id === chatId);
@@ -248,7 +243,6 @@ const ChatMenu = ({
     if (token) {
       dispatch(getAgents({ token }));
     }
-    console.log(agents.agents);
   }, [dispatch, token]);
 
 
@@ -277,7 +271,7 @@ const ChatMenu = ({
               image,
             };
           });
-          console.log('updatedAgentsupdatedAgents', agents.agents)
+
           setPrivateAgentsFiltered(updatedAgents);
         } catch (error) {
           console.error("Error al obtener las imágenes de los agentes:", error);
@@ -312,7 +306,6 @@ const ChatMenu = ({
       ...(publicAgentsFiltered || [])
     ]);
   }, [privateAgentsFiltered, publicAgentsFiltered]);
-  // console.log('filteredAgentsfilteredAgentsfilteredAgents', filteredAgents)
 
   const handleTogglePinned = async (agentId, currentPinned = false) => {
     if (!token) {
@@ -321,8 +314,6 @@ const ChatMenu = ({
     }
 
     try {
-      console.log("Agent ID:", agentId);
-      console.log("Token:", token);
 
       const res = await apiBackend.put(
         `/chat/pin-agents/${agentId}`,
@@ -346,8 +337,6 @@ const ChatMenu = ({
     }
 
     try {
-      console.log("Agent ID:", chatId);
-      console.log("Token:", token);
 
       const res = await apiBackend.put(
         `/chat/${chatId}/pin`,
@@ -372,8 +361,6 @@ const ChatMenu = ({
     }
 
     try {
-      console.log("Agent ID:", chatId);
-      console.log("Token:", token);
 
       const res = await apiBackend.put(
         `/chat/${chatId}/update-name`,
@@ -391,29 +378,22 @@ const ChatMenu = ({
     }
   };
 
-  // console.log("sortChatsortChatsortChat", sortChat);
-  // console.log("selectedAgentselectedAgentselectedAgent", selectedAgent);
   const hasMatchingChats = Object.values(sortChat)
     .flat()
     .filter((chat) => chat?.agent === selectedAgent?.name)
     .some((chat) =>
       (chat.name || "").toLowerCase().includes(searchTerm.toLowerCase())
     );
-  // console.log(
-  //   "hasMatchingChatshasMatchingChatshasMatchingChats",
-  //   hasMatchingChats
-  // );
+
   const [image, setImage] = useState(null);
   useEffect(() => {
     const fetchAgentImage = async () => {
-      // console.log("fetchAgentImage", agentId);
       if (!agentId) return;
       try {
         const responseImage = await dispatch(
           getImagesAgents({ agentIds: agentId })
         );
         const agentImage = responseImage.payload?.images?.[0]?.image;
-        console.log("agentImage", agentImage);
         if (agentImage) {
           setImage(agentImage); // ✅ actualiza estado local
         } else {
@@ -426,7 +406,7 @@ const ChatMenu = ({
     };
     fetchAgentImage();
   }, [agentId, dispatch]);
-  // console.log("filteredChats", sortChat[0]);
+
   return (
     <div
       className={styles.chatMenu}
@@ -771,8 +751,6 @@ const ChatMenu = ({
               <>
                 <li
                   onClick={() => {
-                    console.log(selectedOption);
-                    console.log(selectedAgent);
                     if (selectedAgent) {
                       setIdSelectedAgent(selectedAgent._id);
                       setChatAgentId(selectedAgent._id);
@@ -822,9 +800,6 @@ const ChatMenu = ({
                 </li>
                 <li
                   onClick={async () => {
-                    console.log("antes de eliminar");
-                    console.log(selectedOption?.agent?._id);
-                    console.log(selectedAgent?._id);
                     setSelectedChatAgentToDelete(
                       selectedAgent ? selectedAgent : selectedOption?.agent
                     );
@@ -839,7 +814,6 @@ const ChatMenu = ({
                     //           selectedOption?.agent?._id || selectedAgent._id,
                     //       })
                     //     ).unwrap();
-                    //     console.log("Agente eliminado correctamente");
                     //   } catch (error) {
                     //     console.error("Error eliminando el agente:", error);
                     //     return; // Detener la ejecución si hay un error
@@ -970,7 +944,6 @@ export const ChatBody = ({
       text: t("createAnAgent"),
       action: () => {
         // const new_id = uuidv4();
-        console.log("new_idnew_idnew_id");
         // setChatAgentId(new_id);
         setIdSelectedAgent(null);
         // setShowNewAgent && setShowNewAgent(true);
@@ -1076,7 +1049,6 @@ export const ChatBody = ({
         fileInfo.message = "Tipo de archivo no manejado específicamente";
       }
 
-      console.log("Archivo procesado:", fileInfo);
       setFileInfo(fileInfo);
       setFilePayload(buildChatGptPayload(fileInfo));
     } catch (error) {
@@ -1145,7 +1117,6 @@ export const ChatBody = ({
       recognition.onstart = () => {
         setIsListening(true);
         // Opcional: mostrar feedback visual
-        console.log("Escuchando...");
       };
 
       recognition.onresult = (event) => {
@@ -1174,7 +1145,6 @@ export const ChatBody = ({
       recognition.onend = () => {
         setIsListening(false);
         // Opcional: mostrar feedback visual
-        console.log("Reconocimiento finalizado");
       };
 
       // Iniciar/Detener reconocimiento
@@ -1198,7 +1168,6 @@ export const ChatBody = ({
   useEffect(() => {
     const fn = async () => {
       const response = await dispatch(validateTokenGPT());
-      console.log("response validateTokenGPT", response);
       if (response.payload.success) {
         setIsTokenValid("auth");
       } else {
@@ -1269,7 +1238,6 @@ export const ChatBody = ({
   };
 
   const renderApi = (type) => {
-    console.log("tocoo", type);
     switch (type) {
       case "google":
         return <ModalConnectionGoogle />;
@@ -1331,7 +1299,7 @@ export const ChatBody = ({
 
 
   useEffect(() => {
-    console.log('loading scroll message', messageContainerRef.current)
+
     if (messageContainerRef.current) {
       messageContainerRef.current.scrollTop =
         messageContainerRef.current.scrollHeight;
@@ -1342,11 +1310,9 @@ export const ChatBody = ({
   const restartLastMessageFn = async () => {
     setAutoClear((prev) => !prev)
     // chatId
-    // console.log(chatId);
     // const res = await dispatch(restartLastMessage({ chatId }));
     // if (res.meta.requestStatus == 'fulfilled') {
     //   setMessages(prev => prev.slice(0, -1));
-    //   console.log("reiniciando ulitmo mensaje", res);
     //   handleChat({
     //     text: res?.payload?.lastMessage?.text,
     //     agent: selectedAgent?.name,
@@ -2028,19 +1994,12 @@ const ChatView = ({ }) => {
   const [itemsSelected, setItemsSelected] = useState([])
 
   const { rowId, selectedAgentState } = location.state || {}; // Obtener la variable que pasaste
-  // console.log("enviando el id por contacts", rowId);
 
   useEffect(() => {
-    // console.log('esto es entra al useEffect de inputValue')
     if (inputValue.includes("@")) {
-      // console.log('esto es detecta un arroba')
       const countArroba = (text) => text.split('@').length - 1;
       const currentCount = countArroba(inputValue)
-      // console.log('esto es arrobaCount',arrobaCount)
-      // console.log('esto es selectItemCount',selectItemCount)
       if (currentCount < arrobaCount) {
-        // console.log('esto es arrobaCount',arrobaCount)
-        // console.log('esto es selectItemCount',selectItemCount)
         setSelectItemCount(selectItemCount - 1)
         setArrobaCount(arrobaCount)
         let newItemsSelected = [...itemsSelected]
@@ -2048,10 +2007,7 @@ const ChatView = ({ }) => {
         setItemsSelected([...newItemsSelected])
       }
       setArrobaCount(currentCount)
-      // console.log('esto es currentCount',currentCount)
-      // console.log('esto es selectItemCount',selectItemCount)
       if (currentCount > selectItemCount) {
-        // console.log('esto es entra al if de arrobaCount')
         setContainsArroba(true)
       } else setContainsArroba(false)
     } else {
@@ -2061,7 +2017,6 @@ const ChatView = ({ }) => {
     }
   }, [inputValue])
 
-  // console.log('esto es containsArroba',containsArroba)
 
   const handleSelectItem = (item) => {
     const prev = inputValue.split("@").slice(0, -1).join("@")
@@ -2114,7 +2069,6 @@ const ChatView = ({ }) => {
 
 
   useEffect(() => {
-    // console.log("id del agente", agentId);
     dispatch(
       getAgentById({
         idSelectedAgent: agentId,
@@ -2130,10 +2084,8 @@ const ChatView = ({ }) => {
 
   //   if (!chatId || !uuidV4Regex.test(chatId)) {
   //     const new_id = uuidv4();
-  //     console.log("new_id", new_id);
   //     navigate(`/admin/chat/${new_id}`);
   //   } else {
-  //     console.log("loading chatId", chatId);
   //     dispatch(fetchByChat({ chatId: chatId }));
   //   }
   // }, [chatId]);
@@ -2196,10 +2148,8 @@ const ChatView = ({ }) => {
     try {
       setIsLoadBot(true);
       if (autoClear) {
-        console.log('eliminando todos los mensajes')
         setMessages([])
         const res = await dispatch(restartLastMessage({ chatId }));
-        console.log('respuesta eliminar todos autoclear', res)
       }
       if (text) {
         setMessages((prevMessages) => {
@@ -2271,7 +2221,6 @@ const ChatView = ({ }) => {
           },
         }).then((response) => {
           setIsLoadBot(false);
-          console.log('response chat', response)
           if (response.ok) {
             const reader = response.body.getReader();
             const decoder = new TextDecoder();
@@ -2288,13 +2237,10 @@ const ChatView = ({ }) => {
               // else {
               setMessages((prevMessages) => {
                 const newMessages = [...prevMessages];
-                // console.log('eeee', text)
 
                 if (isAction) {
                   accumulatedText = JSON.parse(text);
-                  console.log('isAction', accumulatedText)
                 } else {
-                  // console.log('no es action', text)
                   accumulatedText += text;
                 }
 
@@ -2338,16 +2284,13 @@ const ChatView = ({ }) => {
                       const chunk = JSON.parse(line);
                       // const text = chunk.data.text;
                       const { text, type } = chunk.data;
-                      console.log("data de chuck", chunk);
                       setTokenInput(chunk?.data?.input.token)
                       setTokenOutput(chunk?.data?.output.token)
                       const backendTime = chunk?.data.finishedAt;
                       const diff = frontendTime - backendTime;
                       setTimeToFinishResponse(backendTime)
                       // Verificar si es un 
-                      console.log('type!!!!!!!!', type)
                       if (type === "graph") {
-                        console.log("chunk type", text, type);
                         const mermaidCode = `pie
                       title ${text.title || "Distribución"}
                   ${text.slices
@@ -2356,8 +2299,6 @@ const ChatView = ({ }) => {
                                 `    "${slice.name || slice.label}" : ${slice.value || slice.count}`
                             )
                             .join("\n")}`;
-
-                        console.log("Mermaid code generado:", mermaidCode); // Para depurar
 
                         // Crear un ID único para el div del gráfico
                         const graphId = `mermaid-${Date.now()}`;
@@ -2377,7 +2318,6 @@ const ChatView = ({ }) => {
                             "Error renderizando gráfico:",
                             mermaidError
                           );
-                          console.log("Código Mermaid:", mermaidCode);
                           insertMessageBot({
                             text: `Error en el gráfico`,
                           });
@@ -2385,7 +2325,6 @@ const ChatView = ({ }) => {
                       } else if (type === "api") {
                         insertMessageBot({ text, isApi: true });
                       } else if (type == "voice") {
-                        console.log('444type voice')
                         accumulatedText = ""
                         insertMessageBot({ text, isVoice: true });
                         const texto = new SpeechSynthesisUtterance(text);
@@ -2393,7 +2332,6 @@ const ChatView = ({ }) => {
                         window.speechSynthesis.speak(texto);
                       } else if (type == "action") {
                         accumulatedText = ""
-                        console.log('text action', text)
                         insertMessageBot({ text, isAction: true });
                       } else if (type == "pause") {
                         accumulatedText = ""
@@ -2406,7 +2344,6 @@ const ChatView = ({ }) => {
                       } else {
 
                         // Mensaje normal de texto
-                        console.log('este es el del mensaje', text)
                         insertMessageBot({ text });
                       }
                     } catch (error) {
@@ -2424,7 +2361,7 @@ const ChatView = ({ }) => {
         });
       }
     } catch (error) {
-      console.log("error handleSendMessage", error);
+      console.error("error handleSendMessage", error);
     }
   };
 
@@ -2432,11 +2369,8 @@ const ChatView = ({ }) => {
   const [showNewContact, setShowNewContact] = useState(false);
 
   const handleChat = (action) => {
-    console.log("entra a handlechat");
-    console.log("chataction", action);
     setIsLoadBot(true);
     if (action.id == 0) {
-      console.log("0");
       // setShowNewAgent(true);
       navigate(`/admin/agent`, { state: { backgroundLocation: location } });
       setUserData({
@@ -2452,26 +2386,19 @@ const ChatView = ({ }) => {
         answer: 3,
       });
       const new_id = uuidv4();
-      console.log("new_idnew_idnew_id");
       setChatAgentId(new_id);
       setIdSelectedAgent(null);
       // navigate(`/admin/panel`);
     } else if (action.id == 1) {
-      console.log("1");
       navigate(`/admin/home`);
     } else if (action.id == 3 || action.id == 4 || action.id == 5) {
-      console.log("3 4 5");
       // setShowNewContact(true);
       handleSendMessage(action.message, selectedAgent, selectedAgent?.name);
     } else if (action.id == 5) {
-      console.log("5");
       // navigate(`/contact`);
     } else if (action.id == 6) {
-      console.log("6");
       navigate(`/contact`);
     } else if (action.id !== 0) {
-      console.log("no 0");
-      console.log("enviando mensaje:", action);
       handleSendMessage(
         action.text,
         selectedAgent,

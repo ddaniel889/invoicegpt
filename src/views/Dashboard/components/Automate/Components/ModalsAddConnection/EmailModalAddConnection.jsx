@@ -21,7 +21,6 @@ const GmailModalAddConnection = ({ close }) => {
   const globalState = useSelector((state) => state.automate);
   const [connectionSuccefull, setConnectionSuccefull] = useState(false);
 
-  console.log("globalState ==>", globalState.addConnectionAutomationsByGmail);
 
   useEffect(() => {
     if (globalState.loading) {
@@ -66,10 +65,8 @@ const GmailModalAddConnection = ({ close }) => {
       appPassword,
     };
 
-    console.log("Adding connection with values:", connection);
     // dispatch(addConnectionAutomationsByGmail(connection));
     const resp = await dispatch(addAuth(connection));
-    console.log("resp add connection", resp);
     // close();
   };
 

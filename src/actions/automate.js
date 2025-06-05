@@ -86,12 +86,10 @@ export const getStatsPolling = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      console.log("token polling", token);
       const res = await apiBackend.get("/automate/status/polling", {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      console.log("res.data getStatsPolling ==>", res.data);
       return res.data;
     } catch (error) {
       console.log("Error getting stats polling:", error);
@@ -618,7 +616,6 @@ export const outlookIsAuthenticated = createAsyncThunk(
         },
       });
 
-      console.log("res.data outlookIsAuthenticated ==>", res.data);
 
       return res.data;
     } catch (error) {
@@ -679,7 +676,6 @@ export const driveIsAuthenticated = createAsyncThunk(
           Authorization: `Bearer ${token}`,
         },
       });
-      console.log("res.data driveIsAuthenticated ==>", res.data);
 
       return res.data;
     } catch (error) {

@@ -125,10 +125,6 @@ const CalendarWeek = () => {
 			item: { id: ev.id, type: 'event' },
 		})
 
-		// useEffect(() => {
-		// 	console.log('TYPE', ev.type)
-		// }, [])
-
 		return (
 			<div
 				ref={dragRef}
@@ -262,7 +258,6 @@ const CalendarWeek = () => {
 				return { ...ev, hour: `${newStartHour} - ${newEndHour}` }
 			}
 		})
-		// console.log('setting events to', combinedEvents)
 		setEvents(combinedEvents)
 	}, [
 		filteredUserInvitations,

@@ -21,7 +21,6 @@ export const PricingCard = ({
   const { t } = useTranslation("pricingCard");
   const handleClick = () => {
     setSelectedCard(index);
-    console.log(index);
     const validSlidingValue = Number(sliding);
     setSliderValue(min);
     if (!isNaN(validSlidingValue)) {

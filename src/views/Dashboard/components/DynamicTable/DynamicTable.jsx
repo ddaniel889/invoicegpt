@@ -47,7 +47,6 @@ const DynamicTable = ({
   const dispatch = useDispatch()
 
 
-  // console.log('esto es tableView' ,tableView)
 
     const initialOrder = tableView?.[fatherOrder]?.length
   ? tableView[fatherOrder].map((col) => col.key):
@@ -103,15 +102,12 @@ let orderedColumns = columnOrder.map((key) => {
   },[])
 
 useEffect(() => {
-  // console.log('esto es entra al use effect')
   const docs = tableView?.[fatherOrder];
   if (docs?.length) {
-      // console.log('esto es entra docs es trufy',docs )
     const newOrder = docs.map((col) => col.key);
     
     // Solo actualizá si el orden cambió
     if (JSON.stringify(newOrder) !== JSON.stringify(columnOrder)) {
-        // console.log('esto es entra al if para setear',newOrder )
       setColumnOrder(newOrder);
     }
   }
@@ -119,14 +115,9 @@ useEffect(() => {
 
   useEffect(()=> {
     if(tableView){
-      // console.log('esto es columnOrder',columnOrder)
-      // console.log('esto es orderedColumns',orderedColumns)
       setOrderedTable && setOrderedTable(orderedColumns)
     }
   },[columnOrder])
-
-  // console.log('esto es columns', columns )
-  //   console.log('esto es orderedColumns', orderedColumns )
 
 
   // Función para obtener el valor correcto basado en la clave
@@ -153,10 +144,6 @@ useEffect(() => {
       }));
     // };
     }
-// console.log('test',selectedIds.length )
-// console.log('test sin length',selectedIds )
-// console.log('test222', data.length)
-//   console.log('esto es sortConfig de dynamic table', sortConfig)
 
   // Ordenar los datos según la columna seleccionada y el orden actual
   const sortedData = [...data].sort((a, b) => {

@@ -29,7 +29,6 @@ const PanelIniAutomate = ({ typeContent, type }) => {
 
   const dispatch = useDispatch();
 
-  console.log("typeContent esto es ==>", typeContent);
 
   const [authData, setAuthData] = useState([]);
   const [authOutlook, setAuthOutlook] = useState([]);
@@ -61,7 +60,6 @@ const PanelIniAutomate = ({ typeContent, type }) => {
       setAuthOutlook([constructorEqualAuthData]);
     }
     if (automate.authDrive?.success) {
-      console.log("automate.authDrive", automate.authDrive);
       const constructorEqualAuthData = automate.authDrive?.data?.map((ele) => {
         return {
           email: ele.email,
@@ -81,11 +79,9 @@ const PanelIniAutomate = ({ typeContent, type }) => {
           id: ele.id,
         };
       });
-      console.log("devices 321 ==>", devices);
       setUserDevices(devices);
     }
     if (automate.authOneDrive?.success) {
-      console.log("automate.authOneDrive", automate.authOneDrive);
       const constructorEqualAuthData = automate.authOneDrive.data?.map(
         (account) => {
           return {
@@ -161,7 +157,6 @@ const PanelIniAutomate = ({ typeContent, type }) => {
     <div className={styles.container}>
       <ul className={styles.automates}>
         {automates.map((automate, index) => {
-          console.log("authData.length ==>", authData.length);
           return (
             <li
               className={

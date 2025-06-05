@@ -89,7 +89,6 @@ const ColumnHeader = ({ column,
       onClick={() => onClick(column.key)}
     >
       <div className={styles.columnTitle}>
-        {/* {console.log('esto es fatherOrder',fatherOrder)} */}
               <span>
           {(fatherOrder === "contacts" || fatherOrder === "assets" || fatherOrder === "docs") &&
           <button {...attributes} {...listeners}>

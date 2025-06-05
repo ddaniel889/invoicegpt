@@ -54,7 +54,6 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
   };
 
   const handleFileChange = async (e, type) => {
-    console.log("hola");
     const file = e.target.files[0];
     if (!file) return;
     if (file) setIsSaveButtonVisible(true);
@@ -69,7 +68,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
     dispatch(uploadFiles({ files: [resizedImage], currentPath }))
       .unwrap()
       .then((uploadResponse) => {
-        console.log(`UPLOAD RESPONSE for ${type}`, uploadResponse);
+        (`UPLOAD RESPONSE for ${type}`, uploadResponse);
         const uploadedItem = uploadResponse[0];
         const newLocation = uploadedItem?.Location;
 
@@ -78,14 +77,12 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
             ...userData,
             profileImage: newLocation,
           });
-          console.log("Uploaded new profile image:", newLocation);
         } else {
           const updatedArray = [...(userData?.[type] || []), newLocation];
           setUserData({
             ...userData,
             [type]: updatedArray,
           });
-          console.log(`Uploaded new ${type.slice(0, -1)}:`, newLocation);
         }
       })
       .catch((error) => {
@@ -130,7 +127,6 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
 
   const handleChange = ({ name, newValue }) => {
     const updatedData = { ...userData, [name]: newValue };
-    console.log('cambiando',name,newValue)
     setUserData(updatedData);
 
     // Verificamos si hay diferencias con el estado inicial
@@ -210,15 +206,12 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
       billingDetails: billingDetails,
     };
 
-    console.log("saving user data 2", userDataToSave);
 
     dispatch(updateAccount({ data: userDataToSave }));
 
     // Crea el SetupIntent
     // const response = await dispatch(createSetupIntent());
-    // console.log("respuesta al crear", response);
     // const clientSecret = response.payload.clientSecret;
-    // console.log("responseSetupIntent", clientSecret);
 
     // const cardElement = elements.getElement(CardNumberElement);
     // if (!cardElement || !stripe) {
@@ -235,7 +228,6 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
     //   },
     // });
 
-    // console.log("Resultado del setup intent:", result);
     // if (result?.setupIntent?.status === "succeeded") {
     //   setMessage("Se valido el metodo de pago correctamente");
     // } else {
@@ -468,7 +460,6 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
                 <div
                   className={styles.editButton}
                   onClick={() => {
-                    console.log("clicking on edit button...");
                     if (editingCurrency) {
                       setEditingCurrency(false);
                     } else {

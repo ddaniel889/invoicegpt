@@ -42,7 +42,6 @@ const DetailsBillLabel = ({user, billingDetails, setBillingDetails,handleSave })
   };
 
   const handleDeleteBillingDetail = async(id) => {
-    console.log(id)
     await dispatch(deleteBillingDetail({email:user?.email, billingDetailId:id}))
     setBillingDetails((prev) => prev.filter((detail) => detail._id !== id));
   };
@@ -58,7 +57,6 @@ const DetailsBillLabel = ({user, billingDetails, setBillingDetails,handleSave })
     dni: "",
     taxNumber: "",
   });
-  console.log('desde detailsbilllable', currentBill)
 
   const handleEditBillingDetail = (index) => {
     setSelectedBillIndex(index);

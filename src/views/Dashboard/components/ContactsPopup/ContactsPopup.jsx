@@ -31,7 +31,6 @@ const ContactsPopup = forwardRef(
     const [contactImages, setContactImages] = useState({});
     const [contactsAssetsContainer, setContactsAssetsContainer ] = useState([])
     const [falloCarga, setFalloCarga] = useState(false)
-    console.log('los assets:', assets);
 
     function ordenarAlfabeticamente(array) {
   return array.sort((a, b) => {
@@ -69,8 +68,6 @@ const ContactsPopup = forwardRef(
           try {
             const response = await dispatch(getContactImage({ contactId: contact._id }));
             imageMap[contact._id] = response.payload.image; // Ya es usable directamente en <img>
-            console.log('responseresponseresponseresponse', response);
-            console.log('imageMapimageMap', imageMap);
           } catch (err) {
             console.error(`Error al cargar imagen del contacto ${contact._id}:`, err);
           }

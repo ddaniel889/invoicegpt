@@ -60,10 +60,7 @@ const Automate = ({
           if(search){
             if(userAutomations.length > 0 ) {
 
-              console.log('userAutomations',userAutomations)
               let automationData = userAutomations.find(automation => automation._id == search )
-              console.log('test de busqueda',automationData)
-              console.log('test de search',search)
               dispatch(setAutomateSelected(automationData));
               typeContent(automationData.type, automationData)
             }
@@ -175,7 +172,6 @@ const Automate = ({
 
     // { name: "# Transacciones", subOptions: ["Mayor a menos", "Menor a mayor"] },
   ];
-  console.log("esto es userAutomations", userAutomations);
   useEffect(() => {
     setSelectedType(selectedOption[t("orderByType")]);
   }

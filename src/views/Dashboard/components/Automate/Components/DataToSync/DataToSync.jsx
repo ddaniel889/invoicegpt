@@ -104,7 +104,6 @@ const DataToSync = ({
         newVariablesEnpoints[indexAutomate][indexInterno].data[
           indexSelected
         ].show = true;
-        console.log("newVariablesEnpoints", newVariablesEnpoints);
         if (indexJson !== null && indexJson !== undefined) {
           newVariablesEnpoints[indexAutomate][indexInterno].data[
             indexSelected
@@ -353,11 +352,7 @@ const DataToSync = ({
                             const findEndPoints = endpoints.find((endpoint) => {
                               return endpoint[0].type === type;
                             });
-                            console.log(
-                              "else fintEndPoint 123",
-                              findEndPoints,
-                              type
-                            );
+
                             setVariablesEnpoints([findEndPoints]);
                             setShowAllEndPoints(true);
                           }
@@ -452,10 +447,7 @@ const DataToSync = ({
 
               {showAllEndPoints ? (
                 <div>
-                  {console.log(
-                    "variablesEnpoints before render:",
-                    variablesEnpoints
-                  )}
+          
                   {variablesEnpoints?.map((Endpoint, automateIndex) => {
                     // Asumimos que cada endpoint exporta un array json con la configuración
                     const endpointData = Endpoint?.length > 0 ? Endpoint : [];
@@ -535,10 +527,7 @@ const DataToSync = ({
                                           key={varIndex}
                                           className={styles.variableItem}
                                           onClick={(e) => {
-                                            console.log(
-                                              "showIndexJsonVariable ==>",
-                                              showIndexJsonVariable
-                                            );
+                                           
                                             setShowIndexJsonVariable(
                                               (prev) => ({
                                                 ...prev,
@@ -551,18 +540,7 @@ const DataToSync = ({
                                             <input
                                               type="checkbox"
                                               onChange={(e) => {
-                                                console.log(
-                                                  "e.target.checked 123",
-                                                  variablesEnpoints[
-                                                    automateIndex
-                                                  ][internoIndex].data[varIndex]
-                                                );
-                                                console.log(
-                                                  "variablesEnpoints[automateIndex][internoIndex].data[varIndex]",
-                                                  variablesEnpoints[
-                                                    automateIndex
-                                                  ][internoIndex].data[varIndex]
-                                                );
+                                    
                                                 if (!e.target.checked) {
                                                   setVariablesEnpoints(
                                                     (prev) => {
@@ -709,13 +687,7 @@ const DataToSync = ({
                                         {variable.type === "json" &&
                                           showIndexJsonVariable[varIndex] &&
                                           variable.data?.map((item, index) => {
-                                            console.log(
-                                              "variablesEnpoints[automateIndex][internoIndex].data[varIndex].data[index].nameVariable",
-                                              variablesEnpoints[automateIndex][
-                                                internoIndex
-                                              ].data[varIndex].data[index]
-                                                .nameVariable
-                                            );
+                                   
                                             return (
                                               <div
                                                 key={index}
@@ -724,14 +696,7 @@ const DataToSync = ({
                                                 <input
                                                   type="checkbox"
                                                   onChange={(e) => {
-                                                    console.log(
-                                                      "variablesEnpoints[automateIndex][internoIndex].data[varIndex]",
-                                                      variablesEnpoints[
-                                                        automateIndex
-                                                      ][internoIndex].data[
-                                                        varIndex
-                                                      ]
-                                                    );
+                                   
                                                     if (!e.target.checked) {
                                                       setVariablesEnpoints(
                                                         (prev) => {
@@ -893,7 +858,6 @@ const DataToSync = ({
                             endpoint?.name || `Automate ${automateIndex + 1}`;
                           const endpointImage = endpoint?.image;
                           const key = `automate${automateIndex}`;
-                          console.log("key", key);
 
                           // if (!inputSearchEnpoints) {
                           //   return null;
@@ -973,10 +937,7 @@ const DataToSync = ({
                                               key={varIndex}
                                               className={styles.variableItem}
                                               onClick={(e) => {
-                                                console.log(
-                                                  "showIndexJsonVariable ==>",
-                                                  showIndexJsonVariable
-                                                );
+                                          
                                                 setShowIndexJsonVariable(
                                                   (prev) => ({
                                                     ...prev,
@@ -989,22 +950,7 @@ const DataToSync = ({
                                                 <input
                                                   type="checkbox"
                                                   onChange={(e) => {
-                                                    console.log(
-                                                      "e.target.checked 123",
-                                                      variablesEnpoints[
-                                                        automateIndex
-                                                      ][internoIndex].data[
-                                                        varIndex
-                                                      ]
-                                                    );
-                                                    console.log(
-                                                      "variablesEnpoints[automateIndex][internoIndex].data[varIndex]",
-                                                      variablesEnpoints[
-                                                        automateIndex
-                                                      ][internoIndex].data[
-                                                        varIndex
-                                                      ]
-                                                    );
+                                         
                                                     if (!e.target.checked) {
                                                       setVariablesEnpoints(
                                                         (prev) => {
@@ -1172,14 +1118,7 @@ const DataToSync = ({
                                               showIndexJsonVariable[varIndex] &&
                                               variable.data?.map(
                                                 (item, index) => {
-                                                  console.log(
-                                                    "variablesEnpoints[automateIndex][internoIndex].data[varIndex].data[index].nameVariable",
-                                                    variablesEnpoints[
-                                                      automateIndex
-                                                    ][internoIndex].data[
-                                                      varIndex
-                                                    ].data[index].nameVariable
-                                                  );
+                                            
                                                   return (
                                                     <div
                                                       key={index}
@@ -1188,13 +1127,7 @@ const DataToSync = ({
                                                       <input
                                                         type="checkbox"
                                                         onChange={(e) => {
-                                                          console.log(
-                                                            "variablesEnpoints[automateIndex][internoIndex].data[varIndex]",
-                                                            variablesEnpoints[
-                                                              automateIndex
-                                                            ][internoIndex]
-                                                              .data[varIndex]
-                                                          );
+                                                         
                                                           if (
                                                             !e.target.checked
                                                           ) {
@@ -1541,11 +1474,7 @@ const DataToSync = ({
                             const findEndPoints = endpoints.find((endpoint) => {
                               return endpoint[0].type === type;
                             });
-                            console.log(
-                              "else fintEndPoint 123",
-                              findEndPoints,
-                              type
-                            );
+                           
                             setVariablesEnpoints([findEndPoints]);
                             setShowAllEndPoints(true);
                           }
@@ -1640,10 +1569,7 @@ const DataToSync = ({
 
               {showAllEndPoints ? (
                 <div>
-                  {console.log(
-                    "variablesEnpoints before render:",
-                    variablesEnpoints
-                  )}
+                 
                   {variablesEnpoints?.map((Endpoint, automateIndex) => {
                     // Asumimos que cada endpoint exporta un array json con la configuración
                     const endpointData = Endpoint?.length > 0 ? Endpoint : [];
@@ -1723,10 +1649,7 @@ const DataToSync = ({
                                           key={varIndex}
                                           className={styles.variableItem}
                                           onClick={(e) => {
-                                            console.log(
-                                              "showIndexJsonVariable ==>",
-                                              showIndexJsonVariable
-                                            );
+                                        
                                             setShowIndexJsonVariable(
                                               (prev) => ({
                                                 ...prev,
@@ -1739,18 +1662,7 @@ const DataToSync = ({
                                             <input
                                               type="checkbox"
                                               onChange={(e) => {
-                                                console.log(
-                                                  "e.target.checked 123",
-                                                  variablesEnpoints[
-                                                    automateIndex
-                                                  ][internoIndex].data[varIndex]
-                                                );
-                                                console.log(
-                                                  "variablesEnpoints[automateIndex][internoIndex].data[varIndex]",
-                                                  variablesEnpoints[
-                                                    automateIndex
-                                                  ][internoIndex].data[varIndex]
-                                                );
+                                               
                                                 if (!e.target.checked) {
                                                   setVariablesEnpoints(
                                                     (prev) => {
@@ -1897,13 +1809,7 @@ const DataToSync = ({
                                         {variable.type === "json" &&
                                           showIndexJsonVariable[varIndex] &&
                                           variable.data?.map((item, index) => {
-                                            console.log(
-                                              "variablesEnpoints[automateIndex][internoIndex].data[varIndex].data[index].nameVariable",
-                                              variablesEnpoints[automateIndex][
-                                                internoIndex
-                                              ].data[varIndex].data[index]
-                                                .nameVariable
-                                            );
+                                           
                                             return (
                                               <div
                                                 key={index}
@@ -1912,14 +1818,7 @@ const DataToSync = ({
                                                 <input
                                                   type="checkbox"
                                                   onChange={(e) => {
-                                                    console.log(
-                                                      "variablesEnpoints[automateIndex][internoIndex].data[varIndex]",
-                                                      variablesEnpoints[
-                                                        automateIndex
-                                                      ][internoIndex].data[
-                                                        varIndex
-                                                      ]
-                                                    );
+                                                   
                                                     if (!e.target.checked) {
                                                       setVariablesEnpoints(
                                                         (prev) => {
@@ -2081,7 +1980,6 @@ const DataToSync = ({
                             endpoint?.name || `Automate ${automateIndex + 1}`;
                           const endpointImage = endpoint?.image;
                           const key = `automate${automateIndex}`;
-                          console.log("key", key);
 
                           // if (!inputSearchEnpoints) {
                           //   return null;
@@ -2161,10 +2059,7 @@ const DataToSync = ({
                                               key={varIndex}
                                               className={styles.variableItem}
                                               onClick={(e) => {
-                                                console.log(
-                                                  "showIndexJsonVariable ==>",
-                                                  showIndexJsonVariable
-                                                );
+                                               
                                                 setShowIndexJsonVariable(
                                                   (prev) => ({
                                                     ...prev,
@@ -2177,22 +2072,8 @@ const DataToSync = ({
                                                 <input
                                                   type="checkbox"
                                                   onChange={(e) => {
-                                                    console.log(
-                                                      "e.target.checked 123",
-                                                      variablesEnpoints[
-                                                        automateIndex
-                                                      ][internoIndex].data[
-                                                        varIndex
-                                                      ]
-                                                    );
-                                                    console.log(
-                                                      "variablesEnpoints[automateIndex][internoIndex].data[varIndex]",
-                                                      variablesEnpoints[
-                                                        automateIndex
-                                                      ][internoIndex].data[
-                                                        varIndex
-                                                      ]
-                                                    );
+
+
                                                     if (!e.target.checked) {
                                                       setVariablesEnpoints(
                                                         (prev) => {
@@ -2360,14 +2241,7 @@ const DataToSync = ({
                                               showIndexJsonVariable[varIndex] &&
                                               variable.data?.map(
                                                 (item, index) => {
-                                                  console.log(
-                                                    "variablesEnpoints[automateIndex][internoIndex].data[varIndex].data[index].nameVariable",
-                                                    variablesEnpoints[
-                                                      automateIndex
-                                                    ][internoIndex].data[
-                                                      varIndex
-                                                    ].data[index].nameVariable
-                                                  );
+                                                 
                                                   return (
                                                     <div
                                                       key={index}
@@ -2376,13 +2250,7 @@ const DataToSync = ({
                                                       <input
                                                         type="checkbox"
                                                         onChange={(e) => {
-                                                          console.log(
-                                                            "variablesEnpoints[automateIndex][internoIndex].data[varIndex]",
-                                                            variablesEnpoints[
-                                                              automateIndex
-                                                            ][internoIndex]
-                                                              .data[varIndex]
-                                                          );
+                                                         
                                                           if (
                                                             !e.target.checked
                                                           ) {

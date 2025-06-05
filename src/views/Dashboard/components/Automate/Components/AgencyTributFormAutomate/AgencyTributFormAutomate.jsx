@@ -61,12 +61,10 @@ const AgencyTributFormAutomate = ({
   };
 
   const addConnection = (connection) => {
-    console.log("adding connection", connection);
     const updatedConnections = [
       ...(configuration?.agenciaConnectionData || []),
       connection,
     ];
-    console.log("setting agenciaConnectionData", updatedConnections);
     handleConfigurationChange("agenciaConnectionData", updatedConnections);
     if (!configuration?.selectedAgenciaConnection) {
       handleConfigurationChange(

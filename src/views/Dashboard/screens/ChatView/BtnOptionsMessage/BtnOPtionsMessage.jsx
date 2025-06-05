@@ -25,7 +25,6 @@ const BtnOPtionsMessage = ({ isBotMessage, message, chatId }) => {
     if (fileUrl.includes("localhost")) {
       fileUrl = fileUrl.replace(/localhost:\d+/, "facturagpt.com");
     }
-    console.log(fileUrl);
     if (navigator.share) {
       navigator
         .share({

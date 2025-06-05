@@ -30,7 +30,6 @@ const PricingPlanCard = ({
   const calculatePrice = () => {
     // if (sliderValue <= 10000) return "0,00";
     if (sliderValue == 100) return "¿Aún más?";
-    console.log(sliderValue);
     if (sliderValue <= 9000) return 0;
     if (sliderValue <= 19000) return "4";
     if (sliderValue <= 29000) return "38";
@@ -43,7 +42,6 @@ const PricingPlanCard = ({
     if (sliderValue <= 94000) return "5.112";
     if (sliderValue <= 99000) return "7.612";
     // if (sliderValue <= 94) return "7.612";
-    // console.log((documentos * documentPrice).toFixed(2).replace('.', ','));
     // return (documentos * documentPrice).toFixed(2).replace('.', ',');
     return price;
   };

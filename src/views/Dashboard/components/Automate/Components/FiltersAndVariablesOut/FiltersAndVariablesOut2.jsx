@@ -62,7 +62,7 @@ const FiltersAndVariablesOut2 = ({
     info8: false,
     info9: false,
   });
-console.log('leyendo usuario desde automatizacion:',user)
+
   const dispatch = useDispatch();
   const { tokenGPT } = useSelector((state) => state.user.user);
   const automate = useSelector((state) => state.automate);
@@ -73,7 +73,6 @@ console.log('leyendo usuario desde automatizacion:',user)
 
   // let promptIncorrect = false
   const setPromptIncorrectFunction = () => {
-    // console.log('esto es entra en el funcion para prompt incorrectos')
     if (
       labels[indexLabelToTitleDescription]?.conditions[
         labels[0]?.conditions?.length - 1
@@ -88,7 +87,6 @@ console.log('leyendo usuario desde automatizacion:',user)
   };
 
   // useEffect(() => {
-  //   console.log('esto entra en el useeffect para prompt incorrectos')
   //   if (labels[indexLabelToTitleDescription]?.conditions[labels[0]?.conditions?.length - 1] && labels[indexLabelToTitleDescription]?.conditions[labels[0]?.conditions?.length - 1][0]?.description === "Prompt enviado incorrecto") {
   //     labels[indexLabelToTitleDescription]?.conditions.pop()
   //     setPromptIncorrect(true)
@@ -98,10 +96,8 @@ console.log('leyendo usuario desde automatizacion:',user)
   //   }
   // }, [labels])
 
-  // console.log('esto es labels', labels)
 
   const handleChange = (e, readyValue) => {
-    // console.log('esto es handleChange', e)
 
     let value;
     readyValue
@@ -268,7 +264,6 @@ console.log('leyendo usuario desde automatizacion:',user)
           })
         );
         // alert(3)
-        console.log("response goautomate", response);
         dispatch(
           setNotification({
             id: "is-completed",
@@ -285,7 +280,6 @@ console.log('leyendo usuario desde automatizacion:',user)
   };
 
   useEffect(() => {
-    // console.log('esto es title description',titleDescription )
     if (titleDescription.title) {
       const updatedLabels = JSON.parse(JSON.stringify(labels));
 
@@ -309,18 +303,14 @@ console.log('leyendo usuario desde automatizacion:',user)
   }, [titleDescription]);
 
   useEffect(() => {
-    // console.log('esto es useEffect donde se setea titledescription',automate.labelTitleDescription)
     if (automate.labelTitleDescription.title) {
       setTitleDescription(automate.labelTitleDescription);
       dispatch(setLabelTitleDescription());
     }
     if (automate.labelTitleDescription.length > 0) {
-      //  console.log('esto es useEffect en el if de si hay contenido',automate.labelTitleDescription)
 
       const updatedLabels = JSON.parse(JSON.stringify(labels));
 
-      // console.log('esto es updatedLabels',updatedLabels)
-      // console.log('esto es el indexLabelToTitleDescription', indexLabelToTitleDescription)
       // Add the new condition
       if (updatedLabels[indexLabelToTitleDescription]) {
         updatedLabels[indexLabelToTitleDescription].conditions = [
@@ -409,7 +399,6 @@ console.log('leyendo usuario desde automatizacion:',user)
     }
   }, [configuration?.bodyArrayKeyWords]);
 
-  console.log("configuration ==>", configuration);
 
   const handleTotalAmountFilter = (e, minMax) => {
     const minMaxAmount = {
@@ -603,7 +592,6 @@ console.log('leyendo usuario desde automatizacion:',user)
                         : c.title
                     );
                   const extraCount = validConditions.length - 4;
-                  // console.log('esto es titles',titles)
                   return {
                     "data-tooltip":
                       extraCount > 0
@@ -716,12 +704,10 @@ console.log('leyendo usuario desde automatizacion:',user)
 <div className={styles.conditionsContainer}>
                   <div className={styles.conditions}>
                     {label.conditions.map((condition, i) => {
-                      // console.log('esto es contition', condition)
                       if (
                         condition.title === "" &&
                         editConditionIndex === null
                       ) {
-                        // console.log('esto es el primer condicional')
                         const updatedLabels = [...labels];
                         updatedLabels[index].conditions.splice(i, 1);
                         setLabels(updatedLabels);
@@ -730,7 +716,6 @@ console.log('leyendo usuario desde automatizacion:',user)
                       if (
                         condition.description === "Prompt enviado incorrecto"
                       ) {
-                        //  console.log('esto es el segundo condicional')
                         setPromptIncorrectFunction();
                         return null;
                       }

@@ -160,23 +160,18 @@ export default function InvoicePanel() {
   const [stateContact, setStateContact] = useState({});
 
   useEffect(() => {
-    console.log("$$$$$ id", id);
 
     const fn = async () => {
       setFileUploaded(true);
       // const db = await connectDB('db_automations')
       // const automation = await db.get(id)
-      // console.log('automation', automation)
 
-      console.log("id", id);
-      console.log('=======================')
       const response = await dispatch(
         getOneDocsById({
           docId: id,
         })
       );
 
-      console.log("db", response);
       if (response.payload) {
         setStateDoc(response.payload.doc);
         setStateAsset(response.payload.assets || []);
@@ -215,7 +210,6 @@ export default function InvoicePanel() {
   useEffect(() => {
     if (selectedPdf) {
       const fileName = selectedPdf.split("/").pop();
-      console.log(fileName);
       const pdfUrl = require(`../../assets/pdfs/${fileName}`);
 
       setPdfUrl(pdfUrl);
