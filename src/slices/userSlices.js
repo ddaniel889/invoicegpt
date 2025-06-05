@@ -46,7 +46,6 @@ const userSlices = createSlice({
       state.showNotification = action.payload;
     },
     selectDocument: (state, action) => {
-      og('seleccionando documento desde el slice', action)
       state.selectedDocument = action.payload;
     },
     setContactsTableLength: (state, action) => {
