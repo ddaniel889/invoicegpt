@@ -83,6 +83,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [searchAutomate, setSearchAutomate] = useState()
   const [editingCurrency,setEditingCurrency] = useState(false)
   const [currentSetting, setCurrentSetting] = useState(null); // valor del arreglo que coincide
+  const [hideAutomate,setHideAutomate] = useState(false)
   const settingsOptions = [
     'general', 'account', 'team', 'getPlus', 'dataControls', 'connectedApps', 'security'
   ];
@@ -963,6 +964,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           setShowDeletePopup={setShowDeletePopup}
           setSelectedAutomateToDelete={setSelectedAutomateToDelete}
           search={searchAutomate}
+          setHideAutomate={setHideAutomate}
+          hideAutomate={hideAutomate}
 
         />
       )}
@@ -1021,6 +1024,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           setShowVariableListModal={setShowVariableListModal}
           showVariableModal={showVariableModal}
           setShowVariableModal={setShowVariableModal}
+          setHideAutomate={setHideAutomate}
 
         />
       )}

@@ -48,6 +48,7 @@ import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
 import NavigationPopups from "../NavigationPopups/NavigationPopups";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
+import { createVariable, getVariable } from "../../../../actions/user";
 
 const ButtonLabelCommponentWithButton = ({
   textHeader,
@@ -251,12 +252,24 @@ const NewProduct = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const [isAnimatingModal, setIsAnimatingModal] = useState(false);
   const { asset, fatherNewAsset, idFatherNewAsset } = useSelector((state) => state.assets);
+  const {category} = useSelector(state => state.user)
   const [billingDetails, setBillingDetails] = useState([]);
   const [assetState, setAssetState] = useState();
 
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
+
+  const [showInput, setShowInput] = useState(false);
+  const inputRef = useRef(null);
+  const [inputValue, setInputValue] = useState("")
+  
+  
+  useEffect(() => {
+    if (showInput && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [showInput]);
 
   const [userData, setUserData] = useState({
     category: t("selectAnOption"),
@@ -589,6 +602,8 @@ fn()
   
   const renderRowInsumo = (row, index) => {
     const isEditing = selectedInsumo === row.id;
+
+         
   
     return (
       <tr key={row.id} className={styles.insumoRow}>
@@ -922,6 +937,60 @@ fn()
         console.warn('Tipo de acción no reconocido:', type);
     }
   };
+
+
+ const [localCategory, setLocalCategory] = useState(false)
+    
+      const fnCategoryFind = async () => {
+        const {payload} = await dispatch(getVariable({type:'category'}))
+        if(payload?.data[0]?.assets?.length > 0){}
+        else{
+          dispatch(
+            createVariable({
+              variableData: {
+                title: "category",
+                type: "category",
+                assets: [
+                  "other",
+                  "service",
+                  "product",
+                ],
+              },
+            })
+          );
+        }
+      }
+    useEffect(() => {
+      if(!localCategory) {
+        fnCategoryFind()
+       setLocalCategory(true)
+      }
+    },[])
+    
+    
+    const handleCategory = () => {
+      const fn = async () => {
+       let {payload} = await dispatch(getVariable({type:'category'}))
+       if(payload?.data[0]?.assets?.length > 0){
+        if(payload?.data[0]?.assets?.find(cat => cat == inputValue)){
+        let newCategory = payload?.data[0]?.assets?.filter(cat => cat != inputValue)
+        await dispatch(createVariable({variableData:{title:"category", type:"category", assets:newCategory}}))
+        } else{
+        await dispatch(createVariable({variableData:{title:"category", type:"category", assets:[...category.assets, inputValue ]}}))
+      }
+      await dispatch(getVariable({type:'category'}))
+        }
+       }
+    
+       
+      fn()
+      setInputValue(null)
+      setShowInput(false);
+      }
+
+      console.log('esto es category', category)
+
+
   return (
     <div className={styles.overlay}>
       <div className={styles.bg} onClick={() => handleCloseNewClient()}></div>
@@ -1043,12 +1112,59 @@ fn()
                       ))}
                     </div>
 
-                    <div
-                      className={`
-                    ${styles.typeClient}
-                 
-                      `}
-                    >
+                    <div className={`${styles.typeClient}`} >
+                                            {category?.assets  ?(
+                                              category?.assets?.map((cat, index) => (
+                                                <React.Fragment key={cat}>
+                                                  <button
+                                                    className={
+                                                      type == cat && styles.selected
+                                                    }
+                                                    onClick={() => {
+                                                      setUserData((prev) => ({
+                                                        ...prev,
+                                                        type: cat,
+                                                      }));
+                                                      setType(cat)
+                                                      if (cat === "other") {
+                                                        setShowInput(true); // mostrar input cuando se hace click en "other"
+                                                      } else {
+                                                        setShowInput(false); // ocultar si se elige otra
+                                                      }
+                                                    }}
+                                                    type="button"
+                                                    // disabled={!inputsEditing.name}
+                                                  >
+                                                    {t(cat)}
+                                                  </button>
+                      
+                                                  {index === 0 && showInput && (
+                                                    <input
+                                                      value={inputValue}
+                                                      ref={inputRef}
+                                                      type="text"
+                                                      onChange={(event) =>
+                                                        setInputValue(event.target.value)
+                                                      }
+                                                      placeholder="Nueva categoria"
+                                                      onKeyDown={(e) => {
+                                                        if (e.key === "Enter") {
+                                                          handleCategory()
+                                                        }
+                                                      }}
+                                                      style={{
+                                                        marginLeft: "8px",
+                                                        background: "white",
+                                                        width: "fit-content",
+                                                        outline: 'none', 
+                                                        border: 'none'
+                                                      }}
+                                                    />
+                                                  )}
+                                                </React.Fragment>
+                                              ))
+                                            ) :(
+                                            <>
                       <button
                         className={type == t("other") && styles.selected}
                         onClick={() => {
@@ -1089,6 +1205,7 @@ fn()
                       >
                         {t("product")}
                       </button>
+                      </>)}
                     </div>
                   </div>
                 </div>

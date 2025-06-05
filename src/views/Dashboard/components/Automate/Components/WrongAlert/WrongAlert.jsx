@@ -10,6 +10,7 @@ const WrongAlert = ({
   customCss,
   close,
   setIsModalAutomate,
+  setHideAutomate
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
@@ -30,6 +31,7 @@ const WrongAlert = ({
                 close(false);
                 setTimeout(() => {
                   setIsModalAutomate(true);
+                  setHideAutomate(false)
                 }, 300);
               }}
               className={styles.buttonClose}

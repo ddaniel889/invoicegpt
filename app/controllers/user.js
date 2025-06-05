@@ -1939,7 +1939,11 @@ const createVariable = async (req, res) => {
       taxNumber,
       contacts, 
       assets, 
-      docs
+      docs,
+      contactsWidth,
+      assetsWidth,
+      docsWidth,
+      panelWidth
     } = variableData;
 
     const user = req.user;
@@ -1981,8 +1985,12 @@ const createVariable = async (req, res) => {
         ...(taxNumber !== undefined && { taxNumber }),
         ...(country !== undefined && { country }),
         ...(contacts !== undefined && { contacts }),
+        ...(contactsWidth !== undefined && { contactsWidth }),
         ...(assets !== undefined && { assets }),
+        ...(assetsWidth !== undefined && { assetsWidth }),
         ...(docs !== undefined && { docs }),
+        ...(docsWidth !== undefined && { docsWidth }),
+        ...(panelWidth !== undefined && { panelWidth }),
       };
 
       result = await dbVariables.insert(updatedVariable);
@@ -2006,8 +2014,12 @@ const createVariable = async (req, res) => {
         ...(taxNumber !== undefined && { taxNumber }),
         ...(country !== undefined && { country }),
         ...(contacts !== undefined && { contacts }),
+        ...(contactsWidth !== undefined && { contactsWidth }),
         ...(assets !== undefined && { assets }),
+        ...(assetsWidth !== undefined && { assetsWidth }),
         ...(docs !== undefined && { docs }),
+        ...(docsWidth !== undefined && { docsWidth }),
+        ...(panelWidth !== undefined && { panelWidth }),
         userId: user._id,
       };
 

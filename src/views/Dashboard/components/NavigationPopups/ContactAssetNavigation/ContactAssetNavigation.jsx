@@ -45,7 +45,7 @@ const location = useLocation()
     await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", assets:[{label:parameter, key:parameter },...tableView.assets ]}}))}
   else if(location.pathname.split("/").find(path => path == "contacts")){
     await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:[{label:parameter, key:parameter },...tableView.contacts ]}}))}
-
+    await dispatch(getVariable({type:'tableView'}))
   }
 
 

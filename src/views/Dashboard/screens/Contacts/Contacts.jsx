@@ -167,8 +167,10 @@ const Contacts = () => {
      await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:orderedColumns}}))
      fnTableView()
   }
-
-
+  const setWidthColumn = async (columnWidths) => {
+     await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contactsWidth:columnWidths}}))
+     fnTableView()
+  }
 
      useEffect(() => {
   if(tableView?.contacts?.length > 0 && tableView?.contacts?.length != contactsTableLength){
@@ -839,6 +841,8 @@ const popupButtonRef = useRef([]);
             setOrderedTable={setOrderedTable}
             fatherOrder={'contacts'}
             orderedColumnsInitial={tableView?.contacts}
+            setWidthColumn={setWidthColumn}
+            fatherWidth={'contactsWidth'}
           />
         )}
       </div>
