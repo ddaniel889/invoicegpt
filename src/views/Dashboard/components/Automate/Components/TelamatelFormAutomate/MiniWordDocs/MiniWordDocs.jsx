@@ -52,10 +52,8 @@ function MiniWordDocs({
     updateFormatState(command, value);
   };
 
-  console.log("configuration MiniWordDocs", configuration);
 
   const updateFormatState = (command, value) => {
-    console.log("tipo de fontFamily", command, value);
     switch (command) {
       case "bold":
         setFormatState((prev) => ({ ...prev, bold: !prev.bold }));
@@ -160,7 +158,7 @@ function MiniWordDocs({
         handleConfigurationChange("gmailBody", editorRef.current.innerHTML);
       }
     } else {
-      console.log("editorRef.current ==>", editorRef.current);
+      console.warn("editorRef.current ==>", editorRef.current);
     }
   };
 
@@ -387,7 +385,6 @@ function MiniWordDocs({
         >
           <select
             onChange={(e) => {
-              console.log("fontName e.value", e.target.value);
               formatText("fontName", e.target.value);
               setTurnFont(false);
             }}

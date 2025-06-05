@@ -56,8 +56,7 @@ const Docs = () => {
 
   const [allTransactionsInfo, setAllTransactionsInfo] = useState([]);
   const selectAllContacts = () => {
-    console.log(transactionSelected.length);
-    console.log(docsByContact);
+
     if (transactionSelected.length === mockDocs.length) {
       // Si todos los contactes están seleccionados, limpiar la selección
       setTransactionSelected([]);
@@ -71,7 +70,6 @@ const Docs = () => {
       setTransactionSelected(allContactIndexes);
     }
   };
-  console.log("allTransactionsInfo", allTransactionsInfo);
 
   const getStateClass = (state) => {
     switch (state.toLowerCase()) {
@@ -200,13 +198,10 @@ const Docs = () => {
         sortQuantity: selectedOption.Generado,
       })
     );
-    console.log("obteniendo documentos", response);
 
     if (response.payload) {
       setMockDocs(response.payload.docs);
       setTotalTransactions(response.payload.total);
-      console.log("esto son los mockdocssssssss", response.payload.docs)
-      console.log("estos son los total transacitions", response.payload.total)
     }
   };
   useEffect(() => {
@@ -506,7 +501,7 @@ const Docs = () => {
     { label: t("articles"), key: "items" },
   ];
 
-  console.log(mockDocs);
+
   const [showImportContacts, setShowImportContacts] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
 

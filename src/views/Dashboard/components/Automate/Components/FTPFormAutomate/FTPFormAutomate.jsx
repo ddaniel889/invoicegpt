@@ -58,9 +58,7 @@ const FTPFormAutomate = ({
     setDataAddConnection(connection);
   };
 
-  useEffect(() => {
-    console.log("dataAddConnection", dataAddConnection);
-  }, [dataAddConnection]);
+
 
   useEffect(() => {
     if (
@@ -72,7 +70,6 @@ const FTPFormAutomate = ({
     }
   }, [configuration]);
 
-  console.log("esto es type desde Panel automate", type);
 
   return (
     <div>
@@ -191,7 +188,6 @@ const FTPFormAutomate = ({
           <SelectLocation
             onClose={() => setShowSelectInputLocation(false)}
             pickLocation={(location) => {
-              console.log("location", location);
               handleConfigurationChange("filesSource", location);
             }}
           />
@@ -216,7 +212,6 @@ const FTPFormAutomate = ({
         <SelectLocation
           onClose={() => setShowSelectOutputLocation(false)}
           pickLocation={(location) => {
-            console.log("location", location);
             handleConfigurationChange("folderLocation", location);
           }}
         />

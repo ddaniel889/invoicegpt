@@ -29,12 +29,10 @@ const WhatsAppSendNotificationsFormAutomate = ({
   const [phoneNumber, setPhoneNumber] = useState("");
 
   const addConnection = (connection) => {
-    console.log("adding wp connection", connection);
     const updatedConnections = [
       ...(configuration?.whatsAppConnectionData || []),
       connection,
     ];
-    console.log("setting whatsAppConnectionData", updatedConnections);
     handleConfigurationChange("whatsAppConnectionData", updatedConnections);
     if (!configuration?.selectedWhatsAppConnection) {
       handleConfigurationChange(
@@ -77,7 +75,6 @@ const WhatsAppSendNotificationsFormAutomate = ({
           value={phoneNumber}
           setValue={setPhoneNumber}
           action={() => {
-            console.log("adding phone", phoneNumber);
             handleConfigurationChange("phoneNumbers", [
               ...configuration?.phoneNumbers,
               phoneNumber,
@@ -173,7 +170,6 @@ const WhatsAppSendNotificationsFormAutomate = ({
         <SelectLocation
           onClose={() => setShowSelectInputLocation(false)}
           pickLocation={(location) => {
-            console.log("location", location);
             handleConfigurationChange("notificationsFromFolder", location);
           }}
         />

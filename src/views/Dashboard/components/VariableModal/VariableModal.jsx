@@ -98,7 +98,6 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
   };
   // Guardar todos los cambios (crear locales y actualizar selección)
   const handleSave = async () => {
-    console.log('guardando variable',selectedVariables)
     if(configuration){
       setConfiguration((prev) => ({
         ...prev,

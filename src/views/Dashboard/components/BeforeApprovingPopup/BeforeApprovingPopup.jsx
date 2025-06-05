@@ -33,7 +33,6 @@ const BeforeApprovingPopup = ({
   const [localIcon, setLocalIcon] = useState(null)
   const [intermediateFunction, setIntermediateFunction] = useState()
 
-  console.log('esto es local icon',localIcon)
 
   const options=[
     t("Paid"),
@@ -64,7 +63,6 @@ const BeforeApprovingPopup = ({
 </svg>
   ]
 
-  console.log('esto es state stripe en before approving popup', options.indexOf(selectedOption) )
   return (
     <div>
       <ModalBlackBgTemplate

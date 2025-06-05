@@ -77,7 +77,6 @@ export const loginToManager = createAsyncThunk(
           },
         }
       );
-      console.log('res:', res);
       return res.data;
     } catch (error) {
       console.log("Error during login:", error.response.data);

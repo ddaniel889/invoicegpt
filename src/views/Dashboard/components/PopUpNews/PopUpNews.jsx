@@ -119,7 +119,6 @@ const PopUpNews = ({ noticia, onClose }) => {
     const noticiasParaMostrar = Array.isArray(noticia) && noticia.length > 0 ? noticia : fallbackNews;
 
     const noticiaDestacada = noticiasParaMostrar[0];
-    //console.log('noticia',noticia)
 
     return (
         <div className={styles.popUpNewsContainer}>

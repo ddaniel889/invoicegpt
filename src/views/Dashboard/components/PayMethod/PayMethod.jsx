@@ -8,7 +8,6 @@ const PayMethod = ({ method, onChange }) => {
   const handleInputChange = (key, value) => {
     onChange(key, value); // Asegúrate de pasar correctamente el key y el value
   };
-  console.log("methooooood", method);
   return (
     <div className={styles.payMethodContainer}>
       <div className={styles.payInfo}>

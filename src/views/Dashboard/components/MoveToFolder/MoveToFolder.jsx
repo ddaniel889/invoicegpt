@@ -98,7 +98,7 @@ const MoveToFolder = ({
           <SelectLocation
             onClose={() => setShowSelectInputLocation(false)}
             pickLocation={(location) => {
-              console.log("location", location);
+              ("location", location);
               handleConfigurationChange("filesSource", location);
             }}
           />

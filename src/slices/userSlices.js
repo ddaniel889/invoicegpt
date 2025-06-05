@@ -136,8 +136,6 @@ const userSlices = createSlice({
       // })
 
       .addCase(deleteAccount.fulfilled, (state, action) => {
-        console.log('allAccounts',state.accounts)
-        console.log('action',action)
         state.accounts = state.accounts.filter(account => account.id !== action.payload.id)
       })
 
@@ -147,8 +145,6 @@ const userSlices = createSlice({
 
          else if(action.meta.arg.type === 'tableView') state.tableView = action.payload.data[0]
         // console.log('getVariable',state.tableView)
-        console.log('action.meta.arg.type',action.meta.arg.type)
-        console.log('action.payload.data[0]',action.payload.data[0])
 
         // state.tableView = action.payload.data[0]
       })

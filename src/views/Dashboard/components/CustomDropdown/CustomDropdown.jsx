@@ -78,7 +78,6 @@ const CustomDropdown = ({
 
 
   
-  // console.log('esto es pagination', pagination)
   const dispatch = useDispatch();
   const userId = useSelector((state) => state.user.user.id);
 
@@ -363,7 +362,6 @@ const CustomDropdown = ({
             ? options.map((category, index) => (
               
                 <div key={index}>
-                  {console.log('esta entrando en el map de la linea 342')}
                   {/* Título de la subcategoría */}
                   <div className={styles.subcategoryTitle}>
                     {category.title}
@@ -413,7 +411,6 @@ const CustomDropdown = ({
                       }
                     }}
                   >
-                    {console.log('esta entrando en el map de la linea 370')}
                     {hasObject ? (
                       option.label
                     ) : option == "es" ? (
@@ -440,7 +437,6 @@ const CustomDropdown = ({
               : customOptions
                 ? content.map((option, index) => {
                     /* Aqui se renderizan las opciones de la automatización */
-                    console.log('esta entrando en el map de la linea 319')
                     return (
                       <div
                         key={index}
@@ -518,7 +514,6 @@ const CustomDropdown = ({
                     );
                   })
                 : options.map((option, index) => {
-                  console.log('esta entrando en el map de la linea 566',option == selectedOption )
 
                     return (
                       <div
@@ -543,7 +538,6 @@ const CustomDropdown = ({
                             setSelectedColor &&
                               setSelectedColor(colorMap[option]);
                               setIcon && setIcon(index)
-                              console.log('selecionando opcion',option)
                           } else {
                             setSelectedOption &&
                               AIModels &&
@@ -591,7 +585,6 @@ const CustomDropdown = ({
                               dispatch(setSelectedEmailConnection(""));
                               handleConfigurationChange(deleteSelectedEmail || "selectedEmailConnection", null);
                               setIsOpen(false);
-                              console.log("option 123", option);
                             }}
                           />
                         )}

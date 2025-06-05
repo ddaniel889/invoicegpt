@@ -62,7 +62,6 @@ const XmlFormAutomate = ({
     setDataAddConnection(connection);
   };
 
-  console.log("configuration esto 123", configuration);
 
   useEffect(() => {
     if (
@@ -74,7 +73,6 @@ const XmlFormAutomate = ({
     }
   }, [configuration]);
 
-  console.log("esto es type desde XmlFormAutomate", type);
 
   return (
     <div>
@@ -185,7 +183,6 @@ const XmlFormAutomate = ({
           <SelectLocation
             onClose={() => setShowSelectInputLocation(false)}
             pickLocation={(location) => {
-              console.log("location", location);
               handleConfigurationChange("filesSource", location);
             }}
           />
@@ -212,7 +209,6 @@ const XmlFormAutomate = ({
         <SelectLocation
           onClose={() => setShowSelectOutputLocation(false)}
           pickLocation={(location) => {
-            console.log("location", location);
             handleConfigurationChange("folderLocation", location);
           }}
         />

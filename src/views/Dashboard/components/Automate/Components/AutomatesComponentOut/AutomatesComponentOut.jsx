@@ -54,7 +54,6 @@ const AutomatesComponentOut = ({
   const [qr, setQr] = useState("");
   const whatsappQr = useSelector((state) => state.automate.whatsappQr);
   useEffect(() => {
-    console.log("whatsappQr", whatsappQr);
     setQr(whatsappQr);
     return () => {
       setQr("");
@@ -282,7 +281,6 @@ const AutomatesComponentOut = ({
     inputType: false,
   });
 
-  console.log("automationData ==>", automationData);
 
   useEffect(() => {
     function clearObject(obj) {
@@ -342,38 +340,25 @@ const AutomatesComponentOut = ({
 
   useEffect(() => {
     if (automationData) {
-      console.log("AUTOMATIONDATA LOADED", automationData);
       if (automationData.type === "esPúblico Gestiona") {
-        console.log("Setting esPublicoGestionaConfiguration", automationData);
         setEsPublicoGestionaConfiguration(automationData);
       } else if (automationData.type === "Google Sheets") {
-        console.log("Setting googleSheetsConfiguration", automationData);
         setGoogleSheetsConfiguration(automationData);
       } else if (automationData.type === "XML") {
-        console.log("Setting XML configuration", automationData);
         setXMLConfiguration(automationData);
       } else if (automationData.type === "Odoo") {
-        console.log("Setting Odoo configuration", automationData);
         setOdooConfiguration(automationData);
       } else if (automationData.type === "Wolters") {
-        console.log("Setting Wolters configuration", automationData);
         setWoltersConfiguration(automationData);
       } else if (
         automationData.automationData?.type === "whatsApp notifications"
       ) {
-        console.log(
-          "Setting whatsApp notifications configuration",
-          automationData
-        );
         setWhatsAppNotificationsConfiguration(automationData);
       } else if (automationData.type === "Agencia Tributaria") {
-        console.log("Setting Agencia Tributaria configuration", automationData);
         setAgenciaConfiguration(automationData);
       } else if (automationData.type === "FTP") {
-        console.log("FTP configuration", automationData);
         setFtpConfiguration(automationData);
       } else if (automationData.type === "Telematel") {
-        console.log("Telematel configuration", automationData);
         setTelematelConfiguration(automationData);
       }
     }
@@ -382,7 +367,6 @@ const AutomatesComponentOut = ({
   useEffect(() => {
     if (saveConfiguration) {
       const handleAddAutomation = async () => {
-        console.log("Adding automation...", type);
 
         let selectedAutomationData;
 
@@ -456,9 +440,7 @@ const AutomatesComponentOut = ({
           type === "FTP" ||
           type === "Acrobat"
         ) {
-          console.log("CREATIING AUTOMATION", selectedAutomationData);
           if (user && selectedAutomationData?.id) {
-            console.log("UPDATING AUTOMATION", selectedAutomationData?.id);
             dispatch(
               updateAutomation({
                 automationId: selectedAutomationData?.id,
@@ -468,7 +450,6 @@ const AutomatesComponentOut = ({
               })
             );
           } else if (user) {
-            console.log("CREATING AUTOMATION");
             dispatch(
               createAutomation({
                 userId: user?.id,
@@ -491,7 +472,7 @@ const AutomatesComponentOut = ({
   };
 
   const handlePopUps = (fromWhat) => {
-    console.log("fromWhat OutSide ==>", fromWhat);
+
     if (fromWhat === "qr") {
       setShowQrWhatsApp((prev) => !prev);
     } else {
@@ -500,8 +481,6 @@ const AutomatesComponentOut = ({
     }
   };
 
-  console.log("showQrWhatsApp ==S", showQrWhatsApp);
-  console.log("type out ==S 9911", type);
 
   return (
     <>

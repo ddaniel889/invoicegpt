@@ -98,7 +98,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   useEffect(() => {
     const currentPath = location.pathname;
-    console.log('currentPath', currentPath);
   
     if (currentPath.includes('settings')) {
       const lastSegment = currentPath.split('/').filter(Boolean).pop(); // obtiene lo último de la ruta
@@ -113,7 +112,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   }, [location]);
   
 
-  console.log('currentSetting', currentSetting)
 
   //const [showPopUpNews, setShowPopUpNews] = useState(false);
   const [selectedNews, setSelectedNews] = useState([]);
@@ -183,12 +181,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     const getNews = async () => {
       try {
         const res = await dispatch(syncNews());
-        console.log('res', res)
         // const res = await axios.get(`${apiUrl}/api/news`);
         if (res.payload && res.payload.data?.length > 0) {
           setNews(res.payload.data.slice(0, 5));
         } else {
-          console.log("No news available, syncing...");
           setNews(fakeNews);
         }
       } catch (error) {
@@ -200,9 +196,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     getNews();
   }, []);
 
-  useEffect(() => {
-    console.log("news actualizadas:", news);
-  }, [news]);
+
 
   const addFilterPath = (nuevoFiltro) => {
     const searchParams = new URLSearchParams(location.search);
@@ -276,7 +270,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
 
 
-  // console.log("esto es imagen error", imageError);
+
 
   const [showNewTagModal, setShowNewTagModal] = useState(false);
   const [showNewContact, setShowNewContact] = useState(false);
@@ -355,7 +349,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const handleClickRole = (e) => {
     e.stopPropagation();
 
-    console.log("user", user);
     if (user.role == "superadmin" || user.role == "admin") {
       navigate("/admin/accounts");
     } else {
@@ -380,21 +373,15 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     automationData,
     fromSelectedAutomation
   ) => {
-    console.log("automationData 666", automationData);
     // setIsModalAutomate(false);
     if (fromSelectedAutomation) {
       setTypeContentAutomate("");
       setTimeout(() => {
-        console.log("type 123 ==> 123...", type, fromSelectedAutomation);
         setTypeContentAutomate(type);
         setSelectedAutomationData(automationData);
       }, 300);
     } else {
-      console.log(
-        "type 123 ==> fromSelectedAutomation...",
-        type,
-        automationData
-      );
+
       setTypeContentAutomate(type);
       setSelectedAutomationData(automationData);
     }
@@ -454,9 +441,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     }
   }, [showNotification]);
   const [existCreateFolder, setExistCreateFolder] = useState(false);
-  // console.log("fromPathfromPath", fromPath);
   // const profileContent = useMemo(() => {
-  //   console.log('esta entrando al use memo de image profile')
   //   if (user?.profileImage && !imageError) {
   //     return (
   //       <img
@@ -474,12 +459,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   // }, [profileImage, nombre, imageError]);
 
   const [selectedAutomateToDelete, setSelectedAutomateToDelete] = useState(null);
-  // console.log('selectedAutomateToDelete',selectedAutomateToDelete)
 
   const [voiceChat, setVoicechat] = useState(false)
 
   const handleDelete = async () => {
-    console.log("Deleting automation...", selectedAutomateToDelete);
     const res = await dispatch(
       deleteAutomation({
         automationId: selectedAutomateToDelete.id,
@@ -521,7 +504,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         colorSecundary: user?.colorSecundary || colors?.color2,
         billingDetails: user?.billingDetails || "",
       };
-      // console.log("setting user to ", newUserData);
       setUserData(newUserData);
       setInitialUserData(newUserData); // Guardamos la copia inicial
     }

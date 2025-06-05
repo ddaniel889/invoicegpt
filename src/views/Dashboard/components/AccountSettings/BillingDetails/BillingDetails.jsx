@@ -16,7 +16,6 @@ const BillingDetails = ({userData,setUserData}) => {
         setFacturacionInputs(userData.billingDetails);
         setFacturacionCount(userData.billingDetails.length);
       }
-      console.log('userData.billingDetails.length',userData?.billingDetails)
     }, [userData]);
     
   
@@ -124,7 +123,6 @@ const BillingDetails = ({userData,setUserData}) => {
                   </div>
                   {isEditingDetails && (
                     <>
-                      {console.log(facturacionInputs)}
                       {facturacionInputs[index]?.editable && (
                         <DetailsBillInputs
                           compressed={true}

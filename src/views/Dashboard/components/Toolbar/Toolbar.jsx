@@ -108,7 +108,6 @@ const Toolbar = ({ onContentChange, editorContent }) => {
 
   const handleFormat = (type, event) => {
     const editor = editorRef.current;
-    console.log(editor);
     switch (type) {
       case "bold":
         document.execCommand("bold", false, null);
@@ -296,7 +295,6 @@ const Toolbar = ({ onContentChange, editorContent }) => {
         const updatedHTML = editorRef.current.innerHTML;
 
         setTimeout(() => {
-          console.log(updatedHTML);
           onContentChange(updatedHTML); // Se asegura de que React tenga el HTML correcto
         }, 0);
       }
@@ -332,7 +330,6 @@ const Toolbar = ({ onContentChange, editorContent }) => {
             onClick={() => {
               const selection = window.getSelection();
               const range = selection.getRangeAt(0);
-              console.log(`selectedRange: ${selection.getRangeAt(0)}`);
               setSelectedRange(range);
               setColorPickerVisible(!colorPickerVisible);
             }}
@@ -400,7 +397,6 @@ const Toolbar = ({ onContentChange, editorContent }) => {
             const editor = editorRef.current;
             const selection = window.getSelection();
             const range = selection.getRangeAt(0);
-            console.log(`selectedRange: ${selection.getRangeAt(0)}`);
             // Crear un span con el font-size deseado
             const span = document.createElement("span");
             span.style.fontSize = size;
@@ -520,7 +516,6 @@ const Toolbar = ({ onContentChange, editorContent }) => {
           }
           const selection = window.getSelection();
           if (selection.rangeCount > 0) {
-            console.log("Texto seleccionado:", selection.toString());
           }
         }}
       />

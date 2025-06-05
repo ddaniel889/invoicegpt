@@ -27,16 +27,12 @@ const DeleteChatAgents = ({
   const dispatch = useDispatch();
   const [deleteChatsPassword, setDeleteChatsPassword] = useState("");
   const [passwordError, setPasswordError] = useState(false);
-  console.log("selectedOptionselectedOption", selectedOption);
-  console.log("typetype", type);
   const { chatList, searchTerm: searchTermState } = useSelector(
     (state) => state.chat
   );
-  console.log("chatschats", chats);
   const verifyPassword = async () => {
     if (btoa(deleteChatsPassword) === user?.password) {
       setPasswordError(false);
-      console.log("se verifico y se procedera a eliminar");
 
 
       if (type == "agents") {
@@ -49,7 +45,6 @@ const DeleteChatAgents = ({
               agentName: selectedOption?.name,
             })
           ).unwrap();
-          console.log("Agente eliminado correctamente");
           dispatch(getAgents({}));
         } catch (error) {
           console.error("Error eliminando el agente:", error);
@@ -62,7 +57,6 @@ const DeleteChatAgents = ({
         const res = await dispatch(deleteChat({ chatId: selectedOption.id }));
         
         if (res?.payload?.success) {
-          console.log("eliminado correctamente");
           // setChats(chatList);
           setChats((prevChats) =>
             prevChats.filter((chat) => chat.id !== selectedOption.id)
@@ -72,7 +66,6 @@ const DeleteChatAgents = ({
 
       } 
       else if (type == "contacts"){
-        console.log('eliminando contactos')
         const res = await dispatch(deleteAllContacts({}));
        await dispatch(
           getAllContacts({

@@ -58,7 +58,6 @@ const NewUserInformation = () => {
   const finishTutorialFn = async () => {
     const res = await dispatch(finishTutorial({ data: user }));
     close();
-    console.log(res);
   };
   
   const nextStep = () => {

@@ -91,7 +91,6 @@ const SelectInfoToProcess = ({
   const [filterDocsSelected, setFilterDocsSelected] = useState(null);
 
   useEffect(() => {
-    console.log('esto es el if de inicio', automate)
    if( !automate.loading){
     if(!inputPrompt) {
       setShowFilterDocs(true);
@@ -137,11 +136,8 @@ useEffect(() => {
   }, 100); 
 }
 
-  // console.log('esto es el label', labels)
 
   useEffect(() => {
-    console.log('esto es el use effect de labels', labels)
-    // console.log('esto es el labels[indexLabelToTitleDescription]?.conditions', labels[indexLabelToTitleDescription]?.conditions)
     let index = indexLabelToTitleDescription || 0;
     if(labels[index]?.conditions?.length > 0) {
      setShowFilterDocs(false);
@@ -151,7 +147,6 @@ useEffect(() => {
 
 
   useEffect(() => {
-    console.log('esto es el useEffect de inputPrompt', inputPrompt)
     let index = indexLabelToTitleDescription || 0;
     if(inputPrompt && inputPrompt.length > 0) {
       setShowFilterDocs(false);
@@ -162,7 +157,6 @@ useEffect(() => {
 
   // let promptIncorrect = false
   const setPromptIncorrectFunction = () => {
-    // console.log('esto es entra en el funcion para prompt incorrectos')
     if (labels[indexLabelToTitleDescription]?.conditions[labels[0]?.conditions?.length - 1]?.description === "Prompt enviado incorrecto") {
       setPromptIncorrect(true)
       labels[indexLabelToTitleDescription]?.conditions.pop()
@@ -173,7 +167,6 @@ useEffect(() => {
   }
 
   // useEffect(() => {
-  //   console.log('esto entra en el useeffect para prompt incorrectos')
   //   if (labels[indexLabelToTitleDescription]?.conditions[labels[0]?.conditions?.length - 1] && labels[indexLabelToTitleDescription]?.conditions[labels[0]?.conditions?.length - 1][0]?.description === "Prompt enviado incorrecto") {
   //     labels[indexLabelToTitleDescription]?.conditions.pop()
   //     setPromptIncorrect(true)
@@ -183,11 +176,9 @@ useEffect(() => {
   //   }
   // }, [labels])
 
-  // console.log('esto es labels', labels)
 
 
   const handleChange = (e, readyValue) => {
-    // console.log('esto es handleChange', e)
 
     let value
     readyValue ? value = e.slice(0, MAX_LENGTH) :
@@ -357,7 +348,6 @@ useEffect(() => {
           })
         );
         // alert(3)
-        console.log('response goautomate', response)
         dispatch(setNotification({
           id: 'is-completed',
           type: 'folder',
@@ -372,7 +362,6 @@ useEffect(() => {
   };
 
   useEffect(() => {
-    // console.log('esto es title description',titleDescription )
     if (titleDescription.title) {
       const updatedLabels = JSON.parse(JSON.stringify(labels));
 
@@ -396,20 +385,15 @@ useEffect(() => {
   }, [titleDescription]);
 
   useEffect(() => {
-    // console.log('esto es useEffect donde se setea titledescription',automate.labelTitleDescription)
     // if (automate.labelTitleDescription.title) {
     //   setTitleDescription(automate.labelTitleDescription);
     //   dispatch(setLabelTitleDescription());
     // }
     if (automate.labelTitleDescription?.data?.length > 0) {
-      //  console.log('esto es useEffect en el if de si hay contenido',automate.labelTitleDescription)
 
       const updatedLabels = JSON.parse(JSON.stringify(labels));
 
-      // console.log('esto es updatedLabels',updatedLabels)
-      // console.log('esto es el indexLabelToTitleDescription', indexLabelToTitleDescription)
-      // console.log('esto es el automate.labelTitleDescription', automate.labelTitleDescription)
-      // Add the new condition
+ // Add the new condition
       if (updatedLabels[indexLabelToTitleDescription]) {
         updatedLabels[indexLabelToTitleDescription].conditions = [
           ...updatedLabels[indexLabelToTitleDescription].conditions,
@@ -504,7 +488,6 @@ useEffect(() => {
     }
   }, [configuration?.bodyArrayKeyWords]);
 
-  console.log("configuration ==>", configuration);
 
   const handleTotalAmountFilter = (e, minMax) => {
     const minMaxAmount = {
@@ -649,7 +632,7 @@ useEffect(() => {
       return `${day}/${month}/${year}`;
     }
   };
-  console.log('labels', labels)
+
   const toTelematelAndOthers = (buttonValue) => (
     <>
       <Button
@@ -752,7 +735,6 @@ useEffect(() => {
                         : c.title
                     );
                   const extraCount = validConditions.length - 4;
-                  // console.log('esto es titles',titles)
                   return {
                     "data-tooltip":
                       extraCount > 0
@@ -867,7 +849,6 @@ useEffect(() => {
                   <div className={styles.conditions}>
                     {label.conditions?.map((condition, i) => {
                       //  return  object.data?.map((condition, i) => {
-                      // console.log('esto es contition', condition)
                       if (condition.title === "" && editConditionIndex === null) {
                         const updatedLabels = [...configuration.labels];
                         const updatedConditions = [...updatedLabels[index].conditions];
@@ -885,7 +866,6 @@ useEffect(() => {
                       if (
                         condition.description === "Prompt enviado incorrecto"
                       ) {
-                        //  console.log('esto es el segundo condicional')
                         setPromptIncorrectFunction();
                         return null;
                       }

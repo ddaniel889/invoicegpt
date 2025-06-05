@@ -131,7 +131,6 @@ const InfoBill = ({
         const newIndex = prev.findIndex((item) => item._id === over.id);
         return arrayMove(prev, oldIndex, newIndex);
       });
-      console.log("activo", active.id);
     }
   };
   const handleDragEndParameters = (event) => {
@@ -142,7 +141,6 @@ const InfoBill = ({
         const newIndex = prev.findIndex((item) => item.id === over.id);
         return arrayMove(prev, oldIndex, newIndex);
       });
-      console.log(active.id);
     }
   };
 
@@ -164,9 +162,7 @@ const InfoBill = ({
   };
 
   const handleDeleteAsset = async (id) => {
-    console.log("id del asset a eliminar", id);
     await dispatch(deleteAssets({ clientSelected: id }));
-    console.log("=======================");
 
     const response = await dispatch(
       getOneDocsById({
@@ -625,7 +621,6 @@ const InfoBill = ({
           <SelectLocation
             onClose={() => setShowSelectOutputLocation(false)}
             pickLocation={(location) => {
-              console.log("location", location);
               handleConfigurationChange("folderLocation", location);
             }}
             emailListColab={(emailListColab) => {

@@ -32,7 +32,6 @@ const EditableRow = ({
 
   const handleSave = () => {
     if (editing) {
-      console.log("guardando", inputValue);
       onValueChange(Number(inputValue), type, false);
     }
     setEditing(!editing);

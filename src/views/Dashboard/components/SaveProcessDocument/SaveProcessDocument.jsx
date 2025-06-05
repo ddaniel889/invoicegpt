@@ -52,13 +52,11 @@ const SaveProcessDocument = ({
   });
 
   const automate = useSelector((state) => state.automate);
-  console.log("automate en Alerta", automate);
 
   const handleSetShowContent = (infoNumber) => {
-    console.log("infoNumber", infoNumber);
+    
     setShowContent((prev) => {
       const newShowContent = { ...prev, [infoNumber]: !prev[infoNumber] };
-      console.log("newShowContent", newShowContent);
       handleConfigurationChange("docsProcessedShowContent", newShowContent);
       return newShowContent;
     });
@@ -139,7 +137,6 @@ const SaveProcessDocument = ({
             readOnly={true}
             value={configuration?.docsProcessedFolderLocation || ""}
             setValue={(value) => {
-              console.log("value ==>", value);
               handleConfigurationChange("docsProcessedFolderLocation", value);
             }}
             textButton={t("selectLocation")}
@@ -368,11 +365,7 @@ const SaveProcessDocument = ({
                             return { ...ele };
                           }
                         );
-                        console.log(
-                          "selected and newCategoryConcept",
-                          selected,
-                          newCategoryConcept
-                        );
+                        
                         newCategoryConcept[index].firstSelected = selected;
                         setDataCategoryConcept(newCategoryConcept);
                         handleConfigurationChange(
@@ -520,7 +513,6 @@ const SaveProcessDocument = ({
         <SelectLocation
           onClose={() => setShowSelectOutputLocation(false)}
           pickLocation={(location) => {
-            console.log("location", location);
             handleConfigurationChange("docsProcessedFolderLocation", location);
           }}
         />

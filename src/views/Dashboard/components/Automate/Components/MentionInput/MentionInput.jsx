@@ -33,7 +33,6 @@
 //   showConditionals = true,
 // }) => {
 //   const [t] = useTranslation('AutomatesComponent')
-// console.log('textConfigurationtextConfiguration',textConfiguration)
      
 //   const operatorOptions = [
 //     { icon: IgualA, description: t('equalTo'), title: "=" },
@@ -324,7 +323,6 @@ const [mentionSearch, setMentionSearch] = useState('');
 const [caretOffset, setCaretOffset] = useState(0);
 
 
-console.log('textConfiguration',textConfiguration)
 
 useEffect(() => {
   setHtmlContent(textConfiguration);

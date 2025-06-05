@@ -122,7 +122,6 @@ const SendEmailModal = ({
   useEffect(() => {
     const getAuthData = async () => {
       const resp = await dispatch(getAuth("gmail"));
-      console.log("resp data form auth", resp);
 
       if (resp.payload?.length > 0) {
         setAuthData(resp.payload);
@@ -144,12 +143,10 @@ const SendEmailModal = ({
     }
   }, [configuration.selectedEmailConnection, authData]);
 
-  console.log(pdfUrl);
-  console.log(file);
+
   const sendEmail = createAsyncThunk(
     "user/send-emailUser",
     async (formData, { rejectWithValue }) => {
-      console.log("Enviando correo con FormData...");
 
       try {
         // Realizar la petición con FormData, asegurando que los datos sean correctamente enviados
@@ -204,9 +201,7 @@ const SendEmailModal = ({
 
       // Agregar al FormData
       formData.append("file", fileData);
-      console.log("archivo", fileData);
     } else if (pdfUrl) {
-      console.log("pdf");
       // Si `file` no tiene valor, y existe `pdfUrl`, descargamos y agregamos el archivo del PDF
       const response = await fetch(pdfUrl);
       const blob = await response.blob();
@@ -218,9 +213,7 @@ const SendEmailModal = ({
 
     // Enviar los datos al backend
     try {
-      console.log("hola");
       const res = await dispatch(sendEmail(formData)).unwrap();
-      console.log("Correo enviado con éxito:", res);
     } catch (error) {
       console.error("Error al enviar el correo:", error);
     }

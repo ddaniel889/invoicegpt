@@ -49,7 +49,6 @@ const EmailConfiguration = ({
 
   // ontener el userId
   const automates = useSelector((state) => state.automate);
-  console.log("userDevices ==>", automates.userDevices);
 
   const handleDeletePhoneNumber = (index) => {
     setForToMessage((prev) => {
@@ -69,14 +68,12 @@ const EmailConfiguration = ({
           id: ele.id,
         };
       });
-      console.log("devices 321 ==>", devices);
       setUserDevices(devices);
     }
     if (automates.authData) {
       setAuthData(automates.authData);
     }
     if (automates.authOutlook?.success) {
-      console.log("automate.authOutlook", automates.authOutlook);
       const constructorEqualAuthData = automates.authOutlook?.data?.map(
         (ele) => {
           return {
@@ -87,7 +84,6 @@ const EmailConfiguration = ({
           };
         }
       );
-      console.log("constructorEqualAuthData", constructorEqualAuthData);
       setAuthOutlook(constructorEqualAuthData);
     }
   }, [automates.userDevices, automates.authData, automates.authOutlook]);

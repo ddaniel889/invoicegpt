@@ -66,7 +66,6 @@ const SelectCurrencyPopup = ({
     setStyleFixed(false)
   };
 
-  console.log('selectedCurrency',selectedCurrency);
 
   return (
     <div>

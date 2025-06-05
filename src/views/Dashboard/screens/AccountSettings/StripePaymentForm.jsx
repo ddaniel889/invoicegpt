@@ -36,7 +36,6 @@ const StripePaymentForm = ({ onClose, onSubmit, clientSecret }) => {
       console.error("Error:", error.message);
       alert("Error al configurar el método de pago.");
     } else {
-      console.log("SetupIntent:", setupIntent);
       onSubmit(setupIntent);
     }
   };

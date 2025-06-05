@@ -53,7 +53,6 @@ const FileInputImport = ({
   });
 
   const automate = useSelector((state) => state.automate);
-  console.log("automate en Alerta", automate);
 
   useEffect(() => {
     const compareValues =

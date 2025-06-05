@@ -53,8 +53,6 @@ const GeneralSettings = ({
   // const [initialUserData, setInitialUserData] = useState(null);
 const [defaultPayMethod,setDefaultPayMethod] = useState(null)
 const [deletePayMethods,setDeletePayMethods] = useState([])
-  console.log('este es user de general setting',user.id);
-  console.log('este es user de general setting',user);
 
   const [selectedLanguage, setSelectedLanguage] = useState(
     user?.language || "Español"
@@ -78,9 +76,7 @@ const [deletePayMethods,setDeletePayMethods] = useState([])
   }, [location, navigate]);
 
 
-  console.log(user);
   useEffect(() => {
-    console.log('test')
   setSelectedOption(currentSetting)
   }, [currentSetting])
   
@@ -111,7 +107,6 @@ const [deletePayMethods,setDeletePayMethods] = useState([])
   //       colorSecundary: user?.colorSecundary || colors?.color2,
   //       billingDetails: user?.billingDetails || "",
   //     };
-  //     // console.log("setting user to ", newUserData);
   //     setUserData(newUserData);
   //     setInitialUserData(newUserData); // Guardamos la copia inicial
   //   }
@@ -126,7 +121,6 @@ const [deletePayMethods,setDeletePayMethods] = useState([])
       }));
     }
   }, [colors]); // Dependiendo de los cambios en colors
-console.log('userDatauserDatauserDatauserDatauserDatauserData',userData)
   useEffect(() => {
     if (userData && initialUserData) {
       const hasDataChanged = JSON.stringify(userData) !== JSON.stringify(initialUserData);
@@ -221,7 +215,6 @@ console.log('userDatauserDatauserDatauserDatauserDatauserData',userData)
     };
     i18n.changeLanguage(userData?.language);
     localStorage.setItem("language", userData?.language);
-    console.log('userDataToSaveuserDataToSaveuserDataToSave',userDataToSave)
     dispatch(updateAccount({ data: userDataToSave }));
     setInitialUserData(userData); // Actualizamos los datos iniciales después de guardar
     setHasChanges(false);

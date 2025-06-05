@@ -247,7 +247,6 @@ const FiltersAndVariablesOut = ({
     }
   }, [configuration?.bodyArrayKeyWords]);
 
-  console.log("configuration ==>", configuration);
 
   const updateFilterProperty = (
     labelIndex,

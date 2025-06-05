@@ -75,7 +75,6 @@ useEffect(() => {
   useEffect(() => {
     if (!showNewContact && contactId) {
       const fn = async () => {
-        console.log("contactId desde newcontact", contactId);
         const response = await dispatch(getOneContact({ clientId: contactId }));
         setContactData({
           contactName: response.payload.contactName,
@@ -206,7 +205,6 @@ useEffect(() => {
   }, [contact]);
   useEffect(() => {
     if (contact) {
-      console.log("contact desde newcontact", contact);
       // Primero actualizamos los datos del contacto (sin la imagen)
       setContactData({
         contactName: contact.contactName || "",
@@ -262,7 +260,6 @@ useEffect(() => {
       });
     }
   }, [contact]); // Dependencia sobre "contact"
-  console.log("contactDatacontactDatacontactData", contactData);
 
   useEffect(() => {
     // const fetchImages = async () => {
@@ -294,7 +291,6 @@ useEffect(() => {
       dispatch(updateContact({ id, contactData }))
         .then((result) => {
           if (result.meta.requestStatus === "fulfilled") {
-            console.log("Contacto actualizado correctamente");
 
             if (setNewContact) setNewContact(false);
 
@@ -494,8 +490,6 @@ useEffect(() => {
   };
 
   const handleBillingDetailChange = (field, value, index, id) => {
-    console.log("recibiendo index", index);
-    console.log("contactData", contactData);
     setCurrentBill((prev) => {
       const updatedBill = { ...prev, [field]: value };
 
@@ -669,7 +663,7 @@ useEffect(() => {
     if (!contactData) return;
   
     const { companyPhoneNumber, webSite, companyEmail } = contactData;
-  console.log(type)
+
     switch (type) {
       case 'clipboard':
         navigator.clipboard.writeText(window.location.href)
@@ -736,8 +730,7 @@ useEffect(() => {
   }
 },[])
 
-      console.log('esto es category',category)
-      console.log('esto es localCategory',localCategory)
+
 
   return (
     <div>

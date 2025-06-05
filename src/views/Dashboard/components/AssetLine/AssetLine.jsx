@@ -64,7 +64,6 @@ useEffect(() => {
 },[taxQuantity])
 
 useEffect(() => {
-  // editingDiscount && console.log('esto es discountQuantity', discountQuantity)
   editingDiscount && handleInputChange(id, "DiscountQuantity", discountQuantity)
 },[discountQuantity])
 
@@ -73,10 +72,8 @@ useEffect(() => {
 },[])
 
   // useEffect(()=>{
-  //   console.log('y no entra en el useEffect che?')
   //   if(imageAsset){
   //   if(article.image !== imageAsset){
-  //     console.log('entro en el if che')
   //   dispatch(updateAsset({
   //     id: article?._id,
   //     assetData: {...article, image:imageAsset},
@@ -92,7 +89,6 @@ useEffect(() => {
       const imageUrl = URL.createObjectURL(resizedImage); // Convertimos la imagen redimensionada en una URL
 
       setImageAsset(imageUrl);
-      console.log("Imagen redimensionada:", resizedImage);
 
       // Puedes subirla al servidor o mostrarla en la app
     } catch (error) {

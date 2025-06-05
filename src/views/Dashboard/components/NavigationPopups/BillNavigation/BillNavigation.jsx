@@ -105,7 +105,6 @@ const BillNavigation = ({
       if (idToUse) {
         setCurrentId(idToUse);
         const pdf = await getPdfBase64(idToUse); // si getPdfBase64 es async-thunk
-        console.log("pdf", pdf);
         setInfoBill((prev) => ({
           ...prev,
           pdfUrl: pdf?.data?.pdfBase64, // solo para previsualizar
@@ -129,8 +128,6 @@ const BillNavigation = ({
 
       // Previsualización inmediata (sin subir todavía)
       const previewUrl = URL.createObjectURL(file);
-      console.log("previewUrl", previewUrl);
-      console.log("actualizando pendingfile", file);
       setPendingFile(file); // Guardamos archivo para subir después
 
       setInfoBill((prev) => ({
@@ -147,12 +144,9 @@ const BillNavigation = ({
 
   useEffect(() => {
     const maybeUpload = async () => {
-      console.log("testinggg", infoBill?.ETag);
       if (infoBill?.ETag && pendingFile) {
-        console.log("subiendo pdf");
         try {
           await handleFileUpload(pendingFile, infoBill?.ETag); // Ahora subimos
-          console.log("Archivo subido correctamente.");
           setPendingFile(null); // Limpiamos
 
           const userLocalStorage = localStorage.getItem("user");
@@ -191,18 +185,15 @@ const BillNavigation = ({
 
   useEffect(() => {
     setSelectedColor(colorMap[stateStripe]);
-    console.log("opción stripe:", stateStripe);
   }, [stateStripe]);
 
   const handlePercentageChange = async (value, field, isPercentage = false) => {
-    console.log("actualizando", value, field);
 
     setInfoBill((prev) => {
       const subtotal = prev.subtotal;
       const parsedValue = parseFloat(value);
 
       if (!value || isNaN(parsedValue)) {
-        console.log("Valor inválido");
         return prev;
       }
 
@@ -251,7 +242,6 @@ const BillNavigation = ({
         );
       }
 
-      console.log("updatedDoc", updatedDoc);
       return updatedDoc;
     });
   };

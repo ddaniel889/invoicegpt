@@ -55,7 +55,6 @@ const AddLocation = ({
   
 
   useEffect(() => {
-    console.log("variablesss", variables);
     if (variables?.data?.length && billingDetails.length === 0) {
       // Copia profunda para evitar mutar datos de Redux
       const clonedData = variables.data.map(detail => ({ ...detail }));
@@ -87,7 +86,6 @@ const AddLocation = ({
     }, 300);
   };
 
-console.log('billingDetailsbillingDetails',billingDetails)
   useCloseOnEsc(setShowLocationModal)
 
 

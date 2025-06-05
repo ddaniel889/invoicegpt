@@ -38,12 +38,10 @@ const FTPFormAutomate = ({
     useState(false);
 
   const addConnection = (connection) => {
-    console.log("adding FTP connection", connection);
     const updatedConnections = [
       ...(configuration?.telematelConnectionData || []),
       connection,
     ];
-    console.log("setting telematelConnectionData", updatedConnections);
     handleConfigurationChange("ftpConnectionData", updatedConnections);
     if (!configuration?.selectedTelematelConnection) {
       handleConfigurationChange("selectedFTPConnection", connection.clientId);
@@ -564,7 +562,6 @@ const FTPFormAutomate = ({
         <SelectLocation
           onClose={() => setShowSelectInputLocation(false)}
           pickLocation={(location) => {
-            console.log("location", location);
             handleConfigurationChange("filesSource", location);
           }}
         />
@@ -573,7 +570,6 @@ const FTPFormAutomate = ({
         <SelectLocation
           onClose={() => setShowSelectOutputLocation(false)}
           pickLocation={(location) => {
-            console.log("location", location);
             handleConfigurationChange("folderLocation", location);
           }}
         />

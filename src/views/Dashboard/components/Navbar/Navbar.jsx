@@ -32,7 +32,6 @@ const Navbar = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // console.log(user);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname]);
@@ -146,11 +145,9 @@ const [width, setWidth] = useState(window.innerWidth);
                       onClick={(e) => {
                         e.stopPropagation();
                         if (width >= 768) {
-                          console.log("el ancho mayor", width);
                           
                           setShowLanguageOptions(true); // Ejecuta solo en pantallas grandes
                         } else {
-                          console.log("el ancho menor", width);
                           setShowlanguageMobile(true); // Ejecuta solo en pantallas móviles
                         }
                         // setShowLanguageOptions((prev) => !prev); // Cambia el estado al hacer clic

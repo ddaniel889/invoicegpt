@@ -43,15 +43,12 @@ const InfoClientBill = ({
     setShowContact(true);
     setStateContact(contact);
     setEditing(true);
-    console.log("seleccionando contacto", contact);
     // setSelectedContact(contact);
     setInputValue(contact.contactName);
     setIsFocused(false); // Cierra el dropdown después de seleccionar
   };
 
   const handleAssetClick = async(asset) => {
-    console.log("asset antes de modificar:", asset);
-    console.log("id del doc:", stateDoc);
   
     // Cambiar el docId (por ejemplo, asignar un nuevo docId)
     const modifiedAsset = {
@@ -61,7 +58,6 @@ const InfoClientBill = ({
       docId: stateDoc._id, // Aquí asignas el nuevo docId que necesitas
     };
   
-    console.log("asset después de modificar:", modifiedAsset);
   
     // Ahora despachas el asset con el nuevo docId
    await dispatch(

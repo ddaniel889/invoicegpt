@@ -14,7 +14,6 @@ const SharePDF = () => {
 
   useEffect(() => {
     // Si el `id` cambia, actualiza el estado de `currentId`.
-    console.log(id);
     setCurrentId(id);
   }, [id]);
 
@@ -27,10 +26,8 @@ const SharePDF = () => {
         setPdfUrl(null);
         setPdfName(null);
         setPdfType(null);
-        console.log(currentId);
         if (currentId) {
           const cleanId = currentId.replace(/^"|"$/g, ""); // Elimina comillas al inicio y al final
-          console.log("cleanid", cleanId);
 
           const pdf = await getPdfBase64(cleanId); 
           const url = await fetchPDF(cleanId); // Cargar el PDF con el id limpio
@@ -38,7 +35,6 @@ const SharePDF = () => {
           const originalFilename = metadataFiles?.filename;
           const parts = originalFilename?.split("-");
           const realFilename = parts?.slice(1).join("-");
-          console.log("metadataFiles", metadataFiles);
           if (!url) {
             setErrorLoadingPdf(true);
           }

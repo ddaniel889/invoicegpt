@@ -88,13 +88,10 @@ export default function InvoiceForm({
   const [showThead, setShowThead ] = useState(false)
   const [showPaddingTop, setShowPaddingTop ] = useState(false)
 
-  console.log('esto es showButtonFixed',showButtonFixed)
-
   useEffect(() => {
     const container = scrollContainerRef.current;
     const handleScroll = () => {
       const scrollTop = container.scrollTop;
-      console.log("Scroll top:", scrollTop);
       if (scrollTop > 260) {
         setShowButtonFixed(true)
       }else setShowButtonFixed(false)
@@ -152,11 +149,9 @@ export default function InvoiceForm({
 
   useEffect(() => {
     const fn = async () => {
-      console.log("=======================");
       const response = await dispatch(
         getOneDocsById(id ? { docId: id } : { docId: docsId })
       );
-      console.log("db", response);
       if (response.payload.success) {
         if (response.payload.doc.createdAt) {
           setAgoDate(<AgoDate dateString={response.payload.doc.createdAt} />);
@@ -198,7 +193,6 @@ export default function InvoiceForm({
 
   useEffect(() => {
     if (selectedDocument) {
-      console.log("selectedDocumentselectedDocument", selectedDocument);
       let fullKey = selectedDocument?.item?.Key.split("/").pop(); // Obtiene solo el nombre del archivo
 
       // Si empieza con "FILE-<uuid>_", lo removemos
@@ -258,9 +252,7 @@ export default function InvoiceForm({
   ];
   useEffect(() => {
     const fn = async () => {
-      console.log('=======================')
       if(!isNewBill) {
-console.log('este se el id',id)
         const response = await dispatch(getOneDocsById({ docId: id }));
             const state = response?.payload?.doc?.statesDoc
                 if(currentIdDoc !== response?.payload?.doc?._id){
@@ -369,13 +361,9 @@ const setOrderedTable= () => {
                       // prefix = matchWithoutFile ? matchWithoutFile[1] : null;
                     }
 
-                    console.log("prefixprefixprefix", prefix);
 
-                    console.log("cambiando nombre: ", {
-                      newName: fileNameS3,
-                      path: prefix,
-                      oldKey: selectedFileS3?.Key,
-                    });
+
+
                     const userLocalStorage = localStorage.getItem("user");
                     const parsedUser = userLocalStorage
                       ? JSON.parse(userLocalStorage)
@@ -387,8 +375,7 @@ const setOrderedTable= () => {
                         oldKey: selectedFileS3?.Key,
                       })
                     );
-                    // console.log("selecteds3", selectedFileS3);
-                    // console.log("fileNameS3", fileNameS3);
+
                     await dispatch(
                       getUserFiles({
                         userId: user.id,
@@ -401,7 +388,6 @@ const setOrderedTable= () => {
                 value={fileNameS3}
                 onChange={(e) => setFileNameS3(e.target.value)} // actualiza el valor
                 onKeyDown={async (e) => {
-                  console.log("test");
                   if (e.key === "Enter") {
                     const fullKey = selectedFileS3?.Key;
 
@@ -422,13 +408,7 @@ const setOrderedTable= () => {
                         // prefix = matchWithoutFile ? matchWithoutFile[1] : null;
                       }
 
-                      console.log("prefixprefixprefix", prefix);
 
-                      console.log("cambiando nombre: ", {
-                        newName: fileNameS3,
-                        path: prefix,
-                        oldKey: selectedFileS3?.Key,
-                      });
                       const userLocalStorage = localStorage.getItem("user");
                       const parsedUser = userLocalStorage
                         ? JSON.parse(userLocalStorage)
@@ -440,8 +420,6 @@ const setOrderedTable= () => {
                           oldKey: selectedFileS3?.Key,
                         })
                       );
-                      // console.log("selecteds3", selectedFileS3);
-                      // console.log("fileNameS3", fileNameS3);
                       await dispatch(
                         getUserFiles({
                           userId: user.id,

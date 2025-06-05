@@ -54,7 +54,6 @@ const EditableInput = ({
       );
     }
   }, [newValue]);
-console.log(newValue)
   const handlePasswordVerify = () => {
     const passwordRegex =
       /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d!@#$%^&*()_+={}\-;:'",.<>?]{8,}$/;
@@ -67,7 +66,6 @@ console.log(newValue)
 
   const handleEditClick = () => {
     if (editable) {
-      console.log('guardando desde editableinput',newValue)
       onSave({ name, newValue });
     }
     setEditable(!editable);

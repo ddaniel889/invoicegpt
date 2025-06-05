@@ -74,7 +74,6 @@ const SelectLocation = ({
   };
 
   const toggleFolder = (path) => {
-    // console.log("toggling folder", path);
     setExpandedPaths((prev) => {
       const newSet = new Set(prev);
       if (newSet.has(path)) {
@@ -92,7 +91,6 @@ const SelectLocation = ({
     if (!folderStructure || Object.keys(folderStructure).length === 0 && !showNewFolder) {
       return (<div
       onClick={() => {
-        console.log("Creating new folder on", selectedLocation);
         existCreateFolder ? handleClose() :
         setShowCreateFolderModal(true);
       }}
@@ -110,7 +108,7 @@ const SelectLocation = ({
       const hasMultipleSubFolders = Object.keys(subFolders).length > 1;
       // Si currentPath es vacío, siempre aplicar 'expanded'
       const shouldExpand = path === "" || isExpanded;
-console.log(folderName)
+
       return (
         <div
           key={currentPath}
@@ -124,7 +122,6 @@ console.log(folderName)
             className={styles.folderInnerContainer}
             onClick={() => {
               toggleFolder(currentPath);
-              // console.log(`currentPath ${currentPath}`);
             }}
           >
             {subFolders &&
@@ -213,7 +210,6 @@ console.log(folderName)
         const file = e.target.files[0];
         if (!file) return;
 
-        console.log("file!!!!!!!!!!!", file);
 
         dispatch(setNotification({
           id: 'is-loading',
@@ -228,8 +224,6 @@ console.log(folderName)
 
         const objectUrl = URL.createObjectURL(file);
 
-        console.log("objectUrl", objectUrl);
-        console.log(location);
         // const response = await dispatch(
         //   goAutomate({
         //     userId: user?.id || "randomId",
@@ -245,11 +239,8 @@ console.log(folderName)
         }
         const key = response?.payload?.data?.Key;
         const fileId = key?.split('FILE-')[1]?.split('_')[0];
-        console.log("response al subir documento", response);
-        console.log("ID del archivo:", fileId);
         if(response && response.payload) {
           await handleFileUpload(file, fileId);
-          // console.log('se subio el archivo')
         }
         img.src = objectUrl;
 
@@ -305,7 +296,6 @@ console.log(folderName)
             {showNewFolder && (
               <div
                 onClick={() => {
-                  console.log("Creating new folder on", selectedLocation);
                   setShowCreateFolderModal(true);
                 }}
                 className={styles.newFolderButton}

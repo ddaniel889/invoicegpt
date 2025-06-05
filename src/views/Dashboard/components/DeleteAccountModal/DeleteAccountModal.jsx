@@ -20,10 +20,8 @@ const DeleteAccountModal = ({setAccountSelected,setAccountsInfoSelecteds,user, s
   const verifyPassword = async () => {
     if (btoa(deleteChatsPassword) === user?.password) {
       setPasswordError(false);
-      console.log("se verifico y se procedera a eliminar");
 
       accountSelected.forEach((account) => {
-        console.log(account);
         dispatch(deleteAccount({ id: account }));
       });
       setAccountSelected([]);

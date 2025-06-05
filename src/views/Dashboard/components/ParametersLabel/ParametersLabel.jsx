@@ -37,9 +37,7 @@ export const ParametersLabel = ({
   const addParameter = () => {
     if (typeof showCreateParameter !== "undefined") {
       setShowCreateParameter(true);
-      console.log("mostrando nuevo compoennte");
     } else {
-      console.log("agregando al estado");
       setContactDataInputs((prev) => ({
         ...prev,
         parameters: [
@@ -90,7 +88,6 @@ export const ParametersLabel = ({
       });
 
       // Log de debug para verificar el ID del elemento movido
-      console.log("Moved item with ID:", active.id);
     }
   };
 

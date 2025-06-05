@@ -57,7 +57,6 @@ const Assets = () => {
   const { docByClient, loading } = useSelector((state) => state.docs);
   const { asset } = useSelector((state) => state.assets);
   const { user,tableView,assetsTableLength,firstTimeAssets} = useSelector((state) => state.user);
-  console.log(user?.currency);
   const [newAssetModal, setNewAssetModal] = useState(false);
   const [selectTypeClient, setSelectTypeClient] = useState(0);
 
@@ -65,7 +64,6 @@ const Assets = () => {
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
 
-  // console.log("TRANSAAAAAAAA----------", docByClient);
   const [searchTerm, setSearchTerm] = useState("");
 
   const [selectedOption, setSelectedOption] = useState({
@@ -166,7 +164,6 @@ const Assets = () => {
       })
     );
     if (response.payload) {
-      console.log("resp asset", response);
 
       setAssets(response.payload.assets);
       setTotalAssets(response.payload.total);
@@ -197,13 +194,12 @@ const Assets = () => {
       setClientSelected([]);
       setSelectedIds(false);
       setAllAssetsInfo([]);
-      console.log("a");
+      
     } else {
       // Si no todos los clientes están seleccionados, agregar todos los índices
       setSelectedIds(true);
       const allClientIndexes = assets.map((asset) => asset._id);
       setAllAssetsInfo(assets);
-      console.log(allClientIndexes);
       setClientSelected(allClientIndexes);
     }
   };
@@ -215,7 +211,6 @@ const Assets = () => {
         assetRef,
       })
     );
-    console.log('=======================')
     await dispatch(
       getOneDocsById({
         docId: docByClient?.id || docByClient?.doc?._id,
@@ -343,7 +338,6 @@ const Assets = () => {
         : [...prev, clientId]
     );
 
-    console.log("toggling clientId", clientId);
   };
 
   const tableHeaders = [
@@ -360,7 +354,6 @@ const Assets = () => {
     // { label: t("averagePrice"), key: "averagePrice" },
   ];
 
-  console.log(allAssetsInfo);
   const popupButtonRef = useRef([]);
 
   const inputRef = useRef(null);
@@ -660,7 +653,6 @@ const Assets = () => {
   }, [sliceSetShowNewContact]);
   const [showNewContact, setShowNewContact] = useState(false);
 
-  console.log(clientSelected);
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [fileNameS3, setFileNameS3] = useState(null);
   // <PanelTemplate setSwiped={setSwiped} swiped={swiped}
@@ -742,12 +734,7 @@ const Assets = () => {
                   },
                 ]
               : []),
-            // {
-            //   label: <DownloadIcon />,
-            //   headerStyle: { padding: "6px 10px" },
-            //   type: "white",
-            //   onClick: () => console.log("Importar datos"),
-            // },
+      
           ]}
           searchProps={{
             ref: searchInputRef,

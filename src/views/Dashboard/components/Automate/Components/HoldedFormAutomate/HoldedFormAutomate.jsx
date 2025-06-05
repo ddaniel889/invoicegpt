@@ -28,12 +28,10 @@ const HoldedFormAutomate = ({ type, configuration, setConfiguration }) => {
   };
 
   const addConnection = (connection) => {
-    console.log("adding Holded connection", connection);
     const updatedConnections = [
       ...(configuration?.holdedConnectionData || []),
       connection,
     ];
-    console.log("setting holdedConnectionData", updatedConnections);
     handleConfigurationChange("holdedConnectionData", updatedConnections);
     if (!configuration?.selectedHoldedConnection) {
       handleConfigurationChange(
@@ -265,7 +263,6 @@ const HoldedFormAutomate = ({ type, configuration, setConfiguration }) => {
         <SelectLocation
           onClose={() => setShowSelectInputLocation(false)}
           pickLocation={(location) => {
-            console.log("location", location);
             handleConfigurationChange("filesSource", location);
           }}
         />
@@ -274,7 +271,6 @@ const HoldedFormAutomate = ({ type, configuration, setConfiguration }) => {
         <SelectLocation
           onClose={() => setShowSelectOutputLocation(false)}
           pickLocation={(location) => {
-            console.log("location", location);
             handleConfigurationChange("folderLocation", location);
           }}
         />

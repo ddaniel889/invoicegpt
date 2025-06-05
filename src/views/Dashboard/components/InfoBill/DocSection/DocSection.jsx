@@ -24,8 +24,6 @@ const DocSection = ({stateDoc,setStateDoc}) => {
           user?.signatureImages?.length > 0 && (!stateDoc?.signatureImages || stateDoc?.signatureImages.length === 0);
       
         if (shouldUpdateCorporative || shouldUpdateSignature) {
-          console.log('Actualizando stateDoc con datos del user');
-          
       
           setStateDoc((prev) => ({
             ...prev,
@@ -87,7 +85,6 @@ const DocSection = ({stateDoc,setStateDoc}) => {
         dispatch(uploadFiles({ files: [file], currentPath }))
           .unwrap()
           .then((uploadResponse) => {
-            console.log(`UPLOAD RESPONSE for ${type}`, uploadResponse);
             const uploadedItem = uploadResponse[0];
             const newLocation = uploadedItem?.Location;
   
@@ -96,14 +93,12 @@ const DocSection = ({stateDoc,setStateDoc}) => {
                 ...stateDoc,
                 profileImage: newLocation,
               });
-              console.log("Uploaded new profile image:", newLocation);
             } else {
               const updatedArray = [...(stateDoc?.[type] || []), newLocation];
               setStateDoc({
                 ...stateDoc,
                 [type]: updatedArray,
               });
-              console.log(`Uploaded new ${type.slice(0, -1)}:`, newLocation);
             }
           })
           .catch((error) => {
@@ -112,7 +107,6 @@ const DocSection = ({stateDoc,setStateDoc}) => {
       };
 
       const handleChange = ({ name, newValue }) => {
-        console.log(`Setting ${name} to ${newValue}`);
         setStateDoc({ ...stateDoc, [name]: newValue });
       };
   
@@ -130,7 +124,6 @@ const DocSection = ({stateDoc,setStateDoc}) => {
               type='date'
               placeholder="25 Dec 2025"
               onSave={(value) => {
-                console.log('newvalue de terms',value.newValue)
                 setStateDoc((prev) => ({
                   ...prev,
                   expirationDate: value.newValue,
@@ -146,7 +139,6 @@ const DocSection = ({stateDoc,setStateDoc}) => {
               value={stateDoc?.termsAndMethodsPayment}
               name={'termsAndMethodsPayment'}
               onSave={(value) => {
-                console.log('newvalue de terms',value.newValue)
                 setStateDoc((prev) => ({
                   ...prev,
                   termsAndMethodsPayment: value.newValue,

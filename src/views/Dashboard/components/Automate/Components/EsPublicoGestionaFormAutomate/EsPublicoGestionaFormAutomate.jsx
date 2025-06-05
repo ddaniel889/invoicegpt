@@ -21,7 +21,6 @@ const EsPublicoGestionaFormAutomate = ({
   };
 
   const addConnection = (connection) => {
-    console.log("adding connection", connection);
     const updatedConnections = [
       ...(configuration?.publicoGestionaConnectionData || []),
       connection,

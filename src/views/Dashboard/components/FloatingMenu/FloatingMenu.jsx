@@ -48,7 +48,6 @@ export default function FloatingMenu({
   const closeModal = () => setActiveModal(null);
 
   const handleSave = (color) => {
-    console.log("Selected color:", color);
     closeModal();
   };
   const videoRef = useRef(null);
@@ -77,7 +76,6 @@ export default function FloatingMenu({
         canvasRef.current.height
       );
       const imageData = canvasRef.current.toDataURL("image/png");
-      console.log("Imagen capturada:", imageData);
     }
   };
 
@@ -150,7 +148,6 @@ export default function FloatingMenu({
     const handleKeyPress = (e) => {
       // Mostrar menú cuando se pulsa Ctrl
       if (e.key === 'Control') {
-        console.log('Ctrl pressed');
         setIsVisible(true);
         return;
       }
@@ -189,7 +186,6 @@ export default function FloatingMenu({
     const handleKeyUp = (e) => {
       // Ocultar menú cuando se suelta Ctrl
       if (e.key === 'Control') {
-        console.log('Ctrl released');
         setIsVisible(false);
       }
     };

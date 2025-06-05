@@ -411,7 +411,6 @@ const Pricing = () => {
       });
       setSelectedCard(index);
     }
-    console.log(card);
   }, [sliderValue]);
 
   const getSelectedPlanIndex = () => {

@@ -112,7 +112,6 @@ export const generateNumberOfDaysFromDate = (startDate, numberOfDays) => {
 }
 
 // export const generateDayHours = (startHour, endHour, timeIntervals) => {
-// 	// console.log('DATA FROM GENERATEDAYHOURS', startHour, endHour, timeIntervals)
 
 // 	const hours = []
 // 	const intervals = [15, 30, 60, 120, 240]
@@ -136,7 +135,6 @@ export const generateNumberOfDaysFromDate = (startDate, numberOfDays) => {
 // 			currentMinutes = currentMinutes % 60
 // 		}
 // 	}
-// 	// console.log('RETURNING HOURS', hours)
 // 	return hours
 // }
 
@@ -176,7 +174,6 @@ export const generateDayHours = (startHour, endHour, timeIntervals) => {
 }
 
 // export const generateDayHours = (startHour, endHour, timeIntervals) => {
-// 	// console.log('DATA FROM GENERATEDAYHOURS', startHour, endHour, timeIntervals)
 
 // 	const hours = []
 // 	const intervals = [15, 30, 60, 120, 240]
@@ -200,7 +197,6 @@ export const generateDayHours = (startHour, endHour, timeIntervals) => {
 // 			currentMinutes = currentMinutes % 60
 // 		}
 // 	}
-// 	// console.log('RETURNING HOURS', hours)
 // 	return hours
 // }
 

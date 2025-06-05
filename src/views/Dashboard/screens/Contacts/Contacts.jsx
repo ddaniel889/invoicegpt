@@ -70,8 +70,6 @@ const Contacts = () => {
 
   const { contacts, loading, contact, totalContacts } = useSelector((state) => state.contacts);
 
-  // console.log('esto es user', tableView)
-
 
   const [contactData, setContactData] = useState({
     contactName: "",
@@ -166,8 +164,6 @@ const Contacts = () => {
         // if(tableView?.length == 0 || !tableView ) fnTableView()
 
   const setOrderedTable = async (orderedColumns) => {
-    // console.log('esto es entra en la funcion que setea tableview',orderedColumns)
-    //  dispatch(updateAccount({data:{...user,tableView: {...user?.tableView, contacts:orderedColumns}}}))
      await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:orderedColumns}}))
      fnTableView()
   }
@@ -275,13 +271,11 @@ const Contacts = () => {
       setContactSelected([]);
       setSelectedIds(false);
       setAllAssetsInfo([]);
-      console.log("a");
     } else {
       // Si no todos los contactes están seleccionados, agregar todos los índices
       setSelectedIds(true);
       const allContactIndexes = contacts.map((contact) => contact._id); // Crear un arreglo con los índices
       setAllAssetsInfo(contacts);
-      console.log(allContactIndexes);
       setContactSelected(allContactIndexes);
     }
   };
@@ -307,7 +301,6 @@ const Contacts = () => {
     )
       .then((result) => {
         if (result.meta.requestStatus === "fulfilled") {
-          console.log("Contacts deleted successfully");
           setSelectedContactIds([]);
         } else {
           console.error("Error deleting contacts:", result.error);
@@ -330,8 +323,6 @@ const Contacts = () => {
   };
 
   const handleGetOneContact = async (row) => {
-    console.log("CLIENTIDDD", row);
-
     try {
       navigate(`/admin/docs/${row._id}`);
     } catch (error) {
@@ -391,7 +382,6 @@ const Contacts = () => {
           updatedState[key] = value;
         }
       });
-      console.log("Nuevo estado:", updatedState); // Verifica el nuevo estado aquí
       return updatedState;
     });
   };
@@ -646,8 +636,7 @@ const popupButtonRef = useRef([]);
           />
         </div>
       : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
-            // console.log('esto es index', index)
-            // console.log('esto es key', key)
+
     return <td key={key} style={{background: firstTimeContact && index === 0 ? "#e4fff9" : "transparent" }}>{value}</td>;
   })}
       {/* <td>

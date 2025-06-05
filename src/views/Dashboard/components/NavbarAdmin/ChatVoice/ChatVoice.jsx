@@ -65,7 +65,6 @@ const ChatVoice = ({ voiceChat, setVoicechat, customPosition }) => {
         clearTimeout(silenceTimeoutRef.current);
         silenceTimeoutRef.current = setTimeout(() => {
           stopListening();
-          console.log("Silencio detectado. Reconocimiento detenido.");
           handleRecordingEnd();
         }, 3000); // 3 segundos
       };

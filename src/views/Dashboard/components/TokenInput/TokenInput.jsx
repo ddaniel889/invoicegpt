@@ -12,7 +12,7 @@ export const TokenInput = ({ currentToken, roleType, routes }) => {
     if (code === currentToken) {
       navigate(routes[roleType])
     } else {
-      console.log("Token incorrecto");
+      console.error("Token incorrecto");
     }
   };
 

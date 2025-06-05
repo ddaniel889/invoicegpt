@@ -120,7 +120,6 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
           userId: userId
         })
       )
-      console.log('esto es data filtrada', localAutomations.payload.automations)
       setLocalAutomations(localAutomations.payload.automations)
     }
     fn()
@@ -139,10 +138,8 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
     return true;
   });
 
-  console.log('esto es filteredData', filteredData)
 
   const handleDelete = async (automationData) => {
-    console.log("Deleting automation...", automationData);
     const res = await dispatch(
       deleteAutomation({
         automationId: automationData.id,
@@ -235,7 +232,6 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
             const filteredAutomation = data.find(
               (automation) => automation?.type === card?.type
             );
-            // console.log(filteredAutomation);
 
             return (
               <div className={styles.automateConnectedApps}>

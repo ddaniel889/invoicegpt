@@ -18,7 +18,6 @@ const HeaderFormsComponent = ({
 }) => {
   const {t} = useTranslation('Preview')
 
-  console.log("emailConnections", emailConnections)
 
   return (
     <div className={styles.header} style={headerStyle}>

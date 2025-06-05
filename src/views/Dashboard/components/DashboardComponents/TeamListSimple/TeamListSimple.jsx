@@ -39,7 +39,6 @@ const TeamListSimple = ({ teams, type,setShowNewAsset }) => {
           navigate(`/admin/contacts/${team._id}`,{ state: { backgroundLocation: location } })
         }
 
-      console.log('esto es selected team', team)
     };
 
     // const handleSelectTeam = (team) => {

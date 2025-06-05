@@ -28,8 +28,6 @@ const AddTax = ({
   const dispatch = useDispatch()
   const variables = useSelector((state) => state.variables.variables);
 
-  console.log('esto es select tax dentro de add tax', selectedTax)
-  console.log('esto es selected row dentro add tax', selectedRow)
 
   const handleRowClick = (index) => {
     setSelectedRow(index === selectedRow ? null : index);
@@ -161,7 +159,6 @@ const AddTax = ({
                   key={index}
                   className={selectedRow === index ? styles.selectedRow : ""}
                   onClick={() => {
-                      {console.log('esto es tax en el mapeo de taxes', tax)}
                       selectedRow !== index
                         ? setSelectedTax(tax.quantity)
                         : setSelectedTax(0);

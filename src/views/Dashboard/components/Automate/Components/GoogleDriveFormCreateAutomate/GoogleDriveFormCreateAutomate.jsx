@@ -32,7 +32,6 @@ const GoogleDriveFormCreateAutomate = ({
   };
 
   const addConnection = (connection) => {
-    console.log("adding connection", connection);
     const updatedConnections = [
       ...(configuration?.googleDriveConnectionData || []),
       connection,
@@ -220,7 +219,6 @@ const GoogleDriveFormCreateAutomate = ({
         <SelectLocation
           onClose={() => setShowSelectLocation(false)}
           pickLocation={(location) => {
-            console.log("location", location);
             handleConfigurationChange("folderLocation", location);
           }}
         />

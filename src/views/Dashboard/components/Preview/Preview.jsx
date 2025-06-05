@@ -178,13 +178,10 @@ const DocumentPreview = ({
     if (user && !currentPath) {
       dispatch(setCurrentPath(user.id + "/"));
     }
-  console.log(selectedFileS3)
 
   }, [user,selectedFileS3]);
 
   const changeFileLocation =async () => {
-    console.log(selectedFileS3);
-    console.log(XMLConfiguration);
   
     const key = selectedFileS3?.Key; // ejemplo: "account_amcrazy978@gmail.com_e18adf34-b6e0-41cc-b719-41068d85b244/alb_502400128.pdf"
     if (!key) return;
@@ -192,14 +189,11 @@ const DocumentPreview = ({
     const parts = key.split("/");
     const fileName = parts[parts.length - 1]; // esto te da "alb_502400128.pdf"
   
-    console.log("File name:", fileName);
     await dispatch(changeLocation({
       oldKey: selectedFileS3?.Key,
       newKey: XMLConfiguration?.filesSource + fileName // <- nombre correcto de la variable
     })).unwrap();
-    console.log("Cambio de ubicación completado");
     await dispatch(getUserFiles({ userId: user.id })).unwrap();
-    console.log("Archivos del usuario actualizados");
   };
 
   const [typeContentAutomate, setTypeContentAutomate] = useState("");
@@ -227,7 +221,6 @@ const DocumentPreview = ({
   });
 
   const handleShare = () => {
-    console.log(`${window.location.origin}/${id}`);
 
     const fileUrl = `${window.location.origin}/view/${id}`;
 
@@ -303,9 +296,7 @@ const DocumentPreview = ({
       icon: moveToFolder,
       type: "default",
       click: () => {
-        console.log(selectedFileS3)
         setShowMovetoFolder(true);
-        console.log(setXMLConfiguration)
       },
     },
     {
@@ -481,7 +472,6 @@ const DocumentPreview = ({
       dispatch(uploadFiles({ files: [file], currentPath }))
         .unwrap()
         .then((uploadResponse) => {
-          console.log(`UPLOAD RESPONSE for ${type}`, uploadResponse);
           const uploadedItem = uploadResponse[0];
           const newLocation = uploadedItem?.Location;
 
@@ -490,14 +480,12 @@ const DocumentPreview = ({
               ...userData,
               profileImage: newLocation,
             });
-            console.log("Uploaded new profile image:", newLocation);
           } else {
             const updatedArray = [...(userData?.[type] || []), newLocation];
             setUserData({
               ...userData,
               [type]: updatedArray,
             });
-            console.log(`Uploaded new ${type.slice(0, -1)}:`, newLocation);
           }
         })
         .catch((error) => {
@@ -505,7 +493,6 @@ const DocumentPreview = ({
         });
     };
     const handleChange = ({ name, newValue }) => {
-      console.log(`Setting ${name} to ${newValue}`);
       setUserData({ ...userData, [name]: newValue });
     };
 
@@ -517,7 +504,6 @@ const DocumentPreview = ({
     const [cancelDocument, setCancelDocument] = useState(false);
 
 
-    console.log('esto es beforeApproveDocument', beforeApproveDocument)
 
     const documents = [
       {
@@ -544,23 +530,17 @@ const DocumentPreview = ({
       field,
       isPercentage = false
     ) => {
-      console.log('actualizando')
-      console.log(stateDoc)
       setStateDoc((prev) => {
         const subtotal = prev.subtotal || 0;
         const parsedValue = parseFloat(value);
 
         // Si el subtotal es 0, evitamos divisiones y simplemente asignamos
         if (!value || isNaN(parsedValue) ) {
-          console.log(value)
-          console.log(parsedValue)
-          console.log(subtotal)
-          console.log('Valor inválido o subtotal es 0. No se actualiza.');
           return prev;
         }
 
         const updatedDoc = { ...prev };
-console.log('a')
+
         let computedValue;
         let computedPercentage;
 
@@ -573,7 +553,6 @@ console.log('a')
             ((parsedValue / subtotal) * 100).toFixed(2)
           ); // % respecto al subtotal
         }
-        console.log('b')
         updatedDoc[field] = computedValue;
 
         // Guardar también el porcentaje correspondiente
@@ -590,7 +569,7 @@ console.log('a')
         const effectiveSubtotal =
           field === "subtotal" ? computedValue : subtotal;
         const total = field === "total" ? computedValue : prev.total || 0;
-        console.log('c')
+
         if (field === "total") {
           updatedDoc.subtotal = Number((total + discount - tax).toFixed(2));
         } else if (["discount", "tax", "subtotal"].includes(field)) {
@@ -600,14 +579,12 @@ console.log('a')
         }
 
         saveToBackend(updatedDoc);
-        console.log('d')
         return updatedDoc;
       });
     };
 
     // Función auxiliar para guardar en el backend
     const saveToBackend = async (updatedDoc) => {
-      console.log('actualizando doc', updateDoc)
       try {
         await dispatch(
           updateDoc({
@@ -675,9 +652,7 @@ console.log('a')
 
   useEffect(() => {
     const fn = async () => {
-      console.log('=======================')
       if(!isNewBill) {
-console.log('este se el id',id)
         const response = await dispatch(getOneDocsById({ docId: id }));
             const state = response?.payload?.doc?.statesDoc
                 if(currentIdDoc !== response?.payload?.doc?._id){
@@ -848,7 +823,6 @@ const renderRow = (row, index) => (
               value={stateDoc?.termsAndMethodsPayment}
               name={'termsAndMethodsPayment'}
               onSave={(value) => {
-                console.log('newvalue de terms',value.newValue)
                 setStateDoc((prev) => ({
                   ...prev,
                   termsAndMethodsPayment: value.newValue,
@@ -1017,7 +991,6 @@ const renderRow = (row, index) => (
   };
   useEffect(() => {
     // Si el `id` cambia, actualiza el estado de `currentId`.
-    console.log(id);
     setCurrentId(id);
   }, [id]);
 
@@ -1027,24 +1000,19 @@ const renderRow = (row, index) => (
     setPdfUrl(null);
     setPdfName(null);
     setPdfType(null);
-    console.log(currentId);
     if (currentId) {
 
       const cleanId = currentId.replace(/^"|"$/g, ""); // Elimina comillas al inicio y al final
       const pdf = await getPdfBase64(cleanId); 
-      console.log('pdfpdf',pdf)
-      console.log("cleanid", cleanId);
       const url = await fetchPDF(cleanId); // Cargar el PDF con el id limpio
       const metadataFiles = await fetchMetadataPDF(cleanId); // Cargar el PDF con el id limpio
       const originalFilename = metadataFiles?.filename;
       const parts = originalFilename?.split("-");
       const realFilename = parts?.slice(1).join("-");
-      console.log("metadataFiles", metadataFiles);
       if (!url) {
         setErrorLoadingPdf(true);
       }
 
-      console.log("urlURL", url);
       setLoadingPdf(true);
       setTimeout(() => {
         // setPdfUrl(url);
@@ -1064,7 +1032,6 @@ const renderRow = (row, index) => (
     const files = event.dataTransfer
       ? Array.from(event.dataTransfer.files)
       : Array.from(event.target.files);
-    console.log(files);
 
     const pdfFiles = files.filter((file) => file.type === "application/pdf");
 

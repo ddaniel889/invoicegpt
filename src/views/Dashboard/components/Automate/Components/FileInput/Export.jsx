@@ -152,7 +152,6 @@ const FileInputExport = ({ handleConfigurationChange, configuration, formAutomat
                       .split(",")
                       .map((keyword) => keyword.trim())
                       .filter((keyword) => keyword !== "");
-                    console.log(keywords);
                     setSubjectContains((prevKeywords) => [
                       ...prevKeywords,
                       ...keywords,
@@ -206,7 +205,6 @@ const FileInputExport = ({ handleConfigurationChange, configuration, formAutomat
                   .split(",")
                   .map((keyword) => keyword.trim())
                   .filter((keyword) => keyword !== "");
-                console.log(keywords);
                 setMessageContains((prevKeywords) => {
                   const newKeywords = [...prevKeywords, ...keywords];
                   handleConfigurationChange("messageContains", newKeywords);

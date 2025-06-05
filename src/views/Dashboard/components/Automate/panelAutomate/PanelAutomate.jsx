@@ -5,7 +5,7 @@ import { AutomateDataComponent } from "../utils/automatesJson";
 import { useDispatch, useSelector } from "react-redux";
 import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import automation from "../../../assets/automation.svg";
-import {ReactComponent as MoreInfoIcon} from "../../../assets/moreInfoIcon.svg";
+import { ReactComponent as MoreInfoIcon } from "../../../assets/moreInfoIcon.svg";
 import CustomSearchbar from "../../CustomSearchbar/CustomSearchbar";
 import SelectCurrencyPopup from "../../SelectCurrencyPopup/SelectCurrencyPopup";
 import HeaderCard from "../../HeaderCard/HeaderCard";
@@ -67,47 +67,44 @@ const PanelAutomate = ({
   const [filterUserAutomations, setFilterUserAutomations] = useState([]);
 
   const { userAutomations } = useSelector((state) => state.automate);
-const navigate = useNavigate()
+  const navigate = useNavigate()
   const dispatch = useDispatch();
 
-    const [selectedOption, setSelectedOption] = useState({
-      // ['Orden Alfabético']: "A-Z",
-      [t("orderByType")]: t('all'), // Valor predeterminado para "Orden Alfabético"
-      
-    });
+  const [selectedOption, setSelectedOption] = useState({
+    // ['Orden Alfabético']: "A-Z",
+    [t("orderByType")]: t('all'), // Valor predeterminado para "Orden Alfabético"
 
-    const options = [
-      {
-        name: "Orden Alfabético",
-        label: t("alphabeticOrder"),
-        subOptions: [
-          { display: "A-Z", value: "A-Z" },
-          { display: "Z-A", value: "Z-A" },
-        ],
-      },
-      {
-        name: t("orderByType"),
-        label: t("orderByType"),
-        subOptions: [
-          { display: t('all'), value: t('all') },
-          { display: t('input'), value: t('input') },
-           { display: t('output'), value: t('output')},
-        ],
-      },
-  
-      // { name: "# Transacciones", subOptions: ["Mayor a menos", "Menor a mayor"] },
-    ];
+  });
 
-      useEffect(() => {
-        setfilterType(selectedOption[t("orderByType")]);
-      }
-      , [selectedOption[t("orderByType")]]);
+  const options = [
+    {
+      name: "Orden Alfabético",
+      label: t("alphabeticOrder"),
+      subOptions: [
+        { display: "A-Z", value: "A-Z" },
+        { display: "Z-A", value: "Z-A" },
+      ],
+    },
+    {
+      name: t("orderByType"),
+      label: t("orderByType"),
+      subOptions: [
+        { display: t('all'), value: t('all') },
+        { display: t('input'), value: t('input') },
+        { display: t('output'), value: t('output') },
+      ],
+    },
 
-            useEffect(() => {
-              console.log("esto es selectedOption[t('alphabeticOrder')]", selectedOption['Orden Alfabético'])
-       orderedData();
-      }
-      , [selectedOption['Orden Alfabético']]);
+    // { name: "# Transacciones", subOptions: ["Mayor a menos", "Menor a mayor"] },
+  ];
+
+  useEffect(() => {
+    setfilterType(selectedOption[t("orderByType")]);
+  }, [selectedOption[t("orderByType")]]);
+
+  useEffect(() => {
+    orderedData();
+  }, [selectedOption['Orden Alfabético']]);
 
   useEffect(() => {
     if (filterType === t('all')) {
@@ -137,7 +134,7 @@ const navigate = useNavigate()
     setDataFilter(newData);
   }, [filterType]);
 
- 
+
   const [activeCard, setActiveCard] = useState(null);
 
   const handleCardClick = (id) => {
@@ -168,8 +165,6 @@ const navigate = useNavigate()
     title = automateNameTitleOut;
   }
 
-  console.log('typetesttt',type)
-  console.log('automationData.selectedEmailConnection',selectedEmailConnection)
   const handleTestConnection = async () => {
     if (type === "Gmail") {
       if (automationData.selectedEmailConnection.email) {
@@ -224,7 +219,7 @@ const navigate = useNavigate()
         color: "gray",
       };
     } else if (filteredAutomateSelected.length === 0) {
-      
+
       return {
         height: "38px",
         minWidth: "160px",
@@ -243,19 +238,19 @@ const navigate = useNavigate()
       };
     }
   };
-  
-const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQuestion', { type })}?`;
+
+  const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQuestion', { type })}?`;
   useEffect(() => {
-    if(selectedAgent._id) {
-        navigate(`/admin/chat/${selectedAgent._id}`, {
-                  state: {
-                    rowId: question,
-                    selectedAgentState:selectedAgent
-                  },
-                });
+    if (selectedAgent._id) {
+      navigate(`/admin/chat/${selectedAgent._id}`, {
+        state: {
+          rowId: question,
+          selectedAgentState: selectedAgent
+        },
+      });
     }
-  
-    
+
+
   }, [selectedAgent])
 
   const handleShowTestConnection = () => {
@@ -273,25 +268,25 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
       return true;
     } else if (type === "Sharepoint") {
       return true;
-    } 
+    }
   }
 
-    const orderedData = () => {
-      dataFilter.sort((a, b) => {
-                      const order = selectedOption['Orden Alfabético'];
-                      const nameA = (
-                        a.type ||
-                        ""
-                      ).toLowerCase();
-                      const nameB = (
-                        b.type ||
-                        ""
-                      ).toLowerCase();
-                      if (order == "A-Z") return nameA.localeCompare(nameB);
-                      if (order == "Z-A") return nameB.localeCompare(nameA);
-                      return 0; // sin orden si el valor no está definido
-                    })
-                  }
+  const orderedData = () => {
+    dataFilter.sort((a, b) => {
+      const order = selectedOption['Orden Alfabético'];
+      const nameA = (
+        a.type ||
+        ""
+      ).toLowerCase();
+      const nameB = (
+        b.type ||
+        ""
+      ).toLowerCase();
+      if (order == "A-Z") return nameA.localeCompare(nameB);
+      if (order == "Z-A") return nameB.localeCompare(nameA);
+      return 0; // sin orden si el valor no está definido
+    })
+  }
 
   return (
     <ModalBlackBgTemplate
@@ -306,17 +301,17 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
             title={title || t("addAutomation")}
             setState={close}
             setIsModalAutomate={setIsModalAutomate}
-            childrenLeft={<Button headerStyle={{all:"unset"}}
-             action={() => {
-              setShowSelectAgent(true)
+            childrenLeft={<Button headerStyle={{ all: "unset" }}
+              action={() => {
+                setShowSelectAgent(true)
                 // navigate(`/admin/chat/${selectedAgent._id}`, {
                 //   state: {
                 //     rowId: finalTranscript,
                 //   },
                 // });
-            }}>
-              <MoreInfoIcon className={styles.moreInfoContainer}/>
-             {/* <div className={styles.moreInfoContainer}>
+              }}>
+              <MoreInfoIcon className={styles.moreInfoContainer} />
+              {/* <div className={styles.moreInfoContainer}>
                        <img style={{color:"black"}}
                          className={styles.iconIfno}
                          src={moreInfoIcon}
@@ -381,14 +376,15 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
                 setSearchTerm={setSearchTerm}
                 father={"panelAutomate"}
                 customStyle={{
-                 justifyContent: "center"}}
+                  justifyContent: "center"
+                }}
               />
               <FiltersDropdownContainer
-                                setSelectedFilters={setSelectedOption}
-                                selectedFilters={selectedOption}
-                                options={options}
-                              />
-                
+                setSelectedFilters={setSelectedOption}
+                selectedFilters={selectedOption}
+                options={options}
+              />
+
               {/* <div className={styles.buttons_header}>
                 <button
                   onClick={() => setfilterType("Todas")}
@@ -420,27 +416,27 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
                       .length === 0
                       ? t("thereAreNoAutomationsAvailableInput")
                       : dataFilter
-                          .filter((card) => card.role === "input")
-                          .map((card, index) => (
-                            <React.Fragment key={card.id}>
-                              <CardAutomate
-                                fromPanel={true}
-                                key={card.id}
-                                type={card.type}
-                                name={card.automateName}
-                                image={card.image}
-                                available={card.available}
-                                contactType={card.contactType}
-                                typeContent={typeContent}
-                                isActive={activeCard === card.id}
-                                onCardClick={() => handleCardClick(card.id)}
-                                id={index}
-                                automationData={automateSelected}
-                                searchTerm={searchTerm}
-                                description={card.description}
-                              />
-                            </React.Fragment>
-                          ))}
+                        .filter((card) => card.role === "input")
+                        .map((card, index) => (
+                          <React.Fragment key={card.id}>
+                            <CardAutomate
+                              fromPanel={true}
+                              key={card.id}
+                              type={card.type}
+                              name={card.automateName}
+                              image={card.image}
+                              available={card.available}
+                              contactType={card.contactType}
+                              typeContent={typeContent}
+                              isActive={activeCard === card.id}
+                              onCardClick={() => handleCardClick(card.id)}
+                              id={index}
+                              automationData={automateSelected}
+                              searchTerm={searchTerm}
+                              description={card.description}
+                            />
+                          </React.Fragment>
+                        ))}
                   </div>
 
                   <p style={{ fontWeight: "bold", fontSize: "14px" }}>
@@ -452,27 +448,27 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
                       .length == 0
                       ? t("thereAreNoAutomationsAvailableOutput")
                       : dataFilter
-                          .filter((card) => card.role === "output")
-                          .map((card, index) => (
-                            <React.Fragment key={card.id}>
-                              <CardAutomate
-                                key={card.id}
-                                fromPanel={true}
-                                type={card.type}
-                                name={card.automateName}
-                                image={card.image}
-                                available={card.available}
-                                contactType={card.contactType}
-                                typeContent={typeContent}
-                                isActive={activeCard === card.id}
-                                onCardClick={() => handleCardClick(card.id)}
-                                id={index}
-                                automationData={automateSelected}
-                                searchTerm={searchTerm}
-                                description={card.description}
-                              />
-                            </React.Fragment>
-                          ))}
+                        .filter((card) => card.role === "output")
+                        .map((card, index) => (
+                          <React.Fragment key={card.id}>
+                            <CardAutomate
+                              key={card.id}
+                              fromPanel={true}
+                              type={card.type}
+                              name={card.automateName}
+                              image={card.image}
+                              available={card.available}
+                              contactType={card.contactType}
+                              typeContent={typeContent}
+                              isActive={activeCard === card.id}
+                              onCardClick={() => handleCardClick(card.id)}
+                              id={index}
+                              automationData={automateSelected}
+                              searchTerm={searchTerm}
+                              description={card.description}
+                            />
+                          </React.Fragment>
+                        ))}
                   </div>
                 </React.Fragment>
               ) : (
@@ -494,33 +490,33 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
                     {dataFilter.length <= 0
                       ? `${t("thereNoAutomationsAvailableType")} ${filterType}`
                       : dataFilter
-                          .filter(
-                            (cardFilter) =>
-                              cardFilter.role ===
-                              (filterType === t("input") ? "input" : "output")
-                          )
-                          .map((card, index) => {
-                            return (
-                              <React.Fragment key={card.id}>
-                                <CardAutomate
-                                  key={card.id}
-                                  fromPanel={true}
-                                  type={card.type}
-                                  name={card.automateName}
-                                  image={card.image}
-                                  available={card.available}
-                                  contactType={card.contactType}
-                                  typeContent={typeContent}
-                                  isActive={activeCard === card.id}
-                                  onCardClick={() => handleCardClick(card.id)}
-                                  id={index}
-                                  automationData={automateSelected}
-                                  searchTerm={searchTerm}
-                                  description={card.description}
-                                />
-                              </React.Fragment>
-                            );
-                          })}
+                        .filter(
+                          (cardFilter) =>
+                            cardFilter.role ===
+                            (filterType === t("input") ? "input" : "output")
+                        )
+                        .map((card, index) => {
+                          return (
+                            <React.Fragment key={card.id}>
+                              <CardAutomate
+                                key={card.id}
+                                fromPanel={true}
+                                type={card.type}
+                                name={card.automateName}
+                                image={card.image}
+                                available={card.available}
+                                contactType={card.contactType}
+                                typeContent={typeContent}
+                                isActive={activeCard === card.id}
+                                onCardClick={() => handleCardClick(card.id)}
+                                id={index}
+                                automationData={automateSelected}
+                                searchTerm={searchTerm}
+                                description={card.description}
+                              />
+                            </React.Fragment>
+                          );
+                        })}
                   </div>
                 </React.Fragment>
               )}
@@ -543,13 +539,13 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
                 close={close}
                 setIsModalAutomate={setIsModalAutomate}
 
-                   
-          typeVariableModal={typeVariableModal}
-          setTypeVariableModal={setTypeVariableModal}
-          showVariableListModal={showVariableListModal}
-          setShowVariableListModal={setShowVariableListModal}
-          showVariableModal={showVariableModal}
-          setShowVariableModal={setShowVariableModal}
+
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModal}
+                setShowVariableModal={setShowVariableModal}
               />
               <AutomatesComponentIn
                 type={type}
@@ -584,7 +580,7 @@ const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQ
             />
           )}
         </div>
-      
+
       </div>
     </ModalBlackBgTemplate>
   );

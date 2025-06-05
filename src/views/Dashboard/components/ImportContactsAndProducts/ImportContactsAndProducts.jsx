@@ -36,8 +36,6 @@ const ImportContactsAndProducts = ({
   const [selectedRows, setSelectedRows] = useState([]);
   const [selectedDataRow, setSelectedDataRow] = useState([]);
   const [fileInfo, setFileInfo] = useState("");
-  console.log(selectedDataRow);
-  console.log('esto es data', data)
 
 
 
@@ -49,12 +47,10 @@ const ImportContactsAndProducts = ({
       setDataFile([]);
       setSelectedRows([]);
     } else {
-      console.log(uploadedFile);
       fileInputRef.current.click(); // Subir archivo
     }
   };
   const validateFirstRow = (firstRow, text) => {
-    console.log("campos de contacto:", firstRow);
     if (text === t("contacts")) {
       const requiredContactFields = [
         t("ID"),
@@ -62,7 +58,6 @@ const ImportContactsAndProducts = ({
         t("compayPhoneNumber"),
       ];
       const hasRequiredFields = requiredContactFields.every((field) => {
-        console.log(field);
         return firstRow.includes(field);
       });
 
@@ -262,7 +257,6 @@ const ImportContactsAndProducts = ({
     return sortedData;
   };
 
-  console.log(selectedOption);
   const handleDownloadExcel = () => {
     const dataNew = selectedData?.length >= 1 ? selectedData : data;
     let filteredData = dataNew;

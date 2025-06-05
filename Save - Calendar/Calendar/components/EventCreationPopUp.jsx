@@ -150,7 +150,6 @@ const EventCreationPopUp = ({ fromMeet, fromMonth }) => {
 				selectedHour.start.split(' ').join('').toLowerCase(),
 				30
 			)
-			console.log('repeat on event creation', repeat)
 			const eventData = {
 				type: selectedOption,
 				date: formatSelectedDate(null, fromMonth),

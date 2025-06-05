@@ -154,7 +154,6 @@ export function AutomationModal({ onClose }) {
         isOpen={showConfirmation}
         onClose={() => setShowConfirmation(false)}
         onConfirm={() => {
-          console.log("Confirmation modal confirmed");
           setShowConfirmation(false);
         }}
         title="Discard Changes"

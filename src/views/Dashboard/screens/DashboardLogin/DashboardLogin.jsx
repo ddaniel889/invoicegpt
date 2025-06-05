@@ -113,15 +113,11 @@ const DashboardLogin = () => {
   };
 
   const handleResetPassword = async () => {
-    console.log('reiniciando')
     setIsLoading(true);
-    console.log(`cambiando contraseña1 ${password} ${confirmPassword} ${email}`)
     if (email.length > 1) {
-      console.log(`cambiando contraseña2 ${password} ${confirmPassword} ${email}`)
 
       if (confirmPassword.length > 1 && password.length > 1) {
         if (password === confirmPassword) {
-          console.log(`cambiando contraseña3 ${password} ${confirmPassword} ${email}`)
           const resp = await dispatch(
             updateAccountPassword({ email, newPassword: password })
           );
@@ -182,23 +178,15 @@ const DashboardLogin = () => {
   }, [email, password, mode]);
 
   const handleSignin = async () => {
-    console.log("iniciando sesión");
   
-    // Validación inicial de errores
-    // if (error !== "") {
-    //   console.log("hay error");
-    //   return;
-    // }
+  
   
     if (email.length > 1 && password.length > 1) {
       setIsLoading(true);
   
       try {
-        console.log("verificando");
-        console.log(email, password)
         const response = await dispatch(loginToManager({ email, password }));
         
-        console.log("response", response);
   
         if(response.payload && response.payload.success === false){
           setError(response.payload.message || "Failed to sign in");
@@ -217,14 +205,11 @@ const DashboardLogin = () => {
         //     language:"Español", 
         //     code:newToken
         //   })).unwrap();
-        //   console.log(resp)
-        //   console.log('newToken',newToken)
         //   return
         // }
   
         if (response.payload && response.payload.token) {
           clearStates();
-          console.log("token");
   
           const accountData = {
             accessToken: response.payload.token,
@@ -242,12 +227,10 @@ const DashboardLogin = () => {
             navigate("/admin/chat");
           }
         } else {
-          console.log('response', response)
           setError(response.payload || "Failed to sign in");
         }
         setIsLoading(false);
       } catch (err) {
-        console.log('este es el error: ',err)
         console.error("Error durante inicio de sesión:", err);
         setError(err.message || "Unexpected error");
       } finally {
@@ -295,7 +278,6 @@ const DashboardLogin = () => {
   
 
       const resp = await dispatch(sendOTP({ nombre, email: storedEmail, language, })).unwrap();
-      console.log('resp', resp)
 
       if(resp.payload && resp.payload.success){
         setMode("otp");
@@ -314,10 +296,8 @@ const DashboardLogin = () => {
   
 
   const handleVerifyRecoveryCode = (receivedCode) => {
-    console.log("on handleVerifyRecoveryCode", receivedCode);
     if (receivedCode.length === 6) {
       setIsLoading(true);
-      console.log("verifying code", { email, recoveryCode: receivedCode });
       dispatch(verifyRecoveryCode({ email, recoveryCode: receivedCode }))
         .unwrap()
         .then((res) => {
@@ -340,10 +320,8 @@ const DashboardLogin = () => {
   };
 
   const handleVerifyOTP = async (receivedOtp) => {
-    console.log("on handleVerifyOTP", receivedOtp);
     if (receivedOtp.length === 6) {
       setIsLoading(true);
-      console.log({ email: storedEmail, otp: receivedOtp });
       const respOTP = await dispatch(
         verifyOTP({
           nombre,
@@ -387,14 +365,12 @@ const DashboardLogin = () => {
 
   const handleForgotPassword = () => {
     if (email.length > 1) {
-      console.log('email',email)
       setIsLoading(true);
       // dispatch(sendOTP({ nombre:"", email,language: i18n.language }))
       dispatch(sendRecoveryCode({ email, language: i18n.language, name }))
         .unwrap()
         .then((res) => {
           if (res.success) {
-            console.log("Ssetting step to 2");
             setForgotPasswordStep(2);
           } else {
             setError(res.message || t('errorSendingRecoveryCode'));
@@ -554,7 +530,6 @@ const DashboardLogin = () => {
     </form>
   );
 
-  // console.log("MODE", mode);
 
   const renderForgotPasswordForm = () => (
     <div className={styles.rightContainer}>

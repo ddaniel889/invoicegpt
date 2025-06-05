@@ -46,9 +46,6 @@ const location = useLocation()
   else if(location.pathname.split("/").find(path => path == "contacts")){
     await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:[{label:parameter, key:parameter },...tableView.contacts ]}}))}
 
-    console.log('esto es el parametro de la funcion',parameter)
-    console.log(await dispatch(getVariable({type:"tableView"})))
-
   }
 
 
@@ -81,9 +78,7 @@ const location = useLocation()
   const addParameter = () => {
     if (typeof showCreateParameter !== "undefined") {
       setShowCreateParameter(true);
-      console.log("mostrando nuevo compoennte");
     } else {
-      console.log("agregando al estado");
       setParameters((prev) => ({
         ...prev,
         parameters: [

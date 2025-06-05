@@ -52,7 +52,6 @@ const PanelTemplate = ({
   // const [leftW, setLeftW] = useState()
   // const [leftWidth, setLeftWidth] = useState();
 
-  // console.log('esto es children',children)
 
 // const handleMouseD = (e) => {
 //   const startX = e.clientX;
@@ -123,7 +122,6 @@ const PanelTemplate = ({
 
     return path;
   });
-// console.log('path del la pagina',pagePath)
   const agentId = localStorage.getItem("selectedAgentId");
   const chatId = localStorage.getItem("selectedChatId");
   useEffect(() => {
@@ -207,11 +205,6 @@ const PanelTemplate = ({
 
   const isMobile = windowWidth <= 768;
 
-  // useEffect(() => {
-    
-  // console.log('cambiando de pagina')
-  // dispatch(getUserFiles({ userId: user.id }));
-  // }, [])
   
   return (
     <div style={{ display: "flex", flexDirection: "column", width: "100%" }}>

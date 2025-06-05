@@ -75,7 +75,6 @@ const PayMethod = ({
   // Ahora es un arreglo de métodos de pago
   useEffect(() => {
     if (userData?.payMethod) {
-      // console.log("userData.payMethod", userData.payMethod);
       // setPayMethods([...userData.payMethod]);
       setPayMethods(
         Array.isArray(userData.payMethod) ? userData.payMethod : []
@@ -140,7 +139,6 @@ const PayMethod = ({
             type="white"
             headerStyle={{ borderRadius: "999px" }}
             action={(e) => {
-              console.log("creando");
               e.stopPropagation();
               handleAddPayMethod();
             }}
