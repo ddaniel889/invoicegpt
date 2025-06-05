@@ -182,5 +182,6 @@
     "4Days": "4 Tage",
     "5Days": "5 Tage",
     "moreVariables": "Variablen"  ,
-    "firtsDayMonth": "Am ersten Tag jedes Monats wird die erstellte Rechnung mit dem aktualisierten Datum am ausgewählten Ort gespeichert." 
+    "firtsDayMonth": "Am ersten Tag jedes Monats wird die erstellte Rechnung mit dem aktualisierten Datum am ausgewählten Ort gespeichert." ,
+    "addNote": "Notiz hinzufügen" 
 }

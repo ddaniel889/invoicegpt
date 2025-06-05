@@ -1,5 +1,5 @@
 import styles from "./ChatView.module.css";
-import { useRef, useEffect, use } from "react";
+import { useRef, useEffect } from "react";
 import { format, isToday, isYesterday } from "date-fns";
 import { useDispatch, useSelector } from "react-redux";
 import PanelTemplate from "../../components/PanelTemplate/PanelTemplate.jsx";
@@ -10,7 +10,7 @@ import { v4 as uuidv4 } from "uuid";
 import emptyImage from "../../assets/ImageEmpty.svg";
 import { ReactComponent as BlackClip } from "../../assets/paperClipBlack.svg";
 import { ReactComponent as BlackMicrophone } from "../../assets/paperMicrophone.svg";
-import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
+import { ReactComponent as AddPlus } from "../../assets/Plus Icon Black.svg";
 import { ReactComponent as InternetIconChat } from "../../assets/InternetIconChat.svg";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
@@ -168,16 +168,22 @@ const ChatMenu = ({
   };
   const [selectedChat, setSelectedChat] = useState(null);
   const [tempChatNames, setTempChatNames] = useState({});
-
+  const inputRefs = useRef({});
   const handleChangeName = async (chatId) => {
     setSelectedOption(false);
     setSelectedChat(chatId);
+
     const selectedChat = chats.find((chat) => chat.id === chatId);
     if (selectedChat) {
       setTempChatNames((prev) => ({ ...prev, [chatId]: selectedChat.name }));
     }
   };
-
+  useEffect(() => {
+    if (selectedChat && inputRefs.current[selectedChat]) {
+      inputRefs.current[selectedChat].focus();
+    }
+  }, [selectedChat]);
+  
   // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "/");
 
@@ -410,6 +416,8 @@ const ChatMenu = ({
     fetchAgentImage();
   }, [agentId, dispatch]);
 
+ 
+
   return (
     <div
       className={styles.chatMenu}
@@ -558,12 +566,20 @@ const ChatMenu = ({
                                 </>
                               ) : (
                                 <input
+                                ref={(el) => (inputRefs.current[chat.id] = el)}
                                   type="text"
                                   value={tempChatNames[chat.id] || ""}
                                   className={
                                     selectedChat == chat?.id &&
                                     styles.selectedChat
                                   }
+                                  onBlur={(e)=> {
+                                    setSelectedChat(null);
+                                    handleChageNameChat(
+                                      chat.id,
+                                      tempChatNames[chat.id]
+                                    );
+                                  }}
                                   onChange={(e) =>
                                     setTempChatNames((prev) => ({
                                       ...prev,
@@ -1102,6 +1118,7 @@ export const ChatBody = ({
 
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState("");
+  const recognitionRef = useRef(null);
 
   const handleButtonMicrophone = async () => {
     try {
@@ -1113,50 +1130,50 @@ export const ChatBody = ({
         alert("Tu navegador no soporta reconocimiento de voz.");
         return;
       }
-
-      const SpeechRecognition =
-        window.SpeechRecognition || window.webkitSpeechRecognition;
-      const recognition = new SpeechRecognition();
-
-      // Configurar el reconocimiento
-      recognition.lang = "es-ES"; // O el idioma que prefieras
-      recognition.continuous = true;
-      recognition.interimResults = true;
-
-      recognition.onstart = () => {
-        setIsListening(true);
-        // Opcional: mostrar feedback visual
-      };
-
-      recognition.onresult = (event) => {
-        const current = event.resultIndex;
-        const transcription = event.results[current][0].transcript;
-        setTranscript(transcription);
-
-        // Si quieres actualizar directamente el input del chat
-        if (event.results[current].isFinal) {
-          // Asumiendo que tienes un estado para el mensaje del chat
-          // setMessage(prev => prev + transcription);
-          // setInputValue(prev => prev + transcription);
+  
+      // Crear la instancia solo una vez
+      if (!recognitionRef.current) {
+        const SpeechRecognition =
+          window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+  
+        recognition.lang = "es-ES";
+        recognition.continuous = true;
+        recognition.interimResults = true;
+  
+        recognition.onstart = () => {
+          setIsListening(true);
+        };
+  
+        recognition.onresult = (event) => {
+          const current = event.resultIndex;
+          const transcription = event.results[current][0].transcript;
+          setTranscript(transcription);
+  
+          if (event.results[current].isFinal) {
+            setIsListening(false);
+            handleChat({
+              text: transcription,
+              agent: selectedAgent?.name,
+              agentId: selectedAgent?._id,
+            });
+          }
+        };
+  
+        recognition.onerror = (event) => {
+          console.error("Error en reconocimiento:", event.error);
           setIsListening(false);
-          handleChat({
-            text: transcription,
-            agent: selectedAgent?.name,
-          });
-        }
-      };
-
-      recognition.onerror = (event) => {
-        console.error("Error en reconocimiento:", event.error);
-        setIsListening(false);
-      };
-
-      recognition.onend = () => {
-        setIsListening(false);
-        // Opcional: mostrar feedback visual
-      };
-
-      // Iniciar/Detener reconocimiento
+        };
+  
+        recognition.onend = () => {
+          setIsListening(false);
+        };
+  
+        recognitionRef.current = recognition;
+      }
+  
+      const recognition = recognitionRef.current;
+  
       if (!isListening) {
         recognition.start();
       } else {
@@ -1167,6 +1184,7 @@ export const ChatBody = ({
       alert("Error al iniciar el reconocimiento de voz");
     }
   };
+  
 
   // const [hasToken, setHasToken] = useState(false);
   // const [isTokenValid, setIsTokenValid] = useState(null);
@@ -1345,7 +1363,7 @@ export const ChatBody = ({
         className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}`}
       >
 
-        <div className={styles.messageDrag}>
+        {/* <div className={styles.messageDrag}>
           <div className={styles.messageDragContainer}>
             <div className={styles.messageDragAgent}>
               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((item, index) => (
@@ -1361,10 +1379,10 @@ export const ChatBody = ({
               </p>
             </div>
           </div>
-        </div>
+        </div> */}
 
         <div
-          style={{ display: 'none' }}
+          // style={{ display: 'none' }}
           className={`${styles.messageContainer} `}
           ref={messageContainerRef}
         >
@@ -1617,10 +1635,10 @@ export const ChatBody = ({
               )}
               {tokenInput > 0 && (
                 <span> <Arrow className={styles.upArrow} />{tokenInput} </span>
-              )}
-              {tokenOutput > 0 && (
+               )} 
+               {tokenOutput > 0 && (
                 <span> <Arrow className={styles.downArrow} />{tokenOutput} </span>
-              )}
+              )} 
               {/* {true > 0 && (
                 <span>
                   {500 < 1000
@@ -1694,9 +1712,9 @@ export const ChatBody = ({
                 }}
                 onChange={(e) => {
                   setInputValue(e.target.value)
-                  // setTokenInput(0)
-                  // setTokenOutput(0)
-                  // setTimeToFinishResponse(0)
+                  setTokenInput(0)
+                  setTokenOutput(0)
+                  setTimeToFinishResponse(0)
                 }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
@@ -1712,12 +1730,12 @@ export const ChatBody = ({
                     setFilePayload(null);
                     setFileInfo(null);
 
-                    handleFileChange({ target: { files } }); // Simula el input
+                    // handleFileChange({ target: { files } }); // Simula el input
 
                   }
                 }}
               />
-                {containsArroba &&
+                {/* {containsArroba &&
                   <ContactsPopup
                     ref={contactsRef}
                     handleSelectItem={handleSelectItem}
@@ -1731,10 +1749,10 @@ export const ChatBody = ({
                     }}
                     handleClickFocus={handleClickFocus}
                   />
-                }
-                {inputValue && <div style={{
+                } */}
+                {/* {inputValue && <div style={{
                   transform: `translateY(-${scrollTop - 2}px)`,
-                }} className={`${styles.highlight}`} aria-hidden="true">{parseText(inputValue)}</div>}
+                }} className={`${styles.highlight}`} aria-hidden="true">{parseText(inputValue)}</div>} */}
                 {/* <textarea
                   ref={textareaRef}
                   spellCheck="false"
@@ -1806,7 +1824,10 @@ export const ChatBody = ({
                       data-tooltip={t("moreOptionsHere")}
                       onClick={() => setIsOpen((prev) => !prev)}
                     >
-                      <AddPlus />
+                      <AddPlus style={{
+                        height:"14px",
+                        width:"14px"
+                      }}/>
                     </button>
                     {inputValue && !isAgentPopup && (
                       <>
@@ -1871,15 +1892,15 @@ export const ChatBody = ({
                     <button
                       data-tooltip={!isListening ? t("speakByVoice") : t("stopVoice")}
                       onClick={handleButtonMicrophone}
-                      style={{ opacity: !isListening ? 1 : 0.6 }}
+                      // style={{ opacity: !isListening ? 1 : 0.6 }}
 
                     >
-                      <BlackMicrophone />
+                      <BlackMicrophone className={isListening && styles.activeIcon} />
                     </button>
                     <button
                       data-tooltip={muted ? t('muteSound') : t('unMuteSound')}
                       onClick={handleToggleSound}
-                      style={{ opacity: !isListening ? 1 : 0.6 }}
+                      // style={{ opacity: !isListening ? 1 : 0.6 }}
 
                     >
                       {muted ? <SoundOnIcon /> : <SoundOffIcon />}
@@ -2400,7 +2421,8 @@ const ChatView = ({ }) => {
                       const { text, type } = chunk.data;
                       setTokenInput(chunk?.data?.input.token)
                       setTokenOutput(chunk?.data?.output.token)
-                      const backendTime = chunk?.data.finishedAt;
+                      console.log('esta es la informacion del chunk',chunk)
+                      const backendTime = chunk?.finishedAt;
                       const diff = frontendTime - backendTime;
                       setTimeToFinishResponse(backendTime)
                       // Verificar si es un 
@@ -2681,15 +2703,16 @@ const ChatView = ({ }) => {
         chatId={chatId}
         autoClear={autoClear}
         setAutoClear={setAutoClear}
-
         tokenInput={tokenInput}
         tokenOutput={tokenOutput}
         timeToFinishResponse={timeToFinishResponse}
-
-
+        setTokenInput={setTokenInput}
+        setTokenOutput={setTokenOutput}
+        setTimeToFinishResponse={setTimeToFinishResponse}
         newChat={newChat}
+        searchInWeb={searchInWeb}
+        setSearchInWeb={setSearchInWeb}
         setNewChat={setNewChat}
-
         filePayload={filePayload} setFilePayload={setFilePayload}
         setContainsArroba={setContainsArroba}
         containsArroba={containsArroba}

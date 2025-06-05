@@ -185,5 +185,6 @@
     "selectCategoryAndConcept":"Selecciona una categoria y concepto",
     "moreVariables": "Variables",
     "IncorrectPromptSent":"Prompt enviado incorrecto",
-    "firtsDayMonth": "El primer día de cada mes se guardará la factura creada con la fecha actualizada en la ubicación seleccionada" 
+    "firtsDayMonth": "El primer día de cada mes se guardará la factura creada con la fecha actualizada en la ubicación seleccionada" ,
+    "addNote": "Añadir Nota" 
 }

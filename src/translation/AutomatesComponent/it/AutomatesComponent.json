@@ -182,5 +182,6 @@
     "4Days": "4 Giorni",
     "5Days": "5 Giorni",
     "moreVariables": "Variabili" ,
-    "firtsDayMonth": "Il primo giorno di ogni mese, la fattura creata verrà salvata con la data aggiornata nella posizione selezionata."
+    "firtsDayMonth": "Il primo giorno di ogni mese, la fattura creata verrà salvata con la data aggiornata nella posizione selezionata.",
+    "addNote": "Aggiungi nota" 
 }

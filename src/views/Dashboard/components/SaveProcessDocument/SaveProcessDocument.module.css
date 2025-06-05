@@ -502,11 +502,18 @@
 }
 
 .formLabel {
-  display: block;
-  font-size: 12px;
-  font-weight: 500;
-  color: #374151;
-  margin-bottom: 4px;
+  color: var(--_1f184b-color);
+  font-size: 13px;
+  line-height: 1;
+  /* margin-top: 15px; */
+  /* display: flex;
+  align-items: center;
+  justify-content: space-between; */
+  border-bottom: 0px solid var(--e8-border);
+  border-top: 0px solid var(--e8-border);
+  margin-top: 0px;
+  margin-bottom: 0px;
+  margin-bottom: 6px;
 }
 
 /* Estilos para los selectores */
