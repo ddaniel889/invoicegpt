@@ -13,11 +13,11 @@ const connectDB = async (tableName) => {
         db = nano.db.use(tableName);
         return db;
       } catch (createError) {
-        console.log("Error al crear la base de datos:", createError);
+        console.error("Error al crear la base de datos:", createError);
         throw createError;
       }
     } else {
-      console.log("Error al obtener información de la base de datos:", error);
+      console.error("Error al obtener información de la base de datos:", error);
       //throw error2;
     }
   }

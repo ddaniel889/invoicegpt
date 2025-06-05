@@ -84,7 +84,7 @@ ${text}
 
         return response
     } catch (e) {
-        console.log('error', e);
+        console.error('error', e);
         return { error: e }
     }
 }

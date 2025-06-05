@@ -175,7 +175,6 @@ const telematelFilter = async ({
         }
       })
 
-      console.log('api_factura', api_factura)
     } else if (documentType === "albarán") {
       const products = []
 
@@ -211,11 +210,9 @@ const telematelFilter = async ({
           'Authorization': `OECP ${token.data.access_token}`
         }
       })
-
-      console.log('api_albaran', api_albaran)
     }
   } catch (error) {
-    console.log("ERROR ON XML FILTER", error);
+    console.error("ERROR ON XML FILTER", error);
   }
 }
 
@@ -267,7 +264,7 @@ const getSupplier = async ({
     }
 
   } catch (error) {
-    console.log('ERROR ON GET SUPPLIER', error)
+    console.error('ERROR ON GET SUPPLIER', error)
   }
 }
 
@@ -312,6 +309,6 @@ const getProduct = async ({
       product: product
     }
   } catch (error) {
-    console.log('ERROR ON GET PRODUCT', error)
+    console.error('ERROR ON GET PRODUCT', error)
   }
 }

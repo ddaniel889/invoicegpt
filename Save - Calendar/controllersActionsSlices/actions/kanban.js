@@ -31,7 +31,7 @@ export const fetchsKanban = createAsyncThunk(
 				kanban: res.data.kanban,
 			}
 		} catch (error) {
-			console.log('Error fetchs kanban:', error)
+			console.error('Error fetchs kanban:', error)
 		}
 	}
 )
@@ -61,7 +61,7 @@ export const createIdeaKanban = createAsyncThunk(
 
 			return response.data
 		} catch (error) {
-			console.log('Error idea kanban:', error)
+			console.error('Error idea kanban:', error)
 		}
 	}
 )
@@ -86,7 +86,7 @@ export const fetchKanban = createAsyncThunk(
 			)
 			return res.data
 		} catch (error) {
-			console.log('Error fetch kanban:', error)
+			console.error('Error fetch kanban:', error)
 		}
 	}
 )
@@ -141,7 +141,7 @@ export const updateKanban = createAsyncThunk(
 
 			return res.data
 		} catch (error) {
-			console.log('Error update kanban:', error)
+			console.error('Error update kanban:', error)
 		}
 	}
 )
@@ -164,7 +164,7 @@ export const deleteKanban = createAsyncThunk(
 
 			return res.data
 		} catch (error) {
-			console.log('Error delete kanban:', error)
+			console.error('Error delete kanban:', error)
 		}
 	}
 )
@@ -216,7 +216,7 @@ export const addKanbanTask = createAsyncThunk(
 
 			return res.data
 		} catch (error) {
-			console.log('Error addKanbanTask:', error)
+			console.error('Error addKanbanTask:', error)
 		}
 	}
 )
@@ -242,7 +242,7 @@ export const updateKanbanTicket = createAsyncThunk(
 			)
 			return res.data
 		} catch (error) {
-			console.log('Error updateKanbanTicket:', error)
+			console.error('Error updateKanbanTicket:', error)
 		}
 	}
 )
@@ -270,7 +270,7 @@ export const updateKanbanTask = createAsyncThunk(
 			)
 			return res.data
 		} catch (error) {
-			console.log('Error updateKanbanTask:', error)
+			console.error('Error updateKanbanTask:', error)
 		}
 	}
 )
@@ -293,7 +293,7 @@ export const deleteKanbanTicket = createAsyncThunk(
 
 			return res.data
 		} catch (error) {
-			console.log('Error deleteKanbanTicket:', error)
+			console.error('Error deleteKanbanTicket:', error)
 			throw error
 		}
 	}
@@ -318,7 +318,7 @@ export const deleteKanbanTask = createAsyncThunk(
 
 			return res.data
 		} catch (error) {
-			console.log('Error deleteKanbanTask:', error)
+			console.error('Error deleteKanbanTask:', error)
 		}
 	}
 )

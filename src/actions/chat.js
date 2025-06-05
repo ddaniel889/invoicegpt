@@ -268,7 +268,6 @@ export const getPublicAgents = createAsyncThunk(
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
-console.log('este es el searchterm',searchTerm)
     try {
       // Realizar solicitud GET para obtener los agentes según searchTerm
       const res = await apiBackend.get(`/chat/get-public-agents/${searchTerm}`, {
@@ -410,7 +409,7 @@ export const getAgentById = createAsyncThunk(
       setlanguage(res.data.agent.selectedLanguage);
       return res.data;
     } catch (error) {
-      console.log("Error fetching user automations:", error);
+      console.error("Error fetching user automations:", error);
       if (error.response.status === 501) logout();
       throw error;
     }

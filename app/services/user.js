@@ -117,7 +117,6 @@ const updateAccount = async (data) => {
       const existingDoc = await db.get(data.id);
 
       if (!existingDoc) {
-        console.log(`No user found with ID: ${data.id}`);
         return { success: false, message: "User not found." };
       }
 
@@ -158,7 +157,6 @@ const updateUserPassword = async ({ email, newPassword }) => {
     });
 
     if (queryResponse.docs.length === 0) {
-      console.log(`No user found with email: ${email}`);
       return { success: false, message: "User not found." };
     }
 
@@ -248,7 +246,7 @@ const loginToManagerService = async ({ email, password, accessToken }) => {
         account.password !== hashedPassword &&
         account.password !== password
       ) {
-        console.log("Invalid password provided. service");
+        console.error("Invalid password provided. service");
         return { success: false, message: "Invalid email or password." };
       }
 

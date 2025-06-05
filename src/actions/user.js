@@ -59,7 +59,7 @@ export const createAccount = createAsyncThunk(
       );
       return res.data;
     } catch (error) {
-      console.log("Error creating account:", error);
+      console.error("Error creating account:", error);
     }
   }
 );
@@ -79,7 +79,7 @@ export const loginToManager = createAsyncThunk(
       );
       return res.data;
     } catch (error) {
-      console.log("Error during login:", error.response.data);
+      console.error("Error during login:", error.response.data);
       // throw new Error(error.response.data.message);
       // throw new Error(error.response.data.message);
       return error.response.data;
@@ -124,7 +124,7 @@ export const getAllAccounts = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-      console.log("Error fetching accounts:", error);
+      console.error("Error fetching accounts:", error);
       throw new Error("Failed to fetch accounts");
     }
   }
@@ -138,7 +138,6 @@ export const getImageAccunt = createAsyncThunk(
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
-// console.log('buscando imagen de',id)
       const res = await apiBackend.post(
         `/user/getImageAccount/${id}/avatar`,
         {
@@ -153,7 +152,7 @@ export const getImageAccunt = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-      console.log("Error fetching accounts:", error);
+      console.error("Error fetching accounts:", error);
       throw new Error("Failed to fetch accounts");
     }
   }
@@ -171,7 +170,7 @@ export const getImageAccunt = createAsyncThunk(
 //       });
 //       return res.data;
 //     } catch (error) {
-//       console.log("Error fetching clients:", error);
+//       console.error("Error fetching clients:", error);
 //       throw new Error("Failed to fetch clients");
 //     }
 //   }
@@ -193,7 +192,7 @@ export const getImageAccunt = createAsyncThunk(
 //       );
 //       return res.data;
 //     } catch (error) {
-//       console.log("Error adding new client:", error);
+//       console.error("Error adding new client:", error);
 //       throw new Error("Failed to add new client");
 //     }
 //   }
@@ -212,7 +211,7 @@ export const getImageAccunt = createAsyncThunk(
 //       });
 //       return res.data;
 //     } catch (error) {
-//       console.log("Error deleting client:", error);
+//       console.error("Error deleting client:", error);
 //       throw new Error("Failed to delete client");
 //     }
 //   }
@@ -234,7 +233,7 @@ export const getImageAccunt = createAsyncThunk(
 //       );
 //       return res.data;
 //     } catch (error) {
-//       console.log("Error updating client:", error);
+//       console.error("Error updating client:", error);
 
 //       if(error.response.status === 501) logout()
 
@@ -253,7 +252,6 @@ export const updateAccount = createAsyncThunk(
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
-console.log('usuario a actualizar',data)
       const res = await apiBackend.put(
         `/user/updateAccount`,
         {
@@ -267,7 +265,7 @@ console.log('usuario a actualizar',data)
       );
       return res.data;
     } catch (error) {
-      console.log("Error updating account:", error);
+      console.error("Error updating account:", error);
       if (error.response.status === 501) logout();
 
       throw new Error("Failed to update account");
@@ -295,7 +293,7 @@ export const deleteAccount = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-      console.log("Error updating account:", error);
+      console.error("Error updating account:", error);
 
       if (error.response.status === 501) logout();
 
@@ -323,7 +321,7 @@ export const deleteBillingDetail = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-      console.log("Error updating account:", error);
+      console.error("Error updating account:", error);
 
       if (error.response.status === 501) logout();
 
@@ -342,7 +340,7 @@ export const updateAccountPassword = createAsyncThunk(
       });
       return res.data;
     } catch (error) {
-      console.log("Error updating user password:", error);
+      console.error("Error updating user password:", error);
       throw new Error("Failed to update user password");
     }
   }
@@ -497,7 +495,6 @@ export const sendEmailNewsletter = createAsyncThunk(
 //       );
 //       return res.data;
 //     } catch (error) {
-//       console.log("Error adding new payment intent:", error);
 //       if (error.response.status === 501) logout();
 
 //       throw new Error("Failed to add new payment intent");
@@ -525,7 +522,7 @@ export const sendEmailNewsletter = createAsyncThunk(
 //       );
 //       return res.data;
 //     } catch (error) {
-//       console.log("Error adding new payment intent:", error);
+//       console.error("Error adding new payment intent:", error);
 //       if (error.response.status === 501) logout();
 
 //       throw new Error("Failed to add new payment intent");
@@ -579,7 +576,7 @@ export const logout = async (_) => {
     // para manejar la redirección en el componente
     return { success: true };
   } catch (error) {
-    console.log("Error during logout:", error);
+    console.error("Error during logout:", error);
     // return rejectWithValue("Failed to logout");
   }
 };
@@ -606,7 +603,7 @@ export const deleteResume = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-      console.log("Error adding notification:", error);
+      console.error("Error adding notification:", error);
       return rejectWithValue(
         error.response?.data || "Failed to add notification"
       );
@@ -630,7 +627,7 @@ export const addNotification = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-      console.log("Error adding notification:", error);
+      console.error("Error adding notification:", error);
       return rejectWithValue(
         error.response?.data || "Failed to add notification"
       );
@@ -663,10 +660,9 @@ export const getAllNotifications = createAsyncThunk(
           headers: { Authorization: `Bearer ${token}` },
         }
       );
-console.log('notificaciones ordenadas:', res.data)
       return res.data;
     } catch (error) {
-      console.log("Error fetching user automations:", error);
+      console.error("Error fetching user automations:", error);
       return rejectWithValue(
         error.response?.data || "Failed to get all notifications"
       );
@@ -716,11 +712,9 @@ export const deleteNotification = createAsyncThunk(
         }
       );
 
-      console.log("Deleting notification:", notification);
-
       return res.data;
     } catch (error) {
-      console.log("Error deleting notification:", error);
+      console.error("Error deleting notification:", error);
       return rejectWithValue(
         error.response?.data || "Failed to delete notification"
       );
@@ -750,7 +744,7 @@ export const finishTutorial = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-      console.log("Error deleting notification:", error);
+      console.error("Error deleting notification:", error);
       return rejectWithValue(
         error.response?.data || "Failed to delete notification"
       );
@@ -778,7 +772,7 @@ export const getResumeAccount = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-      console.log("Error getting resume account:", error);
+      console.error("Error getting resume account:", error);
     }
   }
 );
@@ -802,7 +796,7 @@ export const createVariable = createAsyncThunk(
       );
       return res.data;
     } catch (error) {
-      console.log("Error updating client:", error);
+      console.error("Error updating client:", error);
       if (error.response.status === 501) logout();
       throw error;
     }
@@ -824,7 +818,7 @@ export const getVariable = createAsyncThunk(
       });
       return res.data;
     } catch (error) {
-      console.log("Error updating client:", error);
+      console.error("Error updating client:", error);
 
       if (error.response.status === 501) logout();
       throw error;
@@ -851,7 +845,7 @@ export const updateSelectedVariable = createAsyncThunk(
       );
       return res.data;
     } catch (error) {
-      console.log("Error updating client:", error);
+      console.error("Error updating client:", error);
 
       if (error.response.status === 501) logout();
       throw error;
@@ -877,7 +871,7 @@ export const deleteVariable = createAsyncThunk(
       );
       return res.data;
     } catch (error) {
-      console.log("Error updating client:", error);
+      console.error("Error updating client:", error);
 
       if (error.response.status === 501) logout();
       throw error;
@@ -907,7 +901,7 @@ export const addRandom = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-      console.log("Error adding notification:", error);
+      console.error("Error adding notification:", error);
       return rejectWithValue(
         error.response?.data || "Failed to add notification"
       );
@@ -935,7 +929,7 @@ export const deleteRandom = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-      console.log("Error adding notification:", error);
+      console.error("Error adding notification:", error);
       return rejectWithValue(
         error.response?.data || "Failed to add notification"
       );
@@ -966,7 +960,7 @@ export const updateSecondFactorAuth = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-      console.log("Error setting Factor Auth:", error);
+      console.error("Error setting Factor Auth:", error);
       return rejectWithValue(
         error.response?.data || "Failed to set second factor auth"
       );

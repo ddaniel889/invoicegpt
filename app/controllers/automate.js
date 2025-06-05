@@ -109,7 +109,7 @@ const addAuthController = async (req, res) => {
       });
 
       imap.once("end", () => {
-        console.log("Conexión IMAP terminada");
+        console.warn("Conexión IMAP terminada");
       });
 
       imap.connect();
@@ -166,7 +166,7 @@ const addAuthController = async (req, res) => {
 
     return res.status(200).send(auths.docs);
   } catch (err) {
-    console.log("err", err);
+    console.error("err", err);
     return res.status(500).send("Error on addAuthController");
   }
 };
@@ -197,7 +197,7 @@ const getAuthController = async (req, res) => {
 
     return res.status(200).send(automations.docs);
   } catch (err) {
-    console.log("err", err);
+    console.error("err", err);
     return res.status(500).send("Error on getAuthController");
   }
 };
@@ -278,7 +278,7 @@ const createAutomationController = async (req, res) => {
     //   // throw new Error("Failed to create automation");
     // }
   } catch (err) {
-    console.log("err", err);
+    console.error("err", err);
     return res.status(500).send("Error on createAutomationController");
   }
 };
@@ -303,7 +303,7 @@ const getAllUserAutomationsController = async (req, res) => {
       throw new Error("Failed to fetch automations");
     }
   } catch (err) {
-    console.log("err", err);
+    console.error("err", err);
     return res.status(500).send("Error on getAllUserAutomationsController");
   }
 };
@@ -374,7 +374,7 @@ const getAllUserAutomationsControllerWithFilter = async (req, res) => {
       pages: Math.ceil(total.docs.length / limit),
     });
   } catch (err) {
-    console.log("err", err);
+    console.error("err", err);
     return res.status(500).send("Error on getAllContactsController");
   }
 };
@@ -412,7 +412,7 @@ const updateAutomationController = async (req, res) => {
       throw new Error("Failed to update automation");
     }
   } catch (err) {
-    console.log("err", err);
+    console.error("err", err);
     return res.status(500).send("Error on updateAutomationController");
   }
 };
@@ -494,7 +494,6 @@ const filterGptController = async (req, res) => {
   const { prompt, token } = req.body;
 
   const reponseGPT = await filterGpt(prompt, token);
-  console.log("esto es reponseGPT", reponseGPT);
   // const reponseGPT = await filterGpt(body.prompt, body.token);
   return res.status(200).send(reponseGPT);
 };
@@ -511,13 +510,11 @@ const filterImageGptController = async (req, res) => {
       token: user.tokenGPT,
     });
 
-    console.log("filter image", attachmentData.data[0]);
-
     // return res.status(200).json({ message: "ok", data: attachmentData }); 
     return res.status(200).send(attachmentData.data[0]);
 
   } catch (error) {
-    console.log("error", error);
+    console.error("error", error);
     return res.status(200).json({ message: "error uploading file" });
   }
 }
@@ -569,12 +566,7 @@ const tryConnectionAutomateController = async (req, res) => {
       //     automationBody.filesArrayKeyWords?.some((keyword) =>
       //       email.subject.includes(keyword)
       //     );
-      //   console.log("automationBody 110", automationBody.filesArrayKeyWords);
-      //   console.log("email.subject", email.subject);
-      //   console.log(
-      //     "filterEmailfromfilesArrayKeyWords",
-      //     filterEmailfromfilesArrayKeyWords
-      //   );
+
       //   return filterEmailfromfilesArrayKeyWords;
       // });
     }
@@ -585,7 +577,7 @@ const tryConnectionAutomateController = async (req, res) => {
       data: search,
     });
   } catch (err) {
-    console.log("err", err);
+    console.error("err", err);
     return res.status(500).send({
       success: false,
       message: "Error on tryConnectionAutomateController",
@@ -671,7 +663,7 @@ const importConnectionAttachmentController = async (req, res) => {
       uploadToS3,
     });
   } catch (err) {
-    console.log("err", err);
+    console.error("err", err);
     return res.status(500).send({
       success: false,
       message: "Error on importConnectionAttachmentController",
@@ -707,9 +699,7 @@ const outlookAuthController = async (req, res) => {
 const outlookRedirectController = async (req, res) => {
   const code = req.query.code;
   if (!code) {
-    console.log("codeoutlook redirect controller", code);
     return res.redirect("https://facturagpt.com/admin/error?error=outlook");
-    // return res.status(400).send("Código de autorización no encontrado");
   }
 
   try {
@@ -841,7 +831,6 @@ const outlookEmails = async (req, res) => {
     
     // Aquí se espera a que todas las promesas se resuelvan
     const arrayWasImported = await Promise.all(promises);
-    console.log("arrayWasImported 123 =>", arrayWasImported);
 
 
     try {
@@ -854,16 +843,6 @@ const outlookEmails = async (req, res) => {
       const gmailSubject = automate.docs[0].gmailSubject;
       const gmailTo = automate.docs[0].gmailTo;
 
-      // console.log("outlookTo 123 =>", outlookTo);
-      // console.log("outlookSubject 123 =>", outlookSubject);
-      // console.log("outlookHtml 123 =>", outlookHtml);
-      // console.log(
-      //   "selectedEmailCustomNotify 123 =>",
-      //   selectedEmailCustomNotify
-      // );
-      // console.log("gmailBody 123 =>", gmailBody);
-      // console.log("gmailSubject 123 =>", gmailSubject);
-      // console.log("gmailTo 123 =>", gmailTo);
 
       if (outlookTo && outlookSubject && outlookHtml) {
         await sendEmailWithOutlook({
@@ -1177,8 +1156,6 @@ const oneDriveAuthController = async (req, res) => {
   req.session.from =
     from === "dev" ? "http://localhost:3005" : "https://facturagpt.com";
 
-  console.log("origin 333 =>", origin);
-
   const authUrl = `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=${CLIENT_ID_MICROSOFT}&response_type=code&redirect_uri=${origin}&scope=https://graph.microsoft.com/Files.Read https://graph.microsoft.com/Files.Read.All https://graph.microsoft.com/User.Read offline_access&prompt=select_account`;
   res.redirect(authUrl);
 };
@@ -1218,8 +1195,6 @@ const oneDriveRedirectController = async (req, res) => {
         headers: { Authorization: `Bearer ${accessToken}` },
       }
     );
-
-    console.log("userResponse 123 ==>", userResponse.data);
 
     const resultDbAuth = await dbAuth.find({
       selector: {
@@ -1334,7 +1309,6 @@ const oneDriveFiles = async (req, res) => {
           htmlContent: gmailBody,
         });
       }
-      console.log("deviceId 002 =>", deviceId);
       // await sendWhatsAppMessage({
       //   userId: deviceId,
       //   deviceId: selectedNumberCustomNotify.email,
@@ -1439,7 +1413,7 @@ const getTelematelTokenController = async (req, res) => {
       type: "Telematel",
     });
   } catch (error) {
-    console.log("error", error);
+    console.error("error", error);
     return res
       .status(500)
       .send({ message: "Error al obtener el token", success: false });
@@ -1468,7 +1442,7 @@ const telematelIsAuthenticatedController = async (req, res) => {
       res.json({ success: false, isAuthenticated: false });
     }
   } catch (error) {
-    console.log("error", error);
+    console.error("error", error);
     return res
       .status(500)
       .send({ message: "Error al obtener el token", success: false });
@@ -1506,7 +1480,7 @@ const telematelFilesController = async (req, res) => {
       res.json({ success: false, isAuthenticated: false });
     }
   } catch (error) {
-    console.log("error", error);
+    console.error("error", error);
     return res
       .status(500)
       .send({ message: "Error al obtener el token", success: false });

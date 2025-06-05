@@ -11,7 +11,7 @@ const ProfileImage = ({profileImage, nombre}) => {
   //   nombre && setLocalNombre(nombre)
   //   profileImage && setLocalProfileImage(profileImage)
   // },[profileImage, nombre])
-console.log('entra al react memooooooooooooooooooooooooooooooo', profileImage)
+
   if (profileImage && !imageError) {
     return (
       <img

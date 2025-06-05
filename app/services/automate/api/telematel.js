@@ -23,7 +23,6 @@ const telematelFilter = async ({
   // try {
   //   const { host, port, username, password } = config
 
-  //   console.log('\n\nprocessedData 101 =>', password)
   //   return {
   //     success: true,
   //     data: '13456'
@@ -264,7 +263,7 @@ const telematelFilter = async ({
   //     }
   //   }
   // } catch (error) {
-  //   console.log("\n\nERROR ON XML FILTER", error.message);
+  //   console.error("\n\nERROR ON XML FILTER", error.message);
   //   return {
   //     success: false,
   //     error: error.message
@@ -322,7 +321,7 @@ const getSupplier = async ({
     }
 
   } catch (error) {
-    console.log('\nERROR ON GET SUPPLIER', error)
+    console.error('\nERROR ON GET SUPPLIER', error)
   }
 }
 
@@ -367,6 +366,6 @@ const getProduct = async ({
       product: product
     }
   } catch (error) {
-    console.log('\nERROR ON GET PRODUCT', error)
+    console.error('\nERROR ON GET PRODUCT', error)
   }
 }

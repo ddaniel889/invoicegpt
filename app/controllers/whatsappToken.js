@@ -130,9 +130,7 @@ const createWhatsappTokenController = async (req, res) => {
 
         // Guardar
         const updateResult = await dbAuth.insert(currentDoc);
-        console.log(
-          `QR actualizado en BD para ${docId}, nuevo rev: ${updateResult.rev}`
-        );
+       
         // Actualizar la variable local (opcional, pero bueno para la respuesta final)
         deviceDoc = { ...currentDoc, _rev: updateResult.rev }; // Actualizar con la versión guardada
       } catch (error) {
@@ -164,9 +162,7 @@ const createWhatsappTokenController = async (req, res) => {
 
         // Guardar
         const updateResult = await dbAuth.insert(currentDoc);
-        console.log(
-          `Estado AUTHENTICATED guardado en BD para ${docId}, nuevo rev: ${updateResult.rev}`
-        );
+
         deviceDoc = { ...currentDoc, _rev: updateResult.rev };
       } catch (error) {
         if (error.statusCode === 404) {
@@ -249,9 +245,7 @@ const createWhatsappTokenController = async (req, res) => {
   
           deviceDoc = { ...currentDoc, _rev: updateResult.rev }; // Actualizar estado local si es necesario
         } else {
-          console.log(
-            `El estado para ${docId} ya era 'disconnected' con la misma razón.`
-          );
+         
         }
 
         // Detener cliente
@@ -320,9 +314,7 @@ const createWhatsappTokenController = async (req, res) => {
       deviceDoc.status !== "ready" &&
       attempts < maxAttempts
     ) {
-      console.log(
-        `Esperando QR o estado autenticado para ${docId}... (Intento ${attempts + 1}) Status actual: ${deviceDoc.status}`
-      );
+     
       await new Promise((resolve) => setTimeout(resolve, 500));
       attempts++;
       // Refrescar el estado desde la BD para asegurarnos
@@ -474,7 +466,7 @@ const disconnectDeviceController = async (req, res) => {
       await dbAuth.insert(currentDoc);
 
     } else {
-      console.log(`Dispositivo ${docId} ya estaba desconectado.`);
+     
     }
 
     // Eliminar la sesión guardada independientemente del estado en BD
@@ -831,15 +823,7 @@ const getChatDetailsController = async (req, res) => {
           try {
             // Usar el cliente ya inicializado
             foundChat = await client.getChatById(targetChatId);
-            if (foundChat) {
-              console.log(
-                `Chat encontrado por ID: ${foundChat.id._serialized}`
-              );
-            } else {
-              console.log(
-                `Chat no encontrado directamente con ID ${targetChatId}.`
-              );
-            }
+      
           } catch (idErr) {
             console.warn(
               `Advertencia al buscar chat por ID ${targetChatId}: ${idErr.message}. Se intentará buscar por nombre si es aplicable.`
@@ -886,28 +870,20 @@ const getChatDetailsController = async (req, res) => {
               (contactShortNameLower &&
                 contactShortNameLower === searchTermLower)
             ) {
-              console.log(
-                `Chat encontrado por nombre "${chatIdentifier}" que coincide con el chat ID: ${chat.id._serialized}`
-              );
+        
               foundChat = chat; // Asignar el chat encontrado
               break;
             }
           }
-          if (!foundChat) {
-            console.log(
-              `Chat no encontrado por nombre "${chatIdentifier}" en la lista pre-cargada.`
-            );
-          }
+        
         } else if (!foundChat && targetChatId) {
-          console.log(`Chat con ID ${targetChatId} no encontrado.`);
+          console.error(`Chat con ID ${targetChatId} no encontrado.`);
           // No buscamos por nombre si el formato era de ID pero no se encontró.
         }
 
         // --- Procesamiento del Chat Encontrado (si existe) ---
         if (foundChat) {
-          console.log(
-            `Procesando datos para chat ${foundChat.id._serialized} encontrado por ${searchMethod}`
-          );
+        
           // (Reutilizar la lógica de extracción de datos del chat y mensajes)
           const contact = !foundChat.isGroup
             ? await foundChat.getContact()
@@ -937,9 +913,7 @@ const getChatDetailsController = async (req, res) => {
               : null,
           };
 
-          console.log(
-            `Obteniendo mensajes para ${chatData.name} (límite: ${messageLimit})...`
-          );
+      
           const fetchedMessages = await foundChat.fetchMessages({
             limit: parseInt(messageLimit, 10),
           });
@@ -956,9 +930,7 @@ const getChatDetailsController = async (req, res) => {
           });
         } else {
           // Si después de buscar por ID y/o Nombre no se encontró nada para este identificador
-          console.log(
-            `Chat no encontrado finalmente para: "${chatIdentifier}"`
-          );
+  
           results.push({
             identifier: chatIdentifier,
             status: "not_found",
@@ -982,9 +954,7 @@ const getChatDetailsController = async (req, res) => {
     } // --- Fin del bucle for ---
 
     // 5. Enviar Respuesta Consolidada
-    console.log(
-      "\n--- Procesamiento de todos los identificadores completado ---"
-    );
+   
     res.status(200).send({
       success: true,
       results: results, // Enviar el array con los resultados de cada identificador
@@ -1006,13 +976,13 @@ const getChatDetailsController = async (req, res) => {
   } finally {
     // 6. Destruir el cliente UNA VEZ al final, si se inicializó
     if (client && typeof client.destroy === "function") {
-      console.log(`Intentando destruir cliente ${docId} en finally...`);
+     
       await client
         .destroy()
         .catch((e) =>
           console.error(`Error al destruir cliente en finally: ${e.message}`)
         );
-      console.log(`Cliente ${docId} destruido.`);
+     
       client = null;
     }
   }

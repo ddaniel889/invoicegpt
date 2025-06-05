@@ -15,7 +15,6 @@ export const getAgents = createAsyncThunk(
               Authorization: `Bearer ${token}`,
             },
           });
-          console.log('res agents', res);
   
         return res.data;  // Devolver los datos de la respuesta
       } catch (error) {

@@ -31,7 +31,6 @@ const convert = require("xml-js");
 
 
 
-// Configurar console.log para que solo muestre mensajes importantes
 const originalConsoleLog = console.log;
 console.log = function (...args) {
   // Solo mostrar logs que empiecen con emojis o sean errores
@@ -83,14 +82,12 @@ parentPort.on('message', async (message) => {
       case 'NEW_TASKS':
         console.log(`📦 Procesando ${message.tasks.length} tareas nuevas`);
         for (const task of message.tasks) {
-          // console.log(`\n🔄 Procesando tarea (${task.name})`);
 
           logWithColor(`\n📧 Procesando tarea (${task.name})\n`, COLORS.MAGENTA);
 
           if (task.type === 'AUTOMATION') {
             const { result,tokenGPT, userId, db, auth, pageCost = 0.20 } = task.data;
             
-            // console.log('result 101 =>', JSON.stringify(result))
             const db_doc = await connectDB(`db_${userId}_docs`);
             // Procesar el documento con GPT
 
@@ -115,17 +112,13 @@ parentPort.on('message', async (message) => {
             let processedData = null;
             let telematel = null;
 
-            // console.log('\n\nfile 101 =>', file)
 
             processedData = await getGPTDataTelematel({
               attach: file,
               token: tokenGPT
             });
 
-            // console.log("\n\nprocessedData", processedData)
 
-            // console.log('\nprocessedData 101 =>', file)
-            // console.log('\nprocessedData 101 =>', processedData)
 
             if(processedData.error) {
               return parentPort.postMessage({
@@ -155,14 +148,12 @@ parentPort.on('message', async (message) => {
                 attach: file,
                 token: tokenGPT
               });
-              // console.log(`\n attachmentData sheetData ${JSON.stringify(processedData)}`)
 
            
               
               const spreadsheetId = "18ObbzTc5g-SzvFjw78PjOtwmZKdayqJcVr7_rwd4z5Q"
 
               let { sheetName = 'spam', ...sheetData } = processedData;
-              // console.log(`\n attachmentData sheetname ${sheetName}`)
               const processedSheetData = Object.entries(sheetData).reduce((acc, [key, value]) => {
                 acc[key] = typeof value === 'object' && value !== null ? JSON.stringify(value) : value;
                 return acc;
@@ -172,7 +163,6 @@ parentPort.on('message', async (message) => {
                 processedData: processedSheetData
               }])
 
-              // console.log("result_sheet", result_sheet)
               console.log('❌ Document skipped - Invalid invoice date or total amount');
 
               return parentPort.postMessage({
@@ -197,7 +187,6 @@ parentPort.on('message', async (message) => {
 
             // const telematel1 = await function_telematel()
 
-            // console.log(`\ntelematel 10144 => ${JSON.stringify(telematel1)}`)
 
             // const { telematelFilter } = require("./api/telematel");
             telematel = await telematelFilter({
@@ -215,7 +204,6 @@ parentPort.on('message', async (message) => {
 
 
             // const newDoc = await db_doc.insert(updateDoc);
-            // console.log(`📄 Nuevo documento añadido: ${result.name}`);
             await saveNotificationData({
               userId: userId
             })
@@ -301,11 +289,7 @@ const telematelFilter = async ({
   try {
     const { host, port, username, password } = config
 
-    // console.log('\n\nprocessedData 101 =>', password)
-    // return {
-    //   success: true,
-    //   data: '13456'
-    // }
+  
 
     let xmlFile;
     let xmlData;
@@ -328,8 +312,6 @@ const telematelFilter = async ({
     const obj = processItems(xmlData, processedData);
     let objFlatten = flattenTextNodes(obj)
 
-    // console.log("\n\nobj", obj.delivery.lines[0])
-    // console.log("\n\nobjFlatten", objFlatten.delivery)
     
     const tokenResponse = await axios.post(`http://${host}:${port}/gomanage/static/auth/j_spring_security_check`, {
       j_username: username,
@@ -551,7 +533,6 @@ const telematelFilter = async ({
       }
     }
   } catch (error) {
-    // console.log("\n\nERROR ON XML FILTER", error.message);
     console.log("\n\nERROR ON XML FILTER", error);
     return {
       success: false,

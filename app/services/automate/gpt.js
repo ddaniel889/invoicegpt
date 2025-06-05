@@ -153,7 +153,6 @@ const documentGPT = async ({
   };
 
   const systemPrompt = buildDynamicPrompt(items);
-  // console.log(`\n systemPrompt ${systemPrompt}`)
   const conversation = [
     {
       role: "user",
@@ -247,7 +246,6 @@ const getGPTData = async ({
     const fileBuffer = attach.buffer;
     let imageBuffers = [];
 
-    console.log('\n\nattach', attach)
     if (
       attach.mimetype === "application/pdf" ||
       attach.mimeType === "application/pdf"
@@ -265,13 +263,10 @@ const getGPTData = async ({
       }
     }
 
-    // console.log('\n\nimageBuffers', imageBuffers)
 
     let [sheetName, items] = await documentTypeGPT(imageBuffers[0].toString("base64"), token);
 
     // return { sheetName, items }
-    // console.log(`sheetName ${sheetName}`)
-    // console.log(`items ${JSON.stringify(items)}`)
     if (sheetName === "404") {
       return {
         status: 404,
@@ -300,8 +295,6 @@ const getGPTData = async ({
         items,
       });
 
-      // console.log("attemptResult", attemptResult)
-
 
       totalTokens += attemptResult.totalTokens || 0;
       totalPrice += attemptResult.totalPrice || 0;
@@ -328,7 +321,6 @@ const getGPTData = async ({
     }
 
     let mergedResult = mergeResults(allResults);
-    console.log("mergedResult", mergedResult)
     return {
       ...mergedResult,
       sheetName,
@@ -338,7 +330,7 @@ const getGPTData = async ({
       attachFileName: attach.filename,
     };
   } catch (error) {
-    console.log("\n\nERROR ON GETATTACHMENTDATA", error);
+    console.error("\n\nERROR ON GETATTACHMENTDATA", error);
     return {
       error: error.message || "An unexpected error occurred",
       totalTokens: 0,
@@ -372,7 +364,6 @@ const documentTypeGPT = async (image, token) => {
   const documentTypes = getDocumentTypes();
   // const filterDocs = require('../../../src/views/Dashboard/components/Automate/Components/FileInput/selectInfoToProcces/filterDocs.json');
 
-  console.log('documentTypes', documentTypes)
   const systemPrompt = `**INSTRUCCIONES**
   Tu tarea es analizar la imagen proporcionada para determinar qué tipo de documento es. 
   Debes seleccionar UNA SOLA opción de la siguiente lista de documentos disponibles:
@@ -446,7 +437,6 @@ const documentTypeGPT = async (image, token) => {
 
 const filterGpt = async (prompt, token) => {
   try {
-    console.log("prompt", prompt);
 
     const systemPrompt = `
     Puedes recibir 3 tipos de mensajes: 
@@ -545,7 +535,6 @@ const filterGpt = async (prompt, token) => {
       response.data.choices[0]?.message?.content || "No response";
     const [codeType, codeBlocks] = await extractCodeBlocks(titleDescription);
     const titleDescriptionParsed = JSON.parse(codeBlocks);
-    console.log("titleDescriptionParsed", titleDescriptionParsed);
     return titleDescriptionParsed;
   } catch (error) {
     console.error("Error calling OpenAI API:", error);
@@ -624,7 +613,6 @@ const filterImageGpt = async ({
 
     const result = response.data.choices[0].message.content;
 
-    console.log("result", result);
 
     // Calculate token usage for text (input + output)
     const inputTokens = systemPrompt.split(/\s+/).length;
@@ -655,7 +643,6 @@ const filterImageGpt = async ({
         totalPrice: totalCost,
       };
     }
-    // console.log("parsedResponse", parsedResponse);
     return { data: parsedResponse, totalTokens, totalPrice: finalPrice };
   } catch (e) {
     console.error("Error in documentGPT:", e);

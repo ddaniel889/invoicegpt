@@ -22,7 +22,7 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 //       );
 //       return res.data;
 //     } catch (error) {
-//       console.log("Error adding new payment intent:", error);
+//       console.error("Error adding new payment intent:", error);
 //       throw new Error("Failed to add new payment intent");
 //     }
 //   }
@@ -47,10 +47,9 @@ export const attachCustomPaymentMethod = createAsyncThunk(
           },
         }
       );
-      console.log("attachCustomPaymentMethod", res.data);
       return res.data;
     } catch (error) {
-      console.log("Error adding new payment intent:", error);
+      console.error("Error adding new payment intent:", error);
       throw new Error("Failed to add new payment intent");
     }
   }
@@ -76,7 +75,7 @@ export const createPaymentIntent = createAsyncThunk(
       );
       return res.data;
     } catch (error) {
-      console.log("Error adding new payment intent:", error);
+      console.error("Error adding new payment intent:", error);
       throw new Error("Failed to add new payment intent");
     }
   }
@@ -133,7 +132,7 @@ export const deletePaymentIntent = createAsyncThunk(
       );
       return res.data;
     } catch (error) {
-      console.log("Error adding new payment intent:", error);
+      console.error("Error adding new payment intent:", error);
       throw new Error("Failed to add new payment intent");
     }
   }
@@ -160,7 +159,7 @@ export const defaultPaymentIntent = createAsyncThunk(
       );
       return res.data;
     } catch (error) {
-      console.log("Error adding new payment intent:", error);
+      console.error("Error adding new payment intent:", error);
       throw new Error("Failed to add new payment intent");
     }
   }
@@ -188,7 +187,7 @@ export const defaultPaymentIntent = createAsyncThunk(
 //       );
 //       return res.data;
 //     } catch (error) {
-//       console.log("Error adding new payment intent:", error);
+//       console.error("Error adding new payment intent:", error);
 //       throw new Error("Failed to add new payment intent");
 //     }
 //   }

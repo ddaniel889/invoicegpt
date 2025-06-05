@@ -58,7 +58,6 @@ const convertToNumber = (input) => {
 };
 
 const mergeResults = (resultsArray) => {
-  // console.log("resultsArray from mergeResults", resultsArray);
   const mergedResult = {};
 
   resultsArray.forEach((result) => {
@@ -371,11 +370,7 @@ const saveAttachmentData = async ({ userId, docId, dovRev, data }) => {
     const dbAssets = await connectDB(`db_${userId}_assets`);
 
 
-    if (data?.documentType == "factura") {
-      console.log("EXITO ES UNA FACTURA");
-    } else {
-      console.log("IS DIGITAL TRASH!!");
-    }
+
 
     let contactId = uuidv4();
     // let docId = uuidv4();
@@ -466,7 +461,7 @@ const saveAttachmentData = async ({ userId, docId, dovRev, data }) => {
     await dbDocs.insert(doc);
     await dbContacts.insert(contact);
   } catch (err) {
-    console.log("err", err);
+    console.error("err", err);
   }
 };
 

@@ -21,7 +21,6 @@ const getTokenOnedrive = async (automate) => {
   let expiresIn = dataFromAuth.docs[0].expiresIn;
 
   if (Date.now() > expiresIn - 5 * 60 * 1000) {
-    // console.log("refreshing token", expiresIn - 5 * 60 * 1000, Date.now());
     const tokenResponse = await axios.post(
       "https://login.microsoftonline.com/common/oauth2/v2.0/token",
       new URLSearchParams({
@@ -114,8 +113,6 @@ async function getOneDriveFiles(automate) {
     };
 
     if (!noRuta) {
-      console.log("entro en noRuta");
-      console.log("", noTipos);
       // Buscar por cada ruta
       for (const rutaActual of ruta) {
         let archivos = await obtenerArchivosDesdeRuta(rutaActual);
@@ -129,8 +126,6 @@ async function getOneDriveFiles(automate) {
         }
         if (!noTipos) {
           archivos = archivos.filter((item) => {
-            console.log("item.file", item.file);
-            console.log("tipos file", tipos);
             return (
               item.file &&
               tipos.includes(item.file.mimeType.split("/").pop().toUpperCase())
@@ -146,17 +141,14 @@ async function getOneDriveFiles(automate) {
           });
         }
 
-        console.log("archivos 102", archivos);
 
         todosArchivos.push(...archivos);
       }
     } else {
-      console.log("entro en else");
       // Buscar en la raíz
       let archivos = await obtenerArchivosDesdeRuta();
 
       if (!noNombre) {
-        console.log("entro en nombre", archivos);
         archivos = archivos.filter((item) =>
           nombre.some((n) =>
             item.name.toLowerCase().startsWith(n.toLowerCase())
@@ -170,7 +162,6 @@ async function getOneDriveFiles(automate) {
               tipos.includes(item.name.split(".").pop().toUpperCase()))
         );
       } else if (!noFechas) {
-        console.log("entro en fechas", archivos);
         const start = new Date(startDate);
         const end = new Date(endDate);
         archivos = archivos.filter((item) => {
@@ -178,9 +169,7 @@ async function getOneDriveFiles(automate) {
           return modifiedDate >= start && modifiedDate <= end;
         });
       } else {
-        console.log("entro en else", archivos);
         archivos = archivos.filter((item) => item.file);
-        console.log("archivos filtrados", archivos);
       }
 
       todosArchivos = archivos;

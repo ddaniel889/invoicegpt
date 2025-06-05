@@ -19,7 +19,7 @@ export const createContact = createAsyncThunk(
       );
       return res.data;
     } catch (error) {
-      console.log("Error creating client:", error);
+      console.error("Error creating client:", error);
       if (error.response.status === 501) logout();
     }
   }
@@ -80,7 +80,7 @@ export const getAllContacts = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-      console.log("Error fetching user automations:", error);
+      console.error("Error fetching user automations:", error);
 
       if (error.response.status === 501) logout();
       throw error;
@@ -107,7 +107,7 @@ export const updateContact = createAsyncThunk(
       );
       return res.data;
     } catch (error) {
-      console.log("Error updating client:", error);
+      console.error("Error updating client:", error);
 
       if (error.response.status === 501) logout();
       throw error;
@@ -135,7 +135,7 @@ export const getOneContact = createAsyncThunk(
       );
       return res.data;
     } catch (error) {
-      console.log("Error get client:", error);
+      console.error("Error get client:", error);
 
       if (error.response.status === 501) logout();
       throw error;
@@ -161,7 +161,7 @@ export const deleteContacts = createAsyncThunk(
       );
       return res.data;
     } catch (error) {
-      console.log("Error updating client:", error);
+      console.error("Error updating client:", error);
 
       if (error.response.status === 501) logout();
       throw error;
@@ -187,7 +187,7 @@ export const deleteAllContacts = createAsyncThunk(
       );
       return res.data;
     } catch (error) {
-      console.log("Error updating client:", error);
+      console.error("Error updating client:", error);
 
       if (error.response.status === 501) logout();
       throw error;
@@ -214,7 +214,7 @@ export const getContactImage = createAsyncThunk(
   
       return response.data
     } catch (error) {
-      console.log("Error get client:", error);
+      console.error("Error get client:", error);
 
       if (error.response.status === 501) logout();
       throw error;

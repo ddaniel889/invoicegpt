@@ -22,7 +22,6 @@ const stripe = require("stripe")(
 //     const user = req.user
 //     const id = user._id.split('_').pop()
 
-//     console.log('Payment recurrent')
 //     const dbAccounts = await connectDB(`db_accounts`)
 //     const dbNotifications = await connectDB(`db_${id}_notifications`)
 
@@ -36,14 +35,12 @@ const stripe = require("stripe")(
 //       }
 //     })
 
-//     console.log('resp', notifications)
 
 //     const {} = req.body;
 
 
 //     const account = await dbAccounts.get(id)
 
-//     console.log('account', account)
 //     if(!account.clientIdStripe) {
 //       return res.status(301).send({
 //         success: false,
@@ -61,14 +58,13 @@ const stripe = require("stripe")(
 //           "Payment method not found for client",
 //       });
 //     }
-//     console.log("paymentMethodResponse", paymentMethodResponse);
+
 //     const { paymentMethodId, stripeCustomerId } = paymentMethodResponse;
 
 //     // If there's no customer ID, create a customer and attach the payment method
 //     let currentStripeCustomerId = stripeCustomerId;
 //     let clientEmail = clientId.split("_")[1];
 //     if (!currentStripeCustomerId) {
-//       console.log("Creating new Stripe customer...");
 //       const customer = await stripe.customers.create({
 //         email: clientEmail, // Use client email as identifier
 //         description: `Customer for ${clientEmail}`,
@@ -102,7 +98,6 @@ const stripe = require("stripe")(
 //       },
 //     });
 
-//     console.log("Payment intent created successfully:", paymentIntent.id);
 
 //     return res.status(200).send({
 //       clientSecret: paymentIntent.client_secret,
@@ -118,13 +113,7 @@ const stripe = require("stripe")(
 // const createPaymentIntentController = async (req, res) => {
 //   try {
 //     const { amount, currency } = req.body;
-//     console.log(
-//       "Creating payment intent for amount:",
-//       amount,
-//       "currency:",
-//       currency,
-//       "clientId:"
-//     );
+
 
 //     // Get the payment method ID and customer ID for the client
 //     const paymentMethodResponse = await getPaymentMethodService({
@@ -138,14 +127,12 @@ const stripe = require("stripe")(
 //           "Payment method not found for client",
 //       });
 //     }
-//     console.log("paymentMethodResponse", paymentMethodResponse);
 //     const { paymentMethodId, stripeCustomerId } = paymentMethodResponse;
 
 //     // If there's no customer ID, create a customer and attach the payment method
 //     let currentStripeCustomerId = stripeCustomerId;
 //     let clientEmail = clientId.split("_")[1];
 //     if (!currentStripeCustomerId) {
-//       console.log("Creating new Stripe customer...");
 //       const customer = await stripe.customers.create({
 //         email: clientEmail, // Use client email as identifier
 //         description: `Customer for ${clientEmail}`,
@@ -179,7 +166,7 @@ const stripe = require("stripe")(
 //       },
 //     });
 
-//     console.log("Payment intent created successfully:", paymentIntent.id);
+
 
 //     return res.status(200).send({
 //       clientSecret: paymentIntent.client_secret,
@@ -200,7 +187,6 @@ const createSetupIntentController = async (req, res) => {
       const totalCustomers = customers.data.length;
       let deletedCount = 0;
 
-      console.log(`\nIniciando eliminación de ${totalCustomers} clientes...\n`);
 
       for (const customer of customers.data) {
         try {
@@ -217,13 +203,10 @@ const createSetupIntentController = async (req, res) => {
           process.stdout.write('\r');
           process.stdout.write(`Progreso: [${bar}] ${progress}% (${deletedCount}/${totalCustomers})`);
           
-          console.log(`\nDeleted customer: ${customer.id}`);
         } catch (err) {
-          console.error(`\nError deleting customer ${customer.id}:`, err.message);
         }
       }
 
-      console.log('\n\nFinished deleting all Stripe customers');
       return;
     }
 
@@ -260,8 +243,6 @@ const createSetupIntentController = async (req, res) => {
     let successfulPayments = 0;
     let totalAmount = 0;
 
-    console.log(`\nIniciando procesamiento de ${totalAccounts} cuentas...\n`);
-
     for (let account of accounts) {
       if (!account.tokenMonth) account.tokenMonth = 1000
       if (!account.tokenUse) account.tokenUse = 1000
@@ -279,7 +260,6 @@ const createSetupIntentController = async (req, res) => {
         process.stdout.write(`Progreso: [${bar}] ${progress}% (${processedCount}/${totalAccounts})`);
         process.stdout.write(` | Pagos exitosos: ${successfulPayments} | Total: ${totalAmount.toFixed(2)}€`);
 
-        console.log(`\nProcessing account: ${account.email}`);
 
         // Create or retrieve Stripe customer
         let customer;
@@ -289,7 +269,6 @@ const createSetupIntentController = async (req, res) => {
           });
 
           if (customer.data.length === 0) {
-            console.log(`Creating new customer for ${account.email}`);
             const id = account._id.split('_').pop()
             customer = await stripe.customers.create({
               email: account.email,
@@ -300,7 +279,6 @@ const createSetupIntentController = async (req, res) => {
             // Verificar si el customer sigue existiendo en Stripe
             try {
               const customerDetails = await stripe.customers.retrieve(customer.id);
-              console.log(`Found existing customer: ${customer.id}`);
 
               // Verificar si ya se cobró este mes
               const lastPaymentDate = customerDetails.metadata?.lastPaymentDate;
@@ -311,13 +289,11 @@ const createSetupIntentController = async (req, res) => {
                 const currentMonth = (currentDate.getMonth() + 1).toString().padStart(2, '0');
 
                 if (lastYear === currentYear.toString() && lastMonth === currentMonth) {
-                  console.log(`\x1b[33mSkipping payment for ${account.email} - already charged this month (${lastPaymentDate})\x1b[0m`);
                   continue;
                 }
               }
             } catch (retrieveError) {
               if (retrieveError.code === 'resource_missing') {
-                console.log(`Customer ${customer.id} no longer exists, creating new one`);
                 const id = account._id.split('_').pop()
                 customer = await stripe.customers.create({
                   email: account.email,
@@ -347,7 +323,6 @@ const createSetupIntentController = async (req, res) => {
           // Verificar si el método de pago está establecido como predeterminado
           const customerDetails = await stripe.customers.retrieve(customer.id);
           if (customerDetails.invoice_settings?.default_payment_method !== defaultPaymentMethodId) {
-            console.log('Setting payment method as default');
             await stripe.customers.update(customer.id, {
               invoice_settings: {
                 default_payment_method: defaultPaymentMethodId
@@ -355,7 +330,6 @@ const createSetupIntentController = async (req, res) => {
             });
           }
         } else {
-          console.log('No payment method found for customer, creating test payment method');
           const paymentMethod = await stripe.paymentMethods.create({
             type: 'card',
             card: {
@@ -373,8 +347,6 @@ const createSetupIntentController = async (req, res) => {
               default_payment_method: paymentMethod.id
             }
           });
-
-          console.log('Test payment method created and attached to customer');
 
           // Get updated payment methods after potential creation
           const updatedPaymentMethods = await stripe.paymentMethods.list({
@@ -395,9 +367,6 @@ const createSetupIntentController = async (req, res) => {
             off_session: true,
             confirm: true
           });
-
-          console.log(`Payment successful for ${account.email}`);
-          console.log(`Amount charged: ${account.tokenMonth}€`);
 
           // Update customer metadata with payment date and total amount
           const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
@@ -434,10 +403,6 @@ const createSetupIntentController = async (req, res) => {
       }
     }
 
-    console.log('\n\nProceso completado');
-    console.log(`Total de cuentas procesadas: ${processedCount}`);
-    console.log(`Pagos exitosos: ${successfulPayments}`);
-    console.log(`Total cobrado: ${totalAmount.toFixed(2)}€`);
   } catch (err) {
     console.error(`\x1b[31mError in createSetupIntentController: ${err.message}\x1b[0m`);
     // return res.status(500).send({ error: "Error creating setup intent" });
@@ -568,12 +533,6 @@ const createCustomPaymentIntentController = async (req, res) => {
 
     // Create a payment intent with restricted automatic payment methods
 
-    console.log("Creating payment intent with", {
-      amount,
-      currency,
-      stripeCustomerId: dbUser.stripeCustomerId,
-      paymentMethodId: dbUser.paymentMethodId,
-    });
 
     const paymentIntent = await stripe.paymentIntents.create({
       amount,
@@ -588,7 +547,6 @@ const createCustomPaymentIntentController = async (req, res) => {
       },
     });
 
-    console.log("Payment Intent Status:", paymentIntent.status);
     if (paymentIntent.status !== "succeeded") {
       throw new Error(
         `Payment confirmation failed with status: ${paymentIntent.status}`
@@ -612,7 +570,7 @@ const deletePaymentMethod = async (req, res) => {
   const { paymentMethodId } = req.body;
   const user = req.user; // Asegurate de tener `user` disponible, por ejemplo desde un middleware auth
 
-  console.log('Método de pago a eliminar:', paymentMethodId);
+
 
   try {
     
@@ -648,7 +606,7 @@ const deletePaymentMethod = async (req, res) => {
 const setDefaultPaymentMethod = async (req, res) => {
   const { paymentMethodId } = req.body;
   const user = req.user;
-console.log('cambiando a default')
+
   try {
     // // 1. Conectarse a la base de datos
     const db = await connectDB("db_accounts");

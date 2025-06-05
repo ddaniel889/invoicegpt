@@ -223,7 +223,7 @@ const automationsSlices = createSlice({
             }
           });
         } catch (error) {
-          console.log(error);
+          console.error(error);
           alert(error);
         }
         state.allVariablesFromEnPointUse = variables;
@@ -252,7 +252,7 @@ const automationsSlices = createSlice({
             }
           });
         } catch (error) {
-          console.log(error);
+          console.error(error);
           alert(error);
         }
         state.allVariablesFromEnPointUse = variables;
@@ -294,7 +294,7 @@ const automationsSlices = createSlice({
             }
           });
         } catch (error) {
-          console.log(error);
+          console.error(error);
           alert(error);
         }
         state.allVariablesFromEnPointUse = variables;
@@ -323,7 +323,7 @@ const automationsSlices = createSlice({
             }
           });
         } catch (error) {
-          console.log(error);
+          console.error(error);
           alert(error);
         }
         state.allVariablesFromEnPointUse = variables;
@@ -406,7 +406,7 @@ const automationsSlices = createSlice({
             });
           });
         } catch (error) {
-          console.log(error);
+          console.error(error);
           alert(error);
         }
 
@@ -586,7 +586,7 @@ const automationsSlices = createSlice({
             }
           });
         } catch (error) {
-          console.log(error);
+          console.error(error);
           alert(error);
         }
         state.tryConnectionAutomate = { data, success: true };
@@ -605,7 +605,6 @@ const automationsSlices = createSlice({
       })
       .addCase(getTelematelToken.fulfilled, (state, action) => {
         state.loading = false;
-        console.log("action.payload getTelematelToken ==>", action.payload);
         state.authTelematel = action.payload;
       })
       .addCase(getTelematelToken.rejected, (state, action) => {
