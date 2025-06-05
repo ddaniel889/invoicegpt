@@ -657,7 +657,10 @@ const [popupPosition, setPopupPosition] = useState(null);
 
 
       if (id === item.ETag) {
+        dispatch(selectDocument(null));
+        setSelectedFileS3(null)
         navigate("/admin/panel");
+
       }
 
   };

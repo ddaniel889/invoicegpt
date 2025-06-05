@@ -192,7 +192,7 @@ export default function InvoiceForm({
   const { user, selectedDocument } = useSelector((state) => state.user);
 
   useEffect(() => {
-    if (selectedDocument) {
+    // if (selectedDocument) {
       let fullKey = selectedDocument?.item?.Key.split("/").pop(); // Obtiene solo el nombre del archivo
 
       // Si empieza con "FILE-<uuid>_", lo removemos
@@ -202,7 +202,7 @@ export default function InvoiceForm({
       const fileName = match ? match[1] : fullKey;
 
       setFileNameS3(fileName);
-    }
+    // }
   }, [selectedDocument]);
 
   const inputRef = useRef(null);
@@ -385,7 +385,7 @@ const setOrderedTable= () => {
                   }
                   setEditingName(false);
                 }}
-                value={fileNameS3}
+                value={`${fileNameS3}`}
                 onChange={(e) => setFileNameS3(e.target.value)} // actualiza el valor
                 onKeyDown={async (e) => {
                   if (e.key === "Enter") {
