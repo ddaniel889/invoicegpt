@@ -87,11 +87,12 @@ const getChatMessagesController = async (req, res) => {
     }
 
     const chat = result.docs[0];
-
     return res.json({
       success: true,
       messages: chat.messages || [],
       chatName: chat.name,
+      autoClear:chat.autoClear,
+      searchInWeb:chat.searchInWeb
     });
   } catch (error) {
     console.error("Error en getChatMessagesController:", error);
@@ -201,16 +202,72 @@ const restartLastMessageController = async (req, res) => {
 
     const chat = result.docs[0];
 
-    if (!Array.isArray(chat.messages) || chat.messages.length === 0) {
-      return res.status(400).json({
+    // if (!Array.isArray(chat.messages) || chat.messages.length === 0) {
+    //   return res.status(400).json({
+    //     success: false,
+    //     error: "El chat no contiene mensajes para eliminar",
+    //   });
+    // }
+
+    // Eliminar el último mensaje
+    // if(chat.autoClear) chat.messages = [];
+    chat.autoClear = !chat.autoClear;
+    // Guardar el documento actualizado
+    await db.insert(chat);
+
+    // const lastMessage = chat.messages[chat.messages.length - 1] || null;
+
+    return res.json({
+      success: true,
+      message: "Último mensaje eliminado",
+      lastMessage:null,
+    });
+
+  } catch (error) {
+    console.error("Error en popLastMessageController:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Error al procesar el chat",
+    });
+  }
+};
+const searchInWebController = async (req, res) => {
+  const user = req.user;
+  console.log('eliminando todos los mensajes por el auto clear')
+  const { chatId } = req.params;
+
+  const id = user._id.split("_").pop();
+
+  try {
+    const dbName = `db_${id}_chat`;
+    const db = await connectDB(dbName);
+
+    const result = await db.find({
+      selector: {
+        _id: chatId,
+      },
+      limit: 1,
+    });
+
+    if (!result.docs || result.docs.length === 0) {
+      return res.status(404).json({
         success: false,
-        error: "El chat no contiene mensajes para eliminar",
+        error: "Chat no encontrado",
       });
     }
 
-    // Eliminar el último mensaje
-    chat.messages = [];
+    const chat = result.docs[0];
 
+    // if (!Array.isArray(chat.messages) || chat.messages.length === 0) {
+    //   return res.status(400).json({
+    //     success: false,
+    //     error: "El chat no contiene mensajes para eliminar",
+    //   });
+    // }
+
+    // Eliminar el último mensaje
+    // if(chat.autoClear) chat.messages = [];
+    chat.searchInWeb = !chat.searchInWeb;
     // Guardar el documento actualizado
     await db.insert(chat);
 
@@ -258,7 +315,7 @@ const sendMessageController = async (req, res) => {
   const id = user._id.split("_").pop();
   const { chatId } = req.params;
   const text = req.body.toString().replace("text=", "");
-
+console.log('enviando mensaje')
   // Extraer text y agent del JSON en newMessage.text
   const parsedText = JSON.parse(text);
   const messageText = parsedText.text; 
@@ -279,7 +336,7 @@ const sendMessageController = async (req, res) => {
   // }
 
   const result_meet = await meetGPT(res, messageText, tokenGPT, id, user._id,language,description,tone,answer);
-
+console.log('test111')
   // return false
 
   const sanitizeDbName = (str) => {
@@ -308,10 +365,12 @@ const sendMessageController = async (req, res) => {
         _id: chatId,
       },
     });
-
     let chat = result.docs[0];
-    let isNewChat = false;
+    console.log('chat',chat)
 
+    if(chat?.autoClear) chat.messages = []
+
+    let isNewChat = false;
     if (!result.docs || result.docs.length === 0) {
       isNewChat = true;
       chat = {
@@ -350,6 +409,7 @@ const sendMessageController = async (req, res) => {
     chat.messages.push(botMessage);
 
     if (isNewChat) {
+      console.log('insertando en nuevo')
       await dbChat.insert({
         ...chat,
         messages: chat.messages,
@@ -357,6 +417,7 @@ const sendMessageController = async (req, res) => {
         updatedAt: new Date().toISOString(),
       });
     } else {
+      console.log('insertando en ya creado')
       await dbChat.insert({
         ...chat,
         messages: chat.messages,
@@ -1208,5 +1269,6 @@ module.exports = {
   deleteMessageController,
   deleteAllChatsAgentsController,
   getAgentImagesController,
-  restartLastMessageController
+  restartLastMessageController,
+  searchInWebController
 };

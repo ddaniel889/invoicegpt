@@ -185,6 +185,7 @@ useEffect(() => {
       inputRef.current.click();
     }
   };
+  console.log('sortedData',sortedData)
   return (
     <div ref={ref} className={styles.clientsTable}>
         <div className={styles.scrollWrapper}>

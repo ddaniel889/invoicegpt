@@ -56,5 +56,6 @@
     "termsAndMethodsPayment": "支払い条件と方法",
     "exampleTermsAndMethod": "例：支払い期限は15日以内です",
     "corporateLogo": "企業ロゴ" ,
-    "signature": "署名" 
+    "signature": "署名" ,
+    "expirationDate": "有効期限"
 }
