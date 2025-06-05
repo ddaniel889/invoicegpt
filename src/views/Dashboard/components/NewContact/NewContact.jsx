@@ -711,26 +711,55 @@ useEffect(() => {
 
       const [localCategory, setLocalCategory] = useState(false)
 
-
-  // await dispatch(createVariable({variableData:{title:"category", type:"category", contacts:contactData.type}}))
-
   const fnCategoryFind = async () => {
     const {payload} = await dispatch(getVariable({type:'category'}))
-    if(payload.data.length > 0){
-       
-    }else{
-  setLocalCategory(['other','contact', 'company', 'worker', 'client', 'supplier'])
-  dispatch(createVariable({variableData:{title:"category", type:"category", contacts:['other','contact', 'company', 'worker', 'client', 'supplier']}}))
+    if(payload?.data[0]?.contacts?.length > 0){}
+    else{
+      dispatch(
+        createVariable({
+          variableData: {
+            title: "category",
+            type: "category",
+            contacts: [
+              "other",
+              "contact",
+              "company",
+              "worker",
+              "client",
+              "supplier",
+            ],
+          },
+        })
+      );
     }
   }
 useEffect(() => {
   if(!localCategory) {
-   const newCategory = fnCategoryFind()
+    fnCategoryFind()
    setLocalCategory(true)
   }
 },[])
 
 
+const handleCategory = () => {
+  const fn = async () => {
+   let {payload} = await dispatch(getVariable({type:'category'}))
+   if(payload?.data[0]?.contacts?.length > 0){
+    if(payload?.data[0]?.contacts?.find(cat => cat == inputValue)){
+    let newCategory = payload?.data[0]?.contacts?.filter(cat => cat != inputValue)
+    await dispatch(createVariable({variableData:{title:"category", type:"category", contacts:newCategory}}))
+    } else{
+    await dispatch(createVariable({variableData:{title:"category", type:"category", contacts:[...category.contacts, inputValue ]}}))
+  }
+  await dispatch(getVariable({type:'category'}))
+    }
+   }
+
+   
+  fn()
+  setInputValue(null)
+  setShowInput(false);
+  }
 
   return (
     <div>
@@ -926,11 +955,7 @@ useEffect(() => {
                                 placeholder="Nueva categoria"
                                 onKeyDown={(e) => {
                                   if (e.key === "Enter") {
-                                    dispatch(createVariable({variableData:{title:"category", type:"category", contacts:[
-                                      ...category.contacts, inputValue
-                                    ]}}))
-                                    setInputValue(null)
-                                    setShowInput(false)
+                                    handleCategory()
                                   }
                                 }}
                                 style={{
