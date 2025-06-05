@@ -878,7 +878,7 @@ const NewAgentComponent = ({
 
             <InputWithTitle
               value={localAgent.name}
-              onChange={handleChange}
+              onChange={(e) => handleChange({name:'name',newValue:e.target.value})}
               bgColor="#F4F4F4"
               titleColor="#18181B"
               placeholder={"Name your GPT"}

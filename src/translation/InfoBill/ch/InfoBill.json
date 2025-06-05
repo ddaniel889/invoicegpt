@@ -56,5 +56,6 @@
     "termsAndMethodsPayment": "支付条款和方式",
     "exampleTermsAndMethod": "例如，付款期限为15天" ,
     "corporateLogo": "企业标志",
-    "signature": "签名" 
+    "signature": "签名" ,
+    "expirationDate": "到期日" 
 }

@@ -26,6 +26,9 @@
     padding: 8px;
     outline: none;
     border: none;
+    &:disabled{
+      background-color: transparent;
+    }
   }
 
 }
@@ -160,7 +163,7 @@ overflow-x: auto;
 .newClientContainer {
   /* background-color: white; */
   box-sizing: border-box;
-  width: 75%;
+  width: 100%;
   padding: 10px;
   margin: 0 auto;
   border-radius: 10px;

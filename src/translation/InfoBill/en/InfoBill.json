@@ -56,5 +56,6 @@
     "termsAndMethodsPayment": "Terms and Methods of Payment",
     "exampleTermsAndMethod": "e.g. Payment is due within 15 days" ,
     "corporateLogo": "Corporate Logo",
-    "signature": "Signature" 
+    "signature": "Signature" ,
+    "expirationDate": "Expiration Date" 
 }

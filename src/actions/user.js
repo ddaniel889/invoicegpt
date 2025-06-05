@@ -647,7 +647,7 @@ export const getAllNotifications = createAsyncThunk(
       skip = 0,
       sortDate,
       sortAlpha,
-      statusFilter
+      sortType
     },
     { rejectWithValue }
   ) => {
@@ -658,7 +658,7 @@ export const getAllNotifications = createAsyncThunk(
 
       const res = await apiBackend.post(
         `/user/getAllNotifications?search=${search}&limit=${limit}&skip=${skip}`,
-        { sortDate,sortAlpha },
+        { sortDate,sortAlpha,sortType },
         {
           headers: { Authorization: `Bearer ${token}` },
         }

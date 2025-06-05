@@ -386,28 +386,30 @@ const Assets = () => {
             ref={inputRef}
               type="checkbox"
               name="clientSelected"
-              onChange={() => toggleClientSelection(row?.id)}
+              onChange={() => {}}
               onClick={(e) => {
                 e.stopPropagation();
-                selectClient(row._id);
-                setAllAssetsInfo((prevState) => {
-                  const exists = prevState.some(
-                    (asset) => asset._id === row._id
-                  );
-
-                  if (exists) {
-                    // Si existe, eliminarlo
-                    return prevState.filter((asset) => asset._id !== row._id);
-                  } else {
-                    // Si no existe, agregarlo
-                    return [...prevState, row];
-                  }
-                });
+               
               }}
               checked={clientSelected.includes(row._id)}
             />
                 <div className={styles.inputContainer} onClick={(e) => {
               e.stopPropagation();
+              toggleClientSelection(row?._id)
+              selectClient(row._id);
+              setAllAssetsInfo((prevState) => {
+                const exists = prevState.some(
+                  (asset) => asset._id === row._id
+                );
+
+                if (exists) {
+                  // Si existe, eliminarlo
+                  return prevState.filter((asset) => asset._id !== row._id);
+                } else {
+                  // Si no existe, agregarlo
+                  return [...prevState, row];
+                }
+              });
               handleDivClick()
             }}></div>
           </div>

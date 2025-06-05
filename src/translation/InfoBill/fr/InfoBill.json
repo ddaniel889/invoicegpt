@@ -56,5 +56,6 @@
     "termsAndMethodsPayment": "Conditions et modes de paiement",
     "exampleTermsAndMethod": "ex. Le paiement est dû dans un délai de 15 jours",
     "corporateLogo": "Logo d'entreprise",
-    "signature": "Signature"
+    "signature": "Signature",
+    "expirationDate": "Date d'expiration"
 }

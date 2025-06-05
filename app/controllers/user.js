@@ -1277,31 +1277,17 @@ const getAllNotificationsController = async (req, res) => {
   try {
     const { user } = req;
     const { limit = 99999, skip = 0, search } = req.query;
-    const { sortDate, sortAlpha, statusFilter } = req.body;
+    const { sortDate, sortAlpha, statusFilter, sortType } = req.body;
 
-    // console.log('Orden alfabético:', sortAlpha);
-    // console.log('Filtro por fecha:', sortDate);
-
-    let notificationResult
-    let totalNotificationsFiltered
-    let filtered
+    let notificationResult;
+    let totalNotificationsFiltered;
+    let filtered;
 
     const mergeArraysById = (arr1, arr2) => {
       const map = new Map();
-
-      // Primero agregamos todos los del primer array
-      for (const item of arr1) {
-        map.set(item._id, item);
-      }
-
-      // Luego agregamos los del segundo array (sobrescriben si hay coincidencias)
-      for (const item of arr2) {
-        map.set(item._id, item);
-      }
-      console.log('esto es map', map)
-      // Devolvemos los valores únicos
+      for (const item of arr1) map.set(item._id, item);
+      for (const item of arr2) map.set(item._id, item);
       return Array.from(map.values());
-      ;
     };
 
     const extractedId = user._id.split("_").pop();
@@ -1309,113 +1295,79 @@ const getAllNotificationsController = async (req, res) => {
 
     let selector = {};
 
-    // 🗓️ Filtro por fecha (createdAt o updatedAt)
+    // 🗓️ Filtro por fecha
     if (sortDate) {
       const now = new Date();
       let limitDate = new Date();
-
       switch (sortDate) {
-        case "1month":
-          limitDate.setMonth(now.getMonth() - 1);
-          break;
-        case "3month":
-          limitDate.setMonth(now.getMonth() - 3);
-          break;
-        case "6month":
-          limitDate.setMonth(now.getMonth() - 6);
-          break;
-        case "1year":
-          limitDate.setFullYear(now.getFullYear() - 1);
-          break;
-        default:
-          limitDate = null;
+        case "1month": limitDate.setMonth(now.getMonth() - 1); break;
+        case "3month": limitDate.setMonth(now.getMonth() - 3); break;
+        case "6month": limitDate.setMonth(now.getMonth() - 6); break;
+        case "1year": limitDate.setFullYear(now.getFullYear() - 1); break;
+        default: limitDate = null;
       }
 
       if (limitDate) {
-        selector = {
-          $or: [
-            { createdAt: { $gt: limitDate.toISOString() } },
-            { updatedAt: { $gt: limitDate.toISOString() } },
-          ],
-        };
+        selector.$or = [
+          { createdAt: { $gt: limitDate.toISOString() } },
+          { updatedAt: { $gt: limitDate.toISOString() } },
+        ];
       }
     }
 
-
+    // 🔍 Filtro por búsqueda (search en `title`)
     if (search) {
-      selector = {
-        ...selector,
-
-        title: {
-          $regex: `(?i)${search}`
-        },
-      };
+      selector.title = { $regex: `(?i)${search}` };
     }
+
+    // 📌 Filtro por estado
     if (statusFilter && statusFilter !== "Todos") {
       selector.status = statusFilter;
     }
-    // console.log('esto es selector', selector)
-    // console.log('esto es limit', limit)
-    // console.log('esto es skip', skip)
 
+    // 🏷️ Filtro por tipo (sortType)
+    if (sortType && sortType !== "Todos") {
+      selector.type = sortType;
+    }
+
+    // 🔍 Si hay búsqueda en texto interno de notificaciones
     if (search) {
-      let notifications = await dbNotifications.find({ selector: {}, });
-      filtered = notifications.docs.filter(doc =>
+      const allNotifications = await dbNotifications.find({ selector: {} });
+      filtered = allNotifications.docs.filter(doc =>
         doc.notifications?.some(n =>
           n.text.toLowerCase().includes(search.toLowerCase())
         )
       );
-
     }
-    if (search || sortDate) {
-      const total = await dbNotifications.find({
-        selector,
-      });
 
+    if (search || sortDate || sortType) {
+      const total = await dbNotifications.find({ selector });
       const notificationfiltered = await dbNotifications.find({
-
         selector,
         limit: parseInt(limit),
         skip: parseInt(skip),
       });
 
       if (search) {
-        totalNotificationsFiltered = mergeArraysById(total.docs, filtered)
-        notificationResult = mergeArraysById(notificationfiltered.docs, filtered)
+        totalNotificationsFiltered = mergeArraysById(total.docs, filtered);
+        notificationResult = mergeArraysById(notificationfiltered.docs, filtered);
       } else {
-        totalNotificationsFiltered = total.docs
-        notificationResult = notificationfiltered.docs
+        totalNotificationsFiltered = total.docs;
+        notificationResult = notificationfiltered.docs;
       }
-
-    }
-    else if (selector.status) {
-      notificationResult = await dbNotifications.find({
-
-        selector,
-        limit: parseInt(limit),
-        skip: parseInt(skip),
-      });
-      totalNotificationsFiltered = await dbNotifications.find({
-        selector,
-      });
-
     } else {
-      // 📦 Obtener notificaciones
-      notificationResult = await dbNotifications.find({
+      const response = await dbNotifications.find({
         selector,
         limit: parseInt(limit),
         skip: parseInt(skip),
       });
-      notificationResult = notificationResult.docs
 
+      notificationResult = response.docs;
     }
+
     let notifications = notificationResult;
 
-
-
-
-
-    // 🔤 Orden alfabético por "title"
+    // 🔤 Orden alfabético
     if (sortAlpha) {
       notifications.sort((a, b) => {
         const aTitle = a.title?.toLowerCase() || "";
@@ -1426,26 +1378,20 @@ const getAllNotificationsController = async (req, res) => {
       });
     }
 
-
-
-    // 📊 Total de notificaciones (sin paginar)
+    // 📊 Total sin filtros (solo para paginación)
     const total = await dbNotifications.find({
       selector: {},
       fields: ["_id"],
       limit: 10000,
     });
 
-    // console.log('notificaciones ordenadas:',notifications)
-    console.log('esto es total', total.docs.length)
+    let localSkip = skip;
+    let localTotal = total.docs.length;
 
-    let localSkip = skip
-    let localTotal = total.docs.length
-    if (search || sortDate) {
-      console.log('esto es totalClientes length', totalNotificationsFiltered.length)
-      localSkip = 1
-      localTotal = totalNotificationsFiltered.length
+    if (search || sortDate || sortType) {
+      localSkip = 1;
+      localTotal = totalNotificationsFiltered.length;
     }
-
 
     return res.status(200).send({
       success: true,
@@ -1460,6 +1406,7 @@ const getAllNotificationsController = async (req, res) => {
     return res.status(500).send("Error getting notifications");
   }
 };
+
 
 const deleteNotificationController = async (req, res) => {
   try {

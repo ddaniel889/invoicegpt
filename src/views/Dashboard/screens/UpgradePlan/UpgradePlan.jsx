@@ -270,7 +270,7 @@ const UpgradePlanModal = ({
           </div>
           <p className={styles.bottomText}>
             * {t("obtain")}{" "}
-            <a href="/help" className={styles.link}>
+            <a href="/help/yourAccount" className={styles.link}>
               {t("moreInformation")}
             </a>{" "}
             {t("aboutTaxesDuties")}

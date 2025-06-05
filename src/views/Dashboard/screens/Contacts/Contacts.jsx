@@ -503,28 +503,30 @@ const popupButtonRef = useRef([]);
               ref={inputRef}
               type="checkbox"
               name="contactSelected"
-              onChange={() => toggleContactSelection(row?.id)}
+              onChange={() => {}}
               onClick={(e) => {
                 e.stopPropagation(); // Detener la propagación del clic al tr
-                selectContact(index, row);
-                setAllAssetsInfo((prevState) => {
-                  const exists = prevState.some(
-                    (asset) => asset._id === row._id
-                  );
-
-                  if (exists) {
-                    // Si existe, eliminarlo
-                    return prevState.filter((asset) => asset._id !== row._id);
-                  } else {
-                    // Si no existe, agregarlo
-                    return [...prevState, row];
-                  }
-                });
+               
               }}
               checked={contactSelected.includes(row._id) ? true : false}
             />
             <div className={styles.inputContainer} onClick={(e) => {
               e.stopPropagation();
+              toggleContactSelection(row?._id)
+              selectContact(index, row);
+              setAllAssetsInfo((prevState) => {
+                const exists = prevState.some(
+                  (asset) => asset._id === row._id
+                );
+
+                if (exists) {
+                  // Si existe, eliminarlo
+                  return prevState.filter((asset) => asset._id !== row._id);
+                } else {
+                  // Si no existe, agregarlo
+                  return [...prevState, row];
+                }
+              });
               handleDivClick()
             }}></div>
           </div>

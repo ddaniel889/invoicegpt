@@ -19,6 +19,8 @@ import { ReactComponent as GrayDiagonalArrow } from "../../assets/GrayDiagonalAr
 import { ReactComponent as ImageIcon } from "../../assets/imageIcon.svg";
 import { ReactComponent as HelpIconChat } from "../../assets/helpIconChat.svg";
 import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
+import { ReactComponent as SoundOnIcon } from "../../assets/SoundOnIcon.svg";
+import { ReactComponent as SoundOffIcon } from "../../assets/SoundOffIcon.svg";
 import { ReactComponent as Pinned } from "../../assets/PinnedIcon.svg";
 import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
 import { ReactComponent as IconAttach } from "../../assets/attach.svg";
@@ -70,6 +72,7 @@ import {
   getImagesAgents,
   getPublicAgents,
   restartLastMessage,
+  searchInWebAction,
 } from "../../../../actions/chat.js";
 
 import { apiUrl } from "../../../../apiBackend.js";
@@ -888,7 +891,13 @@ export const ChatBody = ({
   containsArroba,
   handleSelectItem,
   parseText,
-  windowWidth
+  windowWidth,
+  currentChat,
+  setSearchInWeb,
+  searchInWeb,
+  setTokenInput,
+  setTokenOutput,
+  setTimeToFinishResponse,
 }) => {
   useEffect(() => {
     if (!inputValue && proptText) {
@@ -1306,11 +1315,9 @@ export const ChatBody = ({
     }
   }, [groupedMessages]);
 
-
   const restartLastMessageFn = async () => {
     setAutoClear((prev) => !prev)
-    // chatId
-    // const res = await dispatch(restartLastMessage({ chatId }));
+    const res = await dispatch(restartLastMessage({ chatId }));
     // if (res.meta.requestStatus == 'fulfilled') {
     //   setMessages(prev => prev.slice(0, -1));
     //   handleChat({
@@ -1321,6 +1328,14 @@ export const ChatBody = ({
     //   });
     // }
   };
+
+  const searchInWebFn = async () => {
+    setSearchInWeb((prev) => !prev)
+
+    const res = await dispatch(searchInWebAction({ chatId }));
+  }
+
+
 
   return (
     <div
@@ -1333,7 +1348,7 @@ export const ChatBody = ({
         <div className={styles.messageDrag}>
           <div className={styles.messageDragContainer}>
             <div className={styles.messageDragAgent}>
-              {[1,2,3,4,5,6,7,8,9,10].map((item, index) => (
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((item, index) => (
                 <div key={index} className={styles.messageDragAgentItem}>
                   hello agent
                 </div>
@@ -1349,7 +1364,7 @@ export const ChatBody = ({
         </div>
 
         <div
-        style={{display: 'none'}}
+          style={{ display: 'none' }}
           className={`${styles.messageContainer} `}
           ref={messageContainerRef}
         >
@@ -1606,27 +1621,99 @@ export const ChatBody = ({
               {tokenOutput > 0 && (
                 <span> <Arrow className={styles.downArrow} />{tokenOutput} </span>
               )}
+              {/* {true > 0 && (
+                <span>
+                  {500 < 1000
+                    ? `${500} ms`
+                    : `${(500 / 1000).toFixed(2)} s`}
+                </span>
+              )}
+              {true > 0 && (
+                <span> <Arrow className={styles.upArrow} />{tokenInput} </span>
+              )}
+              {true > 0 && (
+                <span> <Arrow className={styles.downArrow} />{tokenOutput} </span>
+              )} */}
             </div>
           </div>
           <div >
-              <div
-                className={`${styles.chat} ${isLoadBot && styles.chatContainerBorderAnimation}`}
-                onDragOver={(e) => e.preventDefault()} // Necesario para permitir el drop
-                onDrop={(e) => {
-                  e.preventDefault();
-                  const files = e.dataTransfer.files;
-                  if (files && files.length > 0) {
-                    const file = files[0];
-                    const isPDF =
-                      file.type === "application/pdf" ||
-                      file.name.toLowerCase().endsWith(".pdf");
+            <div
+              className={`${styles.chat} ${isLoadBot && styles.chatContainerBorderAnimation}`}
+              onDragOver={(e) => e.preventDefault()} // Necesario para permitir el drop
+              onDrop={(e) => {
+                e.preventDefault();
+                const files = e.dataTransfer.files;
+                if (files && files.length > 0) {
+                  const file = files[0];
+                  const isPDF =
+                    file.type === "application/pdf" ||
+                    file.name.toLowerCase().endsWith(".pdf");
 
-                    if (!isPDF) {
-                      alert("Solo se permiten archivos PDF.");
-                      return;
-                    }
+                  if (!isPDF) {
+                    alert("Solo se permiten archivos PDF.");
+                    return;
+                  }
+
+
+                  handleFileChange({ target: { files } }); // Simula el input
+                }
+              }}
+            >
+              {containsArroba &&
+                <ContactsPopup
+                  ref={contactsRef}
+                  handleSelectItem={handleSelectItem}
+                  type={'chat'}
+                  inputValue={inputValue.split("@").pop()}
+                  customStyle={{
+                    top: "initial",
+                    bottom: "100%", width: "55%",
+                    padding: "4px", maxWidth: "270px",
+                    background: "#fafafa", boxShadow: "0 2px 10px #0000001a", gap: "0px"
+                  }}
+                  handleClickFocus={handleClickFocus}
+                />
+              }
+              {inputValue && <div style={{
+                transform: `translateY(-${scrollTop - 2}px)`,
+              }} className={`${styles.highlight}`} aria-hidden="true">{parseText(inputValue)}</div>}
+              <textarea
+                ref={textareaRef}
+                spellCheck="false"
+                type="text"
+                placeholder={
+                  selectedAgent
+                    ? t("talkWith") + " " + selectedAgent?.name
+                    : t("talkToFacturaGPT")
+                }
+                value={inputValue}
+                onFocus={() => setIsFocused(true)}
+                onBlur={(e) => {
+                  setIsFocused(false)
+                  handleBlur(e)
+                }}
+                onChange={(e) => {
+                  setInputValue(e.target.value)
+                  setTokenInput(0)
+                  setTokenOutput(0)
+                  setTimeToFinishResponse(0)
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    setInputValue("");
+                    // verifyToken(e.target.value);
+                    e.preventDefault(); // Prevents newline
+                    handleChat({
+                      text: inputValue,
+                      agent: selectedAgent?.name,
+                      agentId: selectedAgent?._id,
+                      file: filePayload,
+                    });
+                    setFilePayload(null);
+                    setFileInfo(null);
 
                     handleFileChange({ target: { files } }); // Simula el input
+
                   }
                 }}
               >
@@ -1708,6 +1795,14 @@ export const ChatBody = ({
                 )}
                 <div className={styles.optionsChat}>
                   <div>
+
+                    <p>{fileInfo.name}</p>
+                    <span>{fileInfo.name.split(".").pop()}</span>
+                  </div>
+                </div>
+              )}
+                <div className={styles.optionsChat}>
+                  <div>
                     <button
                       data-tooltip={t("moreOptionsHere")}
                       onClick={() => setIsOpen((prev) => !prev)}
@@ -1716,8 +1811,8 @@ export const ChatBody = ({
                     </button>
                     {inputValue && !isAgentPopup && (
                       <>
-                        <button data-tooltip={t("searchTheWeb")} >
-                          <InternetIconChat />
+                        <button data-tooltip={t("searchTheWeb")} onClick={searchInWebFn}>
+                          <InternetIconChat className={searchInWeb && styles.activeIcon} />
                         </button>
 
 
@@ -1750,6 +1845,7 @@ export const ChatBody = ({
                           />
                         )}
 
+
                         {/* <button
                         data-tooltip={t("helpCenter")}
                         onClick={() => navigate("/help")}
@@ -1765,6 +1861,7 @@ export const ChatBody = ({
                       style={{ display: "none" }} // Lo hace invisible
                       onChange={handleFileChange}
                     />
+
 
                     <button
                       data-tooltip={t("attachFile")}
@@ -1786,15 +1883,18 @@ export const ChatBody = ({
                       style={{ opacity: !isListening ? 1 : 0.6 }}
 
                     >
-                      <HelpIconChat />
+                      {muted ? <SoundOnIcon /> : <SoundOffIcon />}
                     </button>
+
+
 
                   </div>
                   <div>
 
 
                     {/* {messages?.length >= 1 && ( */}
-                    <div onClick={() => setAutoClear((prev) => !prev)} className={styles.restartButton} style={{
+                    <div onClick={restartLastMessageFn} className={styles.restartButton} style={{
+
                       color: autoClear && 'black'
                     }}>Auto-clear</div>
                     {/* )} */}
@@ -1892,11 +1992,11 @@ export const ChatBody = ({
                       </div>
                     </div>
                   )}
-              </div>
+            </div>
           </div>
           {!isAgentPopup && renderMessage()}
         </div>
-        
+
 
         {windowWidth >= 768 ? (
           !inputValue && messages?.length === 0 && !isAgentPopup ? (
@@ -2110,11 +2210,26 @@ const ChatView = ({ }) => {
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
   const [autoClear, setAutoClear] = useState(false)
+  const [searchInWeb, setSearchInWeb] = useState(false)
   const [groupedMessages, setGroupedMessages] = useState([])
   const [filePayload, setFilePayload] = useState(null);
   const [tokenInput, setTokenInput] = useState(0)
   const [tokenOutput, setTokenOutput] = useState(0)
   const [timeToFinishResponse, setTimeToFinishResponse] = useState(0)
+  console.log('currenchat?', currentChat)
+  useEffect(() => {
+
+    setAutoClear(currentChat?.autoClear)
+
+  }, [currentChat?.autoClear])
+
+  useEffect(() => {
+
+    setSearchInWeb(currentChat?.searchInWeb)
+
+  }, [currentChat?.searchInWeb])
+
+
   useEffect(() => {
     setTokenInput(0)
     setTokenOutput(0)
@@ -2149,7 +2264,7 @@ const ChatView = ({ }) => {
       setIsLoadBot(true);
       if (autoClear) {
         setMessages([])
-        const res = await dispatch(restartLastMessage({ chatId }));
+        // const res = await dispatch(restartLastMessage({ chatId }));
       }
       if (text) {
         setMessages((prevMessages) => {
@@ -2603,6 +2718,31 @@ const ChatView = ({ }) => {
         <SelectAgentModal
           setState={setShowCorporativeModal}
           setSelectedAgent={setSelectedAgent}
+
+          selectedAgent={selectedAgent}
+          userData={userData}
+          setChatAgentId={setChatAgentId}
+          chatId={chatId}
+          autoClear={autoClear}
+          setAutoClear={setAutoClear}
+          setSearchInWeb={setSearchInWeb}
+          searchInWeb={searchInWeb}
+          currentChat={currentChat}
+          tokenInput={tokenInput}
+          tokenOutput={tokenOutput}
+          timeToFinishResponse={timeToFinishResponse}
+          newChat={newChat}
+          setNewChat={setNewChat}
+          filePayload={filePayload} setFilePayload={setFilePayload}
+          setContainsArroba={setContainsArroba}
+          containsArroba={containsArroba}
+          handleSelectItem={handleSelectItem}
+          parseText={parseText}
+          setTokenInput={setTokenInput}
+          setTokenOutput={setTokenOutput}
+          setTimeToFinishResponse={setTimeToFinishResponse}
+
+
         />
       )}
       {showDeleteChatsAgents && (

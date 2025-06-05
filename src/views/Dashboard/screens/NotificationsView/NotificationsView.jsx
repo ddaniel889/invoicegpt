@@ -89,10 +89,10 @@ const NotificationsView = () => {
   const [notifications, setNotifications] = useState([]);
 
 
-
   const [selectedOption, setSelectedOption] = useState({
     "Orden Alfabético": "A-Z",
     "date": t('1month'), // Valor predeterminado para "Orden Alfabético"
+    "type": t('pay'), // Valor predeterminado para "Orden Alfabético"
 
   });
 
@@ -113,6 +113,16 @@ const NotificationsView = () => {
         { display: t('3month'), value: "3month" },
         { display: t('6month'), value: "6month" },
         { display: t('1year'), value: "1year" },
+        
+      ],
+    },
+    {
+      name: "type",
+      label: t("type"),
+      subOptions: [
+        { display: t('all'), value: "Todos" },
+        { display: t('pay'), value: "pay" },
+        { display: t('resume'), value: "resume" },
         
       ],
     },
@@ -153,6 +163,7 @@ const NotificationsView = () => {
         skip: page * limit,
         sortAlpha: selectedOption["Orden Alfabético"],
         sortDate: selectedOption.date,
+        sortType: selectedOption.type,
       })
     );
     if (response.payload.success) {
