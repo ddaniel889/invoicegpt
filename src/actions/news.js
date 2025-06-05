@@ -15,7 +15,6 @@ export const syncNews = createAsyncThunk(
                 "Authorization": `Bearer ${token}`
             }
         });
-        console.log('response', response.data)
         return response.data;
         // dispatch(_setNotification(data));
       } catch (error) {

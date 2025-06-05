@@ -255,7 +255,6 @@ const ini_document = `**INSTRUCCIONES**
           // return { error: 'Failed to parse JSON response', totalTokens, totalPrice: finalPrice };
         }
     
-        // console.log('parsedResponse', parsedResponse)
         if (parsedResponse?.error) {
           return {
             error: parsedResponse?.error,
@@ -283,20 +282,16 @@ const getGPTDataTelematel = async ({ attach, token }) => {
 
 
     // return attach.mimetype;
-    // console.log(`\n\nattach4 ${attach.mimetype}`)
     if (
       attach.mimetype === "application/pdf" ||
       attach.mimeType === "application/pdf"
     ) {
       imageBuffers = await convertPDFToPNG(fileBuffer);
-      // console.log('\nimageBuffers 101 =>', imageBuffers)
     } else if (attach && (attach.mimeType?.startsWith("image/") || attach.mimetype?.startsWith("image/"))) {
-      // console.log(`attach ${attach.mimeType}`)
       // const base64Image = fileBuffer.toString('base64');
       imageBuffers.push(fileBuffer);
     }
 
-    // console.log("TOKEN", token);
     let totalTokens = 0; // Track total tokens consumed
     let totalPrice = 0; // Track total price in USD
     let allResults = []; // Store all results
@@ -307,7 +302,6 @@ const getGPTDataTelematel = async ({ attach, token }) => {
     // Procesar la primera página de forma especial para obtener el CIF
     if (imageBuffers.length > 0) {
       const firstPageBuffer = imageBuffers[0];
-      // console.log(`\n\nProcesando primera página del documento ${attach.originalname}`);
       
       let firstPageResult = {};
       let attempts = 0;
@@ -399,8 +393,6 @@ const getGPTDataTelematel = async ({ attach, token }) => {
     if (imageBuffers.length > 1) {
       const remainingPages = imageBuffers.slice(1);
       const pagePromises = remainingPages.map(async (imageBuffer, index) => {
-        // console.log("\n\attachattachattach", attach	)
-        // console.log(`\n\nProcesando página ${index + 2} de ${imageBuffers.length} del documento ${attach.originalname}`);
         // const imageUrl = `data:image/png;base64,${imageBuffer.toString("base64")}`;
 
         let result = {};
@@ -453,12 +445,10 @@ const getGPTDataTelematel = async ({ attach, token }) => {
         totalTokens += tokens;
         totalPrice += price;
 
-        // console.log("\n\nresult", result)
         return result;
       });
 
       const remainingResults = await Promise.all(pagePromises);
-      // console.log("\n\nremainingResults", remainingResults)
       
       // Filtrar resultados nulos (páginas que causaron cambio de tipo de documento)
       const validResults = remainingResults.filter(result => result !== null);
@@ -486,7 +476,7 @@ const getGPTDataTelematel = async ({ attach, token }) => {
       attachFileName: attach.filename,
     };
   } catch (error) {
-    console.log("ERROR ON GETATTACHMENTDATA", error);
+    console.error("ERROR ON GETATTACHMENTDATA", error);
     return {
       error: error.message || "An unexpected error occurred",
       totalTokens: 0,
@@ -683,9 +673,7 @@ const processItems = (obj, gpt) => {
 
     let replacementValue = "";
 
-    // console.log('\n\nupdatedGPT', updatedGPT)
     // if (updatedGPT == 'cif') {
-    //   console.log('\n\ncif!!', gpt[value])
     //   return gpt[value].replace(/[\s-]/g,'');
     // }
     
@@ -712,8 +700,6 @@ const processItems = (obj, gpt) => {
         replacementValue = (updatedGPT * value).toFixed(3);
       } else if (operator === "/" || operator === ":" || operator === "%") {
         replacementValue = (updatedGPT / value).toFixed(3);
-      } else {
-        console.log("Operador no válido");
       }
     } else if (updatedGPT instanceof Date && !isNaN(updatedGPT.getTime())) {
       const year = updatedGPT.getFullYear();
@@ -850,7 +836,6 @@ const processImageSections = async (
 
     const { width, height } = metadata;
 
-    // console.log("Image dimensions", width, height);
     let sections = [];
     if (searchCompanyCif) {
       sections = [
@@ -900,7 +885,6 @@ const processImageSections = async (
     }
 
     for (const section of sections) {
-      // console.log('search cif', section.name)
       const sectionImage = sharp(imageBuffer);
 
 
@@ -929,7 +913,6 @@ const processImageSections = async (
 
         const imageSize = `${validSection.width}x${validSection.height}`;
 
-        // console.log('\n\nsectionImageUrl', sectionImageUrl)
         const result = await documentGPTTelematel({
           token,
           image: sectionImageUrl,
@@ -1000,12 +983,10 @@ const processProductsSection = async (imageBuffer, token) => {
         .toBuffer();
 
       // fs.writeFileSync("products_section.png", sectionBuffer);
-      // console.log("Saved converted section as products_section.png");
 
       const sectionImageUrl = `data:image/png;base64,${sectionBuffer.toString("base64")}`;
       const imageSize = `${validSection.width}x${validSection.height}`;
 
-      // console.log('imageSize', imageSize)
       let allProducts = [];
       let previousProducts = [];
       let attempts = 0;
@@ -1018,7 +999,6 @@ const processProductsSection = async (imageBuffer, token) => {
 
       while (consecutiveNoNewProducts < requiredConsecutiveNoNew) {
         attempts++;
-        console.log(`Attempt ${attempts} (Consecutive no new products: ${consecutiveNoNewProducts})`);
 
         const { products, tokens, price } = await getProductsGPT({
           token,
@@ -1057,21 +1037,16 @@ const processProductsSection = async (imageBuffer, token) => {
 
         // Si encontramos productos nuevos, los añadimos y reseteamos el contador
         if (newProducts.length > 0) {
-          console.log(`Found ${newProducts.length} new products in attempt ${attempts}`);
           // Log de los productos nuevos para debugging
-          newProducts.forEach(product => {
-            console.log(`New product found - Ref: ${product.productRef}, Albaran: ${product.productAlbaran}`);
-          });
+         
           allProducts = [...allProducts, ...newProducts];
           previousProducts = currentProducts;
           consecutiveNoNewProducts = 0; // Reseteamos el contador porque encontramos productos nuevos
         } else {
           consecutiveNoNewProducts++;
-          console.log(`No new products found in attempt ${attempts}. Consecutive attempts without new products: ${consecutiveNoNewProducts}`);
         }
       }
 
-      console.log(`Search completed after ${attempts} attempts. Total products found: ${allProducts.length}`);
       return {
         products: JSON.stringify(allProducts),
         tokens: totalTokens,

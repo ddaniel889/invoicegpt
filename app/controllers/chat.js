@@ -177,7 +177,6 @@ const deleteChatController = async (req, res) => {
 
 const restartLastMessageController = async (req, res) => {
   const user = req.user;
-  console.log('eliminando todos los mensajes por el auto clear')
   const { chatId } = req.params;
 
   const id = user._id.split("_").pop();
@@ -233,7 +232,6 @@ const restartLastMessageController = async (req, res) => {
 };
 const searchInWebController = async (req, res) => {
   const user = req.user;
-  console.log('eliminando todos los mensajes por el auto clear')
   const { chatId } = req.params;
 
   const id = user._id.split("_").pop();
@@ -315,7 +313,7 @@ const sendMessageController = async (req, res) => {
   const id = user._id.split("_").pop();
   const { chatId } = req.params;
   const text = req.body.toString().replace("text=", "");
-console.log('enviando mensaje')
+
   // Extraer text y agent del JSON en newMessage.text
   const parsedText = JSON.parse(text);
   const messageText = parsedText.text; 
@@ -327,7 +325,7 @@ console.log('enviando mensaje')
   const file = parsedText.file; 
   const language = parsedText.language; 
   const tokenGPT = user.tokenGPT;
-// console.log('email',id)
+
   // if (!tokenGPT) {
   //   return res.json({
   //     success: false,
@@ -336,7 +334,6 @@ console.log('enviando mensaje')
   // }
 
   const result_meet = await meetGPT(res, messageText, tokenGPT, id, user._id,language,description,tone,answer);
-console.log('test111')
   // return false
 
   const sanitizeDbName = (str) => {
@@ -366,7 +363,6 @@ console.log('test111')
       },
     });
     let chat = result.docs[0];
-    console.log('chat',chat)
 
     if(chat?.autoClear) chat.messages = []
 
@@ -409,7 +405,6 @@ console.log('test111')
     chat.messages.push(botMessage);
 
     if (isNewChat) {
-      console.log('insertando en nuevo')
       await dbChat.insert({
         ...chat,
         messages: chat.messages,
@@ -417,7 +412,6 @@ console.log('test111')
         updatedAt: new Date().toISOString(),
       });
     } else {
-      console.log('insertando en ya creado')
       await dbChat.insert({
         ...chat,
         messages: chat.messages,
@@ -603,7 +597,6 @@ const getAgentsController = async (req, res) => {
 const getPublicAgentsController = async (req, res) => {
   const { searchTerm } = req.params; // Término de búsqueda recibido en los parámetros
   try {
-    console.log('este es el searchterm:',searchTerm)
     // Conexión a la base de datos "db_agents"
     const dbAgent = await connectDB("db_agents");
 

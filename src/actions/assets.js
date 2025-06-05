@@ -83,7 +83,7 @@ export const getAllAssets = createAsyncThunk(
         );
         return res.data;
       } catch (error) {
-        console.log("Error updating client:", error);
+        console.error("Error updating client:", error);
 
         if (error.response.status === 501) logout();
         throw error;
@@ -109,7 +109,7 @@ export const getAllAssets = createAsyncThunk(
         );
         return res.data;
       } catch (error) {
-        console.log("Error updating client:", error);
+        console.error("Error updating client:", error);
 
         if (error.response.status === 501) logout();
         throw error;
@@ -140,7 +140,7 @@ export const getAllAssets = createAsyncThunk(
       );
       return res.data;
     } catch (error) {
-      console.log("Error updating client:", error);
+      console.error("Error updating client:", error);
 
       if (error.response.status === 501) logout();
       throw error;
@@ -167,7 +167,7 @@ export const getAllAssets = createAsyncThunk(
       );
       return res.data;
     } catch (error) {
-      console.log("Error updating client:", error);
+      console.error("Error updating client:", error);
 
       if (error.response.status === 501) logout();
       throw error;

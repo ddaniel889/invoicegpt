@@ -176,13 +176,8 @@ const downloadDB = async (req, res) => {
         if (!automation.docs.length) continue;
         automation = automation.docs[0];
 
-        // console.log('automation', automation.type)
-        // if(automation.type === 'Outlook') {
-        //   console.log('automation', automation)
-        // }
 
         if (automation.type === 'Telematel' && automation.selectedEmailConnection) {
-          console.log('automation', automation)
 
           let auth = await dbAuth.find({
             selector: { 
@@ -194,7 +189,6 @@ const downloadDB = async (req, res) => {
           if (!auth.docs.length) continue
           
           auth = auth.docs[0];
-          console.log('auth', auth)
 
           // Add automation to automates array
           processedData[userId].automates.push(automation);
@@ -208,7 +202,6 @@ const downloadDB = async (req, res) => {
             processedData[userId].auths.push(auth);
           }
         } else if (automation.type === 'Outlook' && automation.selectedEmailConnection) {
-          console.log('automation', automation)
 
           let auth = await dbAuth.find({
             selector: {
@@ -216,12 +209,10 @@ const downloadDB = async (req, res) => {
               _id: automation.selectedEmailConnection.id
             }
           });
-          console.log('auth', auth)
 
           if (!auth.docs.length) continue
 
           auth = auth.docs[0];
-          console.log('auth', auth)
 
           // Add automation to automates array
           processedData[userId].automates.push(automation);
@@ -308,19 +299,9 @@ const createAccountController = async (req, res) => {
   try {
     const clientData = req.body;
 
-    console.log("clientData", clientData);
-    // console.log("data from createAccountController", {
-    //   nombre,
-    //   email,
-    //   password,
-    // });
+  
     // const { nombre, email, password } = req.body;
-    // console.log("data from createAccountController", {
-    //   nombre,
-    //   email,
-    //   password,
-    // });
-
+ 
     // const resp = await createAccount(clientData);
 
     try {
@@ -335,8 +316,6 @@ const createAccountController = async (req, res) => {
           email: clientData.email,
         },
       });
-
-      console.log("accoint", account);
 
       if (account.docs.length > 0) {
         return { success: false, message: "Account already exists." };
@@ -399,7 +378,6 @@ const createAccountController = async (req, res) => {
       };
 
       const response = await dbAccounts.insert(newAccount);
-      console.log("response", response);
 
       return res.status(200).send({
         success: true,
@@ -413,7 +391,7 @@ const createAccountController = async (req, res) => {
 
     // return res.status(200).send(resp);
   } catch (err) {
-    console.log("err", err);
+    console.error("err", err);
     return res.status(500).send("Error on createAccountController");
   }
 };
@@ -424,7 +402,7 @@ const updateAccountController = async (req, res) => {
   try {
     const { data } = req.body;
     const db = await connectDB("db_accounts");
-    console.log('este es el usuario a actualizar', data)
+  
     let updatedDoc;
 
     if (data?.id) {
@@ -448,7 +426,6 @@ const updateAccountController = async (req, res) => {
         selector: { email: data?.email },
         limit: 1,
       });
-      // console.log('existingDocByEmail', existingDocByEmail)
 
       if (existingDocByEmail.docs.length > 0) {
         // Si ya existe, actualizamos ese documento en lugar de crear uno nuevo
@@ -474,10 +451,8 @@ const updateAccountController = async (req, res) => {
       }
     }
 
-    console.log("updatedDoc", updatedDoc);
     // Insertar o actualizar el documento en CouchDB
     const resp = await db.insert(updatedDoc);
-    // console.log("errr", resp);
 
     const { _id, _rev, ...sanitizedDoc } = updatedDoc;
     return res.status(200).send(sanitizedDoc);
@@ -568,7 +543,7 @@ const deleteAccountController = async (req, res) => {
     const { id } = req.body;
     // const response = await deleteAccount(id);
     // return res.status(200).send(response);
-    console.log('eliminando esta cuenta:', id)
+
     try {
 
 
@@ -576,12 +551,10 @@ const deleteAccountController = async (req, res) => {
       // 1. Limpiar el ID
       const parts = id.split("_");
       const idLimpio = parts[parts.length - 1]; // Extrae el UUID
-      console.log("ID limpio extraído:", idLimpio);
 
 
       const db = await connectDB("db_accounts");
       const doc = await db.find({ selector: { id: id } });
-      console.log('doc', doc)
 
 
       await db.destroy(doc.docs[0]._id, doc.docs[0]._rev);
@@ -589,13 +562,11 @@ const deleteAccountController = async (req, res) => {
       // 3. Buscar bases de datos relacionadas al usuario
       const dbs = await nano.db.list();
       const filteredDbs = dbs.filter((dbName) => dbName.startsWith(`db_${idLimpio}`));
-      console.log("Bases de datos del usuario a eliminar:", filteredDbs);
 
       // 4. (Opcional) Eliminar las bases de datos del usuario
       for (const dbName of filteredDbs) {
         try {
           await nano.db.destroy(dbName);
-          console.log(`Base de datos eliminada: ${dbName}`);
         } catch (err) {
           console.error(`Error al eliminar la base de datos ${dbName}:`, err);
         }
@@ -615,7 +586,7 @@ const deleteAccountController = async (req, res) => {
       throw new Error("Failed to delete account");
     }
   } catch (err) {
-    console.log("Error in deleteAccountController:", err);
+    console.error("Error in deleteAccountController:", err);
     return res.status(500).send("Error deleting user");
   }
 };
@@ -623,7 +594,6 @@ const deleteAccountController = async (req, res) => {
 const updateAccountPasswordController = async (req, res) => {
   try {
     const { email, newPassword } = req.body;
-    console.log("User update data received:", { email, newPassword });
 
     // const response = await updateUserPassword({ email, newPassword });
     // return res.status(200).send(response);
@@ -636,7 +606,6 @@ const updateAccountPasswordController = async (req, res) => {
       });
 
       if (queryResponse.docs.length === 0) {
-        console.log(`No user found with email: ${email}`);
         return { success: false, message: "User not found." };
       }
 
@@ -664,7 +633,7 @@ const updateAccountPasswordController = async (req, res) => {
       throw new Error("Failed to update password");
     }
   } catch (err) {
-    console.log("Error in updateAccountPasswordController:", err);
+    console.error("Error in updateAccountPasswordController:", err);
     return res.status(500).send("Error updating user password");
   }
 };
@@ -672,7 +641,6 @@ const updateAccountPasswordController = async (req, res) => {
 const loginToManagerController = async (req, res) => {
   try {
     const { email, password, accessToken } = req.body;
-    console.log(email, password)
     let db = await connectDB("db_accounts");
     try {
       let account;
@@ -720,7 +688,6 @@ const loginToManagerController = async (req, res) => {
           account.password !== hashedPassword
           // && account.password !== password
         ) {
-          console.log("Invalid password provided. controller");
           return res.status(401).send("Invalid email or password.");
           // return { success: false, message: "Invalid email or password." };
         }
@@ -767,7 +734,6 @@ const loginToManagerController = async (req, res) => {
             ...currentDoc,
             bucketCreated: true,
           });
-          console.log("Bucket created for user:", updateResponse);
         } catch (error) {
           console.error("Error creating bucket:", error);
         }
@@ -780,7 +746,7 @@ const loginToManagerController = async (req, res) => {
       return res.status(500).send("Error during login process");
     }
   } catch (err) {
-    console.log("Error in loginToManagerController:", err);
+    console.error("Error in loginToManagerController:", err);
     return res.status(500).send("Error during login process");
   }
 };
@@ -870,7 +836,6 @@ const getAllAccountsController = async (req, res) => {
         filteredAccounts.sort((a, b) => {
           const fieldA = a.email?.toLowerCase() || "";
           const fieldB = b.email?.toLowerCase() || "";
-          // console.log('hola')
           return sortAlpha === "A-Z"
             ? fieldA.localeCompare(fieldB)
             : fieldB.localeCompare(fieldA);
@@ -894,7 +859,6 @@ const getAllAccountsController = async (req, res) => {
         filteredAccounts.sort((a, b) => {
           const valA = a.docs.length;
           const valB = b.docs.length;
-          // console.log('sortDocuments',sortDocuments);
           return sortDocuments === "Menor a mayor" ? valA - valB : valB - valA;
         });
       }
@@ -929,7 +893,7 @@ const getAllAccountsController = async (req, res) => {
       return res.status(500).send("Failed to fetch users");
     }
   } catch (err) {
-    console.log("Error in getAllAccountsController:", err);
+    console.error("Error in getAllAccountsController:", err);
     return res.status(500).send("Error fetching accounts");
   }
 };
@@ -938,7 +902,6 @@ const getAllAccountsController = async (req, res) => {
 const getProfileImageById = async (req, res) => {
   try {
     const { id } = req.params; // o req.query.id si lo prefieres por query
-    // console.log('buscando imagen de ',id)
 
     if (!id) {
       return res.status(400).json({ success: false, message: "Falta el parámetro 'id'" });
@@ -1020,7 +983,7 @@ const generateAndSendOtpController = async (req, res) => {
       throw new Error("No se pudo generar o enviar el OTP.");
     }
   } catch (err) {
-    console.log("Error in generateAndSendOtpController:", err);
+    console.error("Error in generateAndSendOtpController:", err);
     return res.status(500).send("Error generating OTP");
   }
 };
@@ -1040,7 +1003,7 @@ const generateAndSend2FaController = async (req, res) => {
       throw new Error("No se pudo generar o enviar el 2fa.");
     }
   } catch (err) {
-    console.log("Error in generateAndSend2FaController:", err);
+    console.error("Error in generateAndSend2FaController:", err);
     return res.status(500).send("Error generating 2Fa");
   }
 };
@@ -1093,7 +1056,7 @@ const verifyOTPController = async (req, res) => {
     // }
     // return res.status(401).send(response);
   } catch (err) {
-    console.log("Error in verifyOTPController:", err);
+    console.error("Error in verifyOTPController:", err);
     return res.status(500).send("Error verifying OTP");
   }
 };
@@ -1117,7 +1080,7 @@ const sendNewsletter = async (req, res) => {
     }
     return res.status(401).send(response);
   } catch (err) {
-    console.log("Error in verifyOTPController:", err);
+    console.error("Error in verifyOTPController:", err);
     return res.status(500).send("Error verifying OTP");
   }
 };
@@ -1148,7 +1111,7 @@ const getFile = async (req, res) => {
 
     return res.status(200).send(fileContent);
   } catch (err) {
-    console.log("Error in sendFile:", err);
+    console.error("Error in sendFile:", err);
     return res.status(500).send("Error in sendFile");
   }
 };
@@ -1158,7 +1121,7 @@ const getEmail = async (req, res) => {
 
     return res.status(200).send(html);
   } catch (err) {
-    console.log("Error in getEmail:", err);
+    console.error("Error in getEmail:", err);
     return res.status(500).send("Error in getEmail");
   }
 };
@@ -1174,7 +1137,7 @@ const senderEmail = async (req, res) => {
 
     return res.status(200).send("200");
   } catch (error) {
-    console.log("Error:", error);
+    console.error("Error:", error);
   }
 };
 
@@ -1186,7 +1149,6 @@ const addNotificationController = async (req, res) => {
     const id = user._id.split("_").pop();
 
     const notification = req.body;
-    console.log("Notification received:", notification);
 
     const dbNotifications = await connectDB(`db_${id}_notifications`);
 
@@ -1269,7 +1231,7 @@ const addNotificationController = async (req, res) => {
       notification: notification,
     });
   } catch (err) {
-    console.log("Error in addNotificationController:", err);
+    console.error("Error in addNotificationController:", err);
     return res.status(500).send("Error adding notification");
   }
 };
@@ -1402,7 +1364,7 @@ const getAllNotificationsController = async (req, res) => {
       pages: Math.ceil(total.docs.length / limit),
     });
   } catch (err) {
-    console.log("Error in getAllNotificationsController:", err);
+    console.error("Error in getAllNotificationsController:", err);
     return res.status(500).send("Error getting notifications");
   }
 };
@@ -1518,7 +1480,6 @@ const getResumeAccount = async (req, res) => {
     const user = req.user;
     const id = user._id.split("_").pop();
     const { userId } = req.params
-    console.log('userId', userId)
     const dbNotifications = await connectDB(`db_${id}_notifications`);
     const operationDate = getTruncatedTime();
 
@@ -1540,7 +1501,6 @@ const getResumeAccount = async (req, res) => {
       s3_usage_gb = parseFloat(totalGigabytes.toFixed(2));
       // s3_usage_gb = totalBytes; 
       // s3_usage_gb = 18; 
-      console.log('total de gigas: ', parseFloat(totalGigabytes.toFixed(2)))
 
 
 
@@ -1558,7 +1518,6 @@ const getResumeAccount = async (req, res) => {
         limit: 1,
       });
 
-      console.log("dbMonth", dbMonth.docs);
       if (dbMonth.docs && dbMonth.docs.length > 0) {
         previousMonths = dbMonth.docs[0].previous_month;
         // if (dbMonth.docs[0].previous_month) {
@@ -1578,7 +1537,6 @@ const getResumeAccount = async (req, res) => {
 
       // scaleway /INICO gb
 
-      console.log("previousMonths", previousMonths);
 
       resume = {
         type: "resume",
@@ -1654,7 +1612,7 @@ const getResumeAccount = async (req, res) => {
       resume: resume,
     });
   } catch (err) {
-    console.log("Error in getResumeAccount:", err);
+    console.error("Error in getResumeAccount:", err);
     return res.status(500).send("Error getting resume account");
   }
 };
@@ -1683,7 +1641,7 @@ const deleteResumeAccount = async (req, res) => {
       }
     }
   } catch (err) {
-    console.log("Err ", err);
+    console.error("Error in deleteResumeAccount:", err);
   }
 };
 
@@ -1760,8 +1718,6 @@ const getPdfAsBase64Controller = async (req, res) => {
     const { user } = req;
     const id = user._id.split("_").pop();
     const { pdfId } = req.params;
-    console.log('id', id)
-    console.log('pdfId', pdfId)
 
     const db = await connectDB(`db_${id}_docs`);
     const doc = await db.get(pdfId, { attachments: true });

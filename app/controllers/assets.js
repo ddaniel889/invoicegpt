@@ -125,20 +125,15 @@ if (sortQuantity) {
     // });
 
     // Aplicar paginación manual después de ordenar
-    // console.log('esto es el total', total)
     let localSkip = skip
     let localTotal = total.docs.length
-    // console.log('search',search)
-    // console.log('statusFilter', statusFilter)
     if(statusFilter === "Todos" || statusFilter === null){
       if(search){
-          // console.log('entra al if')
           localSkip = 1
           localTotal = totalAssets.docs.length  
       }
     }
       else {
-      // console.log('entra al if')
       localSkip = 1
       localTotal = totalAssets?.docs?.length || 0
     }
@@ -156,7 +151,7 @@ if (sortQuantity) {
     });
 
   } catch (err) {
-    console.log("Error:", err);
+    console.error("Error:", err);
     return res.status(500).send("Error on getAllAssets");
   }
 };

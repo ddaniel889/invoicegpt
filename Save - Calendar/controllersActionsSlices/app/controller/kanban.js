@@ -33,7 +33,7 @@ async function _createIdeaKanban(req, res) {
 
 		return res.status(200).send(tickets)
 	} catch (err) {
-		console.log('err', err)
+		console.error('err', err)
 		return res.status(200).send(err)
 	}
 }
@@ -50,7 +50,6 @@ async function _addKanban(req, res) {
 	// 	return res.status(502).send({ error: resp_b.error })
 	// }
 
-	console.log('eeee333')
 
 	const resp = await db_kanban.insert(data)
 	data.id = resp.id
@@ -180,13 +179,12 @@ async function _updateKanban(req, res) {
 
 		const doc = await db_kanban.get(kanban._id)
 
-		console.log('kanban', workspaceId, doc)
 		Object.assign(doc, kanban)
 		resp = await db_kanban.insert(doc)
 
 		return res.status(200).send(kanban)
 	} catch (err) {
-		console.log('1!!!!!!', err)
+		console.error('Error on updateKanban', err)
 		return res.status(500).send('Not verify user')
 	}
 }

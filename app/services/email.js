@@ -80,7 +80,7 @@ async function sendEmail(email, template, data) {
     },
   });
 
-  // console.log('SELECT TEMPLATE', template)
+
   let mailOptions = {
     from: data.from || `info@aythen.com`,
     to: email,
@@ -108,9 +108,7 @@ async function sendEmail(email, template, data) {
     transporter.sendMail(mailOptions, (error, info) => {
       if (error) {
         console.error("Error al enviar el correo electrónico:", error);
-      } else {
-        // console.log("Correo electrónico enviado exitosamente");
-      }
+      } 
     });
   } catch (error) {
     console.error("Error al enviar el correo electrónico:", error);
@@ -231,7 +229,6 @@ async function sendOtpEmail(nombre, email, otp, language = "Español") {
   };
 
   try {
-    console.log(`enviando otp ${otp}`)
     await transporter.sendMail(mailOptions);
   } catch (error) {
     console.error("Error al enviar el OTP:", error);
@@ -240,7 +237,6 @@ async function sendOtpEmail(nombre, email, otp, language = "Español") {
 }
 
 const sendRecoveryCode = async (email, recoveryCode, language = "es", name) => {
-  console.log("nombre del usuario: " + name);
   const defaultNames = {
     English: "FacturaGPT user",
     Español: "usuario de FacturaGPT",
@@ -298,7 +294,6 @@ const sendRecoveryCode = async (email, recoveryCode, language = "es", name) => {
   };
 
   try {
-    console.log(`enviando recovery code ${recoveryCode}`)
     await transporter.sendMail(mailOptions);
   } catch (error) {
     console.error("Error al enviar el código de recuperación:", error);

@@ -109,7 +109,7 @@ const createContactController = async (req, res) => {
       throw new Error("Failed to create clients");
     }
   } catch (err) {
-    console.log("err", err);
+    console.error("err", err);
     return res.status(500).send("Error on createClientController");
   }
 };
@@ -125,7 +125,6 @@ const getAllContactsController = async (req, res) => {
     let selector = {};
 
     // Filtro de estado
-    // console.log('esto es dbClients', dbClients)
 
     // Filtro de búsqueda con regex (insensible a mayúsculas)
     if (search) {
@@ -138,9 +137,7 @@ const getAllContactsController = async (req, res) => {
     if (statusFilter && statusFilter !== "Todos") {
       selector.status = statusFilter;
     }
-    // console.log('esto es selector', selector)
-    // console.log('esto es limit', limit)
-    // console.log('esto es skip', skip)
+
     let clients
     let totalClients
     if(search){
@@ -156,7 +153,6 @@ const getAllContactsController = async (req, res) => {
      
     }
    else if(selector.status){
-      console.log('entra al selector status', selector.status)
        clients = await dbClients.find({
         selector,
         limit: parseInt(limit),
@@ -181,7 +177,6 @@ const getAllContactsController = async (req, res) => {
 
     let contacts = clients.docs;
 
-    // console.log('esto es contact despues de la busqueda con selector', contacts)
 
     // Ordenamiento alfabético si aplica
     if (sortAlpha) {
@@ -197,17 +192,12 @@ const getAllContactsController = async (req, res) => {
     const cleanedContacts = contacts
     let localSkip = skip
     let localTotal = total.docs.length
-    // console.log('search',search)
-    // console.log('statusFilter', statusFilter)
     if(statusFilter === "Todos" || statusFilter === null){
       if(search){
-          // console.log('entra al if')
-           console.log('esto es totalClientes length',totalClients.docs.length)
           localSkip = 1
           localTotal = totalClients.docs.length
       }
     }else {
-      console.log('entra al if')
       localSkip = 1
       localTotal = totalClients?.docs?.length || 0
     }
@@ -222,7 +212,7 @@ const getAllContactsController = async (req, res) => {
       pages: Math.ceil(total.docs.length / limit),
     });
   } catch (err) {
-    console.log("err", err);
+    console.error("err", err);
     return res.status(500).send("Error on getAllContactsController");
   }
 };

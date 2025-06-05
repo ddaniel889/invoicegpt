@@ -88,7 +88,6 @@ const deleteObject = async (bucketName, key) => {
 const checkOrCreateUserBucketController = async (req, res) => {
   try {
     const { userId } = req.params;
-    console.log("User id received, checking for bucket:", { userId });
 
     // const response = await checkOrCreateUserBucket(userId);
     // return res.status(200).send(response);
@@ -126,7 +125,6 @@ const checkOrCreateUserBucketController = async (req, res) => {
           Body: "",
         };
         await s3.putObject(params).promise();
-        console.log(`Carpeta ${folderKey} creada exitosamente.`);
       } catch (error) {
         console.error(`Error creando la carpeta ${folderKey}:`, error);
       }
@@ -145,7 +143,7 @@ const checkOrCreateUserBucketController = async (req, res) => {
 
     return res.status(200).send("Bucket created successfully");
   } catch (err) {
-    console.log("Error in checkOrCreateUserBucketController:", err);
+    console.error("Error in checkOrCreateUserBucketController:", err);
     return res.status(500).send("Error checking for user bucket");
   }
 };
@@ -172,7 +170,7 @@ const getUserFilesController = async (req, res) => {
       throw error;
     }
   } catch (err) {
-    console.log("Error in getUserFilesController:", err);
+    console.error("Error in getUserFilesController:", err);
     return res.status(500).send("Error getting user files");
   }
 };
@@ -183,8 +181,7 @@ const updateNameFileController = async (req, res) => {
     const { newName, path, oldKey } = req.body;
 
     const bucket = "factura-gpt";
-    console.log('path',path)
-    console.log('newName',newName)
+
     
     const newKey = path.includes("FILE-")
   ? `${path}${newName}`
@@ -196,8 +193,7 @@ const updateNameFileController = async (req, res) => {
 
     const encodedCopySource = `${bucket}/${encodeURIComponent(oldKey)}`;
 
-    console.log("newKey", newKey);
-    console.log("CopySource", encodedCopySource);
+
 
     // Copiar el archivo al nuevo nombre
     await s3
@@ -221,7 +217,7 @@ const updateNameFileController = async (req, res) => {
       newKey,
     });
   } catch (err) {
-    console.log("Error in updateNameFileController:", err);
+    console.error("Error in updateNameFileController:", err);
     return res.status(500).send("Error renombrando archivo");
   }
 };
@@ -360,11 +356,7 @@ const renameFolderController = async (req, res) => {
 const moveObjectController = async (req, res) => {
   try {
     const { sourceKey, destinationKey, isFolder } = req.body;
-    console.log("Received move-object request:", {
-      sourceKey,
-      destinationKey,
-      isFolder,
-    });
+
 
     if (!sourceKey || !destinationKey) {
       return res.status(400).json({
@@ -499,7 +491,7 @@ const deleteObjectController = async (req, res) => {
 const changeLocation = async (req, res) => {
   // 1. Copiar el objeto a la nueva clave
   const { oldKey, newKey } = req.body;
-  console.log("oldKey, newKey, bucketName", oldKey, newKey, "factura-gpt");
+
   await s3
     .copyObject({
       Bucket: "factura-gpt",
@@ -560,7 +552,7 @@ const uploadUserFileController = async (req, res) => {
 
     return res.status(200).send(response);
   } catch (err) {
-    console.log("Error in uploadUserFileController:", err);
+    console.error("Error in uploadUserFileController:", err);
     return res.status(500).send("Error uploading user file");
   }
 };
@@ -569,8 +561,6 @@ const uploadFilesController = async (req, res) => {
   try {
     const { path } = req.body;
     const files = req.files;
-
-    console.log("files from (CONTROLLER)", files);
 
     if (!files || files.length === 0) {
       return res.status(400).send("No files uploaded.");
@@ -614,7 +604,7 @@ const duplicateUserFolderController = async (req, res) => {
   try {
     const { userId } = req.params;
     const { sourceFolder, destinationFolder } = req.body;
-console.log('duplicando:',sourceFolder, destinationFolder )
+
     if (!sourceFolder || !destinationFolder) {
       return res.status(400).send("Both source and destination folders are required");
     }

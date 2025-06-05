@@ -34,7 +34,7 @@ const createCalendarController = async (req, res) => {
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on createCalendarController', err)
 		return res.status(500).send('Error on createCalendarController')
 	}
 }
@@ -47,7 +47,7 @@ const getUserCalendarsController = async (req, res) => {
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on getUserCalendarsController', err)
 		return res.status(500).send('Error on getUserCalendarsController')
 	}
 }
@@ -60,7 +60,7 @@ const getUserWorkShiftsController = async (req, res) => {
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on getUserWorkShiftsController', err)
 		return res.status(500).send('Error on getUserWorkShiftsController')
 	}
 }
@@ -77,7 +77,7 @@ const addUserWorkShiftController = async (req, res) => {
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on addUserWorkShiftController', err)
 		return res.status(500).send('Error on addUserWorkShiftController')
 	}
 }
@@ -95,7 +95,7 @@ const updateWorkShiftActivityController = async (req, res) => {
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on updateWorkShiftActivityController', err)
 		return res.status(500).send('Error on updateWorkShiftActivityController')
 	}
 }
@@ -107,7 +107,7 @@ const addTaskToWorkShiftController = async (req, res) => {
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on addTaskToWorkShiftController', err)
 		return res.status(500).send('Error on addTaskToWorkShiftController')
 	}
 }
@@ -119,7 +119,7 @@ const removeTaskFromWorkShiftController = async (req, res) => {
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on removeTaskFromWorkShiftController', err)
 		return res.status(500).send('Error on removeTaskFromWorkShiftController')
 	}
 }
@@ -131,7 +131,7 @@ const deleteCalendarController = async (req, res) => {
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on deleteCalendarController', err)
 		return res.status(500).send('Error on deleteCalendarController')
 	}
 }
@@ -144,7 +144,7 @@ const updateCalendarController = async (req, res) => {
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on updateCalendarController', err)
 		return res.status(500).send('Error on updateCalendarController')
 	}
 }
@@ -156,7 +156,7 @@ const updateEventController = async (req, res) => {
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on updateEventController', err)
 		return res.status(500).send('Error on updateEventController')
 	}
 }
@@ -169,7 +169,7 @@ const createEventController = async (req, res) => {
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on createEventController', err)
 		return res.status(500).send('Error on createEventController')
 	}
 }
@@ -182,7 +182,7 @@ const createSharedEventController = async (req, res) => {
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on createSharedEventController', err)
 		return res.status(500).send('Error on createSharedEventController')
 	}
 }
@@ -195,7 +195,7 @@ const getCalendarEventsController = async (req, res) => {
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on getCalendarEventsController', err)
 		return res.status(500).send('Error on getCalendarEventsController')
 	}
 }
@@ -207,7 +207,7 @@ const getUserSharedEventsController = async (req, res) => {
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on getUserSharedEventsController', err)
 		return res.status(500).send('Error on getUserSharedEventsController')
 	}
 }
@@ -220,7 +220,7 @@ const deleteEventController = async (req, res) => {
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on deleteEventController', err)
 		return res.status(500).send('Error on deleteEventController')
 	}
 }
@@ -233,7 +233,7 @@ const checkForCalendarDBController = async (req, res) => {
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on checkForCalendarDBController', err)
 		return res.status(500).send('Error on checkForCalendarDBController')
 	}
 }
@@ -246,7 +246,7 @@ const getAllUserPendingInvitationsController = async (req, res) => {
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on getAllUserPendingInvitationsController', err)
 		return res
 			.status(500)
 			.send('Error on getAllUserPendingInvitationsController')
@@ -260,7 +260,7 @@ const getEventDataByJoinIdController = async (req, res) => {
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on getEventDataByJoinIdController', err)
 		return res.status(500).send('Error on getEventDataByJoinIdController')
 	}
 }
@@ -272,13 +272,12 @@ const getCalendarByShareIdController = async (req, res) => {
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on getCalendarByShareIdController', err)
 		return res.status(500).send('Error on getCalendarByShareIdController')
 	}
 }
 
 const acceptInvitationController = async (req, res) => {
-	console.log('on acceptInvitationController with', req.body)
 	try {
 		const { eventId } = req.body
 		const userId = req.user._id.split('_').pop()
@@ -286,7 +285,7 @@ const acceptInvitationController = async (req, res) => {
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on acceptInvitationController', err)
 		return res.status(500).send('Error on acceptInvitationController')
 	}
 }
@@ -299,25 +298,23 @@ const cancelInvitationController = async (req, res) => {
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on cancelInvitationController', err)
 		return res.status(500).send('Error on cancelInvitationController')
 	}
 }
 const sendInvitationEmailController = async (req, res) => {
-	console.log('on sendInvitationEmailController with', req.body)
 	try {
 		const { email, data } = req.body
 		const resp = await sendInvitationEmail({ email, data })
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on sendInvitationEmailController', err)
 		return res.status(500).send('Error on sendInvitationEmailController')
 	}
 }
 
 const getAcceptedInvitationsEventsController = async (req, res) => {
-	console.log('on getAcceptedInvitationsEventsController with', req.body)
 	try {
 		// const { userId } = req.body
 		const userId = req.user._id.split('_').pop()
@@ -325,7 +322,7 @@ const getAcceptedInvitationsEventsController = async (req, res) => {
 
 		return res.status(200).send(resp)
 	} catch (err) {
-		console.log('err', err)
+		console.error('Error on getAcceptedInvitationsEventsController', err)
 		return res
 			.status(500)
 			.send('Error on getAcceptedInvitationsEventsController')

@@ -108,7 +108,6 @@ const filterGoogleSheet = async (spreadsheetId, sheetName, items) => {
     try {
         for (const item of items) {
             if (item?.processedData) {
-                // console.log('Procesando datos:', item.processedData);
                 await appendDataToGoogleSheet(spreadsheetId, sheetName, item.processedData );
             }
         }

@@ -46,7 +46,6 @@ export const getUserWorkShifts = createAsyncThunk(
 					},
 				}
 			)
-			console.log('return from the getUserWorkShifts action', res.data)
 			return res.data
 		} catch (error) {
 			console.error('Error:', error)

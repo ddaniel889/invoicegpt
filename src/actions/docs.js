@@ -180,7 +180,7 @@ export const getOneDocsById = createAsyncThunk(
       // Retornar los datos de la respuesta si la solicitud es exitosa
       return res.data;
     } catch (error) {
-      console.log('error dbd', error)
+      console.error('error dbd', error)
       if (error.response.status === 501) logout()
 
       return rejectWithValue(

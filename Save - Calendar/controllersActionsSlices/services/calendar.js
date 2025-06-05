@@ -22,14 +22,12 @@ const generateInvitationId = () => {
 }
 
 const createCalendar = async ({ userId, calendarData, def }) => {
-	console.log('====on createCalendar service====')
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
 
 		const dbList = await db.list()
 		if (!dbList.includes(dbName)) {
-			console.log(`Database ${dbName} does not exist. Creating new database.`)
 			await db.create(dbName)
 		}
 
@@ -48,7 +46,6 @@ const createCalendar = async ({ userId, calendarData, def }) => {
 		const createdDoc = await calendarsDb.get(calendarId)
 		const { _id, _rev, ...filteredData } = createdDoc
 
-		console.log('Calendar successfully created!', filteredData)
 		return filteredData
 	} catch (error) {
 		console.error('Error creating calendar:', error)
@@ -154,14 +151,12 @@ const getUserCalendars = async ({ userId }) => {
 }
 
 const deleteCalendar = async ({ userId, calendarId }) => {
-	console.log('====on deleteCalendar service====')
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
 
 		const dbList = await db.list()
 		if (!dbList.includes(dbName)) {
-			console.log(`Database ${dbName} does not exist.`)
 			return
 		}
 
@@ -171,7 +166,6 @@ const deleteCalendar = async ({ userId, calendarId }) => {
 
 		const response = await calendarsDb.destroy(calendarId, calendarDoc._rev)
 
-		console.log('Calendar deleted successfully:', response)
 		return response
 	} catch (error) {
 		console.error('Error deleting calendar:', error)
@@ -180,14 +174,12 @@ const deleteCalendar = async ({ userId, calendarId }) => {
 }
 
 const updateCalendar = async ({ userId, calendarId, toUpdate }) => {
-	console.log('====on updateCalendar service====')
 
 	const dbName = 'db_calendars'
 	const db = nano.db
 
 	const dbList = await db.list()
 	if (!dbList.includes(dbName)) {
-		console.log(`Database ${dbName} does not exist.`)
 		return
 	}
 
@@ -217,14 +209,12 @@ const updateCalendar = async ({ userId, calendarId, toUpdate }) => {
 					attachedTasksData, // Include attached tasks data in the response
 				}
 
-				console.log('Calendar updated successfully:', finalResponse)
 				return finalResponse
 			} else {
 				throw new Error(response.reason)
 			}
 		} catch (error) {
 			if (error.statusCode === 409) {
-				console.log('Document update conflict. Retrying...')
 				return updateDocument()
 			} else {
 				console.error('Error updating calendar:', error)
@@ -241,7 +231,6 @@ const createEvent = async (
 	maxRetries = 7,
 	retryDelay = 300
 ) => {
-	console.log('====on createEvent service====')
 	const dbName = 'db_calendars'
 	const db = nano.db
 
@@ -249,7 +238,6 @@ const createEvent = async (
 		try {
 			const dbList = await db.list()
 			if (!dbList.includes(dbName)) {
-				console.log(`Database ${dbName} does not exist.`)
 				throw new Error('Database does not exist.')
 			}
 
@@ -268,7 +256,6 @@ const createEvent = async (
 
 			await calendarsDb.insert(updatedCalendarDoc)
 
-			console.log('Event successfully added!')
 			return updatedEvents
 		} catch (error) {
 			console.error(`Error adding event on attempt ${attempt}:`, error)
@@ -278,7 +265,6 @@ const createEvent = async (
 				throw error
 			}
 
-			console.log(`Retrying in ${retryDelay} ms...`)
 			await new Promise((resolve) => setTimeout(resolve, retryDelay))
 		}
 	}
@@ -315,7 +301,6 @@ const updateEvent = async ({ eventId, eventData }) => {
 			throw new Error(response.reason)
 		}
 
-		console.log('Event updated successfully!')
 		return calendarDoc.events.filter((ev) => ev.id === eventId)[0]
 	} catch (error) {
 		console.error('Error updating event:', error)
@@ -324,7 +309,6 @@ const updateEvent = async ({ eventId, eventData }) => {
 }
 
 const createSharedEvent = async ({ userId, eventData }) => {
-	console.log('====on createSharedEvent service====')
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
@@ -332,7 +316,6 @@ const createSharedEvent = async ({ userId, eventData }) => {
 		// Check if the database exists
 		const dbList = await db.list()
 		if (!dbList.includes(dbName)) {
-			console.log(`Database ${dbName} does not exist.`)
 			throw new Error('Database does not exist.')
 		}
 
@@ -343,11 +326,9 @@ const createSharedEvent = async ({ userId, eventData }) => {
 		let sharedDoc
 		try {
 			sharedDoc = await calendarsDb.get(sharedDocId)
-			console.log(`Document ${sharedDocId} found.`)
 		} catch (error) {
 			if (error.statusCode === 404) {
 				// Document does not exist, so create it
-				console.log(`Document ${sharedDocId} not found. Creating new document.`)
 				sharedDoc = {
 					_id: sharedDocId,
 					userId,
@@ -377,7 +358,6 @@ const createSharedEvent = async ({ userId, eventData }) => {
 		// Insert or update the document in the database
 		await calendarsDb.insert(updatedSharedDoc)
 
-		console.log('Event successfully added to shared calendar!')
 		return updatedEvents
 	} catch (error) {
 		console.error('Error adding shared event:', error)
@@ -386,14 +366,12 @@ const createSharedEvent = async ({ userId, eventData }) => {
 }
 
 const getCalendarEvents = async ({ userId, calendarId }) => {
-	console.log('====on getCalendarEvents service====')
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
 
 		const dbList = await db.list()
 		if (!dbList.includes(dbName)) {
-			console.log(`Database ${dbName} does not exist.`)
 			return []
 		}
 
@@ -401,7 +379,6 @@ const getCalendarEvents = async ({ userId, calendarId }) => {
 
 		const calendarDoc = await calendarsDb.get(calendarId)
 		if (!calendarDoc) {
-			console.log(`Calendar with id ${calendarId} not found.`)
 			return []
 		}
 
@@ -417,7 +394,6 @@ const getCalendarEvents = async ({ userId, calendarId }) => {
 
 		const finalEvents = [...calendarEvents, ...importedEventsDetails]
 
-		console.log('Final events for calendar:', finalEvents)
 		return finalEvents
 	} catch (error) {
 		console.error('Error retrieving calendar events:', error)
@@ -426,14 +402,12 @@ const getCalendarEvents = async ({ userId, calendarId }) => {
 }
 
 const getUserSharedEvents = async ({ userId }) => {
-	console.log('====on getUserSharedEvents service====')
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
 
 		const dbList = await db.list()
 		if (!dbList.includes(dbName)) {
-			console.log(`Database ${dbName} does not exist.`)
 			throw new Error('Database does not exist.')
 		}
 
@@ -442,12 +416,10 @@ const getUserSharedEvents = async ({ userId }) => {
 
 		try {
 			const sharedDoc = await calendarsDb.get(sharedDocId)
-			console.log(`Found shared document for user: ${userId}`)
 
 			return sharedDoc.events || []
 		} catch (error) {
 			if (error.statusCode === 404) {
-				console.log(`Shared events for user ${userId} not found.`)
 				return []
 			} else {
 				throw error
@@ -476,14 +448,12 @@ const retryOperation = async (operation, maxRetries = 5, delay = 300) => {
 }
 
 const getUserWorkShifts = async ({ userId }) => {
-	console.log('====on getUserWorkShifts service====')
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
 
 		const dbList = await db.list()
 		if (!dbList.includes(dbName)) {
-			console.log(`Database ${dbName} does not exist.`)
 			throw new Error('Database does not exist.')
 		}
 
@@ -494,16 +464,11 @@ const getUserWorkShifts = async ({ userId }) => {
 			const workShiftsDoc = await retryOperation(() =>
 				calendarsDb.get(workShiftsDocId)
 			)
-			console.log(`Found workShifts document for user: ${userId}`)
 
 			const { _id, _rev, ...docContent } = workShiftsDoc
 			return docContent
 		} catch (error) {
 			if (error.statusCode === 404) {
-				console.log(
-					`Work shifts for user ${userId} not found. Creating new document.`
-				)
-
 				const newDoc = {
 					_id: workShiftsDocId,
 					id: userId,
@@ -525,14 +490,12 @@ const getUserWorkShifts = async ({ userId }) => {
 }
 
 const addUserWorkShift = async ({ userId, date, shift, lastActivityTime }) => {
-	console.log('====on addUserWorkShift service====')
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
 
 		const dbList = await db.list()
 		if (!dbList.includes(dbName)) {
-			console.log(`Database ${dbName} does not exist.`)
 			throw new Error('Database does not exist.')
 		}
 
@@ -546,10 +509,6 @@ const addUserWorkShift = async ({ userId, date, shift, lastActivityTime }) => {
 			)
 		} catch (error) {
 			if (error.statusCode === 404) {
-				console.log(
-					`Work shifts for user ${userId} not found. Creating new document.`
-				)
-
 				workShiftsDoc = {
 					_id: workShiftsDocId,
 					id: userId,
@@ -611,7 +570,6 @@ const updateWorkShiftActivity = async ({ userId, date, lastActivityTime }) => {
 
 	const dbList = await db.list()
 	if (!dbList.includes(dbName)) {
-		console.log(`Database ${dbName} does not exist.`)
 		throw new Error('Database does not exist.')
 	}
 
@@ -637,14 +595,12 @@ const updateWorkShiftActivity = async ({ userId, date, lastActivityTime }) => {
 }
 
 const addTaskToWorkShift = async ({ userId, date, task, hour }) => {
-	console.log('====on addTaskToWorkShift service====')
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
 
 		const dbList = await db.list()
 		if (!dbList.includes(dbName)) {
-			console.log(`Database ${dbName} does not exist.`)
 			throw new Error('Database does not exist.')
 		}
 
@@ -677,14 +633,12 @@ const addTaskToWorkShift = async ({ userId, date, task, hour }) => {
 }
 
 const removeTaskFromWorkShift = async ({ userId, date, taskId }) => {
-	console.log('====on removeTaskFromWorkShift service====')
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
 
 		const dbList = await db.list()
 		if (!dbList.includes(dbName)) {
-			console.log(`Database ${dbName} does not exist.`)
 			throw new Error('Database does not exist.')
 		}
 
@@ -723,7 +677,6 @@ const removeTaskFromWorkShift = async ({ userId, date, taskId }) => {
 }
 
 const deleteEvent = async ({ userId, calendarId, eventId }) => {
-	console.log('====on deleteEvent service====')
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
@@ -748,7 +701,6 @@ const deleteEvent = async ({ userId, calendarId, eventId }) => {
 
 		await calendarsDb.insert(updatedCalendarDoc)
 
-		console.log('Event successfully deleted!')
 		return eventId
 	} catch (error) {
 		console.error('Error deleting event:', error)
@@ -766,14 +718,12 @@ const getRandomColor = () => {
 }
 
 const checkForCalendarDB = async ({ userId, userEmail }) => {
-	console.log('====on checkForCalendarDB service====')
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
 
 		const dbList = await db.list()
 		if (!dbList.includes(dbName)) {
-			console.log(`Database ${dbName} does not exist. Creating new database.`)
 			await db.create(dbName)
 		}
 
@@ -784,7 +734,6 @@ const checkForCalendarDB = async ({ userId, userEmail }) => {
 		if (
 			docs.rows.filter((cal) => cal.id.split('_')[1] === userId).length === 0
 		) {
-			// console.log('No calendars found. Creating a new calendar...')
 
 			const newCalendar = await createCalendar({
 				userId,
@@ -853,7 +802,6 @@ const checkForCalendarDB = async ({ userId, userEmail }) => {
 				def: true,
 			})
 			const { _id, _rev, ...calendarData } = newCalendar
-			console.log('New calendar created:', calendarData)
 			return [calendarData]
 		} else {
 			const calendars = docs.rows
@@ -862,7 +810,6 @@ const checkForCalendarDB = async ({ userId, userEmail }) => {
 					const { _id, _rev, ...calendarData } = row.doc
 					return calendarData
 				})
-			// console.log('Calendars found:', calendars)
 			return calendars
 		}
 	} catch (error) {
@@ -872,14 +819,12 @@ const checkForCalendarDB = async ({ userId, userEmail }) => {
 }
 
 const getEventDataByJoinId = async ({ joinId }) => {
-	console.log('====on getEventDataByJoinId service====')
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
 
 		const dbList = await db.list()
 		if (!dbList.includes(dbName)) {
-			console.log(`Database ${dbName} does not exist.`)
 			return null
 		}
 
@@ -891,12 +836,10 @@ const getEventDataByJoinId = async ({ joinId }) => {
 			const event = calendar.events.find((e) => e.joinId === joinId)
 
 			if (event) {
-				console.log(`Event found with joinId ${joinId}:`, event)
 				return event
 			}
 		}
 
-		console.log(`No event found with joinId ${joinId}.`)
 		return null
 	} catch (error) {
 		console.error('Error retrieving event data by joinId:', error)
@@ -905,7 +848,6 @@ const getEventDataByJoinId = async ({ joinId }) => {
 }
 
 const getCalendarByShareId = async ({ shareId }) => {
-	console.log('====on getCalendarByShareId service====')
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
@@ -913,7 +855,6 @@ const getCalendarByShareId = async ({ shareId }) => {
 		// Check if the database exists
 		const dbList = await db.list()
 		if (!dbList.includes(dbName)) {
-			console.log(`Database ${dbName} does not exist.`)
 			return null
 		}
 
@@ -925,13 +866,11 @@ const getCalendarByShareId = async ({ shareId }) => {
 		for (const row of docs.rows) {
 			const calendar = row.doc
 			if (calendar.shareId === shareId) {
-				console.log(`Calendar found with shareId ${shareId}:`, calendar)
 				return calendar
 			}
 		}
 
 		// If no calendar is found with the given shareId
-		console.log(`No calendar found with shareId ${shareId}.`)
 		return null
 	} catch (error) {
 		// Log and throw the error if something goes wrong
@@ -941,14 +880,12 @@ const getCalendarByShareId = async ({ shareId }) => {
 }
 
 const getAllUserPendingInvitations = async ({ userId }) => {
-	console.log('====on getAllUserPendingInvitations service====')
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
 
 		const dbList = await db.list()
 		if (!dbList.includes(dbName)) {
-			console.log(`Database ${dbName} does not exist.`)
 			return []
 		}
 
@@ -975,7 +912,6 @@ const getAllUserPendingInvitations = async ({ userId }) => {
 			}
 		})
 
-		console.log('Pending invitations retrieved:', pendingEvents)
 		return pendingEvents
 	} catch (error) {
 		console.error('Error retrieving pending invitations:', error)
@@ -984,14 +920,12 @@ const getAllUserPendingInvitations = async ({ userId }) => {
 }
 
 const acceptInvitation = async ({ userId, eventId }) => {
-	console.log('====on acceptInvitation service====')
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
 
 		const dbList = await db.list()
 		if (!dbList.includes(dbName)) {
-			console.log(`Database ${dbName} does not exist.`)
 			return
 		}
 
@@ -1018,9 +952,6 @@ const acceptInvitation = async ({ userId, eventId }) => {
 					}
 
 					await calendarsDb.insert(calendar)
-					console.log(
-						`Invitation accepted for user ${userId} in event ${eventId}`
-					)
 
 					const invitationsDocId = `invitations_${userId}`
 					let invitationsDoc
@@ -1055,16 +986,12 @@ const acceptInvitation = async ({ userId, eventId }) => {
 					}
 
 					await calendarsDb.insert(invitationsDoc)
-					console.log(
-						`Updated eventsInvitations for user ${userId} in invitations_${userId}`
-					)
 
 					return
 				}
 			}
 		}
 
-		console.log(`Event ${eventId} not found or user ${userId} not invited.`)
 	} catch (error) {
 		console.error('Error accepting invitation:', error)
 		throw error
@@ -1072,14 +999,12 @@ const acceptInvitation = async ({ userId, eventId }) => {
 }
 
 const cancelInvitation = async ({ userId, eventId }) => {
-	console.log('====on cancelInvitation service====')
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
 
 		const dbList = await db.list()
 		if (!dbList.includes(dbName)) {
-			console.log(`Database ${dbName} does not exist.`)
 			return
 		}
 
@@ -1099,9 +1024,6 @@ const cancelInvitation = async ({ userId, eventId }) => {
 					invitedUser.status = 'denied'
 
 					await calendarsDb.insert(calendar)
-					console.log(
-						`Invitation denied for user ${userId} in event ${eventId}`
-					)
 
 					const invitationsDocId = `invitations_${userId}`
 					let invitationsDoc
@@ -1136,16 +1058,12 @@ const cancelInvitation = async ({ userId, eventId }) => {
 					}
 
 					await calendarsDb.insert(invitationsDoc)
-					console.log(
-						`Updated eventsInvitations for user ${userId} in invitations_${userId}`
-					)
 
 					return
 				}
 			}
 		}
 
-		console.log(`Event ${eventId} not found or user ${userId} not invited.`)
 	} catch (error) {
 		console.error('Error denying invitation:', error)
 		throw error
@@ -1159,7 +1077,6 @@ const getAcceptedInvitationsEvents = async ({ userId }) => {
 
 		const dbList = await db.list()
 		if (!dbList.includes(dbName)) {
-			console.log(`Database ${dbName} does not exist.`)
 			return []
 		}
 
@@ -1171,7 +1088,6 @@ const getAcceptedInvitationsEvents = async ({ userId }) => {
 			invitationsDoc = await calendarsDb.get(invitationsDocId)
 		} catch (error) {
 			if (error.statusCode === 404) {
-				console.log(`No invitations found for user ${userId}`)
 				return []
 			} else {
 				throw error

@@ -16,11 +16,8 @@ const addDoc = async (req, res) => {
     const id = user._id.split("_").pop();
     const files = req.files;
     const parsedDoc = JSON.parse(doc); 
-    console.log('parsedDoc',parsedDoc)
-    console.log('files',files)
 
     if (files && files.length > 0 && parsedDoc.location) {
-      console.log('si hay archivos')
       const path = parsedDoc.location.endsWith('/') 
   ? parsedDoc.location 
   : `${parsedDoc.location}/`;
@@ -40,7 +37,6 @@ const addDoc = async (req, res) => {
 
       try {
         const results = await Promise.all(uploadPromises);
-        console.log('resultados', results);
 
         // Guardar URLs en el doc
         parsedDoc.uploadedFiles = results.map((r) => r.Location);
@@ -145,7 +141,6 @@ const getAllDocsByContactController = async (req, res) => {
         docs: []
       });
     }
-    // console.log('esto es sortAlpha', sortAlpha)
     if (sortAlpha) {
       filteredDocs.sort((a, b) => {
         const aName = a._id?.toLowerCase() || "";
@@ -166,8 +161,6 @@ const getAllDocsByContactController = async (req, res) => {
 
     let localSkip = skip
     let localTotal = total.docs.length
-    // console.log('search',search)
-    // console.log('statusFilter', statusFilter)
     if(statusFilter === "Todos" || statusFilter === null){
       if(search){
         if( totalDocs.docs.length) {
@@ -179,7 +172,6 @@ const getAllDocsByContactController = async (req, res) => {
       else {
         if(statusFilter){
     if( totalDocs.docs.length) {
-      // console.log('entra al if')
       localSkip = 1
       localTotal = totalDocs.docs.length
     }}}
@@ -218,11 +210,9 @@ const getAllDocsByContactController = async (req, res) => {
 const getDocByIdController = async (req, res) => {
   try {
     const { docId } = req.params;
-    console.log("ID EN CONTROLLER--------------------", docId);
 
     // Validación del docId
     if (!docId || typeof docId !== "string") {
-      console.log('se requiere uno valido')
       return res
         .status(400)
         .json({ error: "Se requiere un docId válido" });
@@ -296,7 +286,6 @@ const getDocByIdController = async (req, res) => {
         })
       } catch (docError) {
         if (docError.status !== 404) {
-          console.log('error')
           console.error(
             `Error al obtener el documento ${docId} en la base de datos`,
             // docError
@@ -582,7 +571,6 @@ const updateDoc = async (req, res) => {
     const { docId, updates } = req.body;  // Recibe un objeto con múltiples campos
     const user = req.user;
     const id = user._id.split("_").pop();
-    // console.log('entra en el controlador para actualizar docs', updates)
     // Validación de los datos necesarios
     if (!docId || !updates || typeof updates !== 'object' || Object.keys(updates).length === 0) {
       return res.status(400).json({

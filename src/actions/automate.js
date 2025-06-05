@@ -65,7 +65,6 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 //         },
 //       });
 
-//       console.log('res.data iniAutomate ==>', res.data)
 //       return res.data;
 //     } catch (error) {
 //       console.error("Error in iniAutomate action:", error);
@@ -92,7 +91,7 @@ export const getStatsPolling = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-      console.log("Error getting stats polling:", error);
+      console.error("Error getting stats polling:", error);
       return rejectWithValue(error.response?.data || "Failed to fetch stats polling");
     }
   }
@@ -117,7 +116,7 @@ export const createAutomation = createAsyncThunk(
       );
       return res.data;
     } catch (error) {
-      console.log("Error creating automation:", error);
+      console.error("Error creating automation:", error);
 
       if (error.response.status === 501) logout();
     }
@@ -137,7 +136,7 @@ export const getAllUserAutomations = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-      console.log("Error fetching user automations:", error);
+      console.error("Error fetching user automations:", error);
 
       if (error.response.status === 501) logout();
 
@@ -172,7 +171,7 @@ export const getAllUserAutomationsWithFilter = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-      console.log("Error fetching user automations:", error);
+      console.error("Error fetching user automations:", error);
 
       if (error.response.status === 501) logout();
       throw error;
@@ -199,7 +198,7 @@ export const updateAutomation = createAsyncThunk(
       );
       return res.data;
     } catch (error) {
-      console.log("Error updating automation:", error);
+      console.error("Error updating automation:", error);
 
       if (error.response.status === 501) logout();
       throw error;
@@ -226,7 +225,7 @@ export const deleteAutomation = createAsyncThunk(
       );
       return res.data;
     } catch (error) {
-      console.log("Error deleting automation:", error);
+      console.error("Error deleting automation:", error);
 
       if (error.response.status === 501) logout();
       throw error;
@@ -248,11 +247,9 @@ export const addAuth = createAsyncThunk("automate/addAuth", async (data) => {
       },
     });
 
-    console.log("res.data addAuth ==>", res.data);
-
     return res.data;
   } catch (error) {
-    console.log("Error creating automation:", error?.response);
+    console.error("Error creating automation:", error?.response);
 
     if (error.response.data) {
       return [error.response.data];
@@ -272,11 +269,9 @@ export const getAuth = createAsyncThunk("automate/getAuth", async (type) => {
       headers: { Authorization: `Bearer ${token}` },
     });
 
-    console.log("res.data getAuth ==>", res.data);
-
     return res.data;
   } catch (error) {
-    console.log("Error fetching user automations:", error);
+    console.error("Error fetching user automations:", error);
 
     if (error.response.status === 501) logout();
 
@@ -299,7 +294,7 @@ export const deleteAuth = createAsyncThunk(
       });
       return res.data;
     } catch (error) {
-      console.log("Error deleting automation:", error);
+      console.error("Error deleting automation:", error);
 
       if (error.response.status === 501) logout();
       throw error;
@@ -329,7 +324,7 @@ export const getUserAutomatiosByInputSearch = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-      console.log("Error fetching user automations:", error);
+      console.error("Error fetching user automations:", error);
 
       if (error.response.status === 501) logout();
 
@@ -362,7 +357,7 @@ export const addConnectionAutomationsByGmail = createAsyncThunk(
 
       return data.message;
     } catch (error) {
-      console.log("error al obener conexion", error.response.data.message);
+      console.error("error al obener conexion", error.response.data.message);
       if (error.response.data.message) {
         return error.response.data.message;
       } else {
@@ -395,7 +390,7 @@ export const getWhatssapQr = createAsyncThunk(
 
       return data.qr;
     } catch (error) {
-      console.log("error al obener qr", error.response.data.message);
+      console.error("error al obener qr", error.response.data.message);
       if (error.response.data.message) {
         return error.response.data.message;
       } else {
@@ -424,7 +419,7 @@ export const getUserDevices = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-      console.log("Error getUserDevices:", error?.response);
+      console.error("Error getUserDevices:", error?.response);
 
       if (error.response.data) {
         return [error.response.data];
@@ -455,7 +450,7 @@ export const whatsappFiles = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-      console.log("Error whatsappFiles:", error?.response);
+      console.error("Error whatsappFiles:", error?.response);
 
       if (error.response.data) {
         return [error.response.data];
@@ -484,11 +479,10 @@ export const createLabelTitleDescription = createAsyncThunk(
         }
       );
 
-      console.log("res.data createLabelTitleDescription ==>", res.data);
 
       return res.data;
     } catch (error) {
-      console.log("Error creating label title description:", error);
+      console.error("Error creating label title description:", error);
 
       if (error.response.status === 501) logout();
       throw error;
@@ -527,7 +521,6 @@ export const filterImageGpt = createAsyncThunk(
         },
       });
 
-      console.log('res.data goFilterAutomate ==>', res.data)
 
       return res.data; // Return the email data
     } catch (error) {
@@ -557,11 +550,10 @@ export const tryConnectionAutomate = createAsyncThunk(
         }
       );
 
-      console.log("res.data tryConnectionAutomate ==>", res.data);
 
       return res.data;
     } catch (error) {
-      console.log("Error tryConnectionAutomate:", error);
+      console.error("Error tryConnectionAutomate:", error);
 
       if (error.response.status === 501) logout();
       throw error;
@@ -587,11 +579,10 @@ export const importConnectionAttachment = createAsyncThunk(
         }
       );
 
-      console.log("res.data importConnectionAttachment ==>", res.data);
 
       return res.data;
     } catch (error) {
-      console.log("Error importConnectionAttachment:", error);
+      console.error("Error importConnectionAttachment:", error);
 
       if (error.response.status === 501) logout();
       throw error;
@@ -646,11 +637,10 @@ export const outlookEmails = createAsyncThunk(
         }
       );
 
-      console.log("res.data outlookEmails ==>", res.data);
 
       return res.data;
     } catch (error) {
-      console.log("Error outlookEmails:", error?.response);
+      console.error("Error outlookEmails:", error?.response);
 
       if (error.response.data) {
         return [error.response.data];
@@ -679,8 +669,7 @@ export const driveIsAuthenticated = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-      console.log("Error driveIsAuthenticated:", error);
-      console.log("Error driveIsAuthenticated:", error?.response);
+      console.error("Error driveIsAuthenticated:", error);
 
       if (error.response.data) {
         return [error.response.data];
@@ -711,7 +700,7 @@ export const driveFiles = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-      console.log("Error driveFiles:", error?.response);
+      console.error("Error driveFiles:", error?.response);
 
       if (error.response.data) {
         return [error.response.data];
@@ -737,11 +726,10 @@ export const oneDriveIsAuthenticated = createAsyncThunk(
         },
       });
 
-      console.log("res.data oneDriveIsAuthenticated ==>", res.data);
 
       return res.data;
     } catch (error) {
-      console.log("Error addAuthOneDriveController.response", error?.response);
+      console.error("Error addAuthOneDriveController.response", error?.response);
 
       if (error.response.data) {
         return [error.response.data];
@@ -770,12 +758,10 @@ export const oneDriveFiles = createAsyncThunk(
         }
       );
 
-      console.log("res.data oneDriveFiles ==>", res.data);
 
       return res.data;
     } catch (error) {
-      console.log("Error oneDriveFiles:", error);
-      console.log("Error oneDriveFiles:", error?.response);
+      console.error("Error oneDriveFiles:", error);
 
       if (error.response.data) {
         return [error.response.data];
@@ -791,7 +777,6 @@ export const oneDriveFiles = createAsyncThunk(
 export const sendEmailNotify = createAsyncThunk(
   "user/emailNotify",
   async (formData, { rejectWithValue }) => {
-    console.log("Enviando correo con FormData...", formData);
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
@@ -803,8 +788,6 @@ export const sendEmailNotify = createAsyncThunk(
           Authorization: `Bearer ${token}`,
         },
       });
-
-      console.log("Correo enviado exitosamente", res.data);
 
       return res.data;
     } catch (error) {
@@ -834,12 +817,10 @@ export const getTelematelToken = createAsyncThunk(
         },
       });
 
-      console.log("res.data getTelematelToken ==>", res.data);
 
       return res.data;
     } catch (error) {
-      console.log("Error getTelematelToken:", error);
-      console.log("Error getTelematelToken:", error?.response);
+      console.error("Error getTelematelToken:", error);
 
       if (error.response.data) {
         return [error.response.data];
@@ -864,12 +845,10 @@ export const telematelIsAuthenticated = createAsyncThunk(
         },
       });
 
-      console.log("res.data telematelIsAuthenticated ==>", res.data);
 
       return res.data;
     } catch (error) {
-      console.log("Error telematelIsAuthenticated:", error);
-      console.log("Error telematelIsAuthenticated:", error?.response);
+      console.error("Error telematelIsAuthenticated:", error);
 
       if (error.response.data) {
         return [error.response.data];
@@ -892,12 +871,10 @@ export const telematelFiles = createAsyncThunk("automate/telematelFiles", async 
       },
     });
 
-    console.log("res.data telematelFiles ==>", res.data);
 
     return res.data;
   } catch (error) {
-    console.log("Error telematelFiles:", error);
-    console.log("Error telematelFiles:", error?.response);
+    console.error("Error telematelFiles:", error);
 
     if (error.response.data) {
       return [error.response.data];

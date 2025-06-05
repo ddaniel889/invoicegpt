@@ -1716,7 +1716,7 @@ export const ChatBody = ({
 
                   }
                 }}
-              >
+              />
                 {containsArroba &&
                   <ContactsPopup
                     ref={contactsRef}
@@ -1800,7 +1800,6 @@ export const ChatBody = ({
                     <span>{fileInfo.name.split(".").pop()}</span>
                   </div>
                 </div>
-              )}
                 <div className={styles.optionsChat}>
                   <div>
                     <button
