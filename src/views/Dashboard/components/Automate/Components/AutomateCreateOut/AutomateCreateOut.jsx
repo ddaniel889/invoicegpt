@@ -52,6 +52,7 @@ const AutomateCreateOut = ({
   setShowVariableListModal,
   showVariableModal,
   setShowVariableModal,
+  setHideAutomate
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
@@ -240,6 +241,7 @@ const AutomateCreateOut = ({
         formAutomateContainerRef={formAutomateContainerRef}
         close={close}
         setIsModalAutomate={setIsModalAutomate}
+        setHideAutomate={setHideAutomate}
         typeVariableModal={typeVariableModal}
         setTypeVariableModal={setTypeVariableModal}
         showVariableListModal={showVariableListModal}

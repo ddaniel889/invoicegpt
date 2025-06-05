@@ -33,8 +33,9 @@ const DynamicTable = ({
   setOrderedTable,
   fatherOrder,
   orderedColumnsInitial,
-  showThead
-}) => {
+  showThead,
+  fatherWidth,
+setWidthColumn}) => {
   const [t] = useTranslation('Contacts')
   const [sortConfig, setSortConfig] = useState({
     key: null,
@@ -44,8 +45,8 @@ const DynamicTable = ({
   const [localLimit, setLocalLimit] = useState(limit)
   const {user, tableView} = useSelector(state => state.user)
   const [columnSave, setColumnSave] = useState(false)
+  const [columnWidths, setColumnWidths] = useState(tableView?.[fatherWidth] || {});
   const dispatch = useDispatch()
-
 
 
     const initialOrder = tableView?.[fatherOrder]?.length
@@ -61,13 +62,6 @@ const [columnOrder, setColumnOrder] = useState(initialOrder);
 const sensors = useSensors(useSensor(PointerSensor));
 
 const handleDragEnd = (event) => {
-  // const { active, over } = event;
-  // if (active.id !== over.id) {
-  //   const oldIndex = columnOrder.indexOf(active.id);
-  //   const newIndex = columnOrder.indexOf(over.id);
-  //   setColumnOrder((items) => arrayMove(items, oldIndex, newIndex));
-  // }
-
     const { active, over } = event;
 
   if (!active || !over) return;
@@ -86,10 +80,6 @@ const handleDragEnd = (event) => {
 
 
 // Mapeá las columnas en orden según `columnOrder`
-  
-// let orderedColumns = columnOrder
-//   .map((key) => columns.find((col) => col.key === key))
-//   .filter(Boolean);
 
 let orderedColumns = columnOrder.map((key) => {
   const found = columns.find((col) => col.key === key);
@@ -118,6 +108,18 @@ useEffect(() => {
       setOrderedTable && setOrderedTable(orderedColumns)
     }
   },[columnOrder])
+
+    useEffect(()=> {
+    if (!tableView) return;
+
+  const handler = setTimeout(() => {
+    setWidthColumn && setWidthColumn(columnWidths);
+  }, 500);
+
+  return () => {
+    clearTimeout(handler); // Limpia el timeout si columnWidths cambia antes de los 500ms
+  };
+  },[columnWidths])
 
 
   // Función para obtener el valor correcto basado en la clave
@@ -177,7 +179,7 @@ useEffect(() => {
         <div className={styles.scrollWrapper}>
 <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
   <SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
-      <table className={styles.table}>
+      <table className={styles.table} style={{minWidth: fatherWidth == "panelWidth" && 0}}>
         <thead style={{zIndex: showThead ? "1" : "2"}}>
           <tr>
             {!hideCheckbox && (
@@ -200,6 +202,8 @@ useEffect(() => {
             
         {orderedColumns.map((col, index) => (
           <ColumnHeader
+          columnWidths={columnWidths}
+          setColumnWidths={setColumnWidths}
           setOrderedTable={setOrderedTable}
           orderedColumns={orderedColumns}
             sortConfig={sortConfig}

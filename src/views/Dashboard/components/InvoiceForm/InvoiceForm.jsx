@@ -41,6 +41,7 @@ import ActionsPanel from "../ActionsPanel/ActionsPanel";
 import WantCancelDocument from "../WantCancelDocument/WantCancelDocument";
 import ModalStatesDoc from "../modalStatesDoc/ModalStatesDoc";
 import DynamicTable from "../DynamicTable/DynamicTable";
+import { createVariable, getVariable } from "../../../../actions/user";
 export default function InvoiceForm({
   handleAddNote,
   customStyles = {},
@@ -189,7 +190,7 @@ export default function InvoiceForm({
       [key]: value,
     }));
   };
-  const { user, selectedDocument } = useSelector((state) => state.user);
+  const { user, selectedDocument, tableView } = useSelector((state) => state.user);
 
   useEffect(() => {
     if (selectedDocument) {
@@ -294,6 +295,18 @@ export default function InvoiceForm({
 const setOrderedTable= () => {
   
 }
+
+const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))}
+
+ const setWidthColumn = async (columnWidths) => {
+  console.log('esto es setWidthColumn en panel')
+       await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", panelWidth:columnWidths}}))
+       fnTableView()
+    }
+          useEffect(() => {
+        if(!tableView || tableView.length === 0) fnTableView();
+      }, []);
+
   return (
     <div ref={scrollContainerRef}
       className={`${styles.container} ${showInfoMobileBill && styles.showInfoMobileBill}`}
@@ -571,6 +584,8 @@ const setOrderedTable= () => {
             states={optionsName}
             setOrderedTable={setOrderedTable}
             showThead={showThead}
+            setWidthColumn={setWidthColumn}
+            fatherWidth ={'panelWidth'}
             />}
             
           {showStatesStripes && <ModalStatesDoc

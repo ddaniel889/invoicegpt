@@ -15,7 +15,8 @@ const HeaderCard = ({
   setIsModalAutomate,
   father,
   fatherNewAgent,
-  childrenLeft
+  childrenLeft,
+  setHideAutomate
 }) => {
   const navigate = useNavigate()
   const {contactId,id} = useParams()
@@ -28,6 +29,7 @@ const HeaderCard = ({
       if(father === 'newAgent' && !setState) fatherNewAgent === 'chat'? navigate(`/admin/chat`) : navigate(`/admin/chat/${id}`)
       setTimeout(() => {
         setIsModalAutomate && setIsModalAutomate(true);
+        setHideAutomate  && setHideAutomate(false)
       }, 300);
   }
   useCloseOnEsc(handleClose)

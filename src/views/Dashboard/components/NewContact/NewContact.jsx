@@ -743,6 +743,7 @@ useEffect(() => {
 
 const handleCategory = () => {
   const fn = async () => {
+    if(inputValue?.trim()){
    let {payload} = await dispatch(getVariable({type:'category'}))
    if(payload?.data[0]?.contacts?.length > 0){
     if(payload?.data[0]?.contacts?.find(cat => cat == inputValue)){
@@ -753,6 +754,7 @@ const handleCategory = () => {
   }
   await dispatch(getVariable({type:'category'}))
     }
+  }
    }
 
    
@@ -828,7 +830,6 @@ const handleCategory = () => {
                               fileTitle: e.target.value,
                             }));
                           }}
-
                           onKeyDown={(e) => {
                             if (e.key === "Enter") {
                               e.preventDefault(); // evita un submit accidental si está dentro de un form
@@ -865,10 +866,7 @@ const handleCategory = () => {
                         }}
                       >
                         <GrayTagIcon
-                          className={
-                            showAddTags &&
-                            styles.activeBtn
-                          }
+                          className={showAddTags && styles.activeBtn}
                         />
                       </Button>
                       {contactData?.companyPhoneNumber?.length > 0 && (
@@ -955,8 +953,11 @@ const handleCategory = () => {
                                 placeholder="Nueva categoria"
                                 onKeyDown={(e) => {
                                   if (e.key === "Enter") {
-                                    handleCategory()
+                                    handleCategory();
                                   }
+                                }}
+                                onBlur={(e) => {
+                                  handleCategory();
                                 }}
                                 style={{
                                   marginLeft: "8px",

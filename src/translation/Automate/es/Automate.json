@@ -6,7 +6,7 @@
     "all":"Todas",
     "input":"Entrada",
     "output":"Salida",
-    "noAutomationsAvailable":"No hay automatizaciones disponibles",
+    "noAutomationsAvailable":"No hay automatizaciones disponibles.",
     "facturaAnalyzeData":"Automaticamente FacturaGPT analizará los datos de forma segura",
     "uploadYourGmailDocuments":"Sube tus Documentos de Gmail",
     "uploadYourOutlookDocuments":"Sube tus Documentos de Oulook",
@@ -72,5 +72,7 @@
     "notYetAdded":"Todavia no se ha añadido",
     "alphabeticOrder":"Orden Alfabético",
     "selectCategoryAndConcept":"Selecciona una categoria y concepto",
-    "orderByType":"Ordenar por tipo"
+    "orderByType":"Ordenar por tipo",
+    "YourDashboardIsEmpty":"Tu panel está vacío, empieza configurando",
+    "yourFirstWorkflow":"tu primer flujo de trabajo."
 }

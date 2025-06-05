@@ -7,6 +7,7 @@ import k from "../../assets/k.svg";
 import { ReactComponent as IconLock } from "./panelAutomate/assets/icon_lock.svg";
 import { ReactComponent as Automation } from "../../assets/automation.svg";
 import { ReactComponent as AutomationBlack } from "../../assets/automateBlack.svg";
+import { ReactComponent as EmptyAutomate} from '../../assets/emptyAutomate.svg'
 import { IoShareSocialSharp } from "react-icons/io5";
 import searchMagnify from "../../assets/searchMagnify.svg";
 
@@ -43,7 +44,9 @@ const Automate = ({
   type,
   showDeletePopup, setShowDeletePopup,
   setSelectedAutomateToDelete,
-  search
+  search,
+  setHideAutomate,
+  hideAutomate
 }) => {
   const data = AutomateDataComponent();
   const [t] = useTranslation("Automate");
@@ -55,6 +58,8 @@ const Automate = ({
   const [searchTerm, setSearchTerm] = useState("");
   const [showIniAutomate, setShowIniAutomate] = useState(false);
   const [hovered,setHovered] = useState(false)
+  const [animationDirection, setAnimationDirection] = useState("in"); 
+  const [visible, setVisible] = useState(true)
 
    useEffect(() => {
           if(search){
@@ -95,6 +100,7 @@ const Automate = ({
 
   const handleCloseNewClient = () => {
     setIsAnimating(true);
+    setAnimationDirection( "out")
     window.history.pushState(
       {},
       "",
@@ -106,23 +112,88 @@ const Automate = ({
     }, 300);
   };
 
-  useEffect(() => {
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape" && isModalAutomate) {
-        setIsAnimating(true);
-        setTimeout(() => {
-          setIsModalAutomate(false);
-          setIsAnimating(false);
-        }, 300);
-      }
-    };
+  //   const handleAnimationEffect = () => {
+  //   setIsAnimating(true);
+  //   setTimeout(() => {
+  //     setIsAnimating(false);
+  //   }, 300);
+  // };
 
-    window.addEventListener("keydown", handleKeyDown);
+  // useEffect(() => {
+  //   const handleKeyDown = (event) => {
+  //     if (event.key === "Escape" && isModalAutomate) {
+  //       setIsAnimating(true);
+  //       setTimeout(() => {
+  //         setIsModalAutomate(false);
+  //         setIsAnimating(false);
+  //       }, 300);
+  //     }
+  //   };
 
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isModalAutomate]);
+  //   window.addEventListener("keydown", handleKeyDown);
+
+  //   return () => {
+  //     window.removeEventListener("keydown", handleKeyDown);
+  //   };
+  // }, [isModalAutomate]);
+
+  // useEffect(() => {
+  //     if(!hideAutomate){
+  //       setIsAnimating(true);
+  //       setTimeout(() => {
+  //         // setIsModalAutomate(false);
+  //         setIsAnimating(false);
+  //       }, 300)
+  //     }
+  // }, [hideAutomate])
+
+//   useEffect(() => {
+//     console.log('esto es el use effect de la animación')
+//     console.log('esto es hideAutomate',hideAutomate)
+//   setIsAnimating(true);
+//   setAnimationDirection(hideAutomate ? "out" : "in");
+//   if(!hideAutomate) setVisible(!hideAutomate)
+
+//   const timeout = setTimeout(() => {
+//     setIsAnimating(false);
+//    if(hideAutomate) setVisible(!hideAutomate)
+//   }, 300);
+
+//   // return () => clearTimeout(timeout);
+// }, [hideAutomate]);
+
+const contentRef = useRef();
+
+useEffect(() => {
+  if (!hideAutomate) {
+    setIsAnimating(true);
+    setAnimationDirection("in");
+
+    // ⚠️ Forzamos reinicio de animación
+    if (contentRef.current) {
+      contentRef.current.classList.remove(styles.scaleUp);
+      void contentRef.current.offsetWidth; // ← trigger reflow
+      contentRef.current.classList.add(styles.scaleUp);
+    }
+
+    const timeout = setTimeout(() => {
+      setIsAnimating(false);
+      setVisible(true);
+    }, 300);
+
+    return () => clearTimeout(timeout);
+  } else {
+    setIsAnimating(true);
+    setAnimationDirection("out");
+    setTimeout(() => {
+      setIsAnimating(false);
+      setVisible(false);
+    }, 300);
+  }
+}, [hideAutomate]);
+
+
+
   const searchInputRef = useRef(null);
 
   // Llama a la función y pasa la referencia
@@ -181,12 +252,14 @@ const Automate = ({
    setShowIniAutomate(false)
   }
 
+  //${isAnimating ? styles.scaleDown : styles.scaleUp}
   return (
     <>
-      <div className={styles.container} onClick={handleCloseNewClient}></div>
-      <div
+      <div className={styles.container} onClick={handleCloseNewClient} ></div>
+      <div ref={contentRef} style={{opacity: visible ? 1 : 0}}
         className={`
-          ${styles.content} ${isAnimating ? styles.scaleDown : styles.scaleUp}
+          ${styles.content} 
+         ${  isAnimating    ? animationDirection === "in"      ? styles.scaleUp      : styles.scaleDown    : ""}
           ${true ? styles.expand : ""}
           ${userAutomations?.length <= 0 && searchTerm.length === 0 ? styles.iniAutomateContainer : showIniAutomate ? styles.iniAutomateContainer : styles.automateContainer}
           `}
@@ -301,11 +374,23 @@ const Automate = ({
               <div className={styles.contentContainer}>
                 {!filteredData?.length && (
                   <div className={styles.noAutomations}>
-                    <span>{t("noAutomationsAvailable")}</span>
-                    <div className={styles.automationIcon}>
-                      <AutomationBlack height="35px" width="35px" />
-
+                    <EmptyAutomate width={180} height={180} style={{marginBottom:"5%"}}/>
+                    
+                    <span style={{fontWeight:"bold"}}>{t("noAutomationsAvailable")}</span>
+                    <div className={styles.noAutomationsTextWrapper}>
+                     <span style={{color:"#666666"}}>{t("YourDashboardIsEmpty")}</span>
+                     <span style={{color:"#666666"}}>{t("yourFirstWorkflow")}</span>
                     </div>
+                     
+                    <div style={{marginBottom:"5%"}} > 
+                <Button action={() => typeContent("Gmail") }>
+                {" "}
+               <Automation height="21px" width="21px" style={{height:"21px", width:"21px"}} /> {t("newAutomate")}
+              </Button>
+              </div>
+                    {/* <div className={styles.automationIcon}>
+                      <AutomationBlack height="35px" width="35px" />
+                    </div> */}
                   </div>
                 )}
                 {userAutomations?.length > 0 &&
@@ -347,9 +432,11 @@ const Automate = ({
                           fromWhere={"selectedAutomate"}
                           searchTerm={searchTerm}
                           handleCloseNewClient={handleCloseNewClient}
+                          // handleAnimationEffect={handleAnimationEffect}
                           showDeletePopup={showDeletePopup} setShowDeletePopup={setShowDeletePopup}
                           setSelectedAutomateToDelete={setSelectedAutomateToDelete}
                           close={close}
+                          setHideAutomate={setHideAutomate}
                         />
                       );
                     })}
