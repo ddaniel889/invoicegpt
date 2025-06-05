@@ -30,6 +30,6 @@ self.addEventListener('notificationclick', (event) => {
 });
 
 self.addEventListener('message', (event) => {
-  console.log('Service Worker: Mensaje recibido', event.data);
+  console.warn('Service Worker: Mensaje recibido', event.data);
 });
 

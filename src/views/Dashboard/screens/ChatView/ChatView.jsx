@@ -1694,9 +1694,9 @@ export const ChatBody = ({
                 }}
                 onChange={(e) => {
                   setInputValue(e.target.value)
-                  setTokenInput(0)
-                  setTokenOutput(0)
-                  setTimeToFinishResponse(0)
+                  // setTokenInput(0)
+                  // setTokenOutput(0)
+                  // setTimeToFinishResponse(0)
                 }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
@@ -1716,7 +1716,7 @@ export const ChatBody = ({
 
                   }
                 }}
-              >
+              />
                 {containsArroba &&
                   <ContactsPopup
                     ref={contactsRef}
@@ -1735,7 +1735,7 @@ export const ChatBody = ({
                 {inputValue && <div style={{
                   transform: `translateY(-${scrollTop - 2}px)`,
                 }} className={`${styles.highlight}`} aria-hidden="true">{parseText(inputValue)}</div>}
-                <textarea
+                {/* <textarea
                   ref={textareaRef}
                   spellCheck="false"
                   type="text"
@@ -1766,7 +1766,7 @@ export const ChatBody = ({
                       setFileInfo(null);
                     }
                   }}
-                />
+                /> */}
                 {fileInfo && (
                   <div className={styles.fileContainer}>
                     <div
@@ -1796,11 +1796,10 @@ export const ChatBody = ({
                 <div className={styles.optionsChat}>
                   <div>
 
-                    <p>{fileInfo.name}</p>
-                    <span>{fileInfo.name.split(".").pop()}</span>
+                    <p>{fileInfo?.name}</p>
+                    <span>{fileInfo?.name?.split(".").pop()}</span>
                   </div>
                 </div>
-              )}
                 <div className={styles.optionsChat}>
                   <div>
                     <button

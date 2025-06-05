@@ -31,7 +31,6 @@ const getAttachmentFromEmail = async (emailId, attachmentId, accessToken) => {
   }
 };
 
-console.log("getAttachmentFromEmail", getAttachmentFromEmail);
 
 const getOneDriveFileData = async (fileId, accessToken) => {
   try {

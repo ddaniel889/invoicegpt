@@ -93,7 +93,6 @@ const searchEmails = (imap, searchStrings) => {
         }
 
         imap.search(searchQuery, (err, results) => {
-            console.log('results', results)
             if (err) {
                 console.error("Error searching emails:", err);
                 reject(err);
@@ -138,7 +137,6 @@ const searchEmails = (imap, searchStrings) => {
                                     parsed.messageId
                                 )}`;
 
-                                console.log("email 140 =>", email);
 
                                 /*
                                 vamos a guardar el id del email que contiene ese attachment
@@ -220,7 +218,6 @@ const searchGmail = async (automation) => {
         ...(Array.isArray(automation.bodyArrayKeyWords) ? automation.bodyArrayKeyWords : []),
     ]
 
-    console.log("searchStrings 121 =>", searchStrings)
     
     const emails = await searchEmails(imap, searchStrings)
 
@@ -299,7 +296,6 @@ const searchGmail = async (automation) => {
     //                             //   transaction: email,
     //                             // })
 
-    //                             console.log('response 1234567', response)
 
 
 
@@ -403,7 +399,6 @@ const gmailFilter = async ({
                     processedData.clientCif = extractCIF(processedData.clientCif);
                     processedData.clientNif = extractNIF(processedData.clientNif);
 
-                    console.log("EMAIL", email);
                     processedAttachments.push({
                         email: {
                             subject: email.subject,
@@ -443,7 +438,6 @@ const gmailFilter = async ({
 
 
 
-        console.log('update account!!!')
 
         // processedAttachments.forEach((attach) => {
         //   updateClientService({
@@ -508,7 +502,7 @@ const addConnectionByGmail = async (req, res) => {
             });
 
             imap.once('end', () => {
-                console.log('Conexión IMAP terminada');
+                console.warn('Conexión IMAP terminada');
             });
 
             imap.connect();
@@ -531,7 +525,6 @@ const addConnectionByGmail = async (req, res) => {
                     console.error('Error en la verificación de Nodemailer:', error);
                     reject(error);
                 } else {
-                    console.log('Servidor Nodemailer está listo para enviar mensajes');
                     resolve(true);
                 }
             });

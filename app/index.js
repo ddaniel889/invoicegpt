@@ -90,26 +90,36 @@ app.get("/api/worker.js", (req, res) => {
 
 const PORT = 3006;
 server.listen(PORT, () => {
-  console.log(`Server is listening on port ${PORT}`);
   
-  // Start monitor with PM2
-  const { exec } = require('child_process');
+  // Check if running in production mode
+  const isProduction = process.argv.includes('-pro');
   
-  validAutomate();
-
-  // Check if monitor process already exists
-  exec('pm2 list | grep monitor', (error, stdout, stderr) => {
-    if (stdout.includes('online')) {
-      return;
-    }
+  if (isProduction) {
+    // Start monitor with PM2
+    const { exec } = require('child_process');
     
-    // Start monitor only if it doesn't exist
-    exec('pm2 start monitor.js -f --name monitor', (error, stdout, stderr) => {
+    validAutomate();
+
+    // Start frontend with PM2
+    exec('pm2 start backend -f', (error, stdout, stderr) => {
       if (error) {
-        console.error(`Error starting monitor: ${error}`);
+        console.error(`Error starting frontend: ${error}`);
+      }
+    });
+
+    // Check if monitor process already exists
+    exec('pm2 list | grep monitor', (error, stdout, stderr) => {
+      if (stdout.includes('online')) {
         return;
       }
-      // console.log(`Monitor started: ${stdout}`);
+      
+      // Start monitor only if it doesn't exist
+      exec('pm2 start monitor.js -f --name monitor', (error, stdout, stderr) => {
+        if (error) {
+          console.error(`Error starting monitor: ${error}`);
+          return;
+        }
+      });
     });
-  });
+  }
 });

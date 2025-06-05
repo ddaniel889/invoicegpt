@@ -27,7 +27,6 @@ const sendWhatsAppMessage = async ({
     let deviceDoc;
     try {
         deviceDoc = await dbAuth.get(docId);
-        console.log("deviceDoc 101 =>", deviceDoc);
     } catch (err) {
       if (err.statusCode === 404) {
         throw new Error("Dispositivo no registrado.");
@@ -41,7 +40,6 @@ const sendWhatsAppMessage = async ({
 
     // Ruta absoluta a sesiones
     const sessionPath = path.resolve(__dirname, "../../../services/automate/whatsapp_sessions");
-    console.log("Ruta de sesión:", sessionPath);
 
     // Crear cliente
     client = new Client({
@@ -58,7 +56,6 @@ const sendWhatsAppMessage = async ({
     let disconnectedReason = null;
 
     client.on("ready", () => {
-      console.log("Cliente listo para enviar mensajes.");
       ready = true;
     });
 

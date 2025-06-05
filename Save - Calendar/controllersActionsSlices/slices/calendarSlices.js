@@ -234,10 +234,8 @@ export const calendarSlices = createSlice({
 				state.loading = true
 			})
 			.addCase(getUserWorkShifts.fulfilled, (state, action) => {
-				// console.log('data from getUserWorkShifts', action.payload)
 				state.loading = false
 				if (action.payload && action.payload?.workShifts) {
-					// console.log('setting userWorkShifts to', action.payload.workShifts)
 
 					state.userWorkShifts = action.payload.workShifts
 				}
@@ -251,7 +249,6 @@ export const calendarSlices = createSlice({
 			})
 			.addCase(addUserWorkShift.fulfilled, (state, action) => {
 				state.loading = false
-				console.log('setting userWorkShifts to', action.payload.workShifts)
 				state.userWorkShifts = action.payload.workShifts
 			})
 			.addCase(addUserWorkShift.rejected, (state, action) => {
@@ -263,7 +260,6 @@ export const calendarSlices = createSlice({
 			})
 			.addCase(updateWorkShiftActivity.fulfilled, (state, action) => {
 				state.loading = false
-				console.log('setting userWorkShifts to', action.payload.workShifts)
 				state.userWorkShifts = action.payload.workShifts
 			})
 			.addCase(updateWorkShiftActivity.rejected, (state, action) => {
@@ -275,7 +271,6 @@ export const calendarSlices = createSlice({
 			})
 			.addCase(addTaskToWorkShift.fulfilled, (state, action) => {
 				state.loading = false
-				console.log('setting userWorkShifts to', action.payload.workShifts)
 				state.userWorkShifts = action.payload.workShifts
 			})
 			.addCase(addTaskToWorkShift.rejected, (state, action) => {
@@ -287,7 +282,6 @@ export const calendarSlices = createSlice({
 			})
 			.addCase(removeTaskFromWorkShift.fulfilled, (state, action) => {
 				state.loading = false
-				console.log('setting userWorkShifts to', action.payload.workShifts)
 				state.userWorkShifts = action.payload.workShifts
 			})
 			.addCase(removeTaskFromWorkShift.rejected, (state, action) => {

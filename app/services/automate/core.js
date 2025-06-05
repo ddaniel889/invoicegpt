@@ -50,8 +50,6 @@ const outlookPoller = {
     activeAutomations: new Map(), // Map to store active automation checks
 
     start: function () {
-        // console.log('🚀 Iniciando sistema de polling...');
-        // logWithColor(`🚀 Iniciando sistema de polling...`, COLORS.GREEN);
         if (!this.active) {
             this.active = true;
             this.interval = setInterval(() => this.checkAllAutomations(), this.checkInterval);
@@ -100,9 +98,7 @@ const outlookPoller = {
         for (const [automationId, config] of this.activeAutomations) {
             try {
                 logWithColor(`\n📧 Procesando automatización ${new Date().toISOString()}\n`, COLORS.MAGENTA);
-                // console.log('files', config)
                 const files = await filterOutlook(config.automate);
-                // console.log('es', files)
                 const id = config.automate.userId.split("_").pop();
                 const db_doc = await connectDB(`db_${id}_docs`);
                 const accessToken = await accessTokenOutlook(id, config.automate);
@@ -111,8 +107,6 @@ const outlookPoller = {
 
                 for (const file of files) {
                     try {
-                        // console.log('file 101 =>', file)
-                        // console.log(`file.contentId ${file.id}`)
                         const doc = await db_doc.find({
                             selector: {
                                 _id: file.id
@@ -131,7 +125,6 @@ const outlookPoller = {
 
                         
                         const buffer = attachmentResponse.data;
-                        // console.log("\n\nbuffer", buffer)
                         file.buffer = Buffer.from(buffer);
                         file.size = buffer.byteLength;
 
@@ -315,7 +308,6 @@ const DistributedProcessManager = {
 
     createProcess: function () {
         const processId = ++this.state.lastProcessId;
-        // console.log(`\n🔄 Creando nuevo proceso con ID: ${processId}`);
 
         const process = {
             id: processId,
@@ -340,7 +332,6 @@ const DistributedProcessManager = {
         process.worker = worker;
         this.state.activeProcesses.set(processId, process);
 
-        // console.log(`✨ Proceso ${processId} creado y añadido a activeProcesses`);
         logWithColor(`✨ Procesos activos: ${this.state.activeProcesses.size}`, COLORS.GREEN);
 
         return processId;
@@ -388,8 +379,6 @@ const DistributedProcessManager = {
         .filter(p => p.queue.length < 5);
         
         console.log(`\n🔄 Iniciando distribución de ${this.state.processQueue.length} tareas | ⚡Activos: ${this.state.activeProcesses.size} | ⚡Disponibles: ${availableProcesses.length}`);
-        // console.log('- IDs de procesos activos:', Array.from(this.state.activeProcesses.keys()));
-        // console.log('- IDs de procesos disponibles:', availableProcesses.map(p => p.id));
 
         if (availableProcesses.length === 0) {
             if (this.state.activeProcesses.size < this.config.maxProcesses) {
@@ -403,7 +392,6 @@ const DistributedProcessManager = {
         }
 
         const tasks = this.state.processQueue.splice(0, this.calculateOptimalBatchSize());
-        // console.log(`- Tareas a distribuir: ${tasks.length}`);
 
         if (tasks.length === 0) {
             console.log('ℹ️ No hay tareas para distribuir');
@@ -411,7 +399,6 @@ const DistributedProcessManager = {
         }
 
         const distribution = this.calculateOptimalDistribution(tasks, availableProcesses);
-        // console.log('📊 Distribución calculada');
 
         for (const [pid, processTasks] of Object.entries(distribution)) {
             if (processTasks.length === 0) continue;
@@ -511,12 +498,6 @@ const DistributedProcessManager = {
             return;
         }
 
-        // console.log(`📨 Mensaje recibido del worker ${processId}:`, {
-        //     type: message.type,
-        //     taskId: message.taskId,
-        //     hasMetrics: !!message.metrics
-        // });
-
         switch (message.type) {
             case 'TASK_COMPLETED':
                 process.tasksCompleted++;
@@ -589,7 +570,6 @@ const DistributedProcessManager = {
             const tasksPerMinute = recentMetrics.length;
             console.log(`\n📊 Métricas del proceso ${processId} (Tareas/minuto: ${tasksPerMinute}):`);
             console.log(`- Tareas completadas: ${process.tasksCompleted}`);
-            // console.log(`- Última tarea: ${new Date(process.lastTaskTime).toISOString()}`);
         }
     },
 
@@ -694,7 +674,6 @@ const validAutomate = async () => {
                     }
                 }
 
-                // console.log('automates', automates)
                 if (!automates.length) {
                     // logWithColor('ℹ️  No automations to process.', COLORS.YELLOW);
                     console.log('ℹ️  No automations to process.', COLORS.YELLOW);

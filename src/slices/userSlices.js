@@ -38,7 +38,6 @@ const userSlices = createSlice({
   },
   reducers: {
     setuser: (state, action) => {
-      console.log(action.payload)
       state.user = action.payload;
       state.profileImage = action.payload.profileImage
       state.initials = action.payload.name?.split(" ").map((word) => word[0])
@@ -47,7 +46,6 @@ const userSlices = createSlice({
       state.showNotification = action.payload;
     },
     selectDocument: (state, action) => {
-      console.log('seleccionando documento desde el slice', action)
       state.selectedDocument = action.payload;
     },
     setContactsTableLength: (state, action) => {
@@ -144,7 +142,6 @@ const userSlices = createSlice({
           if(action.meta.arg.type === 'category')  state.category = {contacts : action.payload.data[0]?.contacts ,assets: action.payload.data[0]?.assets}
 
          else if(action.meta.arg.type === 'tableView') state.tableView = action.payload.data[0]
-        // console.log('getVariable',state.tableView)
 
         // state.tableView = action.payload.data[0]
       })

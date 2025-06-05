@@ -36,13 +36,8 @@ const accessTokenOutlook = async (
   selectedEmailConnection,
   sendEmail
 ) => {
-  // console.log('324543456',selectedEmailConnection)
   const dbAuth = await connectDB(`db_${userId}_auth`);
 
-  // console.log(
-  //   "selectedEmailConnection 1021 =>",
-  //   selectedEmailConnection
-  // );
 
   let dataFromAuth;
   if (sendEmail) {
@@ -63,16 +58,13 @@ const accessTokenOutlook = async (
     });
   }
 
-  // console.log("dataFromAuth 101 =>", dataFromAuth)
 
   let accessToken = dataFromAuth.docs[0].accessToken;
   let refreshToken = dataFromAuth.docs[0].refreshToken;
   let expiresIn = dataFromAuth.docs[0].expiresIn;
 
-  // console.log("dataFromAuth 101 =>", dataFromAuth);
 
   if (Date.now() > expiresIn - 5 * 60 * 1000) {
-    // console.log("refreshing token", expiresIn - 5 * 60 * 1000, Date.now());
     const tokenResponse = await axios.post(
       "https://login.microsoftonline.com/common/oauth2/v2.0/token",
       new URLSearchParams({
@@ -101,7 +93,6 @@ const accessTokenOutlook = async (
     await dbAuth.insert(docToUpdate);
   }
 
-  // console.log("accessToken 1023", accessToken);
 
   return accessToken;
 };
@@ -157,7 +148,6 @@ const buildDynamicFilter = (filters) => {
 
 const filterAttachments = (attachments, fileTypes) => {
   return attachments.filter(attachment => {
-    // console.log('\n\nattachment', attachment)
     if (attachment.contentType) {
       const extension = attachment.contentType.split("/").pop().toUpperCase();
       return fileTypes.includes(extension);
@@ -198,7 +188,6 @@ async function getEmailsFromOutlook(automate) {
     const { query, fileTypes } = buildDynamicFilter(filtros);
     let url = `https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages?$filter=${encodeURIComponent(query)}&$expand=attachments($select=name,contentType)&$select=subject,sender,createdDateTime&$top=50`;
 
-    // console.log('url 101 =>', url)
     // // Caso especial para búsqueda en el cuerpo del correo
     // if (filtros.body?.length && !filtros.remitentes?.length && !filtros.asunto?.length && !filtros.fecha?.length) {
     //   const searchPromises = filtros.body.map((bodyTerm) => {
@@ -230,7 +219,6 @@ async function getEmailsFromOutlook(automate) {
       },
     });
 
-    // console.log('response 101 =>', response)
     
     // const data = await response.json();
     if (response.status !== 200) {
@@ -239,7 +227,6 @@ async function getEmailsFromOutlook(automate) {
     
     // conso
     let mensajesFiltrados = response.data.value;
-    // console.log('response 101 =>', mensajesFiltrados)
 
     // let data2 = await axios.get(url)
 
@@ -252,7 +239,6 @@ async function getEmailsFromOutlook(automate) {
     //     },
     //   }
     // );
-    // console.log('data 101 =>', mensajesFiltrados)
 
     // Procesar adjuntos y filtrar por tipo de archivo
     // mensajesFiltrados = await functionSearchAttachments(mensajesFiltrados);
@@ -261,7 +247,6 @@ async function getEmailsFromOutlook(automate) {
       attachments: filterAttachments(email.attachments, fileTypes)
     }));
 
-    // console.log('mensajesFiltrados 101 =>', mensajesFiltrados)
     // Filtrar por contenido del cuerpo si es necesario
     if (filtros.body?.length) {
       mensajesFiltrados = mensajesFiltrados.filter((email) => {
@@ -318,7 +303,6 @@ async function sendEmailWithOutlook({
       }
     );
 
-    // console.log("Correo enviado correctamente:", sendResponse.status);
   } catch (error) {
     console.error(
       "Error al enviar el correo:",
@@ -329,12 +313,10 @@ async function sendEmailWithOutlook({
 
 const filterOutlook = async (automate) => {
   const emails = await getEmailsFromOutlook(automate);
-  // console.log("emails 101 =>", emails)
 
   const attachments = [];
 
   for (const email of emails) {
-    // console.log("email 101 =>", email)
     for (const attachment of email.attachments) {
       attachments.push({
         ...attachment,
@@ -343,7 +325,6 @@ const filterOutlook = async (automate) => {
     }
   }
 
-  // console.log("attachments 101 =>", attachments)
 
   return attachments;
 };

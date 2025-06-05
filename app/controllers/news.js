@@ -23,13 +23,10 @@ const getNews = async (req, res) => {
     db = await connectDB(dbName);
   } catch (err) {
     // 2. Si falla (no existe), llamar al endpoint de sincronización
-    console.log(`⚠️ La base ${dbName} no existe. Sincronizando...`);
     try {
       const syncRes = await axios.get("http://localhost:3006/api/sync-news");
-      console.log("✔️ Noticias sincronizadas:", syncRes.data.count);
       db = await connectDB(dbName); // volver a conectar ahora sí debe existir
     } catch (error) {
-      console.error("❌ Error al sincronizar noticias:", error.message);
       return res.status(500).json({ error: "No se pudo sincronizar noticias" });
     }
   }
@@ -100,7 +97,6 @@ const categories = [
 //       .map(cat => cat.trim())
 //       .filter(cat => cat.length > 0);
 
-//     console.log("🏆 Top 3 categorías identificadas:", topCategories);
 
 
 //     const response = await axios.get(`https://newsapi.ai/api/v1/article/getArticles`, {
@@ -115,7 +111,6 @@ const categories = [
 //       }
 //     });
     
-//     console.log('response', response.data?.articles?.results)
 //     return response.data?.articles?.results || [];
 //   } catch (error) {
 //     console.error(`Error getting news for category ${category}:`, error);
@@ -124,7 +119,6 @@ const categories = [
 // };
 
 const syncNews = async (req, res) => {
-  console.log("🔄 Sincronizando noticias...");
 
   try {
     const dbName = `db_${getFormattedDate()}_notices`;
@@ -143,7 +137,6 @@ const syncNews = async (req, res) => {
         }
       });
 
-      console.log(`📚 Noticias existentes encontradas para categorías del usuario: ${existingNews.docs.length}`);
 
       // Si ya hay noticias para estas categorías, las retornamos
       if (existingNews.docs.length > 0) {
@@ -156,7 +149,7 @@ const syncNews = async (req, res) => {
         });
       }
     } catch (error) {
-      console.log("No se encontraron noticias existentes, procediendo a buscar nuevas");
+      console.error("No se encontraron noticias existentes, procediendo a buscar nuevas");
     }
 
 
@@ -171,13 +164,11 @@ const syncNews = async (req, res) => {
       }
     });
 
-    console.log('response', response.data?.articles?.results)
     
     const allArticles = response.data?.articles?.results
     
     // Get news for each category
     // for (const category of categories) {
-    //   console.log(`📰 Buscando noticias para categoría: ${category}`);
     //   // const articles = await getNewsForCategory(category);
       
     //   // Add category to each article
@@ -188,8 +179,6 @@ const syncNews = async (req, res) => {
       
     //   allArticles = [...allArticles, ...articlesWithCategory];
     // }
-
-    // console.log(`📄 Total de artículos encontrados: ${allArticles.length}`);
 
     // if (!allArticles.length) {
     //   return res.status(204).json({ message: "No se encontraron artículos." });

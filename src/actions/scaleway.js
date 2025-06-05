@@ -19,7 +19,7 @@ export const checkOrCreateUserBucket = createAsyncThunk(
       );
       return res.data;
     } catch (error) {
-      console.log("Error checking or creating user bucket:", error);
+      console.error("Error checking or creating user bucket:", error);
     }
   }
 );
@@ -39,7 +39,7 @@ export const getUserFiles = createAsyncThunk(
       });
       return res.data;
     } catch (error) {
-      console.log("Error getting user files:", error);
+      console.error("Error getting user files:", error);
     }
   }
 );
@@ -130,9 +130,6 @@ export const updateNameFolderS3 = createAsyncThunk(
   "scaleway/updatenamefile",
   async ({ userId,oldFolder, newFolder}, { rejectWithValue }) => {
     try {
-      console.log(`recibiendo path: ${userId }`)
-      console.log(`recibiendo path: ${oldFolder }`)
-      console.log(`recibiendo oldkey: ${newFolder }`)
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
@@ -155,9 +152,6 @@ export const updateNameFolderS3 = createAsyncThunk(
 export const updateNameFileS3 = createAsyncThunk(
   "scaleway/updatenamefile",
   async ({ newName, path, oldKey  }, { rejectWithValue }) => {
-    console.log(`recibiendo newname: ${newName}`)
-    console.log(`recibiendo path: ${path }`)
-    console.log(`recibiendo oldkey: ${oldKey }`)
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);

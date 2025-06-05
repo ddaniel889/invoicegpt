@@ -49,7 +49,6 @@ const xmlFilter = async ({
         uploadType = "notificacion_albC";
       }
 
-      // console.log("xmlFile", typeof xmlFile);
       if (processedData?.documentType && xmlFile) {
         const json = convert.xml2json(xmlFile, {
           compact: true,
@@ -96,7 +95,7 @@ const xmlFilter = async ({
           Body: ''
         }).promise();
       } catch (error) {
-        console.log('Error creating xml folder:', error);
+        console.error('Error creating xml folder:', error);
       }
       
       const params = {
@@ -110,7 +109,7 @@ const xmlFilter = async ({
       await s3.upload(params).promise();
   
     } catch (error) {
-      console.log("ERROR ON XML FILTER", error);
+      console.error("ERROR ON XML FILTER", error);
     }
   }
   

@@ -75,7 +75,6 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
       //   });
       //   return false;
       // }
-      console.log('prompt', prompt)
 
       const skProjRegex = /^sk-proj-[A-Za-z0-9-_]{100,}$/;
       if (skProjRegex.test(prompt)) {
@@ -188,7 +187,6 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
       El type solo puede ser: assets, contacts, docs, other, graph, api
       `
 
-      console.log('systemPrompt', '23')
 
 
       const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
@@ -217,7 +215,6 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
       // json_response.sql.push(prompt)
 
       if (json_response.type == 'api') {
-        // console.log('es de tipo api')
         for (let i = 0; i < 2; i++) {
           res.write(
             JSON.stringify({
@@ -285,7 +282,6 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
         return false
       } else if (json_response.type === 'other') {
         const text = json_response.response
-        // console.log('text', text)
 
         const tokenInput = enc.encode(systemPrompt).length
         const tokenInputCost = (tokenInput / 1000000) * inputTokenPricePerThousand
@@ -293,7 +289,6 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
         const tokenOutput = enc.encode(text).length
         const tokenOutputCost = (tokenOutput / 1000000) * outputTokenPricePerThousand
 
-        // console.log('text11')
         // Split text into smaller chunks
         const chunkSize = 100; // characters per chunk
         const textChunks = [];
@@ -302,15 +297,11 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
           textChunks.push(text.slice(i, i + chunkSize));
         }
 
-        // console.log('text22', textChunks)
-
         const finish = performance.now()
         const finishedAt = finish - start
 
-        // console.log('textChunks', textChunks)
         // Send each chunk with a small delay
         for (let i = 0; i < textChunks.length; i++) {
-          // console.log('textChunks', textChunks[i])
           res.write(
             JSON.stringify({
               type: 'info',
@@ -344,8 +335,6 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
         return false
       } else if (json_response.type !== 'other' && json_response.sql) {
 
-        // console.log('json_response', json_response)
-        // ===================>
         sendTextData(res, json_response.response, 'text')
         sendTextData(res, '', 'pause')
         
@@ -371,7 +360,6 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
         // sendTextData(res, '', 'pause')
         // sendTextData(res, 'Voy a hacer algo sorprendente...', 'text')
         // sendTextData(res, 'Jajaja woow, no te lo crees.. todavía no lo he hecho...', 'text')
-        // console.log('123456')
         // return false
         // const sql_knowledge = [];
         // for (const query of json_response.sql) {
@@ -413,14 +401,11 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
 
         //   const know_value = extractCodeBlocks(know_response.data.choices[0].message.content)
         //   const know_json = JSON.parse(know_value[1])
-        //   // console.log('know_json', know_json)
-        //   // console.log('pre_response', json_response.sql.selector)
 
         //   // const db = await connectDB(`db_${userId}_${json_response.type}`)
         //   // const result = await db.find({
         //   //   selector: know_json.sql.selector
         //   // })
-        //   // console.log('result', result)
 
 
         //   if (result.docs.length > 0) {
@@ -432,18 +417,11 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
         //   // return false
         // }
 
-        // console.log('sql_knowledge', sql_knowledge)
-
-
-
-
 
 
 
         // return false
         // const db = await connectDB(`db_${userId}_${json_response.type}`)
-        // console.log('selector', json_response.type)
-        // console.log('selector', json_response.sql.selector)  
         // let selector = json_response.sql.selector
         // delete selector.type
         // const result = await db.find({
@@ -532,7 +510,7 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
         //             )
         //           }
         //         } catch (error) {
-        //           console.log('Error parsing stream data')
+        //           console.error('Error parsing stream data')
         //         }
         //       }
         //     })
@@ -608,7 +586,7 @@ const sendTextData = async (res, text, type) => {
     // Add a 2 second delay
     await new Promise(resolve => setTimeout(resolve, 2000));
   } catch (error) {
-    console.log('Error sending text data:', error);
+    console.error('Error sending text data:', error);
   }
 };
 
@@ -741,7 +719,7 @@ const calculateTokens = async (token, text, model, type) => {
       price: totalPrice.toFixed(10),
     };
   } catch (error) {
-    console.log(
+    console.error(
       "Error obtaining the embedding:",
       error.response ? error.response.data : error.message
     );

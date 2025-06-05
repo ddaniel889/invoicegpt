@@ -195,7 +195,6 @@ const telematelFilter = async ({
       delete objFlatten.invoice.vendor_id
       objFlatten.invoice.invoice_type = 'A'
 
-      // console.log('\n\nobjFlatten.invoice', objFlatten.invoice)
       const api_factura = await axios.post(`http://${host}:${port}/gomanage/web/data/apitmt-purchases-invoicenotifications/`, {
         ...objFlatten.invoice
       }, {
@@ -205,7 +204,6 @@ const telematelFilter = async ({
         }
       })
 
-      console.log('\n\napi_factura', api_factura.data)
 
       return true
       
@@ -237,7 +235,6 @@ const telematelFilter = async ({
       objFlatten.delivery.lines = products
 
 
-      console.log('objFlatten.delivery', objFlatten.delivery)
       const api_albaran = await axios.post(`http://${host}:${port}/gomanage/web/data/apitmt-purchases-deliverynotifications/`, {
         ...objFlatten.delivery
       }, {
@@ -247,11 +244,10 @@ const telematelFilter = async ({
         }
       })
 
-      // console.log('\n\n api_albaran', api_albaran)
       return true
     }
   } catch (error) {
-    console.log("\n\nERROR ON XML FILTER", error.response.data);
+    console.error("\n\nERROR ON XML FILTER", error.response.data);
     return false
   }
 }
@@ -306,7 +302,7 @@ const getSupplier = async ({
     }
 
   } catch (error) {
-    console.log('ERROR ON GET SUPPLIER', error)
+    console.error('ERROR ON GET SUPPLIER', error)
   }
 }
 
@@ -351,6 +347,6 @@ const getProduct = async ({
       product: product
     }
   } catch (error) {
-    console.log('ERROR ON GET PRODUCT', error)
+    console.error('ERROR ON GET PRODUCT', error)
   }
 }
