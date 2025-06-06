@@ -392,6 +392,7 @@
       border-radius: 50%;
       display: inline-flex;
       align-items: center;
+      
       justify-content: center;
       /* background: transparent;   */
       outline: none;
@@ -402,12 +403,16 @@
       -moz-border-radius: 50%;
       -ms-border-radius: 50%;
       -o-border-radius: 50%;
-      min-width: 30px;
+      min-width: 32px;
       height: 30px;
       font-weight: 500;
 
-      &:hover {
-        border: 1px solid var(--_10a37f-background);
+      &:hover{
+        border:1px solid var(--_10a37f-background);
+        svg{
+          fill: var(--_10a37f-background);
+          color: var(--_10a37f-background);
+        }
       }
 
 
@@ -1248,7 +1253,7 @@
 .recommendesQuestionsContainer {
   position: absolute;
   width: 100%;
-  bottom: 95px;
+  bottom: calc(100% - 5px);
   left: 0;
   max-height: 200px;
   overflow-y: scroll;

@@ -1023,3 +1023,13 @@ cursor: pointer;
 .scrollWrapper::-webkit-scrollbar {
   display: none;
 }
+
+.resizer {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 5px;
+  cursor: col-resize;
+  z-index: 10;
+}

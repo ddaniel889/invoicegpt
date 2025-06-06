@@ -182,7 +182,7 @@ const getEmail = async (req, res) => {
   return res.send(html);
 };
 
-async function sendOtpEmail(nombre, email, otp, language = "Español") {
+async function sendOtpEmail(nombre, email, otp, language = "Español",type="sendOtp") {
   const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: {
@@ -195,7 +195,7 @@ async function sendOtpEmail(nombre, email, otp, language = "Español") {
   });
 
   
-  const templatePath = path.join(__dirname, `translations/${language||'Español'}`, `sendOtp.html`);
+  const templatePath = path.join(__dirname, `translations/${language||'Español'}`, `${type}.html`);
   let htmlTemplate = fs.readFileSync(templatePath, "utf8");
 
   // Reemplazar los placeholders {{nombre}}, {{otp}}

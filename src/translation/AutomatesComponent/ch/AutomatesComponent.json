@@ -182,5 +182,6 @@
     "4Days": "4天",
     "5Days": "5天",
     "moreVariables": "变量",
-    "firtsDayMonth": "每月的第一天，创建的发票将以更新的日期保存在所选位置。"  
+    "firtsDayMonth": "每月的第一天，创建的发票将以更新的日期保存在所选位置。"  ,
+    "addNote": "添加备注"
 }

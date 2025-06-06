@@ -39,7 +39,9 @@ const CardAutomate = ({
   setShowDeletePopup,
   setSelectedAutomateToDelete,
   close,
-  data_contain_styles={}
+  data_contain_styles={},
+  setHideAutomate,
+  handleAnimationEffect
 }) => {
   const params = useLocation()
   const [t] = useTranslation("Preview");
@@ -122,6 +124,7 @@ const CardAutomate = ({
     <React.Fragment key={id}>
       <div
         onClick={(e) => {
+          setHideAutomate(true)
           e.preventDefault();
           e.stopPropagation();
           if (fromPanel) {
@@ -158,7 +161,8 @@ const CardAutomate = ({
               );
             }
           }
-
+          // handleAnimationEffect()
+          // handleCloseNewClient()
         }}
         className={`${contentTelematel === "contentTelematel" ? styles.contentTelematel : styles.content} 
         ${fromPanel && styles.content_panel} 

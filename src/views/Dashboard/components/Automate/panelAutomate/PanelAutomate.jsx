@@ -40,7 +40,8 @@ const PanelAutomate = ({
   showVariableListModal, setShowVariableListModal,
   showVariableModal, setShowVariableModal,
   setShowSelectAgent,
-  selectedAgent
+  selectedAgent,
+  setHideAutomate
 }) => {
   const {
     selectedEmailConnection,
@@ -298,6 +299,7 @@ const PanelAutomate = ({
             title={title || t("addAutomation")}
             setState={close}
             setIsModalAutomate={setIsModalAutomate}
+            setHideAutomate={setHideAutomate}
             childrenLeft={<Button headerStyle={{ all: "unset" }}
               action={() => {
                 setShowSelectAgent(true)
@@ -358,6 +360,7 @@ const PanelAutomate = ({
                 close();
                 setTimeout(() => {
                   setIsModalAutomate(true);
+                  setHideAutomate(false)
                 }, 300);
               }}
             >
@@ -535,6 +538,7 @@ const PanelAutomate = ({
                 selectedCurrency={selectedCurrency}
                 close={close}
                 setIsModalAutomate={setIsModalAutomate}
+                setHideAutomate={setHideAutomate}
 
 
                 typeVariableModal={typeVariableModal}

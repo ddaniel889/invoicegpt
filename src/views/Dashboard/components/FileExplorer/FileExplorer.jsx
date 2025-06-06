@@ -261,22 +261,49 @@ const [popupPosition, setPopupPosition] = useState(null);
     // }
     // setActivePopup(null);
 
-      event.stopPropagation();
+  //     event.stopPropagation();
 
-  if (activePopup !== index) {
-    const ref = optionsButtonRefs.current[index];
-    if (!ref) return;
+  // if (activePopup !== index) {
+  //   const ref = optionsButtonRefs.current[index];
+  //   if (!ref) return;
 
-    const rect = ref.getBoundingClientRect();
-    setPopupPosition({
-      top: rect.top + rect.height,
-      left: rect.left,
-    });
-    setActivePopup(index);
+  //   const rect = ref.getBoundingClientRect();
+  //   setPopupPosition({
+  //     top: rect.top + rect.height,
+  //     left: rect.left,
+  //   });
+  //   setActivePopup(index);
+  // } else {
+  //   setActivePopup(null);
+  //   setPopupPosition(null);
+  // }
+
+
+    event.stopPropagation();
+
+  const ref = optionsButtonRefs.current[index];
+  if (!ref) return;
+
+  const rect = ref.getBoundingClientRect();
+  const popupHeight = 120; // estimación o altura real del popup
+  const padding = 0; // margen adicional opcional
+
+  let top;
+
+  if (rect.bottom + popupHeight > window.innerHeight) {
+    // No entra debajo, lo posicionamos arriba
+    top = rect.top - popupHeight + 15;
   } else {
-    setActivePopup(null);
-    setPopupPosition(null);
+    // Entra debajo, lo posicionamos abajo
+    top = rect.top + rect.height;
   }
+
+  setPopupPosition({
+    top,
+    left: rect.left,
+  });
+
+  setActivePopup(prev => (prev !== index ? index : null));
   };
 
   useEffect(() => {
@@ -620,6 +647,7 @@ const [popupPosition, setPopupPosition] = useState(null);
       }
     }
   };
+  console.log('userFiles',userFiles)
 
   const [dragingOverContainer, setDragingOverContainer] = useState(false);
   const handleContainerDragOver = (event) => {
@@ -637,8 +665,11 @@ const [popupPosition, setPopupPosition] = useState(null);
     link.click();
     document.body.removeChild(link);
   };
-
+  const { id } = useParams();
   const handleDelete = (item) => {
+    // Si el id de la URL es igual a item.ETag, navega a /admin/panel
+  
+
     const oldUserFiles = userFiles;
     const newUserFiles = removeItemLocally(oldUserFiles, item);
 
@@ -650,6 +681,15 @@ const [popupPosition, setPopupPosition] = useState(null);
         console.error("Delete failed, reverting local change:", error);
         dispatch(setUserFiles(oldUserFiles));
       });
+
+
+      if (id === item.ETag) {
+        dispatch(selectDocument(null));
+        setSelectedFileS3(null)
+        navigate("/admin/panel");
+
+      }
+
   };
   const handleDuplicateFolder = async (e, item) => {
     const coincidencias = userFiles.filter(
@@ -781,7 +821,7 @@ const [popupPosition, setPopupPosition] = useState(null);
 
   const [renameFolder, setRenameFolder] = useState("");
   const [tempFileNames, setTempFileNames] = useState({});
-  const { id } = useParams();
+  
   // Ref que guarda referencias para cada input, usando item.Key como clave
   const inputRefs = useRef({});
 

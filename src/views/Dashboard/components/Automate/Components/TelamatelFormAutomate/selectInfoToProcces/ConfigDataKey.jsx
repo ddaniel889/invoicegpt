@@ -44,7 +44,8 @@ const ConfigDataKey = ({
   setIsModalAutomate,
   typeVariableModal, setTypeVariableModal,
   showVariableListModal, setShowVariableListModal,
-  showVariableModal, setShowVariableModal
+  showVariableModal, setShowVariableModal,
+  setHideAutomate
 }) => {
   const [t] = useTranslation("AutomatesComponent");
   const data = AutomateDataComponent();
@@ -359,6 +360,7 @@ const ConfigDataKey = ({
                 message="No hay entradas, crea uno"
                 close={close}
                 setIsModalAutomate={setIsModalAutomate}
+                setHideAutomate={setHideAutomate}
               />
             )}
           </div>

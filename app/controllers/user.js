@@ -750,6 +750,69 @@ const loginToManagerController = async (req, res) => {
     return res.status(500).send("Error during login process");
   }
 };
+const validateSecondFactorAuthController = async (req, res) => {
+  try {
+    const { email, password, accessToken } = req.body;
+    const db = await connectDB("db_accounts");
+
+    let account;
+
+    if (accessToken) {
+      const tokenQuery = await db.find({
+        selector: { token: accessToken },
+      });
+
+      if (tokenQuery.docs.length === 0) {
+        return res.status(401).json({ success: false, message: "Invalid access token." });
+      }
+
+      account = tokenQuery.docs[0];
+
+    } else {
+      // Leer emails autorizados
+      const validEmailsPath = path.join(__dirname, '../config/valid_emails.txt');
+      const validEmails = fs.readFileSync(validEmailsPath, 'utf-8')
+        .split('\n')
+        .map(email => email.trim())
+        .filter(email => email);
+
+      if (!validEmails.includes(email)) {
+        return res.status(403).json({
+          success: false,
+          message: "Email no autorizado. Por favor, contacte al administrador.",
+        });
+      }
+
+      const queryResponse = await db.find({ selector: { email } });
+
+      if (queryResponse.docs.length === 0) {
+        return res.status(401).json({ success: false, message: "Invalid email or password." });
+      }
+
+      account = queryResponse.docs[0];
+
+      const hashedPassword = Buffer.from(password).toString("base64");
+
+      if (account.password !== hashedPassword) {
+        return res.status(401).json({ success: false, message: "Invalid email or password." });
+      }
+    }
+
+    // ✅ Devolver el valor de secondFactorAuth
+    return res.status(200).json({
+      success: true,
+      secondFactorAuth: account.secondFactorAuth ?? false,
+    });
+
+  } catch (err) {
+    console.error("Error in validateSecondFactorAuthController:", err);
+    return res.status(500).json({ success: false, message: "Internal server error." });
+  }
+};
+
+
+
+
 const getAllAccountsController = async (req, res) => {
   try {
     const { user } = req;
@@ -990,9 +1053,10 @@ const generateAndSendOtpController = async (req, res) => {
 const generateAndSend2FaController = async (req, res) => {
   try {
     const { nombre, email, language,code } = req.body;
+    console.log('enviando codigo 2fa',code)
 
     try {          
-      await sendOtpEmail(nombre, email, code, language);
+      await sendOtpEmail(nombre, email, code, language,type="send2FA");
       return res.status(200).send({
         success: true,
         message: "Codigo generado y enviado exitosamente.",
@@ -1939,7 +2003,11 @@ const createVariable = async (req, res) => {
       taxNumber,
       contacts, 
       assets, 
-      docs
+      docs,
+      contactsWidth,
+      assetsWidth,
+      docsWidth,
+      panelWidth
     } = variableData;
 
     const user = req.user;
@@ -1981,8 +2049,12 @@ const createVariable = async (req, res) => {
         ...(taxNumber !== undefined && { taxNumber }),
         ...(country !== undefined && { country }),
         ...(contacts !== undefined && { contacts }),
+        ...(contactsWidth !== undefined && { contactsWidth }),
         ...(assets !== undefined && { assets }),
+        ...(assetsWidth !== undefined && { assetsWidth }),
         ...(docs !== undefined && { docs }),
+        ...(docsWidth !== undefined && { docsWidth }),
+        ...(panelWidth !== undefined && { panelWidth }),
       };
 
       result = await dbVariables.insert(updatedVariable);
@@ -2006,8 +2078,12 @@ const createVariable = async (req, res) => {
         ...(taxNumber !== undefined && { taxNumber }),
         ...(country !== undefined && { country }),
         ...(contacts !== undefined && { contacts }),
+        ...(contactsWidth !== undefined && { contactsWidth }),
         ...(assets !== undefined && { assets }),
+        ...(assetsWidth !== undefined && { assetsWidth }),
         ...(docs !== undefined && { docs }),
+        ...(docsWidth !== undefined && { docsWidth }),
+        ...(panelWidth !== undefined && { panelWidth }),
         userId: user._id,
       };
 
@@ -2324,6 +2400,7 @@ module.exports = {
   deleteResumeAccount: catchedAsync(deleteResumeAccount),
 
   loginToManagerController: catchedAsync(loginToManagerController),
+  validateSecondFactorAuthController: catchedAsync(validateSecondFactorAuthController),
 
   // Controladores para manejo de archivos PDF
   uploadFileController: catchedAsync(uploadFileController),

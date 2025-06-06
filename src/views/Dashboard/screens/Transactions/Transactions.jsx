@@ -168,6 +168,11 @@ const Docs = () => {
       fnTableView()}
     }
 
+    const setWidthColumn = async (columnWidths) => {
+           await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", docsWidth:columnWidths}}))
+           fnTableView()
+        }
+
 
 
            useEffect(() => {
@@ -742,6 +747,9 @@ const Docs = () => {
             setOrderedTable={setOrderedTable}
             fatherOrder={'docs'}
             orderedColumnsInitial={tableView?.docs}
+            setWidthColumn={setWidthColumn}
+            fatherWidth={'docsWidth'}
+            
           />
         )}
       </div>

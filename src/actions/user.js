@@ -86,6 +86,28 @@ export const loginToManager = createAsyncThunk(
     }
   }
 );
+export const validateSecondFactorAuth = createAsyncThunk(
+  "user/validateSecondFactorAuth",
+  async ({ email, password, accessToken }) => {
+    try {
+      const res = await apiBackend.post(
+        `/user/validateSecondFactorAuth`,
+        { email, password, accessToken },
+        {
+          headers: {
+            // Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Error during login:", error.response.data);
+      // throw new Error(error.response.data.message);
+      // throw new Error(error.response.data.message);
+      return error.response.data;
+    }
+  }
+);
 
 export const getAllAccounts = createAsyncThunk(
   "user/getAllAccounts",

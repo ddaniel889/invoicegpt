@@ -299,13 +299,13 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
 
         const finish = performance.now()
         const finishedAt = finish - start
-
         // Send each chunk with a small delay
         for (let i = 0; i < textChunks.length; i++) {
           res.write(
             JSON.stringify({
               type: 'info',
               timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
+              finishedAt: finishedAt,
               data: {
                 id: '123',
                 input: {
@@ -316,7 +316,6 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
                   token: tokenOutput,
                   price: tokenOutputCost,
                 },
-                finishedAt: finishedAt,
                 text: textChunks[i],
                 isLastChunk: i === textChunks.length - 1
               },

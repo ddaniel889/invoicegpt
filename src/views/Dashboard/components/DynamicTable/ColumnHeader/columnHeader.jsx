@@ -19,12 +19,16 @@ const ColumnHeader = ({ column,
    sortConfig,
    fatherOrder,
    orderedColumns,
+   setColumnWidths,
+   columnWidths,
   setOrderedTable }) => {
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: column.key });
     const [wait, setWait] = useState(false)
     const dispatch = useDispatch()
      const [t] = useTranslation('Contacts')
+
+    //  console.log('esto es columnWidths',columnWidths)
 
      const sortKey =
                 column.key === "id" || column.key === "state"
@@ -66,6 +70,26 @@ const ColumnHeader = ({ column,
     // cursor: "grab",
   };
 
+  const handleMouseDown = (e, key) => {
+  e.preventDefault();
+  const startX = e.clientX;
+  const startWidth = e.target.parentElement.offsetWidth;
+
+  const handleMouseMove = (e) => {
+    const newWidth = startWidth + (e.clientX - startX);
+    setColumnWidths((prev) => ({ ...prev, [key]: `${newWidth}px` }));
+  };
+
+  const handleMouseUp = () => {
+    document.removeEventListener("mousemove", handleMouseMove);
+    document.removeEventListener("mouseup", handleMouseUp);
+  };
+
+  document.addEventListener("mousemove", handleMouseMove);
+  document.addEventListener("mouseup", handleMouseUp);
+};
+
+
   return (
     <th className={ label !== t('articles') &&
                   label !== t('transactions') &&
@@ -79,7 +103,11 @@ const ColumnHeader = ({ column,
       ref={setNodeRef}
       // {...attributes}
       // {...listeners}
-      style={style}
+      style={{
+        ...style,    
+         width: columnWidths[column.key] || "auto",
+    position: "relative", // Necesario para ubicar el resizer
+    }}
       //  onClick={() => {onClick(column.key)
       //               label !== t('articles') &&
       //                 label !== t('transactions') &&
@@ -118,6 +146,11 @@ const ColumnHeader = ({ column,
                     </div>
       {/* {column.label}
       {isSorted && (sortDirection === "asc" ? " 🔼" : " 🔽")} */}
+
+        <div
+    className={styles.resizer}
+    onMouseDown={(e) => handleMouseDown(e, column.key)}
+  />
     </th>
   );
 };

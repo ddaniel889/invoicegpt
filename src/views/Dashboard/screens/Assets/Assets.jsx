@@ -137,6 +137,11 @@ const Assets = () => {
      fnTableView()
   }
 
+    const setWidthColumn = async (columnWidths) => {
+       await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", assetsWidth:columnWidths}}))
+       fnTableView()
+    }
+
     useEffect(() => {
       if(tableView?.assets?.length > 0 && tableView?.assets?.length != assetsTableLength){
         if(assetsTableLength !== 0){
@@ -813,6 +818,8 @@ const Assets = () => {
             setOrderedTable={setOrderedTable}
             fatherOrder={'assets'}
             orderedColumnsInitial={tableView?.assets}
+            setWidthColumn={setWidthColumn}
+            fatherWidth={'assetsWidth'}
           />
         )}
 

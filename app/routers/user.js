@@ -55,6 +55,7 @@ const {
   setFinishTutorialTrueController,
   updateSecondFactorAuth,
   generateAndSend2FaController,
+  validateSecondFactorAuthController,
   // upload,
   // deleteAllDB,
   // getDB
@@ -97,6 +98,7 @@ userManagerRouter
 
   .post("/updateAccountPassword", updateAccountPasswordController)
   .post("/loginToManager", loginToManagerController)
+  .post("/validateSecondFactorAuth", validateSecondFactorAuthController)
   // .post("/addNewClient", addNewClientController)
   // .get("/getAllClients", getAllClientsController)
   // .delete("/deleteClient", deleteClientController)

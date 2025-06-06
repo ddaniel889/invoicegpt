@@ -213,6 +213,9 @@
   a {
     cursor: pointer;
 
+    svg{
+      fill: #353740;
+    }
     &.active {
       svg {
         fill: var(--_16c098-background);
