@@ -24,12 +24,12 @@
   border-radius: 12px;
   box-shadow: 0 4px 6px var(--_0000001a-shadow);
   overflow: hidden;
-  transform: translate(-50%, -50%) scale(1);
+  /* transform: translate(-50%, -50%) scale(1); */
   -webkit-transform: translate(-50%, -50%) scale(1);
   -moz-transform: translate(-50%, -50%) scale(1);
   -ms-transform: translate(-50%, -50%) scale(1);
   -o-transform: translate(-50%, -50%) scale(1);
-  animation: scaleUp 300ms ease-out forwards;
+  /* animation: scaleUp 300ms ease-out forwards; */
   position: fixed;
   top: 50%;
   left: 50%;
@@ -50,6 +50,31 @@
       -o-border-radius: 0;
     }
   }
+}
+
+.scaleInitial {
+  /* estado inicial de la “escala pequeña” */
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+}
+
+.scaleIn {
+  /* cuando queremos que entre “creciendo” */
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+  transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+}
+
+.scaleOut {
+  /* cuando queremos que salga “achicándose” */
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  transition: transform 0.3s ease-in, opacity 0.3s ease-in;
+}
+
+.expand {
+  max-width: 735px;
+  /* …media queries… */
 }
 .iniAutomateContainer {
   width: 735px;
@@ -407,7 +432,16 @@
     margin-bottom: 1%;
 }
 
+.scaleUp {
+  transform: scale(0.08); /* punto inicial */
+  opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
 
+.scaleUpActive {
+  transform: scale(1); /* escala normal */
+  opacity: 1;
+}
 
 /* .automationIconContainer:hover {
   stroke: #e0e0e0 !important;;

@@ -92,6 +92,29 @@ const PanelAutomate = ({
         { display: t('output'), value: t('output') },
       ],
     },
+      {
+      name: t("orderByCategory"),
+      label: t("orderByCategory"),
+      subOptions: [
+        { display: t('all'), value: t('all') },
+        { display: t('Import'), value: t('Import') },
+        { display: t('ERP'), value: t('ERP') },
+        { display: t('CRM'), value: t('CRM') },
+        { display: t('PublicAdministration'), value: t('PublicAdministration') },
+        { display: t('Files'), value: t('Files') },
+        { display: t('Communications'), value: t('Communications') },
+        { display: t('Meetings'), value: t('Meetings') },
+        { display: t('AI'), value: t('AI') },
+        { display: t('HR'), value: t('HR') },
+        { display: t('Logistics'), value: t('Logistics') },
+        { display: t('Fintech'), value: t('Fintech') },
+        { display: t('Ecommerce'), value: t('Ecommerce') },
+        
+      ],
+    },
+
+
+
 
     // { name: "# Transacciones", subOptions: ["Mayor a menos", "Menor a mayor"] },
   ];
@@ -286,6 +309,8 @@ const PanelAutomate = ({
     })
   }
 
+  console.log('esto es dataFilter',dataFilter)
+
   return (
     <ModalBlackBgTemplate
       close={close}
@@ -409,7 +434,7 @@ const PanelAutomate = ({
                 <React.Fragment key={renderKey}>
                   <p style={{ fontWeight: "bold", fontSize: "14px" }}>
                     {`(${dataFilter.filter((card) => card.role === "input").length})`}{" "}
-                    {t("allAutomations")}
+                    {t("inputAutomations")}
                   </p>
                   <div className={styles.cardsContainer}>
                     {dataFilter.filter((card) => card.role === "input")
@@ -441,7 +466,7 @@ const PanelAutomate = ({
 
                   <p style={{ fontWeight: "bold", fontSize: "14px" }}>
                     {`(${dataFilter.filter((card) => card.role === "output").length})`}{" "}
-                    {t("outpuAutomations")}
+                    {t("outputAutomations")}
                   </p>
                   <div className={styles.cardsContainer}>
                     {dataFilter.filter((card) => card.role === "output")
