@@ -5,13 +5,12 @@ import {
   getWhatssapQr,
   updateAutomation,
 } from "../../../../../../actions/automate";
-import SelectCategori from "../../panelAutomate/SelectCategori";
 import AutomateCreateIn from "../AutomateCreateIn/AutomateCreateIn";
 import { ReactComponent as GmailIcon } from "../../../../assets/gmailwithoutbg.svg";
 import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
+import { ReactComponent as EmailIcon } from "../../../../assets/email.svg";
 import { ReactComponent as DriveIcon } from "../../../../assets/driveCircle.svg";
 import { ReactComponent as DropboxIcon } from "../../../../assets/dropbox-icon.svg";
-// import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappCircle.svg";
 import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
 import { ReactComponent as SharepointIcon } from "../../../../assets/sharePointCircle.svg";
 import { ReactComponent as OneDriveIcon } from "../../../../assets/oneDriveCircle.svg";
@@ -631,8 +630,8 @@ const AutomatesComponentIn = ({
                 setConfiguration={setSmtpConfiguration}
                 setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
-                iconType={<OutlookIcon height={"25px"} width={"25px"} />}
-                IconHeaderModAddConnection={OutlookIcon}
+                iconType={<EmailIcon height={"25px"} width={"25px"} />}
+                IconHeaderModAddConnection={EmailIcon}
                 typeVariableModal={typeVariableModal}
                 setTypeVariableModal={setTypeVariableModal}
                 showVariableListModal={showVariableListModal}

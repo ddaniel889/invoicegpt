@@ -4,7 +4,6 @@ import CardAutomate from "../Components/CardAutomate/CardAutomate";
 import { AutomateDataComponent } from "../utils/automatesJson";
 import { useDispatch, useSelector } from "react-redux";
 import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import automation from "../../../assets/automation.svg";
 import { ReactComponent as MoreInfoIcon } from "../../../assets/moreInfoIcon.svg";
 import CustomSearchbar from "../../CustomSearchbar/CustomSearchbar";
 import SelectCurrencyPopup from "../../SelectCurrencyPopup/SelectCurrencyPopup";
@@ -24,9 +23,7 @@ import {
   tryConnectionAutomate,
   whatsappFiles,
 } from "../../../../../actions/automate";
-import { setAddConnectionAutomationsByGmail } from "../../../../../slices/automateSlices";
 import { useTranslation } from "react-i18next";
-import SelectAgentModal from "../../../screens/ChatView/SelectAgentModal/SelectAgentModal";
 import { useNavigate } from "react-router-dom";
 import i18next from "i18next";
 import FiltersDropdownContainer from "../../FiltersDropdownContainer/FiltersDropdownContainer";

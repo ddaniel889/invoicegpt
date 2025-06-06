@@ -174,6 +174,9 @@
   -moz-border-radius: 4px;
   -ms-border-radius: 4px;
   -o-border-radius: 4px;
+  svg {
+    fill: rgb(53, 55, 64);
+  }
 }
 
 .addIconGreen {
