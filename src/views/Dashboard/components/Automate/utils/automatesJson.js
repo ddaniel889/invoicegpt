@@ -23,6 +23,25 @@ import sharepoint from "../../../assets/sharePointCircle.svg";
 import hubspot from "../../../assets/HubSportCircleWhite.svg";
 import emailRecurrent from "../../../assets/emailRecurrente.svg";
 import fichaje from "../../../assets/fichajeRecurrente.svg";
+import emailDocIcon from "../../../assets/emailDocIcon.svg";
+import chatGPTIcon from "../../../assets/chatGPTForAutomate.svg"
+import linkedInIcon from "../../../assets/linkedInIcon.svg"
+import justCallIcon from "../../../assets/justCallIcon.svg"
+import sendDiferentMailIcon from "../../../assets/sendDiferentMailIcon.svg"
+import googleMapsIcon from "../../../assets/googleMapsIcon.svg"
+import circleWhiteIcon from "../../../assets/circleWhiteIcon.svg"
+import slackIcon from "../../../assets/slackIcon.svg"
+import googleCalendar from "../../../assets/googleCalendar.svg"
+import googleMeetIcon from "../../../assets/googleMeetIcon.svg"
+import microsoftTeamsIcon from "../../../assets/microsoftTeamsIcon.svg"
+import zyteApiIcon from "../../../assets/zyteApiIcon.svg"
+import brightData from "../../../assets/brightData.svg"
+import perfios from "../../../assets/perfios.svg"
+import CVScraper from "../../../assets/CVScraper.svg"
+import shipOverseas from "../../../assets/shipOverseas.svg"
+import DHL from "../../../assets/DHL.svg"
+import fedEx from "../../../assets/fedEx.svg"
+import shopify from "../../../assets/shopify.svg"
 import { useTranslation } from "react-i18next";
 export const AutomateDataComponent = () => {
   
@@ -36,6 +55,7 @@ const [t] = useTranslation('Automate')
     type: "Gmail",
     role: "input",
     available: true,
+    category: 'Import',
     description: t('importWithAdvanceFilters'),
   },
   {
@@ -46,16 +66,18 @@ const [t] = useTranslation('Automate')
     type: "Outlook",
     role: "input",
     available: true,
+    category: 'Import',
     description: t('extractFiles'),
   },
   {
     id: 22,
     automateName: 'Sube tus documentos de Email',
-    image: email,
+    image: emailDocIcon,
     contactType: "example@gmail.com",
     type: "SMTP",
     role: "input",
     available: true,
+    category: 'Import',
     description: 'Extra correos automáticamente',
   },
   {
@@ -66,6 +88,7 @@ const [t] = useTranslation('Automate')
     type: "Google Drive",
     role: "input",
     available: true,
+    category: 'Import',
     description: t('filterAndImportCloud'),
   },
   {
@@ -77,6 +100,7 @@ const [t] = useTranslation('Automate')
     type: "WhatsApp",
     role: "input",
     available: true,
+    category: 'Import',
     description: t('importFilesViaWhatsapp'),
   },
   {
@@ -87,6 +111,7 @@ const [t] = useTranslation('Automate')
     type: "Telematel",
     role: "output",
     available: true,
+    category: 'ERP',
     description: t('syncDataTelematel'),
   },
 
@@ -98,6 +123,7 @@ const [t] = useTranslation('Automate')
     type: "Google Sheets",
     role: "output",
     available: true,
+    category: 'Files',
     description: t('exportDataSpreadSheet'),
   },
   {
@@ -109,6 +135,7 @@ const [t] = useTranslation('Automate')
     type: "FTP",
     role: "output",
     available: true,
+    category: 'ERP',
     description: t('filterAndExportCloud'),
   },
   {
@@ -119,6 +146,7 @@ const [t] = useTranslation('Automate')
     type: "XML",
     role: "output",
     available: true,
+    category: 'Files',
     description: t('convertDataIntoXml'),
   },
   {
@@ -129,6 +157,7 @@ const [t] = useTranslation('Automate')
     type: "Agencia Tributaria",
     role: "output",
     available: true,
+    category: 'PublicAdministration',
     description: t('exportTaxAgencyPortal'),
   },
   {
@@ -139,6 +168,7 @@ const [t] = useTranslation('Automate')
     type: "Odoo",
     role: "output",
     available: true,
+    category: 'ERP',
     description: t('sendDataAccountingAdministrative'),
   },
   {
@@ -149,6 +179,7 @@ const [t] = useTranslation('Automate')
     type: "Wolters",
     role: "output",
     available: true,
+    category: 'ERP',
     description: t('connectToWolters'),
   },
 
@@ -161,6 +192,7 @@ const [t] = useTranslation('Automate')
     type: t('whatsAppNotifications'),
     role: "output",
     available: true,
+    category: 'Communications',
     description: t('sendNotificationViaWhatsapp'),
   },
   {
@@ -171,6 +203,7 @@ const [t] = useTranslation('Automate')
     type: "Holded",
     role: "output",
     available: true,
+    category: 'ERP',
     description: t('syncInformationBillingAccounting'),
   },
   {
@@ -181,6 +214,7 @@ const [t] = useTranslation('Automate')
     type: "esPúblico Gestiona",
     role: "output",
     available: false,
+    category: 'PublicAdministration',
     description: t('integrationStreamline'),
   },
   {
@@ -191,6 +225,7 @@ const [t] = useTranslation('Automate')
     type: "One Drive",
     role: "input",
     available: true,
+    category: 'Import',
     description: t('filterAndImportCloud'),
   },
   {
@@ -201,6 +236,7 @@ const [t] = useTranslation('Automate')
     type: "Dropbox",
     role: "input",
     available: false,
+    category: 'Import',
     description: t('filterAndImportCloud'),
   },
   {
@@ -211,6 +247,7 @@ const [t] = useTranslation('Automate')
     type: "Stripe",
     role: "output",
     available: false,
+    category: 'Fintech',
     description: t('automateCollectionsAndPayments'),
   },
   {
@@ -221,6 +258,7 @@ const [t] = useTranslation('Automate')
     type: "Acrobat",
     role: "output",
     available: false,
+    category: 'Files',
     description: t('createDocumentsPdf'),
   },
   {
@@ -231,17 +269,19 @@ const [t] = useTranslation('Automate')
     type: "Sharepoint",
     role: "input",
     available: false,
+    category: 'Import',
     description: t('importOrganizeFiles'),
   },
 
   {
-    id: 17,
+    id: 23,
     automateName: t('exportHubspot'),
     image: hubspot,
     contactType: "+00000000",
     type: "HubSpot",
     role: "output",
     available: false,
+    category: 'ERP',
     description: t('automateDataForMarketingCrm'),
   },
   {
@@ -252,6 +292,7 @@ const [t] = useTranslation('Automate')
     type: t('recurringEmail'),
     role: "output",
     available: false,
+    category: 'Communications',
     description: t('scheduleAutomaticEmails'),
   },
   {
@@ -262,8 +303,279 @@ const [t] = useTranslation('Automate')
     type: t('hrSignin'),
     role: "output",
     available: false,
+    category: 'HR',
     description: t('configureAndManageEmployeeTime'),
   },
+    {
+    id: 24,
+    automateName: 'Nombre de la automatizacion',
+    image: email,
+    contactType: "+00000000",
+    type: t('ReplyToEmails'),
+    role: "output",
+    available: false,
+    category: 'Import',
+    description: t('ReplyToEmails'),
+  },
+    {
+    id: 25,
+    automateName: 'Nombre de la automatizacion',
+    image: chatGPTIcon,
+    contactType: "+00000000",
+    type: t('ChatGPT'),
+    role: "output",
+    available: false,
+    category: 'Import',
+    description: t('ChatGPT'),
+  },
+    {
+    id: 26,
+    automateName: t('LinkedInContactsAPI'),
+    image: linkedInIcon,
+    contactType: "+00000000",
+    type: t('LinkedIn'),
+    role: "output",
+    available: false,
+    category: 'CRM',
+    description: t('SyncProfessionalContactsFromLinkedIn'),
+  },
+    {
+    id: 27,
+    automateName: 'Nombre de la automatizacion',
+    image: justCallIcon,
+    contactType: "+00000000",
+    type: t('JustCall'),
+    role: "output",
+    available: false,
+    category: 'Communications',
+    description: t('JustCallAPIPlatformForIntegratedCalls'),
+  },
+   {
+    id: 28,
+    automateName: t('exportHubspot'),
+    image: hubspot,
+    contactType: "+00000000",
+    type: "HubSpot",
+    role: "output",
+    available: false,
+    category: 'CRM',
+    description: t('automateDataForMarketingCrm'),
+  },
+     {
+    id: 29,
+    automateName: 'Nombre de la automatizacion',
+    image: sendDiferentMailIcon,
+    contactType: "+00000000",
+    type: t('differentEmailProviders'),
+    role: "output",
+    available: false,
+    category: 'Communications',
+    description: t('SendingEmailsFromDifferentProviders'),
+  },
+       {
+    id: 30,
+    automateName: 'Nombre de la automatizacion',
+    image: googleMapsIcon,
+    contactType: "+00000000",
+    type: t('GoogleMaps'),
+    role: "output",
+    available: false,
+    category: 'Communications',
+    description: t('GoogleMapsAddLocations'),
+  },
+         {
+    id: 31,
+    automateName: t('Trello'),
+    image: circleWhiteIcon,
+    contactType: "+00000000",
+    type: t('Trello'),
+    role: "output",
+    available: false,
+    category: 'Communications',
+    description: t('SyncProfessionalContactsFromLinkedIn'),
+  },
+         {
+    id: 32,
+    automateName: t('Slack'),
+    image: slackIcon,
+    contactType: "+00000000",
+    type: t('Slack'),
+    role: "output",
+    available: false,
+    category: 'Communications',
+    description: t('SyncProfessionalContactsFromLinkedIn'),
+  },
+         {
+    id: 33,
+    automateName: t('MicrosoftList'),
+    image: circleWhiteIcon,
+    contactType: "+00000000",
+    type: t('MicrosoftList'),
+    role: "output",
+    available: false,
+    category: 'Communications',
+    description: t('SyncProfessionalContactsFromLinkedIn'),
+  },
+           {
+    id: 34,
+    automateName: 'Nombre de la automatizacion',
+    image: googleCalendar,
+    contactType: "+00000000",
+    type: t('googleCalendar'),
+    role: "output",
+    available: false,
+    category: 'Meetings',
+    description: t('GoogleCalendarAddsEvents'),
+  },
+           {
+    id: 35,
+    automateName: 'Nombre de la automatizacion',
+    image: googleMeetIcon,
+    contactType: "+00000000",
+    type: t('googleMeet'),
+    role: "output",
+    available: false,
+    category: 'Meetings',
+    description: t('GoogleMeetAddsEvents'),
+  },
+           {
+    id: 36,
+    automateName: 'Nombre de la automatizacion',
+    image: microsoftTeamsIcon,
+    contactType: "+00000000",
+    type: t('microsoftTeams'),
+    role: "output",
+    available: false,
+    category: 'Meetings',
+    description: t('MicrosoftTeamsAddsEvents'),
+  },
+             {
+    id: 37,
+    automateName: 'Nombre de la automatizacion',
+    image: zyteApiIcon,
+    contactType: "+00000000",
+    type: 'ZyteAPI',
+    role: "output",
+    available: false,
+    category: 'AI',
+    description: t('ZyteAPIScraping'),
+  },
+             {
+    id: 38,
+    automateName: 'Nombre de la automatizacion',
+    image: brightData,
+    contactType: "+00000000",
+    type: 'brightData',
+    role: "output",
+    available: false,
+    category: 'AI',
+    description: t('BrightDataGoogleSearchAPI'),
+  },
+   {
+    id: 39,
+    automateName: 'Nombre de la automatizacion',
+    image: perfios,
+    contactType: "+00000000",
+    type: 'perfios',
+    role: "output",
+    available: false,
+    category: 'AI',
+    description: t('PerfiosLendingAPIs'),
+  },
+   {
+    id: 40,
+    automateName: 'Nombre de la automatizacion',
+    image: CVScraper,
+    contactType: "+00000000",
+    type: 'CVScraper',
+    role: "output",
+    available: false,
+    category: 'AI',
+    description: t('CVScraper'),
+  },
+  {
+    id: 41,
+    automateName: 'Nombre de la automatizacion',
+    image: CVScraper,
+    contactType: "+00000000",
+    type: 'CVScraper',
+    role: "output",
+    available: false,
+    category: 'HR',
+    description: t('CVScraper'),
+  },
+{
+    id: 42,
+    automateName: t('exportToYourFtpServer'),
+    image: ftp,
+    // image: FTPIcon,
+    contactType: "682",
+    type: "FTP",
+    role: "output",
+    available: false,
+    category: 'Logistics',
+    description: t('filterAndExportCloud'),
+  },
+
+  {
+    id: 43,
+    automateName: 'Nombre de la automatizacion',
+    image: shipOverseas,
+    contactType: "+00000000",
+    type: 'shipOverseasAPI',
+    role: "output",
+    available: false,
+    category: 'Logistics',
+    description: t('shipOverseasAPI'),
+  },
+
+  {
+    id: 44,
+    automateName: 'Nombre de la automatizacion',
+    image: DHL,
+    contactType: "+00000000",
+    type: 'DHL',
+    role: "output",
+    available: false,
+    category: 'Logistics',
+    description: t('DHL'),
+  },
+
+  {
+    id: 45,
+    automateName: 'Nombre de la automatizacion',
+    image: fedEx,
+    contactType: "+00000000",
+    type: 'fedEx',
+    role: "output",
+    available: false,
+    category: 'Logistics',
+    description: t('FedEx'),
+  },
+  {
+    id: 46,
+    automateName: 'Nombre de la automatizacion',
+    image: perfios,
+    contactType: "+00000000",
+    type: 'perfios',
+    role: "output",
+    available: false,
+    category: 'Fintech',
+    description: t('ProfilesLendingAPIsEvaluateFinancingOffers'),
+  },
+  {
+    id: 47,
+    automateName: 'Nombre de la automatizacion',
+    image: shopify,
+    contactType: "+00000000",
+    type: 'shopify',
+    role: "output",
+    available: false,
+    category: 'Ecommerce',
+    description: t('Shopify'),
+  },
+
+
 ];
 }
 export default AutomateDataComponent

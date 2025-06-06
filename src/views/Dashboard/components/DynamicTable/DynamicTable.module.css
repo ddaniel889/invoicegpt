@@ -214,13 +214,14 @@
   border-collapse: collapse;
   min-width: 100%; */
 
-
+  /* width: max-content;  */
+  /* min-width: 100%;   */
   text-align: start;
   table-layout: fixed; /* <-- Importante */
   border-collapse: collapse; /* Asegura que las celdas se vean uniformes */
   width: 100%;
     /* width: max-content;  */
-  min-width: 800px;
+  /* min-width: 800px; */
 
 
   thead {
@@ -255,7 +256,7 @@
     overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  min-width: 0;
+  /* min-width: 120px; */
   }
 
   th:first-child,
@@ -270,7 +271,7 @@
     background-color: var(--f5-background);
   }
   td {
-    min-width: 120px;
+    /* min-width: 120px; */
     padding: 10px; /* Espaciado interno para las celdas */
     color: var(--_6-color);
     font-size: 13px;
@@ -281,7 +282,7 @@
         overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  min-width: 0;
+  /* min-width: 0; */
     p {
       margin: 0;
     }
@@ -976,7 +977,7 @@ cursor: pointer;
 
   .columnTitle {
     display: flex;
-    justify-content: space-around;
+    justify-content: space-between;
     align-items: center;
     span {
       color: black;

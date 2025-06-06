@@ -60,6 +60,14 @@ const Automate = ({
   const [hovered,setHovered] = useState(false)
   const [animationDirection, setAnimationDirection] = useState("in"); 
   const [visible, setVisible] = useState(true)
+  const [animate, setAnimate] = useState(false);
+    const [animateState, setAnimateState] = useState(null);
+
+      const triggerAnimation = () => {
+    // Reinicia estado para re-disparar la animación si ya se había hecho antes
+    setAnimate(false);
+    setTimeout(() => setAnimate(true), 300); // Delay mínimo para forzar reflow
+  };
 
    useEffect(() => {
           if(search){
@@ -101,6 +109,7 @@ const Automate = ({
   const handleCloseNewClient = () => {
     setIsAnimating(true);
     setAnimationDirection( "out")
+    setAnimateState('out');
     window.history.pushState(
       {},
       "",
@@ -162,35 +171,53 @@ const Automate = ({
 //   // return () => clearTimeout(timeout);
 // }, [hideAutomate]);
 
-const contentRef = useRef();
+// const contentRef = useRef();
 
-useEffect(() => {
-  if (!hideAutomate) {
-    setIsAnimating(true);
-    setAnimationDirection("in");
+// useEffect(() => {
+//   if (!hideAutomate) {
+//     setIsAnimating(true);
+//     setAnimationDirection("in");
 
-    // ⚠️ Forzamos reinicio de animación
-    if (contentRef.current) {
-      contentRef.current.classList.remove(styles.scaleUp);
-      void contentRef.current.offsetWidth; // ← trigger reflow
-      contentRef.current.classList.add(styles.scaleUp);
+//     // ⚠️ Forzamos reinicio de animación
+//     if (contentRef.current) {
+//       contentRef.current.classList.remove(styles.scaleUp);
+//       void contentRef.current.offsetWidth; // ← trigger reflow
+//       contentRef.current.classList.add(styles.scaleUp);
+//     }
+
+//     const timeout = setTimeout(() => {
+//       setIsAnimating(false);
+//       setVisible(true);
+//     }, 300);
+
+//     return () => clearTimeout(timeout);
+//   } else {
+//     setIsAnimating(true);
+//     setAnimationDirection("out");
+//     setTimeout(() => {
+//       setIsAnimating(false);
+//       setVisible(false);
+//     }, 300);
+//   }
+// }, [hideAutomate]);
+
+ useEffect(() => {
+    if (hideAutomate) {
+       setVisible(false);
+      setAnimateState('out');
+      // Desmontar el modal después de 300ms:
+      setTimeout(() => {
+        // setIsModalAutomate(false);
+        setAnimateState(null);
+      }, 300);
+    } else {
+      setVisible(true)
+      // Si hideAutomate = false, queremos que el modal “entre”
+      // setIsModalAutomate(true);    // primero aseguramos que el modal esté visible
+      setAnimateState('init');     // ponemos la clase inicial
+      setTimeout(() => setAnimateState('in'), 10); // +10ms para forzar reflow y que se vea la transición
     }
-
-    const timeout = setTimeout(() => {
-      setIsAnimating(false);
-      setVisible(true);
-    }, 300);
-
-    return () => clearTimeout(timeout);
-  } else {
-    setIsAnimating(true);
-    setAnimationDirection("out");
-    setTimeout(() => {
-      setIsAnimating(false);
-      setVisible(false);
-    }, 300);
-  }
-}, [hideAutomate]);
+  }, [hideAutomate]);
 
 
 
@@ -252,17 +279,34 @@ useEffect(() => {
    setShowIniAutomate(false)
   }
 
+
+
   //${isAnimating ? styles.scaleDown : styles.scaleUp}
   return (
     <>
       <div className={styles.container} onClick={handleCloseNewClient} ></div>
-      <div ref={contentRef} style={{opacity: visible ? 1 : 0}}
+      <div 
+      // ref={contentRef} 
+      style={{opacity: visible ? 1 : 0}}
+        // className={`
+        //   ${styles.content} 
+        //  ${ isAnimating  ? animationDirection === "in" ? styles.scaleUp : styles.scaleDown: ""}
+        //   ${true ? styles.expand : ""} ${styles.scaleUp} ${ animate ? styles.scaleUpActive : ''}
+        //   ${userAutomations?.length <= 0 && searchTerm.length === 0 ? styles.iniAutomateContainer : showIniAutomate ? styles.iniAutomateContainer : styles.automateContainer}
+        //   `}
         className={`
           ${styles.content} 
-         ${  isAnimating    ? animationDirection === "in"      ? styles.scaleUp      : styles.scaleDown    : ""}
-          ${true ? styles.expand : ""}
-          ${userAutomations?.length <= 0 && searchTerm.length === 0 ? styles.iniAutomateContainer : showIniAutomate ? styles.iniAutomateContainer : styles.automateContainer}
-          `}
+          ${styles.expand}
+          ${animateState === 'init' ? styles.scaleInitial : ''}
+          ${animateState === 'in'   ? styles.scaleIn : ''}
+          ${animateState === 'out'  ? styles.scaleOut : ''}
+          ${ userAutomations?.length <= 0 && searchTerm.length === 0
+              ? styles.iniAutomateContainer
+              : showIniAutomate
+                ? styles.iniAutomateContainer
+                : styles.automateContainer
+          }
+        `}
       >
         <HeaderCard
           title={
@@ -294,7 +338,7 @@ useEffect(() => {
                 //   border: "none",
                 //   padding: "0",
                 // }}
-                action={() => setShowIniAutomate((prev) => !prev)}
+                action={() => setShowIniAutomate((prev) => !prev) }
               >
                 {/* <div className={styles.automationIconContainer}>
 

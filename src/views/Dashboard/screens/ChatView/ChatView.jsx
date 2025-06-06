@@ -1887,7 +1887,7 @@ export const ChatBody = ({
                     }}
                     handleClickFocus={handleClickFocus}
                   />
-                } */}
+                } 
                 {/* {inputValue && <div style={{
                   transform: `translateY(-${scrollTop - 2}px)`,
                 }} className={`${styles.highlight}`} aria-hidden="true">{parseText(inputValue)}</div>} */}
