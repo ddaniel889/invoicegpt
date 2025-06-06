@@ -19,7 +19,8 @@ import {
   sendOTP,
   updateUser,
   updateAccountPassword,
-  send2FACode,  
+  send2FACode,
+  validateSecondFactorAuth,  
 } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
 import sentEmail from "../../assets/sentEmail.svg";
@@ -151,7 +152,7 @@ const DashboardLogin = () => {
 
   useEffect(() => {
     let timer;
-    if (mode === "otp" && resendTimer > 0) {
+    if (mode === "otp" || mode === 'token' && resendTimer > 0) {
       timer = setInterval(() => {
         setResendTimer((prev) => prev - 1);
       }, 1000);
@@ -177,58 +178,89 @@ const DashboardLogin = () => {
     }
   }, [email, password, mode]);
 
+  const [secondFactorAuthToken,setSecondFactorAuthToken] = useState(null)
+  const [secondFactorInputValue,setSecondFactorInputValue] = useState(null)
+
+const send2FACodeFn= async() => {
+  const token = String(Math.floor(100000 + Math.random() * 900000));
+  setIsLoading(false)
+  console.log('token de 2fa', token)
+  setSecondFactorAuthToken(token)
+  setMode("token")
+  setResendTimer(45);
+  // nombre,
+  // email: storedEmail,
+  // otp: receivedOtp,
+
+           const resp = await dispatch(send2FACode({ 
+      nombre, 
+      email: email, 
+      language: i18n.language, 
+      code:token
+    })).unwrap();
+}  
+
   const handleSignin = async () => {
-  
-  
   
     if (email.length > 1 && password.length > 1) {
       setIsLoading(true);
   
       try {
-        const response = await dispatch(loginToManager({ email, password }));
+        const response = await dispatch(validateSecondFactorAuth({ email, password }));
+        // const response = await dispatch(loginToManager({ email, password }));
+        console.log('iniciando sesion:',response)
+  
+        if(response?.payload?.secondFactorAuth){
+          send2FACodeFn()
+            console.log('esta cuenta tiene el 2fa en true')
+        }else{
+
+          const response = await dispatch(loginToManager({ email, password }));
         
   
-        if(response.payload && response.payload.success === false){
-          setError(response.payload.message || "Failed to sign in");
-          setIsLoading(false);
-          return;
-        }
-
-        // if(response.payload.secondFactorAuth){
-        //   let newToken=String(Math.floor(100000 + Math.random() * 900000))
-        //   setValidateToken(newToken)
-        //   setUserValidateRoute(response.payload.role)
-        //   setMode("token")
-        //   const resp = await dispatch(send2FACode({ 
-        //     nombre:"lautaro", 
-        //     email: email, 
-        //     language:"Español", 
-        //     code:newToken
-        //   })).unwrap();
-        //   return
-        // }
-  
-        if (response.payload && response.payload.token) {
-          clearStates();
-  
-          const accountData = {
-            accessToken: response.payload.token,
-          };
-          localStorage.setItem("user", JSON.stringify(accountData));
-  
-          if (response.payload.role === "user") {
-            navigate("/admin/chat");
-          } else if (
-            response.payload.role === "superadmin" ||
-            response.payload.role === "admin"
-          ) {
-            navigate("/admin/accounts");
-          } else {
-            navigate("/admin/chat");
+          if(response.payload && response.payload.success === false){
+            setError(response.payload.message || "Failed to sign in");
+            setIsLoading(false);
+            return;
           }
-        } else {
-          setError(response.payload || "Failed to sign in");
-        }
+  
+          // if(response.payload.secondFactorAuth){
+          //   let newToken=String(Math.floor(100000 + Math.random() * 900000))
+          //   setValidateToken(newToken)
+          //   setUserValidateRoute(response.payload.role)
+          //   setMode("token")
+          //   const resp = await dispatch(send2FACode({ 
+          //     nombre:"lautaro", 
+          //     email: email, 
+          //     language:"Español", 
+          //     code:newToken
+          //   })).unwrap();
+          //   return
+          // }
+    
+          if (response.payload && response.payload.token) {
+            clearStates();
+    
+            const accountData = {
+              accessToken: response.payload.token,
+            };
+            localStorage.setItem("user", JSON.stringify(accountData));
+    
+            if (response.payload.role === "user") {
+              navigate("/admin/chat");
+            } else if (
+              response.payload.role === "superadmin" ||
+              response.payload.role === "admin"
+            ) {
+              navigate("/admin/accounts");
+            } else {
+              navigate("/admin/chat");
+            }
+          } else {
+            setError(response.payload || "Failed to sign in");
+          }
+      }
+
         setIsLoading(false);
       } catch (err) {
         console.error("Error durante inicio de sesión:", err);
@@ -238,7 +270,58 @@ const DashboardLogin = () => {
       }
     }
   };
+  const verifySecondFactorToken = async (token) => {
+    console.log('secondFactorAuthToken',secondFactorAuthToken)
+    console.log('secondFactorInputValue',token)
+    if(secondFactorAuthToken == token) {
+      const response = await dispatch(loginToManager({ email, password }));
+        
   
+      if(response.payload && response.payload.success === false){
+        setError(response.payload.message || "Failed to sign in");
+        setIsLoading(false);
+        return;
+      }
+
+      // if(response.payload.secondFactorAuth){
+      //   let newToken=String(Math.floor(100000 + Math.random() * 900000))
+      //   setValidateToken(newToken)
+      //   setUserValidateRoute(response.payload.role)
+      //   setMode("token")
+      //   const resp = await dispatch(send2FACode({ 
+      //     nombre:"lautaro", 
+      //     email: email, 
+      //     language:"Español", 
+      //     code:newToken
+      //   })).unwrap();
+      //   return
+      // }
+
+      if (response.payload && response.payload.token) {
+        clearStates();
+
+        const accountData = {
+          accessToken: response.payload.token,
+        };
+        localStorage.setItem("user", JSON.stringify(accountData));
+
+        if (response.payload.role === "user") {
+          navigate("/admin/chat");
+        } else if (
+          response.payload.role === "superadmin" ||
+          response.payload.role === "admin"
+        ) {
+          navigate("/admin/accounts");
+        } else {
+          navigate("/admin/chat");
+        }
+      } else {
+        setError(response.payload || "Failed to sign in");
+      }
+    }else{
+      console.log('no es el mismo')
+    }
+  }
 
   const handleKeyDown = (event) => {
     if (event.key === "Enter") {
@@ -698,14 +781,19 @@ const DashboardLogin = () => {
               {t('sentCodeYouCanContinue')}
             </p>
             <p className={styles.emailDisplay}>{storedEmail}</p>
-            <TokenInput currentToken={validateToken} roleType={userValidateRoute} routes={routeByType} />
+            <OTPInput
+            // onChange={setRecoveryCode}
+            onChange={setSecondFactorInputValue}
+            // handleVerifyOTP={handleVerifyRecoveryCode}
+            handleVerifyOTP={verifySecondFactorToken}
+          />
             <div className={styles.resendContainer}>
               <span>{t('didntGetCode')} </span>
               {resendTimer > 0 ? (
                 <span className={styles.timer}>{resendTimer}s</span>
               ) : (
                 <button
-                  onClick={handleResendOTP}
+                  onClick={send2FACodeFn}
                   className={styles.resendButton}
                   disabled={isLoading}
                 >
@@ -714,12 +802,12 @@ const DashboardLogin = () => {
               )}
             </div>
             <div
-              onClick={() => handleVerifyOTP(otp)}
+              onClick={() => verifySecondFactorToken(secondFactorInputValue)}
               className={`${styles.signInButton} ${
                 isLoading ? styles.loading : ""
               }`}
             >
-              {isLoading ? t('verifying') : t('next')}
+             {isLoading ? t('verifying') : t('next')}
             </div>
             <p className={styles.error}>{error}</p>
             <p className={styles.securityNote}>

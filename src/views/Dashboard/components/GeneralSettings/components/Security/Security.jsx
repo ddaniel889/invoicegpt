@@ -489,7 +489,9 @@ useEffect(()=>{
             action={()=> navigate("/help")}
             type="white"
             headerStyle={{borderRadius:"50px"}}
-              >{secondFactorAuth ? 'Enabled' : 'Disabled'}
+              >
+                {t('seeMore')}
+                {/* {secondFactorAuth ? 'Enabled' : 'Disabled'} */}
                 </Button>          
         </div>
         <div className={styles.info}>
@@ -503,7 +505,9 @@ useEffect(()=>{
             action={()=>navigate("/terms")}
             type="white"
             headerStyle={{borderRadius:"50px"}}
-              >{secondFactorAuth ? 'Enabled' : 'Disabled'}
+              >
+                 {t('seeMore')}
+                {/* {secondFactorAuth ? 'Enabled' : 'Disabled'} */}
                 </Button>          
         </div>
         <div className={styles.info}>

@@ -181,6 +181,8 @@ export default function InvoicePanel() {
 
     if (id) {
       fn();
+    }else{
+      setFileUploaded(false)
     }
   }, [id]);
 
