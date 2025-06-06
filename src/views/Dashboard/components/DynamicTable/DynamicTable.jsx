@@ -1,4 +1,4 @@
-import React, { useState,useEffect, useRef } from "react";
+import React, { useState,useEffect, useRef,forwardRef } from "react";
 import styles from "./DynamicTable.module.css"; // Archivo de estilos
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
@@ -18,7 +18,25 @@ import ColumnHeader from "./ColumnHeader/columnHeader";
 import { useDispatch, useSelector } from "react-redux";
 import { getVariable, updateAccount } from "../../../../actions/user";
 
-const DynamicTable = ({
+// const DynamicTable = ({
+//   columns,
+//   data,
+//   renderRow,
+//   selectedIds,
+//   onSelectAll,
+//   onSelect,
+//   hideCheckbox = false,
+//   path = "",
+//   ref,
+//   limit,
+//   setShowStatesStripes,
+//   setOrderedTable,
+//   fatherOrder,
+//   orderedColumnsInitial,
+//   showThead,
+//   fatherWidth,
+// setWidthColumn}) => {
+  const DynamicTable = forwardRef(({
   columns,
   data,
   renderRow,
@@ -27,7 +45,6 @@ const DynamicTable = ({
   onSelect,
   hideCheckbox = false,
   path = "",
-  ref,
   limit,
   setShowStatesStripes,
   setOrderedTable,
@@ -35,7 +52,8 @@ const DynamicTable = ({
   orderedColumnsInitial,
   showThead,
   fatherWidth,
-setWidthColumn}) => {
+  setWidthColumn
+}, forwardedRef) => {
   const [t] = useTranslation('Contacts')
   const [sortConfig, setSortConfig] = useState({
     key: null,
@@ -174,12 +192,51 @@ useEffect(() => {
       inputRef.current.click();
     }
   };
+
+ const internalRef = useRef(null);
+  const [containerWidth, setContainerWidth] = useState(0);
+
+  // Combinamos el ref interno con el ref externo
+  const combinedRef = (node) => {
+    internalRef.current = node;
+    if (typeof forwardedRef === "function") {
+      forwardedRef(node);
+    } else if (forwardedRef) {
+      forwardedRef.current = node;
+    }
+  };
+
+  // ResizeObserver para detectar cambios de tamaño del contenedor
+  useEffect(() => {
+    if (!internalRef.current) return;
+
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        setContainerWidth(entry.contentRect.width);
+      }
+    });
+
+    observer.observe(internalRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+
   return (
-    <div ref={ref} className={styles.clientsTable}>
+    <div ref={combinedRef} className={styles.clientsTable}
+    style={{
+      // minWidth: fatherWidth == "panelWidth" && 0,
+            maxWidth: containerWidth,
+            width: 'max-content',
+            minWidth: '100%',
+          }}>
         <div className={styles.scrollWrapper}>
 <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
   <SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
-      <table className={styles.table} style={{minWidth: fatherWidth == "panelWidth" && 0}}>
+      <table className={styles.table} style={{minWidth: fatherWidth == "panelWidth" && 0,
+            // maxWidth: containerWidth,
+            // width: 'max-content',
+            // minWidth: '100%',
+          }}>
         <thead style={{zIndex: showThead ? "1" : "2"}}>
           <tr>
             {!hideCheckbox && (
@@ -246,6 +303,6 @@ useEffect(() => {
             </div>}
     </div>
   );
-};
+});
 
 export default DynamicTable;
