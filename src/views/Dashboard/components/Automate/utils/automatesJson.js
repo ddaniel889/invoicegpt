@@ -1,5 +1,6 @@
 import mail from "../../../assets/gmail.svg";
 import outlook from "../../../assets/outlook.svg";
+import email from "../../../assets/email.svg";
 import drive from "../../../assets/drive.svg";
 import telematel from "../../../assets/telematel.svg";
 import dropbox from "../../../assets/droopbox.svg";
@@ -7,8 +8,8 @@ import whatsApp from "../../../assets/whatsappIcon.svg";
 // import WhatsAppIcon  from "../../../assets/whatsappCircle.svg";
 import esPublico from "../../../assets/WhiteGestionaEsPublicoCircle.svg";
 import googleSheets from "../../../assets/excelCircle.svg";
-import stripe from "../../../assets/WhiteStripeCircle.svg";
 import xml from "../../../assets/XmlsCircle.svg";
+import stripe from "../../../assets/WhiteStripeCircle.svg";
 import odoo from "../../../assets/WhiteOddoCircle.svg";
 import wolters from "../../../assets/wolters-icon.svg";
 import holded from "../../../assets/WhiteHoldedCircle.svg";
@@ -50,7 +51,7 @@ const [t] = useTranslation('Automate')
   {
     id: 22,
     automateName: 'Sube tus documentos de Email',
-    image: outlook,
+    image: email,
     contactType: "example@gmail.com",
     type: "SMTP",
     role: "input",

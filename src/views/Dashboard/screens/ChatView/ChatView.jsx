@@ -2,7 +2,6 @@ import styles from "./ChatView.module.css";
 import { useRef, useEffect, use } from "react";
 import { format, isToday, isYesterday } from "date-fns";
 import { useDispatch, useSelector } from "react-redux";
-import PanelTemplate from "../../components/PanelTemplate/PanelTemplate.jsx";
 import ContactsPopup from "../../components/ContactsPopup/ContactsPopup";
 import MiniProfileModal from "./MiniProfileModal/MiniProfileModal.jsx";
 import apiBackend from "@src/apiBackend.js";
@@ -17,13 +16,11 @@ import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
 import { ReactComponent as ArrowLeft } from "../../assets/ArrowLeftWhite.svg";
 import { ReactComponent as GrayDiagonalArrow } from "../../assets/GrayDiagonalArrow.svg";
 import { ReactComponent as ImageIcon } from "../../assets/imageIcon.svg";
-import { ReactComponent as HelpIconChat } from "../../assets/helpIconChat.svg";
 import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
 import { ReactComponent as SoundOnIcon } from "../../assets/SoundOnIcon.svg";
 import { ReactComponent as SoundOffIcon } from "../../assets/SoundOffIcon.svg";
 import { ReactComponent as Pinned } from "../../assets/PinnedIcon.svg";
 import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
-import { ReactComponent as IconAttach } from "../../assets/attach.svg";
 import horizontalDots from "../../assets/S3/horizontalDots.svg";
 import * as XLSX from "xlsx";
 import ImageEmpty from "../../assets/ImageEmpty.svg";
@@ -92,6 +89,14 @@ import i18n from "../../../../i18.js";
 import Scroller from "./ChatTags/Scroller.jsx";
 import { setContact, setFatherIdNewContact, setFatherNewContact } from "../../../../slices/contactsSlices.js";
 import { setAsset, setFatherNewAsset, setIdFatherNewAsset } from "../../../../slices/assetsSlices.js";
+
+
+import { ReactComponent as IconOpenAI } from "../../assets/icon-openai.svg";
+import { ReactComponent as IconAutomate } from "../../assets/icon-automate.svg";
+import { ReactComponent as IconVerify } from "../../assets/icon-verify.svg";
+import { ReactComponent as IconStar } from "../../assets/icon-star.svg";
+import { ReactComponent as IconAttach } from "../../assets/icon-attach.svg";
+
 
 const ChatMenu = ({
   chatId,
@@ -1337,291 +1342,417 @@ export const ChatBody = ({
 
 
 
-  return (
-    <div
-      className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent}`}
-    >
-      <div
-        className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}`}
-      >
 
-        <div className={styles.messageDrag}>
-          <div className={styles.messageDragContainer}>
-            <div className={styles.messageDragAgent}>
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((item, index) => (
-                <div key={index} className={styles.messageDragAgentItem}>
-                  hello agent
+
+  const [isDragging, setIsDragging] = useState(false);
+  const dragTimeoutRef = useRef(null);
+
+  const handleDragEnter = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (dragTimeoutRef.current) {
+      clearTimeout(dragTimeoutRef.current);
+    }
+    setIsDragging(true);
+  };
+
+  const dragContainerRef = useRef(null);
+
+  const handleDragLeave = (e) => {
+    // Only trigger if we're leaving the container itself, not its children
+    if (dragContainerRef.current && !dragContainerRef.current.contains(e.relatedTarget)) {
+      setIsDragging(false);
+    }
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isDragging) {
+      setIsDragging(true);
+    }
+  };
+
+  const handleDrop = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (dragTimeoutRef.current) {
+      clearTimeout(dragTimeoutRef.current);
+    }
+
+    try {
+      const files = e.dataTransfer.files;
+      if (files && files.length > 0) {
+        const event = {
+          target: { files },
+          preventDefault: () => {},
+          stopPropagation: () => {}
+        };
+        await handleFileChange(event);
+      }
+    } catch (error) {
+      console.error('Error handling file drop:', error);
+    } finally {
+      setIsDragging(false);
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (dragTimeoutRef.current) {
+        clearTimeout(dragTimeoutRef.current);
+      }
+    };
+  }, []);
+
+
+
+  return (
+    <>
+      <div 
+      ref={dragContainerRef}
+      // className={`${styles.messageDrag}`}
+      className={`${styles.messageDrag} ${!isDragging && styles.hidden}`}
+      onDragEnter={handleDragEnter}
+      onDragLeave={handleDragLeave}
+      onDragOver={handleDragOver}
+      onDrop={handleDrop}
+      >
+        <div className={styles.messageDragContainer}>
+          <div className={`${styles.messageDragAgent} ${3 < 3 ? styles.big : ''}`}>
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((item, index) => (
+              <div key={index} className={styles.messageDragAgentItem}>
+                <div className={styles.messageDragAgentItemHeader}>
+                  <div className={styles.messageDragAgentItemHeaderIcon}>
+                    <IconOpenAI />
+                  </div>
+                  <div className={styles.messageDragAgentItemHeaderContent}>
+                    <b>
+                      Agente 1
+                    </b>
+                    <p>
+                      Descripción del agente 1
+                    </p>
+                  </div>
+                  <div className={styles.messageDragAgentItemHeaderTags}>
+                    <div>
+                      <b>
+                        FacturaGPT
+                      </b>
+                      <IconVerify />
+                    </div>
+                    <div>
+                      <IconStar />
+                      <div className={styles.messageDragAgentItemHeaderTagsLabel}>
+                        <span>
+                          30
+                        </span>
+                        <IconAutomate />
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              ))}
-            </div>
-            <div className={styles.messageDragAttachment}>
-              <IconAttach />
-              <p>
-                Adjuntar el archivo
-              </p>
-            </div>
+                <ul className={styles.messageDragAgentItemList}>
+                  {[1, 2, 3].map((item, index) => (
+                    <li key={index}>
+                      <div className={styles.messageDragAgentItemListContent}>
+                        <p>
+                          Titulo de la automatización
+                        </p>
+                        <span>
+                          Descripción de la automatización
+                        </span>
+                      </div>
+                      <div className={styles.messageDragAgentItemListTags}>
+                        {[1, 2].map((item, index) => (
+                          <div key={index}>
+                          </div>
+                        ))}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <div className={styles.messageDragAttachment}>
+            <IconAttach />
+            <p>
+              Adjuntar el archivo
+            </p>
           </div>
         </div>
-
+      </div>
+      <div
+        className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent} ${isDragging && styles.hidden}`}
+        onDragEnter={handleDragEnter}
+        // onDragLeave={handleDragLeave}
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}
+     >
         <div
-          style={{ display: 'none' }}
-          className={`${styles.messageContainer} `}
-          ref={messageContainerRef}
+          className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}`}
         >
-          {messages?.length === 0 && (
-            <div className={`${styles.initialMessage}`}>
-              {isAgentPopup ? (
-                <div>{t("testYourGpt")}</div>
-              ) : inputValue.length >= 1 ? (
-                <h2>{t("howCanHelpYou")}</h2>
-              ) : (
-                <>
-                  <div className={styles.facturaGPTLogo}>
-                    <img src={facturaGPT} alt="Icon" />
-                  </div>
-                  <h2 className={styles.singleLine}>
-                    {t("getAnswersAndIncreaseYourProductivity")}
-                  </h2>
-                  <h2 className={styles.lineBreak}>{t("getAnswers")}</h2>
-                  <h2 className={styles.lineBreak} style={{ marginTop: "0px" }}>
-                    {t("increaseYourProductivity")}
-                  </h2>
-                  <div className={styles.messageSettings}>
-                    <p>{t("beforeSpeakingWithFactura")}</p>
-                    <span>{t("allNecessaryDataIsPresent")}</span>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-          {Object.entries(groupedMessages).map(([dayKey, messagesForDay]) => {
-            let dateObj;
-            try {
-              dateObj = new Date(messagesForDay[0]?.timestamp);
-              if (isNaN(dateObj.getTime())) throw new Error("Invalid date");
-            } catch (error) {
-              // console.error(
-              //   "Error parsing date:",
-              //   messagesForDay[0]?.timestamp
-              // );
-              dateObj = new Date(); // Agrupar como "Hoy" si hay error
-            }
 
-            let label = format(dateObj, "MMMM dd, yyyy");
-            if (isToday(dateObj)) label = t("today");
-            else if (isYesterday(dateObj)) label = t("yesterday");
-
-            return (
-              <div key={dayKey} className={styles.dateSeparatorContainer}>
-                <div className={styles.dateSeparator}>
-                  <span>{label}</span>
-                </div>
-                {messagesForDay.map((message, index) => (
+          <div
+            // style={{ display: 'none' }}
+            className={`${styles.messageContainer} `}
+            ref={messageContainerRef}
+          >
+            {messages?.length === 0 && (
+              <div className={`${styles.initialMessage}`}>
+                {isAgentPopup ? (
+                  <div>{t("testYourGpt")}</div>
+                ) : inputValue.length >= 1 ? (
+                  <h2>{t("howCanHelpYou")}</h2>
+                ) : (
                   <>
-                    {/* Aquí va tu lógica actual de renderizado */}
-                    {message.type == "me" ? (
-                      <div className={styles.messageUserContainer}>
-                        <div
-                          className={`${styles.message} ${styles.userMessage}`}
-                        >
-                          <div>
-                            <p className={styles.userMessageContainer}>
-                              {message?.fileName && (
-                                <div className={styles.fileContainerMessage}>
-                                  <p>{message?.fileName}</p>
-                                  <div className={styles.iconFileContainer}>
-                                    {/* {message.fileType} */}
-                                    {imageExtensions.includes(
-                                      message?.fileName
-                                        ?.split(".")
-                                        .pop()
-                                        .toLowerCase()
-                                    ) ? (
-                                      <ImageIcon />
-                                    ) : (
-                                      <FileIcon />
-                                    )}
+                    <div className={styles.facturaGPTLogo}>
+                      <img src={facturaGPT} alt="Icon" />
+                    </div>
+                    <h2 className={styles.singleLine}>
+                      {t("getAnswersAndIncreaseYourProductivity")}
+                    </h2>
+                    <h2 className={styles.lineBreak}>{t("getAnswers")}</h2>
+                    <h2 className={styles.lineBreak} style={{ marginTop: "0px" }}>
+                      {t("increaseYourProductivity")}
+                    </h2>
+                    <div className={styles.messageSettings}>
+                      <p>{t("beforeSpeakingWithFactura")}</p>
+                      <span>{t("allNecessaryDataIsPresent")}</span>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+            {Object.entries(groupedMessages).map(([dayKey, messagesForDay]) => {
+              let dateObj;
+              try {
+                dateObj = new Date(messagesForDay[0]?.timestamp);
+                if (isNaN(dateObj.getTime())) throw new Error("Invalid date");
+              } catch (error) {
+                // console.error(
+                //   "Error parsing date:",
+                //   messagesForDay[0]?.timestamp
+                // );
+                dateObj = new Date(); // Agrupar como "Hoy" si hay error
+              }
+
+              let label = format(dateObj, "MMMM dd, yyyy");
+              if (isToday(dateObj)) label = t("today");
+              else if (isYesterday(dateObj)) label = t("yesterday");
+
+              return (
+                <div key={dayKey} className={styles.dateSeparatorContainer}>
+                  <div className={styles.dateSeparator}>
+                    <span>{label}</span>
+                  </div>
+                  {messagesForDay.map((message, index) => (
+                    <>
+                      {/* Aquí va tu lógica actual de renderizado */}
+                      {message.type == "me" ? (
+                        <div className={styles.messageUserContainer}>
+                          <div
+                            className={`${styles.message} ${styles.userMessage}`}
+                          >
+                            <div>
+                              <p className={styles.userMessageContainer}>
+                                {message?.fileName && (
+                                  <div className={styles.fileContainerMessage}>
+                                    <p>{message?.fileName}</p>
+                                    <div className={styles.iconFileContainer}>
+                                      {/* {message.fileType} */}
+                                      {imageExtensions.includes(
+                                        message?.fileName
+                                          ?.split(".")
+                                          .pop()
+                                          .toLowerCase()
+                                      ) ? (
+                                        <ImageIcon />
+                                      ) : (
+                                        <FileIcon />
+                                      )}
+                                    </div>
                                   </div>
-                                </div>
-                              )}
-                              <span className={styles.messageText}>
-                                {message.text}
-                              </span>
-                              <span className={styles.date}>
-                                {(() => {
-                                  try {
-                                    const date = new Date(message.timestamp);
-                                    if (isNaN(date))
-                                      throw new Error("Invalid date");
-                                    return date.toLocaleTimeString("en-US", {
-                                      hour: "2-digit",
-                                      minute: "2-digit",
-                                      hour12: true,
-                                    });
-                                  } catch {
-                                    const now = new Date();
-                                    return now.toLocaleTimeString("en-US", {
-                                      hour: "2-digit",
-                                      minute: "2-digit",
-                                      hour12: true,
-                                    });
-                                  }
-                                })()}
-                              </span>
-                            </p>
-                          </div>
-                          <div className={styles.avatar}>{"A"}</div>
-                        </div>
-                        <div className={styles.optionsBtnMessage}>
-                          <BtnOPtionsMessage
-                            isBotMessage={false}
-                            message={message}
-                            chatId={chatId}
-                          />
-                        </div>
-                      </div>
-                    ) : message.type == "bot" ? (
-                      <div className={`${styles.message} ${styles.botMessage}`}>
-                        <div className={styles.message}>
-                          <img
-                            src={facturaGPTBlack}
-                            className={styles.avatarBot}
-                          />
-                          {message.isGraph ? (
-                            <div
-                              dangerouslySetInnerHTML={{ __html: message.text }}
-                            />
-                          ) : message.isApi ? (
-                            <div className={styles.isApi}>
-                              <div className={styles.message}>
-                                <p>
-                                  {t("followTheSteps")} {message.text}.
-                                </p>
-                              </div>
-                              {renderApi(message.text)}
-                            </div>
-                          ) : message.isAction ? (
-                            <div className={`${styles.isAction} ${message.text.length >= 4 ? styles.big : ''}`}>
-                              {/* <p>{JSON.stringify(message.text)}</p> */}
-                              {message.text.map((item, index) => (
-                                <div
-                                  key={index}
-                                  onMouseEnter={() => {
-                                    const isMuted = localStorage.getItem("mutedSound") === "true";
-
-                                    if (!isMuted) {
-                                      // Detener cualquier síntesis de voz en curso
-                                      window.speechSynthesis.cancel();
-
-                                      // Crear y reproducir el nuevo texto
-                                      const utterance = new SpeechSynthesisUtterance(item.text);
-                                      utterance.lang = 'es-ES'; // Configurar el idioma a español
-                                      window.speechSynthesis.speak(utterance);
+                                )}
+                                <span className={styles.messageText}>
+                                  {message.text}
+                                </span>
+                                <span className={styles.date}>
+                                  {(() => {
+                                    try {
+                                      const date = new Date(message.timestamp);
+                                      if (isNaN(date))
+                                        throw new Error("Invalid date");
+                                      return date.toLocaleTimeString("en-US", {
+                                        hour: "2-digit",
+                                        minute: "2-digit",
+                                        hour12: true,
+                                      });
+                                    } catch {
+                                      const now = new Date();
+                                      return now.toLocaleTimeString("en-US", {
+                                        hour: "2-digit",
+                                        minute: "2-digit",
+                                        hour12: true,
+                                      });
                                     }
-                                  }}
+                                  })()}
+                                </span>
+                              </p>
+                            </div>
+                            <div className={styles.avatar}>{"A"}</div>
+                          </div>
+                          <div className={styles.optionsBtnMessage}>
+                            <BtnOPtionsMessage
+                              isBotMessage={false}
+                              message={message}
+                              chatId={chatId}
+                            />
+                          </div>
+                        </div>
+                      ) : message.type == "bot" ? (
+                        <div className={`${styles.message} ${styles.botMessage}`}>
+                          <div className={styles.message}>
+                            <img
+                              src={facturaGPTBlack}
+                              className={styles.avatarBot}
+                            />
+                            {message.isGraph ? (
+                              <div
+                                dangerouslySetInnerHTML={{ __html: message.text }}
+                              />
+                            ) : message.isApi ? (
+                              <div className={styles.isApi}>
+                                <div className={styles.message}>
+                                  <p>
+                                    {t("followTheSteps")} {message.text}.
+                                  </p>
+                                </div>
+                                {renderApi(message.text)}
+                              </div>
+                            ) : message.isAction ? (
+                              <div className={`${styles.isAction} ${message.text.length >= 4 ? styles.big : ''}`}>
+                                {/* <p>{JSON.stringify(message.text)}</p> */}
+                                {message.text.map((item, index) => (
+                                  <div
+                                    key={index}
+                                    onMouseEnter={() => {
+                                      const isMuted = localStorage.getItem("mutedSound") === "true";
 
-                                  onMouseLeave={() => {
-                                    // Detener la síntesis de voz cuando el mouse sale
-                                    window.speechSynthesis.cancel();
-                                  }}
-                                >
-                                  <div>
-                                    {item.icon}
-                                  </div>
-                                  <span>{item.title}</span>
-                                  <p>{item.text}</p>
-                                  {/* <code>
+                                      if (!isMuted) {
+                                        // Detener cualquier síntesis de voz en curso
+                                        window.speechSynthesis.cancel();
+
+                                        // Crear y reproducir el nuevo texto
+                                        const utterance = new SpeechSynthesisUtterance(item.text);
+                                        utterance.lang = 'es-ES'; // Configurar el idioma a español
+                                        window.speechSynthesis.speak(utterance);
+                                      }
+                                    }}
+
+                                    onMouseLeave={() => {
+                                      // Detener la síntesis de voz cuando el mouse sale
+                                      window.speechSynthesis.cancel();
+                                    }}
+                                  >
+                                    <div>
+                                      {item.icon}
+                                    </div>
+                                    <span>{item.title}</span>
+                                    <p>{item.text}</p>
+                                    {/* <code>
                                     {JSON.stringify(item.sql)}
                                   </code> */}
-                                </div>
-                              ))}
-                            </div>
-                          ) : (
-                            <p
-                              dangerouslySetInnerHTML={{ __html: message.text }}
+                                  </div>
+                                ))}
+                              </div>
+                            ) : (
+                              <p
+                                dangerouslySetInnerHTML={{ __html: message.text }}
+                              />
+                            )}
+                          </div>
+                          <div className={styles.optionsBtnMessage}>
+                            <BtnOPtionsMessage
+                              isBotMessage={true}
+                              message={message}
+                              chatId={chatId}
                             />
-                          )}
+                          </div>
                         </div>
-                        <div className={styles.optionsBtnMessage}>
-                          <BtnOPtionsMessage
-                            isBotMessage={true}
-                            message={message}
-                            chatId={chatId}
-                          />
-                        </div>
-                      </div>
-                    ) : null}
-                  </>
-                ))}
-              </div>
-            );
-          })}
+                      ) : null}
+                    </>
+                  ))}
+                </div>
+              );
+            })}
 
-          {false && (
-            <div className={`${styles.message} ${styles.botMessage}`}>
-              <img src={facturaGPTWhite} className={styles.avatar} />
-              <p>{t("loading")}</p>
-            </div>
-          )}
-          {/* <ContactsPopup
+            {false && (
+              <div className={`${styles.message} ${styles.botMessage}`}>
+                <img src={facturaGPTWhite} className={styles.avatar} />
+                <p>{t("loading")}</p>
+              </div>
+            )}
+            {/* <ContactsPopup
               ref={contactsRef}
               // handleContactClick={handleContactClick}
               // handleAssetClick={handleAssetClick}
               type={'asset'}
               inputValue={inputValue}
             /> */}
-        </div>
-
-        {selectedAgent?.instructions?.length > 0 && messages?.length === 0 && (
-          <div className={styles.buttonContainer}>
-            {selectedAgent.instructions.map((instruction, index) => (
-              <button
-                key={index}
-                onClick={() =>
-                  handleChat({
-                    text: instruction,
-                    agent: selectedAgent?.name,
-                  })
-                }
-              >
-                {instruction}
-              </button>
-            ))}
           </div>
-        )}
 
-        {isAgentPopup ? userData?.instructions &&
-          messages?.length === 0 && (
+          {selectedAgent?.instructions?.length > 0 && messages?.length === 0 && (
             <div className={styles.buttonContainer}>
-              {userData?.instructions.map((instruction, index) => (
-                <button key={index}>{instruction}</button>
+              {selectedAgent.instructions.map((instruction, index) => (
+                <button
+                  key={index}
+                  onClick={() =>
+                    handleChat({
+                      text: instruction,
+                      agent: selectedAgent?.name,
+                    })
+                  }
+                >
+                  {instruction}
+                </button>
               ))}
             </div>
-          )
-          : null}
+          )}
 
-        <div
-          className={`${styles.chatTextContainer} ${messages?.length >= 1 && styles.chatTextContainerEnd}`}
-        >
-          {/* <div className={`${styles.loading} ${isLoadBot ? styles.active : ""}`}></div> */}
-          {/* <div className={`${styles.loading} ${true ? styles.active : ""}`}></div> */}
-          <div className={styles.infoChunck}>
-            <div>
+          {isAgentPopup ? userData?.instructions &&
+            messages?.length === 0 && (
+              <div className={styles.buttonContainer}>
+                {userData?.instructions.map((instruction, index) => (
+                  <button key={index}>{instruction}</button>
+                ))}
+              </div>
+            )
+            : null}
 
-              {timeToFinishResponse > 0 && (
-                <span>
-                  {timeToFinishResponse < 1000
-                    ? `${timeToFinishResponse.toFixed(2)} ms`
-                    : `${(timeToFinishResponse / 1000).toFixed(2)} s`}
-                </span>
-              )}
-              {tokenInput > 0 && (
-                <span> <Arrow className={styles.upArrow} />{tokenInput} </span>
-              )}
-              {tokenOutput > 0 && (
-                <span> <Arrow className={styles.downArrow} />{tokenOutput} </span>
-              )}
-              {/* {true > 0 && (
+          <div
+            className={`${styles.chatTextContainer} ${messages?.length >= 1 && styles.chatTextContainerEnd}`}
+          >
+            {/* <div className={`${styles.loading} ${isLoadBot ? styles.active : ""}`}></div> */}
+            {/* <div className={`${styles.loading} ${true ? styles.active : ""}`}></div> */}
+            <div className={styles.infoChunck}>
+              <div>
+
+                {timeToFinishResponse > 0 && (
+                  <span>
+                    {timeToFinishResponse < 1000
+                      ? `${timeToFinishResponse.toFixed(2)} ms`
+                      : `${(timeToFinishResponse / 1000).toFixed(2)} s`}
+                  </span>
+                )}
+                {tokenInput > 0 && (
+                  <span> <Arrow className={styles.upArrow} />{tokenInput} </span>
+                )}
+                {tokenOutput > 0 && (
+                  <span> <Arrow className={styles.downArrow} />{tokenOutput} </span>
+                )}
+                {/* {true > 0 && (
                 <span>
                   {500 < 1000
                     ? `${500} ms`
@@ -1634,89 +1765,89 @@ export const ChatBody = ({
               {true > 0 && (
                 <span> <Arrow className={styles.downArrow} />{tokenOutput} </span>
               )} */}
+              </div>
             </div>
-          </div>
-          <div >
-            <div
-              className={`${styles.chat} ${isLoadBot && styles.chatContainerBorderAnimation}`}
-              onDragOver={(e) => e.preventDefault()} // Necesario para permitir el drop
-              onDrop={(e) => {
-                e.preventDefault();
-                const files = e.dataTransfer.files;
-                if (files && files.length > 0) {
-                  const file = files[0];
-                  const isPDF =
-                    file.type === "application/pdf" ||
-                    file.name.toLowerCase().endsWith(".pdf");
+            <div >
+              <div
+                className={`${styles.chat} ${isLoadBot && styles.chatContainerBorderAnimation}`}
+                onDragOver={(e) => e.preventDefault()} // Necesario para permitir el drop
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const files = e.dataTransfer.files;
+                  if (files && files.length > 0) {
+                    const file = files[0];
+                    const isPDF =
+                      file.type === "application/pdf" ||
+                      file.name.toLowerCase().endsWith(".pdf");
 
-                  if (!isPDF) {
-                    alert("Solo se permiten archivos PDF.");
-                    return;
-                  }
+                    if (!isPDF) {
+                      alert("Solo se permiten archivos PDF.");
+                      return;
+                    }
 
-
-                  handleFileChange({ target: { files } }); // Simula el input
-                }
-              }}
-            >
-              {containsArroba &&
-                <ContactsPopup
-                  ref={contactsRef}
-                  handleSelectItem={handleSelectItem}
-                  type={'chat'}
-                  inputValue={inputValue.split("@").pop()}
-                  customStyle={{
-                    top: "initial",
-                    bottom: "100%", width: "55%",
-                    padding: "4px", maxWidth: "270px",
-                    background: "#fafafa", boxShadow: "0 2px 10px #0000001a", gap: "0px"
-                  }}
-                  handleClickFocus={handleClickFocus}
-                />
-              }
-              {inputValue && <div style={{
-                transform: `translateY(-${scrollTop - 2}px)`,
-              }} className={`${styles.highlight}`} aria-hidden="true">{parseText(inputValue)}</div>}
-              <textarea
-                ref={textareaRef}
-                spellCheck="false"
-                type="text"
-                placeholder={
-                  selectedAgent
-                    ? t("talkWith") + " " + selectedAgent?.name
-                    : t("talkToFacturaGPT")
-                }
-                value={inputValue}
-                onFocus={() => setIsFocused(true)}
-                onBlur={(e) => {
-                  setIsFocused(false)
-                  handleBlur(e)
-                }}
-                onChange={(e) => {
-                  setInputValue(e.target.value)
-                  // setTokenInput(0)
-                  // setTokenOutput(0)
-                  // setTimeToFinishResponse(0)
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    setInputValue("");
-                    // verifyToken(e.target.value);
-                    e.preventDefault(); // Prevents newline
-                    handleChat({
-                      text: inputValue,
-                      agent: selectedAgent?.name,
-                      agentId: selectedAgent?._id,
-                      file: filePayload,
-                    });
-                    setFilePayload(null);
-                    setFileInfo(null);
 
                     handleFileChange({ target: { files } }); // Simula el input
-
                   }
                 }}
-              />
+              >
+                {containsArroba &&
+                  <ContactsPopup
+                    ref={contactsRef}
+                    handleSelectItem={handleSelectItem}
+                    type={'chat'}
+                    inputValue={inputValue.split("@").pop()}
+                    customStyle={{
+                      top: "initial",
+                      bottom: "100%", width: "55%",
+                      padding: "4px", maxWidth: "270px",
+                      background: "#fafafa", boxShadow: "0 2px 10px #0000001a", gap: "0px"
+                    }}
+                    handleClickFocus={handleClickFocus}
+                  />
+                }
+                {inputValue && <div style={{
+                  transform: `translateY(-${scrollTop - 2}px)`,
+                }} className={`${styles.highlight}`} aria-hidden="true">{parseText(inputValue)}</div>}
+                <textarea
+                  ref={textareaRef}
+                  spellCheck="false"
+                  type="text"
+                  placeholder={
+                    selectedAgent
+                      ? t("talkWith") + " " + selectedAgent?.name
+                      : t("talkToFacturaGPT")
+                  }
+                  value={inputValue}
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={(e) => {
+                    setIsFocused(false)
+                    handleBlur(e)
+                  }}
+                  onChange={(e) => {
+                    setInputValue(e.target.value)
+                    // setTokenInput(0)
+                    // setTokenOutput(0)
+                    // setTimeToFinishResponse(0)
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      setInputValue("");
+                      // verifyToken(e.target.value);
+                      e.preventDefault(); // Prevents newline
+                      handleChat({
+                        text: inputValue,
+                        agent: selectedAgent?.name,
+                        agentId: selectedAgent?._id,
+                        file: filePayload,
+                      });
+                      setFilePayload(null);
+                      setFileInfo(null);
+
+                      handleFileChange({ target: { files } }); // Simula el input
+
+                    }
+                  }}
+                />
                 {containsArroba &&
                   <ContactsPopup
                     ref={contactsRef}
@@ -1991,78 +2122,79 @@ export const ChatBody = ({
                       </div>
                     </div>
                   )}
+              </div>
             </div>
+            {!isAgentPopup && renderMessage()}
           </div>
-          {!isAgentPopup && renderMessage()}
+
+
+          {windowWidth >= 768 ? (
+            !inputValue && messages?.length === 0 && !isAgentPopup ? (
+              <div className={styles.buttonContainer}>
+                {actions.map((action, index) => (
+                  <button
+                    key={index}
+                    onClick={() =>
+                      handleChat({
+                        text: action.text,
+                        agent: selectedAgent?.name,
+                        id: action?.id,
+                      })
+                    }
+                  >
+                    <img src={action.img} alt="Icon" />
+                    {action.text}
+                    <GrayDiagonalArrow />
+                  </button>
+                ))}
+              </div>
+            ) : null
+          ) : (
+            <Scroller
+              direction="left"
+              speed="slow"
+              handleChat={handleChat}
+              isArray={true}
+              content={actions}
+              selectedAgent={selectedAgent}
+            />
+          )}
+
+          {!inputValue && messages?.length === 0 && !isAgentPopup && (
+            <ChatTags handleChat={handleChat} />
+          )}
+          {!isAgentPopup && (
+            <div className={styles.footerChat}>
+              <div className={styles.languageContainer}>
+                {languageFlags.map((item) => (
+                  <span
+                    key={item.code || item.value} // Usa "code" para idiomas y "value" para países
+                    className={styles.dropdownItem}
+                    onClick={() => {
+                      i18n.changeLanguage(item.label);
+                      // if(editing) {
+                      //   type === "country"?
+                      //   handleSelect( item.value):
+                      //   handleSelect( item.text )
+                      // }
+                    }}
+                  >
+                    {/* {item.value} */}
+                    {item.label}
+                  </span>
+                ))}
+              </div>
+              <div className={styles.linksContainerFooterChat}>
+                <a href="/terms">{t("cookies")}</a>
+                <a href="/terms">{t("privacy")}</a>
+                <a href="/home">{t("home")}</a>
+                <a href="/contact">{t("more")}</a>
+              </div>
+            </div>
+          )}
         </div>
-
-
-        {windowWidth >= 768 ? (
-          !inputValue && messages?.length === 0 && !isAgentPopup ? (
-            <div className={styles.buttonContainer}>
-              {actions.map((action, index) => (
-                <button
-                  key={index}
-                  onClick={() =>
-                    handleChat({
-                      text: action.text,
-                      agent: selectedAgent?.name,
-                      id: action?.id,
-                    })
-                  }
-                >
-                  <img src={action.img} alt="Icon" />
-                  {action.text}
-                  <GrayDiagonalArrow />
-                </button>
-              ))}
-            </div>
-          ) : null
-        ) : (
-          <Scroller
-            direction="left"
-            speed="slow"
-            handleChat={handleChat}
-            isArray={true}
-            content={actions}
-            selectedAgent={selectedAgent}
-          />
-        )}
-
-        {!inputValue && messages?.length === 0 && !isAgentPopup && (
-          <ChatTags handleChat={handleChat} />
-        )}
-        {!isAgentPopup && (
-          <div className={styles.footerChat}>
-            <div className={styles.languageContainer}>
-              {languageFlags.map((item) => (
-                <span
-                  key={item.code || item.value} // Usa "code" para idiomas y "value" para países
-                  className={styles.dropdownItem}
-                  onClick={() => {
-                    i18n.changeLanguage(item.label);
-                    // if(editing) {
-                    //   type === "country"?
-                    //   handleSelect( item.value):
-                    //   handleSelect( item.text )
-                    // }
-                  }}
-                >
-                  {/* {item.value} */}
-                  {item.label}
-                </span>
-              ))}
-            </div>
-            <div className={styles.linksContainerFooterChat}>
-              <a href="/terms">{t("cookies")}</a>
-              <a href="/terms">{t("privacy")}</a>
-              <a href="/home">{t("home")}</a>
-              <a href="/contact">{t("more")}</a>
-            </div>
-          </div>
-        )}
       </div>
-    </div>
+    </>
   );
 };
 

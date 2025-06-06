@@ -250,9 +250,7 @@ const AutomateCreateIn = ({
   };
 
   return (
-    <div style={{
-      width:"94%"
-    }}>
+    <div >
       {automate.tryConnectionAutomate.success && (
         <AttachmentNotification
           attachments={automate.tryConnectionAutomate.data}
