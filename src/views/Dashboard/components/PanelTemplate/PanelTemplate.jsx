@@ -36,6 +36,7 @@ const PanelTemplate = ({
   // setFileNameS3
 }) => {
 
+
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [fileNameS3, setFileNameS3] = useState(null);
 
@@ -142,7 +143,6 @@ const PanelTemplate = ({
     };
 
     window.addEventListener("resize", handleResize);
-
     // Limpiar el evento cuando el componente se desmonta
     return () => {
       window.removeEventListener("resize", handleResize);
@@ -177,7 +177,7 @@ const PanelTemplate = ({
     }
   };
 
-  
+
   const handleMouseUp = () => {
     isResizing.current = false;
     // Restaurar el cursor y la selección de texto
@@ -205,7 +205,7 @@ const PanelTemplate = ({
 
   const isMobile = windowWidth <= 768;
 
-  
+
   return (
     <div style={{ display: "flex", flexDirection: "column", width: "100%" }}>
       <NavbarAdmin fromPath={fromPath} setFromPath={setFromPath} />
@@ -358,7 +358,7 @@ const PanelTemplate = ({
           </div>
         </>
 
-   
+
         <div className={styles.contentTemplate} style={ customContentTemplate}>
  {children}
           </div>

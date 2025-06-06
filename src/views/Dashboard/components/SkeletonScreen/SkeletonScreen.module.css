@@ -11,18 +11,18 @@
   padding: 30px 0px;
   height: 100%;
   width: 100%;
-  color: #646e8a;
+  color: var(--_646e8a-color);
   display: flex;
   justify-content: center;
   align-items: center;
   text-align: center;
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--white-background);
   border-radius: 20px;
-
   p {
     margin: 0;
     font-weight: 600;
+    color: var(--black-color);
   }
 }

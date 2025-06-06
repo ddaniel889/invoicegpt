@@ -2,8 +2,8 @@
     position: relative;
     width: 100%;
     height: 100%;
-    background-color: #FAFAFA;
-    border: 1px solid #CBCBCB;
+    background-color: var(--fa-background);
+    border: 1px solid var(--cb-border);
     border-radius: 5px;
     display: flex;
     align-items: center;
@@ -21,7 +21,7 @@
 .sliderBackground {
     position: absolute;
     height: 100%;
-    background-color: #C9C9C9;
+    background-color: var(--_18181b-color);
     border-radius: 5px;
     top: 0;
     left: 0;
@@ -48,8 +48,8 @@
     width: 21px;
     height: 60%;
     border-radius: 5px;
-    border: 1px solid #CED4DA;
-    background: #C9C9C9;
+    border: 1px solid var(--ced4da-border);
+    background: var(--_c9-background);
     cursor: pointer;
     border: none;
     box-shadow: none;
@@ -59,8 +59,8 @@
     width: 21px;
     height: 60%;
     border-radius: 5px;
-    border: 1px solid #CED4DA;
-    background: #C9C9C9;
+    border: 1px solid var(--ced4da-border);
+    background: var(--_c9-background);
     cursor: pointer;
     border: none;
     box-shadow: none;

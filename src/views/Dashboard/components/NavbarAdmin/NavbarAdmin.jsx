@@ -78,6 +78,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
+  const [themeStyles, setThemeStyles] = useState(document.documentElement?.getAttribute('data-theme'));
   const [selectedAgent, setSelectedAgent] = useState({});
   const [showSelectAgent, setShowSelectAgent] = useState(false);
   const [searchAutomate, setSearchAutomate] = useState()
@@ -90,19 +91,21 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
 
   useEffect(() => {
-  
-  localStorage.removeItem('translationId')
+
+  localStorage.removeItem('translationId');
+
+  setThemeStyles(document.documentElement?.getAttribute('data-theme'));
   reinitI18n()
-   
+
   }, [])
-  
+
 
   useEffect(() => {
     const currentPath = location.pathname;
-  
+
     if (currentPath.includes('settings')) {
       const lastSegment = currentPath.split('/').filter(Boolean).pop(); // obtiene lo último de la ruta
-  
+
       // Comparamos solo el último segmento con settingsOptions
       const matchedOption = settingsOptions.find(option => option === lastSegment);
       setCurrentSetting(matchedOption || null);
@@ -111,7 +114,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       setCurrentSetting(null);
     }
   }, [location]);
-  
+
 
 
   //const [showPopUpNews, setShowPopUpNews] = useState(false);
@@ -147,7 +150,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     { name: "United Arab Emirates Dirham", code: "AED", symbol: "AED" },
   ];
 
- 
+
 
 
   const fakeNews = [
@@ -692,13 +695,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
                 // Elimina cualquier segmento "/settings/loquesea"
                 basePath = basePath.replace(/\/settings\/[^\/]+/, '');
-            
+
                 // Quita una posible barra final
                 basePath = basePath.replace(/\/$/, '');
-            
+
                 // Construye la nueva ruta
                 const newPath = `${basePath}/settings/general`;
-            
+
                 navigate(newPath);
               }}
             >
@@ -749,9 +752,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
             // Elimina el segmento /settings/loquesea
             const cleanedPath = path.replace(/\/settings\/[^\/]+$/, '');
-        
+
             navigate(cleanedPath);
-         
+
           }}
           customStyle={{
             maxWidth: "700px",
@@ -775,7 +778,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               currentSetting={currentSetting}
               setEditingCurrency={setEditingCurrency}
               editingCurrency={editingCurrency}
-              selectedCurrency={userData?.selectedCurrency || 'EUR'} 
+              selectedCurrency={userData?.selectedCurrency || 'EUR'}
               setSelectedCurrency={setSelectedCurrency}
               initialUserData={initialUserData}
               setInitialUserData={setInitialUserData}
@@ -799,15 +802,15 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                       }}
                     >
 
-            <TokenModal 
-              setShowTokenModal={setShowTokenModal} 
+            <TokenModal
+              setShowTokenModal={setShowTokenModal}
           />
 
           </ModalBlackBgTemplate>
           }
 
-      {showPopUpNews && 
-      
+      {showPopUpNews &&
+
          <ModalBlackBgTemplate
 
           close={() => setShowPopUpNews(false)}
