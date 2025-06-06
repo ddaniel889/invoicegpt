@@ -965,7 +965,11 @@
         }
 
         .selectedChat {
-          background-color: var(--white-background);
+          background: transparent;
+          font-weight: 600;
+          font-size: 10px;
+          color: var(--_8a-color);
+          /* background-color: var(--white-background); */
           /* border:1px solid rgb(24, 116, 214); */
           /* height: 100%; */
         }
