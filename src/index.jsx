@@ -114,6 +114,8 @@ const Layout = () => {
         // document.documentElement.style.setProperty("--_10a37f-background", colorCustom);
       }
 
+
+
       // Cambiamos el tema como siempre
       document.documentElement.setAttribute("data-theme", theme);
       if (theme === "light") {

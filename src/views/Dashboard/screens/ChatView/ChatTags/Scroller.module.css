@@ -17,7 +17,7 @@
   flex-wrap: nowrap;
   width: max-content;
   svg{
-    fill: #222222;
+    fill: var(--white-border);
   }
 }
 
@@ -82,11 +82,12 @@
   padding: 16px;
   border-radius: 6px;
   align-items: center;
-  background: rgba(0, 0, 0, 0.04);
+  background: var(--_0000000a-background);
   gap: 10px;
   cursor: pointer;
   width: 240px;
   transition: all 0.3s ease-in-out;
+  color: var(--black-color);
   svg{
     height: 20px;
     width: 20px;

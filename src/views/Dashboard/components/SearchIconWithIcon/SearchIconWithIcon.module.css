@@ -54,6 +54,7 @@
   background: transparent;
   font-size: 13px;
   outline: none;
+  color: var(--black-color);
 }
 
 .searchInput::placeholder {
