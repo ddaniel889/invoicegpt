@@ -23,9 +23,23 @@
     min-width: 30px;
     height: 30px;
     font-weight: 500;
+    &:hover{
+      svg{
+        fill: var(--_10a37f-background);
+        color: var(--_10a37f-background);
+      }
+    }
     svg{
       height: 18px;
       width: 18px;
+      fill: #222222;
+      color: #222222;
+      /* fill: red;
+      color: red; */
+    }
+    .pinnedIconSvg{
+      fill: var(--_10a37f-background);
+      color: var(--_10a37f-background);
     }
   }
 }

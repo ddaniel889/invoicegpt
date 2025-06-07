@@ -129,7 +129,7 @@
     "commercialSupportDesc": "售后陪伴，战略引导入驻，留存与增购。",
     "technicalSupport": "技术支持",
     "technicalSupportDesc": "日常维护、故障处理、定制部署与云端弹性保障。",
-    "helpCenter": "帮助中心 / 文档",
+    "helpCenter": "帮助中心",
     "helpCenterDesc": "资源与文章、交互式支持、帮助中心、培训内容、常见问题等。",
     "solutions": "解决方案",
     "intelligentAutomation": "按行业分类的智能自动化",
@@ -179,5 +179,17 @@
     "solutionsDevelopmentDesc": "定制流程、流程和集成。个性化而不失SaaS模型。适合大型客户和复杂行业。",
     "securityCloud": "安全云",
     "securityCloudDesc": "欧盟托管，自动备份，符合GDPR，访问控制（SSO、MFA），完整审计和安全删除。",
-    "technicalSupportDesc2": "Acompañamiento, onboarding, mantenimiento, resolución de incidencias, despliegues personalizados y escalabilidad cloud garantizada."
+    "smartCore": "智能核心",
+    "intelligenceToOptimizeOperations": "优化操作、流程和团队协作的智能",
+    "Orchestrators": "编排器",
+    "dailyOperation": "日常运作" ,
+    "organizesTeamsAndAutomateProcesses": "组织团队并自动执行日常流程，以生成和更新运营数据库。",
+    "infrastructureAndSupport": "基础设施与支持",
+    "scalableSecureAndSupported": "可扩展、安全且有支持。",
+    "cloudSecurity": "云安全",
+    "successStories": "成功案例" ,
+    "solutionRespondsDayToDay": "每个解决方案都响应日常的关键流程",
+    "infrastructureAllowsForScaling": "我们的基础设施支持扩展、按行业调整并保持运营不中断。",
+    "technicalSupportDesc3": "陪伴、入职培训、维护、问题解决、个性化部署和保障的云端可扩展性。",
+    "product": "产品"
   }

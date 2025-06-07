@@ -57,5 +57,7 @@
   "resend":"Reenviar",
   "next":"Próximo",
   "yourSafetyMatters":"Sua segurança é importante para nós",
-  "role": "Função" 
+  "role": "Função" ,
+  "deletedAccount": "Esta conta foi excluída",
+  "restoreAccount": "Recuperar conta" 
 }

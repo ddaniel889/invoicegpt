@@ -408,6 +408,36 @@ export const send2FACode = createAsyncThunk(
   }
 );
 
+
+export const logicalDeletedAccount = createAsyncThunk(
+  "user/logical-deleted-account",
+  async ({ id }) => {
+    try {
+      // const user = localStorage.getItem("user");
+      // const userJson = JSON.parse(user);
+      // const token = userJson.accessToken;
+
+      const res = await apiBackend.put(
+        `/user/logical-deleted-account`,
+        { id },
+        {
+          // headers: {
+          //   Authorization: `Bearer ${token}`,
+          // },
+        }
+      );
+
+      return res.data;
+    } catch (error) {
+      console.error("Error updating account:", error);
+
+      if (error.response.status === 501) logout();
+
+      throw new Error("Failed to update account");
+    }
+  }
+);
+
 export const verifyOTP = createAsyncThunk(
   "user/verify-otp",
   async ({ nombre, email, otp }, { rejectWithValue }) => {

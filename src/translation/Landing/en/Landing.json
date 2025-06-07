@@ -129,7 +129,7 @@
   "commercialSupportDesc": "Post-sales support, strategic onboarding, retention, and upselling.",
   "technicalSupport": "Technical Support",
   "technicalSupportDesc": "Maintenance, issue resolution, custom deployments, and guaranteed cloud scalability.",
-  "helpCenter": "Help Center / Documentation",
+  "helpCenter": "Help Center",
   "helpCenterDesc": "Resources and articles, interactive support, help center, training content, FAQs...",
   "solutions": "Solutions",
   "intelligentAutomation": "Intelligent automation by sector" ,
@@ -179,6 +179,18 @@
   "solutionsDevelopmentDesc": "Tailored adaptation of processes, workflows, and integrations. Customization without losing the SaaS model. Ideal for large accounts and complex sectors.",
   "securityCloud": "Security Cloud",
   "securityCloudDesc": "EU-based hosting, automatic backups, GDPR compliance, access control (SSO, MFA), full audit trail and secure deletion.",
-  "technicalSupportDesc2": "Support, onboarding, maintenance, issue resolution, custom deployments, and guaranteed cloud scalability." 
-
+  "technicalSupportDesc2": "Support, onboarding, maintenance, issue resolution, custom deployments, and guaranteed cloud scalability." ,
+  "smartCore": "Smart Core" ,
+  "intelligenceToOptimizeOperations": "Intelligence to optimize operations, processes, and teamwork." ,
+  "Orchestrators": "Orchestrators",
+  "dailyOperation": "Daily Operation",
+  "organizesTeamsAndAutomateProcesses": "Organizes teams and automates daily processes that generate and update the operational database." ,
+  "infrastructureAndSupport": "Infrastructure and Support",
+  "scalableSecureAndSupported": "Scalable, secure, and supported.",
+  "cloudSecurity": "Cloud Security",
+  "successStories": "Success Stories",
+  "solutionRespondsDayToDay": "Each solution addresses critical day-to-day processes",
+  "infrastructureAllowsForScaling": "Our infrastructure allows for scaling, sector-based adaptation, and uninterrupted operations." ,
+  "technicalSupportDesc3": "Support, onboarding, maintenance, incident resolution, custom deployments, and guaranteed cloud scalability.",
+  "product": "Product"
   }

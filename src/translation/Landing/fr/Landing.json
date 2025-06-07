@@ -129,7 +129,7 @@
     "commercialSupportDesc": "Accompagnement après-vente, onboarding stratégique, fidélisation et montée en gamme.",
     "technicalSupport": "Support technique",
     "technicalSupportDesc": "Maintenance, résolution des incidents, déploiements personnalisés et évolutivité cloud garantie.",
-    "helpCenter": "Centre d’aide / Documentation",
+    "helpCenter": "Centre d’aide",
     "helpCenterDesc": "Ressources et articles, support interactif, centre d’aide, contenu de formation, FAQ...",
     "solutions": "Solutions",
     "intelligentAutomation": "Automatisation intelligente par secteur",
@@ -179,6 +179,18 @@
     "solutionsDevelopmentDesc": "Adaptation sur mesure des processus, flux et intégrations. Personnalisation sans perdre le modèle SaaS. Idéal pour les grands comptes et les secteurs complexes." ,
     "securityCloud": "Sécurité Cloud" ,
     "securityCloudDesc": "Hébergement dans l'UE, sauvegardes automatiques, conformité RGPD, contrôle d'accès (SSO, MFA), audit complet et suppression sécurisée.",
-    "technicalSupportDesc2": "Unterstützung, Onboarding, Wartung, Problemlösung, individuelle Bereitstellungen und garantierte Cloud-Skalierbarkeit." 
-
+    "technicalSupportDesc2": "Unterstützung, Onboarding, Wartung, Problemlösung, individuelle Bereitstellungen und garantierte Cloud-Skalierbarkeit." ,
+    "smartCore": "Cœur Intelligent",
+    "intelligenceToOptimizeOperations": "Intelligence pour optimiser les opérations, les processus et le travail d'équipe.",
+    "Orchestrators": "Orchestrateurs",
+    "dailyOperation": "Opérations quotidiennes" ,
+    "organizesTeamsAndAutomateProcesses": "Organise les équipes et automatise les processus quotidiens qui génèrent et mettent à jour la base de données opérationnelle.",
+    "infrastructureAndSupport": "Infrastructure et Support",
+    "scalableSecureAndSupported": "Scalable, sécurisée et avec support." ,
+    "cloudSecurity": "Sécurité Cloud" ,
+    "successStories": "Études de cas" ,
+    "solutionRespondsDayToDay": "Chaque solution répond à des processus critiques du quotidien",
+    "infrastructureAllowsForScaling": "Notre infrastructure permet de passer à l’échelle, de s’adapter par secteur et d’assurer un fonctionnement ininterrompu." ,
+    "technicalSupportDesc3": "Accompagnement, intégration, maintenance, résolution d’incidents, déploiements personnalisés et évolutivité cloud garantie.",
+    "product": "Produit"
   }

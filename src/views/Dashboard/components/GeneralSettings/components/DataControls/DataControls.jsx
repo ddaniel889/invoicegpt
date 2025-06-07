@@ -57,7 +57,10 @@ const DataControls = ({ setShowImportContacts, setDeleteChats,setTypeDelete }) =
         <Button
           type="discard"
           headerStyle={{ background: "#DC3545", borderRadius: "999px" }}
-          action={() => setDeleteChats(true)}
+          action={() => {
+            setTypeDelete('account')
+            setDeleteChats(true)
+          }}
         >
           {t('delete')}
         </Button>

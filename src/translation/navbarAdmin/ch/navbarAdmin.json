@@ -208,5 +208,20 @@
   "close": "关闭",
   "add": "添加" ,
   "endingIn": "以…结尾" ,
-  "createPayMethod": "创建付款方式"
+  "createPayMethod": "创建付款方式",
+  "deleteAgentTitle": "你想删除代理吗？",
+  "deleteAgentDescriptionTitle": "你确定要删除代理吗？",
+  "deleteAgentDescription": "如果删除代理，将丢失所有已配置的代理和保存的对话。" ,
+  "deleteChatTitle": "您要删除聊天记录吗？" ,
+  "deleteChatDescription": "如果删除聊天记录，您将失去所有对话及其相关历史记录。",
+  "deleteContactDescription": "如果删除联系人，您将失去所有已保存的信息，包括姓名、电子邮件和付款方式。",
+  "deleteAssetDescription": "如果删除您的资产，所有相关数据将丢失，例如财务信息、供应商和物资。",
+  "deleteAccountDescription": "如果停用您的帐户，您将暂时无法访问该平台。您可以通过重新登录来重新激活它。" ,
+  "deleteNotificationsDescription": "如果删除您的通知，您将无法再次查看收到的重要提醒或消息。",
+  "deleteUserDataDescription": "如果删除您的所有信息，您的个人数据、设置及任何与账户相关的内容将被永久删除。" ,
+  "deleteAllContactsTitle": "你确定要删除所有联系人吗？",
+  "deleteAllAssetsTitle": "你确定要删除所有资产吗？",
+  "deleteAccountTitle": "你确定要删除账户吗？" ,
+  "deleteNotificationsTitle": "你确定要删除通知吗？" ,
+  "deleteAllInfoTitle": "你确定要删除你帐户的所有信息吗？"
 }

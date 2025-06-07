@@ -208,5 +208,20 @@
   "close": "Chiudi",
   "add": "Aggiungere",
   "endingIn": "termina con",
-  "createPayMethod": "Crea metodo di pagamento"
+  "createPayMethod": "Crea metodo di pagamento",
+  "deleteAgentTitle": "Vuoi eliminare gli agenti?",
+  "deleteAgentDescriptionTitle": "Sei sicuro di voler eliminare gli agenti?" ,
+  "deleteAgentDescription": "Se elimini i tuoi agenti, perderai tutti gli agenti configurati e le conversazioni salvate.",
+  "deleteChatTitle": "Vuoi eliminare le chat?",
+  "deleteChatDescription": "Se elimini le chat, perderai tutte le conversazioni e i relativi storici.",
+  "deleteContactDescription": "Se elimini i tuoi contatti, perderai tutte le informazioni salvate su di essi, inclusi nomi, email e metodi di pagamento." ,
+  "deleteAssetDescription": "Se elimini i tuoi beni, tutti i dati collegati verranno persi, come informazioni finanziarie, fornitore e input.",
+  "deleteAccountDescription": "Se disattivi il tuo account, perderai temporaneamente l'accesso alla piattaforma. Potrai riattivarlo effettuando nuovamente l'accesso.",
+  "deleteNotificationsDescription": "Se elimini le tue notifiche, non potrai più rivedere avvisi o messaggi importanti ricevuti.",
+  "deleteUserDataDescription": "Se elimini tutte le tue informazioni, i tuoi dati personali, le impostazioni e qualsiasi contenuto associato al tuo account saranno cancellati definitivamente.",
+  "deleteAllContactsTitle": "Vuoi eliminare tutti i contatti?" ,
+  "deleteAllAssetsTitle": "Vuoi eliminare tutti gli asset?",
+  "deleteAccountTitle": "Vuoi eliminare l'account?",
+  "deleteNotificationsTitle": "Vuoi eliminare le notifiche?",
+  "deleteAllInfoTitle": "Vuoi eliminare tutte le informazioni del tuo account?"
 }

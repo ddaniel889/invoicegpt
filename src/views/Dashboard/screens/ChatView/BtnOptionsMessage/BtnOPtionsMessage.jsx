@@ -89,11 +89,11 @@ const BtnOPtionsMessage = ({ isBotMessage, message, chatId }) => {
   };
   return (
     <div className={styles.BtnOPtionsMessage}>
-      <button onClick={handleLike}>{isLiked ? <LikeFilledIcon/> : <LikeOutlinesIcon/>}</button>
+      <button onClick={handleLike}>{isLiked ? <LikeFilledIcon className={styles.pinnedIconSvg}/> : <LikeOutlinesIcon/>}</button>
       {!isBotMessage && (
         <>
         <button onClick={handlePinned}>
-          {isPinned ? <Pinned /> : <NotPinned />}
+          {isPinned ? <Pinned className={styles.pinnedIconSvg}/> : <NotPinned />}
         </button>
          <button onClick={handleDelete}>
          <TrashGrayIcon />

@@ -208,5 +208,20 @@
   "close": "Fechar",
   "add": "Adicionar" ,
   "endingIn": "terminando em",
-  "createPayMethod": "Criar método de pagamento"
+  "createPayMethod": "Criar método de pagamento",
+  "deleteAgentTitle": "Você quer excluir os agentes?" ,
+  "deleteAgentDescriptionTitle": "Você tem certeza de que deseja excluir os agentes?",
+  "deleteAgentDescription": "Se você excluir seus agentes, perderá todos os agentes configurados e as conversas salvas.",
+  "deleteChatTitle": "Você deseja excluir os chats?",
+  "deleteChatDescription": "Se você excluir seus chats, perderá todas as conversas e seus históricos associados." ,
+  "deleteContactDescription": "Se você excluir seus contatos, perderá todas as informações salvas sobre eles, incluindo nomes, e-mails e métodos de pagamento.",
+  "deleteAssetDescription": "Se você excluir seus ativos, todos os dados vinculados serão perdidos, como informações financeiras, fornecedor e insumo." ,
+  "deleteAccountDescription": "Se você desativar sua conta, perderá temporariamente o acesso à plataforma. Você poderá reativá-la fazendo login novamente.",
+  "deleteNotificationsDescription": "Se você excluir suas notificações, não poderá revisar novamente alertas ou mensagens importantes recebidas." ,
+  "deleteUserDataDescription": "Se você excluir todas as suas informações, seus dados pessoais, configurações e qualquer conteúdo associado à sua conta serão permanentemente apagados.",
+  "deleteAllContactsTitle": "Você quer excluir todos os contatos?",
+  "deleteAllAssetsTitle": "Você quer excluir todos os ativos?",
+  "deleteAccountTitle": "Você quer excluir a conta?",
+  "deleteNotificationsTitle": "Você quer excluir as notificações?" ,
+  "deleteAllInfoTitle": "Você quer excluir todas as informações da sua conta?"
 }
