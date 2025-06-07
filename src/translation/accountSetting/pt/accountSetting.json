@@ -164,5 +164,19 @@
   "date": "Data" ,
   "hour": "Hora",
   "unknow": "Desconhecido",
-  "getPlus": "Obter Plus" 
+  "getPlus": "Obter Plus" ,
+  "workspace": "Espaço de trabalho",
+  "newWorkspace": "Novo espaço de trabalho",
+  "manage": "Gerenciar" ,
+  "cancel": "Cancelar" ,
+  "creationDate": "Data de criação" ,
+  "spendingLimit": "Limite de gastos",
+  "spent": "Gasto",
+  "accountMaximum": "Máximo de" ,
+  "deleteWorkshop": "Excluir workspace" ,
+  "inviteTo": "Convidar para" ,
+  "invitationEmail": "E-mail de convite",
+  "changeDefault": "Alterar padrão",
+  "selectAccessType": "Selecionar tipo de acesso",
+  "rol": "Função"
 }

@@ -223,5 +223,7 @@
   "deleteAllAssetsTitle": "Möchten Sie alle Vermögenswerte löschen?",
   "deleteAccountTitle": "Möchten Sie das Konto löschen?" ,
   "deleteNotificationsTitle": "Möchten Sie die Benachrichtigungen löschen?",
-  "deleteAllInfoTitle": "Möchten Sie alle Informationen Ihres Kontos löschen?" 
+  "deleteAllInfoTitle": "Möchten Sie alle Informationen Ihres Kontos löschen?" ,
+  "mergePlan": "Plan zusammenführen",
+  "mergePlanDesc": "Durch das Zusammenführen des Plans ist dieses Konto für die Kosten der von den Benutzern aus folgendem Bereich verarbeiteten Dokumente verantwortlich:" 
 }

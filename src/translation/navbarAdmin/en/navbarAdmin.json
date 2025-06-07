@@ -223,6 +223,8 @@
   "deleteAllAssetsTitle": "Do you want to delete all assets?",
   "deleteAccountTitle": "Do you want to delete the account?",
   "deleteNotificationsTitle": "Do you want to delete the notifications?" ,
-  "deleteAllInfoTitle": "Do you want to delete all the information from your account?"
+  "deleteAllInfoTitle": "Do you want to delete all the information from your account?",
+  "mergePlan": "Merge Plan",
+  "mergePlanDesc": "By merging the plan, this account will be responsible for the cost of documents processed by users from:" 
 }
 

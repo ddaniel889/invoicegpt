@@ -223,5 +223,7 @@
   "deleteAllAssetsTitle": "你确定要删除所有资产吗？",
   "deleteAccountTitle": "你确定要删除账户吗？" ,
   "deleteNotificationsTitle": "你确定要删除通知吗？" ,
-  "deleteAllInfoTitle": "你确定要删除你帐户的所有信息吗？"
+  "deleteAllInfoTitle": "你确定要删除你帐户的所有信息吗？",
+  "mergePlan": "合并计划" ,
+  "mergePlanDesc": "合并计划后，该帐户将负责以下用户处理的文档费用："
 }

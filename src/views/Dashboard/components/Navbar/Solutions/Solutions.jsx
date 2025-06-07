@@ -271,7 +271,7 @@ const Solutions = ({showSolutions, setShowSolutions,isMobile}) => {
             <div key={index} className={styles.solutionCard} >
                  <div className={styles.infoSolution}>
                 <div className={styles.icon}>{solution.icon}</div>
-                <h3>{solution.name}</h3>
+                <h3 className={styles.textSolutions}>{solution.name}</h3>
               </div>
               <p>{solution.desc}</p>
             </div>

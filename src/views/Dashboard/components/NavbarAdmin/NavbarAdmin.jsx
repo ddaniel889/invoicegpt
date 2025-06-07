@@ -60,7 +60,10 @@ import ChatVoice from "./ChatVoice/ChatVoice";
 import VariableListModal from "../VariableListModal/VariableListModal";
 import VariableModal from "../VariableModal/VariableModal";
 import SelectAgentModal from "../../screens/ChatView/SelectAgentModal/SelectAgentModal";
-import { setFatherNewAgent, setIdFatherNewAgent } from "../../../../slices/agentSlices";
+import {
+  setFatherNewAgent,
+  setIdFatherNewAgent,
+} from "../../../../slices/agentSlices";
 // import { ConversationRelay } from "twilio/lib/twiml/VoiceResponse";
 import NewUserInformation from "../NewUserInformation/NewUserInformation";
 
@@ -69,60 +72,78 @@ import { syncNews } from "../../../../actions/news";
 import TokenModal from "../GeneralSettings/components/ConnectedApps/tokenModal/tokenModal";
 import AddPaymethodPopup from "../AddPaymethodPopup/AddPaymethodPopup";
 import { reinitI18n } from "../../../../i18";
-
+import NewWorkspace from "../NewWorkspace/NewWorkspace";
+import InviteToWorkspace from "../NewWorkspace/InviteToWorkspace/InviteToWorkspace";
+import ConfirmationWithPasswordPopup from "../ConfirmationWithPasswordPopup/ConfirmationWithPasswordPopup";
 
 // import { apiUrl } from "../../../../apiBackend";
 // import axios from "axios";
 
-const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
+const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const [themeStyles, setThemeStyles] = useState(document.documentElement?.getAttribute('data-theme'));
+  const [themeStyles, setThemeStyles] = useState(
+    document.documentElement?.getAttribute("data-theme")
+  );
   const [selectedAgent, setSelectedAgent] = useState({});
   const [showSelectAgent, setShowSelectAgent] = useState(false);
-  const [searchAutomate, setSearchAutomate] = useState()
-  const [editingCurrency,setEditingCurrency] = useState(false)
+  const [searchAutomate, setSearchAutomate] = useState();
+  const [editingCurrency, setEditingCurrency] = useState(false);
   const [currentSetting, setCurrentSetting] = useState(null); // valor del arreglo que coincide
-  const [hideAutomate,setHideAutomate] = useState(false)
+  const [showWorkspace, setShowWorkspace] = useState(false);
+  const [showInviteToWorkspace, setShowInviteToWorkspace] = useState(false);
+  const [userToInvite, setUserToInvite] = useState({
+    mergePlanChecked: false,
+  });
+  const [showMergePlan, setShowMergePlan] = useState(false);
+  const [hideAutomate, setHideAutomate] = useState(false);
   const settingsOptions = [
-    'general', 'account', 'team', 'getPlus', 'dataControls', 'connectedApps', 'security'
+    "general",
+    "account",
+    "team",
+    "getPlus",
+    "workspace",
+    "dataControls",
+    "connectedApps",
+    "security",
   ];
-
+  const checkMergedPlan = () => {
+    setUserToInvite((prev) => ({
+      ...prev,
+      mergePlanChecked: true,
+    }));
+  };
 
   useEffect(() => {
+    localStorage.removeItem("translationId");
 
-  localStorage.removeItem('translationId');
-
-  setThemeStyles(document.documentElement?.getAttribute('data-theme'));
-  reinitI18n()
-
-  }, [])
-
+    setThemeStyles(document.documentElement?.getAttribute("data-theme"));
+    reinitI18n();
+  }, []);
 
   useEffect(() => {
     const currentPath = location.pathname;
 
-    if (currentPath.includes('settings')) {
-      const lastSegment = currentPath.split('/').filter(Boolean).pop(); // obtiene lo último de la ruta
+    if (currentPath.includes("settings")) {
+      const lastSegment = currentPath.split("/").filter(Boolean).pop(); // obtiene lo último de la ruta
 
       // Comparamos solo el último segmento con settingsOptions
-      const matchedOption = settingsOptions.find(option => option === lastSegment);
+      const matchedOption = settingsOptions.find(
+        (option) => option === lastSegment
+      );
       setCurrentSetting(matchedOption || null);
-      setShowSidebar(true)
+      setShowSidebar(true);
     } else {
       setCurrentSetting(null);
     }
   }, [location]);
-
-
 
   //const [showPopUpNews, setShowPopUpNews] = useState(false);
   const [selectedNews, setSelectedNews] = useState([]);
 
   // News
   const [news, setNews] = useState([]);
-
 
   const currenciesOptions = [
     { name: "United States Dollar", code: "USD", symbol: "US$" },
@@ -149,9 +170,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     { name: "Turkish New Lira", code: "TRY", symbol: "TRY" },
     { name: "United Arab Emirates Dirham", code: "AED", symbol: "AED" },
   ];
-
-
-
 
   const fakeNews = [
     {
@@ -200,42 +218,44 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     getNews();
   }, []);
 
-
-
   const addFilterPath = (nuevoFiltro) => {
     const searchParams = new URLSearchParams(location.search);
-    searchParams.set('automation', nuevoFiltro); // agrega o actualiza
+    searchParams.set("automation", nuevoFiltro); // agrega o actualiza
 
-    navigate({
-      pathname: location.pathname,
-      search: `?${searchParams.toString()}`,
-    }, { replace: true }); // evita recargar o añadir al historial
-  }
+    navigate(
+      {
+        pathname: location.pathname,
+        search: `?${searchParams.toString()}`,
+      },
+      { replace: true }
+    ); // evita recargar o añadir al historial
+  };
 
   useEffect(() => {
     if (location.search) {
       if (location.search.split("=")[0] == "?automation") {
         const searchParams = new URLSearchParams(location.search);
-        const valorOriginal = decodeURIComponent(searchParams.get('automation') || '');
-        setSearchAutomate(valorOriginal)
+        const valorOriginal = decodeURIComponent(
+          searchParams.get("automation") || ""
+        );
+        setSearchAutomate(valorOriginal);
         setTimeout(() => {
-          addFilterPath(valorOriginal)
-        }, 0)
+          addFilterPath(valorOriginal);
+        }, 0);
         // handleSubOptionClick(category,subOption)
       }
     }
-  }, [location.search])
+  }, [location.search]);
 
   useEffect(() => {
-    let path = location.pathname.split("/")
+    let path = location.pathname.split("/");
     if (path.length == 3) {
-      dispatch(setFatherNewAgent(path[2]))
+      dispatch(setFatherNewAgent(path[2]));
+    } else if (path.length == 4) {
+      dispatch(setFatherNewAgent(path[2]));
+      path[3] !== "undefined" && dispatch(setIdFatherNewAgent(path[3]));
     }
-    else if (path.length == 4) {
-      dispatch(setFatherNewAgent(path[2]))
-      path[3] !== "undefined" && dispatch(setIdFatherNewAgent(path[3]))
-    }
-  }, [location.pathname])
+  }, [location.pathname]);
 
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search);
@@ -268,13 +288,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [showLocationModal, setShowLocationModal] = useState(false);
   const { initials } = useSelector((state) => state.user, shallowEqual);
 
-
   const [typeVariableModal, setTypeVariableModal] = useState("category");
   const [showVariableListModal, setShowVariableListModal] = useState(false);
   const [showVariableModal, setShowVariableModal] = useState(false);
-
-
-
 
   const [showNewTagModal, setShowNewTagModal] = useState(false);
   const [showNewContact, setShowNewContact] = useState(false);
@@ -294,24 +310,20 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     user?.currency || "EUR"
   );
 
-  const [typeDelete, setTypeDelete] = useState('')
+  const [typeDelete, setTypeDelete] = useState("");
 
   const [deleteChats, setDeleteChats] = useState(false);
   const [showColorPicker, setShowColorPicker] = useState(null);
   const [showOptions, setShowOptions] = useState(false);
-  const [showTokenModal,setShowTokenModal] = useState(false)
+  const [showTokenModal, setShowTokenModal] = useState(false);
 
   // =======================
   const [typeContentAutomate, setTypeContentAutomate] = useState("");
 
   const handleCloseNewClient = () => {
     // setIsAnimating(true);
-    setHideAutomate(false)
-    window.history.pushState(
-      {},
-      "",
-      `${window.location.pathname}`
-    );
+    setHideAutomate(false);
+    window.history.pushState({}, "", `${window.location.pathname}`);
     setTimeout(() => {
       setTypeContentAutomate(false);
       setIsAnimating(false);
@@ -386,7 +398,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         setSelectedAutomationData(automationData);
       }, 300);
     } else {
-
       setTypeContentAutomate(type);
       setSelectedAutomationData(automationData);
     }
@@ -424,7 +435,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [corporativeMessage, setCorporativeMessage] = useState("");
   const [logout, setLogout] = useState(false);
   const [showDeletePopup, setShowDeletePopup] = useState(false);
-  const [showAddPayMethodPopup,setShowAddPayMethodPopup] = useState(false)
+  const [showAddPayMethodPopup, setShowAddPayMethodPopup] = useState(false);
   useEffect(() => {
     if (logout) {
       localStorage.clear();
@@ -463,9 +474,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   //   );
   // }, [profileImage, nombre, imageError]);
 
-  const [selectedAutomateToDelete, setSelectedAutomateToDelete] = useState(null);
+  const [selectedAutomateToDelete, setSelectedAutomateToDelete] =
+    useState(null);
 
-  const [voiceChat, setVoicechat] = useState(false)
+  const [voiceChat, setVoicechat] = useState(false);
 
   const handleDelete = async () => {
     const res = await dispatch(
@@ -476,7 +488,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     );
     return res;
   };
-
 
   const [userData, setUserData] = useState();
   const [initialUserData, setInitialUserData] = useState(null);
@@ -538,22 +549,33 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                 key={index}
                 className={styles.popUpNewsCarouselItem}
                 onClick={() => {
-                  setSelectedNews(news.slice(0, 5))
-                  setShowPopUpNews(true)
+                  setSelectedNews(news.slice(0, 5));
+                  setShowPopUpNews(true);
                 }}
               >
                 {/* <img src={item.image} alt={item.description} /> */}
                 <img
-                  src={item.image && item.image.startsWith("http") ? item.image : "https://cdn-icons-png.flaticon.com/512/21/21601.png"}
+                  src={
+                    item.image && item.image.startsWith("http")
+                      ? item.image
+                      : "https://cdn-icons-png.flaticon.com/512/21/21601.png"
+                  }
                   alt={item.title}
                   onError={(e) => {
                     e.target.onerror = null;
-                    e.target.src = "https://cdn-icons-png.flaticon.com/512/21/21601.png";
+                    e.target.src =
+                      "https://cdn-icons-png.flaticon.com/512/21/21601.png";
                   }}
                 />
                 <div className={styles.popUpNewsCarouselItemContent}>
-                  <b>{item.title?.slice(0, 32)}{item.title?.length > 32 ? "..." : ""}</b>
-                  <p>{item.description?.slice(0, 32)}{item.description?.length > 32 ? "..." : ""}</p>
+                  <b>
+                    {item.title?.slice(0, 32)}
+                    {item.title?.length > 32 ? "..." : ""}
+                  </b>
+                  <p>
+                    {item.description?.slice(0, 32)}
+                    {item.description?.length > 32 ? "..." : ""}
+                  </p>
                   <span>{item.time}</span>
                 </div>
                 {item.variation?.includes("-") ? (
@@ -598,7 +620,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             <a
               // href="/admin/chat"
               onClick={() => {
-                setFromPath("chat")
+                setFromPath("chat");
                 // dispatch(setFatherNewAgent('chat'))
               }}
               className={fromPath.includes("chat") ? styles.active : ""}
@@ -617,7 +639,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             <a
               data-tooltip={t("contacts")}
               onClick={() => {
-                setFromPath("contacts")
+                setFromPath("contacts");
                 // dispatch(setFatherNewAgent('contacts'))
               }}
               className={fromPath?.startsWith("contacts") ? styles.active : ""}
@@ -627,7 +649,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             <a
               data-tooltip={t("assets")}
               onClick={() => {
-                setFromPath("assets")
+                setFromPath("assets");
                 // dispatch(setFatherNewAgent('assets'))
               }}
               className={fromPath == "assets" ? styles.active : ""}
@@ -640,7 +662,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                 ${fromPath == "notification" ? styles.active : ""}`}
               onClick={() => {
                 // dispatch(setFatherNewAgent('notification'))
-                setFromPath("notification")
+                setFromPath("notification");
               }}
             >
               <DotsNotification />
@@ -695,10 +717,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                 let basePath = location.pathname;
 
                 // Elimina cualquier segmento "/settings/loquesea"
-                basePath = basePath.replace(/\/settings\/[^\/]+/, '');
+                basePath = basePath.replace(/\/settings\/[^\/]+/, "");
 
                 // Quita una posible barra final
-                basePath = basePath.replace(/\/$/, '');
+                basePath = basePath.replace(/\/$/, "");
 
                 // Construye la nueva ruta
                 const newPath = `${basePath}/settings/general`;
@@ -714,9 +736,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             <li
               onClick={() => {
                 // navigate("/admin/chat", { state: { showAgent: true } })
-                navigate(`/admin/agent`, { state: { backgroundLocation: location } })
-              }
-              }
+                navigate(`/admin/agent`, {
+                  state: { backgroundLocation: location },
+                });
+              }}
             >
               <GptsBlackIcon /> {t("gpts")}
             </li>
@@ -729,13 +752,14 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             >
               <StarPlus /> {t("upgradePlan")}
             </li>
-            {theme === 'dark' ? (
-              <li onClick={() => dispatch(setTheme('light'))}>
+            {theme === "dark" ? (
+              <li onClick={() => dispatch(setTheme("light"))}>
                 <MdLightMode size={18} /> {t("lightMode")}
               </li>
             ) : (
-              <li onClick={() => dispatch(setTheme('dark'))}>
-                <LunaDarkMode size={18} />{t("darkMode")}
+              <li onClick={() => dispatch(setTheme("dark"))}>
+                <LunaDarkMode size={18} />
+                {t("darkMode")}
               </li>
             )}
             <li onClick={handleLogOut}>
@@ -748,14 +772,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       {showSidebar && (
         <ModalBlackBgTemplate
           close={() => {
-            setShowSidebar(false)
+            setShowSidebar(false);
             const path = location.pathname;
 
             // Elimina el segmento /settings/loquesea
-            const cleanedPath = path.replace(/\/settings\/[^\/]+$/, '');
+            const cleanedPath = path.replace(/\/settings\/[^\/]+$/, "");
 
             navigate(cleanedPath);
-
           }}
           customStyle={{
             maxWidth: "700px",
@@ -779,58 +802,85 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               currentSetting={currentSetting}
               setEditingCurrency={setEditingCurrency}
               editingCurrency={editingCurrency}
-              selectedCurrency={userData?.selectedCurrency || 'EUR'}
+              selectedCurrency={userData?.selectedCurrency || "EUR"}
               setSelectedCurrency={setSelectedCurrency}
               initialUserData={initialUserData}
               setInitialUserData={setInitialUserData}
               setUserData={setUserData}
               userData={userData}
               maxAccount={userData?.maxAccount}
+              setShowWorkspace={setShowWorkspace}
+              setShowInviteToWorkspace={setShowInviteToWorkspace}
+              showWorkspace={showWorkspace}
             />
           </div>
         </ModalBlackBgTemplate>
       )}
+      {showWorkspace && (
+        <NewWorkspace
+          setShowWorkspace={setShowWorkspace}
+          setShowInviteToWorkspace={setShowInviteToWorkspace}
+        />
+      )}
 
-{showAddPayMethodPopup && (
-     <AddPaymethodPopup setShowAddPayMethodPopup={setShowAddPayMethodPopup}/>
-) }
-            {showTokenModal &&
-                    <ModalBlackBgTemplate
-                      close={() => setShowTokenModal(false)}
-                      customStyle={{
-                        maxWidth: "50%",
-                        minHeight: "60%",
-                      }}
-                    >
+      {showInviteToWorkspace && (
+        <InviteToWorkspace
+          setShowInviteToWorkspace={setShowInviteToWorkspace}
+          setUserToInvite={setUserToInvite}
+          userToInvite={userToInvite}
+          setShowMergePlan={setShowMergePlan}
+        />
+      )}
 
-            <TokenModal
-              setShowTokenModal={setShowTokenModal}
-          />
+      {showMergePlan && (
+        <ConfirmationWithPasswordPopup
+          setState={setShowMergePlan}
+          confirmatedPassword={checkMergedPlan}
+          titlePopup={t("mergePlan")}
+          descPopup={t("mergePlanDesc")}
+          acceptBtn={
+          <>
+          {t('mergePlan')}
+          </>}
+        />
+      )}
 
-          </ModalBlackBgTemplate>
-          }
+      {showAddPayMethodPopup && (
+        <AddPaymethodPopup
+          setShowAddPayMethodPopup={setShowAddPayMethodPopup}
+        />
+      )}
+      {showTokenModal && (
+        <ModalBlackBgTemplate
+          close={() => setShowTokenModal(false)}
+          customStyle={{
+            maxWidth: "50%",
+            minHeight: "60%",
+          }}
+        >
+          <TokenModal setShowTokenModal={setShowTokenModal} />
+        </ModalBlackBgTemplate>
+      )}
 
-      {showPopUpNews &&
-
-         <ModalBlackBgTemplate
-
+      {showPopUpNews && (
+        <ModalBlackBgTemplate
           close={() => setShowPopUpNews(false)}
           customStyle={{
             maxWidth: "50%",
             minHeight: "69vh",
             position: "absolute",
             top: "46px",
-            left: "100px"
+            left: "100px",
           }}
         >
-            <PopUpNews
-              noticia={selectedNews}
-              onClose={() => setShowPopUpNews(false)}
-            />
-            {/* <div style={{ top: "49%", left: "32%" }} className={`${styles.sidebar}`}>
+          <PopUpNews
+            noticia={selectedNews}
+            onClose={() => setShowPopUpNews(false)}
+          />
+          {/* <div style={{ top: "49%", left: "32%" }} className={`${styles.sidebar}`}>
             </div> */}
         </ModalBlackBgTemplate>
-      }
+      )}
 
       <MobileAsidebarNavigation
         menuOpen={menuOpen}
@@ -862,11 +912,15 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           setState={setShowCorporativeModal}
           action={true}
           setAction={setLogout}
-          father={'logout'}
+          father={"logout"}
         />
       )}
       {deleteChats && (
-        <DeleteChatAgents user={user} setDeleteChats={setDeleteChats} type={typeDelete} />
+        <DeleteChatAgents
+          user={user}
+          setDeleteChats={setDeleteChats}
+          type={typeDelete}
+        />
       )}
 
       {showColorPicker && (
@@ -897,8 +951,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         />
       )}
 
-
-{editingCurrency && (
+      {editingCurrency && (
         <>
           <div
             className={styles.bgCurrency}
@@ -915,12 +968,14 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                     // setSelectedCurrency(currency.code)
                     setUserData((prev) => ({
                       ...prev,
-                      selectedCurrency:currency.code
-                    }))
+                      selectedCurrency: currency.code,
+                    }));
                   }}
                 >
                   {subOption}
-                  {userData.selectedCurrency === currency.code && <BlackCircleChecked />}
+                  {userData.selectedCurrency === currency.code && (
+                    <BlackCircleChecked />
+                  )}
                 </div>
               );
             })}
@@ -928,27 +983,25 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         </>
       )}
 
-
-
       {/* {isOpen && ( */}
 
-        <FloatingMenu
-          isOpen={isOpen}
-          setIsOpen={setIsOpen}
-          openModalAutomate={openModalAutomate}
-          closeModalAutomate={closeModalAutomate}
-          showCreateFolder={showCreateFolder}
-          setShowCreateFolder={setShowCreateFolder}
-          showNewTagModal={showNewTagModal}
-          setShowNewTagModal={setShowNewTagModal}
-          showNewContact={showNewContact}
-          setShowNewContact={setShowNewContact}
-          showNewProduct={showNewProduct}
-          setShowNewProduct={setShowNewProduct}
-          setShowNewBill={setShowNewBill}
-          setShowLocationModal={setShowLocationModal}
-          setExistCreateFolder={setExistCreateFolder}
-        />
+      <FloatingMenu
+        isOpen={isOpen}
+        setIsOpen={setIsOpen}
+        openModalAutomate={openModalAutomate}
+        closeModalAutomate={closeModalAutomate}
+        showCreateFolder={showCreateFolder}
+        setShowCreateFolder={setShowCreateFolder}
+        showNewTagModal={showNewTagModal}
+        setShowNewTagModal={setShowNewTagModal}
+        showNewContact={showNewContact}
+        setShowNewContact={setShowNewContact}
+        showNewProduct={showNewProduct}
+        setShowNewProduct={setShowNewProduct}
+        setShowNewBill={setShowNewBill}
+        setShowLocationModal={setShowLocationModal}
+        setExistCreateFolder={setExistCreateFolder}
+      />
       {/* )} */}
 
       {voiceChat && (
@@ -970,7 +1023,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           search={searchAutomate}
           setHideAutomate={setHideAutomate}
           hideAutomate={hideAutomate}
-
         />
       )}
 
@@ -1029,7 +1081,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           showVariableModal={showVariableModal}
           setShowVariableModal={setShowVariableModal}
           setHideAutomate={setHideAutomate}
-
         />
       )}
       {seeBill && <SeeBill setSeeBill={setSeeBill} />}
@@ -1056,7 +1107,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           fromAutomateOut={"SelectCategoryAndConcept"}
         />
       )} */}
-
 
       {showSelectAgent && (
         <SelectAgentModal

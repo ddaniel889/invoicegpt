@@ -164,5 +164,19 @@
   "date": "日期" ,
   "hour": "小时" ,
   "unknow": "未知",
-  "getPlus": "获取 Plus" 
+  "getPlus": "获取 Plus" ,
+  "Workspace": "工作区",
+  "newWorkspace": "新工作区" ,
+  "manage": "管理" ,
+  "cancel": "取消",
+  "creationDate": "创建日期",
+  "spendingLimit": "支出限额" ,
+  "spent": "已支出",
+  "accountMaximum": "最高限度額",
+  "deleteWorkshop": "删除工作区",
+  "inviteTo": "邀请至" ,
+  "invitationEmail": "邀请电子邮件",
+  "changeDefault": "更改默认设置",
+  "selectAccessType": "选择访问类型" ,
+  "rol": "角色" 
 }

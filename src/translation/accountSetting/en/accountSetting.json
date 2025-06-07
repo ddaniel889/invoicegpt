@@ -164,5 +164,19 @@
   "date": "Date",
   "hour": "Hour" ,
   "unknow": "Unknown",
-  "getPlus": "Get Plus"
+  "getPlus": "Get Plus",
+  "workspace": "Workspace",
+  "newWorkspace": "New Workspace",
+  "manage": "Manage",
+  "cancel": "Cancel" ,
+  "creationDate": "Creation Date",
+  "spendingLimit": "Spending Limit",
+  "spent": "Spent" ,
+  "accountMaximum": "Maximum of",
+  "deleteWorkshop": "Delete Workspace" ,
+  "inviteTo": "Invite to" ,
+  "invitationEmail": "Invitation email",
+  "changeDefault": "Change default" ,
+  "selectAccessType": "Select access type" ,
+  "rol": "Role" 
 }

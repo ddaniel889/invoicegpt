@@ -223,5 +223,7 @@
   "deleteAllAssetsTitle": "Você quer excluir todos os ativos?",
   "deleteAccountTitle": "Você quer excluir a conta?",
   "deleteNotificationsTitle": "Você quer excluir as notificações?" ,
-  "deleteAllInfoTitle": "Você quer excluir todas as informações da sua conta?"
+  "deleteAllInfoTitle": "Você quer excluir todas as informações da sua conta?",
+  "mergePlan": "Mesclar plano",
+  "mergePlanDesc": "Ao fundir o plano, esta conta será responsável pelos custos dos documentos processados pelos usuários de:"
 }
