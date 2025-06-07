@@ -21,7 +21,7 @@
   max-height: 100vh;
   /* max-width: 842px; */
 
-  background-color: #f5f5f5;
+  background-color: var(--f5-background);
   border-radius: 8px;
   -webkit-border-radius: 8px;
   -moz-border-radius: 8px;
@@ -34,14 +34,14 @@
 }
 
 .bgModalBlackBgTemplate {
-  background-color: rgb(168 168 168 / 35%);
+  background-color: var(--A8A8A859-background);
   width: 100vw;
   height: 100vh;
   position: fixed;
   top: 0;
   left: 0;
   z-index: 1;
-  
+
 }
 
 .scaleDown {
@@ -93,7 +93,7 @@
   /* min-width: 800px; */
   /* overflow: hidden; */
   max-width: 800px;
-  background-color: #f5f5f5;
+  background-color: var(--f5-background);
   border-radius: 8px;
   -webkit-border-radius: 8px;
   -moz-border-radius: 8px;

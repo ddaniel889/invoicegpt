@@ -31,7 +31,7 @@ const CustomDropdown = ({
   placeholder,
   textStyles = {
     fontWeight: 500,
-    color: "#3d3c42",
+    color: "var(--_3d3c42-color)",
     marginLeft: "6px",
     userSelect: "none",
   },
@@ -77,7 +77,7 @@ const CustomDropdown = ({
   const [pagination, setPagination] = useState(false)
 
 
-  
+
   const dispatch = useDispatch();
   const userId = useSelector((state) => state.user.user.id);
 
@@ -91,7 +91,7 @@ const CustomDropdown = ({
 
   const handleOptionClick = (option,index) => {
 
-   fnUpDateDoc && fnUpDateDoc(index) 
+   fnUpDateDoc && fnUpDateDoc(index)
 
     if (fromHeader && option.email) {
       setSelectedOption(option);
@@ -257,7 +257,7 @@ const CustomDropdown = ({
           minWidth: pagination ? "30px" : "100px",
           padding: pagination ? "0px 6px 0px 0px" : "0px 12px",
           // ...customStylesOptions,
-          ...generalStyleFilterSort 
+          ...generalStyleFilterSort
         } }
         className={`${emailsDropdown ? styles.emailsFilterSort : styles.filterSort} ${!editable && styles.disabledBtn} ${customStyles}`}
         onClick={(e) => {
@@ -360,7 +360,7 @@ const CustomDropdown = ({
         >
           {multioption
             ? options.map((category, index) => (
-              
+
                 <div key={index}>
                   {/* Título de la subcategoría */}
                   <div className={styles.subcategoryTitle}>
@@ -369,7 +369,7 @@ const CustomDropdown = ({
                   {/* Opciones de la subcategoría */}
                   {category.items.map((item, subIndex) => (
                     <div
-                    
+
                       key={subIndex}
                       style={{
                         color: textStyles.color,
@@ -393,12 +393,12 @@ const CustomDropdown = ({
                     style={{
                       fontWeight: textStyles.fontWeight,
                       color:
-                        option == "HTML" 
-                          ? "#8e8eb7"
+                        option == "HTML"
+                          ? "var(--_8e8eb7-color)"
                           : textStyles.color,
                     }}
                     className={
-                      option == "HTML" 
+                      option == "HTML"
                         ? styles.dropdownOptionHover
                         : styles.dropdownOption
                     }
@@ -446,7 +446,7 @@ const CustomDropdown = ({
                             ? colorMap[option]
                             : textStyles.color,
                           // padding: "0px 0px",
-                          backgroundColor: "#ffffff",
+                          backgroundColor: "var(--white-background)",
                         }}
                         className={styles.dropdownOption}
                         onClick={(e) => {
@@ -493,7 +493,7 @@ const CustomDropdown = ({
                                 return newSelectedAutomations;
                               }
                             });
-                            
+
                           }}
                         />
                         {option}
@@ -523,14 +523,14 @@ const CustomDropdown = ({
                           color: stateStripe
                             ? colorMap[option]
                             : textStyles.color,
-                            backgroundColor: pagination && option == selectedOption ? "#e4fff9" :"",
-                            width: pagination &&  "auto" 
+                            backgroundColor: pagination && option == selectedOption ? "var(--e4fff9-background)" :"",
+                            width: pagination &&  "auto"
                         }}
                         // ${AIModels && option !== "GPT4O-Mini" && styles.disabledOptionAI}
                         className={`${styles.dropdownOption} ${CustomDropdownOptionStyles} 
                         `}
                         onClick={() => {
-                          if (!AIModels) {                            
+                          if (!AIModels) {
                             setSelectedOption &&
                               handleOptionClick(
                                 hasObject ? option.value : option,index

@@ -6,7 +6,7 @@
   h3 {
     color: var(--_10a37f-background);
   }
-  
+
   p {
     color: var(--_18181b-color);
     font-size: 10px;
@@ -14,15 +14,15 @@
     margin: 0;
     padding: 0;
   }
-  
+
   span{
     font-size: 14px;
-    color: #B4B4B4;
+    color: var(--_b4-color);
     font-weight: 300;
     padding: 0;
     margin: 0;
   }
-  
+
 }
 
 .ProfileImageContainer {
@@ -50,7 +50,7 @@
 /* Estilos adicionales para los elementos internos */
 .typeContact {
   display: flex;
-  background-color: #f3f3f3;
+  background-color: var(--f3-background);
   border-radius: 6px;
   padding: 6px;
   gap: 10px;
@@ -61,7 +61,7 @@
 .typeContact button {
   background-color: transparent;
   cursor: pointer;
-  color: #999999;
+  color: var(--black-color);
   font-family: Inter;
   font-size: 16px;
   font-style: normal;
@@ -77,20 +77,19 @@
 }
 
 .typeContact .selected {
-  background-color: white;
-  color: #0d0d0d;
+  background-color: var(--white-background);
+  color: var(--_0d-color);
   border-radius: 8px;
-  border: 1px solid #0000002b !important;
-  background: #fff;
-  box-shadow: 0px 0px 2px 0px rgba(0, 0, 0, 0.03),
-    0px 0px 0px 0px rgba(0, 0, 0, 0),
-    0px 0px 0px 0px rgba(0, 0, 0, 0);
+  border: 1px solid var(--_0000002b-border) !important;
+  box-shadow: 0 0 2px 0 var(--_00000008-shadow),
+    0 0 0 0 var(--black-color),
+    0 0 0 0 var(--black-color);
 }
 
 .newAgentSection {
-  background-color: white;
+  background-color: var(--white-background);
   border-radius: 8px;
-  border: 1px solid #ececf1;
+  border: 1px solid var(--ececf1-background);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -117,7 +116,7 @@
 }
 
 .componentContainer {
-  background-color: #f9f9f9;
+  background-color: var(--f9-background);
   border-radius: 10px;
   width: 100%;
 }
@@ -130,7 +129,7 @@
 }
 
 .highlightText {
-  color: #757575;
+  color: var(--_75-color);
   font-weight: 400;
   font-size: 14px;
 }
@@ -142,7 +141,7 @@
 }
 
 .listItem {
-  color: #0D0D0D;
+  color: var(--_0d-color);
   font-weight: 400;
   font-size: 14px;
   line-height: 10px;
@@ -164,7 +163,7 @@
 
 .span{
   font-size: 14px;
-  color: #B4B4B4;
+  color: var(--_b4-color);
   font-weight: 300;
   padding: 0;
   margin: 0;

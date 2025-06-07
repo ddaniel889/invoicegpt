@@ -2,7 +2,7 @@ import React from "react";
 import styles from "./InputWithTitle.module.css";
 
 const InputWithTitle = ({
-  bgColor = "#f5f5f5",
+  bgColor = "var(--f5-background)",
   title,
   placeholder,
   value,
@@ -11,11 +11,11 @@ const InputWithTitle = ({
   type = "text",
   rightElement = null,
   maxLength,
-  titleColor = "#676b5f",
+  titleColor = "var(--_5d-color)",
   textStyles = {
     fontSize: "13px",
     fontWeight: 400,
-    color: "#676b5f",
+    color: "var(--_5d-color)",
   },
   inputHeight = "44px",
   onKeyDownProp,

@@ -854,14 +854,14 @@ const NewAgentComponent = ({
                 />
 
                 <InputWithTitle
-                  bgColor="#F4F4F4"
-                  titleColor="#18181B"
+                    bgColor="var(--f4-background)"
+                    titleColor="var(--_18181b-color)"
                   placeholder={"Clave"}
                   textStyles={{
                     display: "flex",
                     gap: "5px",
                     fontWeight: 500,
-                    color: "#3d3c42",
+                    color: "var(--black-color)",
                     marginLeft: "6px",
                     userSelect: "none",
                   }}
@@ -879,14 +879,14 @@ const NewAgentComponent = ({
             <InputWithTitle
               value={localAgent.name}
               onChange={(e) => handleChange({name:'name',newValue:e.target.value})}
-              bgColor="#F4F4F4"
-              titleColor="#18181B"
+              bgColor="var(--f4-background)"
+              titleColor="var(--_18181b-color)"
               placeholder={"Name your GPT"}
               textStyles={{
                 display: "flex",
                 gap: "5px",
                 fontWeight: 500,
-                color: "#3d3c42",
+                color: "var(--black-color)",
                 marginLeft: "6px",
                 userSelect: "none",
               }}
@@ -897,14 +897,14 @@ const NewAgentComponent = ({
             <InputWithTitle
               value={localAgent.description}
               onSave={handleChange}
-              bgColor="#F4F4F4"
-              titleColor="#18181B"
+              bgColor="var(--f4-background)"
+              titleColor="var(--_18181b-color)"
               placeholder={"Add a short description about what this GPT does"}
               textStyles={{
                 display: "flex",
                 gap: "5px",
                 fontWeight: 500,
-                color: "#3d3c42",
+                color: "var(--black-color)",
                 marginLeft: "6px",
                 userSelect: "none",
               }}
@@ -913,14 +913,14 @@ const NewAgentComponent = ({
             />
 
             <InputWithTitle
-              bgColor="#F4F4F4"
-              titleColor="#18181B"
+              bgColor="var(--f4-background)"
+              titleColor="var(--_18181b-color)"
               placeholder={"Add #short code"}
               textStyles={{
                 display: "flex",
                 gap: "5px",
                 fontWeight: 500,
-                color: "#3d3c42",
+                color: "var(--black-color)",
                 marginLeft: "6px",
                 userSelect: "none",
               }}

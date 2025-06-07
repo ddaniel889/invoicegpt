@@ -22,6 +22,7 @@ import {
   send2FACode,
   validateSecondFactorAuth,
   logicalDeletedAccount,  
+
 } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
 import sentEmail from "../../assets/sentEmail.svg";
@@ -193,63 +194,67 @@ const send2FACodeFn= async() => {
   // email: storedEmail,
   // otp: receivedOtp,
 
-           const resp = await dispatch(send2FACode({ 
-      nombre, 
-      email: email, 
-      language: i18n.language, 
+           const resp = await dispatch(send2FACode({
+      nombre,
+      email: email,
+      language: i18n.language,
       code:token
     })).unwrap();
-}  
+}
 
   const handleSignin = async () => {
+
   setError('')
+
     if (email.length > 1 && password.length > 1) {
       setIsLoading(true);
-  
+
       try {
         const response = await dispatch(validateSecondFactorAuth({ email, password }));
         // const response = await dispatch(loginToManager({ email, password }));
         console.log('iniciando sesion:',response)
+
   
       if(response.payload.logicalDeletedAccount){
         setError(t('deletedAccount'));
       }else{
+
         if(response?.payload?.secondFactorAuth){
           send2FACodeFn()
             console.log('esta cuenta tiene el 2fa en true')
         }else{
 
           const response = await dispatch(loginToManager({ email, password }));
-        
-  
+
+
           if(response.payload && response.payload.success === false){
             setError(response.payload.message || "Failed to sign in");
             setIsLoading(false);
             return;
           }
-  
+
           // if(response.payload.secondFactorAuth){
           //   let newToken=String(Math.floor(100000 + Math.random() * 900000))
           //   setValidateToken(newToken)
           //   setUserValidateRoute(response.payload.role)
           //   setMode("token")
-          //   const resp = await dispatch(send2FACode({ 
-          //     nombre:"lautaro", 
-          //     email: email, 
-          //     language:"Español", 
+          //   const resp = await dispatch(send2FACode({
+          //     nombre:"lautaro",
+          //     email: email,
+          //     language:"Español",
           //     code:newToken
           //   })).unwrap();
           //   return
           // }
-    
+
           if (response.payload && response.payload.token) {
             clearStates();
-    
+
             const accountData = {
               accessToken: response.payload.token,
             };
             localStorage.setItem("user", JSON.stringify(accountData));
-    
+
             if (response.payload.role === "user") {
               navigate("/admin/chat");
             } else if (
@@ -280,8 +285,8 @@ const send2FACodeFn= async() => {
     console.log('secondFactorInputValue',token)
     if(secondFactorAuthToken == token) {
       const response = await dispatch(loginToManager({ email, password }));
-        
-  
+
+
       if(response.payload && response.payload.success === false){
         setError(response.payload.message || "Failed to sign in");
         setIsLoading(false);
@@ -293,10 +298,10 @@ const send2FACodeFn= async() => {
       //   setValidateToken(newToken)
       //   setUserValidateRoute(response.payload.role)
       //   setMode("token")
-      //   const resp = await dispatch(send2FACode({ 
-      //     nombre:"lautaro", 
-      //     email: email, 
-      //     language:"Español", 
+      //   const resp = await dispatch(send2FACode({
+      //     nombre:"lautaro",
+      //     email: email,
+      //     language:"Español",
       //     code:newToken
       //   })).unwrap();
       //   return
@@ -338,41 +343,43 @@ const send2FACodeFn= async() => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const hasUppercase = /[A-Z]/.test(storedPassword);
     const hasNumber = /[0-9]/.test(storedPassword);
-  
+
     if (!emailRegex.test(storedEmail)) {
       setError(t("invalidEmailFormat")); // "Formato de email inválido"
       return;
     }
-  
+
     if (storedPassword.length < 6) {
       setError(t("passwordTooShort")); // "La contraseña debe tener al menos 6 caracteres"
       return;
     }
-  
+
     if (!hasUppercase) {
       setError(t("passwordMustHaveUppercase")); // "La contraseña debe tener al menos una letra mayúscula"
       return;
     }
-  
+
     if (!hasNumber) {
       setError(t("passwordMustHaveNumber")); // "La contraseña debe tener al menos un número"
       return;
     }
-  
+
     try {
       setIsLoading(true);
       setError('')
       const language = await localStorage.getItem("language");
-  
+
 
       const resp = await dispatch(sendOTP({ nombre, email: storedEmail, language, })).unwrap();
-
-      if(resp.payload && resp.payload.success){
+      console.log(resp,resp.payload && resp.payload.success);
+      // Esta modificación se realizo porque no se puede registrar, y que payload, no existe, el objeto que retorna dentro del resp
+      if(resp && resp.success){
         setMode("otp");
+        console.log("OTP sent successfully");
         navigate("/otp");
         setResendTimer(45);
-      } 
-      
+      }
+
 
     } catch (error) {
       console.error("Error sending OTP:", error);
@@ -381,7 +388,7 @@ const send2FACodeFn= async() => {
       setIsLoading(false);
     }
   };
-  
+
 
   const handleVerifyRecoveryCode = (receivedCode) => {
     if (receivedCode.length === 6) {
@@ -428,7 +435,7 @@ const send2FACodeFn= async() => {
         })
       );
 
-   
+
       if (respAccount.payload && respAccount.payload.success) {
         navigate("/login");
       }
@@ -708,7 +715,7 @@ const send2FACodeFn= async() => {
             onClick={() => !isLoading && handleResetPassword()}
             className={styles.continueButton}
           >
-            {isLoading ? t('processing') : t('continue')} 
+            {isLoading ? t('processing') : t('continue')}
           </button>
         )}
         {error && <p className={styles.error}>{error}</p>}
@@ -882,7 +889,7 @@ const send2FACodeFn= async() => {
       <CookiePopup />
       <FooterLanding/>
     </div>
-    
+
   );
 };
 

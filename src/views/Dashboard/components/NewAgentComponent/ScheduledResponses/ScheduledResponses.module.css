@@ -1,8 +1,8 @@
 .newAgentSection{
-    background-color: white;
+    background-color: var(--white-color);
     border-radius: 8px;
-    border: 1px solid #ececf1;
-  
+    border: 1px solid var(--ececf1-border);
+
     padding: 20px;
     -webkit-border-radius: 8px;
     -moz-border-radius: 8px;
@@ -47,30 +47,29 @@
     -o-transition: all 300ms;
     overflow: hidden;
     interpolate-size: allow-keywords;
-    
+
   }
 
   .progressBar {
     width: 100%;
     height: 25px;
     background-color: transparent;
-    border: 1px solid #CED4DA;
+    border: 1px solid var(--ced4da-border);
     overflow: hidden;
     border-radius: 4px;
     padding: 4px;
     box-sizing: border-box;
   }
-  
+
   .progressFill {
     height: 100%;
-    background-color: #10A37F;
+    background-color: var(--_10a37f-background);
     transition: width 0.3s ease;
     border-radius: 2px;
   }
-  
+
   .progressText {
     font-size: 12px;
     margin-top: 4px;
     color: #555;
   }
-  

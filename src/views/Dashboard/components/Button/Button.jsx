@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import styles from "./Button.module.css";
 
 
- 
+
 const Button = ({
   children,
   type = "green",
@@ -29,7 +29,7 @@ const Button = ({
       className={`${styles.buttonTemplate} ${typeClasses[type] || ""} ${filteredUserAutomationSelected ? styles.filteredUserAutomationSelected : ""}`}
       style={
         fromWhere
-          ? { background: "white", color: "gray", border: "1px solid gray" }
+          ? { background: "var(--white-background)", color: "var(--black-color)", border: "1px solid gray" }
           : headerStyle
       }
       disabled={disabledOption}
@@ -47,14 +47,14 @@ export const ButtonDiferentContentScreen = ({ threshold, smallContent, largeCont
   useEffect(() => {
     const handleResize = () => setScreenWidth(window.innerWidth);
     window.addEventListener("resize", handleResize);
-    
+
     return () => window.removeEventListener("resize", handleResize);
   }, []);
   return (
       <Button {...buttonProps} >
         {screenWidth < threshold ? smallContent : largeContent}
       </Button>
-      
+
   );
 };
 

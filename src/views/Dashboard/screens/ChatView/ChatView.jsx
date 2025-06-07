@@ -188,7 +188,7 @@ const ChatMenu = ({
       inputRefs.current[selectedChat].focus();
     }
   }, [selectedChat]);
-  
+
   // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "/");
 
@@ -421,7 +421,7 @@ const ChatMenu = ({
     fetchAgentImage();
   }, [agentId, dispatch]);
 
- 
+
 
   return (
     <div
@@ -1137,26 +1137,26 @@ export const ChatBody = ({
         alert("Tu navegador no soporta reconocimiento de voz.");
         return;
       }
-  
+
       // Crear la instancia solo una vez
       if (!recognitionRef.current) {
         const SpeechRecognition =
           window.SpeechRecognition || window.webkitSpeechRecognition;
         const recognition = new SpeechRecognition();
-  
+
         recognition.lang = "es-ES";
         recognition.continuous = true;
         recognition.interimResults = true;
-  
+
         recognition.onstart = () => {
           setIsListening(true);
         };
-  
+
         recognition.onresult = (event) => {
           const current = event.resultIndex;
           const transcription = event.results[current][0].transcript;
           setTranscript(transcription);
-  
+
           if (event.results[current].isFinal) {
             setIsListening(false);
             handleChat({
@@ -1166,21 +1166,21 @@ export const ChatBody = ({
             });
           }
         };
-  
+
         recognition.onerror = (event) => {
           console.error("Error en reconocimiento:", event.error);
           setIsListening(false);
         };
-  
+
         recognition.onend = () => {
           setIsListening(false);
         };
-  
+
         recognitionRef.current = recognition;
       }
-  
+
       const recognition = recognitionRef.current;
-  
+
       if (!isListening) {
         recognition.start();
       } else {
@@ -1191,7 +1191,7 @@ export const ChatBody = ({
       alert("Error al iniciar el reconocimiento de voz");
     }
   };
-  
+
 
   // const [hasToken, setHasToken] = useState(false);
   // const [isTokenValid, setIsTokenValid] = useState(null);
@@ -1429,7 +1429,7 @@ export const ChatBody = ({
 
   return (
     <>
-      <div 
+      <div
       ref={dragContainerRef}
       // className={`${styles.messageDrag}`}
       className={`${styles.messageDrag} ${!isDragging && styles.hidden}`}
@@ -1887,22 +1887,7 @@ export const ChatBody = ({
                     }
                   }}
                 />
-                {/* {containsArroba &&
 
-                  <ContactsPopup
-                    ref={contactsRef}
-                    handleSelectItem={handleSelectItem}
-                    type={'chat'}
-                    inputValue={inputValue.split("@").pop()}
-                    customStyle={{
-                      top: "initial",
-                      bottom: "100%", width: "55%",
-                      padding: "4px", maxWidth: "270px",
-                      background: "#fafafa", boxShadow: "0 2px 10px #0000001a", gap: "0px"
-                    }}
-                    handleClickFocus={handleClickFocus}
-                  />
-                }  */}
                 {/* {inputValue && <div style={{
                   transform: `translateY(-${scrollTop - 2}px)`,
                 }} className={`${styles.highlight}`} aria-hidden="true">{parseText(inputValue)}</div>} */}
@@ -2147,18 +2132,18 @@ export const ChatBody = ({
                                 })
                               }
                             >
-                              <p>
-                                <span style={{ color: "black" }}>
+                              <p className={`${styles.textBlack}`}>
+                                <span className={`${styles.textBlack}`}>
                                   {text.slice(0, matchIndex)}
                                 </span>
 
-                                <span style={{ color: "black" }}>
+                                <span className={`${styles.textBlack}`}>
                                   {text.slice(matchIndex, matchIndex + matchLength)}
                                 </span>
 
                                 {text.slice(matchIndex + matchLength)}
                               </p>
-                              <Arrow />
+                              <Arrow/>
                             </div>
                           );
                         })}
@@ -2581,7 +2566,7 @@ const ChatView = ({ }) => {
                       const backendTime = chunk?.finishedAt;
                       const diff = frontendTime - backendTime;
                       setTimeToFinishResponse(backendTime)
-                      // Verificar si es un 
+                      // Verificar si es un
                       if (type === "graph") {
                         const mermaidCode = `pie
                       title ${text.title || "Distribución"}
