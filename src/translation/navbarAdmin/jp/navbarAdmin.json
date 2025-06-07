@@ -208,5 +208,20 @@
   "close": "閉じる",
   "add": "追加",
   "endingIn": "で終わる",
-  "createPayMethod": "支払方法を作成"
+  "createPayMethod": "支払方法を作成",
+  "deleteAgentTitle": "エージェントを削除しますか？" ,
+  "deleteAgentDescriptionTitle": "エージェントを削除してもよろしいですか？" ,
+  "deleteAgentDescription": "エージェントを削除すると、すべての設定済みエージェントと保存された会話が失われます。",
+  "deleteChatTitle": "チャットを削除しますか？",
+  "deleteChatDescription": "チャットを削除すると、すべての会話とその関連履歴が失われます。" ,
+  "deleteContactDescription": "連絡先を削除すると、名前、メール、支払い方法を含むすべての保存済み情報が失われます。",
+  "deleteAssetDescription": "資産を削除すると、財務情報、サプライヤー、投入物などのすべての関連データが失われます。",
+  "deleteAccountDescription": "アカウントを無効にすると、一時的にプラットフォームへのアクセスができなくなります。再度ログインすれば再有効化できます。",
+  "deleteNotificationsDescription": "通知を削除すると、受信した重要なアラートやメッセージを再確認できなくなります。",
+  "deleteUserDataDescription": "すべての情報を削除すると、個人データ、設定、およびアカウントに関連付けられたコンテンツが永久に削除されます。" ,
+  "deleteAllContactsTitle": "すべての連絡先を削除しますか？",
+  "deleteAllAssetsTitle": "すべての資産を削除しますか？" ,
+  "deleteAccountTitle": "アカウントを削除しますか？" ,
+  "deleteNotificationsTitle": "通知を削除しますか？",
+  "deleteAllInfoTitle": "アカウントのすべての情報を削除しますか？" 
 }

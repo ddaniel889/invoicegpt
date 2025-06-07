@@ -202,22 +202,36 @@ async function sendOtpEmail(nombre, email, otp, language = "Español",type="send
   const htmlContent = htmlTemplate
     .replace(/{{\s*nombre\s*}}/g, nombre)
     .replace(/{{\s*otp\s*}}/g, otp);
+    const subjects = {
+      sendOtp: {
+        English: "Your OTP Code",
+        Español: "Tu código OTP",
+        普通话: "您的OTP验证码",
+        日本語: "あなたのOTPコード",
+        Italiano: "Il tuo codice OTP",
+        Deutsch: "Ihr OTP-Code",
+        Français: "Votre code OTP",
+        Português: "Seu código OTP",
+      },
+      send2FA: {
+        English: "Two-step authentication",
+        Español: "Autenticación en dos pasos",
+        普通话: "两步验证",
+        日本語: "2段階認証",
+        Italiano: "Autenticazione a due fattori",
+        Deutsch: "Zwei-Faktor-Authentifizierung",
+        Français: "Authentification en deux étapes",
+        Português: "Autenticação em duas etapas",
+      },
+      // Puedes agregar más tipos aquí...
+    };
+    const subjectMap = subjects[type] || subjects["sendOtp"]; // fallback
+    const subject = subjectMap[language] || subjectMap["Español"]; // fallback idioma
 
-  const  subject= {
-    English: "Your OTP Code",
-      Español: "Tu código OTP",
-      普通话: "您的OTP验证码",
-      日本語: "あなたのOTPコード",
-      Italiano: "Il tuo codice OTP",
-      Deutsch: "Ihr OTP-Code",
-      Français: "Votre code OTP",
-      Português: "Seu código OTP"
-    }
-  
   const mailOptions = {
     from: "info@aythen.com",
     to: email,
-    subject:  subject[language],
+    subject:  subject,
     html: htmlContent,
     attachments: [
       {

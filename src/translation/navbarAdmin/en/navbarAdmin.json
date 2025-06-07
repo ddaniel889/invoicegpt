@@ -208,6 +208,21 @@
   "close": "Close",
   "add": "Add",
   "endingIn": "ending in",
-  "createPayMethod": "Create Payment Method" 
+  "createPayMethod": "Create Payment Method" ,
+  "deleteAgentTitle": "Do you want to delete the agents?",
+  "deleteAgentDescriptionTitle": "Are you sure you want to delete the agents?" ,
+  "deleteAgentDescription": "If you delete your agents, you will lose all configured agents and saved conversations.",
+  "deleteChatTitle": "Do you want to delete the chats?",
+  "deleteChatDescription": "If you delete your chats, you will lose all conversations and their associated histories." ,
+  "deleteContactDescription": "If you delete your contacts, you will lose all saved information about them, including names, emails, and payment methods.",
+  "deleteAssetDescription": "If you delete your assets, all linked data such as financial information, supplier, and input will be lost.",
+  "deleteAccountDescription": "If you deactivate your account, you will temporarily lose access to the platform. You can reactivate it by logging in again.",
+  "deleteNotificationsDescription": "If you delete your notifications, you will not be able to review important alerts or messages again." ,
+  "deleteUserDataDescription": "If you delete all your information, your personal data, settings, and any content associated with your account will be permanently erased.",
+  "deleteAllContactsTitle": "Do you want to delete all contacts?",
+  "deleteAllAssetsTitle": "Do you want to delete all assets?",
+  "deleteAccountTitle": "Do you want to delete the account?",
+  "deleteNotificationsTitle": "Do you want to delete the notifications?" ,
+  "deleteAllInfoTitle": "Do you want to delete all the information from your account?"
 }
 

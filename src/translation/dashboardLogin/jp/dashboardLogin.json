@@ -57,5 +57,7 @@
   "resend": "再送する",
   "next": "次へ",
   "yourSafetyMatters": "あなたの安全を大切にしています",
-  "role": "役割"
+  "role": "役割",
+  "deletedAccount": "このアカウントは削除されました" ,
+  "restoreAccount": "アカウントを復元する"
 }

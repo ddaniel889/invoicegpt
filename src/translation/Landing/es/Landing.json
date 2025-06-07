@@ -65,7 +65,7 @@
   "workOptimization": "Optimización del trabajo",
   "titleFaq": "¿Tienes alguna pregunta?",
   "moreInfo": "¿Quieres saber más?",
-  "contact": "Contacta",
+  "contact": "Contacto",
   "ask1": "¿Qué es FacturaGPT?",
   "ask2": "¿Qué formatos de archivos acepta Factura GPT?",
   "ask3": "¿Cómo ayuda Factura GPT en la planificación financiera?",
@@ -129,7 +129,7 @@
   "commercialSupportDesc": "Acompañamiento postventa, onboarding estratégico, retención y upselling.",
   "technicalSupport": "Soporte Técnico",
   "technicalSupportDesc": "Mantenimiento, resolución de incidencias, despliegues personalizados y escalabilidad cloud garantizada.",
-  "helpCenter": "Centro de Ayuda / Documentación",
+  "helpCenter": "Centro de Ayuda",
   "helpCenterDesc": "Recursos y artículos, soporte interactivo, centro de ayuda, contenido formativo, FAQs...",
   "solutions": "Soluciones",
   "intelligentAutomation": "Automatización inteligente por sectores",
@@ -179,6 +179,18 @@
   "solutionsDevelopmentDesc": "Adaptación a medida de procesos, flujos e integraciones. Personalización sin perder el modelo SaaS. Ideal para grandes cuentas y sectores complejos.",
   "securityCloud": "Seguridad Cloud",
   "securityCloudDesc": "Hosting en la UE, backups automáticos, cumplimiento RGPD, control de accesos (SSO, MFA), auditoría completa y borrado seguro.",
-  "technicalSupportDesc2": "Accompagnement, onboarding, maintenance, résolution des incidents, déploiements personnalisés et évolutivité cloud garantie." 
-
+  "technicalSupportDesc2": "Accompagnement, onboarding, maintenance, résolution des incidents, déploiements personnalisés et évolutivité cloud garantie." ,
+  "smartCore": "Core Inteligente",
+  "intelligenceToOptimizeOperations": "Inteligencia para optimizar operaciones, procesos y trabajo en equipo.",
+  "Orchestrators": "Orquestadores",
+  "dailyOperation": "Operativa Diaria",
+  "organizesTeamsAndAutomateProcesses": "Organiza equipos y automatiza procesos cotidianos que generan y actualizan la base de datos operativa.",
+  "infrastructureAndSupport": "Infraestructura y Soporte",
+  "scalableSecureAndSupported": "Escalable, segura y con soporte.",
+  "cloudSecurity": "Seguridad Cloud",
+  "successStories": "Casos de éxito",
+  "solutionRespondsDayToDay": "Cada solución responde a procesos críticos del día a día" ,
+  "infrastructureAllowsForScaling": "Nuestra infraestructura permite escalar, adaptarse por sectores y mantener la operativa sin interrupciones." ,
+  "technicalSupportDesc3": "Acompañamiento, onboarding, mantenimiento, resolución de incidencias, despliegues personalizados y escalabilidad cloud garantizada.",
+  "product": "Producto"
 }

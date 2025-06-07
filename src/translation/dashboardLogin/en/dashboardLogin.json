@@ -57,5 +57,7 @@
   "resend":"Resend",
   "next":"Next",
   "yourSafetyMatters":"Your security matters to us",
-  "role": "Role" 
+  "role": "Role" ,
+  "deletedAccount": "This account has been deleted" ,
+  "restoreAccount": "Restore account"
 }

@@ -129,7 +129,7 @@
     "commercialSupportDesc": "Acompanhamento pós-venda, onboarding estratégico, retenção e upselling.",
     "technicalSupport": "Suporte Técnico",
     "technicalSupportDesc": "Manutenção, resolução de incidentes, implantações personalizadas e escalabilidade garantida na nuvem.",
-    "helpCenter": "Central de Ajuda / Documentação",
+    "helpCenter": "Central de Ajuda",
     "helpCenterDesc": "Recursos e artigos, suporte interativo, central de ajuda, conteúdo de treinamento, FAQs...",
     "solutions": "Soluções",
     "intelligentAutomation": "Automação inteligente por setor" ,
@@ -179,6 +179,18 @@
     "solutionsDevelopmentDesc": "Adaptação personalizada de processos, fluxos e integrações. Personalização sem perder o modelo SaaS. Ideal para grandes contas e setores complexos.",
     "securityCloud": "Segurança Cloud" ,
     "securityCloudDesc": "Alojamento na UE, backups automáticos, conformidade com o RGPD, controlo de acessos (SSO, MFA), auditoria completa e eliminação segura.",
-    "technicalSupportDesc2": "支持、入职、维护、问题解决、定制部署以及保障的云可扩展性。"
-
+    "technicalSupportDesc2": "支持、入职、维护、问题解决、定制部署以及保障的云可扩展性。",
+    "smartCore": "Núcleo Inteligente",
+    "intelligenceToOptimizeOperations": "Inteligência para otimizar operações, processos e trabalho em equipe.",
+    "Orchestrators": "Orquestradores",
+    "dailyOperation": "Operação diária" ,
+    "organizesTeamsAndAutomateProcesses": "Organiza equipes e automatiza processos diários que geram e atualizam o banco de dados operacional.",
+    "infrastructureAndSupport": "Infraestrutura e Suporte",
+    "scalableSecureAndSupported": "Escalável, segura e com suporte.",
+    "cloudSecurity": "Segurança na Nuvem",
+    "successStories": "Casos de sucesso",
+    "solutionRespondsDayToDay": "Cada solução responde a processos críticos do dia a dia",
+    "infrastructureAllowsForScaling": "Nossa infraestrutura permite escalar, adaptar por setor e manter a operação sem interrupções.",
+    "technicalSupportDesc3": "Acompanhamento, onboarding, manutenção, resolução de incidentes, implantações personalizadas e escalabilidade em nuvem garantida.",
+    "product": "Produto" 
   }

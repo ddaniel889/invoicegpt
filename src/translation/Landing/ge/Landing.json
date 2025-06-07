@@ -129,7 +129,7 @@
     "commercialSupportDesc": "Betreuung nach dem Kauf, strategisches Onboarding, Bindung und Upselling.",
     "technicalSupport": "Technischer Support",
     "technicalSupportDesc": "Wartung, Störungsbehebung, individuelle Rollouts und garantierte Cloud-Skalierbarkeit.",
-    "helpCenter": "Hilfezentrum / Dokumentation",
+    "helpCenter": "Hilfezentrum",
     "helpCenterDesc": "Ressourcen und Artikel, interaktiver Support, Hilfezentrum, Schulungsinhalte, FAQs...",
     "solutions": "Lösungen",
     "intelligentAutomation": "Intelligente Automatisierung nach Sektoren" ,
@@ -178,6 +178,18 @@
     "solutionsDevelopmentDesc": "Maßgeschneiderte Anpassung von Prozessen, Abläufen und Integrationen. Anpassung ohne Verlust des SaaS-Modells. Ideal für Großkunden und komplexe Branchen." ,
     "securityCloud": "Cloud-Sicherheit",
     "securityCloudDesc": "Hosting in der EU, automatische Backups, DSGVO-Konformität, Zugriffskontrolle (SSO, MFA), vollständige Prüfung und sichere Löschung.",
-    "technicalSupportDesc2": "Supporto, onboarding, manutenzione, risoluzione dei problemi, implementazioni personalizzate e scalabilità cloud garantita." 
-
+    "technicalSupportDesc2": "Supporto, onboarding, manutenzione, risoluzione dei problemi, implementazioni personalizzate e scalabilità cloud garantita." ,
+    "smartCore": "Intelligenter Kern",
+    "intelligenceToOptimizeOperations": "Intelligenz zur Optimierung von Abläufen, Prozessen und Teamarbeit." ,
+    "Orchestrators": "Orchestratoren",
+    "dailyOperation": "Täglicher Betrieb",
+    "organizesTeamsAndAutomateProcesses": "Organisiert Teams und automatisiert tägliche Prozesse, die die operative Datenbank erstellen und aktualisieren.",
+    "infrastructureAndSupport": "Infrastruktur und Support",
+    "scalableSecureAndSupported": "Skalierbar, sicher und mit Support.",
+    "cloudSecurity": "Cloud-Sicherheit",
+    "successStories": "Erfolgsgeschichten",
+    "solutionRespondsDayToDay": "Jede Lösung deckt kritische tägliche Abläufe ab",
+    "infrastructureAllowsForScaling": "Unsere Infrastruktur ermöglicht Skalierung, branchenspezifische Anpassung und unterbrechungsfreien Betrieb.",
+    "technicalSupportDesc3": "Begleitung, Onboarding, Wartung, Störungsbehebung, individuelle Bereitstellungen und garantierte Cloud-Skalierbarkeit.",
+    "product": "Produkt"
   }

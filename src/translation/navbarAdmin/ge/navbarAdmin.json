@@ -208,5 +208,20 @@
   "close": "Schließen",
   "add": "Hinzufügen",
   "endingIn": "endet mit",
-  "createPayMethod": "Zahlungsmethode erstellen"
+  "createPayMethod": "Zahlungsmethode erstellen",
+  "deleteAgentTitle": "Möchten Sie die Agenten löschen?" ,
+  "deleteAgentDescriptionTitle": "Sind Sie sicher, dass Sie die Agenten löschen möchten?" ,
+  "deleteAgentDescription": "Wenn du deine Agenten löschst, verlierst du alle konfigurierten Agenten und gespeicherten Unterhaltungen.",
+  "deleteChatTitle": "Möchtest du die Chats löschen?",
+  "deleteChatDescription": "Wenn du deine Chats löschst, verlierst du alle Unterhaltungen und deren zugehörige Verläufe.",
+  "deleteContactDescription": "Wenn du deine Kontakte löschst, verlierst du alle gespeicherten Informationen, einschließlich Namen, E-Mails und Zahlungsmethoden." ,
+  "deleteAssetDescription": "Wenn du deine Vermögenswerte löschst, gehen alle verknüpften Daten verloren, wie Finanzinformationen, Lieferanten und Betriebsmittel." ,
+  "deleteAccountDescription": "Wenn Sie Ihr Konto deaktivieren, verlieren Sie vorübergehend den Zugriff auf die Plattform. Sie können es reaktivieren, indem Sie sich erneut anmelden.",
+  "deleteNotificationsDescription": "Wenn Sie Ihre Benachrichtigungen löschen, können Sie wichtige Warnungen oder empfangene Nachrichten nicht erneut überprüfen." ,
+  "deleteUserDataDescription": "Wenn Sie alle Ihre Informationen löschen, werden Ihre persönlichen Daten, Einstellungen und alle mit Ihrem Konto verbundenen Inhalte dauerhaft gelöscht.",
+  "deleteAllContactsTitle": "Möchten Sie alle Kontakte löschen?",
+  "deleteAllAssetsTitle": "Möchten Sie alle Vermögenswerte löschen?",
+  "deleteAccountTitle": "Möchten Sie das Konto löschen?" ,
+  "deleteNotificationsTitle": "Möchten Sie die Benachrichtigungen löschen?",
+  "deleteAllInfoTitle": "Möchten Sie alle Informationen Ihres Kontos löschen?" 
 }

@@ -20,7 +20,8 @@ import {
   updateUser,
   updateAccountPassword,
   send2FACode,
-  validateSecondFactorAuth,  
+  validateSecondFactorAuth,
+  logicalDeletedAccount,  
 } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
 import sentEmail from "../../assets/sentEmail.svg";
@@ -201,7 +202,7 @@ const send2FACodeFn= async() => {
 }  
 
   const handleSignin = async () => {
-  
+  setError('')
     if (email.length > 1 && password.length > 1) {
       setIsLoading(true);
   
@@ -210,6 +211,9 @@ const send2FACodeFn= async() => {
         // const response = await dispatch(loginToManager({ email, password }));
         console.log('iniciando sesion:',response)
   
+      if(response.payload.logicalDeletedAccount){
+        setError(t('deletedAccount'));
+      }else{
         if(response?.payload?.secondFactorAuth){
           send2FACodeFn()
             console.log('esta cuenta tiene el 2fa en true')
@@ -259,6 +263,7 @@ const send2FACodeFn= async() => {
           } else {
             setError(response.payload || "Failed to sign in");
           }
+      }
       }
 
         setIsLoading(false);
@@ -707,6 +712,7 @@ const send2FACodeFn= async() => {
           </button>
         )}
         {error && <p className={styles.error}>{error}</p>}
+        
       </form>
       <p className={styles.securityNote}>
         <span className={styles.lockIcon}>
@@ -844,7 +850,19 @@ const send2FACodeFn= async() => {
           <h1 className={styles.title}>{renderTitle()}</h1>
           <p className={styles.subtitle}>{t("subTitle")}</p>
           {renderForm()}
-          {error && <p className={styles.error}>{error}</p>}
+          {error && <p className={styles.error}>{error}   
+          
+            {error === t('deletedAccount') && 
+            <a href="#" onClick={async() => {
+             const response = await dispatch(validateSecondFactorAuth({ email, password }));
+              const res = await dispatch(logicalDeletedAccount({id:response?.payload?.id}));  
+              handleSignin()
+          }}>
+            {t('restoreAccount')}
+          </a>}
+
+          </p>}
+        
           <p className={styles.footerText}>
             {mode === "signin" ? t("notAccount1") : t("yesAccount1")}{" "}
             {t("notAccount2")}{" "}

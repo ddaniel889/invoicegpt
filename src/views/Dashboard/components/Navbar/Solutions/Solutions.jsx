@@ -39,21 +39,21 @@ const Solutions = ({showSolutions, setShowSolutions,isMobile}) => {
       desc: t("solutionsDevelopmentDesc"),
       icon: <SolutionsDevelopmentIcon />,
     },
-    {
-      name: t("securityCloud"),
-      desc: t("securityCloudDesc"),
-      icon: <SecurityCloudIcon />,
-    },
+    // {
+    //   name: t("securityCloud"),
+    //   desc: t("securityCloudDesc"),
+    //   icon: <SecurityCloudIcon />,
+    // },
     {
       name: t("technicalSupport"),
-      desc: t("technicalSupportDesc2"),
+      desc: t("technicalSupportDesc3"),
       icon: <TechnicalSupport />,
     },
-    {
-      name: t("helpCenter"),
-      desc: t("helpCenterDesc"),
-      icon: <HelpCenter />,
-    },
+    // {
+    //   name: t("helpCenter"),
+    //   desc: t("helpCenterDesc"),
+    //   icon: <HelpCenter />,
+    // },
   ];
 
   const solutions = [
@@ -203,6 +203,7 @@ const Solutions = ({showSolutions, setShowSolutions,isMobile}) => {
   return (
     <div className={styles.solutionsContainer} style={{
       display:showSolutions && 'flex'
+      // display:'flex'
     }}>
     
 
@@ -219,8 +220,10 @@ const Solutions = ({showSolutions, setShowSolutions,isMobile}) => {
         }}
         ></HeaderCard>
       )}
-        <p>{t("intelligentAutomation")}</p>
-        <span>{t("solutionsDesc")}</span>
+      <div className={styles.headerSolution}>
+         <p>{t("successStories")}</p>
+        <span>{t("solutionRespondsDayToDay")}</span>
+      </div>
 
         <div className={styles.solutionsList}>
           {solutions.map((solution, index) => (
@@ -251,8 +254,12 @@ const Solutions = ({showSolutions, setShowSolutions,isMobile}) => {
       </div>
 
       <div className={styles.content}>
-        <p>{t("platformAndSupport")}</p>
-        <span>{t("platformAndSupportDesc")}</span>
+     
+      <div className={styles.headerSolution}>
+         <p>{t("infrastructureAndSupport")}</p>
+        <span>{t("infrastructureAllowsForScaling")}</span>
+      </div>
+     
         <div 
         className={`${styles.solutionsList} ${styles.bottom}`}
         onClick={() => {

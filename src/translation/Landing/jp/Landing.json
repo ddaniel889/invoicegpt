@@ -129,7 +129,7 @@
     "commercialSupportDesc": "導入後のサポート、戦略的オンボーディング、リテンションとアップセルを強化。",
     "technicalSupport": "技術サポート",
     "technicalSupportDesc": "保守・障害対応・カスタム導入・クラウド拡張性を保証。",
-    "helpCenter": "ヘルプセンター／ドキュメント",
+    "helpCenter": "ヘルプセンター",
     "helpCenterDesc": "リソース・記事・インタラクティブサポート・ヘルプ・学習コンテンツ・FAQなど多数。",
     "solutions": "ソリューション",
     "intelligentAutomation": "業種別のインテリジェントオートメーション" ,
@@ -179,5 +179,18 @@
     "solutionsDevelopmentDesc": "プロセス、ワークフロー、統合のカスタマイズ対応。SaaSモデルを損なわないパーソナライズ。大口顧客と複雑なセクターに最適。" ,
     "securityCloud": "クラウドセキュリティ",
     "securityCloudDesc": "プロセス、ワークフロー、統合のカスタマイズ対応。SaaSモデルを損なわないパーソナライズ。大口顧客と複雑なセクターに最適。" ,
-    "technicalSupportDesc2": "Acompanhamento, onboarding, manutenção, resolução de problemas, implantações personalizadas e escalabilidade em nuvem garantida."
+    "technicalSupportDesc2": "Acompanhamento, onboarding, manutenção, resolução de problemas, implantações personalizadas e escalabilidade em nuvem garantida.",
+    "smartCore": "スマートコア",
+    "intelligenceToOptimizeOperations": "業務、プロセス、チームワークを最適化するためのインテリジェンス。",
+    "Orchestrators": "オーケストレーター",
+    "dailyOperation": "日常業務",
+    "organizesTeamsAndAutomateProcesses": "チームを編成し、業務データベースを生成・更新する日常プロセスを自動化します。",
+    "infrastructureAndSupport": "インフラとサポート" ,
+    "scalableSecureAndSupported": "スケーラブルで安全、サポートあり。",
+    "cloudSecurity": "クラウドセキュリティ" ,
+    "successStories": "成功事例",
+    "solutionRespondsDayToDay": "各ソリューションは日々の重要な業務に対応します",
+    "infrastructureAllowsForScaling": "私たちのインフラは、スケーリング、業界ごとの適応、継続的な運用を可能にします。",
+    "technicalSupportDesc3": "サポート、オンボーディング、保守、障害対応、カスタム展開、そして保証されたクラウドのスケーラビリティ。",
+    "product": "製品"
   }

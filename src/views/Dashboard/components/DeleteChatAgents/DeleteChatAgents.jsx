@@ -14,7 +14,8 @@ import {
 import { getAgents } from "../../../../actions/agents";
 import { deleteAllContacts, getAllContacts } from "../../../../actions/contacts";
 import { deleteAllAssets, getAllAssets } from "../../../../actions/assets";
-import { deleteNotification } from "../../../../actions/user";
+import { deleteNotification, logicalDeletedAccount } from "../../../../actions/user";
+import { useNavigate } from "react-router-dom";
 const DeleteChatAgents = ({
   type,
   user,
@@ -27,6 +28,7 @@ const DeleteChatAgents = ({
   const dispatch = useDispatch();
   const [deleteChatsPassword, setDeleteChatsPassword] = useState("");
   const [passwordError, setPasswordError] = useState(false);
+  const navigate = useNavigate()
   const { chatList, searchTerm: searchTermState } = useSelector(
     (state) => state.chat
   );
@@ -88,6 +90,20 @@ const DeleteChatAgents = ({
         );
         
       }
+      else if (type == "account"){
+        const res = await dispatch(logicalDeletedAccount({id:user.id}));  
+        localStorage.clear();
+        navigate("/login");
+        // const res = await dispatch(deleteAllAssets({}));
+        // const response = await dispatch(
+        //   getAllAssets({
+        //     search: '',
+        //     limit:20,
+        //     skip: 0 * 20,
+        //   })
+        // );
+        
+      }
       else if (type == "notifications"){
  
           await dispatch(deleteNotification({ }));
@@ -111,6 +127,45 @@ const DeleteChatAgents = ({
     setDeleteChats(false);
   };
 
+  const textsByType = {
+    agents: {
+      title: t("deleteAgentTitle"),
+      description:t('deleteAgentDescription')
+    },
+    chatsAgents: {
+      title: t("deleteChatTitle"),
+      description:t('deleteChatDescription')
+    },
+    chats: {
+      title: t("deleteChatTitle"),
+      description:t('deleteChatDescription')
+    },
+    contacts: {
+      title: t("deleteAllContactsTitle"),
+      description:t('deleteContactDescription')
+    },
+    assets: {
+      title: t("deleteAllAssetsTitle"),
+      description:t('deleteAssetDescription')
+    },
+    account: {
+      title: t("deleteAccountTitle"),
+      description:t('deleteAccountDescription')
+    },
+    notifications: {
+      title: t("deleteNotificationsTitle"),
+      description:t('deleteNotificationsDescription')
+    },
+    allUserInformation: {
+      title: t("deleteAllInfoTitle"),
+      description:t('deleteUserDataDescription')
+    },
+
+  };
+console.log('type',type)
+  const texts = textsByType[type];
+
+
   return (
     <ModalBlackBgTemplate
       close={close}
@@ -122,7 +177,7 @@ const DeleteChatAgents = ({
       }}
     >
       <HeaderCard
-        title={t("deleteAccount")}
+        title={texts.title}
         setState={setDeleteChats}
         titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
       >
@@ -135,8 +190,8 @@ const DeleteChatAgents = ({
       </HeaderCard>
       <div className={styles.deleteChatContent}>
         <div className={styles.deleteChatsContainer}>
-          <b>{t("wantDeleteYourChats")}</b>
-          <p>{t("ifYouDeleteYourChats")}</p>
+
+        <p>{texts.description}</p>
           <div className={styles.password}>
             <span>{t("enterYourPassword")}</span>
             <div>

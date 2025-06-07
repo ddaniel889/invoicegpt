@@ -11,12 +11,14 @@ import { useSelector } from "react-redux";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Solutions from "./Solutions/Solutions";
 import LanguagesPopup from "../LanguagesPopup/LanguagesPopup";
+import SaaS from "./SaaS/SaaS";
 const Navbar = () => {
   const [t] = useTranslation("Landing");
 
   const [imageError, setImageError] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showSolutions, setShowSolutions] = useState(false);
+  const [showSaas,setShowSaas] = useState(false)
   const [isMobile, setIsMobile] = useState(false);
 
   const navigate = useNavigate();
@@ -100,19 +102,19 @@ const [width, setWidth] = useState(window.innerWidth);
       >
         <div className={styles.navFlex}>
           <div className={styles.nav}>
-            {["home", "contact", "pricing", "soluciones", "language"].map(
+            {["product","SaaS","solutions", "contact", "pricing",  "language"].map(
               (link, index) => (
                 <div
                   key={index}
-                  {...(link !== "soluciones"
-                    ? { onClick: () => navigate(`/${link}`) }
+                  {...(link !== "solutions"
+                    ? { onClick: () => navigate(`/${link == 'product'? 'home' :link}`) }
                     : {})}
                   className={`${location.pathname.slice(1) !== link
                       ? styles.disabledBtn
                       : ""
                     }`}
                 >
-                  {link === "soluciones" ? (
+                  {link === "solutions" ? (
                     <div
                       className={styles.solucionesWrapper}
                       // onClick={(e) => {
@@ -129,7 +131,7 @@ const [width, setWidth] = useState(window.innerWidth);
                         setMenuOpen(false)
                        }}
                        >
-                        {t(`item${index + 1}`)}
+                        {t(`${link}`)}
                         <ArrowGray className={styles.icon} />
                       </span>
                       <Solutions
@@ -138,7 +140,35 @@ const [width, setWidth] = useState(window.innerWidth);
                         isMobile={isMobile}
                       />
                     </div>
-                  ) : link === "language" ? (
+                  ) :link === "SaaS" ? (
+                    <>
+                       <div
+                      className={styles.solucionesWrapper}
+                      // onClick={(e) => {
+                      //   e.stopPropagation();
+                      //   isMobile && setShowSolutions(true);
+                      //   setMenuOpen(false);
+                      // }}
+                    >
+                      <span
+                       className={styles.solucionesHover}
+                       onClick={(e) => {
+                        e.stopPropagation()
+                         isMobile && setShowSaas(true)
+                        setMenuOpen(false)
+                       }}
+                       >
+                        {t(`${link}`)}
+                        <ArrowGray className={styles.icon} />
+                      </span>
+                    <SaaS setShowSaas={setShowSaas} showSaas={showSaas} isMobile={isMobile}/>
+                      {/* <Solutions
+                        showSolutions={showSolutions}
+                        setShowSolutions={setShowSolutions}
+                        isMobile={isMobile}
+                      /> */}
+                    </div></>
+                  ): link === "language" ? (
                     /* Si es "language" */
                     <div
                       className={`${styles.language} ${styles.languagecontainer}`}
@@ -154,7 +184,7 @@ const [width, setWidth] = useState(window.innerWidth);
                       }}
                     >
                       <span className={styles.languageHover}>
-                        {t(`item${index + 1}`)}
+                        {t(`${link}`)}
                         <ArrowGray className={styles.icon} />
                       </span>
                       <div
@@ -177,7 +207,7 @@ const [width, setWidth] = useState(window.innerWidth);
                       </div>
                     </div>
                   ) : (
-                    <div className={styles.test}>{t(`item${index + 1}`)}</div>
+                    <div className={styles.test}>{t(`${link}`)}</div>
                   )}
                 </div>
               )

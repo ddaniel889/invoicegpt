@@ -474,7 +474,7 @@ const ChatMenu = ({
                   <img src={image || ImageEmpty} alt="" />
                   {selectedAgent.name}
                   <div className={styles.pinnedIcon}>
-                    {selectedAgent.pinned ? <Pinned /> : <NotPinned />}
+                    {selectedAgent.pinned ? <Pinned className={styles.pinnedIconSvg}/> : <NotPinned />}
                   </div>
                   <div className={styles.chatMenuSettings}>
                     <button
@@ -566,7 +566,7 @@ const ChatMenu = ({
                                       t("newChat")}
                                   </span>
                                   <div className={styles.pinnedIcon}>
-                                    {chat.pinned ? <Pinned /> : <NotPinned />}
+                                    {chat.pinned ? <Pinned className={styles.pinnedIconSvg}/> : <NotPinned />}
                                   </div>
                                 </>
                               ) : (
@@ -671,7 +671,7 @@ const ChatMenu = ({
                           </p>
                         </div>
                         <div className={styles.pinnedIcon}>
-                          {agent?.pinned ? <Pinned /> : <NotPinned />}
+                          {agent?.pinned ? <Pinned className={styles.pinnedIconSvg}/> : <NotPinned />}
                         </div>
                         <div className={styles.chatMenuSettings}>
                           <button
@@ -731,7 +731,7 @@ const ChatMenu = ({
                           </p>
                         </div>
                         <div className={styles.pinnedIcon}>
-                          {agent?.pinned ? <Pinned /> : <NotPinned />}
+                          {agent?.pinned ? <Pinned className={styles.pinnedIconSvg}/> : <NotPinned />}
                         </div>
                         <div className={styles.chatMenuSettings}>
                           <button
@@ -919,6 +919,8 @@ export const ChatBody = ({
   setTokenInput,
   setTokenOutput,
   setTimeToFinishResponse,
+  showInfoMessage,
+  setShowInfoMessage
 }) => {
   useEffect(() => {
     if (!inputValue && proptText) {
@@ -1760,8 +1762,20 @@ export const ChatBody = ({
             {/* <div className={`${styles.loading} ${true ? styles.active : ""}`}></div> */}
             <div className={styles.infoChunck}>
               <div>
-
-                {timeToFinishResponse > 0 && (
+{showInfoMessage && (
+   <>
+   {!isNaN(timeToFinishResponse) && (
+     <span>
+    {timeToFinishResponse < 1000
+      ? `${timeToFinishResponse.toFixed(2)} ms`
+      : `${(timeToFinishResponse / 1000).toFixed(2)} s`}
+  </span>
+    )}
+   <span> <Arrow className={styles.upArrow} />{tokenInput} </span>
+   <span> <Arrow className={styles.downArrow} />{tokenOutput} </span>
+   </>
+)}
+                {/* {timeToFinishResponse > 0 && (
                   <span>
                     {timeToFinishResponse < 1000
                       ? `${timeToFinishResponse.toFixed(2)} ms`
@@ -1773,7 +1787,7 @@ export const ChatBody = ({
                 )}
                 {tokenOutput > 0 && (
                   <span> <Arrow className={styles.downArrow} />{tokenOutput} </span>
-                )}
+                )} */}
                 {/* {true > 0 && (
 
                 <span>
@@ -1849,6 +1863,7 @@ export const ChatBody = ({
 
                   onChange={(e) => {
                     setInputValue(e.target.value)
+                    setShowInfoMessage(false)
                     // setTokenInput(0)
                     // setTokenOutput(0)
                     // setTimeToFinishResponse(0)
@@ -1867,12 +1882,12 @@ export const ChatBody = ({
                       setFilePayload(null);
                       setFileInfo(null);
 
-                      handleFileChange({ target: { files } }); // Simula el input
+                      // handleFileChange({ target: { files } }); // Simula el input
 
                     }
                   }}
                 />
-                {containsArroba &&
+                {/* {containsArroba &&
 
                   <ContactsPopup
                     ref={contactsRef}
@@ -1887,7 +1902,7 @@ export const ChatBody = ({
                     }}
                     handleClickFocus={handleClickFocus}
                   />
-                } */}
+                }  */}
                 {/* {inputValue && <div style={{
                   transform: `translateY(-${scrollTop - 2}px)`,
                 }} className={`${styles.highlight}`} aria-hidden="true">{parseText(inputValue)}</div>} */}
@@ -2375,6 +2390,7 @@ const ChatView = ({ }) => {
   const [tokenInput, setTokenInput] = useState(0)
   const [tokenOutput, setTokenOutput] = useState(0)
   const [timeToFinishResponse, setTimeToFinishResponse] = useState(0)
+  const [showInfoMessage,setShowInfoMessage] = useState(false)
   console.log('currenchat?', currentChat)
   useEffect(() => {
 
@@ -2560,6 +2576,7 @@ const ChatView = ({ }) => {
                       const { text, type } = chunk.data;
                       setTokenInput(chunk?.data?.input.token)
                       setTokenOutput(chunk?.data?.output.token)
+                      setShowInfoMessage(true)
                       console.log('esta es la informacion del chunk',chunk)
                       const backendTime = chunk?.finishedAt;
                       const diff = frontendTime - backendTime;
@@ -2848,6 +2865,8 @@ const ChatView = ({ }) => {
         setTokenInput={setTokenInput}
         setTokenOutput={setTokenOutput}
         setTimeToFinishResponse={setTimeToFinishResponse}
+        showInfoMessage={showInfoMessage}
+        setShowInfoMessage={setShowInfoMessage}
         newChat={newChat}
         searchInWeb={searchInWeb}
         setSearchInWeb={setSearchInWeb}

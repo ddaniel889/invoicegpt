@@ -951,6 +951,7 @@
 
           .pinnedIcon {
             display: none;
+          
           }
 
           .chatMenuSettings {
@@ -1032,9 +1033,16 @@
       .pinnedIcon {
         display: block;
 
+  
         svg {
+          fill: #222222;
+          color: #222222;
           height: 15px;
           width: 15px;
+        }
+        .pinnedIconSvg{
+          fill: var(--_10a37f-background);
+          color: var(--_10a37f-background);
         }
       }
 

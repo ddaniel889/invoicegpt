@@ -208,5 +208,20 @@
   "close": "Fermer",
   "add": "Ajouter",
   "endingIn": "se terminant par",
-  "createPayMethod": "Créer un mode de paiement"
+  "createPayMethod": "Créer un mode de paiement",
+  "deleteAgentTitle": "Voulez-vous supprimer les agents ?",
+  "deleteAgentDescriptionTitle": "Êtes-vous sûr de vouloir supprimer les agents ?" ,
+  "deleteAgentDescription": "Si vous supprimez vos agents, vous perdrez tous les agents configurés et les conversations enregistrées." ,
+  "deleteChatTitle": "Voulez-vous supprimer les discussions ?",
+  "deleteChatDescription": "Si vous supprimez vos discussions, vous perdrez toutes les conversations et leurs historiques associés." ,
+  "deleteContactDescription": "Si vous supprimez vos contacts, vous perdrez toutes les informations enregistrées, y compris les noms, les e-mails et les méthodes de paiement.",
+  "deleteAssetDescription": "Si vous supprimez vos actifs, toutes les données associées seront perdues, telles que les informations financières, le fournisseur et les intrants.",
+  "deleteAccountDescription": "Si vous désactivez votre compte, vous perdrez temporairement l'accès à la plateforme. Vous pourrez le réactiver en vous reconnectant." ,
+  "deleteNotificationsDescription": "Si vous supprimez vos notifications, vous ne pourrez plus consulter les alertes ou messages importants reçus." ,
+  "deleteUserDataDescription": "Si vous supprimez toutes vos informations, vos données personnelles, paramètres et tout contenu associé à votre compte seront définitivement effacés." ,
+  "deleteAllContactsTitle": "Voulez-vous supprimer tous les contacts ?",
+  "deleteAllAssetsTitle": "Voulez-vous supprimer tous les actifs ?",
+  "deleteAccountTitle": "Voulez-vous supprimer le compte ?",
+  "deleteNotificationsTitle": "Voulez-vous supprimer les notifications ?",
+  "deleteAllInfoTitle": "Voulez-vous supprimer toutes les informations de votre compte ?"
 }

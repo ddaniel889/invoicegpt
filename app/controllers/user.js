@@ -536,6 +536,40 @@ const setSecondFactorAuthController = async (req, res) => {
     });
   }
 };
+const logicalDeletedAccount = async (req, res) => {
+  try {
+    const { id } = req.body;
+
+    if (!id) {
+      return res.status(400).json({ success: false, message: "User ID is required." });
+    }
+
+    const db = await connectDB("db_accounts");
+
+    // Obtener el documento existente
+    const existingDoc = await db.get(id);
+    // Alternar el valor del campo logicalDeletedAccount
+    const updatedDoc = {
+      ...existingDoc,
+      logicalDeletedAccount: !existingDoc.logicalDeletedAccount,
+      _rev: existingDoc._rev,
+    };
+
+    // Guardar en la base de datos
+    await db.insert(updatedDoc);
+
+    // Excluir campos técnicos de la respuesta
+    const { _id, _rev, ...sanitizedDoc } = updatedDoc;
+    return res.status(200).json(sanitizedDoc);
+
+  } catch (error) {
+    console.error("Error updating logicalDeletedAccount field:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update logicalDeletedAccount field.",
+    });
+  }
+};
 
 
 const deleteAccountController = async (req, res) => {
@@ -802,6 +836,8 @@ const validateSecondFactorAuthController = async (req, res) => {
     return res.status(200).json({
       success: true,
       secondFactorAuth: account.secondFactorAuth ?? false,
+      logicalDeletedAccount: account.logicalDeletedAccount ?? false,
+      id: account.id ?? false,
     });
 
   } catch (err) {
@@ -2392,6 +2428,7 @@ module.exports = {
     updateAccountPasswordController
   ),
   updateSecondFactorAuth: catchedAsync(setSecondFactorAuthController),
+  logicalDeletedAccount: catchedAsync(logicalDeletedAccount),
   addNotificationController: catchedAsync(addNotificationController),
   getAllNotificationsController: catchedAsync(getAllNotificationsController),
   deleteNotificationController: catchedAsync(deleteNotificationController),

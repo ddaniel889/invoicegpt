@@ -129,7 +129,7 @@
   "commercialSupportDesc": "Assistenza post-vendita, onboarding strategico, fidelizzazione e upselling.",
   "technicalSupport": "Supporto Tecnico",
   "technicalSupportDesc": "Manutenzione, risoluzione dei problemi, implementazioni personalizzate e scalabilità cloud garantita.",
-  "helpCenter": "Centro Assistenza / Documentazione",
+  "helpCenter": "Centro Assistenza",
   "helpCenterDesc": "Risorse e articoli, supporto interattivo, centro assistenza, contenuti formativi, FAQ...",
   "solutions": "Soluzioni",
   "intelligentAutomation": "Automazione intelligente per settore",
@@ -179,6 +179,18 @@
   "solutionsDevelopmentDesc": "Adattamento su misura di processi, flussi e integrazioni. Personalizzazione senza perdere il modello SaaS. Ideale per grandi clienti e settori complessi.",
   "securityCloud": "Sicurezza Cloud" ,
   "securityCloudDesc": "Hosting nell'UE, backup automatici, conformità al GDPR, controllo degli accessi (SSO, MFA), audit completo e cancellazione sicura.",
-  "technicalSupportDesc2": "サポート、オンボーディング、メンテナンス、問題解決、カスタム導入、クラウドのスケーラビリティを保証。" 
-
+  "technicalSupportDesc2": "サポート、オンボーディング、メンテナンス、問題解決、カスタム導入、クラウドのスケーラビリティを保証。" ,
+  "smartCore": "Core Intelligente",
+  "intelligenceToOptimizeOperations": "Intelligenza per ottimizzare operazioni, processi e lavoro di squadra.",
+  "Orchestrators": "Orchestratori",
+  "dailyOperation": "Operatività quotidiana" ,
+  "organizesTeamsAndAutomateProcesses": "Organizza i team e automatizza i processi quotidiani che generano e aggiornano il database operativo." ,
+  "infrastructureAndSupport": "Infrastruttura e Supporto",
+  "scalableSecureAndSupported": "Scalabile, sicura e con supporto." ,
+  "cloudSecurity": "Sicurezza Cloud",
+  "successStories": "Storie di successo"
+  ,"solutionRespondsDayToDay": "Ogni soluzione risponde a processi critici quotidiani" ,
+  "infrastructureAllowsForScaling": "La nostra infrastruttura consente di scalare, adattarsi ai settori e mantenere l'operatività senza interruzioni.",
+  "technicalSupportDesc3": "Supporto, onboarding, manutenzione, risoluzione dei problemi, implementazioni personalizzate e scalabilità cloud garantita.",
+  "product": "Prodotto"
   }
