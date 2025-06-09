@@ -9,7 +9,7 @@ const getAllAssets = async (req, res) => {
   try {
     const { user } = req;
     const { limit = 99999, skip, search } = req.query;
-    const { sortAlpha, statusFilter, sortQuantity } = req.body;
+    const { sortAlpha, statusFilter, sortQuantity,sortDate,dateOrder } = req.body;
 
 
     const extractedId = user._id.split('_').pop();
@@ -21,20 +21,71 @@ const getAllAssets = async (req, res) => {
 
     // Filtro de búsqueda por nombre o descripción (búsqueda por prefijo)
 
+    // 🗓️ Filtro por fecha
+      let limitDate = null;
+    if (sortDate) {
+       limitDate = new Date();
+      const now = new Date();
+      switch (sortDate) {
+        case "1month": limitDate.setMonth(now.getMonth() - 1); break;
+        case "3month": limitDate.setMonth(now.getMonth() - 3); break;
+        case "6month": limitDate.setMonth(now.getMonth() - 6); break;
+        case "1year": limitDate.setFullYear(now.getFullYear() - 1); break;
+        default: limitDate = null;
+      }
+
+      // if (limitDate) {
+      //   selector.$or = [
+      //     { createdAt: { $gt: limitDate.toISOString() } },
+      //     { updatedAt: { $gt: limitDate.toISOString() } },
+      //   ];
+      // }
+    }
+
+    const orConditions = [];
+
+if (limitDate) {
+  orConditions.push(
+    { createdAt: { "$gt": limitDate.toISOString() } },
+    { updatedAt: { "$gt": limitDate.toISOString() } }
+  );
+}
+
+if (search) {
+  orConditions.push(
+    { name: { $regex: `(?i)${search}` } },
+    { description: { $regex: `(?i)${search}` } }
+    // { name: { "$regex": search, "$options": "i" } },
+    // { description: { "$regex": search, "$options": "i" } }
+  );
+}
+
+// Importante: Mango no permite múltiples $or en raíz, así que los combinamos con $and
+if (orConditions.length > 0) {
+  selector["$and"] = [
+    {
+      "$or": orConditions.filter(cond => "createdAt" in cond || "updatedAt" in cond)
+    },
+    {
+      "$or": orConditions.filter(cond => "name" in cond || "description" in cond)
+    }
+  ];
+}
+
     // Filtro de estado
     if (statusFilter && statusFilter !== "Todos") {
       selector.status = statusFilter;
     }
-    if (search) {
-      selector.$or = [
-        { name: { $regex: `(?i)${search}` } },
-        { description: { $regex: `(?i)${search}` } }
-      ];
-    }
+    // if (search) {
+    //   selector.$or = [
+    //     { name: { $regex: `(?i)${search}` } },
+    //     { description: { $regex: `(?i)${search}` } }
+    //   ];
+    // }
     // Obtener los assets con los filtros aplicados
     let assets
     let totalAssets
-    if(search){
+    if(search || sortDate){
     totalAssets = await dbAssets.find({
       selector, 
     });
@@ -44,6 +95,7 @@ const getAllAssets = async (req, res) => {
       limit: parseInt(limit),
       skip: parseInt(skip),
     });
+
   }
   else if(selector.status){
       totalAssets = await dbAssets.find({
@@ -56,8 +108,8 @@ const getAllAssets = async (req, res) => {
       skip: parseInt(skip),
     });
   }
-  else{
-     assets = await dbAssets.find({
+  else{  
+    assets = await dbAssets.find({
       selector, 
       limit: parseInt(limit),
       skip: parseInt(skip),
@@ -84,6 +136,20 @@ const getAllAssets = async (req, res) => {
         if (sortAlpha === "A-Z") {
           return fieldA.localeCompare(fieldB); // Ascendente
         } else if (sortAlpha === "Z-A") {
+          return fieldB.localeCompare(fieldA); // Descendente
+        }
+        return 0; // Sin orden si no coincide
+      });
+    }
+
+     if (dateOrder) {
+      filteredAssets.sort((a, b) => {
+        const fieldA = a.createdAt?.toLowerCase() || "";
+        const fieldB = b.createdAt?.toLowerCase() || "";
+
+        if (dateOrder === "falling") {
+          return fieldA.localeCompare(fieldB); // Ascendente
+        } else if (dateOrder === "ascendant") {
           return fieldB.localeCompare(fieldA); // Descendente
         }
         return 0; // Sin orden si no coincide
@@ -137,9 +203,6 @@ if (sortQuantity) {
       localSkip = 1
       localTotal = totalAssets?.docs?.length || 0
     }
-
-
-
 
     return res.status(200).send({
       success: true,

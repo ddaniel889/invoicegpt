@@ -99,13 +99,14 @@ useEffect(() => {
   return (
     <div ref={setNodeRef} style={style} className={styles.AssetLine}>
       <div style={{width:"100%", height:"100%", background:"transparent",cursor: "pointer",backgroundColor: "rgba(0, 0, 0, 0.001)"}}   
-      onClick={(e) => {
-        if(!editing && !article._id) {
-          dispatch(setFatherNewAsset('panel'))
-          dispatch(setAsset(null))
-          setNewAsset(true)
-        }
-    }}>
+    //   onClick={(e) => {
+    //     if(!editing && !article._id) {
+    //       dispatch(setFatherNewAsset('panel'))
+    //       dispatch(setAsset(null))
+    //       setNewAsset(true)
+    //     }
+    // }}
+    >
       <div className={styles.articleTitle}>
         <span></span>
         <div
@@ -115,38 +116,18 @@ useEffect(() => {
             gap: "10px",
           }}
         >
-          <Button type="white" headerStyle={{
-            textDecoration:"underline",
-            fontWeight:"500"
-          }}  action={(e) => {
-              e.stopPropagation()
-                      dispatch(setAsset(article));
-                      dispatch(setFatherNewAsset('panelWithAsset'));
-                      dispatch(setIdFatherNewAsset(params.id))
-                      navigate(`/admin/assets/${article._id}`,{ state: { backgroundLocation: location } });
-            }}
-              >{t('seeParameters')}
-              </Button>
-          <Button
+         
+          {/* <Button
             type="border"
             action={(e) => {
               e.stopPropagation()
               setEditing(!editing)
-              // if(articlesEditing[id]) {
-              //   dispatch(
-              //     updateAsset({
-              //       id: id,
-              //       assetData: article,
-              //     })
-              //   );
-              // }
               toggleArticleEditing(id);
             }}
           >
-            {/* {!articlesEditing[id] ? t('edit') : t('save')} */}
             <Pencil/>
-          </Button>
-          <img
+          </Button> */}
+          {/* <img
             src={minus}
             alt="Icon"
             className={styles.delete}
@@ -155,7 +136,7 @@ useEffect(() => {
               handleDeleteAsset(id)
               handleDeleteActivo(id)
             }}
-          />
+          /> */}
         </div>
       </div>
       <div className={styles.articleBody}>
@@ -163,13 +144,14 @@ useEffect(() => {
           <button {...attributes} {...listeners}>
             <GrabIcon className={styles.icon} {...attributes} {...listeners} />
           </button>
-          <div onClick={(e) =>{e.stopPropagation()}}>
-          <ChangeImage  imageAsset={imageAsset} setImageAsset={setImageAsset} article={article}/>
-          </div>
         </div>
         <div className={styles.info}>
           <div className={styles.test}>
             <div className={styles.leftInfo}>
+          <div onClick={(e) =>{e.stopPropagation()}}>
+          <ChangeImage  imageAsset={imageAsset} setImageAsset={setImageAsset} article={article}/>
+          </div>
+          <div>
               <input
                 value={article.name}
                 disabled={!articlesEditing[id]}
@@ -186,6 +168,31 @@ useEffect(() => {
                 }
                 placeholder={t('description')}
               ></textarea>
+              </div>
+            </div>
+              <div>
+                No guardado
+             </div>
+            <div className={styles.row3}>
+              <label>Cant.</label>
+              <input type="text" name="" id="" placeholder={1}/>
+              <input type="text" name="" id="" placeholder={"0,00 €"} />
+              <button>Actualizar</button>
+            </div>
+             
+            <div>
+                        <Button type="white" headerStyle={{
+            textDecoration:"underline",
+            fontWeight:"500"
+          }}  action={(e) => {
+              e.stopPropagation()
+                      dispatch(setAsset(article));
+                      dispatch(setFatherNewAsset('panelWithAsset'));
+                      dispatch(setIdFatherNewAsset(params.id))
+                      navigate(`/admin/assets/${article._id}`,{ state: { backgroundLocation: location } });
+            }}
+              >{t('seeParameters')}
+              </Button>
             </div>
             {/* <div className={styles.rightInfo}>
               <div>
@@ -199,8 +206,20 @@ useEffect(() => {
             </div> */}
           </div>
         </div>
+          {/* <Button type="white" headerStyle={{
+            textDecoration:"underline",
+            fontWeight:"500"
+          }}  action={(e) => {
+              e.stopPropagation()
+                      dispatch(setAsset(article));
+                      dispatch(setFatherNewAsset('panelWithAsset'));
+                      dispatch(setIdFatherNewAsset(params.id))
+                      navigate(`/admin/assets/${article._id}`,{ state: { backgroundLocation: location } });
+            }}
+              >{t('seeParameters')}
+              </Button> */}
       </div>
-      <div className={styles.articleTaxs}>
+      {/* <div className={styles.articleTaxs}>
         <div className={styles.column}>
           <p>{t('quantity')}</p>
           <div className={styles.unitPrice}>
@@ -218,17 +237,11 @@ useEffect(() => {
               />
               {articlesEditing[id] && (
                 <Button type="button" action={() => handleEditQuantity(id)}>
-                  {/* {editBaseImport[id] ? t('save') : t('edit')} */}
                   <Pencil/>
                 </Button>
               )}
             </div>
             </div>
-          {/* <input
-            type="text"
-            placeholder={article.quantity}
-            disabled={!articlesEditing[id]}
-          /> */}
         </div>
         <div className={styles.column}>
           <p>{t('baseImport')}</p>
@@ -247,7 +260,6 @@ useEffect(() => {
               />
               {articlesEditing[id] && (
                 <Button type="button" action={() => handleEditBaseImport(id)}>
-                  {/* {editBaseImport[id] ? t('save') : t('edit')} */}
                   <Pencil/>
                 </Button>
               )}
@@ -299,16 +311,16 @@ useEffect(() => {
                 placeholder={article.baseImport}
                 disabled={!editTotal?.[id]}
               />
+             
               {articlesEditing[id] && (
                 <Button type="button" action={() => handleEditTotal(id)}>
-                  {/* {editBaseImport[id] ? t('save'): t('edit')} */}
                   <Pencil/>
                 </Button>
               )}
             </div>
           </div>
         </div>
-      </div>
+      </div> */}
       </div>
     </div>
   );
