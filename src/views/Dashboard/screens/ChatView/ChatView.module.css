@@ -835,7 +835,7 @@
     border-radius: 20px;
     color: var(--_1e-color);
     display: flex;
-    flex-wrap: wrap;
+    /* flex-wrap: wrap; */
     max-width: 400px;
     flex-direction: column;
 
