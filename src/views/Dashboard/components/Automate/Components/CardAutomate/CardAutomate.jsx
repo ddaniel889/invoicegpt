@@ -40,7 +40,7 @@ const CardAutomate = ({
   setSelectedAutomateToDelete,
   close,
   data_contain_styles={},
-  setHideAutomate,
+  setHideAutomate = {},
   handleAnimationEffect
 }) => {
   const params = useLocation()
@@ -124,7 +124,7 @@ const CardAutomate = ({
     <React.Fragment key={id}>
       <div
         onClick={(e) => {
-          setHideAutomate(true)
+          // setHideAutomate(true)
           e.preventDefault();
           e.stopPropagation();
           if (fromPanel) {
