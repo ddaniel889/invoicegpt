@@ -113,5 +113,14 @@
   "transactions": "Transacciones",
   "thisAssetNotHaveDoc": "Este Activo no contiene transacciones",
   "assetsListeredHere": "Las transacciones estarán listadas aquí",
-  "IdTransaction": "ID Transacción"
+  "IdTransaction": "ID Transacción",
+  "searchForAssets":"Buscar activos",
+      "1month": "1 Mes",
+  "3month": "3 Mes",
+  "6month": "6 Mes",
+  "1year": "1 Año",
+    "dateFilter": "Filtrar de fecha",
+  "dateOrder": "Ordenar por fecha",
+  "ascendant":"Ascendente",
+  "falling":"Descendente"
 }

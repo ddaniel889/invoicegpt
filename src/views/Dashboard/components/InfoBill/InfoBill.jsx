@@ -9,6 +9,7 @@ import AddDiscount from "../AddDiscount/AddDiscount";
 import NewContact from "../NewContact/NewContact";
 import { DndContext, closestCenter } from "@dnd-kit/core";
 import { SortableContext, useSortable, arrayMove } from "@dnd-kit/sortable";
+import ContactsPopup from "../ContactsPopup/ContactsPopup";
 import AssetLine from "../AssetLine/AssetLine";
 import { ReactComponent as WhiteFolder } from "../../assets/whiteFolder.svg";
 import { ReactComponent as GrayChevron } from "../../assets/grayChevron.svg";
@@ -17,6 +18,7 @@ import { ReactComponent as ArrowSquareInGreen } from "../../assets/ArrowSquareIn
 import { ReactComponent as AssettSectionIcon } from "../../assets/AssettSectionIcon.svg";
 import { ReactComponent as ContactSectionIcon } from "../../assets/ContactSectionIcon.svg";
 import { ReactComponent as DocSectionIcon } from "../../assets/DocSectionIcon.svg";
+import { ReactComponent as Lupa } from "../../assets/searchGray.svg";
 import SearchSVG from "../Automate/svgs/SearchSVG";
 
 import { ReactComponent as GreenFileDesk } from "../../assets/GreenFileDesk.svg";
@@ -46,6 +48,7 @@ const InfoBill = ({
   const dispatch = useDispatch();
   const [t] = useTranslation("InfoBill");
 
+  const contactsRef = useRef(null);
   const [newAsset, setNewAsset] = useState(false);
   const [parametersEditing, setParametersEditing] = useState({});
   const [articlesEditing, setArticlesEditing] = useState({});
@@ -68,11 +71,15 @@ const InfoBill = ({
   const [showCategory, setShowCategory] = useState(false);
   const formAutomateContainerRef = useRef();
   const automate = useSelector((state) => state.automate);
+  const [isFocused, setIsFocused] = useState(false);
+  const [inputValue, setInputValue] = useState("")
   const [showContent, setShowContent] = useState({
     info1: false,
     info2: false,
     info3: false,
   });
+
+  console.log('esto es stateAsset',stateAsset)
 
   const toggleEditing = (id) => {
     setParametersEditing((prev) => ({
@@ -214,6 +221,29 @@ const InfoBill = ({
   };
 
   const [selectedSection,setSelectedSection] = useState(0)
+
+  const handleBlur = (event) => {
+    setTimeout(() => {
+      if (
+        contactsRef.current &&
+        !contactsRef.current.contains(event.relatedTarget)
+      ) {
+        setIsFocused(false);
+      }
+    }, 100);
+  };
+
+   const handleAssetClick = (asset) => {
+        setStateAsset((prev) => ([...prev,asset]));
+    // setShowContact(true);
+    // setStateContact(contact);
+    // setEditing(true);
+    // setSelectedContact(contact);
+    // setInputValue(contact.contactName);
+    setIsFocused(false); // Cierra el dropdown después de seleccionar
+  };
+
+
   return (
     <div className={styles.infoBillContainer}>
 <div className={styles.btnSectionsSelector}>
@@ -239,7 +269,36 @@ const InfoBill = ({
         />
   </div>
 ) : selectedSection === 2 ? (
-  stateAsset.length > 0 ?(
+                  <div
+                    className={styles.inputContainer}
+                    // style={{ background: !editing && "transparent" }}
+                  >
+                    <Lupa />
+                    <input
+                      type="text"
+                      placeholder={'Buscar Activos'}
+                      // disabled={!editing}
+                      onFocus={() => setIsFocused(true)}
+                      onBlur={handleBlur}
+                      onChange={(e) => setInputValue(e.target.value)}
+                      value={inputValue}
+                      className={styles.searchContactInput}
+                    />
+                    {isFocused && inputValue.length > 0 && (
+                      <ContactsPopup
+                        ref={contactsRef}
+                        // handleContactClick={handleContactClick}
+                        handleAssetClick={handleAssetClick}
+                        // setShowNewContact={setShowNewContact}
+                        type={'asset'}
+                        inputValue={inputValue}
+                        // setNewContact={setNewContact}
+                        setNewAsset={setNewAsset}
+                      />
+                    )}
+                  </div>):""}
+
+  {stateAsset.length > 0 ?(
     <DndContext
     collisionDetection={closestCenter}
     onDragEnd={handleDragEnd}
@@ -254,6 +313,7 @@ const InfoBill = ({
         }}
       >
         <div className={styles.articleBill}>
+
           {stateAsset.map((item) => (
             <AssetLine
               key={item._id}
@@ -290,7 +350,7 @@ const InfoBill = ({
           />
   </div>
  
-) : null}
+}
 
       {/* <div className={styles.infoBill}>
         <InfoClientBill

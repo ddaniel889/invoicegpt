@@ -15,19 +15,23 @@ const addDoc = async (req, res) => {
     const user = req.user;
     const id = user._id.split("_").pop();
     const files = req.files;
+
     const parsedDoc = JSON.parse(doc); 
 
-    if (files && files.length > 0 && parsedDoc.location) {
-      const path = parsedDoc.location.endsWith('/') 
-  ? parsedDoc.location 
-  : `${parsedDoc.location}/`;
+        const now = new Date().toISOString();
+    const docWithDate = {...parsedDoc,createdAt: now, updatedAt: now}
+
+    if (files && files.length > 0 && docWithDate.location) {
+      const path = docWithDate.location.endsWith('/') 
+  ? docWithDate.location 
+  : `${docWithDate.location}/`;
 
       const bucketName = "factura-gpt";
 
       const uploadPromises = files.map((file) => {
         const params = {
           Bucket: bucketName,
-          Key: `${path}${parsedDoc.documentTitle}.pdf`,
+          Key: `${path}${docWithDate.documentTitle}.pdf`,
           Body: file.buffer,
           ContentType: file.mimetype,
         };
@@ -39,12 +43,12 @@ const addDoc = async (req, res) => {
         const results = await Promise.all(uploadPromises);
 
         // Guardar URLs en el doc
-        parsedDoc.uploadedFiles = results.map((r) => r.Location);
+        docWithDate.uploadedFiles = results.map((r) => r.Location);
 
         // Tomar el ETag del primer archivo subido (sin comillas)
         const ETag = results[0].ETag.replace(/"/g, "");
         // Reemplazar el _id con el ETag
-        parsedDoc._id = ETag;
+        docWithDate._id = ETag;
 
       } catch (err) {
         console.error("Error uploading to S3:", err);
@@ -54,13 +58,13 @@ const addDoc = async (req, res) => {
 
     // Guardar el doc en CouchDB
     const db = await connectDB(`db_${id}_docs`);
-    const response = await db.insert(parsedDoc);
+    const response = await db.insert(docWithDate);
 
     return res.status(200).json({
       success: true,
       message: "Transacción agregada correctamente",
       data: response,
-      etag: parsedDoc._id,  // también lo devuelvo explícito
+      etag: docWithDate._id,  // también lo devuelvo explícito
     });
   } catch (error) {
     console.error("Error al agregar la transacción:", error);
@@ -76,7 +80,7 @@ const getAllDocsByContactController = async (req, res) => {
     const { limit = 99999, skip, search } = req.query;
     const id = user._id.split('_').pop()
 
-    const { contactId ,sortAlpha, statusFilter, sortQuantity} = req.body;
+    const { contactId ,sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder} = req.body;
 
     if (!contactId) {
       return res
@@ -86,6 +90,28 @@ const getAllDocsByContactController = async (req, res) => {
 
     const db = await connectDB(`db_${id}_docs`)
     let selector = {};
+
+
+// 🗓️ Filtro por fecha
+    if (sortDate) {
+      const now = new Date();
+      let limitDate = new Date();
+      switch (sortDate) {
+        case "1month": limitDate.setMonth(now.getMonth() - 1); break;
+        case "3month": limitDate.setMonth(now.getMonth() - 3); break;
+        case "6month": limitDate.setMonth(now.getMonth() - 6); break;
+        case "1year": limitDate.setFullYear(now.getFullYear() - 1); break;
+        default: limitDate = null;
+      }
+
+      if (limitDate) {
+        selector.$or = [
+          { createdAt: { $gt: limitDate.toISOString() } },
+          { updatedAt: { $gt: limitDate.toISOString() } },
+        ];
+      }
+    }
+
     if (contactId) {
       selector.contactId = contactId;
     }
@@ -97,7 +123,7 @@ const getAllDocsByContactController = async (req, res) => {
     }
     let doc
     let totalDocs = []
-    if(search){
+    if(search || sortDate){
        totalDocs = await db.find({
         selector,
       })
@@ -148,6 +174,16 @@ const getAllDocsByContactController = async (req, res) => {
         return sortAlpha === "A-Z"
           ? aName.localeCompare(bName)
           : bName.localeCompare(aName);
+      });
+    }
+
+    if (dateOrder) {
+      filteredDocs.sort((a, b) => {
+        const aDate = a.createdAt?.toLowerCase() || "";
+        const bDate = b.createdAt?.toLowerCase() || "";
+        return dateOrder === "falling"
+          ? aDate.localeCompare(bDate)
+          : bDate.localeCompare(aDate);
       });
     }
 

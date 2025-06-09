@@ -73,6 +73,7 @@
       .test {
         width: 100%;
         display: flex;
+        flex-direction: column;
         gap: 10px;
         box-sizing: border-box;
         flex: 1;
@@ -80,7 +81,7 @@
       .leftInfo {
         /* flex: 2; */
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
         gap: 10px;
         width: 62%;
         input,
@@ -228,4 +229,8 @@
   -moz-border-radius: 50%;
   -ms-border-radius: 50%;
   -o-border-radius: 50%;
+}
+
+.row3{
+  display: flex;
 }
