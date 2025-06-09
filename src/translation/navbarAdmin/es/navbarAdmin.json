@@ -223,5 +223,7 @@
   "deleteAllAssetsTitle": "¿Quieres eliminar los activos?",
   "deleteAccountTitle": "¿Quieres eliminar la cuenta?",
   "deleteNotificationsTitle": "¿Quieres eliminar las notificaciones?",
-  "deleteAllInfoTitle": "¿Quieres eliminar toda la información de tu cuenta?" 
+  "deleteAllInfoTitle": "¿Quieres eliminar toda la información de tu cuenta?" ,
+  "mergePlan": "Fusionar Plan",
+  "mergePlanDesc": "Al fusionar el plan, esta cuenta será la responsable del gasto de los documentos procesados por los usuarios de:"
 }

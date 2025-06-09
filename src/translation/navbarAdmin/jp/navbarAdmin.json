@@ -223,5 +223,7 @@
   "deleteAllAssetsTitle": "すべての資産を削除しますか？" ,
   "deleteAccountTitle": "アカウントを削除しますか？" ,
   "deleteNotificationsTitle": "通知を削除しますか？",
-  "deleteAllInfoTitle": "アカウントのすべての情報を削除しますか？" 
+  "deleteAllInfoTitle": "アカウントのすべての情報を削除しますか？" ,
+  "mergePlan": "プランを統合",
+  "mergePlanDesc": "プランを統合すると、このアカウントは次のユーザーが処理するドキュメントの費用を負担します:"
 }

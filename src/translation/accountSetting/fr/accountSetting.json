@@ -164,5 +164,19 @@
   "date": "Date",
   "hour": "Heure",
   "unknow": "Inconnu",
-  "getPlus": "Obtenir Plus"
+  "getPlus": "Obtenir Plus",
+  "workspace": "Espace de travail",
+  "newWorkspace": "Nouvel espace de travail",
+  "manage": "Gérer",
+  "cancel": "Annuler",
+  "creationDate": "Date de création",
+  "spendingLimit": "Limite de dépenses",
+  "spent": "Dépensé",
+  "accountMaximum": "Maximum de",
+  "deleteWorkshop": "Supprimer l’espace de travail",
+  "inviteTo": "Inviter à",
+  "invitationEmail": "E-mail d'invitation" ,
+  "changeDefault": "Changer par défaut",
+  "selectAccessType": "Sélectionnez un type d'accès" ,
+  "rol": "Rôle"
 }

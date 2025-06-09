@@ -223,5 +223,7 @@
   "deleteAllAssetsTitle": "Vuoi eliminare tutti gli asset?",
   "deleteAccountTitle": "Vuoi eliminare l'account?",
   "deleteNotificationsTitle": "Vuoi eliminare le notifiche?",
-  "deleteAllInfoTitle": "Vuoi eliminare tutte le informazioni del tuo account?"
+  "deleteAllInfoTitle": "Vuoi eliminare tutte le informazioni del tuo account?",
+  "mergePlan": "Unire piano" ,
+  "mergePlanDesc": "Unendo il piano, questo account sarà responsabile dei costi dei documenti elaborati dagli utenti di:" 
 }

@@ -1,0 +1,98 @@
+.searchFiltersWorkspace {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  .searchIconsWrappers,.filterIconsWrappers {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    background: var(--ececf1-background);
+    cursor: pointer;
+    user-select: none;
+    border-radius: 6px;
+  }
+  .filterIconsWrappers{
+    height: 32px;
+    width: 32px;
+  }
+
+  
+}
+
+.labelContainer{
+  display: flex;
+  flex-direction: column;
+
+  .label{
+      display: flex;
+      flex-direction: column;
+      border-bottom: 1px solid #ebebeb;
+      padding: 10px 0;
+      gap: 10px;
+      .infoWorkspace{
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          width: 100%;
+          >div{
+              display: flex;
+              align-items: center;
+              gap: 5px;
+              .info{
+                display: flex;
+                flex-direction: column;
+                /* gap: 5px; */
+                p{
+                    margin: 0;
+                }
+                span{
+                    color: #717171;
+                    font-size: 13px;
+                }
+              }
+          }
+          svg{
+            height: 36px;
+            width: 36px;
+          }
+      }
+
+      .infoUser{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-left: 10px;
+        .initials{
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--_16c098-background);
+            color: var(--white-color);
+            font-size: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .info{
+            display: flex;
+            flex-direction: column;
+            p{
+                margin: 0;
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                color: #666666;
+            }
+            span{
+                color: #717171;
+                font-size: 13px;
+            }
+        }
+      }
+  }
+}

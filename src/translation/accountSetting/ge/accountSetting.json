@@ -164,5 +164,19 @@
   "date": "Datum" ,
   "hour": "Stunde",
   "unknow": "Unbekannt",
-  "getPlus": "Plus erhalten"
+  "getPlus": "Plus erhalten",
+  "workspace": "Arbeitsbereich",
+  "newWorkspace": "Neuer Arbeitsbereich",
+  "manage": "Verwalten",
+  "cancel": "Abbrechen",
+  "creationDate": "Erstellungsdatum" ,
+  "spendingLimit": "Ausgabenlimit",
+  "spent": "Ausgegeben",
+  "accountMaximum": "Maximum von",
+  "deleteWorkshop": "Arbeitsbereich löschen" ,
+  "inviteTo": "Einladen zu",
+  "invitationEmail": "Einladung per E-Mail",
+  "changeDefault": "Standard ändern",
+  "selectAccessType": "Zugriffsart auswählen" ,
+  "rol": "Rolle"
 }

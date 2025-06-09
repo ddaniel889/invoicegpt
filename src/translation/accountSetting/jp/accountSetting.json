@@ -164,5 +164,19 @@
   "date": "日付",
   "hour": "時間",
   "unknow": "不明",
-  "getPlus": "Plus を取得" 
+  "getPlus": "Plus を取得" ,
+  "Workspace": "ワークスペース",
+  "newWorkspace": "新しいワークスペース",
+  "manage": "管理する",
+  "cancel": "キャンセル" ,
+  "creationDate": "作成日" ,
+  "spendingLimit": "支出上限",
+  "spent": "使用済み",
+  "accountMaximum": "最大値" ,
+  "deleteWorkshop": "ワークスペースを削除",
+  "inviteTo": "に招待する",
+  "invitationEmail": "招待メール" ,
+  "changeDefault": "デフォルトを変更" ,
+  "selectAccessType": "アクセスの種類を選択",
+  "rol": "役割"
 }

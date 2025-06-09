@@ -167,6 +167,20 @@
   "unknow": "Desconocido",
   "getPlus": "Obtener Plus",
   "termsAndConditions":"Terminos y condiciones",
-  "help":"Ayuda"
+  "help":"Ayuda",
+  "workspace": "Espacio de trabajo",
+  "newWorkspace": "Nuevo Workspace",
+  "manage": "Administrar",
+  "cancel": "Cancelar" ,
+  "creationDate": "Fecha de creación" ,
+  "spendingLimit": "Límite de gasto" ,
+  "spent": "Gastado" ,
+  "accountMaximum": "Máximo de",
+  "deleteWorkshop": "Eliminar workspace",
+  "inviteTo": "Invitar a",
+  "invitationEmail": "Email de invitación" ,
+  "changeDefault": "Cambiar por defecto",
+  "selectAccessType": "Selecciona un tipo de acceso",
+  "rol": "Rol"
 }
 

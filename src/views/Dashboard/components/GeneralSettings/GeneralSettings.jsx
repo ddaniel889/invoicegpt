@@ -6,6 +6,7 @@ import { ReactComponent as AccountSettingIcon } from "../../assets/AccountSettin
 import { ReactComponent as TeamSettingIcon } from "../../assets/TeamSettingIcon.svg";
 import { ReactComponent as DataControlsSettingIcon } from "../../assets/DataControlsSettingIcon.svg";
 import { ReactComponent as ConnectedAppsSettingIcon } from "../../assets/ConnectedAppsSettingIcon.svg";
+import { ReactComponent as WorkspaceIcon } from "../../assets/WorkspaceIcon.svg";
 import { ReactComponent as SecuritySettingIcon } from "../../assets/SecuritySettingIcon.svg";
 import General from "./components/General";
 import Team from "./components/Team/Team";
@@ -21,6 +22,7 @@ import { useTranslation } from "react-i18next";
 import GetPlus from "./components/GetPlus/GetPlus";
 import { useLocation, useNavigate } from "react-router-dom";
 import { defaultPaymentIntent, deletePaymentIntent } from "../../../../actions/stripe";
+import Workspace from "./components/Workspace/Workspace";
 
 // Objeto con los componentes asociados a cada opción
 
@@ -41,7 +43,10 @@ const GeneralSettings = ({
   selectedCurrency, setSelectedCurrency,
   userData, setUserData,
   initialUserData, setInitialUserData,
-  maxAccount
+  maxAccount,
+  setShowWorkspace,
+  showWorkspace,
+  setShowInviteToWorkspace
 }) => {
   const [t] = useTranslation("accountSetting");
   const dispatch = useDispatch();
@@ -77,6 +82,7 @@ const [deletePayMethods,setDeletePayMethods] = useState([])
 
 
   useEffect(() => {
+    console.log('seleccionando:',currentSetting)
   setSelectedOption(currentSetting)
   }, [currentSetting])
   
@@ -134,6 +140,11 @@ const [deletePayMethods,setDeletePayMethods] = useState([])
     { id: "team", icon: <TeamSettingIcon />, label: t("team") },
     { id: "getPlus", icon: <TeamSettingIcon />, label: t("getPlus") },
     {
+      id: "workspace",
+      icon: <WorkspaceIcon />,
+      label: t("Workspace"),
+    },
+    {
       id: "dataControls",
       icon: <DataControlsSettingIcon />,
       label: t("dataControls"),
@@ -176,6 +187,7 @@ const [deletePayMethods,setDeletePayMethods] = useState([])
     ),
     team: () => <Team />,
     getPlus: () => <GetPlus />,
+    workspace: () => <Workspace showWorkspace={showWorkspace} setShowWorkspace={setShowWorkspace} setShowInviteToWorkspace={setShowInviteToWorkspace}/>,
     dataControls: () => <DataControls setDeleteChats={setDeleteChats} setTypeDelete={setTypeDelete}/>,
     connectedApps: () => (
       <ConnectedApps openModalAutomate={openModalAutomate} setShowTokenModal={setShowTokenModal}/>
@@ -238,7 +250,12 @@ const [deletePayMethods,setDeletePayMethods] = useState([])
     
         navigate(cleanedPath);
       }}>
-        {hasChanges && <Button action={handleSave}>{t("save")}</Button>}
+        {currentSetting === 'workspace' ? (
+          <Button type="white" headerStyle={{borderRadius:"999px"}} action={() => setShowWorkspace(true)}><WorkspaceIcon/> {t('newWorkspace')}</Button>
+        ) : 
+
+          hasChanges && <Button action={handleSave}>{t("save")}</Button>
+      }
       </HeaderCard>
       <div className={styles.GeneralSettingsContent}>
         <div className={styles.leftGeneralSetting}>
