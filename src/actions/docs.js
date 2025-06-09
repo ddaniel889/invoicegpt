@@ -100,7 +100,7 @@ export const updateDoc = createAsyncThunk(
 
 export const getAllDocsByContact = createAsyncThunk(
   "docs/allDocsByContact",
-  async ({ contactId ,search = "", limit = 20, skip = 0,sortAlpha, statusFilter, sortQuantity }, { rejectWithValue }) => {
+  async ({ contactId ,search = "", limit = 20, skip = 0,sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -108,7 +108,7 @@ export const getAllDocsByContact = createAsyncThunk(
 
       const res = await apiBackend.post(
         `/docs/alldocsByContact?search=${search}&limit=${limit}&skip=${skip}`,
-        { contactId ,sortAlpha, statusFilter, sortQuantity},
+        { contactId ,sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder},
         {
           headers: { Authorization: `Bearer ${token}` },
         }

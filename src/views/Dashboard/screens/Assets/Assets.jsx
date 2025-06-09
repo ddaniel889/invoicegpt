@@ -119,6 +119,25 @@ const Assets = () => {
         
       ],
     },
+            {
+      name: "dateFilter",
+      label: t("dateFilter"),
+      subOptions: [
+        { display: t('1month'), value: "1month" },
+        { display: t('3month'), value: "3month" },
+        { display: t('6month'), value: "6month" },
+        { display: t('1year'), value: "1year" },
+        
+      ],
+    },
+    {
+      name: "dateOrder",
+      label: t("dateOrder"),
+      subOptions: [
+        { display: t('ascendant'), value: "ascendant" },
+        { display: t('falling'), value: "falling" },
+      ],
+    },
   ];
   const [assets, setAssets] = useState([]);
   const { pageSlice, limitSlice } = useSelector((state) => state.pagination);
@@ -165,7 +184,9 @@ const Assets = () => {
         skip: page * limit,
         sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
         statusFilter: selectedOption.Estado,
+        sortDate: selectedOption.dateFilter,
         sortQuantity: selectedOption.Generado,
+        dateOrder:selectedOption.dateOrder
       })
     );
     if (response.payload) {

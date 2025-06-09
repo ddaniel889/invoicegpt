@@ -118,7 +118,7 @@ const getAllContactsController = async (req, res) => {
   try {
     const { user } = req;
     const { limit = 99999, skip, search } = req.query;
-    const { sortAlpha, statusFilter } = req.body;
+    const { sortAlpha, statusFilter,sortDate,dateOrder } = req.body;
 
     const extractedId = user._id.split("_").pop();
     const dbClients = await connectDB(`db_${extractedId}_contacts`);
@@ -126,21 +126,38 @@ const getAllContactsController = async (req, res) => {
 
     // Filtro de estado
 
+        // 🗓️ Filtro por fecha
+    if (sortDate) {
+      const now = new Date();
+      let limitDate = new Date();
+      switch (sortDate) {
+        case "1month": limitDate.setMonth(now.getMonth() - 1); break;
+        case "3month": limitDate.setMonth(now.getMonth() - 3); break;
+        case "6month": limitDate.setMonth(now.getMonth() - 6); break;
+        case "1year": limitDate.setFullYear(now.getFullYear() - 1); break;
+        default: limitDate = null;
+      }
+
+      if (limitDate) {
+        selector.$or = [
+          { createdAt: { $gt: limitDate.toISOString() } },
+          { updatedAt: { $gt: limitDate.toISOString() } },
+        ];
+      }
+    }
+
     // Filtro de búsqueda con regex (insensible a mayúsculas)
     if (search) {
-      selector = {
-        contactName: {
+      selector.contactName = {
           $regex: `(?i)${search}`,
-        },
       };
     }
     if (statusFilter && statusFilter !== "Todos") {
       selector.status = statusFilter;
     }
-
     let clients
     let totalClients
-    if(search){
+    if(search || sortDate){
       totalClients = await dbClients.find({
         selector,
       });
@@ -150,7 +167,6 @@ const getAllContactsController = async (req, res) => {
         limit: parseInt(limit),
         skip: parseInt(skip),
       });
-     
     }
    else if(selector.status){
        clients = await dbClients.find({
@@ -161,7 +177,7 @@ const getAllContactsController = async (req, res) => {
        totalClients = await dbClients.find({
         selector,
       });
-    }    else{
+    }   else{
        clients = await dbClients.find({
         selector,
         limit: parseInt(limit),
@@ -186,6 +202,16 @@ const getAllContactsController = async (req, res) => {
         return sortAlpha === "A-Z"
           ? aName.localeCompare(bName)
           : bName.localeCompare(aName);
+      });
+    }
+
+       if (dateOrder) {
+      contacts.sort((a, b) => {
+        const aDate = a.createdAt?.toLowerCase() || "";
+        const bDate = b.createdAt?.toLowerCase() || "";
+        return dateOrder === "falling"
+          ? aDate.localeCompare(bDate)
+          : bDate.localeCompare(aDate);
       });
     }
     // Eliminar solo el campo 'image' de cada contacto

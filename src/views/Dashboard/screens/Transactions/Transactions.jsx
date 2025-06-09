@@ -26,6 +26,7 @@ import { useTranslation } from "react-i18next";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
 import { selectDocument, setDocsTableLength, setFirstTimeDocs } from "../../../../slices/userSlices";
 import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
+import AgoDate from "../../../../utils/agoDateUtil";
 
 const Docs = () => {
   const [t] = useTranslation("Transctions");
@@ -201,6 +202,8 @@ const Docs = () => {
         sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
         statusFilter: selectedOption.Estado,
         sortQuantity: selectedOption.Generado,
+        sortDate: selectedOption.dateFilter,
+        dateOrder:selectedOption.dateOrder
       })
     );
 
@@ -499,7 +502,8 @@ const Docs = () => {
     { label: t("descriptionAndCategory"), key: "description" },
     { label: t("notes"), key: "tag" },
     { label: t("total"), key: "total" },
-    { label: t("date"), key: "date" },
+    // { label: t("date"), key: "date" },
+    { label: t("from"), key: "createdAt" },
     { label: t("maturity"), key: "expirationDate" },
     { label: t("payMethod"), key: "payMethod" },
     { label: t("state"), key: "state" },
@@ -591,6 +595,25 @@ const Docs = () => {
         { display: t("lowerToHigher"), value: "Menor a mayor" },
       ],
     },
+    {
+      name: "dateFilter",
+      label: t("dateFilter"),
+      subOptions: [
+        { display: t('1month'), value: "1month" },
+        { display: t('3month'), value: "3month" },
+        { display: t('6month'), value: "6month" },
+        { display: t('1year'), value: "1year" },
+        
+      ],
+    },
+    {
+      name: "dateOrder",
+      label: t("dateOrder"),
+      subOptions: [
+        { display: t('ascendant'), value: "ascendant" },
+        { display: t('falling'), value: "falling" },
+      ],
+    },
   ];
   const handleCloseNewContact = () => {
     setIsAnimating(true);
@@ -603,6 +626,8 @@ const Docs = () => {
   };
 
   const [fileNameS3, setFileNameS3] = useState(null);
+
+  console.log('esto es mockDocs',mockDocs)
   return (
     <PanelTemplate
       setSwiped={setSwiped}

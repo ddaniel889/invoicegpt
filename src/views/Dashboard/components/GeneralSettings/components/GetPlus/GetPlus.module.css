@@ -1,0 +1,113 @@
+.container {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 0px;
+  background: var(--white-background);
+  /* border-radius: 12px; */
+  /* box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); */
+}
+
+/* Fila general */
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  background: #ffffff;
+  border-radius: 8px;
+}
+
+/* Borde inferior para la primera línea */
+.rowBorderBottom {
+  border-bottom: 1px solid #ccc;
+}
+
+.amount {
+  font-weight: 600;
+  color: #2e7d32;
+}
+
+.labelBold {
+  font-weight: bold;
+  color: #333;
+}
+
+.greyText {
+  color: #888;
+}
+
+.blackText {
+  color: #000;
+  font-weight: 500;
+}
+
+.historyButton {
+  background: none;
+  border: none;
+  color: #0070f3;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Contenedor tipo hamburguesa */
+.blockGroup {
+  background: #ffffff;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* Fila dentro del bloque hamburguesa */
+.groupRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #eee;
+  padding: 20px 16px;
+}
+
+.topRadius {
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  border-top: none;
+}
+
+.bottomRadius {
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+.limitControls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.controlButton {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: #eee;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.limitInput {
+  width: 80px;
+  padding: 4px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  text-align: center;
+  background-color: var(--f6-background);
+}
+
+.displayColumn{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}

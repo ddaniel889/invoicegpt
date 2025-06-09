@@ -19,6 +19,7 @@ import { ReactComponent as GrayTagIcon } from "../../assets/grayTagIcon.svg";
 import { ReactComponent as GreenCopyIcon } from "../../assets/greenCopyIcon.svg";
 import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
+import {ReactComponent as Lupa} from "../../assets/searchGray.svg"
 import ImageEmpty from "../../assets/ImageEmpty.svg";
 import { ReactComponent as BlackCheckboxIcon } from "../../assets/blackCheckboxIcon.svg";
 import { getOneContact } from "../../../../actions/contacts";
@@ -263,8 +264,43 @@ const NewProduct = ({
   const [showInput, setShowInput] = useState(false);
   const inputRef = useRef(null);
   const [inputValue, setInputValue] = useState("")
-  
-  
+  const [inputValueAssetPopup, setInputValueAssetPopup] = useState("")
+  const [focused, setFocused] = useState(false)
+   const contactsRef = useRef(null);
+
+
+
+   const handleAssetClick = (asset) => {
+                            setUserData((prev) => ({
+                          ...prev,
+                          insumo: [
+                            ...(Array.isArray(prev.insumo) ? prev.insumo : []),
+                            {
+                              id: asset._id,
+                              img: asset.image,
+                              name: asset.name,
+                              description: asset.description,
+                              unitPrice: asset.baseImport || 0,
+                              sku: 0,
+                              tax: asset.taxQuantity || 0,
+                            },
+                          ],
+                        }));
+
+   }
+
+     // Manejar clics fuera del contenedor de contactos
+  const handleBlur = (event) => {
+    setTimeout(() => {
+      if (
+        contactsRef.current &&
+        !contactsRef.current.contains(event.relatedTarget)
+      ) {
+        setFocused(false);
+      }
+    }, 100);
+  };
+
   useEffect(() => {
     if (showInput && inputRef.current) {
       inputRef.current.focus();
@@ -281,6 +317,8 @@ const NewProduct = ({
     insumo: [],
     substitute: [],
   });
+
+     console.log('esto es userData', userData)
 
   const [image, setImage] = useState({});
 
@@ -321,7 +359,7 @@ const NewProduct = ({
     // setStateAsset(responseDoc.payload.assets || []);
     // setStateContact(responseDoc.payload.contact);
   }
-  
+
 
 
 
@@ -337,7 +375,7 @@ const NewProduct = ({
       setAssetState(true);
       fn();
     } else if (asset) {
-      
+
       setAssetState(true)
     };
   }, []);
@@ -575,7 +613,7 @@ fn()
       insumo: prev.insumo.filter((insumo) => insumo.id !== id),
     }));
   };
-  
+
   const handleChangeInsumo = (id, field, value) => {
     setUserData((prev) => ({
       ...prev,
@@ -590,7 +628,7 @@ fn()
       substitute: prev.substitute.filter((substitute) => substitute.id !== id),
     }));
   };
-  
+
   const handleChangeSubstitute = (id, field, value) => {
     setUserData((prev) => ({
       ...prev,
@@ -599,12 +637,12 @@ fn()
       ),
     }));
   };
-  
+
   const renderRowInsumo = (row, index) => {
     const isEditing = selectedInsumo === row.id;
 
-         
-  
+
+
     return (
       <tr key={row.id} className={styles.insumoRow}>
         <td style={{ minWidth: "70px", width: "70px", maxWidth: "70px" }}>
@@ -635,7 +673,7 @@ fn()
             </div>
           </div>
         </td>
-  
+
         <td>
           {isEditing ? (
             <input
@@ -647,7 +685,7 @@ fn()
             row.unitPrice
           )}
         </td>
-  
+
         <td>
           {isEditing ? (
             <input
@@ -659,7 +697,7 @@ fn()
             row.sku
           )}
         </td>
-  
+
         <td>
           {isEditing ? (
             <input
@@ -671,7 +709,7 @@ fn()
             `${row.tax}%`
           )}
         </td>
-  
+
         <td style={{ width: "30px", minWidth: "30px", maxWidth: "30px" }}>
           <div className={styles.btnInsumoinfo}>
             <div className={styles.editBtn}>
@@ -692,7 +730,7 @@ fn()
   };
   const renderRowSubstitute = (row, index) => {
     const isEditing = selectedSubtitute === row.id;
-  
+
     return (
       <tr key={row.id} className={styles.insumoRow}>
         <td style={{ minWidth: "70px", width: "70px", maxWidth: "70px" }}>
@@ -723,7 +761,7 @@ fn()
             </div>
           </div>
         </td>
-  
+
         <td>
           {isEditing ? (
             <input
@@ -735,7 +773,7 @@ fn()
             row.unitPrice
           )}
         </td>
-  
+
         <td>
           {isEditing ? (
             <input
@@ -747,7 +785,7 @@ fn()
             row.sku
           )}
         </td>
-  
+
         <td>
           {isEditing ? (
             <input
@@ -759,7 +797,7 @@ fn()
             `${row.tax}%`
           )}
         </td>
-  
+
         <td style={{ width: "30px", minWidth: "30px", maxWidth: "30px" }}>
           <div className={styles.btnInsumoinfo}>
             <div className={styles.editBtn}>
@@ -780,7 +818,7 @@ fn()
   };
   const renderRowDoc = (row, index) => {
     const isEditing = selectedSubtitute === row.id;
-  
+
     return (
       <tr key={row.id} className={styles.insumoRow}>
         <td style={{ minWidth: "70px", width: "70px", maxWidth: "70px" }}>
@@ -811,15 +849,15 @@ fn()
             </div>
           </div>
         </td>
-  
+
         <td>
             {row.total}
         </td>
         <td>
             {row.date}
         </td>
-  
-       
+
+
         {/* <td style={{ width: "30px", minWidth: "30px", maxWidth: "30px" }}>
           <div className={styles.btnInsumoinfo}>
             <div className={styles.editBtn}>
@@ -885,17 +923,17 @@ fn()
   const [editingFileTitle,setEditingFileTitle] = useState(false)
   const inputTitleFile = useRef(null)
 
-  
+
   useEffect(() => {
     if (editingFileTitle && inputTitleFile.current) {
       inputTitleFile.current.focus();
     }
   }, [editingFileTitle]);
-  
+
 
   const handleBtnsActions = (type) => {
     if (!userData) return;
-  
+
     const { companyPhoneNumber, webSite, companyEmail } = userData;
     switch (type) {
       case 'clipboard':
@@ -907,14 +945,14 @@ fn()
             setCopyclipboard(false)
           }, 5000);
         break;
-  
+
       case 'callPhoneNumber':
         if (companyPhoneNumber?.length > 0) {
           const { code, number } = companyPhoneNumber[0];
           window.location.href = `tel:${code}${number}`;
         }
         break;
-  
+
       case 'website':
         if (webSite) {
           const formattedWebsite = webSite.startsWith('http://') || webSite.startsWith('https://')
@@ -923,13 +961,13 @@ fn()
           window.open(formattedWebsite, '_blank');
         }
         break;
-  
+
       case 'email':
         if (companyEmail) {
           window.location.href = `mailto:${companyEmail}`;
         }
         break;
-        
+
         case "inputFileTitle":
           setEditingFileTitle((prev) => !prev)
         break;
@@ -940,7 +978,7 @@ fn()
 
 
  const [localCategory, setLocalCategory] = useState(false)
-    
+
       const fnCategoryFind = async () => {
         const {payload} = await dispatch(getVariable({type:'category'}))
         if(payload?.data[0]?.assets?.length > 0){}
@@ -966,8 +1004,8 @@ fn()
        setLocalCategory(true)
       }
     },[])
-    
-    
+
+
     const handleCategory = () => {
       const fn = async () => {
        let {payload} = await dispatch(getVariable({type:'category'}))
@@ -981,14 +1019,12 @@ fn()
       await dispatch(getVariable({type:'category'}))
         }
        }
-    
-       
+
+
       fn()
       setInputValue(null)
       setShowInput(false);
       }
-
-      console.log('esto es category', category)
 
 
   return (
@@ -1087,7 +1123,7 @@ fn()
                        }} >
                       <GrayTagIcon className={showAddTags && styles.activeBtn}/>
                     </Button>
-                  
+
                     </div>
                     <div className={styles.tagsContainer}>
                       {userData?.selectedTags?.map((tag) => (
@@ -1137,7 +1173,7 @@ fn()
                                                   >
                                                     {t(cat)}
                                                   </button>
-                      
+
                                                   {index === 0 && showInput && (
                                                     <input
                                                       value={inputValue}
@@ -1156,7 +1192,7 @@ fn()
                                                         marginLeft: "8px",
                                                         background: "white",
                                                         width: "fit-content",
-                                                        outline: 'none', 
+                                                        outline: 'none',
                                                         border: 'none'
                                                       }}
                                                     />
@@ -1596,7 +1632,7 @@ fn()
                                 disabled={!editingTax}
                               />
                             )}
-                            
+
                             <div className={styles.btnContainer}>
                               <Button
                                 type="button"
@@ -1647,7 +1683,7 @@ fn()
                                 disabled={!retention}
                               />
                             )}
-                            
+
                             <div className={styles.btnContainer}>
                               <Button
                                 type="button"
@@ -1702,6 +1738,35 @@ fn()
                     {t("complementaryAndSubstitute")}
                   </h3>
                   <div className={styles.infoLabelIdentification}>
+                        <div
+                              className={styles.inputContainer}
+                              // style={{ background: !editing && "transparent" }}
+                            >
+                              <Lupa />
+                              <input
+                                type="text"
+                                placeholder={t('searchForAssets')}
+                                // disabled={!editing}
+                                onFocus={() => setFocused(true)}
+                                onBlur={handleBlur}
+                                onChange={(e) => setInputValueAssetPopup(e.target.value)}
+                                value={inputValueAssetPopup}
+                                className={styles.searchContactInput}
+                              />
+                              {focused && inputValueAssetPopup.length > 0 && (
+                                <ContactsPopup
+                                  ref={contactsRef}
+                                  // handleContactClick={handleContactClick}
+                                  handleAssetClick={handleAssetClick}
+                                  // setShowNewContact={setShowNewContact}
+                                  type={'asset'}
+                                  inputValue={inputValueAssetPopup}
+                                  // setNewContact={setNewContact}
+                                  // setNewAsset={setNewAsset}
+                                  father={"newAsset"}
+                                />
+                              )}
+                            </div>
                     <Button
                       type="white"
                       action={() => {
@@ -1747,7 +1812,7 @@ fn()
 
 
 
-                  
+
                   <div className={styles.infoLabelIdentification}>
                     <Button
                       type="white"
@@ -1983,10 +2048,10 @@ fn()
                     {t("transactions")} {userData?.docs?.length > 0 && `(${userData?.docs?.length})`}
                   </h3>
                   <div className={styles.infoLabelIdentification}>
-                  
+
 
                     {userData?.docs?.length == 0 || !userData?.docs ? (
-                      
+
                       <SkeletonScreen
                         labelText={t("thisAssetNotHaveDoc")}
                         helperText={t("assetsListeredHere")}
@@ -2007,7 +2072,7 @@ fn()
 
 
 
-              
+
 
 
 
@@ -2021,7 +2086,7 @@ fn()
             sticky={true}
           /> */}
 
-          
+
           </div>
         </ModalTemplate>
       </div>

@@ -154,7 +154,7 @@ const ContactsPopup = forwardRef(
             </div>
           ))
         ) : null}
-      {(type === 'asset'|| type === 'contact') && 
+      {(type === 'asset' && father !== 'newAsset' || type === 'contact') && 
         <div
           className={styles.newContactInfoClient}
           onClick={() => { 
