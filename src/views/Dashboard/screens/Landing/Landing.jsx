@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./Landing.module.css";
 import Navbar from "../../components/Navbar/Navbar";
 import NavHeader from "../../components/NavHeader/NavHeader";
@@ -9,19 +9,29 @@ import { useParams } from "react-router-dom";
 import { reinitI18n } from "../../../../i18";
 
 const Landing = () => {
-  const params = useParams()
-  localStorage.setItem('translationId', params.id)
-  if (params.referralCode) {
-    localStorage.setItem('referralCode', params.referralCode);
-  }
-  reinitI18n(); 
+  const params = useParams();
+  const [idVariant, setIdVariant] = useState();
+
+  useEffect(() => {
+    console.log('test',params.id)
+    if (params.id) {
+      localStorage.setItem("translationId", params.id);
+      setIdVariant(params.id);
+    }
+    if (params.referralCode) {
+      localStorage.setItem("referralCode", params.referralCode);
+    }
+
+    reinitI18n();
+  }, [params.id, params.referralCode]); // Ejecutar solo cuando cambien estos valores
+
   return (
     <div className={styles.landingContainer}>
-      <Navbar />
-      <NavHeader />
+      <Navbar  />
+      <NavHeader  />
       <Packs />
       <CookiePopup />
-      <FooterLanding/>
+      <FooterLanding  />
     </div>
   );
 };

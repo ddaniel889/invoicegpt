@@ -143,7 +143,9 @@
   font-weight: 400;
   background: #10a37f;
   width: 100%;
-  max-width: 200px;
+  min-width: 200px;
+  max-width: fit-content;
+  padding: 4px 8px;
   height: 57px;
   min-height: 57px;
   text-decoration: none;
@@ -152,6 +154,7 @@
   -moz-border-radius: 999px;
   -ms-border-radius: 999px;
   -o-border-radius: 999px;
+  text-wrap: nowrap;
   img {
     height: 10px;
   }

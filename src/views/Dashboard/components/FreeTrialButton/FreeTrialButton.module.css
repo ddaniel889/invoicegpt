@@ -19,6 +19,7 @@
   -moz-border-radius: 999px;
   -ms-border-radius: 999px;
   -o-border-radius: 999px;
+  text-wrap: nowrap;
   img {
     height: 15px;
   }
