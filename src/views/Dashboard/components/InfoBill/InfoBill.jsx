@@ -79,6 +79,20 @@ const InfoBill = ({
     info3: false,
   });
 
+  const [expandedId, setExpandedId] = useState(null);
+  const [indexSelected, setIndexSelected] = useState(null)
+  const [update, setUpdate] = useState(false)
+
+const toggleExpanded = (id, index) => {
+  if(id === expandedId){
+    setExpandedId(null);
+  setIndexSelected(null)
+  }else{
+    setExpandedId(prev => (prev === id ? null : id));
+    setIndexSelected(index)
+  }
+};
+
   console.log('esto es stateAsset',stateAsset)
 
   const toggleEditing = (id) => {
@@ -151,7 +165,8 @@ const InfoBill = ({
     }
   };
 
-  const handleInputChange = (id, field, value) => {
+  const handleInputChange = (id, field, value, index) => {
+    setUpdate(index)
     setStateAsset((prev) =>
       prev.map((article) =>
         article._id === id ? { ...article, [field]: value } : article
@@ -246,111 +261,137 @@ const InfoBill = ({
 
   return (
     <div className={styles.infoBillContainer}>
-<div className={styles.btnSectionsSelector}>
-  <button onClick={() => setSelectedSection(0)} className={selectedSection == 0 && styles.sectionSelect}><DocSectionIcon/></button>
-  <button onClick={() => setSelectedSection(1)} className={selectedSection == 1 && styles.sectionSelect}><ContactSectionIcon/></button>
-  <button onClick={() => setSelectedSection(2)} className={selectedSection == 2 && styles.sectionSelect}><AssettSectionIcon/></button>
-</div>
-{selectedSection === 0 ? (
-  <DocSection stateDoc={stateDoc} setStateDoc={setStateDoc}/>
-) : selectedSection === 1 ? (
-  <div>
-         <InfoClientBill
-          textareaPlaceHolder={t("textareaPlaceHolderContact")}
-          urlImg={profileImage}
-          placeholderInput={t("placeholderInputContact")}
-          setShowNewContact={setShowNewContactPopup}
-          contact={stateContact}
-          setStateContact={setStateContact}
-          stateDoc={stateDoc}
-          textHeader={t("textHeader")}
-          type="contact"
-          setNewAssetFather={setNewAsset}
-        />
-  </div>
-) : selectedSection === 2 ? (
-                  <div
-                    className={styles.inputContainer}
-                    // style={{ background: !editing && "transparent" }}
-                  >
-                    <Lupa />
-                    <input
-                      type="text"
-                      placeholder={'Buscar Activos'}
-                      // disabled={!editing}
-                      onFocus={() => setIsFocused(true)}
-                      onBlur={handleBlur}
-                      onChange={(e) => setInputValue(e.target.value)}
-                      value={inputValue}
-                      className={styles.searchContactInput}
-                    />
-                    {isFocused && inputValue.length > 0 && (
-                      <ContactsPopup
-                        ref={contactsRef}
-                        // handleContactClick={handleContactClick}
-                        handleAssetClick={handleAssetClick}
-                        // setShowNewContact={setShowNewContact}
-                        type={'asset'}
-                        inputValue={inputValue}
-                        // setNewContact={setNewContact}
-                        setNewAsset={setNewAsset}
-                      />
-                    )}
-                  </div>):""}
-
-  {stateAsset.length > 0 ?(
-    <DndContext
-    collisionDetection={closestCenter}
-    onDragEnd={handleDragEnd}
-  >
-    <SortableContext items={stateAsset.map((item) => item._id)}>
-      <div
-        className={styles.parametersInfo}
-        style={{
-          height: seeArticles ? "auto" : "0px",
-          padding: seeArticles ? "20px 0" : "0px",
-          borderBottom: !seeArticles && "1px solid transparent",
-        }}
-      >
-        <div className={styles.articleBill}>
-
-          {stateAsset.map((item) => (
-            <AssetLine
-              key={item._id}
-              article={item}
-              id={item._id}
-              articlesEditing={articlesEditing}
-              editBaseImport={editBaseImport}
-              toggleArticleEditing={toggleArticleEditing}
-              handleDeleteActivo={handleDeleteActivo}
-              setShowTaxModal={setShowTaxModal}
-              setShowDiscountModal={setShowDiscountModal}
-              handleEditBaseImport={handleEditBaseImport}
-              handleInputChange={handleInputChange}
-              handleDeleteAsset={handleDeleteAsset}
-              setNewAsset={setNewAsset}
-              taxQuantity={taxQuantity}
-              setEditingTax={setEditingTax}
-              editingTax={editingTax}
-              handleInputChangeDiscount={handleInputChangeDiscount}
-              discountQuantity={discountQuantity}
-              editingDiscount={editingDiscount}
-            />
-          ))}
-        </div>
+      <div className={styles.btnSectionsSelector}>
+        <button
+          onClick={() => setSelectedSection(0)}
+          className={selectedSection == 0 && styles.sectionSelect}
+        >
+          <DocSectionIcon />
+        </button>
+        <button
+          onClick={() => setSelectedSection(1)}
+          className={selectedSection == 1 && styles.sectionSelect}
+        >
+          <ContactSectionIcon />
+        </button>
+        <button
+          onClick={() => setSelectedSection(2)}
+          className={selectedSection == 2 && styles.sectionSelect}
+        >
+          <AssettSectionIcon />
+        </button>
       </div>
-    </SortableContext>
-  </DndContext>
-  ) : <div className={styles.skeletonScreenInfoBill}>
-  <SkeletonScreen
-            labelText={t("noAssetFound")}
-            helperText={t("yourAssetsListedHere")}
-            showInput={true}
-            enableLabelClick={false}
+      {selectedSection === 0 ? (
+        <DocSection stateDoc={stateDoc} setStateDoc={setStateDoc} />
+      ) : selectedSection === 1 ? (
+        <div>
+          <InfoClientBill
+            textareaPlaceHolder={t("textareaPlaceHolderContact")}
+            urlImg={profileImage}
+            placeholderInput={t("placeholderInputContact")}
+            setShowNewContact={setShowNewContactPopup}
+            contact={stateContact}
+            setStateContact={setStateContact}
+            stateDoc={stateDoc}
+            textHeader={t("textHeader")}
+            type="contact"
+            setNewAssetFather={setNewAsset}
           />
-  </div>
- 
-}
+        </div>
+      ) : selectedSection === 2 ? (
+        <>
+          <div
+            className={styles.inputContainer}
+            // style={{ background: !editing && "transparent" }}
+          >
+            <Lupa />
+            <input
+              type="text"
+              placeholder={"Buscar Activos"}
+              // disabled={!editing}
+              onFocus={() => setIsFocused(true)}
+              onBlur={handleBlur}
+              onChange={(e) => setInputValue(e.target.value)}
+              value={inputValue}
+              className={styles.searchContactInput}
+            />
+            {isFocused && inputValue.length > 0 && (
+              <ContactsPopup
+                ref={contactsRef}
+                // handleContactClick={handleContactClick}
+                handleAssetClick={handleAssetClick}
+                // setShowNewContact={setShowNewContact}
+                type={"asset"}
+                inputValue={inputValue}
+                // setNewContact={setNewContact}
+                setNewAsset={setNewAsset}
+              />
+            )}
+          </div>
+
+          {stateAsset.length > 0 ? (
+            <DndContext
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
+              <SortableContext items={stateAsset.map((item) => item._id)}>
+                <div
+                  className={styles.parametersInfo}
+                  style={{
+                    height: seeArticles ? "auto" : "0px",
+                    padding: seeArticles ? "20px 0" : "0px",
+                    borderBottom: !seeArticles && "1px solid transparent",
+                  }}
+                >
+                  <div className={styles.articleBill}>
+                    {stateAsset.map((item, index) => (
+                      <AssetLine
+                        update={update}
+                        setUpdate={setUpdate}
+                        endItem={stateAsset.length-1}
+                        index={index}
+                        indexSelected={indexSelected}
+                        expanded={expandedId === item._id}
+                        toggleExpanded={() => toggleExpanded(item._id, index)}
+                        key={item._id}
+                        article={item}
+                        id={item._id}
+                        articlesEditing={articlesEditing}
+                        editBaseImport={editBaseImport}
+                        toggleArticleEditing={toggleArticleEditing}
+                        handleDeleteActivo={handleDeleteActivo}
+                        setShowTaxModal={setShowTaxModal}
+                        setShowDiscountModal={setShowDiscountModal}
+                        handleEditBaseImport={handleEditBaseImport}
+                        handleInputChange={handleInputChange}
+                        handleDeleteAsset={handleDeleteAsset}
+                        setNewAsset={setNewAsset}
+                        taxQuantity={taxQuantity}
+                        setEditingTax={setEditingTax}
+                        editingTax={editingTax}
+                        handleInputChangeDiscount={handleInputChangeDiscount}
+                        discountQuantity={discountQuantity}
+                        editingDiscount={editingDiscount}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </SortableContext>
+            </DndContext>
+          ) : (
+            <div className={styles.skeletonScreenInfoBill}>
+              <SkeletonScreen
+                labelText={t("noAssetFound")}
+                helperText={t("yourAssetsListedHere")}
+                showInput={true}
+                enableLabelClick={false}
+              />
+            </div>
+          )}
+        </>
+      ) : (
+        ""
+      )}
 
       {/* <div className={styles.infoBill}>
         <InfoClientBill
