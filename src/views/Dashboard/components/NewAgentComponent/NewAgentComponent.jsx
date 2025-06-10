@@ -13,6 +13,10 @@ import { ReactComponent as MoreCasualGreenIcon } from "../../assets/MoreCasualGr
 import { ReactComponent as MoreFormalGreenIcon } from "../../assets/MoreFormalGreenIcon.svg";
 import { ReactComponent as ResumeGreenIcon } from "../../assets/ResumeGreenIcon.svg";
 import { ReactComponent as DetailGreenIcon } from "../../assets/DetailGreenIcon.svg";
+import { v4 as uuidv4 } from "uuid";
+import ImageEmpty from "../../assets/ImageEmpty.svg";
+import { ReactComponent as SearchGray } from "../../assets/searchGray.svg";
+import { ReactComponent as ArrowDown } from "../../assets/arrowDownBold.svg";
 import { ReactComponent as ConnectedAppsSettingIcon } from "../../assets/ConnectedAppsSettingIcon.svg";
 import { ReactComponent as PlayIcon } from "../../assets/PlayIcon.svg";
 import { ReactComponent as GreenCopyIcon } from "../../assets/greenCopyIcon.svg";
@@ -42,6 +46,9 @@ import VolumeSlider from "../VolumeSlider/VolumeSlider";
 import Formulario from "./Formulario";
 import Title from "./Ttitle";
 import Tab from "./Tab";
+import SliderRangeControl from "./SliderRangeControl/SliderRangeControl";
+import DeleteButton from "../DeleteButton/DeleteButton";
+import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
 
 const fileTypes = ["PDF", "PNG", "JPEG", "SVG", "XLS"];
 
@@ -70,7 +77,7 @@ const AgentTypes = [
 
 const NewAgentComponent = ({
   setShowNewAgent,
-  idSelectedAgent,//cambie todos los idSelectedAteng por localAgentId
+  idSelectedAgent, //cambie todos los idSelectedAteng por localAgentId
   userData, // los cambie por localAgent
   setUserData, // los cambie por setLocalAgent
   chatAgentId,
@@ -78,22 +85,29 @@ const NewAgentComponent = ({
 }) => {
   const data = AutomateDataComponent();
   const [t] = useTranslation("ChatView");
-
+const [showTestAgent,setShowTestAgent] = useState(false)
   const [tempInstruction, setTempInstruction] = useState("");
   const [language, setlanguage] = useState("");
+  const [filePayload, setFilePayload] = useState(null);
   const [inputCode, setInputCode] = useState("");
   const { user } = useSelector((state) => state.user);
   const dispatch = useDispatch();
   const [isLoadBot, setIsLoadBot] = useState(false);
   const { id } = useParams();
-  const [localAgentId, setLocalAgentId] = useState(idSelectedAgent)
-  const [localAgent, setLocalAgent] = useState(userData ? userData : {
-    Capabilities: [],
-    pinned: false,
-    tone: 3,
-    answer: 3,
-  })
-  const { agents, fatherNewAgent, idFatherNewAgent } = useSelector((state) => state.agents);
+  const [localAgentId, setLocalAgentId] = useState(idSelectedAgent);
+  const [localAgent, setLocalAgent] = useState(
+    userData
+      ? userData
+      : {
+          Capabilities: [],
+          pinned: false,
+          tone: 3,
+          answer: 3,
+        }
+  );
+  const { agents, fatherNewAgent, idFatherNewAgent } = useSelector(
+    (state) => state.agents
+  );
   const [allFiles, setAllFiles] = useState(false);
 
   const [contactData, setContactData] = useState({
@@ -124,41 +138,45 @@ const NewAgentComponent = ({
   const [selectedTypes, setSelectedTypes] = useState([]);
 
   useEffect(() => {
-    idSelectedAgent ? setLocalAgentId(idSelectedAgent) : setLocalAgentId(id)
+    idSelectedAgent ? setLocalAgentId(idSelectedAgent) : setLocalAgentId(id);
     if (!agents.length > 0) {
       const fn = async () => {
-        let agents = await dispatch(getAgents({}))
-        agents.payload
+        let agents = await dispatch(getAgents({}));
+        agents.payload;
 
-        if (agents.payload && agents.payload.agents && Array.isArray(agents.payload.agents)) {
+        if (
+          agents.payload &&
+          agents.payload.agents &&
+          Array.isArray(agents.payload.agents)
+        ) {
           if (idSelectedAgent || id) {
             const selectedAgent = idSelectedAgent
-              ? agents.payload.agents.find(agent => agent._id === idSelectedAgent)
-              : agents.payload.agents.find(agent => agent._id === id);
+              ? agents.payload.agents.find(
+                  (agent) => agent._id === idSelectedAgent
+                )
+              : agents.payload.agents.find((agent) => agent._id === id);
 
             if (selectedAgent) {
               setLocalAgent(selectedAgent);
             }
           }
         }
-      }
-      fn()
+      };
+      fn();
     }
 
     if (agents && agents.agents && Array.isArray(agents.agents)) {
       if (idSelectedAgent || id) {
         const selectedAgent = idSelectedAgent
-          ? agents.agents.find(agent => agent._id === idSelectedAgent)
-          : agents.agents.find(agent => agent._id === id);
+          ? agents.agents.find((agent) => agent._id === idSelectedAgent)
+          : agents.agents.find((agent) => agent._id === id);
 
         if (selectedAgent) {
           setLocalAgent(selectedAgent);
         }
       }
     }
-  }, [])
-
-
+  }, []);
 
   const [searchStatus, setSearchStatus] = useState(null);
 
@@ -166,7 +184,6 @@ const NewAgentComponent = ({
 
   //   dispatch(fetchByChat({ chatId: userData._id }));
   // }, [ dispatch]);
-
 
   const [tempCapabilities, setTempCapabilities] = useState({
     webSearch: false,
@@ -199,7 +216,6 @@ const NewAgentComponent = ({
   }, [localAgent]);
 
   const handleChange = ({ name, newValue }) => {
-
     // if (
     //   name === "webSearch" ||
     //   name === "dallEImageGeneration" ||
@@ -294,177 +310,248 @@ const NewAgentComponent = ({
   //   },
   // ];
 
-  const handleSendMessage = async (text = false, agent, file) => {
-    if (agent == "" || agent == undefined) {
-      setShowCorporativeModal(true);
-      setCorporativeTitle(t("itIsNecessarySelectAgent"));
-      setCorporativeMessage(t("selectAgentToEnableMessage"));
+  const handleSendMessage = async (
+    text = false,
+    agentInfo,
+    agentName,
+    agentId,
+    file,
+    newChat
+  ) => {
 
-      return;
-    }
+    // if(true){
+    //   const texto = new SpeechSynthesisUtterance("Hola, este es un ejemplo de texto a voz desde el navegador.");
+    //   texto.lang = "es-ES"; // Español
+    //   window.speechSynthesis.speak(texto);
+    // }
+
+
+
+    
     try {
       setIsLoadBot(true);
-
+    console.log('enviando mensaje')
       if (text) {
-        setMessages([
-          ...messages,
-          {
-            text: text,
-            type: "me",
-            agent: agent,
-            fileName: file?.name,
-            fileType: file?.type,
-          },
-        ]);
+        setMessages((prevMessages) => {
+          const newMessages = [
+            ...prevMessages,
+            {
+              text: text,
+              type: "me",
+              agent: agentName,
+              fileName: file?.name,
+              fileType: file?.type,
+            },
+          ];
+
+          // Recalcular los mensajes agrupados aquí
+          const groupedMessages = newMessages.reduce((acc, message) => {
+            let date = new Date(message.timestamp);
+            if (isNaN(date.getTime())) {
+              date = new Date(); // Establecer la fecha a "Hoy" si es inválida
+            }
+            const dayKey = date.toDateString(); // Agrupa por día (e.g., "Fri Apr 11 2025")
+
+            if (!acc[dayKey]) {
+              acc[dayKey] = [];
+            }
+            acc[dayKey].push(message);
+            return acc;
+          }, {});
+
+
+          return newMessages; // Devolver los nuevos mensajes
+        });
+
         setInputValue("");
       }
 
       // const chatId = user._id.split('_').pop()
       const userStorage = localStorage.getItem("user");
+
       const userJson = JSON.parse(userStorage);
       const token = userJson.accessToken;
+      const new_id = uuidv4();
+      let selectedChat;
+       selectedChat = new_id;
+      // else selectedChat = chatId;
 
-      await fetch(`${apiUrl}/api/chat/${chatAgentId}/messages`, {
-        method: "POST",
-        body: JSON.stringify({
-          text: text, // Manteniendo la variable text
-          agent: agent.name, // Agregando la variable agent
-          typeChat: "agentConfiguration",
-          file: file,
-          tone: agent.tone,
-          answer: agent.answer,
-          description: agent.description,
-          language: user?.language,
+      // navigate(`/admin/chat/${agentId}/${selectedChat}`);
 
-        }),
-        headers: {
-          "Content-Type": "application/octet-stream",
-          Authorization: `Bearer ${token}`,
-        },
-      }).then((response) => {
+      if (newChat) {
         setIsLoadBot(false);
+        setMessages("");
+      } else {
+        // action agent
+        const frontendTime = Date.now();
+        await fetch(`${apiUrl}/api/chat/${selectedChat}/messages`, {
+          method: "POST",
+          body: JSON.stringify({
+            text: text, // Manteniendo la variable text
+            agent: agentName, // Agregando la variable agent
+            tone: agentInfo.tone,
+            answer: agentInfo.answer,
+            description: agentInfo.description,
+            file: file,
+            language: user?.language,
+          }),
+          headers: {
+            "Content-Type": "application/octet-stream",
+            Authorization: `Bearer ${token}`,
+          },
+        }).then((response) => {
+          setIsLoadBot(false);
+          if (response.ok) {
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let accumulatedChunks = "";
+            let accumulatedText = "";
 
-        if (response.ok) {
-          const reader = response.body.getReader();
-          const decoder = new TextDecoder();
-          let accumulatedChunks = "";
-          let accumulatedText = "";
+            const insertMessageBot = ({
+              text,
+              isGraph = false,
+              isApi = false,
+              isAction = false,
+            }) => {
+              // if (newChat) setMessages("");
+              // else {
+              setMessages((prevMessages) => {
+                const newMessages = [...prevMessages];
 
-          const insertMessageBot = ({
-            text,
-            isGraph = false,
-            isApi = false,
-          }) => {
-            setMessages((prevMessages) => {
-              const newMessages = [...prevMessages];
-              accumulatedText += text;
+                if (isAction) {
+                  accumulatedText = JSON.parse(text);
+                } else {
+                  accumulatedText += text;
+                }
 
-              if (
-                newMessages.length > 0 &&
-                newMessages[newMessages.length - 1].type === "bot"
-              ) {
-                newMessages[newMessages.length - 1].text = accumulatedText;
-                newMessages[newMessages.length - 1].isGraph = isGraph;
-                newMessages[newMessages.length - 1].isApi = isApi;
-              } else {
-                newMessages.push({
-                  // text: content,
-                  text: accumulatedText,
-                  type: "bot",
-                  isGraph: isGraph,
-                  isApi: isApi,
-                });
-              }
-              return newMessages;
-            });
-          };
+                if (
+                  newMessages.length > 0 &&
+                  newMessages[newMessages.length - 1].type === "bot"
+                ) {
+                  newMessages[newMessages.length - 1].text = accumulatedText;
+                  newMessages[newMessages.length - 1].isGraph = isGraph;
+                  newMessages[newMessages.length - 1].isApi = isApi;
+                  newMessages[newMessages.length - 1].isAction = isAction;
+                } else {
+                  newMessages.push({
+                    // text: content,
+                    text: accumulatedText,
+                    type: "bot",
+                    isGraph: isGraph,
+                    isApi: isApi,
+                    isAction: isAction,
+                  });
+                }
+                return newMessages;
+              });
+              // }
+            };
 
-          const processStream = async () => {
-            while (true) {
-              const { done, value } = await reader.read();
-              if (done) break;
+            const processStream = async () => {
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
 
-              const chunk = decoder.decode(value, { stream: true });
-              accumulatedChunks += chunk;
+                const chunk = decoder.decode(value, { stream: true });
+                accumulatedChunks += chunk;
 
-              let lines = accumulatedChunks.split("\n");
-              accumulatedChunks = lines.pop();
+                let lines = accumulatedChunks.split("\n");
+                accumulatedChunks = lines.pop();
 
-              for (const line of lines) {
-                if (line.trim()) {
-                  try {
-                    const chunk = JSON.parse(line);
-                    // const text = chunk.data.text;
-                    const { text, type } = chunk.data;
-
-                    // Verificar si es un gráfico
-                    if (type === "graph") {
-                      const mermaidCode = `pie
+                for (const line of lines) {
+                  if (line.trim()) {
+                    try {
+                      const chunk = JSON.parse(line);
+                      // const text = chunk.data.text;
+                      const { text, type } = chunk.data;
+                      setTokenInput(chunk?.data?.input.token)
+                      setTokenOutput(chunk?.data?.output.token)
+                      setShowInfoMessage(true)
+                      console.log('esta es la informacion del chunk',chunk)
+                      const backendTime = chunk?.finishedAt;
+                      const diff = frontendTime - backendTime;
+                      setTimeToFinishResponse(backendTime)
+                      // Verificar si es un
+                      if (type === "graph") {
+                        const mermaidCode = `pie
                       title ${text.title || "Distribución"}
                   ${text.slices
-                          .map(
-                            (slice) =>
-                              `    "${slice.name || slice.label}" : ${slice.value || slice.count}`
-                          )
-                          .join("\n")}`;
+                            .map(
+                              (slice) =>
+                                `    "${slice.name || slice.label}" : ${slice.value || slice.count}`
+                            )
+                            .join("\n")}`;
 
+                        // Crear un ID único para el div del gráfico
+                        const graphId = `mermaid-${Date.now()}`;
 
-                      // Crear un ID único para el div del gráfico
-                      const graphId = `mermaid-${Date.now()}`;
-
-                      try {
-                        // Renderizar el gráfico
-                        const { svg } = await mermaid.render(
-                          graphId,
-                          mermaidCode
-                        );
-                        insertMessageBot({
-                          text: `<div class="${styles.mermaidGraph}">${svg}</div>`,
-                          isGraph: true,
+                        try {
+                          // Renderizar el gráfico
+                          const { svg } = await mermaid.render(
+                            graphId,
+                            mermaidCode
+                          );
+                          insertMessageBot({
+                            text: `<div class="${styles.mermaidGraph}">${svg}</div>`,
+                            isGraph: true,
+                          });
+                        } catch (mermaidError) {
+                          console.error(
+                            "Error renderizando gráfico:",
+                            mermaidError
+                          );
+                          insertMessageBot({
+                            text: `Error en el gráfico`,
+                          });
+                        }
+                      } else if (type === "api") {
+                        insertMessageBot({ text, isApi: true });
+                      } else if (type == "voice") {
+                        accumulatedText = ""
+                        insertMessageBot({ text, isVoice: true });
+                        const texto = new SpeechSynthesisUtterance(text);
+                        texto.lang = "es-ES";
+                        window.speechSynthesis.speak(texto);
+                      } else if (type == "action") {
+                        accumulatedText = ""
+                        insertMessageBot({ text, isAction: true });
+                      } else if (type == "pause") {
+                        accumulatedText = ""
+                        setMessages((prevMessages) => {
+                          const newMessages = [...prevMessages];
+                          newMessages.push({ text: "parar el mensaje", type: "pause" });
+                          return newMessages;
                         });
-                      } catch (mermaidError) {
-                        console.error(
-                          "Error renderizando gráfico:",
-                          mermaidError
-                        );
-                        insertMessageBot({
-                          text: `Error en el gráfico`,
-                        });
+                        // insertMessageBot({ text, isPause: true });
+                      } else {
+
+                        // Mensaje normal de texto
+                        insertMessageBot({ text });
                       }
-                    } else if (type === "api") {
-                      insertMessageBot({ text, isApi: true });
-                    } else {
-                      // Mensaje normal de texto
-                      insertMessageBot({ text });
+                    } catch (error) {
+                      console.error("Failed to parse JSON:", error);
                     }
-                  } catch (error) {
-                    console.error("Failed to parse JSON:", error);
                   }
                 }
               }
-            }
-          };
-          processStream()
-            .then(() => { })
-            .catch(console.error);
-        }
-      });
+            };
+
+            processStream()
+              .then(() => { })
+              .catch(console.error);
+          }
+        });
+      }
     } catch (error) {
       console.error("error handleSendMessage", error);
     }
   };
+
   const handleChat = (action) => {
-    if (action.id == 0) {
-      navigate(`/admin/panel`);
-    } else if (action.id == 1) {
-      navigate(`/admin/home`);
-    } else if (action.id == 5) {
-      navigate(`/contact`);
-    } else if (!action.id) {
+  
       // handleSendMessage(action.text, userData, action.file);
-      handleSendMessage(action.text, localAgent, action.file);
-    };
-  }
+      handleSendMessage(action.text, localAgent, localAgent.name,action.file);
+  };
 
   const navigate = useNavigate();
 
@@ -511,8 +598,9 @@ const NewAgentComponent = ({
       );
       // setShowNewAgent ? setShowNewAgent(false): fatherNewAgent === 'chat' ? navigate(`/admin/chat`):navigate(`/admin/chat/${id}`)
     } else {
-
-      const responseCreateAgent = await dispatch(createAgent({ userData: updatedUserData }));
+      const responseCreateAgent = await dispatch(
+        createAgent({ userData: updatedUserData })
+      );
       // setSelectedAgent && setSelectedAgent({
       //   _id: responseCreateAgent?.payload?.agent._id,
       //   img: responseCreateAgent?.payload?.agent.img,
@@ -522,43 +610,47 @@ const NewAgentComponent = ({
       // });
 
       // setLocalAgentId(responseCreateAgent?.payload?.agent._id,)
-      dispatch(setSelectedAgentSlice({
-        _id: responseCreateAgent?.payload?.agent._id,
-        img: responseCreateAgent?.payload?.agent.img,
-        name: responseCreateAgent?.payload?.agent.name,
-        pinned: responseCreateAgent?.payload?.agent.pinned,
-        instructions: responseCreateAgent?.payload?.agent.instructions,
-      }))
-      navigate(`/admin/chat/${responseCreateAgent.payload.agent._id}`)
+      dispatch(
+        setSelectedAgentSlice({
+          _id: responseCreateAgent?.payload?.agent._id,
+          img: responseCreateAgent?.payload?.agent.img,
+          name: responseCreateAgent?.payload?.agent.name,
+          pinned: responseCreateAgent?.payload?.agent.pinned,
+          instructions: responseCreateAgent?.payload?.agent.instructions,
+        })
+      );
+      navigate(`/admin/chat/${responseCreateAgent.payload.agent._id}`);
     }
     dispatch(getAgents({}));
   };
 
-  useEffect(() => {
-    if (localAgentId) {
-      const fetchAgentData = async () => {
+  useEffect(
+    () => {
+      if (localAgentId) {
+        const fetchAgentData = async () => {
+          dispatch(getAgentById({ localAgentId, setUserData, setlanguage }));
 
-        dispatch(getAgentById({ localAgentId, setUserData, setlanguage }));
+          const responseImage = await dispatch(
+            getImagesAgents({ agentIds: localAgentId })
+          );
 
-        const responseImage = await dispatch(getImagesAgents({ agentIds: localAgentId }));
+          const agentImage = responseImage.payload.images[0].image;
 
-        const agentImage = responseImage.payload.images[0].image;
+          if (agentImage) {
+            // setUserData((prevData) => ({
+            //   ...prevData,
+            //   image: agentImage, // Actualiza el campo image con la imagen obtenida
+            // }));
+            setLocalAgent((prevData) => ({
+              ...prevData,
+              image: agentImage, // Actualiza el campo image con la imagen obtenida
+            }));
+          }
+        };
 
-        if (agentImage) {
-          // setUserData((prevData) => ({
-          //   ...prevData,
-          //   image: agentImage, // Actualiza el campo image con la imagen obtenida
-          // }));
-          setLocalAgent((prevData) => ({
-            ...prevData,
-            image: agentImage, // Actualiza el campo image con la imagen obtenida
-          }));
-        }
-      };
-
-      fetchAgentData(); // Llama la función async
-    }
-  },
+        fetchAgentData(); // Llama la función async
+      }
+    },
     // [localAgentId, userData._id]
     [localAgentId, localAgent._id]
   );
@@ -587,13 +679,16 @@ const NewAgentComponent = ({
   const [editInstructions, setEditInstructions] = useState(false);
   const [editAIModel, setEditAIModel] = useState(false);
   const { currentChat, loading } = useSelector((state) => state.chat);
-  useEffect(() => {
-    const search = async () => {
-      const res = await dispatch(getChatAgents({ agentName: localAgent.name }));
-      setMessages(res.payload.messages || []);
-    };
-    search();
-  },
+  useEffect(
+    () => {
+      const search = async () => {
+        const res = await dispatch(
+          getChatAgents({ agentName: localAgent.name })
+        );
+        setMessages(res.payload.messages || []);
+      };
+      search();
+    },
     // [userData]
     [localAgent]
   );
@@ -614,10 +709,13 @@ const NewAgentComponent = ({
       })
     );
 
-    setShowNewAgent ? setShowNewAgent(false) :
-      fatherNewAgent === 'chat' ? navigate(`/admin/chat`) : navigate(`/admin/chat/${id}`)
-    setSelectedAgent && setSelectedAgent(null)
-    dispatch(getAgents({}))
+    setShowNewAgent
+      ? setShowNewAgent(false)
+      : fatherNewAgent === "chat"
+        ? navigate(`/admin/chat`)
+        : navigate(`/admin/chat/${id}`);
+    setSelectedAgent && setSelectedAgent(null);
+    dispatch(getAgents({}));
   };
 
   const handleRestart = async () => {
@@ -647,9 +745,7 @@ const NewAgentComponent = ({
     }));
   };
 
-
   const verifyCode = () => {
-
     const foundItem = dataCodes.find((item) => item.code === inputCode);
 
     if (foundItem) {
@@ -680,12 +776,11 @@ const NewAgentComponent = ({
   // Compara cambios solo si initialAgent ya fue seteado
   useEffect(() => {
     if (initialAgent && localAgent) {
-      const hasChanged = JSON.stringify(localAgent) !== JSON.stringify(initialAgent);
+      const hasChanged =
+        JSON.stringify(localAgent) !== JSON.stringify(initialAgent);
       setHasAgentChanged(hasChanged);
-
     }
   }, [localAgent, initialAgent]);
-
 
   const valueToPercentage = (value) => {
     return ((value - 1) / 4) * 100; // (valor-1) / (max-min) * 100
@@ -731,7 +826,85 @@ const NewAgentComponent = ({
   | Método de renderización
   |--------------------------------------------------------------------------
   */
+
+  const [containsArroba, setContainsArroba] = useState(null)
+  const [arrobaCount, setArrobaCount] = useState(0)
+  const [selectItemCount, setSelectItemCount] = useState(0)
+  const [showMiniProfileModal, setShowMiniProfileModal] = useState()
+  const [itemsSelected, setItemsSelected] = useState([])
+
+  const { rowId, selectedAgentState } = location.state || {}; // Obtener la variable que pasaste
+
+  useEffect(() => {
+    if (inputValue.includes("@")) {
+      const countArroba = (text) => text.split('@').length - 1;
+      const currentCount = countArroba(inputValue)
+      if (currentCount < arrobaCount) {
+        setSelectItemCount(selectItemCount - 1)
+        setArrobaCount(arrobaCount)
+        let newItemsSelected = [...itemsSelected]
+        newItemsSelected = newItemsSelected.slice(0, -1)
+        setItemsSelected([...newItemsSelected])
+      }
+      setArrobaCount(currentCount)
+      if (currentCount > selectItemCount) {
+        setContainsArroba(true)
+      } else setContainsArroba(false)
+    } else {
+      setSelectItemCount(0)
+      setItemsSelected([])
+      setContainsArroba(false)
+    }
+  }, [inputValue])
+
+
+  const handleSelectItem = (item) => {
+    const prev = inputValue.split("@").slice(0, -1).join("@")
+    setInputValue(`${prev}@${item.name ? item.name : item.contactName ? item.contactName : "not found"}`)
+    setSelectItemCount(selectItemCount + 1)
+    setItemsSelected([...itemsSelected, item])
+  }
+
+
+  const parseText = (text) => {
+    const regex = /(@\w+)/g;
+    const parts = text.split(regex);
+    return parts.map((part, index) => {
+      if (part.startsWith('@')) {
+        return (
+          <span onMouseEnter={() => { if (part != "@not" && !containsArroba) setShowMiniProfileModal(((index + 1) / 2) - 1) }}
+            onMouseLeave={() => setShowMiniProfileModal(false)} key={index} className={styles.mentionWrapper}>
+
+            <span
+              key={index}
+              className={styles.arrobaText}
+              onClick={() => {
+                if (part != "@not" && !containsArroba) {
+                  if ("name" in itemsSelected[((index + 1) / 2) - 1]) {
+                    dispatch(setAsset(itemsSelected[((index + 1) / 2) - 1]));
+                    navigate(`/admin/assets/${itemsSelected[((index + 1) / 2) - 1]._id}`, { state: { backgroundLocation: location } });
+                  } else if ("contactName" in itemsSelected[((index + 1) / 2) - 1]) {
+                    dispatch(setContact(itemsSelected[((index + 1) / 2) - 1]));
+                    navigate(`/admin/contacts/${itemsSelected[((index + 1) / 2) - 1]._id}`, { state: { backgroundLocation: location } });
+                  }
+                }
+              }}
+            >
+              {part}
+            </span>
+            {showMiniProfileModal === ((index + 1) / 2) - 1 &&
+              <MiniProfileModal item={itemsSelected[((index + 1) / 2) - 1]} showMiniProfileModal={showMiniProfileModal} index={((index + 1) / 2) - 1} name={itemsSelected[((index + 1) / 2) - 1]?.name ? itemsSelected[((index + 1) / 2) - 1].name : itemsSelected[((index + 1) / 2) - 1]?.contactName ? itemsSelected[((index + 1) / 2) - 1].contactName : ""}
+                email={itemsSelected[((index + 1) / 2) - 1]?.companyEmail ? itemsSelected[((index + 1) / 2) - 1].companyEmail : itemsSelected[((index + 1) / 2) - 1]?.description ? itemsSelected[((index + 1) / 2) - 1].description : ""}
+                imageUrl={itemsSelected[((index + 1) / 2) - 1]?.image ? itemsSelected[((index + 1) / 2) - 1].image : ImageEmpty} />}
+          </span>
+        );
+      }
+      return part;
+    });
+  };
+
   return (
+ <>
     <ModalBlackBgTemplate close={handleExit}>
       <HeaderCard
         fatherNewAgent={fatherNewAgent}
@@ -752,19 +925,25 @@ const NewAgentComponent = ({
       <div className={styles.NewAgentContainer}>
         {/* Columna izquierda */}
         <div className={styles.ProfileImageContainer}>
-          <Button action={() => { }} type="white" headerStyle={{ width: "100%" }}>
+          <Button
+            action={() => {setShowTestAgent(true)}}
+            type="white"
+            headerStyle={{ width: "100%" }}
+          >
             <PlayIcon width={18} height={18} style={{ color: "#B0B0B0" }} />
-            <span style={{ fontSize: '14px' }}>Probar agente</span>
+            Probar agente
           </Button>
 
-          <ItemNavigation items={[
-            { id: "contactIdentification", label: 'Información General' },
-            { id: "billingDetails", label: 'Instrucciones' },
-            { id: "temperature", label: 'Temperatura' },
-          ]} />
+          <ItemNavigation
+            items={[
+              { id: "generalInformation", label: t("generalInformation") },
+              { id: "instructions", label: "instructions" },
+              { id: "temperature", label: "temperature" },
+            ]}
+          />
 
           <Button
-            action={() => { }}
+            action={() => {}}
             type="white"
             headerStyle={{
               borderRadius: "999px",
@@ -773,7 +952,7 @@ const NewAgentComponent = ({
               padding: "10px 10px",
             }}
           >
-            + Nueva respuesta programada
+            {t("newScheduledResponse")}
           </Button>
 
           {/* <ParametersLabel
@@ -854,9 +1033,59 @@ const NewAgentComponent = ({
                 />
 
                 <InputWithTitle
-                    bgColor="var(--f4-background)"
-                    titleColor="var(--_18181b-color)"
+                  bgColor="var(--f4-background)"
+                  titleColor="var(--_18181b-color)"
                   placeholder={"Clave"}
+                  textStyles={{
+                    display: "flex",
+                    gap: "5px",
+                    fontWeight: 500,
+                    color: "var(--black-color)",
+                    marginLeft: "6px",
+                    userSelect: "none",
+                  }}
+                  inputHeight="31px"
+                  title=""
+                />
+                <div className={`${styles.typeContact}`}>
+                  <Tab
+                    className={localAgent.typePay == "free" && styles.selected}
+                    setLocalAgent={() =>
+                      setLocalAgent((prev) => ({ ...prev, typePay: "free" }))
+                    }
+                    title={t("free")}
+                  />
+
+                  <Tab
+                    className={
+                      localAgent.typePay == "singlePayment" && styles.selected
+                    }
+                    setLocalAgent={() =>
+                      setLocalAgent((prev) => ({
+                        ...prev,
+                        typePay: "singlePayment",
+                      }))
+                    }
+                    title={t("singlePayment")}
+                  />
+
+                  <Tab
+                    className={
+                      localAgent.typePay == "monthlyPayment" && styles.selected
+                    }
+                    setLocalAgent={() =>
+                      setLocalAgent((prev) => ({
+                        ...prev,
+                        typePay: "monthlyPayment",
+                      }))
+                    }
+                    title={t("monthlyPayment")}
+                  />
+                </div>
+                <InputWithTitle
+                  bgColor="var(--f4-background)"
+                  titleColor="var(--_18181b-color)"
+                  placeholder={t("price")}
                   textStyles={{
                     display: "flex",
                     gap: "5px",
@@ -875,10 +1104,11 @@ const NewAgentComponent = ({
           {/* Información General */}
           <Title value="Información General" />
           <div className={styles.newAgentSection}>
-
             <InputWithTitle
               value={localAgent.name}
-              onChange={(e) => handleChange({name:'name',newValue:e.target.value})}
+              onChange={(e) =>
+                handleChange({ name: "name", newValue: e.target.value })
+              }
               bgColor="var(--f4-background)"
               titleColor="var(--_18181b-color)"
               placeholder={"Name your GPT"}
@@ -931,153 +1161,203 @@ const NewAgentComponent = ({
             <p className={styles.subTitle}>AI Model</p>
 
             <CheckboxWithText
-              state={localAgent.aiModel === true}
-              disabled={!editAIModel}
+              state={localAgent.aiModelChecked}
+              // disabled={!editAIModel}
               setState={(checked) =>
                 setLocalAgent((prev) => ({
                   ...prev,
-                  aiModel: checked,
+                  aiModelChecked: checked,
                 }))
               }
               text={t("selectAllAimodels")}
             />
+            {localAgent.aiModelChecked && (
+              <CustomDropdown
+                placeholder={t("selectAModel")}
+                options={[
+                  "GPT4O-Mini",
+                  "GPT-4",
+                  "GPT-4 Turbo",
+                  "GPT-3.5",
+                  "LLaMA 3",
+                  "LLaMA 2",
+                  "LLaMA 1",
+                  "Claude 3",
+                  "Claude 2.1",
+                  "Claude Instant",
+                  "Gemini 1.5 Pro",
+                  "Gemini 1.5 Flash",
+                  "Gemini 1 Ultra",
+                  "DeepSeek-V2",
+                  "StableCode 3B",
+                  "StableCode 7B",
+                ]}
+                selectedOption={localAgent?.aiModel}
+                height="31px"
+                textStyles={{
+                  display: "flex",
+                  fontWeight: 300,
+                  marginLeft: "6px",
+                  userSelect: "none",
+                }}
+                setSelectedOption={(option) => {
+                  setLocalAgent((prev) => {
+                    const currentModels = Array.isArray(prev.aiModel)
+                      ? prev.aiModel
+                      : [];
 
-            <CustomDropdown
-              placeholder={t("selectAModel")}
-              options={[
-                "GPT4O-Mini",
-                "GPT-4",
-                "GPT-4 Turbo",
-                "GPT-3.5",
-                "LLaMA 3",
-                "LLaMA 2",
-                "LLaMA 1",
-                "Claude 3",
-                "Claude 2.1",
-                "Claude Instant",
-                "Gemini 1.5 Pro",
-                "Gemini 1.5 Flash",
-                "Gemini 1 Ultra",
-                "DeepSeek-V2",
-                "StableCode 3B",
-                "StableCode 7B",
-              ]}
-              selectedOption={localAgent?.aiModel}
-              height="31px"
-              textStyles={{
-                display: "flex",
-                fontWeight: 300,
-                marginLeft: "6px",
-                userSelect: "none",
-              }}
-              setSelectedOption={(option) => {
-                setLocalAgent((prev) => {
-                  const currentModels = Array.isArray(prev.aiModel)
-                    ? prev.aiModel
-                    : [];
+                    if (currentModels.includes(option)) return prev;
 
-                  if (currentModels.includes(option)) return prev;
-
-                  return {
-                    ...prev,
-                    aiModel: [...currentModels, option],
-                  };
-                });
-              }}
-            />
+                    return {
+                      ...prev,
+                      aiModel: [...currentModels, option],
+                    };
+                  });
+                }}
+              />
+            )}
           </div>
 
           {/* Instrucciones */}
           <Title value="Instrucciones" />
           <div className={styles.newAgentSection}>
-
             <div className={styles.listAgents}>
-              {
-                AgentTypes.map((agentType, index) => (
-                  <Button
-                    key={index}
-                    action={() => { }}
-                    type="white"
-                    headerStyle={{
-                      borderRadius: "100px",
-                      width: "fit-content",
-                      fontSize: "12px",
-                      padding: "5px",
-                      fontWeight: 400,
-                    }}
-                  >
-                    {agentType.name}
-                  </Button>
-                ))
-              }
+              {localAgent?.instructions?.map((agentType, index) => (
+                <Button
+                  key={index}
+                  action={() => {}}
+                  type="border"
+                  headerStyle={{
+                    borderRadius: "100px",
+                    // width: "fit-content",
+                    // fontSize: "12px",
+                    // padding: "5px",
+                    // fontWeight: 400,
+                  }}
+                >
+                  {agentType}
+                </Button>
+              ))}
             </div>
-
-            <EditableInput
-              // value={userData.description}
-              value={localAgent.description}
+            <textarea
+              value={tempInstruction}
               name="description"
-              isTextarea={true}
-              onSave={handleChange}
+              onChange={(e) => setTempInstruction(e.target.value)} // corregido "targer" a "target"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault(); // evita salto de línea
+                  handleEnterPress();
+                }
+              }}
               placeholder={t("addShortDescription")}
             />
           </div>
 
           {/* Temperatura */}
-          <Title value="Temperatura" />
+          <Title value={t("filters")} />
           <div className={styles.newAgentSection}>
-            <p className={styles.subTitle}>Tono (1-5)</p>
-            <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-              <Button
-                action={() => {
-                  const newValue = Math.max(1, (localAgent.tone || 1) - 1); // Asegurar mínimo 1
-                  handleChange({
-                    name: "tone",
-                    newValue: newValue,
-                  });
-                }}
-                type="border"
-                headerStyle={{
-                  flexBasis: "120px", // o cualquier ancho que desees
-                  flexShrink: 0,
-                  fontSize: "12px",
-                }}
-              >
-                <MoreCasualGreenIcon /> {t("moreCasual")}
-              </Button>
+            <SliderRangeControl
+              subtitle={t("tone")}
+              fieldName="tone"
+              value={localAgent.tone}
+              onChange={handleChange}
+              leftButtonText={t("moreCasual")}
+              rightButtonText={t("moreFormal")}
+              LeftIcon={MoreCasualGreenIcon}
+              RightIcon={MoreFormalGreenIcon}
+            />
+            <SliderRangeControl
+              subtitle={t("answer")}
+              fieldName="answer"
+              value={localAgent.answer}
+              onChange={handleChange}
+              leftButtonText={t("resume")}
+              rightButtonText={t("detail")}
+              LeftIcon={MoreCasualGreenIcon}
+              RightIcon={MoreFormalGreenIcon}
+            />
+            <SliderRangeControl
+              subtitle={t("ageOfInterlocutor")}
+              fieldName="ageOfInterlocutor"
+              value={localAgent.ageOfInterlocutor}
+              onChange={handleChange}
+              leftButtonText={t("younger")}
+              rightButtonText={t("moreAdult")}
+              LeftIcon={MoreCasualGreenIcon}
+              RightIcon={MoreFormalGreenIcon}
+            />
+            <SliderRangeControl
+              subtitle={t("availability")}
+              fieldName="availability"
+              value={localAgent.availability}
+              onChange={handleChange}
+              leftButtonText={t("lessAvailable")}
+              rightButtonText={t("moreAvailable")}
+              LeftIcon={MoreCasualGreenIcon}
+              RightIcon={MoreFormalGreenIcon}
+            />
+            <SliderRangeControl
+              subtitle={t("useOfEmojis")}
+              fieldName="useOfEmojis"
+              value={localAgent.useOfEmojis}
+              onChange={handleChange}
+              leftButtonText={t("noEmojis")}
+              rightButtonText={t("withEmojis")}
+              LeftIcon={MoreCasualGreenIcon}
+              RightIcon={MoreFormalGreenIcon}
+            />
+            <SliderRangeControl
+              subtitle={t("inclusiveLanguage")}
+              fieldName="inclusiveLanguage"
+              value={localAgent.inclusiveLanguage}
+              onChange={handleChange}
+              leftButtonText={t("lessInclusive")}
+              rightButtonText={t("moreInclusive")}
+              LeftIcon={MoreCasualGreenIcon}
+              RightIcon={MoreFormalGreenIcon}
+            />
+            <SliderRangeControl
+              subtitle={t("formality")}
+              fieldName="formality"
+              value={localAgent.formality}
+              onChange={handleChange}
+              leftButtonText={t("informal")}
+              rightButtonText={t("formal")}
+              LeftIcon={MoreCasualGreenIcon}
+              RightIcon={MoreFormalGreenIcon}
+            />
+            <SliderRangeControl
+              subtitle={t("presicion")}
+              fieldName="presicion"
+              value={localAgent.presicion}
+              onChange={handleChange}
+              leftButtonText={t("General")}
+              rightButtonText={t("accurate")}
+              LeftIcon={MoreCasualGreenIcon}
+              RightIcon={MoreFormalGreenIcon}
+            />
+            <SliderRangeControl
+              subtitle={t("coherence")}
+              fieldName="coherence"
+              value={localAgent.coherence}
+              onChange={handleChange}
+              leftButtonText={t("relaxed")}
+              rightButtonText={t("veryCoherent")}
+              LeftIcon={MoreCasualGreenIcon}
+              RightIcon={MoreFormalGreenIcon}
+            />
+            <SliderRangeControl
+              subtitle={t("emotionalLanguage")}
+              fieldName="emotionalLanguage"
+              value={localAgent.emotionalLanguage}
+              onChange={handleChange}
+              leftButtonText={t("Neutral")}
+              rightButtonText={t("emotional")}
+              LeftIcon={MoreCasualGreenIcon}
+              RightIcon={MoreFormalGreenIcon}
+            />
 
-              <div style={{ flex: 1, height: "20px" }}>
-                <VolumeSlider
-                  value={valueToPercentage(localAgent.tone || 1)}
-                  onChange={(percentage) => {
-                    const newValue = percentageToValue(percentage); // Convertir 0-100% a 1-5
-                    handleChange({
-                      name: "tone",
-                      newValue: newValue,
-                    });
-                  }}
-                />
-              </div>
-
-              <Button
-                action={() => {
-                  const newValue = Math.min(5, (localAgent.tone || 1) + 1); // Asegurar máximo 5
-                  handleChange({
-                    name: "tone",
-                    newValue: newValue,
-                  });
-                }}
-                type="border"
-                headerStyle={{
-                  flexBasis: "120px",
-                  flexShrink: 0,
-                  fontSize: "12px",
-                }}
-              >
-                <MoreFormalGreenIcon /> {t("moreFormal")}
-              </Button>
-            </div>
-
-            <p className={styles.subTitle}>Respuesta (1-5)</p>
+            {/* <p className={styles.subTitle}>Respuesta (1-5)</p>
             <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
               <Button
                 action={() => {
@@ -1097,10 +1377,12 @@ const NewAgentComponent = ({
                 <ResumeGreenIcon /> {t("resume")}
               </Button>
 
-              <div style={{
-                flex: 1,
-                height: "20px",
-              }}>
+              <div
+                style={{
+                  flex: 1,
+                  height: "20px",
+                }}
+              >
                 <VolumeSlider
                   value={valueToPercentage(localAgent.answer || 1)}
                   onChange={(percentage) => {
@@ -1130,14 +1412,155 @@ const NewAgentComponent = ({
               >
                 <DetailGreenIcon /> {t("detail")}
               </Button>
-            </div>
+            </div> */}
           </div>
 
           {/* Respuestas programadas */}
-          <ScheduledResponses setUserData={setLocalAgent} userData={localAgent} />
+          <ScheduledResponses
+            setUserData={setLocalAgent}
+            userData={localAgent}
+          />
 
+          <Title value={t("knowledgeAndSkills")} />
+          <div className={styles.newAgentSection}>
+            <div className={styles.workspaceHeader}>
+              <h2>Workspaces</h2>
+              <div className={styles.addContainer}>
+                <img src={ImageEmpty} alt="" />
+                <Button type="white" headerStyle={{ borderRadius: "999px" }}>
+                  {t("add")}
+                </Button>
+              </div>
+            </div>
+            <div className={styles.workspacesSearch}>
+              <SearchGray />
+              <input type="text" placeholder={"Workspace 1"} />
+              <ArrowDown />
+            </div>
+
+            <div className={styles.agentWorkspaceSection}>
+              <div>
+                <img src={ImageEmpty} alt="" />
+                <div>
+                  <p>Workspace 1</p>
+                  <div className={styles.quantityContactsAssets}>
+                    <span>99 accesos</span>
+                    <span>99 contactos</span>
+                    <span>99 activos</span>
+                  </div>
+                </div>
+              </div>
+              <DeleteButton />
+            </div>
+
+            <div className={styles.agentWorkspaceSection}>
+              <p>{t("documents")}</p>
+              <OptionsSwitchComponent
+                border={"none"}
+                marginLeft={"auto"}
+                isChecked={true}
+                blackBg={true}
+                // setIsChecked={(value) =>
+                //   handleConfigurationChange("enableNotifications", value)
+                // }
+              />
+            </div>
+            <div className={styles.agentWorkspaceSection}>
+              <p>{t("contacts")}</p>
+
+              <OptionsSwitchComponent
+                border={"none"}
+                marginLeft={"auto"}
+                isChecked={true}
+                blackBg={true}
+                // setIsChecked={(value) =>
+                //   handleConfigurationChange("enableNotifications", value)
+                // }
+              />
+            </div>
+            <div className={styles.agentWorkspaceSection}>
+              <p>{t("assets")}</p>
+              <OptionsSwitchComponent
+                border={"none"}
+                marginLeft={"auto"}
+                isChecked={true}
+                blackBg={true}
+                // setIsChecked={(value) =>
+                //   handleConfigurationChange("enableNotifications", value)
+                // }
+              />
+            </div>
+            <div className={`${styles.agentWorkspaceSection} ${styles.workspaceColumn}`}>
+              <div>
+                <p>{t("automates")}</p>
+                <div className={styles.workspacesSearch}>
+                  <SearchGray />
+                  <input type="text" placeholder={"Workspace 1"} />
+                  <ArrowDown />
+                </div>
+              </div>
+              <Button type="white">{t("add")}</Button>
+            </div>
+            <div className={`${styles.agentWorkspaceSection} ${styles.workspaceColumn}`}>
+              <div>
+                <p>{t("automationName")}</p>
+                <span>{t("uploadYour")}</span>
+              </div>
+              <DeleteButton />
+            </div>
+
+            <div className={styles.agentWorkspaceSection}>
+              <p>{t("webSearch")}</p>
+              <OptionsSwitchComponent
+                border={"none"}
+                marginLeft={"auto"}
+                isChecked={true}
+                blackBg={true}
+                // setIsChecked={(value) =>
+                //   handleConfigurationChange("enableNotifications", value)
+                // }
+              />
+            </div>
+            <div className={styles.agentWorkspaceSection}>
+              <p>{t("canvas")}</p>
+              <OptionsSwitchComponent
+                border={"none"}
+                marginLeft={"auto"}
+                isChecked={true}
+                blackBg={true}
+                // setIsChecked={(value) =>
+                //   handleConfigurationChange("enableNotifications", value)
+                // }
+              />
+            </div>
+            <div className={styles.agentWorkspaceSection}>
+              <p>{t("imageGeneration")}</p>
+              <OptionsSwitchComponent
+                border={"none"}
+                marginLeft={"auto"}
+                isChecked={true}
+                blackBg={true}
+                // setIsChecked={(value) =>
+                //   handleConfigurationChange("enableNotifications", value)
+                // }
+              />
+            </div>
+            <div className={styles.agentWorkspaceSection}>
+              <p>{t("codeInterpreter")}</p>
+              <OptionsSwitchComponent
+                border={"none"}
+                marginLeft={"auto"}
+                isChecked={true}
+                blackBg={true}
+                // setIsChecked={(value) =>
+                //   handleConfigurationChange("enableNotifications", value)
+                // }
+              />
+            </div>
+         
+          </div>
           {/* Capacidades */}
-          <Title value="Capacidades" />
+          {/* <Title value="Capacidades" />
           <div className={styles.newAgentSection}>
             <CheckboxWithText
               state={allFiles}
@@ -1180,7 +1603,7 @@ const NewAgentComponent = ({
             >
               <ConnectedAppsSettingIcon /> Connected apps
             </Button>
-          </div>
+          </div> */}
 
           {/* antiguo */}
           {/* <Formulario
@@ -1193,9 +1616,43 @@ const NewAgentComponent = ({
           /> */}
         </div>
       </div>
-
     </ModalBlackBgTemplate>
+{showTestAgent && (
+  
+  <ModalBlackBgTemplate>
+        <HeaderCard
+        setState={setShowTestAgent}
+        title={localAgent.name || t('testingAgent')}
+      >
+        <Button type="white" >
+          {t("update")}
+        </Button>
+        <Button type="white" >
+          {t("clearChat")}
+        </Button>
+    
+      </HeaderCard>
+
+            <div className={styles.chatSection}>
+                <ChatBody
+                  handleChat={handleChat}
+                  messages={messages}
+                  inputValue={inputValue}
+                  setInputValue={setInputValue}
+                  isTokenValid={isTokenValid}
+                  isAgentPopup={true}
+                  // userData={userData}
+                  userData={localAgent}
+                  isAgentModal={true}
+                  setShowInfoMessage={() =>{}}
+                  parseText={parseText}
+                  filePayload={filePayload} setFilePayload={setFilePayload}
+                />
+              </div>
+</ModalBlackBgTemplate>
+)}
+ </>
   );
 };
 
-export default NewAgentComponent
+export default NewAgentComponent;

@@ -94,6 +94,7 @@
     -webkit-text-fill-color: transparent;
     color: #16c098;
     font-weight: 600;
+    text-transform: capitalize;
   }
   .gpt {
     background: linear-gradient(90deg, #0f5443 66%, #222222 100%);

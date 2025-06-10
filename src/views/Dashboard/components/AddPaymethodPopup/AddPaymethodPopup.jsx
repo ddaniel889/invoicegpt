@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import { loadStripe } from "@stripe/stripe-js";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import { updateAccount } from "../../../../actions/user";
-import { attachCustomPaymentMethod } from "../../../../actions/stripe";
+import { attachCustomPaymentMethod, defaultPaymentIntent } from "../../../../actions/stripe";
 import { useDispatch, useSelector } from "react-redux";
 // import { useDispatch, useSelector } from "react-redux";
 // import { updateAccount, attachCustomPaymentMethod } from "../../redux/actions";
@@ -54,65 +54,75 @@ const StripeCardForm = ({ setMessage, message, onClose }) => {
         },
       },
     });
-
+  
     if (paymentMethod) {
-      const userDataToSave = {
-        payMethod: [
-          ...(user.payMethod || []),
-          {
-            id: paymentMethod?.id,
-            brand: paymentMethod?.card?.brand,
-            last4: paymentMethod?.card?.last4,
-            exp_month: paymentMethod?.card?.exp_month,
-            exp_year: paymentMethod?.card?.exp_year,
-            country: paymentMethod?.card?.country,
-            funding: paymentMethod?.card?.funding,
-            // cardNumber: cardNumber,
-            // expirationDate: expirationDate,
-            // securityCode: securityCode,
-            type: "creditCard",
-            createdAt: Date.now()
-          },
-        ],
-        billingDetails: billingDetails,
+      const isFirstPaymentMethod = !user.payMethod || user.payMethod.length === 0;
+  
+      const newPayMethod = {
+        id: paymentMethod.id,
+        brand: paymentMethod.card?.brand,
+        last4: paymentMethod.card?.last4,
+        exp_month: paymentMethod.card?.exp_month,
+        exp_year: paymentMethod.card?.exp_year,
+        country: paymentMethod.card?.country,
+        funding: paymentMethod.card?.funding,
+        type: "creditCard",
+        createdAt: Date.now(),
+        ...(isFirstPaymentMethod && { default: true }), // ← solo si es el primero
       };
+  
+      const userDataToSave = {
+        payMethod: [...(user.payMethod || []), newPayMethod],
+        billingDetails,
+      };
+  
       dispatch(updateAccount({ data: userDataToSave }));
-
+  
       const response = await dispatch(
         attachCustomPaymentMethod(paymentMethod.id)
       );
-
-      if (response.payload.success) {
-        setMessage("Se valido el metodo de pago correctamente");
-      } else {
-        setMessage(result?.error?.message);
+  
+      if (isFirstPaymentMethod) {
+        await dispatch(defaultPaymentIntent({ paymentMethodId: paymentMethod.id }));
       }
-    } 
-    else {
-      const userDataToSave = {
-        payMethod: [
-          ...(user.payMethod || []),
-          {
-            id: Date.now(),
-            brand: "testBrand22",
-            last4: "1234",
-            exp_month: "testExpMonthg",
-            exp_year: "testExpYear",
-            country: "testCountry",
-            funding: "testFunding",
-            // cardNumber: cardNumber,
-            // expirationDate: expirationDate,
-            // securityCode: securityCode,
-            type: "creditCard",
-            createdAt: Date.now()
-          },
-        ],
-        billingDetails: billingDetails,
-      };
-      dispatch(updateAccount({ data: userDataToSave }));
+  
+      if (response.payload.success) {
+        setMessage("Se validó el método de pago correctamente");
+      } else {
+        setMessage(response.payload?.error?.message || "Error al guardar método");
+      }
     }
+    //   else {
+    //     const isFirstPaymentMethod = !user.payMethod || user.payMethod.length === 0;
+  
+    //   const userDataToSave = {
+    //     payMethod: [
+    //       ...(user.payMethod || []),
+    //       {
+    //         id: Date.now(),
+    //         brand: "testBrand22",
+    //         last4: "1234",
+    //         exp_month: "testExpMonthg",
+    //         exp_year: "testExpYear",
+    //         country: "testCountry",
+    //         funding: "testFunding",
+    //         // cardNumber: cardNumber,
+    //         // expirationDate: expirationDate,
+    //         // securityCode: securityCode,
+    //         type: "creditCard",
+    //         createdAt: Date.now(),
+    //         ...(isFirstPaymentMethod && { default: true }), // ← solo si es el primero
+    //       },
+    //     ],
+    //     billingDetails: billingDetails,
+    //   };
+    //   dispatch(updateAccount({ data: userDataToSave }));
+    //   if (isFirstPaymentMethod) {
+    //     await dispatch(defaultPaymentIntent({ paymentMethodId: paymentMethod.id }));
+    //   }
+    // }
   };
-
+  
   const handleCardNumberChange = (event) => {
     setCardNumber(event.complete);
   };

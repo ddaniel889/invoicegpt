@@ -1089,7 +1089,6 @@ const generateAndSendOtpController = async (req, res) => {
 const generateAndSend2FaController = async (req, res) => {
   try {
     const { nombre, email, language,code } = req.body;
-    console.log('enviando codigo 2fa',code)
 
     try {          
       await sendOtpEmail(nombre, email, code, language,type="send2FA");
@@ -1472,17 +1471,19 @@ const getAllNotificationsController = async (req, res) => {
 
 const deleteNotificationController = async (req, res) => {
   try {
+    const { type } = req.body;
     const user = req.user;
     const id = user._id.split("_").pop();
 
     const dbNotifications = await connectDB(`db_${id}_notifications`);
 
-    // Obtener todas las notificaciones
-    const result = await dbNotifications.find({
-      selector: {
-        type: { "$ne": "pay" } // Selecciona todas menos las que son "pay"
-      }
-    });
+    // Crear el selector dinámico
+    const selector = type === "all"
+      ? {} // sin filtro, selecciona todo
+      : { type: type }; // filtra por el tipo recibido
+
+    // Obtener notificaciones a eliminar
+    const result = await dbNotifications.find({ selector });
 
     if (!result.docs.length) {
       return res.status(200).send({
@@ -1498,13 +1499,17 @@ const deleteNotificationController = async (req, res) => {
       _rev: doc._rev,
       _deleted: true,
     }));
-
-    // Eliminar notificaciones
-    const response = await dbNotifications.bulk({ docs: notificationsToDelete });
+console.log('notificationsToDelete',notificationsToDelete)
+// Eliminar notificaciones
+const response = await dbNotifications.bulk({ docs: notificationsToDelete });
+console.log('response',response)
 
     return res.status(200).send({
       success: true,
-      message: "Notificaciones eliminadas (excepto las de tipo 'pay')",
+      message:
+        type === "all"
+          ? "Todas las notificaciones han sido eliminadas"
+          : `Notificaciones de tipo '${type}' eliminadas`,
       deleted: response,
     });
   } catch (err) {

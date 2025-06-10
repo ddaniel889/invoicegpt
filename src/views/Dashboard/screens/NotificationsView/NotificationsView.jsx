@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
 import styles from "./NotificationsView.module.css";
 import NotificationComponent from "../../components/NotificationComponent/NotificationComponent";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { getAllNotifications } from "@src/actions/user";
 import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import KIcon from "../../assets/KIcon.svg";
@@ -67,7 +67,8 @@ const NotificationsView = () => {
   const { t } = useTranslation("ArticlesTransactions");
 
   const dispatch = useDispatch();
-
+  const { notifications: notificationsState,totalNotifications } = useSelector((state) => state.notifications)
+  console.log('notificationsState',notificationsState)
   // const [unreadEmails, setUnreadEmails] = useState(true);
   const [expandedNotifications, setExpandedNotifications] = useState({});
   const [limit, setLimit] = useState(20);
@@ -167,6 +168,7 @@ const NotificationsView = () => {
       })
     );
     if (response.payload.success) {
+      console.log('desde view',response)
       setNotifications(response.payload.notification);
       setTotal(response.payload.total);
     }
@@ -192,14 +194,14 @@ const NotificationsView = () => {
         // }}
       >
         <ClientsHeader
-          title={`${t("notificationManagement")}${total && total > 0 ? ` (${total})` : ""}`}
+          title={`${t("notificationManagement")}${totalNotifications && totalNotifications > 0 ? ` (${totalNotifications})` : ""}`}
           ref={searchInputRef}
           additionalInfo={
             <>
-            {total > 20 && (
+            {totalNotifications > 20 && (
 
               <PaginationTables
-                totalData={total}
+                totalData={totalNotifications}
                 limit={limit}
                 page={page}
                 setPage={setPage}
@@ -249,15 +251,15 @@ const NotificationsView = () => {
                 <Button
                   // className={styles.delete}
                   headerStyle={{ all: "unset",
-    background: "#ececf1",
-    color: "#666",
-    padding: "1.5px 4.5px",
-    borderRadius: "4px",fontWeight: 300, cursor: "pointer", fontSize:"12px", marginRight:"4px" }}
+                  background: "#ececf1",
+                  color: "#666",
+                  padding: "1.5px 4.5px",
+                  borderRadius: "4px",fontWeight: 300, cursor: "pointer", fontSize:"12px", marginRight:"4px" }}
                   type="white"
                   action={async (e) => {
                     e.stopPropagation();
                   
-                    const nonPayNotifications = notifications.filter(noti => noti.type !== "pay");
+                    const nonPayNotifications = notificationsState.filter(noti => noti.type !== "pay");
                   
                     for (const noti of nonPayNotifications) {
                       await dispatch(deleteNotification({ notification: noti }));
@@ -296,9 +298,9 @@ const NotificationsView = () => {
             </>
           }
         />
-        {notifications?.length > 0 && (
+        {notificationsState?.length > 0 && (
           <div className={styles.notificationCoontainer}>
-            {notifications.map((notification) => (
+            {notificationsState.map((notification) => (
               <NotificationComponent
                 key={notification.id}
                 handleHeaderClick={() => toggleNotification(notification.id)}
@@ -311,7 +313,7 @@ const NotificationsView = () => {
           </div>
         )}
 
-        {notifications?.length === 0 && (
+        {notificationsState?.length === 0 && (
           <SkeletonScreen
             labelText={t("noNotification")}
             helperText={t("configureYourNotification")}

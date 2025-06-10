@@ -317,7 +317,7 @@ const General = ({
           </div>
         </div>
       </div>
-
+{/* 
       <div className={styles.labelGeneral}>
         <div className={`${styles.row} ${styles.editButton}`}>
           <Button
@@ -359,10 +359,10 @@ const General = ({
             
           </div>
         </div>
-      </div>
+      </div> */}
 
 
-      <div className={styles.labelGeneral}>
+      {/* <div className={styles.labelGeneral}>
         <div className={styles.row}>
           <p>{t('deleteAllChats')}</p>
           <Button
@@ -379,7 +379,7 @@ const General = ({
             {t('deleteAll')}
           </Button>
         </div>
-      </div>
+      </div> */}
       <div className={styles.labelGeneral}>
         <div className={styles.row}>
           <p>{t('logoutOnThisDevice')}</p>

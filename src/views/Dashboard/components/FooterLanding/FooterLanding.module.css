@@ -114,6 +114,9 @@
     align-items: center;
     gap: 15px;
     height: 100%;
+    .name{
+      text-transform: capitalize;
+    }
   }
 
   @media (width <=768px) {

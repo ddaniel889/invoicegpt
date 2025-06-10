@@ -7,7 +7,7 @@ import { ReactComponent as WhiteLock } from "../../../../assets/WhiteLock.svg";
 import HeaderCard from "../../../HeaderCard/HeaderCard";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-const DataControls = ({ setShowImportContacts, setDeleteChats,setTypeDelete }) => {
+const DataControls = ({ setShowImportContacts, setDeleteChats,setTypeDelete,setShowSidebar }) => {
   const [t] = useTranslation('accountSetting')
 
   // const [deleteChats, setDeleteChats] = useState(false);
@@ -36,6 +36,7 @@ const DataControls = ({ setShowImportContacts, setDeleteChats,setTypeDelete }) =
           type="white"
           action={() => {
             navigate("/admin/contacts", { state: { showImport: true } });
+            setShowSidebar(false)
           }}
         >
            {t('export')}
@@ -46,7 +47,8 @@ const DataControls = ({ setShowImportContacts, setDeleteChats,setTypeDelete }) =
         <Button
           type="white"
           action={() => {
-            navigate("/admin/products", { state: { showImport: true } });
+            navigate("/admin/assets", { state: { showImport: true } });
+            setShowSidebar(false)
           }}
         >
            {t('export')}
