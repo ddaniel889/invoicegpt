@@ -53,6 +53,8 @@ import useSwipe from "../../../../utils/useSwipe.jsx";
 import ChatTags from "./ChatTags/ChatTags.jsx";
 import mermaid from "mermaid";
 
+
+import DynamicTable from "../../components/DynamicTable/DynamicTable.jsx";
 // Inicializar mermaid
 mermaid.initialize({
   startOnLoad: true,
@@ -474,7 +476,7 @@ const ChatMenu = ({
                   <img src={image || ImageEmpty} alt="" />
                   {selectedAgent.name}
                   <div className={styles.pinnedIcon}>
-                    {selectedAgent.pinned ? <Pinned className={styles.pinnedIconSvg}/> : <NotPinned />}
+                    {selectedAgent.pinned ? <Pinned className={styles.pinnedIconSvg} /> : <NotPinned />}
                   </div>
                   <div className={styles.chatMenuSettings}>
                     <button
@@ -566,19 +568,19 @@ const ChatMenu = ({
                                       t("newChat")}
                                   </span>
                                   <div className={styles.pinnedIcon}>
-                                    {chat.pinned ? <Pinned className={styles.pinnedIconSvg}/> : <NotPinned />}
+                                    {chat.pinned ? <Pinned className={styles.pinnedIconSvg} /> : <NotPinned />}
                                   </div>
                                 </>
                               ) : (
                                 <input
-                                ref={(el) => (inputRefs.current[chat.id] = el)}
+                                  ref={(el) => (inputRefs.current[chat.id] = el)}
                                   type="text"
                                   value={tempChatNames[chat.id] || ""}
                                   className={
                                     selectedChat == chat?.id &&
                                     styles.selectedChat
                                   }
-                                  onBlur={(e)=> {
+                                  onBlur={(e) => {
                                     setSelectedChat(null);
                                     handleChageNameChat(
                                       chat.id,
@@ -671,7 +673,7 @@ const ChatMenu = ({
                           </p>
                         </div>
                         <div className={styles.pinnedIcon}>
-                          {agent?.pinned ? <Pinned className={styles.pinnedIconSvg}/> : <NotPinned />}
+                          {agent?.pinned ? <Pinned className={styles.pinnedIconSvg} /> : <NotPinned />}
                         </div>
                         <div className={styles.chatMenuSettings}>
                           <button
@@ -731,7 +733,7 @@ const ChatMenu = ({
                           </p>
                         </div>
                         <div className={styles.pinnedIcon}>
-                          {agent?.pinned ? <Pinned className={styles.pinnedIconSvg}/> : <NotPinned />}
+                          {agent?.pinned ? <Pinned className={styles.pinnedIconSvg} /> : <NotPinned />}
                         </div>
                         <div className={styles.chatMenuSettings}>
                           <button
@@ -911,7 +913,6 @@ export const ChatBody = ({
   setContainsArroba,
   containsArroba,
   handleSelectItem,
-  parseText,
   windowWidth,
   currentChat,
   setSearchInWeb,
@@ -920,7 +921,7 @@ export const ChatBody = ({
   setTokenOutput,
   setTimeToFinishResponse,
   showInfoMessage,
-  setShowInfoMessage
+  setShowInfoMessage,
 }) => {
   useEffect(() => {
     if (!inputValue && proptText) {
@@ -935,6 +936,51 @@ export const ChatBody = ({
   const messageContainerRef = useRef(null);
   const textareaRef = useRef(null);
   const [scrollTop, setScrollTop] = useState(0);
+
+
+  const dynamicTableRef = useRef(null);
+
+  const parseText = (text) => {
+    const regex = /(@\w+)/g;
+    const parts = text.split(regex);
+    return parts.map((part, index) => {
+      if (part.startsWith('@')) {
+        return (
+          <span onMouseEnter={() => { if (part != "@not" && !containsArroba) setShowMiniProfileModal(((index + 1) / 2) - 1) }}
+            onMouseLeave={() => setShowMiniProfileModal(false)} key={index} className={styles.mentionWrapper}>
+
+            <span
+              key={index}
+              className={styles.arrobaText}
+              onClick={() => {
+                if (part != "@not" && !containsArroba) {
+                  if ("name" in itemsSelected[((index + 1) / 2) - 1]) {
+                    dispatch(setAsset(itemsSelected[((index + 1) / 2) - 1]));
+                    dispatch(setFatherNewAsset(chatId ? 'chatId' : agentId ? 'agentId' : 'chat'))
+                    dispatch(setIdFatherNewAsset(chatId ? { agentId, chatId } : agentId))
+                    navigate(`/admin/assets/${itemsSelected[((index + 1) / 2) - 1]._id}`, { state: { backgroundLocation: location } });
+                  } else if ("contactName" in itemsSelected[((index + 1) / 2) - 1]) {
+                    dispatch(setContact(itemsSelected[((index + 1) / 2) - 1]));
+                    dispatch(setFatherNewContact(chatId ? 'chatId' : agentId ? 'agentId' : 'chat'));
+                    dispatch(setFatherIdNewContact(chatId ? { agentId, chatId } : agentId))
+                    navigate(`/admin/contacts/${itemsSelected[((index + 1) / 2) - 1]._id}`, { state: { backgroundLocation: location } });
+                  }
+                }
+              }}
+            >
+              {part}
+            </span>
+            {showMiniProfileModal === ((index + 1) / 2) - 1 &&
+              <MiniProfileModal item={itemsSelected[((index + 1) / 2) - 1]} showMiniProfileModal={showMiniProfileModal} index={((index + 1) / 2) - 1} name={itemsSelected[((index + 1) / 2) - 1]?.name ? itemsSelected[((index + 1) / 2) - 1].name : itemsSelected[((index + 1) / 2) - 1]?.contactName ? itemsSelected[((index + 1) / 2) - 1].contactName : ""}
+                email={itemsSelected[((index + 1) / 2) - 1]?.companyEmail ? itemsSelected[((index + 1) / 2) - 1].companyEmail : itemsSelected[((index + 1) / 2) - 1]?.description ? itemsSelected[((index + 1) / 2) - 1].description : ""}
+                imageUrl={itemsSelected[((index + 1) / 2) - 1]?.image ? itemsSelected[((index + 1) / 2) - 1].image : emptyImage} />}
+          </span>
+        );
+      }
+      return part;
+    });
+  };
+
 
   const handleClickFocus = () => {
     textareaRef.current?.focus();
@@ -1405,8 +1451,8 @@ export const ChatBody = ({
       if (files && files.length > 0) {
         const event = {
           target: { files },
-          preventDefault: () => {},
-          stopPropagation: () => {}
+          preventDefault: () => { },
+          stopPropagation: () => { }
         };
         await handleFileChange(event);
       }
@@ -1427,16 +1473,18 @@ export const ChatBody = ({
 
 
 
+
+
   return (
     <>
       <div
-      ref={dragContainerRef}
-      // className={`${styles.messageDrag}`}
-      className={`${styles.messageDrag} ${!isDragging && styles.hidden}`}
-      onDragEnter={handleDragEnter}
-      onDragLeave={handleDragLeave}
-      onDragOver={handleDragOver}
-      onDrop={handleDrop}
+        ref={dragContainerRef}
+        // className={`${styles.messageDrag}`}
+        className={`${styles.messageDrag} ${!isDragging && styles.hidden}`}
+        onDragEnter={handleDragEnter}
+        onDragLeave={handleDragLeave}
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}
       >
         <div className={styles.messageDragContainer}>
           <div className={`${styles.messageDragAgent} ${3 < 3 ? styles.big : ''}`}>
@@ -1511,7 +1559,7 @@ export const ChatBody = ({
         // onDragLeave={handleDragLeave}
         onDragOver={handleDragOver}
         onDrop={handleDrop}
-     >
+      >
         <div
           className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}`}
 
@@ -1642,9 +1690,9 @@ export const ChatBody = ({
                               className={styles.avatarBot}
                             />
                             {message.isGraph ? (
-                              <div
-                                dangerouslySetInnerHTML={{ __html: message.text }}
-                              />
+                                <div
+                                  dangerouslySetInnerHTML={{ __html: message.text }}
+                                />
                             ) : message.isApi ? (
                               <div className={styles.isApi}>
                                 <div className={styles.message}>
@@ -1653,6 +1701,10 @@ export const ChatBody = ({
                                   </p>
                                 </div>
                                 {renderApi(message.text)}
+                              </div>
+                            ) : message.isAutomate ? (
+                              <div className={styles.isAutomate}>
+                                <p>{message.text}</p>
                               </div>
                             ) : message.isAction ? (
                               <div className={`${styles.isAction} ${message.text.length >= 4 ? styles.big : ''}`}>
@@ -1690,6 +1742,34 @@ export const ChatBody = ({
                                   </div>
                                 ))}
                               </div>
+                            ) : message.isTable ? (
+                              <DynamicTable
+                                columns={[{
+                                  label: 'Nombre',
+                                  key: 'name',
+                                }, {
+                                  label: 'Email',
+                                  key: 'email',
+                                }, {
+                                  label: 'Phone',
+                                  key: 'phone',
+                                }]}
+                                ref={dynamicTableRef}
+                                data={[{
+                                  docs: [{
+                                    _id: '1',
+                                    _rev: '1',
+                                    name: 'John Doe',
+                                    email: 'john.doe@example.com',
+                                    phone: '123-456-7890',
+                                  }]
+                                }]}
+                                // data={tableData}
+                                renderRow={() => { }}
+                                selectedIds={[]}
+                                onSelectAll={() => { }}
+                                onSelect={() => { }}
+                              />
                             ) : (
                               <p
                                 dangerouslySetInnerHTML={{ __html: message.text }}
@@ -1762,19 +1842,19 @@ export const ChatBody = ({
             {/* <div className={`${styles.loading} ${true ? styles.active : ""}`}></div> */}
             <div className={styles.infoChunck}>
               <div>
-{showInfoMessage && (
-   <>
-   {!isNaN(timeToFinishResponse) && (
-     <span>
-    {timeToFinishResponse < 1000
-      ? `${timeToFinishResponse.toFixed(2)} ms`
-      : `${(timeToFinishResponse / 1000).toFixed(2)} s`}
-  </span>
-    )}
-   <span> <Arrow className={styles.upArrow} />{tokenInput} </span>
-   <span> <Arrow className={styles.downArrow} />{tokenOutput} </span>
-   </>
-)}
+                {showInfoMessage && (
+                  <>
+                    {!isNaN(timeToFinishResponse) && (
+                      <span>
+                        {timeToFinishResponse < 1000
+                          ? `${timeToFinishResponse.toFixed(2)} ms`
+                          : `${(timeToFinishResponse / 1000).toFixed(2)} s`}
+                      </span>
+                    )}
+                    <span> <Arrow className={styles.upArrow} />{tokenInput} </span>
+                    <span> <Arrow className={styles.downArrow} />{tokenOutput} </span>
+                  </>
+                )}
                 {/* {timeToFinishResponse > 0 && (
                   <span>
                     {timeToFinishResponse < 1000
@@ -1963,9 +2043,9 @@ export const ChatBody = ({
                       onClick={() => setIsOpen((prev) => !prev)}
                     >
                       <AddPlus style={{
-                        height:"14px",
-                        width:"14px"
-                      }}/>
+                        height: "14px",
+                        width: "14px"
+                      }} />
                     </button>
                     {inputValue && !isAgentPopup && (
                       <>
@@ -2030,7 +2110,7 @@ export const ChatBody = ({
                     <button
                       data-tooltip={!isListening ? t("speakByVoice") : t("stopVoice")}
                       onClick={handleButtonMicrophone}
-                      // style={{ opacity: !isListening ? 1 : 0.6 }}
+                    // style={{ opacity: !isListening ? 1 : 0.6 }}
 
                     >
                       <BlackMicrophone className={isListening && styles.activeIcon} />
@@ -2038,7 +2118,7 @@ export const ChatBody = ({
                     <button
                       data-tooltip={muted ? t('muteSound') : t('unMuteSound')}
                       onClick={handleToggleSound}
-                      // style={{ opacity: !isListening ? 1 : 0.6 }}
+                    // style={{ opacity: !isListening ? 1 : 0.6 }}
 
                     >
                       {muted ? <SoundOnIcon /> : <SoundOffIcon />}
@@ -2143,7 +2223,7 @@ export const ChatBody = ({
 
                                 {text.slice(matchIndex + matchLength)}
                               </p>
-                              <Arrow/>
+                              <Arrow />
                             </div>
                           );
                         })}
@@ -2284,46 +2364,6 @@ const ChatView = ({ }) => {
     setItemsSelected([...itemsSelected, item])
   }
 
-  const parseText = (text) => {
-    const regex = /(@\w+)/g;
-    const parts = text.split(regex);
-    return parts.map((part, index) => {
-      if (part.startsWith('@')) {
-        return (
-          <span onMouseEnter={() => { if (part != "@not" && !containsArroba) setShowMiniProfileModal(((index + 1) / 2) - 1) }}
-            onMouseLeave={() => setShowMiniProfileModal(false)} key={index} className={styles.mentionWrapper}>
-
-            <span
-              key={index}
-              className={styles.arrobaText}
-              onClick={() => {
-                if (part != "@not" && !containsArroba) {
-                  if ("name" in itemsSelected[((index + 1) / 2) - 1]) {
-                    dispatch(setAsset(itemsSelected[((index + 1) / 2) - 1]));
-                    dispatch(setFatherNewAsset(chatId ? 'chatId' : agentId ? 'agentId' : 'chat'))
-                    dispatch(setIdFatherNewAsset(chatId ? { agentId, chatId } : agentId))
-                    navigate(`/admin/assets/${itemsSelected[((index + 1) / 2) - 1]._id}`, { state: { backgroundLocation: location } });
-                  } else if ("contactName" in itemsSelected[((index + 1) / 2) - 1]) {
-                    dispatch(setContact(itemsSelected[((index + 1) / 2) - 1]));
-                    dispatch(setFatherNewContact(chatId ? 'chatId' : agentId ? 'agentId' : 'chat'));
-                    dispatch(setFatherIdNewContact(chatId ? { agentId, chatId } : agentId))
-                    navigate(`/admin/contacts/${itemsSelected[((index + 1) / 2) - 1]._id}`, { state: { backgroundLocation: location } });
-                  }
-                }
-              }}
-            >
-              {part}
-            </span>
-            {showMiniProfileModal === ((index + 1) / 2) - 1 &&
-              <MiniProfileModal item={itemsSelected[((index + 1) / 2) - 1]} showMiniProfileModal={showMiniProfileModal} index={((index + 1) / 2) - 1} name={itemsSelected[((index + 1) / 2) - 1]?.name ? itemsSelected[((index + 1) / 2) - 1].name : itemsSelected[((index + 1) / 2) - 1]?.contactName ? itemsSelected[((index + 1) / 2) - 1].contactName : ""}
-                email={itemsSelected[((index + 1) / 2) - 1]?.companyEmail ? itemsSelected[((index + 1) / 2) - 1].companyEmail : itemsSelected[((index + 1) / 2) - 1]?.description ? itemsSelected[((index + 1) / 2) - 1].description : ""}
-                imageUrl={itemsSelected[((index + 1) / 2) - 1]?.image ? itemsSelected[((index + 1) / 2) - 1].image : emptyImage} />}
-          </span>
-        );
-      }
-      return part;
-    });
-  };
 
 
 
@@ -2375,8 +2415,7 @@ const ChatView = ({ }) => {
   const [tokenInput, setTokenInput] = useState(0)
   const [tokenOutput, setTokenOutput] = useState(0)
   const [timeToFinishResponse, setTimeToFinishResponse] = useState(0)
-  const [showInfoMessage,setShowInfoMessage] = useState(false)
-  console.log('currenchat?', currentChat)
+  const [showInfoMessage, setShowInfoMessage] = useState(false)
   useEffect(() => {
 
     setAutoClear(currentChat?.autoClear)
@@ -2507,6 +2546,8 @@ const ChatView = ({ }) => {
               isGraph = false,
               isApi = false,
               isAction = false,
+              isTable = false,
+              isAutomate = false,
             }) => {
               // if (newChat) setMessages("");
               // else {
@@ -2527,6 +2568,8 @@ const ChatView = ({ }) => {
                   newMessages[newMessages.length - 1].isGraph = isGraph;
                   newMessages[newMessages.length - 1].isApi = isApi;
                   newMessages[newMessages.length - 1].isAction = isAction;
+                  newMessages[newMessages.length - 1].isTable = isTable;
+                  newMessages[newMessages.length - 1].isAutomate = isAutomate;
                 } else {
                   newMessages.push({
                     // text: content,
@@ -2535,6 +2578,8 @@ const ChatView = ({ }) => {
                     isGraph: isGraph,
                     isApi: isApi,
                     isAction: isAction,
+                    isTable: isTable,
+                    isAutomate: isAutomate,
                   });
                 }
                 return newMessages;
@@ -2562,20 +2607,66 @@ const ChatView = ({ }) => {
                       setTokenInput(chunk?.data?.input.token)
                       setTokenOutput(chunk?.data?.output.token)
                       setShowInfoMessage(true)
-                      console.log('esta es la informacion del chunk',chunk)
+                      console.log('esta es la informacion del chunk', type)
                       const backendTime = chunk?.finishedAt;
                       const diff = frontendTime - backendTime;
                       setTimeToFinishResponse(backendTime)
                       // Verificar si es un
                       if (type === "graph") {
-                        const mermaidCode = `pie
-                      title ${text.title || "Distribución"}
-                  ${text.slices
-                            .map(
-                              (slice) =>
-                                `    "${slice.name || slice.label}" : ${slice.value || slice.count}`
-                            )
-                            .join("\n")}`;
+                        console.log('text graph', text)
+                        let mermaidCode = '';
+
+                        // Define corporate colors using Mermaid's supported colors
+                        const corporateColors = {
+                          primary: 'green',      // Main brand color
+                          secondary: 'teal',     // Secondary brand color
+                          accent: 'darkgreen',   // Accent color
+                          light: 'lightgreen',   // Light variant
+                          dark: 'darkgreen',     // Dark variant
+                          neutral: 'grey'        // Neutral color
+                        };
+
+                        switch (text.style) {
+                          case 'pie':
+                            mermaidCode = `pie
+                            title "${text.data.title || "Distribución"}"
+                            ${text.data.slices
+                              .map(slice => `"${slice.label}" : ${slice.value}`)
+                              .join("\n")}`;
+                            break;
+
+                          case 'bar':
+                            mermaidCode = `xychart-beta
+                            title "${text.data.title || "Valores"}"
+                            x-axis [${text.data.bars.map(bar => `"${bar.label}"`).join(", ")}]
+                            y-axis "Valores" 0 --> ${Math.max(...text.data.bars.map(bar => bar.value))}
+                            bar [${text.data.bars.map(bar => bar.value).join(", ")}]`;
+                            break;
+
+                          case 'flow':
+                            mermaidCode = `flowchart TD
+                            ${text.data.nodes
+                              .map(node => `${node.id}["${node.label}"]`)
+                              .join("\n")}
+                            ${text.data.edges
+                              .map(edge => `${edge.from} --> ${edge.to}`)
+                              .join("\n")}`;
+                            break;
+
+                          case 'sequence':
+                            mermaidCode = `sequenceDiagram
+                            participant A as "${text.data.participants[0]}"
+                            participant B as "${text.data.participants[1]}"
+                            ${text.data.messages
+                              .map(msg => `${msg.from}->>+${msg.to}: ${msg.text}`)
+                              .join("\n")}`;
+                            break;
+
+                          default:
+                            mermaidCode = `pie
+                            title "Sin datos"
+                            "Sin datos" : 100`;
+                        }
 
                         // Crear un ID único para el div del gráfico
                         const graphId = `mermaid-${Date.now()}`;
@@ -2586,6 +2677,8 @@ const ChatView = ({ }) => {
                             graphId,
                             mermaidCode
                           );
+
+                          console.log('svg', svg)
                           insertMessageBot({
                             text: `<div class="${styles.mermaidGraph}">${svg}</div>`,
                             isGraph: true,
@@ -2599,7 +2692,14 @@ const ChatView = ({ }) => {
                             text: `Error en el gráfico`,
                           });
                         }
-                      } else if (type === "api") {
+                      } else if (type == "table") {
+                        console.log('text table', text)
+                        accumulatedText = ""
+                        insertMessageBot({ text, isTable: true });
+                        console.log('accumulatedText', accumulatedText)
+                      }  else if (type === "automate") {
+                        insertMessageBot({ text, isAutomate: true });
+                      }  else if (type === "api") {
                         insertMessageBot({ text, isApi: true });
                       } else if (type == "voice") {
                         accumulatedText = ""
@@ -2860,8 +2960,6 @@ const ChatView = ({ }) => {
         setContainsArroba={setContainsArroba}
         containsArroba={containsArroba}
         handleSelectItem={handleSelectItem}
-        parseText={parseText}
-
       />
       {showNewAgent && (
         <NewAgentComponent
@@ -2902,7 +3000,6 @@ const ChatView = ({ }) => {
           setContainsArroba={setContainsArroba}
           containsArroba={containsArroba}
           handleSelectItem={handleSelectItem}
-          parseText={parseText}
           setTokenInput={setTokenInput}
           setTokenOutput={setTokenOutput}
           setTimeToFinishResponse={setTimeToFinishResponse}

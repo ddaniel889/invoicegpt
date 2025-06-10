@@ -117,7 +117,7 @@ const createContactController = async (req, res) => {
 const getAllContactsController = async (req, res) => {
   try {
     const { user } = req;
-    const { limit = 99999, skip, search } = req.query;
+    const { limit = 999999, skip, search } = req.query;
     const { sortAlpha, statusFilter,sortDate,dateOrder } = req.body;
 
     const extractedId = user._id.split("_").pop();
@@ -160,6 +160,7 @@ const getAllContactsController = async (req, res) => {
     if(search || sortDate){
       totalClients = await dbClients.find({
         selector,
+        limit: 999999
       });
 
        clients = await dbClients.find({
@@ -176,6 +177,7 @@ const getAllContactsController = async (req, res) => {
       });
        totalClients = await dbClients.find({
         selector,
+        limit: 999999
       });
     }   else{
        clients = await dbClients.find({
@@ -188,7 +190,7 @@ const getAllContactsController = async (req, res) => {
     const total = await dbClients.find({
       selector: {},
       fields: ["_id"],
-      limit: 10000,
+      limit: 999999,
     });
 
     let contacts = clients.docs;

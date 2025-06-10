@@ -154,7 +154,7 @@ const downloadDB = async (req, res) => {
     for (const dbAccount of accounts.docs) {
       if (!dbAccount.automations) continue;
 
-      const userId = dbAccount._id.split('_').pop(); 
+      const userId = dbAccount._id.split('_').pop();
       const dbAuth = await connectDB(`db_${userId}_auth`);
 
       // Initialize user data if not exists
@@ -171,8 +171,8 @@ const downloadDB = async (req, res) => {
             _id: automation
           }
         });
-        
-        
+
+
         if (!automation.docs.length) continue;
         automation = automation.docs[0];
 
@@ -180,21 +180,21 @@ const downloadDB = async (req, res) => {
         if (automation.type === 'Telematel' && automation.selectedEmailConnection) {
 
           let auth = await dbAuth.find({
-            selector: { 
+            selector: {
               type: 'Telematel',
               host: automation.selectedEmailConnection
             }
           });
-          
+
           if (!auth.docs.length) continue
-          
+
           auth = auth.docs[0];
 
           // Add automation to automates array
           processedData[userId].automates.push(automation);
 
           // Add auth if not already exists
-          const authExists = processedData[userId].auths.some(existingAuth => 
+          const authExists = processedData[userId].auths.some(existingAuth =>
             existingAuth._id === auth._id
           );
 
@@ -218,7 +218,7 @@ const downloadDB = async (req, res) => {
           processedData[userId].automates.push(automation);
 
           // Add auth if not already exists
-          const authExists = processedData[userId].auths.some(existingAuth => 
+          const authExists = processedData[userId].auths.some(existingAuth =>
             existingAuth._id === auth._id
           );
 
@@ -299,9 +299,9 @@ const createAccountController = async (req, res) => {
   try {
     const clientData = req.body;
 
-  
+
     // const { nombre, email, password } = req.body;
- 
+
     // const resp = await createAccount(clientData);
 
     try {
@@ -402,7 +402,7 @@ const updateAccountController = async (req, res) => {
   try {
     const { data } = req.body;
     const db = await connectDB("db_accounts");
-  
+
     let updatedDoc;
 
     if (data?.id) {
@@ -1088,11 +1088,11 @@ const generateAndSendOtpController = async (req, res) => {
 };
 const generateAndSend2FaController = async (req, res) => {
   try {
-    const { nombre, email, language,code } = req.body;
-    console.log('enviando codigo 2fa',code)
+    const { nombre, email, language, code } = req.body;
+    console.log('enviando codigo 2fa', code)
 
-    try {          
-      await sendOtpEmail(nombre, email, code, language,type="send2FA");
+    try {
+      await sendOtpEmail(nombre, email, code, language, type = "send2FA");
       return res.status(200).send({
         success: true,
         message: "Codigo generado y enviado exitosamente.",
@@ -1749,6 +1749,9 @@ const uploadFileController = async (req, res) => {
   try {
     const { user } = req;
     const id = user._id.split("_").pop();
+    const { location } = req.body;
+    //
+
     // Verificar si no se ha subido un archivo
     if (!req.file) {
       return res
@@ -1756,7 +1759,30 @@ const uploadFileController = async (req, res) => {
         .json({ message: "No se ha subido ningún archivo" });
     }
 
-    const ETag = req.body.ETag;
+
+    
+
+    const docId = uuidv4();
+
+    const file = req.file;
+    const path = `${user._id}/`;
+    const bucketName = "factura-gpt";
+    const newPath = location == '/Inicio/' ? path : location
+    const params = {
+      Bucket: bucketName,
+      Key: `${newPath}FILE-${docId}_${file.originalname}`,
+      Body: file.buffer,
+      ContentType: file.mimetype,
+    };
+
+    const response = await s3.upload(params).promise();
+
+    console.log('response', response);
+
+
+
+
+    const ETag = response.ETag;
     if (!ETag) {
       return res
         .status(400)
@@ -1769,7 +1795,7 @@ const uploadFileController = async (req, res) => {
     const db = await connectDB(`db_${id}_docs`);
 
     const doc = {
-      _id: cleanETag,
+      _id: docId,
       type: "pdf",
       filename: modifiedFilename,
       content_type: req.file.mimetype,
@@ -1837,7 +1863,7 @@ const getPdfAsBase64Controller = async (req, res) => {
       pdfBase64: base64,
     });
   } catch (err) {
-    // console.error("Error al obtener el PDF user:", err);
+    console.error("Error al obtener el PDF user:", err);
     res
       .status(500)
       .json({ message: "Error al obtener el archivo", error: err.message });
@@ -2037,8 +2063,8 @@ const createVariable = async (req, res) => {
       province,
       country,
       taxNumber,
-      contacts, 
-      assets, 
+      contacts,
+      assets,
       docs,
       contactsWidth,
       assetsWidth,
@@ -2415,7 +2441,7 @@ module.exports = {
   deleteRandomUser: catchedAsync(deleteRandomUser),
 
   generateAndSendOtpController: catchedAsync(generateAndSendOtpController),
-  generateAndSend2FaController:catchedAsync(generateAndSend2FaController),
+  generateAndSend2FaController: catchedAsync(generateAndSend2FaController),
   verifyOTPController: catchedAsync(verifyOTPController),
 
   createAccountController: catchedAsync(createAccountController),

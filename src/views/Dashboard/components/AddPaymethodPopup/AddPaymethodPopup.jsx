@@ -255,7 +255,7 @@ const AddPaymethodPopup = ({ setShowAddPayMethodPopup }) => {
   return (
     <ModalBlackBgTemplate
       close={handleClose}
-      customStyle={{ maxWidth: "50%", minHeight: "fit-content" }}
+      customStyle={{ maxWidth: "400px", minHeight: "fit-content" }}
     >
    
 
