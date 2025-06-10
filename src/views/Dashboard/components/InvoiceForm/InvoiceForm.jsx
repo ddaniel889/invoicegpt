@@ -310,7 +310,7 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
   return (
     <div ref={scrollContainerRef}
       className={`${styles.container} ${showInfoMobileBill && styles.showInfoMobileBill}`}
-      style={{...customStyles, padding: showPaddingTop ?"0px 10px 0 10px" : "20px 10px 0 10px"}}
+      style={{...customStyles, padding: showPaddingTop ?"0px 20px 0 20px" : "20px 20px 0 20px"}}
     >
       <div className={styles.secondContainer}>
         {/* {isMobile && (

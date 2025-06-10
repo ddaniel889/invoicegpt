@@ -41,10 +41,13 @@ const location = useLocation()
   const dispatch = useDispatch()
 
   const addParameterColumn = async(parameter) => {
+    
    if(location.pathname.split("/").find(path => path == "assets")) { 
-    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", assets:[{label:parameter, key:parameter },...tableView.assets ]}}))}
+   if(!(tableView?.assets.find(param => param.key == parameter))){
+    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", assets:[{label:parameter, key:parameter },...tableView.assets ]}}))}}
   else if(location.pathname.split("/").find(path => path == "contacts")){
-    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:[{label:parameter, key:parameter },...tableView.contacts ]}}))}
+        if(!(tableView?.contacts.find(param => param.key == parameter))){
+    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:[{label:parameter, key:parameter },...tableView.contacts ]}}))}}
     await dispatch(getVariable({type:'tableView'}))
   }
 
