@@ -2057,7 +2057,6 @@ export const ChatBody = ({
                     }}>Auto-clear</div>
                     {/* )} */}
                     {inputValue.length >= 1 && (
-
                       <button
                         data-tooltip={!isLoadBot ? t("sendMessage") : t('pauseChat')}
                         className={`${styles.sendMessageBtn} `}

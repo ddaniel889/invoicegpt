@@ -27,7 +27,7 @@
   position: sticky;
   top: 0;
   /* background: linear-gradient(90deg, #11a380 0%, #063d30 100%); */
-  background: var(--f5-background);
+  background: var(--white-background);
   color: var(--black-color);
   font-size: 13px;
   padding: 10px 8px;
@@ -212,9 +212,13 @@
 
   a {
     cursor: pointer;
-
+    padding: 5px 8px;
+   &:hover {
+     background: var(--ececf1-background);
+     border-radius: 50%;
+    }
     svg{
-      fill: var(--_353740-fill);
+      fill: var(--black-color);
     }
     &.active {
       svg {

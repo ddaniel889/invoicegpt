@@ -167,7 +167,7 @@
     --_22024b-color:#22024b;
     --ff4d4f-color:#ff4d4f;
     --_084437-color:#084437;
-
+    --btn-chat-background: trasparent;
 
 
     --eaecf0-border:#eaecf0;
@@ -333,6 +333,7 @@
       --d7c5f6-background: #4a3a6a;
       --f0c2f2-background: #6a3a6f;
       --ef0-background: #53602e;
+      --btn-chat-background: #666666;
 
 
       /* Dark mode colors */

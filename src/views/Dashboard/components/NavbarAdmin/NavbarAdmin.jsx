@@ -75,6 +75,8 @@ import { reinitI18n } from "../../../../i18";
 import NewWorkspace from "../NewWorkspace/NewWorkspace";
 import InviteToWorkspace from "../NewWorkspace/InviteToWorkspace/InviteToWorkspace";
 import ConfirmationWithPasswordPopup from "../ConfirmationWithPasswordPopup/ConfirmationWithPasswordPopup";
+import {apiUrl} from "../../../../apiBackend";
+import {createVariable, getVariable} from "../../../../actions/user";
 
 // import { apiUrl } from "../../../../apiBackend";
 // import axios from "axios";
@@ -491,6 +493,27 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
 
   const [userData, setUserData] = useState();
   const [initialUserData, setInitialUserData] = useState(null);
+
+  const onToggleTheme = async (theme) => {
+    try {
+      //   create-variable
+      dispatch(setTheme(theme));
+      const data = await dispatch(createVariable({ variableData: { type: "theme", title: "theme", description:theme } }));
+      console.log(data,'data');
+    }catch (e) {
+      console.log("Error setting theme:", e);
+    }
+  }
+
+  const getTheme = async () => {
+    try {
+      const colorPrimary = await dispatch(getVariable({ type: "theme" }));
+      dispatch(setTheme(colorPrimary?.payload?.data?.[0]?.description || "light"));
+    }catch (e) {
+      console.log("Error getting theme:", e);
+    }
+  }
+
   useEffect(() => {
     if (user) {
       const newUserData = {
@@ -522,6 +545,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
       };
       setUserData(newUserData);
       setInitialUserData(newUserData); // Guardamos la copia inicial
+      // Get Variable de color
+      getTheme().then()
     }
   }, [user]);
 
@@ -753,11 +778,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
               <StarPlus /> {t("upgradePlan")}
             </li>
             {theme === "dark" ? (
-              <li onClick={() => dispatch(setTheme("light"))}>
+              <li onClick={() => onToggleTheme("light")}>
                 <MdLightMode size={18} /> {t("lightMode")}
               </li>
             ) : (
-              <li onClick={() => dispatch(setTheme("dark"))}>
+              <li onClick={() => onToggleTheme("dark")}>
                 <LunaDarkMode size={18} />
                 {t("darkMode")}
               </li>
