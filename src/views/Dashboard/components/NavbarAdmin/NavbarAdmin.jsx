@@ -564,6 +564,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
                   setSelectedNews(news.slice(0, 5));
                   setShowPopUpNews(true);
                 }}
+                data-tooltip={item.title}
               >
                 {/* <img src={item.image} alt={item.description} /> */}
                 <img
@@ -775,7 +776,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
               </li>
             )}
             <li onClick={handleLogOut}>
-              <LogoutBlackIcon /> {t("LogOut")}
+              <LogoutBlackIcon style={{ marginLeft: "4px" }}/> 
+              {t("LogOut")}
             </li>
           </ul>
         </div>

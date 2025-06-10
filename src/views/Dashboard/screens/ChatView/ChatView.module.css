@@ -612,6 +612,7 @@
   align-items: flex-end;
   gap: 2px 14px;
   margin-bottom: 14px;
+  width: 90%;
 
   /* Estilo común para todos los mensajes */
   .avatar {

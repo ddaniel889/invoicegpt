@@ -647,7 +647,7 @@ const [popupPosition, setPopupPosition] = useState(null);
       }
     }
   };
-  console.log('userFiles',userFiles)
+  // console.log('userFiles',userFiles)
 
   const [dragingOverContainer, setDragingOverContainer] = useState(false);
   const handleContainerDragOver = (event) => {
