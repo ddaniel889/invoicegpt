@@ -138,5 +138,6 @@
   "pauseChat": "暂停聊天"   ,
   "publicAgents": "公共代理" ,
   "unMuteSound": "取消静音" ,
-  "muteSound": "静音にする"
+  "muteSound": "静音にする",
+  "facturaGPT": "FacturaGPT"
 }

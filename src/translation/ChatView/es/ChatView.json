@@ -139,5 +139,6 @@
   "publicAgents": "Agentes Públicos",
   "searchTheWeb":"Buscar en la Web",
   "unMuteSound": "Activar sonido",
-  "muteSound": "Desactivar sonido" 
+  "muteSound": "Desactivar sonido" ,
+  "facturaGPT": "FacturaGPT"
 }

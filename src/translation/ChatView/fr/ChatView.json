@@ -138,5 +138,6 @@
   "pauseChat": "Mettre en pause la réponse" ,
   "publicAgents": "Agents publics" ,
   "unMuteSound": "Activer le son",
-  "muteSound": "Désactiver le son"
+  "muteSound": "Désactiver le son",
+  "facturaGPT": "FacturaGPT"
 }

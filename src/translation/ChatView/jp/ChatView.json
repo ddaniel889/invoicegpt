@@ -138,5 +138,6 @@
   "pauseChat": "チャットを一時停止" ,
   "publicAgents": "公開エージェント",
   "unMuteSound": "サウンドをオンにする",
-  "muteSound": "サウンドをミュート"
+  "muteSound": "サウンドをミュート",
+  "facturaGPT": "FacturaGPT"
 }
