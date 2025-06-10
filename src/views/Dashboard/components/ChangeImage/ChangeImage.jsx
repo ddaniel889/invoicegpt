@@ -8,7 +8,7 @@ import styles from "./ChangeImage.module.css";
 import { round } from "@tensorflow/tfjs";
 import { useDispatch } from "react-redux";
 import { createAsset, getAsset, updateAsset } from "../../../../actions/assets";
-const ChangeImage = ({ rounded = false,imageAsset,setImageAsset,article }) => {
+const ChangeImage = ({ rounded = false,imageAsset,setImageAsset,article,customStyle }) => {
   // const [imageAsset, setImageAsset] = useState(null);
   const [showImage, setShowImage] = useState(true);
   const [currentImageId, setCurrentImageId] = useState(false)
@@ -80,8 +80,8 @@ const ChangeImage = ({ rounded = false,imageAsset,setImageAsset,article }) => {
   };
   return (
     <div className={styles.ChangeImageContainer}>
-      <div className={`${styles.imageContainer} ${rounded && styles.rounded}`}>
-        <img src={imageAsset || emptyImage} alt="" />
+      <div  className={`${styles.imageContainer} ${rounded && styles.rounded}`}>
+        <img style={customStyle} src={imageAsset || emptyImage} alt="" />
         <div className={styles.optionsImage}>
           <CamIconBW onClick={(e) => {
             e.stopPropagation()

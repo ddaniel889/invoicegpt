@@ -51,6 +51,8 @@ const Security = () => {
     }));
   };
 
+  console.log('esto es isLoading',isLoading)
+
   // Función para manejar cambios en los inputs
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -60,7 +62,8 @@ const Security = () => {
     }));
   };
   const handleForgotPassword = async () => {
-    if (newUser.email.length > 1) {
+    if (false) {
+    // if (newUser.email.length > 1) {
       setIsLoading(true);
       try {
         const response = dispatch(
@@ -88,8 +91,7 @@ const Security = () => {
         console.error("Error al enviar el OTP:", error);
         setShowAlert('password')
         setMessage(error.message || t("errorSendingRecoveryCode"));
-      } finally {
-        
+      } finally {      
         setMessage("");
         setIsLoading(false);
       }
