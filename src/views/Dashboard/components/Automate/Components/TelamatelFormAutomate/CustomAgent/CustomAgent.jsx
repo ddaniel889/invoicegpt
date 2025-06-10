@@ -9,6 +9,8 @@ import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 
 import { getAgents } from "../../../../../../../actions/agents";
+
+
 const CustomAgent = ({
   configuration,
   handleConfigurationChange,
@@ -24,7 +26,10 @@ const CustomAgent = ({
 }) => {
   const [t] = useTranslation("AutomatesComponent");
   const dispatch = useDispatch();
-
+  const [searchValue, setSearchValue] = useState("");
+  const [filteredAgents, setFilteredAgents] = useState([]);
+  const [selectedAgents, setSelectedAgents] = useState([]);
+  const [showSearchResults, setShowSearchResults] = useState(false);
 
   const [showContent, setShowContent] = useState({
     info1: false,
@@ -38,8 +43,6 @@ const CustomAgent = ({
     info9: false,
   });
 
-
-
   const handleSetShowContent = (content) => {
     setShowContent({
       ...showContent,
@@ -47,14 +50,42 @@ const CustomAgent = ({
     });
   };
 
+  const {
+    agents,
+    loading: loadingAgent,
+    error,
+    selectedAgentSlice,
+  } = useSelector((state) => state.agents);
 
-  const { agents } = useSelector((state) => state.agents);
-  
+
   useEffect(() => {
     dispatch(getAgents());
   }, []);
 
+  useEffect(() => {
+    if (agents.success) {
+      setFilteredAgents(agents.agents);
+    }
+  }, [agents]);
 
+  useEffect(() => {
+    if (searchValue) {
+      const filtered = agents.agents?.filter(agent =>
+        agent.name.toLowerCase().includes(searchValue.toLowerCase())
+      );
+      setFilteredAgents(filtered);
+      setShowSearchResults(true);
+    } else {
+      setFilteredAgents(agents.agents);
+      setShowSearchResults(false);
+    }
+  }, [searchValue, agents]);
+
+  const handleAgentSelect = (agent) => {
+    setSelectedAgents([...selectedAgents, agent]);
+    setSearchValue(agent.name);
+    setShowSearchResults(false);
+  };
 
   return (
     <CustomAutomationsWrapper
@@ -63,7 +94,6 @@ const CustomAgent = ({
     >
       <div
         className={styles.infoContainerWrapper}
-      // onClick={() => handleSetShowContent("info1")}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
           {showContent.info1 && <GreenCheck />}
@@ -81,53 +111,70 @@ const CustomAgent = ({
           marginLeft={"auto"}
           isChecked={showContent.info1}
           setIsChecked={(value) => {
-            // setOptionSwitch(value);
             handleSetShowContent("info1");
-            // setOptionSwitch(value);
           }}
         />
       </div>
 
-      {/* Outlook Configuration */}
       {showContent.info1 && (
         <div>
           <div className={styles.searchContainer}>
-            icono buscar
-            <input type="text" placeholder="Buscar agente" />
+            <IconAgent />
+            <input
+              type="text"
+              placeholder="Buscar agente"
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
+              onFocus={() => setShowSearchResults(true)}
+            />
             <div className={styles.searchContainerShortcuts}>
               K
             </div>
           </div>
-          <ul className={styles.searchContainerList}>
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((item, index) => (
-
-              <li>
-                <div>
-                  icon agente
-                </div>
-                <p>Nombre del agente</p>
-                <span>fecha del agente</span>
-              </li>
-            ))}
-          </ul>
+          {showSearchResults && (
+            <ul className={styles.searchContainerList}>
+              {filteredAgents?.map((item, index) => (
+                <li
+                  key={index}
+                  onClick={() => handleAgentSelect(item)}
+                >
+                  <div>
+                    <IconAgent />
+                  </div>
+                  <p>
+                    {item.name}
+                  </p>
+                  <span>
+                    {item.createdAt}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
           <ul className={styles.containerListAgents}>
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((item, index) => (
+            {selectedAgents?.map((item, index) => (
               <li key={index}>
                 <div>
-                  icon agente
+                  <IconAgent />
                 </div>
-                <p>Nombre del agente</p>
-                <p>fecha del agente</p>
-                <div>
-                  icon delete
-                </div>
+                <p>
+
+                  {item.name}
+                </p>
+                <p>
+                  {item.createdAt}
+                </p>
+                <p>
+                  {item.type}
+                </p>
+                <p>
+                  {item.lastMessageTimestamp}
+                </p>
               </li>
             ))}
           </ul>
         </div>
       )}
-
-
     </CustomAutomationsWrapper>
   );
 };

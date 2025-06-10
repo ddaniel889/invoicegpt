@@ -21,7 +21,7 @@ import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { getUserFiles, updateNameFileS3 } from "../../../../actions/scaleway";
 import TalkWithAi from "./TalkWithAi/TalkWithAi";
-import AgoDate, { agoDateUtil } from "../../../../utils/agoDateUtil";
+import { agoDate } from "../../../../utils/agoDateUtil";
 import { ReactComponent as LockIcon } from "../../assets/WhiteLock.svg";
 import ApproveDocument from "../ApproveDocument/ApproveDocument";
 import BeforeApprovingPopup from "../BeforeApprovingPopup/BeforeApprovingPopup";
@@ -75,7 +75,7 @@ export default function InvoiceForm({
   const [t] = useTranslation("InvoiceForm");
   const dispatch = useDispatch();
   const { id, docsId } = useParams();
-  const [agoDate, setAgoDate] = useState();
+  // const [agoDate, setAgoDate] = useState();
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
   const [beforeApproveDocument, setBeforeApproveDocument] = useState(false);
@@ -153,11 +153,11 @@ export default function InvoiceForm({
       const response = await dispatch(
         getOneDocsById(id ? { docId: id } : { docId: docsId })
       );
-      if (response.payload.success) {
-        if (response.payload.doc.createdAt) {
-          setAgoDate(<AgoDate dateString={response.payload.doc.createdAt} />);
-        }
-      }
+      // if (response.payload.success) {
+      //   if (response.payload.doc.createdAt) {
+      //     // setAgoDate(<AgoDate dateString={response.payload.doc.createdAt} />);
+      //   }
+      // }
     };
     if (id || docsId) {
       fn();
@@ -283,11 +283,7 @@ export default function InvoiceForm({
     >
       <td>{icons[row.logo]}</td>
       <td style={{color:`${colorsIndex[row.state]}`}}>{optionsName[row.state]}</td>
-      <td>{row.createdAt ? <AgoDate
-                    dateString={
-                      row.createdAt
-                    }
-                  />:""}
+      <td>{row.createdAt ? agoDate({dateString: row.createdAt}) : ""}
       </td>
     </tr>
   );
@@ -487,7 +483,7 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
               </div>
             </div>
             <div>
-              <span>{agoDate}</span>
+              <span>{agoDate({dateString: selectedDocument?.item?.Key})}</span>
             </div>
             {/* <div className={styles.dropdown}>
               <CurrencyDropdownBtn
