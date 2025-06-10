@@ -241,6 +241,7 @@ const ChatMenu = ({
     error,
     selectedAgentSlice,
   } = useSelector((state) => state.agents);
+  
   const user = localStorage.getItem("user");
   const userJson = JSON.parse(user);
   const token = userJson.accessToken;

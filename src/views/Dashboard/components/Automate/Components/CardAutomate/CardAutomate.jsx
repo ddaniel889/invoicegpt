@@ -7,7 +7,7 @@ import { ReactComponent as PencilEdit } from "../../../../assets/pencilEdit.svg"
 import { useDispatch, useSelector } from "react-redux";
 import { setAutomateSelected } from "../../../../../../slices/automateSlices";
 import { useTranslation } from "react-i18next";
-import AgoDate, { agoDateUtil } from "../../../../../../utils/agoDateUtil";
+import { agoDate } from "../../../../../../utils/agoDateUtil";
 import { useLocation, useParams } from "react-router-dom";
 
 const CardAutomate = ({
@@ -200,7 +200,8 @@ const CardAutomate = ({
                 {searchTerm ? findTerm(nameTitle, searchTerm) : nameTitle}{" "}
                 <span className={styles.dateAutomate}>
                   {" "}
-                  <AgoDate
+                  {agoDate({dateString: automationData?.updatedAt})}
+                  {/* <AgoDate
                     dateString={
                       automationData?.updatedAt
                         ? Date.parse(automationData.updatedAt)
@@ -208,14 +209,16 @@ const CardAutomate = ({
                         ? Date.parse(automationData.createdAt)
                         : null
                     }
-                  />
+                  /> */}
                 </span>
               </div>
             ) : fullContent ? (
               <div>
                 {t("noTitleIn")} {automationData?.type}{" "}
                 <span className={styles.dateAutomate}>
-                <AgoDate
+               
+                {agoDate({dateString: automationData?.updatedAt})}
+                {/* <AgoDate
                     dateString={
                       automationData?.updatedAt
                         ? Date.parse(automationData.updatedAt)
@@ -223,7 +226,7 @@ const CardAutomate = ({
                         ? Date.parse(automationData.createdAt)
                         : null
                     }
-                  />
+                  /> */}
                 </span>
               </div>
             ) : null}

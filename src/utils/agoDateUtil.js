@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 
-const AgoDate = ({dateString=1746125310828}) => {
+export const agoDate = ({dateString=1746125310828}) => {
   const { t } = useTranslation('navbarAdmin');
 
   const date = new Date(dateString);
@@ -43,7 +43,12 @@ const AgoDate = ({dateString=1746125310828}) => {
     result = `${day}/${month}/${year}`;
   }
 
-  return <span>{result}</span>;
+  return result;
+  // return <span>{result}</span>;
 };
 
-export default AgoDate;
+// export default AgoDate;
+
+// module.exports = {
+//   agoDate
+// }

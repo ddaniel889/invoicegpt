@@ -30,6 +30,7 @@
   flex-direction: column;
   gap: 4px;
   margin-top: 15px !important;
+  padding-left: 0;
 
   .active {
     border-left: 4px solid var(--_10a37f-background);
