@@ -106,7 +106,8 @@ const DeleteChatAgents = ({
       }
       else if (type == "notifications"){
  
-          await dispatch(deleteNotification({ }));
+          // await dispatch(deleteNotification({type:"all" }));
+          await dispatch(deleteNotification({type:"all" }));
       
       }
       else if (type == "allUserInformation"){

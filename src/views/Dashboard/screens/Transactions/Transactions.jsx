@@ -10,7 +10,7 @@ import { deleteDocs, getAllDocsByContact } from "../../../../actions/docs";
 import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.svg";
 import { useNavigate, useParams } from "react-router-dom";
 import { clearContact } from "../../../../slices/contactsSlices";
-import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
+// import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
 import NewBIll from "../../components/NewBIll/NewBIll";
 import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
 import { ReactComponent as Arrow } from "../../assets/ArrowLeftWhite.svg";
@@ -26,6 +26,7 @@ import { useTranslation } from "react-i18next";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
 import { selectDocument, setDocsTableLength, setFirstTimeDocs } from "../../../../slices/userSlices";
 import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
+import AgoDate from "../../../../utils/agoDateUtil";
 
 const Docs = () => {
   const [t] = useTranslation("Transctions");
@@ -158,36 +159,37 @@ const Docs = () => {
     Activos: "Todos", // Valor predeterminado para los activos, puedes usar "Todos" o el estado que prefieras
   });
 
-          const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))}
-        // if(tableView?.length == 0 || !tableView ) fnTableView()
+  const fnTableView = async () => { await dispatch(getVariable({ type: 'tableView' })) }
+  // if(tableView?.length == 0 || !tableView ) fnTableView()
 
-    const setOrderedTable = async (orderedColumns) => {
-      //  dispatch(updateAccount({data:{...user,tableView: {...user?.tableView, docs:orderedColumns}}}))
-      if(tableView){
-      await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", docs:orderedColumns}}))
-      fnTableView()}
+  const setOrderedTable = async (orderedColumns) => {
+    //  dispatch(updateAccount({data:{...user,tableView: {...user?.tableView, docs:orderedColumns}}}))
+    if (tableView) {
+      await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", docs: orderedColumns } }))
+      fnTableView()
     }
+  }
 
-    const setWidthColumn = async (columnWidths) => {
-           await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", docsWidth:columnWidths}}))
-           fnTableView()
-        }
+  const setWidthColumn = async (columnWidths) => {
+    await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", docsWidth: columnWidths } }))
+    fnTableView()
+  }
 
 
 
-           useEffect(() => {
-        if(tableView?.docs?.length > 0 && tableView?.docs?.length != docsTableLength){
-          if(docsTableLength !== 0){
-            if( tableView?.docs?.length > docsTableLength)dispatch(setFirstTimeDocs(true))
-          }   else  dispatch(setFirstTimeDocs(false))
-          dispatch(setDocsTableLength(tableView?.docs?.length))
-        }
-            },[tableView])
-        
-        
-              useEffect(() => {
-            if(!tableView || tableView.length === 0) fnTableView();
-          }, []);
+  useEffect(() => {
+    if (tableView?.docs?.length > 0 && tableView?.docs?.length != docsTableLength) {
+      if (docsTableLength !== 0) {
+        if (tableView?.docs?.length > docsTableLength) dispatch(setFirstTimeDocs(true))
+      } else dispatch(setFirstTimeDocs(false))
+      dispatch(setDocsTableLength(tableView?.docs?.length))
+    }
+  }, [tableView])
+
+
+  useEffect(() => {
+    if (!tableView || tableView.length === 0) fnTableView();
+  }, []);
 
 
 
@@ -201,6 +203,8 @@ const Docs = () => {
         sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
         statusFilter: selectedOption.Estado,
         sortQuantity: selectedOption.Generado,
+        sortDate: selectedOption.dateFilter,
+        dateOrder:selectedOption.dateOrder
       })
     );
 
@@ -211,11 +215,11 @@ const Docs = () => {
   };
   useEffect(() => {
     getDocuments();
-  }, [loading, searchTerm, page, limit,selectedOption]);
+  }, [loading, searchTerm, page, limit, selectedOption]);
 
-    useEffect(()=>{
+  useEffect(() => {
     setPage(0)
-  },[limit, searchTerm, selectedOption])
+  }, [limit, searchTerm, selectedOption])
 
   const toggleSelection = (id) => {
     setSelectedIds((prev) =>
@@ -240,7 +244,7 @@ const Docs = () => {
     }
   };
 
-  const renderRow = (row, index, onSelect,orderedColumns) => (
+  const renderRow = (row, index, onSelect, orderedColumns) => (
     <tr
       key={index}
       className={styles.optionsTr}
@@ -253,14 +257,14 @@ const Docs = () => {
               ref={inputRef}
               type="checkbox"
               name="transactionSelected"
-              onChange={() => {}}
+              onChange={() => { }}
               onClick={(e) => {
                 e.stopPropagation();
-               
+
               }}
               checked={transactionSelected.includes(row._id)}
             />
-                <div className={styles.inputContainer} onClick={(e) => {
+            <div className={styles.inputContainer} onClick={(e) => {
               e.stopPropagation();
               toggleTransactionSelection(row._id)
               selectContact(row._id);
@@ -283,7 +287,7 @@ const Docs = () => {
 
           <div className={styles.edit}>
             <div
-             ref={(el) => (popupButtonRef.current[index] = el)}
+              ref={(el) => (popupButtonRef.current[index] = el)}
               onClick={() => {
                 toggleTransactionSelection(row.id);
                 handleActions(index, row);
@@ -326,88 +330,88 @@ const Docs = () => {
         </div>
       </td>
 
-        {orderedColumns.map(({ key }, index) => {
-    const value = key === "id"
-      ? <div className={styles.idContainer}><img src={pdf} className={styles.pdfIcon} />
-        <p> {row._id}</p></div>
-      : key === "createdAt"
-      ? row.createdAt ? <AgoDate dateString={row.createdAt} /> : ""
-      : key === "description"
-      ?  <p
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "start",
-          }}
-        >
-          {row?.description
-            ? row?.description.map((item, index) => (
-                <span key={index}>{item}</span>
-              ))
-            : t("noDescription")}
-        </p>
-      : key === "tag"
-      ? <div className={styles.tags}>
-          <span className={`${styles.tag} ${styles[row?.tag]}`}></span>
-        </div>
-      : key === "total"
-      ? <>{row?.total} {""} {user?.currency || "EUR"}</>
-      : key === "payMethod"
-      ? <>{row?.payMethod ? row?.payMethod : t("unspecified")}</>
-      : key === "state"
-      ?         <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "5px",
-          }}
-        >
-          <span className={getStateClass(row.state?.[0] || "default")}>
-            &bull;
-          </span>
+      {orderedColumns.map(({ key }, index) => {
+        const value = key === "id"
+          ? <div className={styles.idContainer}><img src={pdf} className={styles.pdfIcon} />
+            <p> {row._id}</p></div>
+          : key === "createdAt"
+            ? row.createdAt ? <AgoDate dateString={row.createdAt} /> : ""
+            : key === "description"
+              ? <p
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "start",
+                }}
+              >
+                {row?.description
+                  ? row?.description.map((item, index) => (
+                    <span key={index}>{item}</span>
+                  ))
+                  : t("noDescription")}
+              </p>
+              : key === "tag"
+                ? <div className={styles.tags}>
+                  <span className={`${styles.tag} ${styles[row?.tag]}`}></span>
+                </div>
+                : key === "total"
+                  ? <>{row?.total} {""} {user?.currency || "EUR"}</>
+                  : key === "payMethod"
+                    ? <>{row?.payMethod ? row?.payMethod : t("unspecified")}</>
+                    : key === "state"
+                      ? <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "5px",
+                        }}
+                      >
+                        <span className={getStateClass(row.state?.[0] || "default")}>
+                          &bull;
+                        </span>
 
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column-reverse",
-            }}
-          >
-            {Array.isArray(row.state) ? (
-              row.state.map((item, itemIndex) => (
-                <p
-                  key={itemIndex}
-                  style={{
-                    color: itemIndex === 1 ? "blue" : "",
-                    fontWeight: itemIndex === 1 ? "600" : "inherit",
-                    margin: "0",
-                  }}
-                  className={getStateClass(row.state[0])}
-                >
-                  {item}
-                </p>
-              ))
-            ) : (
-              <p>{row.state}</p>
-            )}
-          </div>
-        </div>
-      : key === "items"
-      ? <div className={styles.actions}>        <div className={styles.transacciones}>
-          <a
-            onClick={(e) => {
-              e.stopPropagation()
-              navigate(`/admin/panel/${row._id}`);
-            }}
-            href="#"
-          >
-            {t("seeArticles")}
-          </a>
-          <span>(2.345)</span>
-        </div> </div>
-      : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
+                        <div
+                          style={{
+                            display: "flex",
+                            flexDirection: "column-reverse",
+                          }}
+                        >
+                          {Array.isArray(row.state) ? (
+                            row.state.map((item, itemIndex) => (
+                              <p
+                                key={itemIndex}
+                                style={{
+                                  color: itemIndex === 1 ? "blue" : "",
+                                  fontWeight: itemIndex === 1 ? "600" : "inherit",
+                                  margin: "0",
+                                }}
+                                className={getStateClass(row.state[0])}
+                              >
+                                {item}
+                              </p>
+                            ))
+                          ) : (
+                            <p>{row.state}</p>
+                          )}
+                        </div>
+                      </div>
+                      : key === "items"
+                        ? <div className={styles.actions}>        <div className={styles.transacciones}>
+                          <a
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              navigate(`/admin/panel/${row._id}`);
+                            }}
+                            href="#"
+                          >
+                            {t("seeArticles")}
+                          </a>
+                          <span>(2.345)</span>
+                        </div> </div>
+                        : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
 
-    return <td key={key} style={{background: firstTimeDocs && index === 0 ? "#e4fff9" : "white" }}>{value}</td>;
-  })}
+        return <td key={key} style={{ background: firstTimeDocs && index === 0 ? "#e4fff9" : "white" }}>{value}</td>;
+      })}
 
 
       {/* <td className={styles.idContainer}>
@@ -499,7 +503,8 @@ const Docs = () => {
     { label: t("descriptionAndCategory"), key: "description" },
     { label: t("notes"), key: "tag" },
     { label: t("total"), key: "total" },
-    { label: t("date"), key: "date" },
+    // { label: t("date"), key: "date" },
+    { label: t("from"), key: "createdAt" },
     { label: t("maturity"), key: "expirationDate" },
     { label: t("payMethod"), key: "payMethod" },
     { label: t("state"), key: "state" },
@@ -515,7 +520,7 @@ const Docs = () => {
   // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "k");
   // const [selectedOption, setSelectedOption] = useState({});
- 
+
 
   const [swiped, setSwiped] = useState(false);
 
@@ -591,6 +596,25 @@ const Docs = () => {
         { display: t("lowerToHigher"), value: "Menor a mayor" },
       ],
     },
+    {
+      name: "dateFilter",
+      label: t("dateFilter"),
+      subOptions: [
+        { display: t('1month'), value: "1month" },
+        { display: t('3month'), value: "3month" },
+        { display: t('6month'), value: "6month" },
+        { display: t('1year'), value: "1year" },
+        
+      ],
+    },
+    {
+      name: "dateOrder",
+      label: t("dateOrder"),
+      subOptions: [
+        { display: t('ascendant'), value: "ascendant" },
+        { display: t('falling'), value: "falling" },
+      ],
+    },
   ];
   const handleCloseNewContact = () => {
     setIsAnimating(true);
@@ -603,13 +627,17 @@ const Docs = () => {
   };
 
   const [fileNameS3, setFileNameS3] = useState(null);
+
+  // <PanelTemplate
+  //   setSwiped={setSwiped}
+  //   swiped={swiped}
+  //   setSelectedFileS3={setSelectedFileS3}
+  //   setFileNameS3={setFileNameS3}
+  // >
+  //    </PanelTemplate>
+
   return (
-    <PanelTemplate
-      setSwiped={setSwiped}
-      swiped={swiped}
-      setSelectedFileS3={setSelectedFileS3}
-      setFileNameS3={setFileNameS3}
-    >
+    <>
       <div className={styles.container}>
         <ClientsHeader
           ref={searchInputRef}
@@ -654,14 +682,14 @@ const Docs = () => {
                     </div>
                   </div>
                 </div>
-                {totalTransactions > 20 &&(
+                {totalTransactions > 20 && (
 
                   <PaginationTables
-                  totalData={totalTransactions}
-                  limit={limit}
-                  page={page}
-                  setPage={setPage}
-                  setLimit={setLimit}
+                    totalData={totalTransactions}
+                    limit={limit}
+                    page={page}
+                    setPage={setPage}
+                    setLimit={setLimit}
                   />
                 )}
               </div>
@@ -681,29 +709,30 @@ const Docs = () => {
                 </>
               ),
               onClick: () => {
-                dispatch(selectDocument({ item:null }));
-                setShowNewContact(true)},
+                dispatch(selectDocument({ item: null }));
+                setShowNewContact(true)
+              },
             },
 
             ...(transactionSelected.length >= 1
               ? [
-                  {
-                    label: <>{t("delete")}</>,
-                    headerStyle: { padding: "6px 10px" },
-                    type: "white",
-                    onClick: (e) => {
-                      handleDeleteDocs(e);
-                    },
+                {
+                  label: <>{t("delete")}</>,
+                  headerStyle: { padding: "6px 10px" },
+                  type: "white",
+                  onClick: (e) => {
+                    handleDeleteDocs(e);
                   },
-                  {
-                    label: <DownloadIcon />,
-                    headerStyle: { padding: "6px 10px" },
-                    type: "white",
-                    onClick: () => {
-                      setShowImportContacts(true);
-                    },
+                },
+                {
+                  label: <DownloadIcon />,
+                  headerStyle: { padding: "6px 10px" },
+                  type: "white",
+                  onClick: () => {
+                    setShowImportContacts(true);
                   },
-                ]
+                },
+              ]
               : []),
           ]}
           searchChildren={
@@ -749,7 +778,7 @@ const Docs = () => {
             orderedColumnsInitial={tableView?.docs}
             setWidthColumn={setWidthColumn}
             fatherWidth={'docsWidth'}
-            
+
           />
         )}
       </div>
@@ -776,9 +805,10 @@ const Docs = () => {
             typeTextHeader={t("edit")}
           />
         )}
-        {showNewContact && <NewBIll setShowNewBill={setShowNewContact} getDocuments={getDocuments}/>}
+        {showNewContact && <NewBIll setShowNewBill={setShowNewContact} getDocuments={getDocuments} />}
       </div>
-    </PanelTemplate>
+    </>
+
   );
 };
 

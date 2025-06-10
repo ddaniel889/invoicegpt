@@ -188,7 +188,7 @@ const [deletePayMethods,setDeletePayMethods] = useState([])
     team: () => <Team />,
     getPlus: () => <GetPlus />,
     workspace: () => <Workspace showWorkspace={showWorkspace} setShowWorkspace={setShowWorkspace} setShowInviteToWorkspace={setShowInviteToWorkspace}/>,
-    dataControls: () => <DataControls setDeleteChats={setDeleteChats} setTypeDelete={setTypeDelete}/>,
+    dataControls: () => <DataControls setDeleteChats={setDeleteChats} setTypeDelete={setTypeDelete} setShowSidebar={setShowSidebar}/>,
     connectedApps: () => (
       <ConnectedApps openModalAutomate={openModalAutomate} setShowTokenModal={setShowTokenModal}/>
     ),

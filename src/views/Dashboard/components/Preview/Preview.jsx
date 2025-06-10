@@ -59,13 +59,13 @@ import WantCancelDocument from "../WantCancelDocument/WantCancelDocument.jsx";
 import CancelDocument from "../CancelDocument/CancelDocument.jsx";
 import QRCodeGenerator from "../QRCodeGenerator/QRCodeGenerator.jsx";
 import { useNavigate, useParams } from "react-router-dom";
-import { FaClock} from "react-icons/fa";
+import { FaClock } from "react-icons/fa";
 import { FaCheckCircle } from "react-icons/fa";
 import { TbAlertTriangleFilled } from "react-icons/tb";
 import { GoXCircleFill } from "react-icons/go";
 import { LuTrash2 } from "react-icons/lu";
 import DynamicTable from "../DynamicTable/DynamicTable";
-import AgoDate, {agoDateUtil} from "../../../../utils/agoDateUtil"
+import AgoDate, { agoDateUtil } from "../../../../utils/agoDateUtil"
 
 import {
   fetchFiles,
@@ -130,7 +130,7 @@ const DocumentPreview = ({
   const { user } = useSelector((state) => state.user);
   const [statesStripe, setStatesStripe] = useState([])
   const [stateStripe, setStateStripe] = useState("Pagado");
-  const [showStatesStripes,setShowStatesStripes] = useState(false)
+  const [showStatesStripes, setShowStatesStripes] = useState(false)
   const [currentIdDoc, setCurrentIdDoc] = useState()
 
   const colorMap = {
@@ -141,7 +141,7 @@ const DocumentPreview = ({
     [t("voided")]: "#8A0300",
   };
 
-  const optionsName=[
+  const optionsName = [
     t("Paid"),
     t("pending"),
     t("defaulted"),
@@ -151,7 +151,7 @@ const DocumentPreview = ({
 
 
   const [selectedColor, setSelectedColor] = useState(colorMap[optionsName[0]])
-  
+
 
   // const icons = [<FaCheckCircle color="#009F7A"/>
   //   ,<FaClock color="#FF9D00" />
@@ -179,16 +179,16 @@ const DocumentPreview = ({
       dispatch(setCurrentPath(user.id + "/"));
     }
 
-  }, [user,selectedFileS3]);
+  }, [user, selectedFileS3]);
 
-  const changeFileLocation =async () => {
-  
+  const changeFileLocation = async () => {
+
     const key = selectedFileS3?.Key; // ejemplo: "account_amcrazy978@gmail.com_e18adf34-b6e0-41cc-b719-41068d85b244/alb_502400128.pdf"
     if (!key) return;
-  
+
     const parts = key.split("/");
     const fileName = parts[parts.length - 1]; // esto te da "alb_502400128.pdf"
-  
+
     await dispatch(changeLocation({
       oldKey: selectedFileS3?.Key,
       newKey: XMLConfiguration?.filesSource + fileName // <- nombre correcto de la variable
@@ -332,15 +332,15 @@ const DocumentPreview = ({
       }
     }, [searchTerm]);
 
-//   const contenedor = document.querySelector('.seeBillContainer');
+    //   const contenedor = document.querySelector('.seeBillContainer');
 
-// contenedor.addEventListener('wheel', (e) => {
-//   e.preventDefault();
-//   contenedor.scrollBy({
-//     top: e.deltaY * 0.3, // 0.3 = más lento
-//     behavior: 'smooth'
-//   });
-// }, { passive: false });
+    // contenedor.addEventListener('wheel', (e) => {
+    //   e.preventDefault();
+    //   contenedor.scrollBy({
+    //     top: e.deltaY * 0.3, // 0.3 = más lento
+    //     behavior: 'smooth'
+    //   });
+    // }, { passive: false });
 
     return (
       <div className={styles.buttonActionsContainer}>
@@ -423,7 +423,7 @@ const DocumentPreview = ({
               contactType={card.contactType}
               typeContent={handleShowContentAutomate}
               description={card.description}
-              data_contain_styles={{width:"100%"}}
+              data_contain_styles={{ width: "100%" }}
             />
           ))}
       </div>
@@ -496,8 +496,8 @@ const DocumentPreview = ({
       setUserData({ ...userData, [name]: newValue });
     };
 
-   
-    
+
+
     const [beforeApproveDocument, setBeforeApproveDocument] = useState(false);
     const [approveDocument, setApproveDocument] = useState(false);
     const [wantCancelDocument, setWantCancelDocument] = useState(false);
@@ -535,7 +535,7 @@ const DocumentPreview = ({
         const parsedValue = parseFloat(value);
 
         // Si el subtotal es 0, evitamos divisiones y simplemente asignamos
-        if (!value || isNaN(parsedValue) ) {
+        if (!value || isNaN(parsedValue)) {
           return prev;
         }
 
@@ -606,19 +606,19 @@ const DocumentPreview = ({
     };
 
     const tableHeaders = [
-    { label: t("Logo"), key: "Logo" },
-    { label: t("state"), key: "state" },
-    { label: t("date"), key: "date" },
-  ];
+      { label: t("Logo"), key: "Logo" },
+      { label: t("state"), key: "state" },
+      { label: t("date"), key: "date" },
+    ];
 
-    const icons = [<LittleIconStateStripePaid2/>,
-      <LittleIconStateStripePending/>,
-    <LittleIconStateStripeDefaulted2/>,
-      <LittleIconStateStripeDue/>,
-    <LittleIconStateStripeVoided2/>
+    const icons = [<LittleIconStateStripePaid2 />,
+    <LittleIconStateStripePending />,
+    <LittleIconStateStripeDefaulted2 />,
+    <LittleIconStateStripeDue />,
+    <LittleIconStateStripeVoided2 />
     ]
 
-    const colorsIndex = ["#009F7A","#FF9D00","#FF5500","#C5221F","#8A0300",]
+    const colorsIndex = ["#009F7A", "#FF9D00", "#FF5500", "#C5221F", "#8A0300",]
 
     // const icons = [<FaCheckCircle color="#009F7A"/>
     // ,<FaClock color="#FF9D00" />
@@ -627,69 +627,69 @@ const DocumentPreview = ({
     // ,<LuTrash2 color="#8A0300" />]
 
 
-  const fnUpDateDoc = async (index) => {
-    const response = await dispatch(getOneDocsById({ docId: id }));
-    const state = response?.payload?.doc?.statesDoc || [];
-        setStatesStripe([{
-          logo: index,
-          state: index,
-          createdAt: new Date().toISOString()
-        },...state]);
-    
-   await dispatch(updateDoc({
-      docId: id,
-      updates: {
-        statesDoc: [{
-          logo: index,
-          state: index,
-          createdAt: new Date().toISOString()
-        },...state,]
+    const fnUpDateDoc = async (index) => {
+      const response = await dispatch(getOneDocsById({ docId: id }));
+      const state = response?.payload?.doc?.statesDoc || [];
+      setStatesStripe([{
+        logo: index,
+        state: index,
+        createdAt: new Date().toISOString()
+      }, ...state]);
+
+      await dispatch(updateDoc({
+        docId: id,
+        updates: {
+          statesDoc: [{
+            logo: index,
+            state: index,
+            createdAt: new Date().toISOString()
+          }, ...state,]
+        }
+      }));
+
+    };
+
+
+    useEffect(() => {
+      const fn = async () => {
+        if (!isNewBill) {
+          const response = await dispatch(getOneDocsById({ docId: id }));
+          const state = response?.payload?.doc?.statesDoc
+          if (currentIdDoc !== response?.payload?.doc?._id) {
+            if (state?.length > 0) {
+              setStatesStripe(state)
+              setSelectedColor(colorMap[optionsName[state[0].state]])
+              setStateStripe(optionsName[state[0].state])
+              setIcon(state[0].logo)
+              setCurrentIdDoc(response?.payload?.doc?._id)
+            } else {
+              setCurrentIdDoc(response?.payload?.doc?._id)
+              setStatesStripe([])
+              setSelectedColor(colorMap[optionsName[0]])
+              setStateStripe(optionsName[0])
+              setIcon(0)
+            }
+          }
+        }
       }
-    }));
+      fn()
+    }, [])
 
-  };
 
-
-  useEffect(() => {
-    const fn = async () => {
-      if(!isNewBill) {
-        const response = await dispatch(getOneDocsById({ docId: id }));
-            const state = response?.payload?.doc?.statesDoc
-                if(currentIdDoc !== response?.payload?.doc?._id){
-            if(state?.length > 0) {
-                setStatesStripe(state)
-                setSelectedColor(colorMap[optionsName[state[0].state]])
-        setStateStripe(optionsName[state[0].state])
-        setIcon(state[0].logo)
-         setCurrentIdDoc(response?.payload?.doc?._id)
-      }else{
-      setCurrentIdDoc(response?.payload?.doc?._id)
-      setStatesStripe([])
-      setSelectedColor(colorMap[optionsName[0]])
-        setStateStripe(optionsName[0])
-        setIcon(0)
-      }
-    }
-  }
-    }
-  fn()
-  }, [])
-  
-
-const renderRow = (row, index) => (
-    <tr
-      key={index}
-    >
-      <td>{icons[row.logo]}</td>
-      <td style={{color:`${colorsIndex[row.state]}`}}>{optionsName[row.state]}</td>
-      <td>{row.createdAt ? <AgoDate
-                    dateString={
-                      row.createdAt
-                    }
-                  />:""}
-      </td>
-    </tr>
-  );
+    const renderRow = (row, index) => (
+      <tr
+        key={index}
+      >
+        <td>{icons[row.logo]}</td>
+        <td style={{ color: `${colorsIndex[row.state]}` }}>{optionsName[row.state]}</td>
+        <td>{row.createdAt ? <AgoDate
+          dateString={
+            row.createdAt
+          }
+        /> : ""}
+        </td>
+      </tr>
+    );
 
 
     return (
@@ -700,8 +700,8 @@ const renderRow = (row, index) => (
               <p>{t("state")}</p>
               <div className={styles.stateStripeContainer}>
                 {/* <StripeText /> */}
-               { icons[localIcon]}
- 
+                {icons[localIcon]}
+
                 <CustomDropdown
                   editable={true}
                   editing={true}
@@ -719,17 +719,17 @@ const renderRow = (row, index) => (
               </div>
             </div>
             {statesStripe.length > 0 &&
-            <DynamicTable 
-             columns={tableHeaders}
-            data={statesStripe}
-            renderRow={renderRow}
-            hideCheckbox={true}
-            limit={2}
-            icons={icons}
-            setShowStatesStripes={setShowStatesStripes}
-            states={optionsName}
-            />}
-            
+              <DynamicTable
+                columns={tableHeaders}
+                data={statesStripe}
+                renderRow={renderRow}
+                hideCheckbox={true}
+                limit={2}
+                icons={icons}
+                setShowStatesStripes={setShowStatesStripes}
+                states={optionsName}
+              />}
+
             <Button action={() => setBeforeApproveDocument(true)}>
               <LockIcon /> {t("approveDocument")}
             </Button>
@@ -916,24 +916,24 @@ const renderRow = (row, index) => (
                 setApproveDocument={setApproveDocument}
                 icons={icons}
                 selectedOption={stateStripe}
-                  setSelectedOption={(option) => {
-                    setStateStripe(option);
-                  }}
-                  selectedColor={selectedColor}
-                  setSelectedColor={setSelectedColor}
-                  setIcon={setIcon}
-                  fnUpDateDoc={fnUpDateDoc}
-         
+                setSelectedOption={(option) => {
+                  setStateStripe(option);
+                }}
+                selectedColor={selectedColor}
+                setSelectedColor={setSelectedColor}
+                setIcon={setIcon}
+                fnUpDateDoc={fnUpDateDoc}
+
               />
             )}
 
-             {showStatesStripes && <ModalStatesDoc
+            {showStatesStripes && <ModalStatesDoc
               tableHeaders={tableHeaders}
               statesStripe={statesStripe}
               renderRow={renderRow}
               icons={icons}
               setShowStatesStripes={setShowStatesStripes}
-              optionsName={optionsName}/>}
+              optionsName={optionsName} />}
 
             {approveDocument && (
               <ApproveDocument
@@ -1001,9 +1001,9 @@ const renderRow = (row, index) => (
     setPdfName(null);
     setPdfType(null);
     if (currentId) {
-
       const cleanId = currentId.replace(/^"|"$/g, ""); // Elimina comillas al inicio y al final
-      const pdf = await getPdfBase64(cleanId); 
+      console.log('cleanId', cleanId);
+      const pdf = await getPdfBase64(cleanId);
       const url = await fetchPDF(cleanId); // Cargar el PDF con el id limpio
       const metadataFiles = await fetchMetadataPDF(cleanId); // Cargar el PDF con el id limpio
       const originalFilename = metadataFiles?.filename;
@@ -1296,7 +1296,7 @@ const renderRow = (row, index) => (
         />
       )}
       {seeBill && (
-        <SeeBill pdfUrl={pdfUrl} file={file} setSeeBill={setSeeBill} setMailModal={setMailModal}/>
+        <SeeBill pdfUrl={pdfUrl} file={file} setSeeBill={setSeeBill} setMailModal={setMailModal} />
       )}
       {showSelectCurrencyPopup && (
         <SelectCurrencyPopup
@@ -1305,7 +1305,7 @@ const renderRow = (row, index) => (
           selectedCurrency={selectedCurrency}
         />
       )}
-     
+
     </div>
   );
 };

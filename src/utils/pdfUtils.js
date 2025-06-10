@@ -1,11 +1,12 @@
 import apiBackend from "../apiBackend"; // Asegúrate de importar apiBackend correctamente
 
-export const handleFileUpload = async (file, ETag) => {
+export const handleFileUpload = async (file, location) => {
   if (!file) return;
 
   const formData = new FormData();
   formData.append("pdf", file);
-  formData.append("ETag", ETag);
+  formData.append("location", location);
+  // formData.append("ETag", ETag);
 
   try {
     const user = localStorage.getItem("user");
@@ -64,6 +65,7 @@ export const getPdfBase64 = async (pdfId) => {
     const token = userJson?.accessToken;
     if (!token) return null;
 
+    console.log('pdfId', pdfId);
     const response = await apiBackend.get(`/user/getPdfBase64/${pdfId}`, {
       headers: {
         Authorization: `Bearer ${token}`,

@@ -203,8 +203,9 @@ const PayMethod = ({
                         type="radio"
                         name={`paymentMethod-${index}`}
                         disabled={method.value !== "creditCard"}
-                        value={method.value}
-                        checked={payMethod.paymentMethod === method.value}
+                        // value={method.value}
+                        // checked={payMethod.paymentMethod === method.value}
+                        checked={method.value == "creditCard"}
                         onChange={() =>
                           updatePayMethodAtIndex(index, {
                             paymentMethod: method.value,

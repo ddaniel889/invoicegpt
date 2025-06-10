@@ -836,6 +836,17 @@ const DataToSync = ({
                                       </div>
                                     );
                                   })}
+  
+                                  {
+                                    endpoint.editable > 0 && (
+                                      <div className={styles.addVariableButton}>  
+                                        <button>
+                                          {/* <IoIosAddCircle /> */}
+                                          <span>Agregar variable</span>
+                                        </button>
+                                      </div>
+                                    )
+                                  }
                                 </div>
                               )}
                             </div>

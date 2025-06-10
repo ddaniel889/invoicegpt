@@ -38,81 +38,37 @@ const getLanguageResources = (id) => {
     Português,
   };
 
-  // Si hay un ID específico, usar las traducciones correspondientes
-  if (id) {
-    switch (id) {
-      case "autogpt":
-        return {
-          Español: AutoGpt,
-        };
-      case "clinicgpt":
-        return {
-          Español: ClinicGpt,
-        };
-      case "contagpt":
-        return {
-          Español: ContaGpt,
-        };
-      case "delivergpt":
-        return {
-          Español: DeliverGpt,
-        };
-      case "docgpt":
-        return {
-          Español: DocGpt,
-        };
-      case "edugpt":
-        return {
-          Español: EduGpt,
-        };
-      case "industrygpt":
-        return {
-          Español: IndustryGpt,
-        };
+  // Diccionario con variantes específicas
+  const customVariants = {
+    autogpt: AutoGpt,
+    clinicgpt: ClinicGpt,
+    contagpt: ContaGpt,
+    delivergpt: DeliverGpt,
+    docgpt: DocGpt,
+    edugpt: EduGpt,
+    industrygpt: IndustryGpt,
+    legalgpt: LegalGpt,
+    obragpt: ObraGpt,
+    repogpt: RepoGpt,
+    stategpt: StateGpt,
+    talkgpt: TalkGpt,
+    ticketgpt: TicketGpt,
+    vitaegpt: VitaeGpt,
+  };
 
-      case "legalgpt":
-        return {
-          Español: LegalGpt,
-        };
-
-      case "obragpt":
-        return {
-          Español: ObraGpt,
-        };
-
-      case "repogpt":
-        return {
-          Español: RepoGpt,
-        };
-
-      case "stategpt":
-        return {
-          Español: StateGpt,
-        };
-
-      case "talkgpt":
-        return {
-          Español: TalkGpt,
-        };
-
-      case "ticketgpt":
-        return {
-          Español: TicketGpt,
-        };
-
-      case "vitaegpt":
-        return {
-          Español: VitaeGpt,
-        };
-
-      // Agregar más casos según sea necesario
-      default:
-        return defaultResources;
-    }
+  if (id && customVariants[id]) {
+    return {
+      Español: {
+        // 💡 Se fusionan: primero base, luego variante (sobrescribe si hay clave igual)
+        ...Español,
+        ...customVariants[id],
+      },
+    };
   }
 
   return defaultResources;
 };
+
 // ⚡ CREAR una función que puedas llamar después
 export const reinitI18n = () => {
   const language = localStorage.getItem("language") ;

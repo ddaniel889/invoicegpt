@@ -23,7 +23,7 @@ import { handleFileUpload } from "../../../../utils/pdfUtils";
 
 const SelectLocation = ({
   onClose,
-  pickLocation = () => {},
+  pickLocation = () => { },
   state,
   setSelectedLocationNew,
   selectedLocationNew,
@@ -90,16 +90,16 @@ const SelectLocation = ({
   const renderFolders = (folders, path = "", depth = 0) => {
     if (!folderStructure || Object.keys(folderStructure).length === 0 && !showNewFolder) {
       return (<div
-      onClick={() => {
-        existCreateFolder ? handleClose() :
-        setShowCreateFolderModal(true);
-      }}
-      className={styles.newFolderButton}
-    >
-      {t('newFolder')}
-    </div>)
+        onClick={() => {
+          existCreateFolder ? handleClose() :
+            setShowCreateFolderModal(true);
+        }}
+        className={styles.newFolderButton}
+      >
+        {t('newFolder')}
+      </div>)
     }
-    
+
 
     return Object.keys(folders).map((folderName) => {
       const currentPath = `${path}${folderName}/`;
@@ -203,7 +203,7 @@ const SelectLocation = ({
 
       // Create file input element
       const fileInput = document.createElement("input");
-      fileInput.type = "file"; 
+      fileInput.type = "file";
       fileInput.accept = ".pdf,.jpg,.jpeg,.png,.webp";
 
       fileInput.onchange = async (e) => {
@@ -232,16 +232,18 @@ const SelectLocation = ({
         //   })
         // );
         const userLocalStorage = localStorage.getItem("user");
-                  const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
+        const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
         // Ejecutar getUserFiles solo si goAutomate fue exitoso
-        if (response && response.payload) {
-          dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken }));
-        }
-        const key = response?.payload?.data?.Key;
-        const fileId = key?.split('FILE-')[1]?.split('_')[0];
-        if(response && response.payload) {
-          await handleFileUpload(file, fileId);
-        }
+        // if (response && response.payload) {
+        // dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken }));
+        // }
+        // const key = response?.payload?.data?.Key;
+        // const key = location + file.name;
+        // const fileId = key?.split('FILE-')[1]?.split('_')[0];
+        // if (response && response.payload) {
+        await handleFileUpload(file, location);
+        await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken }));
+        // }
         img.src = objectUrl;
 
         setIsLoading(false);
@@ -291,7 +293,7 @@ const SelectLocation = ({
         {/* Content */}
         <div className={styles.contentContainer}>
           <div className={styles.content}>
-            
+
             {renderFolders(folderStructure)}
             {showNewFolder && (
               <div

@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import styles from "./NavbarAdmin.module.css";
 import star from "../../assets/starPlus.svg";
-import facturaGPT from "../../assets/FacturaGPTBlack.svg";
+import facturaGPT from "../../assets/facturaGPTBlackIcon.svg";
 import { useTranslation } from "react-i18next";
 import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
 import { ReactComponent as AddPlusWhite } from "../../assets/addPlusWhite.svg";
@@ -100,6 +100,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   });
   const [showMergePlan, setShowMergePlan] = useState(false);
   const [hideAutomate, setHideAutomate] = useState(false);
+  const [variant,setVariant] = useState('')
   const settingsOptions = [
     "general",
     "account",
@@ -118,10 +119,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   };
 
   useEffect(() => {
-    localStorage.removeItem("translationId");
+   const translation = localStorage.getItem("translationId");
+   setVariant(translation ? translation : 'Factura')
 
     setThemeStyles(document.documentElement?.getAttribute("data-theme"));
-    reinitI18n();
+    // reinitI18n();
   }, []);
 
   useEffect(() => {
@@ -558,7 +560,17 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
         />
         <div className={styles.navbarAdminIcons}>
           <a className={styles.noTooltip} href={user ? "/admin/chat" : "/"}>
-            <img src={facturaGPT} alt="Icon" />
+          <div className={styles.name}>
+  <img
+    onClick={() => navigate("/home")}
+    src={facturaGPT}
+    alt="FacturaGPT"
+    className={styles.logo}
+  />
+  {variant?.slice(0, -3) || 'Factura'}
+  <span><strong>Gpt</strong></span>
+</div>
+
           </a>
           <div
             onClick={() => setMenuOpen(true)}
@@ -577,6 +589,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
                   setSelectedNews(news.slice(0, 5));
                   setShowPopUpNews(true);
                 }}
+                data-tooltip={item.title}
               >
                 {/* <img src={item.image} alt={item.description} /> */}
                 <img
@@ -788,7 +801,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
               </li>
             )}
             <li onClick={handleLogOut}>
-              <LogoutBlackIcon /> {t("LogOut")}
+              <LogoutBlackIcon style={{ marginLeft: "4px" }}/> 
+              {t("LogOut")}
             </li>
           </ul>
         </div>

@@ -63,7 +63,7 @@ export const createContacts = createAsyncThunk(
 
 export const getAllContacts = createAsyncThunk(
   "contacts/getAllContacts",
-  async ({ search = "", limit = 20, skip = 0,sortAlpha, statusFilter, sortQuantity  }) => {
+  async ({ search = "", limit = 20, skip = 0,sortAlpha, statusFilter, sortQuantity, sortDate,dateOrder  }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -71,7 +71,7 @@ export const getAllContacts = createAsyncThunk(
 
       const res = await apiBackend.post(
         `/contacts/getAllContacts?search=${search}&limit=${limit}&skip=${skip}`,
-        { sortAlpha,statusFilter,sortQuantity},
+        { sortAlpha,statusFilter,sortQuantity,sortDate,dateOrder},
         {
           headers: { Authorization: `Bearer ${token}` },
         }

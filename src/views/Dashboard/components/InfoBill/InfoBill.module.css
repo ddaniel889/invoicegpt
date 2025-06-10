@@ -698,3 +698,40 @@
     width: fit-content;
   }
 }
+
+  .inputContainer {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    background-color: #f4f4f4;
+    input::placeholder {
+      color: #71717a;
+    }
+  }
+
+    .inputContainer {
+    /* padding: 5px; */
+    position:relative;
+    box-sizing: border-box;
+    border-radius: 6px;
+    -webkit-border-radius: 6px;
+    -moz-border-radius: 6px;
+    -ms-border-radius: 6px;
+    -o-border-radius: 6px;
+    resize: none;
+    .searchContactInput {
+      font-size: 18px;
+      font-weight: 500;
+      margin: 0;
+      width: 100%;
+      border-radius: 8px;
+      padding: 6px;
+      border: none;
+      -webkit-border-radius: 8px;
+      -moz-border-radius: 8px;
+      -ms-border-radius: 8px;
+      -o-border-radius: 8px;
+      background-color: #f4f4f4;
+      outline: none;
+    }
+  }

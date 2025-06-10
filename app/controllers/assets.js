@@ -9,7 +9,7 @@ const getAllAssets = async (req, res) => {
   try {
     const { user } = req;
     const { limit = 99999, skip, search } = req.query;
-    const { sortAlpha, statusFilter, sortQuantity } = req.body;
+    const { sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder } = req.body;
 
 
     const extractedId = user._id.split('_').pop();
@@ -21,49 +21,103 @@ const getAllAssets = async (req, res) => {
 
     // Filtro de búsqueda por nombre o descripción (búsqueda por prefijo)
 
+    // 🗓️ Filtro por fecha
+    let limitDate = null;
+    if (sortDate) {
+      limitDate = new Date();
+      const now = new Date();
+      switch (sortDate) {
+        case "1month": limitDate.setMonth(now.getMonth() - 1); break;
+        case "3month": limitDate.setMonth(now.getMonth() - 3); break;
+        case "6month": limitDate.setMonth(now.getMonth() - 6); break;
+        case "1year": limitDate.setFullYear(now.getFullYear() - 1); break;
+        default: limitDate = null;
+      }
+
+      // if (limitDate) {
+      //   selector.$or = [
+      //     { createdAt: { $gt: limitDate.toISOString() } },
+      //     { updatedAt: { $gt: limitDate.toISOString() } },
+      //   ];
+      // }
+    }
+
+    const orConditions = [];
+
+    if (limitDate) {
+      orConditions.push(
+        { createdAt: { "$gt": limitDate.toISOString() } },
+        { updatedAt: { "$gt": limitDate.toISOString() } }
+      );
+    }
+
+    if (search) {
+      orConditions.push(
+        { name: { $regex: `(?i)${search}` } },
+        { description: { $regex: `(?i)${search}` } }
+        // { name: { "$regex": search, "$options": "i" } },
+        // { description: { "$regex": search, "$options": "i" } }
+      );
+    }
+
+    // Importante: Mango no permite múltiples $or en raíz, así que los combinamos con $and
+    if (orConditions.length > 0) {
+      selector["$and"] = [
+        {
+          "$or": orConditions.filter(cond => "createdAt" in cond || "updatedAt" in cond)
+        },
+        {
+          "$or": orConditions.filter(cond => "name" in cond || "description" in cond)
+        }
+      ];
+    }
+
     // Filtro de estado
     if (statusFilter && statusFilter !== "Todos") {
       selector.status = statusFilter;
     }
-    if (search) {
-      selector.$or = [
-        { name: { $regex: `(?i)${search}` } },
-        { description: { $regex: `(?i)${search}` } }
-      ];
-    }
+    // if (search) {
+    //   selector.$or = [
+    //     { name: { $regex: `(?i)${search}` } },
+    //     { description: { $regex: `(?i)${search}` } }
+    //   ];
+    // }
     // Obtener los assets con los filtros aplicados
     let assets
     let totalAssets
-    if(search){
-    totalAssets = await dbAssets.find({
-      selector, 
-    });
-
-     assets = await dbAssets.find({
-      selector, 
-      limit: parseInt(limit),
-      skip: parseInt(skip),
-    });
-  }
-  else if(selector.status){
+    if (search || sortDate) {
       totalAssets = await dbAssets.find({
-      selector, 
-    });
+        selector,
+        limit: 999999,
+      });
 
-     assets = await dbAssets.find({
-      selector, 
-      limit: parseInt(limit),
-      skip: parseInt(skip),
-    });
-  }
-  else{
-     assets = await dbAssets.find({
-      selector, 
-      limit: parseInt(limit),
-      skip: parseInt(skip),
-    });
-  }
-    
+      assets = await dbAssets.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      });
+
+    }
+    else if (selector.status) {
+      totalAssets = await dbAssets.find({
+        selector,
+        limit: 999999,
+      });
+
+      assets = await dbAssets.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      });
+    }
+    else {
+      assets = await dbAssets.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      });
+    }
+
     // if (search && search.trim()) {
     //   const searchLower = search.toLowerCase();
     //   assets.docs = assets.docs.filter(asset =>
@@ -71,7 +125,7 @@ const getAllAssets = async (req, res) => {
     //     asset.description?.toLowerCase().includes(searchLower)
     //   );
     // }
-    
+
 
     let filteredAssets = assets.docs;
 
@@ -90,28 +144,42 @@ const getAllAssets = async (req, res) => {
       });
     }
 
- // Ordenar por cantidad (quantity)
-// Ordenar por cantidad (quantity)
-if (sortQuantity) {
-  filteredAssets.sort((a, b) => {
-    const valueA = a.quantity || 0;
-    const valueB = b.quantity || 0;
+    if (dateOrder) {
+      filteredAssets.sort((a, b) => {
+        const fieldA = a.createdAt?.toLowerCase() || "";
+        const fieldB = b.createdAt?.toLowerCase() || "";
 
-    if (sortQuantity === "Menor a Mayor") {
-      return valueA - valueB; // Ascendente
-    } else if (sortQuantity === "Mayor a Menos") {
-      return valueB - valueA; // Descendente
+        if (dateOrder === "falling") {
+          return fieldA.localeCompare(fieldB); // Ascendente
+        } else if (dateOrder === "ascendant") {
+          return fieldB.localeCompare(fieldA); // Descendente
+        }
+        return 0; // Sin orden si no coincide
+      });
     }
-    return 0; // Sin orden si no coincide
-  });
-}
+
+    // Ordenar por cantidad (quantity)
+    // Ordenar por cantidad (quantity)
+    if (sortQuantity) {
+      filteredAssets.sort((a, b) => {
+        const valueA = a.quantity || 0;
+        const valueB = b.quantity || 0;
+
+        if (sortQuantity === "Menor a Mayor") {
+          return valueA - valueB; // Ascendente
+        } else if (sortQuantity === "Mayor a Menos") {
+          return valueB - valueA; // Descendente
+        }
+        return 0; // Sin orden si no coincide
+      });
+    }
 
 
     // Obtener el total de registros que cumplen con el filtro
-       const total = await dbAssets.find({
+    const total = await dbAssets.find({
       selector: {},
       fields: ['_id'],  // Solo necesitamos los ids para contar el total
-      limit:1000
+      limit: 999999
     });
 
     // Enviar la respuesta con los activos paginados
@@ -127,19 +195,16 @@ if (sortQuantity) {
     // Aplicar paginación manual después de ordenar
     let localSkip = skip
     let localTotal = total.docs.length
-    if(statusFilter === "Todos" || statusFilter === null){
-      if(search){
-          localSkip = 1
-          localTotal = totalAssets.docs.length  
+    if (statusFilter === "Todos" || statusFilter === null) {
+      if (search) {
+        localSkip = 1
+        localTotal = totalAssets.docs.length
       }
     }
-      else {
+    else {
       localSkip = 1
       localTotal = totalAssets?.docs?.length || 0
     }
-
-
-
 
     return res.status(200).send({
       success: true,
@@ -223,12 +288,12 @@ const createAsset = async (req, res) => {
     const newAssetId = uuidv4();  // Usando uuid para crear un nuevo ID único
 
     const now = new Date().toISOString();
-       // Crear el documento para el nuevo asset
+    // Crear el documento para el nuevo asset
     const newAsset = {
       _id: newAssetId,  // Nuevo ID generado
       ...assetData.assetData,  // Datos recibidos en la petición
       userId: user._id, // Agregar ID de usuario si es necesario
-      createdAt: now, 
+      createdAt: now,
       updatedAt: now
     };
 
@@ -282,7 +347,7 @@ const deleteAsset = async (req, res) => {
 };
 
 const deleteAllAssets = async (req, res) => {
-  
+
   try {
     const user = req.user;
     const id = user._id.split("_").pop();
@@ -318,11 +383,11 @@ const deleteAllAssets = async (req, res) => {
   }
 };
 
-  module.exports = {
-    getAllAssets: catchedAsync(getAllAssets),
-    updateAsset: catchedAsync(updateAsset),
-    createAsset: catchedAsync(createAsset),
-    deleteAsset: catchedAsync(deleteAsset),
-    deleteAllAssets: catchedAsync(deleteAllAssets),
-    getAsset: catchedAsync(getAsset)
-  };
+module.exports = {
+  getAllAssets: catchedAsync(getAllAssets),
+  updateAsset: catchedAsync(updateAsset),
+  createAsset: catchedAsync(createAsset),
+  deleteAsset: catchedAsync(deleteAsset),
+  deleteAllAssets: catchedAsync(deleteAllAssets),
+  getAsset: catchedAsync(getAsset)
+};
