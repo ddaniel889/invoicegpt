@@ -2236,37 +2236,40 @@ export const ChatBody = ({
           </div>
 
 
-          {windowWidth >= 768 ? (
-            !inputValue && messages?.length === 0 && !isAgentPopup ? (
-              <div className={styles.buttonContainer}>
-                {actions.map((action, index) => (
-                  <button
-                    key={index}
-                    onClick={() =>
-                      handleChat({
-                        text: action.text,
-                        agent: selectedAgent?.name,
-                        id: action?.id,
-                      })
-                    }
-                  >
-                    <img src={action.img} alt="Icon" />
-                    {action.text}
-                    <GrayDiagonalArrow />
-                  </button>
-                ))}
-              </div>
-            ) : null
-          ) : (
-            <Scroller
-              direction="left"
-              speed="slow"
-              handleChat={handleChat}
-              isArray={true}
-              content={actions}
-              selectedAgent={selectedAgent}
-            />
-          )}
+          {!isAgentPopup && (
+  windowWidth >= 768 ? (
+    !inputValue && messages?.length === 0 ? (
+      <div className={styles.buttonContainer}>
+        {actions.map((action, index) => (
+          <button
+            key={index}
+            onClick={() =>
+              handleChat({
+                text: action.text,
+                agent: selectedAgent?.name,
+                id: action?.id,
+              })
+            }
+          >
+            <img src={action.img} alt="Icon" />
+            {action.text}
+            <GrayDiagonalArrow />
+          </button>
+        ))}
+      </div>
+    ) : null
+  ) : (
+    <Scroller
+      direction="left"
+      speed="slow"
+      handleChat={handleChat}
+      isArray={true}
+      content={actions}
+      selectedAgent={selectedAgent}
+    />
+  )
+)}
+
 
           {!inputValue && messages?.length === 0 && !isAgentPopup && (
             <ChatTags handleChat={handleChat} />

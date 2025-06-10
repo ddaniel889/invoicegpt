@@ -151,7 +151,7 @@ const Layout = () => {
 
     // const PanelTemplate = lazy(() => import("./views/Dashboard/components/PanelTemplate/PanelTemplate.jsx"));
 
-
+ 
 
     return (
       <>
@@ -224,7 +224,7 @@ const Layout = () => {
             <AppProvider>
               <BrowserRouter>
                 <Routes>
-                  <Route path="/home" element={<LandingPage />} />
+                  <Route path="/home" element={<LandingPage/>} />
                   <Route path="/:referralCode" element={<LandingPage />} />
                   <Route path="/go/:id" element={<LandingPage />} />
                   <Route path="/contact" element={<ContactForm />} />

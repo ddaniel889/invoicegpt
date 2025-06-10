@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import styles from "./Navbar.module.css";
-import facturaLogo from "../../assets/FacturaGPTBlack.svg";
+import facturaLogo from "../../assets/facturaGPTBlackIcon.svg";
+import FacturaGPTBlack from "../../assets/FacturaGPTBlack.svg";
 import menuIcon from "../../assets/menuIconBlack.svg"; // Ícono de menú
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useParams } from "react-router-dom";
 import { ReactComponent as ArrowGray } from "../../assets/arrowDownGray.svg";
 import { languageFlags } from "../../../../utils/flags";
 import { useTranslation } from "react-i18next";
@@ -12,7 +13,7 @@ import HeaderCard from "../HeaderCard/HeaderCard";
 import Solutions from "./Solutions/Solutions";
 import LanguagesPopup from "../LanguagesPopup/LanguagesPopup";
 import SaaS from "./SaaS/SaaS";
-const Navbar = () => {
+const Navbar = ({variant}) => {
   const [t] = useTranslation("Landing");
 
   const [imageError, setImageError] = useState(false);
@@ -24,6 +25,14 @@ const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useSelector((state) => state.user);
+  useEffect(() => {
+    const idTest = localStorage.getItem("translationId");
+
+    if (location.pathname === "/home") {
+      navigate(`/go/${idTest}`);
+      console.log("variant");
+    }
+  }, []);
 
   useEffect(() => {
     const handleResize = () => {
@@ -66,6 +75,21 @@ const [width, setWidth] = useState(window.innerWidth);
   const [showLanguageOptions, setShowLanguageOptions] = useState(false);
   const [showlanguageMobile, setShowlanguageMobile] = useState(false);
 
+
+  const params = useParams();
+
+  const [idVariant, setIdVariant] = useState(() => {
+    // Se ejecuta una sola vez al montar el componente
+    return localStorage.getItem("translationId") || "Factura";
+  });
+  
+  useEffect(() => {
+    const translationId = localStorage.getItem("translationId");
+    if (translationId !== idVariant) {
+      setIdVariant(translationId);
+    }
+  }, [ localStorage.getItem("translationId")]);
+  
   return (
     <nav className={styles.navbar}>
       {showSolutions && isMobile ? (
@@ -84,12 +108,18 @@ const [width, setWidth] = useState(window.innerWidth);
           ></HeaderCard>
         </div>
       ) : (
-        <img
-          onClick={() => navigate("/home")}
-          src={facturaLogo}
-          alt="FacturaGPT"
-          className={styles.logo}
-        />
+<div className={styles.name}>
+  <img
+    onClick={() => navigate("/home")}
+    src={facturaLogo}
+    alt="FacturaGPT"
+    className={styles.logo}
+  />
+  {idVariant?.slice(0, -3)}
+  <span><strong>Gpt</strong></span>
+</div>
+
+        
       )}
       <button className={styles.hamburger} onClick={toggleMenu}>
         <img src={menuIcon} alt="Menu Icon" />

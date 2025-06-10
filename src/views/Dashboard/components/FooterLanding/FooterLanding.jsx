@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./FooterLanding.module.css";
 import { FaFacebook, FaTwitter, FaInstagram, FaLinkedin } from "react-icons/fa";
 import { ReactComponent as BlackInstagramIcon } from "../../assets/BlackInstagramIcon.svg";
@@ -11,7 +11,7 @@ import { languageFlags } from "../../../../utils/flags";
 import i18n from "../../../../i18";
 import { useTranslation } from "react-i18next";
 
-const FooterLanding = () => {
+const FooterLanding = ({variant}) => {
   const currentYear = new Date().getFullYear(); // Obtiene el año actual dinámicamente
   const handleLanguage = (lng) => {
     localStorage.setItem("language", lng);
@@ -20,10 +20,24 @@ const FooterLanding = () => {
   const { t } = useTranslation("Landing");
   const [showLanguageOptions, setShowLanguageOptions] = useState(false);
 
+  const [idVariant, setIdVariant] = useState(() => {
+    // Se ejecuta una sola vez al montar el componente
+    return localStorage.getItem("translationId") || "Factura";
+  });
+  
+  useEffect(() => {
+    const translationId = localStorage.getItem("translationId");
+    if (translationId !== idVariant) {
+      setIdVariant(translationId);
+    }
+  }, [ localStorage.getItem("translationId")]);
+
+
   return (
     <footer className={styles.footer}>
       <div className={styles.leftSection}>
-        <p>FacturaGPT &copy; {currentYear}</p>
+        <p className={styles.name}>  {idVariant?.slice(0, -3) || 'Factura'}GPT
+         &copy; {currentYear}</p>
         <a href="https://www.instagram.com/facturagpt/?igsh=MXA4NGdnY3p3YWRxZw%3D%3D&utm_source=qr#">
           <BlackInstagramIcon className={styles.icon} />
         </a>

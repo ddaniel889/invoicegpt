@@ -980,12 +980,12 @@ const UpgradePlan = ({
   // ]);
   const handleSave = async () => {
     const userDataToSave = {
-      payMethod: {
-        paymentMethod: selectedCurrentPaymentMethond,
-        cardNumber: cardNumber,
-        expirationDate: expirationDate,
-        securityCode: securityCode,
-      },
+      // payMethod: {
+      //   paymentMethod: selectedCurrentPaymentMethond,
+      //   cardNumber: cardNumber,
+      //   expirationDate: expirationDate,
+      //   securityCode: securityCode,
+      // },
       billingDetails: billingDetails,
     };
     // dispatch(updateUser({ userId: user.id, toUpdate: userDataToSave }));

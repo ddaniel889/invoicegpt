@@ -7,14 +7,19 @@ import { arrayMove, SortableContext } from "@dnd-kit/sortable";
 import arrowDown from "../../../assets/arrowDownBold.svg";
 import ResponsesGrab from "./ResponsesGrab/ResponsesGrab";
 import Title from "../Ttitle";
+import { useDebounce } from "../../../../../utils/useDebounce";
 const ScheduledResponses = ({ userData, setUserData }) => {
   const [t] = useTranslation("ChatView");
   const [maxCharacters, setMaxCharacters] = useState(10000); // Puedes cambiar esto a voluntad
   const [currentTotal, setCurrentTotal] = useState(0);
 
+
+
   // Calcula el total de caracteres escritos
+  const debouncedScheduledResponses = useDebounce(userData.scheduledResponses, 500);
+
   useEffect(() => {
-    const total = (userData.scheduledResponses || []).reduce((acc, item) => {
+    const total = (debouncedScheduledResponses || []).reduce((acc, item) => {
       const questionLength = item.whenuseraskabout?.length || 0;
       const responsesLength = (item.responses || []).reduce(
         (sum, resp) => sum + (resp?.length || 0),
@@ -23,7 +28,7 @@ const ScheduledResponses = ({ userData, setUserData }) => {
       return acc + questionLength + responsesLength;
     }, 0);
     setCurrentTotal(total);
-  }, [userData.scheduledResponses]);
+  }, [debouncedScheduledResponses]);
 
   const handleAddScheduledResponse = () => {
     const newEntry = {

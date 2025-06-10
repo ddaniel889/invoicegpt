@@ -9,7 +9,7 @@ import SubtitleTemplate from "../SubtitleTemplate/SubtitleTemplate";
 
 // import video from "../../assets/video.mp4";
 
-const NavHeader = () => {
+const NavHeader = ({}) => {
   const { t } = useTranslation("Landing");
 
   const handleScrollToFacturation = () => {
@@ -50,6 +50,19 @@ const NavHeader = () => {
     setIsVideoOpen(false);
   };
 
+  
+  const [idVariant, setIdVariant] = useState(() => {
+    // Se ejecuta una sola vez al montar el componente
+    return localStorage.getItem("translationId") || "Factura";
+  });
+  
+  useEffect(() => {
+    const translationId = localStorage.getItem("translationId");
+    if (translationId !== idVariant) {
+      setIdVariant(translationId);
+    }
+  }, [ localStorage.getItem("translationId")]);
+
   return (
     <div className={styles.navHeaderContainer}>
       <div
@@ -62,7 +75,9 @@ const NavHeader = () => {
       >
         <img src={logo} alt="FacturaGPT Logo" className={styles.logo} />
         <div className={styles.navHeaderSubtitle}>
-          <span className={styles.factura}>Factura</span>
+        
+        
+          <span className={styles.factura}>{idVariant?.slice(0, -3) || 'Factura'}</span>
           <span className={styles.gpt}>GPT</span>
         </div>
       </div>
