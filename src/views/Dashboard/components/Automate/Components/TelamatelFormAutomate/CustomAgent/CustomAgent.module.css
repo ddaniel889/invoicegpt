@@ -6,6 +6,7 @@
   /* height: 45px; */
 }
 
+
 .infoContainer {
   cursor: pointer;
   display: flex;
@@ -13,11 +14,13 @@
   justify-content: center;
   gap: 0;
   padding: 0;
+
   div {
     color: #1f184b;
     font-size: 12px;
     font-weight: 500;
   }
+
   span {
     max-width: 360px;
     color: #1f184b;
@@ -40,37 +43,214 @@
 
 
 
+.containerAgents {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+}
+
 .searchContainer {
+  border: 1px solid #e0e0e0;
+  border-radius: 5px;
+  width: calc(100% - 20px);
+  height: 40px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
   input {
+    background: transparent;
     width: 100%;
-    height: 40px;
-    border: 1px solid #e0e0e0;
-    border-radius: 5px;
-    padding: 0 10px;
+    height: 100%;
+    border: none;
+    outline: none;
+    font-size: 15px;
+    font-weight: 400;
   }
-  .searchContainerShortcuts{
 
+  .searchContainerShortcuts {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    background: var(--ececf1-background);
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    border-radius: 3px;
   }
 }
 
-.searchContainerList{
-  li{
-    p{
+.noResultsContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
 
+  span {
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  p {
+    font-size: 12px;
+    font-weight: 300;
+  }
+}
+
+.searchContainerList {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+
+}
+
+.containerListAgents{
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.agentItem {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  /* justify-content: space-between; */
+  gap: 8px;
+  padding: 8px 0px;
+  width: 100%;
+  border-bottom: 1px solid #eeeeee;
+
+  &:hover {
+    background: #f5f5f5;
+  }
+
+  .agentItemIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+    background: #10a37f;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    min-width: 45px;
+    height: 45px;
+
+    svg {
+      color: #fff;
+      width: 30px;
+      height: 30px;
     }
-    span{
+  }
 
+  .agentItemInfo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0px;
+    padding: 0;
+    margin: 0px;
+
+    p {
+      margin: 0px;
+      font-size: 16px;
+      font-weight: 500;
+      color: #292828;
+    }
+
+    span {
+      font-size: 16px;
+      font-weight: 400;
+      color: #7e7e7e;
+    }
+  }
+
+  .agentItemActions {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+    margin-left: auto;
+
+    .agentItemActionsInfo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 0;
+
+      svg {
+        width: 16px;
+        height: 16px;
+      }
+    }
+
+    .agentItemActionsItem {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+      padding: 0;
+      align-items: flex-end;
+
+      .agentItemActionsItemLabel {
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 0;
+        font-size: 12px;
+        font-weight: 300;
+        background: #cccccc;
+        color: #233f39;
+        border-radius: 5px;
+        padding: 0 4px;
+        height: 20px;
+        width: 20px;
+        display: flex;
+
+        svg {
+          width: 12px;
+          height: 12px;
+          fill: #233f39;
+        }
+      }
+
+      span {
+        font-size: 12px;
+        font-weight: 300;
+      }
     }
   }
 }
 
-.containerListAgents{ 
-  li{
-    p{
-
-    }
-    span{
-
-    }
+.hidden-mobile {
+  @media (max-width: 768px) {
+    display: none !important;
   }
 }

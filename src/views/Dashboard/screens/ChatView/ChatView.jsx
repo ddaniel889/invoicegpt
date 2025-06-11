@@ -1,7 +1,7 @@
 import styles from "./ChatView.module.css";
 import { useRef, useEffect } from "react";
 import { format, isToday, isYesterday } from "date-fns";
-import {shallowEqual, useDispatch, useSelector} from "react-redux";
+import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import ContactsPopup from "../../components/ContactsPopup/ContactsPopup";
 import MiniProfileModal from "./MiniProfileModal/MiniProfileModal.jsx";
 import apiBackend from "@src/apiBackend.js";
@@ -64,6 +64,7 @@ mermaid.initialize({
 import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
 import NewAgentComponent from "../../components/NewAgentComponent/NewAgentComponent.jsx";
 import { getAgents } from "../../../../actions/agents.js";
+import { getAutomatesByIds } from "../../../../actions/automate.js";
 
 import {
   deleteAgent,
@@ -241,7 +242,7 @@ const ChatMenu = ({
     error,
     selectedAgentSlice,
   } = useSelector((state) => state.agents);
-  
+
   const user = localStorage.getItem("user");
   const userJson = JSON.parse(user);
   const token = userJson.accessToken;
@@ -256,11 +257,15 @@ const ChatMenu = ({
     dispatch(setSelectedAgentSlice(""));
   }, [selectedAgentSlice]);
 
+
+
   useEffect(() => {
     if (token) {
       dispatch(getAgents({ token }));
     }
   }, [dispatch, token]);
+
+
 
 
 
@@ -939,7 +944,7 @@ export const ChatBody = ({
   const [scrollTop, setScrollTop] = useState(0);
 
 
-  const dynamicTableRef = useRef(null);
+  // const dynamicTableRef = useRef(null);
 
   const parseText = (text) => {
     const regex = /(@\w+)/g;
@@ -998,6 +1003,28 @@ export const ChatBody = ({
     textarea.addEventListener('scroll', handleScroll);
     return () => textarea.removeEventListener('scroll', handleScroll);
   }, []);
+
+
+
+  const [automations, setAutomations] = useState([])
+
+  useEffect(() => {
+    const fn = async () => {
+      // console.log('cargandooooo', selectedAgent?.automations)
+      const response = await dispatch(getAutomatesByIds({ ids: selectedAgent?.automations }))
+      console.log('response', response)
+
+      if (response.payload.success) {
+        setAutomations(response.payload.automations)
+      }
+    }
+
+
+    if (selectedAgent?._id && selectedAgent?.automations?.length > 0) {
+      console.log('uppee')
+      fn()
+    }
+  }, [selectedAgent?._id]);
 
 
 
@@ -1412,7 +1439,9 @@ export const ChatBody = ({
 
 
   const [isDragging, setIsDragging] = useState(false);
+  const [isDraggingOverList, setIsDraggingOverList] = useState(false);
   const dragTimeoutRef = useRef(null);
+  const dragCounterRef = useRef(0);
 
   const handleDragEnter = (e) => {
     e.preventDefault();
@@ -1446,6 +1475,8 @@ export const ChatBody = ({
     if (dragTimeoutRef.current) {
       clearTimeout(dragTimeoutRef.current);
     }
+    dragCounterRef.current = 0;
+    setIsDraggingOverList(false);
 
     try {
       const files = e.dataTransfer.files;
@@ -1473,85 +1504,110 @@ export const ChatBody = ({
   }, []);
 
 
+  const dynamicTableRef = useRef(null)
 
 
 
   return (
     <>
+      {/* {JSON.stringify(selectedAgent)} */}
       <div
         ref={dragContainerRef}
-        // className={`${styles.messageDrag}`}
         className={`${styles.messageDrag} ${!isDragging && styles.hidden}`}
+        // className={`${styles.messageDrag} ${isDragging && styles.hidden}`}
         onDragEnter={handleDragEnter}
         onDragLeave={handleDragLeave}
         onDragOver={handleDragOver}
         onDrop={handleDrop}
       >
         <div className={styles.messageDragContainer}>
-          <div className={`${styles.messageDragAgent} ${3 < 3 ? styles.big : ''}`}>
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((item, index) => (
-              <div key={index} className={styles.messageDragAgentItem}>
-                <div className={styles.messageDragAgentItemHeader}>
-                  <div className={styles.messageDragAgentItemHeaderIcon}>
-                    <IconOpenAI />
-                  </div>
-                  <div className={styles.messageDragAgentItemHeaderContent}>
-                    <b>
-                      Agente 1
-                    </b>
-                    <p>
-                      Descripción del agente 1
-                    </p>
-                  </div>
-                  <div className={styles.messageDragAgentItemHeaderTags}>
-                    <div>
+          {automations.length > 0 && (
+            <div className={`${styles.messageDragAgent} ${automations.length <= 4 ? styles.big : ''}`}>
+              {automations.map((auto, index) => (
+                <div
+                  key={index}
+                  className={styles.messageDragAgentItem}
+                  onDragEnter={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (dragTimeoutRef.current) {
+                      clearTimeout(dragTimeoutRef.current);
+                    }
+                    setIsDraggingOverList(true);
+                  }}
+                  onDragLeave={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dragTimeoutRef.current = setTimeout(() => {
+                      setIsDraggingOverList(false);
+                    }, 50);
+                  }}
+                >
+                  {/* {JSON.stringify(auto)} */}
+                  <div className={styles.messageDragAgentItemHeader}>
+                    <div className={styles.messageDragAgentItemHeaderIcon}>
+                      <IconOpenAI />
+                    </div>
+                    <div className={styles.messageDragAgentItemHeaderContent}>
                       <b>
-                        FacturaGPT
+                        Agente 1
                       </b>
-                      <IconVerify />
+                      <p>
+                        Descripción del agente 1
+                      </p>
                     </div>
-                    <div>
-                      <IconStar />
-                      <div className={styles.messageDragAgentItemHeaderTagsLabel}>
-                        <span>
-                          30
-                        </span>
-                        <IconAutomate />
+                    <div className={styles.messageDragAgentItemHeaderTags}>
+                      <div>
+                        <b>
+                          FacturaGPT
+                        </b>
+                        <IconVerify />
+                      </div>
+                      <div>
+                        <IconStar />
+                        <div className={styles.messageDragAgentItemHeaderTagsLabel}>
+                          <span>
+                            30
+                          </span>
+                          <IconAutomate />
+                        </div>
                       </div>
                     </div>
-                  </div>
 
+                  </div>
+                  <ul
+                    className={`${styles.messageDragAgentItemList} ${isDraggingOverList ? styles.showList : ''}`}
+
+                  >
+                    {[1, 2, 3].map((item, index) => (
+                      <li key={index}>
+                        <div className={styles.messageDragAgentItemListContent}>
+                          <p>
+                            Titulo de la automatización
+                          </p>
+                          <span>
+                            Descripción de la automatización
+                          </span>
+                        </div>
+                        <div className={styles.messageDragAgentItemListTags}>
+                          {[1, 2].map((item, index) => (
+                            <div key={index}>
+                            </div>
+                          ))}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <ul className={styles.messageDragAgentItemList}>
-                  {[1, 2, 3].map((item, index) => (
-                    <li key={index}>
-                      <div className={styles.messageDragAgentItemListContent}>
-                        <p>
-                          Titulo de la automatización
-                        </p>
-                        <span>
-                          Descripción de la automatización
-                        </span>
-                      </div>
-                      <div className={styles.messageDragAgentItemListTags}>
-                        {[1, 2].map((item, index) => (
-                          <div key={index}>
-                          </div>
-                        ))}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
           <div className={styles.messageDragAttachment}>
             <IconAttach />
             <p>
               Adjuntar el archivo
             </p>
           </div>
-
         </div>
       </div>
       <div
@@ -1563,9 +1619,7 @@ export const ChatBody = ({
       >
         <div
           className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}`}
-
         >
-
           <div
             // style={{ display: 'none' }}
             className={`${styles.messageContainer} `}
@@ -1691,9 +1745,9 @@ export const ChatBody = ({
                               className={styles.avatarBot}
                             />
                             {message.isGraph ? (
-                                <div
-                                  dangerouslySetInnerHTML={{ __html: message.text }}
-                                />
+                              <div
+                                dangerouslySetInnerHTML={{ __html: message.text }}
+                              />
                             ) : message.isApi ? (
                               <div className={styles.isApi}>
                                 <div className={styles.message}>
@@ -1757,16 +1811,16 @@ export const ChatBody = ({
                                 }]}
                                 ref={dynamicTableRef}
                                 data={[{
-                                  docs: [{
-                                    _id: '1',
-                                    _rev: '1',
-                                    name: 'John Doe',
-                                    email: 'john.doe@example.com',
-                                    phone: '123-456-7890',
-                                  }]
+                                  _id: '1',
+                                  _rev: '1',
+                                  name: 'John Doe',
+                                  email: 'john.doe@example.com',
+                                  phone: '123-456-7890',
                                 }]}
                                 // data={tableData}
-                                renderRow={() => { }}
+                                renderRow={() => {
+                                  console.log('dynamicTableRef', dynamicTableRef.current)
+                                }}
                                 selectedIds={[]}
                                 onSelectAll={() => { }}
                                 onSelect={() => { }}
@@ -2030,13 +2084,12 @@ export const ChatBody = ({
                     </div>
                   </div>
                 )}
-                <div className={styles.optionsChat}>
+                {/* <div className={styles.optionsChat}>
                   <div>
-
                     <p>{fileInfo?.name}</p>
                     <span>{fileInfo?.name?.split(".").pop()}</span>
                   </div>
-                </div>
+                </div> */}
                 <div className={styles.optionsChat}>
                   <div>
                     <button
@@ -2237,38 +2290,38 @@ export const ChatBody = ({
 
 
           {!isAgentPopup && (
-  windowWidth >= 768 ? (
-    !inputValue && messages?.length === 0 ? (
-      <div className={styles.buttonContainer}>
-        {actions.map((action, index) => (
-          <button
-            key={index}
-            onClick={() =>
-              handleChat({
-                text: action.text,
-                agent: selectedAgent?.name,
-                id: action?.id,
-              })
-            }
-          >
-            <img src={action.img} alt="Icon" />
-            {action.text}
-            <GrayDiagonalArrow />
-          </button>
-        ))}
-      </div>
-    ) : null
-  ) : (
-    <Scroller
-      direction="left"
-      speed="slow"
-      handleChat={handleChat}
-      isArray={true}
-      content={actions}
-      selectedAgent={selectedAgent}
-    />
-  )
-)}
+            windowWidth >= 768 ? (
+              !inputValue && messages?.length === 0 ? (
+                <div className={styles.buttonContainer}>
+                  {actions.map((action, index) => (
+                    <button
+                      key={index}
+                      onClick={() =>
+                        handleChat({
+                          text: action.text,
+                          agent: selectedAgent?.name,
+                          id: action?.id,
+                        })
+                      }
+                    >
+                      <img src={action.img} alt="Icon" />
+                      {action.text}
+                      <GrayDiagonalArrow />
+                    </button>
+                  ))}
+                </div>
+              ) : null
+            ) : (
+              <Scroller
+                direction="left"
+                speed="slow"
+                handleChat={handleChat}
+                isArray={true}
+                content={actions}
+                selectedAgent={selectedAgent}
+              />
+            )
+          )}
 
 
           {!inputValue && messages?.length === 0 && !isAgentPopup && (
@@ -2326,7 +2379,7 @@ const ChatView = ({ }) => {
   const { currentChat, loading } = useSelector((state) => state.chat);
   const [chatAgentId, setChatAgentId] = useState(null);
   const [chats, setChats] = useState([]);
-  const { user, totalNotification } = useSelector((state) => state.user,shallowEqual);
+  const { user, totalNotification } = useSelector((state) => state.user, shallowEqual);
   const location = useLocation();
   const [newChat, setNewChat] = useState()
   const [containsArroba, setContainsArroba] = useState(null)
@@ -2361,7 +2414,7 @@ const ChatView = ({ }) => {
   const startX = useRef(0); // Almacenar la posición inicial del ratón
 
   const [showNewAgent, setShowNewAgent] = useState(
-      location.state?.showAgent || false
+    location.state?.showAgent || false
   );
   const [swiped, setSwiped] = useState(false);
   const [idSelectedAgent, setIdSelectedAgent] = useState(null);
@@ -2580,8 +2633,8 @@ const ChatView = ({ }) => {
                             mermaidCode = `pie
                             title "${text.data.title || "Distribución"}"
                             ${text.data.slices
-                              .map(slice => `"${slice.label}" : ${slice.value}`)
-                              .join("\n")}`;
+                                .map(slice => `"${slice.label}" : ${slice.value}`)
+                                .join("\n")}`;
                             break;
 
                           case 'bar':
@@ -2595,11 +2648,11 @@ const ChatView = ({ }) => {
                           case 'flow':
                             mermaidCode = `flowchart TD
                             ${text.data.nodes
-                              .map(node => `${node.id}["${node.label}"]`)
-                              .join("\n")}
+                                .map(node => `${node.id}["${node.label}"]`)
+                                .join("\n")}
                             ${text.data.edges
-                              .map(edge => `${edge.from} --> ${edge.to}`)
-                              .join("\n")}`;
+                                .map(edge => `${edge.from} --> ${edge.to}`)
+                                .join("\n")}`;
                             break;
 
                           case 'sequence':
@@ -2607,8 +2660,8 @@ const ChatView = ({ }) => {
                             participant A as "${text.data.participants[0]}"
                             participant B as "${text.data.participants[1]}"
                             ${text.data.messages
-                              .map(msg => `${msg.from}->>+${msg.to}: ${msg.text}`)
-                              .join("\n")}`;
+                                .map(msg => `${msg.from}->>+${msg.to}: ${msg.text}`)
+                                .join("\n")}`;
                             break;
 
                           default:
@@ -2646,9 +2699,9 @@ const ChatView = ({ }) => {
                         accumulatedText = ""
                         insertMessageBot({ text, isTable: true });
                         console.log('accumulatedText', accumulatedText)
-                      }  else if (type === "automate") {
+                      } else if (type === "automate") {
                         insertMessageBot({ text, isAutomate: true });
-                      }  else if (type === "api") {
+                      } else if (type === "api") {
                         insertMessageBot({ text, isApi: true });
                       } else if (type == "voice") {
                         accumulatedText = ""
@@ -2796,12 +2849,14 @@ const ChatView = ({ }) => {
 
   useEffect(() => {
     dispatch(
-        getAgentById({
-          idSelectedAgent: agentId,
-          setUserData: setSelectedAgent,
-          setlanguage,
-        })
+      getAgentById({
+        idSelectedAgent: agentId,
+        setUserData: setSelectedAgent,
+        setlanguage,
+      })
     );
+
+
   }, [agentId]);
 
   // useEffect(() => {
@@ -2826,7 +2881,7 @@ const ChatView = ({ }) => {
 
   useEffect(() => {
     const uuidV4Regex =
-        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
     dispatch(fetchByChat({ chatId: chatId }));
   }, [chatId, dispatch]);

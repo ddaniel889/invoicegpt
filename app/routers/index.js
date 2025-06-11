@@ -18,7 +18,6 @@ const whatsappTokenRouter = require("./whatsappToken");
 const newsRouter = require("./news");
 mainRouter.use("/news", newsRouter); // habilita /api/news
 
-
 mainRouter.use("/user", routerUser);
 mainRouter.use("/stripe", routerStripe);
 mainRouter.use("/scaleway", scalewayRouter);

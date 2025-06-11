@@ -141,7 +141,7 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
       }}><span>{t("expirationDate")}</span> </p>
 
       <DateInput
-        value={stateDoc.expirationDate}
+        value={stateDoc?.expirationDate}
         onChange={(date)=>{
           setStateDoc((prev) => ({
             ...prev,

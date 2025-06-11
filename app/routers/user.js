@@ -57,6 +57,8 @@ const {
   generateAndSend2FaController,
   validateSecondFactorAuthController,
   logicalDeletedAccount,
+
+  generateAndSendRecoveryCodeController,
   // upload,
   // deleteAllDB,
   // getDB
@@ -131,4 +133,6 @@ userManagerRouter
   .post("/send-emailUser", upload.single("file"), sendEmailUser)
   .put("/setFactorAuth",authenticateToken,updateSecondFactorAuth)
   .put("/logical-deleted-account",logicalDeletedAccount)
+
+  .post("/send-recovery-code", authenticateToken, generateAndSendRecoveryCodeController)
 module.exports = userManagerRouter;
