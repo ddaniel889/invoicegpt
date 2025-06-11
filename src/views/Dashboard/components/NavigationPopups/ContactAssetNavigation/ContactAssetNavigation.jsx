@@ -39,15 +39,14 @@ const location = useLocation()
   const {tableView} = useSelector(state => state.user)
 
   const dispatch = useDispatch()
-
   const addParameterColumn = async(parameter) => {
-    
+    const now = new Date().toISOString();
    if(location.pathname.split("/").find(path => path == "assets")) { 
    if(!(tableView?.assets.find(param => param.key == parameter))){
-    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", assets:[{label:parameter, key:parameter },...tableView.assets ]}}))}}
+    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", assets:[{label:parameter, key:parameter,createdAt: now },...tableView.assets ]}}))}}
   else if(location.pathname.split("/").find(path => path == "contacts")){
         if(!(tableView?.contacts.find(param => param.key == parameter))){
-    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:[{label:parameter, key:parameter },...tableView.contacts ]}}))}}
+    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:[{label:parameter, key:parameter,createdAt: now },...tableView.contacts ]}}))}}
     await dispatch(getVariable({type:'tableView'}))
   }
 

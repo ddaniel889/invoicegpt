@@ -175,6 +175,24 @@ const Assets = () => {
     if(!tableView || tableView.length === 0) fnTableView();
   }, []);
 
+  const recient = (fecha) => {
+  const fechaObj =
+    fecha instanceof Date
+      ? fecha
+      : typeof fecha === 'number'
+        ? new Date(fecha)
+        : new Date(fecha); // también acepta string ISO
+
+  if (isNaN(fechaObj.getTime())) {
+    console.warn('Fecha inválida pasada a esReciente:', fecha);
+    return false;
+  }
+
+  const diffMs = Date.now() - fechaObj.getTime();
+  return diffMs >= 0 && diffMs < 5 * 60 * 1000;
+}
+
+
 
   const fn = async () => {
     const response = await dispatch(
@@ -524,7 +542,7 @@ const Assets = () => {
         )}
       </td>
 
-              {orderedColumns.map(({ key },index) => {
+              {orderedColumns.map(({ key,createdAt },index) => {
           const value = key === "name"
             ?         <div
           style={{
@@ -579,7 +597,7 @@ const Assets = () => {
             : key === "averagePrice"
             ? <>{row.averagePrice} {""} {user?.currency || "EUR"}</>
             : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
-          return <td key={key} style={{background: firstTimeAssets && index === 0 ? "#e4fff9" : "white" }}>{value}</td>;
+          return <td key={key} style={{background: firstTimeAssets && recient(createdAt) ? "#e4fff9" : "white" }}>{value}</td>;
         })}
 
       {/* <td>{row.code}</td>
@@ -828,6 +846,7 @@ const Assets = () => {
           />
         ) : (
           <DynamicTable
+          recient={recient}
             columns={tableHeaders}
             // data={docByClient?.doc?.totalData?.assetList || assets}
             ref={dynamicTableRef}
