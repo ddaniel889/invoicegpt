@@ -20,6 +20,7 @@ const userSlices = createSlice({
     showNotification: {},
     loading: false,
     totalAccounts: 0,
+    totalNotification: 0,
     totalAssets: 0,
     totalContacts: 0,
     totalDocs: 0,
@@ -44,6 +45,9 @@ const userSlices = createSlice({
     },
     setNotification: (state, action) => {
       state.showNotification = action.payload;
+    },
+    setTotalNotification: (state, action) => {
+      state.totalNotification = action.payload;
     },
     selectDocument: (state, action) => {
       state.selectedDocument = action.payload;
@@ -90,7 +94,7 @@ const userSlices = createSlice({
         state.loading = true;
       })
       .addCase(getAllAccounts.fulfilled, (state, action) => {
-        
+
         state.loading = false;
         state.accounts = action.payload.accounts;
         state.totalAccounts = action.payload.total;
@@ -148,7 +152,8 @@ const userSlices = createSlice({
   },
 });
 
-export const { setuser, setNotification,selectDocument,
+export const { setuser, setTotalNotification,
+  setNotification,selectDocument,
   setContactsTableLength,setFirstTimeContacts,
   setAssetsTableLength,setFirstTimeAssets,
 setDocsTableLength,setFirstTimeDocs } = userSlices.actions;

@@ -1,14 +1,50 @@
-import React, { memo, useMemo } from 'react';
+import React, {memo, useEffect, useMemo} from 'react';
 import PanelTemplate from './PanelTemplate';
 import { useSelector } from 'react-redux';
+import {useTranslation} from "react-i18next";
+import {useLocation} from "react-router-dom";
+
+const arrayRoutes = [
+    "home",
+    "contacts",
+    "assets",
+    "notification",
+    "accounts",
+    "users",
+    "docs",
+    "chat",
+    "agent",
+    "articlestransactions",
+    "panel",
+]
+
 
 const PanelTemplateWrapper = (({ children, ...props }) => {
-  return (
-      <PanelTemplate {...props}>
-        {children}
-      </PanelTemplate>
-  );
+    const location = useLocation();
+    const { t } = useTranslation("dashboard");
+    const { totalNotification } = useSelector((state) => state.user);
+
+    const useMatchedBaseRoute = (pathname) => {
+
+        const matched = arrayRoutes.find((route) =>
+            pathname.includes(`${route}`)
+        );
+
+        return matched || 'home';
+    };
+
+    useEffect(() => {
+        console.log(location?.pathname,'Location changed');
+        const titlePage = useMatchedBaseRoute(location?.pathname);
+        document.title = `${t("facturaGPT")} - ${t(titlePage)?.toUpperCase()} (${totalNotification > 99 ? "+99" : totalNotification})`;
+    }, [totalNotification,location?.pathname]);
+
+    return (
+          <PanelTemplate {...props}>
+            {children}
+        </PanelTemplate>
+    );
 });
 
 
-export default PanelTemplateWrapper; 
+export default PanelTemplateWrapper;

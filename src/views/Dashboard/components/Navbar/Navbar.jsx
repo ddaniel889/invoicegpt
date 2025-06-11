@@ -28,7 +28,9 @@ const Navbar = ({variant}) => {
   useEffect(() => {
     const idTest = localStorage.getItem("translationId");
 
-    if (location.pathname === "/home") {
+    if (location.pathname === "/home" && idTest !== 'null' && idTest !== null) {
+
+      console.log('esto no es null',idTest)
       navigate(`/go/${idTest}`);
       console.log("variant");
     }
@@ -86,7 +88,9 @@ const [width, setWidth] = useState(window.innerWidth);
   useEffect(() => {
     const translationId = localStorage.getItem("translationId");
     if (translationId !== idVariant) {
-      setIdVariant(translationId);
+      if(translationId){
+        setIdVariant(translationId);
+      }
     }
   }, [ localStorage.getItem("translationId")]);
   
@@ -115,7 +119,7 @@ const [width, setWidth] = useState(window.innerWidth);
     alt="FacturaGPT"
     className={styles.logo}
   />
-  {idVariant?.slice(0, -3)}
+  {idVariant == "Factura" ? idVariant : idVariant?.slice(0, -3) }
   <span><strong>Gpt</strong></span>
 </div>
 

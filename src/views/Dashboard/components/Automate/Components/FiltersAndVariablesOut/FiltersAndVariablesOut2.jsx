@@ -9,7 +9,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { createLabelTitleDescription } from "../../../../../../actions/automate";
 import { setLabelTitleDescription } from "../../../../../../slices/automateSlices";
 import { useTranslation } from "react-i18next";
-import AgoDate from "../../../../../../utils/agoDateUtil";
+import {agoDate} from "../../../../../../utils/agoDateUtil";
 
 
 import { setNotification } from "@src/actions/user";
@@ -626,7 +626,8 @@ const FiltersAndVariablesOut2 = ({
               </div>
               {label.updateDate && editIndex === null && (
                 <div>
-                  <AgoDate dateString={label.updateDate} />
+                  {agoDate({dateString: label.updateDate})}
+                  {/* <AgoDate dateString={label.updateDate} /> */}
                   {/* {handleDateChange(label.updateDate)} */}
                 </div>
               )}

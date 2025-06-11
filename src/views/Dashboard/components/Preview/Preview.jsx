@@ -1,75 +1,71 @@
-import { MoreVertical } from 'lucide-react';
-import styles from './Preview.module.css';
-import { useEffect, useRef, useState } from 'react';
-import sendMail from '../../assets/sendMail.svg';
-import moveToFolder from '../../assets/moveToFolderIcon.svg';
-import printIcon from '../../assets/printIcon.svg';
-import addNoteGray from '../../assets/addNoteBlack.svg';
-import downloadIconUpdated from '../../assets/downloadIconUpdated.svg';
-import doubleIcon from '../../assets/doubleIcon.svg';
-import shareDiagonalIcon from '../../assets/shareDiagonalIcon.svg';
-import gestionaEsPublico from '../../assets/gestionaEsPublicoIcon.svg';
-import stripeIcon from '../../assets/stripeIconText.svg';
-import winIcon from '../../assets/winIcon.svg';
-import KIcon from '../../assets/KIcon.svg';
-import imageIcon from '../../assets/imageIcon.svg';
-import AiIcon2 from '../../assets/AIcon.svg';
-import whatsapp from '../../assets/WhatsappOutlineWhite.svg';
-import SendEmailModal from '../SendEmailModal/SendEmailModal';
-import SeeBill from './SeeBill/SeeBill';
-import Button from '../Button/Button';
-import EditableRow from './EditableRow/EditableRow';
-import EditableInput from '../AccountSettings/EditableInput/EditableInput';
-import { ReactComponent as InfoPanelIcon } from '../../assets/infoPanelIcon.svg';
-import { ReactComponent as OptionDots } from '../../assets/optionDots.svg';
-import { ReactComponent as EditCode } from '../../assets/editCode.svg';
-import { ReactComponent as ArrowLeftTextBlack } from '../../assets/ArrowLeftTextBlack.svg';
-import { ReactComponent as LockIcon } from '../../assets/WhiteLock.svg';
-import { ReactComponent as CheckedIconGreen } from '../../assets/checkGreenIcon.svg';
-import { ReactComponent as EditCodeRays } from '../../assets/editCodeRays.svg';
-import { ReactComponent as CheckedGreenLockBlackIcon } from '../../assets/checkedGreenLockBlackIcon.svg';
-import { ReactComponent as LittleIconStateStripePending } from '../../assets/littleIconStateStripePending.svg';
-import { ReactComponent as LittleIconStateStripeDue } from '../../assets/littleIconStateStripeDue.svg';
-import { ReactComponent as LittleIconStateStripePaid2 } from '../../assets/littleIconStateStripePaid2.svg';
-import { ReactComponent as LittleIconStateStripeDefaulted2 } from '../../assets/littleIconStateStripeDefaulted2.svg';
-import { ReactComponent as LittleIconStateStripeVoided2 } from '../../assets/littleIconStateStripeVoided2.svg';
-import wolters from '../../assets/wolters-icon.svg';
-import qrCodeExample from '../../assets/qrCodeExample.png';
-import agenciaTributaria from '../../assets/agenciaTributariaCircle.svg';
-import AddDiscount from '../AddDiscount/AddDiscount';
-import AddTax from '../AddTax/AddTax';
-import LogoSelector from '../LogoSelector/LogoSelector';
-import { useDispatch, useSelector } from 'react-redux';
-import {
-  changeLocation,
-  getUserFiles,
-  uploadFiles,
-} from '../../../../actions/scaleway';
-import SelectLocation from '../SelectLocation/SelectLocation';
-import MoveToFolder from '../MoveToFolder/MoveToFolder';
-import PanelAutomate from '../Automate/panelAutomate/PanelAutomate';
-import SearchIconWithIcon from '../SearchIconWithIcon/SearchIconWithIcon';
-import CustomDropdown from '../CustomDropdown/CustomDropdown';
-import { ReactComponent as StripeText } from '../../assets/stripePurple.svg';
-import useFocusShortcut from '../../../../utils/useFocusShortcut';
-import CurrencyDropdownBtn from '../CurrencyDropdownBtn/CurrencyDropdownBtn';
-import SelectCurrencyPopup from '../SelectCurrencyPopup/SelectCurrencyPopup';
-import { AutomateDataComponent } from '../Automate/utils/automatesJson.js';
-import CardAutomate from '../Automate/Components/CardAutomate/CardAutomate';
-import OptionsPopup from '../OptionsPopup/OptionsPopup.jsx';
-import BeforeApprovingPopup from '../BeforeApprovingPopup/BeforeApprovingPopup.jsx';
-import ApproveDocument from '../ApproveDocument/ApproveDocument.jsx';
-import WantCancelDocument from '../WantCancelDocument/WantCancelDocument.jsx';
-import CancelDocument from '../CancelDocument/CancelDocument.jsx';
-import QRCodeGenerator from '../QRCodeGenerator/QRCodeGenerator.jsx';
-import { useNavigate, useParams } from 'react-router-dom';
-import { FaClock } from 'react-icons/fa';
-import { FaCheckCircle } from 'react-icons/fa';
-import { TbAlertTriangleFilled } from 'react-icons/tb';
-import { GoXCircleFill } from 'react-icons/go';
-import { LuTrash2 } from 'react-icons/lu';
-import DynamicTable from '../DynamicTable/DynamicTable';
-import AgoDate, { agoDateUtil } from '../../../../utils/agoDateUtil';
+import { MoreVertical } from "lucide-react";
+import styles from "./Preview.module.css";
+import { useEffect, useRef, useState } from "react";
+import sendMail from "../../assets/sendMail.svg";
+import moveToFolder from "../../assets/moveToFolderIcon.svg";
+import printIcon from "../../assets/printIcon.svg";
+import addNoteGray from "../../assets/addNoteBlack.svg";
+import downloadIconUpdated from "../../assets/downloadIconUpdated.svg";
+import doubleIcon from "../../assets/doubleIcon.svg";
+import shareDiagonalIcon from "../../assets/shareDiagonalIcon.svg";
+import gestionaEsPublico from "../../assets/gestionaEsPublicoIcon.svg";
+import stripeIcon from "../../assets/stripeIconText.svg";
+import winIcon from "../../assets/winIcon.svg";
+import KIcon from "../../assets/KIcon.svg";
+import imageIcon from "../../assets/imageIcon.svg";
+import AiIcon2 from "../../assets/AIcon.svg";
+import whatsapp from "../../assets/WhatsappOutlineWhite.svg";
+import SendEmailModal from "../SendEmailModal/SendEmailModal";
+import SeeBill from "./SeeBill/SeeBill";
+import Button from "../Button/Button";
+import EditableRow from "./EditableRow/EditableRow";
+import EditableInput from "../AccountSettings/EditableInput/EditableInput";
+import { ReactComponent as InfoPanelIcon } from "../../assets/infoPanelIcon.svg";
+import { ReactComponent as OptionDots } from "../../assets/optionDots.svg";
+import { ReactComponent as EditCode } from "../../assets/editCode.svg";
+import { ReactComponent as ArrowLeftTextBlack } from "../../assets/ArrowLeftTextBlack.svg";
+import { ReactComponent as LockIcon } from "../../assets/WhiteLock.svg";
+import { ReactComponent as CheckedIconGreen } from "../../assets/checkGreenIcon.svg";
+import { ReactComponent as EditCodeRays } from "../../assets/editCodeRays.svg";
+import { ReactComponent as CheckedGreenLockBlackIcon } from "../../assets/checkedGreenLockBlackIcon.svg";
+import { ReactComponent as LittleIconStateStripePending } from "../../assets/littleIconStateStripePending.svg";
+import { ReactComponent as LittleIconStateStripeDue } from "../../assets/littleIconStateStripeDue.svg";
+import { ReactComponent as LittleIconStateStripePaid2 } from "../../assets/littleIconStateStripePaid2.svg";
+import { ReactComponent as LittleIconStateStripeDefaulted2 } from "../../assets/littleIconStateStripeDefaulted2.svg";
+import { ReactComponent as LittleIconStateStripeVoided2 } from "../../assets/littleIconStateStripeVoided2.svg";
+import wolters from "../../assets/wolters-icon.svg";
+import qrCodeExample from "../../assets/qrCodeExample.png";
+import agenciaTributaria from "../../assets/agenciaTributariaCircle.svg";
+import AddDiscount from "../AddDiscount/AddDiscount";
+import AddTax from "../AddTax/AddTax";
+import LogoSelector from "../LogoSelector/LogoSelector";
+import { useDispatch, useSelector } from "react-redux";
+import { changeLocation, getUserFiles, uploadFiles } from "../../../../actions/scaleway";
+import SelectLocation from "../SelectLocation/SelectLocation";
+import MoveToFolder from "../MoveToFolder/MoveToFolder";
+import PanelAutomate from "../Automate/panelAutomate/PanelAutomate";
+import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
+import { ReactComponent as StripeText } from "../../assets/stripePurple.svg";
+import useFocusShortcut from "../../../../utils/useFocusShortcut";
+import CurrencyDropdownBtn from "../CurrencyDropdownBtn/CurrencyDropdownBtn";
+import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
+import { AutomateDataComponent } from "../Automate/utils/automatesJson.js";
+import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
+import OptionsPopup from "../OptionsPopup/OptionsPopup.jsx";
+import BeforeApprovingPopup from "../BeforeApprovingPopup/BeforeApprovingPopup.jsx";
+import ApproveDocument from "../ApproveDocument/ApproveDocument.jsx";
+import WantCancelDocument from "../WantCancelDocument/WantCancelDocument.jsx";
+import CancelDocument from "../CancelDocument/CancelDocument.jsx";
+import QRCodeGenerator from "../QRCodeGenerator/QRCodeGenerator.jsx";
+import { useNavigate, useParams } from "react-router-dom";
+import { FaClock } from "react-icons/fa";
+import { FaCheckCircle } from "react-icons/fa";
+import { TbAlertTriangleFilled } from "react-icons/tb";
+import { GoXCircleFill } from "react-icons/go";
+import { LuTrash2 } from "react-icons/lu";
+import DynamicTable from "../DynamicTable/DynamicTable";
+import AgoDate, { agoDateUtil } from "../../../../utils/agoDateUtil"
 
 import {
   fetchFiles,
@@ -688,8 +684,12 @@ const DocumentPreview = ({
     const renderRow = (row, index) => (
       <tr key={index}>
         <td>{icons[row.logo]}</td>
-        <td style={{ color: `${colorsIndex[row.state]}` }}>
-          {optionsName[row.state]}
+        <td style={{ color: `${colorsIndex[row.state]}` }}>{optionsName[row.state]}</td>
+        <td>{row.createdAt ? <AgoDate
+          dateString={
+            row.createdAt
+          }
+        /> : ""}
         </td>
         <td>{row.createdAt ? <AgoDate dateString={row.createdAt} /> : ''}</td>
       </tr>

@@ -8,6 +8,7 @@ export const setNotification = createAsyncThunk(
     try {
       dispatch(_setNotification(data));
     } catch (error) {
+      console.log(error,'Error setting notification');
       throw error;
     }
   }
@@ -163,7 +164,7 @@ export const getImageAccunt = createAsyncThunk(
       const res = await apiBackend.post(
         `/user/getImageAccount/${id}/avatar`,
         {
-       
+
         },
         {
           headers: {
@@ -270,7 +271,7 @@ export const updateAccount = createAsyncThunk(
     data
   }) => {
     try {
-    
+
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;

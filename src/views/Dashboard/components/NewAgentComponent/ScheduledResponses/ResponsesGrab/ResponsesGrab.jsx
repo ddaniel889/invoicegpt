@@ -3,7 +3,10 @@ import styles from "./ResponsesGrab.module.css";
 import { useSortable } from "@dnd-kit/sortable";
 import { ReactComponent as GrabIcon } from "../../../../assets/grabIcon.svg";
 import { ReactComponent as AddGreen } from "../../../../assets/AddGreenOutline.svg";
+import { ReactComponent as PencilEdit } from "../../../../assets/pencilEdit.svg";
 import { ReactComponent as BlackDeleteButton } from "../../../../assets/BlackDeleteButton.svg";
+import { ReactComponent as DetailGreenIcon } from "../../../../assets/DetailGreenIcon.svg";
+import { ReactComponent as GrayClock } from "../../../../assets/GrayClock.svg";
 import { CSS } from "@dnd-kit/utilities";
 
 import { useTranslation } from "react-i18next";
@@ -116,12 +119,17 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
         <div className={styles.optionsResponsesGrab}>
           {item.selected && (
             <CustomDropdown
-            customStylesOptions={{
-              overflow:"scroll",
-              height:"100px"
-            }}
+              customStylesOptions={{
+                overflow: "scroll",
+                height: "100px",
+              }}
               editable={editing}
               editing={editing}
+              placeholder={(
+                <>
+                <GrayClock height={'15'} width={'15'}/>
+                {t('frequencyMessag')}</>
+              )}
               options={[
                 t("30Min"),
                 t("1H"),
@@ -145,45 +153,59 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
               }}
             />
           )}
-
-          <div className={styles.option}>
-            <label
-              className={styles.toggleSwitch}
-              //   onClick={() => {
-              //     const updated = [...userData.scheduledResponses];
-              //     const idx = updated.findIndex((el) => el.id === item.id);
-              //     if (idx !== -1) {
-              //         
-              //       updated[idx].selected = !updated[idx].selected; // alternar valor
-              //       setUserData((prev) => ({
-              //         ...prev,
-              //         scheduledResponses: updated,
-              //       }));
-              //     }
-              //   }}
-            >
-              <input
-                type="checkbox"
-                checked={item.selected}
-                disabled={!editing}
-                onChange={() => {
-                  const updated = [...userData.scheduledResponses];
-                  const idx = updated.findIndex((el) => el.id === item.id);
-                  if (idx !== -1) {
-                    updated[idx].selected = !updated[idx].selected;
-                    setUserData((prev) => ({
-                      ...prev,
-                      scheduledResponses: updated,
-                    }));
-                  }
-                }}
-              />
-              <span className={styles.slider}></span>
-            </label>
-          </div>
-
-          <Button type="button" action={() => setEditing((prev) => !prev)}>
-            {editing ? t("save") : t("edit")}
+          <Button
+            type="border"
+            action={() => {
+              const updated = [...userData.scheduledResponses];
+              const idx = updated.findIndex((el) => el.id === item.id);
+              if (idx !== -1) {
+                updated[idx].selected = !updated[idx].selected;
+                setUserData((prev) => ({
+                  ...prev,
+                  scheduledResponses: updated,
+                }));
+              }
+            }}
+            headerStyle={{padding:"4px"}}
+          >
+            <DetailGreenIcon height={'15'} width={'15'}/>
+              <label
+                className={styles.toggleSwitch}
+                //   onClick={() => {
+                //     const updated = [...userData.scheduledResponses];
+                //     const idx = updated.findIndex((el) => el.id === item.id);
+                //     if (idx !== -1) {
+                //
+                //       updated[idx].selected = !updated[idx].selected; // alternar valor
+                //       setUserData((prev) => ({
+                //         ...prev,
+                //         scheduledResponses: updated,
+                //       }));
+                //     }
+                //   }}
+              >
+                <input
+                  type="checkbox"
+                  checked={item.selected}
+                  disabled={!editing}
+                  onChange={() => {
+                    const updated = [...userData.scheduledResponses];
+                    const idx = updated.findIndex((el) => el.id === item.id);
+                    if (idx !== -1) {
+                      updated[idx].selected = !updated[idx].selected;
+                      setUserData((prev) => ({
+                        ...prev,
+                        scheduledResponses: updated,
+                      }));
+                    }
+                  }}
+                />
+                <span className={styles.slider}></span>
+              </label>
+          </Button>
+          <Button type="border" action={() => setEditing((prev) => !prev)}>
+            {/* {editing ? t("save") : t("edit")} */}
+            <PencilEdit/>
           </Button>
           <DeleteButton action={() => handleRemoveScheduledResponse(item.id)} />
         </div>
@@ -199,8 +221,8 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
         />
         {item?.responses?.map((resp, respIdx) => (
           <div key={respIdx} className={styles.responseItem}>
-            <button className={styles.addResponse}>
-              <AddGreen onClick={() => handleAddResponse(item.id)} />
+            <button className={styles.addResponse} onClick={() => handleAddResponse(item.id)}>
+              <AddGreen  />
             </button>
 
             <input

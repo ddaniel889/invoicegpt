@@ -36,7 +36,7 @@ import { ReactComponent as CloseXIcon } from "../../assets/CloseXIcon.svg";
 import { ReactComponent as WhiteFolder } from "../../assets/whiteFolder.svg";
 import { ReactComponent as BlackCheckboxIcon } from "../../assets/blackCheckboxIcon.svg";
 
-import AgoDate from "../../../../utils/agoDateUtil";
+// import AgoDate from "../../../../utils/agoDateUtil";
 import CurrencyDropdownBtn from "../CurrencyDropdownBtn/CurrencyDropdownBtn";
 import InputComponent from "../InputComponent/InputComponent";
 import Advertency from "../Automate/Components/Advertency/Advertency";

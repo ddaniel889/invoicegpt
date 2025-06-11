@@ -12,6 +12,7 @@ import FacturaCustomizer from '../../../../factura-customizer/FacturaCustomizer'
 
 const Landing = () => {
   const params = useParams();
+<<<<<<< HEAD
   const [idVariant, setIdVariant] = useState();
   const { t } = useTranslation('Landing');
 
@@ -19,6 +20,14 @@ const Landing = () => {
     console.log('test', params.id);
     if (params.id) {
       localStorage.setItem('translationId', params.id);
+=======
+  const [idVariant, setIdVariant] = useState('Factura');
+
+  useEffect(() => {
+    console.log('test',params.id)
+    if (params.id && params.id !== 'null' && params.id !== null) {
+      localStorage.setItem("translationId", params.id);
+>>>>>>> e044c92adbf1ab78e2021f7714b050694305b8ff
       setIdVariant(params.id);
     }
     if (params.referralCode) {
