@@ -8,26 +8,17 @@ import FooterLanding from '../../components/FooterLanding/FooterLanding';
 import { useParams } from 'react-router-dom';
 import { reinitI18n } from '../../../../i18';
 import { useTranslation } from 'react-i18next';
-import FacturaCustomizer from '../../../../factura-customizer/FacturaCustomizer'
+
 
 const Landing = () => {
   const params = useParams();
-<<<<<<< HEAD
-  const [idVariant, setIdVariant] = useState();
+  const [idVariant, setIdVariant] = useState('Factura');
   const { t } = useTranslation('Landing');
 
   useEffect(() => {
     console.log('test', params.id);
-    if (params.id) {
-      localStorage.setItem('translationId', params.id);
-=======
-  const [idVariant, setIdVariant] = useState('Factura');
-
-  useEffect(() => {
-    console.log('test',params.id)
     if (params.id && params.id !== 'null' && params.id !== null) {
-      localStorage.setItem("translationId", params.id);
->>>>>>> e044c92adbf1ab78e2021f7714b050694305b8ff
+      localStorage.setItem('translationId', params.id);
       setIdVariant(params.id);
     }
     if (params.referralCode) {
@@ -41,15 +32,6 @@ const Landing = () => {
     <div className={styles.landingContainer}>
       <Navbar />
       <NavHeader />
-
-      {/* QR Code Test Section */}
-      <section className={styles.qrTestSection}>
-        <h2>Test Our QR Code Generator</h2>
-        <p>Try our powerful QR code customization features</p>
-        <div>
-          <FacturaCustomizer/>
-        </div>
-      </section>
 
       <Packs />
       <CookiePopup />

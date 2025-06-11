@@ -65,7 +65,7 @@ import { TbAlertTriangleFilled } from "react-icons/tb";
 import { GoXCircleFill } from "react-icons/go";
 import { LuTrash2 } from "react-icons/lu";
 import DynamicTable from "../DynamicTable/DynamicTable";
-import AgoDate, { agoDateUtil } from "../../../../utils/agoDateUtil"
+import { agoDate } from "../../../../utils/agoDateUtil"
 
 import {
   fetchFiles,
@@ -685,13 +685,13 @@ const DocumentPreview = ({
       <tr key={index}>
         <td>{icons[row.logo]}</td>
         <td style={{ color: `${colorsIndex[row.state]}` }}>{optionsName[row.state]}</td>
-        <td>{row.createdAt ? <AgoDate
+        <td>{row.createdAt ? <agoDate
           dateString={
             row.createdAt
           }
         /> : ""}
         </td>
-        <td>{row.createdAt ? <AgoDate dateString={row.createdAt} /> : ''}</td>
+        <td>{row.createdAt ? <agoDate dateString={row.createdAt} /> : ''}</td>
       </tr>
     );
 
