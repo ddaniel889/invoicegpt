@@ -73,17 +73,23 @@ import {
   fetchPDF,
   getPdfBase64,
   handleFileUpload,
-} from "../../../../utils/pdfUtils.js";
-import { getOneDocsById, updateDoc } from "../../../../actions/docs.js";
-import { useTranslation } from "react-i18next";
-import { setCurrentPath } from "../../../../slices/scalewaySlices.js";
-import ModalStatesDoc from "../modalStatesDoc/ModalStatesDoc.jsx";
+} from '../../../../utils/pdfUtils.js';
+import { getOneDocsById, updateDoc } from '../../../../actions/docs.js';
+import { useTranslation } from 'react-i18next';
+import { setCurrentPath } from '../../../../slices/scalewaySlices.js';
+import ModalStatesDoc from '../modalStatesDoc/ModalStatesDoc.jsx';
+import { 
+  saveQRConfig, 
+  selectQRConfig,
+  saveQRConfigToDb,
+  saveSelectedQRConfigToDb 
+} from '../../../../redux/slices/qrCodeSlice';
 let documentoPDF;
 
 try {
-  documentoPDF = require("../../assets/pdfs/document.pdf");
+  documentoPDF = require('../../assets/pdfs/document.pdf');
 } catch (error) {
-  console.warn("El archivo document.pdf no existe:", error.message);
+  console.warn('El archivo document.pdf no existe:', error.message);
   documentoPDF = null; // Valor por defecto si no existe el archivo
 }
 
@@ -121,37 +127,35 @@ const DocumentPreview = ({
   selectedFileS3,
   // icons
 }) => {
-  const [t] = useTranslation("Preview");
+  const [t] = useTranslation('Preview');
   const [options, setOptions] = useState(0);
   const [showMovetoFolder, setShowMovetoFolder] = useState(false);
   const [mailModal, setMailModal] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
   const [seeBill, setSeeBill] = useState(false);
   const { user } = useSelector((state) => state.user);
-  const [statesStripe, setStatesStripe] = useState([])
-  const [stateStripe, setStateStripe] = useState("Pagado");
-  const [showStatesStripes, setShowStatesStripes] = useState(false)
-  const [currentIdDoc, setCurrentIdDoc] = useState()
+  const [statesStripe, setStatesStripe] = useState([]);
+  const [stateStripe, setStateStripe] = useState('Pagado');
+  const [showStatesStripes, setShowStatesStripes] = useState(false);
+  const [currentIdDoc, setCurrentIdDoc] = useState();
 
   const colorMap = {
-    [t("Paid")]: "#009F7A",
-    [t("pending")]: "#FF9D00",
-    [t("defaulted")]: "#FF5500",
-    [t("due")]: "#C5221F",
-    [t("voided")]: "#8A0300",
+    [t('Paid')]: '#009F7A',
+    [t('pending')]: '#FF9D00',
+    [t('defaulted')]: '#FF5500',
+    [t('due')]: '#C5221F',
+    [t('voided')]: '#8A0300',
   };
 
   const optionsName = [
-    t("Paid"),
-    t("pending"),
-    t("defaulted"),
-    t("due"),
-    t("voided"),
-  ]
+    t('Paid'),
+    t('pending'),
+    t('defaulted'),
+    t('due'),
+    t('voided'),
+  ];
 
-
-  const [selectedColor, setSelectedColor] = useState(colorMap[optionsName[0]])
-
+  const [selectedColor, setSelectedColor] = useState(colorMap[optionsName[0]]);
 
   // const icons = [<FaCheckCircle color="#009F7A"/>
   //   ,<FaClock color="#FF9D00" />
@@ -159,44 +163,41 @@ const DocumentPreview = ({
   //   ,<GoXCircleFill color="#C5221F" />
   //   ,<LuTrash2 color="#8A0300" />]
 
-  const [localIcon, setIcon] = useState(0)
+  const [localIcon, setIcon] = useState(0);
 
   const [selectedAutomationData, setSelectedAutomationData] = useState(null);
   const dispatch = useDispatch();
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [file, setFile] = useState(null);
 
-
   const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading } =
     useSelector((state) => state.scaleway);
-
-
 
   const [showSelectLocation, setShowSelectLocation] = useState(false);
 
   useEffect(() => {
     if (user && !currentPath) {
-      dispatch(setCurrentPath(user.id + "/"));
+      dispatch(setCurrentPath(user.id + '/'));
     }
-
   }, [user, selectedFileS3]);
 
   const changeFileLocation = async () => {
-
     const key = selectedFileS3?.Key; // ejemplo: "account_amcrazy978@gmail.com_e18adf34-b6e0-41cc-b719-41068d85b244/alb_502400128.pdf"
     if (!key) return;
 
-    const parts = key.split("/");
+    const parts = key.split('/');
     const fileName = parts[parts.length - 1]; // esto te da "alb_502400128.pdf"
 
-    await dispatch(changeLocation({
-      oldKey: selectedFileS3?.Key,
-      newKey: XMLConfiguration?.filesSource + fileName // <- nombre correcto de la variable
-    })).unwrap();
+    await dispatch(
+      changeLocation({
+        oldKey: selectedFileS3?.Key,
+        newKey: XMLConfiguration?.filesSource + fileName, // <- nombre correcto de la variable
+      })
+    ).unwrap();
     await dispatch(getUserFiles({ userId: user.id })).unwrap();
   };
 
-  const [typeContentAutomate, setTypeContentAutomate] = useState("");
+  const [typeContentAutomate, setTypeContentAutomate] = useState('');
   const handleCloseNewClient = () => {
     setIsAnimating(true);
     setTimeout(() => {
@@ -214,77 +215,75 @@ const DocumentPreview = ({
   const { id } = useParams();
   // ========================
 
-
   const [XMLConfiguration, setXMLConfiguration] = useState({
-    filesSource: currentPath + "Inicio/",
-    folderLocation: "/Inicio/",
+    filesSource: currentPath + 'Inicio/',
+    folderLocation: '/Inicio/',
   });
 
   const handleShare = () => {
-
     const fileUrl = `${window.location.origin}/view/${id}`;
 
     if (navigator.share) {
       navigator
         .share({
-          title: "Check out this file",
-          text: "Have a look at this file",
+          title: 'Check out this file',
+          text: 'Have a look at this file',
           url: fileUrl,
         })
         .catch((err) => {
-          console.error("Error sharing:", err);
+          console.error('Error sharing:', err);
         });
     } else {
       navigator.clipboard.writeText(fileUrl).then(
         () => {
-          alert("Link copied to clipboard!");
+          alert('Link copied to clipboard!');
         },
         (err) => {
-          console.error("Failed to copy link:", err);
+          console.error('Failed to copy link:', err);
         }
       );
     }
   };
   const searchInputRef = useRef(null);
   // Llama a la función y pasa la referencia
-  useFocusShortcut(searchInputRef, "k");
+  useFocusShortcut(searchInputRef, 'k');
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   const actions = [
     {
-      text: t("share"),
+      text: t('share'),
       icon: shareDiagonalIcon,
       click: () => {
         handleShare();
       },
     },
     {
-      text: t("duplicate"),
+      text: t('duplicate'),
       icon: doubleIcon,
       click: () => {
         setShowSelectLocation(true);
       },
     },
     {
-      text: t("sendMail"),
+      text: t('sendMail'),
       icon: sendMail,
       click: () => {
         setMailModal(true);
       },
     },
     {
-      text: t("download"),
+      text: t('download'),
       icon: downloadIconUpdated,
       click: () => {
-        const link = document.createElement("a"); // Crea un elemento <a>
+        const link = document.createElement('a'); // Crea un elemento <a>
         link.href = documentoPDF; // Establece la URL del PDF
-        link.download = "archivo.pdf"; // Nombre que tendrá el archivo descargado
+        link.download = 'archivo.pdf'; // Nombre que tendrá el archivo descargado
         link.click(); // Simula un clic en el enlace
       },
     },
     {
-      text: t("addNote"),
+      text: t('addNote'),
       icon: addNoteGray,
       click: () => {
         handleAddNote();
@@ -292,20 +291,20 @@ const DocumentPreview = ({
       },
     },
     {
-      text: t("moveFolder"),
+      text: t('moveFolder'),
       icon: moveToFolder,
-      type: "default",
+      type: 'default',
       click: () => {
         setShowMovetoFolder(true);
       },
     },
     {
-      text: t("print"),
-      action: "Descargar",
+      text: t('print'),
+      action: 'Descargar',
       icon: printIcon,
-      type: "small",
+      type: 'small',
       click: () => {
-        const printWindow = window.open(documentoPDF, "_blank"); // Abre el PDF en una nueva ventana o pestaña
+        const printWindow = window.open(documentoPDF, '_blank'); // Abre el PDF en una nueva ventana o pestaña
         printWindow.onload = () => {
           printWindow.print(); // Ejecuta la acción de impresión
         };
@@ -314,7 +313,7 @@ const DocumentPreview = ({
   ];
 
   const Actions = () => {
-    const [searchTerm, setSearchTerm] = useState("");
+    const [searchTerm, setSearchTerm] = useState('');
     const data = AutomateDataComponent();
     const [dataFilter, setDataFilter] = useState(data || newData);
     const handleDataFilter = (searchTerm) => {
@@ -325,7 +324,7 @@ const DocumentPreview = ({
     };
 
     useEffect(() => {
-      if (searchTerm === "") {
+      if (searchTerm === '') {
         setDataFilter(data || newData);
       } else {
         handleDataFilter(searchTerm);
@@ -351,8 +350,13 @@ const DocumentPreview = ({
             return action.componente;
           } else if (action.action === 'Descargar') {
             return (
-              <a href={pdfUrl && documentoPDF} download="Factura" key={action.text} className={!pdfUrl && styles.linkDisabled}>
-                <img src={action.icon} alt="icon" />
+              <a
+                href={pdfUrl && documentoPDF}
+                download='Factura'
+                key={action.text}
+                className={!pdfUrl && styles.linkDisabled}
+              >
+                <img src={action.icon} alt='icon' />
                 {action.text}
               </a>
             );
@@ -363,24 +367,24 @@ const DocumentPreview = ({
                 key={action.text}
                 classStyle={`${action.text ? styles.btnWithText : action.classOption} ${styles.btnAutomation}`}
                 click={action.click}
-                disabledValue={action.text !== t("addNote") && !pdfUrl}
+                disabledValue={action.text !== t('addNote') && !pdfUrl}
                 type={action.type}
               >
                 <img
                   src={action.icon}
-                  alt="icon"
+                  alt='icon'
                   style={{
                     width:
-                      action.type === "small"
-                        ? "25px"
-                        : action.type !== "default"
-                          ? "15px"
+                      action.type === 'small'
+                        ? '25px'
+                        : action.type !== 'default'
+                          ? '15px'
                           : undefined,
                     height:
-                      action.type === "small"
-                        ? "25px"
-                        : action.type !== "default"
-                          ? "15px"
+                      action.type === 'small'
+                        ? '25px'
+                        : action.type !== 'default'
+                          ? '15px'
                           : undefined,
                   }}
                 />
@@ -396,22 +400,22 @@ const DocumentPreview = ({
           setSearchTerm={setSearchTerm}
           classNameIconRight={styles.searchContainerL}
           onClickIconRight={() => setIsFilterOpen(true)}
-          placeholder={t("searchAutomations")}
-          stylesComponent={{ padding: "0" }}
+          placeholder={t('searchAutomations')}
+          stylesComponent={{ padding: '0' }}
         >
           <>
             <div
-              style={{ marginLeft: "5px" }}
+              style={{ marginLeft: '5px' }}
               className={styles.searchIconsWrappers}
             >
-              <img src={KIcon} alt="kIcon" />
+              <img src={KIcon} alt='kIcon' />
             </div>
           </>
         </SearchIconWithIcon>
 
         {dataFilter
           .sort((a, b) => b.available - a.available) // Ordena primero los disponibles (true) y luego los no disponibles (false)
-          .filter((card) => card.role === "output")
+          .filter((card) => card.role === 'output')
           .map((card) => (
             <CardAutomate
               fromPanel={true}
@@ -423,7 +427,7 @@ const DocumentPreview = ({
               contactType={card.contactType}
               typeContent={handleShowContentAutomate}
               description={card.description}
-              data_contain_styles={{ width: "100%" }}
+              data_contain_styles={{ width: '100%' }}
             />
           ))}
       </div>
@@ -431,7 +435,7 @@ const DocumentPreview = ({
   };
 
   const Details = () => {
-    const [t] = useTranslation("Preview");
+    const [t] = useTranslation('Preview');
     const [showTaxModal, setShowTaxModal] = useState(false);
     const [showDiscountModal, setShowDiscountModal] = useState(false);
     const navigate = useNavigate();
@@ -443,18 +447,18 @@ const DocumentPreview = ({
     const [isAnimating, setIsAnimating] = useState(false);
 
     const [userData, setUserData] = useState({
-      selectedSignatureImage: "",
-      selectedCorporativeLogo: "",
+      selectedSignatureImage: '',
+      selectedCorporativeLogo: '',
     });
 
     const handleAddImageClick = (type) => {
-      if (type === "corporativeLogos" && corporativeFileInputRef.current) {
+      if (type === 'corporativeLogos' && corporativeFileInputRef.current) {
         corporativeFileInputRef.current.click();
       }
-      if (type === "signatureImages" && signatureFileInputRef.current) {
+      if (type === 'signatureImages' && signatureFileInputRef.current) {
         signatureFileInputRef.current.click();
       }
-      if (type === "profileImage" && profileFileInputRef.current) {
+      if (type === 'profileImage' && profileFileInputRef.current) {
         profileFileInputRef.current.click();
       }
     };
@@ -463,11 +467,11 @@ const DocumentPreview = ({
       const file = e.target.files[0];
       if (!file) return;
       const currentPath =
-        type === "corporativeLogos"
-          ? "corporativeLogos/"
-          : type === "signatureImages"
-            ? "signatureImages/"
-            : "profileImages/";
+        type === 'corporativeLogos'
+          ? 'corporativeLogos/'
+          : type === 'signatureImages'
+            ? 'signatureImages/'
+            : 'profileImages/';
 
       dispatch(uploadFiles({ files: [file], currentPath }))
         .unwrap()
@@ -475,7 +479,7 @@ const DocumentPreview = ({
           const uploadedItem = uploadResponse[0];
           const newLocation = uploadedItem?.Location;
 
-          if (type === "profileImage") {
+          if (type === 'profileImage') {
             setUserData({
               ...userData,
               profileImage: newLocation,
@@ -496,25 +500,21 @@ const DocumentPreview = ({
       setUserData({ ...userData, [name]: newValue });
     };
 
-
-
     const [beforeApproveDocument, setBeforeApproveDocument] = useState(false);
     const [approveDocument, setApproveDocument] = useState(false);
     const [wantCancelDocument, setWantCancelDocument] = useState(false);
     const [cancelDocument, setCancelDocument] = useState(false);
 
-
-
     const documents = [
       {
         img: wolters,
-        status: "Aceptado",
+        status: 'Aceptado',
         statusClass: styles.acceptedDoc,
         hasOptions: true,
       },
       {
         img: agenciaTributaria,
-        status: "Anulado",
+        status: 'Anulado',
         statusClass: styles.canceledDoc,
         hasOptions: false,
       },
@@ -556,23 +556,23 @@ const DocumentPreview = ({
         updatedDoc[field] = computedValue;
 
         // Guardar también el porcentaje correspondiente
-        if (field === "discount") {
+        if (field === 'discount') {
           updatedDoc.discountPercentage = computedPercentage;
-        } else if (field === "tax") {
+        } else if (field === 'tax') {
           updatedDoc.taxPercentage = computedPercentage;
         }
 
         // Recalcular total
         const discount =
-          field === "discount" ? computedValue : prev.discount || 0;
-        const tax = field === "tax" ? computedValue : prev.tax || 0;
+          field === 'discount' ? computedValue : prev.discount || 0;
+        const tax = field === 'tax' ? computedValue : prev.tax || 0;
         const effectiveSubtotal =
-          field === "subtotal" ? computedValue : subtotal;
-        const total = field === "total" ? computedValue : prev.total || 0;
+          field === 'subtotal' ? computedValue : subtotal;
+        const total = field === 'total' ? computedValue : prev.total || 0;
 
-        if (field === "total") {
+        if (field === 'total') {
           updatedDoc.subtotal = Number((total + discount - tax).toFixed(2));
-        } else if (["discount", "tax", "subtotal"].includes(field)) {
+        } else if (['discount', 'tax', 'subtotal'].includes(field)) {
           updatedDoc.total = Number(
             (effectiveSubtotal - discount + tax).toFixed(2)
           );
@@ -601,24 +601,25 @@ const DocumentPreview = ({
           setStateDoc(response.payload.doc);
         }
       } catch (err) {
-        console.error("Error actualizando el documento:", err);
+        console.error('Error actualizando el documento:', err);
       }
     };
 
     const tableHeaders = [
-      { label: t("Logo"), key: "Logo" },
-      { label: t("state"), key: "state" },
-      { label: t("date"), key: "date" },
+      { label: t('Logo'), key: 'Logo' },
+      { label: t('state'), key: 'state' },
+      { label: t('date'), key: 'date' },
     ];
 
-    const icons = [<LittleIconStateStripePaid2 />,
-    <LittleIconStateStripePending />,
-    <LittleIconStateStripeDefaulted2 />,
-    <LittleIconStateStripeDue />,
-    <LittleIconStateStripeVoided2 />
-    ]
+    const icons = [
+      <LittleIconStateStripePaid2 />,
+      <LittleIconStateStripePending />,
+      <LittleIconStateStripeDefaulted2 />,
+      <LittleIconStateStripeDue />,
+      <LittleIconStateStripeVoided2 />,
+    ];
 
-    const colorsIndex = ["#009F7A", "#FF9D00", "#FF5500", "#C5221F", "#8A0300",]
+    const colorsIndex = ['#009F7A', '#FF9D00', '#FF5500', '#C5221F', '#8A0300'];
 
     // const icons = [<FaCheckCircle color="#009F7A"/>
     // ,<FaClock color="#FF9D00" />
@@ -626,79 +627,80 @@ const DocumentPreview = ({
     // ,<GoXCircleFill color="#C5221F" />
     // ,<LuTrash2 color="#8A0300" />]
 
-
     const fnUpDateDoc = async (index) => {
       const response = await dispatch(getOneDocsById({ docId: id }));
       const state = response?.payload?.doc?.statesDoc || [];
-      setStatesStripe([{
-        logo: index,
-        state: index,
-        createdAt: new Date().toISOString()
-      }, ...state]);
+      setStatesStripe([
+        {
+          logo: index,
+          state: index,
+          createdAt: new Date().toISOString(),
+        },
+        ...state,
+      ]);
 
-      await dispatch(updateDoc({
-        docId: id,
-        updates: {
-          statesDoc: [{
-            logo: index,
-            state: index,
-            createdAt: new Date().toISOString()
-          }, ...state,]
-        }
-      }));
-
+      await dispatch(
+        updateDoc({
+          docId: id,
+          updates: {
+            statesDoc: [
+              {
+                logo: index,
+                state: index,
+                createdAt: new Date().toISOString(),
+              },
+              ...state,
+            ],
+          },
+        })
+      );
     };
-
 
     useEffect(() => {
       const fn = async () => {
         if (!isNewBill) {
           const response = await dispatch(getOneDocsById({ docId: id }));
-          const state = response?.payload?.doc?.statesDoc
+          const state = response?.payload?.doc?.statesDoc;
           if (currentIdDoc !== response?.payload?.doc?._id) {
             if (state?.length > 0) {
-              setStatesStripe(state)
-              setSelectedColor(colorMap[optionsName[state[0].state]])
-              setStateStripe(optionsName[state[0].state])
-              setIcon(state[0].logo)
-              setCurrentIdDoc(response?.payload?.doc?._id)
+              setStatesStripe(state);
+              setSelectedColor(colorMap[optionsName[state[0].state]]);
+              setStateStripe(optionsName[state[0].state]);
+              setIcon(state[0].logo);
+              setCurrentIdDoc(response?.payload?.doc?._id);
             } else {
-              setCurrentIdDoc(response?.payload?.doc?._id)
-              setStatesStripe([])
-              setSelectedColor(colorMap[optionsName[0]])
-              setStateStripe(optionsName[0])
-              setIcon(0)
+              setCurrentIdDoc(response?.payload?.doc?._id);
+              setStatesStripe([]);
+              setSelectedColor(colorMap[optionsName[0]]);
+              setStateStripe(optionsName[0]);
+              setIcon(0);
             }
           }
         }
-      }
-      fn()
-    }, [])
-
+      };
+      fn();
+    }, []);
 
     const renderRow = (row, index) => (
-      <tr
-        key={index}
-      >
+      <tr key={index}>
         <td>{icons[row.logo]}</td>
         <td style={{ color: `${colorsIndex[row.state]}` }}>{optionsName[row.state]}</td>
-        <td>{row.createdAt ? agoDate({dateString: row.createdAt}) : ""}
-        {/* <AgoDate
+        <td>{row.createdAt ? <agoDate
           dateString={
             row.createdAt
           }
-        /> */}
+        /> : ""}
         </td>
+        <td>{row.createdAt ? <agoDate dateString={row.createdAt} /> : ''}</td>
       </tr>
     );
-
 
     return (
       <div className={styles.detailsContainer}>
         <div className={styles.detailsContent}>
           <div className={styles.containerEditableInput}>
             <div className={styles.state}>
-              <p>{t("state")}</p>
+              <p>{t('state')}</p>
               <div className={styles.stateStripeContainer}>
                 {/* <StripeText /> */}
                 {icons[localIcon]}
@@ -719,7 +721,7 @@ const DocumentPreview = ({
                 />
               </div>
             </div>
-            {statesStripe.length > 0 &&
+            {statesStripe.length > 0 && (
               <DynamicTable
                 columns={tableHeaders}
                 data={statesStripe}
@@ -729,10 +731,11 @@ const DocumentPreview = ({
                 icons={icons}
                 setShowStatesStripes={setShowStatesStripes}
                 states={optionsName}
-              />}
+              />
+            )}
 
             <Button action={() => setBeforeApproveDocument(true)}>
-              <LockIcon /> {t("approveDocument")}
+              <LockIcon /> {t('approveDocument')}
             </Button>
 
             {/* <div className={styles.documentsContainer}>
@@ -765,18 +768,18 @@ const DocumentPreview = ({
               className={styles.documentCanceledTag}
               onClick={() => setCancelDocument(true)}
             >
-              {t("canceledDocument")}
+              {t('canceledDocument')}
             </div>
             <EditableRow
-              name={t("subtotal")}
-              type="subtotal"
+              name={t('subtotal')}
+              type='subtotal'
               value={stateDoc?.subtotal}
               onValueChange={handlePercentageChange}
               isReadOnly={true}
             />
             <EditableRow
-              name={t("discount")}
-              type="discount"
+              name={t('discount')}
+              type='discount'
               value={stateDoc?.discount}
               onValueChange={handlePercentageChange}
               isReadOnly={false}
@@ -785,8 +788,8 @@ const DocumentPreview = ({
               action={() => setShowDiscountModal(true)}
             />
             <EditableRow
-              name={t("tax")}
-              type="tax"
+              name={t('tax')}
+              type='tax'
               value={stateDoc?.tax}
               onValueChange={handlePercentageChange}
               isReadOnly={false}
@@ -795,8 +798,8 @@ const DocumentPreview = ({
               action={() => setShowTaxModal(true)}
             />
             <EditableRow
-              name={t("total")}
-              type="total"
+              name={t('total')}
+              type='total'
               value={stateDoc?.total}
               onValueChange={handlePercentageChange}
               isReadOnly={true}
@@ -804,23 +807,22 @@ const DocumentPreview = ({
           </div>
 
           <div className={styles.containerEditableInput}>
-            <EditableInput label={t("bill")} placeholder="0001" />
+            <EditableInput label={t('bill')} placeholder='0001' />
             <EditableInput
-              label={t("purchaseOrder")}
-              placeholder={t("optional")}
+              label={t('purchaseOrder')}
+              placeholder={t('optional')}
             />
-            <EditableInput label={t("date")} placeholder="25 Dec 2025" />
+            <EditableInput label={t('date')} placeholder='25 Dec 2025' />
             <EditableInput
-              label={t("expirationDate")}
-              placeholder="25 Dec 2025"
+              label={t('expirationDate')}
+              placeholder='25 Dec 2025'
             />
           </div>
           <div className={styles.containerEditableInput}>
             <EditableInput
-              label={t("termsAndMethodsPayment")}
-              placeholder={t("exampleTermsAndMethod")}
+              label={t('termsAndMethodsPayment')}
+              placeholder={t('exampleTermsAndMethod')}
               isTextarea={true}
-
               value={stateDoc?.termsAndMethodsPayment}
               name={'termsAndMethodsPayment'}
               onSave={(value) => {
@@ -831,64 +833,68 @@ const DocumentPreview = ({
               }}
               limit={500}
               showLimit={true}
-
             />
           </div>
           <div className={styles.logoSelectorContainer}>
             <LogoSelector
-              text={t("corporateLogo")}
+              text={t('corporateLogo')}
               logos={userData?.corporativeLogos}
               selectedLogo={userData?.selectedCorporativeLogo}
-              onAddLogo={() => handleAddImageClick("corporativeLogos")}
+              onAddLogo={() => handleAddImageClick('corporativeLogos')}
               // onDeleteLogo={handleDeleteLogo}
               onSelectLogo={(logo) =>
                 handleChange({
-                  name: "selectedCorporativeLogo",
+                  name: 'selectedCorporativeLogo',
                   newValue: logo,
                 })
               }
               fileInputRef={corporativeFileInputRef}
-              onFileChange={(e) => handleFileChange(e, "corporativeLogos")}
+              onFileChange={(e) => handleFileChange(e, 'corporativeLogos')}
               buttonDown={true}
             />
 
             <LogoSelector
-              text={t("signature")}
+              text={t('signature')}
               logos={userData?.signatureImages}
               selectedLogo={userData?.selectedSignatureImage}
-              onAddLogo={() => handleAddImageClick("signatureImages")}
+              onAddLogo={() => handleAddImageClick('signatureImages')}
               // onDeleteLogo={handleDeleteLogo}
               onSelectLogo={(logo) =>
-                handleChange({ name: "selectedSignatureImage", newValue: logo })
+                handleChange({ name: 'selectedSignatureImage', newValue: logo })
               }
               fileInputRef={signatureFileInputRef}
-              onFileChange={(e) => handleFileChange(e, "signatureImages")}
+              onFileChange={(e) => handleFileChange(e, 'signatureImages')}
               buttonDown={true}
             />
           </div>
 
           <div className={styles.qrContainer}>
             <div className={styles.qrHeader}>
-              <p>{t("qrIdentification")}</p>
-              <button>{t("copy")}</button>
+              <p>{t('qrIdentification')}</p>
+              <button>{t('copy')}</button>
             </div>
-            <QRCodeGenerator url={`https://facturagpt.com/admin/panel/${id}`} />
+            <QRCodeGenerator
+              url={`https://facturagpt.com/admin/panel/${id}`}
+              onSave={handleSaveQRConfig}
+              onSelect={handleSelectQRConfig}
+              selectedConfig={selectedConfig}
+            />
           </div>
           <div className={styles.btnTemplateContainer}>
             <Button
-              type="white"
+              type='white'
               headerStyle={{
-                fontWeight: "500",
-                width: "100%",
-                alignItem: "center",
-                display: "flex",
-                justifyContent: "center",
-                gap: "10px",
-                padding: "8px",
+                fontWeight: '500',
+                width: '100%',
+                alignItem: 'center',
+                display: 'flex',
+                justifyContent: 'center',
+                gap: '10px',
+                padding: '8px',
               }}
-              action={() => navigate("/contact")}
+              action={() => navigate('/contact')}
             >
-              <EditCode /> {t("editHtml")} <EditCodeRays />
+              <EditCode /> {t('editHtml')} <EditCodeRays />
             </Button>
             {showDiscountModal && (
               <AddDiscount
@@ -924,17 +930,19 @@ const DocumentPreview = ({
                 setSelectedColor={setSelectedColor}
                 setIcon={setIcon}
                 fnUpDateDoc={fnUpDateDoc}
-
               />
             )}
 
-            {showStatesStripes && <ModalStatesDoc
-              tableHeaders={tableHeaders}
-              statesStripe={statesStripe}
-              renderRow={renderRow}
-              icons={icons}
-              setShowStatesStripes={setShowStatesStripes}
-              optionsName={optionsName} />}
+            {showStatesStripes && (
+              <ModalStatesDoc
+                tableHeaders={tableHeaders}
+                statesStripe={statesStripe}
+                renderRow={renderRow}
+                icons={icons}
+                setShowStatesStripes={setShowStatesStripes}
+                optionsName={optionsName}
+              />
+            )}
 
             {approveDocument && (
               <ApproveDocument
@@ -965,11 +973,11 @@ const DocumentPreview = ({
       setWindowWidth(window.innerWidth);
     };
 
-    window.addEventListener("resize", handleResize);
+    window.addEventListener('resize', handleResize);
 
     // Limpiar el evento cuando el componente se desmonta
     return () => {
-      window.removeEventListener("resize", handleResize);
+      window.removeEventListener('resize', handleResize);
     };
   }, []);
 
@@ -977,7 +985,7 @@ const DocumentPreview = ({
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
   const [showNotesOptions, setShowNotesOptions] = useState(false);
 
-  const [currentId, setCurrentId] = useState(id?.replace(/^"|"$/g, "")); // Limpia las comillas al inicializar
+  const [currentId, setCurrentId] = useState(id?.replace(/^"|"$/g, '')); // Limpia las comillas al inicializar
   const [pdfUrl, setPdfUrl] = useState(null);
   const [pdfName, setPdfName] = useState(null);
   const [pdfType, setPdfType] = useState(null);
@@ -1002,14 +1010,14 @@ const DocumentPreview = ({
     setPdfName(null);
     setPdfType(null);
     if (currentId) {
-      const cleanId = currentId.replace(/^"|"$/g, ""); // Elimina comillas al inicio y al final
+      const cleanId = currentId.replace(/^"|"$/g, ''); // Elimina comillas al inicio y al final
       console.log('cleanId', cleanId);
       const pdf = await getPdfBase64(cleanId);
       const url = await fetchPDF(cleanId); // Cargar el PDF con el id limpio
       const metadataFiles = await fetchMetadataPDF(cleanId); // Cargar el PDF con el id limpio
       const originalFilename = metadataFiles?.filename;
-      const parts = originalFilename?.split("-");
-      const realFilename = parts?.slice(1).join("-");
+      const parts = originalFilename?.split('-');
+      const realFilename = parts?.slice(1).join('-');
       if (!url) {
         setErrorLoadingPdf(true);
       }
@@ -1034,7 +1042,7 @@ const DocumentPreview = ({
       ? Array.from(event.dataTransfer.files)
       : Array.from(event.target.files);
 
-    const pdfFiles = files.filter((file) => file.type === "application/pdf");
+    const pdfFiles = files.filter((file) => file.type === 'application/pdf');
 
     if (pdfFiles.length > 0) {
       try {
@@ -1043,10 +1051,10 @@ const DocumentPreview = ({
         }
         fetchPdfAndSetId();
       } catch (error) {
-        console.error("Error al subir archivo(s):", error);
+        console.error('Error al subir archivo(s):', error);
       }
     } else {
-      console.warn("No se ha soltado un archivo PDF");
+      console.warn('No se ha soltado un archivo PDF');
     }
   };
 
@@ -1058,6 +1066,41 @@ const DocumentPreview = ({
     event.preventDefault();
     handleDropFiles(event, currentId); // Llama a la función de subida
   };
+
+  const { selectedConfig } = useSelector((state) => state.qrCode);
+
+  const handleSaveQRConfig = (config) => {
+    console.log('Saving QR Config:', config);
+    dispatch(saveQRConfig(config));
+    // Save to db_id_qr
+    dispatch(saveQRConfigToDb({ config, userId: user?.id }))
+      .unwrap()
+      .then(() => {
+        console.log('QR config saved to database successfully');
+      })
+      .catch((error) => {
+        console.error('Failed to save QR config to database:', error);
+      });
+  };
+
+  const handleSelectQRConfig = (config) => {
+    console.log('Selecting QR Config:', config);
+    dispatch(selectQRConfig(config));
+    // Save selected config to db_id_docs
+    dispatch(saveSelectedQRConfigToDb({ 
+      config, 
+      userId: user?.id,
+      docId: id // This should be the current document ID from your route params
+    }))
+      .unwrap()
+      .then(() => {
+        console.log('Selected QR config saved to database successfully');
+      })
+      .catch((error) => {
+        console.error('Failed to save selected QR config to database:', error);
+      });
+  };
+
   return (
     <div className={styles.container} style={customStyles}>
       {isMobile && (
@@ -1070,7 +1113,7 @@ const DocumentPreview = ({
                   setSwiped(true);
                 }}
               >
-                <ArrowLeftTextBlack /> {t("back")}
+                <ArrowLeftTextBlack /> {t('back')}
               </button>
             ) : (
               <span></span>
@@ -1097,7 +1140,7 @@ const DocumentPreview = ({
                   setEditingNote(false);
                 }}
               >
-                +{t("addNote")}
+                +{t('addNote')}
               </button>
               <OptionDots
                 className={styles.verticalOptionDots}
@@ -1109,26 +1152,26 @@ const DocumentPreview = ({
                     close={setShowNotesOptions}
                     options={[
                       {
-                        label: t("delete"),
+                        label: t('delete'),
                         onClick: () => {
-                          setEditorContentFinal("");
+                          setEditorContentFinal('');
                           setHasNote(false);
                           setCreatedNote(false);
                           setShowNotesOptions(false);
                         },
                       },
                       {
-                        label: t("duplicate"),
+                        label: t('duplicate'),
                         onClick: () => {
                           setShowNotesOptions(false);
                         },
                       },
                       {
-                        label: t("print"),
+                        label: t('print'),
                         onClick: () => {
                           if (!createdNote) return;
                           setShowNotesOptions(false);
-                          const printWindow = window.open("", "_blank");
+                          const printWindow = window.open('', '_blank');
                           printWindow.document.write(`
                             <html>
                               <head>
@@ -1147,7 +1190,7 @@ const DocumentPreview = ({
                         },
                       },
                       {
-                        label: t("quickActions"),
+                        label: t('quickActions'),
                         onClick: () => {
                           setShowNotesOptions(false);
                         },
@@ -1161,10 +1204,10 @@ const DocumentPreview = ({
           <header className={styles.header}>
             <div className={styles.titleWrapper}>
               <div className={styles.titleContent}>
-                <img src={imageIcon} alt="icon" />
+                <img src={imageIcon} alt='icon' />
                 <input
-                  type="text"
-                  placeholder={t("documentTitle")}
+                  type='text'
+                  placeholder={t('documentTitle')}
                   className={styles.title}
                 />
               </div>
@@ -1181,26 +1224,26 @@ const DocumentPreview = ({
           <Button
             action={() => setShowInfoMobileBill(true)}
             headerStyle={{
-              background: "transparent",
-              color: "#B4B4B4",
-              border: " 1px solid rgba(0, 0, 0, 0.10)",
-              margin: "10px 0",
+              background: 'transparent',
+              color: '#B4B4B4',
+              border: ' 1px solid rgba(0, 0, 0, 0.10)',
+              margin: '10px 0',
             }}
           >
             <InfoPanelIcon />
-            {t("info")}
+            {t('info')}
           </Button>
         </>
       )}
       <>
-        {" "}
+        {' '}
         {pdfUrl ? (
           <div className={styles.seeBillContainer}>
             <embed
               src={`${pdfUrl}#toolbar=0`}
-              type="application/pdf"
-              height="100%"
-              width="100%"
+              type='application/pdf'
+              height='100%'
+              width='100%'
             />
             <div
               className={styles.seeBillContent}
@@ -1209,11 +1252,11 @@ const DocumentPreview = ({
                 setSeeBill(true);
               }}
             >
-              {t("viewPreview")}
+              {t('viewPreview')}
             </div>
           </div>
         ) : loadingPdf ? (
-          <div className={styles.centedText}>{t("loading")}</div>
+          <div className={styles.centedText}>{t('loading')}</div>
         ) : (
           errorLoadingPdf && (
             <div
@@ -1222,16 +1265,16 @@ const DocumentPreview = ({
               onDragOver={handleDragOver}
               onDrop={handleDrop}
               style={{
-                cursor: "pointer",
-                padding: "20px",
-                border: "2px dashed #ccc",
+                cursor: 'pointer',
+                padding: '20px',
+                border: '2px dashed #ccc',
               }}
             >
-              {t("invoiceDoesntContainFile")}
+              {t('invoiceDoesntContainFile')}
               <input
-                type="file"
+                type='file'
                 ref={fileInputRef}
-                style={{ display: "none" }}
+                style={{ display: 'none' }}
                 onChange={(event) => handleDropFiles(event, currentId)}
               />
             </div>
@@ -1297,7 +1340,12 @@ const DocumentPreview = ({
         />
       )}
       {seeBill && (
-        <SeeBill pdfUrl={pdfUrl} file={file} setSeeBill={setSeeBill} setMailModal={setMailModal} />
+        <SeeBill
+          pdfUrl={pdfUrl}
+          file={file}
+          setSeeBill={setSeeBill}
+          setMailModal={setMailModal}
+        />
       )}
       {showSelectCurrencyPopup && (
         <SelectCurrencyPopup
@@ -1306,7 +1354,6 @@ const DocumentPreview = ({
           selectedCurrency={selectedCurrency}
         />
       )}
-
     </div>
   );
 };

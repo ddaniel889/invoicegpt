@@ -1,0 +1,14 @@
+.qrCodeWrapper {
+  /* Styles for the QR code wrapper itself, if any */
+  margin-bottom: 16px; /* Add space below QR code before tags */
+}
+
+/* Added for the container of active style tags */
+.activeStylesContainer {
+  margin-top: 15px;
+  display: flex;
+  flex-wrap: wrap; /* Allow tags to wrap to the next line */
+  justify-content: center; /* Center tags if they don't fill the width */
+  gap: 8px; /* Spacing between tags */
+  padding: 0 10px; /* Add some horizontal padding if needed */
+}

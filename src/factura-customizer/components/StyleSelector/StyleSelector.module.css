@@ -1,0 +1,128 @@
+.styleSelector {
+  width: 100% !important;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.label {
+  display: block;
+  font-size: 0.8rem;
+  color: #888;
+  margin-bottom: 4px;
+  text-align: left;
+}
+
+.selectedStyleDisplay {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 30px;
+  text-align: left;
+}
+.selectedStyleLabel {
+  display: block;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 12px;
+  text-align: left;
+}
+.selectedStyleName {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #666666;
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+/* .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+} */
+
+.grid {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.styleItem {
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  padding: 10px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease,
+    background-color 0.2s ease;
+  text-align: center;
+  background-color: #ffffff;
+  min-height: 80px;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+}
+
+.styleItem:hover {
+  border-color: #b6b6b6;
+  background-color: #f5f5f5;
+  color: #333;
+}
+
+.styleItem.selected {
+  border-color: #b6b6b6;
+  background-color: #f5f5f5;
+  font-weight: 600;
+}
+
+.previewPlaceholder {
+  width: 55px;
+  height: 55px;
+  background-color: #f0f2f5;
+  border-radius: 4px;
+  margin: 0 auto 8px auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 0.7rem;
+  color: #aaa;
+  border: 1px dashed #ccc;
+}
+
+.styleItem:nth-child(1) .previewPlaceholder {
+  background-image: url('../../assets/default-qr.png');
+  background-size: contain;
+  border: none;
+}
+.styleItem:nth-child(2) .previewPlaceholder {
+  background-image: radial-gradient(circle, #555 3px, transparent 3px);
+  background-size: 10px 10px;
+}
+.styleItem:nth-child(7) .previewPlaceholder {
+  background-color: #000;
+  border: 1px solid #555;
+  background-image: radial-gradient(circle, #0f0 3px, transparent 3px);
+  background-size: 10px 10px;
+}
+
+.styleName {
+  font-size: 0.8rem;
+  color: #555;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: auto;
+}
+
+.previewImage {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 4px;
+}

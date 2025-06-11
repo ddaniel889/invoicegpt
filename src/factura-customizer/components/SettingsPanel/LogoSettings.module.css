@@ -1,0 +1,36 @@
+.logoSettingsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.logoUploadBox {
+  border: 2px dotted #e5e7eb;
+  border-radius: 8px;
+  padding: 32px 0;
+  text-align: center;
+}
+
+.uploadIconWrapper {
+  margin-bottom: 8px;
+}
+
+.uploadButton {
+  background-color: #000000;
+  color: #ffffff;
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+
+.uploadText {
+  font-weight: bold;
+  font-size: 20px;
+  color: #374151;
+}
+
+.uploadDescription {
+  font-size: 14px;
+  color: #9ca3af;
+}

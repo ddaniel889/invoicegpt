@@ -50,6 +50,7 @@ import NavigationPopups from "../NavigationPopups/NavigationPopups";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
 import { createVariable, getVariable } from "../../../../actions/user";
+import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 
 const ButtonLabelCommponentWithButton = ({
   textHeader,
@@ -253,7 +254,7 @@ const NewProduct = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const [isAnimatingModal, setIsAnimatingModal] = useState(false);
   const { asset, fatherNewAsset, idFatherNewAsset } = useSelector((state) => state.assets);
-  const {category} = useSelector(state => state.user)
+  const {category,user} = useSelector(state => state.user)
   const [billingDetails, setBillingDetails] = useState([]);
   const [assetState, setAssetState] = useState();
 
@@ -267,6 +268,7 @@ const NewProduct = ({
   const [inputValueAssetPopup, setInputValueAssetPopup] = useState("")
   const [focused, setFocused] = useState(false)
    const contactsRef = useRef(null);
+    const [deleteCategory, setDeleteCategory] = useState(false)
 
 
 
@@ -1027,12 +1029,25 @@ fn()
       }
 
 
+      const handleDeleteCategory = (category) => {
+        const fn = async () => {
+         let {payload} = await dispatch(getVariable({type:'category'}))
+          if(payload?.data[0]?.assets?.length > 0){
+          let newCategory = payload?.data[0]?.assets?.filter(cat => cat != category)
+          await dispatch(createVariable({variableData:{title:"category", type:"category", assets:newCategory}}))
+          }
+        await dispatch(getVariable({type:'category'}))
+         }
+        fn()
+        }
+
+
   return (
     <div className={styles.overlay}>
       <div className={styles.bg} onClick={() => handleCloseNewClient()}></div>
       <div className={styles.newProductContainer}>
         <ModalTemplate
-          text={t('asset')}
+          text={t("asset")}
           typeTextHeader={
             asset && Object.keys(asset).length > 0 ? t("edit") : t("new")
           }
@@ -1114,16 +1129,25 @@ fn()
                         />
                       </Button>
 
-                      <Button type="border" action={() => handleBtnsActions('clipboard')}>
-                      <GreenCopyIcon className={copyClipboard && styles.activeBtn}/>
-                    </Button>
-                      <Button type="border" action={() =>{
-                      // handleBtnsActions('clipboard')
-                       setShowAddTags(true)
-                       }} >
-                      <GrayTagIcon className={showAddTags && styles.activeBtn}/>
-                    </Button>
-
+                      <Button
+                        type="border"
+                        action={() => handleBtnsActions("clipboard")}
+                      >
+                        <GreenCopyIcon
+                          className={copyClipboard && styles.activeBtn}
+                        />
+                      </Button>
+                      <Button
+                        type="border"
+                        action={() => {
+                          // handleBtnsActions('clipboard')
+                          setShowAddTags(true);
+                        }}
+                      >
+                        <GrayTagIcon
+                          className={showAddTags && styles.activeBtn}
+                        />
+                      </Button>
                     </div>
                     <div className={styles.tagsContainer}>
                       {userData?.selectedTags?.map((tag) => (
@@ -1148,100 +1172,113 @@ fn()
                       ))}
                     </div>
 
-                    <div className={`${styles.typeClient}`} >
-                                            {category?.assets  ?(
-                                              category?.assets?.map((cat, index) => (
-                                                <React.Fragment key={cat}>
-                                                  <button
-                                                    className={
-                                                      type == cat && styles.selected
-                                                    }
-                                                    onClick={() => {
-                                                      setUserData((prev) => ({
-                                                        ...prev,
-                                                        type: cat,
-                                                      }));
-                                                      setType(cat)
-                                                      if (cat === "other") {
-                                                        setShowInput(true); // mostrar input cuando se hace click en "other"
-                                                      } else {
-                                                        setShowInput(false); // ocultar si se elige otra
-                                                      }
-                                                    }}
-                                                    type="button"
-                                                    // disabled={!inputsEditing.name}
-                                                  >
-                                                    {t(cat)}
-                                                  </button>
+                    <div className={`${styles.typeClient}`}>
+                      {category?.assets ? (
+                        category?.assets?.map((cat, index) => (
+                          <React.Fragment key={cat}>
+                            <button
+                              className={ `${styles.categoryButton} ${type == cat && styles.selected}`}
+                              onClick={() => {
+                                setUserData((prev) => ({
+                                  ...prev,
+                                  type: cat,
+                                }));
+                                setType(cat);
+                                if (cat === "other") {
+                                  setShowInput(true); // mostrar input cuando se hace click en "other"
+                                } else {
+                                  setShowInput(false); // ocultar si se elige otra
+                                }
+                              }}
+                              type="button"
+                              // disabled={!inputsEditing.name}
+                            >
+                              {t(cat)}
 
-                                                  {index === 0 && showInput && (
-                                                    <input
-                                                      value={inputValue}
-                                                      ref={inputRef}
-                                                      type="text"
-                                                      onChange={(event) =>
-                                                        setInputValue(event.target.value)
-                                                      }
-                                                      placeholder="Nueva categoria"
-                                                      onKeyDown={(e) => {
-                                                        if (e.key === "Enter") {
-                                                          handleCategory()
-                                                        }
-                                                      }}
-                                                      style={{
-                                                        marginLeft: "8px",
-                                                        background: "white",
-                                                        width: "fit-content",
-                                                        outline: 'none',
-                                                        border: 'none'
-                                                      }}
-                                                    />
-                                                  )}
-                                                </React.Fragment>
-                                              ))
-                                            ) :(
-                                            <>
-                      <button
-                        className={type == t("other") && styles.selected}
-                        onClick={() => {
-                          setUserData((prev) => ({
-                            ...prev,
-                            type: t("other"),
-                          }));
-                          setType(t("other"));
-                        }}
-                        type="button"
-                      >
-                        {t("other")}
-                      </button>
+                              {cat !== "other" &&
+                                cat !== "service" &&
+                                cat !== "product" && (
+                                  <div className={styles.deleteButtonContainer}>
+                                    <DeleteButton
+                                      action={(e) => {
+                                        e.stopPropagation();
+                                        setDeleteCategory(cat)
+                                        // handleDeleteCategory(cat);
+                                      }}
+                                    />
+                                  </div>
+                                )}
+                            </button>
 
-                      <button
-                        className={type == t("service") && styles.selected}
-                        onClick={() => {
-                          setUserData((prev) => ({
-                            ...prev,
-                            type: t("service"),
-                          }));
-                          setType(t("service"));
-                        }}
-                        type="button"
-                      >
-                        {t("service")}
-                      </button>
-                      <button
-                        className={type == t("product") && styles.selected}
-                        onClick={() => {
-                          setUserData((prev) => ({
-                            ...prev,
-                            type: t("product"),
-                          }));
-                          setType(t("product"));
-                        }}
-                        type="button"
-                      >
-                        {t("product")}
-                      </button>
-                      </>)}
+                            {index === 0 && showInput && (
+                              <input
+                                value={inputValue}
+                                ref={inputRef}
+                                type="text"
+                                onChange={(event) =>
+                                  setInputValue(event.target.value)
+                                }
+                                placeholder="Nueva categoria"
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") {
+                                    handleCategory();
+                                  }
+                                }}
+                                style={{
+                                  marginLeft: "8px",
+                                  background: "white",
+                                  width: "fit-content",
+                                  outline: "none",
+                                  border: "none",
+                                }}
+                              />
+                            )}
+                          </React.Fragment>
+                        ))
+                      ) : (
+                        <>
+                          <button
+                            className={type == t("other") && styles.selected}
+                            onClick={() => {
+                              setUserData((prev) => ({
+                                ...prev,
+                                type: t("other"),
+                              }));
+                              setType(t("other"));
+                            }}
+                            type="button"
+                          >
+                            {t("other")}
+                          </button>
+
+                          <button
+                            className={type == t("service") && styles.selected}
+                            onClick={() => {
+                              setUserData((prev) => ({
+                                ...prev,
+                                type: t("service"),
+                              }));
+                              setType(t("service"));
+                            }}
+                            type="button"
+                          >
+                            {t("service")}
+                          </button>
+                          <button
+                            className={type == t("product") && styles.selected}
+                            onClick={() => {
+                              setUserData((prev) => ({
+                                ...prev,
+                                type: t("product"),
+                              }));
+                              setType(t("product"));
+                            }}
+                            type="button"
+                          >
+                            {t("product")}
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1358,7 +1395,7 @@ fn()
 
                     <div className={styles.label}>
                       <EditableInput
-                        label={'# ID'}
+                        label={"# ID"}
                         nameInput={"code"}
                         placeholderInput={"#"}
                         isEditing={inputsEditing.code}
@@ -1484,12 +1521,14 @@ fn()
                             </Button>
                             <div className={styles.infoCustomLabel}>
                               {!editingLocation ? (
-                                <span>{userData?.name_store || t('nameStore')}</span>
+                                <span>
+                                  {userData?.name_store || t("nameStore")}
+                                </span>
                               ) : (
                                 <input
                                   type="text"
                                   value={userData?.name_store}
-                                  placeholder={t('nameStore')}
+                                  placeholder={t("nameStore")}
                                   onChange={(e) => {
                                     setUserData({
                                       ...userData,
@@ -1738,35 +1777,37 @@ fn()
                     {t("complementaryAndSubstitute")}
                   </h3>
                   <div className={styles.infoLabelIdentification}>
-                        <div
-                              className={styles.inputContainer}
-                              // style={{ background: !editing && "transparent" }}
-                            >
-                              <Lupa />
-                              <input
-                                type="text"
-                                placeholder={t('searchForAssets')}
-                                // disabled={!editing}
-                                onFocus={() => setFocused(true)}
-                                onBlur={handleBlur}
-                                onChange={(e) => setInputValueAssetPopup(e.target.value)}
-                                value={inputValueAssetPopup}
-                                className={styles.searchContactInput}
-                              />
-                              {focused && inputValueAssetPopup.length > 0 && (
-                                <ContactsPopup
-                                  ref={contactsRef}
-                                  // handleContactClick={handleContactClick}
-                                  handleAssetClick={handleAssetClick}
-                                  // setShowNewContact={setShowNewContact}
-                                  type={'asset'}
-                                  inputValue={inputValueAssetPopup}
-                                  // setNewContact={setNewContact}
-                                  // setNewAsset={setNewAsset}
-                                  father={"newAsset"}
-                                />
-                              )}
-                            </div>
+                    <div
+                      className={styles.inputContainer}
+                      // style={{ background: !editing && "transparent" }}
+                    >
+                      <Lupa />
+                      <input
+                        type="text"
+                        placeholder={t("searchForAssets")}
+                        // disabled={!editing}
+                        onFocus={() => setFocused(true)}
+                        onBlur={handleBlur}
+                        onChange={(e) =>
+                          setInputValueAssetPopup(e.target.value)
+                        }
+                        value={inputValueAssetPopup}
+                        className={styles.searchContactInput}
+                      />
+                      {focused && inputValueAssetPopup.length > 0 && (
+                        <ContactsPopup
+                          ref={contactsRef}
+                          // handleContactClick={handleContactClick}
+                          handleAssetClick={handleAssetClick}
+                          // setShowNewContact={setShowNewContact}
+                          type={"asset"}
+                          inputValue={inputValueAssetPopup}
+                          // setNewContact={setNewContact}
+                          // setNewAsset={setNewAsset}
+                          father={"newAsset"}
+                        />
+                      )}
+                    </div>
                     <Button
                       type="white"
                       action={() => {
@@ -1791,14 +1832,14 @@ fn()
                     </Button>
 
                     {userData?.insumo?.length == 0 || !userData?.insumo ? (
-                      ''
+                      ""
+                    ) : (
                       // <SkeletonScreen
                       //   labelText={t("noAssetFound")}
                       //   helperText={t("yourAssetsListedHere")}
                       //   showInput={true}
                       //   enableLabelClick={false}
                       // />
-                    ) : (
                       <DynamicTable
                         columns={tableHeaders}
                         ref={dynamicTableRef}
@@ -1809,10 +1850,6 @@ fn()
                     )}
                   </div>
 
-
-
-
-
                   <div className={styles.infoLabelIdentification}>
                     <Button
                       type="white"
@@ -1820,7 +1857,9 @@ fn()
                         setUserData((prev) => ({
                           ...prev,
                           substitute: [
-                            ...(Array.isArray(prev.substitute) ? prev.substitute : []),
+                            ...(Array.isArray(prev.substitute)
+                              ? prev.substitute
+                              : []),
                             {
                               id: Date.now(),
                               img: "",
@@ -1837,15 +1876,16 @@ fn()
                       {t("addsubstitute")}
                     </Button>
 
-                    {userData?.substitute?.length == 0 || !userData?.substitute ? (
-                      ''
+                    {userData?.substitute?.length == 0 ||
+                    !userData?.substitute ? (
+                      ""
+                    ) : (
                       // <SkeletonScreen
                       //   labelText={t("noAssetFound")}
                       //   helperText={t("yourAssetsListedHere")}
                       //   showInput={true}
                       //   enableLabelClick={false}
                       // />
-                    ) : (
                       <DynamicTable
                         columns={tableHeaders}
                         ref={dynamicTableRef}
@@ -1855,11 +1895,6 @@ fn()
                       />
                     )}
                   </div>
-
-
-
-
-
                 </div>
                 <div className={styles.infoContact}>
                   {/* <div className={styles.label}>
@@ -1963,7 +1998,7 @@ fn()
                       editingIndices={editingIndices}
                       setEditingIndices={setEditingIndices}
                       showCreateParameter={showCreateParameter}
-                setShowCreateParameter={setShowCreateParameter}
+                      setShowCreateParameter={setShowCreateParameter}
                       // addUnit={true}
                       // isCategory={true}
                     />
@@ -2045,13 +2080,12 @@ fn()
                 </div>
                 <div className={styles.sectionContact}>
                   <h3 id="transactions">
-                    {t("transactions")} {userData?.docs?.length > 0 && `(${userData?.docs?.length})`}
+                    {t("transactions")}{" "}
+                    {userData?.docs?.length > 0 &&
+                      `(${userData?.docs?.length})`}
                   </h3>
                   <div className={styles.infoLabelIdentification}>
-
-
                     {userData?.docs?.length == 0 || !userData?.docs ? (
-
                       <SkeletonScreen
                         labelText={t("thisAssetNotHaveDoc")}
                         helperText={t("assetsListeredHere")}
@@ -2068,15 +2102,6 @@ fn()
                       />
                     )}
                   </div>
-
-
-
-
-
-
-
-
-
                 </div>
               </form>
             </div>
@@ -2085,8 +2110,6 @@ fn()
             handleAssetData={handleAssetData}
             sticky={true}
           /> */}
-
-
           </div>
         </ModalTemplate>
       </div>
@@ -2110,6 +2133,15 @@ fn()
           billingDetails={billingDetails}
         />
       )}
+      
+        {deleteCategory && 
+         <DeleteChatAgents
+          user={user}
+          setDeleteChats={setDeleteCategory}
+          handleDeleteCategory={handleDeleteCategory}
+          deleteCategory={deleteCategory}
+          type={'newAsset'}
+           /> }
 
       {showAddTags && (
         <NewTag
@@ -2140,9 +2172,12 @@ fn()
         />
       )}
 
-{showCreateParameter && (
-          <CreateParameterPopup setShowCreateParameter={setShowCreateParameter} setState={setUserData}/>
-        )}
+      {showCreateParameter && (
+        <CreateParameterPopup
+          setShowCreateParameter={setShowCreateParameter}
+          setState={setUserData}
+        />
+      )}
     </div>
   );
 };
