@@ -3,6 +3,7 @@ import styles from "./PaymentSingleOption.module.css";
 import checkedCircle from "../../assets/checkedCircle.svg";
 import uncheckedCircle from "../../assets/uncheckedCircle.svg";
 import visaIcon from "../../assets/visaIcon.svg";
+
 import mastercardIcon from "../../assets/mastercardIcon.svg";
 import americanIcon from "../../assets/americanIcon.svg";
 import paypalIcon from "../../assets/paypalIcon.svg";
@@ -12,6 +13,7 @@ import stripeIcon from "../../assets/stripeIcon.svg";
 import metamaskIcon from "../../assets/metamaskIcon.svg";
 import coinbaseIcon from "../../assets/coinbaseIcon.svg";
 import AgoDate from "../../../../utils/agoDateUtil";
+
 import { useDispatch } from "react-redux";
 import { defaultPaymentIntent } from "../../../../actions/stripe";
 import { updateAccount } from "../../../../actions/user";
@@ -97,9 +99,11 @@ const PaymentSingleOption = ({
           <span>***** **** ***** {last4}</span>
         </div>
       )}
+
       {showDate && (
         <AgoDate dateString={createdAt} /> 
       )}
+
 {/* {exp_month && (
 
   <div className={styles.paymentExpirationDate}>

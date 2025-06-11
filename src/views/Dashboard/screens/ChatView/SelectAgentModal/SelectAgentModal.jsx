@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import ImageEmpty from "../../../assets/ImageEmpty.svg";
 import { getImagesAgents } from "../../../../../actions/chat";
 import { useNavigate } from "react-router-dom";
-import AgoDate from "../../../../../utils/agoDateUtil";
+import {agoDate} from "../../../../../utils/agoDateUtil";
 import { getAgents } from "../../../../../actions/agents";
 
 const SelectAgentModal = ({ setState, setSelectedAgent }) => {
@@ -89,7 +89,8 @@ const SelectAgentModal = ({ setState, setSelectedAgent }) => {
                   <span>{agent.description}</span>
                 </p>
               </div>
-              <AgoDate dateString={agent.lastMessageTimestamp} />
+              {agoDate({dateString: agent.lastMessageTimestamp})}
+              {/* <AgoDate dateString={agent.lastMessageTimestamp} /> */}
             </div>
           ))}
         </div>

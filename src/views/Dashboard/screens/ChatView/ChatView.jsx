@@ -241,6 +241,7 @@ const ChatMenu = ({
     error,
     selectedAgentSlice,
   } = useSelector((state) => state.agents);
+  
   const user = localStorage.getItem("user");
   const userJson = JSON.parse(user);
   const token = userJson.accessToken;
@@ -2137,7 +2138,6 @@ export const ChatBody = ({
                     }}>Auto-clear</div>
                     {/* )} */}
                     {inputValue.length >= 1 && (
-
                       <button
                         data-tooltip={!isLoadBot ? t("sendMessage") : t('pauseChat')}
                         className={`${styles.sendMessageBtn} `}
