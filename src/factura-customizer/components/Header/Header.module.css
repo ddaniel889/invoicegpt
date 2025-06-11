@@ -1,0 +1,47 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 25px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e8e8e8;
+  flex-shrink: 0;
+}
+
+.logoArea {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.backArrow {
+  font-size: 1.2rem;
+  cursor: pointer;
+  font-weight: bold;
+  line-height: 1;
+  color: white;
+  background-color: #10a37f;
+  border: none;
+  outline: none;
+  border-radius: 5px;
+  padding: 2px 8px;
+}
+
+.title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+.devInfo {
+  font-size: 1.6rem;
+  color: #888;
+  cursor: pointer;
+  margin-left: 20px;
+}

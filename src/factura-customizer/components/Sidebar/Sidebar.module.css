@@ -1,0 +1,114 @@
+.sidebar {
+  width: 220px; /* Slightly wider based on QR.png */
+  background-color: #ffffff; /* Sidebar background */
+  padding: 25px 0; /* Adjusted vertical padding */
+  border-right: 1px solid #e8e8e8; /* Match header border */
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: width 0.3s ease;
+}
+
+/* Collapsed sidebar styling */
+.sidebar.collapsed {
+  width: 60px; /* Width when collapsed */
+  overflow: hidden;
+}
+
+.toggleButton {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: #f0f2f5;
+  color: #555;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 12px;
+  cursor: pointer;
+  z-index: 5;
+  border: 1px solid #e8e8e8;
+  transition: all 0.2s ease;
+}
+
+.toggleButton:hover {
+  background-color: #e6f7ff;
+  color: #00a3a3;
+}
+
+.sidebar nav {
+  flex-grow: 1;
+}
+
+.sidebar nav ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.menuItem {
+  padding: 10px 20px 10px 25px; /* Adjusted padding: top/bottom left right */
+  margin-bottom: 5px; /* Space between items */
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: #555;
+  border-left: 4px solid transparent; /* Wider active indicator */
+  transition: background-color 0.2s ease, color 0.2s ease,
+    border-left-color 0.2s ease;
+  position: relative; /* For the active indicator shape */
+}
+
+.menuItem:hover {
+  background-color: #f7f7f7; /* Lighter hover */
+  color: #333;
+}
+
+.menuItem.active {
+  background-color: #e6f7ff; /* Active background color (adjust if needed) */
+  color: #00a3a3; /* Active text color - match the teal */
+  font-weight: 600;
+  border-left-color: #00a3a3; /* Active indicator color */
+}
+
+/* Styling for collapsed sidebar menu items */
+.collapsed .menuItem {
+  padding: 10px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.collapsed .menuItem::before {
+  content: attr(data-initial);
+  display: block;
+  font-size: 16px;
+}
+
+/* Hide text in collapsed mode */
+.collapsed nav ul li span {
+  opacity: 0;
+}
+
+/* Optional: Add the curved part of the active indicator if possible/needed */
+.menuItem.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -10px; /* Adjust position */
+  width: 4px;
+  height: 10px;
+  /* This is tricky with pure CSS, might need SVG or complex borders */
+  /* background-color: #00a3a3; */ /* Example */
+}
+.menuItem.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -10px; /* Adjust position */
+  width: 4px;
+  height: 10px;
+  /* background-color: #00a3a3; */ /* Example */
+}

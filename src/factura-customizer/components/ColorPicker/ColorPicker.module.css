@@ -1,0 +1,51 @@
+.colorPickerContainer {
+  display: flex;
+  align-items: center;
+  border-radius: 6px;
+  padding: 14px 8px;
+  background-color: #f4f4f4;
+  width: 100%;
+  cursor: pointer;
+  line-height: 1.5;
+  /* height: 50px; */
+}
+
+.colorPreview {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid #eee;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+.colorValue {
+  font-size: 0.85rem;
+  color: #333;
+  flex-grow: 1;
+  text-align: left;
+}
+
+.colorInputHidden {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.colorInputLabel {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.colorPickerContainer > *:not(label) {
+  position: relative;
+  z-index: 2;
+}
