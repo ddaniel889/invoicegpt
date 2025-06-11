@@ -82,7 +82,12 @@ import { getOneDocsById, updateDoc } from '../../../../actions/docs.js';
 import { useTranslation } from 'react-i18next';
 import { setCurrentPath } from '../../../../slices/scalewaySlices.js';
 import ModalStatesDoc from '../modalStatesDoc/ModalStatesDoc.jsx';
-import { saveQRConfig, selectQRConfig } from '../../../../slices/qrCodeSlice';
+import { 
+  saveQRConfig, 
+  selectQRConfig,
+  saveQRConfigToDb,
+  saveSelectedQRConfigToDb 
+} from '../../../../redux/slices/qrCodeSlice';
 let documentoPDF;
 
 try {
@@ -1065,11 +1070,35 @@ const DocumentPreview = ({
   const { selectedConfig } = useSelector((state) => state.qrCode);
 
   const handleSaveQRConfig = (config) => {
+    console.log('Saving QR Config:', config);
     dispatch(saveQRConfig(config));
+    // Save to db_id_qr
+    dispatch(saveQRConfigToDb({ config, userId: user?.id }))
+      .unwrap()
+      .then(() => {
+        console.log('QR config saved to database successfully');
+      })
+      .catch((error) => {
+        console.error('Failed to save QR config to database:', error);
+      });
   };
 
   const handleSelectQRConfig = (config) => {
+    console.log('Selecting QR Config:', config);
     dispatch(selectQRConfig(config));
+    // Save selected config to db_id_docs
+    dispatch(saveSelectedQRConfigToDb({ 
+      config, 
+      userId: user?.id,
+      docId: id // This should be the current document ID from your route params
+    }))
+      .unwrap()
+      .then(() => {
+        console.log('Selected QR config saved to database successfully');
+      })
+      .catch((error) => {
+        console.error('Failed to save selected QR config to database:', error);
+      });
   };
 
   return (
