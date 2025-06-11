@@ -116,7 +116,7 @@ const Assets = () => {
           display: "Contacto 2",
           value: "Contacto 2",
         },
-        
+
       ],
     },
             {
@@ -127,7 +127,7 @@ const Assets = () => {
         { display: t('3month'), value: "3month" },
         { display: t('6month'), value: "6month" },
         { display: t('1year'), value: "1year" },
-        
+
       ],
     },
     {
@@ -175,7 +175,7 @@ const Assets = () => {
     if(!tableView || tableView.length === 0) fnTableView();
   }, []);
 
-    
+
   const fn = async () => {
     const response = await dispatch(
       getAllAssets({
@@ -220,7 +220,7 @@ const Assets = () => {
       setClientSelected([]);
       setSelectedIds(false);
       setAllAssetsInfo([]);
-      
+
     } else {
       // Si no todos los clientes están seleccionados, agregar todos los índices
       setSelectedIds(true);
@@ -286,7 +286,7 @@ const Assets = () => {
   //       // No hacemos e.preventDefault(), así que el scroll seguirá
   //     }
   //   };
-  
+
   //   document.addEventListener("wheel", onWheel, { passive: true });
   //   return () => document.removeEventListener("wheel", onWheel);
   // }, [selectedRowIndex]);
@@ -415,7 +415,7 @@ const Assets = () => {
               onChange={() => {}}
               onClick={(e) => {
                 e.stopPropagation();
-               
+
               }}
               checked={clientSelected.includes(row._id)}
             />
@@ -535,8 +535,8 @@ const Assets = () => {
         >
           {" "}
           <img onError={(e) => {
-        e.target.onerror = null; 
-        e.target.src = imageEmpty; 
+        e.target.onerror = null;
+        e.target.src = imageEmpty;
         }}
             src={row.image || imageEmpty}
             alt="Asset"
@@ -561,7 +561,7 @@ const Assets = () => {
             : key === "category"
             ?  row.category ? (
           <>
-            cc 
+            cc
             {/* {row.category?.map((cat, index) => (
 
               <div key={index}>{cat}</div>
@@ -578,7 +578,7 @@ const Assets = () => {
             ? <>{row.minPrice} {""} {user?.currency || "EUR"}</>
             : key === "averagePrice"
             ? <>{row.averagePrice} {""} {user?.currency || "EUR"}</>
-            : key.split(".").reduce((acc, part) => acc?.[part], row) || "";      
+            : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
           return <td key={key} style={{background: firstTimeAssets && index === 0 ? "#e4fff9" : "white" }}>{value}</td>;
         })}
 
@@ -594,8 +594,8 @@ const Assets = () => {
         >
           {" "}
           <img onError={(e) => {
-        e.target.onerror = null; 
-        e.target.src = imageEmpty; 
+        e.target.onerror = null;
+        e.target.src = imageEmpty;
         }}
             src={row.image || imageEmpty}
             alt="Asset"
@@ -647,7 +647,7 @@ const Assets = () => {
         {row.minPrice} {""} {user?.currency || "EUR"}
       </td>
       <td>
-      
+
         {row.createdAt ? <AgoDate
                     dateString={
                       row.createdAt
@@ -657,7 +657,7 @@ const Assets = () => {
       <td>
         {row.averagePrice} {""} {user?.currency || "EUR"}
       </td> */}
-      
+
     </tr>
   );
 
@@ -682,7 +682,7 @@ const Assets = () => {
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [fileNameS3, setFileNameS3] = useState(null);
   // <PanelTemplate setSwiped={setSwiped} swiped={swiped}
-  // setSelectedFileS3={setSelectedFileS3} 
+  // setSelectedFileS3={setSelectedFileS3}
   // setFileNameS3={setFileNameS3}>
   return (
       <div className={styles.container}>
@@ -760,7 +760,7 @@ const Assets = () => {
                   },
                 ]
               : []),
-      
+
           ]}
           searchProps={{
             ref: searchInputRef,

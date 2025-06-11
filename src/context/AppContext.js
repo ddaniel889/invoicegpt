@@ -1,8 +1,9 @@
 import React, { createContext, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { loginToManager } from "../actions/user";
+import {getAllNotifications, loginToManager} from "../actions/user";
 import { checkOrCreateUserBucket, getUserFiles } from "../actions/scaleway";
 import { getAllUserAutomations } from "../actions/automate";
+import {setTotalNotification} from "../slices/userSlices";
 // import { getAllClients } from "../actions/emailManager";
 
 const AppContext = createContext();
@@ -10,6 +11,29 @@ const AppContext = createContext();
 export const AppProvider = ({ children }) => {
   const { user } = useSelector((state) => state.user);
   const dispatch = useDispatch();
+
+
+
+  const getNotificationsFnPending = async () => {
+    try {
+        // Esto se modificara para que solo se obtengan las notificaciones pendientes (TODO hablarlo con Carlos )
+        const response = await dispatch(
+            getAllNotifications({
+                search: '',
+                limit: 100,
+            })
+        );
+        if (response.payload.success) {
+            console.log('desde CTX',response.payload.total)
+            dispatch(setTotalNotification(response.payload.total));
+            // setNotifications(response.payload.notification);
+            // setTotal(response.payload.total);
+        }
+    }catch (error) {
+      console.error("Error fetching notifications:", error);
+    }
+  };
+
 
   useEffect(() => {
     const checkUser = async () => {
@@ -42,6 +66,7 @@ export const AppProvider = ({ children }) => {
       dispatch(
         getUserFiles({ userId: user.id, token: parsedUser.accessToken })
       );
+        getNotificationsFnPending().then()
     }
   }, [user, localStorage.getItem("user")]);
 

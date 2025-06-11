@@ -1,12 +1,13 @@
-
 :root  {
     --f1-background:#f1f1f1;
     --f5-background:#f5f5f5;
+    --f5-chatAdmin-background:#ffffff;
     --white-background: #ffffff;
     --_646e8a-color:#646e8a;
     --_16c098-background:#16c098;
     --_8a-color:#8a8a8a;
     --f4-background:#f4f4f4;
+    --f4-chatAdmin-background:#f4f4f4;
     --_10a37f-background:#10a37f;
     --_00000036-border:#00000036;
     --_000000cc-background:#000000cc;
@@ -205,215 +206,216 @@
 
   }
 
-  [data-theme="dark"] {
 
-      --f1-background: #1a1a1a;
-      --f5-background: #2a2a2a;
-      --white-background: #121212;
-      --_646e8a-color: #a0abc8;
-      --_16c098-background: #0e5f4f;
-      --_9b-color:#bfbfbf;
-      --_8a-color: #e0e0e0;
-      --f4-background: #1e1e1e;
-      --_10a37f-background: #0b5e4a;
-      --_00000036-border: rgba(255, 255, 255, 0.15);
-      --_000000cc-background: rgba(255, 255, 255, 0.2);
-      --_073f31-background: #0a5a43;
-      --_d7-background: #2d2d2d;
-      --_5d-color: #cccccc;
-      --_073f31-color: #7ed9b1;
-      --_16c09821-background: rgba(38, 210, 182, 0.2);
-      --_16c098-color: #5ce0c4;
-      --_0000000a-background: rgba(255,255,255,0.4);
-      --fe-background: #121212;
-      --f1f1f145-background: #1e1e1e45;
-      --efefef-background: #2a2a2a;
-      --_00000080-background: rgba(255, 255, 255, 0.5);
-      --ed-background: #3a3a3a;
-      --_0a785d6d-background: #0a785dad;
-      --e6fff9-background: #0e3c36;
-      --_1e-color: #ffffff;
-      --f9-background: #060606;
-      --_3c3a3a-color: #c3c5c5;
-      --black-color: white;
-      --_67-color: #b3b3b3;
-      --ececf1-background: #2c2c2e;
-      --ea-background: #1e1e1e;
-      --d9d9e3-border: #3a3a45;
-      --_6-color: #c0c0c0;
-      --fa-background: #1a1a1a;
-      --_3-color: #e0e0e0;
-      --_3a-color: #e3e3e3;
-      --_71-color: #c0c0c0;
-      --_00000008-shadow: #00000008;
-      --_00000000-shadow: #00000000;
-      --_00000026-shadow: #00000026;
-      --_00000033-shadow: #00000033;
-      --_b4-color-dark: #e0e0e0;
-      --_0000001a-border: #ffffffe6;
-      --_00000008-border: #ffffffed;
-      --_00000000-border: #ffffffff;
-      --_0d-color: #eaeaea;
-      --_00000001-background: #ffffff0a;
-      --ececf1-border: rgba(255, 255, 255, 0.2);
-      --_c1-border: rgba(255, 255, 255, 0.15);
-      --_3a-background: #b0b0b0;
-      --white-color:black;
-      --_e6-color-dark: #f0f0f0;
-      --_52525261-background: rgba(255, 255, 255, 0.5);
-      --_f5f5f569-background: rgba(40, 40, 40, 0.41);
-      --cdece445-background: rgba(25, 50, 40, 0.27);
-      --_2-color: #e0e0e0;
-      --e5-border: #2a2a2a;
-      --16c09829-background: #16c09829;
-      --16C097-fill: #0e685d;
-      --_16c0982e-background: rgba(102, 255, 224, 0.18);
-      --_223f39-color: #a8ffde;
-      --_0000001a-shadow: #ffffff1a;
-      --e4fff9-background: #1a3c36;
-      --f5-border: #3a3a3a;
-      --_38343d-color: #d6d6d6;
-      --_75-color: #dddddd;
-      --b40e1b-color: #ff4c4c;
-      --_ffffff33-background: #ffffff33; /* rgba(255, 255, 255, 0.2) */
-      --_9c9d9f-color: #c0c1c3;
-      --_353740-fill: #d1d2d7;
-
-
-
-      /* Dark mode backgrounds */
-
-      --green: #0c8e6d;   /* Verde profundo */
-      --cyan: #088a8a;    /* Cian oscuro */
-      --green-again: #0c8e6d;
-
-      --A8A8A859-background: #FFFFFF59;
-      --_233f39-background: #1b2d2c; /* más oscuro */
-      --_122521-background: #0a1615;
-      --f3-background: #1e1e1e;
-      --dc3545-background: #a72a30;
-      --c-background: #444444;
-      --ffffffb3-background: rgba(255, 255, 255, 0.15);
-      --_0c8e6d-background: #085b43;
-      --_6e6e80-background: #4a4a59;
-      --_5a5a67-background: #3f3f49;
-      --_0d8b6d-background: #086241;
-      --e9e9e96d-background: rgba(233, 233, 233, 0.1);
-      --_0b745a-background: #074a39;
-      --b30634-background: #7a0224;
-      --_6f6f81-background: #474758;
-      --_10a37e6a-background: rgba(16, 163, 126, 0.3);
-      --db-background: #333333;
-      --cf-background: #2f2f2f;
-      --_223f39-background: #1a2b29;
-      --f3f4f6-background: #252525;
-      --f6-background: #2a2a2a;
-      --e2-background: #282828;
-      --_46-background: #1c1c1c;
-      --e7-background: #2f2f2f;
-      --e6-background: #2d2d2d;
-      --f8f9fa-background: #1a1a1a;
-      --d9-background: #3a3a3a;
-      --_00000066-background: rgba(0, 0, 0, 0.7);
-      --_c9-background: #5e5e5e;
-      --_11a380-background: #0d6a5b;
-      --_0c6d56-background: #0a4c3f;
-      --d8ffea-background: #16432b;
-      --effff6-background: #192921;
-      --f9fbff-background: #1c2229;
-      --f0f2f8-background: #21262d;
-      --ff5c5c-background: #b94141;
-      --_2b0e50-background: #180b2e;
-      --_c2f2d3-background: #2a4d3f;
-      --_9bd8b1fd-background: rgba(155, 216, 177, 0.3);
-      --f2c6c2-background: #663c3a;
-      --f2cfc2-background: #6a403c;
-      --f2e3c2-background: #6f5c3a;
-      --c2d8f2-background: #3d4d66;
-      --d7c5f6-background: #4a3a6a;
-      --f0c2f2-background: #6a3a6f;
-      --ef0-background: #53602e;
-      --btn-chat-background: #666666;
+[data-theme="dark"] {
+    --f1-background: #1a1a1a;
+    --f5-background: #2a2a2a;
+    --f5-chatAdmin-background:#212121;
+    --white-background: #121212;
+    --_646e8a-color: #a0abc8;
+    --_16c098-background: #0e5f4f;
+    --_9b-color:#bfbfbf;
+    --_8a-color: #e0e0e0;
+    --f4-background: #1e1e1e;
+    --f4-chatAdmin-background:#F4F4F41C;
+    --_10a37f-background: #0b5e4a;
+    --_00000036-border: rgba(255, 255, 255, 0.15);
+    --_000000cc-background: rgba(255, 255, 255, 0.2);
+    --_073f31-background: #0a5a43;
+    --_d7-background: #2d2d2d;
+    --_5d-color: #cccccc;
+    --_073f31-color: #7ed9b1;
+    --_16c09821-background: rgba(38, 210, 182, 0.2);
+    --_16c098-color: #5ce0c4;
+    --_0000000a-background: rgba(255,255,255,0.4);
+    --fe-background: #121212;
+    --f1f1f145-background: #1e1e1e45;
+    --efefef-background: #2a2a2a;
+    --_00000080-background: rgba(255, 255, 255, 0.5);
+    --ed-background: #3a3a3a;
+    --_0a785d6d-background: #0a785dad;
+    --e6fff9-background: #0e3c36;
+    --_1e-color: #ffffff;
+    --f9-background: #060606;
+    --_3c3a3a-color: #c3c5c5;
+    --black-color: white;
+    --_67-color: #b3b3b3;
+    --ececf1-background: #2c2c2e;
+    --ea-background: #1e1e1e;
+    --d9d9e3-border: #3a3a45;
+    --_6-color: #c0c0c0;
+    --fa-background: #1a1a1a;
+    --_3-color: #e0e0e0;
+    --_3a-color: #e3e3e3;
+    --_71-color: #c0c0c0;
+    --_00000008-shadow: #00000008;
+    --_00000000-shadow: #00000000;
+    --_00000026-shadow: #00000026;
+    --_00000033-shadow: #00000033;
+    --_b4-color-dark: #e0e0e0;
+    --_0000001a-border: #ffffffe6;
+    --_00000008-border: #ffffffed;
+    --_00000000-border: #ffffffff;
+    --_0d-color: #eaeaea;
+    --_00000001-background: #ffffff0a;
+    --ececf1-border: rgba(255, 255, 255, 0.2);
+    --_c1-border: rgba(255, 255, 255, 0.15);
+    --_3a-background: #b0b0b0;
+    --white-color:black;
+    --_e6-color-dark: #f0f0f0;
+    --_52525261-background: rgba(255, 255, 255, 0.5);
+    --_f5f5f569-background: rgba(40, 40, 40, 0.41);
+    --cdece445-background: rgba(25, 50, 40, 0.27);
+    --_2-color: #e0e0e0;
+    --e5-border: #2a2a2a;
+    --16c09829-background: #16c09829;
+    --16C097-fill: #0e685d;
+    --_16c0982e-background: rgba(102, 255, 224, 0.18);
+    --_223f39-color: #a8ffde;
+    --_0000001a-shadow: #ffffff1a;
+    --e4fff9-background: #1a3c36;
+    --f5-border: #3a3a3a;
+    --_38343d-color: #d6d6d6;
+    --_75-color: #dddddd;
+    --b40e1b-color: #ff4c4c;
+    --_ffffff33-background: #ffffff33; /* rgba(255, 255, 255, 0.2) */
+    --_9c9d9f-color: #c0c1c3;
+    --_353740-fill: #d1d2d7;
 
 
-      /* Dark mode colors */
-      --292a2b-color: #f1f1f1;
-      --aaa-color: #666666;
-      --_9-color: #7a7a7a;
-      --_18181b-color: #c9c9c9;
-      --_82-color: #a3a3a3;
-      --_1e0045-color: #3a2a6a;
-      --_2ebc89-color: #1c8f68;
-      --_92959858-color: rgba(146, 149, 152, 0.35);
-      --_1d-color: #dcdcdc;
-      --ec-color: #2a2a2a;
-      --_4f5660-color: #9a9fa7;
-      --_807d7d-color: #757575;
-      --_22222268-color: rgba(34, 34, 34, 0.4);
-      --_2222226d-color: rgba(34, 34, 34, 0.43);
-      --_09090b-color: #e5e5e5;
-      --_232222-color: #dddddd;
-      --_71717a-color: #b0b0bb;
-      --_48-color: #a5a5a5;
-      /*--_9b-color: #c0c0c0;*/
-      --_7e-color: #a3a3a3;
-      --_292d32-color: #c4c7cc;
-      --_8e8eb7-color: #b1b3c8;
-      --_929598-color: #b5b6b7;
-      --_374151-color: #a0a7b4;
-      --_494e54-color: #9a9fa6;
-      --_1f184b-color: #7c71a2;
-      --_2a2e32-color: #a3a6a8;
-      --_264f88-color: #1d2a5d;
-      --_808487-color: #8e9194;
-      --_63-color: #a3a3a3;
-      --_5c6c74-color: #7c8a91;
-      --_0c1421-color: #1c2232;
-      --_8897ad-color: #9aa3b7;
-      --red-color: #ff6b6b;
-      --b5b7c0-color: #737683;
-      --_233f39-color: #1c2d2a;
-      --d0004b-color: #a0003a;
-      --_3d3c42-color: #69686e;
-      --_838485-color: #7a7a7d;
-      --a6-color: #8c8c8c;
-      --_00000035-color: rgba(0,0,0,0.5);
-      --_22024b-color: #1e1a3a;
-      --ff4d4f-color: #d44c4f;
-      --_084437-color: #0a322a;
+
+    /* Dark mode backgrounds */
+
+    --green: #0c8e6d;   /* Verde profundo */
+    --cyan: #088a8a;    /* Cian oscuro */
+    --green-again: #0c8e6d;
+
+    --A8A8A859-background: #FFFFFF59;
+    --_233f39-background: #1b2d2c; /* más oscuro */
+    --_122521-background: #0a1615;
+    --f3-background: #1e1e1e;
+    --dc3545-background: #a72a30;
+    --c-background: #444444;
+    --ffffffb3-background: rgba(255, 255, 255, 0.15);
+    --_0c8e6d-background: #085b43;
+    --_6e6e80-background: #4a4a59;
+    --_5a5a67-background: #3f3f49;
+    --_0d8b6d-background: #086241;
+    --e9e9e96d-background: rgba(233, 233, 233, 0.1);
+    --_0b745a-background: #074a39;
+    --b30634-background: #7a0224;
+    --_6f6f81-background: #474758;
+    --_10a37e6a-background: rgba(16, 163, 126, 0.3);
+    --db-background: #333333;
+    --cf-background: #2f2f2f;
+    --_223f39-background: #1a2b29;
+    --f3f4f6-background: #252525;
+    --f6-background: #2a2a2a;
+    --e2-background: #282828;
+    --_46-background: #1c1c1c;
+    --e7-background: #2f2f2f;
+    --e6-background: #2d2d2d;
+    --f8f9fa-background: #1a1a1a;
+    --d9-background: #3a3a3a;
+    --_00000066-background: rgba(0, 0, 0, 0.7);
+    --_c9-background: #5e5e5e;
+    --_11a380-background: #0d6a5b;
+    --_0c6d56-background: #0a4c3f;
+    --d8ffea-background: #16432b;
+    --effff6-background: #192921;
+    --f9fbff-background: #1c2229;
+    --f0f2f8-background: #21262d;
+    --ff5c5c-background: #b94141;
+    --_2b0e50-background: #180b2e;
+    --_c2f2d3-background: #2a4d3f;
+    --_9bd8b1fd-background: rgba(155, 216, 177, 0.3);
+    --f2c6c2-background: #663c3a;
+    --f2cfc2-background: #6a403c;
+    --f2e3c2-background: #6f5c3a;
+    --c2d8f2-background: #3d4d66;
+    --d7c5f6-background: #4a3a6a;
+    --f0c2f2-background: #6a3a6f;
+    --ef0-background: #53602e;
+    --btn-chat-background: #666666;
 
 
-      /* Dark mode borders */
-      --eaecf0-border: #2a2a2a;
-      --ccc-border: #444444;
-      --eb-border: #3a3a3a;
-      --_11a3812c-border: rgba(17, 163, 129, 0.18);
-      --df-border: #383838;
-      --ced4da-border: #3a3a3a;
-      --_10a37f-border: #0b735e;
-      --ca-border: #3a3a3a;
-      --dc-boder: #3a3a3a;
-      --cb-border: #3a3a3a;
-      --_6f6f81-border: #494952;
-      --e3-border: #3b3b3b;
-      --ef-border: #2e2e2e;
-      --e0e3e6-border: #2f2f2f;
-      --e8-border: #3c3c3c;
-      --_264f88-border: #1a2b58;
-      --c3-border: #4a4a4a;
-      --e0-border: #3d3d3d;
-      --white-border: #222222;
-      --_c9-border: #565656;
-      --f0-border: #292929;
-      --d8-border: #393939;
-      --e-border: #3a3a3a;
-      --_11a3813c-border: rgba(17, 163, 129, 0.24);
-      --_0000001d-border: rgba(0, 0, 0, 0.12);
-      --_0000002b-border: rgba(0, 0, 0, 0.17);
+    /* Dark mode colors */
+    --292a2b-color: #f1f1f1;
+    --aaa-color: #666666;
+    --_9-color: #7a7a7a;
+    --_18181b-color: #c9c9c9;
+    --_82-color: #a3a3a3;
+    --_1e0045-color: #3a2a6a;
+    --_2ebc89-color: #1c8f68;
+    --_92959858-color: rgba(146, 149, 152, 0.35);
+    --_1d-color: #dcdcdc;
+    --ec-color: #2a2a2a;
+    --_4f5660-color: #9a9fa7;
+    --_807d7d-color: #757575;
+    --_22222268-color: rgba(34, 34, 34, 0.4);
+    --_2222226d-color: rgba(34, 34, 34, 0.43);
+    --_09090b-color: #e5e5e5;
+    --_232222-color: #dddddd;
+    --_71717a-color: #b0b0bb;
+    --_48-color: #a5a5a5;
+    /*--_9b-color: #c0c0c0;*/
+    --_7e-color: #a3a3a3;
+    --_292d32-color: #c4c7cc;
+    --_8e8eb7-color: #b1b3c8;
+    --_929598-color: #b5b6b7;
+    --_374151-color: #a0a7b4;
+    --_494e54-color: #9a9fa6;
+    --_1f184b-color: #7c71a2;
+    --_2a2e32-color: #a3a6a8;
+    --_264f88-color: #1d2a5d;
+    --_808487-color: #8e9194;
+    --_63-color: #a3a3a3;
+    --_5c6c74-color: #7c8a91;
+    --_0c1421-color: #1c2232;
+    --_8897ad-color: #9aa3b7;
+    --red-color: #ff6b6b;
+    --b5b7c0-color: #737683;
+    --_233f39-color: #1c2d2a;
+    --d0004b-color: #a0003a;
+    --_3d3c42-color: #69686e;
+    --_838485-color: #7a7a7d;
+    --a6-color: #8c8c8c;
+    --_00000035-color: rgba(0,0,0,0.5);
+    --_22024b-color: #1e1a3a;
+    --ff4d4f-color: #d44c4f;
+    --_084437-color: #0a322a;
 
 
-      /* Dark mode shadow */
-      --ac-shadow: #1a1a1a; /* sombra más oscura */
+    /* Dark mode borders */
+    --eaecf0-border: #2a2a2a;
+    --ccc-border: #444444;
+    --eb-border: #3a3a3a;
+    --_11a3812c-border: rgba(17, 163, 129, 0.18);
+    --df-border: #383838;
+    --ced4da-border: #3a3a3a;
+    --_10a37f-border: #0b735e;
+    --ca-border: #3a3a3a;
+    --dc-boder: #3a3a3a;
+    --cb-border: #3a3a3a;
+    --_6f6f81-border: #494952;
+    --e3-border: #3b3b3b;
+    --ef-border: #2e2e2e;
+    --e0e3e6-border: #2f2f2f;
+    --e8-border: #3c3c3c;
+    --_264f88-border: #1a2b58;
+    --c3-border: #4a4a4a;
+    --e0-border: #3d3d3d;
+    --white-border: #222222;
+    --_c9-border: #565656;
+    --f0-border: #292929;
+    --d8-border: #393939;
+    --e-border: #3a3a3a;
+    --_11a3813c-border: rgba(17, 163, 129, 0.24);
+    --_0000001d-border: rgba(0, 0, 0, 0.12);
+    --_0000002b-border: rgba(0, 0, 0, 0.17);
 
-  }
 
+    /* Dark mode shadow */
+    --ac-shadow: #1a1a1a; /* sombra más oscura */
+
+}

@@ -27,7 +27,7 @@
   position: sticky;
   top: 0;
   /* background: linear-gradient(90deg, #11a380 0%, #063d30 100%); */
-  background: var(--white-background);
+  background: var(--f5-chatAdmin-background);
   color: var(--black-color);
   font-size: 13px;
   padding: 10px 8px;

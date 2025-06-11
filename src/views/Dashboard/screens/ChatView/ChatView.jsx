@@ -1,7 +1,7 @@
 import styles from "./ChatView.module.css";
 import { useRef, useEffect } from "react";
 import { format, isToday, isYesterday } from "date-fns";
-import { useDispatch, useSelector } from "react-redux";
+import {shallowEqual, useDispatch, useSelector} from "react-redux";
 import ContactsPopup from "../../components/ContactsPopup/ContactsPopup";
 import MiniProfileModal from "./MiniProfileModal/MiniProfileModal.jsx";
 import apiBackend from "@src/apiBackend.js";
@@ -2326,7 +2326,7 @@ const ChatView = ({ }) => {
   const { currentChat, loading } = useSelector((state) => state.chat);
   const [chatAgentId, setChatAgentId] = useState(null);
   const [chats, setChats] = useState([]);
-  const { user } = useSelector((state) => state.user);
+  const { user, totalNotification } = useSelector((state) => state.user,shallowEqual);
   const location = useLocation();
   const [newChat, setNewChat] = useState()
   const [containsArroba, setContainsArroba] = useState(null)
@@ -2334,78 +2334,7 @@ const ChatView = ({ }) => {
   const [selectItemCount, setSelectItemCount] = useState(0)
   const [showMiniProfileModal, setShowMiniProfileModal] = useState()
   const [itemsSelected, setItemsSelected] = useState([])
-
   const { rowId, selectedAgentState } = location.state || {}; // Obtener la variable que pasaste
-
-  useEffect(() => {
-    if (inputValue.includes("@")) {
-      const countArroba = (text) => text.split('@').length - 1;
-      const currentCount = countArroba(inputValue)
-      if (currentCount < arrobaCount) {
-        setSelectItemCount(selectItemCount - 1)
-        setArrobaCount(arrobaCount)
-        let newItemsSelected = [...itemsSelected]
-        newItemsSelected = newItemsSelected.slice(0, -1)
-        setItemsSelected([...newItemsSelected])
-      }
-      setArrobaCount(currentCount)
-      if (currentCount > selectItemCount) {
-        setContainsArroba(true)
-      } else setContainsArroba(false)
-    } else {
-      setSelectItemCount(0)
-      setItemsSelected([])
-      setContainsArroba(false)
-    }
-  }, [inputValue])
-
-
-  const handleSelectItem = (item) => {
-    const prev = inputValue.split("@").slice(0, -1).join("@")
-    setInputValue(`${prev}@${item.name ? item.name : item.contactName ? item.contactName : "not found"}`)
-    setSelectItemCount(selectItemCount + 1)
-    setItemsSelected([...itemsSelected, item])
-  }
-
-
-
-
-  useEffect(() => {
-    dispatch(
-      getAgentById({
-        idSelectedAgent: agentId,
-        setUserData: setSelectedAgent,
-        setlanguage,
-      })
-    );
-  }, [agentId]);
-
-  // useEffect(() => {
-  //   const uuidV4Regex =
-  //     /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-  //   if (!chatId || !uuidV4Regex.test(chatId)) {
-  //     const new_id = uuidv4();
-  //     navigate(`/admin/chat/${new_id}`);
-  //   } else {
-  //     dispatch(fetchByChat({ chatId: chatId }));
-  //   }
-  // }, [chatId]);
-
-  useEffect(() => {
-    if (currentChat.messages?.length > 0) {
-      setMessages(currentChat.messages);
-    } else {
-      setMessages([]);
-    }
-  }, [currentChat]);
-
-  useEffect(() => {
-    const uuidV4Regex =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-    dispatch(fetchByChat({ chatId: chatId }));
-  }, [chatId, dispatch]);
 
   const [isLoadBot, setIsLoadBot] = useState(false);
   const [showCorporativeModal, setShowCorporativeModal] = useState(false);
@@ -2419,24 +2348,41 @@ const ChatView = ({ }) => {
   const [tokenOutput, setTokenOutput] = useState(0)
   const [timeToFinishResponse, setTimeToFinishResponse] = useState(0)
   const [showInfoMessage, setShowInfoMessage] = useState(false)
-  useEffect(() => {
 
-    setAutoClear(currentChat?.autoClear)
+  const [showNewContact, setShowNewContact] = useState(false);
 
-  }, [currentChat?.autoClear])
+  const [initialChatTriggered, setInitialChatTriggered] = useState(false);
 
-  useEffect(() => {
-
-    setSearchInWeb(currentChat?.searchInWeb)
-
-  }, [currentChat?.searchInWeb])
+  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
 
-  useEffect(() => {
-    setTokenInput(0)
-    setTokenOutput(0)
-    setTimeToFinishResponse(0)
-  }, [chatId])
+  const [leftWidth, setLeftWidth] = useState(200); // Establecer el ancho inicial al 50%
+  const isResizing = useRef(false); // Para detectar cuando el usuario está arrastrando
+  const startX = useRef(0); // Almacenar la posición inicial del ratón
+
+  const [showNewAgent, setShowNewAgent] = useState(
+      location.state?.showAgent || false
+  );
+  const [swiped, setSwiped] = useState(false);
+  const [idSelectedAgent, setIdSelectedAgent] = useState(null);
+  const [userData, setUserData] = useState({
+    Capabilities: [],
+    pinned: false,
+    tone: 3,
+    answer: 3,
+  });
+  const [selectedFileS3, setSelectedFileS3] = useState(null);
+  const [fileNameS3, setFileNameS3] = useState(null);
+
+  const isMobile = windowWidth <= 768; // Usar el ancho de la ventana actualizado
+
+  const handleSelectItem = (item) => {
+    const prev = inputValue.split("@").slice(0, -1).join("@")
+    setInputValue(`${prev}@${item.name ? item.name : item.contactName ? item.contactName : "not found"}`)
+    setSelectItemCount(selectItemCount + 1)
+    setItemsSelected([...itemsSelected, item])
+  }
+
 
   const handleSendMessage = async (
     text = false,
@@ -2746,7 +2692,6 @@ const ChatView = ({ }) => {
   };
 
 
-  const [showNewContact, setShowNewContact] = useState(false);
 
   const handleChat = (action) => {
     setIsLoadBot(true);
@@ -2789,34 +2734,6 @@ const ChatView = ({ }) => {
     }
   };
 
-  const [initialChatTriggered, setInitialChatTriggered] = useState(false);
-
-  // Actualiza los estados cuando llega location.state
-  useEffect(() => {
-    if (location?.state?.rowId && location?.state?.selectedAgentState) {
-      setInputValue(location.state.rowId);
-      setSelectedAgent(location.state.selectedAgentState);
-      setInitialChatTriggered(true);
-    }
-  }, [location.state]);
-
-  // Ejecuta handleChat una vez, después de que los estados estén listos
-  useEffect(() => {
-    if (inputValue && selectedAgent && initialChatTriggered) {
-      handleChat({
-        text: inputValue,
-        agent: selectedAgent.name,
-        agentId: selectedAgent._id,
-        file: filePayload,
-      });
-      setInitialChatTriggered(false); // Para evitar múltiples ejecuciones
-    }
-  }, [inputValue, selectedAgent, filePayload, initialChatTriggered]);
-
-  const [leftWidth, setLeftWidth] = useState(200); // Establecer el ancho inicial al 50%
-  const isResizing = useRef(false); // Para detectar cuando el usuario está arrastrando
-  const startX = useRef(0); // Almacenar la posición inicial del ratón
-
   // Lógica de redimensionamiento
   const handleMouseDown = (e) => {
     isResizing.current = true;
@@ -2848,7 +2765,111 @@ const ChatView = ({ }) => {
     document.removeEventListener("mousemove", handleMouseMove);
     document.removeEventListener("mouseup", handleMouseUp);
   };
-  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+
+  const toggleMenu = () => {
+    setMenuOpenChat(!menuOpenChat);
+  };
+
+
+
+  useEffect(() => {
+    if (inputValue.includes("@")) {
+      const countArroba = (text) => text.split('@').length - 1;
+      const currentCount = countArroba(inputValue)
+      if (currentCount < arrobaCount) {
+        setSelectItemCount(selectItemCount - 1)
+        setArrobaCount(arrobaCount)
+        let newItemsSelected = [...itemsSelected]
+        newItemsSelected = newItemsSelected.slice(0, -1)
+        setItemsSelected([...newItemsSelected])
+      }
+      setArrobaCount(currentCount)
+      if (currentCount > selectItemCount) {
+        setContainsArroba(true)
+      } else setContainsArroba(false)
+    } else {
+      setSelectItemCount(0)
+      setItemsSelected([])
+      setContainsArroba(false)
+    }
+  }, [inputValue])
+
+  useEffect(() => {
+    dispatch(
+        getAgentById({
+          idSelectedAgent: agentId,
+          setUserData: setSelectedAgent,
+          setlanguage,
+        })
+    );
+  }, [agentId]);
+
+  // useEffect(() => {
+  //   const uuidV4Regex =
+  //     /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+  //   if (!chatId || !uuidV4Regex.test(chatId)) {
+  //     const new_id = uuidv4();
+  //     navigate(`/admin/chat/${new_id}`);
+  //   } else {
+  //     dispatch(fetchByChat({ chatId: chatId }));
+  //   }
+  // }, [chatId]);
+
+  useEffect(() => {
+    if (currentChat.messages?.length > 0) {
+      setMessages(currentChat.messages);
+    } else {
+      setMessages([]);
+    }
+  }, [currentChat]);
+
+  useEffect(() => {
+    const uuidV4Regex =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+    dispatch(fetchByChat({ chatId: chatId }));
+  }, [chatId, dispatch]);
+
+  useEffect(() => {
+
+    setAutoClear(currentChat?.autoClear)
+
+  }, [currentChat?.autoClear])
+
+  useEffect(() => {
+
+    setSearchInWeb(currentChat?.searchInWeb)
+
+  }, [currentChat?.searchInWeb])
+
+  useEffect(() => {
+    setTokenInput(0)
+    setTokenOutput(0)
+    setTimeToFinishResponse(0)
+  }, [chatId])
+
+  // Actualiza los estados cuando llega location.state
+  useEffect(() => {
+    if (location?.state?.rowId && location?.state?.selectedAgentState) {
+      setInputValue(location.state.rowId);
+      setSelectedAgent(location.state.selectedAgentState);
+      setInitialChatTriggered(true);
+    }
+  }, [location.state]);
+
+  // Ejecuta handleChat una vez, después de que los estados estén listos
+  useEffect(() => {
+    if (inputValue && selectedAgent && initialChatTriggered) {
+      handleChat({
+        text: inputValue,
+        agent: selectedAgent.name,
+        agentId: selectedAgent._id,
+        file: filePayload,
+      });
+      setInitialChatTriggered(false); // Para evitar múltiples ejecuciones
+    }
+  }, [inputValue, selectedAgent, filePayload, initialChatTriggered]);
 
   useEffect(() => {
     // Función para actualizar el ancho de la ventana
@@ -2858,31 +2879,18 @@ const ChatView = ({ }) => {
 
     // Añadir el event listener para resize
     window.addEventListener("resize", handleResize);
-
     // Limpiar el event listener cuando el componente se desmonte
     return () => {
       window.removeEventListener("resize", handleResize);
     };
   }, []); // El efecto se ejecuta solo una vez cuando el componente se monta
 
-  const isMobile = windowWidth <= 768; // Usar el ancho de la ventana actualizado
-  const toggleMenu = () => {
-    setMenuOpenChat(!menuOpenChat);
-  };
-  const [showNewAgent, setShowNewAgent] = useState(
-    location.state?.showAgent || false
-  );
-  const [swiped, setSwiped] = useState(false);
-  const [idSelectedAgent, setIdSelectedAgent] = useState(null);
 
-  const [userData, setUserData] = useState({
-    Capabilities: [],
-    pinned: false,
-    tone: 3,
-    answer: 3,
-  });
-  const [selectedFileS3, setSelectedFileS3] = useState(null);
-  const [fileNameS3, setFileNameS3] = useState(null);
+  // useEffect(() => {
+  //   document.title = `${t("facturaGPT")} - ${t("chat")} (${totalNotification > 99 ? "+99" : totalNotification})`;
+  // }, [totalNotification]);
+
+
   // <PanelTemplate
   //   menuOpenChat={menuOpenChat}
   //   setMenuOpenChat={setMenuOpenChat}

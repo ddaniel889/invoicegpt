@@ -68,6 +68,7 @@ const NotificationsView = () => {
 
   const dispatch = useDispatch();
   const { notifications: notificationsState,totalNotifications } = useSelector((state) => state.notifications)
+  const { totalNotification } = useSelector((state) => state.user);
   console.log('notificationsState',notificationsState)
   // const [unreadEmails, setUnreadEmails] = useState(true);
   const [expandedNotifications, setExpandedNotifications] = useState({});
@@ -114,7 +115,7 @@ const NotificationsView = () => {
         { display: t('3month'), value: "3month" },
         { display: t('6month'), value: "6month" },
         { display: t('1year'), value: "1year" },
-        
+
       ],
     },
     {
@@ -124,10 +125,10 @@ const NotificationsView = () => {
         { display: t('all'), value: "Todos" },
         { display: t('pay'), value: "pay" },
         { display: t('resume'), value: "resume" },
-        
+
       ],
     },
- 
+
   ];
 
   // useEffect(() => {
@@ -184,6 +185,12 @@ const NotificationsView = () => {
 
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [fileNameS3, setFileNameS3] = useState(null);
+
+
+  useEffect(() => {
+    document.title = `${t("facturaGPT")} - ${t("notifiation")?.toUpperCase()} (${totalNotification > 99 ? "+99" : totalNotification})`;
+  }, [totalNotification]);
+
   return (
 
       <div
@@ -258,16 +265,16 @@ const NotificationsView = () => {
                   type="white"
                   action={async (e) => {
                     e.stopPropagation();
-                  
+
                     const nonPayNotifications = notificationsState.filter(noti => noti.type !== "pay");
-                  
+
                     for (const noti of nonPayNotifications) {
                       await dispatch(deleteNotification({ notification: noti }));
                     }
-                  
+
                     getAllNotificationsFn();
                   }}
-                  
+
                 >
                   D
                 </Button>
@@ -280,11 +287,11 @@ const NotificationsView = () => {
     borderRadius: "4px",fontWeight: 300, cursor: "pointer", fontSize:"12px", marginRight:"4px" }}
                   type="white"
                   action={() => searchInputRef.current.focus()}
-                  
+
                 >
                   K
                 </Button>
-              {/* <div onClick={() => searchInputRef.current.focus()} 
+              {/* <div onClick={() => searchInputRef.current.focus()}
                 style={{ marginLeft: "5px" }}
                 className={styles.searchIconsWrappers}
               >
