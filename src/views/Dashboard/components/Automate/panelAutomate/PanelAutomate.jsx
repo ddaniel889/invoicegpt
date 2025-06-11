@@ -309,7 +309,7 @@ const PanelAutomate = ({
     })
   }
 
-  // console.log('esto es dataFilter',dataFilter)
+
 
   return (
     <ModalBlackBgTemplate

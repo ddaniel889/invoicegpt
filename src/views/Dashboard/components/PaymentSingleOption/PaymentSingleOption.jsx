@@ -3,7 +3,17 @@ import styles from "./PaymentSingleOption.module.css";
 import checkedCircle from "../../assets/checkedCircle.svg";
 import uncheckedCircle from "../../assets/uncheckedCircle.svg";
 import visaIcon from "../../assets/visaIcon.svg";
-import {agoDate} from "../../../../utils/agoDateUtil";
+
+import mastercardIcon from "../../assets/mastercardIcon.svg";
+import americanIcon from "../../assets/americanIcon.svg";
+import paypalIcon from "../../assets/paypalIcon.svg";
+import gPayIcon from "../../assets/gPayIcon.svg";
+import applePayIcon from "../../assets/applePayIcon.svg";
+import stripeIcon from "../../assets/stripeIcon.svg";
+import metamaskIcon from "../../assets/metamaskIcon.svg";
+import coinbaseIcon from "../../assets/coinbaseIcon.svg";
+import AgoDate from "../../../../utils/agoDateUtil";
+
 import { useDispatch } from "react-redux";
 import { defaultPaymentIntent } from "../../../../actions/stripe";
 import { updateAccount } from "../../../../actions/user";
@@ -20,17 +30,27 @@ const PaymentSingleOption = ({
   createdAt,
   setPaymethods,
   payMethods,
-  onSaveUser
+  onSaveUser,
+  showDate=true
 }) => {
   const [cvcNumber, setCvcNumber] = useState("");
    const paymentIcons = [
     { type: "visa", icon: visaIcon },
     { type: "creditCard", icon: visaIcon },
+    { type: "creditCard", icon: mastercardIcon },
+    { type: "creditCard", icon: americanIcon },
+    { type: "paypal", icon: paypalIcon },
+    { type: "gPay", icon: gPayIcon },
+    { type: "applePay", icon: applePayIcon },
+    { type: "stripe", icon: stripeIcon },
+    { type: "metamask", icon: metamaskIcon },
+    { type: "crypto", icon: coinbaseIcon },
 
   ];
   const dispatch = useDispatch()
   
-  const matchedIcon = paymentIcons.find((item) => item.type === type);
+  const matchedIcons = paymentIcons.filter((item) => item.type === type);
+
 
   return (
     <div key={id} className={`${styles.paymentSingleOptionContainer} ${disabledInput && styles.paymentSingleOptionContainerDisabled}`} >
@@ -42,7 +62,7 @@ const PaymentSingleOption = ({
         checked={isDefault}
         onChange={async () => {
           // await dispatch(defaultPaymentIntent({ paymentMethodId: id }));
-          
+          if (!Array.isArray(payMethods)) return;
           const updatedPayMethods = payMethods.map((method) => ({
             ...method,
             default: method.id === id, // Solo este método tendrá default: true
@@ -66,20 +86,24 @@ const PaymentSingleOption = ({
       />
       
       <div className={styles.paymentSingleOptionIcons}>
-      {matchedIcon && (
-          <div className={styles.iconWrapper}>
-            <img src={matchedIcon.icon} alt={type} />
-          </div>
-        )}
-      </div>
-      {type && (
+  {matchedIcons.map((item, index) => (
+    <div key={index} className={styles.iconWrapper}>
+      <img src={item.icon} alt={type} />
+    </div>
+  ))}
+</div>
+
+      {type && showDate && (
         <div className={styles.paymentSingleOptionText}>
           <div>{type}</div>
           <span>***** **** ***** {last4}</span>
         </div>
       )}
-      {agoDate({dateString: createdAt})}
-      {/* <AgoDate dateString={createdAt} />  */}
+
+      {showDate && (
+        <AgoDate dateString={createdAt} /> 
+      )}
+
 {/* {exp_month && (
 
   <div className={styles.paymentExpirationDate}>

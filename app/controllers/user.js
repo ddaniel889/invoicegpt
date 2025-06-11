@@ -1035,7 +1035,7 @@ const getProfileImageById = async (req, res) => {
 const generateAndSendOtpController = async (req, res) => {
   try {
     const { nombre, email, language } = req.body;
-
+console.log('enviando otp')
     try {
       const existingDb = await connectDB("db_otp");
       const existingOtpResponse = await existingDb.find({

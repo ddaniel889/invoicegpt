@@ -1,10 +1,10 @@
 import styles from "./index.module.css";
 
 const Title = ({
-    value
+    value,id
 }) => {
     return (
-        <h3 className={styles.title}>{value}</h3>
+        <h3 className={styles.title} id={id}>{value}</h3>
     )
 }
 

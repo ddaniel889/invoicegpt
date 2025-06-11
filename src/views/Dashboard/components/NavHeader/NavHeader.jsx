@@ -59,7 +59,9 @@ const NavHeader = ({}) => {
   useEffect(() => {
     const translationId = localStorage.getItem("translationId");
     if (translationId !== idVariant) {
-      setIdVariant(translationId);
+      if(translationId){
+        setIdVariant(translationId);
+      }
     }
   }, [ localStorage.getItem("translationId")]);
 
@@ -77,7 +79,7 @@ const NavHeader = ({}) => {
         <div className={styles.navHeaderSubtitle}>
         
         
-          <span className={styles.factura}>{idVariant?.slice(0, -3) || 'Factura'}</span>
+          <span className={styles.factura}> {idVariant == "Factura" ? idVariant : idVariant?.slice(0, -3) }</span>
           <span className={styles.gpt}>GPT</span>
         </div>
       </div>
