@@ -35,6 +35,7 @@ export const fetchByChat = createAsyncThunk(
   "chat/fetchByChat",
   async ({ chatId }, { rejectWithValue }) => {
     try {
+      console.log('buscando chat por este id:',chatId)
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;

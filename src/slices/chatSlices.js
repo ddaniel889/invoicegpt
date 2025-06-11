@@ -78,6 +78,7 @@ const chatSlice = createSlice({
       })
       .addCase(fetchByChat.fulfilled, (state, action) => {
         state.loading = false;
+        console.log('resultados de la busqueda del chat', action)
         state.currentChat = {
           id: action.meta.arg.chatId,
           messages: action.payload.messages,

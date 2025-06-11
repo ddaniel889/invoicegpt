@@ -10,11 +10,11 @@ import { reinitI18n } from "../../../../i18";
 
 const Landing = () => {
   const params = useParams();
-  const [idVariant, setIdVariant] = useState();
+  const [idVariant, setIdVariant] = useState('Factura');
 
   useEffect(() => {
     console.log('test',params.id)
-    if (params.id) {
+    if (params.id && params.id !== 'null' && params.id !== null) {
       localStorage.setItem("translationId", params.id);
       setIdVariant(params.id);
     }

@@ -542,7 +542,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
     alt="FacturaGPT"
     className={styles.logo}
   />
-  {variant?.slice(0, -3) || 'Factura'}
+  {variant == 'Factura' ? variant :variant?.slice(0, -3) || 'Factura'}
   <span><strong>Gpt</strong></span>
 </div>
 

@@ -107,7 +107,6 @@ const getChatAgentsController = async (req, res) => {
   const user = req.user;
   const { agentName } = req.params;
   const id = user._id.split("_").pop();
-
   try {
     const dbName = `db_${id}_chat`;
     const db = await connectDB(dbName);
@@ -312,6 +311,7 @@ const sendMessageController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
   const { chatId } = req.params;
+  console.log('me llega este id: ',chatId)
   const text = req.body.toString().replace("text=", "");
 
   // Extraer text y agent del JSON en newMessage.text
@@ -324,6 +324,7 @@ const sendMessageController = async (req, res) => {
   const typeChat = parsedText.typeChat; 
   const file = parsedText.file; 
   const language = parsedText.language; 
+  
   const tokenGPT = user.tokenGPT;
 
   // if (!tokenGPT) {
@@ -376,6 +377,7 @@ const sendMessageController = async (req, res) => {
         messages: [],
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
+        
       };
     }
 
@@ -433,22 +435,23 @@ const sendMessageController = async (req, res) => {
 const createAgentController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
-
+  const { agent } = req.body;
   // Desestructurar todos los datos enviados en la solicitud
-  const {
-    name,
-    description,
-    selectedLanguage,
-    instructions,
-    type,
-    aiModel,
-    tone,
-    answer,
-    scheduledResponses,
-    Capabilities,
-    image,
-    connectedApps,
-  } = req.body.agent;
+  // const {
+  //   name,
+  //   description,
+  //   selectedLanguage,
+  //   instructions,
+  //   type,
+  //   aiModel,
+  //   tone,
+  //   answer,
+  //   scheduledResponses,
+  //   Capabilities,
+  //   image,
+  //   connectedApps,
+  //   workspaces
+  // } = req.body.agent;
   try {
     // Conexión a la base de datos específica del usuario
     const dbAgent = await connectDB(`db_${id}_agents`);
@@ -456,37 +459,20 @@ const createAgentController = async (req, res) => {
 
     // Crear el nuevo agente con los datos recibidos
     const newAgent = {
-      _id: uuidv4(), // Generar un ID único para el agente
-      name: name || "", // Si no se pasa un nombre, usar un valor por defecto
-      description: description || "", // Descripción por defecto
-      selectedLanguage: selectedLanguage || "", // Lenguaje por defecto
-      instructions: instructions || [], // Instrucciones por defecto
-      type: type || [], // Instrucciones por defecto
-      scheduledResponses: scheduledResponses || [], // Instrucciones por defecto
-      aiModel: aiModel || "GPT40-Mini", // Modelo de AI por defecto
-      tone: tone || 1, // Tono por defecto
-      answer: answer || 1, // Respuesta por defecto
-      image: image || '', // Respuesta por defecto
-      Capabilities: Capabilities || [
-        {
-          webSearch: false,
-          dallEImageGeneration: false,
-          facturaGPTCodeInterpretor: false,
-        },
-      ],
-      connectedApps: connectedApps || [], // Aplicaciones conectadas (vacío por defecto)
+      _id: uuidv4(),
+      ...agent, // ✅ Copiar todo lo que venga del frontend
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
 
     // Insertar el nuevo agente en la base de datos
     await dbAgent.insert(newAgent);
-    if(type == 'public'||type== 'key'){
+    if (agent.type === 'public' || agent.type === 'key') {
       await dbPlubicAgent.insert(newAgent);
     }
 // crear imagen
-if (image && image.startsWith("data:image")) {
-  const matches = image.match(/^data:(.+);base64,(.+)$/);
+if (agent.image && agent.image.startsWith("data:image")) {
+  const matches = agent.image.match(/^data:(.+);base64,(.+)$/);
   if (matches) {
     const contentType = matches[1];
     const base64Data = matches[2];
@@ -730,6 +716,7 @@ const updateAgentController = async (req, res) => {
   const id = user._id.split("_").pop();
 
   const { agentId } = req.params; // Extraemos el ID del agente de los parámetros de la URL
+  const { agent: updatedFields } = req.body;
   const {
     name,
     description,
@@ -743,6 +730,7 @@ const updateAgentController = async (req, res) => {
     image,
     Capabilities,
     connectedApps,
+    workspaces
   } = req.body.agent;
 
   try {
@@ -751,39 +739,27 @@ const updateAgentController = async (req, res) => {
     const dbPlubicAgent = await connectDB(`db_agents`);
 
     // Buscar el agente existente por su _id
-    const agent = await dbAgent.get(agentId);
-    
-
-    if (!agent ) {
+    const existingAgent = await dbAgent.get(agentId);
+    if (!existingAgent) {
       return res.status(404).json({
         success: false,
         message: "Agente no encontrado",
       });
     }
-
+    const previousAgentName = existingAgent.name;
     // Actualizar los campos del agente, manteniendo los valores existentes si no se envían nuevos datos
     const updatedAgent = {
-      ...agent, // Mantiene todos los datos existentes
-      name: name || agent.name,
-      description: description || agent.description,
-      selectedLanguage: selectedLanguage || agent.selectedLanguage,
-      instructions: instructions || agent.instructions,
-      scheduledResponses: scheduledResponses || agent.scheduledResponses,
-      aiModel: aiModel || agent.aiModel,
-      tone: tone || agent.tone,
-      type: type || agent.type,
-      image: image ,
-      answer: answer || agent.answer,
-      Capabilities: Capabilities || agent.Capabilities,
-      connectedApps: connectedApps || agent.connectedApps,
-      updatedAt: new Date().toISOString(), // Actualizamos la fecha de modificación
+      ...existingAgent,
+      ...updatedFields, // ✅ Esto permite agregar nuevos campos sin tocar esta función
+      updatedAt: new Date().toISOString(),
     };
+
 
     // Guardar los cambios en la base de datos
     const result = await dbAgent.insert(updatedAgent);
     const resultPublic = await dbPlubicAgent.insert(updatedAgent);
-    if (image && image.startsWith("data:image")) {
-      const matches = image.match(/^data:(.+);base64,(.+)$/);
+    if (updatedFields.image && updatedFields.image.startsWith("data:image")) {
+      const matches = updatedFields.image.match(/^data:(.+);base64,(.+)$/);
       if (matches) {
         const contentType = matches[1];
         const base64Data = matches[2];
@@ -810,7 +786,6 @@ const updateAgentController = async (req, res) => {
       }}
 
 
-      const previousAgentName = agent.name;
 
 
       

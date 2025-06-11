@@ -1,8 +1,9 @@
 .NewAgentContainer {
   display: flex;
-  overflow: hidden;
+  /* overflow: hidden; */
+  width: 100%;
   position: relative;
-
+padding: 0 20px;
   h3 {
     color: var(--_10a37f-background);
   }
@@ -22,7 +23,18 @@
     padding: 0;
     margin: 0;
   }
-
+  .leftSide{
+    height: 100%;
+    width: 100%;
+    max-width: 300px;
+    @media (width<=768px) {
+      max-width: 80%;
+    }
+  }
+  @media (width<=768px) {
+    flex-direction: column;
+    align-items: center;
+  }
 }
 
 .ProfileImageContainer {
@@ -146,6 +158,7 @@
   field-sizing: content;
   min-height: 21px !important;
   padding: 8px 4px;
+  position: relative;
   input{
     background-color: transparent;
     outline: none;
@@ -289,4 +302,41 @@
   height: 100%;
   width: 80%;
   margin: 0 auto;
+}.dropdown {
+  background-color: white;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  position: absolute;
+  top: 100%;
+  width: 100%;
+  z-index: 999;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.dropdownItem {
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.dropdownItem:hover {
+  background-color: #f0f0f0;
+}
+.dropdownAutomate{
+  .dropdownItem{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    img{
+      width: 30px;
+      height: 30px;
+    }
+  }
+
+}
+
+.automatesContent{
+  display: flex;
+  align-items: center;
+  gap: 10pxver;
 }

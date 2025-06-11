@@ -412,7 +412,6 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         //     },
         //   });
 
-        console.log('systemPrompt', systemPrompt)
 
         const response = await axios({
           method: 'post',
@@ -449,7 +448,6 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
               try {
                 const json = JSON.parse(jsonStr);
                 const content = json.choices?.[0]?.delta?.content;
-                console.log('content', content)
                 sendTextData(res, content, 'text')
                 text += content
                 if (content) process.stdout.write(content); // Muestra en consola
