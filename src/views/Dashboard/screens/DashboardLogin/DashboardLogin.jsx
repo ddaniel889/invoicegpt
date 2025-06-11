@@ -215,7 +215,7 @@ const send2FACodeFn= async() => {
         console.log('iniciando sesion:',response)
 
   
-      if(response.payload.logicalDeletedAccount){
+      if(response.payload?.logicalDeletedAccount){
         setError(t('deletedAccount'));
       }else{
 

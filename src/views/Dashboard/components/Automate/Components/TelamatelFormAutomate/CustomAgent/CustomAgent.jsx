@@ -3,16 +3,28 @@ import styles from "./CustomAgent.module.css";
 import CustomAutomationsWrapper from "../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import { ReactComponent as GreenCheck } from "../../../../../assets/GreenCheck.svg";
 import { ReactComponent as CampanaBordes } from "../../../../../assets/CampanaBordes.svg";
-import { ReactComponent as IconAgent } from "../../../../../assets/agent.svg";
+// import { ReactComponent as IconAgent } from "../../../../../assets/agent.svg";
 import OptionsSwitchComponent from "../../../../OptionsSwichComponent/OptionsSwitchComponent";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
-import { getAgents } from "../../../../../../../actions/agents";
+import { getAgents, getAgentsByIds } from "../../../../../../../actions/agents";
+
+
+import { ReactComponent as IconOpenAI } from "../../../../../assets/icon-openai.svg";
+import { ReactComponent as IconAutomate } from "../../../../../assets/icon-automate.svg";
+import { ReactComponent as IconVerify } from "../../../../../assets/icon-verify.svg";
+import { ReactComponent as IconStar } from "../../../../../assets/icon-star.svg";
+import { ReactComponent as IconAttach } from "../../../../../assets/icon-attach.svg";
+import { ReactComponent as IconAgent } from "../../../../../assets/agent.svg";
+import { ReactComponent as IconSearch } from "../../../../../assets/searchGray.svg";
+
+import { agoDate } from "../../../../../../../utils/agoDateUtil";
 
 
 const CustomAgent = ({
-  configuration,
+  configuration = {  },
   handleConfigurationChange,
   icon,
   action,
@@ -59,38 +71,72 @@ const CustomAgent = ({
 
 
   useEffect(() => {
+    // console.log('configuration!', configuration)
+    
     dispatch(getAgents());
   }, []);
+  
+  
+  useEffect(() => {
+    // console.log('configuration', configuration)
+    if(configuration?._id && configuration?.agents && configuration.agents.length > 0){
+      dispatch(getAgentsByIds(configuration.agents));
+    }
+  }, [configuration._id])
 
   useEffect(() => {
     if (agents.success) {
+      console.log('agents', agents)
       setFilteredAgents(agents.agents);
+      // Initialize selected agents from configuration
+      if (configuration?.agents && Array.isArray(configuration.agents)) {
+        const initialSelectedAgents = agents.agents.filter(agent => 
+          configuration.agents.includes(agent._id)
+        );
+        setSelectedAgents(initialSelectedAgents);
+      }
+      setShowSearchResults(true);
     }
   }, [agents]);
 
   useEffect(() => {
     if (searchValue) {
       const filtered = agents.agents?.filter(agent =>
-        agent.name.toLowerCase().includes(searchValue.toLowerCase())
+        agent.name.toLowerCase().includes(searchValue.toLowerCase()) &&
+        !selectedAgents.some(selected => selected._id === agent._id)
       );
       setFilteredAgents(filtered);
       setShowSearchResults(true);
     } else {
-      setFilteredAgents(agents.agents);
-      setShowSearchResults(false);
+      const filtered = agents.agents?.filter(agent =>
+        !selectedAgents.some(selected => selected._id === agent._id)
+      );
+      setFilteredAgents(filtered);
     }
-  }, [searchValue, agents]);
+  }, [searchValue, agents, selectedAgents]);
 
   const handleAgentSelect = (agent) => {
-    setSelectedAgents([...selectedAgents, agent]);
-    setSearchValue(agent.name);
-    setShowSearchResults(false);
+    const isSelected = selectedAgents.some(selected => selected._id === agent._id);
+    let newSelectedAgents;
+    
+    if (isSelected) {
+      newSelectedAgents = selectedAgents.filter(selected => selected._id !== agent._id);
+    } else {
+      newSelectedAgents = [...selectedAgents, agent];
+    }
+    
+    setSelectedAgents(newSelectedAgents);
+    
+    // Update configuration with array of agent IDs
+    const agentIds = newSelectedAgents.map(agent => agent._id);
+    handleConfigurationChange('agents', agentIds);
   };
 
   return (
     <CustomAutomationsWrapper
       Icon={<IconAgent />}
       showContent={showContent.info1}
+      className={styles.hiddenMobile}
     >
       <div
         className={styles.infoContainerWrapper}
@@ -117,62 +163,52 @@ const CustomAgent = ({
       </div>
 
       {showContent.info1 && (
-        <div>
+        <div className={styles.containerAgents}>
           <div className={styles.searchContainer}>
-            <IconAgent />
+            <IconSearch />
             <input
               type="text"
               placeholder="Buscar agente"
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
-              onFocus={() => setShowSearchResults(true)}
+              // onFocus={() => setShowSearchResults(true)}
             />
             <div className={styles.searchContainerShortcuts}>
               K
             </div>
           </div>
-          {showSearchResults && (
-            <ul className={styles.searchContainerList}>
-              {filteredAgents?.map((item, index) => (
-                <li
-                  key={index}
-                  onClick={() => handleAgentSelect(item)}
-                >
-                  <div>
-                    <IconAgent />
-                  </div>
-                  <p>
-                    {item.name}
-                  </p>
-                  <span>
-                    {item.createdAt}
-                  </span>
-                </li>
-              ))}
-            </ul>
+          {(showSearchResults && filteredAgents?.length === 0) && (
+            <div className={styles.noResultsContainer}>
+              <span>
+                {t("noResults")}
+              </span>
+              <p>
+                {t("noResultsDescription")}
+              </p>
+            </div>
           )}
           <ul className={styles.containerListAgents}>
             {selectedAgents?.map((item, index) => (
-              <li key={index}>
-                <div>
-                  <IconAgent />
-                </div>
-                <p>
-
-                  {item.name}
-                </p>
-                <p>
-                  {item.createdAt}
-                </p>
-                <p>
-                  {item.type}
-                </p>
-                <p>
-                  {item.lastMessageTimestamp}
-                </p>
-              </li>
+              <AgentItem 
+                key={index} 
+                agent={item} 
+                onSelect={handleAgentSelect}
+                isSelected={true}
+              />
             ))}
           </ul>
+          {showSearchResults && (
+            <ul className={styles.searchContainerList}>
+              {filteredAgents?.map((item, index) => (
+                <AgentItem 
+                  key={index} 
+                  agent={item} 
+                  onSelect={handleAgentSelect}
+                  isSelected={selectedAgents.some(selected => selected._id === item._id)}
+                />
+              ))}
+            </ul>
+          )}
         </div>
       )}
     </CustomAutomationsWrapper>
@@ -180,3 +216,60 @@ const CustomAgent = ({
 };
 
 export default CustomAgent;
+
+
+
+const AgentItem = ({ agent, onSelect, isSelected }) => {
+
+  const navigate = useNavigate();
+
+  const openAgentModal = (agent) => {
+    console.log('agent', agent)
+    navigate(`/admin/agent/${agent._id}`)
+  }
+
+  return (
+    <li
+      className={styles.agentItem}
+      onClick={() => openAgentModal(agent)}
+    >
+      <input 
+        type="checkbox" 
+        checked={isSelected}
+        onChange={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          onSelect(agent);
+        }}
+      />
+      <div className={styles.agentItemIcon}>
+        <IconAgent />
+      </div>
+      <div className={styles.agentItemInfo}>
+        <p>
+          {agent.name}
+        </p>
+        <span>
+          Descripcion
+
+        </span>
+      </div>
+      <div className={styles.agentItemActions}>
+        <div className={styles.agentItemActionsInfo}>
+          Aythen
+          <IconStar />
+          <IconVerify />
+        </div>
+        <div className={styles.agentItemActionsItem}>
+          <div className={styles.agentItemActionsItemLabel}>
+            <IconAttach />
+            5
+          </div>
+          <span>
+            {agoDate({createdAt: agent.createdAt})}
+          </span>
+        </div>
+      </div>
+    </li>
+  );
+};

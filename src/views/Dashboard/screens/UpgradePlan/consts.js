@@ -13,6 +13,7 @@ export const paymentMethods = [
   {
     icons: [visaIcon, mastercardIcon, americanIcon],
     type: "creditCard",
+    isDefault:true,
     disabledInput:false
   },
   {

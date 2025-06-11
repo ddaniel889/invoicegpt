@@ -6,8 +6,10 @@ import {
   getWhatssapQr,
   updateAutomation,
 } from "../../../../../../actions/automate";
-import SelectCategori from "../../panelAutomate/SelectCategori";
+// import SelectCategori from "../../panelAutomate/SelectCategori";
 import AutomateCreateOut from "../AutomateCreateOut/AutomateCreateOut";
+
+import { updateChatsAgents } from "../../../../../../actions/agents";
 
 import { ReactComponent as TelematelIcon } from "../../../../assets/telematel.svg";
 import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/excelCircle.svg";
@@ -449,6 +451,12 @@ const AutomatesComponentOut = ({
                 userId: user?.id,
               })
             );
+
+            dispatch(updateChatsAgents({
+              automationId: selectedAutomationData?.id,
+              userId: user?.id,
+              agents: selectedAutomationData?.agents,
+            }))
           } else if (user) {
             dispatch(
               createAutomation({

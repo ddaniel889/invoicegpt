@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import styles from "./PaymentSingleOption.module.css";
-import checkedCircle from "../../assets/checkedCircle.svg";
-import uncheckedCircle from "../../assets/uncheckedCircle.svg";
+// import checkedCircle from "../../assets/checkedCircle.svg";
+// import uncheckedCircle from "../../assets/uncheckedCircle.svg";
 import visaIcon from "../../assets/visaIcon.svg";
 
 import mastercardIcon from "../../assets/mastercardIcon.svg";
@@ -15,8 +15,8 @@ import coinbaseIcon from "../../assets/coinbaseIcon.svg";
 import { agoDate } from "../../../../utils/agoDateUtil";
 
 import { useDispatch } from "react-redux";
-import { defaultPaymentIntent } from "../../../../actions/stripe";
-import { updateAccount } from "../../../../actions/user";
+// import { defaultPaymentIntent } from "../../../../actions/stripe";
+// import { updateAccount } from "../../../../actions/user";
 const PaymentSingleOption = ({
   icons,
   name,
@@ -31,10 +31,10 @@ const PaymentSingleOption = ({
   setPaymethods,
   payMethods,
   onSaveUser,
-  showDate=true
+  showDate = true
 }) => {
   const [cvcNumber, setCvcNumber] = useState("");
-   const paymentIcons = [
+  const paymentIcons = [
     { type: "visa", icon: visaIcon },
     { type: "creditCard", icon: visaIcon },
     { type: "creditCard", icon: mastercardIcon },
@@ -48,14 +48,14 @@ const PaymentSingleOption = ({
 
   ];
   const dispatch = useDispatch()
-  
+
   const matchedIcons = paymentIcons.filter((item) => item.type === type);
 
 
   return (
     <div key={id} className={`${styles.paymentSingleOptionContainer} ${disabledInput && styles.paymentSingleOptionContainerDisabled}`} >
-     
-         <input
+
+      <input
         type="radio"
         id={id}
         name="paymentMethod"
@@ -67,31 +67,31 @@ const PaymentSingleOption = ({
             ...method,
             default: method.id === id, // Solo este método tendrá default: true
           }));
-          
+
           setPaymethods((prev) => ({
             ...prev,
-            payMethod:updatedPayMethods
+            payMethod: updatedPayMethods
           }));
-     
-  // Forzamos el update en el siguiente ciclo del event loop
-  setTimeout(() => {
-    onSaveUser(updatedPayMethods);
-  }, 0);
 
-        
+          // Forzamos el update en el siguiente ciclo del event loop
+          setTimeout(() => {
+            onSaveUser(updatedPayMethods);
+          }, 0);
+
+
         }}
-        
-        className={disabledInput &&  styles.radioInputDisabled}
+
+        className={disabledInput && styles.radioInputDisabled}
         disabled={disabledInput}
       />
-      
+
       <div className={styles.paymentSingleOptionIcons}>
-  {matchedIcons.map((item, index) => (
-    <div key={index} className={styles.iconWrapper}>
-      <img src={item.icon} alt={type} />
-    </div>
-  ))}
-</div>
+        {matchedIcons.map((item, index) => (
+          <div key={index} className={styles.iconWrapper}>
+            <img src={item.icon} alt={type} />
+          </div>
+        ))}
+      </div>
 
       {type && showDate && (
         <div className={styles.paymentSingleOptionText}>
@@ -100,18 +100,20 @@ const PaymentSingleOption = ({
         </div>
       )}
 
-      {showDate && (
-        <agoDate dateString={createdAt} /> 
-      )}
+      {showDate && agoDate(createdAt)}
+      {/* {showDate && (
+        <AgoDate dateString={createdAt} />
+      )} */}
 
-{/* {exp_month && (
+
+      {/* {exp_month && (
 
   <div className={styles.paymentExpirationDate}>
      {exp_month}/
      {exp_year}
      </div>
     )} */}
-        {/* <input
+      {/* <input
           className={styles.cvcInput}
           value={cvcNumber}
           type="number"
